@@ -8,15 +8,20 @@
 #include "menus/bff_tree.h"
 #include "menus/bff_input.h"
 #include "menus/bff_lookup.h"
+#include "menus/bff_metrics.h"
+#include "graphics/main_bitmap.h"
 #include "network/crc32.h"
 #include "network/socket_service.h"
 #include "network/icmp_text.h"
 #include "network/socket_port.h"
 #include "network/socket_startup.h"
+#include "network/communication.h"
+#include "network/address_enumeration.h"
 #include "physics/mechanical_drag.h"
 #include "physics/damage_classification.h"
 #include "physics/damage_condition_input.h"
 #include "physics/model_damage_input.h"
+#include "physics/model_wear.h"
 #include "physics/model_damage_totals.h"
 #include "physics/model_initialize.h"
 #include "physics/suspension_condition.h"
@@ -28,20 +33,26 @@ int main() {
     nr2003::core::check_category_points();
     nr2003::core::check_task_signals();
     nr2003::core::check_task_clock_math();
+    nr2003::core::check_task_thread_rotation();
     nr2003::menus::check_set_byte_00489120();
     nr2003::menus::check_resource_tree();
     nr2003::menus::check_bff_tree();
     nr2003::menus::check_bff_input();
     nr2003::menus::check_bff_lookup();
+    nr2003::menus::check_bff_metrics();
+    nr2003::menus::check_main_bitmap_pixels();
     nr2003::network::check_crc32();
     nr2003::network::check_network_service_primitives();
     nr2003::network::check_icmp_text();
     nr2003::network::check_socket_port();
     nr2003::network::check_network_startup_primitives();
+    nr2003::network::check_communication_primitives();
+    nr2003::network::check_network_address_parsers();
     nr::physics::check_mechanical_drag();
     nr::physics::check_damage_classification();
     nr::physics::check_damage_condition_input();
     nr::physics::check_model_damage_input();
+    nr::physics::check_model_iteration();
     nr::physics::check_suspension_condition();
     nr::physics::check_tire_condition();
     nr::physics::check_model_damage_totals();

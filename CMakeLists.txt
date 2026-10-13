@@ -29,6 +29,9 @@ add_library(nr2003_recovered STATIC
     src/core/task_clock.cpp
     src/core/task_timer.cpp
     src/core/task_clock_math.cpp
+    src/core/task_services.cpp
+    src/core/task_thread.cpp
+    src/core/task_thread_start.cpp
     src/graphics/pixels.cpp
     src/graphics/surface_allocation.cpp
     src/graphics/surface_conversion.cpp
@@ -36,6 +39,10 @@ add_library(nr2003_recovered STATIC
     src/graphics/main_image.cpp
     src/graphics/main_surface.cpp
     src/graphics/main_bitmap.cpp
+    src/graphics/bmp_headers.cpp
+    src/graphics/bmp_uncompressed.cpp
+    src/graphics/bmp_rle.cpp
+    src/graphics/bmp_pixels.cpp
     src/menus/menu_flag.cpp
     src/menus/series_selection.cpp
     src/menus/resource_manager.cpp
@@ -53,6 +60,7 @@ add_library(nr2003_recovered STATIC
     src/menus/bff_input.cpp
     src/menus/bff_input_primitives.cpp
     src/menus/bff_lookup.cpp
+    src/menus/bff_metrics.cpp
     src/network/crc32.cpp
     src/network/socket_packets.cpp
     src/network/socket_state.cpp
@@ -68,12 +76,21 @@ add_library(nr2003_recovered STATIC
     src/network/packet_text.cpp
     src/network/socket_startup.cpp
     src/network/socket_startup_primitives.cpp
+    src/network/communication.cpp
+    src/network/communication_primitives.cpp
+    src/network/communication_query.cpp
+    src/network/address_parsers.cpp
+    src/network/address_enumeration.cpp
     src/runtime/rts_bindings.cpp
     src/physics/mechanical_drag.cpp
     src/physics/damage_update.cpp
     src/physics/damage_classification.cpp
     src/physics/damage_condition_input.cpp
     src/physics/model_damage_input.cpp
+    src/physics/model_wear.cpp
+    src/physics/model_iteration.cpp
+    src/physics/model_wear_state.cpp
+    src/physics/model_data.cpp
     src/physics/model_damage_totals.cpp
     src/physics/model_initialize.cpp
     src/physics/suspension_condition.cpp
@@ -94,18 +111,23 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/category_points_check.cpp
     src/core/task_sync_check.cpp
     src/core/task_clock_check.cpp
+    src/core/task_thread_check.cpp
     src/menus/menu_flag_check.cpp
     src/menus/resource_tree_check.cpp
     src/menus/bff_tree_check.cpp
     src/menus/bff_input_check.cpp
     src/menus/bff_lookup_check.cpp
+    src/menus/bff_metrics_check.cpp
+    src/graphics/bmp_pixels_check.cpp
     src/network/crc32_check.cpp
     src/network/socket_service_check.cpp
     src/network/icmp_text_check.cpp
     src/network/socket_startup_check.cpp
+    src/network/communication_check.cpp
     src/physics/mechanical_drag_check.cpp
     src/physics/damage_classification_check.cpp
     src/physics/damage_condition_input_check.cpp
+    src/physics/model_iteration_check.cpp
     src/physics/model_damage_totals_check.cpp
     src/physics/model_initialize_check.cpp
     src/physics/suspension_condition_check.cpp
