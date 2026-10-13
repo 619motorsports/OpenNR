@@ -47,6 +47,12 @@ add_library(nr2003_recovered STATIC
     src/core/crt_termination_walker.cpp
     src/core/crt_exit_handles.cpp
     src/core/crt_stream_cleanup.cpp
+    src/core/crt_stream_flush.cpp
+    src/core/crt_stream_close.cpp
+    src/core/crt_stream_locks.cpp
+    src/core/crt_stream_single_flush.cpp
+    src/core/crt_stream_buffer_flush.cpp
+    src/core/crt_stream_data.cpp
     src/core/task_sync.cpp
     src/core/task_data.cpp
     src/core/task_clock.cpp
@@ -171,6 +177,12 @@ add_library(nr2003_recovered STATIC
     src/network/adapter_ipv4.cpp
     src/network/adapter_hostname.cpp
     src/network/adapter_ipv4_data.cpp
+    src/network/crt_thread_data.cpp
+    src/network/crt_thread_init.cpp
+    src/network/crt_thread_start.cpp
+    src/network/crt_thread_tls.cpp
+    src/network/crt_thread_entry.cpp
+    src/network/crt_thread_error.cpp
     src/network/address_parsers.cpp
     src/network/address_enumeration.cpp
     src/runtime/rts_bindings.cpp
@@ -226,6 +238,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_locks_check.cpp
     src/core/crt_termination_check.cpp
     src/core/crt_exit_handles_check.cpp
+    src/core/crt_stream_data_check.cpp
     src/menus/menu_flag_check.cpp
     src/menus/resource_tree_check.cpp
     src/menus/bff_tree_check.cpp
@@ -254,6 +267,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/context_transfer_check.cpp
     src/network/adapter_formatters_check.cpp
     src/network/adapter_ipv4_data_check.cpp
+    src/network/crt_thread_check.cpp
     src/physics/mechanical_drag_check.cpp
     src/physics/coefficient_table_check.cpp
     src/physics/profile_dependency_check.cpp

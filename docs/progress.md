@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 644 original functions.
+The current build contains source bodies for 662 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -14,8 +14,8 @@ No files from this work went to GitHub.
 | Graphics | 182 | Shape and child descriptors, triangle interfaces, vertex lists, archive, copy, and renderer surfaces | [Graphics](graphics.md) |
 | Physics | 67 | Original pit-lane refresh, track-frame helper, map setup, model selection, coefficients, and damage | [Physics](physics.md) |
 | Menus | 133 | Voice pool, dispatch tables, lifetime, construction, wave input, font drawing, and resource trees | [Menus](menus.md) |
-| Core logic | 153 | Original exit finalization, termination callbacks, CRT locks, locale, strings, scheduler, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 109 | IPv4 and IPX discovery, hostname lookup, transfer chain, packet processing, protocol handlers, and socket service | [Networking](networking.md) |
+| Core logic | 160 | Original stream cleanup, exit finalization, termination callbacks, CRT locks, locale, scheduler, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 120 | Original CRT thread lifecycle, IPv4 and IPX discovery, transfer chain, packets, protocol handlers, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -76,6 +76,11 @@ The voice primitive fixture checks original return widths and exact cursor-reset
 The shape fixture calls only the original name getters, without native object or archive replacements.
 The track fixture checks the actual refresh flag and track-length getters with restored shared state.
 The full pit-lane refresh and track-frame calculation retain static instruction evidence, not runtime-equivalence claims.
+The thread fixture checks all initialized and untouched bytes in the original 116-byte record and the exact default action table.
+The original thread entry retains its structured exception path. No worker or TLS allocation path ran.
+TLS means the original thread-local storage used by Windows.
+The stream fixture checks the actual zero-initialized table pointer and count, without replacement stream storage.
+Stream writes, commits, closes, and active stream cleanup remain unexecuted through genuine unresolved dependencies.
 The focused executables contain no original game DLL imports.
 The runtime bindings passed a link-only check against local DLL exports.
 That executable did not run. See [Runtime bindings](runtime.md).
@@ -122,9 +127,9 @@ Recover the remaining profile, filesystem, allocator, and parser dependencies of
 Recover wave voice constructors, compressed decoding, and the remaining font, view, and resource integration.
 Recover later writes and configuration for the model record arrays.
 Recover native profile parsing, track-coordinate calculation, and later coefficient writes.
-Recover native locale mapping, protocol session state, and the original CRT thread-start path.
+Recover native locale mapping, protocol session state, and the original thread allocator and exception filter.
 Recover the renderer interfaces, contexts, textures, and geometry.
-Recover original exit-array heap, stream flushing and closing, error reporting, and remaining subsystem initialization.
+Recover original exit-array heap, stream writes and commits, stream initialization, error reporting, and remaining subsystem initialization.
 Recover and compile the runtime library and dedicated server from their static exports.
 
 The game loop, full menus, full physics, graphics integration, and network sessions remain incomplete.

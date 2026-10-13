@@ -9,6 +9,7 @@
 #include "core/crt_locale.h"
 #include "core/crt_locks.h"
 #include "core/crt_termination.h"
+#include "core/crt_stream_state.h"
 #include "menus/menu_flag.h"
 #include "menus/resource_manager.h"
 #include "menus/bff_tree.h"
@@ -37,6 +38,7 @@
 #include "network/context_transfers.h"
 #include "network/adapter_discovery.h"
 #include "network/adapter_ipv4.h"
+#include "network/crt_thread.h"
 #include "network/address_enumeration.h"
 #include "physics/mechanical_drag.h"
 #include "physics/coefficient_table.h"
@@ -66,6 +68,7 @@ int main() {
     nr2003::core::check_crt_static_locks();
     nr2003::core::check_crt_termination_walker();
     nr2003::core::check_crt_exit_handles();
+    nr2003::core::check_crt_stream_data();
     nr2003::menus::check_set_byte_00489120();
     nr2003::menus::check_resource_tree();
     nr2003::menus::check_bff_tree();
@@ -95,6 +98,7 @@ int main() {
     nr2003::network::check_context_transfer_primitives();
     nr2003::network::check_adapter_formatters();
     nr2003::network::check_ipv4_discovery_data();
+    nr2003::core::check_crt_thread_initialization();
     nr2003::network::check_network_address_parsers();
     nr::physics::check_mechanical_drag();
     nr::physics::check_coefficient_table();
