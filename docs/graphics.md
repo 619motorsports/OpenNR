@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 23 complete functions from `rend_ogl.dll` and 169 complete functions from `NR2003.exe`.
+The graphics source contains 23 complete functions from `rend_ogl.dll` and 179 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -864,6 +864,71 @@ Their imports contain only Windows and development DLLs.
 The source supplies no substitute native allocator, virtual method, or callback fixture.
 
 The native archive, allocation, cleanup, callback, diagnostic, and graph paths remain unchecked at runtime.
+No original executable or DLL ran. The scratch-buffer extent remains unresolved.
+
+## Texture descriptor interface
+
+This batch adds ten complete `NR2003.exe` bodies and the actual texture descriptor table.
+The appearance descriptor already uses texture objects through the common graph interface.
+The source retains the original filename, archive callback, image-load, cache, and graph-copy paths.
+It does not supply substitute image decoders or cache storage.
+
+| Source group | Complete bodies | Binary addresses |
+| --- | --- | --- |
+| `renderer_texture_lifetime.cpp` | 5 | `0x005DEAC0`, `0x005DEB50`, `0x005E4370`, `0x005D8700`, `0x005DEAE0` |
+| `renderer_texture_access.cpp` | 1 | `0x005E4360` |
+| `renderer_texture_archive.cpp` | 1 | `0x005E29E0` |
+| `renderer_texture_copy.cpp` | 2 | `0x005DECE0`, `0x005DEBA0` |
+| `renderer_texture_load.cpp` | 1 | `0x005E2B30` |
+
+The factory allocates exactly `0x16` bytes.
+The packed layout contains the common 12-byte header, an image pointer at `0x0C`, and a filename pointer at `0x10`.
+Two bytes follow at `0x14` and `0x15`. The initializer clears the first byte and sets the second byte to one.
+The header contains size and offset assertions. The byte names do not imply unproven roles.
+
+The table at `0x006F88C8` contains exactly eight entries:
+`0x005E29E0`, `0x005E4360`, `0x005E4370`, `0x005D8CC0`, `0x005D8CE0`, `0x005DECE0`, `0x005E2B30`, and `0x005DEAE0`.
+The appearance table starts at `0x006F88E8`, which establishes the 32-byte boundary.
+The source reuses the actual common description and query methods.
+The getter retains the original `TextureDescriptor` string from `0x00755148`.
+
+The filename method frees the old string before it counts and copies the new string.
+It retains the original null-input and alias hazards. It does not add a string limit or repair allocation failures.
+The cleanup frees the filename, decrements the image reference count, and calls the image destructor through its actual first slot.
+It then calls the common descriptor cleanup.
+
+The archive method retains version two, the older-version byte handling, and native `Archive` transfers.
+It uses the canonical `fileGetFailedLoadCallback`, `filePushDir`, and `filePopDir` declarations from `runtime/rts.h`.
+The callback receives zero. Return two attempts the load, return zero cancels, and other values repeat the callback.
+The source retains this unbounded original retry loop and its directory restoration paths.
+
+The loader retains all 704 original bytes of control flow.
+It checks the canonical renderer through slot `0x104` and retains both incoming stack arguments.
+It allocates an image record of exactly `0x42` bytes and writes only the original initialized fields.
+The record has an initial reference count of one and a table pointer to `0x006F85D8`.
+It is not the separate bitmap object with table `0x006F380C`.
+The source does not zero the uninitialized record fields or free the new record on every failure.
+
+The data-copy method retains the original filename allocation and two-byte copy.
+It allocates the destination image record, but it passes the source image to `0x005EA190`, as in the original instructions.
+The source does not correct this original behavior or add cleanup for partially copied data.
+The graph-copy method retains the original lookup, factory, copy-failure release, and graph registration calls.
+
+The original image table at `0x006F85D8` remains an incomplete external array. Its extent remains unresolved.
+The cache anchors at `0x00F6E468`, `0x00F6E46C`, and `0x00F6E474` also remain external declarations.
+These declarations do not define storage or imply a complete cache layout.
+The decoder and cache bodies at `0x005E9740`, `0x005E9A00`, `0x005EA190`, `0x005E9F60`, `0x005E45A0`, `0x005E45B0`, `0x005E4880`, and `0x005E4630` remain unresolved.
+Their selected instruction exports establish the register arguments and stack cleanup for the declarations.
+The source reuses the actual bounded string-copy function at `0x006C4B00`.
+
+The instruction comparison passed for all 627 instructions across the ten bodies.
+It permits only source symbols, branch labels, and MSVC assembly syntax changes.
+The successful read-only exports appear in `texture-chain.log`, `texture-deps.log`, and `texture-boundary.log`.
+Earlier constructor and loader exports appear in `geometry-discovery.log` and `geometry-identify.log`.
+The listings remain in `.local/graphics/main-selected`. The original table data remain in `geometry-data.txt` and `mesh-caller-data.txt`.
+
+`check_renderer_texture_descriptor_name()` calls only the actual independent name getter.
+The allocation, archive callback, image-load, cache, cleanup, and graph paths remain unchecked at runtime.
 No original executable or DLL ran. The scratch-buffer extent remains unresolved.
 
 ## Local evidence
