@@ -37,6 +37,11 @@ add_library(nr2003_recovered STATIC
     src/core/locale_classify.cpp
     src/core/locale_length.cpp
     src/core/locale_data.cpp
+    src/core/crt_lock_data.cpp
+    src/core/crt_lock_initialize.cpp
+    src/core/crt_lock_acquire.cpp
+    src/core/crt_lock_delete.cpp
+    src/core/crt_error.cpp
     src/core/task_sync.cpp
     src/core/task_data.cpp
     src/core/task_clock.cpp
@@ -66,6 +71,11 @@ add_library(nr2003_recovered STATIC
     src/graphics/renderer_vertices_archive.cpp
     src/graphics/renderer_vertices_copy.cpp
     src/graphics/renderer_vertices_tables.cpp
+    src/graphics/renderer_triangles_lifetime.cpp
+    src/graphics/renderer_triangles_access.cpp
+    src/graphics/renderer_triangles_archive.cpp
+    src/graphics/renderer_triangles_mesh.cpp
+    src/graphics/renderer_triangles_tables.cpp
     src/graphics/bmp_headers.cpp
     src/graphics/bmp_uncompressed.cpp
     src/graphics/bmp_rle.cpp
@@ -93,6 +103,9 @@ add_library(nr2003_recovered STATIC
     src/menus/wave_mmio.cpp
     src/menus/wave_input.cpp
     src/menus/wave_factory.cpp
+    src/menus/wave_voice.cpp
+    src/menus/wave_voice_scale.cpp
+    src/menus/wave_voice_allocator.cpp
     src/menus/bff_vertical.cpp
     src/menus/view_primitives.cpp
     src/menus/view_selection.cpp
@@ -151,6 +164,8 @@ add_library(nr2003_recovered STATIC
     src/physics/category_coefficients.cpp
     src/physics/pit_lane_profiles.cpp
     src/physics/pit_lane_query.cpp
+    src/physics/pit_lane_population.cpp
+    src/physics/pit_lane_table.cpp
     src/physics/model_select.cpp
     src/physics/profile_dependency_data.cpp
     src/physics/damage_update.cpp
@@ -186,6 +201,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/bounded_copy_check.cpp
     src/core/crt_string_check.cpp
     src/core/locale_data_check.cpp
+    src/core/crt_locks_check.cpp
     src/menus/menu_flag_check.cpp
     src/menus/resource_tree_check.cpp
     src/menus/bff_tree_check.cpp
@@ -194,11 +210,13 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/menus/bff_metrics_check.cpp
     src/menus/bff_vertical_check.cpp
     src/menus/wave_input_check.cpp
+    src/menus/wave_voice_check.cpp
     src/menus/view_primitives_check.cpp
     src/menus/view_selection_check.cpp
     src/menus/view_registry_check.cpp
     src/graphics/bmp_pixels_check.cpp
     src/graphics/renderer_vertices_check.cpp
+    src/graphics/renderer_triangles_check.cpp
     src/network/crc32_check.cpp
     src/network/socket_service_check.cpp
     src/network/icmp_text_check.cpp

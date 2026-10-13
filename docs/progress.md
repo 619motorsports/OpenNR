@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 555 original functions.
+The current build contains source bodies for 599 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,10 +11,10 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 147 | Vertex-list interfaces, coordinates, normalization, archive, copy, clone tables, and renderer surfaces | [Graphics](graphics.md) |
-| Physics | 51 | Active-model selection, pit-lane queries, coefficient loading, damage input, and snapshots | [Physics](physics.md) |
-| Menus | 113 | Wave factory and input, font drawing, view lifecycle, BFF input, and resource trees | [Menus](menus.md) |
-| Core logic | 138 | Locale lowering and classification, original strings, exit registration, scheduler, and game entry | [Core logic](core.md), [Application](application.md) |
+| Graphics | 167 | Triangle-strip and fan interfaces, vertex lists, archive, copy, clone tables, and renderer surfaces | [Graphics](graphics.md) |
+| Physics | 63 | Pit-lane map setup and queries, active-model selection, coefficient loading, damage input, and snapshots | [Physics](physics.md) |
+| Menus | 118 | Mono PCM voice construction, wave factory and input, font drawing, views, and resource trees | [Menus](menus.md) |
+| Core logic | 145 | Original CRT locks and fatal wrappers, locale, strings, exit registration, scheduler, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 106 | IPX adapter discovery, transfer chain, packet processing, protocol handlers, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
@@ -60,6 +60,11 @@ The pit-lane fixture checks the actual selector, record writer, active-model ite
 The adapter fixture checks address formatting and parser round trips without network discovery calls.
 The locale fixture checks the original 257-entry table, shared initial state, and complete length helper.
 The resource and network callers now use the canonical core locale state and original exit-registration body.
+The lock fixture checks all 48 initial pointers, actual static initialization, and recursive unlock behavior.
+The voice fixture checks actual scale handling and pool allocation without replacement dispatch tables.
+The five voice bodies match 329 instruction bytes and 17 checked relocation targets.
+The triangle fixture checks names, empty visitors, and repeated-index rejection without a replacement callback.
+All 547 triangle instructions have static comparison evidence.
 The focused executables contain no original game DLL imports.
 The runtime bindings passed a link-only check against local DLL exports.
 That executable did not run. See [Runtime bindings](runtime.md).
@@ -105,10 +110,10 @@ No original game executable ran.
 Recover the remaining profile, filesystem, allocator, and parser dependencies of the series and car loader.
 Recover wave voice constructors, compressed decoding, and the remaining font, view, and resource integration.
 Recover later writes and configuration for the model record arrays.
-Recover native profile parsing, pit-lane map population, and later coefficient writes.
+Recover native profile parsing, pit-lane distance refresh, and later coefficient writes.
 Recover native locale mapping, protocol session state, and IPv4 adapter discovery.
 Recover the renderer interfaces, contexts, textures, and geometry.
-Recover original exit-array heap and lock dependencies and remaining subsystem initialization.
+Recover original exit-array heap, error reporting, exit finalization, and remaining subsystem initialization.
 Recover and compile the runtime library and dedicated server from their static exports.
 
 The game loop, full menus, full physics, graphics integration, and network sessions remain incomplete.

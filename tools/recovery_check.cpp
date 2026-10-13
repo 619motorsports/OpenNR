@@ -7,6 +7,7 @@
 #include "core/crt_startup.h"
 #include "core/crt_strings.h"
 #include "core/crt_locale.h"
+#include "core/crt_locks.h"
 #include "menus/menu_flag.h"
 #include "menus/resource_manager.h"
 #include "menus/bff_tree.h"
@@ -15,10 +16,12 @@
 #include "menus/bff_metrics.h"
 #include "menus/bff_vertical.h"
 #include "menus/wave_input.h"
+#include "menus/wave_voice.h"
 #include "menus/view_manager.h"
 #include "menus/view_registry.h"
 #include "graphics/main_bitmap.h"
 #include "graphics/renderer_vertices.h"
+#include "graphics/renderer_triangles.h"
 #include "network/crc32.h"
 #include "network/socket_service.h"
 #include "network/icmp_text.h"
@@ -54,6 +57,7 @@ int main() {
     nr2003::core::check_bounded_copy();
     nr2003::core::check_crt_string_search();
     nr2003::core::check_crt_locale_data();
+    nr2003::core::check_crt_static_locks();
     nr2003::menus::check_set_byte_00489120();
     nr2003::menus::check_resource_tree();
     nr2003::menus::check_bff_tree();
@@ -62,11 +66,13 @@ int main() {
     nr2003::menus::check_bff_metrics();
     nr2003::menus::check_bff_vertical();
     nr2003::menus::check_wave_input_primitives();
+    nr2003::menus::check_wave_voice();
     nr2003::menus::check_view_primitives();
     nr2003::menus::check_view_selection();
     nr2003::menus::check_view_registry();
     nr2003::menus::check_main_bitmap_pixels();
     nr2003::menus::check_renderer_vertices_access();
+    nr2003::menus::check_renderer_triangle_branches();
     nr2003::network::check_crc32();
     nr2003::network::check_network_service_primitives();
     nr2003::network::check_icmp_text();

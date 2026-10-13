@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 115 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 135 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
