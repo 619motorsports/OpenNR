@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 23 complete functions from `rend_ogl.dll` and 159 complete functions from `NR2003.exe`.
+The graphics source contains 23 complete functions from `rend_ogl.dll` and 169 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -791,6 +791,79 @@ Both focused check executables passed. They contain no original game-DLL imports
 It supplies no replacement object table, native allocator, or callback.
 
 The archive, cleanup, factory, and graph-call paths remain unchecked at runtime.
+No original executable or DLL ran. The scratch-buffer extent remains unresolved.
+
+## Appearance descriptor interface
+
+This batch adds ten complete bodies. The graphics count is now 192.
+It recovers the original `AppearanceDescriptor` archive and graph interface.
+The source retains its material data and seven referenced texture or map objects.
+It does not assign appearance roles to the still-unproven shape pointer fields.
+
+| Source group | Complete bodies | Binary addresses |
+| --- | --- | --- |
+| `renderer_appearance_lifetime.cpp` | 4 | `0x005DED30`, `0x005DF040`, `0x005E43B0`, `0x005D8770` |
+| `renderer_appearance_access.cpp` | 1 | `0x005E43A0` |
+| `renderer_appearance_archive.cpp` | 1 | `0x005E2DF0` |
+| `renderer_appearance_graph.cpp` | 4 | `0x005DF260`, `0x005DF4A0`, `0x005DF530`, `0x005DF0B0` |
+
+The factory at `0x005D8770` allocates exactly `0x9D` bytes.
+The source retains this packed 157-byte layout and its original field offsets.
+The diagnostic strings supply the field labels in this table.
+
+| Offset | Original field data |
+| --- | --- |
+| `0x00` | Common 12-byte descriptor header. |
+| `0x0C` through `0x24` | Base texture, detail texture, light map, bump map, environment map, specular map, and morph texture pointers. |
+| `0x28`, `0x40`, `0x58` | Ambient, diffuse, and specular double triples. |
+| `0x70`, `0x78`, `0x80` | Shininess, reflectivity, and opacity doubles. |
+| `0x88` | Unknown 32-bit field. |
+| `0x8C` | Environment-map index word. |
+| `0x90`, `0x94`, `0x98` | Three float scales with the original `EMBM` labels. |
+| `0x9C` | Forced-bumpmap byte. |
+
+The constructor retains zero texture pointers, zero color triples, zero shininess, and zero reflectivity.
+It sets opacity to double one, each scale to float one, and the index to `0xFFFFFFFF`.
+It clears the unknown word and final byte.
+It retains the original register use across the common initializer.
+The header contains assertions for the size and observed offsets.
+
+The table at `0x006F88E8` contains exactly six entries:
+`0x005E2DF0`, `0x005E43A0`, `0x005E43B0`, `0x005DF260`, `0x005DF4A0`, and `0x005DF530`.
+The next table starts at `0x006F8900` and belongs to the recovered shape descriptor.
+The new definition uses the actual recovered methods and retains the 24-byte table size.
+
+The archive method retains version two and the original older-version handling for the morph texture.
+It transfers the seven object pointers and original material fields through native `Archive` methods.
+It sets the environment index to `0xFFFFFFFF` after those transfers.
+If the pointer at `0x00F6E3E0` is non-null, the method calls that original callback.
+The source defines only the actual zero-filled pointer storage. It supplies no callback replacement.
+
+The description method retains all nineteen original strings and the original stack argument widths.
+The environment-index string at `0x00754C8C` uses `%f`, but the code passes one 32-bit word.
+The source preserves this original format mismatch.
+It also preserves the three x87 float-to-double scale conversions.
+The diagnostic formatter at `0x006C75A5` remains an unresolved original source dependency.
+
+The query and copy methods retain their seven-object traversal, reference lookup, failure branches, and registration calls.
+The data-copy method retains its raw double-word copies and texture-object copies through slot `0x14`.
+It does not copy the unknown word at `0x88`, as in the original body.
+The cleanup releases all seven referenced objects and clears their pointers before the common cleanup.
+The deleting destructor retains its original low-bit flag test and memory free call.
+
+The instruction comparison passed for all 744 original instructions without omissions.
+A separate string comparison passed for all nineteen original strings.
+The successful read-only exports appear in `appearance-chain.log`, `appearance-copy.log`, and `appearance-data.log`.
+The listings remain in `.local/graphics/main-selected`.
+`appearance-data.txt` records the strings, zero callback value, and callback reader and writer references.
+`mesh-caller-data.txt` records the original table and constructor references.
+
+The shared MSVC Win32 build and both focused check executables passed.
+Their imports contain only Windows and development DLLs.
+`check_renderer_appearance_name()` calls the actual independent name getter.
+The source supplies no substitute native allocator, virtual method, or callback fixture.
+
+The native archive, allocation, cleanup, callback, diagnostic, and graph paths remain unchecked at runtime.
 No original executable or DLL ran. The scratch-buffer extent remains unresolved.
 
 ## Local evidence
