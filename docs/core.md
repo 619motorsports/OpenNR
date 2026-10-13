@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers fifty-seven function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers eighty-four function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -9,6 +9,7 @@ Five more functions change the selected series, search its directory, change the
 
 Twelve more bodies load series, initialize profiles, release cars, reset car metadata, or set the category.
 The latest batch adds the game entry body, eight category methods, and twenty profile methods.
+The scheduler batch adds twenty-seven bodies for task startup, shared state, signals, and cleanup.
 
 The series access methods and class query share `series_state`, which represents the original global state.
 The class query also retains its explicit-state form for local checks.
@@ -705,3 +706,198 @@ It copies the compiler's method pointer representation to a table entry.
 Its size assertion requires the one-word representation of these nonvirtual methods on the 32-bit target.
 This helper has no claimed original function address.
 Every table entry refers to its actual recovered body or original imported method.
+
+## Task scheduler entry chain
+
+The source now contains `taskBegin` at `0x005F8000`, `taskStart` at `0x005F8560`, and `taskEnd` at `0x005F84F0`.
+The recovered game entry calls these bodies directly.
+The source preserves the original operating system calls and task callback addresses.
+It does not replace the scheduler with a new event loop.
+The timer worker and several service dependencies remain unresolved.
+
+| Source file | Recovered bodies |
+| --- | --- |
+| `src/core/task_scheduler.cpp` | Begin, start, end, and foreground thread entry. |
+| `src/core/task_bootstrap.cpp` | Timer startup and timer shutdown. |
+| `src/core/task_state.cpp` | Fifteen shared-state, callback, rate, and status methods. |
+| `src/core/task_sync.cpp` | Three signal methods, two thread control methods, and thread cleanup. |
+
+The original entry addresses and source methods are:
+
+| Address | Source method |
+| --- | --- |
+| `0x005F8000` | `task_begin_005f8000` |
+| `0x005F84F0` | `task_end_005f84f0` |
+| `0x005F8560` | `task_start_005f8560` |
+| `0x005F8800` | `foreground_thread_005f8800` |
+| `0x005F8080` | `begin_task_timer_005f8080` |
+| `0x005F8530` | `end_task_timer_005f8530` |
+| `0x005F7FB0` | `task_cpu_rate_005f7fb0` |
+| `0x005F9340` | `cpu_rate_value_005f9340` |
+| `0x005F7B30` | `set_task_rate_adjust_005f7b30` |
+| `0x005F84C0` | `set_task_timer_rate_005f84c0` |
+| `0x005F8850` | `in_foreground_005f8850` |
+| `0x005F8870` | `in_background_005f8870` |
+| `0x005F8890` | `in_server_005f8890` |
+| `0x005F88B0` | `in_interrupt_005f88b0` |
+| `0x005F7C90` | `background_running_005f7c90` |
+| `0x005F7CA0` | `server_running_005f7ca0` |
+| `0x005F7A80` | `register_task_communication_005f7a80` |
+| `0x005F7C10` | `register_interrupt_005f7c10` |
+| `0x005F7C70` | `default_task_communication_005f7c70` |
+| `0x005F79A0` | `request_foreground_action_005f79a0` |
+| `0x005F7FC0` | `timer_callback_005f7fc0` |
+| `0x005F8F30` | `initialize_task_signal_005f8f30` |
+| `0x005F8F3E` | `acquire_task_signal_005f8f3e` |
+| `0x005F8F51` | `release_task_signal_005f8f51` |
+| `0x005F8F70` | `resume_task_thread_005f8f70` |
+| `0x005F8F90` | `suspend_task_thread_005f8f90` |
+| `0x005F9100` | `TaskThread::close_005f9100` |
+
+Each file offset equals its entry address minus the executable image base `0x00400000`.
+Ghidra and LLVM instruction listings supply the evidence.
+The selected scheduler evidence remains in `.local/core/scheduler-evidence`.
+The original executable hash remains the hash in the binary evidence section.
+
+## Scheduler state and original data
+
+`TaskScheduler` represents the memory span from `0x00F72154` through `0x00F7234F`.
+`TaskSignals` represents the separate span from `0x007559B8` through `0x00755A17`.
+The source keeps three callback pointers at `0x007559A8` in a separate array.
+It reuses the networking module's rate globals at `0x007559B4` and `0x00755A18`.
+It does not create a second copy of these shared values.
+
+| Original address | Recovered state |
+| --- | --- |
+| `0x00F72158` | Saved foreground action request function |
+| `0x00F7215C` | Foreground thread identifier |
+| `0x00F72160` | Timer callback |
+| `0x00F72164` | Foreground thread handle |
+| `0x00F72168` | Timer thread handle |
+| `0x00F7216C` | Timer thread identifier |
+| `0x00F72198` | Server thread object |
+| `0x00F72224` | Timer worker running byte |
+| `0x00F72228` | Saved server status callback |
+| `0x00F7222C` | Foreground worker running byte |
+| `0x00F72230` | Duplicated main thread handle |
+| `0x00F72264` | Saved background status callback |
+| `0x00F72268` | Saved foreground status callback |
+| `0x00F7226C` | Interrupt thread identifier |
+| `0x00F72270` | Background thread object |
+| `0x00F722FC` | Pending interrupt counter |
+| `0x00F72300` | Timer enabled byte |
+| `0x00F72304` | Shifted callback duration |
+| `0x00F72308` | Begin counter |
+| `0x00F7230C` | Tasks enabled byte |
+| `0x00F72310` | Conversion factor for cycles to milliseconds |
+| `0x00F72318` | Timer rate |
+| `0x00F72344` | Scheduler active byte |
+| `0x00F72758` | Calibrated CPU rate |
+
+The source preserves four-byte packing and the original byte-sized flags.
+Each background and server thread object has `0x8C` bytes.
+Its four critical sections start at offsets `0x08`, `0x20`, `0x38`, and `0x60`.
+Its lock counts start at offsets `0x50`, `0x54`, and `0x58`.
+Its initialized, running, and closed bytes start at offsets `0x80`, `0x81`, and `0x82`.
+Layout assertions check these sizes and offsets.
+
+The original signal words at `0x007559CC`, `0x007559D0`, and `0x00755A00` initially contain `-1`.
+The original rate adjustment at `0x007559B8` initially contains the float value 1.
+The margin at `0x007559A0` initially contains the float value `0.1f`.
+The communication table starts at `0x007559E8` with the real function pointer `0x005F7C70` and four zero pointers.
+Function `0x005F7C70` returns zero in the original executable.
+The source preserves this original default method rather than adding a mock callback.
+
+## Task startup and cleanup behavior
+
+Begin stores the current thread identifier and replaces four original runtime callbacks.
+It saves the earlier callbacks in the original shared state.
+It increases the begin counter, sets rate adjustment to 1, and clears the tasks enabled byte.
+It then starts the timer bootstrap with callback `0x005F7FC0` and rate 36.
+End clears the tasks enabled byte, requests timer shutdown, waits for the timer running byte, and restores the four saved callbacks.
+
+Timer startup calls the original multimedia period setup and CPU calibration methods.
+Unless the command line contains `-kh0` or `-KH0`, it requests a high process priority.
+It locates the operating system's priority boost method and calls it with true.
+It defaults a rate less than 1 to 100.
+It creates the timer worker in the suspended state with entry address `0x005F8230`.
+It sets thread priority 2 and selects the first processor bit in the current affinity mask.
+
+The bootstrap retries the original resume method at most ten times.
+After ten false results, it formats the original error, sends it to the debugger, and calls `PapyExitProcess` with 1 and true.
+It preserves the absence of additional checks for thread creation and priority errors.
+The source does not substitute an arbitrary CPU frequency or a new multimedia timer.
+The calibration and timer worker remain real unresolved dependencies.
+
+Task start stores its three callbacks and resets the original counters and signals.
+It registers the original default communication functions and a zero interrupt callback.
+It starts the original background and server setup path before the foreground thread.
+It updates the timer rate only if the rate is nonzero or the final Boolean argument is false.
+It creates the foreground thread suspended, sets its priority to `-1`, and raises the current thread's priority to 1.
+It duplicates the current thread handle into the original shared state.
+
+After the resume retry, the calling thread repeatedly suspends itself through the original suspend method.
+While either background or server work remains active, it consumes pending interrupts and calls the stored timer callback.
+It records the callback duration from two full 64-bit timestamp values, then shifts the difference by eight bits.
+The timestamp binding now preserves both `EDX` and `EAX`.
+The game entry still uses only the low 32 bits for its random seed.
+
+| Instruction | Evidence |
+| --- | --- |
+| `0x005F863C` | Supplies the foreground worker entry address. |
+| `0x005F8652` | Stores the foreground thread handle. |
+| `0x005F868F` | Duplicates the current thread handle. |
+| `0x005F86BA` | Resumes the foreground worker. |
+| `0x005F8707` | Suspends the calling thread. |
+| `0x005F8724` | Atomically decrements the pending counter. |
+| `0x005F872B` | Checks the sign of that decrement result. |
+| `0x005F8736` | Atomically restores one counter unit after a negative result. |
+| `0x005F8753` | Calls the stored timer callback. |
+| `0x005F8762` | Shifts the complete 64-bit elapsed value by eight bits. |
+| `0x005F87AD` | Waits five milliseconds for foreground shutdown. |
+| `0x005F87CC` | Closes the duplicated current thread handle. |
+| `0x005F87D7` | Cleans the background thread object. |
+| `0x005F87E1` | Cleans the server thread object. |
+
+The counter instructions are `LOCK DEC` and a conditional `LOCK INC`.
+Ghidra initially represents the increment as an assignment of an earlier counter value.
+The source uses the two atomic operations from the instruction listing.
+It does not overwrite a newer counter value with a saved value.
+
+The foreground worker calls the first task callback without a new null check.
+It clears the foreground begin word and services foreground requests while background or server work remains active.
+It waits one millisecond between service calls.
+After both running states clear, it clears the foreground running byte and restores the foreground identifier to the interrupt thread identifier.
+Its `ret 0x04` instruction supplies the evidence for the Windows thread entry convention.
+
+Thread cleanup runs only if the initialized byte is nonzero and the closed byte is zero.
+It clears running and sets closed before it releases the three counted critical sections.
+It then deletes the fourth, third, second, and first critical sections in that order.
+It preserves the initialized byte.
+It does not add a thread join or a handle close that the original method does not contain.
+
+Rate adjustment clamps the margin once to `0.05f` through `0.5f`.
+It then clamps the adjustment around 1 by that margin, with the original comparison order.
+The timer conversion method uses 1000 divided by the signed calibrated CPU frequency.
+It does not add a fallback when that frequency is zero.
+The original startup order requires calibration before this method.
+
+## Scheduler checks and remaining work
+
+The isolated signal check passes for the initial `-1` value, successful acquisition, failed acquisition, release, and signed counter wrap.
+The check also uses real Windows critical sections to check repeated lock release and cleanup flags.
+It covers the uninitialized and already-closed branches.
+The check executable imports only `KERNEL32.dll`.
+It does not import or execute an original game library.
+
+The 32-bit source compile and the existing combined checks also pass.
+No scheduler thread or original task loop ran.
+The native callback replacement and exit imports have a separate link-only check.
+This check proves symbol resolution without original runtime execution.
+
+The remaining timer worker at `0x005F8230` uses the original floating-point timing and clock adjustment rules.
+Its selected local decompiler output contains 627 instruction bytes.
+The source retains a genuine unresolved declaration for this worker.
+Other remaining dependencies include CPU calibration, time period setup, foreground request service, background sleep, and background/server startup.
+The timer callback still calls the original service entry at `0x005F7710`.
+The complete scheduler and game runtime remain unverified.

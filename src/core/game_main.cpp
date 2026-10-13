@@ -26,7 +26,7 @@ std::uint32_t __cdecl game_main_0043e5a0(std::int32_t count, char** arguments) {
     task_begin_005f8000();
     std::int32_t seed;
     do {
-        seed = rdtsc_005cfcfc();
+        seed = static_cast<std::int32_t>(rdtsc_005cfcfc());
     } while (seed == 0);
     seed_random_005f5650(seed, 0);
     bool freeze = false;
