@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 728 original functions.
+The current build contains source bodies for 753 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 202 | Texture, appearance, shape, and child descriptors, triangle interfaces, vertex lists, archive, and renderer surfaces | [Graphics](graphics.md) |
-| Physics | 77 | Track-segment initialization, floating-point state, surface calculation, pit-lane refresh, models, coefficients, and damage | [Physics](physics.md) |
+| Graphics | 212 | Texture-cache keys, lookup, insertion, image cleanup, descriptors, triangle interfaces, vertex lists, archive, and renderer surfaces | [Graphics](graphics.md) |
+| Physics | 84 | Track polynomial and boundary fields, material mapping, segment initialization, floating-point state, models, coefficients, and damage | [Physics](physics.md) |
 | Menus | 148 | Compressed-wave callbacks and decoding, mono PCM processing, voice pool, font drawing, and resource trees | [Menus](menus.md) |
-| Core logic | 172 | Small-heap regions, signed division, heap dispatch, stream cleanup, exit finalization, CRT locks, locale, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 129 | Session-context lifecycle, thread exceptions, IPv4 and IPX discovery, transfers, packets, and socket service | [Networking](networking.md) |
+| Core logic | 175 | Small-block allocation, both ownership queries, bounded comparison, signed division, heap dispatch, streams, exit finalization, locale, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 134 | Protected-context initialization, primary acquisition, session lifecycle, thread exceptions, discovery, transfers, packets, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -99,6 +99,19 @@ The track fixture checks all four rounding modes and restores the floating-point
 Full track allocation, initialization, and teardown retain static evidence, not runtime-equivalence claims.
 The session fixture checks exact release and close-flag writes in the actual last context row, then restores that row.
 Native queue initialization, transfer reset, acquisition, and socket workers remain unexecuted.
+The allocator fixture covers 2,041 real small-block allocations across multiple regions, all supported request sizes, payloads, tags, alignment, and allocation counts.
+The allocator matches 777 original bytes except nine checked relocations to actual recovered calls and shared state.
+The old-heap fixture checks the original circular header, all 1,024 page records, cursor, and rejected-address outputs.
+The old ownership query matches 87 bytes except one checked header relocation.
+Its initial header and cursor match all 8,228 bytes except five checked relocated pointers.
+The bounded comparator matches all 56 bytes and covers every unsigned byte pair, null zero-bound inputs, terminators, and bounded nonterminated arrays.
+The cache fixture calls the actual key construction, key copy, comparison, end, and lookup bodies.
+It retains original same-pointer behavior and full-width nonterminated names, without a replacement allocator or cache implementation.
+All 358 instructions across the ten cache and image bodies have full-span static comparison evidence.
+The material fixture covers all twenty-four original mapping entries, out-of-domain inputs, and floating-point stack and control preservation.
+The six polynomial and boundary builders retain all original x87 instruction bytes, including nine self-add encodings.
+The protected-pool fixture checks actual zero-initialized metadata and the exact backing extent, without replacement cells.
+Protected-cell allocation, relocation, timestamp refill, and original native lock paths remain unexecuted.
 The focused executables contain no original game DLL imports.
 The runtime bindings passed a link-only check against local DLL exports.
 That executable did not run. See [Runtime bindings](runtime.md).
@@ -147,7 +160,7 @@ Recover later writes and configuration for the model record arrays.
 Recover native profile parsing, remaining track-segment dependencies, and later coefficient writes.
 Recover native locale mapping, protocol session state, and remaining thread and signal initialization.
 Recover the renderer interfaces, contexts, textures, and geometry.
-Recover both small-block heap providers, heap selection and startup, exit-array resizing, stream writes and commits, and remaining subsystem initialization.
+Recover the remaining small-block allocation and coalescing providers, heap startup, exit-array resizing, stream writes and commits, and remaining subsystem initialization.
 Recover and compile the runtime library and dedicated server from their static exports.
 
 The game loop, full menus, full physics, graphics integration, and network sessions remain incomplete.

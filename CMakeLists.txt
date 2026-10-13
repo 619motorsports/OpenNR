@@ -32,6 +32,7 @@ add_library(nr2003_recovered STATIC
     src/core/bounded_copy.cpp
     src/core/exit_registration.cpp
     src/core/string_compare.cpp
+    src/core/string_compare_n.cpp
     src/core/string_search.cpp
     src/core/locale_lower.cpp
     src/core/locale_classify.cpp
@@ -64,6 +65,9 @@ add_library(nr2003_recovered STATIC
     src/core/crt_small_heap_find.cpp
     src/core/crt_small_heap_region.cpp
     src/core/crt_small_heap_group.cpp
+    src/core/crt_small_heap_allocate.cpp
+    src/core/crt_old_small_heap_data.cpp
+    src/core/crt_old_small_heap_find.cpp
     src/core/crt_signed_divide.cpp
     src/core/task_sync.cpp
     src/core/task_data.cpp
@@ -115,6 +119,11 @@ add_library(nr2003_recovered STATIC
     src/graphics/renderer_texture_archive.cpp
     src/graphics/renderer_texture_copy.cpp
     src/graphics/renderer_texture_load.cpp
+    src/graphics/renderer_texture_cache_lookup.cpp
+    src/graphics/renderer_texture_cache_insert.cpp
+    src/graphics/renderer_texture_cache_key.cpp
+    src/graphics/renderer_texture_cache_allocator.cpp
+    src/graphics/renderer_texture_cache_image.cpp
     src/graphics/bmp_headers.cpp
     src/graphics/bmp_uncompressed.cpp
     src/graphics/bmp_rle.cpp
@@ -218,6 +227,11 @@ add_library(nr2003_recovered STATIC
     src/network/session_context_acquire.cpp
     src/network/session_context_close.cpp
     src/network/session_context_transfers.cpp
+    src/network/context_protected_data.cpp
+    src/network/context_protected_initialize.cpp
+    src/network/context_protected_key.cpp
+    src/network/context_protected_lock.cpp
+    src/network/session_context_primary.cpp
     src/network/address_parsers.cpp
     src/network/address_enumeration.cpp
     src/runtime/rts_bindings.cpp
@@ -246,6 +260,10 @@ add_library(nr2003_recovered STATIC
     src/physics/track_segment_free.cpp
     src/physics/track_fpu.cpp
     src/physics/track_initialization_data.cpp
+    src/physics/track_polynomial_fields.cpp
+    src/physics/track_boundary_fields.cpp
+    src/physics/track_material.cpp
+    src/physics/track_field_data.cpp
     src/physics/model_select.cpp
     src/physics/profile_dependency_data.cpp
     src/physics/damage_update.cpp
@@ -287,6 +305,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_stream_data_check.cpp
     src/core/crt_heap_check.cpp
     src/core/crt_small_heap_check.cpp
+    src/core/crt_old_small_heap_check.cpp
     src/core/crt_signed_divide_check.cpp
     src/menus/menu_flag_check.cpp
     src/menus/resource_tree_check.cpp
@@ -310,6 +329,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/graphics/renderer_shape_check.cpp
     src/graphics/renderer_appearance_check.cpp
     src/graphics/renderer_texture_check.cpp
+    src/graphics/renderer_texture_cache_check.cpp
     src/network/crc32_check.cpp
     src/network/socket_service_check.cpp
     src/network/icmp_text_check.cpp
@@ -323,6 +343,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/crt_thread_check.cpp
     src/network/crt_exception_action_check.cpp
     src/network/session_context_check.cpp
+    src/network/context_protected_data_check.cpp
     src/physics/mechanical_drag_check.cpp
     src/physics/coefficient_table_check.cpp
     src/physics/profile_dependency_check.cpp
@@ -330,6 +351,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/physics/track_frame_check.cpp
     src/physics/track_coordinates_check.cpp
     src/physics/track_fpu_check.cpp
+    src/physics/track_material_check.cpp
     src/physics/damage_classification_check.cpp
     src/physics/damage_condition_input_check.cpp
     src/physics/model_iteration_check.cpp
