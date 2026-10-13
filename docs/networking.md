@@ -143,7 +143,7 @@ This function appends the checksum before it selects the socket operation.
 For state 1 and phase 1, it calls `sendto` with a 16-byte destination address.
 For other states and phases, it calls `send`.
 For a nonzero mode, the `sendto` branch selects a socket from the original socket table.
-The source retains this table as the unresolved symbol `sockets_00f48b60`.
+The source retains this table as the shared symbol `sockets_00f48b60`.
 
 The send function accepts only a result equal to the complete packet length.
 A short send reports an error and returns false.
@@ -171,7 +171,8 @@ For a nonzero mode, state 2, and phase 0, it compares the packet with `I am a Pa
 The original comparison uses 25 bytes, including the final null byte.
 An equal comparison returns false, and a different comparison sets phase 1.
 The original comparison function at `0x006D8090` uses case conversion and locale state.
-The source retains this function as an unresolved dependency.
+The source recovers both branches of this comparison function.
+Its locale conversion and lock helpers remain unresolved dependencies.
 
 The source recovers the state setter at `0x005C6B70` and both phase accessors at `0x005C6B90` and `0x005C6BA0`.
 The state setter resets the phase to zero.
@@ -209,7 +210,7 @@ The source uses the C runtime to format the numeric error in the original 32-byt
 Both error flags have an initial value of one in the executable.
 The source retains their mutable state.
 The source also recovers the report function, error setter, socket service, socket table, and log flags.
-The ICMP report, socket port getter, and text comparison remain unresolved.
+The locale conversion and lock helpers remain unresolved.
 These dependencies prevent a complete network executable link.
 No replacement callback or simulated protocol supplies these dependencies.
 
@@ -350,3 +351,108 @@ The context initialization chain remains incomplete.
 | `0x005C30B4` | Restarts the iterator and retains its first active record. |
 | `0x005C313B` | Adds `0x86` to the context pointer for the queue object. |
 | `0x005C3141` | Calls the native `messageQueue::write` import. |
+
+## ICMP reports and socket port
+
+The source recovers the ICMP report at `0x005C5F70` and its six text helper functions.
+The report respects the original socket mode and communication log flag.
+It converts the sender address to host byte order and reports the packet type and code.
+For type 3, it also reports the original protocol, length, source address, destination address, and ports.
+The source preserves the original field offsets and fixed 256-byte message buffer.
+The original function has no packet length argument or field bounds check.
+
+The type helper at `0x005CF740` selects labels for the original 15 ICMP types.
+For an unknown type or code, the helpers format the low byte as a decimal number.
+The destination-unreachable helper at `0x005CFA90` selects 16 original code labels.
+The redirect helper at `0x005CFB60` selects four original code labels.
+The time helper at `0x005CFBC0` and parameter helper at `0x005CFC00` each select two original labels.
+The protocol helper at `0x005CFC40` selects `ICMP`, `IGMP`, `TCP`, or `UDP`.
+
+The source preserves the original mutable text buffers.
+The seven buffers at `0x00F5C94C` through `0x00F5C97C` each have eight bytes.
+The 11 numeric code buffers start at `0x00FAE580` and also have eight bytes each.
+Calls for the same numeric buffer replace the earlier text in that buffer.
+Calls for different ICMP types retain separate numeric code buffers.
+The source does not make these buffers safe for concurrent calls.
+
+The source recovers the socket port initializer at `0x005C7CC0` and getter at `0x005C7FF0`.
+For a ready port, the initializer returns success without a service lookup.
+For a disabled port, it returns failure.
+For other states, it calls the native `getservbyname` with `papy_mpy_ip` and `udp`.
+For no service entry, it selects port `0x7FFE`.
+For a service entry, it converts the service port to host byte order.
+Then it sets the ready flag.
+
+The port getter returns the port only when the network started flag and port ready flag are both nonzero.
+Otherwise it returns zero.
+The network started flag at `0x00F542CC`, ready flag at `0x00F542DC`, and port at `0x00F542DE` start with zero values.
+The disabled flag at `0x00F542E2` also starts with zero.
+The network startup chain still needs recovery before the getter can supply a complete game initialization path.
+
+| Instruction address | Evidence |
+| --- | --- |
+| `0x005C5FA5` | Converts the sender address at packet offset `0x0C` with `ntohl`. |
+| `0x005C5FC2` | Calls the ICMP type and code helper. |
+| `0x005C5FF4` | Formats the first report with the original text at `0x0075373C`. |
+| `0x005C600A` | Selects the second report only for packet type 3. |
+| `0x005C6033` | Converts the destination port at packet offset `0x32`. |
+| `0x005C6060` | Converts the source port at packet offset `0x30`. |
+| `0x005C6095` | Subtracts `0x14` from the length at packet offset `0x1E`. |
+| `0x005C60AD` | Formats the second report with the original text at `0x0075375C`. |
+| `0x005CF744` | Masks the type argument to its low byte. |
+| `0x005CF761` | Masks a numeric code to its low byte. |
+| `0x005CFA99` | Selects destination-unreachable code labels zero through 15. |
+| `0x005CFB69` | Selects redirect code labels zero through three. |
+| `0x005CFBC4` | Masks the time code to its low byte before the label selection. |
+| `0x005CFC04` | Masks the parameter code to its low byte before the label selection. |
+| `0x005CFC44` | Masks the protocol value to its low byte before the label selection. |
+| `0x005C7CE2` | Calls the native service lookup. |
+| `0x005C7CF0` | Stores the default port `0x7FFE` after a failed lookup. |
+| `0x005C7D04` | Converts a service port with `ntohs`. |
+| `0x005C8002` | Returns the ready port in `AX` after both flag checks. |
+
+The local instruction evidence is `.local/network/icmp`.
+The assertion check covers the label categories, unknown values, low byte arguments, and shared buffer replacement.
+It also covers the port getter and initializer branches that do not call the service lookup.
+The check restores the text buffers and port state after its checks.
+It does not call the ICMP report, service lookup, or a live socket operation.
+
+## Packet text comparison
+
+The source recovers the complete case-insensitive comparison at `0x006D8090`.
+For zero length, it returns zero without access to either byte pointer.
+For the default locale, it converts only ASCII uppercase letters to lowercase.
+It compares bytes as unsigned values and returns exactly -1, zero, or 1.
+It stops at the requested length, unequal bytes, or a null byte.
+If either byte is null, it compares the original bytes before case conversion.
+
+For a nonzero locale at `0x00F9F3A8`, the function uses the original locale conversion helper at `0x006C62C3`.
+It converts the right byte before the left byte.
+It preserves the original locale reader and writer counters at `0x00FAEC90` and `0x00FAEC8C`.
+It increases the reader counter with an atomic operation.
+For a positive writer counter, it decreases the reader counter and obtains locale lock 19.
+After the comparison, it releases this lock or decreases the reader counter.
+The source uses native Windows atomic operations for the original locked increment and decrement instructions.
+
+The locale conversion helper and lock functions at `0x006D0236` and `0x006D0297` remain unresolved.
+The source does not replace this branch with the current C runtime string comparison.
+The new comparison body receives a 32-bit compilation check.
+It has no runtime check because its true locale dependencies still prevent a complete link.
+
+| Instruction address | Evidence |
+| --- | --- |
+| `0x006D809B` | Returns zero for a zero length. |
+| `0x006D80AD` | Reads the locale selector at `0x00F9F3A8`. |
+| `0x006D80BE` | Detects a null left byte before case conversion. |
+| `0x006D80D2` | Adds `0x20` to an ASCII uppercase left byte. |
+| `0x006D80DC` | Adds `0x20` to an ASCII uppercase right byte. |
+| `0x006D8101` | Atomically increases the locale reader count. |
+| `0x006D8108` | Compares the signed locale writer count with zero. |
+| `0x006D8120` | Obtains locale lock 19 after a positive writer count. |
+| `0x006D8145` | Converts the right byte through the original locale helper. |
+| `0x006D814F` | Converts the left byte through the original locale helper. |
+| `0x006D8173` | Atomically decreases the reader count for the unlocked branch. |
+| `0x006D8180` | Releases locale lock 19 for the locked branch. |
+
+The local instruction evidence is `.local/network/text`.
+The locale selector and both counters start with zero values.
