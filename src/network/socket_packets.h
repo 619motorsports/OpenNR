@@ -11,11 +11,29 @@ struct SocketObject;
 using SocketStateGetter = std::int32_t (__cdecl*)(SocketObject*);
 using SocketReceiver = bool (__cdecl*)(std::uint8_t*, std::uint32_t*, SocketObject*, int);
 using SocketTick = void (__cdecl*)(SocketObject*);
+using SocketPredicate = bool (__cdecl*)(SocketObject*);
+using SocketBuffer = std::uint8_t* (__cdecl*)(SocketObject*);
+using SocketAddressWriter = void (__cdecl*)(SocketObject*, std::uint8_t*);
+using SocketSender = bool (__cdecl*)(SocketObject*, std::uint32_t);
+using SocketPollReceiver = bool (__cdecl*)(SocketObject*, std::uint32_t*);
 
 struct SocketDispatch {
-    void* unknown[3];
+    void* unknown[2];
+    SocketPredicate progress;
     SocketStateGetter state;
-    void* unknown_0010[14];
+    void* unknown_0010[2];
+    SocketStateGetter send_interval;
+    SocketStateGetter receive_interval;
+    SocketAddressWriter write_address;
+    void* unknown_0024;
+    SocketBuffer send_buffer;
+    SocketBuffer receive_buffer;
+    SocketTick begin;
+    SocketTick close;
+    SocketTick force_close;
+    SocketPredicate ready;
+    SocketSender send;
+    SocketPollReceiver receive;
     SocketTick first_tick;
     SocketTick second_tick;
 };
@@ -49,6 +67,12 @@ struct SocketObject {
 
 static_assert(offsetof(SocketObject, data) == 8, "Socket data pointer offset");
 static_assert(offsetof(SocketDispatch, state) == 0xC, "State dispatch offset");
+static_assert(offsetof(SocketDispatch, send_interval) == 0x18);
+static_assert(offsetof(SocketDispatch, write_address) == 0x20);
+static_assert(offsetof(SocketDispatch, send_buffer) == 0x28);
+static_assert(offsetof(SocketDispatch, begin) == 0x30);
+static_assert(offsetof(SocketDispatch, force_close) == 0x38);
+static_assert(offsetof(SocketDispatch, receive) == 0x44);
 static_assert(offsetof(SocketDispatch, first_tick) == 0x48, "First communication tick offset");
 static_assert(offsetof(SocketDispatch, second_tick) == 0x4C, "Second communication tick offset");
 static_assert(offsetof(SocketData, phase) == 4, "Socket phase offset");

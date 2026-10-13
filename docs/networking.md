@@ -649,3 +649,62 @@ They restore all changed globals afterward.
 They do not execute socket actions, state handlers, RAS functions, or adapter discovery.
 All new source bodies receive a Win32 compilation check.
 The integrated pure checks still need their final run.
+
+## Context protocol handlers
+
+This batch adds 17 complete bodies. The networking total is 81 bodies.
+The source uses the existing 44 context records and the original socket dispatch table.
+It does not create socket objects for runtime use or replace the protocol state.
+
+| Address | Recovered body |
+| --- | --- |
+| `0x005CD6B0` | First action for state one. |
+| `0x005CD910` | Second action for state one. |
+| `0x005CDAC0` | First action for state two. |
+| `0x005CDBE0` | Second action for state two. |
+| `0x005CE210` | First action for state three. |
+| `0x005CE3B0` | Second action for state three. |
+| `0x005CE400` | Action for state four. |
+| `0x005C2D20` | Read the socket mode through the context association. |
+| `0x005F7CC0` | Read the original shared server count. |
+| `0x005C34A0` | Store the context phase. |
+| `0x005C3160` | Store the context error. |
+| `0x005C3670` | Store the packet count bits. |
+| `0x005C4090` | Original three-byte false result for the send fault predicate. |
+| `0x005C40A0` | Original three-byte false result for the receive fault predicate. |
+| `0x005C30F0` | Format and append a context report. |
+| `0x005CE4D0` | Reset the original rate counters. |
+| `0x005CE510` | Compare socket intervals and check the original rate counters. |
+
+The selected evidence is `.local/network/protocol`. Each selected body has instruction and decompiler output.
+Read-only LLVM disassembly confirms the server count getter at `0x005F7CC0`.
+The getter reads the existing counter at `0x007559C0`.
+The socket actions use the original `__cdecl` calls and table offsets from `0x08` through `0x44`.
+The source retains cached socket pointers and reloads the association where the instructions reload it.
+
+State one preserves the version string copy, count adjustment, timeout errors, and send countdown.
+State two preserves packet construction, ring buffer changes, rate checks, and protected-value calls.
+State three preserves the close packet, receive drain, close phase, and timeout reports.
+State four preserves forced closure and the final context state change.
+The signed countdown branch at `0x005CE560` uses `JG` after a wrapping decrement.
+Both false predicates contain only `XOR AL,AL` and `RET`. They are original bodies, not substitute checks.
+
+The receive handler retains the original protected record at context offset `0x5A` and lock at offset `0x66`.
+The protected helper declarations retain their actual stack arguments and the original object register.
+The handler preserves timestamp calls, key relocation, and the DWORD integrity comparison at `0x005CDD0B`.
+Its x87 fragments preserve extended-precision multiplication, unordered comparison rejection, and the rate accumulator update.
+The float constants retain the original bits at `0x006EA454` and `0x006EA67C`.
+The globals at `0x00F72118` and `0x00F7212C` occupy virtual-only zero data in the original image.
+The source defines those original DWORDs once. It does not initialize replacement protected objects.
+
+The pure assertion check covers the mode getter, phase store, error store, packet count masks, and signed decrement boundaries.
+It checks all 256 low-byte values for packet counts from one through 256.
+It also checks both original false predicates and restores the shared server count after its getter check.
+The check does not call any socket action, state handler, protected helper, or native DLL function.
+All eight new source files pass the MSVC Win32 compilation check.
+The parent agent reports that the integrated build and both focused assertion checks pass.
+The check executables have no imports from the original DLLs.
+
+Packet decoding, packet construction, packet processing, and protected-value helpers remain unresolved real dependencies.
+The native ring buffer calls use the canonical imports in `src/runtime/rts.h`.
+No original executable, original DLL, or live network operation ran for this batch.

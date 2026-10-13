@@ -6,6 +6,7 @@ namespace nr2003::network {
 
 std::uint8_t* __cdecl primary_context_005c2d50();
 std::int32_t __cdecl context_state_005c2d40(const std::uint8_t*);
+std::int32_t __cdecl context_mode_005c2d20(const std::uint8_t*);
 std::int32_t __cdecl background_count_005f7cb0();
 std::uint32_t __cdecl count16_005cebe0(std::uint32_t);
 std::uint32_t __cdecl count10_005cebb0(std::uint32_t);
