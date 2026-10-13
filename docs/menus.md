@@ -425,3 +425,26 @@ It uses synthetic memory and the three pure source bodies.
 It does not call a file import, renderer method, or original game function.
 The native file readers and tree input path have compilation checks and static evidence only.
 The STP reader, renderer initialization, and complete font load still need recovery.
+
+## BFF glyph lookup
+
+`bff_lookup.cpp` adds three original bodies. The menu count is now 68.
+The direct disassembly and initial Ghidra exports establish their argument and return layouts.
+
+| Address | Behavior |
+| --- | --- |
+| `0x005FAB80` | Finds an exact unsigned 16-bit key and returns the iterator output address. |
+| `0x005FA1A0` | Copies a glyph, with the original default-character fallback. |
+| `0x005FA180` | Returns the copied glyph index. |
+
+The glyph copy retains all 26 original bytes.
+The requested character uses its low 16 bits.
+The fallback character comes from object offset `0x14`.
+The original sentinel helper at `0x005FAB70` also returns its iterator output address in `EAX`.
+Its corrected declaration preserves this return value for the new callers.
+
+The focused check covers all three search branches, missing keys, default-character fallback, and character truncation.
+The check also covers the original empty-tree copy with padded synthetic memory.
+When both keys are absent, the original copies bytes beyond the sentinel and can exceed the allocated object.
+The source retains this behavior. It does not invent a replacement glyph.
+No file or renderer import enters this check.

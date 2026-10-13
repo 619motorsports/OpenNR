@@ -26,8 +26,9 @@ ResourceNodeBase* __fastcall bff_successor_0045b280(ResourceNodeBase* node) {
     return parent;
 }
 
-void __fastcall bff_end_005fab70(ResourceTree* tree, void*, ResourceNodeBase** result) {
+ResourceNodeBase** __fastcall bff_end_005fab70(ResourceTree* tree, void*, ResourceNodeBase** result) {
     *result = &tree->sentinel;
+    return result;
 }
 
 }
