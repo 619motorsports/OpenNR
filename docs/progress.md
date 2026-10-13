@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 602 original functions.
+The current build contains source bodies for 644 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,10 +11,10 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 167 | Triangle-strip and fan interfaces, vertex lists, archive, copy, clone tables, and renderer surfaces | [Graphics](graphics.md) |
-| Physics | 63 | Pit-lane map setup and queries, active-model selection, coefficient loading, damage input, and snapshots | [Physics](physics.md) |
-| Menus | 118 | Mono PCM voice construction, wave factory and input, font drawing, views, and resource trees | [Menus](menus.md) |
-| Core logic | 145 | Original CRT locks and fatal wrappers, locale, strings, exit registration, scheduler, and game entry | [Core logic](core.md), [Application](application.md) |
+| Graphics | 182 | Shape and child descriptors, triangle interfaces, vertex lists, archive, copy, and renderer surfaces | [Graphics](graphics.md) |
+| Physics | 67 | Original pit-lane refresh, track-frame helper, map setup, model selection, coefficients, and damage | [Physics](physics.md) |
+| Menus | 133 | Voice pool, dispatch tables, lifetime, construction, wave input, font drawing, and resource trees | [Menus](menus.md) |
+| Core logic | 153 | Original exit finalization, termination callbacks, CRT locks, locale, strings, scheduler, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 109 | IPv4 and IPX discovery, hostname lookup, transfer chain, packet processing, protocol handlers, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
@@ -68,6 +68,14 @@ All 547 triangle instructions have static comparison evidence.
 The IPv4 fixture checks exact initial hostname storage, timeout, discovery flags, and the six-address result layout.
 Live hostname lookup, registry discovery, and their original thread-start dependency remain unexecuted.
 The original registry path has no record-capacity guard. Its existing storage risk remains documented, not repaired.
+The exit-table fixture checks ordered callbacks, null entries, and empty or reversed ranges.
+The 165-byte original exit finalizer matches with all 18 relocations checked.
+The handle fixture checks sentinel values, actual Windows event-handle closure, and the original null-handle failure.
+The voice pool fixture checks every link, exhaustion, and release rotation in the actual 1536-entry pool.
+The voice primitive fixture checks original return widths and exact cursor-reset writes.
+The shape fixture calls only the original name getters, without native object or archive replacements.
+The track fixture checks the actual refresh flag and track-length getters with restored shared state.
+The full pit-lane refresh and track-frame calculation retain static instruction evidence, not runtime-equivalence claims.
 The focused executables contain no original game DLL imports.
 The runtime bindings passed a link-only check against local DLL exports.
 That executable did not run. See [Runtime bindings](runtime.md).
@@ -113,10 +121,10 @@ No original game executable ran.
 Recover the remaining profile, filesystem, allocator, and parser dependencies of the series and car loader.
 Recover wave voice constructors, compressed decoding, and the remaining font, view, and resource integration.
 Recover later writes and configuration for the model record arrays.
-Recover native profile parsing, pit-lane distance refresh, and later coefficient writes.
+Recover native profile parsing, track-coordinate calculation, and later coefficient writes.
 Recover native locale mapping, protocol session state, and the original CRT thread-start path.
 Recover the renderer interfaces, contexts, textures, and geometry.
-Recover original exit-array heap, error reporting, exit finalization, and remaining subsystem initialization.
+Recover original exit-array heap, stream flushing and closing, error reporting, and remaining subsystem initialization.
 Recover and compile the runtime library and dedicated server from their static exports.
 
 The game loop, full menus, full physics, graphics integration, and network sessions remain incomplete.

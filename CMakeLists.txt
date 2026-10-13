@@ -42,6 +42,11 @@ add_library(nr2003_recovered STATIC
     src/core/crt_lock_acquire.cpp
     src/core/crt_lock_delete.cpp
     src/core/crt_error.cpp
+    src/core/crt_termination.cpp
+    src/core/crt_termination_data.cpp
+    src/core/crt_termination_walker.cpp
+    src/core/crt_exit_handles.cpp
+    src/core/crt_stream_cleanup.cpp
     src/core/task_sync.cpp
     src/core/task_data.cpp
     src/core/task_clock.cpp
@@ -76,6 +81,11 @@ add_library(nr2003_recovered STATIC
     src/graphics/renderer_triangles_archive.cpp
     src/graphics/renderer_triangles_mesh.cpp
     src/graphics/renderer_triangles_tables.cpp
+    src/graphics/renderer_shape_lifetime.cpp
+    src/graphics/renderer_shape_access.cpp
+    src/graphics/renderer_shape_archive.cpp
+    src/graphics/renderer_shape_graph.cpp
+    src/graphics/renderer_shape_tables.cpp
     src/graphics/bmp_headers.cpp
     src/graphics/bmp_uncompressed.cpp
     src/graphics/bmp_rle.cpp
@@ -106,6 +116,12 @@ add_library(nr2003_recovered STATIC
     src/menus/wave_voice.cpp
     src/menus/wave_voice_scale.cpp
     src/menus/wave_voice_allocator.cpp
+    src/menus/wave_voice_pool.cpp
+    src/menus/wave_voice_primitives.cpp
+    src/menus/wave_voice_lifetime.cpp
+    src/menus/wave_compressed_pool.cpp
+    src/menus/wave_voice_base_tables.cpp
+    src/menus/wave_voice_mono_table.cpp
     src/menus/bff_vertical.cpp
     src/menus/view_primitives.cpp
     src/menus/view_selection.cpp
@@ -169,6 +185,9 @@ add_library(nr2003_recovered STATIC
     src/physics/pit_lane_query.cpp
     src/physics/pit_lane_population.cpp
     src/physics/pit_lane_table.cpp
+    src/physics/pit_lane_refresh.cpp
+    src/physics/track_frame.cpp
+    src/physics/track_frame_data.cpp
     src/physics/model_select.cpp
     src/physics/profile_dependency_data.cpp
     src/physics/damage_update.cpp
@@ -205,6 +224,8 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_string_check.cpp
     src/core/locale_data_check.cpp
     src/core/crt_locks_check.cpp
+    src/core/crt_termination_check.cpp
+    src/core/crt_exit_handles_check.cpp
     src/menus/menu_flag_check.cpp
     src/menus/resource_tree_check.cpp
     src/menus/bff_tree_check.cpp
@@ -214,12 +235,15 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/menus/bff_vertical_check.cpp
     src/menus/wave_input_check.cpp
     src/menus/wave_voice_check.cpp
+    src/menus/wave_voice_pool_check.cpp
+    src/menus/wave_voice_primitives_check.cpp
     src/menus/view_primitives_check.cpp
     src/menus/view_selection_check.cpp
     src/menus/view_registry_check.cpp
     src/graphics/bmp_pixels_check.cpp
     src/graphics/renderer_vertices_check.cpp
     src/graphics/renderer_triangles_check.cpp
+    src/graphics/renderer_shape_check.cpp
     src/network/crc32_check.cpp
     src/network/socket_service_check.cpp
     src/network/icmp_text_check.cpp
@@ -234,6 +258,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/physics/coefficient_table_check.cpp
     src/physics/profile_dependency_check.cpp
     src/physics/pit_lane_query_check.cpp
+    src/physics/track_frame_check.cpp
     src/physics/damage_classification_check.cpp
     src/physics/damage_condition_input_check.cpp
     src/physics/model_iteration_check.cpp
