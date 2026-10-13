@@ -10,6 +10,14 @@ struct PitLaneSegment {
     volatile std::int32_t count;
     std::uint8_t unknown_08[0x38C];
     std::int32_t __thiscall count_00535c30();
+    void __thiscall clear_entries_00535c40();
+    void __thiscall populate_count_00535c80();
+    std::int32_t __thiscall capacity_00535d00();
+    void __thiscall reset_00535d10();
+    float* __thiscall entry_00535d80(std::int32_t index);
+    float __thiscall distance_00535da0(std::int32_t index);
+    void __thiscall refresh_00535db0();
+    float* __thiscall special_entry_00536010();
 };
 
 struct PitLaneMap {
@@ -18,6 +26,9 @@ struct PitLaneMap {
     std::int32_t selected;
     PitLaneSegment segments[2];
     std::int32_t __thiscall select_00536180(std::int32_t entry, std::int32_t* remainder);
+    void __thiscall reset_005360c0();
+    void __thiscall populate_00536100();
+    PitLaneSegment* __thiscall segment_00536260(std::int32_t index);
 };
 #pragma pack(pop)
 
@@ -27,6 +38,9 @@ static_assert(offsetof(PitLaneMap, segments) == 0x0C);
 static_assert(sizeof(PitLaneMap) == 0x734);
 
 extern PitLaneMap pit_lane_map_00bdbd98;
+extern void* pit_lane_segment_table_006f5388[5];
+void __cdecl initialize_pit_lane_tables_00536d10();
+void __cdecl install_pit_lane_tables_00536d20();
 extern void* selected_model_00760b38;
 extern std::uint32_t default_model_enabled_00b8e59a;
 extern std::uint8_t default_model_ready_00b8f15c;

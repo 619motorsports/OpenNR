@@ -819,8 +819,8 @@ The source preserves both count reads and 32-bit subtraction wrap.
 It does not add a segment limit, a clamp, or a fallback for uninitialized counts.
 
 The caller must supply initialized segment counts and a valid query domain, as the original code requires.
-The map initializer, table methods, and count-population path remain outside this batch.
-The source supplies no replacement table for the map segments.
+The later map population batch supplies the original initializer, table, access methods, and count-population bodies.
+Its refresh method remains unresolved.
 The selector and count getter retain `ECX` object arguments.
 The selector removes eight argument bytes from the stack.
 Its C++ source keeps the remainder as an explicit pointer instead of reliance on Ghidra's hidden `EDX` value.
@@ -854,4 +854,84 @@ The fixture restores every changed field and model flag afterward.
 The strict Win32 build and isolated check pass.
 The check executable imports only `KERNEL32.dll` and runs only rebuilt source.
 No profile method, virtual table callback, or original executable ran.
-The later population of the map and the complete physics runtime remain unverified.
+The virtual count-population path and the complete physics runtime remain unverified.
+
+## Pit-lane map initialization and population
+
+This batch adds twelve complete bodies.
+The physics area now contains 63 recovered bodies.
+The source files are `pit_lane_population.cpp` and `pit_lane_table.cpp`.
+The existing query header declares their original object methods.
+
+| Body | Original address range | Behavior |
+| --- | --- | --- |
+| `clear_entries_00535c40` | `0x00535C40` through `0x00535C7B` | Clears count and the first two entry floats through real virtual methods. |
+| `populate_count_00535c80` | `0x00535C80` through `0x00535CC9` | Counts the valid leading entries and calls the original refresh slot. |
+| `capacity_00535d00` | `0x00535D00` through `0x00535D05` | Returns fifty. |
+| `reset_00535d10` | `0x00535D10` through `0x00535D78` | Calls entry clearing and writes the original reset fields. |
+| `entry_00535d80` | `0x00535D80` through `0x00535D9C` | Returns a twelve-byte entry or the sentinel entry. |
+| `distance_00535da0` | `0x00535DA0` through `0x00535DAD` | Reads the indexed float at segment offset `0x29C`. |
+| `special_entry_00536010` | `0x00536010` through `0x00536016` | Returns the segment address plus `0x364`. |
+| `reset_005360c0` | `0x005360C0` through `0x005360F4` | Resets both segments through table slot four, then clears selection. |
+| `populate_00536100` | `0x00536100` through `0x0053615F` | Populates both counts and sums the nonempty leading segments. |
+| `segment_00536260` | `0x00536260` through `0x00536276` | Returns the indexed segment with stride `0x394`. |
+| `initialize_pit_lane_tables_00536d10` | `0x00536D10` through `0x00536D14` | Transfers control to the original table installer. |
+| `install_pit_lane_tables_00536d20` | `0x00536D20` through `0x00536D38` | Installs the original table into both shared segments. |
+
+The evidence folder is `.local/physics/map-population`.
+Each body has selected Ghidra disassembly and decompiler output there.
+The disassembly supplies the original calls, offsets, signed branches, and return cleanup.
+The table references also identify the exact five virtual entries.
+
+| Table slot at `0x006F5388` | Original method |
+| --- | --- |
+| Zero | `0x00535D80` |
+| One | `0x00535DA0` |
+| Two | `0x00535DB0` |
+| Three | `0x00535D00` |
+| Four | `0x00535D10` |
+
+The installer writes this table into `0x00BDBDA4` and `0x00BDC138`.
+The source preserves this explicit installation step.
+It does not install the table in the zero-filled map declaration.
+All object methods retain their `ECX` arguments and original stack cleanup through `__thiscall`.
+
+Each segment contains fifty twelve-byte entries at offset `0x44`.
+The separate fifty-float array starts at `0x29C`.
+Four special twelve-byte entries start at `0x364`.
+The entry getter maps sentinel index `0x7FFFFFFF` to the first special entry.
+Ordinary entry and segment getters preserve unchecked 32-bit address arithmetic.
+
+The entry clear method writes bit pattern `0xC3FA0000`, which represents negative five hundred.
+It preserves each entry's third float and all unrelated bytes.
+The segment reset writes the same pattern to the exact original ordinary and unaligned fields.
+It writes `0xBF800000`, which represents negative one, only at offset `0x2B`.
+It does not replace these writes with a whole-record reset.
+
+The count scan accepts only leading entries whose first float is strictly greater than negative five hundred.
+The source retains the original x87 comparison against the double constant at `0x006ED748`.
+Equal values, smaller values, and NaN values stop the scan.
+The scan always calls virtual slot two afterward.
+It calls this slot even when capacity or the resulting count is zero.
+
+Map population calls the real count scan for both segments.
+It then clears header fields zero and four.
+It counts and sums only the nonempty leading segments, with repeated signed count reads and 32-bit addition wrap.
+It stops at the first empty segment and preserves the selected field.
+The actual track loader at `0x00537D90` and its fallback at `0x00537CF0` call this population body.
+Their parser and coordinate-writing bodies remain unrecovered.
+
+The refresh method at `0x00535DB0` remains a genuine unresolved member declaration.
+The original table refers directly to that declaration.
+No stub, fake table, callback fixture, or replacement coordinate calculation supplies this method.
+Its local disassembly identifies calls to `0x0050F7E0`, `0x005F5960`, and `0x00516E1A`.
+These dependencies require further source recovery before the virtual population chain can link and run.
+
+Both implementation files pass strict Win32 Clang compilation.
+The integrated MSVC Win32 build and both focused checks pass.
+The query fixture adds direct checks for entry addresses, the sentinel branch, capacity, distance reads, and both segment addresses.
+These checks do not call the unresolved refresh or supply a replacement table.
+The isolated query check imports only `KERNEL32.dll`.
+The compiled comparison retains `FLD`, `FCOMP` with a double operand, and `FNSTSW`.
+The virtual reset and population chain has not run.
+No original executable or DLL ran.

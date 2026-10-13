@@ -18,6 +18,18 @@ void check_pit_lane_query() {
         for (unsigned offset = 4; offset < 0x40; ++offset) { assert(bytes[offset] == 0xA5); }
     }
     auto& map = pit_lane_map_00bdbd98;
+    auto& segment = map.segments[0];
+    auto* segment_bytes = reinterpret_cast<std::uint8_t*>(&segment);
+    assert(segment.capacity_00535d00() == 50);
+    assert(segment.entry_00535d80(0) == reinterpret_cast<float*>(segment_bytes + 0x44));
+    assert(segment.entry_00535d80(49) == reinterpret_cast<float*>(segment_bytes + 0x290));
+    assert(segment.special_entry_00536010() == reinterpret_cast<float*>(segment_bytes + 0x364));
+    assert(segment.entry_00535d80(0x7FFFFFFF) == segment.special_entry_00536010());
+    const float distance = 17.25F;
+    std::memcpy(segment_bytes + 0x29C + 49 * 4, &distance, sizeof(distance));
+    assert(segment.distance_00535da0(49) == distance);
+    assert(map.segment_00536260(0) == &map.segments[0]);
+    assert(map.segment_00536260(1) == &map.segments[1]);
     map.segments[0].count = 3;
     map.segments[1].count = 5;
     map.selected = 1;
