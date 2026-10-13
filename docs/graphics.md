@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains four complete pixel functions from `rend_ogl.dll`.
+The graphics source contains four complete pixel functions and two complete surface memory functions from `rend_ogl.dll`.
 The names in the new source describe the observed behavior. The original class name remains unknown.
 These functions do not provide a complete renderer.
 
@@ -22,6 +22,8 @@ The count does not measure renderer completeness.
 | `PixelSurface::write_rgb565` | `0x10003e10` | 71 bytes | The function converts a color and writes one 16-bit pixel. |
 | `PixelSurface::read_color` | `0x10011990` | 578 bytes | The function selects the pixel format and returns a four-byte color. |
 | `PixelSurface::write_color` | `0x10003bc0` | 501 bytes | The function selects the pixel format and writes a packed color. |
+| `create_surface` | `0x10001250` | 372 bytes | The function allocates the surface and pixels, then updates the memory counter. |
+| `release_surface` | `0x10001f50` | 63 bytes | The function frees the surface and pixels, then updates the memory counter. |
 
 RGB565 stores red in five bits, green in six bits, and blue in five bits.
 The output color stores blue, green, red, and alpha in that byte order.
@@ -54,7 +56,34 @@ It writes the format, width, and height at `0x1000137a`, `0x1000137c`, and `0x10
 It writes the pixel allocation size at `0x1000134e` and the pixel pointer at `0x10001370`.
 The source retains all six fields and their original offsets.
 The first field contains a format number. It does not contain a virtual function table.
-The original allocation and release functions remain unrecovered.
+`create_surface` recovers the allocator at `0x10001250` (372 bytes).
+`release_surface` recovers the release function at `0x10001f50` (63 bytes).
+Both functions call the original memory imports from `rts.dll`.
+The imports use the C++ symbols `?_memAlloc@@YA?AW4success@@PAPAXK@Z` and `?_memFree@@YAXPAX@Z`.
+The source declarations retain the original `cdecl` convention and the global `success` enum type.
+The Win32 object retains these import dependencies. The source does not replace them with another allocator.
+
+The allocator rounds rows to four bytes for formats 3 through 6, 8, 9, 12, 13, 15, and 17.
+For two-byte formats, its exact expression is `(width * 2 + 2) & 0xfffffffc`.
+For three-byte formats, its exact expression is `(width * 3 + 3) & 0xfffffffc`.
+Formats 7, 14, and 16 use `width * 4` bytes per row.
+Format 10 uses half the greater of width and four. Its allocation uses the greater of height and four.
+Format 11 uses the greater of width and four. Its allocation uses the greater of height and four.
+The source retains 32-bit wraparound arithmetic and signed dimension comparisons.
+
+The allocator writes the allocation size at `0x1000134e` before its second memory request at `0x10001359`.
+If that request fails, it frees the surface and clears the output pointer.
+The unsupported-format branch at `0x100013b3` passes the output pointer address to `_memFree`.
+The source retains that unusual behavior. Callers must use a supported format.
+The allocator adds the pixel allocation size to the counter at `0x10075c14` after success.
+The counter starts at zero in the original image. The new source names this counter `allocated_surface_bytes`.
+
+The release function clears the allocation size at `0x10001f5e` and decreases the counter at `0x10001f65`.
+It frees a non-null pixel pointer at `0x10001f75`, clears that pointer, and frees the surface at `0x10001f85`.
+It does not accept a null surface pointer.
+Calls at `0x10001ebe`, `0x10010625`, `0x100118f1`, `0x10011926`, and `0x100355d0` reference this function.
+The allocator references appear in `.local/graphics/selected/10001250.asm`.
+The release instructions and references appear in `.local/graphics/small-functions.txt`.
 
 | Format number | Pixel storage | Read behavior | Write behavior |
 | --- | --- | --- | --- |
@@ -107,6 +136,11 @@ It covers all 256 channel values for the byte formats, alpha thresholds, row str
 It also covers unsupported formats with a null pixel pointer.
 The MSVC Win32 Debug build succeeded on October 13, 2026. The exhaustive `pixels_check.exe` check passed.
 This check runs only newly compiled source.
+
+The surface memory source compiled as a Win32 object with `clang-cl` on October 13, 2026.
+The object contains both original decorated memory import names and the zero-initialized allocation counter.
+The allocator and release function received an instruction comparison against the local evidence.
+Their runtime behavior remains unchecked because these functions require the original memory imports.
 
 The OpenGL context, textures, geometry, and renderer interface remain unrecovered.
 Static analysis and full function exports for `rend_dxg.dll` and `rendserv.dll` are complete.
