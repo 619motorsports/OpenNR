@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 233 original functions.
+The current build contains source bodies for 281 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 23 | Surface file input, chunk tables, conversions, and renderer upload | [Graphics](graphics.md) |
-| Physics | 17 | Damage update, classification, and original model initializer | [Physics](physics.md) |
-| Menus | 65 | Resource objects, BFF input and cleanup, native tables, and tree algorithms | [Menus](menus.md) |
-| Core logic | 94 | Game entry, scheduler chains, profile tables, loaders, and Windows entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 34 | Socket service, ICMP reports, context search, text comparison, and packets | [Networking](networking.md) |
+| Graphics | 41 | Main image input, STP and PAM chains, BMP dispatcher, and renderer surfaces | [Graphics](graphics.md) |
+| Physics | 22 | Damage input, snapshots, classification, and original model initializer | [Physics](physics.md) |
+| Menus | 68 | Resource objects, BFF input and glyph lookup, native tables, and tree algorithms | [Menus](menus.md) |
+| Core logic | 103 | Game entry, timer worker, clock calibration, scheduler chains, and loaders | [Core logic](core.md), [Application](application.md) |
+| Networking | 47 | Startup, contiguous contexts, socket service, ICMP reports, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -30,6 +30,11 @@ The model initializer fixture checks all written and untouched bytes across both
 The classification fixture calls the real damage chain and covers packed flags, thresholds, and unordered floating-point comparisons.
 The BFF fixture covers original node initialization, partial glyph initialization, and key comparisons.
 The task fixture covers atomic signal acquisition, release, and 32-bit overflow.
+The clock fixture covers the original x87 integer conversion and CPU sample selection.
+The font fixture covers the original default-character fallback without a replacement glyph.
+The network fixture covers configuration limits and all 44 contiguous context records.
+The physics input fixture calls the actual condition and damage-update chain.
+Its snapshot checks cover all 104 bytes, the interrupt counter, and context mask restoration.
 The focused executables contain no original game DLL imports.
 The runtime bindings passed a link-only check against local DLL exports.
 That executable did not run. See [Runtime bindings](runtime.md).
@@ -73,12 +78,12 @@ No original game executable ran.
 ## Next recovery work
 
 Recover the remaining profile, filesystem, allocator, and parser dependencies of the series and car loader.
-Recover the bitmap and STP image readers, wave creation, and original exit registration.
+Recover the remaining BMP header, palette, and decoder routines, wave creation, and original exit registration.
 Recover later writes and configuration for the model record arrays.
 Recover the physics configuration loader and later coefficient writes.
-Recover native locale helpers, context initialization, and remaining network session state.
+Recover native locale helpers, address enumeration, communication callbacks, and remaining network session state.
 Recover the renderer interfaces, contexts, textures, and geometry.
-Recover the scheduler timer worker, CPU calibration, and remaining subsystem initialization.
+Recover the remaining scheduler services, background threads, and subsystem initialization.
 Recover and compile the runtime library and dedicated server from their static exports.
 
 The game loop, full menus, full physics, graphics integration, and network sessions remain incomplete.
