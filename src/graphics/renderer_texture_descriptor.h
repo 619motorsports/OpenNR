@@ -1,0 +1,56 @@
+#pragma once
+
+#include "renderer_clone_methods.h"
+
+namespace nr2003::menus {
+
+#pragma pack(push, 1)
+struct RendererTextureDescriptor {
+    RendererCloneHeader base;
+    void* image;
+    char* filename;
+    std::uint8_t flag_14;
+    std::uint8_t flag_15;
+};
+#pragma pack(pop)
+
+static_assert(sizeof(RendererTextureDescriptor) == 0x16);
+static_assert(offsetof(RendererTextureDescriptor, image) == 0x0c);
+static_assert(offsetof(RendererTextureDescriptor, filename) == 0x10);
+static_assert(offsetof(RendererTextureDescriptor, flag_14) == 0x14);
+static_assert(offsetof(RendererTextureDescriptor, flag_15) == 0x15);
+
+extern void* texture_descriptor_table_006f88c8[8];
+extern const char texture_descriptor_name_text[];
+
+// Original image and cache storage remain unresolved dependencies.
+extern void* texture_image_table_006f85d8[];
+extern std::uint32_t texture_cache_00f6e468;
+extern std::uint32_t texture_cache_sentinel_00f6e46c;
+extern void* texture_cache_root_00f6e474;
+
+void* __fastcall initialize_texture_descriptor_005deac0(void*);
+void __fastcall dispose_texture_descriptor_005deb50(void*);
+void* __fastcall destroy_texture_descriptor_005e4370(void*, void*, std::uint32_t);
+void* __cdecl create_texture_descriptor_005d8700();
+std::uint32_t __fastcall set_texture_filename_005deae0(void*, void*, const char*);
+const char* __fastcall texture_descriptor_name_005e4360(void*);
+std::uint32_t __fastcall archive_texture_descriptor_005e29e0(void*, void*, Archive*);
+void* __fastcall copy_texture_graph_005dece0(void*, void*, void*);
+bool __fastcall copy_texture_data_005deba0(void*, void*, void*, void*);
+std::uint32_t __fastcall load_texture_descriptor_005e2b30(void*, void*, std::uint32_t, std::uint32_t);
+
+// These declarations preserve the original register and stack arguments.
+char* __cdecl read_texture_header_005e9740(PapyFile*, const char*, std::uint32_t);
+std::uint32_t __fastcall read_texture_image_005e9a00(void*, void*, PapyFile*, const char*, std::uint32_t);
+std::uint32_t __fastcall load_texture_image_005ea190(void*, void*, const char*, PapyFile*, std::uint32_t, std::uint32_t, std::uint32_t);
+void __fastcall finish_texture_image_005e9f60(void*, void*, std::uint32_t);
+void* __fastcall texture_cache_end_005e45a0(void*, void*, void*);
+void* __fastcall texture_cache_find_005e45b0(void*, void*, void*, const char*);
+void* __fastcall texture_cache_key_005e4880(void*, void*, const char*, void*);
+void __fastcall texture_cache_insert_005e4630(void*, void*, void*, void*);
+
+void check_renderer_texture_descriptor_name();
+
+}
+
