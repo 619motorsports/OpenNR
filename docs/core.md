@@ -1,11 +1,13 @@
 # Core game logic
 
-The source recovers sixteen function bodies from `NR2003.exe`.
+The source recovers twenty-eight function bodies from `NR2003.exe`.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
 Two functions expose and search the registry of car classes.
 Five more functions change the selected series, search its directory, change the profile series, or return directory strings.
+
+Twelve more bodies load series, initialize profiles, release cars, reset car metadata, or set the category.
 
 The series access methods and class query share `series_state`, which represents the original global state.
 The class query also retains its explicit-state form for local checks.
@@ -25,14 +27,17 @@ The source does not dereference those pointer fields.
 | `0x00C5C2E0` | `selected` | 4 bytes |
 | `0x00C5C2E4` | `car_capacity` | 4 bytes |
 | `0x00C5C2E8` | `car_entries_address` | 4 bytes |
-| `0x00C5C2EC` | Unnamed state and profile data | `0x74` bytes |
+| `0x00C5C2EC` | Unnamed state | 4 bytes |
+| `0x00C5C2F0` | `name_profile` | `0x66` bytes |
+| `0x00C5C356` | Unnamed state | `0xA` bytes |
 | `0x00C5C360` | `records` | 16 records of `0x6C` bytes |
 | `0x00C5CA20` | `count` | 4 bytes |
 | `0x00C5CA24` | `car_count_address` | 4 bytes |
 | `0x00C5CA28` | `car_counts` | Four four-byte counters |
 | `0x00C5CA38` | `class_counts` | 32 four-byte counters |
 | `0x00C5CAB8` | `category_value` | 4 bytes |
-| `0x00C5CABC` | Unnamed profile data | `0x38` bytes |
+| `0x00C5CABC` | `class_profile` | `0x2E` bytes |
+| `0x00C5CAEA` | Unnamed state | `0xA` bytes |
 | `0x00C5CAF4` | `extra_cars` | 1 byte |
 | `0x00C5CAF5` | `missing_given_name` | 1 byte |
 | `0x00C5CAF6` | `missing_directory` | 1 byte |
@@ -211,11 +216,11 @@ The setter calls a virtual validator at table offset `0x1C`.
 It stores the new category at object offset `0x04` only after a true result.
 The selection method returns true even if the category setter returns false.
 
-The source calls `CategoryState::set_category_005995a0` on the unresolved object `category_state_00d9568c`.
+The source calls `CategoryState::set_category_005995a0` on the relocated object `category_state_00d9568c`.
 The member declaration preserves the original `__thiscall` convention.
 This convention passes the receiver in `ECX` and removes the four-byte argument during return.
-The source declares the cleanup call and category setter without substitute definitions.
-The object layout and validator remain unresolved.
+The source now contains the cleanup body, category setter body, and category validator body.
+The original category table remains an unresolved data declaration.
 The source body compiles, but this call chain cannot yet link into a complete program.
 
 | Selection instruction | Source action |
@@ -258,8 +263,8 @@ It preserves the series records, series count, and selected index.
 
 | Routine | Dependencies that remain unresolved |
 | --- | --- |
-| Loader `0x0056BD60` | Profile initialization, profile loading, profile cleanup, and filesystem methods. |
-| Selection body `0x0056C050` | Car cleanup `0x0056C870`, category receiver, and virtual category setter `0x005995A0`. |
+| Loader body `0x0056BD60` | Profile initialization, profile loading, profile cleanup, and filesystem methods. |
+| Selection body `0x0056C050` | Original category table, game allocator, and resource destruction methods. |
 | Directory search body `0x0056C190` | String comparison `0x006C6530`. |
 | Directory change `0x0056C1E0` | Root formatting, game path state, and original filesystem methods. |
 | Car list loader `0x0056C230` | Car cleanup, directory change, roster loader `0x0056C600`, file search, and car insertion `0x0056C390`. |
@@ -319,8 +324,8 @@ The car load method at `0x004FE280` takes four stack arguments and returns with 
 The filename getter at `0x00445590` takes two arguments.
 Three earlier stack values remain for the subsequent car load, rather than additional filename getter arguments.
 The declarations preserve this distinction.
-The two profile car objects and their methods remain unresolved.
-The declarations do not invent their field layouts or define empty method bodies.
+The two profile car objects still need their original startup state.
+Their field layout and the clear and load method bodies now have recovered source.
 
 The same file recovers the getter at `0x00445140` (file offset `0x00045140`).
 This getter returns the profile directory storage.
@@ -329,8 +334,192 @@ The original second getter returns `cars` at address `0x00748A48`.
 The data bytes at file offset `0x00348A48` are `63 61 72 73 00`.
 The source uses an equivalent string at its relocated address.
 
-The profile body still needs the game filesystem, filename getter, fallback selector, and car resource methods.
-The selection body still needs car cleanup and category state.
+The profile body still needs the game filesystem, filename getter, fallback selector, car parser, and profile car objects.
+The selection body still needs the game allocator, category table, and resource destruction methods.
 The two new source files compile as 32-bit objects with their real unresolved symbols.
 No runtime check or mock call substitutes for these dependencies.
 The existing synthetic checks cover only the independent registry and series access functions.
+
+## Car cleanup and resource methods
+
+`src/core/car_cleanup.cpp` recovers the body at `0x0056C870` (file offset `0x0016C870`).
+It clears the extra-cars byte, then reads the count through `car_count_address`.
+It reads each car pointer from a packed five-byte entry.
+For each nonzero car pointer, it calls the car clear method with mask `0x3F`, then the game allocator's free method.
+It reads the count pointer and entry pointer again during the loop.
+After the loop, it frees a nonzero entry array and clears the original capacity and counters.
+
+The original code has no null check for the count pointer.
+The source preserves this precondition.
+The source does not assign a substitute counter when the pointer is zero.
+The car clear call starts at `0x0056C89B`.
+The car free call starts at `0x0056C8A1`.
+The entry array free call starts at `0x0056C8C2`.
+
+`ProfileCar` now preserves the packed `0x1AB`-byte layout.
+The original allocation at `0x0056C390` requests this size.
+The two profile car addresses differ by `0x1AB`, which supplies a second check for the size.
+
+| Offset | Recovered field or region |
+| --- | --- |
+| `0x00` | 32-byte filename |
+| `0x20` | Loaded resource mask |
+| `0x24` | Category value |
+| `0x28` | Availability byte |
+| `0x29` | `0xA8` bytes that metadata reset clears |
+| `0xD1` | Four-byte metadata value |
+| `0xD5` | Four-byte car class |
+| `0xD9` | Four-byte text region |
+| `0xDD` | Four-byte value that metadata reset sets to `-1` |
+| `0xE1` | `0x38` bytes that metadata reset clears |
+| `0x119` | Four-byte value that metadata reset preserves |
+| `0x11D` | 15 four-byte values that metadata reset sets to `1.0f` |
+| `0x159` | 15 four-byte values that metadata reset clears |
+| `0x195` | Four-byte value that metadata reset preserves |
+| `0x199` | Allocation pointer |
+| `0x19D` | Resource pointer |
+| `0x1A1` | Resource pointer |
+| `0x1A5` | Resource pointer |
+| `0x1A9` | Byte that these methods preserve |
+| `0x1AA` | Byte that these methods preserve |
+
+`src/core/car_resources.cpp` recovers car clear at `0x004FE420` (file offset `0x000FE420`).
+The method checks resource bits 1, 2, 4, 8, `0x10`, and `0x20` in that order.
+It clears the category and availability byte for bit 1.
+It resets metadata for bit 2.
+It frees the allocation at offset `0x199` for bit 4.
+It releases the three resource pointers for the final three bits.
+
+The method clears each resource bit after its related operation.
+It does not check the current loaded mask before the selected operation.
+For the allocation pointer, it writes zero even if the pointer was already zero.
+For each resource pointer, it writes zero only after a nonzero pointer release.
+The source preserves these distinctions.
+
+The same file recovers metadata reset at `0x004FEF00` (file offset `0x000FEF00`).
+This routine receives its car address in `ECX` and has no stack argument.
+It clears the regions in the layout table and writes the original fixed values.
+It also copies the metadata values to `0x00B6E9C8`, `0x00B6F450`, and `0x00B6E9FC`.
+The source represents these globals with separate relocated storage.
+It leaves the fields at `0x119` and `0x195` unchanged.
+
+The same file recovers car file loading at `0x004FE280` (file offset `0x000FE280`).
+If the loaded mask already contains all requested low-six bits, it returns 1 immediately.
+Otherwise, it rejects a filename of 32 bytes or more, then uses the original file-open method.
+After a successful open, it passes the missing mask bits and both remaining arguments to parser `0x004FE330`.
+After a nonzero parser result, it copies the filename unless the filename already points to the car's filename region.
+It closes every successfully opened file and returns the parser result as 1 or 0.
+
+The resource release bodies at `0x005D3E60` and `0x005D3E90` have source in `src/core/resource_release.cpp`.
+Their file offsets are `0x001D3E60` and `0x001D3E90`.
+Each routine decrements the four-byte reference count at object offset `0x04`.
+The decrement wraps as a 32-bit operation before the signed comparison.
+If the new count is less than 1, the routine calls the first table method with argument 1 and returns true.
+Otherwise, it returns false.
+
+The table call passes the resource address in `ECX`.
+The source preserves this `__thiscall` convention.
+It does not define a substitute destructor or free a resource with a platform allocator.
+The allocator at `0x005CFCCC`, file methods at `0x005CFD0E` and `0x005CFD08`, and parser at `0x004FE330` remain unresolved.
+
+## Category setter state
+
+`src/core/category_state.cpp` recovers setter `0x005995A0` (file offset `0x001995A0`).
+Its receiver has a four-byte table pointer at offset zero and a four-byte category value at offset four.
+The setter calls table entry `0x1C`, then checks the low byte of the result.
+After a true result, it writes the category and returns 1.
+Otherwise, it preserves the category and returns 0.
+
+The original startup routine at `0x00599530` passes category zero to constructor `0x00599560`.
+That constructor installs the table at `0x006F6D8C` and validates the input through `0x005996F0`.
+Validator `0x005996F0` accepts categories zero through three and rejects all other signed integers.
+The source recovers that validator body and initializes the receiver to the proved category-zero state.
+The source retains the original table as an unresolved data symbol.
+
+The original table has these entries:
+
+| Byte offset | Function address |
+| --- | --- |
+| `0x00` | `0x00599630` |
+| `0x04` | `0x00599610` |
+| `0x08` | `0x005995E0` |
+| `0x0C` | `0x005995D0` |
+| `0x10` | `0x00599690` |
+| `0x14` | `0x005996B0` |
+| `0x18` | `0x005996D0` |
+| `0x1C` | `0x005996F0` |
+| `0x20` | `0x00599710` |
+
+The table has file offset `0x002F6D8C`.
+The source does not replace the other entries with empty functions.
+
+## Series loader body and profile storage
+
+`src/core/series_loader.cpp` recovers loader `0x0056BD60` (file offset `0x0016BD60`).
+It clears all 16 series records, the selected index, car entry pointer, car capacity, and the original counters.
+It then changes to the original home directory and series root.
+If either directory change fails, it returns without a new count assignment.
+If the first directory search fails, it also preserves the previous count.
+The source preserves this behavior even though the records are already clear.
+
+The loader uses the original pattern `*` at `0x0074ED90`.
+It rejects names that start with a period or have 32 bytes or more.
+For each remaining name, it changes through the home directory, `series`, and that directory.
+It continues only if these calls succeed and `series.def` exists.
+It initializes three original profiles, then calls the original profile loader.
+It does not parse `series.def` itself.
+
+The name profile has a `0x22`-byte base and a destination pointer at offset `0x22`.
+Its default and current buffers start at offsets `0x26` and `0x46`.
+Each buffer has 32 bytes.
+The integer profiles have the same base and destination offset.
+Their default and current values start at offsets `0x26` and `0x2A`.
+The profile storage has explicit packed layout assertions.
+
+The name profile remains within the shared state at original address `0x00C5C2F0`.
+The class mask profile remains within the shared state at `0x00C5CABC`.
+The category profile has separate storage at original address `0x00C5C2AC`.
+The loader writes each destination and copies its existing value to the profile default and current fields.
+It reuses the same series record after a rejected profile.
+It does not clear that record again before the next profile.
+
+After a successful profile load, the loader requires a category from zero through three.
+It then checks mask bits from 31 through zero against the recovered car class registry.
+After all checks succeed, it stores the category and directory in the record.
+It copies a category name from the original four-entry string table.
+It then advances the record slot and count.
+After 16 accepted records, it stops the directory search.
+
+The loader uninitializes all three profiles after each attempted profile load, including rejected profiles.
+It calls the original search-close method after the loop, then writes the accepted count.
+It preserves the original current-directory changes.
+It does not restore an earlier directory or use platform directory iteration.
+
+| Category | Original string | String address |
+| --- | --- | --- |
+| 0 | `cup` | `0x0074ED70` |
+| 1 | `gns` | `0x0074ED74` |
+| 2 | `cts` | `0x0074ED78` |
+| 3 | `pta` | `0x0074ED7C` |
+
+The string pointer table starts at `0x0074ED80` (file offset `0x0034ED80`).
+The source preserves the writable pointer table and its writable string data.
+The profile category key is `type` at `0x0074EDEC`.
+The source preserves the profile identifier `0x6E` and the two final initialization arguments, both 2.
+
+`src/core/series_profile_startup.cpp` recovers startup bodies `0x0056BC30`, `0x0056BC90`, and `0x0056BCF0`.
+Their file offsets are `0x0016BC30`, `0x0016BC90`, and `0x0016BCF0`.
+Each body installs the original profile table and clears only the original base fields.
+The name table starts at `0x006EF59C`.
+The integer table starts at `0x006EC710`.
+Both tables remain unresolved data declarations.
+
+The original executable has `.data` raw bytes from `0x0071B000` through `0x00760FFF`.
+Its `.data` virtual size is `0x00895000` bytes.
+The Windows image loader initially clears the remaining virtual data, which contains these series, car, and category globals.
+Original startup routines then replace profile and category table pointers.
+The source does not invent an allocator, file parser, or profile manager to make these bodies runnable.
+
+The new bodies compile as 32-bit objects.
+The independent registry and series access assertion check still passes with the expanded state layout.
+No runtime check or mock replaces the unresolved loader or cleanup dependencies.

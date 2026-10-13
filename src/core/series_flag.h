@@ -3,6 +3,8 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "series_profiles.h"
+
 namespace nr2003 {
 namespace core {
 
@@ -24,14 +26,17 @@ struct SeriesState {
     std::int32_t selected;
     std::int32_t car_capacity;
     std::uint32_t car_entries_address;
-    std::uint8_t unknown_00c5c2ec[0x74];
+    std::uint8_t unknown_00c5c2ec[4];
+    SeriesNameProfile name_profile;
+    std::uint8_t unknown_00c5c356[0xA];
     SeriesRecord records[16];
     std::int32_t count;
     std::uint32_t car_count_address;
     std::int32_t car_counts[4];
     std::int32_t class_counts[32];
     std::int32_t category_value;
-    std::uint8_t unknown_00c5cabc[0x38];
+    SeriesIntegerProfile class_profile;
+    std::uint8_t unknown_00c5caea[0xA];
     std::uint8_t extra_cars;
     char missing_given_name;
     char missing_directory;
@@ -40,6 +45,8 @@ struct SeriesState {
 
 static_assert(sizeof(SeriesState) == 0x818, "Series state span");
 static_assert(offsetof(SeriesState, records) == 0x80, "Series table offset");
+static_assert(offsetof(SeriesState, name_profile) == 0x10, "Name profile offset");
+static_assert(offsetof(SeriesState, class_profile) == 0x7DC, "Class profile offset");
 static_assert(offsetof(SeriesState, count) == 0x740, "Series count offset");
 static_assert(offsetof(SeriesState, class_counts) == 0x758, "Class counts offset");
 static_assert(offsetof(SeriesState, missing_given_name) == 0x815, "Missing name offset");
