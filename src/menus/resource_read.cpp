@@ -1,19 +1,20 @@
 #include "resource_objects.h"
 #include "bff_tree.h"
 #include "runtime/rts.h"
+#include "core/crt_locale.h"
 
 #include <cstring>
 
 namespace nr2003::menus {
 
-std::int32_t __cdecl lower_char_006c6254(std::int32_t);
+using nr2003::core::lower_char_006c6254;
 std::int32_t __cdecl load_stp_005d3ad0(PapyFile*, void**);
 std::int32_t __cdecl load_bitmap_005d5670(PapyFile*, void**);
 bool __cdecl bind_bitmap_005d3930(void*, void**);
 std::int32_t __fastcall read_bff_header_005f9eb0(BffResource*, void*, PapyFile*);
 std::int32_t __fastcall read_bff_glyphs_005f9c50(BffResource*, void*, PapyFile*);
 std::int32_t __fastcall read_bff_bitmap_005f9f30(BffResource*, void*, PapyFile*);
-std::int32_t __cdecl register_exit_006c4f40(void (__cdecl*)());
+using nr2003::core::register_exit_006c4f40;
 void __cdecl cleanup_bff_allocator_005face0();
 extern std::uint8_t bff_allocator_state_00fae8e0[0x2E];
 

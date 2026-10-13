@@ -1,9 +1,10 @@
 #include "bff_tree.h"
 #include "runtime/rts.h"
+#include "core/crt_startup.h"
 
 namespace nr2003::menus {
 
-std::int32_t __cdecl register_exit_006c4f40(void (__cdecl*)());
+using nr2003::core::register_exit_006c4f40;
 std::uint8_t bff_allocator_state_00fae8e0[0x2E]{};
 
 // The original cleanup body contains only RET.

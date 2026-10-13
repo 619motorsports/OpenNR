@@ -1,10 +1,11 @@
 #include "resource_manager.h"
+#include "core/crt_startup.h"
 
 namespace nr2003 {
 namespace menus {
 
 std::int32_t __cdecl mem_allocate_005cfce4(void** result, std::uint32_t size);
-std::int32_t __cdecl register_exit_006c4f40(void (__cdecl* function)());
+using nr2003::core::register_exit_006c4f40;
 
 ResourceNodeAllocatorStorage pointer_node_allocator_state_00fae760{};
 ResourceNodeAllocatorStorage name_node_allocator_state_00fae740{};

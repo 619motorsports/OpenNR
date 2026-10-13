@@ -709,6 +709,10 @@ Packet decoding, packet construction, packet processing, and protected-value hel
 The native ring buffer calls use the canonical imports in `src/runtime/rts.h`.
 No original executable, original DLL, or live network operation ran for this batch.
 
+The bounded text comparison now shares the canonical core locale identifier, reader counter, and writer counter.
+Its lowercase and lock calls also use the recovered core declarations.
+This change removes duplicate state at the same original addresses without adding a recovered-body count.
+
 
 ## Packet construction and processing
 

@@ -1,6 +1,7 @@
 #include "resource_manager.h"
 #include "resource_objects.h"
 #include "resource_balance.h"
+#include "core/crt_locale.h"
 
 #include <cstring>
 
@@ -12,7 +13,7 @@ const char* __cdecl file_home_005cfd1a();
 std::int32_t __cdecl file_chdir_005cfd14(const char* directory);
 std::int32_t __cdecl file_open_read_005cfd0e(PapyFile** file, const char* name);
 std::int32_t __cdecl file_close_005cfd08(PapyFile* file);
-std::int32_t __cdecl lower_char_006c6254(std::int32_t value);
+using nr2003::core::lower_char_006c6254;
 void* __cdecl pointer_node_allocator_006132f0();
 void* __cdecl name_node_allocator_00613320();
 extern const char node_allocation_name_0073473c[];
