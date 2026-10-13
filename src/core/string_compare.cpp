@@ -2,10 +2,6 @@
 
 namespace nr2003::core {
 
-std::uint32_t locale_identifier_00f9f3a8{};
-volatile LONG locale_writers_00faec8c{};
-volatile LONG locale_readers_00faec90{};
-
 __declspec(naked) std::int32_t __cdecl compare_strings_006c6530(const char*, const char*) {
     __asm {
         push ebp

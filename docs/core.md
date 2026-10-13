@@ -1203,3 +1203,51 @@ The original heap graph remains unresolved. No allocator body or approximate hea
 That graph includes original exception handlers, two small-block heap models, allocation retries, and native heap calls.
 The source does not replace that graph with the host allocator.
 No original executable or original DLL ran for this batch.
+
+## Original locale lowercase paths
+
+This batch adds four complete bodies. The dedicated core total is 128 bodies.
+The ten application bodies increase the combined core total to 138 bodies.
+
+| Address | Source body |
+| --- | --- |
+| `0x006C6254` | Original lowercase wrapper with locale synchronization. |
+| `0x006C62C3` | Original locale-aware lowercase function. |
+| `0x006CBB7B` | Original character classification function. |
+| `0x006D04E8` | Original mapping-input length function. |
+
+The selected instruction and decompiler evidence is `.local/core/locale`.
+The original character table extraction is `.local/core/locale/ctype-evidence.json`.
+The source does not call host `tolower` or replace the original mapping helpers with direct Windows calls.
+
+The lowercase wrapper preserves the ASCII path and the complete synchronized locale path.
+Its writer check uses nonzero, unlike the positive writer check in the original string comparison.
+It increments and decrements the actual reader count and uses original CRT lock 19.
+The locale function retains the original uppercase classification, multibyte lead-byte check, encoded input, and output assembly.
+After a mapping failure, it returns the original input value.
+
+The classification function retains the EOF entry and the full multibyte query path.
+EOF means the original end-of-file value minus one.
+Its x86 body retains the unsigned range check and the query result in the argument's high WORD.
+The result retains the original caller mask and zero result after a native query failure.
+The mapping-input length function retains its extra terminator read at the count boundary.
+It does not substitute a host bounded-length function.
+
+`locale_data.cpp` contains the exact 257-word default table from `0x0075D258`.
+The original pointer at `0x0075D250` refers to the first character entry at `0x0075D25A`, after the EOF entry.
+The pointer now refers to that same entry in the recovered table.
+The original multibyte width at `0x0075D45C` starts at one.
+The canonical locale identifier and reader and writer counts now have one data owner in this file.
+Their startup values remain zero, as the original virtual-only data requires.
+These data changes add no function count.
+
+The pure check covers the initial data, representative character flags, high-bit entries, and the complete length function.
+The lowercase, synchronization, classification query, and native mapping paths remain unexecuted.
+All five new source files and the existing comparison file pass MSVC Win32 compilation checks.
+The parent agent reports that the integrated build and both focused assertion checks pass.
+The check executables have no imports from the original DLLs.
+
+The mapping helper at `0x006D02C4` remains a real unresolved dependency with native conversion and exception-handler paths.
+The character query helper at `0x006D67BF` also remains unresolved.
+The source retains explicit declarations for these helpers and the original CRT locks.
+No original executable or original DLL ran for this batch.
