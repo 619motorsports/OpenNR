@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 391 original functions.
+The current build contains source bodies for 442 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 74 | Renderer module and context setup, BMP codecs, main image input, and renderer surfaces | [Graphics](graphics.md) |
-| Physics | 30 | Model wear, iteration, lap state, damage input, and snapshots | [Physics](physics.md) |
-| Menus | 81 | View initialization, font metrics, BFF input, resource objects, and tree algorithms | [Menus](menus.md) |
-| Core logic | 125 | Scheduler feedback, foreground service, thread lifecycle, timer, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 81 | Protocol state handlers, communication callbacks, address enumeration, socket service, and packets | [Networking](networking.md) |
+| Graphics | 82 | Renderer clone chain, module and context setup, BMP codecs, and renderer surfaces | [Graphics](graphics.md) |
+| Physics | 41 | Coefficient loader, float profiles, model wear, damage input, and snapshots | [Physics](physics.md) |
+| Menus | 95 | View lifecycle and registry, font metrics, BFF input, and resource trees | [Menus](menus.md) |
+| Core logic | 131 | Original bounded copy and exit registration, scheduler feedback, timer, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 93 | Packet build, decode, and processing, protocol handlers, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -43,6 +43,11 @@ The model fixture covers both iterators and the original lap-state bounds.
 The view fixture checks every initialized byte, adjacent guards, and the original return widths.
 The feedback fixture checks the actual reset and rate clamp without running worker threads.
 The protocol fixture checks packed state fields, counter wrap, and packet-count bits without a socket replacement.
+The view fixture covers resource-list rotation and missing registry removal without replacement virtual methods.
+The packet fixture covers every 16-bit header value, size limits, and the shared background signal.
+The coefficient fixture checks all 144 metadata records and their original values with an independent content hash.
+The existing physics methods now read and write the actual relocated coefficient table.
+The copy fixture covers four byte alignments, lengths and terminators through 64, zero padding, and adjacent guards.
 The focused executables contain no original game DLL imports.
 The runtime bindings passed a link-only check against local DLL exports.
 That executable did not run. See [Runtime bindings](runtime.md).
@@ -86,12 +91,12 @@ No original game executable ran.
 ## Next recovery work
 
 Recover the remaining profile, filesystem, allocator, and parser dependencies of the series and car loader.
-Recover wave creation, view-manager allocation and cleanup, font drawing, and original exit registration.
+Recover wave creation, font drawing, and the remaining view and resource integration.
 Recover later writes and configuration for the model record arrays.
-Recover the physics configuration loader and later coefficient writes.
+Recover the coefficient loader's category and pit-lane dependencies, native parser, and later coefficient writes.
 Recover native locale helpers, protocol packet dependencies, adapter discovery, and remaining network session state.
 Recover the renderer interfaces, contexts, textures, and geometry.
-Recover original bounded copy and remaining subsystem initialization.
+Recover original exit-array heap and lock dependencies and remaining subsystem initialization.
 Recover and compile the runtime library and dedicated server from their static exports.
 
 The game loop, full menus, full physics, graphics integration, and network sessions remain incomplete.

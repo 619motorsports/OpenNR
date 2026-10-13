@@ -29,6 +29,8 @@ add_library(nr2003_recovered STATIC
     src/core/task_feedback_reset.cpp
     src/core/task_foreground.cpp
     src/core/task_rate_adjust.cpp
+    src/core/bounded_copy.cpp
+    src/core/exit_registration.cpp
     src/core/task_sync.cpp
     src/core/task_data.cpp
     src/core/task_clock.cpp
@@ -46,6 +48,8 @@ add_library(nr2003_recovered STATIC
     src/graphics/main_bitmap.cpp
     src/graphics/main_renderer.cpp
     src/graphics/renderer_callbacks.cpp
+    src/graphics/renderer_clone_objects.cpp
+    src/graphics/renderer_clone_copy.cpp
     src/graphics/bmp_headers.cpp
     src/graphics/bmp_uncompressed.cpp
     src/graphics/bmp_rle.cpp
@@ -69,6 +73,13 @@ add_library(nr2003_recovered STATIC
     src/menus/bff_lookup.cpp
     src/menus/bff_metrics.cpp
     src/menus/view_primitives.cpp
+    src/menus/view_selection.cpp
+    src/menus/view_lifecycle.cpp
+    src/menus/view_cleanup.cpp
+    src/menus/view_release.cpp
+    src/menus/view_resource_notify.cpp
+    src/menus/view_registry_lifecycle.cpp
+    src/menus/view_registry_remove.cpp
     src/network/crc32.cpp
     src/network/socket_packets.cpp
     src/network/socket_state.cpp
@@ -94,10 +105,21 @@ add_library(nr2003_recovered STATIC
     src/network/context_protocol_receive.cpp
     src/network/context_protocol_report.cpp
     src/network/context_protocol_send.cpp
+    src/network/context_packet_primitives.cpp
+    src/network/context_packet_limits.cpp
+    src/network/context_packet_process.cpp
+    src/network/context_packet_build.cpp
+    src/network/context_packet_decode.cpp
+    src/network/context_packet_task.cpp
     src/network/address_parsers.cpp
     src/network/address_enumeration.cpp
     src/runtime/rts_bindings.cpp
     src/physics/mechanical_drag.cpp
+    src/physics/coefficient_table.cpp
+    src/physics/coefficient_aliases.cpp
+    src/physics/coefficient_loader.cpp
+    src/physics/float_profile.cpp
+    src/physics/float_profile_table.cpp
     src/physics/damage_update.cpp
     src/physics/damage_classification.cpp
     src/physics/damage_condition_input.cpp
@@ -128,6 +150,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/task_clock_check.cpp
     src/core/task_thread_check.cpp
     src/core/task_feedback_check.cpp
+    src/core/bounded_copy_check.cpp
     src/menus/menu_flag_check.cpp
     src/menus/resource_tree_check.cpp
     src/menus/bff_tree_check.cpp
@@ -135,6 +158,8 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/menus/bff_lookup_check.cpp
     src/menus/bff_metrics_check.cpp
     src/menus/view_primitives_check.cpp
+    src/menus/view_selection_check.cpp
+    src/menus/view_registry_check.cpp
     src/graphics/bmp_pixels_check.cpp
     src/network/crc32_check.cpp
     src/network/socket_service_check.cpp
@@ -142,7 +167,9 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/socket_startup_check.cpp
     src/network/communication_check.cpp
     src/network/context_protocol_check.cpp
+    src/network/context_packet_check.cpp
     src/physics/mechanical_drag_check.cpp
+    src/physics/coefficient_table_check.cpp
     src/physics/damage_classification_check.cpp
     src/physics/damage_condition_input_check.cpp
     src/physics/model_iteration_check.cpp
