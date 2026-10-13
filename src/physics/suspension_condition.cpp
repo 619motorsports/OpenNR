@@ -1,3 +1,4 @@
+#include "coefficient_table.h"
 #include "suspension_condition.h"
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
@@ -6,8 +7,6 @@
 
 namespace nr::physics {
 
-float suspension_problem_pitch_adj_coeff = 0.15f;
-float suspension_problem_roll_adj_coeff = 0.15f;
 static const float one = 1.0f;
 
 // NR2003.exe 0x0052f020. Products remain in the x87 stack after float stores.
@@ -28,12 +27,12 @@ void __fastcall compute_suspension_condition(void* car) {
         fst dword ptr [ecx + 01d22h]
         fld one
         fsub st(0), st(1)
-        fmul suspension_problem_pitch_adj_coeff
+        fmul dword ptr [coefficient_records_0074aa70 + 02b0h]
         fstp dword ptr [ecx + 018e6h]
         fstp st(0)
         fld one
         fsub st(0), st(1)
-        fmul suspension_problem_roll_adj_coeff
+        fmul dword ptr [coefficient_records_0074aa70 + 02c8h]
         fstp dword ptr [ecx + 018eah]
         fstp st(0)
     }

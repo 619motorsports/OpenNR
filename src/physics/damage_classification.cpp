@@ -1,3 +1,4 @@
+#include "coefficient_table.h"
 #include "damage_classification.h"
 #include "mechanical_drag.h"
 #include "model_damage_totals.h"
@@ -8,8 +9,6 @@
 
 namespace nr::physics {
 
-float suspension_problem_slip_angle_adj = 0.15f;
-float tire_problem_slip_angle_adj = 0.15f;
 static const double angle_scale = 1.2732395447359333;
 static const float one = 1.0f;
 static const float severe = 0.7f;
@@ -37,14 +36,14 @@ __declspec(naked) float __cdecl damage_slip_grip_0051f8d0(void* car) {
         fld dword ptr [eax + 01cfah]
         fmul dword ptr [eax + 01a86h]
         jz loc_0051f91b
-        fld dword ptr suspension_problem_slip_angle_adj
+        fld dword ptr [coefficient_records_0074aa70 + 0298h]
         fmul dword ptr [esp + 04h]
         fadd dword ptr [eax + 01d1ah]
         fstp dword ptr [eax + 01d56h]
     loc_0051f91b:
         cmp dword ptr [eax + 01d1eh],ecx
         jz loc_0051f93f
-        fld dword ptr suspension_problem_slip_angle_adj
+        fld dword ptr [coefficient_records_0074aa70 + 0298h]
         fmul dword ptr [esp + 04h]
         fsubr dword ptr [eax + 01d1eh]
         fmul dword ptr [eax + 01d56h]
@@ -52,7 +51,7 @@ __declspec(naked) float __cdecl damage_slip_grip_0051f8d0(void* car) {
     loc_0051f93f:
         cmp dword ptr [eax + 01cfeh],ecx
         jz loc_0051f963
-        fld dword ptr tire_problem_slip_angle_adj
+        fld dword ptr [coefficient_records_0074aa70 + 02f8h]
         fmul dword ptr [esp + 04h]
         fadd dword ptr [eax + 01cfeh]
         fmul dword ptr [eax + 01d56h]
@@ -60,7 +59,7 @@ __declspec(naked) float __cdecl damage_slip_grip_0051f8d0(void* car) {
     loc_0051f963:
         cmp dword ptr [eax + 01d02h],ecx
         jz loc_0051f987
-        fld dword ptr tire_problem_slip_angle_adj
+        fld dword ptr [coefficient_records_0074aa70 + 02f8h]
         fmul dword ptr [esp + 04h]
         fsubr dword ptr [eax + 01d02h]
         fmul dword ptr [eax + 01d56h]

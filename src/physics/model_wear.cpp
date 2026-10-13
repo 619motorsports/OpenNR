@@ -1,3 +1,4 @@
+#include "coefficient_table.h"
 #include "model_wear.h"
 #include "damage_update.h"
 
@@ -70,7 +71,7 @@ __declspec(naked) void __cdecl update_model_wear_0052f430() {
         call track_tire_wear_value_00510080
         MOV EDX,dword ptr [ESP + 014h]
         FMUL dword ptr [EDX + 01872h]
-        FMUL dword ptr base_tire_wear_0074af78
+        FMUL dword ptr [coefficient_records_0074aa70 + 0508h]
         FMUL dword ptr [ESP + 01ch]
         FMUL dword ptr [ESP + 018h]
         FSTP dword ptr [ESP + 018h]
@@ -90,19 +91,19 @@ __declspec(naked) void __cdecl update_model_wear_0052f430() {
         call race_configuration_00544bf0
         TEST dword ptr [EAX + 04ch],02000000h
         JZ wear_0052f54e
-        FLD dword ptr ai_arcade_tire_wear_0074b1d0
+        FLD dword ptr [coefficient_records_0074aa70 + 0760h]
         FMUL dword ptr [ESP + 018h]
         JMP wear_0052f552
     wear_0052f54e:
         FLD dword ptr [ESP + 018h]
     wear_0052f552:
-        FLD dword ptr ai_tire_wear_left_0074b158
+        FLD dword ptr [coefficient_records_0074aa70 + 06e8h]
         FMUL st(0),st(1)
         MOV ECX,dword ptr [ESP + 014h]
         XOR ESI,ESI
         FST dword ptr [ESP + 030h]
         FSTP dword ptr [ESP + 028h]
-        FMUL dword ptr ai_tire_wear_right_0074b170
+        FMUL dword ptr [coefficient_records_0074aa70 + 0700h]
         FST dword ptr [ESP + 034h]
         FSTP dword ptr [ESP + 02ch]
     wear_0052f576:

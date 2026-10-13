@@ -1,3 +1,4 @@
+#include "coefficient_table.h"
 #include "damage_update.h"
 #include "mechanical_drag.h"
 #include "suspension_condition.h"
@@ -9,8 +10,6 @@
 
 namespace nr::physics {
 
-float tire_cond_decel_scaling = 0.3f;
-float suspension_cond_decel_scaling = 0.5f;
 float damage_scale_00bef700 = 0.0f;
 static const float one = 1.0f;
 static const float zero = 0.0f;
@@ -65,11 +64,11 @@ __declspec(naked) void __fastcall update_damage(void* car) {
         fld dword ptr [esi + 01d02h]
         fmul dword ptr [esi + 01cfeh]
         fsub one
-        fmul tire_cond_decel_scaling
+        fmul dword ptr [coefficient_records_0074aa70 + 0370h]
         fadd one
         fld dword ptr [esi + 01d22h]
         fsub one
-        fmul suspension_cond_decel_scaling
+        fmul dword ptr [coefficient_records_0074aa70 + 0388h]
         fadd one
         fmulp st(1), st(0)
         fmul st(0), st(1)

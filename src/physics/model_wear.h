@@ -4,10 +4,10 @@
 
 namespace nr::physics {
 
-extern float base_tire_wear_0074af78;
-extern float ai_tire_wear_left_0074b158;
-extern float ai_tire_wear_right_0074b170;
-extern float ai_arcade_tire_wear_0074b1d0;
+extern float& base_tire_wear_0074af78;
+extern float& ai_tire_wear_left_0074b158;
+extern float& ai_tire_wear_right_0074b170;
+extern float& ai_arcade_tire_wear_0074b1d0;
 extern float track_tire_wear_0074b9d8;
 extern void* model_interface_00be0e28;
 extern void* race_interface_00be0e34;

@@ -1,3 +1,4 @@
+#include "coefficient_table.h"
 #include "mechanical_drag.h"
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
@@ -6,8 +7,6 @@
 
 namespace nr::physics {
 
-float suspension_mechanical_drag_coeff = 0.12408f;
-float tire_failure_mechanical_drag_coeff = 0.12408f;
 
 static const float surface_drag[] = {
     0.0025f, 0.0025f, 0.0025f, 0.0025f, 0.0025f, 0.04f, 0.02f, 0.3f, 0.3f, 0.01f,
@@ -38,7 +37,7 @@ void __fastcall compute_mechanical_drag(void* car) {
         fld dword ptr [eax]
         fsub one
         fadd one
-        fmul tire_failure_mechanical_drag_coeff
+        fmul dword ptr [coefficient_records_0074aa70 + 0328h]
         fadd dword ptr [esi + 01d4eh]
         fstp dword ptr [esi + 01d4eh]
     suspension:
@@ -47,7 +46,7 @@ void __fastcall compute_mechanical_drag(void* car) {
         fld dword ptr [eax + 010h]
         fsub one
         fadd one
-        fmul suspension_mechanical_drag_coeff
+        fmul dword ptr [coefficient_records_0074aa70 + 0310h]
         fadd dword ptr [esi + 01d4eh]
         fstp dword ptr [esi + 01d4eh]
     next_wheel:

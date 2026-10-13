@@ -572,7 +572,7 @@ These addresses lie in the original zero-filled data tail.
 | `0x0050EFF4` | Confirms 144 coefficient records. |
 | `0x0050F000` | Jumps to the genuine pit-lane initialization body at `0x004FFE10`. |
 
-The loader creates section `ai_track_` plus the current series name from `0x0056C0F0(-1)`.
+The loader creates section `ai_track_` plus the current category name from `0x0056C0F0(-1)`.
 It registers per-track wrappers only for records whose section compares equal to `ai_track`.
 It changes to the native home directory before it loads `papy_ai.ini` with file identifier `0x42`.
 Then it calls `0x00529B90`, changes to `tracks`, changes to the requested track directory, and loads `track.ini` with identifier `0x45`.
@@ -587,5 +587,105 @@ No modern `atexit` replacement supplies this dependency.
 
 Source recovery must relocate all 144 metadata records and connect their values to the existing mutable physics coefficients.
 It must preserve the native wrapper methods, sentinel-bit comparison, directory order, and complete tail target.
-The current source does not contain a partial loader or a replacement parser.
+The source does not use a replacement parser.
 No loader, profile wrapper, or original library ran for this evidence work.
+
+## Canonical coefficient table and loader source
+
+This batch adds eleven original bodies and increases the physics source count from 30 to 41.
+The complete loader entry now has source in `coefficient_loader.cpp`.
+`float_profile.cpp` supplies ten original float-profile bodies.
+The new C++ constructor and snapshot helpers are source support, not additional recovered entry points.
+The category loader and pit-lane tail target remain genuine unresolved dependencies.
+The loader source calls both entries in their original order.
+
+`coefficient_table.cpp` contains all 144 original records in their original order.
+The record size remains `0x18` bytes, and the value remains at offset `0x10`.
+The source retains both file identifiers, every section and key string, all initial float bits, and every final word.
+All description pointers are null, and all final words are zero in the original table.
+The source defines 288 separate string objects from the 288 original non-null pointers.
+Repeated text from different original pointers retains separate source storage.
+
+| Section | Records |
+| --- | --- |
+| `physics` | 22 |
+| `ai_track` | 32 |
+| `car` | 2 |
+| `mechanical` | 32 |
+| `behavior` | 5 |
+| `driver` | 25 |
+| `strategy` | 8 |
+| `ASC` | 14 |
+| `magic` | 3 |
+| `debug` | 1 |
+
+Twelve existing coefficient names now refer to the actual table values.
+The aliases in `coefficient_aliases.cpp` use C++ references instead of separate mutable floats.
+The x87 consumers read the table fields directly, not the stored reference pointers.
+The loader and the existing physics routines therefore use the same storage.
+No shadow copy supplies a recovered coefficient.
+
+| Original value address | Table row | Existing consumer alias |
+| --- | --- | --- |
+| `0x0074AD08` | 27 | `suspension_problem_slip_angle_adj` |
+| `0x0074AD20` | 28 | `suspension_problem_pitch_adj_coeff` |
+| `0x0074AD38` | 29 | `suspension_problem_roll_adj_coeff` |
+| `0x0074AD68` | 31 | `tire_problem_slip_angle_adj` |
+| `0x0074AD80` | 32 | `suspension_mechanical_drag_coeff` |
+| `0x0074AD98` | 33 | `tire_failure_mechanical_drag_coeff` |
+| `0x0074ADE0` | 36 | `tire_cond_decel_scaling` |
+| `0x0074ADF8` | 37 | `suspension_cond_decel_scaling` |
+| `0x0074AF78` | 53 | `base_tire_wear_0074af78` |
+| `0x0074B158` | 73 | `ai_tire_wear_left_0074b158` |
+| `0x0074B170` | 74 | `ai_tire_wear_right_0074b170` |
+| `0x0074B1D0` | 78 | `ai_arcade_tire_wear_0074b1d0` |
+
+The loader defines both original arrays of 144 float-profile wrappers.
+Each wrapper has a `0x22`-byte native base and three fields at offsets `0x22`, `0x26`, and `0x2A`.
+Its source constructor calls the recovered constructor at `0x004FFAC0`.
+This constructor clears only the observed base fields and selects the genuine float-profile table.
+It does not initialize additional fields that the original constructor preserves.
+
+| Original body | Address | Source behavior |
+| --- | --- | --- |
+| Coefficient loader | `0x0050EE70` | Registers the complete table, loads both files, applies overrides, releases registrations, and calls the tail target. |
+| Float-profile constructor | `0x004FFAC0` | Clears observed base fields and installs the original table. |
+| Deleting destructor | `0x00422FF0` | Calls the native destructor and conditionally calls the native memory release. |
+| Typed initialization | `0x00402980` | Calls native initialization, stores the destination, and snapshots both float values through x87. |
+| Default reset | `0x004029C0` | Copies destination bits to the default field. |
+| Text value input | `0x004029D0` | Calls the original scanner, restores the default after failed input, and conditionally stores parsed bits. |
+| Default restore | `0x00402A10` | Copies default bits to the destination. |
+| Default comparison | `0x00402A20` | Uses the original x87 comparison and parity rule. |
+| Current value text | `0x00402A40` | Promotes the destination float through x87 and calls the original formatter. |
+| Default value text | `0x00402A70` | Promotes the default float through x87 and calls the original formatter. |
+| Parsed value text | `0x00402AA0` | Promotes the parsed float through x87 and calls the original formatter. |
+
+The float-profile table at `0x006ED6E8` has thirteen entries.
+`float_profile_table.cpp` preserves their exact order and supplies true member addresses.
+It reuses the existing base initialization, cleanup, and found-flag methods.
+It does not use a replacement virtual table or runtime callback.
+The original `%f` string is at `0x0071E864`.
+All three text methods require a capacity of at least 20, as the original methods do.
+
+The loader uses native `ProfileValue::Initialize` and `ProfileManager::Load`.
+It does not use a new INI parser or platform directory rules.
+Its wrapper snapshots preserve the original x87 load, retained store, and final store.
+Its override transfer compares integer bits with `0xCCEB79A3`, not floating-point equality.
+The source retains the unchecked 64-byte category-section buffer and ignores native load and directory return values.
+It adds no new error branch or inferred coefficient value.
+
+The local function outputs and LLVM address spans supply evidence for all eleven bodies.
+The table evidence comes from the 3,456 original bytes at `0x0074AA70` and their referenced string bytes.
+The isolated table check covers every file identifier, string byte, initial float bit, and final word through a fixed hash.
+It also checks all twelve alias addresses and a write through the actual canonical table.
+It checks that all 288 relocated section and key pointers remain distinct.
+The check executable imports only `KERNEL32.dll`.
+The existing integrated physics checks pass with the new shared table and consumer operands.
+
+The loader and float-profile source pass the strict Win32 compile.
+No native profile method, scanner, formatter, category loader, or pit-lane target ran.
+The category loader at `0x00529B90` and pit-lane target at `0x004FFE10` remain genuine unresolved declarations.
+The original scanner and formatter dependencies remain explicit.
+The original global wrapper shutdown and CRT registration chains remain outside this batch.
+The installed `_CIpow` still has unproven equivalence with the original runtime.
+The full configuration chain still has no runtime equivalence check.
