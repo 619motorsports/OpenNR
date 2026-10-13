@@ -1,0 +1,41 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+
+namespace nr2003::menus {
+
+struct PapyFile;
+
+struct MainImage {
+    void** table;
+    std::uint32_t references;
+    void* frames;
+    void* surface;
+    char* name;
+    std::int32_t frame_count;
+
+    std::int32_t decode_stp_005d7b40(const char* path, PapyFile* file);
+    std::int32_t adopt_surface_005d7da0(void* pixels, std::int32_t count, void* descriptors);
+};
+
+static_assert(sizeof(MainImage) == 24);
+static_assert(offsetof(MainImage, references) == 4);
+static_assert(offsetof(MainImage, frames) == 8);
+static_assert(offsetof(MainImage, surface) == 12);
+static_assert(offsetof(MainImage, name) == 16);
+static_assert(offsetof(MainImage, frame_count) == 20);
+
+extern std::uint32_t main_surface_bytes_00f6e884;
+extern std::uint32_t image_id_counter_00f5e878;
+std::int32_t __cdecl load_stp_005d3ad0(PapyFile*, void**);
+std::int32_t __cdecl load_bitmap_005d5670(PapyFile*, void**);
+bool __cdecl bind_bitmap_005d3930(void*, void**);
+void __cdecl release_main_surface_005eba40(void* surface);
+std::int32_t __cdecl create_main_surface_005eaa10(void** output, std::uint32_t format,
+    std::int32_t width, std::int32_t height);
+std::int32_t __cdecl read_main_surface_005eb930(void** output, PapyFile* file);
+void __fastcall clear_image_005d7be0(MainImage* image);
+MainImage* __fastcall destroy_image_004e8de0(MainImage* image, void*, std::uint32_t flags);
+
+}

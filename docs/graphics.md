@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 23 complete functions from `rend_ogl.dll`.
+The graphics source contains 23 complete functions from `rend_ogl.dll` and 18 complete functions from `NR2003.exe`.
 The names in the new source describe the observed behavior. The original class name remains unknown.
 These functions do not provide a complete renderer.
 
@@ -198,6 +198,92 @@ Their selected instructions and decompiler output remain in `.local/graphics/sel
 The table entries came from the original image bytes at file offsets `0x6a330` through `0x6a35f`.
 The new Win32 object retains the exact decorated native import names.
 Compilation with warnings treated as errors succeeded. The parser, compression, and upload runtime behavior remain unchecked.
+
+## Main executable image input
+
+The main image source connects the existing menu bitmap and font callers to their original image functions.
+These functions use `nr2003::menus` names to match the existing caller declarations.
+The source reuses `renderer_00f5e874` from `src/menus/bff_input.cpp`.
+It does not define another renderer pointer.
+The main executable SHA-256 is `ABE08CA80B2EB94E571A2E5228A5F16CF226C140A5FBCA0E9A893E6A2D43A6F2`.
+Its image base is `0x00400000`.
+
+| Source body | Binary address | Size | Behavior |
+| --- | --- | --- | --- |
+| `load_stp_005d3ad0` | `0x005D3AD0` | 132 bytes | Allocate an image and decode an STP container. |
+| `load_bitmap_005d5670` | `0x005D5670` | 265 bytes | Decode a bitmap surface, allocate the image and descriptor, and adopt the surface. |
+| `bind_bitmap_005d3930` | `0x005D3930` | 67 bytes | Bind through renderer slot `0x110`, then decrease the image reference count. |
+| `destroy_image_004e8de0` | `0x004E8DE0` | 34 bytes | Clear the image and conditionally free its storage. |
+| `clear_image_005d7be0` | `0x005D7BE0` | 75 bytes | Free descriptors, pixel surface, and name. Clear their fields. |
+| `image_path_005d7a40` | `0x005D7A40` | 249 bytes | Construct the image name from the current directory and supplied path. |
+| `MainImage::decode_stp_005d7b40` | `0x005D7B40` | 152 bytes | Parse the STP container through the original three-entry table. |
+| `stp_header_005d7c30` | `0x005D7C30` | 166 bytes | Read the frame count and allocate 12 bytes per descriptor. |
+| `stp_data_005d7ce0` | `0x005D7CE0` | 135 bytes | Read the descriptor array after the header. |
+| `stp_surface_005d7d70` | `0x005D7D70` | 45 bytes | Read one pixel container after the STP header. |
+| `MainImage::adopt_surface_005d7da0` | `0x005D7DA0` | 135 bytes | Adopt a surface and descriptors, then construct a timestamp name. |
+| `release_main_surface_005eba40` | `0x005EBA40` | 63 bytes | Decrease the main pixel counter and free the surface and pixels. |
+| `create_main_surface_005eaa10` | `0x005EAA10` | 421 bytes | Allocate a main pixel surface with the original format rules. |
+| `read_main_surface_005eb930` | `0x005EB930` | 141 bytes | Parse a pixel container and release a partial surface on failure. |
+| `main_surface_header_005eba80` | `0x005EBA80` | 167 bytes | Read the 14-byte pixel header and allocate the surface. |
+| `main_surface_reject_005ebbb0` | `0x005EBBB0` | 3 bytes | Return zero. This is the complete original rejection callback. |
+| `main_surface_data_005ebbc0` | `0x005EBBC0` | 282 bytes | Read raw or compressed pixels under the original size rules. |
+| `read_bitmap_surface_005d58e0` | `0x005D58E0` | 483 bytes | Read bitmap headers and select the original pixel decoder. |
+
+`MainImage` retains six fields in 24 bytes.
+The virtual table pointer is at zero, reference count at four, descriptors at eight, and pixel surface at 12.
+The name pointer is at 16 and frame count at 20.
+The table at `0x006F380C` contains one deleting destructor entry: `0x004E8DE0`.
+The next pointer at `0x006F3810` starts a separate GDI object table. The source does not append it to the image table.
+The destructor receives the image in `ECX` and its flags on the stack.
+The source uses an unused `EDX` parameter to retain this layout with a callable `fastcall` function.
+
+The STP context stores the frame count at zero, two status bytes at four and five, and an unaligned image pointer at six.
+The original STP table at `0x00754664` contains these entries:
+
+| Identifier | Callback address |
+| --- | --- |
+| `0x53544844` | `0x005D7C30` |
+| `0x44415441` | `0x005D7CE0` |
+| `0x424D4150` | `0x005D7D70` |
+
+The main pixel table at `0x007553E4` contains these entries:
+
+| Identifier | Callback address |
+| --- | --- |
+| `0x424D4844` | `0x005EBA80` |
+| `0x434D4150` | `0x005EBBB0` |
+| `0x44415441` | `0x005EBBC0` |
+
+Both tables retain their original entry order, identifiers, function pointers, and eight-byte entries.
+The pixel allocator updates `main_surface_bytes_00f6e884` at original address `0x00F6E884`.
+This counter starts at zero in the original zero-filled data section.
+The main source retains this counter independently from the renderer DLL counter.
+The allocation rules retain the original unsupported-format call to `_memFree` with the output pointer address.
+The pixel callback retains the original absence of a comparison between the file stride and allocation size.
+
+The bitmap wrapper stores six 16-bit descriptor values: zero, zero, width, height, zero, and zero.
+The adoption function allocates 16 name bytes and formats `%08x_%u` with the native timestamp and previous counter value.
+It increments only the low 16 bits of the counter at `0x00F5E878`. This counter also starts at zero.
+The source reuses the existing original formatter declaration from `src/core/series_profiles.h`.
+The bitmap wrapper retains the original repeated release after a failed name allocation.
+That failure path can free the adopted pixel surface twice. The source does not change this original behavior.
+
+The bitmap dispatcher accepts one-bit, four-bit, eight-bit, and 24-bit pixel input.
+It accepts compression values zero, one, and two.
+It retains the original palette sizes and the row direction from the signed bitmap height.
+Its file position is relative to the position before the bitmap header.
+It allocates format six, calls the selected original decoder, and releases the surface on failure.
+The header readers, palette reader, and six pixel decoders remain unresolved original dependencies.
+Their addresses are `0x005D5AF0`, `0x005D5B60`, `0x005D5E40`, `0x005D5E90`, `0x005D6220`, and `0x005D65B0`.
+The remaining decoder addresses are `0x005D68A0`, `0x005D6B70`, and `0x005D7100`.
+The source does not supply substitute decoder bodies.
+
+The selected instructions and decompiler output remain in `.local/graphics/main-selected`.
+`main-image.log`, `main-pam.log`, and `main-bitmap.log` record the read-only Ghidra exports.
+The original tables came from direct image bytes at their corresponding file offsets relative to `0x00400000`.
+All three new source files compile as Win32 objects with warnings treated as errors.
+Static inspection confirms the exact decorated `rts.dll` import names.
+Runtime file input, renderer calls, and allocation failure paths remain unchecked.
 
 ## Local evidence
 
