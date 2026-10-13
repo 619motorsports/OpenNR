@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 140 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 143 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -1356,3 +1356,33 @@ The finalizer, original callbacks, and process-exit paths remain unexecuted.
 The original cleanup callbacks at `0x006C7C78`, `0x006DAD79`, and `0x006D3B67` remain genuine unresolved dependencies.
 The original allocator and error writer also remain unresolved.
 The source does not replace these callbacks with host cleanup functions.
+
+## Original termination callbacks
+
+This batch adds three complete bodies. The dedicated core total is 143 bodies.
+The ten application bodies increase the combined core total to 153 bodies.
+
+| Address | Source body |
+| --- | --- |
+| `0x006C7C78` | Flush streams and close them when the original exit flag permits return. |
+| `0x006DAD79` | Close the original two exit handles except the minus-one and minus-two sentinel values. |
+| `0x006D3B67` | Restore the previous Windows exception filter. |
+
+Read-only LLVM disassembly supplies complete instruction spans of 20, 45, and 13 bytes respectively.
+The native import table identifies `CloseHandle` at `0x006E9288` and `SetUnhandledExceptionFilter` at `0x006E9090`.
+The earlier descriptive callback names now identify these actual native operations.
+The fixed termination tables refer directly to the recovered bodies, not replacement callbacks.
+
+The handle function reads and closes `0x00760B28` before `0x00760B24`.
+It retains both exact sentinel checks and does not skip a null handle.
+It does not clear either stored handle after the native close call.
+Both fields start at minus two in the original file bytes.
+The previous exception-filter pointer at `0x00F9F4E4` starts at zero in virtual-only data.
+Its later installer remains unrecovered.
+
+The focused handle check covers all sentinel combinations and two actual Windows event handles.
+It checks that the actual cleanup closes both event handles but retains their stored values.
+It also checks the original null-handle failure and restores shared state afterward.
+The exception-filter restoration and stream cleanup paths remain unexecuted.
+The original flush function at `0x006D2FA6` and close function at `0x006D2E6C` remain explicit unresolved dependencies.
+No host stream implementation replaces them.
