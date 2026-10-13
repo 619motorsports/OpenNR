@@ -474,7 +474,7 @@ The byte wrappers retain the original 4096-word stack buffer without an inferred
 The focused check uses the actual glyph lookup and x87 conversion bodies.
 It covers duplicate kerning matches, null text, limits, byte widening, signed characters, position boundaries, negative advances, and NaN.
 The optional bitmap virtual call has static evidence only. The check does not replace the bitmap object.
-The font draw methods remain unrecovered.
+The font draw methods have static source recovery below.
 
 ## View-manager primitives
 
@@ -572,3 +572,26 @@ The focused fixture covers empty and missing removal, positive lookup, and adjac
 It does not replace the virtual resource method or native allocator.
 The shared build and both focused checks passed.
 The allocation and matching-removal paths retain static evidence only.
+
+## Font drawing
+
+`bff_draw.cpp` adds two original bodies. The menu count is now 97.
+Direct executable disassembly supplies the complete function boundaries and instruction sequences.
+
+| Address | Behavior |
+| --- | --- |
+| `0x005FA2B0` | Draws one glyph with signed integer coordinates, view scales, and a packed color. |
+| `0x005FA340` | Draws a word string with glyph spacing, kerning, and shared view scales. |
+
+Both methods retain the original x87 operations and intermediate float stores.
+They call the actual view-manager getter twice and use bitmap virtual slot eight.
+They reuse the color-copy body at `0x00446E70` and the existing glyph lookup methods.
+The string method retains its current-glyph gate before it searches the previous glyph's kerning pairs.
+It applies every matching pair and preserves the original first-character spacing branch.
+No null check, fallback glyph, or replacement bitmap enters the source.
+
+`tools/menus/check-bff-draw.ps1` compares the compiled object with the original local executable.
+It checks all 443 instruction bytes, except the ten relocated call offsets.
+For each relocation, it checks the original target against the recovered symbol address.
+Both bodies pass this static comparison in the shared MSVC Win32 Debug build.
+The renderer calls did not run. Complete rendering compatibility remains unverified.
