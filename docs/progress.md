@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 345 original functions.
+The current build contains source bodies for 391 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 60 | BMP headers and codecs, main image input, STP and PAM chains, and renderer surfaces | [Graphics](graphics.md) |
+| Graphics | 74 | Renderer module and context setup, BMP codecs, main image input, and renderer surfaces | [Graphics](graphics.md) |
 | Physics | 30 | Model wear, iteration, lap state, damage input, and snapshots | [Physics](physics.md) |
-| Menus | 75 | Font metrics, text positions, BFF input, resource objects, and tree algorithms | [Menus](menus.md) |
-| Core logic | 116 | Thread lifecycle, scheduler services, timer, clock calibration, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 64 | Communication callbacks, address enumeration, startup, socket service, and packets | [Networking](networking.md) |
+| Menus | 81 | View initialization, font metrics, BFF input, resource objects, and tree algorithms | [Menus](menus.md) |
+| Core logic | 125 | Scheduler feedback, foreground service, thread lifecycle, timer, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 81 | Protocol state handlers, communication callbacks, address enumeration, socket service, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -40,6 +40,9 @@ The font metric fixture uses the original x87 conversion and glyph lookup withou
 The BMP pixel fixture covers all channel values across seven formats, strides, and adjacent memory.
 The network query and parser fixtures cover counter wrap and original parsing edge cases without network calls.
 The model fixture covers both iterators and the original lap-state bounds.
+The view fixture checks every initialized byte, adjacent guards, and the original return widths.
+The feedback fixture checks the actual reset and rate clamp without running worker threads.
+The protocol fixture checks packed state fields, counter wrap, and packet-count bits without a socket replacement.
 The focused executables contain no original game DLL imports.
 The runtime bindings passed a link-only check against local DLL exports.
 That executable did not run. See [Runtime bindings](runtime.md).
@@ -83,12 +86,12 @@ No original game executable ran.
 ## Next recovery work
 
 Recover the remaining profile, filesystem, allocator, and parser dependencies of the series and car loader.
-Recover wave creation, the view manager, font drawing, and original exit registration.
+Recover wave creation, view-manager allocation and cleanup, font drawing, and original exit registration.
 Recover later writes and configuration for the model record arrays.
 Recover the physics configuration loader and later coefficient writes.
-Recover native locale helpers, protocol handlers, adapter discovery, and remaining network session state.
+Recover native locale helpers, protocol packet dependencies, adapter discovery, and remaining network session state.
 Recover the renderer interfaces, contexts, textures, and geometry.
-Recover scheduler communication feedback, original bounded copy, and remaining subsystem initialization.
+Recover original bounded copy and remaining subsystem initialization.
 Recover and compile the runtime library and dedicated server from their static exports.
 
 The game loop, full menus, full physics, graphics integration, and network sessions remain incomplete.

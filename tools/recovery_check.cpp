@@ -3,12 +3,14 @@
 #include "core/series_selection.h"
 #include "core/task_scheduler.h"
 #include "core/task_clock_math.h"
+#include "core/task_feedback.h"
 #include "menus/menu_flag.h"
 #include "menus/resource_manager.h"
 #include "menus/bff_tree.h"
 #include "menus/bff_input.h"
 #include "menus/bff_lookup.h"
 #include "menus/bff_metrics.h"
+#include "menus/view_manager.h"
 #include "graphics/main_bitmap.h"
 #include "network/crc32.h"
 #include "network/socket_service.h"
@@ -16,6 +18,7 @@
 #include "network/socket_port.h"
 #include "network/socket_startup.h"
 #include "network/communication.h"
+#include "network/context_protocol.h"
 #include "network/address_enumeration.h"
 #include "physics/mechanical_drag.h"
 #include "physics/damage_classification.h"
@@ -34,12 +37,14 @@ int main() {
     nr2003::core::check_task_signals();
     nr2003::core::check_task_clock_math();
     nr2003::core::check_task_thread_rotation();
+    nr2003::core::check_task_feedback_reset();
     nr2003::menus::check_set_byte_00489120();
     nr2003::menus::check_resource_tree();
     nr2003::menus::check_bff_tree();
     nr2003::menus::check_bff_input();
     nr2003::menus::check_bff_lookup();
     nr2003::menus::check_bff_metrics();
+    nr2003::menus::check_view_primitives();
     nr2003::menus::check_main_bitmap_pixels();
     nr2003::network::check_crc32();
     nr2003::network::check_network_service_primitives();
@@ -47,6 +52,7 @@ int main() {
     nr2003::network::check_socket_port();
     nr2003::network::check_network_startup_primitives();
     nr2003::network::check_communication_primitives();
+    nr2003::network::check_context_protocol_primitives();
     nr2003::network::check_network_address_parsers();
     nr::physics::check_mechanical_drag();
     nr::physics::check_damage_classification();
