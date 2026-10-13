@@ -1231,7 +1231,8 @@ Cleanup does not clear freed table entries, as the original instructions require
 
 Lazy creation retains the original 24-byte allocation, fatal allocation failure, recursive lock 17, and competing-allocation release.
 The source calls the genuine allocator at `0x006C683A`, release function at `0x006C6751`, and message-exit function at `0x006C6708`.
-These dependencies remain unresolved. No host allocator replaces them.
+The allocation and release source bodies are recovered. Their remaining providers and message-exit code still prevent complete lazy creation.
+No host allocator replaces them.
 Existing locale and exit-registration callers now resolve to the recovered lock functions.
 
 The focused check validates all 48 initial pointers and the zero critical-section storage.
@@ -1353,8 +1354,8 @@ It checks ordered calls, null entries, the exclusive endpoint, and empty or reve
 The integrated MSVC Win32 build and both focused checks pass without original game DLL imports.
 The finalizer, original callbacks, and process-exit paths remain unexecuted.
 
-The original cleanup callbacks at `0x006C7C78`, `0x006DAD79`, and `0x006D3B67` remain genuine unresolved dependencies.
-The original allocator and error writer also remain unresolved.
+The cleanup callbacks at `0x006C7C78`, `0x006DAD79`, and `0x006D3B67` now have complete source bodies.
+Their remaining stream dependencies and the original error writer remain unresolved.
 The source does not replace these callbacks with host cleanup functions.
 
 ## Original termination callbacks
@@ -1462,7 +1463,7 @@ Otherwise, flag bit `0x4000` requests the actual descriptor commit call.
 The wrapper converts any nonzero commit result to minus one through the original `NEG` and `SBB` instructions.
 
 The descriptor writer at `0x006D3DAC`, descriptor commit at `0x006D7641`, and stream close at `0x006C8C99` remain genuine unresolved declarations.
-The canonical allocator free function at `0x006C6751` also remains unresolved.
+The canonical free function at `0x006C6751` now has its source body. Both small-block coalescing providers remain unresolved.
 No host `fflush`, `fclose`, descriptor writer, or allocator replaces these dependencies.
 The earlier termination callback connects directly to the recovered flush-all and close-all source bodies.
 The complete cleanup path cannot link and run until its real dependencies are available.
@@ -1520,7 +1521,7 @@ All size limits and zero-size rounding remain unchanged.
 The heap handle, heap mode, mode-three threshold, handler mode, and handler pointer start at zero in virtual-only data.
 The original mode-two threshold at `0x0075FB3C` starts at `0x1E0`.
 These fields have one source owner in `crt_heap_data.cpp`.
-Their original initializer and all six small-block provider bodies remain unresolved.
+Heap startup, both coalescing providers, and the mode-two allocation provider remain unresolved.
 No replacement heap, allocation model, or provider supplies them.
 
 The focused check covers initial metadata and the actual handler wrapper with synthetic handler input.
@@ -1568,7 +1569,8 @@ The focused region fixture uses a Windows heap that it owns.
 It calls the actual initializer, creates seventeen regions, and crosses the original header-table growth boundary.
 It checks both committed groups, every page tag, all empty bin links, circular endpoint links, region lookup, and exact metadata updates.
 It releases its own reservations and heap, then restores shared fields and the Windows error value.
-No original allocator, small-block allocation, or coalescing provider runs in this fixture.
+The later allocation batch extends this fixture with the actual mode-three provider.
+No coalescing provider or original binary runs in this fixture.
 
 The division fixture checks both divisor-width paths, all sign combinations, and boundary values across both 32-bit words.
 It checks the original wrapped minimum-value division result without a host-language overflow expression.
@@ -1576,7 +1578,8 @@ Division by zero remains unexecuted. The source retains its original hardware fa
 The compressed read callback now resolves directly to this actual core helper.
 
 The integrated MSVC Win32 build and both focused checks pass without original game DLL imports.
-Both small-block allocation bodies, both coalescing bodies, the mode-two ownership query, and the original heap selector remain unresolved.
+The later batches recover mode-three allocation and mode-two ownership lookup.
+Both coalescing bodies, mode-two allocation, and the original heap selector remain unresolved.
 No original executable or DLL ran.
 
 ## Small-block allocation and bounded comparison
