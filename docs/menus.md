@@ -674,3 +674,43 @@ The shared MSVC Win32 library build passed.
 Static object comparison covers all 814 instruction bytes and checks all 29 relocated call targets.
 Four accumulator comparison instructions retain their original byte encodings through `_emit`.
 The factory paths did not run because their voice and decoder dependencies remain incomplete.
+
+## Wave input and memory streams
+
+The wave-input files add ten original bodies. With the factory above, the menu count is now 113.
+The initial Ghidra exports and direct executable disassembly supply the evidence.
+
+| Address | Behavior |
+| --- | --- |
+| `0x004EDC80` | Reads a requested byte count or the whole file into a retained block. |
+| `0x004EDDA0` | Opens the memory stream, reads format and sample data, and closes the stream. |
+| `0x004EDE40` | Opens the existing block through the Windows memory-stream handler. |
+| `0x004EDEA0` | Finds the WAVE and format chunks and copies the 18-byte format record. |
+| `0x004EDFF0` | Finds the data chunk and assigns its retained sample block. |
+| `0x004EE100` | Closes a non-null stream handle and clears its address. |
+| `0x004EE120` | Copies a buffer address and increments its reference count. |
+| `0x004EE190` | Copies the compressed-input buffer with the same reference operation. |
+| `0x004EE1B0` | Assigns a block address and increments its reference count. |
+| `0x004EE1D0` | Initializes the eight-byte block header and fills its payload. |
+
+The block header contains a 32-bit reference count and signed byte count.
+The payload starts at offset eight. The buffer wrapper contains one pointer.
+The reference operations retain ordinary, wrapping increments and decrements, not atomic operations.
+Ghidra incorrectly describes the file byte count as a pointer and the temporary format block as a chunk record.
+The source uses the actual block layout and native `fileSize` return type.
+Format allocation retains the original minimum of 18 bytes and unchecked chunk-size arithmetic.
+The four buffer primitives match all 114 original instruction bytes without relocations.
+Support helpers for allocation, assignment, and release do not add recovered-body counts.
+
+The focused check covers payload fills, untouched bytes, pointer returns, null buffers, reference wrap, and adjacent guards.
+It also opens a synthetic block through Windows `WINMM.dll`, reads its bytes, and closes the actual memory handle.
+This check uses no replacement allocator, file, or game DLL.
+The shared Win32 build and both focused checks passed.
+The native file, allocation, and chunk-reading paths did not run.
+
+## Shared locale and exit calls
+
+The resource loader and bitmap reader now call the canonical core lowercase function.
+Resource and BFF allocators now call the existing recovered exit-registration method.
+These changes remove duplicate declarations without adding wrapper bodies or changing recovered-body counts.
+The native locale mapping and original exit-array heap and lock paths remain incomplete.
