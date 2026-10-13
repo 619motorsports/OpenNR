@@ -7,6 +7,7 @@ namespace nr2003::menus {
 
 void check_wave_voice_pool() {
     auto* saved = wave_voice_pool_00a57430;
+    const auto saved_storage = wave_voice_storage_00a57438;
     initialize_voice_pool_004ed270();
     bind_voice_pool_004ed2f0();
     auto& storage = wave_voice_storage_00a57438;
@@ -28,6 +29,7 @@ void check_wave_voice_pool() {
     assert(allocate_wave_voice_004f2190(0x2E) == old_end);
     assert(allocate_wave_voice_004f2190(0x2E) == nullptr);
     assert(storage.pool.first == first && storage.pool.last == first);
+    wave_voice_storage_00a57438 = saved_storage;
     wave_voice_pool_00a57430 = saved;
 }
 
