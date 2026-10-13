@@ -50,7 +50,7 @@ The constant at `0x006F5210` is `7.56199952e-5f`.
 The multiplier at `0x006E981C` is `0.7f`.
 
 The caller at `0x0052EEA0` has recovered source and its model-total dependency.
-The caller at `0x0052FAD0` remains unrecovered.
+The caller at `0x0052FAD0` now has recovered source and both direct gameplay dependencies.
 They call this routine at `0x0052EEB1` and `0x0052FC77`.
 The original object at offset `0x5AE` supplies a float at offset `0x44` and an index at offset `0x4C`.
 Without that object, the routine uses float zero and index one.
@@ -86,7 +86,7 @@ The assert checks cover both surface branches, both damage branches, and the dra
 The checks also distinguish integer state `4` from float value `4.0f`.
 The original executable did not run.
 
-Recover the remaining caller and the configuration loader.
+Recover the configuration loader and the remaining model damage writes.
 Then connect their state and configuration to the recovered routine.
 
 ## Suspension condition
@@ -267,3 +267,69 @@ The combined Win32 build and focused check passed.
 The initializer does not supply the damage coefficients that later game code writes.
 No fixture value becomes an inferred gameplay default.
 No original executable or DLL ran.
+
+## Damage classification caller
+
+`src/physics/damage_classification.cpp` recovers three complete bodies.
+The source retains their x87 operations, integer comparisons, packed fields, and original calling conventions.
+The caller reuses the recovered model damage getter and mechanical drag routine.
+It does not use substitute dependency bodies.
+
+| Source body | Binary range | Behavior |
+| --- | --- | --- |
+| `classify_damage_0052fad0` | `0x0052FAD0` through `0x0052FE39` | Calculates damage aggregates, updates grip and drag, and stores a damage level. |
+| `damage_slip_grip_0051f8d0` | `0x0051F8D0` through `0x0051F9A2` | Stores the damage adjustment and returns grip with a minimum of `0.25f`. |
+| `damage_flag_00548420` | `0x00548420` through `0x0054842D` | Returns bit 28 from the 32-bit field at damage offset `0x0C`. |
+
+The caller stores level zero, one, or two at car offset `0x1B33`.
+It reads the model damage record through the car index at offset `0x5B2`.
+It copies six record floats before the dependency calls.
+It combines four float fields at damage offsets `0x3C`, `0x40`, `0x44`, and `0x48`.
+It also combines four two-bit fields from each of the first two record words.
+The original multiplier at `0x006EA674` is `0.33f`. The source does not replace it with one third.
+Bits 29 and 30 at record offset `0x0C` contribute to level one.
+The final bit-28 getter can also select level one.
+
+The grip dependency reads the car angle at offset `0x197E` and multiplies the original double at `0x006F49E8`.
+The double value is `1.2732395447359333`.
+It stores that product as a float before the four condition branches.
+The branches compare the exact bits of float `1.0f` against fields at `0x1D1A`, `0x1D1E`, `0x1CFE`, and `0x1D02`.
+Each branch stores its adjustment as a float at car offset `0x1D56`.
+The source retains the base grip product on the x87 stack throughout those stores.
+The final unordered comparison preserves a NaN instead of the minimum grip value.
+
+| Coefficient | Binary float address | Original key | Initial value |
+| --- | --- | --- | --- |
+| `suspension_problem_slip_angle_adj` | `0x0074AD08` | `suspension_problem_slip_angle_adj` | `0.15f` |
+| `tire_problem_slip_angle_adj` | `0x0074AD68` | `tire_problem_slip_angle_adj` | `0.15f` |
+
+The coefficient names come from the original configuration records, eight bytes before each float address.
+The source retains the mutable floats and their original initial values.
+Their configuration writes remain unrecovered.
+
+| Constant address | Retained float value |
+| --- | --- |
+| `0x006E981C` | `0.7f` |
+| `0x006EA504` | `0.6f` |
+| `0x006ED020` | `0.9f` |
+| `0x006ED6C8` | `0.75f` |
+| `0x006EA49C` | `0.0022686f` |
+| `0x006EE4C4` | `0.15f` |
+| `0x006EF640` | `0.3f` |
+| `0x006F4130` | `0.0007562f` |
+| `0x006EA50C` | `0.25f` |
+
+Calls at `0x00409A2D` and `0x0040A555` reference the classification caller.
+Calls at `0x0051EB79` and `0x0052FC6B` reference the grip dependency.
+Calls at `0x0054809E` and `0x0052FE1D` reference the bit getter.
+The selected instruction exports remain in `.local/physics/selected`.
+`damage-status.log` records the read-only Ghidra export of all three bodies.
+
+The focused source check covers all three classification levels and both packed-word aggregates.
+It covers a float aggregate, a severe record field, all three flag bits, and an unordered record value.
+It also covers the minimum grip and all four coefficient branches.
+The fixture uses the actual recovered model getter and mechanical drag routine.
+It restores the model record and both coefficients after the check.
+No fixture data becomes an inferred gameplay default.
+The MSVC Win32 build and focused classification check passed on October 13, 2026.
+The check executable contains no original DLL imports.
