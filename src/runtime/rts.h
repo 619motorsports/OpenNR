@@ -6,6 +6,13 @@ class PersistentObject {
 public:
     __declspec(dllimport) static bool __cdecl release(PersistentObject*);
 };
+class Archive {
+public:
+    __declspec(dllimport) success __thiscall transferBytes(void*, unsigned int);
+    __declspec(dllimport) success __thiscall transferPersistentObject(PersistentObject**);
+    __declspec(dllimport) success __thiscall transferString(char**);
+    __declspec(dllimport) success __thiscall transferPointer(void**, unsigned int);
+};
 extern "C" {
 __declspec(dllimport) int __cdecl ringbufUsed(void*);
 __declspec(dllimport) void __cdecl ringbufAdvanceTail(void*, int);

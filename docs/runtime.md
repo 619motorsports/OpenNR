@@ -28,6 +28,9 @@ The ring-buffer exports and `PersistentObject::release` also passed the link-onl
 Static call sites supply their argument and calling conventions.
 The packet read, tail, available-space, and write exports passed the same symbol check.
 The product version parser and major/minor getters also passed that check.
+The four archive transfer methods passed a link-only check against their exact decorated exports.
+These methods transfer bytes, persistent objects, strings, and pointers.
+The check did not run native archive code.
 Profile bindings call the imported methods directly on existing native-layout object addresses.
 They do not construct replacement profile objects.
 
