@@ -1158,3 +1158,48 @@ The exit functions compile, but their heap, lock, registration, and exit paths d
 The parent agent reports that the integrated build and both focused assertion checks pass.
 The check executables have no imports from the original DLLs.
 All three new source files pass the MSVC Win32 compilation check.
+
+## Original string comparison and search
+
+This batch adds three complete bodies. The dedicated core total is 124 bodies.
+The ten application bodies increase the combined core total to 134 bodies.
+
+| Address | Source body |
+| --- | --- |
+| `0x006C6530` | Original case-insensitive string comparison. |
+| `0x006C5910` | Original substring search. |
+| `0x006C6190` | Original character search, including its internal tail entry. |
+
+The selected evidence is `.local/core/crt-strings`.
+Read-only LLVM disassembly confirms the original entry points and tail branch.
+The source does not replace these functions with host CRT calls.
+
+The comparison retains both its ASCII branch and its complete locale branch.
+ASCII means the original byte values for basic English characters.
+The ASCII branch folds only uppercase letters from `A` through `Z`.
+It compares the remaining bytes as unsigned values and returns minus one, zero, or one.
+The locale branch preserves the original register widths, two lowercase calls, and result calculation.
+It increments the original reader count before the writer check.
+With an active writer, it decrements that count and acquires original CRT lock 19.
+It releases the same lock or decrements the reader count after comparison.
+The locale identifier and both counters occupy virtual-only zero data at their original addresses.
+
+The substring search preserves its empty-pattern return and overlapping candidate scan.
+Its one-character branch retains the character argument in `EAX` and enters the character search after its six-byte argument load.
+This internal entry at `0x006C6196` is part of the recovered character search, not an additional counted body.
+The character search retains its unaligned byte reads, aligned DWORD reads, zero-byte detection, and unsigned character argument.
+The source includes the unaligned-match return block at `0x006C6180`.
+
+The pure search check covers all four input alignments, overlapping patterns, empty patterns, case sensitivity, and high-bit bytes.
+It checks all 256 character values and the original eight-bit argument truncation.
+It also enters the substring function's actual one-character tail path.
+The comparison and its locale branch remain unexecuted.
+Its lowercase dependency at `0x006C62C3` and original CRT lock dependencies remain explicit declarations.
+All three new source files pass their MSVC Win32 compilation checks.
+The parent agent reports that the integrated build and both focused assertion checks pass.
+The check executables have no imports from the original DLLs.
+
+The original heap graph remains unresolved. No allocator body or approximate heap model is counted in this batch.
+That graph includes original exception handlers, two small-block heap models, allocation retries, and native heap calls.
+The source does not replace that graph with the host allocator.
+No original executable or original DLL ran for this batch.
