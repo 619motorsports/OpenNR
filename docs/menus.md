@@ -474,7 +474,7 @@ The byte wrappers retain the original 4096-word stack buffer without an inferred
 The focused check uses the actual glyph lookup and x87 conversion bodies.
 It covers duplicate kerning matches, null text, limits, byte widening, signed characters, position boundaries, negative advances, and NaN.
 The optional bitmap virtual call has static evidence only. The check does not replace the bitmap object.
-The font draw methods and view-registry dependencies remain unrecovered.
+The font draw methods remain unrecovered.
 
 ## View-manager primitives
 
@@ -544,3 +544,31 @@ It is not an additional recovered function.
 These bodies compile in the shared Win32 library.
 Their allocator, virtual-call, and destructor paths did not run.
 The view-registry getter at `0x00610890` and removal method at `0x00610F50` remain real unresolved dependencies.
+
+## View registry
+
+The registry files add five original bodies. The menu count is now 95.
+These bodies resolve both dependencies from the notification method above.
+The initial exports and direct disassembly supply the evidence.
+
+| Address | Behavior |
+| --- | --- |
+| `0x00610890` | Allocates and initializes the shared registry on first use. |
+| `0x00610B90` | Initializes its counters and creates its separate four-entry array descriptor. |
+| `0x00610F50` | Removes matching entries from three lists and calls resource slot `0x5C`. |
+| `0x00611050` | Searches the first list for a resource address. |
+| `0x00611080` | Clears the flag at offset `0x241F`. |
+
+The packed registry occupies `0x2428` bytes.
+It contains three arrays of 768 pointers, each followed by a signed count.
+The arrays start at `0x11`, `0xC15`, and `0x1819`.
+Initialization leaves their contents, byte `0x241E`, and word `0x2420` untouched.
+The registry and array descriptor globals start at zero in the original data tail.
+
+Removal retains the original unchecked counts and wrapping decrements.
+It shifts matching entries without clearing the last slot.
+The third list uses the resource identity at unaligned offset `0x43` after the virtual call.
+The focused fixture covers empty and missing removal, positive lookup, and adjacent flag bytes.
+It does not replace the virtual resource method or native allocator.
+The shared build and both focused checks passed.
+The allocation and matching-removal paths retain static evidence only.
