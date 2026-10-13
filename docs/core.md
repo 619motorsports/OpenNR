@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 106 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 115 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -12,6 +12,7 @@ The latest batch adds the game entry body, eight category methods, and twenty pr
 The scheduler batch adds twenty-seven bodies for task startup, shared state, signals, and cleanup.
 The clock batch adds nine bodies for the timer worker, CPU calibration, time period control, and x87 conversion.
 The service batch adds thirteen bodies for timer service, worker startup, thread methods, and lock rotation.
+The feedback batch adds nine bodies for communication feedback, foreground requests, and signal dispatch.
 
 The series access methods and class query share `series_state`, which represents the original global state.
 The class query also retains its explicit-state form for local checks.
@@ -897,7 +898,7 @@ No scheduler thread or original task loop ran.
 The native callback replacement and exit imports have a separate link-only check.
 This check proves symbol resolution without original runtime execution.
 
-Remaining dependencies include foreground request service and the communication service at `0x005F7780`.
+The foreground request and communication services now have complete source bodies.
 The timer callback calls the recovered service entry at `0x005F7710`.
 The complete scheduler and game runtime remain unverified.
 
@@ -1024,8 +1025,88 @@ The check executable imports only `KERNEL32.dll`.
 The new source also passes the strict 32-bit compile.
 No worker startup, worker callback, timer service, or original game library ran.
 
-The communication service at `0x005F7780` remains a genuine unresolved dependency.
+The communication service at `0x005F7780` now uses the actual shared state and genuine network getters.
 The original bounded copy at `0x006C4B00` also remains unresolved.
 The source does not substitute another CRT implementation for this dependency.
 The original exit registration at `0x006C4F40` remains unresolved.
-The complete scheduler still needs the foreground service and communication chain before runtime comparison.
+The complete scheduler still needs its remaining genuine runtime dependencies before runtime comparison.
+
+## Communication feedback and foreground service
+
+This batch adds nine original bodies.
+`task_feedback.cpp` contains the complete communication service, with the original x87 operations and float stores.
+`task_feedback_reset.cpp` contains its reset method and actual feedback globals.
+`task_foreground.cpp` contains four foreground service and signal methods.
+`task_dispatch.cpp` contains three dispatch methods.
+`task_rate_adjust.cpp` separates the existing clamp body without a behavior change or a new body count.
+
+| Address | Source entry | Static evidence |
+|---|---|---|
+| `0x005F7780` | `service_tasks_005f7780` | Complete 360-byte body, callback order, network branches, and x87 feedback. |
+| `0x005F78F0` | `advance_background_signal_005f78f0` | First-signal gate, successful count, deferred count, and release. |
+| `0x005F7940` | `advance_server_signal_005f7940` | Server count increment and dispatch call. |
+| `0x005F7A00` | `service_foreground_request_005f7a00` | Request loop, active flag, callback arguments, signal gate, and final service call. |
+| `0x005F7AE0` | `reset_task_rate_adjust_005f7ae0` | Clears feedback history, initializes the rate accumulator, and selects adjustment one. |
+| `0x005F7F30` | `suspend_background_advance_server_005f7f30` | Suspends the background handle, advances the server object, and resumes the background handle. |
+| `0x005F8940` | `disable_background_005f8940` | Repeated first-signal acquisition, release after failure, and one-millisecond wait. |
+| `0x005F8980` | `enable_background_005f8980` | Original five-byte jump to `0x005F8990`. |
+| `0x005F8990` | `drain_background_005f8990` | Second-signal gate, first-signal release, deferred dispatch loop, and second-signal release. |
+
+Selected instruction evidence is `.local/core/feedback-evidence/{address}.asm` and its companion C output.
+The drain body has local output at `.local/main/exports/NR2003.exe/functions/005f8990.c`.
+LLVM disassembly confirms its span from `0x005F8990` through `0x005F8A12`.
+The foreground service has direct callers at `0x005F882A`, `0x0057E159`, and `0x0060F11E`.
+The timer service calls the communication service at `0x005F774A`.
+
+The communication service uses the actual five callback slots in the shared communication table.
+It calls slot one first if communication is enabled.
+Then it calls the interrupt function if interrupt service is enabled.
+For communication service, it calls slot two, dispatches server work, calls slots three and four, and finally calls slot zero.
+Slot zero supplies the signed feedback count and has no new null check.
+The source preserves this order and its separate pointer reads.
+
+The feedback globals at `0x00F7213C`, `0x00F72140`, and `0x00F72150` start at zero in the original data tail.
+The constant at `0x006F4754` is float `60.0f`, with bits `0x42700000`.
+The constants at `0x006EE5E4` and `0x006EF640` are floats `-0.01f` and `0.3f`.
+Their bits are `0xBC23D70A` and `0x3E99999A`.
+The foreground request mode at `0x00755A1C` also starts at zero.
+The source does not infer another mode value or initial feedback history.
+
+The network branch uses the existing `primary_context_005c2d50` and recovered `context_mode_005c2d20` methods.
+A non-null primary context with mode other than one selects the feedback calculation.
+This branch reads the actual task rate twice.
+It rounds the first quotient to float but retains the second quotient on the x87 stack.
+It preserves the accumulator stores and derivative calculation before the existing adjustment clamp.
+It then dispatches background work once.
+
+Without this network branch, the service selects adjustment one.
+A positive callback result causes no background dispatch.
+A zero result causes one dispatch, and a negative result causes two dispatches.
+The source does not replace these branches with a different rate controller.
+It preserves the original `DC C0` encoding for the doubled x87 task rate.
+
+Foreground requests run only while a request exists and the mode differs from one.
+The callback receives the stored first and second arguments in their original order.
+After the callback, the service disables background dispatch, clears the request, advances background work, and enables dispatch.
+It then calls the communication service with flags from the actual running and rate-override globals.
+No fixture callback replaces this chain.
+
+The background-enable thunk enters the actual drain method.
+The drain method acquires the second signal before it releases the first signal.
+It dispatches every positive deferred count and preserves 32-bit counter wrap.
+The server dispatch method suspends the background handle but advances the server object.
+This distinction comes from the `ECX` load at `0x005F7F48`.
+The source does not change the target to the background object.
+
+The isolated reset check uses the real task-rate getter, shared state, and existing adjustment clamp.
+It covers the normal rate, override rate, negative rate, zero rate, history reset, and first-use margin clamp.
+It restores every changed global afterward.
+The check executable imports only `KERNEL32.dll`.
+The strict 32-bit source compile passes.
+Static comparison matches all 104 ordered feedback instructions after relocation and branch-address normalization.
+The communication service, request callbacks, suspend/resume sequence, and scheduler loops did not run.
+
+The original bounded copy at `0x006C4B00` and exit registration at `0x006C4F40` remain genuine unresolved dependencies.
+The source does not substitute modern CRT behavior for either entry.
+Native imports retain their separate link-only checks.
+The complete scheduler and game runtime still have no runtime equivalence check.
