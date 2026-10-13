@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 753 original functions.
+The current build contains source bodies for 759 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -13,7 +13,7 @@ No files from this work went to GitHub.
 | --- | --- | --- | --- |
 | Graphics | 212 | Texture-cache keys, lookup, insertion, image cleanup, descriptors, triangle interfaces, vertex lists, archive, and renderer surfaces | [Graphics](graphics.md) |
 | Physics | 84 | Track polynomial and boundary fields, material mapping, segment initialization, floating-point state, models, coefficients, and damage | [Physics](physics.md) |
-| Menus | 148 | Compressed-wave callbacks and decoding, mono PCM processing, voice pool, font drawing, and resource trees | [Menus](menus.md) |
+| Menus | 154 | Mono PCM construction, allocation, lifetime and processing, compressed-wave callbacks, voice pool, font drawing, and resource trees | [Menus](menus.md) |
 | Core logic | 175 | Small-block allocation, both ownership queries, bounded comparison, signed division, heap dispatch, streams, exit finalization, locale, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 134 | Protected-context initialization, primary acquisition, session lifecycle, thread exceptions, discovery, transfers, packets, and socket service | [Networking](networking.md) |
 
@@ -112,6 +112,10 @@ The material fixture covers all twenty-four original mapping entries, out-of-dom
 The six polynomial and boundary builders retain all original x87 instruction bytes, including nine self-add encodings.
 The protected-pool fixture checks actual zero-initialized metadata and the exact backing extent, without replacement cells.
 Protected-cell allocation, relocation, timestamp refill, and original native lock paths remain unexecuted.
+The mono PCM allocation and lifetime chain adds six bodies with 182 matching bytes and ten checked relocation targets.
+The existing real-pool fixture now exercises both mono allocation and return bodies, exhaustion, and release rotation.
+The length fixture checks null input, loop flags, signed sizes, and unchanged voice and reference fields.
+The constructor, destructor, disposal, and remaining playback-table dependencies remain unexecuted.
 The focused executables contain no original game DLL imports.
 The runtime bindings passed a link-only check against local DLL exports.
 That executable did not run. See [Runtime bindings](runtime.md).

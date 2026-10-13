@@ -25,6 +25,7 @@
 #include "menus/wave_voice.h"
 #include "menus/wave_voice_pool.h"
 #include "menus/wave_voice_methods.h"
+#include "menus/wave_voice_mono_22050.h"
 #include "menus/wave_compressed.h"
 #include "menus/view_manager.h"
 #include "menus/view_registry.h"
@@ -99,6 +100,7 @@ int main() {
     nr2003::menus::check_wave_voice_pool();
     nr2003::menus::check_wave_voice_primitives();
     nr2003::menus::check_wave_voice_mono();
+    nr2003::menus::check_wave_voice_mono_22050_length();
     nr2003::menus::check_wave_compressed_primitives();
     nr2003::menus::check_view_primitives();
     nr2003::menus::check_view_selection();
