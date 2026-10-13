@@ -31,6 +31,8 @@ add_library(nr2003_recovered STATIC
     src/core/task_rate_adjust.cpp
     src/core/bounded_copy.cpp
     src/core/exit_registration.cpp
+    src/core/string_compare.cpp
+    src/core/string_search.cpp
     src/core/task_sync.cpp
     src/core/task_data.cpp
     src/core/task_clock.cpp
@@ -50,6 +52,11 @@ add_library(nr2003_recovered STATIC
     src/graphics/renderer_callbacks.cpp
     src/graphics/renderer_clone_objects.cpp
     src/graphics/renderer_clone_copy.cpp
+    src/graphics/renderer_clone_lifetime.cpp
+    src/graphics/renderer_clone_archive.cpp
+    src/graphics/renderer_clone_graph.cpp
+    src/graphics/renderer_clone_tables.cpp
+    src/graphics/persistent_object.cpp
     src/graphics/bmp_headers.cpp
     src/graphics/bmp_uncompressed.cpp
     src/graphics/bmp_rle.cpp
@@ -72,6 +79,8 @@ add_library(nr2003_recovered STATIC
     src/menus/bff_input_primitives.cpp
     src/menus/bff_lookup.cpp
     src/menus/bff_metrics.cpp
+    src/menus/bff_draw.cpp
+    src/menus/bff_vertical.cpp
     src/menus/view_primitives.cpp
     src/menus/view_selection.cpp
     src/menus/view_lifecycle.cpp
@@ -111,6 +120,10 @@ add_library(nr2003_recovered STATIC
     src/network/context_packet_build.cpp
     src/network/context_packet_decode.cpp
     src/network/context_packet_task.cpp
+    src/network/context_transfer_primitives.cpp
+    src/network/context_transfer_timeout.cpp
+    src/network/context_transfer_ack.cpp
+    src/network/context_transfer_receive.cpp
     src/network/address_parsers.cpp
     src/network/address_enumeration.cpp
     src/runtime/rts_bindings.cpp
@@ -120,6 +133,9 @@ add_library(nr2003_recovered STATIC
     src/physics/coefficient_loader.cpp
     src/physics/float_profile.cpp
     src/physics/float_profile_table.cpp
+    src/physics/category_coefficients.cpp
+    src/physics/pit_lane_profiles.cpp
+    src/physics/profile_dependency_data.cpp
     src/physics/damage_update.cpp
     src/physics/damage_classification.cpp
     src/physics/damage_condition_input.cpp
@@ -151,12 +167,14 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/task_thread_check.cpp
     src/core/task_feedback_check.cpp
     src/core/bounded_copy_check.cpp
+    src/core/crt_string_check.cpp
     src/menus/menu_flag_check.cpp
     src/menus/resource_tree_check.cpp
     src/menus/bff_tree_check.cpp
     src/menus/bff_input_check.cpp
     src/menus/bff_lookup_check.cpp
     src/menus/bff_metrics_check.cpp
+    src/menus/bff_vertical_check.cpp
     src/menus/view_primitives_check.cpp
     src/menus/view_selection_check.cpp
     src/menus/view_registry_check.cpp
@@ -168,8 +186,10 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/communication_check.cpp
     src/network/context_protocol_check.cpp
     src/network/context_packet_check.cpp
+    src/network/context_transfer_check.cpp
     src/physics/mechanical_drag_check.cpp
     src/physics/coefficient_table_check.cpp
+    src/physics/profile_dependency_check.cpp
     src/physics/damage_classification_check.cpp
     src/physics/damage_condition_input_check.cpp
     src/physics/model_iteration_check.cpp

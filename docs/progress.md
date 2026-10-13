@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 442 original functions.
+The current build contains source bodies for 499 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 82 | Renderer clone chain, module and context setup, BMP codecs, and renderer surfaces | [Graphics](graphics.md) |
-| Physics | 41 | Coefficient loader, float profiles, model wear, damage input, and snapshots | [Physics](physics.md) |
-| Menus | 95 | View lifecycle and registry, font metrics, BFF input, and resource trees | [Menus](menus.md) |
-| Core logic | 131 | Original bounded copy and exit registration, scheduler feedback, timer, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 93 | Packet build, decode, and processing, protocol handlers, and socket service | [Networking](networking.md) |
+| Graphics | 118 | Clone archive, graph, lifetime, and tables, module setup, BMP codecs, and renderer surfaces | [Graphics](graphics.md) |
+| Physics | 44 | Category coefficients, pit-lane profiles, coefficient loader, damage input, and snapshots | [Physics](physics.md) |
+| Menus | 101 | Font draw and vertical metrics, view lifecycle and registry, BFF input, and resource trees | [Menus](menus.md) |
+| Core logic | 134 | Original string search and comparison, bounded copy, exit registration, scheduler, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 102 | Transfer receive and timeout chain, packet processing, protocol handlers, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -48,6 +48,11 @@ The packet fixture covers every 16-bit header value, size limits, and the shared
 The coefficient fixture checks all 144 metadata records and their original values with an independent content hash.
 The existing physics methods now read and write the actual relocated coefficient table.
 The copy fixture covers four byte alignments, lengths and terminators through 64, zero padding, and adjacent guards.
+The vertical font fixture covers signed maxima, full-width default metrics, character fallback, and unsigned byte conversion.
+The transfer fixture covers real fragment receive, buffered flush, completion, cancellation, progress, rewind, and latency without replacement sockets.
+The profile dependency fixture checks exact category and pit-lane metadata and initial state without native profile calls.
+The string fixture covers byte alignments, overlapping patterns, high bytes, empty patterns, and all 256 character values.
+The font draw objects match all 443 original instruction bytes except ten checked call relocations.
 The focused executables contain no original game DLL imports.
 The runtime bindings passed a link-only check against local DLL exports.
 That executable did not run. See [Runtime bindings](runtime.md).
@@ -91,9 +96,9 @@ No original game executable ran.
 ## Next recovery work
 
 Recover the remaining profile, filesystem, allocator, and parser dependencies of the series and car loader.
-Recover wave creation, font drawing, and the remaining view and resource integration.
+Recover wave creation and the remaining font, view, and resource integration.
 Recover later writes and configuration for the model record arrays.
-Recover the coefficient loader's category and pit-lane dependencies, native parser, and later coefficient writes.
+Recover native profile parsing, pit-lane index writers, and later coefficient writes.
 Recover native locale helpers, protocol packet dependencies, adapter discovery, and remaining network session state.
 Recover the renderer interfaces, contexts, textures, and geometry.
 Recover original exit-array heap and lock dependencies and remaining subsystem initialization.
