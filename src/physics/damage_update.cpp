@@ -23,7 +23,7 @@ __declspec(naked) float __cdecl get_damage_scale_00547ec0() {
     }
 }
 
-// NR2003.exe 0x0052eea0. The model-total dependency remains unresolved.
+// NR2003.exe 0x0052eea0.
 __declspec(naked) void __fastcall update_damage(void* car) {
     __asm {
         push esi

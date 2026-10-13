@@ -49,7 +49,7 @@ The routine also requires valid object pointers and the original object size.
 The constant at `0x006F5210` is `7.56199952e-5f`.
 The multiplier at `0x006E981C` is `0.7f`.
 
-The caller at `0x0052EEA0` has recovered source with an unresolved external dependency.
+The caller at `0x0052EEA0` has recovered source and its model-total dependency.
 The caller at `0x0052FAD0` remains unrecovered.
 They call this routine at `0x0052EEB1` and `0x0052FC77`.
 The original object at offset `0x5AE` supplies a float at offset `0x44` and an index at offset `0x4C`.
@@ -164,9 +164,8 @@ The original names of its output fields remain unknown.
 | External call | `0x0052EF77` | The routine passes the car and pointers to offsets `0x1D5A` and `0x1D5E`. |
 
 It also calls `0x004101C0`, which calculates two outputs from model tables.
-The header declares this dependency as `model_damage_totals_004101c0` with the original `cdecl` argument convention.
-The project supplies no replacement body for this dependency.
-The recovered caller compiles into the static archive, but its complete executable linkage remains incomplete.
+The source recovers this dependency as `model_damage_totals_004101c0` with the original `cdecl` argument convention.
+The recovered model-total function closes this caller's source linkage through all gameplay dependencies.
 That function depends on `0x00547EC0`, `0x00567610`, and `0x004F5970`.
 The source also recovers the getter at `0x00547EC0` through `0x00547EC6`.
 It reads the mutable float at `0x00BEF700` into `ST(0)`.
@@ -176,6 +175,42 @@ Thus, the source gives this float an initial value of zero.
 The setter at `0x00547E90` changes this float from a table at `0x006F57A0`.
 That setter and its dependency at `0x00567280` remain unrecovered.
 The last function selects a record from the array at `0x00ACCA30` with a stride of `0x2214` bytes.
-Its record data and initialization remain unrecovered.
+Its runtime initialization remains unrecovered.
 Static comparison of the compiled caller confirms its instruction sequence and dependency relocations.
+The focused check calls the complete source chain with explicit fixture data.
 No runtime check uses a substitute dependency body.
+
+## Model damage totals
+
+`src/physics/model_damage_totals.cpp` contains the complete function at `0x004101C0` through `0x0041027F`.
+The function reads eleven coefficients and two arrays of paired floats.
+Coefficient `2.0f` selects the second value in each pair.
+Other coefficients multiply the first value in each pair.
+Each iteration stores both totals as floats.
+After the loop, the function multiplies each total by the damage scale.
+The function limits a scale less than `0.5f` to `0.5f`.
+The original unordered comparison does not select this limit.
+
+| Evidence | Address or offset | Observation |
+| --- | --- | --- |
+| Model record getter | `0x004F5970` through `0x004F598A` | Returns base `0x00ACCA30` plus the index times `0x2214`. |
+| Damage record getter | `0x00567610` through `0x00567622` | Adds `0x1327` to the model record. |
+| Coefficient cursor | `0x0041020F` | Adds `0x10` to the damage record. |
+| Array descriptor | Car offset `0x58A` | Supplies array pointers at offsets `0x138` and `0x13C`. |
+| Record index | Car offset `0x5B2` | Supplies the model record index. |
+| Scale limit | `0x006EA44C` | Float `0.5f` |
+| Secondary-value selector | `0x006EA4A0` | Float `2.0f` |
+
+The original record array contains 48 records of `0x2214` bytes.
+The initializer at `0x004F5990` advances a cursor from `0x00ACDBB2` toward `0x00B33F72` with that stride.
+This cursor starts at offset `0x1182` in the first record.
+The loop therefore visits 48 records.
+The array spans `0x00ACCA30` through `0x00B32DEF` in the zero-filled `.data` tail.
+The source preserves its initial zero bytes with an aligned array of the same size.
+It supplies no inferred runtime values for these records.
+The runtime initializer and later record writes remain unrecovered.
+
+The focused check covers both coefficient branches, all eleven iterations, both scale branches, and the first and last record getters.
+It then calls `update_damage` through all three condition routines and the model-total function.
+It covers both values of the condition-disable byte.
+The fixture restores the coefficient data and global damage scale after the check.
