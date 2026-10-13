@@ -1,19 +1,14 @@
 #include "series_selection.h"
+#include "resource_manager.h"
 
 #include "core/series_flag.h"
+#include "core/profile_series.h"
 
 #include <cstdio>
 
 namespace nr2003 {
 namespace menus {
 
-// These original dependencies still require their source bodies.
-void __cdecl change_profile_series_00445150(const char* directory);
-struct ResourceManager {
-    void __thiscall release_00612950(void* resource);
-    void* __thiscall load_00612160(const char* directory, const char* name);
-};
-ResourceManager* __cdecl resource_manager_00611db0();
 extern char path_initial_byte_008c5c58;
 
 void __thiscall MainMenu::previous_series_00489400() {
