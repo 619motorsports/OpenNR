@@ -11,7 +11,11 @@ Run `cmake --build build --config Debug`.
 
 The build produces `nr2003_recovered.lib`, a library of recovered functions.
 It does not produce a playable game.
+Some source bodies still reference unrecovered functions and state.
+Calls to these bodies cannot link until their dependencies exist.
 The physics source uses x87 instructions to retain the original arithmetic precision.
+The tire wear calculation uses the installed power runtime.
+Its equivalence with the original runtime remains unproven.
 
 For checks of recovered behavior, run `cmake --build build --config Debug --target pixels_check recovery_check`.
 Run `build\Debug\pixels_check.exe`.
