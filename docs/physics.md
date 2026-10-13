@@ -522,3 +522,70 @@ The source retains declarations for `0x00509A20`, `0x005099B0`, and `0x00544BF0`
 No original executable, library, or update loop ran.
 The full coefficient configuration loader remains incomplete.
 The installed `_CIpow` dependency still has unproven equivalence with the original runtime.
+
+## Coefficient loader evidence
+
+The coefficient loader entry is `0x0050EE70`.
+The instructions through `0x0050F004` contain 405 bytes and end with a jump to `0x004FFE10`.
+Ghidra combines this jump target with the loader and reports a 660-byte function body.
+The local decompiler output is `.local/main/exports/NR2003.exe/functions/0050ee70.c`.
+LLVM disassembly supplies the separate instruction spans and jump evidence.
+This section records evidence only and adds no recovered function body.
+
+The loader registers 144 coefficient records.
+Their original table starts at `0x0074AA70` and uses a stride of `0x18` bytes.
+The final record starts at `0x0074B7D8`.
+The loop uses the original section, key, description, and float pointers.
+It does not read an inferred schema from a new configuration parser.
+
+| Record offset | Original field |
+| --- | --- |
+| `0x00` | File identifier passed to `ProfileValue::Initialize`. |
+| `0x04` | Section string pointer. |
+| `0x08` | Key string pointer. |
+| `0x0C` | Description string pointer. |
+| `0x10` | Mutable float value. |
+| `0x14` | Additional word, not read by this loader. |
+
+The loader uses float profile wrappers with a stride of `0x2E` bytes.
+The general wrappers start at `0x00B91618`.
+The per-track wrappers start at `0x00B8FBF8`.
+Each wrapper stores its destination pointer at offset `0x22` and its two value fields at offsets `0x26` and `0x2A`.
+The per-track values start at `0x00B93050`, and their enable bytes start at `0x00B8FB20`.
+These addresses lie in the original zero-filled data tail.
+
+| Instruction | Evidence |
+| --- | --- |
+| `0x0050EEC2` | Starts the metadata cursor at the first section pointer, `0x0074AA74`. |
+| `0x0050EEE2` | Calls native `ProfileValue::Initialize` at `0x005CFCC6`. |
+| `0x0050EF01` | Stores the actual coefficient value address as the wrapper destination. |
+| `0x0050EF07` | Calls original CRT comparison `0x006C6530` for section `ai_track`. |
+| `0x0050EF35` | Writes sentinel bits `0xCCEB79A3` to a per-track override. |
+| `0x0050EF69` | Compares the wrapper byte cursor against `0x19E0`, which is 144 times `0x2E`. |
+| `0x0050EF87` | Loads `papy_ai.ini` through native `ProfileManager::Load`. |
+| `0x0050EF8C` | Calls the additional coefficient loader at `0x00529B90`. |
+| `0x0050EFAC` | Loads `track.ini` after the directory changes. |
+| `0x0050EFCE` | Compares the per-track override bits with the exact sentinel. |
+| `0x0050EFD5` | Writes a non-sentinel override to the original coefficient value. |
+| `0x0050EFDD` | Uninitializes the per-track wrapper. |
+| `0x0050EFE8` | Uninitializes the general wrapper. |
+| `0x0050EFF4` | Confirms 144 coefficient records. |
+| `0x0050F000` | Jumps to the genuine pit-lane initialization body at `0x004FFE10`. |
+
+The loader creates section `ai_track_` plus the current series name from `0x0056C0F0(-1)`.
+It registers per-track wrappers only for records whose section compares equal to `ai_track`.
+It changes to the native home directory before it loads `papy_ai.ini` with file identifier `0x42`.
+Then it calls `0x00529B90`, changes to `tracks`, changes to the requested track directory, and loads `track.ini` with identifier `0x45`.
+It does not replace these native directory calls with platform filesystem operations.
+
+The native dependencies are `ProfileValue::Initialize` at `0x005CFCC6` and `ProfileValue::Uninitialize` at `0x005CFCC0`.
+Other native dependencies are `ProfileManager::Load` at `0x005CFD26`, `fileGetHomeDir` at `0x005CFD1A`, and `fileChDir` at `0x005CFD14`.
+The additional loader at `0x00529B90` uses the same coefficient table and two profile wrappers for each of five sections.
+Its full metadata, wrapper lifecycle, and initial section pointers still need source recovery.
+The tail target also uses genuine original CRT exit registration at `0x006C4F40`.
+No modern `atexit` replacement supplies this dependency.
+
+Source recovery must relocate all 144 metadata records and connect their values to the existing mutable physics coefficients.
+It must preserve the native wrapper methods, sentinel-bit comparison, directory order, and complete tail target.
+The current source does not contain a partial loader or a replacement parser.
+No loader, profile wrapper, or original library ran for this evidence work.
