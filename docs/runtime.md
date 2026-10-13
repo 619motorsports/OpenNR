@@ -22,6 +22,8 @@ The four-byte native device object stores an implementation pointer, not a Windo
 Its constructor, destructor, open, close, and control methods passed the import symbol check.
 The Windows version and image file imports also passed that check.
 No device access or original library code ran.
+The BMP byte, word, and seek imports passed the same link-only check.
+The private `_fileReadUint32` and `_fileReadInt32` names retain their original underscores.
 Profile bindings call the imported methods directly on existing native-layout object addresses.
 They do not construct replacement profile objects.
 
