@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 23 complete functions from `rend_ogl.dll` and 144 complete functions from `NR2003.exe`.
+The graphics source contains 23 complete functions from `rend_ogl.dll` and 159 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -723,6 +723,75 @@ The executables contain no original game-DLL imports.
 
 The positive callback paths, archive, copy, allocation, and cleanup remain unchecked at runtime.
 No original executable or DLL ran.
+
+## Shape and child-node graph interfaces
+
+This batch adds 15 complete bodies. The graphics count is now 182.
+It recovers the original `ChildNodeDescriptor` base and `ShapeDescriptor` graph interface.
+This is descriptor traversal, not a substitute for native geometry rendering.
+
+| Source group | Complete bodies | Binary addresses |
+| --- | --- | --- |
+| `renderer_shape_lifetime.cpp` | 7 | `0x005D8D80`, `0x005D8D90`, `0x005E3B40`, `0x005DF580`, `0x005DF5A0`, `0x005E43F0`, `0x005D87F0` |
+| `renderer_shape_access.cpp` | 2 | `0x005E3B30`, `0x005E43E0` |
+| `renderer_shape_archive.cpp` | 2 | `0x005E0360`, `0x005E2FB0` |
+| `renderer_shape_graph.cpp` | 4 | `0x005DF630`, `0x005DF670`, `0x005DF6B0`, `0x005DF5D0` |
+
+The child-node constructor calls the recovered common initializer and stores its own table.
+It adds no fields to the original 12-byte header.
+The shape constructor calls this child-node initializer and clears the pointers at offsets 12 and 16.
+The shape factory allocates exactly 20 bytes and increases the reference count after initialization.
+The source layout assertions retain these sizes and offsets.
+
+The shape source names the two pointers `first_object` and `second_object`.
+Their exact descriptor types remain unproven by these bodies.
+The source does not assign geometry or appearance roles without caller evidence.
+
+| Original table | Exact entries in order |
+| --- | --- |
+| `0x006F860C` | `0x005E0360`, `0x005E3B30`, `0x005E3B40`, `0x005D8CC0`, `0x005D8CE0`, `0x006C4AC0` |
+| `0x006F8900` | `0x005E2FB0`, `0x005E43E0`, `0x005E43F0`, `0x005DF630`, `0x005DF670`, `0x005DF6B0` |
+
+The following tables start at `0x006F8624` and `0x006F8918`.
+Constructor references prove these table boundaries and six entries for each recovered table.
+The new definitions use actual recovered methods, including the shared pure-call method.
+Compile-time assertions retain both 24-byte table sizes.
+
+The shape description method visits each non-null stored object through slot `0x0C`.
+It retains the existing diagnostic scope and original formatter dependency.
+The query method first calls the supplied object through slot `0x08`.
+If that call returns zero, the method queries the stored objects through slot `0x10`.
+It stops after the first nonzero result.
+These are the same graph slots that the recovered geometry and vertex descriptors supply.
+
+The shape graph-copy method first requests an existing copy through the supplied object's slot `0x0C`.
+If no copy exists, it calls the real shape factory and copies the original object data.
+The data-copy method copies the common name string and visits each stored object through slot `0x14`.
+It retains the first-copy failure flag and skips the second copy after that failure.
+The graph-copy method retains its original release call on failure and registration call on success.
+
+The child-node archive method retains the common archive call and its own version-one transfer.
+The shape archive method adds another version-one transfer and two native persistent-object transfers.
+Both methods retain the original archive field at offset five and existing native import declarations.
+
+The cleanup methods retain the original table changes and shared cleanup calls.
+The shape cleanup releases both stored pointers and clears them before the child-node cleanup.
+The deleting destructors retain the low-bit flag test and original memory free call.
+
+The instruction comparison passed for all 301 original instructions without omissions.
+It permits only symbol, label, and number conversions.
+`shape-chain.log` and `shape-deps.log` record the successful read-only exports.
+The listings remain in `.local/graphics/main-selected`.
+`mesh-caller-data.txt` records the shape table words, constructor references, and descriptor strings.
+`geometry-data.txt` records the child-node table and string evidence.
+
+The shared MSVC Win32 build compiled all five implementation files and the name check.
+Both focused check executables passed. They contain no original game-DLL imports.
+`check_renderer_shape_names()` calls only the two actual name getters.
+It supplies no replacement object table, native allocator, or callback.
+
+The archive, cleanup, factory, and graph-call paths remain unchecked at runtime.
+No original executable or DLL ran. The scratch-buffer extent remains unresolved.
 
 ## Local evidence
 
