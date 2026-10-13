@@ -809,3 +809,44 @@ The check executables have no imports from the original DLLs.
 These nine bodies introduce no new unresolved dependencies.
 The original socket dispatch targets and native buffer implementation still need runtime equivalence checks.
 No original executable, original DLL, or live network operation ran for this batch.
+
+## IPX adapter discovery
+
+This batch adds four complete bodies. The networking total is 106 bodies.
+IPX means Internetwork Packet Exchange, the original socket address family six.
+
+| Address | Recovered body |
+| --- | --- |
+| `0x005C7B90` | Discover the original IPX adapter address. |
+| `0x005C8320` | Format the IPX network and node fields. |
+| `0x005C8370` | Format bytes as hexadecimal text. |
+| `0x005C83D0` | Format one hexadecimal digit. |
+
+The complete instruction evidence is `.local/network/adapters`.
+Read-only LLVM disassembly supplies all four instruction listings.
+The full decompiler bodies remain in `.local/main/exports/NR2003.exe/functions`.
+
+The discovery function retains its ready flag and both disable flags.
+It calls the native socket function with family six, type two, and protocol 1000.
+It initializes only the first 14 address bytes and passes that same size to `bind` and `getsockname`.
+After a successful address query, it updates the existing first IPX record and clears its RAS field.
+It uses the recovered bounded copy for the original 257-byte name field and the original `<lan>` text.
+The function closes each created socket on success and failure.
+After failure, it clears the original adapter count. It does not invent an adapter or a fallback address.
+
+The formatters retain uppercase hexadecimal digits, separate network and node fields, and the original terminating zero bytes.
+The digit function leaves the output unchanged for invalid values, including 16.
+The byte formatter retains the original count decrement and both digit result checks.
+The IPX formatter clears both output prefixes before it processes the original four-byte network and six-byte node.
+
+The pure assertion check covers all 16 digits and all 256 byte values.
+It covers invalid digit values, an empty byte sequence, output terminators, and unchanged surrounding bytes.
+It also checks the IPX fields through the existing recovered parser.
+The check does not call adapter discovery or any native socket function.
+All three new source files pass their MSVC Win32 compilation checks.
+The parent agent reports that the integrated build and both focused assertion checks pass.
+The check executables have no imports from the original DLLs.
+
+The IPX discovery chain introduces no new unresolved dependencies.
+The IPv4 discovery at `0x005C7720` still needs its complete registry and hostname-thread chain.
+No original executable, original DLL, or live network operation ran for this batch.
