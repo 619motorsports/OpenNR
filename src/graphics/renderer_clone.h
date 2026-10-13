@@ -8,7 +8,7 @@ namespace nr2003::menus {
 struct RendererCloneHeader {
     void** table;
     std::uint32_t references;
-    std::uint32_t unknown_08;
+    char* name;
 };
 
 struct RendererCloneNode {
