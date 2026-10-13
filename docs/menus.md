@@ -512,3 +512,35 @@ The rotation method retains the original unchecked head dereference.
 The fixture covers head, middle, tail, single-node, and missing-node rotation paths.
 It also covers the unchanged-selection path and failed activation without a virtual call.
 The fixture uses inert identity addresses, not replacement resource objects or virtual tables.
+
+## View lifecycle and release
+
+The lifecycle, cleanup, release, and notification files add six original bodies.
+The menu count is now 90.
+The initial Ghidra exports, direct disassembly, and original data bytes supply the evidence.
+
+| Address | Behavior |
+| --- | --- |
+| `0x0060EBC0` | Allocates and initializes the shared 58-byte view manager. |
+| `0x0060EC50` | Disposes and frees the shared manager when it exists. |
+| `0x0060EB30` | Calls the manager getter twice, then releases a resource. |
+| `0x0060ECE0` | Releases resource payloads, allocation payloads, and list nodes. |
+| `0x0060FAB0` | Removes a resource and its allocations, then calls its release method. |
+| `0x00613740` | Removes the resource identity from the view registry. |
+
+The original selector at `0x007564D8` starts at `-1`.
+The shared manager at `0x00F728A0` starts at zero.
+The first field at offset four now has its observed pointer type.
+The release method returns a local success byte at `0x0060FC06`.
+Ghidra incorrectly describes this byte as the high byte of an unrelated register.
+
+The destructor caches its first resource node and does not reload that node after release.
+This behavior can read a freed node. The source retains the original loop.
+An allocation node with a null payload ends payload cleanup before the remaining node cleanup.
+The source retains that behavior and does not free unseen payloads.
+The shared list helper preserves node order, cursor updates, and native memory release.
+It is not an additional recovered function.
+
+These bodies compile in the shared Win32 library.
+Their allocator, virtual-call, and destructor paths did not run.
+The view-registry getter at `0x00610890` and removal method at `0x00610F50` remain real unresolved dependencies.
