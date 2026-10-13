@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 23 complete functions from `rend_ogl.dll` and 59 complete functions from `NR2003.exe`.
+The graphics source contains 23 complete functions from `rend_ogl.dll` and 94 complete functions from `NR2003.exe`.
 The names in the new source describe the observed behavior. The original class name remains unknown.
 These functions do not provide a complete renderer.
 
@@ -415,7 +415,7 @@ Direct image reads confirm these concrete entries:
 These entries prove the slot connections. The source does not supply substitute renderer methods or a fabricated renderer table.
 The two callback registration slots share an original method address in this module.
 The clone constructor at `0x005DE920` and clone initialization at `0x005E39A0` now have recovered source.
-Their object tables and scratch-buffer storage remain explicit original data dependencies.
+Their object tables now contain the recovered methods. The scratch-buffer storage remains an explicit original data dependency.
 The clone release target at `0x005CFF12` transfers through import slot `0x006E9500`.
 The original import is `?release@PersistentObject@@SA_NPAV1@@Z`, which returns a Boolean value and uses the `cdecl` convention.
 The source reuses the canonical declaration in `runtime/rts.h`.
@@ -445,8 +445,8 @@ The constructor and copy declarations in `renderer_callbacks.cpp` now come from 
 | `collect_renderer_clone_coordinates_005e38c0` | `0x005E38C0` | 218 bytes | Transform three input values, call the supplied filter, and collect three output words. |
 | `copy_renderer_clone_005e39a0` | `0x005E39A0` | 144 bytes | Traverse the source nodes, collect their data, and construct the clone list. |
 
-The common header contains a table pointer and two 32-bit fields in 12 bytes.
-The first field after the table is the reference count. The meaning of the other field remains unknown.
+The common header contains a table pointer, a reference count, and a string pointer in 12 bytes.
+The archive and cleanup methods prove the string pointer at offset eight.
 The node extends this header with its next pointer at 12, coordinate count at 16, and coordinate pointer at 20.
 The descriptor extends the common header with an attribute pointer at 12 and a node pointer at 16.
 The source retains the original 24-byte node and 20-byte descriptor sizes.
@@ -465,7 +465,7 @@ The original object tables have these complete address entries:
 The table limits come from the next constructors that store `0x006F860C`, `0x006F8840`, `0x006F8894`, and `0x006F88C8`.
 The clone name getter at `0x005E4320` returns the original string `GeometryDescriptor` at `0x00755134`.
 The source defines the one-entry visitor table with the actual recovered visitor function.
-The other tables remain unresolved data declarations with their exact entry counts.
+The other four tables now contain their exact recovered method addresses, as described in the next section.
 The source supplies no replacement virtual methods, zero tables, or hard-coded executable function pointers.
 
 The copy function creates a visitor with its table at zero, the caller argument at four, and the source attribute at eight.
@@ -489,8 +489,69 @@ The selected instruction and reference listings remain in `.local/graphics/main-
 The shared MSVC Win32 build passed with both new source files.
 The header contains layout assertions for the observed object sizes and field offsets.
 No runtime fixture supplied replacement object tables, a fabricated scratch buffer, or substitute virtual calls.
-The constructor and copy chain remains unlinked through its unresolved data dependencies.
+The constructor and copy chain remains unlinked through the unresolved scratch storage and terminal persistent-object table.
 Its runtime behavior remains unchecked. No original executable or DLL ran.
+
+## Renderer clone tables and methods
+
+This batch adds 35 complete bodies and defines all four clone object tables.
+The shared pure-call method at `0x006C4AC0` also serves the menu resource tables.
+It calls the original CRT message-exit method with code 25.
+The source does not replace this method with an empty function.
+
+| Source group | Complete bodies | Original addresses |
+| --- | --- | --- |
+| `renderer_clone_lifetime.cpp` | 14 | `0x005D8C20`, `0x005DE210`, `0x005DE620`, `0x005DE940`, `0x005E3B00`, `0x005E41F0`, `0x005E42B0`, `0x005E4330`, `0x005E3AF0`, `0x005E41E0`, `0x005E42A0`, `0x005E4320`, `0x005E41D0`, `0x006C4AC0` |
+| `renderer_clone_archive.cpp` | 4 | `0x005E0300`, `0x005E25F0`, `0x005E27A0`, `0x005E2960` |
+| `renderer_clone_graph.cpp` | 17 | `0x005D8B90`, `0x005D8BE0`, `0x005ED8C0`, `0x005ED8F0`, `0x005D8CC0`, `0x005D8CE0`, `0x005DE790`, `0x005DE7D0`, `0x005DE650`, `0x005DE9D0`, `0x005DEA20`, `0x005DEA70`, `0x005DE970`, `0x005DE720`, `0x005D8CF0`, `0x005DE240`, `0x005DE1E0` |
+
+The lifetime source retains each cleanup method and scalar deleting destructor.
+The deleting destructors retain the low-bit flag test and original free call.
+The node-base cleanup releases the next node before the base cleanup.
+The node cleanup frees its coordinate storage and clears the coordinate fields.
+The descriptor cleanup releases its attribute and node list before the base cleanup.
+The base cleanup frees the string at offset eight and restores the terminal persistent-object table at `0x006E97E4`.
+That terminal table remains an unresolved original data declaration.
+
+The four name getters return the exact original strings.
+The strings are `NodeDescriptor`, `PrimitiveGeometryDescriptor`, `TriListDescriptor`, and `GeometryDescriptor`.
+The node-base visitor contains only the original `RET 4` instruction.
+This empty body is original behavior, not a replacement method.
+
+The archive methods retain the original version checks and native `Archive` calls.
+They inspect the original unaligned archive field at offset five.
+The node archive method rejects a signed count greater than `0x4098`.
+It does not reject negative counts before the original size arithmetic.
+The source reuses the canonical native declarations in `runtime/rts.h`.
+
+The graph source retains description traversal, graph lookup, shared-object copy, and coordinate visitation.
+The coordinate visitor divides the signed coordinate count by three and visits each complete group.
+The copy methods retain the original allocation failure branches and reference registration calls.
+The indentation methods retain the 255-byte limit and exact offsets four and `0x104`.
+The description methods retain their original format strings and calls to formatter `0x006C75A5`.
+That formatter remains an unresolved source dependency, not a call to the host CRT.
+
+`renderer_clone_tables.cpp` defines the exact table entries listed in the preceding section.
+Each entry names its recovered function, not an address inside the original executable.
+Compile-time assertions retain the original table sizes of 24, 28, 28, and 24 bytes.
+The instruction comparison passed for all 764 original instructions across these 35 bodies.
+It found no omitted instructions after the label, symbol, and number conversions.
+The assembly conversion checks each branch destination against its original function body.
+
+`clone-data.txt` records the original strings, table reference, scratch references, and Ghidra data types.
+The scratch symbol at `0x00F5E908` has no defined array type or size in that project.
+Its four references contain indexed stores or pass the base address to the coordinate setter.
+Those references contain no capacity bound.
+The adjacent reverse flag does not prove the scratch storage extent.
+The source leaves the scratch address unresolved and defines no inferred capacity.
+
+The selected instruction listings remain in `.local/graphics/main-selected`.
+The read-only exports appear in `clone-tables.log`, `clone-table-deps.log`, and `clone-copy-deps.log`.
+The shared MSVC Win32 build compiled all four new source files.
+Both focused checks linked and passed. The native archive import probe also linked.
+These checks did not call the native archive methods or original renderer code.
+No original executable or DLL ran.
+The archive, cleanup, and virtual-call paths remain unchecked at runtime.
 
 ## Local evidence
 
