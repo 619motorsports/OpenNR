@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 690 original functions.
+The current build contains source bodies for 728 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 192 | Appearance, shape, and child descriptors, triangle interfaces, vertex lists, archive, and renderer surfaces | [Graphics](graphics.md) |
-| Physics | 70 | Track-coordinate and surface calculation, pit-lane refresh, map setup, model selection, coefficients, and damage | [Physics](physics.md) |
-| Menus | 139 | Mono PCM processing, voice pool, dispatch tables, lifetime, wave input, font drawing, and resource trees | [Menus](menus.md) |
-| Core logic | 167 | Original heap dispatch and memory fill, stream cleanup, exit finalization, CRT locks, locale, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 122 | Original thread exception filter and lifecycle, IPv4 and IPX discovery, transfers, packets, and socket service | [Networking](networking.md) |
+| Graphics | 202 | Texture, appearance, shape, and child descriptors, triangle interfaces, vertex lists, archive, and renderer surfaces | [Graphics](graphics.md) |
+| Physics | 77 | Track-segment initialization, floating-point state, surface calculation, pit-lane refresh, models, coefficients, and damage | [Physics](physics.md) |
+| Menus | 148 | Compressed-wave callbacks and decoding, mono PCM processing, voice pool, font drawing, and resource trees | [Menus](menus.md) |
+| Core logic | 172 | Small-heap regions, signed division, heap dispatch, stream cleanup, exit finalization, CRT locks, locale, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 129 | Session-context lifecycle, thread exceptions, IPv4 and IPX discovery, transfers, packets, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -88,6 +88,17 @@ All six mono processing and clone bodies match 760 bytes with four checked call 
 The coordinate fixture checks exact noise data and real surface branches, plus map reset and population with geometry refresh disabled.
 The appearance fixture calls only the original name getter. Archive callbacks and native graph paths remain unexecuted.
 The exception fixture checks actual action-table lookup, missing codes, and the original zero-count branch without handler execution.
+The small-heap fixture uses Windows-owned heap and virtual memory, without replacement allocator providers.
+It checks 17 regions, header growth, group links, page tags, ownership lookup, and restored shared state.
+The signed-division body matches all 170 original bytes. Its fixture checks signed boundary values and the original overflow result.
+The compressed-wave fixture checks exact initialization writes, position, close, and the original one-byte return body.
+The nine compressed-wave bodies match 717 bytes with checked call, callback, and pool targets.
+Native Vorbis decoding remains unresolved and unexecuted.
+The texture fixture calls the original name getter. Native archive, image, cache, and loader paths remain unexecuted.
+The track fixture checks all four rounding modes and restores the floating-point control word and stack value.
+Full track allocation, initialization, and teardown retain static evidence, not runtime-equivalence claims.
+The session fixture checks exact release and close-flag writes in the actual last context row, then restores that row.
+Native queue initialization, transfer reset, acquisition, and socket workers remain unexecuted.
 The focused executables contain no original game DLL imports.
 The runtime bindings passed a link-only check against local DLL exports.
 That executable did not run. See [Runtime bindings](runtime.md).
@@ -133,10 +144,10 @@ No original game executable ran.
 Recover the remaining profile, filesystem, allocator, and parser dependencies of the series and car loader.
 Recover the remaining PCM variants, compressed decoding, and the remaining font, view, and resource integration.
 Recover later writes and configuration for the model record arrays.
-Recover native profile parsing, track-segment initialization, and later coefficient writes.
+Recover native profile parsing, remaining track-segment dependencies, and later coefficient writes.
 Recover native locale mapping, protocol session state, and remaining thread and signal initialization.
 Recover the renderer interfaces, contexts, textures, and geometry.
-Recover both small-block heap providers, heap initialization, exit-array resizing, stream writes and commits, and remaining subsystem initialization.
+Recover both small-block heap providers, heap selection and startup, exit-array resizing, stream writes and commits, and remaining subsystem initialization.
 Recover and compile the runtime library and dedicated server from their static exports.
 
 The game loop, full menus, full physics, graphics integration, and network sessions remain incomplete.

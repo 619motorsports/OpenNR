@@ -11,6 +11,8 @@
 #include "core/crt_termination.h"
 #include "core/crt_stream_state.h"
 #include "core/crt_heap.h"
+#include "core/crt_small_heap.h"
+#include "core/crt_integer_math.h"
 #include "menus/menu_flag.h"
 #include "menus/resource_manager.h"
 #include "menus/bff_tree.h"
@@ -22,6 +24,7 @@
 #include "menus/wave_voice.h"
 #include "menus/wave_voice_pool.h"
 #include "menus/wave_voice_methods.h"
+#include "menus/wave_compressed.h"
 #include "menus/view_manager.h"
 #include "menus/view_registry.h"
 #include "graphics/main_bitmap.h"
@@ -29,6 +32,7 @@
 #include "graphics/renderer_triangles.h"
 #include "graphics/renderer_shape.h"
 #include "graphics/renderer_appearance.h"
+#include "graphics/renderer_texture_descriptor.h"
 #include "network/crc32.h"
 #include "network/socket_service.h"
 #include "network/icmp_text.h"
@@ -41,6 +45,7 @@
 #include "network/adapter_discovery.h"
 #include "network/adapter_ipv4.h"
 #include "network/crt_thread.h"
+#include "network/session_contexts.h"
 #include "network/address_enumeration.h"
 #include "physics/mechanical_drag.h"
 #include "physics/coefficient_table.h"
@@ -48,6 +53,7 @@
 #include "physics/pit_lane_query.h"
 #include "physics/track_frame.h"
 #include "physics/track_coordinates.h"
+#include "physics/track_initialization.h"
 #include "physics/damage_classification.h"
 #include "physics/damage_condition_input.h"
 #include "physics/model_damage_input.h"
@@ -74,6 +80,8 @@ int main() {
     nr2003::core::check_crt_stream_data();
     nr2003::core::check_crt_heap_data();
     nr2003::core::check_crt_fill();
+    nr2003::core::check_crt_small_regions();
+    nr2003::core::check_crt_signed_divide();
     nr2003::menus::check_set_byte_00489120();
     nr2003::menus::check_resource_tree();
     nr2003::menus::check_bff_tree();
@@ -86,6 +94,7 @@ int main() {
     nr2003::menus::check_wave_voice_pool();
     nr2003::menus::check_wave_voice_primitives();
     nr2003::menus::check_wave_voice_mono();
+    nr2003::menus::check_wave_compressed_primitives();
     nr2003::menus::check_view_primitives();
     nr2003::menus::check_view_selection();
     nr2003::menus::check_view_registry();
@@ -94,6 +103,7 @@ int main() {
     nr2003::menus::check_renderer_triangle_branches();
     nr2003::menus::check_renderer_shape_names();
     nr2003::menus::check_renderer_appearance_name();
+    nr2003::menus::check_renderer_texture_descriptor_name();
     nr2003::network::check_crc32();
     nr2003::network::check_network_service_primitives();
     nr2003::network::check_icmp_text();
@@ -107,6 +117,7 @@ int main() {
     nr2003::network::check_ipv4_discovery_data();
     nr2003::core::check_crt_thread_initialization();
     nr2003::core::check_crt_exception_action_lookup();
+    nr2003::network::check_session_context_primitives();
     nr2003::network::check_network_address_parsers();
     nr::physics::check_mechanical_drag();
     nr::physics::check_coefficient_table();
@@ -114,6 +125,7 @@ int main() {
     nr::physics::check_pit_lane_query();
     nr::physics::check_track_frame_data();
     nr::physics::check_track_coordinates();
+    nr::physics::check_track_fpu();
     nr::physics::check_damage_classification();
     nr::physics::check_damage_condition_input();
     nr::physics::check_model_damage_input();
