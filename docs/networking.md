@@ -708,3 +708,55 @@ The check executables have no imports from the original DLLs.
 Packet decoding, packet construction, packet processing, and protected-value helpers remain unresolved real dependencies.
 The native ring buffer calls use the canonical imports in `src/runtime/rts.h`.
 No original executable, original DLL, or live network operation ran for this batch.
+
+## Packet construction and processing
+
+This batch adds 12 complete bodies. The networking total is 93 bodies.
+The packet builder, decoder, and processor now use the original buffer and context fields.
+
+| Address | Recovered body |
+| --- | --- |
+| `0x005CDED0` | Construct the context packet. |
+| `0x005CE720` | Decode the packet header and update the count state. |
+| `0x005CEA70` | Process packet records through the original ring buffers. |
+| `0x005C31A0` | Read and limit the socket send capacity. |
+| `0x005C31E0` | Read and limit the socket receive size. |
+| `0x005C34B0` | Convert the packet byte count to record slots. |
+| `0x005C3650` | Read the packet record type. |
+| `0x005C3EC0` | Reserve record slots for the original transfer state. |
+| `0x005C3F00` | Count the pending transfer slots. |
+| `0x005C40B0` | Read the original pending-copy byte. |
+| `0x005C3410` | Dispatch the original address record action. |
+| `0x005F7D00` | Set the shared background count and increment its original signal. |
+
+The selected evidence is `.local/network/packet-chain`.
+Each selected function has instruction and decompiler output.
+Read-only LLVM disassembly confirms the background setter and its tail call at `0x005F7D11`.
+The setter changes the existing count at `0x007559BC` and signal at `0x00755A00`.
+The source reuses the recovered core signal function. It does not define duplicate task data.
+
+The builder preserves partial record consumption, ring tail changes, and the original transfer header fields.
+It retains the encoded transfer length and the forward DWORD and byte copies.
+The send capacity and receive size retain the unsigned `0x404` limit.
+The processor retains unsigned pointer comparisons, grouped-record checks, address actions, and transfer dispatch.
+The address helper retains the second stack argument that the decompiler omitted from its indirect tail call.
+
+The decoder preserves version string parsing, product version checks, close packets, and count acceptance rules.
+After a version error, it preserves the original continuation through the remaining header checks.
+The decoder retains the separate server and interrupt count paths and the original background correction delay.
+Its x87 fragments preserve the query accumulator update and the recovered `__ftol` calls.
+The correction constants retain the original bits at `0x006EFE50` and `0x006EA494`.
+The source calls the canonical native product and ring buffer imports.
+
+The pure assertion check covers slot boundaries and all 65,536 packet header values.
+It also checks the pending-copy byte and the actual background setter's signal increment.
+The check restores both shared task fields afterward.
+It does not construct replacement ring buffers, socket dispatch tables, or protocol callbacks.
+The packet builder, decoder, and processor remain unexecuted.
+All seven new source files pass their MSVC Win32 compilation checks.
+The parent agent reports that the integrated build and both focused assertion checks pass.
+The check executables have no imports from the original DLLs.
+
+The transfer timeout helper at `0x005C3F60` remains a real unresolved dependency.
+The transfer receiver at `0x005C3B30` also remains unresolved.
+No original executable, original DLL, or live network operation ran for this batch.

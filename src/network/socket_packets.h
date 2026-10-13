@@ -16,16 +16,18 @@ using SocketBuffer = std::uint8_t* (__cdecl*)(SocketObject*);
 using SocketAddressWriter = void (__cdecl*)(SocketObject*, std::uint8_t*);
 using SocketSender = bool (__cdecl*)(SocketObject*, std::uint32_t);
 using SocketPollReceiver = bool (__cdecl*)(SocketObject*, std::uint32_t*);
+using SocketSizeGetter = std::uint32_t (__cdecl*)(SocketObject*);
 
 struct SocketDispatch {
     void* unknown[2];
     SocketPredicate progress;
     SocketStateGetter state;
-    void* unknown_0010[2];
+    SocketSizeGetter send_capacity;
+    SocketSizeGetter receive_size;
     SocketStateGetter send_interval;
     SocketStateGetter receive_interval;
     SocketAddressWriter write_address;
-    void* unknown_0024;
+    SocketAddressWriter read_address;
     SocketBuffer send_buffer;
     SocketBuffer receive_buffer;
     SocketTick begin;
