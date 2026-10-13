@@ -2,6 +2,16 @@
 
 enum success : int;
 class PapyFile;
+class PDevice {
+    void* implementation;
+public:
+    __declspec(dllimport) __thiscall PDevice();
+    __declspec(dllimport) __thiscall ~PDevice();
+    __declspec(dllimport) bool __thiscall CreateFileA(const char*);
+    __declspec(dllimport) bool __thiscall CloseHandle();
+    __declspec(dllimport) bool __thiscall DeviceIoControl(unsigned long, void*, unsigned long,
+        void*, unsigned long, unsigned long*);
+};
 struct piffParseList;
 
 __declspec(dllimport) success __cdecl _memAlloc(void**, unsigned long);
@@ -13,6 +23,10 @@ __declspec(dllimport) success __cdecl fileReadUint16(PapyFile*, unsigned short*)
 __declspec(dllimport) success __cdecl fileReadInt16(PapyFile*, short*);
 __declspec(dllimport) success __cdecl fileReadFloat(PapyFile*, float*);
 __declspec(dllimport) success __cdecl _fileReadExact(PapyFile*, void*, unsigned long);
+__declspec(dllimport) success __cdecl _fileReadInt32(PapyFile*, long*);
+__declspec(dllimport) success __cdecl fileGetDir(char*);
+__declspec(dllimport) success __cdecl fileReadCompressed(PapyFile*, char*, unsigned long, unsigned long);
+extern "C" __declspec(dllimport) unsigned long long __cdecl rdtsc();
 __declspec(dllimport) success __cdecl piffPeekChunkHeader(unsigned long*, unsigned long*, long*, PapyFile*);
 __declspec(dllimport) success __cdecl piffReadChunkHeader(unsigned long*, unsigned long*, long*, PapyFile*);
 __declspec(dllimport) success __cdecl piffParseContainer(void*, piffParseList*, int, PapyFile*);
@@ -35,6 +49,7 @@ __declspec(dllimport) RtsTaskPredicate __cdecl replaceInServerFct(RtsTaskPredica
 __declspec(dllimport) RtsActionRequest __cdecl replaceBgRequestFGActionFct(RtsActionRequest);
 __declspec(dllimport) void __cdecl PapyExitProcess(unsigned int, bool);
 __declspec(dllimport) double __cdecl secondsPastExpiration();
+__declspec(dllimport) int __cdecl versionGetWindowsVersion();
 __declspec(dllimport) const char* __cdecl productName();
 __declspec(dllimport) const char* __cdecl productVersionString();
 __declspec(dllimport) const char* __cdecl confidentialityMessage();

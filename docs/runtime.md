@@ -18,6 +18,10 @@ The game seed explicitly uses only its low word.
 The scheduler uses the complete timestamp.
 The filename and PIFF container imports also passed the link-only symbol check.
 The file field readers and scheduler callback replacements passed the same check.
+The four-byte native device object stores an implementation pointer, not a Windows device handle.
+Its constructor, destructor, open, close, and control methods passed the import symbol check.
+The Windows version and image file imports also passed that check.
+No device access or original library code ran.
 Profile bindings call the imported methods directly on existing native-layout object addresses.
 They do not construct replacement profile objects.
 

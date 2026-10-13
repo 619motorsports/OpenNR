@@ -3,9 +3,11 @@
 #include "core/car_resources.h"
 #include "core/game_main.h"
 #include "core/task_scheduler.h"
+#include "core/task_clock.h"
 #include "core/series_profiles.h"
 
 #include <intrin.h>
+#include <new>
 
 namespace nr2003::core {
 
@@ -40,6 +42,17 @@ RtsTaskPredicate __cdecl replace_background_006c394a(RtsTaskPredicate function) 
 RtsTaskPredicate __cdecl replace_server_006c3944(RtsTaskPredicate function) { return ::replaceInServerFct(function); }
 RtsActionRequest __cdecl replace_action_request_006c393e(RtsActionRequest function) { return ::replaceBgRequestFGActionFct(function); }
 void __cdecl papy_exit_process_006c38c6(std::uint32_t code, bool error) { ::PapyExitProcess(code, error); }
+static_assert(sizeof(TaskClockDevice) == sizeof(::PDevice));
+void __thiscall TaskClockDevice::construct_006c38cc() { new (this) ::PDevice; }
+void __thiscall TaskClockDevice::destroy_006c38d2() { reinterpret_cast<::PDevice*>(this)->~PDevice(); }
+bool __thiscall TaskClockDevice::open_006c38de(const char* name) { return reinterpret_cast<::PDevice*>(this)->CreateFileA(name); }
+bool __thiscall TaskClockDevice::close_006c38e4() { return reinterpret_cast<::PDevice*>(this)->CloseHandle(); }
+bool __thiscall TaskClockDevice::ioctl_006c38d8(std::uint32_t code, void* input, std::uint32_t input_size,
+    void* output, std::uint32_t output_size, std::uint32_t* bytes) {
+    return reinterpret_cast<::PDevice*>(this)->DeviceIoControl(code, input, input_size, output,
+        output_size, reinterpret_cast<unsigned long*>(bytes));
+}
+std::int32_t __cdecl windows_version_005cfeb2() { return ::versionGetWindowsVersion(); }
 double __cdecl seconds_past_expiration_005cfdaa() { return ::secondsPastExpiration(); }
 void __cdecl test_stack_usage_begin_005cfda4(const char* name, std::uint32_t size) { ::testStackUsageBegin(name, size); }
 void __cdecl test_stack_usage_end_005cfd80(const char* name, std::uint32_t size) { ::testStackUsageEnd(name, size); }
