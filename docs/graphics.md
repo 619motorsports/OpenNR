@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 23 complete functions from `rend_ogl.dll` and 179 complete functions from `NR2003.exe`.
+The graphics source contains 23 complete functions from `rend_ogl.dll` and 189 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -917,8 +917,9 @@ The graph-copy method retains the original lookup, factory, copy-failure release
 The original image table at `0x006F85D8` remains an incomplete external array. Its extent remains unresolved.
 The cache anchors at `0x00F6E468`, `0x00F6E46C`, and `0x00F6E474` also remain external declarations.
 These declarations do not define storage or imply a complete cache layout.
-The decoder and cache bodies at `0x005E9740`, `0x005E9A00`, `0x005EA190`, `0x005E9F60`, `0x005E45A0`, `0x005E45B0`, `0x005E4880`, and `0x005E4630` remain unresolved.
+The decoder bodies at `0x005E9740`, `0x005E9A00`, and `0x005EA190` remain unresolved.
 Their selected instruction exports establish the register arguments and stack cleanup for the declarations.
+The next batch supplies the cache methods and image follow-up method that this loader calls.
 The source reuses the actual bounded string-copy function at `0x006C4B00`.
 
 The instruction comparison passed for all 627 instructions across the ten bodies.
@@ -932,6 +933,68 @@ The shared MSVC Win32 build and both focused check executables passed.
 Their imports contain only Windows and development DLLs. They do not import game or Vorbis DLLs.
 The allocation, archive callback, image-load, cache, cleanup, and graph paths remain unchecked at runtime.
 No original executable or DLL ran. The scratch-buffer extent remains unresolved.
+
+## Texture cache and image cleanup
+
+This batch adds ten complete `NR2003.exe` bodies downstream of the texture loader.
+It supplies the actual cache lookup, insertion, key, and allocator methods.
+It also supplies the renderer follow-up and image surface cleanup methods.
+It does not define the unresolved allocator, cache, or image-table storage.
+
+| Source group | Complete bodies | Binary addresses |
+| --- | --- | --- |
+| `renderer_texture_cache_lookup.cpp` | 2 | `0x005E45A0`, `0x005E45B0` |
+| `renderer_texture_cache_insert.cpp` | 1 | `0x005E4630` |
+| `renderer_texture_cache_key.cpp` | 3 | `0x005E4880`, `0x005E48B0`, `0x005E49E0` |
+| `renderer_texture_cache_allocator.cpp` | 2 | `0x005E4990`, `0x005E49C0` |
+| `renderer_texture_cache_image.cpp` | 2 | `0x005E9F60`, `0x005E92A0` |
+
+The key methods copy exactly 256 filename bytes and retain the image pointer at offset `0x100`.
+The key size is `0x104` bytes. The allocated node size is `0x114` bytes, with its key at offset `0x10`.
+The source reuses the actual 16-byte `ResourceNodeBase` layout.
+The header contains size and offset assertions for the observed key and node fields.
+
+The key methods call the canonical bounded copy at `0x006C4B00` and bounded comparison at `0x006C4FE0`.
+The comparison body belongs to the core source count, not this graphics count.
+The key constructor and copy method retain raw pointer copies without reference-count changes.
+The less method returns true for identical key pointers, as in the original instructions.
+
+The lookup retains the original left and right traversal and its embedded sentinel at cache offset four.
+It returns the result pointer in `EAX`, including the empty-tree path.
+An incoming pointer identical to a node filename takes the right branch.
+The final identical-pointer test also rejects a candidate. The source preserves these alias behaviors.
+
+The insertion retains all 577 original bytes of control flow, including the complete color changes and tree rotations.
+It calls the actual `ResourceNodeAllocator::allocate_0045baa0` and `initialize_node_base_0045b1f0` methods.
+It uses the original `Node` allocation string from `0x0073473C`.
+Allocation failure returns the embedded sentinel without an added fallback allocator.
+The source retains the original node registration and count update.
+
+The allocator getter sets bit zero of the guard at `0x00FAE605` and registers its actual cleanup with `0x006C4F40`.
+It returns the address `0x00FAE620`. The insertion uses that address plus `0x114` as its allocator object.
+Both original storage anchors remain external declarations because their complete storage extent remains unresolved.
+The cleanup body at `0x005E49C0` contains exactly one `RET` instruction. It is not a substitute empty implementation.
+
+The image follow-up calls the canonical renderer through slot `0xF4` with the original three stack arguments.
+If the renderer returns one, it calls the actual surface-array cleanup at `0x005E92A0`.
+The cleanup releases non-null surfaces in reverse order through the existing `release_main_surface_005EBA40` body.
+It then clears the count at image offset `0x28`, frees the array at `0x30`, and clears that pointer.
+The source retains the original count and pointer assumptions. It does not add bounds or null-array repairs.
+
+The instruction comparison passed for all 358 instructions across the ten bodies.
+It permits only source symbols, branch labels, and MSVC hexadecimal syntax changes.
+The selected read-only exports appear in `texture-cache-deps.log` and `texture-cache-lifetime.log`.
+The earlier caller exports appear in `texture-boundary.log`. All listings remain in `.local/graphics/main-selected`.
+`texture-cache-proof.txt` records the comparison scope.
+
+The shared MSVC Win32 build and both focused check executables passed.
+Their imports contain only Windows and development DLLs. No original DLL ran.
+`check_renderer_texture_cache()` calls the actual end, lookup, key, key-copy, and less methods.
+It covers empty and three-node trees, misses, 256-byte nonterminated keys, unsigned byte ordering, pointer copies, and the original alias behaviors.
+The check supplies no virtual methods or substitute native allocator.
+
+The insertion, allocator, renderer follow-up, and surface cleanup remain unchecked at runtime.
+The decoder bodies, original storage extents, and scratch-buffer extent remain unresolved.
 
 ## Local evidence
 
