@@ -431,3 +431,94 @@ The condition check calls the complete recovered update chain and uses no replac
 The Win32 build, condition check, and integrated snapshot and input check passed.
 No original executable or DLL ran.
 The coefficient configuration loader and full race damage path remain incomplete.
+
+## Model wear update
+
+This batch adds eight original bodies and increases the physics source count from 22 to 30.
+`model_wear.cpp` contains the complete model-wear update body.
+`model_iteration.cpp` contains four direct dependencies.
+`model_wear_state.cpp` contains three getters and their actual mutable state.
+`model_data.cpp` separates the existing main record storage from its other consumers.
+This separation adds no recovered body or inferred gameplay value.
+
+| Source body | Binary range | Behavior |
+| --- | --- | --- |
+| `update_model_wear_0052f430` | `0x0052F430` through `0x0052F761` | Iterates enabled records, updates tire wear and history fields, then calls `update_damage`. |
+| `next_model_record_004f5f40` | `0x004F5F40` through `0x004F5F69` | Advances the actual main record cursor by `0x2214` bytes. |
+| `next_enabled_model_004f5f70` | `0x004F5F70` through `0x004F5F96` | Skips records with a zero byte at offset `0x59A`. |
+| `ModelLapRecords::lap_count_005443c0` | `0x005443C0` through `0x005443D9` | Reads the first word of a `0x10`-byte entry, or returns `-1` for a negative index. |
+| `ModelLapFlags::lap_flag_005438c0` | `0x005438C0` through `0x005438DD` | Selects a word through the original shifted index and returns bit 28. |
+| `track_tire_wear_value_00510080` | `0x00510080` through `0x00510086` | Returns the mutable track wear value in `ST(0)`. |
+| `model_interface_00538ab0` | `0x00538AB0` through `0x00538AB5` | Reads the pointer at `0x00BE0E28`. |
+| `race_interface_00538ae0` | `0x00538AE0` through `0x00538AE5` | Reads the pointer at `0x00BE0E34`. |
+
+The update has 818 instruction bytes in `.local/physics/model-update/0052f430.asm`.
+The companion C output gives the field and branch map.
+LLVM disassembly supplies the complete iterator, getter, and method evidence for the other address ranges.
+The registration at `0x0050EDD6` supplies the update function address.
+The original names of the interface types and history fields remain unproven.
+
+The update uses the existing 48 main records, not a replacement collection.
+The iterator preserves its cursor address in `EDX` across the direct dependency call.
+The first iterator returns a Boolean in `AL` with address residue in the higher register bytes.
+The second iterator returns zero or one in the full register.
+The source preserves both register behaviors.
+Their C++ callers consume the Boolean result.
+
+The update requires a second active byte at record offset `0x59B`.
+It stores the difference between the current time and the stored time at offset `0x1CAA`.
+It then replaces the stored time.
+The wear calculation preserves every original x87 operation and float store.
+It uses the fields at offsets `0x1862`, `0x1872`, `0x1972`, `0x1992`, and `0x199E`.
+It does not substitute a new tire model or a power function.
+
+| Mutable coefficient | Original address | Initial float bits | Initial value |
+| --- | --- | --- | --- |
+| `base_tire_wear` | `0x0074AF78` | `0x3A0AEFB3` | `0.00053f` |
+| `ai_tire_wear_left` | `0x0074B158` | `0x3F333333` | `0.7f` |
+| `ai_tire_wear_right` | `0x0074B170` | `0x3F333333` | `0.7f` |
+| `ai_arcade_tire_wear` | `0x0074B1D0` | `0x3ECCCCCD` | `0.4f` |
+| `track_tire_wear` | `0x0074B9D8` | `0x3F800000` | `1.0f` |
+
+The first four names come from the configuration record key pointers eight bytes before each value.
+The track wear initializer at `0x0050FBD0` supplies the fifth connection.
+The source preserves these values as mutable floats.
+The pointer globals at `0x00BE0E28` and `0x00BE0E34` start at zero in the original data tail.
+The source supplies no replacement virtual table or interface object.
+Their original initialization remains a genuine dependency.
+
+The update writes four wear floats at offsets `0x1CAE` through `0x1CBA`.
+Only tire states zero and one accept the update.
+Each accepted tire receives state one and a wear limit of `1.0f`.
+The original x87 comparisons preserve their unordered branches.
+After the lap-dependent history writes, the update calls the existing complete `update_damage` source chain.
+It retains the unusual read at `0x1CBE + 4 * ESI` after the four-tire loop.
+
+The two lap methods use the original `__thiscall` convention.
+Their object pointers arrive in `ECX`, and they remove four or eight argument bytes from the stack.
+The update calls these methods through four-byte member pointers.
+Clang does not support naked member definitions.
+These pointers contain the real recovered method entries, not callback substitutes.
+The original dynamic calls at virtual table offsets `0x30` and `0x38` remain unchanged.
+
+The lap-count object stores its entry pointer at offset `0x10`.
+The lap-flag object stores its shift word at offset eight and entry pointer at offset `0x0C`.
+The flag index uses `(model << (shift & 31)) + lap`, with original 32-bit wrap.
+The methods require valid entry arrays, as the original code does.
+No new bounds check changes their behavior.
+
+The focused check covers all 48 cursor positions, the end cursor, skipped records, and nonzero enable values.
+It restores every changed enable byte afterward.
+It also covers the negative lap index, the `0x10`-byte stride, shift-count masking, and bit-28 extraction.
+The check uses the actual record storage and real recovered methods.
+It imports only `KERNEL32.dll` and runs only rebuilt source.
+The strict Win32 source compile and the focused check pass.
+Static comparison matches all 219 ordered update instructions after address, branch, and call relocation normalization.
+The explicit x87 operands preserve the original multiply, add-pop, and divide-pop instruction bytes.
+
+The complete update body has no runtime check.
+Its genuine time, race-mode, configuration, and virtual-method dependencies remain unresolved.
+The source retains declarations for `0x00509A20`, `0x005099B0`, and `0x00544BF0`.
+No original executable, library, or update loop ran.
+The full coefficient configuration loader remains incomplete.
+The installed `_CIpow` dependency still has unproven equivalence with the original runtime.

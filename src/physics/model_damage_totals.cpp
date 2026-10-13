@@ -6,7 +6,6 @@
 
 namespace nr::physics {
 
-alignas(4) unsigned char model_records_00acca30[48][0x2214] = {};
 static const float minimum_scale = 0.5f;
 static const float secondary_value = 2.0f;
 
