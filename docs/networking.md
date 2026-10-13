@@ -852,5 +852,58 @@ The parent agent reports that the integrated build and both focused assertion ch
 The check executables have no imports from the original DLLs.
 
 The IPX discovery chain introduces no new unresolved dependencies.
-The IPv4 discovery at `0x005C7720` still needs its complete registry and hostname-thread chain.
+The next section records the IPv4 registry and hostname discovery recovery.
+No original executable, original DLL, or live network operation ran for this batch.
+
+## IPv4 adapter and hostname discovery
+
+This batch adds three complete bodies. The networking total is 109 bodies.
+
+| Address | Recovered body |
+| --- | --- |
+| `0x005C7720` | Original IPv4 adapter discovery through registry or hostname data. |
+| `0x005C7AE0` | Start the original hostname worker and wait for its result. |
+| `0x005C7B30` | Resolve the original hostname and publish up to six addresses. |
+
+The selected instruction and decompiler evidence is `.local/network/ipv4-discovery`.
+The discovery function uses the existing IPv4 records, ready flag, and disable flags.
+It preserves the two registry paths and their original access masks.
+It preserves the first ignored key enumeration and the 32-key limit.
+It clears the original 128-byte buffers before each later enumeration and value query.
+The function retains the exact `IPAddress` query and both full-byte address filters, including their terminating zero bytes.
+It uses the existing recovered parser and bounded copy for accepted registry values.
+It closes every opened registry subkey and the opened parent key.
+
+The registry key limit is not a six-record capacity limit.
+The original loop advances accepted-record writes without a capacity check.
+The source retains this unchecked path against the existing record storage.
+More than six accepted registry addresses can exceed that storage.
+The source does not add a cap or invent larger backing storage.
+The registry path did not run.
+
+The hostname path uses the original CRT thread entry and its original callback address.
+The worker calls native `gethostname`, `gethostbyname`, and `ntohl` functions.
+It reads at most six address pointers and stops before a seventh pointer read.
+The worker publishes its count once at `0x005C7B7E`, after the address stores.
+Failure before the address-list loop leaves the count unchanged.
+The caller clears the count before thread creation and ignores the native wait result.
+The wait duration retains the original 32-bit multiplication by 1000.
+The worker can continue after the wait timeout. Its original shared result remains alive.
+
+The shared result at `0x00F48E9C` contains a count followed by six address DWORDs.
+The hostname buffer at `0x00F54030` contains 64 bytes.
+The original hostname mode and both buffers start at zero in virtual-only image data.
+The forced-modem byte at `0x0075318C` starts at one, and the timeout at `0x00753190` starts at eight.
+The source retains these original values and the original `<lan>` and `core.ini says mdm` labels.
+The hostname address text uses the existing original formatter declaration at `0x006C4F81`.
+
+The pure assertion check covers only the original data layout and startup values.
+It does not run registry calls, hostname resolution, thread creation, native version imports, or adapter discovery.
+All four new source files pass their MSVC Win32 compilation checks.
+The parent agent reports that the integrated build and both focused assertion checks pass.
+Import inspection finds only Windows and development DLLs in those check executables.
+
+The CRT thread function at `0x006C737B` remains a real unresolved dependency.
+The original decimal formatter at `0x006C4F81` also remains unresolved.
+The source does not substitute host CRT threads, formatters, or socket callbacks.
 No original executable, original DLL, or live network operation ran for this batch.
