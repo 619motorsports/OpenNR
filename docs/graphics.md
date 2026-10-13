@@ -648,6 +648,9 @@ Those paths remain unchecked at runtime.
 The original scratch-buffer extent remains unresolved. This batch does not infer a capacity.
 No original executable or DLL ran.
 
+The final shared MSVC Win32 build and both focused checks passed with the vertex sources.
+The vertex fixture did not call native memory, archive, or renderer methods.
+
 ## Local evidence
 
 The Ghidra project and reports remain in `.local/graphics`.

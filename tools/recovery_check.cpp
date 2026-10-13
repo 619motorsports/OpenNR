@@ -6,6 +6,7 @@
 #include "core/task_feedback.h"
 #include "core/crt_startup.h"
 #include "core/crt_strings.h"
+#include "core/crt_locale.h"
 #include "menus/menu_flag.h"
 #include "menus/resource_manager.h"
 #include "menus/bff_tree.h"
@@ -13,9 +14,11 @@
 #include "menus/bff_lookup.h"
 #include "menus/bff_metrics.h"
 #include "menus/bff_vertical.h"
+#include "menus/wave_input.h"
 #include "menus/view_manager.h"
 #include "menus/view_registry.h"
 #include "graphics/main_bitmap.h"
+#include "graphics/renderer_vertices.h"
 #include "network/crc32.h"
 #include "network/socket_service.h"
 #include "network/icmp_text.h"
@@ -25,10 +28,12 @@
 #include "network/context_protocol.h"
 #include "network/context_packets.h"
 #include "network/context_transfers.h"
+#include "network/adapter_discovery.h"
 #include "network/address_enumeration.h"
 #include "physics/mechanical_drag.h"
 #include "physics/coefficient_table.h"
 #include "physics/profile_dependencies.h"
+#include "physics/pit_lane_query.h"
 #include "physics/damage_classification.h"
 #include "physics/damage_condition_input.h"
 #include "physics/model_damage_input.h"
@@ -48,6 +53,7 @@ int main() {
     nr2003::core::check_task_feedback_reset();
     nr2003::core::check_bounded_copy();
     nr2003::core::check_crt_string_search();
+    nr2003::core::check_crt_locale_data();
     nr2003::menus::check_set_byte_00489120();
     nr2003::menus::check_resource_tree();
     nr2003::menus::check_bff_tree();
@@ -55,10 +61,12 @@ int main() {
     nr2003::menus::check_bff_lookup();
     nr2003::menus::check_bff_metrics();
     nr2003::menus::check_bff_vertical();
+    nr2003::menus::check_wave_input_primitives();
     nr2003::menus::check_view_primitives();
     nr2003::menus::check_view_selection();
     nr2003::menus::check_view_registry();
     nr2003::menus::check_main_bitmap_pixels();
+    nr2003::menus::check_renderer_vertices_access();
     nr2003::network::check_crc32();
     nr2003::network::check_network_service_primitives();
     nr2003::network::check_icmp_text();
@@ -68,10 +76,12 @@ int main() {
     nr2003::network::check_context_protocol_primitives();
     nr2003::network::check_context_packet_primitives();
     nr2003::network::check_context_transfer_primitives();
+    nr2003::network::check_adapter_formatters();
     nr2003::network::check_network_address_parsers();
     nr::physics::check_mechanical_drag();
     nr::physics::check_coefficient_table();
     nr::physics::check_profile_dependency_data();
+    nr::physics::check_pit_lane_query();
     nr::physics::check_damage_classification();
     nr::physics::check_damage_condition_input();
     nr::physics::check_model_damage_input();

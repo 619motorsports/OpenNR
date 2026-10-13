@@ -33,6 +33,10 @@ add_library(nr2003_recovered STATIC
     src/core/exit_registration.cpp
     src/core/string_compare.cpp
     src/core/string_search.cpp
+    src/core/locale_lower.cpp
+    src/core/locale_classify.cpp
+    src/core/locale_length.cpp
+    src/core/locale_data.cpp
     src/core/task_sync.cpp
     src/core/task_data.cpp
     src/core/task_clock.cpp
@@ -57,6 +61,11 @@ add_library(nr2003_recovered STATIC
     src/graphics/renderer_clone_graph.cpp
     src/graphics/renderer_clone_tables.cpp
     src/graphics/persistent_object.cpp
+    src/graphics/renderer_vertices_lifetime.cpp
+    src/graphics/renderer_vertices_access.cpp
+    src/graphics/renderer_vertices_archive.cpp
+    src/graphics/renderer_vertices_copy.cpp
+    src/graphics/renderer_vertices_tables.cpp
     src/graphics/bmp_headers.cpp
     src/graphics/bmp_uncompressed.cpp
     src/graphics/bmp_rle.cpp
@@ -80,6 +89,10 @@ add_library(nr2003_recovered STATIC
     src/menus/bff_lookup.cpp
     src/menus/bff_metrics.cpp
     src/menus/bff_draw.cpp
+    src/menus/wave_buffer_primitives.cpp
+    src/menus/wave_mmio.cpp
+    src/menus/wave_input.cpp
+    src/menus/wave_factory.cpp
     src/menus/bff_vertical.cpp
     src/menus/view_primitives.cpp
     src/menus/view_selection.cpp
@@ -124,6 +137,8 @@ add_library(nr2003_recovered STATIC
     src/network/context_transfer_timeout.cpp
     src/network/context_transfer_ack.cpp
     src/network/context_transfer_receive.cpp
+    src/network/adapter_ipx.cpp
+    src/network/adapter_formatters.cpp
     src/network/address_parsers.cpp
     src/network/address_enumeration.cpp
     src/runtime/rts_bindings.cpp
@@ -135,6 +150,8 @@ add_library(nr2003_recovered STATIC
     src/physics/float_profile_table.cpp
     src/physics/category_coefficients.cpp
     src/physics/pit_lane_profiles.cpp
+    src/physics/pit_lane_query.cpp
+    src/physics/model_select.cpp
     src/physics/profile_dependency_data.cpp
     src/physics/damage_update.cpp
     src/physics/damage_classification.cpp
@@ -168,6 +185,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/task_feedback_check.cpp
     src/core/bounded_copy_check.cpp
     src/core/crt_string_check.cpp
+    src/core/locale_data_check.cpp
     src/menus/menu_flag_check.cpp
     src/menus/resource_tree_check.cpp
     src/menus/bff_tree_check.cpp
@@ -175,10 +193,12 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/menus/bff_lookup_check.cpp
     src/menus/bff_metrics_check.cpp
     src/menus/bff_vertical_check.cpp
+    src/menus/wave_input_check.cpp
     src/menus/view_primitives_check.cpp
     src/menus/view_selection_check.cpp
     src/menus/view_registry_check.cpp
     src/graphics/bmp_pixels_check.cpp
+    src/graphics/renderer_vertices_check.cpp
     src/network/crc32_check.cpp
     src/network/socket_service_check.cpp
     src/network/icmp_text_check.cpp
@@ -187,9 +207,11 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/context_protocol_check.cpp
     src/network/context_packet_check.cpp
     src/network/context_transfer_check.cpp
+    src/network/adapter_formatters_check.cpp
     src/physics/mechanical_drag_check.cpp
     src/physics/coefficient_table_check.cpp
     src/physics/profile_dependency_check.cpp
+    src/physics/pit_lane_query_check.cpp
     src/physics/damage_classification_check.cpp
     src/physics/damage_condition_input_check.cpp
     src/physics/model_iteration_check.cpp
