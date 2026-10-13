@@ -1,6 +1,7 @@
 #pragma once
 
 enum success : int;
+enum eFailedLoadReturnFlags : int;
 class PapyFile;
 class PersistentObject {
 public:
@@ -14,6 +15,7 @@ public:
     __declspec(dllimport) success __thiscall transferPointer(void**, unsigned int);
 };
 extern "C" {
+__declspec(dllimport) void __cdecl ringbufInit(void*, int, int, void*);
 __declspec(dllimport) int __cdecl ringbufUsed(void*);
 __declspec(dllimport) void __cdecl ringbufAdvanceTail(void*, int);
 __declspec(dllimport) void __cdecl ringbufRead(void*, int, void*);
@@ -49,6 +51,9 @@ __declspec(dllimport) success __cdecl fileReadUint8(PapyFile*, unsigned char*);
 __declspec(dllimport) success __cdecl fileSeekFromCurrent(PapyFile*, long);
 __declspec(dllimport) success __cdecl fileSeekFromStart(PapyFile*, long);
 __declspec(dllimport) success __cdecl fileGetDir(char*);
+__declspec(dllimport) success __cdecl filePushDir();
+__declspec(dllimport) success __cdecl filePopDir();
+__declspec(dllimport) success __cdecl fileGetFailedLoadCallback(eFailedLoadReturnFlags (__cdecl**)(int));
 __declspec(dllimport) success __cdecl fileReadCompressed(PapyFile*, char*, unsigned long, unsigned long);
 extern "C" __declspec(dllimport) unsigned long long __cdecl rdtsc();
 __declspec(dllimport) success __cdecl piffPeekChunkHeader(unsigned long*, unsigned long*, long*, PapyFile*);
@@ -103,5 +108,6 @@ public:
 // Only existing native object addresses pass through this declaration.
 class messageQueue {
 public:
+    __declspec(dllimport) void __thiscall init(int, unsigned char*);
     __declspec(dllimport) bool __thiscall write(unsigned long, const char*);
 };
