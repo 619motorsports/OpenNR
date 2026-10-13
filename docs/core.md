@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 135 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 140 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -1314,3 +1314,45 @@ The mapping helper at `0x006D02C4` remains a real unresolved dependency with nat
 The character query helper at `0x006D67BF` also remains unresolved.
 The source retains explicit declarations for these helpers and the original CRT locks.
 No original executable or original DLL ran for this batch.
+
+## Original exit finalization
+
+This batch adds five complete bodies. The dedicated core total is 140 bodies.
+The ten application bodies increase the combined core total to 150 bodies.
+
+| Address | Source body |
+| --- | --- |
+| `0x006C7ABF` | Normal process-exit wrapper. |
+| `0x006C7AE1` | Full cleanup wrapper that returns. |
+| `0x006C7AF0` | Quick cleanup wrapper that returns. |
+| `0x006C7AFF` | Original locked exit finalizer. |
+| `0x006C7BB6` | Forward callback-table walker with null-entry handling. |
+
+Read-only LLVM disassembly provides the complete instruction evidence.
+The initial export includes the finalizer, walker, and normal-exit wrapper in `.local/main/exports/NR2003.exe/functions`.
+The two returning cleanup wrappers occupy the complete adjacent spans before `0x006C7AFF`.
+
+The finalizer retains the original CRT lock and reentrant process-termination check.
+It writes the actual one-byte return flag and both four-byte exit flags.
+Normal cleanup calls the registered exit functions in reverse order.
+The loop reloads its lower bound after each callback, as the original instructions require.
+It then walks the fixed pretermination table.
+Quick cleanup skips those two steps but still walks the fixed termination table.
+The return argument selects the original unlock-and-return path or Windows process-exit path.
+The source preserves the complete machine body, including the returns after native termination calls.
+
+The 165-byte finalizer matches every original instruction byte except 18 checked relocations.
+Those checks cover original call targets, shared globals, table endpoints, and native import slots.
+The pretermination table contains the exact four pointers at `0x0071E7D0`.
+The termination table contains the exact three pointers at `0x0071E7E0`.
+Both walks exclude their final zero marker.
+The three exit flags occupy original zero-initialized virtual data.
+
+The focused walker check uses synthetic callback input, not replacement original termination tables.
+It checks ordered calls, null entries, the exclusive endpoint, and empty or reversed ranges.
+The integrated MSVC Win32 build and both focused checks pass without original game DLL imports.
+The finalizer, original callbacks, and process-exit paths remain unexecuted.
+
+The original cleanup callbacks at `0x006C7C78`, `0x006DAD79`, and `0x006D3B67` remain genuine unresolved dependencies.
+The original allocator and error writer also remain unresolved.
+The source does not replace these callbacks with host cleanup functions.
