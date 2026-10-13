@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers ninety-three function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 106 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -11,6 +11,7 @@ Twelve more bodies load series, initialize profiles, release cars, reset car met
 The latest batch adds the game entry body, eight category methods, and twenty profile methods.
 The scheduler batch adds twenty-seven bodies for task startup, shared state, signals, and cleanup.
 The clock batch adds nine bodies for the timer worker, CPU calibration, time period control, and x87 conversion.
+The service batch adds thirteen bodies for timer service, worker startup, thread methods, and lock rotation.
 
 The series access methods and class query share `series_state`, which represents the original global state.
 The class query also retains its explicit-state form for local checks.
@@ -896,8 +897,8 @@ No scheduler thread or original task loop ran.
 The native callback replacement and exit imports have a separate link-only check.
 This check proves symbol resolution without original runtime execution.
 
-Remaining dependencies include foreground request service, background sleep, and background/server startup.
-The timer callback still calls the original service entry at `0x005F7710`.
+Remaining dependencies include foreground request service and the communication service at `0x005F7780`.
+The timer callback calls the recovered service entry at `0x005F7710`.
 The complete scheduler and game runtime remain unverified.
 
 ## Timer worker and CPU clock
@@ -960,3 +961,71 @@ Its executable imports only `KERNEL32.dll` and runs only rebuilt source.
 The strict 32-bit source compile also passes.
 No scheduler worker, CPU calibration routine, device method, or original game library ran.
 The complete task chain still needs its remaining genuine dependencies before runtime comparison.
+
+## Task services and worker threads
+
+`task_services.cpp` contains nine original bodies.
+`task_thread.cpp` contains three original bodies.
+`task_thread_start.cpp` contains one original body.
+The shared `TaskThread` layout remains `0x8C` bytes.
+Its four critical sections remain at offsets `0x08`, `0x20`, `0x38`, and `0x60`.
+
+| Address | Source entry | Static evidence |
+|---|---|---|
+| `0x005F7710` | `timer_service_005f7710` | Signal acquisition, interrupt count, execution mode, service call, and signal release. |
+| `0x005F7CF0` | `count_ignored_interrupt_005f7cf0` | Increments the word at `0x007559C8`. |
+| `0x005F7E70` | `start_background_server_005f7e70` | Starts the server before the background worker and saves its thread identifier. |
+| `0x005F7EA0` | `background_entry_005f7ea0` | Calls callback slot 1 and clears the background flag. |
+| `0x005F7EC0` | `start_server_005f7ec0` | Starts the server worker and saves its thread identifier. |
+| `0x005F7EF0` | `server_entry_005f7ef0` | Calls callback slot 2 and clears the server flag. |
+| `0x005F7F10` | `advance_background_005f7f10` | Advances the background thread only if its running flag is nonzero. |
+| `0x005F7F90` | `background_sleep_005f7f90` | Loads the background object in `ECX` and calls its sleep method. |
+| `0x005F7FA0` | `server_sleep_005f7fa0` | Loads the server object in `ECX` and calls its sleep method. |
+| `0x005F8FE0` | `TaskThread::initialize_005f8fe0` | Constructor-like setup, suspended worker creation, resume retries, and initialization wait. |
+| `0x005F91B0` | `TaskThread::advance_005f91b0` | Increments work count and rotates counted lock ownership. |
+| `0x005F9230` | `TaskThread::sleep_005f9230` | Decrements work count and preserves the first-use branch. |
+| `0x005F92C0` | `task_thread_entry_005f92c0` | Worker callback, running reset, two lock releases, and `ret 4`. |
+
+The selected local evidence is `.local/core/services-evidence/{address}.asm` and its companion C output.
+The timer service evidence is in `.local/core/scheduler-evidence/005f7fc0.asm`.
+Ghidra combines this service with the tail jump from the timer callback.
+The instructions from `0x005F7710` through `0x005F7775` establish its separate body.
+The ignored-count body also has local output at `.local/main/exports/NR2003.exe/functions/005f7cf0.c`.
+The raw bytes at `0x00755A84` and `0x00755A88` supply the worker names `bg` and `sv`.
+
+Initialization copies nine name bytes and writes a zero to name byte 8.
+It does not reset the closed byte at object offset `0x82`.
+It creates a suspended worker, sets its priority, and makes at most ten resume attempts.
+After ten failed attempts, it formats the original error, sends it to the debugger, and calls the native exit function.
+It then waits in five-millisecond steps until the initialized byte becomes nonzero.
+The source does not add a timeout or a thread-creation failure branch.
+
+The initialization method uses `__thiscall` and returns with `ret 12`.
+The worker entry uses the Windows thread convention and returns with `ret 4`.
+The advance and sleep methods take their object through `ECX` and have no stack arguments.
+The lock rotation uses signed remainder with divisor 3.
+The source preserves 32-bit counter wrap without signed C++ overflow.
+
+The sleep method preserves the initial lock owner.
+Before its first initialization, it does not release the current counted lock.
+It sets initialized only after it releases the fourth lock and before it enters the next lock.
+The worker exit releases the current lock and the lock two positions later.
+It does not close the handle or delete critical sections at worker exit.
+
+The timer service preserves both acquisition branches and always releases its signal.
+On successful acquisition, it saves the execution mode, selects mode 3, and calls the genuine communication service.
+It then restores the execution mode.
+On failed acquisition, it increments the original ignored-interrupt count.
+The shared field at `0x007559C8` now has the name `ignored_interrupt_count`.
+
+The isolated rotation check uses real Windows critical sections.
+It passes for first use, full rotation, signed work-count wrap, the stopped branch, and existing cleanup.
+The check executable imports only `KERNEL32.dll`.
+The new source also passes the strict 32-bit compile.
+No worker startup, worker callback, timer service, or original game library ran.
+
+The communication service at `0x005F7780` remains a genuine unresolved dependency.
+The original bounded copy at `0x006C4B00` also remains unresolved.
+The source does not substitute another CRT implementation for this dependency.
+The original exit registration at `0x006C4F40` remains unresolved.
+The complete scheduler still needs the foreground service and communication chain before runtime comparison.

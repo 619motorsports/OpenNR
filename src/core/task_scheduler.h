@@ -34,7 +34,10 @@ struct TaskThread {
     volatile std::uint8_t closed;
     char name[9];
 
+    void __thiscall initialize_005f8fe0(TaskFunction callback, std::int32_t priority, const char* thread_name);
     void __thiscall close_005f9100();
+    void __thiscall advance_005f91b0();
+    void __thiscall sleep_005f9230();
 };
 
 struct TaskScheduler {
@@ -96,7 +99,7 @@ struct TaskSignals {
     volatile LONG counter_bc;
     volatile LONG counter_c0;
     volatile LONG interrupt_count;
-    LONG unknown_c8;
+    volatile LONG ignored_interrupt_count;
     volatile LONG first_signal;
     volatile LONG second_signal;
     volatile LONG count_d4;
@@ -176,5 +179,6 @@ void __cdecl release_task_signal_005f8f51(volatile LONG* signal);
 std::int32_t __cdecl resume_task_thread_005f8f70(HANDLE thread, const char* file, std::uint32_t line);
 DWORD __cdecl suspend_task_thread_005f8f90(HANDLE thread, const char* file, std::uint32_t line);
 void check_task_signals();
+void check_task_thread_rotation();
 
 }
