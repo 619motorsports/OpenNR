@@ -595,3 +595,38 @@ It checks all 443 instruction bytes, except the ten relocated call offsets.
 For each relocation, it checks the original target against the recovered symbol address.
 Both bodies pass this static comparison in the shared MSVC Win32 Debug build.
 The renderer calls did not run. Complete rendering compatibility remains unverified.
+
+## Font vertical metrics
+
+`bff_vertical.cpp` adds four original bodies. The menu count is now 101.
+Direct executable disassembly supplies the function boundaries and instruction sequences.
+
+| Address | Behavior |
+| --- | --- |
+| `0x005FA810` | Returns the maximum signed glyph metric at offset `0x0C` for a word string. |
+| `0x005FA870` | Converts a byte string to words, then calls `0x005FA810`. |
+| `0x005FA8C0` | Returns the maximum signed glyph metric at offset `0x0E` for a word string. |
+| `0x005FA920` | Converts a byte string to words, then calls `0x005FA8C0`. |
+
+Each word method initializes the maximum to `-32768`.
+It calls the recovered glyph-copy method at `0x005FA1A0` for each character.
+The comparison uses signed 16-bit values. The return extends the selected value to signed 32 bits.
+The existing glyph lookup supplies the original fallback behavior.
+
+For a null or empty string, `0x005FA810` returns the complete 32-bit field at font offset `0x0C`.
+For a null or empty string, `0x005FA8C0` returns the complete 32-bit field at font offset `0x10`.
+These defaults do not have the 16-bit range limit of the glyph metrics.
+The metric names record their offsets because their typographic meaning remains unproven.
+
+The byte methods reuse `widen_font_bytes_005faa60` with the original 4096-word stack buffer.
+The conversion extends each byte with zeros and preserves the original unchecked string length.
+An input with more than 4095 characters can exceed this buffer.
+No renderer or substitute glyph lookup enters these fixtures.
+The focused fixture covers null and empty strings, signed maxima, character order, fallback lookup, and unsigned byte conversion.
+It also covers the signed minimum and font defaults outside the glyph range.
+
+The shared MSVC Win32 build and focused checks passed.
+Static object comparison covers all 190 instruction bytes in the two word methods.
+It excludes the two relocated call offsets and checks their original targets against the recovered symbols.
+The byte wrappers compile and pass the focused fixture. Their instruction encodings differ from the original compiler output.
+No original executable or game DLL ran.
