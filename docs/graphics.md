@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 23 complete functions from `rend_ogl.dll` and 189 complete functions from `NR2003.exe`.
+The graphics source contains 23 complete functions from `rend_ogl.dll` and 195 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -917,8 +917,8 @@ The graph-copy method retains the original lookup, factory, copy-failure release
 The original image table at `0x006F85D8` remains an incomplete external array. Its extent remains unresolved.
 The cache anchors at `0x00F6E468`, `0x00F6E46C`, and `0x00F6E474` also remain external declarations.
 These declarations do not define storage or imply a complete cache layout.
-The decoder bodies at `0x005E9740`, `0x005E9A00`, and `0x005EA190` remain unresolved.
-Their selected instruction exports establish the register arguments and stack cleanup for the declarations.
+The image-source batch now supplies the bodies at `0x005E9740`, `0x005E9A00`, and `0x005EA190`.
+Their selected instruction exports establish the register arguments and stack cleanup.
 The next batch supplies the cache methods and image follow-up method that this loader calls.
 The source reuses the actual bounded string-copy function at `0x006C4B00`.
 
@@ -994,7 +994,68 @@ It covers empty and three-node trees, misses, 256-byte nonterminated keys, unsig
 The check supplies no virtual methods or substitute native allocator.
 
 The insertion, allocator, renderer follow-up, and surface cleanup remain unchecked at runtime.
-The decoder bodies, original storage extents, and scratch-buffer extent remain unresolved.
+The original storage extents and scratch-buffer extent remain unresolved.
+
+## Texture image-source paths
+
+This batch adds six complete `NR2003.exe` bodies connected to the texture loader.
+It retains the actual filename preparation, renderer path, surface read path, and surface skip path.
+It supplies no replacement decoder, renderer object, or native file implementation.
+
+| Source group | Complete bodies | Binary addresses and sizes |
+| --- | --- | --- |
+| `renderer_texture_image_filename.cpp` | 2 | `0x005E9740` (267 bytes), `0x005E9850` (418 bytes) |
+| `renderer_texture_image_renderer.cpp` | 1 | `0x005E9A00` (166 bytes) |
+| `renderer_texture_image_load.cpp` | 1 | `0x005EA190` (213 bytes) |
+| `renderer_texture_image_surfaces.cpp` | 1 | `0x005EA270` (496 bytes) |
+| `renderer_texture_image_skip.cpp` | 1 | `0x005EA460` (142 bytes) |
+
+The body at `0x005E9740` returns a filename-derived key, despite its earlier source name `read_texture_header_005e9740`.
+It does not read an image header. It copies the native filename and compares its prefix with the native home directory.
+It retains the original backslash fallback and the suffix after the last pipe character.
+It allocates the filename length plus eleven bytes, then appends the original suffix without an additional capacity check.
+The two original fallback strings at `0x007553D4` and `0x007553D6` each contain the bytes `5C 00`.
+
+The preparation method first frees both old path pointers at image offsets `0x10` and `0x14`.
+It retains the original suffix comparison, directory truncation, and raw string copies.
+Both filename methods retain their unbounded copies into the original 1028-byte automatic buffers.
+The preparation method also retains the original writes through a null result after allocation failure.
+The source does not add filename validation, failure cleanup, or an alias-safe copy.
+
+The renderer path retains its null-renderer return and call through slot `0xF8`.
+It stores the filename-derived key at image offset eight and passes the image address plus `0x18` to the renderer.
+Renderer failure frees the key and both prepared paths, then clears those pointers.
+The main load method retains the file-position update, all three incoming flag bytes, and its separate renderer and surface-read paths.
+It retains the original surface cleanup call on failure.
+
+The surface read and skip methods each read the original 32-byte header as two bytes followed by thirty bytes.
+They accept only the original versions two, three, and four.
+The surface reader retains the actual x87 level selection and renderer call through slot `0xF0`.
+The original float constants at `0x006EA454` and `0x006E97D8` contain zero and one.
+The source preserves the original stack comparison, decrement loops, and shifts by `CL`.
+It adds no range checks for exponent, surface count, or allocation-size overflow.
+
+The reader allocates the actual pointer array, clears its entries, and reads surfaces in reverse index order.
+It calls the existing complete `read_main_surface_005eb930` body.
+It retains the packed image field writes through offset `0x41`, including the unaligned words at `0x35` and `0x3D`.
+Both read and skip methods call the original chunk-validation dependency at `0x005EB9C0`.
+That body remains a genuine external declaration with its observed file argument and caller stack cleanup.
+The source does not replace chunk validation with a seek operation.
+
+The source uses canonical native `fileName`, `fileGetHomeDir`, `fileGetCurrentPosition`, and `_fileReadExact` declarations.
+It also uses the canonical last-character search at `0x006C5B20`. The core source count includes that search body.
+The skip method at `0x005EA460` ignores the incoming object register and retains its original four-byte stack cleanup.
+Its source declaration uses `__stdcall` for the single file argument. The other object methods retain the original `ECX` arguments.
+
+The instruction comparison passed for all 634 instructions across the six bodies.
+It permits only source symbols, branch labels, MSVC number syntax, repeat-instruction syntax, and x87 register spelling.
+The read-only exports appear in `texture-image-deps.log` and the earlier `texture-boundary.log`.
+The complete listings remain in `.local/graphics/main-selected`.
+`texture-image-proof.txt` records the instruction scope and the original constant bytes.
+
+No new runtime fixture calls the native file, allocation, decoder, or renderer paths.
+These paths remain unchecked at runtime. No original executable or DLL ran.
+The image table, original storage extents, scratch-buffer extent, and chunk-validation body remain unresolved.
 
 ## Local evidence
 
