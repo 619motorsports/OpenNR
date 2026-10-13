@@ -169,14 +169,14 @@ The remaining resource dependencies include these original routines and data:
 | `0x005CFCE4`, `0x005CFCCC` | The `_memAlloc` and `_memFree` imports from `rts.dll`. |
 | `0x005CFD08`, `0x005CFD0E`, `0x005CFD14`, `0x005CFD1A` | File close, file open, current directory, and home directory imports from `rts.dll`. |
 | `0x006C6254` | The original character conversion routine. |
-| `0x00611D90`, `0x0061B660`, `0x005F9F70` | Resource constructors. |
-| `0x006132F0`, `0x00613320`, `0x0045BAA0` | Node allocator access and allocation. |
-| `0x006FA01C`, `0x0073473C`, `0x00F72934` | The wave resource table, the allocator label, and the missing bitmap flag. |
+| `0x006C4F40` | The original exit registration routine for node allocators. |
+| `0x0061B6B0`, `0x005F9FA0`, `0x005FA0C0` | Bitmap reading, BFF reading, and BFF disposal. |
+| `0x006C4AC0`, `0x004ED370`, `0x00F72934` | The pure virtual error routine, the wave creator, and the missing bitmap flag. |
 
 The original path operations do not enforce the buffer limit.
 The source preserves those operations and their caller requirements.
 The allocator label at `0x0073473C` contains `Node`.
-The source keeps the table and its resource methods unresolved until their bodies have evidence.
+The source now defines the original table entries, with declarations for the resource methods that remain incomplete.
 
 ## Native resource tree algorithms
 
@@ -229,8 +229,75 @@ After each change, it checks parent links, node order, red children, black path 
 The Win32 check passed without calls to the original executables, allocator imports, or file imports.
 
 Key construction and both insertion methods passed MSVC Win32 compilation.
-Their allocation paths still need the original memory service and node allocator accessors.
+Their allocation paths still need the original memory service and exit registration routine.
 The focused check does not claim complete coverage of every valid tree or every allocation failure.
+
+## Allocator access and resource objects
+
+`src/menus/resource_allocator.cpp` defines the node allocator accessors and their original guard bytes.
+The accessors return the original singleton storage locations in the source address map.
+The source preserves the observed allocator offset of `0x18` inside each storage object.
+The contents of the preceding bytes remain unknown.
+The allocation method does not read its object address.
+
+| Address | Source body | Evidence |
+| --- | --- | --- |
+| `0x006132F0` | `pointer_node_allocator_006132f0` | Tests bit `1` at `0x00FAE779`, registers `0x00613360` once, and returns `0x00FAE760`. |
+| `0x00613320` | `name_node_allocator_00613320` | Tests bit `1` at `0x00FAE739`, registers `0x00613350` once, and returns `0x00FAE740`. |
+| `0x00613350` | `cleanup_name_allocator_00613350` | Contains the single byte `C3`, which returns without any operation. |
+| `0x00613360` | `cleanup_pointer_allocator_00613360` | Contains the single byte `C3`, which returns without any operation. |
+| `0x0045BAA0` | `ResourceNodeAllocator::allocate_0045baa0` | Initializes a null pointer, calls `_memAlloc`, returns null on failure, and removes twelve argument bytes. |
+
+The empty cleanup functions recover the actual return instructions.
+They are not replacements for missing destructor bodies.
+The guard changes before the exit registration call.
+The source preserves this order even if the registration routine fails.
+The original registration routine at `0x006C4F40` still needs source.
+The source does not replace it with registration from another runtime.
+
+`src/menus/resource_objects.cpp` contains the base, bitmap, and BFF constructors.
+The bitmap object occupies `0x10` bytes.
+The BFF object occupies `0x35` bytes and has its tree at offset `0x1C`.
+The BFF bitmap pointer is at offset `0x30`, and its validity byte is at offset `0x34`.
+The BFF constructor preserves the unknown bytes from offset `0x0C` through offset `0x1B`.
+
+| Address | Source body | Evidence |
+| --- | --- | --- |
+| `0x00611D90` | `initialize_resource_00611d90` | Sets the base table and clears the reference count and type. |
+| `0x0061B660` | `initialize_bitmap_0061b660` | Calls the base constructor, sets the bitmap table, and clears the pointer at offset `0x0C`. |
+| `0x005F9F70` | `initialize_bff_005f9f70` | Calls the base constructor, initializes the tree sentinel, sets the BFF table, and clears its bitmap and validity fields. |
+| `0x0061B7F0` | `valid_bitmap_0061b7f0` | Returns whether the pointer at offset `0x0C` is non-null. |
+| `0x005FAB10` | `valid_bff_005fab10` | Returns the byte at offset `0x34` without a conversion. |
+| `0x00612C60` | `valid_wave_00612c60` | Returns whether the pointer at offset `0x0C` is non-null. |
+| `0x0061B680` | `dispose_bitmap_0061b680` | Releases the bitmap through table offset `0x04`, clears its pointer, and sets the base table. |
+| `0x005FAB50` | `destroy_base_005fab50` | Sets the base table and frees the object if argument bit `1` is set. |
+| `0x0061B800` | `destroy_bitmap_0061b800` | Disposes the bitmap and frees the non-null object if argument bit `1` is set. |
+| `0x005FAB20` | `destroy_bff_005fab20` | Calls the original BFF disposal routine and frees the non-null object if argument bit `1` is set. |
+| `0x00612C70` | `destroy_wave_00612c70` | Destroys the wave through table offset `0`, sets the base table, and frees the object if argument bit `1` is set. |
+| `0x00619C90` | `read_wave_00619c90` | Rejects a null file and stores the result of `0x004ED370(file, 1.0f, 0, -1)` at offset `0x0C`. |
+
+The free source functions retain `ECX` for the object address.
+For methods with stack arguments, the source has an unused `EDX` parameter under `__fastcall`.
+This parameter leaves the file or flag argument on the original stack slot.
+The original methods receive the same object and stack arguments through `__thiscall`.
+The source keeps their stack cleanup sizes.
+
+`src/menus/resource_tables.cpp` defines the three observed entries in each resource table.
+The source uses the original functions and their genuine unresolved declarations.
+It does not introduce replacement table methods.
+
+| Table address | Offset `0x00` | Offset `0x04` | Offset `0x08` |
+| --- | --- | --- | --- |
+| `0x006F8DA4` | `0x006C4AC0` | `0x006C4AC0` | `0x005FAB50` |
+| `0x006FAA70` | `0x0061B7F0` | `0x0061B6B0` | `0x0061B800` |
+| `0x006F8D98` | `0x005FAB10` | `0x005F9FA0` | `0x005FAB20` |
+| `0x006FA01C` | `0x00612C60` | `0x00619C90` | `0x00612C70` |
+
+Static reads of the original executable establish every table entry.
+The selected Ghidra exports establish the missing method boundaries and argument locations.
+The new allocator, object, and table sources passed MSVC Win32 compilation.
+The resource read routines and their native dependencies remain incomplete.
+No original executable or DLL ran.
 
 ## Remaining work
 

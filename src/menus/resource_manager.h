@@ -65,6 +65,13 @@ struct ResourceNodeAllocator {
     void* __thiscall allocate_0045baa0(std::uint32_t bytes, std::int32_t count, const char* name);
 };
 
+struct ResourceNodeAllocatorStorage {
+    std::uint8_t unknown[0x18];
+    ResourceNodeAllocator allocator;
+};
+
+static_assert(offsetof(ResourceNodeAllocatorStorage, allocator) == 0x18, "Node allocator offset");
+
 static_assert(sizeof(ResourceKey) == 8, "Resource key size");
 static_assert(sizeof(ResourceNodeBase) == 0x10, "Resource node base size");
 static_assert(sizeof(ResourceNode) == 0x18, "Resource node size");
@@ -76,7 +83,14 @@ static_assert(sizeof(ResourceManager) == 0x28, "Resource manager size");
 static_assert(offsetof(ResourceManager, by_name) == 0x14, "Resource name tree offset");
 
 extern ResourceManager* resource_manager_state_00f72930;
+extern ResourceNodeAllocatorStorage pointer_node_allocator_state_00fae760;
+extern ResourceNodeAllocatorStorage name_node_allocator_state_00fae740;
+extern std::uint8_t pointer_node_allocator_guard_00fae779;
+extern std::uint8_t name_node_allocator_guard_00fae739;
+extern const char node_allocation_name_0073473c[];
 ResourceManager* __cdecl resource_manager_00611db0();
+void* __cdecl pointer_node_allocator_006132f0();
+void* __cdecl name_node_allocator_00613320();
 void __fastcall rotate_left_0045bad0(ResourceNodeBase* node);
 void __fastcall rotate_right_0045bb10(ResourceNodeBase* node);
 ResourceNodeBase* __fastcall successor_100024c0(ResourceNodeBase* node);

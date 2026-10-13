@@ -1,4 +1,5 @@
 #include "resource_manager.h"
+#include "resource_objects.h"
 #include "resource_balance.h"
 
 #include <cstring>
@@ -6,17 +7,12 @@
 namespace nr2003 {
 namespace menus {
 
-struct PapyFile;
 std::int32_t __cdecl mem_allocate_005cfce4(void** result, std::uint32_t size);
 const char* __cdecl file_home_005cfd1a();
 std::int32_t __cdecl file_chdir_005cfd14(const char* directory);
 std::int32_t __cdecl file_open_read_005cfd0e(PapyFile** file, const char* name);
 std::int32_t __cdecl file_close_005cfd08(PapyFile* file);
 std::int32_t __cdecl lower_char_006c6254(std::int32_t value);
-Resource* __fastcall initialize_bitmap_0061b660(Resource* object);
-Resource* __fastcall initialize_bff_005f9f70(Resource* object);
-void __fastcall initialize_resource_00611d90(Resource* object);
-extern void* wave_resource_table_006fa01c[];
 void* __cdecl pointer_node_allocator_006132f0();
 void* __cdecl name_node_allocator_00613320();
 extern const char node_allocation_name_0073473c[];
