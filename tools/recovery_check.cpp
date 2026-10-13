@@ -32,6 +32,7 @@
 #include "network/context_packets.h"
 #include "network/context_transfers.h"
 #include "network/adapter_discovery.h"
+#include "network/adapter_ipv4.h"
 #include "network/address_enumeration.h"
 #include "physics/mechanical_drag.h"
 #include "physics/coefficient_table.h"
@@ -83,6 +84,7 @@ int main() {
     nr2003::network::check_context_packet_primitives();
     nr2003::network::check_context_transfer_primitives();
     nr2003::network::check_adapter_formatters();
+    nr2003::network::check_ipv4_discovery_data();
     nr2003::network::check_network_address_parsers();
     nr::physics::check_mechanical_drag();
     nr::physics::check_coefficient_table();

@@ -152,6 +152,9 @@ add_library(nr2003_recovered STATIC
     src/network/context_transfer_receive.cpp
     src/network/adapter_ipx.cpp
     src/network/adapter_formatters.cpp
+    src/network/adapter_ipv4.cpp
+    src/network/adapter_hostname.cpp
+    src/network/adapter_ipv4_data.cpp
     src/network/address_parsers.cpp
     src/network/address_enumeration.cpp
     src/runtime/rts_bindings.cpp
@@ -184,7 +187,7 @@ add_library(nr2003_recovered STATIC
 target_include_directories(nr2003_recovered PUBLIC src)
 target_compile_features(nr2003_recovered PUBLIC cxx_std_17)
 target_compile_definitions(nr2003_recovered PUBLIC WIN32_LEAN_AND_MEAN)
-target_link_libraries(nr2003_recovered PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/.local/runtime/rts.lib" ws2_32 winmm user32 gdi32)
+target_link_libraries(nr2003_recovered PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/.local/runtime/rts.lib" ws2_32 winmm user32 gdi32 advapi32)
 
 add_executable(pixels_check EXCLUDE_FROM_ALL tools/graphics/pixels_check.cpp)
 target_link_libraries(pixels_check PRIVATE nr2003_recovered)
@@ -226,6 +229,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/context_packet_check.cpp
     src/network/context_transfer_check.cpp
     src/network/adapter_formatters_check.cpp
+    src/network/adapter_ipv4_data_check.cpp
     src/physics/mechanical_drag_check.cpp
     src/physics/coefficient_table_check.cpp
     src/physics/profile_dependency_check.cpp

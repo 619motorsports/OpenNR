@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 599 original functions.
+The current build contains source bodies for 602 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -15,7 +15,7 @@ No files from this work went to GitHub.
 | Physics | 63 | Pit-lane map setup and queries, active-model selection, coefficient loading, damage input, and snapshots | [Physics](physics.md) |
 | Menus | 118 | Mono PCM voice construction, wave factory and input, font drawing, views, and resource trees | [Menus](menus.md) |
 | Core logic | 145 | Original CRT locks and fatal wrappers, locale, strings, exit registration, scheduler, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 106 | IPX adapter discovery, transfer chain, packet processing, protocol handlers, and socket service | [Networking](networking.md) |
+| Networking | 109 | IPv4 and IPX discovery, hostname lookup, transfer chain, packet processing, protocol handlers, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -65,6 +65,9 @@ The voice fixture checks actual scale handling and pool allocation without repla
 The five voice bodies match 329 instruction bytes and 17 checked relocation targets.
 The triangle fixture checks names, empty visitors, and repeated-index rejection without a replacement callback.
 All 547 triangle instructions have static comparison evidence.
+The IPv4 fixture checks exact initial hostname storage, timeout, discovery flags, and the six-address result layout.
+Live hostname lookup, registry discovery, and their original thread-start dependency remain unexecuted.
+The original registry path has no record-capacity guard. Its existing storage risk remains documented, not repaired.
 The focused executables contain no original game DLL imports.
 The runtime bindings passed a link-only check against local DLL exports.
 That executable did not run. See [Runtime bindings](runtime.md).
@@ -111,7 +114,7 @@ Recover the remaining profile, filesystem, allocator, and parser dependencies of
 Recover wave voice constructors, compressed decoding, and the remaining font, view, and resource integration.
 Recover later writes and configuration for the model record arrays.
 Recover native profile parsing, pit-lane distance refresh, and later coefficient writes.
-Recover native locale mapping, protocol session state, and IPv4 adapter discovery.
+Recover native locale mapping, protocol session state, and the original CRT thread-start path.
 Recover the renderer interfaces, contexts, textures, and geometry.
 Recover original exit-array heap, error reporting, exit finalization, and remaining subsystem initialization.
 Recover and compile the runtime library and dedicated server from their static exports.
