@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 150 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 157 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -1480,3 +1480,52 @@ An unoptimized compiler can append unreachable return-result storage after the l
 This storage lies outside the original instruction span and has no reachable branch target.
 The data and comparison notes are in `.local/core/stream-cleanup/data-evidence.txt`.
 No original executable, DLL, stream cleanup callback, flush path, or close path ran.
+
+## Original heap dispatch and memory fill
+
+This batch adds seven complete bodies. The dedicated core total is 157 bodies.
+The ten application bodies increase the combined core total to 167 bodies.
+
+| Address | Source body |
+| --- | --- |
+| `0x006C6751` | Release an allocation through the original small-block providers or native Windows heap. |
+| `0x006C683A` | Read the original handler mode and call the allocation retry wrapper. |
+| `0x006C684C` | Retain the original size limit, allocation attempt, and handler-controlled retry. |
+| `0x006C6878` | Dispatch allocation through both small-block modes and the native Windows heap. |
+| `0x006D2A77` | Call the original new-handler pointer and normalize its nonzero result to one. |
+| `0x006D2A92` | Original zero allocation, including wrapped multiplication, rounding, and retry. |
+| `0x006D5D40` | Original aligned memory-fill body. |
+
+The full decompiler evidence is in `.local/main/exports/NR2003.exe/functions`.
+Read-only LLVM disassembly supplies the actual return values, branch targets, and exception-scope records.
+The allocation engine returns a pointer, despite its incorrect void signature in the initial export.
+The original scope tables at `0x006FFA88`, `0x006FFAA0`, and `0x00700310` prove the protected small-block regions.
+The source retains those regions with native structured exception handling and unconditional lock-nine release during unwinding.
+Compiler-generated cleanup entries are not additional recovered bodies.
+These dispatch bodies have source correspondence, not byte-identical compilation claims.
+
+Both allocation modes retain the actual small-block providers and their original argument widths.
+Mode three uses the unrounded request for its provider.
+Mode two uses the rounded size divided by sixteen.
+The native fallback retains `HeapAlloc`, its original heap handle, and the correct zero-memory flag.
+Release retains both ownership queries and falls back to `HeapFree` only when no small-block owner exists.
+The source does not call host `malloc`, `calloc`, or `free`.
+
+The zero allocator retains the original unsigned 32-bit product without an overflow check.
+It clears only the raw request after a mode-three allocation and the rounded request after a mode-two allocation.
+It rereads the handler mode after failure and passes the original rounded request to the handler.
+The ordinary allocation wrapper instead retains its handler argument across retries.
+All size limits and zero-size rounding remain unchanged.
+
+The heap handle, heap mode, mode-three threshold, handler mode, and handler pointer start at zero in virtual-only data.
+The original mode-two threshold at `0x0075FB3C` starts at `0x1E0`.
+These fields have one source owner in `crt_heap_data.cpp`.
+Their original initializer and all six small-block provider bodies remain unresolved.
+No replacement heap, allocation model, or provider supplies them.
+
+The focused check covers initial metadata and the actual handler wrapper with synthetic handler input.
+It checks zero, positive, and negative callback results and the complete unsigned size argument.
+The memory-fill fixture covers all byte values, four alignments, lengths through 64, empty input, return pointers, and adjacent guards.
+The fill object matches all 88 original instruction bytes without relocation masks.
+The integrated MSVC Win32 build and both focused checks pass without original game DLL imports.
+Allocation, release, and exception-unwind paths remain unexecuted through their genuine unresolved dependencies.
