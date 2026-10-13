@@ -928,6 +928,8 @@ Earlier constructor and loader exports appear in `geometry-discovery.log` and `g
 The listings remain in `.local/graphics/main-selected`. The original table data remain in `geometry-data.txt` and `mesh-caller-data.txt`.
 
 `check_renderer_texture_descriptor_name()` calls only the actual independent name getter.
+The shared MSVC Win32 build and both focused check executables passed.
+Their imports contain only Windows and development DLLs. They do not import game or Vorbis DLLs.
 The allocation, archive callback, image-load, cache, cleanup, and graph paths remain unchecked at runtime.
 No original executable or DLL ran. The scratch-buffer extent remains unresolved.
 
