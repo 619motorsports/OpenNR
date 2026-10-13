@@ -667,7 +667,7 @@ The helper returns success when the decoder returns zero in `AL`.
 The PCM constructors also receive their object in `ECX` and remove twelve bytes of stack arguments.
 Their input buffer passes by value. It is not a pointer to a temporary buffer.
 The source retains the original instructions because Ghidra misidentifies several arguments and intermediate register values.
-The pool methods, voice constructors, compressed decoder, and compressed-state cleanup remain real unresolved dependencies.
+The factory still has unresolved pool methods, voice constructors, a compressed decoder, and compressed-state cleanup.
 These declarations do not supply replacement implementations.
 
 The shared MSVC Win32 library build passed.
@@ -714,3 +714,42 @@ The resource loader and bitmap reader now call the canonical core lowercase func
 Resource and BFF allocators now call the existing recovered exit-registration method.
 These changes remove duplicate declarations without adding wrapper bodies or changing recovered-body counts.
 The native locale mapping and original exit-array heap and lock paths remain incomplete.
+
+## Mono PCM voice construction
+
+The voice files add five original bodies. The menu count is now 118.
+These bodies recover the allocation and constructor chain for one channel, 11025 samples per second, and eight-bit PCM input.
+
+| Address | Behavior |
+| --- | --- |
+| `0x004F2190` | Removes the first free voice from the shared pool or returns null at the pool end. |
+| `0x004F20B0` | Calls the common PCM constructor and assigns the selected format table. |
+| `0x004EDB70` | Retains the sample buffer and initializes the PCM fields. |
+| `0x004ECF90` | Assigns the base table and argument, then calls the scale setter. |
+| `0x004ECFC0` | Stores the bounded scale and ten times its square root. |
+
+The packed voice occupies `0x2E` bytes. The sample buffer starts at offset `0x10`.
+The common constructor initializes both data pointers to the payload address.
+It leaves the field at offset `0x1C` untouched and stores only the low byte of its final argument at offset `0x2D`.
+The caller supplies the buffer by value. Its copy and cleanup retain the original reference counts.
+
+The scale setter retains the original x87 comparisons, square root, and float stores.
+Ordinary input values below zero become zero. Ordinary input values above one become one.
+Negative zero retains its sign. NaN input retains NaN output.
+The original float constants at `0x006EA454`, `0x006E97D8`, and `0x006F39EC` contain zero, one, and ten.
+
+The shared pool pointer at `0x00A57430` starts at zero in the original executable data tail.
+The allocation method ignores its size argument and assumes that startup initialized this pointer.
+Its two pool fields hold the first free address and the end address.
+The fixture uses synthetic links to check ordered removal and exhaustion through the actual recovered allocation method.
+It does not initialize a replacement voice pool or audio device for the game.
+
+The original tables at `0x006F3938`, `0x006F39F4`, and `0x006F3B3C` remain external declarations.
+Their dispatch methods and the pool startup path remain incomplete.
+The constructor bodies retain static evidence only until these dependencies exist.
+
+MSVC Win32 object compilation and the focused fixture passed.
+The scale fixture covers the range limits, square root, signed zero, infinities, NaN, and untouched fields.
+Static object comparison covers all 329 instruction bytes in these five bodies.
+It checks six original call targets and eleven original constant, pool, and table addresses.
+The constructor paths did not run. No original executable or game DLL ran.
