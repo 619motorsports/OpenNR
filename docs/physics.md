@@ -208,9 +208,62 @@ The loop therefore visits 48 records.
 The array spans `0x00ACCA30` through `0x00B32DEF` in the zero-filled `.data` tail.
 The source preserves its initial zero bytes with an aligned array of the same size.
 It supplies no inferred runtime values for these records.
-The runtime initializer and later record writes remain unrecovered.
+The runtime initializer now has source in `src/physics/model_initialize.cpp`.
+Later record writes remain unrecovered.
 
 The focused check covers both coefficient branches, all eleven iterations, both scale branches, and the first and last record getters.
 It then calls `update_damage` through all three condition routines and the model-total function.
 It covers both values of the condition-disable byte.
 The fixture restores the coefficient data and global damage scale after the check.
+
+## Model record initializer
+
+`src/physics/model_initialize.cpp` recovers the initializer at `0x004F5990` through `0x004F5A14`.
+Its first loop writes four fields in each of the 48 main records.
+Its second loop initializes 48 auxiliary records, each with a stride of `0x32C` bytes.
+The source reuses the existing main record array and defines the auxiliary array at `0x00B32E20`.
+Both arrays retain their original zero-filled initial storage.
+The initializer preserves all fields that its instructions do not write.
+
+| Source body | Binary range | Behavior |
+| --- | --- | --- |
+| `initialize_model_records_004f5990` | `0x004F5990` through `0x004F5A14` | Initializes both record arrays and stores the task rate and its reciprocal. |
+| `initialize_model_aux_0059fa90` | `0x0059FA90` through `0x0059FAC7` | Writes seven observed fields in one auxiliary record. |
+| `set_model_aux_value_005f5f80` | `0x005F5F80` through `0x005F5F8E` | Stores the 32-bit value `1` at object offset `0x1A0`. |
+
+| Main record offset | Value |
+| --- | --- |
+| `0x59A` | Byte `0` |
+| `0x1182` | Byte `0` |
+| `0x5B2` | The record index from `0` through `47` |
+| `0x138F` | 32-bit value `0` |
+
+The auxiliary initializer stores float `1.0f` at offset `0x278`.
+It clears the 32-bit fields at offsets `0xC8`, `0x268`, `0x31C`, `0x320`, and `0x324`.
+It passes the address at offset `0xCC` to the recovered setter.
+As a result, this setter writes `1` at auxiliary offset `0x26C`.
+The main initializer then stores the index at offset `0x270` and `5000` at offset `0x328`.
+The source does not infer the original names of these fields.
+
+The initializer calls the existing networking function `nr2003::network::task_rate_005f7c50`.
+This function recovers the same original `taskGetRate` body at `0x005F7C50`.
+The physics source does not define another getter or another copy of its mutable globals.
+The original bytes give both task configuration globals an initial value of zero.
+Later task configuration remains a separate dependency.
+
+The source preserves the x87 integer conversion and float stores for the task rate.
+It stores the rate at `0x00B32E1C` before the division.
+It divides float `1.0f` from `0x006E97D8` by that stored rate.
+It stores the reciprocal at `0x00B32E18`.
+The original initializer does not guard against a zero rate.
+
+The focused check first fills both arrays with `0xA5`.
+It calls the full initializer with the actual task-rate getter.
+It checks every byte of every record against the observed writes.
+It checks both task-rate branches and their reciprocal stores.
+It restores both arrays, both rate globals, and both output floats after the check.
+The combined Win32 build and focused check passed.
+
+The initializer does not supply the damage coefficients that later game code writes.
+No fixture value becomes an inferred gameplay default.
+No original executable or DLL ran.
