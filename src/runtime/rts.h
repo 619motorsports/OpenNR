@@ -9,6 +9,10 @@ public:
 extern "C" {
 __declspec(dllimport) int __cdecl ringbufUsed(void*);
 __declspec(dllimport) void __cdecl ringbufAdvanceTail(void*, int);
+__declspec(dllimport) void __cdecl ringbufRead(void*, int, void*);
+__declspec(dllimport) void* __cdecl ringbufTail(void*);
+__declspec(dllimport) int __cdecl ringbufAvail(void*);
+__declspec(dllimport) void __cdecl ringbufWrite(void*, int, const void*);
 }
 class PDevice {
     void* implementation;
@@ -64,6 +68,9 @@ __declspec(dllimport) double __cdecl secondsPastExpiration();
 __declspec(dllimport) int __cdecl versionGetWindowsVersion();
 __declspec(dllimport) const char* __cdecl productName();
 __declspec(dllimport) const char* __cdecl productVersionString();
+__declspec(dllimport) success __cdecl productFromVersionString(char*, int*, int*, int*, int*, const char*);
+__declspec(dllimport) int __cdecl productMajorVersion();
+__declspec(dllimport) int __cdecl productMinorVersion();
 __declspec(dllimport) const char* __cdecl confidentialityMessage();
 extern "C" {
 __declspec(dllimport) void __cdecl testStackUsageBegin(const char*, unsigned long);
