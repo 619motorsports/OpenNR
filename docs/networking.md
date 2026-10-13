@@ -543,3 +543,19 @@ It also covers contiguous context storage, index arithmetic, unaligned state sto
 The check restores the configuration and context state afterward.
 It does not start WinSock, load RAS, register callbacks, or call a live network operation.
 The startup functions receive compilation checks and static evidence only.
+
+## Context validation for damage restore
+
+The physics restore chain adds the genuine network function at `0x005C2CF0`.
+The network source count is now 47 original bodies.
+The source uses the same relocated 44-record context storage as the startup functions.
+It accepts record starts from the primary context through alternative context 43.
+It rejects pointers outside this unsigned address range and pointers with a nonzero remainder after division by `0x128D`.
+
+At `0x005C2CF4` and `0x005C2CFB`, the original instructions check both range limits.
+At `0x005C2D0E`, they divide the pointer offset by the record size.
+At `0x005C2D10`, they reject a nonzero remainder.
+The decompiler evidence is `.local/main/exports/NR2003.exe/functions/005c2cf0.c`.
+Read-only LLVM disassembly confirms these instruction addresses.
+The physics input check covers the primary record, final record, and an interior pointer.
+It does not call a network operation.

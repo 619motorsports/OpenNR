@@ -333,3 +333,101 @@ It restores the model record and both coefficients after the check.
 No fixture data becomes an inferred gameplay default.
 The MSVC Win32 build and focused classification check passed on October 13, 2026.
 The check executable contains no original DLL imports.
+
+## Model damage input and condition transfer
+
+This batch adds five original physics bodies and increases the physics source count from 17 to 22.
+The source files are `damage_condition_input.cpp` and `model_damage_input.cpp`.
+The transfer function reuses the existing 48 main model records and complete damage update chain.
+It does not supply an approximate damage model or replacement dependency.
+
+| Source body | Binary range | Behavior |
+| --- | --- | --- |
+| `apply_damage_conditions_0052e270` | `0x0052E270` through `0x0052E4DB` | Transfers packed damage states and floats into the car, then calls `update_damage`. |
+| `receive_model_damage_005675c0` | `0x005675C0` through `0x0056760A` | Selects the actual model record and transfers unequal damage data for an active record. |
+| `damage_prefix_equal_00547f20` | `0x00547F20` through `0x00547F45` | Compares the first 16 bytes and returns equality in `AL`. |
+| `snapshot_model_damage_00567630` | `0x00567630` through `0x0056765F` | Copies 104 damage bytes into the original snapshot array. |
+| `restore_model_damage_00567660` | `0x00567660` through `0x005676E1` | Restores the damage bytes, records the task interrupt count, and sets the original context mask. |
+
+The transfer receives the car in `ECX` and two words on the stack.
+The first stack word is unused.
+The second word addresses the damage record.
+The source preserves this layout with an unused `EDX` parameter and removes both stack words before return.
+It retains the original x87 instructions and unordered comparisons.
+
+The packed tire states occupy four two-bit fields in the word at damage offset two.
+The packed suspension states occupy bits six through 13 of the first damage word.
+The source uses the four original mutable lookup tables.
+Their values come from the executable bytes, not from a test fixture or inferred configuration.
+
+| Table address | Values | Car outputs |
+| --- | --- | --- |
+| `0x0074BC1C` | Float values `1.0`, `0.95`, `0.87`, `0.7` | Offsets `0x1D62` through `0x1D6E` |
+| `0x0074BC2C` | Integer values `0`, `2`, `4`, `4` | Offsets `0x1CEA` through `0x1CF6` |
+| `0x0074BC3C` | Float values `1.0`, `0.98`, `0.93`, `0.85` | Offsets `0x1D72` through `0x1D7E` |
+| `0x0074BC4C` | Integer values `0`, `2`, `2`, `4` | Offsets `0x1D0A` through `0x1D16` |
+
+The transfer copies damage floats at offsets `0x58`, `0x5C`, `0x54`, `0x4C`, and `0x50` into five condition fields.
+It preserves the zero, intermediate, and severe state branches around float `0.5f`.
+An unordered value selects the severe branch in this function.
+This result differs from the previously recovered classification caller and follows the original instruction flags.
+The source also preserves the negative-zero bits in each copied float.
+
+The transfer stores bit 28 of the word at damage offset `0x0C` into the condition-disable byte at car offset `0x1D9A`.
+It preserves the bit-24 branch and subsequent state-bit cleanup at car offset `0x1D2A`.
+It averages damage offsets `0x3C`, `0x40`, `0x44`, and `0x48` in that order.
+Each addition stores a float before the next addition.
+Then it multiplies the stored sum by `0.25f` and calls the complete recovered update function.
+
+The input caller reads the low seven bits of the word at input offset four as the model index.
+It requires a valid model index, as the original caller does.
+It ignores inactive model records and equal 16-byte prefixes.
+For a changed prefix, it transfers the incoming condition values into the actual model record.
+It does not copy the incoming bytes into the stored damage block.
+The source preserves this distinction.
+
+The snapshot array starts at `0x00C53500` and contains 48 records of 104 bytes.
+Each snapshot contains model offsets `0x1327` through `0x138E`.
+The restore function copies these bytes before it reads the actual shared task interrupt count.
+It stores that count at model offset `0x1323` and clears both context mask words at offsets `0x131B` and `0x131F`.
+For a valid context at model offset `0x138F`, it sets the corresponding mask bit.
+Context index 43 sets bit 11 of the second word.
+
+The restore dependency adds one genuine network body at `0x005C2CF0`.
+This function checks the original unsigned context address range and the remainder after division by `0x128D`.
+It uses the existing relocated 44-record context storage.
+No callback or test substitute supplies this dependency.
+
+| Instruction address | Evidence |
+| --- | --- |
+| `0x0052E271` | Reads the damage pointer from the second stack word. |
+| `0x0052E2D3` | Reads the tire state table with the packed two-bit index. |
+| `0x0052E30C` | Reads the suspension state table with the packed two-bit index. |
+| `0x0052E3A0` | Stores the condition-disable byte from damage bit 28. |
+| `0x0052E3E1` | Clears state bit one after state bit two is present. |
+| `0x0052E47A` | Stores each partial sum as a float. |
+| `0x0052E4D4` | Calls the recovered damage update function. |
+| `0x005675CA` | Masks the incoming model index to seven bits. |
+| `0x005675E6` | Reads the active byte at model offset `0x59B`. |
+| `0x00567600` | Passes the actual model record in `ECX` to the transfer function. |
+| `0x00547F31` | Compares 16 bytes through `REP CMPSB`. |
+| `0x0056765B` | Copies 26 words into the snapshot record. |
+| `0x00567687` | Copies 26 words from the snapshot record. |
+| `0x00567689` | Calls the original task interrupt getter. |
+| `0x005676A9` | Calls the genuine context validation function. |
+| `0x005676DC` | Sets the context mask bit. |
+
+The transfer instruction evidence is `.local/physics/condition-input/0052e270.asm`.
+The other four bodies have complete decompiler output in `.local/main/exports/NR2003.exe/functions`.
+Read-only LLVM disassembly confirms their argument order, copy sizes, register transfers, and return instructions.
+The executable address ranges in the table identify the exact disassembly spans.
+
+The focused checks use actual recovered model records with temporary synthetic field values.
+They cover all packed table entries, state thresholds, negative zero, NaN, disable flags, and float-store order.
+The input check covers inactive and equal-prefix branches, snapshot bytes, restore timing, and both mask words.
+It also covers an invalid pointer within a context record.
+The checks restore the model record, snapshot, and task interrupt count afterward.
+The condition check calls the complete recovered update chain and uses no replacement function bodies.
+The Win32 build, condition check, and integrated snapshot and input check passed.
+No original executable or DLL ran.
+The coefficient configuration loader and full race damage path remain incomplete.
