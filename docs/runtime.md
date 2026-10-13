@@ -13,6 +13,11 @@ The file-open thunk at `0x005CFD0E` calls `libfileOpenRead`, not plain `fileOpen
 The archive behavior remains in the original runtime.
 The directory-search cleanup at `0x005CFD32` returns no value.
 The version thunk at `0x005CFD92` returns `productVersionString`.
+The timestamp thunk returns both words of the original 64-bit value.
+The game seed explicitly uses only its low word.
+The scheduler uses the complete timestamp.
+The filename and PIFF container imports also passed the link-only symbol check.
+The file field readers and scheduler callback replacements passed the same check.
 Profile bindings call the imported methods directly on existing native-layout object addresses.
 They do not construct replacement profile objects.
 

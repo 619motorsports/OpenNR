@@ -2,6 +2,7 @@
 #include "core/application.h"
 #include "core/car_resources.h"
 #include "core/game_main.h"
+#include "core/task_scheduler.h"
 #include "core/series_profiles.h"
 
 #include <intrin.h>
@@ -34,12 +35,17 @@ void __thiscall SeriesProfileValue::destroy_005cfcd2() {
 }
 std::int32_t __cdecl rts_begin_006c3938(char* command, HWND* window, bool third) { return static_cast<int>(::rtsBegin(command, window, third)); }
 void __cdecl rts_end_006c3932() { ::rtsEnd(); }
+RtsTaskPredicate __cdecl replace_foreground_006c3950(RtsTaskPredicate function) { return ::replaceInForegroundFct(function); }
+RtsTaskPredicate __cdecl replace_background_006c394a(RtsTaskPredicate function) { return ::replaceInBackgroundFct(function); }
+RtsTaskPredicate __cdecl replace_server_006c3944(RtsTaskPredicate function) { return ::replaceInServerFct(function); }
+RtsActionRequest __cdecl replace_action_request_006c393e(RtsActionRequest function) { return ::replaceBgRequestFGActionFct(function); }
+void __cdecl papy_exit_process_006c38c6(std::uint32_t code, bool error) { ::PapyExitProcess(code, error); }
 double __cdecl seconds_past_expiration_005cfdaa() { return ::secondsPastExpiration(); }
 void __cdecl test_stack_usage_begin_005cfda4(const char* name, std::uint32_t size) { ::testStackUsageBegin(name, size); }
 void __cdecl test_stack_usage_end_005cfd80(const char* name, std::uint32_t size) { ::testStackUsageEnd(name, size); }
 std::int32_t __cdecl libfile_begin_005cfd9e() { return static_cast<int>(::libfileBegin()); }
 void __cdecl libfile_end_005cfd86() { ::libfileEnd(); }
-std::int32_t __cdecl rdtsc_005cfcfc() { return static_cast<std::int32_t>(__rdtsc()); }
+std::uint64_t __cdecl rdtsc_005cfcfc() { return __rdtsc(); }
 const char* __cdecl product_name_005cfd98() { return ::productName(); }
 const char* __cdecl product_version_005cfd92() { return ::productVersionString(); }
 const char* __cdecl confidentiality_message_005cfd8c() { return ::confidentialityMessage(); }

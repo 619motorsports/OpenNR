@@ -2,11 +2,20 @@
 
 enum success : int;
 class PapyFile;
+struct piffParseList;
 
 __declspec(dllimport) success __cdecl _memAlloc(void**, unsigned long);
 __declspec(dllimport) void __cdecl _memFree(void*);
 __declspec(dllimport) success __cdecl libfileOpenRead(PapyFile**, const char*);
 __declspec(dllimport) success __cdecl fileClose(PapyFile*);
+__declspec(dllimport) const char* __cdecl fileName(PapyFile*);
+__declspec(dllimport) success __cdecl fileReadUint16(PapyFile*, unsigned short*);
+__declspec(dllimport) success __cdecl fileReadInt16(PapyFile*, short*);
+__declspec(dllimport) success __cdecl fileReadFloat(PapyFile*, float*);
+__declspec(dllimport) success __cdecl _fileReadExact(PapyFile*, void*, unsigned long);
+__declspec(dllimport) success __cdecl piffPeekChunkHeader(unsigned long*, unsigned long*, long*, PapyFile*);
+__declspec(dllimport) success __cdecl piffReadChunkHeader(unsigned long*, unsigned long*, long*, PapyFile*);
+__declspec(dllimport) success __cdecl piffParseContainer(void*, piffParseList*, int, PapyFile*);
 __declspec(dllimport) success __cdecl fileChDir(const char*);
 __declspec(dllimport) const char* __cdecl fileGetHomeDir();
 __declspec(dllimport) success __cdecl fileFindFirstDir(char*, const char*);
@@ -17,6 +26,14 @@ __declspec(dllimport) success __cdecl libfileBegin();
 __declspec(dllimport) void __cdecl libfileEnd();
 __declspec(dllimport) success __cdecl rtsBegin(const char*, void*, bool);
 __declspec(dllimport) void __cdecl rtsEnd();
+using RtsTaskPredicate = bool (__cdecl*)();
+using RtsForegroundAction = void (__cdecl*)(void*, void*);
+using RtsActionRequest = void (__cdecl*)(RtsForegroundAction, void*, void*);
+__declspec(dllimport) RtsTaskPredicate __cdecl replaceInForegroundFct(RtsTaskPredicate);
+__declspec(dllimport) RtsTaskPredicate __cdecl replaceInBackgroundFct(RtsTaskPredicate);
+__declspec(dllimport) RtsTaskPredicate __cdecl replaceInServerFct(RtsTaskPredicate);
+__declspec(dllimport) RtsActionRequest __cdecl replaceBgRequestFGActionFct(RtsActionRequest);
+__declspec(dllimport) void __cdecl PapyExitProcess(unsigned int, bool);
 __declspec(dllimport) double __cdecl secondsPastExpiration();
 __declspec(dllimport) const char* __cdecl productName();
 __declspec(dllimport) const char* __cdecl productVersionString();
