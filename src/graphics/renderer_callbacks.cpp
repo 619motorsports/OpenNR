@@ -1,11 +1,9 @@
 #include "main_renderer.h"
+#include "renderer_clone.h"
 #include "menus/bff_input.h"
 #include "runtime/rts.h"
 
 namespace nr2003::menus {
-
-void* __fastcall initialize_renderer_clone_005de920(void*);
-void __fastcall copy_renderer_clone_005e39a0(void*, void*, void*, std::uint32_t);
 
 // NR2003.exe 0x005d8690. See docs/graphics.md.
 void* __cdecl create_renderer_clone_005d8690() {

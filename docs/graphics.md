@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 23 complete functions from `rend_ogl.dll` and 51 complete functions from `NR2003.exe`.
+The graphics source contains 23 complete functions from `rend_ogl.dll` and 59 complete functions from `NR2003.exe`.
 The names in the new source describe the observed behavior. The original class name remains unknown.
 These functions do not provide a complete renderer.
 
@@ -414,7 +414,8 @@ Direct image reads confirm these concrete entries:
 
 These entries prove the slot connections. The source does not supply substitute renderer methods or a fabricated renderer table.
 The two callback registration slots share an original method address in this module.
-The clone constructor at `0x005DE920` and clone initialization at `0x005E39A0` remain explicit original source dependencies.
+The clone constructor at `0x005DE920` and clone initialization at `0x005E39A0` now have recovered source.
+Their object tables and scratch-buffer storage remain explicit original data dependencies.
 The clone release target at `0x005CFF12` transfers through import slot `0x006E9500`.
 The original import is `?release@PersistentObject@@SA_NPAV1@@Z`, which returns a Boolean value and uses the `cdecl` convention.
 The source reuses the canonical declaration in `runtime/rts.h`.
@@ -426,6 +427,70 @@ Both source files compile as Win32 objects with warnings treated as errors.
 Static inspection confirms the exact native handle and persistent-object release import symbols.
 The module, window, and callback functions did not run during verification.
 Their runtime behavior and the remaining native renderer implementation remain unchecked.
+
+## Renderer clone dependencies
+
+The clone source contains eight complete bodies.
+It retains their integer instructions, native allocation calls, register use, virtual calls, and stack cleanup.
+The constructor and copy declarations in `renderer_callbacks.cpp` now come from `renderer_clone.h`.
+
+| Source body | Binary address | Size | Behavior |
+| --- | --- | --- | --- |
+| `initialize_renderer_object_005d8c00` | `0x005D8C00` | 17 bytes | Clear two header fields and store the base table address. |
+| `initialize_renderer_node_base_005de1c0` | `0x005DE1C0` | 23 bytes | Initialize the base header, clear the next pointer, and store the node base table. |
+| `initialize_renderer_node_005de600` | `0x005DE600` | 26 bytes | Initialize the node base, clear the coordinate count and pointer, and store the node table. |
+| `initialize_renderer_clone_005de920` | `0x005DE920` | 24 bytes | Initialize the header, clear two object pointers, and store the clone table. |
+| `create_renderer_clone_node_005d85a0` | `0x005D85A0` | 46 bytes | Allocate 24 bytes, initialize the node, and increase its reference count. |
+| `set_renderer_clone_coordinates_005de6b0` | `0x005DE6B0` | 99 bytes | Free the old coordinate storage, allocate new storage, and copy the words. |
+| `collect_renderer_clone_coordinates_005e38c0` | `0x005E38C0` | 218 bytes | Transform three input values, call the supplied filter, and collect three output words. |
+| `copy_renderer_clone_005e39a0` | `0x005E39A0` | 144 bytes | Traverse the source nodes, collect their data, and construct the clone list. |
+
+The common header contains a table pointer and two 32-bit fields in 12 bytes.
+The first field after the table is the reference count. The meaning of the other field remains unknown.
+The node extends this header with its next pointer at 12, coordinate count at 16, and coordinate pointer at 20.
+The descriptor extends the common header with an attribute pointer at 12 and a node pointer at 16.
+The source retains the original 24-byte node and 20-byte descriptor sizes.
+The constructors preserve the original use of `EDX` across the base initialization calls.
+
+The original object tables have these complete address entries:
+
+| Table address | Entries in order |
+| --- | --- |
+| `0x006F85F4` | `0x005E0300`, `0x005E3AF0`, `0x005E3B00`, `0x005D8CC0`, `0x005D8CE0`, `0x006C4AC0` |
+| `0x006F8824` | `0x005E25F0`, `0x005E41E0`, `0x005E41F0`, `0x005D8CC0`, `0x005D8CE0`, `0x006C4AC0`, `0x005E41D0` |
+| `0x006F8878` | `0x005E27A0`, `0x005E42A0`, `0x005E42B0`, `0x005DE790`, `0x005D8CE0`, `0x005DE7D0`, `0x005DE650` |
+| `0x006F88B0` | `0x005E2960`, `0x005E4320`, `0x005E4330`, `0x005DE9D0`, `0x005DEA20`, `0x005DEA70` |
+| `0x006F89B0` | `0x005E38C0` |
+
+The table limits come from the next constructors that store `0x006F860C`, `0x006F8840`, `0x006F8894`, and `0x006F88C8`.
+The clone name getter at `0x005E4320` returns the original string `GeometryDescriptor` at `0x00755134`.
+The source defines the one-entry visitor table with the actual recovered visitor function.
+The other tables remain unresolved data declarations with their exact entry counts.
+The source supplies no replacement virtual methods, zero tables, or hard-coded executable function pointers.
+
+The copy function creates a visitor with its table at zero, the caller argument at four, and the source attribute at eight.
+It visits each source node through slot `0x18` and reads the next pointer at node offset 12.
+It clears the scratch count before each visit and copies the resulting words into the new node.
+After the list, it calls the source attribute through slot `0x18` and stores the returned attribute pointer.
+The visitor calls the supplied transform through slot `0x1C` and the supplied filter through slot `0x14`.
+If the filter accepts the result, the visitor appends three words and increases the scratch count by three.
+The reverse byte at `0x00F6E3E4` selects the input order. The count resides at `0x00F6E3E8`.
+Both variables retain their original zero-filled initial values.
+
+The scratch address is `0x00F5E908`. Its complete storage extent remains unproven.
+The source names this address with an unresolved symbol and retains the original indexed assembly accesses.
+It does not define a buffer with an inferred capacity.
+The coordinate setter retains the original 32-bit allocation arithmetic and word count mask.
+It does not add an allocation failure guard before the original memory copy.
+The visitor retains the original absence of a scratch-buffer limit.
+
+`renderer-clone.log` records the read-only Ghidra export.
+The selected instruction and reference listings remain in `.local/graphics/main-selected`.
+The shared MSVC Win32 build passed with both new source files.
+The header contains layout assertions for the observed object sizes and field offsets.
+No runtime fixture supplied replacement object tables, a fabricated scratch buffer, or substitute virtual calls.
+The constructor and copy chain remains unlinked through its unresolved data dependencies.
+Its runtime behavior remains unchecked. No original executable or DLL ran.
 
 ## Local evidence
 
