@@ -9,7 +9,7 @@ ViewManager* __fastcall initialize_view_0060ec90(ViewManager* view, void*) {
     view->resources = nullptr;
     view->allocation_cursor = nullptr;
     view->allocations = nullptr;
-    view->value_04 = 0;
+    view->current_resource = nullptr;
     view->value_08 = 0;
     view->value_0c = 0;
     view->value_00 = 0;

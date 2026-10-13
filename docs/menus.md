@@ -474,7 +474,7 @@ The byte wrappers retain the original 4096-word stack buffer without an inferred
 The focused check uses the actual glyph lookup and x87 conversion bodies.
 It covers duplicate kerning matches, null text, limits, byte widening, signed characters, position boundaries, negative advances, and NaN.
 The optional bitmap virtual call has static evidence only. The check does not replace the bitmap object.
-The view-manager factory, cleanup, and font draw methods remain unrecovered.
+The font draw methods and view-registry dependencies remain unrecovered.
 
 ## View-manager primitives
 
@@ -494,3 +494,21 @@ The empty method is an original `ret 4` instruction, not an invented implementat
 The focused check compares all initialized bytes and adjacent guard bytes.
 It also covers full-width returns, non-Boolean byte values, dirty marking, and the unchanged no-op object.
 No allocator or renderer replacement enters this check.
+
+## View selection and resource rotation
+
+`view_selection.cpp` adds three original bodies. The menu count is now 84.
+Direct disassembly supplies the function boundaries, stack arguments, list writes, and virtual-call slots.
+
+| Address | Behavior |
+| --- | --- |
+| `0x0060F730` | Keeps the current resource or calls the activation method. |
+| `0x0060F750` | Moves a matching resource node to the tail, then activates the head. |
+| `0x0060F7F0` | Deactivates the old resource and moves the new resource to the head. |
+
+The activation method writes the current-resource pointer before it searches the list.
+It does not restore that pointer when the search fails.
+The rotation method retains the original unchecked head dereference.
+The fixture covers head, middle, tail, single-node, and missing-node rotation paths.
+It also covers the unchanged-selection path and failed activation without a virtual call.
+The fixture uses inert identity addresses, not replacement resource objects or virtual tables.
