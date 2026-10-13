@@ -31,6 +31,8 @@ The product version parser and major/minor getters also passed that check.
 The four archive transfer methods passed a link-only check against their exact decorated exports.
 These methods transfer bytes, persistent objects, strings, and pointers.
 The check did not run native archive code.
+The unsigned `fileSize` export passed the same link-only symbol check.
+The wave loader interprets its returned bits as a signed count before it allocates the input block.
 Profile bindings call the imported methods directly on existing native-layout object addresses.
 They do not construct replacement profile objects.
 

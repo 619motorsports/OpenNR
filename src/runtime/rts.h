@@ -38,6 +38,7 @@ __declspec(dllimport) void __cdecl _memFree(void*);
 __declspec(dllimport) success __cdecl libfileOpenRead(PapyFile**, const char*);
 __declspec(dllimport) success __cdecl fileClose(PapyFile*);
 __declspec(dllimport) const char* __cdecl fileName(PapyFile*);
+__declspec(dllimport) unsigned long __cdecl fileSize(PapyFile*);
 __declspec(dllimport) success __cdecl fileReadUint16(PapyFile*, unsigned short*);
 __declspec(dllimport) success __cdecl fileReadInt16(PapyFile*, short*);
 __declspec(dllimport) success __cdecl fileReadFloat(PapyFile*, float*);
