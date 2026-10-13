@@ -474,4 +474,23 @@ The byte wrappers retain the original 4096-word stack buffer without an inferred
 The focused check uses the actual glyph lookup and x87 conversion bodies.
 It covers duplicate kerning matches, null text, limits, byte widening, signed characters, position boundaries, negative advances, and NaN.
 The optional bitmap virtual call has static evidence only. The check does not replace the bitmap object.
-The view manager and font draw methods remain unrecovered.
+The view-manager factory, cleanup, and font draw methods remain unrecovered.
+
+## View-manager primitives
+
+`view_primitives.cpp` adds six original bodies. The menu count is now 81.
+Direct executable disassembly confirms the packed 58-byte layout and each return convention.
+
+| Address | Behavior |
+| --- | --- |
+| `0x0060EC90` | Initializes every field and returns the object address. |
+| `0x0060EED0` | Returns the ready byte without Boolean normalization. |
+| `0x0060EEE0` | Sets the dirty byte to one. |
+| `0x0060EEF0` | Does nothing and removes one stack argument. |
+| `0x0060EF00` | Returns the first 32-bit field. |
+| `0x0060EF10` | Returns the global byte at `0x00F72884`. |
+
+The empty method is an original `ret 4` instruction, not an invented implementation.
+The focused check compares all initialized bytes and adjacent guard bytes.
+It also covers full-width returns, non-Boolean byte values, dirty marking, and the unchanged no-op object.
+No allocator or renderer replacement enters this check.
