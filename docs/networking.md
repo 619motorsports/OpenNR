@@ -709,6 +709,7 @@ Packet decoding, packet construction, packet processing, and protected-value hel
 The native ring buffer calls use the canonical imports in `src/runtime/rts.h`.
 No original executable, original DLL, or live network operation ran for this batch.
 
+
 ## Packet construction and processing
 
 This batch adds 12 complete bodies. The networking total is 93 bodies.
@@ -759,4 +760,52 @@ The check executables have no imports from the original DLLs.
 
 The transfer timeout helper at `0x005C3F60` remains a real unresolved dependency.
 The transfer receiver at `0x005C3B30` also remains unresolved.
+No original executable, original DLL, or live network operation ran for this batch.
+
+## Transfer receive and timeout chain
+
+This batch adds nine complete bodies. The networking total is 102 bodies.
+It resolves the transfer timeout and receive dependencies from the packet functions.
+
+| Address | Recovered body |
+| --- | --- |
+| `0x005C32D0` | Read the original context latency. |
+| `0x005C3F60` | Check the original transfer timeout. |
+| `0x005C3B30` | Dispatch the received transfer records. |
+| `0x005C3BB0` | Receive transfer bytes into the original copy state. |
+| `0x005C3DE0` | Process the original transfer acknowledgment. |
+| `0x005C3E60` | Copy buffered bytes to the original destination. |
+| `0x005C3FF0` | Rewind the transfer position and increment its retry count. |
+| `0x005C4010` | Store the acknowledged position and its timestamp. |
+| `0x005C4040` | Advance the original received-byte count and count timestamp. |
+
+The selected evidence is `.local/network/transfers`.
+Each recovered body has instruction and decompiler output.
+The source uses the existing context records, transfer records, native ring buffer function, and shared task counters.
+It does not create replacement buffers or protocol handlers.
+
+The latency getter preserves its first float store and its second extended-precision quotient on the x87 stack.
+The timeout function preserves its float latency store before the rate calculation and the original integer conversion.
+Its correction uses the original constants at `0x006E97D8` and `0x006F794C`.
+The timeout threshold and elapsed count retain 32-bit wraparound and the signed comparison.
+The function retains the cached socket pointer and the original send and receive interval calls.
+
+The transfer receiver preserves its acknowledgment record before the optional data record.
+The data receiver retains the original states zero through three and the original invalid-state return.
+The buffered path retains the `0xC00` capacity and its signed remaining-space check.
+The direct path retains the original destination pointer and the low 16 bits of the byte count.
+The source retains cancellation, changed tags, pending-copy flags, and forward DWORD and byte copies.
+The acknowledgment path retains unsigned position limits, completion flags, and the original rewind behavior.
+
+The pure check uses the actual primary context record and genuine recovered functions.
+It covers fragment initialization, buffered copy, direct completion, cancellation, capacity clipping, and the invalid-state guard.
+It also covers rewind wraparound, acknowledgment timestamps, count wraparound, and the latency getter.
+The check restores the complete context record and all changed task counters and rate values.
+It does not call socket dispatch, the native ring buffer function, or the timeout action.
+All five new source files pass MSVC Win32 compilation checks.
+The parent agent reports that the integrated build and both focused assertion checks pass.
+The check executables have no imports from the original DLLs.
+
+These nine bodies introduce no new unresolved dependencies.
+The original socket dispatch targets and native buffer implementation still need runtime equivalence checks.
 No original executable, original DLL, or live network operation ran for this batch.
