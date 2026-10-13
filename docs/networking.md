@@ -154,8 +154,8 @@ The checksum writer updates the existing shared counters before the socket call.
 The source also recovers the complete receive functions at `0x005C5930` and `0x005C5AE0`.
 The upper function calls the original receive selector, whose initial target is `0x005C5AE0`.
 The lower function first calls the socket service at `0x005C5CC0`.
-This service remains an unresolved dependency.
-Its original body polls socket errors and processes packets from a separate ICMP socket.
+The source recovers the complete socket service.
+This function polls socket errors and processes packets from a separate ICMP socket.
 
 The lower receive function uses `FIONREAD` before `recv`.
 For no available bytes, it returns false without a `recv` call or a length update.
@@ -208,7 +208,8 @@ The five error formats at `0x0075364C` through `0x0075365C` contain `%d`.
 The source uses the C runtime to format the numeric error in the original 32-byte buffer.
 Both error flags have an initial value of one in the executable.
 The source retains their mutable state.
-The report function, error setter, socket service, text comparison, socket table, and log flag remain unresolved.
+The source also recovers the report function, error setter, socket service, socket table, and log flags.
+The ICMP report, socket port getter, and text comparison remain unresolved.
 These dependencies prevent a complete network executable link.
 No replacement callback or simulated protocol supplies these dependencies.
 
@@ -217,3 +218,135 @@ The function file offsets equal their image addresses minus `0x00400000`.
 The recovered socket code receives a 32-bit compilation check and object-layout assertions.
 It does not receive a live network check.
 No original game executable or function ran for these checks.
+
+## Socket service and initialization
+
+The service at `0x005C5CC0` decreases the signed countdown at socket data offset `0xF0`.
+For a negative countdown, it stores half of the task rate and polls `SO_ERROR`.
+The service reports a nonzero socket error or a failed socket query.
+Then it polls the separate ICMP socket at socket data offset `0x0C`.
+ICMP means Internet Control Message Protocol.
+For available bytes, it calls `recvfrom` with capacity `0x200` and flags zero.
+
+The service applies the recovered checksum reader to an ICMP packet before it reads its type.
+For type 3, it compares the original address and port fields with the socket data.
+For types 4 and 12, it skips these comparisons.
+For other types, it returns without an ICMP report.
+After an accepted type, it calls the original ICMP report function and stores twice the task rate at offset `0xB4`.
+The source preserves the original fixed field reads without a minimum packet length check.
+
+The task rate getter at `0x005F7C50` reads two mutable globals.
+For a nonzero value at `0x00755A18`, it returns 36.
+For zero, it returns the signed value at `0x007559B4`.
+Both globals have an initial value of zero in the executable.
+This getter is an executable function, not a timer import from `rts.dll`.
+
+The report function at `0x005C2FF0` uses a 128-byte local message buffer.
+It calls the recovered formatter at `0x00619640` and the report wrapper at `0x005C3030`.
+The formatter emits `@#`, a decimal message code, an optional space, and the detail string.
+Only a detail string that starts with a decimal digit receives the space.
+A null detail produces no detail text.
+The original formatter ignores its capacity argument.
+The source preserves this contract.
+
+The error setter at `0x005C3170` calls the original context search.
+For a context, it stores the error code at context offset `0x1289`.
+For no context, it returns without a store.
+The source recovers the context search and report queue wrapper.
+
+The socket list initializer at `0x005C6D40` calls the socket creator at `0x005C6DD0` for each address.
+Each address entry has 18 bytes, and the list starts its entries at offset eight.
+The creator selects UDP for address family zero and IPX for address family one.
+It enables broadcast for UDP, constructs the local address, binds the socket, and selects nonblocking mode.
+For a failure, it closes the socket and stores `INVALID_SOCKET`.
+For a list failure, the initializer closes earlier sockets in reverse order and resets the socket count.
+
+The address constructor at `0x005C6BB0` preserves the original IPv4 and IPX field stores.
+It uses `htons` for the port and `htonl` for the IPv4 address.
+It preserves the other output bytes.
+The list close function at `0x005C6ED0` closes each active socket and resets the count.
+Its close helper at `0x005C6F20` ignores the socket close result.
+
+The socket table starts at `0x00F48B60`.
+The separate receive address starts at `0x00F48B80`, which bounds the table to eight 32-bit socket entries.
+The socket count at `0x00F48B58`, socket table, and two log flags start with zero values.
+The initializer stores real socket handles in this table.
+The source adds no count limit to the original initializer.
+The original address list contract must limit the count to the available table entries.
+
+| Instruction address | Evidence |
+| --- | --- |
+| `0x005C5CD8` | Decreases the signed countdown with 32-bit wraparound. |
+| `0x005C5CDF` | Returns for a nonnegative countdown. |
+| `0x005C5CE5` | Calls the executable task rate getter. |
+| `0x005C5CEA` | Uses an arithmetic shift to divide the task rate by two. |
+| `0x005C5D1A` | Calls `getsockopt` with `SO_ERROR` and a four-byte result. |
+| `0x005C5D85` | Reads the separate ICMP socket from data offset `0x0C`. |
+| `0x005C5DDF` | Receives at most `0x200` bytes through `recvfrom`. |
+| `0x005C5E36` | Applies the checksum reader to the ICMP packet. |
+| `0x005C5E72` | Reads the packet type at byte offset `0x14`. |
+| `0x005C5F17` | Calls the original ICMP report function. |
+| `0x005C5F2B` | Stores twice the task rate at data offset `0xB4`. |
+| `0x005C300A` | Calls the formatter with capacity `0x80`. |
+| `0x005C3183` | Searches for the context before the error store. |
+| `0x005C3197` | Stores the error code at context offset `0x1289`. |
+| `0x00619653` | Compares the first detail byte with decimal digit zero. |
+| `0x00619659` | Compares the first detail byte with decimal digit nine. |
+| `0x00619676` | Formats the message with `@#%d%s%s`. |
+| `0x005F7C50` | Reads the task rate override at `0x00755A18`. |
+| `0x005F7C5E` | Reads the signed task rate at `0x007559B4`. |
+| `0x005C6D59` | Creates a socket for the current address entry. |
+| `0x005C6D6B` | Advances the address pointer by `0x12` bytes. |
+| `0x005C6D9C` | Closes earlier sockets after a creation failure. |
+| `0x005C6E1E` | Enables `SO_BROADCAST` on the UDP socket. |
+| `0x005C6E43` | Binds the socket to the constructed local address. |
+| `0x005C6E5F` | Selects nonblocking mode with `FIONBIO`. |
+| `0x005C6BCA` | Converts the IPv4 port to network byte order. |
+| `0x005C6BD7` | Converts the IPv4 address to network byte order. |
+| `0x005C6C0D` | Converts the IPX port to network byte order. |
+| `0x005C6F0E` | Resets the socket count after the list close. |
+
+The local instruction evidence is `.local/network/service`.
+The assertion check covers numeric message details, text details, null details, negative codes, and both task rate branches.
+It also covers the primary context, final alternative context, empty context pool, and unmatched context search.
+It restores the task rate globals and context storage after its checks.
+These checks use only new source and synthetic values.
+They do not open a socket or call the original executable.
+The socket service and creator receive compilation checks and object layout assertions only.
+
+## Socket report contexts
+
+The source recovers the iterator at `0x005C2D60` and context search at `0x005C3060`.
+Each context has `0x128D` bytes and an active flag at byte offset zero.
+The primary context starts at `0x00F0D698`.
+The alternative pool starts at `0x00F0E925` and contains 43 records.
+The final alternative record starts at `0x00F3F447`.
+Each context stores its socket object pointer at byte offset nine.
+The source uses byte copies for this unaligned pointer field.
+
+The search first checks the primary context.
+Then it compares the socket object pointer in each active alternative context.
+For no matching context, the original function resets the iterator and returns the first active alternative context.
+For no active alternative context, it returns a null pointer.
+The source preserves this fallback, including its effect on error stores and reports.
+
+The report wrapper at `0x005C3130` calls the original `messageQueue::write` method in `rts.dll`.
+The queue object starts at context offset `0x86`.
+The wrapper passes zero and the message pointer as its two arguments.
+It ignores the Boolean result.
+The source uses the original method through its native DLL import.
+It does not construct a replacement queue.
+The context initialization chain remains incomplete.
+
+| Instruction address | Evidence |
+| --- | --- |
+| `0x005C2D6A` | Selects the first alternative record for a null iterator. |
+| `0x005C2D72` | Advances the record pointer by `0x128D`. |
+| `0x005C2D78` | Compares the next pointer with the final record address. |
+| `0x005C2D84` | Reads the active flag at record offset zero. |
+| `0x005C306E` | Compares the primary socket object pointer with the requested object. |
+| `0x005C309B` | Compares an alternative socket object pointer at offset nine. |
+| `0x005C30AE` | Resets the iterator after an unmatched search. |
+| `0x005C30B4` | Restarts the iterator and retains its first active record. |
+| `0x005C313B` | Adds `0x86` to the context pointer for the queue object. |
+| `0x005C3141` | Calls the native `messageQueue::write` import. |
