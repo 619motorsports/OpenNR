@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 163 original functions.
+The current build contains source bodies for 233 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 14 | Pixel dispatch, allocation, surface conversions, and conversion dispatcher | [Graphics](graphics.md) |
-| Physics | 14 | Damage-update chain and original model initializer | [Physics](physics.md) |
-| Menus | 44 | Resource objects, allocators, native tables, and tree algorithms | [Menus](menus.md) |
-| Core logic | 67 | Game entry, category and profile tables, loaders, and Windows entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 24 | Socket service, context search, reporting, initialization, and packets | [Networking](networking.md) |
+| Graphics | 23 | Surface file input, chunk tables, conversions, and renderer upload | [Graphics](graphics.md) |
+| Physics | 17 | Damage update, classification, and original model initializer | [Physics](physics.md) |
+| Menus | 65 | Resource objects, BFF input and cleanup, native tables, and tree algorithms | [Menus](menus.md) |
+| Core logic | 94 | Game entry, scheduler chains, profile tables, loaders, and Windows entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 34 | Socket service, ICMP reports, context search, text comparison, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -27,6 +27,9 @@ The argument fixture checks the original Windows entry loop without starting a w
 The category fixture calls the actual native table entries and preserves 32-bit arithmetic overflow.
 The network fixture checks context iteration, fallback selection, message text, and both task-rate branches.
 The model initializer fixture checks all written and untouched bytes across both 48-record arrays.
+The classification fixture calls the real damage chain and covers packed flags, thresholds, and unordered floating-point comparisons.
+The BFF fixture covers original node initialization, partial glyph initialization, and key comparisons.
+The task fixture covers atomic signal acquisition, release, and 32-bit overflow.
 The focused executables contain no original game DLL imports.
 The runtime bindings passed a link-only check against local DLL exports.
 That executable did not run. See [Runtime bindings](runtime.md).
@@ -70,12 +73,12 @@ No original game executable ran.
 ## Next recovery work
 
 Recover the remaining profile, filesystem, allocator, and parser dependencies of the series and car loader.
-Recover the remaining resource reads, disposal, and original exit registration.
+Recover the bitmap and STP image readers, wave creation, and original exit registration.
 Recover later writes and configuration for the model record arrays.
-Recover the remaining physics caller at `0x0052FAD0` and the configuration loader.
-Recover ICMP report methods, context initialization, and remaining session state.
+Recover the physics configuration loader and later coefficient writes.
+Recover native locale helpers, context initialization, and remaining network session state.
 Recover the renderer interfaces, contexts, textures, and geometry.
-Recover the task scheduler and initialization dependencies of the main game body.
+Recover the scheduler timer worker, CPU calibration, and remaining subsystem initialization.
 Recover and compile the runtime library and dedicated server from their static exports.
 
 The game loop, full menus, full physics, graphics integration, and network sessions remain incomplete.

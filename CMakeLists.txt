@@ -21,9 +21,14 @@ add_library(nr2003_recovered STATIC
     src/core/profile_series.cpp
     src/core/profile_methods.cpp
     src/core/profile_tables.cpp
+    src/core/task_scheduler.cpp
+    src/core/task_bootstrap.cpp
+    src/core/task_state.cpp
+    src/core/task_sync.cpp
     src/graphics/pixels.cpp
     src/graphics/surface_allocation.cpp
     src/graphics/surface_conversion.cpp
+    src/graphics/surface_load.cpp
     src/menus/menu_flag.cpp
     src/menus/series_selection.cpp
     src/menus/resource_manager.cpp
@@ -35,6 +40,11 @@ add_library(nr2003_recovered STATIC
     src/menus/resource_allocator.cpp
     src/menus/resource_objects.cpp
     src/menus/resource_tables.cpp
+    src/menus/bff_tree.cpp
+    src/menus/bff_cleanup.cpp
+    src/menus/resource_read.cpp
+    src/menus/bff_input.cpp
+    src/menus/bff_input_primitives.cpp
     src/network/crc32.cpp
     src/network/socket_packets.cpp
     src/network/socket_state.cpp
@@ -44,9 +54,14 @@ add_library(nr2003_recovered STATIC
     src/network/socket_open.cpp
     src/network/socket_context.cpp
     src/network/socket_report_queue.cpp
+    src/network/icmp_report.cpp
+    src/network/icmp_text.cpp
+    src/network/socket_port.cpp
+    src/network/packet_text.cpp
     src/runtime/rts_bindings.cpp
     src/physics/mechanical_drag.cpp
     src/physics/damage_update.cpp
+    src/physics/damage_classification.cpp
     src/physics/model_damage_totals.cpp
     src/physics/model_initialize.cpp
     src/physics/suspension_condition.cpp
@@ -54,7 +69,8 @@ add_library(nr2003_recovered STATIC
 )
 target_include_directories(nr2003_recovered PUBLIC src)
 target_compile_features(nr2003_recovered PUBLIC cxx_std_17)
-target_link_libraries(nr2003_recovered PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/.local/runtime/rts.lib")
+target_compile_definitions(nr2003_recovered PUBLIC WIN32_LEAN_AND_MEAN)
+target_link_libraries(nr2003_recovered PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/.local/runtime/rts.lib" ws2_32)
 
 add_executable(pixels_check EXCLUDE_FROM_ALL tools/graphics/pixels_check.cpp)
 target_link_libraries(pixels_check PRIVATE nr2003_recovered)
@@ -64,11 +80,16 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/series_flag_check.cpp
     src/core/command_line_check.cpp
     src/core/category_points_check.cpp
+    src/core/task_sync_check.cpp
     src/menus/menu_flag_check.cpp
     src/menus/resource_tree_check.cpp
+    src/menus/bff_tree_check.cpp
+    src/menus/bff_input_check.cpp
     src/network/crc32_check.cpp
     src/network/socket_service_check.cpp
+    src/network/icmp_text_check.cpp
     src/physics/mechanical_drag_check.cpp
+    src/physics/damage_classification_check.cpp
     src/physics/model_damage_totals_check.cpp
     src/physics/model_initialize_check.cpp
     src/physics/suspension_condition_check.cpp
