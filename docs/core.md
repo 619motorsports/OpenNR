@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers twenty-eight function bodies from `NR2003.exe`.
+The source recovers fifty-seven function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -8,6 +8,7 @@ Two functions expose and search the registry of car classes.
 Five more functions change the selected series, search its directory, change the profile series, or return directory strings.
 
 Twelve more bodies load series, initialize profiles, release cars, reset car metadata, or set the category.
+The latest batch adds the game entry body, eight category methods, and twenty profile methods.
 
 The series access methods and class query share `series_state`, which represents the original global state.
 The class query also retains its explicit-state form for local checks.
@@ -220,7 +221,7 @@ The source calls `CategoryState::set_category_005995a0` on the relocated object 
 The member declaration preserves the original `__thiscall` convention.
 This convention passes the receiver in `ECX` and removes the four-byte argument during return.
 The source now contains the cleanup body, category setter body, and category validator body.
-The original category table remains an unresolved data declaration.
+The source now contains all nine original category table entries and their method bodies.
 The source body compiles, but this call chain cannot yet link into a complete program.
 
 | Selection instruction | Source action |
@@ -264,7 +265,7 @@ It preserves the series records, series count, and selected index.
 | Routine | Dependencies that remain unresolved |
 | --- | --- |
 | Loader body `0x0056BD60` | Profile initialization, profile loading, profile cleanup, and filesystem methods. |
-| Selection body `0x0056C050` | Original category table, game allocator, and resource destruction methods. |
+| Selection body `0x0056C050` | Original resource destruction methods and initialized car count state. |
 | Directory search body `0x0056C190` | String comparison `0x006C6530`. |
 | Directory change `0x0056C1E0` | Root formatting, game path state, and original filesystem methods. |
 | Car list loader `0x0056C230` | Car cleanup, directory change, roster loader `0x0056C600`, file search, and car insertion `0x0056C390`. |
@@ -335,7 +336,7 @@ The data bytes at file offset `0x00348A48` are `63 61 72 73 00`.
 The source uses an equivalent string at its relocated address.
 
 The profile body still needs the game filesystem, filename getter, fallback selector, car parser, and profile car objects.
-The selection body still needs the game allocator, category table, and resource destruction methods.
+The selection body still needs the original resource destruction methods and initialized car count state.
 The two new source files compile as 32-bit objects with their real unresolved symbols.
 No runtime check or mock call substitutes for these dependencies.
 The existing synthetic checks cover only the independent registry and series access functions.
@@ -420,7 +421,11 @@ Otherwise, it returns false.
 The table call passes the resource address in `ECX`.
 The source preserves this `__thiscall` convention.
 It does not define a substitute destructor or free a resource with a platform allocator.
-The allocator at `0x005CFCCC`, file methods at `0x005CFD0E` and `0x005CFD08`, and parser at `0x004FE330` remain unresolved.
+
+The allocator at `0x005CFCCC` and file methods at `0x005CFD0E` and `0x005CFD08` now have native runtime import bindings.
+The file-open binding preserves the archive-aware `libfileOpenRead` method.
+Parser `0x004FE330` remains unresolved.
+The import link check does not execute the original runtime or prove runtime equivalence.
 
 ## Category setter state
 
@@ -434,7 +439,7 @@ The original startup routine at `0x00599530` passes category zero to constructor
 That constructor installs the table at `0x006F6D8C` and validates the input through `0x005996F0`.
 Validator `0x005996F0` accepts categories zero through three and rejects all other signed integers.
 The source recovers that validator body and initializes the receiver to the proved category-zero state.
-The source retains the original table as an unresolved data symbol.
+The source now reconstructs the original nine-entry table with the recovered methods.
 
 The original table has these entries:
 
@@ -512,7 +517,7 @@ Their file offsets are `0x0016BC30`, `0x0016BC90`, and `0x0016BCF0`.
 Each body installs the original profile table and clears only the original base fields.
 The name table starts at `0x006EF59C`.
 The integer table starts at `0x006EC710`.
-Both tables remain unresolved data declarations.
+The source now reconstructs both original thirteen-entry tables in `src/core/profile_tables.cpp`.
 
 The original executable has `.data` raw bytes from `0x0071B000` through `0x00760FFF`.
 Its `.data` virtual size is `0x00895000` bytes.
@@ -523,3 +528,180 @@ The source does not invent an allocator, file parser, or profile manager to make
 The new bodies compile as 32-bit objects.
 The independent registry and series access assertion check still passes with the expanded state layout.
 No runtime check or mock replaces the unresolved loader or cleanup dependencies.
+
+## Game entry body
+
+`src/core/game_main.cpp` recovers `0x0043E5A0` (file offset `0x0003E5A0`).
+The recovered WinMain calls this source body.
+The body first stores the argument pointer and count at `0x00894CE4` and `0x00894CE8`.
+It then calls `secondsPastExpiration` at `0x005CFDAA`.
+If the result is greater than zero, it returns `0xBEEFF00D` before any startup call.
+The threshold at `0x006EA4B0` contains eight zero bytes, which represent `0.0`.
+
+The original floating-point comparison also continues for an unordered result, such as a NaN.
+The source comparison preserves this behavior.
+It does not alter the expiry check or substitute a constant runtime result.
+
+After the expiry check, the body starts stack usage records and the task system.
+It repeats the original timestamp call until the low 32-bit result is nonzero.
+It seeds random stream zero with that result, then starts the file library.
+The original seed, task methods, and task callbacks remain calls to their real source symbols.
+They are not empty callbacks or substitute task loops.
+
+After a successful change to the home directory, the body loads `core.ini` and `app.ini`.
+The profile identifiers are zero and 10.
+It checks `-freezeanims` in every argument, including argument zero, only when the count is greater than 1.
+It compares 13 bytes, including the terminating zero.
+The mode method at `0x0056E2B0` can also set the freeze flag and request value `0x200` at `0x005007D0`.
+
+The source represents the configuration block at `0x0072C310` with its original six four-byte initial values.
+These values are `-1`, `-1`, 1, 640, 480, and 16.
+The second value supplies the expected desktop depth.
+The desktop depth query at `0x005D3390` reads `GetDeviceCaps` index 12 in the original body.
+The source does not replace this query with a guessed display depth.
+
+If the first configuration value is negative or the desktop depth differs, the body requests a configuration launch.
+It creates the original command `config.exe "<basename>"` from argument zero.
+It calls the recovered launch request with executable `config.exe` and mode zero.
+The body preserves the original unchecked 260-byte command buffer.
+The original callers require a basename that fits this buffer with the command prefix and quote.
+
+Otherwise, the body checks `-nointro` only in argument 1, with a nine-byte comparison.
+It collects the original product strings, then calls the window setup body with nine arguments.
+It starts the original subsystems in their original order.
+After a renderer bind succeeds, it calls task start with callbacks `0x0057E070`, `0x0055CEF0`, and `0x00546F80`.
+The final task start arguments are `0x24` and false.
+
+The task flag at `0x00F728FC` changes to 1 only under the original mode and renderer conditions.
+The body does not clear that flag in the other branch.
+It unbinds a successfully bound renderer after task start returns.
+It then calls the original cleanup sequence according to the completed initialization levels.
+It saves `app.ini` before `core.ini` after a successful change to the home directory.
+It finally ends the file library, task system, and stack usage record at their original control-flow points.
+
+| Instruction address | Evidence |
+| --- | --- |
+| `0x0043E5AA` | Stores the argument pointer. |
+| `0x0043E5B7` | Stores the argument count. |
+| `0x0043E5BD` | Calls the expiry method. |
+| `0x0043E5C2` | Compares the result with the zero threshold. |
+| `0x0043E5D1` | Returns the expiry value. |
+| `0x0043E6AF` | Rejects a negative first configuration value. |
+| `0x0043E6BC` | Compares the expected and actual desktop depths. |
+| `0x0043E743` | Calls the window setup body. |
+| `0x0043E7EA` | Binds the selected renderer. |
+| `0x0043E839` | Starts the task callbacks. |
+| `0x0043E841` | Unbinds the renderer after task start. |
+| `0x0043E846` | Starts subsystem cleanup. |
+| `0x0043E935` | Requests the configuration executable launch. |
+| `0x0043E945` | Ends the file library. |
+| `0x0043E94D` | Ends the task system. |
+| `0x0043E95C` | Ends the stack usage record. |
+
+The ordinary result is zero after the configuration launch request or the second subsystem initialization level.
+It is 1 if those paths do not complete.
+A renderer bind failure after the second initialization level still produces zero after cleanup.
+The source preserves this result, rather than returning a new renderer error code.
+The body compiles, but its remaining subsystem and task dependencies prevent a complete game link.
+
+## Recovered category table methods
+
+`src/core/category_points.cpp` now contains all nine table entries and their recovered source addresses.
+The table in the category setter section supplies the address map.
+Eight of these methods are new in this batch.
+The category validator was already present.
+
+Method `0x00599630` validates the category and position through the original table entries.
+After two true results, it calls the position, bonus, and flag point methods in that order.
+It adds their results with 32-bit wrap.
+It returns zero after either false validation result.
+The category range is zero through three.
+The position range is zero through 49.
+
+Method `0x00599690` reads the point table at `0x00750E58`.
+This table contains four separate writable rows of 50 four-byte values.
+Each original row starts at 175 and ends at 13.
+The source includes every original value and preserves the four separate rows.
+The file offset for this table is `0x00350E58`.
+
+Method `0x005996B0` returns zero for a zero bonus argument.
+Otherwise, it reads the category bonus table at `0x00751178`.
+Method `0x005996D0` checks only the low byte of its flag argument.
+After a nonzero low byte, it reads the table at `0x00751188`.
+Both original tables contain four values of 5.
+The category value table at `0x00751198` contains four values of 43.
+
+Method `0x005995E0` returns the category value after a true category validation result, or `-1` after a false result.
+Methods `0x00599610` and `0x005995D0` use the receiver's current category and return the called table method's result.
+The original instructions preserve the returned `EAX` value in both methods.
+The source preserves that result, although Ghidra initially reports a void return.
+
+The instruction listing shows four stack arguments and `ret 0x10` for method `0x00599630`.
+It shows three arguments and `ret 0x0C` for method `0x00599610`.
+These signatures differ from the incomplete Ghidra prototypes.
+The source uses the instruction evidence for both signatures.
+
+The category assertion check uses the complete recovered table and methods.
+It covers both validation limits, both current-category dispatch methods, flag byte behavior, and score overflow.
+It also changes one real table value and restores it after the check.
+This check executes only compiled source with synthetic state.
+It does not execute an original game binary or a mock method.
+
+## Recovered profile tables and methods
+
+`src/core/profile_methods.cpp` adds twenty recovered bodies.
+Two bodies set the original found-in-file and found-on-command-line bytes at offsets `0x1C` and `0x1D`.
+Each profile type adds nine bodies for deletion, value updates, default handling, string representations, and initialization.
+`src/core/profile_tables.cpp` preserves the original table order.
+
+| Slot offset | Name profile address | Integer profile address |
+| --- | --- | --- |
+| `0x00` | `0x00446110` | `0x00411220` |
+| `0x04` | `0x005CFCC6` | `0x005CFCC6` |
+| `0x08` | `0x005CFCC0` | `0x005CFCC0` |
+| `0x0C` | `0x004025C0` | `0x00402710` |
+| `0x10` | `0x00402650` | `0x00402750` |
+| `0x14` | `0x00402670` | `0x00402760` |
+| `0x18` | `0x00402690` | `0x00402780` |
+| `0x1C` | `0x004026A0` | `0x004027B0` |
+| `0x20` | `0x004026B0` | `0x004027E0` |
+| `0x24` | `0x00401170` | `0x00401170` |
+| `0x28` | `0x00401180` | `0x00401180` |
+| `0x2C` | `0x00402550` | `0x004026C0` |
+| `0x30` | `0x004025A0` | `0x00402700` |
+
+The name table has file offset `0x002EF59C`.
+The integer table has file offset `0x002EC710`.
+The imported base initializer and uninitializer occupy the original slots in both tables.
+Their native runtime bindings preserve the original `__thiscall` receiver.
+The imported base destructor at `0x005CFCD2` also has a native binding.
+
+The name value setter first skips leading whitespace through the original locale-aware helper at `0x006C4CD1`.
+It copies 32 bytes and writes a terminating zero at destination byte 31.
+It then clears trailing whitespace with the same helper.
+After a true parsed argument, it copies the destination into the parsed-value buffer.
+The source preserves the original null checks and the absence of a later check before this parsed copy.
+
+The name default methods copy or compare exactly 32 bytes.
+Its string representation methods return the original destination, default, or parsed buffer pointer.
+They ignore their supplied output buffer and capacity.
+Its initializer calls the base initializer, stores the destination, and copies the default and parsed values.
+Its deletion method calls the imported base destructor before the optional game allocator free.
+
+The integer value setter calls the original scan helper at `0x006C4AC9` with format `%d`.
+The format bytes at `0x0071E860` are `25 64 00`.
+If the helper does not return 1, the method restores the default value.
+After a true parsed argument, it stores the resulting destination value in the parsed field.
+The integer string methods require a capacity of at least 20 bytes.
+They use the original format helper at `0x006C4F81` with the same `%d` format.
+
+The source retains the locale, scan, and format helpers as unresolved original function declarations.
+It does not replace their behavior with a new parser or whitespace rule.
+The profile table bodies compile with these real dependencies.
+The native import link check proves symbol resolution for the imported methods, without original runtime execution.
+
+`src/core/method_address.h` supplies a source-build helper for the three recovered tables.
+It copies the compiler's method pointer representation to a table entry.
+Its size assertion requires the one-word representation of these nonvirtual methods on the 32-bit target.
+This helper has no claimed original function address.
+Every table entry refers to its actual recovered body or original imported method.

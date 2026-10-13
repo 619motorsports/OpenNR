@@ -15,6 +15,9 @@ struct SeriesProfileValue {
                                       const char* key, const char* description,
                                       std::int32_t argument_5, std::int32_t argument_6);
     void __thiscall uninitialize_005cfcc0();
+    void __thiscall destroy_005cfcd2();
+    void __thiscall set_found_in_file_00401170(bool found);
+    void __thiscall set_found_on_command_line_00401180(bool found);
 };
 
 struct SeriesNameProfile {
@@ -22,6 +25,18 @@ struct SeriesNameProfile {
     char* destination;
     char default_value[0x20];
     char current_value[0x20];
+
+    SeriesNameProfile* __thiscall delete_00446110(std::uint8_t flags);
+    void __thiscall set_value_004025c0(char* input, bool parsed);
+    void __thiscall restore_default_00402650();
+    bool __thiscall equals_default_00402670();
+    const char* __thiscall value_string_00402690(char* buffer, std::uint32_t capacity);
+    const char* __thiscall default_string_004026a0(char* buffer, std::uint32_t capacity);
+    const char* __thiscall parsed_string_004026b0(char* buffer, std::uint32_t capacity);
+    void __thiscall initialize_00402550(std::int32_t file_id, const char* section,
+                                      const char* key, const char* description, char* destination,
+                                      std::int32_t argument_6, std::int32_t argument_7);
+    void __thiscall reset_default_004025a0();
 };
 
 struct SeriesIntegerProfile {
@@ -29,6 +44,18 @@ struct SeriesIntegerProfile {
     std::uint32_t* destination;
     std::uint32_t default_value;
     std::uint32_t current_value;
+
+    SeriesIntegerProfile* __thiscall delete_00411220(std::uint8_t flags);
+    void __thiscall set_value_00402710(char* input, bool parsed);
+    void __thiscall restore_default_00402750();
+    bool __thiscall equals_default_00402760();
+    const char* __thiscall value_string_00402780(char* buffer, std::uint32_t capacity);
+    const char* __thiscall default_string_004027b0(char* buffer, std::uint32_t capacity);
+    const char* __thiscall parsed_string_004027e0(char* buffer, std::uint32_t capacity);
+    void __thiscall initialize_004026c0(std::int32_t file_id, const char* section,
+                                      const char* key, const char* description, std::uint32_t* destination,
+                                      std::int32_t argument_6, std::int32_t argument_7);
+    void __thiscall reset_default_00402700();
 };
 #pragma pack(pop)
 
@@ -51,8 +78,11 @@ void __cdecl load_series_0056bd60();
 std::int32_t __cdecl load_profile_005cfd26(std::int32_t file_id, const char* filename);
 std::int32_t __cdecl file_find_first_directory_005cfd3e(char* name, const char* pattern);
 std::int32_t __cdecl file_find_next_directory_005cfd38(char* name);
-std::int32_t __cdecl file_find_done_005cfd32();
+void __cdecl file_find_done_005cfd32();
 bool __cdecl file_exists_005cfd74(const char* name);
+std::uint32_t __cdecl is_space_006c4cd1(std::int32_t character);
+std::int32_t __cdecl scan_006c4ac9(const char* input, const char* format, ...);
+std::int32_t __cdecl format_006c4f81(char* output, const char* format, ...);
 
 }
 }

@@ -11,12 +11,27 @@ struct CategoryState {
     std::int32_t category;
     std::int32_t __thiscall set_category_005995a0(std::int32_t category);
     std::int32_t __thiscall valid_category_005996f0(std::int32_t category);
+    std::int32_t __thiscall points_00599630(std::int32_t value, std::int32_t position,
+                                         std::int32_t bonus, std::int32_t flag);
+    std::int32_t __thiscall current_points_00599610(std::int32_t position,
+                                                  std::int32_t bonus, std::int32_t flag);
+    std::int32_t __thiscall value_005995e0(std::int32_t value);
+    std::int32_t __thiscall current_value_005995d0();
+    std::int32_t __thiscall position_points_00599690(std::int32_t value, std::int32_t position);
+    std::int32_t __thiscall bonus_points_005996b0(std::int32_t value, std::int32_t bonus);
+    std::int32_t __thiscall flag_points_005996d0(std::int32_t value, std::int32_t flag);
+    std::int32_t __thiscall valid_position_00599710(std::int32_t position);
 };
 
 static_assert(sizeof(CategoryState) == 8, "Category state prefix size");
 static_assert(offsetof(CategoryState, category) == 4, "Category value offset");
 extern void* category_table_006f6d8c[9];
 extern CategoryState category_state_00d9568c;
+extern std::int32_t category_points_00750e58[4][50];
+extern std::int32_t category_bonus_00751178[4];
+extern std::int32_t category_flag_bonus_00751188[4];
+extern std::int32_t category_values_00751198[4];
+void check_category_points();
 void __cdecl clear_cars_0056c870();
 std::int32_t __cdecl select_series_0056c050(std::int32_t index);
 std::int32_t __cdecl find_series_directory_0056c190(const char* directory,
