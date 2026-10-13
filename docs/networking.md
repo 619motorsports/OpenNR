@@ -965,5 +965,62 @@ It does not call TLS, create a thread, run a worker, or replace an original call
 All seven new source files pass MSVC Win32 compilation checks.
 The parent agent reports that the integrated build and both focused assertion checks pass.
 Import inspection finds only Windows and development DLLs in those check executables.
-The original zero-allocation body at `0x006D2A92` and exception helper at `0x006D0598` remain real unresolved dependencies.
+The core heap batch supplies the original zero-allocation body at `0x006D2A92`.
+The next section records the recovery of the exception helper at `0x006D0598`.
+No original executable, original DLL, or live network operation ran for this batch.
+
+## Original CRT exception filter
+
+This batch adds two complete bodies. The networking total is 122 bodies.
+
+| Address | Recovered body |
+| --- | --- |
+| `0x006D0598` | Apply the original exception action and restore the thread's exception state. |
+| `0x006D06D6` | Find the exception code in the original action table. |
+
+The selected instruction and decompiler evidence is `.local/network/crt-exception`.
+The data evidence is `action-data-evidence.json` in that directory.
+The filter contains 318 bytes, and the lookup contains 58 bytes.
+Both bodies use the existing original TLS record and action table.
+The source does not add a signal model or a replacement handler.
+
+The action lookup preserves its first record read before the count-limit comparison.
+A zero count still rejects a matching first record after that read.
+The lookup uses unsigned address comparisons and 32-bit address arithmetic.
+It returns the original table entry, not a copied record.
+
+The filter calls native `UnhandledExceptionFilter` for a missing entry or action zero.
+Action five clears the entry and returns one.
+Action one returns minus one without a callback or thread-state stores.
+For a real handler address, the filter stores the native exception pointers at record offset `0x54`.
+It calls that existing handler address with the original `__cdecl` argument count.
+It does not construct a handler, replace the action table, or run a callback during checks.
+
+Signal eight clears the seven floating-point actions from table index three.
+The original range globals at `0x0075DA50` and `0x0075DA54` start at three and seven.
+The table count at `0x0075DA5C` starts at ten.
+The range loop retains signed comparisons and wrapping 32-bit addition.
+The filter stores the floating-point subcode at record offset `0x58` before the two-argument handler call.
+It restores the previous subcode after the handler and then restores the previous exception pointers.
+
+| Exception code | Original subcode |
+| --- | --- |
+| `0xC000008E` | `0x83` |
+| `0xC0000090` | `0x81` |
+| `0xC0000091` | `0x84` |
+| `0xC0000093` | `0x85` |
+| `0xC000008D` | `0x82` |
+| `0xC000008F` | `0x86` |
+| `0xC0000092` | `0x8A` |
+
+Other signal handlers receive one argument after the filter clears that entry's action.
+If a handler does not return, the original state-restoration stores do not occur.
+The source preserves that behavior without extra exception cleanup.
+
+The isolated assertion check covers all ten real table entries, missing codes, the zero-count boundary, and the original range globals.
+It uses the real lookup body and restores the table count after the boundary check.
+It does not run the filter, TLS, a native exception path, or a handler.
+All three new source files and the three touched implementation files pass MSVC Win32 compilation checks.
+The parent agent reports that the integrated build and both focused assertion checks pass.
+Import inspection finds only Windows and development DLLs in those check executables.
 No original executable, original DLL, or live network operation ran for this batch.

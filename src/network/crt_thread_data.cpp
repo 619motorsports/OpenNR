@@ -3,6 +3,9 @@
 namespace nr2003::core {
 
 DWORD crt_tls_index_0075d74c = TLS_OUT_OF_INDEXES;
+std::int32_t crt_fp_action_first_0075da50 = 3;
+std::int32_t crt_fp_action_count_0075da54 = 7;
+std::int32_t crt_action_count_0075da5c = 10;
 ThreadHook crt_thread_begin_hook_0075cb9c = crt_empty_thread_hook_006c4e79;
 ThreadHook crt_thread_end_hook_0075cba0 = crt_empty_thread_hook_006c4e79;
 ThreadExceptionAction crt_default_actions_0075d9d8[10] = {

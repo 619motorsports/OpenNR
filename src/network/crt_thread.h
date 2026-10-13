@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../core/crt_locks.h"
+#include "../core/crt_heap.h"
 #include <cstddef>
 
 namespace nr2003::core {
@@ -36,7 +36,9 @@ struct CrtThreadData {
     ThreadCallback callback;
     void* callback_argument;
     ThreadExceptionAction* actions;
-    std::uint32_t unknown_54[8];
+    EXCEPTION_POINTERS* exception_pointers;
+    std::int32_t floating_point_code;
+    std::uint32_t unknown_5c[6];
 };
 static_assert(sizeof(CrtThreadData) == 0x74);
 static_assert(offsetof(CrtThreadData, random_seed) == 0x14);
@@ -45,6 +47,8 @@ static_assert(offsetof(CrtThreadData, allocation_44) == 0x44);
 static_assert(offsetof(CrtThreadData, callback) == 0x48);
 static_assert(offsetof(CrtThreadData, callback_argument) == 0x4C);
 static_assert(offsetof(CrtThreadData, actions) == 0x50);
+static_assert(offsetof(CrtThreadData, exception_pointers) == 0x54);
+static_assert(offsetof(CrtThreadData, floating_point_code) == 0x58);
 static_assert(sizeof(ThreadExceptionAction) == 12);
 static_assert(sizeof(ThreadErrorMap) == 8);
 
@@ -53,6 +57,9 @@ extern ThreadHook crt_thread_begin_hook_0075cb9c;
 extern ThreadHook crt_thread_end_hook_0075cba0;
 extern ThreadExceptionAction crt_default_actions_0075d9d8[10];
 extern const ThreadErrorMap crt_error_map_0075d870[45];
+extern std::int32_t crt_fp_action_first_0075da50;
+extern std::int32_t crt_fp_action_count_0075da54;
+extern std::int32_t crt_action_count_0075da5c;
 
 void __cdecl crt_empty_thread_hook_006c4e79();
 void __cdecl initialize_thread_data_006cfae6(CrtThreadData*);
@@ -66,9 +73,9 @@ void __cdecl map_thread_error_006d0513(DWORD);
 std::int32_t* __cdecl thread_errno_006d0586();
 DWORD* __cdecl thread_dos_errno_006d058f();
 void check_crt_thread_initialization();
-
-// Original dependencies, not replacements from the host CRT.
-void* __cdecl crt_callocate_006d2a92(std::uint32_t, std::uint32_t);
+void check_crt_exception_action_lookup();
+ThreadExceptionAction* __cdecl find_exception_action_006d06d6(
+    DWORD, ThreadExceptionAction*);
 std::int32_t __cdecl crt_exception_filter_006d0598(DWORD, EXCEPTION_POINTERS*);
 
 }
