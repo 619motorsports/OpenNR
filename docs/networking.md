@@ -134,4 +134,86 @@ The checks do not require a fixed cycle count.
 The sign extension for lengths greater than `INT32_MAX` follows the assembly evidence.
 The assertion check does not allocate a multi-gigabyte packet to exercise that case.
 It does not run the original executable.
-The source does not yet recover sockets, sessions, packet layouts, or the complete network protocol.
+The source does not yet recover sessions, complete packet layouts, or the complete network protocol.
+
+## Socket packet functions
+
+The source recovers the complete send function at `0x005C5770`.
+This function appends the checksum before it selects the socket operation.
+For state 1 and phase 1, it calls `sendto` with a 16-byte destination address.
+For other states and phases, it calls `send`.
+For a nonzero mode, the `sendto` branch selects a socket from the original socket table.
+The source retains this table as the unresolved symbol `sockets_00f48b60`.
+
+The send function accepts only a result equal to the complete packet length.
+A short send reports an error and returns false.
+The original function does not retry a short send or `WSAEWOULDBLOCK`.
+The source preserves this behavior.
+The checksum writer updates the existing shared counters before the socket call.
+
+The source also recovers the complete receive functions at `0x005C5930` and `0x005C5AE0`.
+The upper function calls the original receive selector, whose initial target is `0x005C5AE0`.
+The lower function first calls the socket service at `0x005C5CC0`.
+This service remains an unresolved dependency.
+Its original body polls socket errors and processes packets from a separate ICMP socket.
+
+The lower receive function uses `FIONREAD` before `recv`.
+For no available bytes, it returns false without a `recv` call or a length update.
+After `recv`, it stores the result in the caller length, including `0xFFFFFFFF` for `SOCKET_ERROR`.
+For a positive result and no last error, it returns true.
+For zero bytes, it returns false.
+For an error, it preserves the original error reports and state updates.
+
+The upper receive function rejects state 4 before it calls the selector.
+After a successful socket receive, it calls the recovered checksum reader.
+This call updates the shared reader counters and removes the checksum from an accepted packet length.
+For a nonzero mode, state 2, and phase 0, it compares the packet with `I am a Papyrus MP Client`.
+The original comparison uses 25 bytes, including the final null byte.
+An equal comparison returns false, and a different comparison sets phase 1.
+The original comparison function at `0x006D8090` uses case conversion and locale state.
+The source retains this function as an unresolved dependency.
+
+The source recovers the state setter at `0x005C6B70` and both phase accessors at `0x005C6B90` and `0x005C6BA0`.
+The state setter resets the phase to zero.
+The phase setter preserves the state.
+All six functions use the C calling convention.
+Each packet function returns its Boolean result in `AL`.
+Compile-time assertions preserve the original 32-bit object offsets.
+
+| Instruction address | Evidence |
+| --- | --- |
+| `0x005C5787` | Calls the checksum writer with the packet buffer and length pointer. |
+| `0x005C5790` | Calls the state function at dispatch offset `0x0C`. |
+| `0x005C57BC` | Reads a socket from `0x00F48B60` with the index at data offset `0xE8`. |
+| `0x005C57DF` | Calls `sendto` with the address at data offset `0xC8`. |
+| `0x005C57FB` | Calls `send` for the other branch. |
+| `0x005C5805` | Compares the socket result with the complete packet length. |
+| `0x005C5834` | Reads the send error flag at `0x00753195`. |
+| `0x005C595F` | Calls the receive selector at `0x007530D8` with capacity `0x308`. |
+| `0x005C597B` | Calls the checksum reader after the socket operation. |
+| `0x005C59BE` | Calls the original text comparison with length `0x19`. |
+| `0x005C59C8` | Returns false for an equal client message. |
+| `0x005C5AEB` | Calls the periodic socket service before it reads the socket field. |
+| `0x005C5B04` | Calls `ioctlsocket` with `FIONREAD`. |
+| `0x005C5B32` | Calls `recv` with flags zero and the caller capacity. |
+| `0x005C5B40` | Stores the socket result through the caller length pointer. |
+| `0x005C5B62` | Compares the last error with `WSAEMSGSIZE` (`0x2738`). |
+| `0x005C5BF6` | Selects the receive error state update from flag `0x00753194`. |
+| `0x005C6B7B` | Stores the state at data offset zero. |
+| `0x005C6B7D` | Resets the phase at data offset four. |
+| `0x005C6B9B` | Stores the phase at data offset four. |
+| `0x005C6BA7` | Reads the phase at data offset four. |
+
+The five error formats at `0x0075364C` through `0x0075365C` contain `%d`.
+The source uses the C runtime to format the numeric error in the original 32-byte buffer.
+Both error flags have an initial value of one in the executable.
+The source retains their mutable state.
+The report function, error setter, socket service, text comparison, socket table, and log flag remain unresolved.
+These dependencies prevent a complete network executable link.
+No replacement callback or simulated protocol supplies these dependencies.
+
+The local instruction and decompiler evidence is `.local/network/socket`.
+The function file offsets equal their image addresses minus `0x00400000`.
+The recovered socket code receives a 32-bit compilation check and object-layout assertions.
+It does not receive a live network check.
+No original game executable or function ran for these checks.

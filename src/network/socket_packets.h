@@ -1,0 +1,68 @@
+#pragma once
+
+#include <winsock2.h>
+#include <cstddef>
+#include <cstdint>
+
+namespace nr2003 {
+namespace network {
+
+struct SocketObject;
+using SocketStateGetter = std::int32_t (__cdecl*)(SocketObject*);
+using SocketReceiver = bool (__cdecl*)(std::uint8_t*, std::uint32_t*, SocketObject*, int);
+
+struct SocketDispatch {
+    void* unknown[3];
+    SocketStateGetter state;
+};
+
+#pragma pack(push, 1)
+struct SocketData {
+    std::int32_t state;
+    std::int32_t phase;
+    SOCKET socket;
+    std::uint8_t unknown_000c[0xBC];
+    sockaddr destination;
+    std::uint8_t unknown_00d8[0x10];
+    std::int32_t socket_index;
+    std::uint8_t unknown_00ec[9];
+    std::uint8_t mode;
+    std::uint8_t unknown_00f6[0x31];
+    std::uint8_t packet[0x308];
+};
+#pragma pack(pop)
+
+struct SocketObject {
+    void* unknown;
+    SocketDispatch* dispatch;
+    SocketData* data;
+};
+
+static_assert(offsetof(SocketObject, data) == 8, "Socket data pointer offset");
+static_assert(offsetof(SocketDispatch, state) == 0xC, "State dispatch offset");
+static_assert(offsetof(SocketData, phase) == 4, "Socket phase offset");
+static_assert(offsetof(SocketData, socket) == 8, "Socket handle offset");
+static_assert(offsetof(SocketData, destination) == 0xC8, "Destination offset");
+static_assert(offsetof(SocketData, socket_index) == 0xE8, "Socket index offset");
+static_assert(offsetof(SocketData, mode) == 0xF5, "Socket mode offset");
+static_assert(offsetof(SocketData, packet) == 0x127, "Packet buffer offset");
+
+extern std::uint8_t receive_error_flag_00753194;
+extern std::uint8_t send_error_flag_00753195;
+extern std::uint8_t network_log_flag_00f45eda;
+extern SOCKET sockets_00f48b60[];
+extern SocketReceiver socket_receiver_007530d8;
+
+void __cdecl report_socket_005c2ff0(SocketObject*, int, const char*);
+void __cdecl set_socket_error_005c3170(SocketObject*, int);
+void __cdecl service_socket_005c5cc0(SocketObject*);
+int __cdecl compare_packet_text_006d8090(const std::uint8_t*, const char*, std::uint32_t);
+void __cdecl set_socket_state_005c6b70(SocketObject*, std::int32_t);
+void __cdecl set_socket_phase_005c6b90(SocketObject*, std::int32_t);
+std::int32_t __cdecl socket_phase_005c6ba0(SocketObject*);
+bool __cdecl send_packet_005c5770(SocketObject*, std::uint32_t);
+bool __cdecl receive_packet_005c5930(SocketObject*, std::uint32_t*);
+bool __cdecl receive_socket_005c5ae0(std::uint8_t*, std::uint32_t*, SocketObject*, int);
+
+}
+}
