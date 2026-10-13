@@ -31,9 +31,9 @@ static_assert(offsetof(WaveVoice, argument_2d) == 0x2D);
 struct WaveVoicePool { void* first; void* last; };
 static_assert(sizeof(WaveVoicePool) == 8);
 extern WaveVoicePool* wave_voice_pool_00a57430;
-extern void* wave_voice_table_006f3938[];
-extern void* pcm_voice_table_006f39f4[];
-extern void* mono_11025_voice_table_006f3b3c[];
+extern void* wave_voice_table_006f3938[11];
+extern void* pcm_voice_table_006f39f4[13];
+extern void* mono_11025_voice_table_006f3b3c[13];
 
 WaveVoice* __fastcall initialize_voice_base_004ecf90(WaveVoice*, void*, float, std::int32_t);
 void __fastcall set_voice_scale_004ecfc0(WaveVoice*, void*, float);

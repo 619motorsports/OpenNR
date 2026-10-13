@@ -744,8 +744,8 @@ Its two pool fields hold the first free address and the end address.
 The fixture uses synthetic links to check ordered removal and exhaustion through the actual recovered allocation method.
 It does not initialize a replacement voice pool or audio device for the game.
 
-The original tables at `0x006F3938`, `0x006F39F4`, and `0x006F3B3C` remain external declarations.
-Their dispatch methods and the pool startup path remain incomplete.
+The source now defines the original tables at `0x006F3938`, `0x006F39F4`, and `0x006F3B3C`.
+Some dispatch methods and the startup registration wrappers remain incomplete.
 The constructor bodies retain static evidence only until these dependencies exist.
 
 MSVC Win32 object compilation and the focused fixture passed.
@@ -769,9 +769,54 @@ The freed voice becomes the new end entry. This operation does not clear the fre
 The recovered allocator returns null when the first address equals the end address.
 
 The source preserves the descriptor fields and the full static storage extent.
-The original executable initializes this storage with zeros before its startup functions run.
+The pool occupies the zero-filled part of the original data section.
 The fixture runs the actual initializer, binder, allocator, and free method.
 It checks every initial link, complete exhaustion, and the end-entry transition after one free operation.
 The MSVC Win32 compile and focused fixture passed.
 Static object comparison matches all 105 instruction bytes and twelve original data targets, including their address offsets.
 The startup registration wrappers and audio-device paths remain incomplete.
+
+## Voice tables and lifetime
+
+The lifetime and primitive files add twelve original bodies. The menu count is now 133.
+The table definitions add no function count.
+
+| Address | Behavior |
+| --- | --- |
+| `0x004ECF10` | Assigns the base table and frees the object when flag bit zero is set. |
+| `0x004EDBD0` | Releases attached objects, compressed state, and the retained sample block. |
+| `0x004EE160` | Calls common cleanup and conditionally frees the PCM object. |
+| `0x004F2100` | Assigns the mono table and transfers control to common cleanup. |
+| `0x004F2470` | Calls mono cleanup and conditionally returns the voice to the shared pool. |
+| `0x004F0DA0` | Appends compressed state to its original pool. |
+| `0x004EDC60` | Clears the phase byte and assigns both data pointers to the sample payload. |
+| `0x004ECEE0` | Returns the original float constant one. |
+| `0x004ECEF0` | Returns false. |
+| `0x004ECF00` | Returns true. |
+| `0x004EE140` | Returns the original integer constant one. |
+| `0x004EE150` | Returns the original integer constant one. |
+
+The base table has eleven entries at `0x006F3938`.
+The PCM table has thirteen entries at `0x006F39F4`.
+The mono table has thirteen entries at `0x006F3B3C`.
+Each table retains its original order and the original pure-call entries at `0x006C4AC0`.
+The compiled table relocations match all 37 original function addresses.
+
+Common cleanup releases the object at offset `0x1C` through virtual slot eight when that object exists.
+Otherwise, it releases and returns the compressed state at offset `0x20`.
+It deletes the object at offset `0x24` through its original virtual method.
+It decrements the sample reference count and clears the sample pointer before it assigns the base table.
+These branches retain their original unchecked object assumptions.
+The compressed-pool pointer at `0x00ACC8AC` starts at zero. Its initialization remains incomplete.
+
+The six mono processing methods remain real external declarations.
+Their addresses are `0x004F2110`, `0x004F21D0`, `0x004F21F0`, `0x004F2330`, `0x004F23F0`, and `0x004F2430`.
+The selected Ghidra exports and direct instructions establish their object receivers and stack cleanup.
+The read method removes twelve bytes of stack arguments, including its unused third argument.
+No replacement methods enter the tables.
+
+The shared MSVC Win32 build and both focused checks passed.
+The primitive fixture checks actual constant-return functions, cursor reset, null-block address arithmetic, and untouched fields.
+The pool fixture now restores the complete storage and its pointer after its checks.
+Static object comparison covers all 299 instruction bytes, eight call targets, one transfer target, and six data targets.
+The lifetime and unresolved processing paths did not run. No original executable or game DLL ran.
