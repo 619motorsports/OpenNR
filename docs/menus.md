@@ -448,3 +448,30 @@ The check also covers the original empty-tree copy with padded synthetic memory.
 When both keys are absent, the original copies bytes beyond the sentinel and can exceed the allocated object.
 The source retains this behavior. It does not invent a replacement glyph.
 No file or renderer import enters this check.
+
+## Font metrics and text positions
+
+`bff_metrics.cpp` adds seven original bodies. The menu count is now 75.
+The initial Ghidra exports and direct executable disassembly supply the evidence.
+
+| Address | Behavior |
+| --- | --- |
+| `0x005FA480` | Returns the glyph advance with the original quarter-step conversion. |
+| `0x005FA4C0` | Sign-extends a byte character before the glyph lookup. |
+| `0x005FA4D0` | Measures a word string, including kerning, length limits, and optional bitmap extent. |
+| `0x005FA620` | Finds the nearest text position with the original x87 comparisons. |
+| `0x005FA760` | Widens a byte string and finds its text position. |
+| `0x005FA7B0` | Widens a byte string and measures it. |
+| `0x005FAA60` | Converts each unsigned byte to one 16-bit character. |
+
+The floating-point bodies retain the original x87 stack operations, intermediate stores, and comparison branches.
+They call the recovered conversion at `0x006C5018`, not a replacement rounding function.
+The original multiplier at `0x006E9804` contains float `4.0`.
+The conversion truncates this product before the signed division and remainder adjustment.
+It is not equivalent to a general ceiling operation.
+The byte wrappers retain the original 4096-word stack buffer without an inferred input limit.
+
+The focused check uses the actual glyph lookup and x87 conversion bodies.
+It covers duplicate kerning matches, null text, limits, byte widening, signed characters, position boundaries, negative advances, and NaN.
+The optional bitmap virtual call has static evidence only. The check does not replace the bitmap object.
+The view manager and font draw methods remain unrecovered.
