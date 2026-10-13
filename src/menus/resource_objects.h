@@ -46,7 +46,7 @@ bool __fastcall valid_wave_00612c60(BitmapResource* object);
 
 // The unused second parameter retains EDX for the original member-call ABI.
 bool __fastcall read_bitmap_0061b6b0(BitmapResource* object, void*, PapyFile* file);
-std::uint32_t __fastcall read_bff_005f9fa0(BffResource* object, void*, PapyFile* file);
+bool __fastcall read_bff_005f9fa0(BffResource* object, void*, PapyFile* file);
 bool __fastcall read_wave_00619c90(BitmapResource* object, void*, PapyFile* file);
 Resource* __fastcall destroy_base_005fab50(Resource* object, void*, std::uint8_t flags);
 BitmapResource* __fastcall destroy_bitmap_0061b800(BitmapResource* object, void*, std::uint8_t flags);

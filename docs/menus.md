@@ -299,6 +299,44 @@ The new allocator, object, and table sources passed MSVC Win32 compilation.
 The resource read routines and their native dependencies remain incomplete.
 No original executable or DLL ran.
 
+## Bitmap input and BFF cleanup
+
+The menu sources now contain 57 original function bodies.
+This batch adds thirteen bodies in `resource_read.cpp`, `bff_tree.cpp`, and `bff_cleanup.cpp`.
+The selected exports in `.local/selected` and direct executable disassembly supply the instruction evidence.
+
+| Address | Behavior |
+| --- | --- |
+| `0x0061B6B0` | Reads the filename, converts its characters, chooses STP or BMP input, and binds the image. |
+| `0x005F9FA0` | Parses a BFF container or removes all nodes after failure. |
+| `0x005F9AD0` | Reads and checks the BFF header chunk before its native header reader. |
+| `0x005F9B20` | Calls the native BFF bitmap reader. |
+| `0x005F9B30` | Reads and checks the glyph chunk before its native glyph reader. |
+| `0x0045B280` | Returns the next tree node. |
+| `0x0045B2B0`, `0x004712E0` | Return the leftmost node through two original entry points. |
+| `0x005FAB70` | Writes the BFF tree sentinel to the iterator output. |
+| `0x005FABD0` | Deletes nodes recursively and decrements the count. |
+| `0x005FA0C0` | Frees each node payload, releases the bitmap, then deletes the tree. |
+| `0x005FACB0` | Registers allocator cleanup and returns the original allocator storage. |
+| `0x005FACE0` | Returns without further work, as the original single-byte body does. |
+
+The BFF parser table at `0x00755E2C` has three eight-byte entries.
+The source retains the original identifiers and callback order.
+The entries select header `0x50464844`, glyphs `0x50464744`, and bitmap `0x53544D50`.
+The parser uses native runtime imports, not a replacement container reader.
+
+The tree node spans `0x2C` bytes and contains its payload pointer at offset `0x24`.
+The allocator guard occupies offset `0x2D` of storage at `0x00FAE8E0`.
+The source retains both original exit-registration attempts in the recursive deletion path.
+The resource reader returns a Boolean in `AL`, the low byte of `EAX`.
+Its source declaration no longer claims a complete 32-bit return value.
+
+The focused check covers tree minimum, successor, and sentinel behavior.
+The cleanup and file readers have compilation and static evidence only.
+The filename conversion retains the original fixed-buffer behavior without an inferred length limit.
+The BFF reader retains the original unchecked chunk-header result and failure cleanup sequence.
+Native image creation, binding, BFF header and glyph readers, and exit registration still need source.
+
 ## Remaining work
 
 The initializer at `0x00488B60` returns failure if any of the three control lookups fail.
