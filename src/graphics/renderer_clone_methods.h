@@ -6,7 +6,8 @@
 namespace nr2003::menus {
 
 // This original table and formatter remain source dependencies.
-extern void* persistent_object_table_006e97e4[];
+extern void* persistent_object_table_006e97e4[3];
+void* __fastcall delete_persistent_object_00401d60(void*, void*, std::uint8_t);
 std::int32_t __cdecl renderer_diagnostic_006c75a5(const char*, ...);
 
 void __fastcall dispose_renderer_object_005d8c20(void*);

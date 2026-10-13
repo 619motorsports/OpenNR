@@ -489,7 +489,7 @@ The selected instruction and reference listings remain in `.local/graphics/main-
 The shared MSVC Win32 build passed with both new source files.
 The header contains layout assertions for the observed object sizes and field offsets.
 No runtime fixture supplied replacement object tables, a fabricated scratch buffer, or substitute virtual calls.
-The constructor and copy chain remains unlinked through the unresolved scratch storage and terminal persistent-object table.
+The constructor and copy chain remains unlinked through the unresolved scratch storage and diagnostic formatter.
 Its runtime behavior remains unchecked. No original executable or DLL ran.
 
 ## Renderer clone tables and methods
@@ -511,7 +511,7 @@ The node-base cleanup releases the next node before the base cleanup.
 The node cleanup frees its coordinate storage and clears the coordinate fields.
 The descriptor cleanup releases its attribute and node list before the base cleanup.
 The base cleanup frees the string at offset eight and restores the terminal persistent-object table at `0x006E97E4`.
-That terminal table remains an unresolved original data declaration.
+The terminal table has source recovery below.
 
 The four name getters return the exact original strings.
 The strings are `NodeDescriptor`, `PrimitiveGeometryDescriptor`, `TriListDescriptor`, and `GeometryDescriptor`.
@@ -552,6 +552,22 @@ Both focused checks linked and passed. The native archive import probe also link
 These checks did not call the native archive methods or original renderer code.
 No original executable or DLL ran.
 The archive, cleanup, and virtual-call paths remain unchecked at runtime.
+
+## Terminal persistent-object table
+
+`persistent_object.cpp` adds one original body. The graphics count is now 118.
+The table at `0x006E97E4` contains three entries: two pure calls and the deleting destructor at `0x00401D60`.
+The next word is a float constant, not another method entry.
+The source uses the recovered pure-call body and the actual deleting destructor.
+The destructor restores this table, frees the object only when flag bit zero is set, and returns the object address.
+It reuses the native memory bridge at `0x005CFCCC`.
+
+Direct disassembly supplies the 32-byte body and all three original table addresses.
+The compiled instruction bytes match except the table and call relocations.
+The COFF relocations name the exact recovered table and memory bridge.
+The shared Win32 build passes. The destructor did not run.
+This recovery removes the terminal-table dependency from the clone cleanup chain.
+Scratch storage and the diagnostic formatter still need recovery.
 
 ## Local evidence
 
