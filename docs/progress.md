@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 92 original functions.
+The current build contains source bodies for 163 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 6 | Pixel dispatch, surface allocation, and release | [Graphics](graphics.md) |
-| Physics | 11 | Drag, conditions, model records, and the complete damage-update call chain | [Physics](physics.md) |
-| Menus | 27 | Selection, resource loading, and original tree algorithms | [Menus](menus.md) |
-| Core logic | 38 | Series and car loading, cleanup, category methods, and Windows entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 10 | CRC, socket send and receive, state access, and timer | [Networking](networking.md) |
+| Graphics | 14 | Pixel dispatch, allocation, surface conversions, and conversion dispatcher | [Graphics](graphics.md) |
+| Physics | 14 | Damage-update chain and original model initializer | [Physics](physics.md) |
+| Menus | 44 | Resource objects, allocators, native tables, and tree algorithms | [Menus](menus.md) |
+| Core logic | 67 | Game entry, category and profile tables, loaders, and Windows entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 24 | Socket service, context search, reporting, initialization, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -24,6 +24,12 @@ The checks cover synthetic inputs and independent recovered behavior.
 The model fixture calls the actual damage-update chain, without a substitute model-total function.
 The tree fixture uses recovered rotations, removal, and balancing code without an allocator mock.
 The argument fixture checks the original Windows entry loop without starting a window or process.
+The category fixture calls the actual native table entries and preserves 32-bit arithmetic overflow.
+The network fixture checks context iteration, fallback selection, message text, and both task-rate branches.
+The model initializer fixture checks all written and untouched bytes across both 48-record arrays.
+The focused executables contain no original game DLL imports.
+The runtime bindings passed a link-only check against local DLL exports.
+That executable did not run. See [Runtime bindings](runtime.md).
 The unresolved caller chains have compile and instruction evidence, with no replacement runtime checks.
 The installed power runtime has the original calling convention, but its rounding equivalence remains unproven.
 They do not prove complete game compatibility.
@@ -64,13 +70,12 @@ No original game executable ran.
 ## Next recovery work
 
 Recover the remaining profile, filesystem, allocator, and parser dependencies of the series and car loader.
-Recover original category and profile tables, without replacement entries.
-Recover resource constructors, node allocators, and runtime bindings for the menu resource manager.
-Recover runtime initialization and later writes for the model record array.
+Recover the remaining resource reads, disposal, and original exit registration.
+Recover later writes and configuration for the model record arrays.
 Recover the remaining physics caller at `0x0052FAD0` and the configuration loader.
-Recover the network socket service, report methods, socket table, and remaining session state.
+Recover ICMP report methods, context initialization, and remaining session state.
 Recover the renderer interfaces, contexts, textures, and geometry.
-Recover the main game body at `0x0043E5A0` and connect it to the Windows entry.
+Recover the task scheduler and initialization dependencies of the main game body.
 Recover and compile the runtime library and dedicated server from their static exports.
 
 The game loop, full menus, full physics, graphics integration, and network sessions remain incomplete.
