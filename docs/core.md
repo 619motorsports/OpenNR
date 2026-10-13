@@ -1217,7 +1217,7 @@ CRT means the original C runtime library.
 | `0x006D0236` | Acquire a lock, with original lazy allocation and publication. |
 | `0x006D0297` | Release a lock. |
 
-The selected evidence is `.local/core/locale/006d0236.c` and `.local/core/locale/006d0297.c`.
+The selected evidence is `.local/network/text/006d0236.asm` and `.local/network/text/006d0297.asm`.
 Read-only LLVM disassembly confirms all four complete bodies from `0x006D01A1` through `0x006D02AB`.
 The cleanup body was absent from the initial function export.
 Its instruction span is 108 bytes.
