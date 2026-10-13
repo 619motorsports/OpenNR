@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 157 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 162 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -1529,3 +1529,52 @@ The memory-fill fixture covers all byte values, four alignments, lengths through
 The fill object matches all 88 original instruction bytes without relocation masks.
 The integrated MSVC Win32 build and both focused checks pass without original game DLL imports.
 Allocation, release, and exception-unwind paths remain unexecuted through their genuine unresolved dependencies.
+
+## Mode-three heap regions and signed division
+
+This batch adds five complete bodies. The dedicated core total is 162 bodies.
+The ten application bodies increase the combined core total to 172 bodies.
+
+| Address | Source body |
+| --- | --- |
+| `0x006D12B9` | Allocate the initial sixteen-entry header table and set the original small-block threshold. |
+| `0x006D1301` | Find the original header whose reserved region contains an address. |
+| `0x006D195E` | Grow the header table and reserve one actual Windows memory region. |
+| `0x006D1A0F` | Commit the next available group and build its original free-list links and page tags. |
+| `0x006C6B50` | Original signed 64-bit division helper with sixteen-byte callee cleanup. |
+
+The full decompiler evidence is in `.local/main/exports/NR2003.exe/functions`.
+The division evidence also appears in `.local/menus/compressed-wave/006c6b50.asm`.
+Read-only LLVM disassembly supplies all complete instruction spans and the actual pointer arithmetic.
+The region bodies retain source correspondence rather than byte-identical compilation claims.
+The signed-division object matches all 170 original instruction bytes without relocation masks.
+
+The mode-three header occupies twenty bytes.
+Each region metadata block occupies `0x41C4` bytes, including thirty-two groups with sixty-four bin links each.
+Each group occupies `0x204` metadata bytes and `0x8000` reserved bytes.
+The source has compile-time checks for every original size and key offset.
+The header table, count, capacity, cursor, and deferred-release metadata occupy original zero-initialized virtual data.
+These fields have one source owner in `crt_small_heap_data.cpp`.
+
+Initialization uses the original `0x140`-byte native heap allocation.
+Table growth adds sixteen entries and preserves the original cursor behavior.
+Region creation uses the actual native zeroed metadata allocation and one-megabyte reservation.
+Commitment selects the first available high-order bit, initializes sixty-three empty bins, and links eight page blocks into bin sixty-three.
+The source retains the original page boundary markers, `0xFF0` block tags, masks, and byte-counter updates.
+It does not add a guard for an empty availability mask.
+It does not invent allocation or coalescing behavior.
+
+The focused region fixture uses a Windows heap that it owns.
+It calls the actual initializer, creates seventeen regions, and crosses the original header-table growth boundary.
+It checks both committed groups, every page tag, all empty bin links, circular endpoint links, region lookup, and exact metadata updates.
+It releases its own reservations and heap, then restores shared fields and the Windows error value.
+No original allocator, small-block allocation, or coalescing provider runs in this fixture.
+
+The division fixture checks both divisor-width paths, all sign combinations, and boundary values across both 32-bit words.
+It checks the original wrapped minimum-value division result without a host-language overflow expression.
+Division by zero remains unexecuted. The source retains its original hardware failure instead of adding a substitute result.
+The compressed read callback now resolves directly to this actual core helper.
+
+The integrated MSVC Win32 build and both focused checks pass without original game DLL imports.
+Both small-block allocation bodies, both coalescing bodies, the mode-two ownership query, and the original heap selector remain unresolved.
+No original executable or DLL ran.

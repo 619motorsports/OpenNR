@@ -19,7 +19,7 @@ void* __cdecl crt_fill_006d5d40(void*, std::int32_t, std::uint32_t);
 void check_crt_heap_data();
 void check_crt_fill();
 
-// Genuine small-block providers. Their object layouts remain unresolved.
+// Original small-block providers, not replacements from the host CRT.
 void* __cdecl crt_small_heap_allocate_006d1655(std::uint32_t);
 void* __cdecl crt_old_small_heap_allocate_006d251a(std::uint32_t);
 void* __cdecl crt_small_heap_find_006d1301(void*);
