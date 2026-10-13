@@ -820,7 +820,7 @@ It does not add a segment limit, a clamp, or a fallback for uninitialized counts
 
 The caller must supply initialized segment counts and a valid query domain, as the original code requires.
 The later map population batch supplies the original initializer, table, access methods, and count-population bodies.
-Its refresh method remains unresolved.
+The next batch supplies its original refresh method and frame helper.
 The selector and count getter retain `ECX` object arguments.
 The selector removes eight argument bytes from the stack.
 Its C++ source keeps the remainder as an explicit pointer instead of reliance on Ghidra's hidden `EDX` value.
@@ -859,7 +859,7 @@ The virtual count-population path and the complete physics runtime remain unveri
 ## Pit-lane map initialization and population
 
 This batch adds twelve complete bodies.
-The physics area now contains 63 recovered bodies.
+The physics area contained 63 recovered bodies after this batch.
 The source files are `pit_lane_population.cpp` and `pit_lane_table.cpp`.
 The existing query header declares their original object methods.
 
@@ -921,17 +921,88 @@ It stops at the first empty segment and preserves the selected field.
 The actual track loader at `0x00537D90` and its fallback at `0x00537CF0` call this population body.
 Their parser and coordinate-writing bodies remain unrecovered.
 
-The refresh method at `0x00535DB0` remains a genuine unresolved member declaration.
-The original table refers directly to that declaration.
-No stub, fake table, callback fixture, or replacement coordinate calculation supplies this method.
-Its local disassembly identifies calls to `0x0050F7E0`, `0x005F5960`, and `0x00516E1A`.
-These dependencies require further source recovery before the virtual population chain can link and run.
+The next batch supplies the refresh method at `0x00535DB0` and its three direct dependencies.
+The deeper coordinate calculation at `0x005150FA` remains unresolved.
+No stub, fake table, callback fixture, or replacement coordinate calculation supplies this dependency.
 
 Both implementation files pass strict Win32 Clang compilation.
 The integrated MSVC Win32 build and both focused checks pass.
 The query fixture adds direct checks for entry addresses, the sentinel branch, capacity, distance reads, and both segment addresses.
-These checks do not call the unresolved refresh or supply a replacement table.
+These checks do not call the refresh method or supply a replacement table.
 The isolated query check imports only `KERNEL32.dll`.
 The compiled comparison retains `FLD`, `FCOMP` with a double operand, and `FNSTSW`.
 The virtual reset and population chain has not run.
+No original executable or DLL ran.
+
+## Pit-lane segment refresh
+
+This batch adds four complete bodies.
+The physics area now contains 67 recovered bodies.
+The source files are `pit_lane_refresh.cpp`, `track_frame.cpp`, and `track_frame_data.cpp`.
+
+| Body | Original address range | Behavior |
+| --- | --- | --- |
+| `refresh_pit_lane_segment_00535db0` | `0x00535DB0` through `0x0053600C` | Refreshes the per-entry float array and the unaligned interval fields. |
+| `calculate_track_frame_005f5960` | `0x005F5960` through `0x005F59EB` | Calls the original coordinate calculation and updates the actual frame fields. |
+| `track_refresh_enabled_0050f7e0` | `0x0050F7E0` through `0x0050F7E5` | Returns the original byte at `0x00BCF730` in `AL`. |
+| `track_length_00516e1a` | `0x00516E1A` through `0x00516E20` | Returns the original float at `0x00BAD918` through the x87 stack. |
+
+The refresh evidence remains in `.local/physics/map-population/00535db0.asm` and its corresponding decompiler file.
+The direct dependency evidence is in `.local/physics/segment-refresh`.
+The original data tail supplies zero-filled storage for the byte and float globals.
+The source defines these exact globals without a replacement track object.
+The other track fields and their writers remain unrecovered.
+
+The refresh body preserves all 216 original instructions and its `0x168`-byte local stack allocation.
+It uses the actual segment table for entry and distance reads.
+It copies the original 22-word frame blocks with `REP MOVSD`.
+It preserves the original uninitialized local bytes rather than supplying new frame initialization.
+
+For each counted entry, the refresh body calls the real byte getter.
+With a zero byte, it stores ten in the indexed float array at offset `0x29C`.
+With a nonzero byte, it calls the real frame helper for available neighboring entries.
+The original x87 subtraction, multiplication, square root, status masks, and parity branches select the stored value.
+The source does not replace these operations with a standard distance or minimum function.
+It preserves the original comparisons against one hundred and the ten-value fallback branch.
+
+For a positive count, the final block writes the floats at unaligned offsets `0x0B` and `0x0F`.
+It reads the real track length and preserves the original wrap calculations.
+It then writes the interval flag at offset `0x0A` through the original x87 status test.
+For a nonpositive count, this block preserves these fields.
+The literal x87 instructions preserve intermediate precision, stores, NaN branches, and rounding behavior.
+The three read-only constants retain original bit patterns `0x42C80000`, `0x00000000`, and `0x40400000`.
+
+The naked free function retains the original hardware calling convention.
+It takes the segment in `ECX`, has no stack arguments, and preserves the original register saves and plain return.
+Its C++ declaration uses a one-argument `__fastcall` because Clang rejects naked member functions.
+This declaration does not add an `EDX` argument or adapter body.
+The original table slot points directly to this recovered body.
+The existing slot caller still passes the segment through `ECX`.
+The old unresolved member declaration has no remaining source callers.
+
+The frame helper keeps all 56 original instructions and its four stack arguments.
+It calls the original fourteen-argument coordinate routine at `0x005150FA` through a genuine forward declaration.
+This routine returns a packed coordinate identifier in `EAX`.
+Its final input is the packed word from frame offset `0x54`, not a new interpreted floating-point value.
+The frame helper retains the original x87 additions and both calls to the recovered legacy `ftol_006c5018` body.
+No modern conversion or coordinate model replaces these operations.
+
+The coordinate routine at `0x005150FA` remains unrecovered.
+Its existing decompiler output identifies real track segments, polynomial coefficients, and helpers at `0x005195D0` and `0x00513EAA`.
+The source supplies none of these dependencies with a stub.
+Therefore, the full virtual refresh chain remains unresolved at link time.
+
+Static comparison matches every original and rebuilt instruction offset, length, mnemonic, and normalized operand in both main bodies.
+The refresh body remains 605 bytes, and the frame helper remains 140 bytes.
+Normalization applies only to call relocations, data relocations, and internal branch base addresses.
+All x87 instruction bytes match the original bytes.
+Equivalent register-only instruction encodings can differ.
+The comparison record is `.local/physics/segment-refresh/static-comparison.txt`.
+
+Strict Win32 Clang compilation and the integrated MSVC Win32 build pass.
+Both integrated focused checks pass.
+The isolated data check calls both real leaf getters and restores their original globals.
+It covers zero and high-bit byte values, a positive float, and a negative float.
+Its executable imports only `KERNEL32.dll`.
+The frame helper and virtual refresh body did not run.
 No original executable or DLL ran.

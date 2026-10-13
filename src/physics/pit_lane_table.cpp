@@ -8,7 +8,7 @@ using nr2003::core::method_address;
 void* pit_lane_segment_table_006f5388[5] = {
     method_address(&PitLaneSegment::entry_00535d80),
     method_address(&PitLaneSegment::distance_00535da0),
-    method_address(&PitLaneSegment::refresh_00535db0),
+    reinterpret_cast<void*>(&refresh_pit_lane_segment_00535db0),
     method_address(&PitLaneSegment::capacity_00535d00),
     method_address(&PitLaneSegment::reset_00535d10)
 };

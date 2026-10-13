@@ -16,7 +16,6 @@ struct PitLaneSegment {
     void __thiscall reset_00535d10();
     float* __thiscall entry_00535d80(std::int32_t index);
     float __thiscall distance_00535da0(std::int32_t index);
-    void __thiscall refresh_00535db0();
     float* __thiscall special_entry_00536010();
 };
 
@@ -39,6 +38,7 @@ static_assert(sizeof(PitLaneMap) == 0x734);
 
 extern PitLaneMap pit_lane_map_00bdbd98;
 extern void* pit_lane_segment_table_006f5388[5];
+void __fastcall refresh_pit_lane_segment_00535db0(PitLaneSegment* segment);
 void __cdecl initialize_pit_lane_tables_00536d10();
 void __cdecl install_pit_lane_tables_00536d20();
 extern void* selected_model_00760b38;
