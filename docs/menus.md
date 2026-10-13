@@ -667,7 +667,7 @@ The helper returns success when the decoder returns zero in `AL`.
 The PCM constructors also receive their object in `ECX` and remove twelve bytes of stack arguments.
 Their input buffer passes by value. It is not a pointer to a temporary buffer.
 The source retains the original instructions because Ghidra misidentifies several arguments and intermediate register values.
-The factory still has unresolved pool methods, voice constructors, a compressed decoder, and compressed-state cleanup.
+The factory still has unresolved voice constructors, Vorbis calls, and compressed voice methods.
 These declarations do not supply replacement implementations.
 
 The shared MSVC Win32 library build passed.
@@ -862,3 +862,32 @@ The shared MSVC Win32 build and both focused checks passed.
 Import inspection showed Windows and development runtime DLLs only before the checks ran.
 Static comparison matches all 760 instruction bytes, both original call targets, and both original table targets.
 No original executable or game DLL ran.
+
+## Compressed state and primitive callbacks
+
+The compressed state files add five original bodies. The menu count is now 144.
+
+| Address | Bytes | Behavior |
+| --- | --- | --- |
+| `0x004F0D40` | 3 | Returns zero from the input-close callback. |
+| `0x004F0D50` | 11 | Returns the low 32 bits of the input byte offset. |
+| `0x004F0D60` | 31 | Clears the input pointer, byte offset, output byte count, and valid byte. |
+| `0x004F0D80` | 23 | Removes a state from the original compressed pool. |
+| `0x004F0F90` | 1 | Returns from the original block disposal body without changes. |
+
+The packed state occupies `0x2ED` bytes. Its native decoder area starts at offset four and occupies `0x2D0` bytes.
+The source leaves those decoder bytes opaque. It does not replace the Vorbis implementation.
+The information pointer starts at `0x2D4`. The signed 64-bit input offset starts at `0x2E0`.
+The valid byte starts at `0x2EC`.
+The initializer preserves all bytes outside the input pointer and the final thirteen bytes.
+
+The allocator uses the original pointer at `0x00ACC8AC` and assumes that its pool exists.
+It ignores the size argument and returns null when the first address equals the end address.
+The compressed pool startup and backing storage remain incomplete. The allocator path did not run.
+
+The focused fixture calls the actual initializer, tell callback, close callback, and block disposal body.
+It checks untouched bytes, the exact initialization range, low-word truncation, and the original constant and return-only bodies.
+The MSVC Win32 compile and focused fixture passed.
+Import inspection showed `KERNEL32.dll` only before the standalone fixture ran.
+The fixture supplies no replacement decoder, callback, pool, or memory helper.
+The original block disposal byte is `C3`. Its `_emit` retains this byte because MSVC otherwise emits a three-byte return.

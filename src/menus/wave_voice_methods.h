@@ -27,7 +27,4 @@ void __cdecl pure_call_006c4ac0();
 void check_wave_voice_primitives();
 void check_wave_voice_mono();
 
-struct CompressedWavePool { void* first; void* last; };
-extern CompressedWavePool* compressed_wave_pool_00acc8ac;
-
 }
