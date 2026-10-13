@@ -1106,7 +1106,55 @@ The strict 32-bit source compile passes.
 Static comparison matches all 104 ordered feedback instructions after relocation and branch-address normalization.
 The communication service, request callbacks, suspend/resume sequence, and scheduler loops did not run.
 
-The original bounded copy at `0x006C4B00` and exit registration at `0x006C4F40` remain genuine unresolved dependencies.
-The source does not substitute modern CRT behavior for either entry.
+The next section records the bounded copy and exit registration recovery.
 Native imports retain their separate link-only checks.
 The complete scheduler and game runtime still have no runtime equivalence check.
+
+## Bounded copy and exit registration
+
+This batch adds six complete bodies. The dedicated core total is 121 bodies.
+The ten application bodies increase the combined core total to 131 bodies.
+
+| Address | Source body |
+| --- | --- |
+| `0x006C4B00` | Original bounded string copy. |
+| `0x006C4EC2` | Append an original exit function and grow its array. |
+| `0x006C4F40` | Return the original exit-registration result. |
+| `0x006C4F52` | Initialize the original exit array. |
+| `0x006C7BA4` | Acquire the original exit-array lock. |
+| `0x006C7BAD` | Release the original exit-array lock. |
+
+The selected evidence is `.local/core/crt-startup`.
+Each body has instruction and decompiler output.
+The source does not call the host CRT copy, allocator, or exit registry.
+CRT means C runtime library. The remaining CRT declarations refer to original game addresses.
+
+`bounded_copy.cpp` preserves the original x86 register saves, stack arguments, byte reads, and aligned DWORD reads.
+DWORD means a four-byte value.
+The copy retains both source-word reads and the original zero-byte detection.
+It copies at most the requested count and fills the remaining destination bytes with zero after a terminator.
+Without a terminator in that count, it does not append one.
+For a zero count, it returns the destination without a source read.
+The MSVC object matches all 254 original function bytes exactly in a read-only LLVM comparison.
+
+The pure check covers all four source alignments and all four destination alignments.
+Each alignment pair covers counts and terminator positions from zero through 64.
+The fixture uses nonzero high-bit bytes to exercise the original word detector.
+It checks the return pointer, destination bytes, zero padding, and unchanged surrounding bytes.
+It also checks a zero-count null source and an in-place copy.
+The copy check does not call the original executable or any original DLL.
+
+`exit_registration.cpp` retains the original heap-size calls and 16-byte growth step.
+It preserves the array position after reallocation and releases the original lock on allocation failure.
+The registration wrapper returns zero for success and minus one for failure.
+The initializer requests `0x80` bytes and calls the original message-exit function after allocation failure.
+Both lock wrappers use the original lock index 13.
+The array pointers at `0x00FAFCAC` and `0x00FAFCB0` occupy virtual-only zero data in the original image.
+The source defines these original pointers once. It does not create a replacement array or callback list.
+
+The original heap functions at `0x006C683A`, `0x006CC08F`, and `0x006CC3BE` remain unresolved dependencies.
+The message-exit function at `0x006C6708` and lock functions at `0x006D0236` and `0x006D0297` also remain unresolved.
+The exit functions compile, but their heap, lock, registration, and exit paths did not run.
+The parent agent reports that the integrated build and both focused assertion checks pass.
+The check executables have no imports from the original DLLs.
+All three new source files pass the MSVC Win32 compilation check.
