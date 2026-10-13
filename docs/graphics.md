@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 23 complete functions from `rend_ogl.dll` and 124 complete functions from `NR2003.exe`.
+The graphics source contains 23 complete functions from `rend_ogl.dll` and 144 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -650,6 +650,79 @@ No original executable or DLL ran.
 
 The final shared MSVC Win32 build and both focused checks passed with the vertex sources.
 The vertex fixture did not call native memory, archive, or renderer methods.
+
+## Triangle-strip and triangle-fan descriptors
+
+This batch adds 20 complete bodies. The graphics count is now 167.
+It recovers the original `TriStripDescriptor` and `TriFanDescriptor` interfaces.
+Both descriptors retain the 24-byte node layout already used by the primitive base and triangle list.
+
+The count resides at offset 16. The pointer at offset 20 holds 32-bit vertex indices.
+The shared structure calls this pointer `coordinates`. Its contents are indices, not direct coordinate values.
+
+| Source group | Complete bodies | Binary addresses |
+| --- | --- | --- |
+| `renderer_triangles_lifetime.cpp` | 8 | `0x005DE290`, `0x005DE2B0`, `0x005DE460`, `0x005DE480`, `0x005E4230`, `0x005E4270`, `0x005D84C0`, `0x005D8530` |
+| `renderer_triangles_access.cpp` | 4 | `0x005E4220`, `0x005E4260`, `0x005DE2E0`, `0x005DE4B0` |
+| `renderer_triangles_archive.cpp` | 2 | `0x005E2660`, `0x005E2700` |
+| `renderer_triangles_mesh.cpp` | 6 | `0x005DE360`, `0x005DE500`, `0x005DE3D0`, `0x005DE570`, `0x005DE410`, `0x005DE5B0` |
+
+| Table address | Exact entries in order |
+| --- | --- |
+| `0x006F8840` | `0x005E2660`, `0x005E4220`, `0x005E4230`, `0x005DE3D0`, `0x005D8CE0`, `0x005DE410`, `0x005DE2E0` |
+| `0x006F885C` | `0x005E2700`, `0x005E4260`, `0x005E4270`, `0x005DE570`, `0x005D8CE0`, `0x005DE5B0`, `0x005DE4B0` |
+
+The strip constructor and cleanup store `0x006F8840`.
+The fan constructor and cleanup store `0x006F885C`.
+The next table starts at `0x006F8878` and belongs to the already recovered triangle-list descriptor.
+These boundaries prove seven entries for each new table.
+Compile-time assertions retain both 28-byte table sizes.
+The source reuses the original query method at `0x005D8CE0`.
+
+The strip visitor at `0x005DE2E0` advances one index for each triangle.
+It exchanges the last two index positions on alternate triangles.
+It rejects a triangle if any pair of its indices is equal.
+For each accepted triangle, it calls the supplied visitor through slot zero with the three indices.
+
+The fan visitor at `0x005DE4B0` retains the first index as its center.
+It advances through the remaining index pairs and calls the same visitor slot.
+It does not reject repeated indices.
+Both visitors subtract two from the stored count, then use a signed comparison.
+Neither visitor protects against count subtraction overflow or index-array overrun.
+The source retains these original behaviors.
+
+The original clone-copy path visits these nodes through slot `0x18`.
+Their tables now supply the actual strip and fan visitor bodies for that slot.
+The existing clone visitor resolves each index through the vertex-list coordinate interface.
+This batch does not define the clone scratch storage or replace that interface.
+
+The archive methods reuse the recovered primitive-base archive body and native `Archive` imports.
+They retain their version checks, signed `0x4098` count limit, and four-byte index size.
+
+The graph-copy methods retain reference lookup and registration through the supplied object.
+The data-copy methods retain next-node copy, count copy, original allocation, and both memory-copy instructions.
+No extra setter or generic triangle algorithm replaces an original body.
+
+The constructors, cleanup, factories, and deleting destructors retain their original calls and flags.
+The cleanup methods free the index storage, clear its pointer and count, and invoke the primitive-base cleanup.
+The description methods retain the original format strings at `0x00754B38` and `0x00754B50`.
+Both strings contain `%snum_vertices = %d\n`.
+Their formatter remains the existing unresolved original dependency at `0x006C75A5`.
+
+The instruction comparison passed for all 547 original instructions, with no omissions.
+It permits only symbol, label, number, and repeated-copy syntax conversions.
+The listings remain in `.local/graphics/main-selected`.
+`triangles-chain.log` and `triangles-deps.log` record the read-only exports.
+`geometry-data.txt` records the table words, constructor references, and original descriptor strings.
+
+The focused check calls both original name getters and both visitor return paths for counts -1, zero, one, and two.
+It also covers all three repeated-index rejection branches and another strip iteration.
+These paths use direct input arrays and no callback or virtual-table replacement.
+The shared MSVC Win32 build and both focused check executables passed.
+The executables contain no original game-DLL imports.
+
+The positive callback paths, archive, copy, allocation, and cleanup remain unchecked at runtime.
+No original executable or DLL ran.
 
 ## Local evidence
 
