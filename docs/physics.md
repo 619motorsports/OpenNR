@@ -728,7 +728,7 @@ Each pit-lane record contains an index word at offset zero and fifteen floats at
 The initializer writes the floats and preserves the index word.
 It does not infer initial lane index values of zero and one.
 Both original index words start at zero.
-A later index writer at `0x004FFF30` remains outside this batch.
+The later index writer at `0x004FFF30` now has source in the pit-lane query module.
 
 | Pit-lane key | Original value address | Initial value |
 | --- | --- | --- |
@@ -778,3 +778,80 @@ No fixture callback or substitute loader supplies a runtime check.
 The original CRT exit-registration body has recovered core source.
 Its genuine heap and lock dependencies still require their original behavior.
 The native profile, scanner, formatter, and complete configuration runtime remain unverified.
+
+## Pit-lane query and active-model selection
+
+This batch adds seven original bodies and increases the physics source count from 44 to 51.
+`pit_lane_query.cpp` contains four bodies on the actual lane-selection path.
+`model_select.cpp` contains its active-model caller and both direct fallback checks.
+The source reuses the existing two pit-lane records and the existing 48 main model records.
+It does not define another lane array or a substitute model iterator.
+
+| Source entry | Binary range | Original behavior |
+| --- | --- | --- |
+| `initialize_pit_lane_indices_004fff30` | `0x004FFF30` through `0x004FFF44` | Writes index zero and index one into the actual lane records. |
+| `pit_lane_record_004fff50` | `0x004FFF50` through `0x004FFF6C` | Selects the lane segment and returns the shared record with stride `0x40`. |
+| `PitLaneSegment::count_00535c30` | `0x00535C30` through `0x00535C33` | Reads the signed word at segment offset four. |
+| `PitLaneMap::select_00536180` | `0x00536180` through `0x005361DA` | Preserves the sentinel branch and the signed count-subtraction loop. |
+| `select_active_model_00401850` | `0x00401850` through `0x004018A5` | Selects an enabled active model, checks the original fallback, and calls the index writer. |
+| `default_model_ready_00500800` | `0x00500800` through `0x0050081A` | Returns one only if both original readiness fields are nonzero. |
+| `check_default_model_00502460` | `0x00502460` through `0x0050247A` | Requires readiness and the nonzero word at `0x00B8E59A`. |
+
+Each entry has local decompiler output at `.local/main/exports/NR2003.exe/functions/{address}.c`.
+Complete LLVM disassembly confirms the argument transfers, field widths, signed branches, return instructions, and tail calls.
+The main caller at `0x004018A1` jumps directly to the index writer.
+The query at `0x004FFF5F` calls the actual map selector through `ECX`.
+The original initializer at `0x005360C0` visits two segments with a stride of `0x394`.
+This initializer supplies evidence for the map extent, not replacement initialization behavior.
+
+The map at `0x00BDBD98` contains a twelve-byte header and two `0x394`-byte segments.
+The map extent is `0x734` bytes.
+The header field at offset eight supplies the selected segment for sentinel input `0x7FFFFFFF`.
+Each segment contains its original table pointer at offset zero and signed count at offset four.
+The source preserves the other segment bytes without inferred field names.
+The map starts as zero-filled storage in the original data tail.
+
+For sentinel input, the selector returns the stored selection and preserves the remainder output.
+For other inputs, it stores the input in the remainder and starts at segment zero.
+While the current count is not greater than the remainder, it subtracts that count and advances by `0x394` bytes.
+It returns the resulting segment index.
+The source preserves both count reads and 32-bit subtraction wrap.
+It does not add a segment limit, a clamp, or a fallback for uninitialized counts.
+
+The caller must supply initialized segment counts and a valid query domain, as the original code requires.
+The map initializer, table methods, and count-population path remain outside this batch.
+The source supplies no replacement table for the map segments.
+The selector and count getter retain `ECX` object arguments.
+The selector removes eight argument bytes from the stack.
+Its C++ source keeps the remainder as an explicit pointer instead of reliance on Ghidra's hidden `EDX` value.
+
+The index writer changes only the first word in each `0x40`-byte pit-lane record.
+It preserves all thirty parameter floats.
+The query uses the actual map state and computes its record address with the original six-bit shift.
+No index check changes this address calculation.
+
+The active-model caller uses the existing enabled-model iterator at `0x004F5F70`.
+It selects the first enabled record with a nonzero active byte at offset `0x59B`.
+If no such record exists, it preserves the previous selected pointer at `0x00760B38`.
+If that pointer is zero, it calls the original default-model check but ignores its result.
+This call does not assign a default model pointer.
+The selected pointer starts at zero in the original file bytes.
+
+The readiness fields at `0x00B8F15C` and `0x00B70DB0` have widths of one byte and four bytes.
+The final enabled field at `0x00B8E59A` has a width of four bytes in this check.
+The instruction at `0x00502469` reads the complete word, not only its first byte.
+All three fields start at zero in the original data tail.
+Their other writers and the complete default-model object layout remain unknown.
+The source does not infer their larger object structures or new initialization values.
+
+The isolated check covers index-only writes, both lane records, the sentinel branch, exact count boundaries, negative input, and a zero leading count.
+It calls the real query through the actual map state.
+It also calls the complete active-model path through the real iterator and both fallback bodies.
+It covers disabled records, enabled inactive records, an active record, and preservation of the previous pointer.
+The high-bit enabled-word assertion distinguishes the original word read from an incorrect byte read.
+The fixture restores every changed field and model flag afterward.
+
+The strict Win32 build and isolated check pass.
+The check executable imports only `KERNEL32.dll` and runs only rebuilt source.
+No profile method, virtual table callback, or original executable ran.
+The later population of the map and the complete physics runtime remain unverified.
