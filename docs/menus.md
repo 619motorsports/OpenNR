@@ -58,7 +58,7 @@ These methods retain the original x86 `__thiscall` convention.
 The object address enters through `ECX`.
 The selector removes its four-byte index argument from the stack.
 The static library can contain these bodies before all dependencies have source implementations.
-An executable that calls these methods still needs the unresolved dependencies below.
+An executable that calls these methods still needs the unresolved dependencies in the resource manager and profile routine.
 
 | Address | Source method | Instruction evidence |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ The complete purpose and lifecycle of this byte remain unknown.
 The text wrapper stores a pointer to the target pointer at offset `0x1AE`.
 Compile-time assertions check these offsets in the required 32-bit build.
 
-| Original address | Unresolved dependency | Evidence |
+| Original address | Dependency | Evidence |
 | --- | --- | --- |
 | `0x00611DB0` | `resource_manager_00611db0` | Returns the manager in `EAX`. The selector moves `EAX` to `ECX` before both resource calls. |
 | `0x00612950` | `ResourceManager::release_00612950` | Receives the manager in `ECX` and the old resource on the stack at `0x004894C7`. |
@@ -104,9 +104,133 @@ The source declaration uses that result and preserves the call order.
 The profile change body now exists in `src/core/profile_series.cpp`.
 It calls the recovered series selection body and shared state.
 Its car, category, and filesystem dependencies still require source.
-The resource methods have declarations, without replacement implementations.
+The resource methods now have source bodies.
 No synthetic callback replaces an original dependency.
 No original game executable ran.
+
+## Resource manager bodies
+
+The menu selector now shares `ResourceManager` from `src/menus/resource_manager.h`.
+The manager contains two trees that retain the original node layout.
+The first tree orders resources by their pointer values.
+The second tree orders resources by their path strings.
+The source keeps the original allocator and file calls as unresolved dependencies.
+
+| Address | Source body | Evidence |
+| --- | --- | --- |
+| `0x00611DB0` | `resource_manager_00611db0` | Reads the singleton at `0x00F72930`, allocates `0x28` bytes on first access, and returns the initialized pointer. |
+| `0x00611E20` | `ResourceManager::initialize_00611e20` | Clears two counts and two node sentinels. Each sentinel points to itself through its parent field. |
+| `0x00612160` | `ResourceManager::load_00612160` | Finds cached paths, loads resources by extension, inserts both tree entries, and retains the resource. |
+| `0x00612950` | `ResourceManager::release_00612950` | Finds the resource pointer, decreases its count, removes both index entries at zero, and calls table entry `0x08`. |
+| `0x00612AE0` | `ResourceKey::initialize_00612ae0` | Stores the resource pointer, allocates the string plus one byte, and copies the string. |
+| `0x00612B40` | `ResourceKey::dispose_00612b40` | Frees a non-null name pointer without clearing the stored pointer. |
+| `0x00612C10` | `ResourceKey::less_00612c10` | Compares unsigned string bytes and returns whether the first name precedes the second name. |
+| `0x00612CB0` | `ResourceTree::end_00612cb0` | Writes the sentinel address (`ECX + 4`) to the result pointer. |
+| `0x00612EE0` | `ResourceTree::end_00612ee0` | Writes the sentinel address (`ECX + 4`) to the result pointer. |
+
+The manager size is `0x28` bytes.
+Each tree has a four-byte count and a `0x10`-byte sentinel.
+Each allocated node has that same base and an eight-byte key.
+The key holds a name pointer and a resource pointer.
+The resource stores its table at offset `0`, its reference count at offset `4`, and its type at offset `8`.
+Compile-time assertions check these layouts.
+
+The load method rejects null or empty directory and filename strings.
+It joins them with `/` in a 256-byte path buffer.
+It calls the original character conversion routine at `0x006C6254` for each byte.
+It uses the final period to select the extension.
+The extension table at `0x007565CC` identifies `.stp`, `.bmp`, `.bff`, and `.wav`.
+The first two extensions select type `1`. The other extensions select types `2` and `3`.
+
+The load method first searches the path tree.
+If the resource exists, the method increases its reference count and returns it.
+Otherwise, the method changes the current directory through the original file calls.
+It allocates `0x10` bytes for types `1` and `3`, or `0x35` bytes for type `2`.
+It calls table entry `0x04` to read the file and table entry `0x00` to check the resource.
+It closes the file before the resource check.
+
+The normal load path creates the name entry before the pointer entry.
+The repeated balance blocks at `0x00612565` and `0x006126DF` share one source helper.
+That helper preserves the original node colors and calls the original rotation routines.
+It is a source expression of those inline blocks, without a separate recovered binary function.
+The source retains the original partial insertion behavior on allocation failure.
+
+If the first file open fails, the method can load `invisibl.stp` for type `1`.
+The byte at `0x00F72934` controls this path.
+This path calls the original insertion routines at `0x00612EF0` and `0x00612CC0`.
+It retains the original reference count and key disposal order.
+The manager accessor and both resource methods passed separate MSVC Win32 compilation.
+No runtime check substitutes an allocator, file service, tree operation, or resource object.
+
+The remaining resource dependencies include these original routines and data:
+
+| Addresses | Dependency |
+| --- | --- |
+| `0x005CFCE4`, `0x005CFCCC` | The `_memAlloc` and `_memFree` imports from `rts.dll`. |
+| `0x005CFD08`, `0x005CFD0E`, `0x005CFD14`, `0x005CFD1A` | File close, file open, current directory, and home directory imports from `rts.dll`. |
+| `0x006C6254` | The original character conversion routine. |
+| `0x00611D90`, `0x0061B660`, `0x005F9F70` | Resource constructors. |
+| `0x006132F0`, `0x00613320`, `0x0045BAA0` | Node allocator access and allocation. |
+| `0x006FA01C`, `0x0073473C`, `0x00F72934` | The wave resource table, the allocator label, and the missing bitmap flag. |
+
+The original path operations do not enforce the buffer limit.
+The source preserves those operations and their caller requirements.
+The allocator label at `0x0073473C` contains `Node`.
+The source keeps the table and its resource methods unresolved until their bodies have evidence.
+
+## Native resource tree algorithms
+
+The resource tree now has source for its rotations, constructors, insertion, and removal.
+The source preserves its four-word base node and its original red (`1`) and black (`0`) colors.
+The insertion source keeps the original allocator calls and copies each key string.
+The pure tree algorithms require no replacement allocator or file service.
+
+| Program | Address | Source body | Evidence |
+| --- | --- | --- | --- |
+| `NR2003.exe` | `0x0045B1F0` | `initialize_node_base_0045b1f0` | Clears the color and all three link pointers. |
+| `NR2003.exe` | `0x0045BAD0` | `rotate_left_0045bad0` | Promotes the right child, reparents its left child, and replaces the original parent link. |
+| `NR2003.exe` | `0x0045BB10` | `rotate_right_0045bb10` | Promotes the left child, reparents its right child, and replaces the original parent link. |
+| `NR2003.exe` | `0x00612B50` | `ResourceKey::initialize_00612b50` | Stores the resource pointer and allocates a copy of the input name. |
+| `NR2003.exe` | `0x00612BB0` | `ResourceKey::initialize_00612bb0` | Stores the resource pointer and allocates a copy of the input name. |
+| `NR2003.exe` | `0x00612CC0` | `ResourceTree::insert_pointer_00612cc0` | Allocates a node, copies its key, orders by unsigned resource pointers, balances the tree, and writes the result. |
+| `NR2003.exe` | `0x00612EF0` | `ResourceTree::insert_name_00612ef0` | Allocates a node, copies its key, orders by name, balances the tree, and writes the result. |
+| `NR2003.exe` | `0x00613130` | `ResourceNode::initialize_00613130` | Clears the base and allocates a copy of the source key name. |
+| `NR2003.exe` | `0x006131B0` | `ResourceNode::initialize_006131b0` | Clears the base and allocates a copy of the source key name. |
+| `NR2003.exe` | `0x00613230` | `ResourceKey::copy_00613230` | Copies the resource pointer and allocates a copy of the source name. |
+| `NR2003.exe` | `0x00613290` | `ResourceKey::copy_00613290` | Copies the resource pointer and allocates a copy of the source name. |
+| `rts.dll` | `0x100024C0` | `successor_100024c0` | Returns the leftmost node in the right subtree, or the next ancestor through parent links. |
+| `rts.dll` | `0x10012870` | `ResourceNodeBase::delete_fixup_10012870` | Repairs node colors and links after removal of a black node. |
+| `rts.dll` | `0x10012AF0` | `ResourceNodeBase::remove_005cfe04` | Removes the node, transfers its successor if necessary, and repairs the tree with a temporary leaf. |
+
+`NR2003.exe` calls `RBNodeBase::Remove` through the import thunk at `0x005CFE04`.
+The imported export has ordinal `102` and name `?Remove@RBNodeBase@@QAEXPAV1@@Z`.
+Its native source body comes from `rts.dll`, at `0x10012AF0`.
+The source name records the calling executable address.
+The SHA-256 of `rts.dll` is `2e75405b927c9c34f21f489d5250cef0098f0b64ba9a5d137f9eedff1127c623`.
+
+The decompiler incorrectly described the successor at `0x100024C0` as a function with no return value.
+The instruction listing returns the successor pointer in `EAX`.
+The source retains that pointer and the original `ECX` argument.
+The removal and repair methods retain `__thiscall` and their original node layouts.
+The repair source expresses the original inline rotations through the recovered rotation functions.
+Those rotations contain no allocation or file calls.
+
+The insertion methods return the sentinel if node allocation fails.
+They retain equal-key insertion on the right side.
+They preserve the original behavior if the allocation for a copied name fails.
+The shared balance helper expresses the repeated original inline blocks.
+It has no independent binary function address.
+
+The focused check calls the recovered rotations, successor, and removal methods.
+It checks both parent sides for the rotations.
+It removes all nodes from two seven-node fixtures with different removal orders.
+It also calls the shared balance block after each insertion in one fixture.
+After each change, it checks parent links, node order, red children, black path lengths, and the number of remaining nodes.
+The Win32 check passed without calls to the original executables, allocator imports, or file imports.
+
+Key construction and both insertion methods passed MSVC Win32 compilation.
+Their allocation paths still need the original memory service and node allocator accessors.
+The focused check does not claim complete coverage of every valid tree or every allocation failure.
 
 ## Remaining work
 
