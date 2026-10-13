@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains four complete pixel functions and two complete surface memory functions from `rend_ogl.dll`.
+The graphics source contains 14 complete functions from `rend_ogl.dll`.
 The names in the new source describe the observed behavior. The original class name remains unknown.
 These functions do not provide a complete renderer.
 
@@ -24,6 +24,14 @@ The count does not measure renderer completeness.
 | `PixelSurface::write_color` | `0x10003bc0` | 501 bytes | The function selects the pixel format and writes a packed color. |
 | `create_surface` | `0x10001250` | 372 bytes | The function allocates the surface and pixels, then updates the memory counter. |
 | `release_surface` | `0x10001f50` | 63 bytes | The function frees the surface and pixels, then updates the memory counter. |
+| `convert_format_12` | `0x100036a0` | 111 bytes | The function allocates format 12 and converts red and green bytes. |
+| `convert_format_13` | `0x10003710` | 162 bytes | The function packs red, green, and alpha into 16 bits. |
+| `convert_format_14` | `0x100037c0` | 141 bytes | The function writes red, green, alpha, and a zero byte. |
+| `convert_format_15` | `0x10003850` | 115 bytes | The function writes red, green, and a constant byte. |
+| `convert_format_16` | `0x100038d0` | 141 bytes | The function writes red, green, a constant byte, and alpha. |
+| `convert_format_17` | `0x10003960` | 111 bytes | The function allocates format 17 and converts red and green bytes. |
+| `release_surface_set` | `0x10010610` | 65 bytes | The function releases surfaces in reverse order and frees the pointer array. |
+| `convert_surface_set` | `0x10011840` | 256 bytes | The function converts each surface, then replaces the original surfaces. |
 
 RGB565 stores red in five bits, green in six bits, and blue in five bits.
 The output color stores blue, green, red, and alpha in that byte order.
@@ -112,6 +120,37 @@ The recovered source uses the same byte order and packing operations without tho
 A call at `0x10010f8e` references `read_color`. A call at `0x10003391` references `write_color`.
 These caller function boundaries need further analysis. The full export does not identify their containing functions.
 
+## Surface conversions
+
+The dispatcher at `0x10011840` calls renderer slot `0x1ac` through the object pointer at `0x10079e88`.
+The slot returns a conversion selector from one through six.
+The source retains that native call through `renderer_10079e88`. The renderer object and its initialization remain unrecovered dependencies.
+The owner stores its surface count at offset `0x28` and its pointer array at offset `0x30`.
+The source names this partial layout `SurfaceSet`. It does not assign meanings to the other bytes.
+
+The dispatcher accepts one through 32 surfaces. Each input surface must use format 7.
+Calls at `0x100118a5` through `0x100118c8` select the six conversion functions.
+Each function allocates a new surface through `create_surface` and retains the original width and height.
+The conversion functions subtract 127 from red and green. They discard the blue channel.
+Format 13 stores five red bits, five green bits, and six alpha bits.
+Its arithmetic shifts at `0x1000377b` and `0x10003789` retain signed values before the five-bit masks.
+Formats 12 and 17 store the same two bytes under different format numbers.
+Format 14 stores alpha before a zero byte. Format 15 stores 255 after red and green.
+Format 16 stores 255 before alpha.
+
+The conversion functions traverse the input and output bytes without row padding adjustments.
+The source retains this behavior, including the padding mismatch for odd widths in two-byte formats.
+If a conversion fails, the dispatcher frees only the new surfaces and preserves the original list.
+If every conversion succeeds, it releases each original surface and replaces each pointer.
+The release calls occur at `0x100118f1` and `0x10011926`.
+
+The list release function at `0x10010610` releases each non-null surface in reverse order.
+It clears the count, frees the pointer array, and clears the array pointer.
+It retains the original 32-bit decrement and signed branch at `0x10010617` through `0x10010618`.
+Calls at `0x10010603`, `0x100112e6`, `0x100114bd`, and `0x100115a8` reference this function.
+The selected instruction exports for all eight functions remain in `.local/graphics/selected`.
+`surface-conversions.log` and `surface-dispatch.log` record the read-only Ghidra exports.
+
 ## Local evidence
 
 The Ghidra project and reports remain in `.local/graphics`.
@@ -141,6 +180,8 @@ The surface memory source compiled as a Win32 object with `clang-cl` on October 
 The object contains both original decorated memory import names and the zero-initialized allocation counter.
 The allocator and release function received an instruction comparison against the local evidence.
 Their runtime behavior remains unchecked because these functions require the original memory imports.
+The eight conversion and list functions also received an instruction comparison against the local evidence.
+Their Win32 objects compile without warnings. Their runtime behavior remains unchecked because the native renderer and memory dependencies remain unresolved.
 
 The OpenGL context, textures, geometry, and renderer interface remain unrecovered.
 Static analysis and full function exports for `rend_dxg.dll` and `rendserv.dll` are complete.

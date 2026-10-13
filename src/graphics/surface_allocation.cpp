@@ -1,8 +1,6 @@
 #include "surface_allocation.h"
 
-enum success : int;
-__declspec(dllimport) success __cdecl _memAlloc(void** output, unsigned long size);
-__declspec(dllimport) void __cdecl _memFree(void* memory);
+#include "runtime/rts.h"
 
 namespace nr::graphics {
 
