@@ -938,3 +938,57 @@ All nine compressed bodies compile with MSVC Win32.
 Static comparison matches their 717 instruction bytes, twelve original call targets, four callback targets, and the compressed-pool target.
 The independent primitive fixture passed after its import inspection.
 No original executable or game DLL ran.
+
+## Mono 22050 Hz eight-bit PCM construction and cleanup
+
+This batch adds six original bodies. The menu count is now 154.
+The factory selects this branch for one channel, 22050 samples per second, and eight-bit PCM input.
+
+| Address | Bytes | Behavior |
+| --- | --- | --- |
+| `0x004F1980` | 73 | Calls the original common PCM constructor and installs the selected format table. |
+| `0x004F1A60` | 23 | Removes an object from the original shared voice pool. |
+| `0x004F1A80` | 18 | Returns an object through the original shared pool's end pointer. |
+| `0x004F19D0` | 11 | Installs the selected format table and jumps to common PCM cleanup. |
+| `0x004F1CA0` | 32 | Calls cleanup and conditionally returns the 46-byte object to its pool. |
+| `0x004F1AA0` | 25 | Returns the original sample-byte count, zero for null input, or minus one for looping input. |
+
+The existing decompiler evidence covers the constructor and allocator in `.local/main/exports/NR2003.exe/functions`.
+Direct LLVM instruction inspection covers all six complete bodies.
+The static comparison script is `.local/menus/mono-22050-static.ps1`.
+The recorded results and original table entries are `.local/menus/mono-22050-evidence.json`.
+Comparison matches all 182 instruction bytes and all ten relocated targets.
+Only relocated address bytes require masks. The method bodies have no approximation or substituted audio logic.
+
+The constructor receives the actual voice object in `ECX` and removes twelve bytes of stack arguments.
+Its retained input buffer passes by value through the existing four-byte wrapper.
+It preserves the common constructor call, temporary reference decrement, and conditional native memory release.
+The destructor tests bit zero of its original flag before the pool-return call.
+It returns the original object pointer and removes four bytes of stack arguments.
+The cleanup body keeps the original tail jump, not an extra cleanup callback.
+
+The format table at `0x006F3AD4` contains thirteen entries.
+The source preserves each actual target, including the existing cursor-reset body and common primitive methods.
+The clone, sample-read, skip, seek, and position methods remain real declarations at their original addresses.
+These declarations do not replace PCM playback or native Vorbis functions.
+
+The allocator and pool-return body use the existing pointer at `0x00A57430`.
+They ignore the size argument and preserve the original unchecked pool assumption.
+The allocator returns null when the first pointer equals the end pointer.
+The pool-return body appends the object through the old end pointer before future allocation can reuse that entry.
+The source does not allocate a second pool or add a fallback heap.
+
+The length method returns the block's signed byte count without scaling or clamping.
+It tests the looping byte before the input pointer, so looping null input still returns minus one.
+The independent fixture covers positive, zero, and negative sizes, null input, nonzero loop flags, and unchanged record bytes.
+It retains the original reference count and calls no constructor, table method, memory-release helper, or audio callback.
+
+The existing pool fixture now alternates the old and new allocation bodies across the actual 1536-entry backing region.
+It covers exhaustion and rotation through both actual pool-return bodies.
+The fixture preserves and restores the original pool pointer and backing region.
+It supplies no substitute pool, constructor, callback, or allocator.
+All six new implementation and check files pass MSVC Win32 compilation checks.
+The shared Win32 build and both focused checks passed after the real-pool fixture update.
+Import inspection showed Windows and development runtime DLLs only before those checks ran.
+The constructor and cleanup paths did not run because their dependency graph still includes original runtime methods.
+No original executable or game DLL ran.
