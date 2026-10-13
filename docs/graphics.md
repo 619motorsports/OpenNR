@@ -1,7 +1,7 @@
 # Graphics recovery
 
-The graphics source contains 23 complete functions from `rend_ogl.dll` and 94 complete functions from `NR2003.exe`.
-The names in the new source describe the observed behavior. The original class name remains unknown.
+The graphics source contains 23 complete functions from `rend_ogl.dll` and 124 complete functions from `NR2003.exe`.
+The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
 ## Binary identity
@@ -555,7 +555,7 @@ The archive, cleanup, and virtual-call paths remain unchecked at runtime.
 
 ## Terminal persistent-object table
 
-`persistent_object.cpp` adds one original body. The graphics count is now 118.
+`persistent_object.cpp` adds one original body. That batch increased the graphics count to 118.
 The table at `0x006E97E4` contains three entries: two pure calls and the deleting destructor at `0x00401D60`.
 The next word is a float constant, not another method entry.
 The source uses the recovered pure-call body and the actual deleting destructor.
@@ -568,6 +568,85 @@ The COFF relocations name the exact recovered table and memory bridge.
 The shared Win32 build passes. The destructor did not run.
 This recovery removes the terminal-table dependency from the clone cleanup chain.
 Scratch storage and the diagnostic formatter still need recovery.
+
+## Vertex-list interfaces
+
+This batch adds 29 complete original bodies. The graphics count is now 147.
+It recovers the concrete `PlainVertexListDescriptor` interface and its `VertexListDescriptor` base.
+These are original descriptor names, not substitute mesh classes.
+
+| Source group | Complete bodies | Binary addresses |
+| --- | --- | --- |
+| `renderer_vertices_lifetime.cpp` | 12 | `0x005DA000`, `0x005DA070`, `0x005DA080`, `0x005DA0E0`, `0x005DAA20`, `0x005DAA70`, `0x005E3DB0`, `0x005E3DE0`, `0x005E3E20`, `0x005E4A10`, `0x005D81C0`, `0x005DA010` |
+| `renderer_vertices_access.cpp` | 8 | `0x005E3DA0`, `0x005E3E10`, `0x005E3D70`, `0x005E3D80`, `0x005E3D90`, `0x005DAD30`, `0x005DAD20`, `0x005F6A70` |
+| `renderer_vertices_archive.cpp` | 3 | `0x005E0BE0`, `0x005E11F0`, `0x005E0C40` |
+| `renderer_vertices_copy.cpp` | 6 | `0x005DA2C0`, `0x005DAD60`, `0x005DAFE0`, `0x005DAC80`, `0x005DAB40`, `0x005DAFA0` |
+
+The constructor at `0x005DAA20` proves the complete 144-byte plain vertex-list layout.
+It initializes the common 12-byte header and a 100-byte attribute object at offset `0x0C`.
+The attribute object contains its own table and 24 array pointers.
+The vertex count resides at `0x70`. Seven double-array pointers reside at `0x74` through `0x8C`.
+
+The first three arrays hold the coordinates.
+The last three arrays receive the normal components from the mesh visitor.
+The meaning of the array at `0x80` remains unknown.
+
+The source retains the constructor register use and original reference-count increase in the factory.
+Layout assertions retain the observed sizes and offsets.
+
+| Original table | Exact entries in order |
+| --- | --- |
+| `0x006F86EC` | `0x005E0BE0`, `0x005E3DA0`, `0x005E3DB0`, `0x005D8CC0`, `0x005D8CE0`, `0x006C4AC0`, `0x005E3D70`, `0x005E3D80`, `0x005E3D90` |
+| `0x006F8710` | `0x005E3DE0` |
+| `0x006F8714` | `0x005E4A10` |
+| `0x006F8718` | `0x005E11F0`, `0x005E3E10`, `0x005E3E20`, `0x005DAFA0`, `0x005D8CE0`, `0x005DAFE0`, `0x005DAC80`, `0x005DAD30`, `0x005DAD20` |
+| `0x006F873C` | `0x005DAB40` |
+
+The constructors and cleanup methods store these table addresses.
+The following object table starts at `0x006F8740`.
+The source does not append its entries to the vertex visitor table.
+The secondary deleting-destructor thunk subtracts 12 from `ECX` before the actual plain-list destructor.
+The new table definitions name recovered source functions only.
+
+The clone visitor calls the attribute through slot `0x1C`.
+The plain-list entry at that slot is `0x005DAD30`.
+It loads one double from each coordinate array and stores three floats through the supplied pointer.
+It retains the original x87 instructions and does not add an index bound.
+
+Slot `0x18` builds a new plain list from the supplied mesh enumerator.
+It creates a local visitor with the actual table at `0x006F873C`.
+The visitor reads three source vertices, calculates their normal, and stores the coordinate and normal data.
+
+Its normal method at `0x005F6A70` retains the original zero-length fallback and x87 square root.
+The constants at `0x006F8B88` and `0x006E97D8` retain their exact bits: `0x1E3CE508` and `0x3F800000`.
+
+The archive methods retain version checks, native archive calls, and the original count limit.
+The attribute archive method retains its 24 array transfers and version-dependent fields.
+
+The copy methods retain each original array allocation and memory copy.
+They retain 32-bit size arithmetic, failure returns, and the original signed count checks.
+The source adds no negative-count guard or allocation rollback.
+
+The attribute cleanup retains all 24 original free calls and field clears.
+The description method reuses the original diagnostic formatter dependency.
+No native renderer or allocator replacement supplies these methods.
+
+The instruction comparison passed for all 2,054 original instructions without omissions.
+It permits only symbol, label, number, and equivalent x87 operand syntax conversions.
+
+`geometry-data.txt` records the original table words, constructor references, and descriptor strings.
+The selected instruction listings remain in `.local/graphics/main-selected`.
+The read-only export logs are `vertex-chain.log`, `vertex-deps.log`, and `vertex-copy.log`.
+Rejected interior addresses in the first export attempts did not produce source bodies.
+The final source uses the actual function boundaries.
+
+The access check calls the newly compiled name, count, coordinate, empty-base, and normalization bodies.
+It uses direct array data and no replacement virtual table.
+It does not call archive, allocation, cleanup, or renderer methods.
+Those paths remain unchecked at runtime.
+
+The original scratch-buffer extent remains unresolved. This batch does not infer a capacity.
+No original executable or DLL ran.
 
 ## Local evidence
 
@@ -601,7 +680,7 @@ Their runtime behavior remains unchecked because these functions require the ori
 The eight conversion and list functions also received an instruction comparison against the local evidence.
 Their Win32 objects compile without warnings. Their runtime behavior remains unchecked because the native renderer and memory dependencies remain unresolved.
 
-The OpenGL context, textures, geometry, and renderer interface remain unrecovered.
+The native OpenGL context, textures, geometry rendering, and remaining renderer interface still need recovery.
 Static analysis and full function exports for `rend_dxg.dll` and `rendserv.dll` are complete.
 Their exports remain in `.local/graphics/full`, with the full OpenGL export.
 Their renderer source remains unrecovered.
