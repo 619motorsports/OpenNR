@@ -2,6 +2,7 @@
 
 #include <cassert>
 #include <initializer_list>
+#include <limits>
 
 namespace nr2003 {
 namespace network {
@@ -25,6 +26,54 @@ void check_crc32() {
             assert(crc32_005f75c0(&input, 1, seed) == expected);
         }
     }
+
+    packet_crc_stats_00f53fc0 = {};
+    std::uint8_t buffer[15]{0xAA, '1', '2', '3', '4', '5', '6', '7', '8', '9',
+                            0, 0, 0, 0, 0xBB};
+    std::uint32_t length = 9;
+    const auto timing_start = rdtsc_10012f00();
+    append_packet_crc_005c5890(buffer + 1, &length);
+    assert(packet_crc_stats_00f53fc0.writer_cycles <= rdtsc_10012f00() - timing_start);
+    assert(length == 13);
+    assert(buffer[0] == 0xAA && buffer[14] == 0xBB);
+    assert(buffer[10] == 0x26 && buffer[11] == 0x39 && buffer[12] == 0xF4 && buffer[13] == 0xCB);
+    assert(packet_crc_stats_00f53fc0.writer_calls == 1);
+    assert(packet_crc_stats_00f53fc0.writer_bytes == 9);
+    const auto reader_start = rdtsc_10012f00();
+    assert(accept_packet_crc_005c5a00(buffer + 1, &length));
+    assert(packet_crc_stats_00f53fc0.reader_cycles <= rdtsc_10012f00() - reader_start);
+    assert(length == 9);
+    assert(packet_crc_stats_00f53fc0.reader_calls == 1);
+    assert(packet_crc_stats_00f53fc0.reader_bytes == 13);
+    assert(packet_crc_stats_00f53fc0.rejected_packets == 0);
+    buffer[4] ^= 1;
+    length = 13;
+    assert(!accept_packet_crc_005c5a00(buffer + 1, &length));
+    assert(length == 13);
+    assert(packet_crc_stats_00f53fc0.reader_calls == 2);
+    assert(packet_crc_stats_00f53fc0.reader_bytes == 26);
+    assert(packet_crc_stats_00f53fc0.rejected_packets == 1);
+
+    packet_crc_stats_00f53fc0.writer_calls = std::numeric_limits<std::uint64_t>::max();
+    packet_crc_stats_00f53fc0.writer_bytes = std::numeric_limits<std::uint64_t>::max() - 8;
+    length = 9;
+    append_packet_crc_005c5890(buffer + 1, &length);
+    assert(packet_crc_stats_00f53fc0.writer_calls == 0);
+    assert(packet_crc_stats_00f53fc0.writer_bytes == 0);
+    packet_crc_stats_00f53fc0.reader_calls = std::numeric_limits<std::uint64_t>::max();
+    packet_crc_stats_00f53fc0.rejected_packets = std::numeric_limits<std::uint64_t>::max();
+    length = 0;
+    assert(!accept_packet_crc_005c5a00(nullptr, &length));
+    assert(length == 0);
+    assert(packet_crc_stats_00f53fc0.reader_calls == 0);
+    assert(packet_crc_stats_00f53fc0.rejected_packets == 0);
+
+    length = 0;
+    append_packet_crc_005c5890(buffer + 1, &length);
+    assert(length == 4);
+    assert(buffer[1] == 0xFF && buffer[2] == 0xFF && buffer[3] == 0xFF && buffer[4] == 0xFF);
+    assert(!accept_packet_crc_005c5a00(buffer + 1, &length));
+    assert(length == 4);
 }
 
 }
