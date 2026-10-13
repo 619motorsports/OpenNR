@@ -16,6 +16,8 @@ struct SurfaceSet {
     std::int32_t count;
     std::uint32_t unknown_2c;
     PixelSurface** surfaces;
+
+    void upload(std::uint32_t flags);
 };
 
 static_assert(offsetof(SurfaceSet, count) == 0x28);

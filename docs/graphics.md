@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 14 complete functions from `rend_ogl.dll`.
+The graphics source contains 23 complete functions from `rend_ogl.dll`.
 The names in the new source describe the observed behavior. The original class name remains unknown.
 These functions do not provide a complete renderer.
 
@@ -32,6 +32,15 @@ The count does not measure renderer completeness.
 | `convert_format_17` | `0x10003960` | 111 bytes | The function allocates format 17 and converts red and green bytes. |
 | `release_surface_set` | `0x10010610` | 65 bytes | The function releases surfaces in reverse order and frees the pointer array. |
 | `convert_surface_set` | `0x10011840` | 256 bytes | The function converts each surface, then replaces the original surfaces. |
+| `read_surface_header` | `0x10001f90` | 167 bytes | The callback checks a chunk header, reads 14 bytes, and allocates a surface. |
+| `skip_surface_header` | `0x10002040` | 119 bytes | The callback checks a chunk header and reads 14 bytes. |
+| `reject_surface_chunk` | `0x100020c0` | 3 bytes | The original callback returns zero for a rejected chunk. |
+| `read_surface_data` | `0x100020d0` | 282 bytes | The callback checks the header and reads raw or compressed pixel data. |
+| `skip_surface_data` | `0x100021f0` | 94 bytes | The callback checks the header and advances the file position. |
+| `read_surface` | `0x10001e40` | 141 bytes | The function parses a surface container and releases partial allocations on failure. |
+| `skip_surface` | `0x10001ed0` | 114 bytes | The function parses a surface container without pixel allocation. |
+| `skip_surface_stream` | `0x100117b0` | 142 bytes | The function reads a versioned header and skips each surface container. |
+| `SurfaceSet::upload` | `0x100112c0` | 47 bytes | The method uploads through renderer slot `0xf4` and releases surfaces after success. |
 
 RGB565 stores red in five bits, green in six bits, and blue in five bits.
 The output color stores blue, green, red, and alpha in that byte order.
@@ -150,6 +159,45 @@ It retains the original 32-bit decrement and signed branch at `0x10010617` throu
 Calls at `0x10010603`, `0x100112e6`, `0x100114bd`, and `0x100115a8` reference this function.
 The selected instruction exports for all eight functions remain in `.local/graphics/selected`.
 `surface-conversions.log` and `surface-dispatch.log` record the read-only Ghidra exports.
+
+## Surface file input
+
+The surface loader uses the native `rts.dll` chunk parser and file functions.
+A chunk contains an identifier, a version, a byte count, and data.
+The loader checks container identifier `0x424d4150` before the native parser call.
+Its packed context stores the format at offset zero, width at one, height at five, and stride at nine.
+It stores compression at 13, the header flag at 14, the allocation flag at 15, and the surface pointer at 16.
+The header callback requires a 14-byte chunk. It compares the actual identifier, version, and size against the parser arguments.
+
+The original table at `0x1006a330` contains these entries:
+
+| Identifier | Callback address | Behavior |
+| --- | --- | --- |
+| `0x424d4844` | `0x10001f90` | Read the header and allocate the surface. |
+| `0x434d4150` | `0x100020c0` | Return zero. This is the complete original callback. |
+| `0x44415441` | `0x100020d0` | Read the pixel data. |
+
+The skip table at `0x1006a348` replaces the first and third callbacks with `0x10002040` and `0x100021f0`.
+Both tables retain their original identifiers, callback order, and eight-byte entries.
+The source reads each chunk header through `piffReadChunkHeader` before data access.
+Compression zero selects raw input. Compression one selects `fileReadCompressed`. Other compression values fail.
+For formats 10 and 11, a height less than four uses four rows for the data size.
+The source retains the original size rules. The original callbacks do not compare the file stride against the pixel allocation size.
+On parser failure, `read_surface` releases its partial surface. On success, it writes the surface pointer to the caller output.
+The skip data callback returns the native `fileSeekFromCurrent` result.
+
+The stream skip function reads 32 header bytes in two requests. It accepts versions two, three, and four.
+It reads the signed surface count at header offset 16 and skips that many containers.
+Its `stdcall` declaration retains the stack argument and `RET 4` instructions at `0x10011831` and `0x1001183b`.
+The upload method calls renderer slot `0xf4` with the owner, flags, and the handle address at owner offset `0x18`.
+If the renderer returns exactly one, the method releases the surface list. Other results preserve the list.
+The renderer pointer at `0x10079e88` remains an unresolved native dependency.
+
+`surface-load.log` records the read-only Ghidra exports for all nine functions.
+Their selected instructions and decompiler output remain in `.local/graphics/selected`.
+The table entries came from the original image bytes at file offsets `0x6a330` through `0x6a35f`.
+The new Win32 object retains the exact decorated native import names.
+Compilation with warnings treated as errors succeeded. The parser, compression, and upload runtime behavior remain unchecked.
 
 ## Local evidence
 
