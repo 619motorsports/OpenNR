@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 23 complete functions from `rend_ogl.dll` and 37 complete functions from `NR2003.exe`.
+The graphics source contains 23 complete functions from `rend_ogl.dll` and 51 complete functions from `NR2003.exe`.
 The names in the new source describe the observed behavior. The original class name remains unknown.
 These functions do not provide a complete renderer.
 
@@ -355,6 +355,77 @@ The check uses actual recovered source bodies and no substitute dependencies.
 The MSVC Win32 build and both focused check executables passed on October 13, 2026.
 Static inspection confirms that neither check executable imports an original game DLL.
 File decoding and run-length input remain unchecked at runtime. No original executable or DLL ran.
+
+## Main renderer binding and context
+
+`main_renderer.cpp` and `renderer_callbacks.cpp` contain 14 complete bodies from the main executable.
+They reuse the canonical renderer pointer at `0x00F5E874` from the menu source.
+They retain the original module, window, context, auxiliary object, and surface globals.
+These globals start at zero at `0x00F5E84C`, `0x00F5E850`, `0x00F5E854`, `0x00F5E858`, and `0x00F5E85C`.
+
+| Source body | Binary address | Size | Behavior |
+| --- | --- | --- | --- |
+| `bind_renderer_005d3180` | `0x005D3180` | 99 bytes | Load the module and call its `rendererBind` export. |
+| `unbind_renderer_005d3440` | `0x005D3440` | 89 bytes | Release the auxiliary object, call `rendererUnbind`, and unload the module. |
+| `desktop_depth_005d3390` | `0x005D3390` | 70 bytes | Read the window device depth, with the original fallback of 16. |
+| `configure_renderer_005d31f0` | `0x005D31F0` | 132 bytes | Configure the renderer, optionally attach the window, and register both callbacks. |
+| `attach_renderer_window_005d3280` | `0x005D3280` | 204 bytes | Prepare the window, create the context, and select the context. |
+| `close_renderer_context_005d33e0` | `0x005D33E0` | 95 bytes | Release the context, reset the renderer, and release the auxiliary object. |
+| `reset_renderer_005d36c0` | `0x005D36C0` | 11 bytes | Transfer control through renderer slot `0x44`. |
+| `renderer_flag_off_005d3350` | `0x005D3350` | 17 bytes | Pass zero to renderer slot `0x184`. |
+| `renderer_flag_on_005d3370` | `0x005D3370` | 17 bytes | Pass one to renderer slot `0x184`. |
+| `register_renderer_clone_005d5280` | `0x005D5280` | 20 bytes | Register the original clone callback through slot `0x1F4`. |
+| `register_renderer_release_005d52a0` | `0x005D52A0` | 20 bytes | Register the original release callback through slot `0x1F8`. |
+| `create_renderer_clone_005d8690` | `0x005D8690` | 46 bytes | Allocate 20 bytes, call the original constructor, and increase the reference count. |
+| `renderer_clone_callback_005e3a30` | `0x005E3A30` | 33 bytes | Allocate and initialize a clone from the supplied object. |
+| `renderer_release_callback_005e3a60` | `0x005E3A60` | 18 bytes | Release a non-null object through the native persistent-object interface. |
+
+The bind function clears three globals before its module request.
+It calls `rendererBind` with the address of the canonical renderer pointer and requires an exact return value of one.
+On failure, it calls the original unbind function. If a renderer already exists, it returns zero without another module request.
+The unbind function retains the original order and clears only the globals that its instructions clear.
+The source does not add null checks before the original native virtual calls.
+
+The desktop function reads the window from the native `rtsGetHandle` storage.
+If that window is null, it uses `GetActiveWindow`. If both windows are null, it returns 16.
+It uses device capability 12, then releases the device context.
+The window function retains both `ShowWindow` calls, the parent rectangle, the original topmost handle, and flags `0x41A`.
+If context selection fails, it clears the selection and releases the context.
+
+The configuration call passes eight stack arguments through slot `0x38`.
+The instruction at `0x005D324C` reads the first caller argument after the two saved registers and virtual call cleanup.
+Its low byte controls window attachment. The decompiler incorrectly identifies this byte as the fourth argument.
+The OpenGL implementation at `0x100147F4` ends with `RET 0x20` at `0x10014857`.
+This instruction confirms the eight-argument cleanup and the source argument map.
+
+The OpenGL constructor at `0x100126E0` first writes an abstract table, then writes the concrete table at `0x100659F8`.
+Direct image reads confirm these concrete entries:
+
+| Renderer slot offset | OpenGL function address |
+| --- | --- |
+| `0x004` | `0x10006AD0` |
+| `0x008` | `0x10006C00` |
+| `0x01C` | `0x10012D60` |
+| `0x038` | `0x100147F4` |
+| `0x044` | `0x1000A180` |
+| `0x184` | `0x10014879` |
+| `0x1F4` | `0x10005BF0` |
+| `0x1F8` | `0x10005BF0` |
+
+These entries prove the slot connections. The source does not supply substitute renderer methods or a fabricated renderer table.
+The two callback registration slots share an original method address in this module.
+The clone constructor at `0x005DE920` and clone initialization at `0x005E39A0` remain explicit original source dependencies.
+The clone release target at `0x005CFF12` transfers through import slot `0x006E9500`.
+The original import is `?release@PersistentObject@@SA_NPAV1@@Z`, which returns a Boolean value and uses the `cdecl` convention.
+The source reuses the canonical declaration in `runtime/rts.h`.
+Some decompiler labels incorrectly identify this import as a different class deletion function.
+
+`main-renderer.log` records the read-only Ghidra export of all 14 bodies.
+Their selected instructions, references, and decompiler output remain in `.local/graphics/main-selected`.
+Both source files compile as Win32 objects with warnings treated as errors.
+Static inspection confirms the exact native handle and persistent-object release import symbols.
+The module, window, and callback functions did not run during verification.
+Their runtime behavior and the remaining native renderer implementation remain unchecked.
 
 ## Local evidence
 
