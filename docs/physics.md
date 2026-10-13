@@ -1202,8 +1202,8 @@ The source stores these patterns as one-word or two-word arrays that the assembl
 This method preserves the original float spacing and double angle constants without decimal-rounding changes.
 It also preserves the double constant at `0x006F4640`, whose value matches the original converted float spacing.
 
-The deeper field builders remain genuine unresolved dependencies at `0x005113BA`, `0x005114AA`, `0x005115EA`, `0x0051172A`, and `0x0051177A`.
-The remaining field builders are `0x005117BA`, `0x0051193A`, `0x00511ACA`, and `0x00511C9A`.
+The next batch supplies the field builders at `0x005113BA`, `0x005114AA`, `0x005115EA`, `0x0051172A`, `0x0051177A`, and `0x005117BA`.
+The remaining field builders at `0x0051193A`, `0x00511ACA`, and `0x00511C9A` remain genuine unresolved dependencies.
 The segment-link builder at `0x0051208A` also remains unresolved.
 The three original x87 math helpers at `0x006C6EA0`, `0x006C6DF0`, and `0x006C6D40` remain unresolved.
 Their assembly callers preserve the original `ST0` input and output transfers.
@@ -1233,4 +1233,92 @@ All x87 opcode and operand bytes match after absolute data relocation normalizat
 The self-add instruction at `0x00511191` retains its exact `DC C0` encoding through two emitted bytes.
 The comparison record is `.local/physics/track-initialization/static-evidence.txt`.
 The track initializer, record builder, native allocator, teardown paths, initialized geometry, and original runtime remain unexecuted.
+No original executable or DLL ran.
+
+## Original polynomial and boundary field builders
+
+This batch adds seven complete bodies.
+The physics area now contains 84 recovered bodies.
+The six field builders connect directly to the earlier record builder at `0x00510F00`.
+The boundary builder also calls the complete material-ID mapper at `0x00579D60`.
+The source files are `track_polynomial_fields.cpp`, `track_boundary_fields.cpp`, and `track_material.cpp`.
+
+| Original address range | Role | Span and instruction count |
+| --- | --- | --- |
+| `0x005113BA` through `0x005114A7` | First polynomial record | 238 bytes, 68 instructions |
+| `0x005114AA` through `0x005115DB` | Final polynomial record | 306 bytes, 80 instructions |
+| `0x005115EA` through `0x0051171C` | Indexed polynomial record and adjacent differences | 307 bytes, 93 instructions |
+| `0x0051172A` through `0x0051176A` | First boundary sentinel | 65 bytes, 11 instructions |
+| `0x0051177A` through `0x005117AB` | Final boundary sentinel | 50 bytes, 15 instructions |
+| `0x005117BA` through `0x0051192B` | Indexed boundary record | 370 bytes, 120 instructions |
+| `0x00579D60` through `0x00579DEC` | Complete material-ID mapping | 141 bytes of original code, with both dispatch tables |
+
+The evidence folder is `.local/physics/track-fields`.
+Each body has complete selected disassembly and decompiler output there.
+The material mapping also uses the exact original dispatch data at `0x00579DF0` and `0x00579E24`.
+All six field bodies retain their full original instruction spans and C calling convention.
+The earlier genuine forward declarations now resolve directly to these source bodies.
+
+The polynomial builders read the actual packed source pointer array at offset `0x4E`.
+They retain the original unaligned double and float reads within each source record.
+The first builder reads the first array entry.
+The final builder selects the entry from the destination polynomial count at offset `0x54`.
+The indexed builder selects the supplied one-based entry and writes the original seventy-two-byte destination record.
+It also updates the original differences from the adjacent record.
+
+All three builders preserve the original straight and curved record branches.
+They retain the hardware `FPTAN` operations, stack pops, polynomial expressions, and intermediate float stores.
+They do not replace these operations with a standard tangent or a newly derived polynomial.
+The negative and positive sentinel values keep their original raw words `0xE753C21C` and `0x6753C21C`.
+The original coefficient multiplications use bit pattern `0x40400000` from address `0x006EA62C`.
+
+The source preserves all nine original `DC C0` self-add encodings through emitted instruction bytes.
+The default assembler otherwise selects the equivalent `D8 C0` encoding for these expressions.
+This choice keeps the original x87 bytes without an arithmetic adapter or new operation.
+The field constants have exact read-only owners in `track_field_data.cpp`.
+The source creates no destination arrays or replacement track records.
+
+The first boundary builder writes the original nine-word sentinel at destination offset `0x578`.
+The final boundary builder uses the destination count at offset `0x58` and writes the original positive sentinel after the indexed records.
+Both bodies preserve their exact field writes and leave all other destination bytes unchanged.
+They do not initialize or clear a synthesized object.
+
+The indexed boundary builder reads the actual packed pointer array at source offset `0x52`.
+It uses the original thirty-six-byte boundary stride.
+It maps the source identifier, copies the original secondary word, and calculates the original endpoint and difference fields.
+It retains both straight and curved calculation branches and their exact x87 instructions.
+It writes the source mode byte as the original zero-extended word.
+The coordinate routine and boundary predicate then read these same records.
+
+The mapper takes one signed thirty-two-bit argument and returns the full original word in `EAX`.
+It has no external calls, global state, or x87 operations.
+The original code partitions inputs at `0x800` and applies unsigned bounds to both dispatch domains.
+The low-domain table covers zero through twelve with thirteen entries.
+The second table covers `0x801` through `0x80B` with eleven entries.
+Every other input, including negative inputs and `0x800`, returns zero.
+
+The mapper's C++ switch preserves all twenty-four original table results.
+Repeated input groups retain their shared original return values.
+The source does not assign unproven material names to those numeric identifiers.
+This source recovery claims exact input and return behavior, not identical compiler-generated mapper instructions.
+The indexed boundary builder retains the real direct call to this mapper.
+The call at `0x00511CE1` in the later field builder also enters the original mapper.
+
+Static comparison matches every instruction offset, length, mnemonic, and normalized operand across all six full field spans.
+All x87 opcode and operand bytes match after absolute data relocation normalization.
+The comparison excludes only relocated call targets, data addresses, and internal branch base addresses.
+The record is `.local/physics/track-fields/static-evidence.txt`.
+The original mapping tables and their target-return instructions supply complete evidence for the mapper's finite domains and default result.
+
+Strict Win32 Clang compilation and the shared MSVC Win32 build pass.
+Both focused checks pass without original game DLL imports.
+The isolated mapper and constant check imports only `KERNEL32.dll`.
+It covers all twenty-four original table entries, both signed extremes, negative input, range boundaries, and a higher-bit lookalike.
+It also checks that the mapper preserves a live x87 stack value and the existing control word.
+The fixture uses no track record, fake helper, callback table, or allocated geometry.
+
+The remaining field builders at `0x0051193A`, `0x00511ACA`, and `0x00511C9A` remain unresolved.
+The segment-link builder and three original legacy x87 math helpers also remain unresolved.
+The new polynomial and boundary calculation paths did not run.
+The native allocator, original track loader, and complete initialized geometry path remain unexecuted.
 No original executable or DLL ran.
