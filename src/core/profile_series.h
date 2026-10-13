@@ -1,15 +1,54 @@
 #pragma once
 
 #include <cstdint>
+#include <cstddef>
 
 namespace nr2003 {
 namespace core {
 
+struct ReferenceResource;
+struct PapyFile;
+
+#pragma pack(push, 1)
 struct ProfileCar {
+    char filename[0x20];
+    std::uint32_t loaded_mask;
+    std::int32_t category;
+    std::uint8_t available;
+    std::uint8_t data_29[0xA8];
+    std::uint32_t value_d1;
+    std::int32_t class_d5;
+    char text_d9[4];
+    std::int32_t value_dd;
+    std::uint8_t data_e1[0x38];
+    std::uint32_t value_119;
+    float scale_11d[15];
+    std::uint32_t data_159[15];
+    std::uint32_t value_195;
+    void* allocation_199;
+    ReferenceResource* resource_19d;
+    ReferenceResource* resource_1a1;
+    ReferenceResource* resource_1a5;
+    std::uint8_t byte_1a9;
+    std::uint8_t byte_1aa;
+
     void __thiscall clear_004fe420(std::uint8_t mask);
+    void __thiscall reset_metadata_004fef00();
     std::int32_t __thiscall load_004fe280(const char* filename, std::uint32_t mask,
                                        std::int32_t argument_3, std::int32_t argument_4);
+    std::int32_t __thiscall parse_004fe330(PapyFile* file, std::uint32_t mask,
+                                        std::int32_t argument_3, std::int32_t argument_4);
 };
+#pragma pack(pop)
+
+static_assert(sizeof(ProfileCar) == 0x1AB, "Profile car size");
+static_assert(offsetof(ProfileCar, loaded_mask) == 0x20, "Car mask offset");
+static_assert(offsetof(ProfileCar, category) == 0x24, "Car category offset");
+static_assert(offsetof(ProfileCar, data_29) == 0x29, "Car metadata offset");
+static_assert(offsetof(ProfileCar, class_d5) == 0xD5, "Car class offset");
+static_assert(offsetof(ProfileCar, scale_11d) == 0x11D, "Car scale offset");
+static_assert(offsetof(ProfileCar, allocation_199) == 0x199, "Car allocation offset");
+static_assert(offsetof(ProfileCar, resource_1a5) == 0x1A5, "Car resource offset");
 
 extern ProfileCar profile_car_00897918;
 extern ProfileCar profile_car_00897ac3;
