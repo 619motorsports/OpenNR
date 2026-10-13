@@ -1,2 +1,38 @@
 # OpenNR2003
-A decomp of NR2003
+
+This project reconstructs NASCAR Racing 2003 Season from static binary analysis.
+The complete game does not compile yet.
+
+## Build recovered source
+
+Use the 32-bit MSVC compiler from Visual Studio 2026.
+Run `cmake -S . -B build -G "Visual Studio 18 2026" -A Win32`.
+Run `cmake --build build --config Debug`.
+
+The build produces `nr2003_recovered.lib`, a library of recovered functions.
+It does not produce a playable game.
+The physics source uses x87 instructions to retain the original arithmetic precision.
+
+For checks of recovered behavior, run `cmake --build build --config Debug --target pixels_check recovery_check`.
+Run `build\Debug\pixels_check.exe`.
+Run `build\Debug\recovery_check.exe`.
+These checks use synthetic data and execute only the recovered source.
+
+Original game files stay in `NR_stock`.
+The main Ghidra project stays in `analysis-local`.
+The renderer Ghidra project stays in `.local/graphics`.
+Binary extracts and decompiler output stay in `.local`.
+Git ignores these three directories.
+
+## Static analysis
+
+Use Ghidra 12.1.4 at `H:\ghidra_12.1.4_PUBLIC`.
+Run `powershell -File tools\analyze-main.ps1`.
+If the project is open in Ghidra, close it before this command.
+Do not start a second analysis while the first analysis runs.
+
+The script imports the main executable and analyzes its code.
+For an existing project, the script exports the previous analysis.
+The export contains function addresses, string references, and a C file for each function that Ghidra decompiles.
+The file `decompile.tsv` records failures.
+Decompiler output needs manual recovery of types, data, and dependencies before it can compile.

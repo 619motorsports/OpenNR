@@ -66,6 +66,7 @@ The MSVC Win32 Debug build succeeded on October 13, 2026. The exhaustive `pixels
 This check runs only newly compiled source.
 
 The OpenGL context, textures, geometry, and renderer interface remain unrecovered.
-Full static analysis and export for `rend_dxg.dll` and `rendserv.dll` started in session `56739`.
-Completion remains unconfirmed. The log is `.local/graphics/full-analysis.log`.
+Static analysis and full function exports for `rend_dxg.dll` and `rendserv.dll` are complete.
+Their exports remain in `.local/graphics/full`, with the full OpenGL export.
+Their renderer source remains unrecovered.
 No original executable or renderer DLL ran during this work.
