@@ -6,7 +6,7 @@ Its SHA-256 is `ABE08CA80B2EB94E571A2E5228A5F16CF226C140A5FBCA0E9A893E6A2D43A6F2
 The image base is `0x00400000`.
 Addresses in this document are virtual addresses in that image.
 
-## Mechanical drag candidate
+## Mechanical drag
 
 The routine at `0x0052F0A0` ends at `0x0052F1A4`.
 The routine calculates mechanical drag for a car.
@@ -49,7 +49,8 @@ The routine also requires valid object pointers and the original object size.
 The constant at `0x006F5210` is `7.56199952e-5f`.
 The multiplier at `0x006E981C` is `0.7f`.
 
-The callers at `0x0052EEA0` and `0x0052FAD0` remain unrecovered.
+The caller at `0x0052EEA0` has recovered source with an unresolved external dependency.
+The caller at `0x0052FAD0` remains unrecovered.
 They call this routine at `0x0052EEB1` and `0x0052FC77`.
 The original object at offset `0x5AE` supplies a float at offset `0x44` and an index at offset `0x4C`.
 Without that object, the routine uses float zero and index one.
@@ -59,8 +60,9 @@ Without that object, the routine uses float zero and index one.
 The AI configuration uses records with a size of `0x18` bytes.
 The first record starts at `0x0074AA70`.
 Its section pointer is at offset `4`, key pointer at offset `8`, and float value at offset `16`.
-The parser at `0x005AEF50` advances the key pointer by `0x18` bytes.
-The parser stops at `0x0074B7F8`.
+The console query routine at `0x005AEF50` advances the key pointer by `0x18` bytes.
+The query routine stops at `0x0074B7F8`.
+This query routine does not prove the INI loader behavior.
 The initializer at `0x00529B90` also reads this record table.
 
 | Configuration key | String address | Float address | Consumer instruction |
@@ -84,5 +86,96 @@ The assert checks cover both surface branches, both damage branches, and the dra
 The checks also distinguish integer state `4` from float value `4.0f`.
 The original executable did not run.
 
-Recover the two callers and the configuration loader.
+Recover the remaining caller and the configuration loader.
 Then connect their state and configuration to the recovered routine.
+
+## Suspension condition
+
+`src/physics/suspension_condition.cpp` recovers `0x0052F020` through `0x0052F094`.
+The routine combines four suspension conditions from offsets `0x1D72`, `0x1D76`, `0x1D7A`, and `0x1D7E`.
+It stores four products at offsets `0x1D1A`, `0x1D1E`, `0x1D26`, and `0x1D22`.
+It then stores two adjustments at offsets `0x18E6` and `0x18EA`.
+The original names of these fields remain unknown.
+
+| Evidence | Address | Observation |
+| --- | --- | --- |
+| Pitch coefficient | `0x0074AD20` | `suspension_problem_pitch_adj_coeff`, initial value `0.15f` |
+| Roll coefficient | `0x0074AD38` | `suspension_problem_roll_adj_coeff`, initial value `0.15f` |
+| First retained product | `0x0052F02C` | `fst` stores a float and retains the product in the x87 stack. |
+| Second retained product | `0x0052F062` | `fst` stores a float and retains the product in the x87 stack. |
+| Pitch adjustment | `0x0052F068` | The routine uses the second retained product. |
+| Roll adjustment | `0x0052F07E` | The routine uses the first retained product. |
+
+The source preserves these retained products until each adjustment completes.
+The assert checks cover all six outputs and the zero-adjustment case.
+One check also requires an adjustment from a retained product that rounds to `1.0f` at its float store.
+
+## Tire condition and wear
+
+`src/physics/tire_condition.cpp` contains four recovered gameplay routines.
+The source preserves their x87 instructions and the power function call.
+
+| Routine | Binary range | Behavior |
+| --- | --- | --- |
+| `get_tire_wear_loss` | `0x005100A0` through `0x005100A6` | Reads `0x0074B9E0`, initial value `0.2f`. |
+| `get_tire_wear_exp` | `0x005100B0` through `0x005100B6` | Reads `0x0074B9E4`, initial value `1.0f`. |
+| `tire_wear_grip` | `0x0054EF10` through `0x0054EF41` | Calculates grip from wear, the exponent, and the loss coefficient. |
+| `compute_tire_condition` | `0x0052EF90` through `0x0052F016` | Averages four wear values and stores grip and three condition products. |
+
+The initializer at `0x0050FBD0` connects `0x0074B9E0` to `track_tire_wear_loss`.
+It connects `0x0074B9E4` to `track_tire_wear_exp`.
+The tire routine averages offsets `0x1CBA`, `0x1CB6`, `0x1CB2`, and `0x1CAE` in that order.
+It limits negative wear to zero before the power call.
+The original comparison passes an unordered value to the power call.
+The source preserves this comparison.
+
+The grip routine passes the base in `ST(1)` and the exponent in `ST(0)`.
+The original runtime entry at `0x006C5C40` consumes these two x87 values.
+It calls the static power implementation at `0x006C5C62`.
+That runtime implementation remains unrecovered.
+
+The source uses `_CIpow` from the installed Microsoft C runtime as an external dependency.
+SDK `10.0.28000.0` supplies the x86 symbol `__CIpow` in `libucrt.lib`.
+Static inspection of its `pow_impl.obj` confirms the same x87 input convention.
+The installed runtime also contains a processor dispatch and newer power implementations.
+Its rounding, exceptional values, and error behavior can differ from the original runtime.
+The project does not claim exact equivalence for this runtime dependency.
+
+The assert checks cover exponent two, negative wear, condition products, and the x87 stack position.
+The exponent-two check requires the power calculation.
+These checks do not prove equivalence with the original static runtime.
+
+## Damage update caller
+
+The caller at `0x0052EEA0` invokes all three condition and drag routines.
+`src/physics/damage_update.cpp` contains its complete body through `0x0052EF80`.
+The source preserves the call order, x87 operands, float stores, and final dependency call.
+It receives the car pointer in `ECX` and preserves `ESI`.
+The original names of its output fields remain unknown.
+
+| Evidence | Address or offset | Observation |
+| --- | --- | --- |
+| Disable condition | Car offset `0x1D9A` | A nonzero byte selects zero for output `0x1D36`. |
+| First output | Car offset `0x1D36` | The routine stores a product or zero. |
+| Second output | Car offset `0x1D4A` | The routine combines tire, suspension, and damage fields. |
+| Third output | Car offset `0x1D3E` | The routine applies two deceleration coefficients. |
+| Tire coefficient | `0x0074ADE0` | `tire_cond_decel_scaling`, initial value `0.3f` |
+| Suspension coefficient | `0x0074ADF8` | `suspension_cond_decel_scaling`, initial value `0.5f` |
+| External call | `0x0052EF77` | The routine passes the car and pointers to offsets `0x1D5A` and `0x1D5E`. |
+
+It also calls `0x004101C0`, which calculates two outputs from model tables.
+The header declares this dependency as `model_damage_totals_004101c0` with the original `cdecl` argument convention.
+The project supplies no replacement body for this dependency.
+The recovered caller compiles into the static archive, but its complete executable linkage remains incomplete.
+That function depends on `0x00547EC0`, `0x00567610`, and `0x004F5970`.
+The source also recovers the getter at `0x00547EC0` through `0x00547EC6`.
+It reads the mutable float at `0x00BEF700` into `ST(0)`.
+This address lies in the zero-filled tail of the original `.data` section.
+The section spans `0x0071B000` through `0x00FAFFFF`, with file data only through `0x00760FFF`.
+Thus, the source gives this float an initial value of zero.
+The setter at `0x00547E90` changes this float from a table at `0x006F57A0`.
+That setter and its dependency at `0x00567280` remain unrecovered.
+The last function selects a record from the array at `0x00ACCA30` with a stride of `0x2214` bytes.
+Its record data and initialization remain unrecovered.
+Static comparison of the compiled caller confirms its instruction sequence and dependency relocations.
+No runtime check uses a substitute dependency body.

@@ -1,0 +1,86 @@
+#include "tire_condition.h"
+
+#if !defined(_MSC_VER) || !defined(_M_IX86)
+#error This recovered function requires MSVC x86 inline assembly.
+#endif
+
+extern "C" double __cdecl _CIpow();
+
+namespace nr::physics {
+
+float track_tire_wear_loss = 0.2f;
+float track_tire_wear_exp = 1.0f;
+static const float one = 1.0f;
+static const float zero = 0.0f;
+static const float quarter = 0.25f;
+
+// NR2003.exe 0x005100a0.
+__declspec(naked) float __cdecl get_tire_wear_loss() {
+    __asm {
+        fld track_tire_wear_loss
+        ret
+    }
+}
+
+// NR2003.exe 0x005100b0.
+__declspec(naked) float __cdecl get_tire_wear_exp() {
+    __asm {
+        fld track_tire_wear_exp
+        ret
+    }
+}
+
+// NR2003.exe 0x0054ef10. See docs/physics.md for the external CRT limit.
+__declspec(naked) float __cdecl tire_wear_grip(float wear) {
+    __asm {
+        sub esp, 8
+        fld dword ptr [esp + 12]
+        fstp qword ptr [esp]
+        call get_tire_wear_exp
+        fld qword ptr [esp]
+        fxch st(1)
+        call _CIpow
+        fstp dword ptr [esp + 12]
+        call get_tire_wear_loss
+        fmul dword ptr [esp + 12]
+        fsubr one
+        add esp, 8
+        ret
+    }
+}
+
+// NR2003.exe 0x0052ef90.
+void __fastcall compute_tire_condition(void* car) {
+    float wear;
+    __asm {
+        mov esi, car
+        fld dword ptr [esi + 01cbah]
+        fadd dword ptr [esi + 01cb6h]
+        fadd dword ptr [esi + 01cb2h]
+        fadd dword ptr [esi + 01caeh]
+        fmul quarter
+        fst wear
+        fcomp zero
+        fnstsw ax
+        test ah, 5
+        jp nonnegative
+        mov wear, 0
+    nonnegative:
+        mov eax, wear
+        push eax
+        call tire_wear_grip
+        fstp dword ptr [esi + 01cfah]
+        fld dword ptr [esi + 01d62h]
+        fmul dword ptr [esi + 01d6ah]
+        add esp, 4
+        fstp dword ptr [esi + 01cfeh]
+        fld dword ptr [esi + 01d66h]
+        fmul dword ptr [esi + 01d6eh]
+        fstp dword ptr [esi + 01d02h]
+        fld dword ptr [esi + 01d6eh]
+        fmul dword ptr [esi + 01d6ah]
+        fstp dword ptr [esi + 01d06h]
+    }
+}
+
+}
