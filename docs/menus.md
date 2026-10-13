@@ -891,3 +891,48 @@ The MSVC Win32 compile and focused fixture passed.
 Import inspection showed `KERNEL32.dll` only before the standalone fixture ran.
 The fixture supplies no replacement decoder, callback, pool, or memory helper.
 The original block disposal byte is `C3`. Its `_emit` retains this byte because MSVC otherwise emits a three-byte return.
+
+## Compressed input callbacks and decoder
+
+The callback and decoder files add four original bodies. The menu count is now 148.
+
+| Address | Bytes | Behavior |
+| --- | --- | --- |
+| `0x004F0BA0` | 233 | Copies complete input items and advances the signed 64-bit input offset. |
+| `0x004F0C90` | 167 | Applies an input seek and rejects offsets outside the sample block. |
+| `0x004F0DC0` | 224 | Opens Vorbis input with the actual callbacks and stores format information. |
+| `0x004F0EF0` | 24 | Calls the native clear method and clears the valid byte. |
+
+The read callback divides the remaining byte count by the requested item size.
+It limits the result to the requested item count and copies that number of complete items.
+It retains the original reference operations, signed division, copy instructions, and unchecked item-size division.
+The shared signed-division method at `0x006C6B50` remains an explicit core dependency.
+
+The seek callback accepts origins zero, one, and two.
+Origin zero uses the requested offset. Origin one adds the offset to the current input position.
+Origin two subtracts the offset from the sample byte count.
+This subtraction preserves the original behavior.
+The callback rejects unsupported origins, negative results, results beyond the block, and empty blocks.
+
+The decoder passes the four actual callback addresses in a sixteen-byte record by value.
+It preserves the input references and returns zero on success or one on failure.
+It stores the low sixteen bits of the channel count and the complete 32-bit sample rate.
+It stores only the low 32 bits of the native 64-bit sample total.
+The clear method always calls the native clear function before it clears the valid byte.
+
+The original executable imports these calls from `vorbisfile.dll`:
+
+| Original thunk | Import address | Native function |
+| --- | --- | --- |
+| `0x006BEFAC` | `0x006E9730` | `ov_open_callbacks` |
+| `0x006BEFA6` | `0x006E972C` | `ov_info` |
+| `0x006BEFA0` | `0x006E9740` | `ov_pcm_total` |
+| `0x006BEFB8` | `0x006E9738` | `ov_clear` |
+
+These native methods remain real unresolved declarations. They have no replacement implementation.
+The read, seek, decode, and clear paths did not run because their dependency chains contain original runtime imports.
+The selected Ghidra exports remain in `.local/menus/compressed-wave`.
+All nine compressed bodies compile with MSVC Win32.
+Static comparison matches their 717 instruction bytes, twelve original call targets, four callback targets, and the compressed-pool target.
+The independent primitive fixture passed after its import inspection.
+No original executable or game DLL ran.
