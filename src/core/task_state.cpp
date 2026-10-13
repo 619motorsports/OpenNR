@@ -2,17 +2,6 @@
 
 namespace nr2003::core {
 
-TaskScheduler task_scheduler_00f72154{};
-TaskFunction task_callbacks_007559a8[3]{};
-float task_rate_margin_007559a0 = 0.1f;
-std::uint64_t cpu_rate_00f72758{};
-TaskSignals task_signals_007559b8{
-    1.0f, 0, 0, 0, 0, -1, -1, 0, nullptr, nullptr, nullptr, 0,
-    {{reinterpret_cast<void*>(default_task_communication_005f7c70),
-      nullptr, nullptr, nullptr, nullptr}},
-    nullptr, -1, 0, 0, 0, 0, 0
-};
-
 std::uint64_t __cdecl task_cpu_rate_005f7fb0() {
     return cpu_rate_value_005f9340();
 }
@@ -94,10 +83,6 @@ void __cdecl register_task_communication_005f7a80(TaskCommunication* functions) 
 
 void __cdecl register_interrupt_005f7c10(TaskFunction function) {
     task_signals_007559b8.interrupt_function = function;
-}
-
-std::int32_t __cdecl default_task_communication_005f7c70() {
-    return 0;
 }
 
 void __cdecl request_foreground_action_005f79a0(ForegroundAction function, void* first, void* second) {

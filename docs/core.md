@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers eighty-four function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers ninety-three function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -10,6 +10,7 @@ Five more functions change the selected series, search its directory, change the
 Twelve more bodies load series, initialize profiles, release cars, reset car metadata, or set the category.
 The latest batch adds the game entry body, eight category methods, and twenty profile methods.
 The scheduler batch adds twenty-seven bodies for task startup, shared state, signals, and cleanup.
+The clock batch adds nine bodies for the timer worker, CPU calibration, time period control, and x87 conversion.
 
 The series access methods and class query share `series_state`, which represents the original global state.
 The class query also retains its explicit-state form for local checks.
@@ -895,9 +896,67 @@ No scheduler thread or original task loop ran.
 The native callback replacement and exit imports have a separate link-only check.
 This check proves symbol resolution without original runtime execution.
 
-The remaining timer worker at `0x005F8230` uses the original floating-point timing and clock adjustment rules.
-Its selected local decompiler output contains 627 instruction bytes.
-The source retains a genuine unresolved declaration for this worker.
-Other remaining dependencies include CPU calibration, time period setup, foreground request service, background sleep, and background/server startup.
+Remaining dependencies include foreground request service, background sleep, and background/server startup.
 The timer callback still calls the original service entry at `0x005F7710`.
 The complete scheduler and game runtime remain unverified.
+
+## Timer worker and CPU clock
+
+`task_timer.cpp`, `task_clock.cpp`, and `task_clock_math.cpp` contain nine more original bodies.
+`task_data.cpp` contains the existing shared globals and the existing default communication callback.
+This file separation lets focused checks link the actual data without unresolved task services.
+The separation adds no recovered body.
+The math helpers and the check entry are new source support, not original entry points.
+
+| Address | Source entry | Static evidence |
+|---|---|---|
+| `0x005F8230` | `timer_thread_005f8230` | Selected instruction listing, 627 bytes, ending with `ret 4`. |
+| `0x005F84B0` | `cycles_to_sleep_005f84b0` | Signed 64-bit `FILD`, scale `FMUL`, then the original conversion entry. |
+| `0x005F9350` | `sample_cpu_rate_005f9350` | Eleven measurements, priority calls, pairwise ranks, and first smallest-rank selection. |
+| `0x005F94B0` | `sample_tick_cycles_005f94b0` | Tick-boundary loop and full `EDX:EAX` timestamp store. |
+| `0x005F94E0` | `calibrate_cpu_005f94e0` | Device constructor, version branches, driver query, fallback, and destructor. |
+| `0x005F9580` | `query_cpu_driver_005f9580` | Two IOCTL branches, buffer offsets `0x10` and `0x1C`, and 64-bit shift. |
+| `0x005F9600` | `initialize_time_period_005f9600` | Exit registration, capability limits, and `timeBeginPeriod`. |
+| `0x005F9660` | `end_time_period_005f9660` | Period check, `timeEndPeriod`, and period reset. |
+| `0x006C5018` | `ftol_006c5018` | Literal x87 control-word and conversion instructions through `0x006C503E`. |
+
+The local worker evidence is `.local/core/scheduler-evidence/005f8230.asm` and its companion C output.
+The CPU and period evidence is `.local/main/exports/NR2003.exe/functions/{address}.c`.
+LLVM disassembly supplies the teardown and conversion instruction evidence.
+Driver path evidence is in the local `strings.tsv` entries at `0x00755DCC` and `0x00755DDC`.
+
+The worker uses the existing scheduler and signal fields.
+It preserves the eight-interval drift limit, half-interval minimum, and backlog correction after more than seven pending interrupts.
+It preserves the watchdog threshold of 512 and the original suspend/resume sequence.
+The watchdog byte at `0x00755A20` starts at 1 in the original data section.
+The worker does not add a frequency fallback, a negative-delay clamp, or a different timer.
+
+The x87 unit is the original floating-point processor unit.
+The source keeps its extended-precision division and signed integer loads.
+The original conversion changes the control word to truncate, converts the value, and restores the control word.
+It returns the original integer result for invalid conversion instead of a new error result.
+
+The sampler measures eleven intervals of at least 75 milliseconds.
+It raises the current thread priority only if the original priority differs from 15.
+After a successful priority change, it restores the saved priority.
+It selects the first zero-rank sample, or the first sample with the smallest absolute pairwise rank.
+It does not replace this rule with a sort or a new statistical rule.
+
+Calibration uses the native four-byte `PDevice` implementation pointer through genuine `__thiscall` methods.
+The native import bindings have a separate link-only check.
+The query preserves the original partially initialized driver buffer and ignores the IOCTL result.
+The source does not add failure handling that changes the original result.
+The calibration and period flags at `0x00F72750`, `0x00F72760`, and `0x00F72768` start at zero.
+The period value at `0x00F72764` also starts at zero.
+
+Period initialization preserves repeated exit registration and the original capability limit order.
+Period teardown checks the period value, not the initialized flag.
+The exit-registration dependency at `0x006C4F40` remains a genuine unresolved declaration.
+The source does not substitute modern `atexit` behavior for its original CRT array and lock handling.
+
+The isolated clock check passes for positive and negative truncation, invalid conversion, distinct samples, equal samples, and tied samples.
+The check also confirms that conversion preserves the x87 control word.
+Its executable imports only `KERNEL32.dll` and runs only rebuilt source.
+The strict 32-bit source compile also passes.
+No scheduler worker, CPU calibration routine, device method, or original game library ran.
+The complete task chain still needs its remaining genuine dependencies before runtime comparison.
