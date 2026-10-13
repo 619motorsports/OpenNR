@@ -1204,6 +1204,43 @@ That graph includes original exception handlers, two small-block heap models, al
 The source does not replace that graph with the host allocator.
 No original executable or original DLL ran for this batch.
 
+## Original CRT lock table and lifecycle
+
+This batch adds four complete bodies. The dedicated core total is 132 bodies.
+The ten application bodies increase the combined core total to 142 bodies.
+CRT means the original C runtime library.
+
+| Address | Source body |
+| --- | --- |
+| `0x006D01A1` | Initialize the four static critical sections. |
+| `0x006D01CA` | Delete dynamic locks, then delete the four static locks. |
+| `0x006D0236` | Acquire a lock, with original lazy allocation and publication. |
+| `0x006D0297` | Release a lock. |
+
+The selected evidence is `.local/core/locale/006d0236.c` and `.local/core/locale/006d0297.c`.
+Read-only LLVM disassembly confirms all four complete bodies from `0x006D01A1` through `0x006D02AB`.
+The cleanup body was absent from the initial function export.
+Its instruction span is 108 bytes.
+
+The table at `0x0075D7B0` contains 48 pointers, not the larger records inferred by the decompiler.
+Only indices 1, 9, 13, and 17 start nonzero.
+They refer to four adjacent 24-byte critical sections at `0x00F9F340`.
+The remaining table pointers and all four critical sections start zero.
+The source retains the original initialization and deletion orders.
+Cleanup does not clear freed table entries, as the original instructions require.
+
+Lazy creation retains the original 24-byte allocation, fatal allocation failure, recursive lock 17, and competing-allocation release.
+The source calls the genuine allocator at `0x006C683A`, release function at `0x006C6751`, and message-exit function at `0x006C6708`.
+These dependencies remain unresolved. No host allocator replaces them.
+Existing locale and exit-registration callers now resolve to the recovered lock functions.
+
+The focused check validates all 48 initial pointers and the zero critical-section storage.
+It calls the actual initialization and unlock bodies with Windows critical sections.
+It checks recursive acquisition and restores the shared storage after cleanup.
+Lazy allocation, fatal exit, and the original cleanup body remain unexecuted.
+The integrated MSVC Win32 build and both focused checks pass.
+The checks contain no original game DLL imports.
+
 ## Original locale lowercase paths
 
 This batch adds four complete bodies. The dedicated core total is 128 bodies.
