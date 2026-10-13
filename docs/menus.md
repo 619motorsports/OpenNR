@@ -630,3 +630,47 @@ Static object comparison covers all 190 instruction bytes in the two word method
 It excludes the two relocated call offsets and checks their original targets against the recovered symbols.
 The byte wrappers compile and pass the focused fixture. Their instruction encodings differ from the original compiler output.
 No original executable or game DLL ran.
+
+## Wave factory
+
+`wave_factory.cpp` adds two complete original bodies.
+The factory at `0x004ED370` occupies 776 bytes.
+The compressed-input helper at `0x004EDD70` occupies 38 bytes.
+Direct executable disassembly supplies their function boundaries, branch targets, and call signatures.
+
+The factory reads the file through `0x004EDC80` and parses WAVE input through `0x004EDDA0`.
+Its fourth argument supplies the input byte count.
+Its second argument supplies the scale. Its third argument supplies a 32-bit value to the voice constructor.
+The factory preserves this value as a stack argument. It does not treat this value as a pointer.
+
+The PCM branch requires format tag one and selects these original allocation and construction methods:
+
+| Channels | Sample rate | Sample bits | Allocation | Constructor |
+| --- | --- | --- | --- | --- |
+| 1 | 5512 | 8 | `0x004F1DA0` | `0x004F1CC0` |
+| 1 | 11025 | 8 | `0x004F2190` | `0x004F20B0` |
+| 1 | 22050 | 8 | `0x004F1A60` | `0x004F1980` |
+| 1 | 22050 | 16 | `0x004F1710` | `0x004F1600` |
+| 2 | 22050 | 16 | `0x004F1370` | `0x004F1260` |
+
+If WAVE parsing fails, the factory allocates and initializes a compressed-input state.
+This branch accepts one channel at 22050 samples per second.
+It uses the allocation method at `0x004F10E0` and the constructor at `0x004F0FA0`.
+Rejected compressed input calls `0x004F0EF0`, releases the retained block, and returns the state through `0x004F0DA0`.
+Both branches preserve the original buffer reference counts and cleanup paths.
+
+The helper at `0x004EDD70` copies the input buffer through `0x004EE190`.
+It passes that four-byte buffer by value to the member method at `0x004F0DC0`.
+This method receives its object in `ECX` and removes twelve bytes of stack arguments.
+The helper returns success when the decoder returns zero in `AL`.
+
+The PCM constructors also receive their object in `ECX` and remove twelve bytes of stack arguments.
+Their input buffer passes by value. It is not a pointer to a temporary buffer.
+The source retains the original instructions because Ghidra misidentifies several arguments and intermediate register values.
+The pool methods, voice constructors, compressed decoder, and compressed-state cleanup remain real unresolved dependencies.
+These declarations do not supply replacement implementations.
+
+The shared MSVC Win32 library build passed.
+Static object comparison covers all 814 instruction bytes and checks all 29 relocated call targets.
+Four accumulator comparison instructions retain their original byte encodings through `_emit`.
+The factory paths did not run because their voice and decoder dependencies remain incomplete.
