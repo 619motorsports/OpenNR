@@ -854,7 +854,8 @@ The fixture restores every changed field and model flag afterward.
 The strict Win32 build and isolated check pass.
 The check executable imports only `KERNEL32.dll` and runs only rebuilt source.
 No profile method, virtual table callback, or original executable ran.
-The virtual count-population path and the complete physics runtime remain unverified.
+The later coordinate batch checks safe branches of the actual virtual count-population path.
+The complete physics runtime remains unverified.
 
 ## Pit-lane map initialization and population
 
@@ -922,8 +923,8 @@ The actual track loader at `0x00537D90` and its fallback at `0x00537CF0` call th
 Their parser and coordinate-writing bodies remain unrecovered.
 
 The next batch supplies the refresh method at `0x00535DB0` and its three direct dependencies.
-The deeper coordinate calculation at `0x005150FA` remains unresolved.
-No stub, fake table, callback fixture, or replacement coordinate calculation supplies this dependency.
+The later coordinate batch supplies the deeper calculation at `0x005150FA` and both direct helpers.
+No stub, fake table, callback fixture, or replacement coordinate calculation supplies these dependencies.
 
 Both implementation files pass strict Win32 Clang compilation.
 The integrated MSVC Win32 build and both focused checks pass.
@@ -931,7 +932,7 @@ The query fixture adds direct checks for entry addresses, the sentinel branch, c
 These checks do not call the refresh method or supply a replacement table.
 The isolated query check imports only `KERNEL32.dll`.
 The compiled comparison retains `FLD`, `FCOMP` with a double operand, and `FNSTSW`.
-The virtual reset and population chain has not run.
+The later coordinate batch runs safe branches of the virtual reset and population chain.
 No original executable or DLL ran.
 
 ## Pit-lane segment refresh
@@ -987,10 +988,10 @@ Its final input is the packed word from frame offset `0x54`, not a new interpret
 The frame helper retains the original x87 additions and both calls to the recovered legacy `ftol_006c5018` body.
 No modern conversion or coordinate model replaces these operations.
 
-The coordinate routine at `0x005150FA` remains unrecovered.
-Its existing decompiler output identifies real track segments, polynomial coefficients, and helpers at `0x005195D0` and `0x00513EAA`.
+The next batch supplies the coordinate routine at `0x005150FA` and its helpers at `0x005195D0` and `0x00513EAA`.
 The source supplies none of these dependencies with a stub.
-Therefore, the full virtual refresh chain remains unresolved at link time.
+These source bodies resolve the actual virtual refresh chain at link time.
+The original track initialization remains unrecovered.
 
 Static comparison matches every original and rebuilt instruction offset, length, mnemonic, and normalized operand in both main bodies.
 The refresh body remains 605 bytes, and the frame helper remains 140 bytes.
@@ -1004,5 +1005,114 @@ Both integrated focused checks pass.
 The isolated data check calls both real leaf getters and restores their original globals.
 It covers zero and high-bit byte values, a positive float, and a negative float.
 Its executable imports only `KERNEL32.dll`.
-The frame helper and virtual refresh body did not run.
+The later coordinate check runs safe virtual refresh branches but not the initialized track-coordinate path.
+No original executable or DLL ran.
+
+## Original track-coordinate calculation
+
+This batch adds three complete bodies.
+The physics area now contains 70 recovered bodies.
+
+| Original address range | Source body | Behavior |
+| --- | --- | --- |
+| `0x005150FA` through `0x005155B7` | `calculate_track_coordinates_005150fa` | Reads actual track records, calculates coordinate outputs, and returns the packed cache identifier. |
+| `0x005195D0` through `0x00519616` | `track_boundary_nonnegative_005195d0` | Applies the original linear or projected boundary test. |
+| `0x00513EAA` through `0x00514121` | `adjust_track_surface_00513eaa` | Applies the original surface interpolation or indexed noise adjustment. |
+
+The evidence folder is `.local/physics/track-coordinates`.
+Complete selected disassembly and decompiler output supply the bodies and their direct call graph.
+The original spans contain 1,214, 73, and 632 bytes respectively.
+The source files are `track_coordinates.cpp`, `track_boundary.cpp`, and `track_surface.cpp`.
+`track_coordinate_data.cpp` supplies their actual shared data.
+The coordinate declaration in `track_frame.h` now has its real implementation.
+
+The coordinate function retains all 404 original instructions and its fourteen stack arguments.
+The first eleven arguments are output pointers.
+The next two arguments are floats, and the final argument is the original packed cache word.
+The source preserves all cache masks, signed record comparisons, backward and forward scans, and final packed return bits.
+It does not replace the cache word with an interpreted floating-point argument.
+The existing frame helper calls this source body directly.
+
+The function reads the actual segment count at `0x00BAD920` and segment pointer at `0x00BCF734`.
+The original track length remains the shared float at `0x00BAD918`.
+The pointer and count start at zero in virtual-only data.
+The source creates no track records or initialization fallback.
+The original initializer must supply the valid records and track length before this coordinate path can run.
+
+| Proven record region | Offset or stride | Evidence |
+| --- | --- | --- |
+| Track segment | Stride `0x1550` | The coordinate body advances and retreats by this amount. |
+| Boundary records | Offset `0x578`, stride `0x24` | The coordinate body scans these records and passes their addresses in `ECX`. |
+| Polynomial records | Offset `0x68`, stride `0x48` | The coordinate body selects and evaluates their original coefficients. |
+| Surface data fields | Offsets `0x1538` through `0x154C` | The surface helper reads the original sample counts and pointers. |
+
+These offsets do not define a replacement track model.
+The source keeps the segment pointer opaque and uses the original assembly offsets.
+The boundary extent is thirty-six bytes, as the original record stride requires.
+The source does not assign unproven names to its other fields.
+
+The coordinate body preserves its original distance-wrap loops and the complete straight and curved calculation branches.
+It retains `FSINCOS`, polynomial evaluation, the reciprocal-square-root seed, and all four original refinement steps.
+It retains each x87 store, status mask, parity branch, and NaN decision.
+No standard trigonometric, square-root, clamp, or interpolation function replaces these operations.
+The body still requires the original valid data domain.
+It adds no null-table fallback, zero-length guard, or new record bound.
+
+The boundary helper retains all 23 original instructions.
+Its return value is the original zero or one in `EAX`.
+The original caller consumes its low byte.
+The helper takes the boundary pointer in `ECX` and removes sixteen float-argument bytes from the stack.
+Its naked C++ free declaration uses `__fastcall` with one pointer and four floats.
+Only the pointer occupies `ECX`, and all floats remain on the stack.
+This declaration preserves the original hardware convention without an invented `EDX` argument or adapter.
+
+The surface routine preserves its original eight-byte selector table at `0x0051412C`.
+Its bytes are `0, 0, 0, 0, 1, 1, 1, 1`.
+The two pointer entries at `0x00514124` target original case entries `0x00513EC7` and `0x005140CD`.
+The source relocates those entries into private naked machine-entry blocks.
+These blocks are parts of the one recovered surface body, not extra counted functions or substitute callbacks.
+The dispatcher retains the unsigned range test, byte lookup, and indirect jump.
+
+This split preserves the actual table without unsupported inline-assembly pointer directives.
+It does not add a call frame or adapter between the dispatcher and either block.
+The default branch uses the original plain return operation in the dispatcher.
+Cases one through four use the complete original coefficient and sample interpolation block.
+Cases five through eight use the complete original indexed noise block.
+The surface caller supplies seven stack arguments, although this body reads only the first six.
+
+The noise block keeps both float stores before the original `FISTP` integer conversions.
+It masks each resulting index with fifteen and addresses the original sixteen-by-sixteen table.
+`track_surface_noise_006f41d8` preserves all 256 original float bit patterns as read-only words.
+Its bytewise FNV-1a hash is `0x2E52DBA2`.
+The assembly reads these words as the original floats.
+
+The mutable scale at `0x0074C36C` starts with bit pattern `0x3F800000`, which represents one.
+The surface resolution at `0x00BBA5A0` starts at zero in virtual-only data.
+These fields have single shared source owners.
+The earlier 144-record coefficient table does not cover the scale address.
+The larger scale object, surface initialization, and later writers remain unrecovered.
+The source does not invent their metadata or a configuration loader.
+
+The immutable scalar values retain original bits `0x3F800000`, `0x3F000000`, `0x00000000`, `0x3FC00000`, and `0x40A00000`.
+They correspond to addresses `0x006E97D8`, `0x006EA44C`, `0x006EA454`, `0x006EA494`, and `0x006EA514` respectively.
+
+Static comparison matches every instruction offset, length, mnemonic, and normalized operand in the coordinate and boundary bodies.
+It also matches these properties in the original 518-byte and 85-byte surface case blocks.
+All x87 opcode and operand bytes match after data relocation normalization.
+The record is `.local/physics/track-coordinates/static-evidence.txt`.
+The dispatcher's default return target and case-entry addresses relocate because its blocks are separate machine entries.
+The selector bytes and the complete original case operations remain unchanged.
+
+Strict Win32 Clang compilation and the shared MSVC Win32 build pass.
+Both focused checks pass without original game DLL imports.
+The isolated coordinate fixture imports only `KERNEL32.dll`.
+It checks the complete noise-table hash and the actual default, case-five, and case-eight branches.
+These branches do not require or synthesize track geometry.
+
+The fixture also calls the real pit-lane table installer, reset, count-population, and refresh bodies.
+It checks an empty map and one counted entry with geometry refresh disabled.
+It checks the ten-value distance result and exact interval outputs ninety and one hundred three.
+It uses the actual five-entry table and all original callback bodies, not a replacement table.
+It restores the map, refresh flag, track length, and surface scale afterward.
+The original track loader, initialized geometry path, curved interpolation branch, and complete frame calculation did not run.
 No original executable or DLL ran.
