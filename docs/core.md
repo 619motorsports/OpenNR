@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 164 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 165 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -1607,3 +1607,29 @@ Its static evidence is `.local/graphics/main-selected/006c4fe0.asm` and the corr
 It reads unsigned bytes, stops at the first string terminator or requested bound, and returns the original negative, zero, or positive result.
 Its fixture covers all 65,536 byte pairs, a zero bound with null pointers, nonterminated bounded arrays, prefixes, and terminators.
 The image-cache caller uses this canonical core declaration instead of a replacement string helper.
+
+## Mode-two ownership lookup and initial metadata
+
+The ownership finder at `0x006D247E` adds one complete body. The dedicated core total is 165 bodies.
+The ten application bodies increase the combined core total to 175 bodies.
+All 87 original instruction bytes match except one checked relocation to the actual shared header.
+The local comparison script is `.local/core/old-small-heap/check-find.ps1`.
+The full decompiler evidence is `.local/main/exports/NR2003.exe/functions/006d247e.c`.
+
+The original header starts at `0x0075DB18` and occupies `0x2020` bytes before the cursor at `0x0075FB38`.
+The original initializer at `0x006D2222` also allocates `0x2020` bytes for each additional header.
+Its 1,024 page records start at offset `0x18` and occupy eight bytes each.
+The source retains the final eight zero bytes without an invented meaning.
+Both initial list links point to the actual header, and both page pointers point to its first record.
+The reservation and end pointers contain the original `0xFFFFFFFF` values.
+Only the first page record contains the original `0xF0` and `0xF1` values. All later records contain zero.
+The existing heap-threshold source still owns `0x0075FB3C`.
+The initial-data object matches all 8,228 header and cursor bytes except five checked relocated pointers.
+The data comparison script is `.local/core/old-small-heap/check-initial-data.ps1`.
+
+The finder walks the original circular header list and requires an address strictly inside a region.
+It retains the original sixteen-byte alignment and page-header exclusions.
+It returns the original page metadata address and writes the header and page-base outputs only after successful lookup.
+The fixture checks every initial field, all page records, and rejected addresses across both 32-bit halves.
+It also checks that failed lookup leaves both output pointers unchanged.
+No active mode-two region, allocator, or release path runs. Their genuine dependencies remain unresolved.
