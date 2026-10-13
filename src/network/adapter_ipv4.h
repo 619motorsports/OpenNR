@@ -1,10 +1,7 @@
 #pragma once
 
 #include "adapter_discovery.h"
-
-namespace nr2003::core {
-HANDLE __cdecl begin_thread_006c737b(void (__cdecl*)(void*), std::uint32_t, void*);
-}
+#include "crt_thread.h"
 
 namespace nr2003::network {
 

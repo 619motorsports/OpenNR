@@ -903,7 +903,67 @@ All four new source files pass their MSVC Win32 compilation checks.
 The parent agent reports that the integrated build and both focused assertion checks pass.
 Import inspection finds only Windows and development DLLs in those check executables.
 
-The CRT thread function at `0x006C737B` remains a real unresolved dependency.
+The next section records the recovery of the CRT thread function at `0x006C737B`.
 The original decimal formatter at `0x006C4F81` also remains unresolved.
 The source does not substitute host CRT threads, formatters, or socket callbacks.
+No original executable, original DLL, or live network operation ran for this batch.
+
+## Original CRT thread lifecycle
+
+This batch adds eleven complete bodies. The networking total is 120 bodies.
+These CRT bodies use the `nr2003::core` namespace in networking-owned files.
+
+| Address | Recovered body |
+| --- | --- |
+| `0x006C737B` | Allocate the original record and start a suspended native thread. |
+| `0x006C73F2` | Install thread data, call the original callback, and preserve the exception path. |
+| `0x006C7485` | Call the exit hook, close the handle, free thread data, and exit. |
+| `0x006CFA74` | Initialize CRT locks and the TLS index for the initial thread. |
+| `0x006CFAE6` | Set the default action table and random seed in the thread record. |
+| `0x006CFAF9` | Get or allocate the record without changing the caller's last-error value. |
+| `0x006CFB60` | Free the original owned fields and clear the TLS slot. |
+| `0x006D0513` | Store the native error and map it to the original CRT error number. |
+| `0x006D0586` | Return the address of the thread's CRT error number. |
+| `0x006D058F` | Return the address of the thread's native error number. |
+| `0x006C4E79` | Return immediately through the original default thread hook. |
+
+The instruction and decompiler evidence is `.local/network/crt-thread`.
+The data evidence is `thread-data-evidence.json` in that directory.
+LLVM instruction output also covers the exception filter and handler outside the selected entry body.
+
+The original allocation size is `0x74`, or 116 bytes.
+The source records each known field at its original offset and leaves unknown fields unnamed beyond their offsets.
+The initializer writes only the action pointer at `0x50` and the random seed at `0x14`.
+It does not clear the record or allocate a substitute TLS pool.
+The two original hook pointers both start at the genuine one-byte `RET` body at `0x006C4E79`.
+
+The thread start function uses native `CreateThread` with flag four and a `WINAPI` entry.
+It stores the original handle before `ResumeThread` and returns the saved handle without another record read.
+The worker can free the record before the creator returns.
+On a resume failure, the original path frees the record without closing the created handle.
+The source preserves that handle leak instead of adding cleanup.
+
+The entry installs TLS and calls the start hook before the protected callback region.
+The original scope record at `0x006FFAC0` contains `-1`, filter `0x006C7466`, and handler `0x006C747A`.
+The filter passes the exception code and native exception pointers to the original helper at `0x006D0598`.
+The handler passes the saved exception code to the existing immediate-exit body.
+The source uses native structured exception handling, not C++ exceptions or a replacement worker.
+
+The TLS startup path preserves the original allocation failures without rollback.
+The record getter preserves `GetLastError` across TLS calls and allocation.
+The free function retains the six owned-pointer frees in their original order.
+It frees a non-default action table, frees the record, and clears the TLS slot.
+It does not release the TLS index.
+
+The original error table contains 45 pairs at `0x0075D870`.
+The source preserves both entries for native error six and the original first-match order.
+The default action table contains ten 12-byte records at `0x0075D9D8`.
+The TLS index at `0x0075D74C` starts at `0xFFFFFFFF`.
+
+The isolated assertion check covers startup data, record offsets, and the initializer's two writes.
+It does not call TLS, create a thread, run a worker, or replace an original callback.
+All seven new source files pass MSVC Win32 compilation checks.
+The parent agent reports that the integrated build and both focused assertion checks pass.
+Import inspection finds only Windows and development DLLs in those check executables.
+The original zero-allocation body at `0x006D2A92` and exception helper at `0x006D0598` remain real unresolved dependencies.
 No original executable, original DLL, or live network operation ran for this batch.
