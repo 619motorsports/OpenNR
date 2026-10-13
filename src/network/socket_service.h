@@ -16,8 +16,9 @@ void __cdecl report_socket_text_005c3030(SocketObject*, const char*);
 void __cdecl find_socket_context_005c3060(SocketObject*, std::uint8_t**);
 void __cdecl append_socket_report_005c3130(std::uint8_t*, const char*);
 bool __cdecl next_socket_context_005c2d60(std::uint8_t**);
-extern std::uint8_t primary_socket_context_00f0d698[0x128D];
-extern std::uint8_t socket_contexts_00f0e925[43][0x128D];
+extern std::uint8_t socket_context_storage_00f0d698[44][0x128D];
+extern std::uint8_t (&primary_socket_context_00f0d698)[0x128D];
+extern std::uint8_t (&socket_contexts_00f0e925)[43][0x128D];
 
 #pragma pack(push, 1)
 struct SocketAddressEntry {

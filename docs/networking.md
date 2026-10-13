@@ -456,3 +456,90 @@ It has no runtime check because its true locale dependencies still prevent a com
 
 The local instruction evidence is `.local/network/text`.
 The locale selector and both counters start with zero values.
+
+## Network and context startup
+
+This batch adds 12 original function bodies and increases the network source count to 46.
+The source files are `socket_startup.cpp`, `socket_startup_primitives.cpp`, and `socket_startup.h`.
+The instruction evidence is `.local/network/startup`.
+
+| Address | Recovered behavior |
+| --- | --- |
+| `0x005C4A80` | Normalizes the configuration, loads RAS, starts WinSock, obtains addresses and a port, and resets shared counters. |
+| `0x005C4B40` | Bounds four packet configurations and applies the original port override. |
+| `0x005C4C20` | Loads `rasapi32` and obtains its two original function addresses. |
+| `0x005C4C80` | Clears the RAS function pointers and frees the loaded module. |
+| `0x005C4CB0` | Calls `WSACleanup` under the original flag conditions and releases RAS. |
+| `0x005C2560` | Bounds the channel limit, clears all 44 contexts, and registers the original communication table. |
+| `0x005C25D0` | Clears the communication registration and all 44 contexts. |
+| `0x005C3480` | Stores a context state at offset one and clears the counter at offset five. |
+| `0x005C2DB0` | Returns the next alternative context with a nonzero state field. |
+| `0x005C2E00` | Compares a context pointer with the primary context through unsigned address arithmetic. |
+| `0x005C2E10` | Returns the signed context index from its offset and record size. |
+| `0x005F7CD0` | Reads the actual shared task interrupt count at `0x007559C4`. |
+
+RAS means Remote Access Service.
+The RAS loader obtains `RasEnumConnectionsA` and `RasGetProjectionInfoA` through native Windows functions.
+It preserves the original success result even if the module or either function is absent.
+The module release preserves the original null-module branch without further pointer changes.
+
+The packet configuration starts at `0x0075316C` and contains four eight-byte entries.
+Each entry contains a signed count and an unsigned byte limit.
+The count has a minimum of one and no upper bound in this function.
+The byte limit has a minimum of `0x14` and a maximum of `0x304`.
+A byte limit of `0xFFFFFFFF` therefore becomes `0x304`, not the minimum.
+The source follows the unsigned instruction branches for this field.
+
+The initial entries are `{2, 0x304}`, `{2, 0x104}`, `{3, 0x74}`, and `{3, 0x74}`.
+The original channel limit starts at four and has bounds of one and 48.
+The port override at `0x00F542E8` starts at zero.
+For a nonzero override, the configuration function sets the port ready flag and stores the low 16 bits.
+For zero, it clears the ready flag and preserves the previous port value.
+
+The network startup requests WinSock version `0x0002`.
+It reads the low version byte and the original disable flag at `0x00753196`.
+This flag starts at one and disables the WinSock 2 path after a successful startup.
+For a failed address or port step, the function calls `WSACleanup` before it releases RAS.
+For successful steps, it clears all seven shared checksum counters and sets the network started flag.
+The interrupt getter reads the same task signal that the recovered core scheduler uses.
+The source does not create a separate interrupt counter.
+
+The contexts now occupy one contiguous array of 44 records, each with `0x128D` bytes.
+The existing primary and alternative pool names refer to the same array.
+The first alternative record starts exactly `0x128D` bytes after the primary record.
+This layout preserves the original pointer arithmetic for context indices and both iterators.
+The startup and shutdown functions clear only the state, counter, active flag, and socket object pointer.
+They preserve the remaining record bytes.
+
+The original communication table at `0x00753024` contains five function pointers.
+Its targets are `0x005C3220`, `0x005CD4B0`, `0x005CD620`, `0x005CD590`, and `0x005CD520`.
+This table remains an unresolved dependency until these callbacks have source and confirmed declarations.
+The source does not replace these callbacks with empty functions or zero pointers.
+The address enumeration function at `0x005C7390` also remains unresolved.
+Per-context ring buffer and message queue initialization still need source.
+
+| Instruction address | Evidence |
+| --- | --- |
+| `0x005C4AAF` | Calls `WSAStartup` with version `0x0002`. |
+| `0x005C4AD7` | Calls the original address enumeration function. |
+| `0x005C4AF0` | Calls the shared task interrupt getter. |
+| `0x005C4B0D` | Clears 14 words at the checksum counter block. |
+| `0x005C4B66` | Uses an unsigned branch for the first byte-limit minimum. |
+| `0x005C4B72` | Uses an unsigned branch for the first byte-limit maximum. |
+| `0x005C4C18` | Stores the low word of the port override. |
+| `0x005C258E` | Clears state and counter fields through the recovered setter. |
+| `0x005C259D` | Advances the context pointer by `0x128D`. |
+| `0x005C25A6` | Compares the pointer with the end of the 44-record block. |
+| `0x005C25BA` | Registers the original five-pointer communication table. |
+| `0x005C2DD4` | Reads the unaligned context state at offset one. |
+| `0x005C2E00` | Compares the input pointer with the primary context address. |
+| `0x005C2E19` | Subtracts the primary context address with 32-bit arithmetic. |
+| `0x005C2E23` | Applies the original signed division sequence for the context index. |
+
+The task interrupt getter evidence also appears in `.local/main/exports/NR2003.exe/functions/005f7cd0.c`.
+Its original body has six bytes and reads `0x007559C4`.
+The assertion check covers signed count limits, unsigned byte limits, port truncation, and flag changes.
+It also covers contiguous context storage, index arithmetic, unaligned state stores, and the final alternative context.
+The check restores the configuration and context state afterward.
+It does not start WinSock, load RAS, register callbacks, or call a live network operation.
+The startup functions receive compilation checks and static evidence only.
