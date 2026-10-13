@@ -1241,6 +1241,32 @@ Lazy allocation, fatal exit, and the original cleanup body remain unexecuted.
 The integrated MSVC Win32 build and both focused checks pass.
 The checks contain no original game DLL imports.
 
+## Original fatal-error wrappers
+
+This batch adds three complete bodies. The dedicated core total is 135 bodies.
+The ten application bodies increase the combined core total to 145 bodies.
+
+| Address | Source body |
+| --- | --- |
+| `0x006C6708` | Report a fatal runtime error and call the original exit pointer with code 255. |
+| `0x006D102A` | Write the error banner, call the optional banner callback, then write the final banner message. |
+| `0x006C7AD0` | Call the original exit finalizer with arguments one and zero. |
+
+The evidence is the corresponding files in `.local/main/exports/NR2003.exe/functions` and read-only LLVM disassembly.
+The complete original instruction spans contain 37, 57, and 17 bytes respectively.
+The recovered control flow preserves every condition, call order, argument, and return path.
+The code does not replace the finalizer with host `exit` or Windows process termination.
+
+The original pointer at `0x0075CC20` refers to `0x006C7AD0`.
+The application type at `0x0075CC24` starts at two.
+The error mode at `0x00F9F1F8` and banner callback at `0x00F9F4CC` occupy zero-initialized virtual data.
+These globals have one source owner in `crt_error.cpp`.
+The existing lock, exit-registration, and pure-virtual failure callers use the recovered fatal-error wrapper.
+
+The original error writer at `0x006D1063` and exit finalizer at `0x006C7AFF` remain explicit unresolved dependencies.
+The MSVC Win32 compilation check passes.
+The fatal-error and process-exit paths did not run. No replacement callback or exit fixture was added.
+
 ## Original locale lowercase paths
 
 This batch adds four complete bodies. The dedicated core total is 128 bodies.
