@@ -11,6 +11,7 @@ extern volatile LONG locale_writers_00faec8c;
 extern volatile LONG locale_readers_00faec90;
 std::int32_t __cdecl locale_lower_006c62c3(std::int32_t);
 const char* __cdecl find_character_006c6190(const char*, std::int32_t);
+std::int32_t __cdecl compare_n_006c4fe0(const char*, const char*, std::size_t);
 void check_crt_string_search();
 
 }

@@ -7,6 +7,24 @@
 namespace nr2003::core {
 
 void check_crt_string_search() {
+    assert(compare_n_006c4fe0(nullptr, nullptr, 0) == 0);
+    for (unsigned left = 0; left < 256; ++left) {
+        for (unsigned right = 0; right < 256; ++right) {
+            const char first[] = {static_cast<char>(left), 'x', 0};
+            const char second[] = {static_cast<char>(right), 'x', 0};
+            const auto expected = left < right ? -1 : left > right ? 1 : 0;
+            assert(compare_n_006c4fe0(first, second, 0) == 0);
+            assert(compare_n_006c4fe0(first, second, 1) == expected);
+            assert(compare_n_006c4fe0(first, second, 3) == expected);
+        }
+    }
+    const char first[] = {'a', 'b', 'c', 'd'};
+    const char second[] = {'a', 'b', 'c', 'e'};
+    assert(compare_n_006c4fe0(first, second, 3) == 0);
+    assert(compare_n_006c4fe0(first, second, 4) == -1);
+    assert(compare_n_006c4fe0(second, first, 4) == 1);
+    assert(compare_n_006c4fe0("ab", "aba", 64) == -1);
+    assert(compare_n_006c4fe0("aba", "ab", 64) == 1);
     alignas(4) std::array<char, 96> storage{};
     const char text[] = "ababcababacaba-KH0";
     const char* patterns[] = {"", "a", "ab", "abc", "bc", "aba", "ababac", "caba", "cabax", "x", "-KH0", "-kh0"};

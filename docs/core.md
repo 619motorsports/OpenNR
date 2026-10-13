@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 162 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 164 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -1578,3 +1578,32 @@ The compressed read callback now resolves directly to this actual core helper.
 The integrated MSVC Win32 build and both focused checks pass without original game DLL imports.
 Both small-block allocation bodies, both coalescing bodies, the mode-two ownership query, and the original heap selector remain unresolved.
 No original executable or DLL ran.
+
+## Small-block allocation and bounded comparison
+
+This batch adds two complete bodies. The dedicated core total is 164 bodies.
+The ten application bodies increase the combined core total to 174 bodies.
+
+The allocator at `0x006D1655` retains all 275 original instructions across 777 bytes.
+Its object matches every byte except nine checked relocations: two recovered calls and seven shared-state operands.
+The local comparison script is `.local/core/small-heap/check-allocate.ps1`.
+The source uses the existing region creator, group commitment, and actual small-heap metadata.
+It adds no host allocator or substitute free-list implementation.
+
+The allocator searches both halves of the header table from the original cursor.
+It then searches available groups, creates a region if necessary, and selects the original smallest available bin.
+It splits the selected block from its high end and updates both boundary tags, circular links, masks, and group counts.
+It preserves byte-counter wrap, unchecked request arithmetic, and deferred-group cancellation.
+
+The region fixture now calls the actual allocator for 2,041 requests across multiple regions.
+It covers every supported request size from zero through `0x3F8` and repeated maximum-sized requests.
+It checks cursor wrap, deferred-group cancellation, alignment, both allocation tags, payload retention, and exact total allocation counts.
+The fixture releases only its own Windows reservations and heap, then restores all shared metadata.
+Allocation failure and table relocation during allocation remain unexecuted.
+The original free provider, old heap provider, and heap startup remain unresolved.
+
+The bounded comparator at `0x006C4FE0` retains all 56 original bytes without relocation masks.
+Its static evidence is `.local/graphics/main-selected/006c4fe0.asm` and the corresponding decompiler file.
+It reads unsigned bytes, stops at the first string terminator or requested bound, and returns the original negative, zero, or positive result.
+Its fixture covers all 65,536 byte pairs, a zero bound with null pointers, nonterminated bounded arrays, prefixes, and terminators.
+The image-cache caller uses this canonical core declaration instead of a replacement string helper.

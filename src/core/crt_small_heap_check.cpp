@@ -59,6 +59,43 @@ void check_crt_small_regions() {
         assert(created == &crt_small_headers_00faeb60[i]);
     }
     assert(crt_small_count_00faeb5c == 17 && crt_small_capacity_00faeb48 == 32);
+    struct Allocation { std::uint8_t* bytes; std::uint32_t size; };
+    Allocation allocations[2041];
+    crt_small_cursor_00faeb50 = &crt_small_headers_00faeb60[16];
+    crt_small_deferred_00faeb58 = crt_small_headers_00faeb60;
+    crt_small_deferred_group_00faeb4c = 0;
+    for (unsigned i = 0; i < 2041; ++i) {
+        const auto size = i <= 0x3F8 ? i : 0x3F8U;
+        auto* bytes = static_cast<std::uint8_t*>(crt_small_heap_allocate_006d1655(size));
+        assert(bytes && (reinterpret_cast<std::uintptr_t>(bytes) & 15U) == 0);
+        const auto block_size = (size + 23U) & 0xFFFFFFF0U;
+        assert(*reinterpret_cast<const std::uint32_t*>(bytes - 4) == block_size + 1);
+        assert(*reinterpret_cast<const std::uint32_t*>(bytes + block_size - 8) == block_size + 1);
+        auto* owner = static_cast<CrtSmallHeader*>(crt_small_heap_find_006d1301(bytes));
+        assert(owner && owner->region->active_group >= 0);
+        if (i == 0) assert(!crt_small_deferred_00faeb58 && owner == crt_small_headers_00faeb60);
+        allocations[i] = {bytes, size};
+        for (unsigned j = 0; j < size; ++j) bytes[j] = static_cast<std::uint8_t>(i + j);
+    }
+    std::uint32_t allocation_count = 0;
+    unsigned used_regions = 0;
+    for (unsigned i = 0; i < 17; ++i) {
+        const auto* region = crt_small_headers_00faeb60[i].region;
+        unsigned region_count = 0;
+        for (const auto& group : region->groups) region_count += group.allocation_count;
+        allocation_count += region_count;
+        if (region_count) ++used_regions;
+    }
+    assert(allocation_count == 2041 && used_regions >= 2);
+    for (unsigned i = 0; i < 2041; ++i) {
+        const auto& allocation = allocations[i];
+        const auto block_size = (allocation.size + 23U) & 0xFFFFFFF0U;
+        assert(*reinterpret_cast<const std::uint32_t*>(allocation.bytes - 4) == block_size + 1);
+        assert(*reinterpret_cast<const std::uint32_t*>(allocation.bytes + block_size - 8) == block_size + 1);
+        for (unsigned j = 0; j < allocation.size; ++j) {
+            assert(allocation.bytes[j] == static_cast<std::uint8_t>(i + j));
+        }
+    }
     for (unsigned i = 0; i < 17; ++i) {
         auto* header = &crt_small_headers_00faeb60[i];
         assert(crt_small_heap_find_006d1301(header->reservation) == header);
