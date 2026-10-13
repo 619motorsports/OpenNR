@@ -24,6 +24,8 @@ The Windows version and image file imports also passed that check.
 No device access or original library code ran.
 The BMP byte, word, and seek imports passed the same link-only check.
 The private `_fileReadUint32` and `_fileReadInt32` names retain their original underscores.
+The ring-buffer exports and `PersistentObject::release` also passed the link-only symbol check.
+Static call sites supply their argument and calling conventions.
 Profile bindings call the imported methods directly on existing native-layout object addresses.
 They do not construct replacement profile objects.
 

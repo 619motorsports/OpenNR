@@ -2,6 +2,14 @@
 
 enum success : int;
 class PapyFile;
+class PersistentObject {
+public:
+    __declspec(dllimport) static bool __cdecl release(PersistentObject*);
+};
+extern "C" {
+__declspec(dllimport) int __cdecl ringbufUsed(void*);
+__declspec(dllimport) void __cdecl ringbufAdvanceTail(void*, int);
+}
 class PDevice {
     void* implementation;
 public:
