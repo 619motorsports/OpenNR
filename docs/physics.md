@@ -581,7 +581,7 @@ It does not replace these native directory calls with platform filesystem operat
 The native dependencies are `ProfileValue::Initialize` at `0x005CFCC6` and `ProfileValue::Uninitialize` at `0x005CFCC0`.
 Other native dependencies are `ProfileManager::Load` at `0x005CFD26`, `fileGetHomeDir` at `0x005CFD1A`, and `fileChDir` at `0x005CFD14`.
 The additional loader at `0x00529B90` uses the same coefficient table and two profile wrappers for each of five sections.
-Its full metadata, wrapper lifecycle, and initial section pointers still need source recovery.
+Its metadata, wrapper lifecycle, and initial section pointers now have source in the category dependency module.
 The tail target also uses genuine original CRT exit registration at `0x006C4F40`.
 No modern `atexit` replacement supplies this dependency.
 
@@ -596,7 +596,7 @@ This batch adds eleven original bodies and increases the physics source count fr
 The complete loader entry now has source in `coefficient_loader.cpp`.
 `float_profile.cpp` supplies ten original float-profile bodies.
 The new C++ constructor and snapshot helpers are source support, not additional recovered entry points.
-The category loader and pit-lane tail target remain genuine unresolved dependencies.
+The category loader and pit-lane tail target now have complete source bodies.
 The loader source calls both entries in their original order.
 
 `coefficient_table.cpp` contains all 144 original records in their original order.
@@ -684,8 +684,97 @@ The existing integrated physics checks pass with the new shared table and consum
 
 The loader and float-profile source pass the strict Win32 compile.
 No native profile method, scanner, formatter, category loader, or pit-lane target ran.
-The category loader at `0x00529B90` and pit-lane target at `0x004FFE10` remain genuine unresolved declarations.
+The category loader at `0x00529B90` and pit-lane target at `0x004FFE10` now use the actual metadata and native profile methods.
 The original scanner and formatter dependencies remain explicit.
-The original global wrapper shutdown and CRT registration chains remain outside this batch.
+The shutdown of the general and per-track wrapper arrays remains outside this batch.
 The installed `_CIpow` still has unproven equivalence with the original runtime.
 The full configuration chain still has no runtime equivalence check.
+
+## Category and pit-lane profile dependencies
+
+This batch adds three original bodies and increases the physics source count from 41 to 44.
+`category_coefficients.cpp` contains the complete category loader at `0x00529B90` through `0x00529C6F`.
+`pit_lane_profiles.cpp` contains initialization at `0x004FFE10` through `0x004FFF0E` and shutdown at `0x004FFF10` through `0x004FFF2B`.
+`profile_dependency_data.cpp` contains their exact metadata and shared storage.
+The source closes both direct gameplay dependencies of the coefficient loader.
+It does not replace the native profile methods or original CRT exit registration.
+
+| Original address | Storage | Initial data |
+| --- | --- | --- |
+| `0x0071E840` | Five category section pointers | `SAFETY`, `CUP`, `GNS`, `CTS`, `PTA` |
+| `0x0074BC14` | Two mutable coefficient indices | `23`, `24` |
+| `0x00BD79E0` | Five pairs of category floats | Zero-filled storage |
+| `0x00748D80` | Fifteen pit-lane parameter records, stride `0x18` | Original metadata and float values |
+| `0x00B6F480` | Two pit-lane records, stride `0x40` | Zero-filled storage |
+| `0x00B6F508` | Two section buffers, stride `0x20` | Zero-filled storage |
+| `0x00B6F560` | Thirty float-profile wrappers, stride `0x2E` | Raw zero-filled storage before construction |
+| `0x00B6F468` | Construction flag byte | Zero |
+| `0x00B6FAC8` | Registration flag byte | Zero |
+
+The category section strings reside at `0x0071E828`, `0x0071E830`, `0x0071E834`, `0x0071E838`, and `0x0071E83C`.
+Coefficient index 23 selects `nominal_max_accel`, and index 24 selects `braking_efficiency_coeff`.
+The loader reads these indices from the mutable source array.
+It copies each selected default through x87 into the next category output float.
+It registers two stack wrappers for each category with file identifier `0x48`.
+Then it calls the native loader for `papy_ai.ini`.
+
+For each category, cleanup uninitializes wrapper zero before wrapper one.
+Native destruction then runs for wrapper one before wrapper zero.
+The next category receives a new pair of stack wrappers.
+The source preserves these construction and cleanup orders.
+It does not copy the category values back into the general coefficient table.
+
+Each pit-lane record contains an index word at offset zero and fifteen floats at offsets four through `0x3C`.
+The initializer writes the floats and preserves the index word.
+It does not infer initial lane index values of zero and one.
+Both original index words start at zero.
+A later index writer at `0x004FFF30` remains outside this batch.
+
+| Pit-lane key | Original value address | Initial value |
+| --- | --- | --- |
+| `begin_stall_entry_offset` | `0x00748D90` | `18.0f` |
+| `begin_stall_approach_offset` | `0x00748DA8` | `30.0f` |
+| `begin_pacestall_entry_offset` | `0x00748DC0` | `18.0f` |
+| `begin_pacestall_approach_offset` | `0x00748DD8` | `30.0f` |
+| `stall_exit_goal_dlong_offset` | `0x00748DF0` | `12.0f` |
+| `stall_exit_goal_dlat_offset` | `0x00748E08` | `-3.5f` |
+| `pacestall_exit_goal_dlong_offset` | `0x00748E20` | `12.0f` |
+| `pacestall_exit_goal_dlat_offset` | `0x00748E38` | `-3.5f` |
+| `pit_lane_start_dlong` | `0x00748E50` | `0.0f` |
+| `pit_lane_end_dlong` | `0x00748E68` | `0.0f` |
+| `pit_at_end_of_track` | `0x00748E80` | `1.0f` |
+| `merge_from_pit_line_dlong` | `0x00748E98` | `0.0f` |
+| `merge_to_pit_line_dlong` | `0x00748EB0` | `0.0f` |
+| `merge_to_pit_line_length` | `0x00748EC8` | `100.0f` |
+| `slow_pit_line_dlat_offset` | `0x00748EE0` | `3.5f` |
+
+All fifteen metadata records retain file identifier `0x45`, section `ai_track`, null descriptions, and zero final words.
+The source preserves their thirty distinct section and key string objects.
+The pit-lane initializer uses the original `pit_lane_%d` string at `0x00748EE8` to create two section names.
+It copies each default as integer bits before the native initialization and x87 wrapper snapshots.
+It preserves the one-time registration flag.
+Every call still loads `track.ini`, even after registration is complete.
+
+Before the first construction, the wrapper array is raw zero-filled storage.
+The construction guard retains other flag bits and sets bit zero before it constructs the thirty wrappers.
+Placement construction calls the existing recovered float-profile constructor.
+Then the initializer calls the actual `register_exit_006c4f40` entry with the recovered shutdown function.
+It does not call modern `atexit`.
+The shutdown function calls the native base destructor for all thirty wrappers in reverse order without additional resets.
+
+The category evidence is `.local/main/exports/NR2003.exe/functions/00529b90.c` and its complete LLVM address span.
+The pit-lane decompiler evidence is in the tail of `.local/main/exports/NR2003.exe/functions/0050ee70.c`.
+LLVM disassembly establishes the separate 255-byte initializer and 28-byte shutdown bodies.
+The metadata comes from the original bytes at `0x00748D80` through `0x00748EE7` and their referenced strings.
+The original data section proves the zero-filled storage states.
+
+The isolated dependency-data check covers all five category labels, both indices, every pit-lane metadata field, and the zero-filled arrays and flags.
+Its metadata hash is `0x08CE8C2A`.
+The check executable imports only `KERNEL32.dll` and runs only rebuilt source.
+All three new source bodies pass the strict Win32 compile.
+The category loader, pit-lane initializer, shutdown callback, and native profile methods did not run.
+No fixture callback or substitute loader supplies a runtime check.
+
+The original CRT exit-registration body has recovered core source.
+Its genuine heap and lock dependencies still require their original behavior.
+The native profile, scanner, formatter, and complete configuration runtime remain unverified.
