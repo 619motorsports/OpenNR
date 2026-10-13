@@ -906,7 +906,9 @@ The callback and decoder files add four original bodies. The menu count is now 1
 The read callback divides the remaining byte count by the requested item size.
 It limits the result to the requested item count and copies that number of complete items.
 It retains the original reference operations, signed division, copy instructions, and unchecked item-size division.
-The shared signed-division method at `0x006C6B50` remains an explicit core dependency.
+The shared signed-division method at `0x006C6B50` now has its complete core source body.
+Its 170 original instruction bytes match without relocation masks.
+The callback uses its original sixteen-byte callee-cleanup convention.
 
 The seek callback accepts origins zero, one, and two.
 Origin zero uses the requested offset. Origin one adds the offset to the current input position.

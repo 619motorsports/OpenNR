@@ -1,10 +1,7 @@
 #pragma once
 
 #include "wave_factory.h"
-
-namespace nr2003::core {
-std::int64_t __stdcall divide_signed64_006c6b50(std::int64_t, std::int64_t);
-}
+#include "core/crt_integer_math.h"
 
 namespace nr2003::menus {
 
