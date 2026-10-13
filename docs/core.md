@@ -1386,3 +1386,97 @@ It also checks the original null-handle failure and restores shared state afterw
 The exception-filter restoration and stream cleanup paths remain unexecuted.
 The original flush function at `0x006D2FA6` and close function at `0x006D2E6C` remain explicit unresolved dependencies.
 No host stream implementation replaces them.
+
+## Original stream flush and close chain
+
+This batch adds seven complete bodies.
+The dedicated core total is 150 bodies before parallel additions.
+The ten application bodies increase this core total to 160 bodies.
+The earlier unresolved flush-all and close-all declarations now have their actual source bodies.
+
+| Address range | Source body | Behavior |
+| --- | --- | --- |
+| `0x006D2FA6` through `0x006D2FAE` | `crt_flush_all_006d2fa6` | Calls the original flush engine with mode one. |
+| `0x006D2FAF` through `0x006D3052` | `crt_flush_streams_006d2faf` | Visits the actual table under the original global and stream locks. |
+| `0x006D2E6C` through `0x006D2EEC` | `crt_close_all_006d2e6c` | Closes streams from index three and frees extended stream objects. |
+| `0x006C7CBB` through `0x006C7CDD` | `crt_lock_stream_index_006c7cbb` | Selects the original shared lock or the object's critical section. |
+| `0x006C7D0D` through `0x006C7D2F` | `crt_unlock_stream_index_006c7d0d` | Releases the corresponding original lock. |
+| `0x006D2F1C` through `0x006D2F49` | `crt_flush_stream_006d2f1c` | Flushes the buffer and conditionally commits its descriptor. |
+| `0x006D2F4A` through `0x006D2FA5` | `crt_flush_buffer_006d2f4a` | Calls the actual descriptor writer and preserves all flag and buffer updates. |
+
+The implementation files use the `crt_stream_` prefix in `src/core`.
+The shared header is `crt_stream_state.h`.
+Complete selected disassembly and decompiler output are in `.local/core/stream-cleanup`.
+The spans contain 9, 164, 129, 35, 35, 46, and 92 bytes respectively.
+All seven functions use their original C calling convention.
+The two per-stream flush functions preserve their complete original assembly bodies.
+
+The table pointer at `0x00FAEC94` and signed count at `0x00FAFCA0` have one shared source owner.
+Both fields start at zero in the original image's virtual-only data tail.
+The data section starts at relative address `0x0031B000`.
+Its file size is `0x00046000`, and its virtual size is `0x00895000`.
+The two field offsets within that section are `0x00893C94` and `0x00894CA0`.
+These offsets lie outside the file-backed bytes.
+
+The source defines the actual null table pointer and zero count.
+It does not allocate a table, invent stream entries, or initialize a replacement stream collection.
+The original table allocator and initialization path remain unrecovered.
+The callers still require that original initialization before they use real streams.
+The pointer and count retain volatile reads to preserve table and bound reloads across external calls.
+
+The recovered stream extent is `0x20` bytes before an extended object's critical section.
+The source records the current pointer, remaining count, buffer pointer, flags, and descriptor at their proven offsets.
+The flags occupy offset `0x0C`, and the descriptor occupies offset `0x10`.
+The source preserves the remaining twelve bytes without inferred field names.
+This layout is not a host `FILE` object.
+Compile-time assertions protect its size and proven field offsets.
+
+The flush engine holds the original global lock with index two.
+It skips null entries and entries whose first flag byte has no `0x83` bits.
+After it locks a stream, it reloads the table entry and reads the complete flag word.
+Mode one counts every flush whose return value differs from minus one.
+Mode zero flushes only entries with flag bit two and returns minus one if any such flush fails.
+Other modes retain the lock traversal but do not flush streams.
+The engine reloads each entry again before it releases the stream lock.
+
+For a signed stream index less than twenty, the lock helpers use the canonical original lock functions with index plus twenty-eight.
+For other indices, they use the object's actual critical section at offset `0x20`.
+The native imports identify `EnterCriticalSection` at `0x006E9254` and `LeaveCriticalSection` at `0x006E9250`.
+The source adds no null checks or alternate lock objects.
+
+The close-all function starts at index three and uses the same global lock.
+It calls the actual stream-close dependency for each active entry and counts nonfailure returns.
+For every nonnull entry at index twenty or greater, it deletes the critical section and calls the original allocator's free function.
+It does this even when the entry is inactive or its close call fails.
+It reloads the original table entry before each operation and clears that entry after the free call.
+It does not clear the table pointer, change the count, or free the table itself.
+The native import identifies `DeleteCriticalSection` at `0x006E92F0`.
+
+The buffer flush keeps the original pointer subtraction and signed positive-length test.
+It writes only when the original mode and buffer flags permit the write.
+A short write sets flag bit `0x20` and returns minus one.
+After a successful write, the original update mode can clear the output flag.
+Every branch resets the remaining count and restores the current pointer to the buffer pointer.
+The single-stream wrapper returns minus one for a buffer failure.
+Otherwise, flag bit `0x4000` requests the actual descriptor commit call.
+The wrapper converts any nonzero commit result to minus one through the original `NEG` and `SBB` instructions.
+
+The descriptor writer at `0x006D3DAC`, descriptor commit at `0x006D7641`, and stream close at `0x006C8C99` remain genuine unresolved declarations.
+The canonical allocator free function at `0x006C6751` also remains unresolved.
+No host `fflush`, `fclose`, descriptor writer, or allocator replaces these dependencies.
+The earlier termination callback connects directly to the recovered flush-all and close-all source bodies.
+The complete cleanup path cannot link and run until its real dependencies are available.
+
+Strict Win32 Clang compilation and the integrated MSVC Win32 build pass.
+Both focused checks pass without original game DLL imports.
+The isolated data check asserts the actual initial null table pointer and zero count.
+Its executable imports only `KERNEL32.dll`.
+It does not supply fake stream storage or call a cleanup path.
+
+Static comparison matches every instruction offset, length, mnemonic, and normalized operand in both literal flush bodies.
+Normalization changes only direct call targets and internal branch base addresses.
+The comparison covers the original 46-byte and 92-byte instruction spans.
+An unoptimized compiler can append unreachable return-result storage after the literal return.
+This storage lies outside the original instruction span and has no reachable branch target.
+The data and comparison notes are in `.local/core/stream-cleanup/data-evidence.txt`.
+No original executable, DLL, stream cleanup callback, flush path, or close path ran.
