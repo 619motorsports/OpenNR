@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 23 complete functions from `rend_ogl.dll` and 18 complete functions from `NR2003.exe`.
+The graphics source contains 23 complete functions from `rend_ogl.dll` and 37 complete functions from `NR2003.exe`.
 The names in the new source describe the observed behavior. The original class name remains unknown.
 These functions do not provide a complete renderer.
 
@@ -273,9 +273,8 @@ It accepts compression values zero, one, and two.
 It retains the original palette sizes and the row direction from the signed bitmap height.
 Its file position is relative to the position before the bitmap header.
 It allocates format six, calls the selected original decoder, and releases the surface on failure.
-The header readers, palette reader, and six pixel decoders remain unresolved original dependencies.
-Their addresses are `0x005D5AF0`, `0x005D5B60`, `0x005D5E40`, `0x005D5E90`, `0x005D6220`, and `0x005D65B0`.
-The remaining decoder addresses are `0x005D68A0`, `0x005D6B70`, and `0x005D7100`.
+The header readers, palette reader, and six pixel decoders now have complete recovered source.
+Their color copy and eight pixel-writing dependencies also have complete recovered source.
 The source does not supply substitute decoder bodies.
 
 The selected instructions and decompiler output remain in `.local/graphics/main-selected`.
@@ -284,6 +283,78 @@ The original tables came from direct image bytes at their corresponding file off
 All three new source files compile as Win32 objects with warnings treated as errors.
 Static inspection confirms the exact decorated `rts.dll` import names.
 Runtime file input, renderer calls, and allocation failure paths remain unchecked.
+
+## Main BMP dependencies
+
+The BMP dependency source contains 19 complete bodies from the main executable.
+It retains their integer instructions, native file calls, register use, stack arguments, and cleanup rules.
+`main_bitmap.h` contains the existing header layouts and the original caller declarations.
+
+| Source body | Binary address | Size |
+| --- | --- | --- |
+| `read_bitmap_header_005d5af0` | `0x005D5AF0` | 109 bytes |
+| `read_bitmap_info_005d5b60` | `0x005D5B60` | 562 bytes |
+| `read_bitmap_color_005d5da0` | `0x005D5DA0` | 154 bytes |
+| `read_bitmap_palette_005d5e40` | `0x005D5E40` | 66 bytes |
+| `decode_bitmap_1_005d5e90` | `0x005D5E90` | 884 bytes |
+| `decode_bitmap_4_005d6220` | `0x005D6220` | 855 bytes |
+| `decode_bitmap_8_005d65b0` | `0x005D65B0` | 719 bytes |
+| `decode_bitmap_24_005d68a0` | `0x005D68A0` | 689 bytes |
+| `decode_bitmap_rle4_005d6b70` | `0x005D6B70` | 1330 bytes |
+| `decode_bitmap_rle8_005d7100` | `0x005D7100` | 931 bytes |
+| `copy_bitmap_color_00446e70` | `0x00446E70` | 31 bytes |
+| `write_bitmap_bgra_005d54c0` | `0x005D54C0` | 43 bytes |
+| `write_bitmap_rgb565_005d54f0` | `0x005D54F0` | 71 bytes |
+| `write_bitmap_argb1555_005d5540` | `0x005D5540` | 85 bytes |
+| `write_bitmap_argb4444_005d55a0` | `0x005D55A0` | 82 bytes |
+| `write_bitmap_alpha_005d5600` | `0x005D5600` | 27 bytes |
+| `write_bitmap_intensity_005d74e0` | `0x005D74E0` | 27 bytes |
+| `write_bitmap_color_005d7500` | `0x005D7500` | 501 bytes |
+| `write_bitmap_rgb_005d7720` | `0x005D7720` | 41 bytes |
+
+The file header reader reads five fields in the original order.
+The information reader clears its 40 output bytes before the first native read.
+It reads signed 16-bit dimensions for a header size less than 13. Other header sizes use signed 32-bit dimensions.
+It retains each early success return after the declared header size reaches the current field boundary.
+If the header contains additional bytes, it advances the native file position by their count.
+The source does not replace this behavior with a standard BMP library.
+
+The palette color reader sets alpha to 255 before the first channel read.
+An entry size of zero performs no channel read. Sizes one, two, and three stop after that many channels.
+Larger entry sizes read three channels and advance over the remaining bytes.
+The palette reader advances its output pointer by four bytes per entry and stops on the first failed read.
+
+The four uncompressed decoders retain their original bit and nibble order, row direction, and padding calculations.
+The two run-length decoders retain repeated colors, literal colors, row termination, image termination, and coordinate changes.
+They use the original native byte reader. They do not call a replacement bitmap algorithm.
+The source preserves writes to every original output format from three through nine.
+The pixel helpers retain the original two-byte, three-byte, four-byte, intensity, and alpha stores.
+The color copy retains its read order, including the alpha read before the final two writes.
+
+The original eleven jump tables each contain seven targets for output formats three through nine.
+Their addresses are `0x005D6204`, `0x005D6578`, `0x005D6594`, `0x005D6880`, and `0x005D6B54`.
+The other table addresses are `0x005D70A4`, `0x005D70C0`, `0x005D70DC`, `0x005D74A4`, `0x005D74C0`, and `0x005D76F8`.
+Each table target came from the original image bytes and matches an instruction in the selected function body.
+The source uses local labels for those targets because the compiled instruction addresses change.
+It preserves flags and registers during target selection. The original range branches still precede each selection.
+The source retains all seven real entries in their original order.
+
+The native file reads remain `rts.dll` imports with the original C++ symbols.
+The source retains the original lack of pixel bounds checks for malformed run lengths and coordinate changes.
+It also retains the allocation failure behavior described in the main image section.
+These paths need runtime checks before the rebuilt application can safely accept arbitrary image files.
+The native renderer object and its initialization remain incomplete.
+
+`main-bmp-codecs.log` records the read-only export of all 19 bodies.
+Their instructions, references, and decompiler output remain in `.local/graphics/main-selected`.
+The four new source files compile in the MSVC Win32 archive.
+The focused pixel check compares all 256 values of each channel across all seven supported output formats.
+It compares direct stores and dispatched stores against the existing recovered renderer pixel writer.
+It covers row strides, unaligned memory, adjacent bytes, unsupported formats, and overlapping color-copy buffers.
+The check uses actual recovered source bodies and no substitute dependencies.
+The MSVC Win32 build and both focused check executables passed on October 13, 2026.
+Static inspection confirms that neither check executable imports an original game DLL.
+File decoding and run-length input remain unchecked at runtime. No original executable or DLL ran.
 
 ## Local evidence
 
