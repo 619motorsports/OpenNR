@@ -991,7 +991,8 @@ No modern conversion or coordinate model replaces these operations.
 The next batch supplies the coordinate routine at `0x005150FA` and its helpers at `0x005195D0` and `0x00513EAA`.
 The source supplies none of these dependencies with a stub.
 These source bodies resolve the actual virtual refresh chain at link time.
-The original track initialization remains unrecovered.
+The later initialization batch supplies the original array initializer and full record-builder body.
+Its deeper field and link builders remain unrecovered.
 
 Static comparison matches every original and rebuilt instruction offset, length, mnemonic, and normalized operand in both main bodies.
 The refresh body remains 605 bytes, and the frame helper remains 140 bytes.
@@ -1090,7 +1091,7 @@ The mutable scale at `0x0074C36C` starts with bit pattern `0x3F800000`, which re
 The surface resolution at `0x00BBA5A0` starts at zero in virtual-only data.
 These fields have single shared source owners.
 The earlier 144-record coefficient table does not cover the scale address.
-The larger scale object, surface initialization, and later writers remain unrecovered.
+The larger scale object, surface-sample generation, and later scale writers remain unrecovered.
 The source does not invent their metadata or a configuration loader.
 
 The immutable scalar values retain original bits `0x3F800000`, `0x3F000000`, `0x00000000`, `0x3FC00000`, and `0x40A00000`.
@@ -1115,4 +1116,121 @@ It checks the ten-value distance result and exact interval outputs ninety and on
 It uses the actual five-entry table and all original callback bodies, not a replacement table.
 It restores the map, refresh flag, track length, and surface scale afterward.
 The original track loader, initialized geometry path, curved interpolation branch, and complete frame calculation did not run.
+No original executable or DLL ran.
+
+## Original track-array initialization and lifecycle
+
+This batch adds seven complete bodies.
+The physics area now contains 77 recovered bodies.
+The evidence folder is `.local/physics/track-initialization`.
+
+| Original address range | Source body | Original span |
+| --- | --- | --- |
+| `0x00510B70` through `0x00510EFB` | `initialize_track_segments_00510b70` | 908 bytes |
+| `0x00510F00` through `0x005113B9` | `initialize_track_segment_00510f00` | 1,210 bytes |
+| `0x005108F0` through `0x00510A73` | `allocate_track_surface_samples_005108f0` | 388 bytes |
+| `0x00510A80` through `0x00510AF7` | `free_track_surface_samples_00510a80` | 120 bytes |
+| `0x00510B00` through `0x00510B66` | `free_track_segments_00510b00` | 103 bytes |
+| `0x0056772E` through `0x0056775C` | `save_track_fpu_0056772e` | 47 bytes |
+| `0x0056775D` through `0x00567766` | `restore_track_fpu_0056775d` | 10 bytes |
+
+Each entry has complete selected disassembly and decompiler output in the evidence folder.
+`track_initialization.h` declares the original bodies, shared fields, and genuine forward dependencies.
+The implementation files retain every original instruction in these spans.
+All seven functions retain their original C calling convention.
+
+The actual caller at `0x0050F786` enters the track-array initializer.
+The initializer reads the source record-pointer array at input offset `0x0C` and signed source count at offset `0x10`.
+It passes the original count-times-`0x1550` allocation size and shared pointer address to the native allocator.
+After successful allocation, it stores the count at `0x00BAD920` and clears the shared track length at `0x00BAD918`.
+The shared segment pointer remains the same field at `0x00BCF734` that the coordinate routine reads.
+The source does not allocate an alternate track collection or replace the input record format.
+
+The initializer saves the complete x87 environment and applies rounding mode one with precision mode three.
+It then calls the actual record builder for every original source record.
+Each builder return updates the shared track length through the original float store.
+The initializer preserves both boundary-point calculations, all extent comparisons, and the derived scalar and integer writes.
+It also preserves the actual legacy integer-conversion call at `0x006C5018`.
+After it calls the original link builder for every segment, it restores the saved x87 environment and returns one.
+
+The allocation-failure branch returns zero before the environment save and record loop.
+It adds no host allocation, cleanup callback, validation, or new fallback.
+The original size arithmetic and signed count tests remain unchanged.
+The source preserves the original `PUSH OFFSET` instruction for the shared output-pointer address.
+
+The record builder reads the original packed source fields and writes the actual destination record with stride `0x1550`.
+It keeps all 376 original instructions and its original local stack layout.
+It preserves the straight and curved geometry calculations, x87 intermediate precision, and all float stores.
+It writes the original empty surface-pointer and count fields at offsets `0x1540`, `0x1544`, `0x1548`, and `0x154C`.
+It does not clear the entire allocated record or invent the remaining fields.
+It then calls the real field builders in their original order and retains their original loops.
+
+The record builder returns its accumulated endpoint through `ST0`.
+Its naked C++ declaration uses the Win32 `double` return convention to expose that hardware register.
+The assembly does not convert the result to a stored C++ double.
+The original initializer consumes it through the original float store.
+The source therefore preserves the extended intermediate value until that store.
+
+The actual surface allocator is called at `0x0050F79A`.
+It writes the shared surface resolution at `0x00BBA5A0` from the original float spacing constant at `0x006F45D8`.
+It retains each original `FISTP` conversion for global and per-record sample counts.
+For each segment, it allocates the original twenty-byte surface records and their eight-byte samples.
+It retains the original minimum surface-count branch and optional thirty-two-byte adjustment allocation.
+It clears the allocated storage with the original `REP STOSD` and `REP STOSB` instructions.
+It then clears the actual surface counts until their later population step.
+
+On allocation failure, this function calls the actual surface teardown and returns zero.
+That teardown frees each nonnull surface allocation and clears its pointer and count fields.
+The segment teardown walks the original eight-byte linked nodes at record offset `0x1C` before it frees the array.
+It clears the shared array pointer afterward but does not change the segment count or track length.
+The original caller at `0x0050F7C0` calls surface teardown before segment teardown at `0x0050F7C5`.
+
+Allocation and free calls reuse the existing exact native bindings for `0x005CFCE4` and `0x005CFCCC`.
+These bindings call the original imported `_memAlloc` and `_memFree` functions.
+The source does not substitute host `malloc`, host `free`, a container, or synthesized storage.
+The allocation and teardown paths remain unexecuted because they require the original native runtime.
+
+`track_initialization_data.cpp` supplies the proven new scalar and integer fields.
+Their addresses are `0x00BCF6F8`, `0x00BAD934`, `0x00BA7218`, `0x00BAD910`, and `0x00BCF6F0` for floats.
+The integer addresses are `0x00B9CBB4`, `0x00B9CF58`, `0x00BB3F54`, and `0x00BA724C`.
+All these fields start at zero in virtual-only image data.
+Their source names retain their addresses instead of inferred larger-object names.
+The existing segment, length, and surface-resolution fields retain their single canonical owners.
+
+The thirteen additional immutable constants retain their exact original four-byte or eight-byte patterns.
+The source stores these patterns as one-word or two-word arrays that the assembly reads with its original operand sizes.
+This method preserves the original float spacing and double angle constants without decimal-rounding changes.
+It also preserves the double constant at `0x006F4640`, whose value matches the original converted float spacing.
+
+The deeper field builders remain genuine unresolved dependencies at `0x005113BA`, `0x005114AA`, `0x005115EA`, `0x0051172A`, and `0x0051177A`.
+The remaining field builders are `0x005117BA`, `0x0051193A`, `0x00511ACA`, and `0x00511C9A`.
+The segment-link builder at `0x0051208A` also remains unresolved.
+The three original x87 math helpers at `0x006C6EA0`, `0x006C6DF0`, and `0x006C6D40` remain unresolved.
+Their assembly callers preserve the original `ST0` input and output transfers.
+No standard math function, fake builder, replacement parser, or partial geometry model supplies these dependencies.
+
+The FPU save helper uses the original `FNSAVE` instruction to write 108 bytes and reset the active x87 state.
+It masks both supplied mode words with three, constructs the original control word, and loads it through `FLDCW`.
+The control word masks the six x87 exceptions and retains the requested rounding and precision bits.
+The restore helper uses the original `FRSTOR` instruction to restore the saved environment and register stack.
+The source treats this environment as an opaque 108-byte record.
+
+The isolated FPU fixture calls both actual rebuilt bodies for all four rounding modes.
+It checks argument masking, the active control bits, signed integer results, and restoration of the saved control word and stack value.
+It restores the existing caller state rather than installing a new permanent FPU state.
+The fixture imports only `KERNEL32.dll` and does not link the importing initialization objects.
+No allocator or track-builder callback supplies this fixture with a replacement implementation.
+
+The primary MSVC Win32 build and both focused checks pass without original game DLL imports.
+Six bodies and the new data object also pass strict Win32 Clang compilation.
+Clang 22 crashes on a minimal `PUSH OFFSET` pointer example and on the initializer's same instruction.
+The source keeps that original instruction, which MSVC compiles successfully.
+It adds no register adapter to work around this secondary compiler defect.
+
+Static comparison matches every original instruction offset, length, mnemonic, and normalized operand across all seven full spans.
+The initializer comparison uses its MSVC object, and the other six comparisons use their Clang objects.
+All x87 opcode and operand bytes match after absolute data relocation normalization.
+The self-add instruction at `0x00511191` retains its exact `DC C0` encoding through two emitted bytes.
+The comparison record is `.local/physics/track-initialization/static-evidence.txt`.
+The track initializer, record builder, native allocator, teardown paths, initialized geometry, and original runtime remain unexecuted.
 No original executable or DLL ran.
