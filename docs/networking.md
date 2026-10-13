@@ -513,9 +513,9 @@ They preserve the remaining record bytes.
 
 The original communication table at `0x00753024` contains five function pointers.
 Its targets are `0x005C3220`, `0x005CD4B0`, `0x005CD620`, `0x005CD590`, and `0x005CD520`.
-This table remains an unresolved dependency until these callbacks have source and confirmed declarations.
-The source does not replace these callbacks with empty functions or zero pointers.
-The address enumeration function at `0x005C7390` also remains unresolved.
+The source now recovers these callbacks and the actual five-pointer table.
+It also recovers the complete address enumeration function at `0x005C7390`.
+Their direct protocol and adapter dependencies still need source.
 Per-context ring buffer and message queue initialization still need source.
 
 | Instruction address | Evidence |
@@ -559,3 +559,93 @@ The decompiler evidence is `.local/main/exports/NR2003.exe/functions/005c2cf0.c`
 Read-only LLVM disassembly confirms these instruction addresses.
 The physics input check covers the primary record, final record, and an interior pointer.
 It does not call a network operation.
+
+## Communication callbacks and address enumeration
+
+This batch adds 17 original bodies and increases the network source count from 47 to 64.
+The source now defines the actual communication table at `0x00753024`.
+The table retains all five original targets in their original order.
+It uses the same core task communication type and registration function as the existing scheduler.
+
+| Table offset | Target | Behavior |
+| --- | --- | --- |
+| `0x00` | `0x005C3220` | Returns the original wrapped count difference for the primary context. |
+| `0x04` | `0x005CD4B0` | Calls the first primary socket action, then the state handler. |
+| `0x08` | `0x005CD620` | Polls the second action and processes each alternative context with a nonzero state. |
+| `0x0C` | `0x005CD590` | Polls the first action and processes each alternative context with a nonzero state. |
+| `0x10` | `0x005CD520` | Calls the second primary socket action, then the state handler. |
+
+Both socket actions use the C calling convention and receive the actual socket object pointer.
+The first action occupies dispatch offset `0x48`, and the second action occupies offset `0x4C`.
+Each callback reads the context state after the socket action.
+The state handlers retain the original targets for states one through four.
+The poll functions and state handlers remain real unresolved dependencies.
+The source does not supply replacement protocol actions.
+
+The query callback returns zero for inactive context registration or a primary state other than two.
+The primary getter at `0x005C2D50` reads only the low byte of the state at context offset one.
+The complete state getter at `0x005C2D40` reads all four bytes.
+A state value of 256 therefore produces no primary context.
+The source preserves this distinction.
+
+The query uses context fields at offsets `0x19`, `0x1D`, and `0x22` and the actual shared task counters.
+The background count getter at `0x005F7CB0` reads `0x007559BC` from the existing core task data.
+It does not define a second counter.
+The four helpers at `0x005CEB90`, `0x005CEBB0`, `0x005CEBC0`, and `0x005CEBE0` preserve the 10-bit and 16-bit arithmetic.
+The difference helpers return signed results after the original wraparound.
+The 16-bit count helper returns a complete 32-bit value masked with `0xFFFF`.
+Its instructions correct the incomplete return type in the decompiler output.
+
+The source recovers the complete address enumeration function at `0x005C7390` through `0x005C7714`.
+It first calls the original IPv4 and IPX discovery functions under their original disable flags.
+Then it obtains RAS connection and projection data through the actual native function pointers.
+It retains the original 16-entry connection buffer and its `0x19C`-byte entry size.
+The IPv4 projection buffer contains `0x28` bytes, and the IPX projection buffer contains `0x20` bytes.
+The source clears every buffer byte, including structure padding, before each native call.
+
+The shared IPv4 array at `0x00F48490` contains six `0x119`-byte records.
+The shared IPX array at `0x00F48B98` contains two `0x12B`-byte records.
+The records retain the original addresses, RAS flags, address text, and connection names.
+An existing address receives an updated RAS flag and connection name.
+For a new address, the function uses the original parser and checks the original array capacity.
+The final counts set the original ready flags and determine the result.
+The IPv4 and IPX discovery functions at `0x005C7720` and `0x005C7B90` remain unresolved.
+
+The four parser bodies at `0x005C8050`, `0x005C8160`, `0x005C81B0`, and `0x005C8220` also have source.
+The IPv4 parser preserves empty earlier octets, decimal wraparound, and 16-bit port wraparound.
+It requires digits in the final octet but does not reject text after a parsed port.
+For a disabled network, it clears the address and preserves the caller port.
+The hexadecimal parser preserves partial output after an error and accepts a colon after the requested byte count.
+The IPX parser clears ten bytes before it reads the four-byte network and six-byte node.
+These contracts come from the original instructions and do not define a new address format.
+
+| Instruction address | Evidence |
+| --- | --- |
+| `0x005C3236` | Reads the complete primary context state before the query. |
+| `0x005C324D` | Masks the current interrupt count through the 16-bit helper. |
+| `0x005C3271` | Reads the actual shared background count. |
+| `0x005C3281` | Returns the signed 10-bit count difference. |
+| `0x005CD4C3` | Calls the first socket action at dispatch offset `0x48`. |
+| `0x005CD533` | Calls the second socket action at dispatch offset `0x4C`. |
+| `0x005CD5A3` | Selects the first alternative context with a nonzero state. |
+| `0x005CD64A` | Calls the second action for an alternative context. |
+| `0x005CEB9A` | Reads sign bit nine before the 10-bit result extension. |
+| `0x005CEBCA` | Reads sign bit 15 before the 16-bit result extension. |
+| `0x005CEBE4` | Masks the complete return value with `0xFFFF`. |
+| `0x005C7403` | Clears the `0x19C0`-byte RAS connection buffer. |
+| `0x005C7420` | Calls the original RAS connection function pointer. |
+| `0x005C7470` | Calls the projection function with the IPv4 selector `0x8021`. |
+| `0x005C7519` | Applies the six-entry IPv4 capacity check. |
+| `0x005C75AD` | Calls the projection function with the IPX selector `0x802B`. |
+| `0x005C7637` | Applies the two-entry IPX capacity check. |
+
+The selected instruction evidence is `.local/network/communication`.
+The seven helpers and four parsers also have complete decompiler output in `.local/main/exports/NR2003.exe/functions`.
+Read-only LLVM disassembly confirms the count helper signatures and bit operations.
+The assertion check covers count boundaries, all 1024 signed 10-bit results, query guards, and shared task state.
+It also covers address parser errors, partial hexadecimal output, empty octets, and the original wraparound cases.
+The checks use real recovered functions and temporary synthetic values in the actual shared state.
+They restore all changed globals afterward.
+They do not execute socket actions, state handlers, RAS functions, or adapter discovery.
+All new source bodies receive a Win32 compilation check.
+The integrated pure checks still need their final run.

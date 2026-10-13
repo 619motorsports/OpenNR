@@ -10,10 +10,14 @@ namespace network {
 struct SocketObject;
 using SocketStateGetter = std::int32_t (__cdecl*)(SocketObject*);
 using SocketReceiver = bool (__cdecl*)(std::uint8_t*, std::uint32_t*, SocketObject*, int);
+using SocketTick = void (__cdecl*)(SocketObject*);
 
 struct SocketDispatch {
     void* unknown[3];
     SocketStateGetter state;
+    void* unknown_0010[14];
+    SocketTick first_tick;
+    SocketTick second_tick;
 };
 
 #pragma pack(push, 1)
@@ -45,6 +49,8 @@ struct SocketObject {
 
 static_assert(offsetof(SocketObject, data) == 8, "Socket data pointer offset");
 static_assert(offsetof(SocketDispatch, state) == 0xC, "State dispatch offset");
+static_assert(offsetof(SocketDispatch, first_tick) == 0x48, "First communication tick offset");
+static_assert(offsetof(SocketDispatch, second_tick) == 0x4C, "Second communication tick offset");
 static_assert(offsetof(SocketData, phase) == 4, "Socket phase offset");
 static_assert(offsetof(SocketData, socket) == 8, "Socket handle offset");
 static_assert(offsetof(SocketData, icmp_socket) == 0xC, "ICMP socket offset");
