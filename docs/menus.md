@@ -753,3 +753,25 @@ The scale fixture covers the range limits, square root, signed zero, infinities,
 Static object comparison covers all 329 instruction bytes in these five bodies.
 It checks six original call targets and eleven original constant, pool, and table addresses.
 The constructor paths did not run. No original executable or game DLL ran.
+
+## Shared voice pool
+
+The pool files add three original bodies. The menu count is now 121.
+The initializer at `0x004ED270` creates the original free list in the static pool storage.
+The binder at `0x004ED2F0` assigns the shared pool pointer.
+The free method at `0x004F21B0` appends a voice after the current end entry.
+
+The descriptor starts at `0x00A57438`. The entry storage starts at `0x00A5744C`.
+The storage occupies `0x11400` bytes with a stride of `0x2E` bytes.
+It contains 1536 links. The last link acts as the end entry, so initialization permits 1535 allocations.
+Each free operation turns the former end entry into the next available entry.
+The freed voice becomes the new end entry. This operation does not clear the freed voice.
+The recovered allocator returns null when the first address equals the end address.
+
+The source preserves the descriptor fields and the full static storage extent.
+The original executable initializes this storage with zeros before its startup functions run.
+The fixture runs the actual initializer, binder, allocator, and free method.
+It checks every initial link, complete exhaustion, and the end-entry transition after one free operation.
+The MSVC Win32 compile and focused fixture passed.
+Static object comparison matches all 105 instruction bytes and twelve original data targets, including their address offsets.
+The startup registration wrappers and audio-device paths remain incomplete.
