@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 36 original functions.
+The current build contains source bodies for 92 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,16 +11,19 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 4 | Pixel read, write, and seven-format dispatch | [Graphics](graphics.md) |
-| Physics | 8 | Drag, tire wear, suspension condition, and damage update | [Physics](physics.md) |
-| Menus | 4 | Menu flag and series selection | [Menus](menus.md) |
-| Core logic | 16 | Shared series state, class registry, access, selection, and profile change | [Core logic](core.md) |
-| Networking | 4 | CRC, packet writer, packet reader, and timer | [Networking](networking.md) |
+| Graphics | 6 | Pixel dispatch, surface allocation, and release | [Graphics](graphics.md) |
+| Physics | 11 | Drag, conditions, model records, and the complete damage-update call chain | [Physics](physics.md) |
+| Menus | 27 | Selection, resource loading, and original tree algorithms | [Menus](menus.md) |
+| Core logic | 38 | Series and car loading, cleanup, category methods, and Windows entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 10 | CRC, socket send and receive, state access, and timer | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 The checks cover synthetic inputs and independent recovered behavior.
+The model fixture calls the actual damage-update chain, without a substitute model-total function.
+The tree fixture uses recovered rotations, removal, and balancing code without an allocator mock.
+The argument fixture checks the original Windows entry loop without starting a window or process.
 The unresolved caller chains have compile and instruction evidence, with no replacement runtime checks.
 The installed power runtime has the original calling convention, but its rounding equivalence remains unproven.
 They do not prove complete game compatibility.
@@ -54,17 +57,20 @@ Their reports remain in `.local/support/exports`.
 These exports require manual type and dependency recovery before they can compile.
 The selected-function script recovered missing boundaries at `0x005AEF50`, `0x005AF160`, and `0x00488D00`.
 Their new evidence remains in `.local/selected`.
-The initial export counts exclude these three additions.
+The Windows procedure at `0x005F54D0` and socket sender at `0x005C5770` also received boundary recovery.
+The initial export counts exclude these additions.
 No original game executable ran.
 
 ## Next recovery work
 
-Recover the series loader, car cleanup, category state, and profile car resource methods.
-Recover the menu resource manager and its image loading and release methods.
-Recover model damage totals at `0x004101C0` and their model table state.
+Recover the remaining profile, filesystem, allocator, and parser dependencies of the series and car loader.
+Recover original category and profile tables, without replacement entries.
+Recover resource constructors, node allocators, and runtime bindings for the menu resource manager.
+Recover runtime initialization and later writes for the model record array.
 Recover the remaining physics caller at `0x0052FAD0` and the configuration loader.
-Recover network socket handling and session state beyond the packet CRC chain.
+Recover the network socket service, report methods, socket table, and remaining session state.
 Recover the renderer interfaces, contexts, textures, and geometry.
+Recover the main game body at `0x0043E5A0` and connect it to the Windows entry.
 Recover and compile the runtime library and dedicated server from their static exports.
 
 The game loop, full menus, full physics, graphics integration, and network sessions remain incomplete.
