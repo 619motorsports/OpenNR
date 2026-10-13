@@ -25,6 +25,7 @@ void __fastcall seek_mono_voice_004f23f0(WaveVoice*, void*, float);
 float __fastcall mono_voice_position_004f2430(WaveVoice*);
 void __cdecl pure_call_006c4ac0();
 void check_wave_voice_primitives();
+void check_wave_voice_mono();
 
 struct CompressedWavePool { void* first; void* last; };
 extern CompressedWavePool* compressed_wave_pool_00acc8ac;

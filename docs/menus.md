@@ -809,7 +809,7 @@ It decrements the sample reference count and clears the sample pointer before it
 These branches retain their original unchecked object assumptions.
 The compressed-pool pointer at `0x00ACC8AC` starts at zero. Its initialization remains incomplete.
 
-The six mono processing methods remain real external declarations.
+The six mono processing methods now have complete source bodies.
 Their addresses are `0x004F2110`, `0x004F21D0`, `0x004F21F0`, `0x004F2330`, `0x004F23F0`, and `0x004F2430`.
 The selected Ghidra exports and direct instructions establish their object receivers and stack cleanup.
 The read method removes twelve bytes of stack arguments, including its unused third argument.
@@ -819,4 +819,46 @@ The shared MSVC Win32 build and both focused checks passed.
 The primitive fixture checks actual constant-return functions, cursor reset, null-block address arithmetic, and untouched fields.
 The pool fixture now restores the complete storage and its pointer after its checks.
 Static object comparison covers all 299 instruction bytes, eight call targets, one transfer target, and six data targets.
-The lifetime and unresolved processing paths did not run. No original executable or game DLL ran.
+The lifetime paths did not run. No original executable or game DLL ran.
+
+## Mono voice processing
+
+The clone and processing files add six original bodies. The menu count is now 139.
+These bodies resolve all six processing entries in the mono table at `0x006F3B3C`.
+The selected Ghidra exports and direct executable instructions supply the evidence.
+
+| Address | Bytes | Behavior |
+| --- | --- | --- |
+| `0x004F2110` | 123 | Allocates a clone, copies the full voice state, and retains the sample block. |
+| `0x004F21D0` | 29 | Returns twice the sample byte count, or `-1` for a looping voice. |
+| `0x004F21F0` | 313 | Converts unsigned bytes to signed 16-bit samples and emits each byte twice. |
+| `0x004F2330` | 177 | Advances the same sample cursor and phase without output. |
+| `0x004F23F0` | 62 | Multiplies the unsigned byte count by the requested fraction and assigns the cursor. |
+| `0x004F2430` | 56 | Returns the signed cursor offset divided by the signed sample byte count. |
+
+The read method shifts each input byte eight bits and changes bit `0x8000`.
+The phase byte at offset `0x28` controls the repeated sample and persists across calls.
+Read and skip stop at the sample end for a voice without a loop.
+For a looping voice, these methods repeat complete cycles and retain the partial-cycle phase.
+An empty input produces no samples, including in loop mode.
+The methods retain the original comparison with the exact end address and unchecked pointer arithmetic.
+
+The clone copies the state at offsets `0x04` through `0x2D` and assigns the real mono table.
+It increments the sample reference count once. It returns null when the original pool has no available entry.
+Its allocator and both table references match their original addresses.
+The clone path did not run because its table dependency chain contains original runtime imports.
+
+The seek method retains the original x87 multiply and the recovered integer conversion at `0x006C5018`.
+It adds seven to the block address, so fraction zero selects the byte before the payload.
+It does not clear the phase byte or clamp the requested fraction.
+The position method divides by the sample size without a zero-size check.
+Four stack instructions retain their original explicit zero displacement through `_emit`.
+
+The focused fixture uses the real voice layout and a guarded sample block.
+It calls the actual length, read, skip, seek, position, and cursor-reset bodies.
+It checks partial reads, sample repetition, loop boundaries, phase persistence, empty input, and the original seek offset.
+It supplies no allocator, dispatch table, callback, constructor, or memory-release replacement.
+The shared MSVC Win32 build and both focused checks passed.
+Import inspection showed Windows and development runtime DLLs only before the checks ran.
+Static comparison matches all 760 instruction bytes, both original call targets, and both original table targets.
+No original executable or game DLL ran.
