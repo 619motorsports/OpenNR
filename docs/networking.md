@@ -1024,3 +1024,61 @@ All three new source files and the three touched implementation files pass MSVC 
 The parent agent reports that the integrated build and both focused assertion checks pass.
 Import inspection finds only Windows and development DLLs in those check executables.
 No original executable, original DLL, or live network operation ran for this batch.
+
+## Original session-context acquisition and close requests
+
+This batch adds seven complete bodies. The networking total is 129 bodies.
+
+| Address | Recovered body |
+| --- | --- |
+| `0x005C2940` | Acquire the first free alternative context and initialize its native message queue. |
+| `0x005C28C0` | Release a primary context without changing its protocol state. |
+| `0x005C29D0` | Release an alternative context without changing its protocol state. |
+| `0x005C2CE0` | Set the close-request byte at context offset `0x24`. |
+| `0x005C2910` | Report the first primary close request before setting its flag. |
+| `0x005C2A20` | Set an alternative close flag and conditionally report the request. |
+| `0x005C40C0` | Initialize the native transfer queue and reset the original transfer fields. |
+
+The instruction and decompiler evidence is `.local/network/session-contexts`.
+The backing-storage evidence is `storage-evidence.json` in that directory.
+The source reuses the existing 44 context records at `0x00F0D698` with stride `0x128D`.
+It does not create a replacement session or socket object.
+
+The acquisition scan starts at record one and includes record 43 at `0x00F3F447`.
+It selects the first record whose active byte is zero.
+It calls the original protected initializer at `0x005C2610` before setting the active byte.
+Then it clears the socket pointer, sets protocol state zero, and publishes the selected context.
+It initializes the existing native message queue at context offset `0x86` after that publication.
+On exhaustion, it stores a null context and returns zero.
+
+The message backing begins at `0x00F406D8`, with a 512-byte stride for the original context index.
+Its 44-record extent ends at `0x00F45ED8`, the existing context-startup flag.
+The transfer backing begins at `0x00F45EF0`, with stride `0xD8` for the original context index.
+Its 44-record extent ends at `0x00F48410`.
+Both regions occupy virtual-only image data and start at zero.
+The source retains these backing regions instead of allocating substitute buffers.
+
+The native message initializer matches the original export `?init@messageQueue@@QAEXHPAE@Z`.
+It uses `__thiscall` with an integer capacity and an existing byte-buffer address.
+The transfer reset calls native `ringbufInit` with six cells, cell width `0x24`, and the indexed backing address.
+It preserves the five reset stores at `0x1CA`, with stride `0x104`.
+It also resets the original receive destination, receive state, and six single-byte transfer flags.
+The source does not initialize unrelated context bytes.
+
+Both release bodies clear only the active byte and the socket pointer at offset nine.
+They do not reset protocol state, free a socket, or run a virtual method.
+The primary close wrapper reports `0x403` only before the first close flag.
+The alternative wrapper sets the flag first and reports each request when the original logging flag is nonzero.
+The existing communication callbacks consume the same close byte during their state transitions.
+
+The pure assertion check preserves and restores actual context record 43.
+It covers every changed and unchanged byte in both release bodies and the repeated close-flag setter.
+It also covers both backing extents and their startup zero bytes.
+It does not call acquisition, reporting, native queue initialization, socket methods, or a worker.
+All six new implementation and check files pass MSVC Win32 compilation checks.
+The parent agent reports that the integrated build and both focused assertion checks pass.
+Import inspection finds only Windows and development DLLs in those check executables.
+
+The protected initializer at `0x005C2610` remains a real unresolved dependency.
+Its protected-cell relocation path is not a clear operation or a substitute object initializer.
+No original executable, original DLL, worker, or live network operation ran for this batch.
