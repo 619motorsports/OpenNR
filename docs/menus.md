@@ -301,7 +301,6 @@ No original executable or DLL ran.
 
 ## Bitmap input and BFF cleanup
 
-The menu sources now contain 57 original function bodies.
 This batch adds thirteen bodies in `resource_read.cpp`, `bff_tree.cpp`, and `bff_cleanup.cpp`.
 The selected exports in `.local/selected` and direct executable disassembly supply the instruction evidence.
 
@@ -349,3 +348,80 @@ The layout archive format and the menu event identifiers also remain incomplete.
 Its resource section has `562584` bytes.
 Its imports contain runtime support from `KERNEL32.dll`.
 This evidence supports a resource role but does not prove the purpose of every function.
+
+## BFF header, glyph, and bitmap input
+
+This batch adds eight original function bodies and increases the menu source count to 65.
+The instruction evidence is `.local/menus/bff-input`.
+The source files are `bff_input.cpp`, `bff_input_primitives.cpp`, and `bff_input.h`.
+
+| Address | Recovered behavior |
+| --- | --- |
+| `0x005F9EB0` | Reads three 16-bit header values into 32-bit object fields at offsets `0x0C`, `0x10`, and `0x14`. |
+| `0x005F9C50` | Reads the glyph count and records, allocates nodes, and inserts each node into the font tree. |
+| `0x005F9F30` | Reads an STP image and binds it to the BFF bitmap field at offset `0x30`. |
+| `0x005F9B80` | Clears two glyph floats, the pair count, and the pair pointer. |
+| `0x005F9BB0` | Reads one glyph and allocates six bytes for each pair record. |
+| `0x005FAC60` | Clears the node links and copies its 28-byte key and glyph value. |
+| `0x005FAC90` | Compares two unsigned 16-bit glyph keys. |
+| `0x005D3980` | Calls the renderer bitmap method and releases one input image reference. |
+
+A glyph contains 26 bytes.
+Its pair pointer starts at glyph offset `0x12`.
+Its index starts at glyph offset `0x16`.
+The tree value contains a two-byte key before the glyph.
+The complete node contains 44 bytes, and its pair pointer starts at node offset `0x24`.
+Compile-time assertions check these original offsets.
+
+The glyph initializer preserves the character, three signed metrics, and index.
+The glyph reader calls the native runtime file methods in their original order.
+It preserves the original unchecked results for all seven scalar reads and the final pair-data read.
+Only an allocation failure returns zero from this reader.
+The header reader returns zero after the first failed scalar read.
+It preserves each earlier header field that it already stored.
+
+The glyph list reader preserves the original unchecked glyph-count read.
+It assigns the input order to each glyph index.
+It inserts equal keys through the right tree branch.
+It uses the existing recovered rotation functions and shared balance code for the same insertion sequence.
+After each iteration, it reads the glyph count from the object again.
+For a node allocation failure, it returns the tree sentinel to the unused local iterator and continues.
+The source preserves the original loss of the pair allocation on this branch.
+It does not add a cleanup operation absent from the instructions.
+
+The bitmap bind function reads the renderer pointer at `0x00F5E874`.
+For a null renderer, it returns false without a reference change.
+For a renderer, it calls the method at virtual table offset `0x114` with the output pointer and input image.
+Then it decreases the input image reference count with 32-bit wraparound.
+For a resulting signed count less than one, it calls the image destructor with flag one.
+The function returns true only for renderer result one.
+The source preserves the actual renderer pointer as shared state and creates no replacement renderer.
+
+The original BFF member functions use `ECX` for the object pointer and remove their stack arguments before return.
+The source uses `__fastcall` declarations with an unused `EDX` argument for functions with stack arguments.
+The glyph key comparison also preserves its ignored comparator object and two stack key pointers.
+The native file methods retain their original DLL import names and C calling convention.
+
+| Instruction address | Evidence |
+| --- | --- |
+| `0x005F9EBE` | Reads the first header word with native `fileReadUint16`. |
+| `0x005F9EDB` | Stores the first header value at object offset `0x0C`. |
+| `0x005F9F15` | Stores the third header value at object offset `0x14`. |
+| `0x005F9C7D` | Stores the glyph count at object offset `0x18`. |
+| `0x005F9CCE` | Copies the glyph character into the node key. |
+| `0x005F9CEB` | Allocates a `0x2C`-byte node through the original allocator. |
+| `0x005F9D30` | Compares the new key with an existing node key. |
+| `0x005F9E85` | Reads the object glyph count again before the next iteration. |
+| `0x005F9C39` | Reads the allocated pair bytes without a result check. |
+| `0x005FAC7D` | Copies seven 32-bit words into the node value. |
+| `0x005FAC9B` | Compares both key words as unsigned values. |
+| `0x005F9F53` | Calls the bitmap bind function after a successful STP read. |
+| `0x005D399B` | Calls the renderer method at virtual table offset `0x114`. |
+| `0x005D39A9` | Stores the decreased image reference count. |
+| `0x005D39B6` | Calls the image destructor for a nonpositive count. |
+
+The focused assertion check covers partial glyph initialization, complete node-value copies, and key comparison boundaries.
+It uses synthetic memory and the three pure source bodies.
+It does not call a file import, renderer method, or original game function.
+The native file readers and tree input path have compilation checks and static evidence only.
+The STP reader, renderer initialization, and complete font load still need recovery.

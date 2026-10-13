@@ -75,7 +75,8 @@ BffParseEntry bff_parse_table_00755e2c[3] = {
 };
 
 bool __fastcall read_bff_005f9fa0(BffResource* object, void*, PapyFile* file) {
-    unsigned long id;
+    // The original peek output overwrites the incoming file argument.
+    unsigned long id = reinterpret_cast<std::uintptr_t>(file);
     unsigned long type;
     long size;
     auto* native_file = reinterpret_cast<::PapyFile*>(file);
