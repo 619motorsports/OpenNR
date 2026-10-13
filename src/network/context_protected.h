@@ -1,0 +1,35 @@
+#pragma once
+
+#include "session_contexts.h"
+
+namespace nr2003::network {
+
+struct ProtectedPoolBucket {
+    volatile LONG lock;
+    std::int32_t free_count;
+    std::uint32_t* first;
+};
+struct ProtectedPool {
+    std::int32_t cell_width;
+    std::int32_t bucket_count;
+    ProtectedPoolBucket* buckets;
+};
+static_assert(sizeof(ProtectedPoolBucket) == 12);
+static_assert(sizeof(ProtectedPool) == 12);
+static_assert(offsetof(ProtectedPool, buckets) == 8);
+extern ProtectedPool protected_pool_00f6eafc;
+alignas(4) extern std::uint8_t protected_pool_storage_00f70918[0x1800];
+static_assert(sizeof(protected_pool_storage_00f70918) == 0x1800);
+extern std::uint8_t protected_pool_ready_00f7212a;
+
+std::int32_t __cdecl acquire_primary_context_005c2860(std::uint8_t**);
+void check_context_protected_data();
+
+// Original pool providers, with the actual ECX receiver and stack cleanup.
+void __fastcall initialize_protected_pool_004f6a80(
+    ProtectedPool*, void*, void*, std::int32_t, std::int32_t);
+std::uint32_t* __fastcall allocate_protected_cell_004f6900(ProtectedPool*);
+void __fastcall free_protected_cell_004f69a0(ProtectedPool*, void*, std::uint32_t*);
+void __fastcall initialize_protected_storage_004f67d0(void*);
+
+}

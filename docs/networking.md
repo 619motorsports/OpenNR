@@ -1079,6 +1079,64 @@ All six new implementation and check files pass MSVC Win32 compilation checks.
 The parent agent reports that the integrated build and both focused assertion checks pass.
 Import inspection finds only Windows and development DLLs in those check executables.
 
-The protected initializer at `0x005C2610` remains a real unresolved dependency.
-Its protected-cell relocation path is not a clear operation or a substitute object initializer.
+The next section records the full protected initializer at `0x005C2610`.
+No original executable, original DLL, worker, or live network operation ran for this batch.
+
+## Full protected context initializer and primary acquisition
+
+This batch adds five complete bodies. The networking total is 134 bodies.
+
+| Address | Recovered body |
+| --- | --- |
+| `0x005C2610` | Initialize the original context fields and preserve the protected-cell relocation paths. |
+| `0x005C2860` | Acquire the original primary context and initialize its existing native message queue. |
+| `0x004F68C0` | Fill the original key bytes from native timestamp reads. |
+| `0x005F5890` | Enter the existing native critical section. |
+| `0x005F58A0` | Leave the existing native critical section. |
+
+The existing full decompiler evidence is `.local/main/exports/NR2003.exe/functions`.
+LLVM instruction inspection covers `0x005C2610` through `0x005C28B9`, `0x004F68C0` through `0x004F68FD`, and both lock wrappers.
+The recorded layout and instruction bounds are `.local/network/context-protected-evidence.json`.
+The context initializer contains 580 bytes, and primary acquisition contains 90 bytes.
+The key refill contains 62 bytes. Each lock wrapper contains 12 bytes.
+
+The initializer retains the original `ECX` context receiver and uses the existing native lock at offset `0x66`.
+It clears only the original header fields before the lock call.
+It does not clear counters at `0x3A` and `0x3E`, the protected pointers, the critical section, or the message queue.
+It compares the masked cell at `0x5E` against the plain cell at `0x5A`.
+On mismatch, it retains the timestamp loop that publishes a nonzero fault value.
+It preserves the raw-cell update condition and all three relocation conditions.
+
+The initializer reads each relocated cell before the original provider releases it.
+It stores the replacement pointer before restoring the saved cell value.
+The raw, plain, and masked cells remain at offsets `0x62`, `0x5A`, and `0x5E`.
+The source does not supply local replacement cells or change the original allocation failure behavior.
+After the unlock, it retains the original DWORD, WORD, and byte clear sequence through offset `0x128C`.
+
+The original pool object at `0x00F6EAFC` contains three DWORDs.
+They hold the cell width, bucket count, and bucket pointer.
+Each bucket contains an atomic lock word, a free-cell count, and a free-cell pointer, with stride 12.
+The backing region begins at `0x00F70918` and spans `0x1800` bytes to the existing mask at `0x00F72118`.
+The ready byte is the original byte at `0x00F7212A`.
+These three globals occupy virtual-only image data and start at zero.
+
+The pool initializer receives the actual object in `ECX` and three callee-cleaned stack arguments.
+The allocator receives the actual object in `ECX` with no stack arguments.
+The free provider receives that object and one callee-cleaned stack argument.
+The source retains real declarations for these original providers instead of a host heap or a substitute pool.
+The timestamp refill preserves its signed DWORD-loop threshold, remaining byte loop, and eight-byte stack cleanup.
+The lock wrappers call native `EnterCriticalSection` and `LeaveCriticalSection` without extra synchronization or validation.
+
+The primary acquisition body rejects an active primary record and stores a null output on that path.
+On success, it calls the full initializer, sets the active byte, sets protocol state zero, and publishes the original record.
+Then it initializes the existing native message queue with the original first 512-byte backing record.
+It does not create a second primary context or change the communication callback table.
+
+The isolated assertion check covers only the actual pool layout, backing extent, ready byte, and startup zero values.
+All six new implementation and check files pass MSVC Win32 compilation checks.
+The parent agent reports that the integrated build and both focused assertion checks pass.
+Import inspection finds only Windows and development DLLs in those check executables.
+The protected-cell providers at `0x004F6A80`, `0x004F6900`, `0x004F69A0`, and `0x004F67D0` remain real unresolved dependencies.
+The original static producer at `0x005C2060` still supplies the initial protected cells and native critical sections.
+The initializer, primary acquisition, timestamp refill, and native lock calls did not run.
 No original executable, original DLL, worker, or live network operation ran for this batch.

@@ -17,7 +17,6 @@ void __cdecl close_alternative_context_005c2a20(std::uint8_t*);
 void __cdecl initialize_context_transfers_005c40c0(std::uint8_t*);
 void check_session_context_primitives();
 
-// The original protected-cell initializer remains a real dependency.
 void __fastcall initialize_context_record_005c2610(std::uint8_t*);
 
 }
