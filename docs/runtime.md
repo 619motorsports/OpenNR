@@ -1,0 +1,25 @@
+# Runtime bindings
+
+`src/runtime/rts.h` declares native exports from the local `rts.dll`.
+`src/runtime/rts_bindings.cpp` connects recovered address-named calls to those exports.
+The original executable import thunks and DLL export table supply the evidence.
+These bindings do not count as new recovered function bodies.
+
+`tools/make-rts-import-library.ps1` reads named exports with LLVM and creates a Win32 import library.
+The generated files stay in `.local/runtime`.
+No original DLL loads during this command.
+
+The file-open thunk at `0x005CFD0E` calls `libfileOpenRead`, not plain `fileOpenRead`.
+The archive behavior remains in the original runtime.
+The directory-search cleanup at `0x005CFD32` returns no value.
+The version thunk at `0x005CFD92` returns `productVersionString`.
+Profile bindings call the imported methods directly on existing native-layout object addresses.
+They do not construct replacement profile objects.
+
+The compiled binding object linked against the generated import library on October 13, 2026.
+This link-only check proves that the declared symbol names exist.
+It does not prove runtime behavior or full object-layout compatibility.
+The check executable did not run.
+The focused recovery executables contain no original DLL imports.
+
+The full runtime library still needs source recovery.

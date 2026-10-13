@@ -1,0 +1,61 @@
+#include "rts.h"
+#include "core/application.h"
+#include "core/car_resources.h"
+#include "core/game_main.h"
+#include "core/series_profiles.h"
+
+#include <intrin.h>
+
+namespace nr2003::core {
+
+void __cdecl memory_free_005cfccc(void* memory) { ::_memFree(memory); }
+char* __cdecl file_home_directory_005cfd1a() { return const_cast<char*>(::fileGetHomeDir()); }
+std::int32_t __cdecl file_change_directory_005cfd14(const char* name) { return static_cast<int>(::fileChDir(name)); }
+std::int32_t __cdecl file_open_read_005cfd0e(PapyFile** file, const char* name) {
+    return static_cast<int>(::libfileOpenRead(reinterpret_cast<::PapyFile**>(file), name));
+}
+std::int32_t __cdecl file_close_005cfd08(PapyFile* file) { return static_cast<int>(::fileClose(reinterpret_cast<::PapyFile*>(file))); }
+std::int32_t __cdecl file_find_first_directory_005cfd3e(char* name, const char* pattern) { return static_cast<int>(::fileFindFirstDir(name, pattern)); }
+std::int32_t __cdecl file_find_next_directory_005cfd38(char* name) { return static_cast<int>(::fileFindNextDir(name)); }
+void __cdecl file_find_done_005cfd32() { ::fileFindDone(); }
+bool __cdecl file_exists_005cfd74(const char* name) { return ::fileExists(name); }
+std::int32_t __cdecl load_profile_005cfd26(std::int32_t id, const char* name) { return static_cast<int>(::ProfileManager::Load(id, name)); }
+std::int32_t __cdecl save_profile_005cfd44(std::int32_t id, const char* name) { return static_cast<int>(::ProfileManager::Save(id, name)); }
+void __thiscall SeriesProfileValue::initialize_005cfcc6(std::int32_t id, const char* section,
+    const char* key, const char* description, std::int32_t option_5, std::int32_t option_6) {
+    reinterpret_cast<::ProfileValue*>(this)->ProfileValue::Initialize(id, section, key, description,
+        static_cast<::ProfileValue::SaveOption>(option_5), static_cast<::ProfileValue::SaveOption>(option_6));
+}
+void __thiscall SeriesProfileValue::uninitialize_005cfcc0() {
+    reinterpret_cast<::ProfileValue*>(this)->ProfileValue::Uninitialize();
+}
+void __thiscall SeriesProfileValue::destroy_005cfcd2() {
+    reinterpret_cast<::ProfileValue*>(this)->ProfileValue::~ProfileValue();
+}
+std::int32_t __cdecl rts_begin_006c3938(char* command, HWND* window, bool third) { return static_cast<int>(::rtsBegin(command, window, third)); }
+void __cdecl rts_end_006c3932() { ::rtsEnd(); }
+double __cdecl seconds_past_expiration_005cfdaa() { return ::secondsPastExpiration(); }
+void __cdecl test_stack_usage_begin_005cfda4(const char* name, std::uint32_t size) { ::testStackUsageBegin(name, size); }
+void __cdecl test_stack_usage_end_005cfd80(const char* name, std::uint32_t size) { ::testStackUsageEnd(name, size); }
+std::int32_t __cdecl libfile_begin_005cfd9e() { return static_cast<int>(::libfileBegin()); }
+void __cdecl libfile_end_005cfd86() { ::libfileEnd(); }
+std::int32_t __cdecl rdtsc_005cfcfc() { return static_cast<std::int32_t>(__rdtsc()); }
+const char* __cdecl product_name_005cfd98() { return ::productName(); }
+const char* __cdecl product_version_005cfd92() { return ::productVersionString(); }
+const char* __cdecl confidentiality_message_005cfd8c() { return ::confidentialityMessage(); }
+
+}
+
+namespace nr2003::menus {
+
+struct PapyFile;
+std::int32_t __cdecl mem_allocate_005cfce4(void** output, std::uint32_t size) { return static_cast<int>(::_memAlloc(output, size)); }
+void __cdecl mem_free_005cfccc(void* allocation) { ::_memFree(allocation); }
+const char* __cdecl file_home_005cfd1a() { return ::fileGetHomeDir(); }
+std::int32_t __cdecl file_chdir_005cfd14(const char* name) { return static_cast<int>(::fileChDir(name)); }
+std::int32_t __cdecl file_open_read_005cfd0e(PapyFile** file, const char* name) {
+    return static_cast<int>(::libfileOpenRead(reinterpret_cast<::PapyFile**>(file), name));
+}
+std::int32_t __cdecl file_close_005cfd08(PapyFile* file) { return static_cast<int>(::fileClose(reinterpret_cast<::PapyFile*>(file))); }
+
+}

@@ -6,6 +6,8 @@ The complete game does not compile yet.
 ## Build recovered source
 
 Use the 32-bit MSVC compiler from Visual Studio 2026.
+With LLVM tools on the command path, run `powershell -File tools\make-rts-import-library.ps1`.
+This command reads the local runtime exports and creates an import library in `.local/runtime`.
 Run `cmake -S . -B build -G "Visual Studio 18 2026" -A Win32`.
 Run `cmake --build build --config Debug`.
 
@@ -13,6 +15,9 @@ The build produces `nr2003_recovered.lib`, a library of recovered functions.
 It does not produce a playable game.
 Some source bodies still reference unrecovered functions and state.
 Calls to these bodies cannot link until their dependencies exist.
+Runtime bindings use the original `rts.dll` exports, including archive-aware file access.
+These bindings do not replace runtime source recovery.
+Do not run an executable that imports the original DLL during static recovery.
 The physics source uses x87 instructions to retain the original arithmetic precision.
 The tire wear calculation uses the installed power runtime.
 Its equivalence with the original runtime remains unproven.
@@ -21,6 +26,7 @@ For checks of recovered behavior, run `cmake --build build --config Debug --targ
 Run `build\Debug\pixels_check.exe`.
 Run `build\Debug\recovery_check.exe`.
 These checks use synthetic data and execute only the recovered source.
+Their import tables contain no original game DLL.
 
 Original game files stay in `NR_stock`.
 The main Ghidra project stays in `analysis-local`.
