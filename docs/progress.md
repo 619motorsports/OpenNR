@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1732 original functions.
+The current build contains source bodies for 1762 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 414 | OpenGL descriptor I/O, stream cleanup, error and termination paths, module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, memory fill, texture binding, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 275 | Original RTS descriptor I/O, native stream cleanup, custom memory release, constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
-| Menus | 327 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM variants, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 463 | Original byte search, power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 253 | Original frame parser and CRC16, TAPI identity reception, framed and raw reads, lifecycle, completion polling, teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
+| Graphics | 418 | OpenGL descriptor I/O, stream cleanup, error and termination paths, module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, memory fill, texture binding, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 283 | Original RTS descriptor I/O, native stream cleanup, custom memory release, constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Menus | 330 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM variants, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
+| Core logic | 470 | Original byte search, power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 261 | Original frame parser and CRC16, TAPI identity reception, framed and raw reads, lifecycle, completion polling, teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 14, 2026.
@@ -23,7 +23,25 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds twenty-seven original bodies with 2,371 unique original instruction bytes.
+The latest batch adds thirty original bodies with 4,983 unique original instruction bytes.
+Graphics adds four legacy block and page allocation bodies with the existing exact state owners.
+Physics adds eight RTS startup, environment, argument, and initializer bodies.
+Its new owners match 813 original bytes, including both complete callback tables and all 58 actual pointer targets.
+Networking adds eight configuration and header bodies with the actual modem pool and table.
+Menus adds three compressed-voice clone and state bodies without replacement decoder or memory providers.
+
+Core adds seven stream-open, selection, descriptor-open, resize, and mode bodies.
+The owned-file check reaches the real dynamic stream producer with eighteen simultaneous streams.
+It covers invalid suffixes, Ctrl-Z removal, automatic buffers, binary newlines, file growth, shrink, and delete-on-close.
+The page-run and modem-header checks use bounded actual state and restore that state after each check.
+
+Current Debug and Release proofs pass for complete spans, genuine owners, native imports, and canonical dependencies.
+Both Debug checks, original-DLL import gates, six linked SafeSEH entries, and both archive builds pass.
+The new renderer allocation, RTS startup, network factory, and compressed-voice clone paths remain unexecuted.
+Release runtime equivalence and the complete game remain unchecked.
+No original executable or DLL ran, and no original assets or private evidence left this workspace.
+
+The previous batch adds twenty-seven original bodies with 2,371 unique original instruction bytes.
 Graphics adds five real heap initialization, teardown, region-release, and decommit bodies.
 Their eight mutable owners match 8,252 original bytes and five actual pointer bindings.
 The earlier calloc branch description now states its original HeapAlloc fallthrough.

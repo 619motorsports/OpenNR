@@ -111,6 +111,9 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_heap_producers_initialize.cpp
     src/graphics/ogl_heap_producers_lifetime.cpp
     src/graphics/ogl_heap_producers_data.cpp
+    src/graphics/ogl_legacy_page_run.cpp
+    src/graphics/ogl_legacy_blocks_find_free.cpp
+    src/graphics/ogl_legacy_blocks_allocate.cpp
     src/physics/rts_profile_map_text.cpp
     src/physics/rts_profile_string_type.cpp
     src/physics/rts_profile_strncnt.cpp
@@ -145,6 +148,10 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_native_tls_initialize.cpp
     src/physics/rts_native_tls_terminate.cpp
     src/physics/rts_native_thread_release.cpp
+    src/physics/rts_native_crt_initialize.cpp
+    src/physics/rts_native_environment.cpp
+    src/physics/rts_native_arguments.cpp
+    src/physics/rts_native_crt_startup_data.cpp
     src/network/tapi_dispatch_apis.cpp
     src/network/tapi_release_apis.cpp
     src/network/tapi_release.cpp
@@ -171,6 +178,8 @@ add_library(nr2003_recovered STATIC
     src/network/tapi_send.cpp
     src/network/tapi_buffers.cpp
     src/network/tapi_completion.cpp
+    src/network/tapi_configuration.cpp
+    src/network/tapi_header.cpp
     src/network/comm_state.cpp
     src/network/comm_crc16.cpp
     src/network/comm_crc16_data.cpp
@@ -338,6 +347,11 @@ add_library(nr2003_recovered STATIC
     src/core/crt_stream_single_flush.cpp
     src/core/crt_stream_buffer_flush.cpp
     src/core/crt_stream_write.cpp
+    src/core/crt_stream_open_data.cpp
+    src/core/crt_stream_select.cpp
+    src/core/crt_stream_open.cpp
+    src/core/crt_descriptor_open.cpp
+    src/core/crt_descriptor_resize.cpp
     src/core/crt_stream_data.cpp
     src/core/crt_heap_data.cpp
     src/core/crt_new_handler.cpp
@@ -674,6 +688,7 @@ add_library(nr2003_recovered STATIC
     src/menus/wave_compressed_state_storage.cpp
     src/menus/wave_compressed_startup.cpp
     src/menus/wave_compressed_voice_table.cpp
+    src/menus/wave_compressed_clone.cpp
     src/menus/bff_vertical.cpp
     src/menus/view_primitives.cpp
     src/menus/view_tables.cpp
@@ -968,6 +983,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/graphics/ogl_renderer_module_check.cpp
     src/graphics/ogl_compiled_state_check.cpp
     src/graphics/ogl_crt_strings_check.cpp
+    src/graphics/ogl_legacy_page_run_check.cpp
     src/physics/rts_profile_locale_wrappers_check.cpp
     src/core/locale_data_check.cpp
     src/core/locale_native_check.cpp
@@ -977,6 +993,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_stream_data_check.cpp
     src/core/crt_descriptor_data_check.cpp
     src/core/crt_descriptor_native_check.cpp
+    src/core/crt_stream_open_native_check.cpp
     src/core/crt_c_initializer_check.cpp
     src/core/crt_environment_check.cpp
     src/graphics/ogl_text_length_check.cpp

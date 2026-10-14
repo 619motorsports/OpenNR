@@ -23,6 +23,7 @@
 #include "graphics/ogl_renderer_module.h"
 #include "graphics/ogl_compiled_state.h"
 #include "graphics/ogl_crt_error.h"
+#include "graphics/ogl_legacy_blocks.h"
 #include "physics/rts_profile_native_error.h"
 #include "physics/rts_custom_memory.h"
 #include "physics/rts_profile_locale_wrappers.h"
@@ -148,6 +149,7 @@ int main() {
     nr2003::network::check_socket_handshake_primitives();
     nr::graphics::check_ogl_text_length();
     nr::graphics::check_ogl_memory_fill();
+    nr::graphics::check_ogl_legacy_page_run();
     nr::graphics::check_ogl_unwind_guard();
     nr::graphics::check_ogl_native_text();
     nr::graphics::check_ogl_lock_state();
