@@ -1318,6 +1318,7 @@ This object differs from the conversion interface at `0x10079e88`.
 
 The original key occupies eight bytes. Its string pointer occupies offset four.
 The original cache record occupies twelve bytes. Its texture pointer occupies offset eight.
+
 The key table at `0x10066ee4` contains one pointer, to `0x10036ca0`.
 The adjacent word at `0x10066ee8` contains float data `0x4051eb85`, not another method.
 The header contains assertions for these object sizes and field offsets.
@@ -1332,6 +1333,7 @@ The import address table (IAT) contains DLL function pointers.
 The native allocation bridge at `0x10057d0e` contains the original six-byte jump through IAT entry `0x100653ac`.
 The native free bridge at `0x10057d08` contains the original six-byte jump through IAT entry `0x100653b0`.
 These entries name `rts.dll` exports `?_memAlloc@@YA?AW4success@@PAPAXK@Z` and `?_memFree@@YAXPAX@Z`, with export ordinals 150 and 152.
+
 The bridges use the canonical native declarations. They do not replace the allocator.
 The original five-byte calls and all internal branch displacements remain unchanged.
 
