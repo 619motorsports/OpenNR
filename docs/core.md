@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 259 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 264 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2197,7 +2197,34 @@ The fixture does not print or save environment contents.
 It releases all owned blocks and restores the API state, thread error fields, and Windows error value.
 
 The fixture also calls the real code-pointer validator for null and actual compiled-code pointers.
-The environment vector builder, ANSI fallback, allocation failure, and multibyte setter remain unexecuted.
-The original code-page setter at `0x006D5FD1` remains a genuine unresolved body.
+The environment vector builder, ANSI fallback, and allocation failure remain unexecuted.
+The multibyte setter and its four direct dependencies now have complete recovered bodies.
 The source does not force a ready flag or install a substitute code-page table.
 Full process initialization remains incomplete.
+
+## Original multibyte initialization
+
+Five complete bodies retain the original code-page and character-table chain.
+
+| Address | Body | Bytes | Checked targets |
+| --- | --- | --- | --- |
+| `0x006D5FD1` | Set the code page, character flags, full-width ranges, and case table. | 429 | 30 |
+| `0x006D617E` | Resolve the OEM, ANSI, locale, or explicit code page. | 74 | 7 |
+| `0x006D61C8` | Select the original locale identifier for four East Asian code pages. | 51 | 0 |
+| `0x006D61FB` | Clear the original multibyte state and character flags. | 41 | 5 |
+| `0x006D6224` | Construct the original case table through native APIs or the ASCII fallback. | 389 | 19 |
+
+The complete objects match 984 original bytes and 61 relocated targets.
+The data comparison covers 244 initialized bytes and 545 loader-zero bytes.
+Four zero bytes belong to the existing ready flag, which now resides with the multibyte state.
+This separation adds no recovered-body count and retains one state owner.
+The evidence is `.local/core/multibyte-startup/check.ps1` and `check-data.ps1`.
+
+The native fixture covers three sentinel code pages, an explicit code page, six locale selections, reset, and actual startup initialization.
+The second startup call preserves the initialized tables.
+The fixture restores all owned state, native API selectors, thread data, and the Windows error value.
+The original lock, heap, locale wrappers, and Windows APIs remain real dependencies.
+The fixture does not replace a code-page table or force a ready flag.
+
+The initialization check uses the actual system ANSI code page.
+Other setter branches, allocation failure, and complete process startup remain unexecuted.
