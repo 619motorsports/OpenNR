@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 165 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 168 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -1231,7 +1231,7 @@ Cleanup does not clear freed table entries, as the original instructions require
 
 Lazy creation retains the original 24-byte allocation, fatal allocation failure, recursive lock 17, and competing-allocation release.
 The source calls the genuine allocator at `0x006C683A`, release function at `0x006C6751`, and message-exit function at `0x006C6708`.
-The allocation and release source bodies are recovered. Their remaining providers and message-exit code still prevent complete lazy creation.
+The allocation and release source bodies are recovered. Their remaining mode-two providers and message-exit code still prevent complete lazy creation.
 No host allocator replaces them.
 Existing locale and exit-registration callers now resolve to the recovered lock functions.
 
@@ -1463,7 +1463,7 @@ Otherwise, flag bit `0x4000` requests the actual descriptor commit call.
 The wrapper converts any nonzero commit result to minus one through the original `NEG` and `SBB` instructions.
 
 The descriptor writer at `0x006D3DAC`, descriptor commit at `0x006D7641`, and stream close at `0x006C8C99` remain genuine unresolved declarations.
-The canonical free function at `0x006C6751` now has its source body. Both small-block coalescing providers remain unresolved.
+The canonical free function at `0x006C6751` now has its source body. Mode-two allocation and coalescing remain unresolved.
 No host `fflush`, `fclose`, descriptor writer, or allocator replaces these dependencies.
 The earlier termination callback connects directly to the recovered flush-all and close-all source bodies.
 The complete cleanup path cannot link and run until its real dependencies are available.
@@ -1521,7 +1521,7 @@ All size limits and zero-size rounding remain unchanged.
 The heap handle, heap mode, mode-three threshold, handler mode, and handler pointer start at zero in virtual-only data.
 The original mode-two threshold at `0x0075FB3C` starts at `0x1E0`.
 These fields have one source owner in `crt_heap_data.cpp`.
-Heap startup, both coalescing providers, and the mode-two allocation provider remain unresolved.
+Heap startup and the mode-two allocation and coalescing providers remain unresolved.
 No replacement heap, allocation model, or provider supplies them.
 
 The focused check covers initial metadata and the actual handler wrapper with synthetic handler input.
@@ -1569,8 +1569,8 @@ The focused region fixture uses a Windows heap that it owns.
 It calls the actual initializer, creates seventeen regions, and crosses the original header-table growth boundary.
 It checks both committed groups, every page tag, all empty bin links, circular endpoint links, region lookup, and exact metadata updates.
 It releases its own reservations and heap, then restores shared fields and the Windows error value.
-The later allocation batch extends this fixture with the actual mode-three provider.
-No coalescing provider or original binary runs in this fixture.
+The later batches extend this fixture with the actual mode-three allocation and coalescing providers.
+No mode-two provider or original binary runs in this fixture.
 
 The division fixture checks both divisor-width paths, all sign combinations, and boundary values across both 32-bit words.
 It checks the original wrapped minimum-value division result without a host-language overflow expression.
@@ -1579,7 +1579,8 @@ The compressed read callback now resolves directly to this actual core helper.
 
 The integrated MSVC Win32 build and both focused checks pass without original game DLL imports.
 The later batches recover mode-three allocation and mode-two ownership lookup.
-Both coalescing bodies, mode-two allocation, and the original heap selector remain unresolved.
+The later release batch recovers mode-three coalescing.
+Mode-two coalescing, mode-two allocation, and the original heap selector remain unresolved.
 No original executable or DLL ran.
 
 ## Small-block allocation and bounded comparison
@@ -1603,7 +1604,7 @@ It covers every supported request size from zero through `0x3F8` and repeated ma
 It checks cursor wrap, deferred-group cancellation, alignment, both allocation tags, payload retention, and exact total allocation counts.
 The fixture releases only its own Windows reservations and heap, then restores all shared metadata.
 Allocation failure and table relocation during allocation remain unexecuted.
-The original free provider, old heap provider, and heap startup remain unresolved.
+The later release batch recovers the mode-three free provider. Mode-two allocation, mode-two release, and heap startup remain unresolved.
 
 The bounded comparator at `0x006C4FE0` retains all 56 original bytes without relocation masks.
 Its static evidence is `.local/graphics/main-selected/006c4fe0.asm` and the corresponding decompiler file.
@@ -1636,3 +1637,45 @@ It returns the original page metadata address and writes the header and page-bas
 The fixture checks every initial field, all page records, and rejected addresses across both 32-bit halves.
 It also checks that failed lookup leaves both output pointers unchanged.
 No active mode-two region, allocator, or release path runs. Their genuine dependencies remain unresolved.
+
+## Original overlap movement and small-block release
+
+This batch adds three complete bodies. The dedicated core total is 168 bodies.
+The ten application bodies increase the combined core total to 178 bodies.
+
+| Address | Recovered body |
+| --- | --- |
+| `0x006C5390` | Move overlapping bytes with the original direction, alignment, word-copy, and tail branches. |
+| `0x006D132C` | Coalesce and release a mode-three small block through the original bins and deferred-region state. |
+| `0x006C5B20` | Find the final matching byte and restore the processor direction flag. |
+
+The complete move body retains all 249 original instructions and its embedded dispatch tables.
+Its object matches all 821 instruction and table bytes except 46 checked code and table relocations.
+MASM assembles the literal body and its relocated embedded tables.
+The build uses the assembler already installed with MSVC and marks the object compatible with safe exception handling.
+Both alignment tables retain their original unused entry overlap with an earlier jump operand.
+No host move function supplies the recovered implementation.
+The fixture compares 66,564 alignment, length, overlap, and separation cases against independent expected buffers.
+It checks all adjacent bytes, the original destination return value, zero-length null input, and the cleared direction flag.
+
+The release body retains all 265 original instructions across 809 bytes.
+Its object matches every byte except 23 checked relocations: twenty shared-state operands, two Windows imports, and the actual move call.
+It preserves both neighbor-coalescing branches, both bin-mask halves, circular links, byte counters, boundary tags, and allocation counts.
+It decommits the earlier deferred group and releases a completely empty reservation through the original native Windows calls.
+It then removes the actual header with the recovered overlap-move body and adjusts the caller header and shared cursor.
+It does not add failure checks or change the original deferred-release policy.
+
+The existing Windows-owned region fixture now releases all 2,041 allocations in a fixed permuted order.
+It checks retained live payloads, repeated-free rejection, zero final allocation counts, exact bin masks, and the remaining deferred group.
+It also checks native reservation release and the original header-count reduction from seventeen to sixteen.
+The fixture releases its remaining reservations and heap, then restores all original shared state and the Windows error value.
+No mode-two provider or original binary runs.
+
+The final-character search matches all 39 original bytes without relocation masks.
+Its fixture covers every byte value, high-bit inputs, four alignments, repeated matches, empty input, the terminator, and direction-flag restoration.
+Image-path callers use this canonical core body instead of a substitute search.
+
+Full decompiler evidence remains in `.local/main/exports/NR2003.exe/functions`.
+The search also has selected evidence in `.local/graphics/main-selected/006c5b20.asm` and its corresponding decompiler file.
+The byte checks are `.local/core/small-heap/check-move.ps1` and `.local/core/small-heap/check-free.ps1`.
+Heap startup, mode-two allocation and release, heap resizing, and complete CRT startup remain unresolved.

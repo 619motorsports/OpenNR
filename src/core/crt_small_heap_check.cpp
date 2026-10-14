@@ -59,6 +59,8 @@ void check_crt_small_regions() {
         assert(created == &crt_small_headers_00faeb60[i]);
     }
     assert(crt_small_count_00faeb5c == 17 && crt_small_capacity_00faeb48 == 32);
+    auto* first_reservation = crt_small_headers_00faeb60[0].reservation;
+    auto* second_reservation = crt_small_headers_00faeb60[1].reservation;
     struct Allocation { std::uint8_t* bytes; std::uint32_t size; };
     Allocation allocations[2041];
     crt_small_cursor_00faeb50 = &crt_small_headers_00faeb60[16];
@@ -96,7 +98,41 @@ void check_crt_small_regions() {
             assert(allocation.bytes[j] == static_cast<std::uint8_t>(i + j));
         }
     }
-    for (unsigned i = 0; i < 17; ++i) {
+    for (unsigned step = 0; step < 2041; ++step) {
+        const auto index = step * 149U % 2041U;
+        auto& allocation = allocations[index];
+        for (unsigned j = 0; j < allocation.size; ++j) {
+            assert(allocation.bytes[j] == static_cast<std::uint8_t>(index + j));
+        }
+        auto* owner = static_cast<CrtSmallHeader*>(crt_small_heap_find_006d1301(allocation.bytes));
+        assert(owner);
+        const auto group_index = static_cast<std::uint32_t>(allocation.bytes - owner->reservation) >> 15;
+        const auto before = owner->region->groups[group_index].allocation_count;
+        crt_small_heap_free_006d132c(owner, allocation.bytes);
+        if (step == 0) {
+            assert(owner->region->groups[group_index].allocation_count == before - 1);
+            crt_small_heap_free_006d132c(owner, allocation.bytes);
+            assert(owner->region->groups[group_index].allocation_count == before - 1);
+        }
+    }
+    assert(crt_small_count_00faeb5c == 16 && crt_small_deferred_00faeb58);
+    MEMORY_BASIC_INFORMATION first_info{}, second_info{};
+    assert(VirtualQuery(first_reservation, &first_info, sizeof(first_info)) == sizeof(first_info));
+    assert(VirtualQuery(second_reservation, &second_info, sizeof(second_info)) == sizeof(second_info));
+    assert((first_info.State == MEM_FREE) != (second_info.State == MEM_FREE));
+    for (unsigned i = 0; i < crt_small_count_00faeb5c; ++i) {
+        const auto* header = &crt_small_headers_00faeb60[i];
+        const auto deferred = header == crt_small_deferred_00faeb58;
+        assert(header->available_groups == (deferred ? ~(0x80000000U >> crt_small_deferred_group_00faeb4c) : 0xFFFFFFFFU));
+        assert(header->first_bins == 0 && header->second_bins == (deferred ? 1U : 0U));
+        assert(header->region->bin_group_counts[63] == (deferred ? 1U : 0U));
+        for (unsigned group = 0; group < 32; ++group) {
+            assert(header->region->groups[group].allocation_count == 0);
+            assert(header->region->first_masks[group] == 0);
+            assert(header->region->second_masks[group] == (deferred && group == crt_small_deferred_group_00faeb4c ? 1U : 0U));
+        }
+    }
+    for (unsigned i = 0; i < crt_small_count_00faeb5c; ++i) {
         auto* header = &crt_small_headers_00faeb60[i];
         assert(crt_small_heap_find_006d1301(header->reservation) == header);
         assert(crt_small_heap_find_006d1301(header->reservation + 0xFFFFF) == header);
