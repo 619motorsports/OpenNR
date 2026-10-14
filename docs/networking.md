@@ -2253,3 +2253,62 @@ All three implementation and data files and the updated check pass MSVC Win32 co
 Original data and switch evidence checks pass.
 The shared Debug checks, Release archive, original-DLL import gate, and linked SafeSEH checks pass.
 Native answers, identity sends, TAPI services, windows, sockets, workers, and original binaries remain unexecuted.
+
+## Readable TAPI lifecycle service and completion poll
+
+This batch supplies six complete original functions as readable C++.
+The networking total is 230, including the existing mixed legacy source.
+The service connects the recovered phase controller and teardown controller through the original state branches.
+
+| Original function | Original code bytes | Role |
+| --- | --- | --- |
+| `0x005C8D00` | 39 | Request shutdown without replacing an existing error state. |
+| `0x005C8D30` | 96 | Release the communication handle, call, and line immediately. |
+| `0x005C8DE0` | 22 | Poll the original completion subrecord at `0xA5`. |
+| `0x005C8E30` | 60 | Poll active records and service their actual states. |
+| `0x005C9AF0` | 10 | Read the original state word. |
+| `0x005CB510` | 72 | Poll the actual native overlapped operation without a wait. |
+
+Direct LLVM inspection covers all 299 original code bytes, including both completion-poll returns and its native error transfer.
+The original decompiler files provide additional branch evidence.
+The evidence command `.local/network/tapi-service-evidence.ps1` records all six span hashes and checks eleven direct targets.
+It also checks both original native-import operands and their provider names.
+Readable C++ does not claim instruction-byte equivalence with the original machine code.
+
+The shutdown request first writes one to the terminal flag at `0xC`.
+State four preserves its state and phase.
+Every other state becomes three through the existing setter, which clears the phase.
+The immediate release ignores the original cleanup return values and skips call release only when the call handle is zero.
+It conditionally reports `0x41E`, then stores state zero without clearing the terminal flag.
+
+The service first polls every nonzero state, including states outside its dispatch branches.
+It then reads the actual state again.
+State one calls the existing phase service, while states three and four call the existing teardown controller.
+Other states perform no additional action.
+The source adds no dispatch table, callback, storage owner, or replacement native handle.
+
+The completion subrecord retains its handle at offset two and its `OVERLAPPED` structure at offset eight.
+The source does not declare a new record extent or a modem layout.
+Pending byte seven must equal one before the native poll branch runs.
+An internal status of `0x103` returns without record changes.
+Otherwise, the original `GetOverlappedResult` call uses a zero wait argument and a local transfer count.
+The original writes zero to that local count before the call.
+Failure calls `GetLastError` and leaves both flag bytes unchanged.
+
+Success clears pending byte seven and writes one to completion byte six.
+A pending byte other than one skips the native call and writes completion byte six.
+The original imports use `kernel32.dll`, with IAT words at `0x006E92D8` and `0x006E9278`.
+MSVC object relocations identify the actual sixteen-byte and zero-byte `__stdcall` import contracts.
+Static assertions retain the Win32 twenty-byte `OVERLAPPED` layout and its internal-status offset.
+Both original poll adapters lead to callers that discard the error return and read actual record fields instead.
+
+The existing state check uses the actual forty-two-slot arrays and their original acquisition function.
+It covers shutdown from states zero, one, two, three, four, and `UINT32_MAX`.
+It compares the complete record and object after each request, then restores the actual arrays.
+The request and getter occupy a separate source file, so this check does not pull the service or native cleanup graph.
+The identity-receive controller at `0x005C91B0` remains a genuine dependency frontier.
+
+All three implementation files and the updated check pass standalone MSVC Win32 compilation with warnings enabled.
+The original span, target, and native-import evidence checks pass.
+The shared Debug archive, both own-source checks, and original-DLL import gates pass.
+Native completion polls, cleanup, TAPI services, windows, sockets, workers, and original binaries remain unexecuted.

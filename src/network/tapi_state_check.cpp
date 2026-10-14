@@ -1,4 +1,5 @@
 #include "tapi_teardown.h"
+#include "tapi_service.h"
 #include "socket_pool.h"
 
 #include <cassert>
@@ -21,6 +22,23 @@ void check_tapi_state() {
         std::memcpy(&expected.state, &value, sizeof(value));
         expected.phase = 0;
         set_tapi_state_005ca1f0(socket, value);
+        assert(std::memcmp(socket->data, &expected, sizeof(expected)) == 0);
+        assert(std::memcmp(socket, &acquired_object, sizeof(acquired_object)) == 0);
+    }
+    const std::uint32_t shutdown_states[] = {0, 1, 2, 3, 4, UINT32_MAX};
+    for (const auto state : shutdown_states) {
+        set_tapi_state_005ca1f0(socket, state);
+        set_tapi_phase_005ca210(socket, 7);
+        tapi_data(socket)[tapi_field::terminal_flag] = 0x5A;
+        expected = *socket->data;
+        assert(tapi_state_005c9af0(socket) == state);
+        reinterpret_cast<std::uint8_t*>(&expected)[tapi_field::terminal_flag] = 1;
+        if (state != 4) {
+            write_tapi_field(reinterpret_cast<std::uint8_t*>(&expected), tapi_field::state, std::uint32_t{3});
+            write_tapi_field(reinterpret_cast<std::uint8_t*>(&expected), tapi_field::phase, std::uint32_t{0});
+        }
+        request_tapi_shutdown_005c8d00(socket);
+        assert(tapi_state_005c9af0(socket) == (state == 4 ? 4u : 3u));
         assert(std::memcmp(socket->data, &expected, sizeof(expected)) == 0);
         assert(std::memcmp(socket, &acquired_object, sizeof(acquired_object)) == 0);
     }
