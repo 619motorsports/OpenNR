@@ -15,6 +15,10 @@
 #include "core/crt_formatted_output.h"
 #include "core/filter_startup.h"
 #include "core/season_profile_fields.h"
+#include "core/crt_curve_math.h"
+#include "graphics/startup_video.h"
+#include "network/tapi_modem.h"
+#include "physics/rts_profile_thread_allocation.h"
 #include "graphics/ogl_text_wrappers.h"
 #include "graphics/ogl_exception_runtime.h"
 #include "graphics/ogl_heap_selector.h"
@@ -41,6 +45,7 @@
 #include "core/crt_x87_error.h"
 #include "menus/menu_flag.h"
 #include "menus/startup_audio.h"
+#include "menus/sound_curves.h"
 #include "menus/resource_manager.h"
 #include "menus/bff_tree.h"
 #include "menus/bff_input.h"
@@ -137,6 +142,11 @@ int main() {
     nr2003::network::check_tapi_state();
     nr2003::core::check_season_profile_fields();
     nr2003::menus::check_sound_array_constructor();
+    nr2003::core::check_crt_curve_math();
+    nr2003::graphics::check_startup_video_pace();
+    nr2003::network::check_tapi_transfer_window();
+    nr::physics::check_rts_thread_allocation();
+    nr2003::menus::check_sound_curve_callbacks();
     nr2003::network::check_socket_port_tokens();
     nr2003::core::check_crt_static_locks();
     nr2003::core::check_crt_termination_walker();

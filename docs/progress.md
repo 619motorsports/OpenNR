@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1389 original functions.
+The current build contains source bodies for 1457 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -12,10 +12,10 @@ No files from this work went to GitHub.
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
 | Graphics | 306 | Native text classification and mapping, original exception dispatch and unwind, stack probe, memory fill, locale locks, cache provider, texture binding, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 205 | Original RTS profile lifecycle and registration, material-profile startup and destruction, loading and records, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
-| Menus | 249 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 427 | Original float backends and entries, math startup, control words, argument and multibyte initialization, environment construction, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 202 | Original handshake receive and poll, complete socket dispatch targets, communication ticks and sender phase, factory, availability, pools, protected values, socket lifecycle, session startup, discovery, transfers, and packets | [Networking](networking.md) |
+| Physics | 208 | Original RTS profile lifecycle and registration, material-profile startup and destruction, loading and records, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Menus | 297 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
+| Core logic | 436 | Original float backends and entries, math startup, control words, argument and multibyte initialization, environment construction, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 210 | Original handshake receive and poll, complete socket dispatch targets, communication ticks and sender phase, factory, availability, pools, protected values, socket lifecycle, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 14, 2026.
@@ -23,7 +23,35 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds 100 complete bodies in readable C++.
+The latest batch adds 68 original bodies with 5,064 original instruction bytes.
+Core adds nine curve-math bodies.
+Menus adds 48 curve methods, callbacks, and cache producers.
+Networking adds eight modem setup, rollback, rate, phase, and transfer-window bodies.
+Physics adds three native allocation, thread-initialization, and callback bodies.
+
+Five existing startup-video bodies now use readable C++, without another function count.
+The new source retains real callees, original failure paths, and original data owners.
+Small x87 blocks preserve hardware rounding, NaN loads, integer conversion, and reserved exception flags.
+Native allocation uses compiler-generated exception cleanup.
+Neither implementation claims identity with the original compiler's instruction or exception-table output.
+
+Static checks cover 196 curve-table bytes, 362 math-data bytes, 124 native allocation-data bytes, and the actual modem data and imports.
+The curve definitions retain 49 original pointer words.
+Their known prefixes do not prove a maximum virtual capacity.
+The original curve base is exactly `2.7182818286`, not the usual value of e.
+The typed power bridge retains the real floating-point stack order, without a replacement power kernel.
+
+The focused check covers real callbacks, linear interpolation, nine modf result pairs, raw NaN classification, and control restoration.
+It also covers native partial initialization, a null allocation callback, modem phase, wrapping transfer arithmetic, and video pacing.
+No fake provider supplies native behavior.
+Both focused executables pass the original-DLL import gate.
+All six actual recovered handlers remain in the linked SafeSEH table.
+
+Native power, file access, allocation, exception paths, complete curve initialization, and playback remain unexecuted.
+Extended-precision equivalence of the C++ curve arithmetic remains unproven.
+The full game and its startup graph remain unrecovered.
+
+The previous readable batch added 100 complete bodies in readable C++.
 Core adds 78 season lifetime and string-profile methods.
 Physics adds ten native CRT selector dependencies with recovered names.
 Menus adds nine bank, sample, decoder, and resource readers.

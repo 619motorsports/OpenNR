@@ -40,6 +40,7 @@ add_library(nr2003_recovered STATIC
     src/core/filter_release.cpp
     src/core/filter_pointer.cpp
     src/core/filter_file_read.cpp
+    src/core/filter_file_write.cpp
     src/core/filter_file_size.cpp
     src/core/season_startup.cpp
     src/core/season_startup_data.cpp
@@ -50,6 +51,11 @@ add_library(nr2003_recovered STATIC
     src/core/season_name_methods.cpp
     src/core/season_event_methods.cpp
     src/core/season_lifetime_data.cpp
+    src/core/crt_modf.cpp
+    src/core/crt_curve_math_primitives.cpp
+    src/core/crt_curve_math_errors.cpp
+    src/core/crt_curve_math_data.cpp
+    src/core/crt_pow_bridge.cpp
     src/physics/rts_profile_compare_span.cpp
     src/physics/rts_profile_find_text.cpp
     src/physics/rts_profile_parse_integer.cpp
@@ -61,10 +67,19 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_profile_get_thread_data.cpp
     src/physics/rts_profile_find_character.cpp
     src/physics/rts_profile_selector_data.cpp
+    src/physics/rts_profile_calloc.cpp
+    src/physics/rts_profile_initptd.cpp
+    src/physics/rts_profile_callnewh.cpp
+    src/physics/rts_profile_thread_allocation_data.cpp
     src/network/tapi_callback.cpp
     src/network/tapi_call_dispatch.cpp
     src/network/tapi_state.cpp
     src/network/tapi_callback_data.cpp
+    src/network/tapi_modem_parameters.cpp
+    src/network/tapi_comm_settings.cpp
+    src/network/tapi_call_rate.cpp
+    src/network/tapi_get_call_info.cpp
+    src/network/tapi_modem_data.cpp
     src/menus/startup_audio.cpp
     src/menus/startup_audio_flags.cpp
     src/menus/startup_audio_banks.cpp
@@ -72,6 +87,11 @@ add_library(nr2003_recovered STATIC
     src/menus/startup_audio_initialize.cpp
     src/menus/startup_audio_bank_readers.cpp
     src/menus/startup_audio_vector.cpp
+    src/menus/sound_curve_callbacks.cpp
+    src/menus/sound_curve_linear.cpp
+    src/menus/sound_curve_parameters.cpp
+    src/menus/sound_curve_evaluate.cpp
+    src/menus/sound_curve_tables.cpp
     src/physics/rts_profile_create_small_region.cpp
     src/physics/rts_profile_commit_small_group.cpp
     src/physics/rts_profile_allocate_old_slot.cpp
@@ -802,6 +822,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_string_check.cpp
     src/core/filter_pointer_check.cpp
     src/core/season_profile_fields_check.cpp
+    src/core/crt_curve_math_check.cpp
     src/core/locale_data_check.cpp
     src/core/locale_native_check.cpp
     src/core/crt_locks_check.cpp
@@ -813,6 +834,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_c_initializer_check.cpp
     src/core/crt_environment_check.cpp
     src/graphics/ogl_text_length_check.cpp
+    src/graphics/startup_video_pace_check.cpp
     src/core/crt_multibyte_check.cpp
     src/core/crt_arguments_check.cpp
     src/core/crt_math_control_check.cpp
@@ -847,6 +869,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/menus/bff_vertical_check.cpp
     src/menus/wave_input_check.cpp
     src/menus/startup_audio_vector_check.cpp
+    src/menus/sound_curve_callbacks_check.cpp
     src/menus/wave_voice_check.cpp
     src/menus/wave_voice_pool_check.cpp
     src/menus/wave_voice_primitives_check.cpp
@@ -894,8 +917,10 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/socket_handshake_check.cpp
     src/network/socket_address_check.cpp
     src/network/tapi_state_check.cpp
+    src/network/tapi_transfer_window_check.cpp
     src/network/session_queue_data_check.cpp
     src/physics/mechanical_drag_check.cpp
+    src/physics/rts_profile_thread_allocation_check.cpp
     src/physics/coefficient_table_check.cpp
     src/physics/profile_dependency_check.cpp
     src/physics/pit_lane_query_check.cpp
