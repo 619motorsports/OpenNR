@@ -111,6 +111,42 @@ void check_comm_frame() {
     assert(decode(16, size) == 1 && size == sizeof(escaped_payload));
     assert(std::memcmp(output + 1, escaped_payload, size) == 0);
     assert(read_tapi_field<std::uint32_t>(frame, 0x400) == 2 && frame[0] == 0x7E && frame[1] == 3);
+
+    std::uint8_t encoded[0x406];
+    auto encode = [&](const std::uint8_t* bytes, std::uint32_t length) {
+        std::memset(encoded, 0xA5, sizeof(encoded));
+        const auto result = encode_comm_frame_005cbe30(encoded + 1, nullptr, bytes, length);
+        assert(encoded[0] == 0xA5 && encoded[0x405] == 0xA5);
+        return result;
+    };
+    assert(encode(digits, sizeof(digits)) == 1);
+    assert(read_tapi_field<std::uint32_t>(encoded + 1, 0x400) == sizeof(normal));
+    assert(std::memcmp(encoded + 1, normal, sizeof(normal)) == 0);
+    assert(encode(escaped_payload, sizeof(escaped_payload)) == 1);
+    assert(read_tapi_field<std::uint32_t>(encoded + 1, 0x400) == sizeof(escaped));
+    assert(std::memcmp(encoded + 1, escaped, sizeof(escaped)) == 0);
+    reset(); append(encoded + 1, sizeof(escaped));
+    assert(decode(16, size) == 1 && size == sizeof(escaped_payload));
+    assert(std::memcmp(output + 1, escaped_payload, size) == 0);
+    assert(encode(digits, 0) == 1);
+    assert(read_tapi_field<std::uint32_t>(encoded + 1, 0x400) == sizeof(empty));
+    assert(std::memcmp(encoded + 1, empty, sizeof(empty)) == 0);
+
+    std::uint8_t large_payload[0x400]{};
+    assert(encode(large_payload, 1018) == 1);
+    const auto encoded_size = read_tapi_field<std::uint32_t>(encoded + 1, 0x400);
+    assert(encoded_size <= 0x400);
+    reset(); append(encoded + 1, encoded_size);
+    std::uint8_t large_output[0x400];
+    assert(decode_comm_frame_005cbf50(frame, nullptr, &size, large_output, sizeof(large_output)) == 1);
+    assert(size == 1018 && std::memcmp(large_output, large_payload, size) == 0);
+    assert(encode(large_payload, 1019) == 0);
+    assert(read_tapi_field<std::uint32_t>(encoded + 1, 0x400) == 0 && encoded[1] == 0x7E);
+    assert(encode(large_payload, 1023) == 0);
+    assert(read_tapi_field<std::uint32_t>(encoded + 1, 0x400) == 0);
+    std::memset(large_payload, 0x7E, 512);
+    assert(encode(large_payload, 512) == 0);
+    assert(read_tapi_field<std::uint32_t>(encoded + 1, 0x400) == 0 && encoded[0x400] == 0x7D);
 }
 
 }

@@ -11,10 +11,6 @@ void __cdecl release_tapi_connection_005c8d30(SocketObject* socket) {
     set_tapi_state_005ca1f0(socket, 0);
 }
 
-void __cdecl poll_tapi_completion_005c8de0(SocketObject* socket) {
-    poll_comm_completion_005cb510(tapi_data(socket) + 0xA5);
-}
-
 void __cdecl service_tapi_connection_005c8e30(SocketObject* socket) {
     if (read_tapi_field<std::uint32_t>(tapi_data(socket), tapi_field::state) != 0)
         poll_tapi_completion_005c8de0(socket);

@@ -2534,3 +2534,84 @@ It calls no constructor, dispatch entry, destructor, TAPI function, or native ev
 Standalone MSVC Win32 compilation and the complete current-object evidence checks pass.
 The shared Debug and Release archives, allocator behavior check, original-DLL import gate, and six-handler SafeSEH checks pass.
 Native creation, destruction, setup, communication services, windows, sockets, workers, and original binaries remain unexecuted.
+
+## Readable modem send, readiness, and frame encoding
+
+This batch supplies six complete original networking functions as readable C++.
+The networking total is 253, including the existing mixed legacy source.
+Four more genuine targets in the actual modem dispatch table now have complete bodies.
+The encoder and native writer close their direct source dependencies without a substitute communication provider.
+
+| Original function | Original code bytes | Role |
+| --- | --- | --- |
+| `0x005C8D90` | 25 | Poll actual completion and read the current readiness byte. |
+| `0x005C8DB0` | 35 | Send the original identity buffer through its communication subrecord. |
+| `0x005CB390` | 346 | Encode and write a frame through the actual native event and handle. |
+| `0x005CBE30` | 194 | Encode payload and checksum bytes into the original bounded frame buffer. |
+| `0x005C9C40` | 13 | Return the original shared send buffer. |
+| `0x005C9C50` | 13 | Return the same original receive buffer. |
+
+Both buffer getters return the actual modem record plus `0x8F2`.
+The send adapter passes that buffer and the communication subrecord at `0xA5` to the original writer interface.
+The readiness method first calls the actual completion poll, then reads the current record's byte at `0xAB`.
+Native completion success and pending branches produce its original boolean values zero and one.
+No fixture installs a replacement dispatch table, callback, event, or native handle.
+
+The encoder clears its stored byte count and fills the original `0x400`-byte output buffer with `0xFF`.
+It uses the existing recovered CRC16 with seed `0xFFFF`, then complements the low sixteen bits.
+It writes delimiter `0x7E`, escapes payload bytes `0x7E` and `0x7D`, and escapes either checksum byte when necessary.
+The two checksum bytes retain their original low-byte-first order.
+Success writes the closing delimiter and stores the encoded count.
+Failure retains the partial output bytes and leaves the encoded count zero.
+
+The original final-space condition reserves five bytes even when fewer checksum bytes need escaping.
+The source retains this conservative condition instead of widening the original capacity.
+For zero payload bytes, the original CRC returns the seed in AX.
+The encoder therefore writes checksum bytes `00 00`, not a different empty-frame rule.
+Stored input ranges and lengths retain their original caller contracts without new pointer validation.
+
+The writer preserves the original identity comparisons, including the third comparison whose result does not select a branch.
+Those actual text functions retain their real locale side effects.
+It stores the zero-extended payload word at offset two in the original DWORD at `0x00F5A224` before encoding.
+An encoder failure clears only the pending byte at subrecord offset seven.
+It does not call a native API or change the completion byte on that branch.
+
+After encoding, the writer captures the event at subrecord offset `0x1C` and clears four original overlapped words in their original order.
+It preserves the separate overlapped event word at `0x18`.
+It calls the actual `ResetEvent`, ignores its result, and stores the encoded byte count at `0x00F5A210`.
+The actual `WriteFile` call uses the stored handle, encoded buffer, encoded count, and existing overlapped structure.
+Its local transfer-count word retains the original initial payload-pointer bits before the native output write.
+The source does not invent retries, synchronous waits, short-write checks, or event ownership.
+
+A successful write stores completion one and pending zero.
+Error `IO_PENDING` stores completion zero and pending one, then returns success for the asynchronous operation.
+Other write errors retain completion and pending bytes while they set the original transport error and state four.
+The other transport uses error `0x413`, while the modem uses `0x41F`.
+The original conditional report reads the actual subrecord flag and the canonical global log flag after the state store.
+
+The two diagnostic DWORD owners have exact four-byte zero startup extents at `0x00F5A210` and `0x00F5A224`.
+The writer reuses the actual client and server texts at `0x00753A20` and `0x00753A08`.
+Its separate seventeen-byte `Not an ID string` text remains at `0x00753A3C`, including its terminator.
+Native IAT evidence establishes `kernel32.dll` providers for `ResetEvent`, `WriteFile`, and `GetLastError`.
+Their current COFF references retain the original four-byte, twenty-byte, and zero-byte `__stdcall` argument contracts.
+
+The existing frame check compares encoded bytes with fixed original-format vectors and then calls the real parser.
+It covers empty payloads, escaped payload and checksum bytes, a large valid frame, final-space failure, and escaped-buffer exhaustion.
+Guard bytes cover the full encoder buffer and its stored count.
+The actual modem-pool check covers both buffer pointers and only the completion poll's non-native branches.
+It covers pending zero and the original `0x103` internal-status guard with completion zero and one.
+It compares complete records and restores all actual pool state.
+
+The unchanged completion adapter at `0x005C8DE0` now occupies its own source file, without an additional body count.
+This source split lets the readiness check call the genuine poll without pulling unrelated report and TAPI service objects.
+The archive still contains those original service bodies and native dependencies.
+Ten original modem-table targets remain genuine dependencies, including header negotiation, metadata, and native connection setup.
+No native readiness completion, event reset, write, or transport failure path runs in these checks.
+
+The evidence command `.local/network/tapi-send-evidence.ps1` covers all 626 decoded original instruction bytes and thirteen direct callee targets.
+It checks original address operands, encoder stack cleanup, CRC seed and zero-length return instructions, native IAT names, and provider modules.
+It also checks current Debug and Release definition owners, nineteen canonical references, four actual dispatch slots, and original data extents.
+The earlier lifecycle owner proof also tracks the unchanged completion adapter's new source owner.
+Standalone MSVC Win32 compilation and both primary-object proofs pass.
+The shared Debug and Release archives, encoder and actual-pool checks, original-DLL import gate, and six-handler SafeSEH checks pass.
+All native communication paths remain unexecuted.
