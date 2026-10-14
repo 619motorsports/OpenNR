@@ -1,6 +1,7 @@
 #pragma once
 
 enum success : int;
+__declspec(dllimport) void* __cdecl rtsGetHandle();
 enum eFailedLoadReturnFlags : int;
 class PapyFile;
 class PersistentObject {

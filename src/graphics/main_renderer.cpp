@@ -4,8 +4,6 @@
 
 #include <Windows.h>
 
-__declspec(dllimport) void* __cdecl rtsGetHandle();
-
 namespace nr2003::menus {
 
 // These addresses lie in the original zero-filled data section.

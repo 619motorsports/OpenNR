@@ -31,6 +31,19 @@ add_library(nr2003_recovered STATIC
     src/core/random_normal.cpp
     src/core/random_data.cpp
     src/core/game_main.cpp
+    src/core/filter_begin.cpp
+    src/core/filter_end.cpp
+    src/core/filter_load.cpp
+    src/core/filter_allocate.cpp
+    src/core/filter_free.cpp
+    src/core/filter_release.cpp
+    src/core/filter_startup_data.cpp
+    src/core/game_startup_jumps.cpp
+    src/graphics/startup_window.cpp
+    src/graphics/startup_window_color.cpp
+    src/graphics/startup_dib_destroy.cpp
+    src/graphics/startup_window_native.cpp
+    src/graphics/startup_window_data.cpp
     src/core/platform_begin.cpp
     src/core/platform_end.cpp
     src/core/platform_lifecycle_data.cpp
@@ -40,6 +53,10 @@ add_library(nr2003_recovered STATIC
     src/network/tapi_begin.cpp
     src/network/tapi_end.cpp
     src/network/tapi_lifecycle_data.cpp
+    src/network/tapi_loader.cpp
+    src/network/tapi_initialize.cpp
+    src/network/tapi_shutdown.cpp
+    src/network/tapi_loader_data.cpp
     src/physics/rts_profile_destroy_heap.cpp
     src/physics/rts_profile_fill_bytes.cpp
     src/physics/rts_profile_heap_image_version.cpp
@@ -50,6 +67,13 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_profile_old_region_data.asm
     src/physics/rts_profile_select_heap.cpp
     src/physics/rts_profile_stack_probe.cpp
+    src/physics/rts_profile_small_heap_allocate.cpp
+    src/physics/rts_profile_old_heap_allocate.cpp
+    src/physics/rts_profile_small_heap_find.cpp
+    src/physics/rts_profile_small_heap_free.cpp
+    src/physics/rts_profile_old_heap_find.cpp
+    src/physics/rts_profile_old_heap_free.cpp
+    src/physics/rts_profile_heap_backends_data.cpp
     src/core/category_points.cpp
     src/core/command_line.cpp
     src/core/category_state.cpp
