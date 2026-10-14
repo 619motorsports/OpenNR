@@ -76,8 +76,27 @@ const char* __cdecl find_ogl_substring_10059d00(const char*, const char*);
 bool __cdecl release_ogl_object_100060a0(void*);
 std::uint32_t __fastcall refresh_ogl_texture_10034b90(void*);
 
-// The real singleton owner and locale comparison remain unresolved.
+// These original anchors remain declarations, without guessed storage extents.
+extern unsigned char ogl_locale_anchor_1017ab94;
+extern std::uint32_t ogl_locale_lcid_1017ab9c;
+extern std::int32_t ogl_locale_readers_1019419c;
+extern std::int32_t ogl_locale_writers_10194198;
+extern std::int32_t ogl_multibyte_width_10072bac;
+extern const unsigned short* ogl_character_types_100729a0;
+extern unsigned char ogl_cache_allocator_guard_1018ee5d;
+extern unsigned char ogl_cache_allocator_anchor_1018ee40;
+
 void* __cdecl get_ogl_cache_allocator_10037200();
 int __cdecl compare_ogl_name_100641f0(const char*, const char*);
+int __cdecl lower_ogl_character_1005f889(int);
+void __cdecl ogl_shared_exit_callback_10057a30();
+int __cdecl register_ogl_exit_callback_100595d3(void (__cdecl*)());
+
+// Real renderer CRT dependencies, not host locale or exit-list replacements.
+void __cdecl lock_ogl_locale_1005b7e6(int);
+void __cdecl unlock_ogl_locale_1005b847(int);
+std::uint32_t __cdecl classify_ogl_character_1005d34b(int, std::uint32_t);
+int __cdecl map_ogl_characters_10063234(std::uint32_t, std::uint32_t, const char*, int, void*, int, std::uint32_t, int);
+void (__cdecl* __cdecl append_ogl_exit_callback_10059555(void (__cdecl*)()))();
 
 }

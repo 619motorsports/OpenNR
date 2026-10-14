@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 39 complete functions from `rend_ogl.dll` and 215 complete functions from `NR2003.exe`.
+The graphics source contains 44 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -1374,7 +1374,7 @@ The source retains the actual tree algorithm rather than a replacement container
 | `0x10006410` | `initialize_ogl_texture_node_10006410` | 16 | 7 |
 
 The key comparison calls the actual case-insensitive comparison at `0x100641f0`.
-That original comparison also contains a locale-dependent path. It remains an unresolved two-argument cdecl dependency.
+That original comparison also contains a locale-dependent path. Its recovered source appears in the next section.
 The source does not replace it with a host string comparison.
 
 The search walks the original left and right links and returns the original sentinel on a miss.
@@ -1399,7 +1399,7 @@ The insertion method supplies the exact five-byte `"Node"` label at `0x1006a434`
 The source reuses the original one-entry key table at `0x10066ee4`.
 No new native import or replacement allocator is necessary.
 
-The allocator provider at `0x10037200` remains an unresolved cdecl dependency.
+The allocator provider at `0x10037200` now has recovered source in the next section.
 Its original instructions register an exit callback once and return the anchor at `0x1018ee40`.
 The source does not define that anchor or guess its storage size.
 The texture constructor, context methods, and GPU methods also remain outside this bounded batch.
@@ -1421,6 +1421,69 @@ The shared MSVC Win32 Debug build passed with both new cache sources.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 The import check found only Windows and development DLLs. The actual SafeSEH table check also passed.
 No original executable or DLL ran during this batch.
+
+## OpenGL cache locale and allocator provider
+
+This batch adds five complete methods from the actual cache dependency chain.
+The source retains the renderer's own comparison and callback behavior.
+
+| Address | Source method | Bytes | Instructions |
+| --- | --- | --- | --- |
+| `0x100641f0` | `compare_ogl_name_100641f0` | 208 | 85 |
+| `0x1005f889` | `lower_ogl_character_1005f889` | 203 | 78 |
+| `0x10037200` | `get_ogl_cache_allocator_10037200` | 41 | 12 |
+| `0x10057a30` | `ogl_shared_exit_callback_10057a30` | 1 | 1 |
+| `0x100595d3` | `register_ogl_exit_callback_100595d3` | 18 | 8 |
+
+The comparison reads the actual locale identifier through the anchor at `0x1017ab94`, at offset eight.
+The same identifier occupies `0x1017ab9c` in the lowercase method.
+The zero-locale path folds ASCII uppercase letters and returns the original comparison result.
+The nonzero-locale path retains the atomic reader count, writer condition, and lock number `0x13`.
+It calls the actual lowercase method for unequal characters.
+The source does not use a host comparison or a different character table.
+
+The lowercase method retains the original single-byte and multibyte paths.
+It reads the original classification pointer at `0x100729a0` and multibyte width at `0x10072bac`.
+Their original file values are `0x100729aa` and one.
+The method retains character classification and the original mapping call at `0x10063234`.
+The actual lock, classification, and mapping routines remain declared dependencies.
+The source does not define their locale state or table capacity.
+
+The allocator provider reads the actual guard byte at `0x1018ee5d`.
+It sets the low bit before the exit registration call and returns the actual anchor at `0x1018ee40`.
+It preserves the original behavior if callback registration fails.
+The callback at `0x10057a30` contains exactly one instruction, `RET`.
+This is the real shared callback, not a replacement destructor.
+The source does not create singleton storage or infer its size.
+
+The exit registration method calls the original exit-list writer at `0x10059555`.
+It returns zero for a nonzero result and minus one for a zero result.
+The source preserves that call and its original stack cleanup.
+The exit-list writer remains a genuine dependency. The source does not create a host callback list.
+These five methods introduce no new native imports.
+
+The complete-span comparison passed for all 471 body bytes and 184 instructions.
+Every byte outside relocation fields matches the original, including the branches and the one-byte callback.
+All 22 relocation targets match original operands and actual source symbols.
+The comparison also checks the original classification pointer and multibyte width.
+The local command is `& .local/graphics/CompareOglLocale.ps1`.
+
+Explicit instruction bytes retain the original `CMP`, `XCHG`, `TEST`, and callback `RET` encodings.
+MSVC otherwise selects equivalent register encodings or a three-byte `RET 0`.
+The locale, exit-list, native memory, and singleton paths remain unrun.
+Their original data anchors remain declarations without replacement storage or guessed capacities.
+
+The shared MSVC Win32 Debug build and both focused checks passed with these five graphics methods.
+The checks are `pixels_check.exe` and `recovery_check.exe`.
+The import check found only Windows and development DLLs. The actual SafeSEH table check also passed.
+These graphics checks preceded the next physics profile integration.
+No original executable or DLL ran.
+
+The aggregate count also includes the six-byte main renderer surface getter at `0x005d35f0`.
+Its source is `main_renderer_surface.cpp`.
+It returns the actual surface anchor at `0x00f5e85c` through `MOV EAX,[address]` and `RET`.
+It reuses the existing anchor and does not create a replacement surface.
+This getter is separate from the five renderer DLL methods in this batch.
 
 ## Local evidence
 
