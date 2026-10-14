@@ -1716,3 +1716,68 @@ Both executable import checks find no original game DLLs before execution.
 The actual-object token fixture and the shared Release library build pass.
 Factory success, communication ticks, phase sending, receive, polling, native sockets, and workers remain unexecuted.
 No original executable or original game DLL ran.
+
+## Original socket receive and handshake chain
+
+This batch adds five complete bodies. The networking total is 191.
+It closes the receive and polling calls from the original communication ticks.
+Address decoding, address formatting, adapter lookup, and the canonical formatting backend remain genuine unresolved dependencies.
+Eleven additional native WinSock import declarations also remain unresolved in this batch, without substitute bindings.
+
+| Original address | Bytes | Role |
+| --- | --- | --- |
+| `0x005C63A0` | 1917 | Retain the original receive phases, native calls, packet checks, state updates, and error paths. |
+| `0x005C6F30` | 286 | Scan actual shared handles, receive native datagrams, check their CRC, and reject known sources. |
+| `0x005C7050` | 95 | Match a bounded address prefix against eligible actual socket records. |
+| `0x005C70B0` | 639 | Retain the original capacity check, queue fallback, native socket setup, and failure cleanup. |
+| `0x005C7330` | 83 | Append the actual socket index and native address to the four-entry reply queue. |
+
+Direct LLVM inspection covers all five complete spans and every original return path.
+The polling range contains three separate functions, not one combined body.
+The source excludes their three alignment bytes from the recovered instruction count.
+The script `.local/network/socket-handshake-static.ps1` matches all 3020 instruction bytes and all 147 relocated targets.
+It also checks all 17 original initialized string bytes and the exact zero-storage ranges.
+Eight accumulator-form `CMP AX` instructions retain their original encodings where MSVC selects a different encoding.
+
+The handshake setup function takes one original `SocketObject*` argument on the stack and returns a full integer through `EAX`.
+Its caller pushes the object at `0x005C689A` and removes its four-byte argument at `0x005C68A0`.
+The source retains the original six-byte import targets, callback fields, signed comparisons, and store order.
+No replacement decoder, native provider, or virtual object supplies a missing function.
+
+The receive body retains phases zero, one, and two, including both original identity strings and the full-reply check.
+It uses the existing CRC acceptance, packet comparison, state setters, error setters, reporting, and configuration records.
+It retains native availability queries, datagram reads, connection attempts, address conversion, and option-related error handling.
+The original `WSAEWOULDBLOCK` checks and failure cleanup paths remain unchanged.
+The complete receive body remains unexecuted.
+
+Shared polling retains the original last-interrupt gate, current native-handle index, and shared socket-count bound.
+It stores the native source address at `0x00F48B80` and its size at `0x00F48B90`.
+The source defines exactly sixteen address bytes and four size bytes in the original virtual-only zero area.
+The existing last-interrupt and current-index definitions move unchanged from `socket_startup.cpp` to the data-only handshake file.
+Both moved values still start at zero.
+The actual handle array and existing 42-record socket pool keep their canonical owners.
+
+The address matcher requires nonzero occupancy and mode, then accepts state above one or state one with positive phase.
+It compares the caller's trusted prefix length against destination bytes at record offset `0xC8`.
+The source retains the original 42-record stride and endpoint, without an extra length clamp.
+The queue producer retains its four-entry limit and twenty-byte stride.
+It publishes the increased count before copying the native address, as the original body does.
+It returns one even when the queue is full, without overwriting those four entries.
+
+The handshake setup retains IPv4 and IPX socket creation, the original port token, native options, and nonblocking setup.
+Its native calls retain their exact WinSock argument counts and `__stdcall` cleanup.
+The additional native declarations and remaining native paths receive no fixture call.
+The source also preserves the real address-helper declarations at `0x005C84B0`, `0x005C8410`, and `0x005C5130`.
+String comparison reuses the existing `core::compare_strings_006c6530` body instead of a host string replacement.
+
+The fixture saves and restores the actual queue, source address, size, native-handle index, pending count, and both canonical socket arrays.
+It runs only the complete queue producer and address matcher, with valid two-byte and sixteen-byte prefix bounds.
+It checks all four queue entries, full-queue behavior, all 42 records, and occupancy, mode, state, phase, and address-mismatch branches.
+It leaves native handles and the shared socket count unchanged.
+It supplies no fake queue, adapter, frame, handle, dispatch table, callback, or received datagram.
+Receive, polling, native setup, and both communication ticks receive no fixture call.
+
+All seven new implementation and check files pass MSVC Win32 compilation checks.
+The shared MSVC Win32 Debug build and the actual queue/address fixture pass.
+Factory success, receive, polling, handshake setup, communication ticks, native sockets, and workers remain unexecuted.
+No original executable or original game DLL ran.

@@ -24,7 +24,6 @@ std::int32_t __cdecl socket_object_index_005c6b50(SocketObject*);
 std::uint32_t __cdecl socket_port_token_005c6b30(SocketObject*);
 void check_socket_port_tokens();
 
-// These original receive dependencies remain unresolved.
 void __cdecl socket_receive_phase_005c63a0(SocketObject*);
 bool __cdecl poll_socket_handshake_005c6f30();
 int __cdecl queue_socket_handshake_005c7330();
