@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 31 complete functions from `rend_ogl.dll` and 215 complete functions from `NR2003.exe`.
+The graphics source contains 39 complete functions from `rend_ogl.dll` and 215 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -1356,6 +1356,71 @@ Their real cache, context, GPU, and native allocation dependencies remain unreso
 The declarations preserve the observed call conventions and stack cleanup for those dependencies.
 The cache anchors at `0x1016f9f4`, `0x1016f9f8`, `0x1016fa00`, and `0x1016fa08` remain declarations without guessed storage sizes.
 The source supplies no replacement renderer, callback, virtual method, or cache capacity.
+
+## OpenGL cache search and insertion
+
+This batch adds eight complete methods used by the image binding and lookup methods.
+The source retains the actual tree algorithm rather than a replacement container.
+
+| Address | Source method | Bytes | Instructions |
+| --- | --- | --- | --- |
+| `0x10036c70` | `copy_ogl_texture_key_10036c70` | 37 | 12 |
+| `0x10036a80` | `less_ogl_texture_key_10036a80` | 28 | 10 |
+| `0x10036d90` | `find_ogl_texture_cache_10036d90` | 93 | 41 |
+| `0x10006140` | `end_ogl_texture_cache_10006140` | 12 | 4 |
+| `0x10036df0` | `insert_ogl_texture_cache_10036df0` | 568 | 196 |
+| `0x100371d0` | `copy_ogl_texture_node_record_100371d0` | 43 | 15 |
+| `0x100063e0` | `allocate_ogl_texture_node_100063e0` | 43 | 15 |
+| `0x10006410` | `initialize_ogl_texture_node_10006410` | 16 | 7 |
+
+The key comparison calls the actual case-insensitive comparison at `0x100641f0`.
+That original comparison also contains a locale-dependent path. It remains an unresolved two-argument cdecl dependency.
+The source does not replace it with a host string comparison.
+
+The search walks the original left and right links and returns the original sentinel on a miss.
+The sentinel occupies tree offset four. The search reads the root through tree offset twelve.
+
+The insertion method allocates a node and copies the actual key and texture pointer.
+It retains both mirrored red-black tree rotations, recoloring, parent updates, root updates, and the count increment.
+A red-black tree stores a color in each node to keep searches short.
+The source retains the original allocation-failure return through the sentinel.
+The key and payload copy methods also retain the original string-allocation failure behavior.
+
+Each allocated node occupies `0x1c` bytes.
+The color, parent, left link, and right link occupy offsets zero, four, eight, and twelve.
+The twelve-byte key and texture record occupies offset sixteen.
+The node initializer clears only the first sixteen bytes.
+The header contains assertions for the node pointers, record offset, and complete node size.
+These facts do not establish the size of any global cache or allocator.
+
+The allocation method retains the original call through the native memory bridge at `0x10057d0e`.
+It removes twelve argument bytes from the stack, including the original ignored flags and label arguments.
+The insertion method supplies the exact five-byte `"Node"` label at `0x1006a434`.
+The source reuses the original one-entry key table at `0x10066ee4`.
+No new native import or replacement allocator is necessary.
+
+The allocator provider at `0x10037200` remains an unresolved cdecl dependency.
+Its original instructions register an exit callback once and return the anchor at `0x1018ee40`.
+The source does not define that anchor or guess its storage size.
+The texture constructor, context methods, and GPU methods also remain outside this bounded batch.
+The selected instructions and ABI evidence remain in `.local/graphics/selected`.
+
+The complete-span comparison passed for all 840 body bytes and 300 instructions.
+Every byte outside relocation fields matches the original, including all internal branch displacements.
+All fourteen relocation targets match the original operands and actual source symbols.
+The exact five-byte label also matches the original data.
+The local command is `& .local/graphics/CompareOglCache.ps1`.
+
+Two explicit instruction encodings retain the original zero displacement for stack addresses.
+Their original bytes are `8d 4c 24 00` and `8b 44 24 00`.
+MSVC otherwise removes the displacement byte from each instruction.
+The allocation call retains the original six-byte import bridge and five-byte call instruction.
+The new methods received static checks only. Their native allocation and cache paths remain unrun.
+
+The shared MSVC Win32 Debug build passed with both new cache sources.
+Both `pixels_check.exe` and `recovery_check.exe` passed.
+The import check found only Windows and development DLLs. The actual SafeSEH table check also passed.
+No original executable or DLL ran during this batch.
 
 ## Local evidence
 
