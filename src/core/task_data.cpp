@@ -1,8 +1,10 @@
 #include "task_scheduler.h"
+#include "game_main.h"
 
 namespace nr2003::core {
 
 TaskScheduler task_scheduler_00f72154{};
+std::uint8_t task_flag_00f728fc{};
 TaskFunction task_callbacks_007559a8[3]{};
 float task_rate_margin_007559a0 = 0.1f;
 std::uint64_t cpu_rate_00f72758{};

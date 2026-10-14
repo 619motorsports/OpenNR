@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1457 original functions.
+The current build contains source bodies for 1493 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 306 | Native text classification and mapping, original exception dispatch and unwind, stack probe, memory fill, locale locks, cache provider, texture binding, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 208 | Original RTS profile lifecycle and registration, material-profile startup and destruction, loading and records, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Graphics | 332 | Startup renderer and Boolean profiles, native text classification and mapping, exception dispatch and unwind, memory fill, locale locks, texture binding, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 211 | Original RTS locale wrappers, profile lifecycle and registration, material-profile startup and destruction, loading and records, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
 | Menus | 297 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
 | Core logic | 436 | Original float backends and entries, math startup, control words, argument and multibyte initialization, environment construction, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 210 | Original handshake receive and poll, complete socket dispatch targets, communication ticks and sender phase, factory, availability, pools, protected values, socket lifecycle, session startup, discovery, transfers, and packets | [Networking](networking.md) |
+| Networking | 217 | TAPI dispatcher APIs and handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, socket lifecycle, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 14, 2026.
@@ -23,7 +23,19 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds 68 original bodies with 5,064 original instruction bytes.
+The latest batch adds 36 original bodies with 2,106 original instruction bytes.
+Graphics adds 26 renderer and Boolean-profile bodies.
+Physics adds three RTS locale and bounded-string bodies.
+Networking adds seven TAPI dispatcher and handle-release bodies.
+
+The source retains actual constructor imports, readonly table targets, cache words, packed fields, and failure paths.
+The task flag retains one real data owner, separate from the incomplete game-entry code.
+Small checks cover raw Boolean values, renderer-copy limits, bounded strings, and cached API failures.
+The checks do not supply fake providers or run native profile constructors, locale calls, or handle release.
+The private evidence checks cover 750 graphics bytes, 920 native CRT bytes, and 436 networking bytes.
+Compiler-generated exception cleanup retains the original catch-all allocation behavior, without an instruction-identity claim.
+
+The previous batch adds 68 original bodies with 5,064 original instruction bytes.
 Core adds nine curve-math bodies.
 Menus adds 48 curve methods, callbacks, and cache producers.
 Networking adds eight modem setup, rollback, rate, phase, and transfer-window bodies.

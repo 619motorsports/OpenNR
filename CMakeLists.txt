@@ -56,6 +56,20 @@ add_library(nr2003_recovered STATIC
     src/core/crt_curve_math_errors.cpp
     src/core/crt_curve_math_data.cpp
     src/core/crt_pow_bridge.cpp
+    src/graphics/startup_graphics_options.cpp
+    src/graphics/startup_graphics_options_data.cpp
+    src/graphics/startup_graphics_options_tables.cpp
+    src/graphics/startup_graphics_options_lifetime.cpp
+    src/graphics/bool_profile_input.cpp
+    src/graphics/bool_profile_values.cpp
+    src/physics/rts_profile_map_text.cpp
+    src/physics/rts_profile_string_type.cpp
+    src/physics/rts_profile_strncnt.cpp
+    src/physics/rts_profile_locale_wrappers_data.cpp
+    src/network/tapi_dispatch_apis.cpp
+    src/network/tapi_release_apis.cpp
+    src/network/tapi_release.cpp
+    src/network/tapi_release_data.cpp
     src/physics/rts_profile_compare_span.cpp
     src/physics/rts_profile_find_text.cpp
     src/physics/rts_profile_parse_integer.cpp
@@ -823,6 +837,8 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/filter_pointer_check.cpp
     src/core/season_profile_fields_check.cpp
     src/core/crt_curve_math_check.cpp
+    src/graphics/startup_graphics_options_check.cpp
+    src/physics/rts_profile_locale_wrappers_check.cpp
     src/core/locale_data_check.cpp
     src/core/locale_native_check.cpp
     src/core/crt_locks_check.cpp
@@ -917,6 +933,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/socket_handshake_check.cpp
     src/network/socket_address_check.cpp
     src/network/tapi_state_check.cpp
+    src/network/tapi_cached_failure_check.cpp
     src/network/tapi_transfer_window_check.cpp
     src/network/session_queue_data_check.cpp
     src/physics/mechanical_drag_check.cpp

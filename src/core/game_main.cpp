@@ -11,7 +11,6 @@ using nr::physics::track_constant_006ea4b0;
 
 GameMainState game_main_state_00894ce4{};
 GameConfiguration game_configuration_0072c310{-1, -1, 1, 0x280, 0x1E0, 0x10};
-std::uint8_t task_flag_00f728fc{};
 
 char game_text_0072c4f8[5] = {109, 97, 105, 110, 0};
 char game_text_0072c500[9] = {99, 111, 114, 101, 46, 105, 110, 105, 0};
