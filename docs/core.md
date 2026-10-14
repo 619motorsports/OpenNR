@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 255 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 259 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2173,3 +2173,31 @@ The timestamp fixture checks the actual stored value between two native Windows 
 It restores both original clock words.
 The filter installation, C++ exception entry, previous-filter validation, and complete initializer walk remain unexecuted.
 The source supplies no substitute exception handler or initialization callback.
+
+## Original environment startup
+
+This batch adds four complete startup helpers.
+
+| Address | Original body | Bytes | Checked targets |
+| --- | --- | --- | --- |
+| `0x006D0A6E` | Capture the native environment through the original wide or ANSI API selection and allocation paths. | 306 | 13 |
+| `0x006D0768` | Allocate the environment vector, omit drive-directory records, copy each retained string, and release the original block. | 185 | 16 |
+| `0x006D770C` | Return the actual native code-pointer validation result. | 24 | 1 |
+| `0x006D63B9` | Initialize the original multibyte code page once and retain its original flag update. | 28 | 3 |
+
+The complete objects match all 543 bytes except 33 checked state, call, and native import targets.
+The API selector, environment vector, and ready flag have one twelve-byte loader-zero owner.
+The comparisons are `.local/core/environment-startup/check.ps1` and `.local/core/environment-startup/check-data.ps1`.
+The instruction and decompiler reports remain in the same local directory.
+
+The fixture calls actual environment capture twice inside the existing native heap and thread-local lifetime.
+It checks the returned allocation and every byte against an independent native Windows conversion.
+The second call uses the actual cached API selection.
+The fixture does not print or save environment contents.
+It releases all owned blocks and restores the API state, thread error fields, and Windows error value.
+
+The fixture also calls the real code-pointer validator for null and actual compiled-code pointers.
+The environment vector builder, ANSI fallback, allocation failure, and multibyte setter remain unexecuted.
+The original code-page setter at `0x006D5FD1` remains a genuine unresolved body.
+The source does not force a ready flag or install a substitute code-page table.
+Full process initialization remains incomplete.

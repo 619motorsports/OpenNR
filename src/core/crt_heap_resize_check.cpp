@@ -3,6 +3,8 @@
 #include "crt_integer_parse.h"
 #include "crt_termination.h"
 #include "crt_descriptor_startup.h"
+#include "crt_environment.h"
+#include "network/context_protected_values.h"
 #include "network/crt_thread.h"
 #include "physics/track_initialization.h"
 
@@ -45,6 +47,8 @@ void check_crt_heap_resize() {
     auto* thread = get_thread_data_006cfaf9();
     assert(thread && thread->thread_id == GetCurrentThreadId());
     nr::physics::check_track_x87_runtime();
+    check_crt_environment_capture();
+    nr2003::network::check_context_protected_values();
     check_crt_descriptor_native_io();
     const auto saved_exit_functions = exit_functions_00fafcb0;
     const auto saved_exit_next = exit_next_00fafcac;
