@@ -2983,7 +2983,7 @@ Eight readable bodies cover 1366 original bytes and 500 instructions.
 The core total is now 489, including ten application bodies.
 Enumeration and configuration retain the actual COM slots, success tests, release conditions, and native property records.
 The device GUID has one complete sixteen-byte read-only owner.
-The full joystick format remains a genuine unresolved dependency.
+The complete joystick format now has its actual owner in the follow-up recovery described below.
 The following batch supplies the context storage.
 No inferred array or substitute interface supplies them.
 
@@ -2996,7 +2996,7 @@ Axis output stores each selected sample before replacing minus-one with zero.
 The guarded axis check covers starting indices, zero through sixteen axes, four masks, saved-state offsets, and sentinel samples.
 It checks output guards and all unchanged device bytes without calling native COM or input services.
 `& .local/core/platform-context/check.ps1` checks complete raw spans, current unique owners, calling conventions, return cleanup, and canonical targets.
-It also checks the GUID bytes, actual WinMM binding, and unresolved context and format ownership.
+It also checks the GUID bytes, actual WinMM binding, and complete context and format ownership.
 Current Debug and Release object proofs pass.
 The Debug archive, shared checks, original-DLL import gates, and six linked SafeSEH entries pass.
 Native device paths, invalid pointers, concurrent mutation, and Release runtime equivalence remain unchecked.
@@ -3067,3 +3067,23 @@ Current Debug and Release object and archive proofs pass.
 The shared Debug checks pass after the original-DLL import gates, including all 2520 new button cases.
 All six actual linked SafeSEH entries pass.
 Native lifetime, effects, input services, driver failures, invalid pointers, concurrent mutation, and Release runtime equivalence remain unchecked.
+
+## Complete joystick format
+
+The native descriptor at `0061BB00` specifies 44 object records, each with a sixteen-byte stride.
+Its original object pointer names `0061B840`, so these fields prove the complete 704-byte table extent.
+The descriptor also specifies an eighty-byte device state and retains its original flags and sizes.
+The source uses the actual SDK layouts, with assertions for the 24-byte descriptor, sixteen-byte record, and eighty-byte state.
+
+All eight axis records, four POV records, and 32 button records match the original bytes.
+Twelve table pointers bind to eight complete native GUID owners, including the shared slider and POV GUIDs.
+The descriptor pointer binds to the complete object table.
+These ten owners cover 856 original data bytes and remain read-only, without a dynamic initializer.
+The native configuration method now passes the address of this actual descriptor to its original format slot.
+No host joystick descriptor or inferred record limit supplies the data.
+
+`& .local/core/platform-format/check.ps1` checks every data byte after its thirteen actual pointer relocations.
+It checks each relocation target, zero addend, archive owner, read-only section, and original descriptor-derived extent.
+This data recovery adds no counted function body.
+The two input virtual tables and axis-calibration provider remain unresolved.
+No native input service runs during this check.

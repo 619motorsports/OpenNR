@@ -1,6 +1,7 @@
 #pragma once
 
 #include "platform_lifecycle.h"
+#include "platform_input_format.h"
 #include "task_clock.h"
 
 namespace nr2003::core {
@@ -68,7 +69,6 @@ std::int32_t __cdecl start_input_context_005d1b60();
 void __cdecl input_stop_effects_005d22e0();
 void __cdecl input_play_effects_005d2300();
 extern const GUID input_device_iid_006fb700;
-extern const std::uint8_t input_joystick_format_0061bb00[];
 std::uint32_t __cdecl configure_input_device_005d1db0(void*);
 BOOL __stdcall input_enumeration_005d1cf0(const void*, void*);
 BOOL __stdcall input_axis_enumeration_005d2870(const void*, void*);

@@ -13,7 +13,7 @@ std::uint32_t __cdecl configure_input_device_005d1db0(void* interface) {
     using Cooperative = HRESULT (__stdcall*)(void*, HWND, DWORD);
     if (reinterpret_cast<Cooperative>(first_table[13])(interface, window, 0x15) != 0) return 0;
     using Format = HRESULT (__stdcall*)(void*, const void*);
-    if (reinterpret_cast<Format>(table(interface)[11])(interface, input_joystick_format_0061bb00) != 0) return 0;
+    if (reinterpret_cast<Format>(table(interface)[11])(interface, &input_joystick_format_0061bb00) != 0) return 0;
     using Unacquire = HRESULT (__stdcall*)(void*);
     reinterpret_cast<Unacquire>(table(interface)[8])(interface);
     std::uint32_t range[6] = {0x18, 0x10, 0, 1, 0x3e8, 0x61a8};
