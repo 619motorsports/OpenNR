@@ -45,12 +45,28 @@ void check_crt_string_search() {
             const char* expected = value == 0 ? input + 64 : value >= 128 && value < 192 ? input + value - 128 : nullptr;
             assert(find_character_006c6190(input, value) == expected);
             assert(find_character_006c6190(input, value + 0x100) == expected);
+            assert(find_last_character_006c5b20(input, value) == expected);
+            assert(find_last_character_006c5b20(input, value + 0x100) == expected);
             if (value != 0) {
                 const char single[] = {static_cast<char>(value), 0};
                 assert(find_string_006c5910(input, single) == expected);
             }
         }
     }
+    const char repeated[] = "abaca";
+    assert(find_last_character_006c5b20(repeated, 'a') == repeated + 4);
+    assert(find_last_character_006c5b20(repeated, 'b') == repeated + 1);
+    assert(find_last_character_006c5b20(repeated, 'x') == nullptr);
+    assert(find_last_character_006c5b20(repeated, 0) == repeated + 5);
+    const char empty[] = "";
+    assert(find_last_character_006c5b20(empty, 0) == empty);
+    assert(find_last_character_006c5b20(empty, 'a') == nullptr);
+    unsigned flags;
+    __asm {
+        pushfd
+        pop flags
+    }
+    assert((flags & 0x400U) == 0);
 }
 
 }
