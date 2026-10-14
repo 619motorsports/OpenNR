@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1762 original functions.
+The current build contains source bodies for 1795 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 418 | OpenGL descriptor I/O, stream cleanup, error and termination paths, module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, memory fill, texture binding, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 283 | Original RTS descriptor I/O, native stream cleanup, custom memory release, constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
-| Menus | 330 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM variants, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 470 | Original byte search, power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 261 | Original frame parser and CRC16, TAPI identity reception, framed and raw reads, lifecycle, completion polling, teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
+| Graphics | 421 | OpenGL descriptor I/O, stream cleanup, error and termination paths, module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, memory fill, texture binding, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 289 | Original RTS descriptor I/O, native stream cleanup, custom memory release, constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Menus | 343 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM variants, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
+| Core logic | 477 | Original byte search, power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 265 | Original frame parser and CRC16, TAPI identity reception, framed and raw reads, lifecycle, completion polling, teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 14, 2026.
@@ -23,7 +23,31 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds thirty original bodies with 4,983 unique original instruction bytes.
+The latest batch adds thirty-three original bodies with 4,226 unique original instruction bytes.
+Graphics adds three small-block region, group, and allocation producers with the real native heap and state owners.
+Physics adds six multibyte and onexit startup bodies with 528 exact original state and table bytes.
+Networking adds four remaining modem-table bodies with two real readonly float owners.
+Its device-storage extent and native setup helpers remain genuine unresolved dependencies.
+
+Core adds seven platform input initialization, query, selection, reset, and lifetime bodies.
+Their new owners match 747 original state bytes without a fabricated native context.
+A metadata-only import library retains the actual legacy DirectInput name and provider.
+A link-only PE check proves its stdcall binding without a native call.
+
+Menus adds thirteen audio-root pool, lifetime, control, and device-startup bodies.
+The actual empty finalizer contains one original return byte, not a replacement stub.
+The exact five-byte bind thunk adds separate glue, not a body count.
+The complete table contains one genuine destructor slot.
+Its real pool contains eight 24-byte records, including the original sentinel.
+
+Current Debug and Release object proofs pass for complete spans, actual owners, native bindings, and canonical dependencies.
+The focused modem-progress and audio-root checks pass against bounded actual state.
+Both Debug executables pass the original-DLL import gates, and all six SafeSEH entries remain present.
+Both archive builds pass, but neither proves full-game linking or Release runtime behavior.
+The new renderer allocation, RTS multibyte, modem setup, platform input, and native audio startup paths remain unexecuted.
+No original executable or DLL ran, and no original assets or private evidence left this workspace.
+
+The previous batch adds thirty original bodies with 4,983 unique original instruction bytes.
 Graphics adds four legacy block and page allocation bodies with the existing exact state owners.
 Physics adds eight RTS startup, environment, argument, and initializer bodies.
 Its new owners match 813 original bytes, including both complete callback tables and all 58 actual pointer targets.

@@ -13,6 +13,13 @@ add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/wsock32_legacy.lib"
     DEPENDS src/runtime/wsock32_legacy.def
     VERBATIM)
 add_custom_target(wsock32_legacy_imports DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/wsock32_legacy.lib")
+add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/dinput_legacy.lib"
+    COMMAND "${CMAKE_AR}" /nologo /machine:x86
+        "/def:${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/dinput_legacy.def"
+        "/out:${CMAKE_CURRENT_BINARY_DIR}/dinput_legacy.lib"
+    DEPENDS src/runtime/dinput_legacy.def
+    VERBATIM)
+add_custom_target(dinput_legacy_imports DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/dinput_legacy.lib")
 set_source_files_properties(src/core/crt_move.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/core/crt_move_alternate.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/core/crt_seh_safe.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
@@ -112,6 +119,9 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_heap_producers_lifetime.cpp
     src/graphics/ogl_heap_producers_data.cpp
     src/graphics/ogl_legacy_page_run.cpp
+    src/graphics/ogl_small_allocate.cpp
+    src/graphics/ogl_small_region.cpp
+    src/graphics/ogl_small_allocation_data.cpp
     src/graphics/ogl_legacy_blocks_find_free.cpp
     src/graphics/ogl_legacy_blocks_allocate.cpp
     src/physics/rts_profile_map_text.cpp
@@ -152,6 +162,9 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_native_environment.cpp
     src/physics/rts_native_arguments.cpp
     src/physics/rts_native_crt_startup_data.cpp
+    src/physics/rts_native_multibyte.cpp
+    src/physics/rts_native_multibyte_data.cpp
+    src/physics/rts_native_onexit_initialize.cpp
     src/network/tapi_dispatch_apis.cpp
     src/network/tapi_release_apis.cpp
     src/network/tapi_release.cpp
@@ -180,6 +193,9 @@ add_library(nr2003_recovered STATIC
     src/network/tapi_completion.cpp
     src/network/tapi_configuration.cpp
     src/network/tapi_header.cpp
+    src/network/tapi_dispatch_metadata.cpp
+    src/network/tapi_dispatch_metadata_data.cpp
+    src/network/tapi_connection_begin.cpp
     src/network/comm_state.cpp
     src/network/comm_crc16.cpp
     src/network/comm_crc16_data.cpp
@@ -248,6 +264,11 @@ add_library(nr2003_recovered STATIC
     src/core/platform_begin.cpp
     src/core/platform_end.cpp
     src/core/platform_lifecycle_data.cpp
+    src/core/platform_input_data.cpp
+    src/core/platform_input_initialize.cpp
+    src/core/platform_input_query.cpp
+    src/core/platform_input_option.cpp
+    src/core/platform_input_context.cpp
     src/graphics/startup_dib_create.cpp
     src/graphics/startup_dib_present.cpp
     src/graphics/startup_dib_clear.cpp
@@ -689,6 +710,12 @@ add_library(nr2003_recovered STATIC
     src/menus/wave_compressed_startup.cpp
     src/menus/wave_compressed_voice_table.cpp
     src/menus/wave_compressed_clone.cpp
+    src/menus/audio_root_data.cpp
+    src/menus/audio_root_pool.cpp
+    src/menus/audio_root_startup.cpp
+    src/menus/audio_root_lifetime.cpp
+    src/menus/audio_root_control.cpp
+    src/menus/audio_device_begin.cpp
     src/menus/bff_vertical.cpp
     src/menus/view_primitives.cpp
     src/menus/view_tables.cpp
@@ -955,10 +982,12 @@ add_library(nr2003_recovered STATIC
 target_include_directories(nr2003_recovered PUBLIC src)
 target_compile_features(nr2003_recovered PUBLIC cxx_std_17)
 target_compile_definitions(nr2003_recovered PUBLIC WIN32=1 WIN32_LEAN_AND_MEAN)
-add_dependencies(nr2003_recovered wsock32_legacy_imports)
+add_dependencies(nr2003_recovered wsock32_legacy_imports dinput_legacy_imports)
 target_link_libraries(nr2003_recovered PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/.local/runtime/rts.lib"
-    "${CMAKE_CURRENT_BINARY_DIR}/wsock32_legacy.lib" ws2_32 winmm user32 gdi32 advapi32)
+    "${CMAKE_CURRENT_BINARY_DIR}/wsock32_legacy.lib" "${CMAKE_CURRENT_BINARY_DIR}/dinput_legacy.lib"
+    ws2_32 winmm user32 gdi32 advapi32)
 target_link_options(nr2003_recovered INTERFACE "/INCLUDE:_crt_seh_safe_handlers" "/INCLUDE:_ogl_seh_safe_handlers" "/INCLUDE:_rts_profile_seh_safe_handlers" "/INCREMENTAL:NO" "/OPT:NOICF")
+target_link_options(nr2003_recovered INTERFACE "/alternatename:__imp__DirectInputCreateA@16=__imp__DirectInputCreateA")
 
 add_executable(pixels_check EXCLUDE_FROM_ALL tools/graphics/pixels_check.cpp)
 target_link_libraries(pixels_check PRIVATE nr2003_recovered)
@@ -1045,6 +1074,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/menus/wave_compressed_primitives_check.cpp
     src/menus/wave_compressed_voice_metrics_check.cpp
     src/menus/wave_compressed_state_storage_check.cpp
+    src/menus/audio_root_pool_check.cpp
     src/menus/view_primitives_check.cpp
     src/menus/view_selection_check.cpp
     src/menus/view_registry_check.cpp
