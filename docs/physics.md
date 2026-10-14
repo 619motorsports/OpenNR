@@ -2178,3 +2178,59 @@ The real vtable and destructor bindings require original native profile imports.
 The checks do not replace those imports or table entries to make the chain run.
 The native profile loader, startup wrappers, registrations, and destructor callbacks remain unexecuted.
 No original executable or DLL runs.
+
+## Native RTS profile lifecycle
+
+This batch adds five complete `rts.dll` bodies, for a physics total of 157.
+These addresses belong to RTS, not the main game executable.
+The sources retain the literal instructions and original calling conventions.
+The existing native import bindings at `0x005CFxxx` remain unchanged.
+
+| Original RTS function | Address | Bytes | Instructions | Call/data targets |
+|---|---|---:|---:|---:|
+| profile initialization | `0x100127B0` | 72 | 24 | 2 |
+| profile uninitialization | `0x10012800` | 8 | 4 | 1 |
+| profile destructor | `0x10012810` | 14 | 5 | 2 |
+| profile registration | `0x10010500` | 941 | 307 | 44 |
+| profile unregistration | `0x10010A20` | 303 | 123 | 17 |
+
+The three lifecycle methods use the existing packed `core::SeriesProfileValue` and its original `__thiscall` ABI.
+The header adds nonvirtual declarations only and retains the exact `0x22`-byte layout.
+Initialization unregisters the object, stores its six arguments, clears byte `+0x1C` and DWORD `+0x1E`, then registers the object.
+It does not clear byte `+0x1D`.
+The destructor restores the actual native base table before unregistration.
+
+Registration retains the deferred path, allocation branches, tree insertion, balancing, name comparisons, and file/section cache updates.
+Unregistration retains its null/initialization branches, tree searches, node deletion, cache changes, and native exit registration.
+Both status declarations expose the original AL byte.
+The literal bodies also preserve the original upper EAX register residue.
+No full-width status equivalence is claimed.
+
+The MASM source defines two readonly tables with twelve static DIR32 relocations.
+The base table at `0x100251E8` contains eleven entries and occupies 44 bytes.
+Its six abstract entries point to the genuine unresolved native purecall at `0x10016732`.
+The file table at `0x10025420` contains one entry and occupies four bytes.
+The next table at `0x10025424` belongs to `cProfileDefaultSet`, as its constructor at `0x10012820` shows.
+No C++ initializer or replacement table enters this path.
+
+The data source retains nineteen original zero-initialized bytes and five original mutable strings that occupy 139 bytes.
+The zero state includes flags, the file/section cache, and the destructor-registration guard.
+The two source-path strings and two manager labels retain separate original addresses despite their equal text.
+The opaque helper tag describes only the calling convention and creates no replacement object layout.
+All unresolved allocation, tree, comparison, deferred-registration, and native CRT callees remain genuine declarations.
+The native exit registration at `0x100167B9` is not the host `std::atexit` or the main executable's CRT routine.
+
+The full-span MSVC proof covers 1,338 bytes, 463 instructions, and 66 call/data relocations.
+Every instruction offset, length, non-relocation byte, branch, and target matches.
+No instruction normalization or alternative encoding enters the proof.
+The data proof checks 139 string bytes, nineteen zero-state bytes, 48 readonly table bytes, and all twelve table targets.
+The local evidence is `.local/physics/rts-profile/static-evidence.txt`.
+The repeatable checks are `check-bodies.ps1` and `check-data.ps1` in the same directory.
+
+MSVC compiles the naked non-static member bodies directly.
+Clang rejects naked member definitions, so its frontend does not replace the primary MSVC proof.
+The final shared Win32 Debug build, both focused checks, import inspections, and four-handler SafeSEH table proof pass.
+The Release library also compiles successfully.
+No runtime fixture calls this unresolved native lifecycle graph.
+The source does not define missing methods or abstract entries to make that graph link.
+No original executable or DLL runs.

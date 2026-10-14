@@ -16,6 +16,13 @@ struct SeriesProfileValue {
                                       std::int32_t argument_5, std::int32_t argument_6);
     void __thiscall uninitialize_005cfcc0();
     void __thiscall destroy_005cfcd2();
+    // Original RTS bodies. The existing import boundaries remain separate.
+    void __thiscall initialize_rts_100127b0(std::int32_t, const char*, const char*, const char*, std::int32_t, std::int32_t);
+    void __thiscall uninitialize_rts_10012800();
+    void __thiscall destroy_rts_10012810();
+    SeriesProfileValue* __thiscall delete_rts_10002f50(std::uint8_t);
+    void __thiscall set_found_in_file_rts_10002ea0(bool);
+    void __thiscall set_found_on_command_line_rts_10002eb0(bool);
     void __thiscall set_found_in_file_00401170(bool found);
     void __thiscall set_found_on_command_line_00401180(bool found);
 };
