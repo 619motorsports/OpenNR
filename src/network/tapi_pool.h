@@ -13,6 +13,8 @@ static_assert(sizeof(SocketObject) == 12 && sizeof(SocketDispatch) == 0x50);
 
 SocketObject* __cdecl acquire_tapi_object_005ca1a0();
 std::int32_t __cdecl create_tapi_connection_005c8990(SocketObject**, const std::uint8_t*);
+std::int32_t __cdecl create_tapi_client_005c8870(SocketObject**, const std::uint8_t*);
+std::int32_t __cdecl create_tapi_server_005c8900(SocketObject**, const std::uint8_t*);
 void __cdecl destroy_tapi_connection_005c8ac0(SocketObject*);
 void check_tapi_pool();
 

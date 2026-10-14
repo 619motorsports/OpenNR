@@ -2615,3 +2615,72 @@ The earlier lifecycle owner proof also tracks the unchanged completion adapter's
 Standalone MSVC Win32 compilation and both primary-object proofs pass.
 The shared Debug and Release archives, encoder and actual-pool checks, original-DLL import gate, and six-handler SafeSEH checks pass.
 All native communication paths remain unexecuted.
+
+## Readable modem configuration and header negotiation
+
+This batch supplies eight complete original networking functions as readable C++.
+The networking total is 261, including the existing mixed legacy source.
+The two actual configuration producers and six dispatch methods form the original header negotiation chain.
+Four genuine targets remain in the modem table: its two float parameters, progress predicate, and native setup method.
+
+| Original function | Original code bytes | Role |
+| --- | --- | --- |
+| `0x005C8870` | 128 | Create a client and initialize its direction-dependent header. |
+| `0x005C8900` | 127 | Create a server and initialize the opposite header mapping. |
+| `0x005C9B00` | 19 | Read the low sixteen bits of the send-capacity DWORD. |
+| `0x005C9B20` | 17 | Read and zero-extend the receive-size word. |
+| `0x005C9B40` | 17 | Read the send-interval nibble. |
+| `0x005C9B60` | 22 | Read the receive-interval nibble. |
+| `0x005C9B80` | 40 | Export the header through four ordered DWORD copies. |
+| `0x005C9BB0` | 144 | Negotiate the original interval and capacity fields from a peer header. |
+
+Both factories call the genuine recovered constructor and return its failure value without additional writes.
+Success sets the actual role byte at `0xA6`, then calls the existing packet-count helper with `0x11`.
+The client writes zero to the role byte, while the server retains the successful return byte one.
+Both preserve the resulting low header byte, set its high byte to `0x22`, and store `0x2222` in the next word.
+The source retains the original header-write order and does not clear the rest of the record.
+
+The client copies the record's word at `0x1D` into header offsets four and eight.
+It copies the word at `0x19` into offsets six and ten.
+The server uses the opposite mapping for those four fields.
+Both factories store `0x200` in header offsets twelve and fourteen.
+Their native constructor and event paths remain unexecuted.
+No fixture installs a substitute constructor or callable table target.
+
+The actual sixteen-byte header starts at record offset `0xAF2` and ends at the proven `0xB02` record boundary.
+The send-capacity getter retains the original four-byte read at `0xAF6`, then masks its low word.
+The receive-size getter retains the original two-byte read at `0xAF8`.
+The interval getters use the low nibble at `0xAF3` and the high nibble of the word at `0xAF2`.
+No new data owner, record class, or header extent replaces the actual modem pool.
+
+The negotiator takes the requested interval from bits four through seven of the peer word at offset two.
+It compares that value with the current interval and the minimum nibble at `0xAF5`.
+A different value that meets the minimum replaces only bits eight through eleven of the local header's first word.
+The other twelve bits remain unchanged.
+The original unsigned lower-bound branch and masks establish this rule.
+
+The requested capacity comes from the peer word at offset ten.
+The negotiator compares it with the current low word at `0xAF6` and the maximum low word at `0xAFE`.
+A different value that does not exceed the maximum replaces only the word at `0xAF6`.
+The original `JA` branch establishes an unsigned upper bound, including values with bit fifteen set.
+Capacity negotiation remains independent of the interval branch.
+The source adds no minimum capacity, peer-length validation, clamping, or new protocol rule.
+
+The header writer alternates each original DWORD read with its corresponding output write at offsets zero, four, eight, and twelve.
+It does not stage all sixteen bytes or replace the original forward-copy behavior with an overlapping move.
+The caller retains the original output-capacity contract.
+The pure check covers normal export with guard bytes and a bounded overlap inside the actual complete pool allocation.
+The overlap includes the next record's first word, writes zero there, and restores all pool state afterward.
+
+The existing actual-pool check covers 315 interval and capacity combinations through the real record methods.
+The cases include equality, minimum rejection, unsigned high-bit capacities, zero capacity, and maximum acceptance or rejection.
+Complete record comparisons establish that only the original fields change.
+Getter checks cover the original widths and masks.
+The fixture calls no factory, constructor, dispatch callback, TAPI provider, native event API, or communication service.
+
+The evidence command `.local/network/tapi-header-evidence.ps1` covers all 514 original instruction bytes and four direct factory calls.
+It checks complete return boundaries, original address operands, direction-dependent word mappings, nibble bounds, unsigned capacity branches, and ordered header copies.
+It also checks eight unique current archive definitions, canonical constructor and packet-count references, and six actual modem-table slots.
+The existing pool proof retains the actual storage, table, and native event-provider evidence.
+Standalone MSVC Win32 compilation and the primary Debug and Release object proofs pass.
+The shared Debug checks, original-DLL import gates, linked SafeSEH gate, and Release archive pass.
