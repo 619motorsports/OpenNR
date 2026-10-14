@@ -2434,3 +2434,68 @@ No runtime fixture calls the native heap or exception graph.
 The six small-heap callees and real heap startup remain unresolved.
 Native allocation, native free, and exception dispatch remain unexecuted.
 No original executable or DLL runs.
+
+## Native RTS heap startup and selection
+
+This batch adds eight complete RTS bodies, for a physics total of 183.
+That total contains 152 main executable bodies and thirty-one RTS bodies.
+The sources retain the native heap owners and do not use the main executable or renderer CRT.
+
+| Original RTS function | Address | Bytes | Instructions | Call/data targets |
+|---|---|---:|---:|---:|
+| image linker-version reader | `0x1001C5BD` | 45 | 17 | 1 |
+| native heap selector | `0x1001C5EA` | 328 | 115 | 11 |
+| native heap initialization | `0x1001C732` | 93 | 30 | 8 |
+| native heap teardown | `0x1001C78F` | 168 | 56 | 13 |
+| small-heap producer | `0x1001CE5C` | 72 | 17 | 8 |
+| old-region producer | `0x1001DDC5` | 324 | 102 | 17 |
+| native stack probe | `0x10016BD0` | 47 | 17 | 0 |
+| native byte fill | `0x1001E930` | 88 | 40 | 0 |
+
+The selector retains OS-version selection, the original environment key, module-name matching, separators, native integer parsing, and image linker-version fallback.
+The image helper clears its output and reads the original two linker-version bytes after its original DOS-header checks.
+The selector retains its four genuine native string callees as unresolved declarations.
+It does not use a host parser, environment override, or forced heap mode.
+The stack probe retains its original EAX input, page touches, stack movement, saved ECX, and return-address transfer.
+
+Heap initialization retains its original heap-create options, initial size, native selector, small-heap branches, and failure cleanup.
+The small-heap producer allocates the actual `0x140`-byte table from the native heap.
+It stores that real pointer, clears the actual counters, stores the actual threshold, and sets the original initial capacity to sixteen.
+No replacement table or fixed-capacity host allocator enters this path.
+
+The old-region producer retains its static-region branch, dynamic-region allocation, linked-list updates, virtual-memory reservation, commit, and failure cleanup.
+Its allocation size is the original `0x2020` bytes.
+It initializes all 1,024 original eight-byte entries and the sixteen initially committed pages.
+The source retains the actual native byte-fill callee.
+The byte-fill body preserves alignment handling, DWORD stores, byte stores, and the original destination return value.
+
+Heap teardown retains both original small-heap paths.
+It releases actual virtual regions, frees actual native table storage, and destroys the actual native heap.
+All native Windows call targets remain unchanged.
+The six allocation, lookup, and free backends for these small heaps remain unresolved.
+
+The five new small-heap state owners retain twenty original loader-zero bytes.
+The two readonly selector strings retain 44 bytes, including both null terminators.
+The original static old region at `0x1002CF20` occupies `0x2020` bytes.
+The current-region pointer at `0x1002EF40` occupies the next four bytes.
+The producer's allocation size and the next state address prove the region extent.
+The source uses raw DWORD storage, not a replacement object class.
+
+The MASM data retains the four original self-pointers and the actual current-region pointer.
+Their original targets are the region base, its `+0x18` interior address, and the region base again.
+The remaining initialized words retain both minus-one values, `0xF0`, `0xF1`, and 2,048 zero DWORDs.
+The source preserves all 8,228 mutable region and pointer bytes after the five address relocations.
+No guessed capacity or forced initialization flag replaces this state.
+
+The full-span MSVC proof covers 1,165 bytes, 394 instructions, and fifty-eight call/data targets.
+Every instruction offset, length, non-relocation byte, branch, target, and original data addend matches.
+No original image address remains as an unrebound address operand.
+The data proof checks twenty loader-zero bytes, 44 readonly string bytes, 8,228 mutable bytes, and five DIR32 pointer targets.
+It also checks ten original KERNEL32 IAT names.
+The current sources pass direct MSVC compilation with `/W4`.
+
+The local checks are `.local/physics/rts-profile-heap-startup/check-bodies.ps1` and `check-data.ps1`.
+No runtime fixture calls this native heap graph.
+The four native string callees and six native small-heap backends remain unresolved.
+Native heap selection, initialization, allocation, and teardown remain unexecuted.
+No original executable or DLL runs.
