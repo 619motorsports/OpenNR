@@ -16,4 +16,3 @@ __declspec(naked) void __cdecl rts_profile_unlock_1001a84d(std::int32_t) {
 }
 
 }
-

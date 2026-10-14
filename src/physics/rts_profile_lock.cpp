@@ -50,4 +50,3 @@ __declspec(naked) void __cdecl rts_profile_lock_1001a7ec(std::int32_t) {
 }
 
 }
-

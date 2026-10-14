@@ -109,4 +109,3 @@ __declspec(naked) std::int32_t __cdecl rts_compare_profile_names_100180e0(const 
 }
 
 }
-
