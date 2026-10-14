@@ -89,6 +89,11 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_compiled_state_error.cpp
     src/graphics/ogl_compiled_state_data.cpp
     src/graphics/ogl_compiled_state_tables.cpp
+    src/graphics/ogl_crt_error.cpp
+    src/graphics/ogl_crt_error_data.cpp
+    src/graphics/ogl_crt_error_state.cpp
+    src/graphics/ogl_crt_terminate.cpp
+    src/graphics/ogl_crt_strings.cpp
     src/physics/rts_profile_map_text.cpp
     src/physics/rts_profile_string_type.cpp
     src/physics/rts_profile_strncnt.cpp
@@ -104,6 +109,10 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_native_strings.cpp
     src/physics/rts_native_message.cpp
     src/physics/rts_native_error_data.cpp
+    src/physics/rts_custom_memory_data.cpp
+    src/physics/rts_custom_memory_defaults.cpp
+    src/physics/rts_custom_memory_free.cpp
+    src/physics/rts_custom_memory_coalesce.cpp
     src/network/tapi_dispatch_apis.cpp
     src/network/tapi_release_apis.cpp
     src/network/tapi_release.cpp
@@ -116,6 +125,9 @@ add_library(nr2003_recovered STATIC
     src/network/tapi_phase_service.cpp
     src/network/tapi_answer.cpp
     src/network/tapi_phase_service_data.cpp
+    src/network/tapi_shutdown_request.cpp
+    src/network/tapi_service.cpp
+    src/network/comm_overlapped_poll.cpp
     src/physics/rts_profile_compare_span.cpp
     src/physics/rts_profile_find_text.cpp
     src/physics/rts_profile_parse_integer.cpp
@@ -889,6 +901,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/graphics/startup_graphics_options_check.cpp
     src/graphics/ogl_renderer_module_check.cpp
     src/graphics/ogl_compiled_state_check.cpp
+    src/graphics/ogl_crt_strings_check.cpp
     src/physics/rts_profile_locale_wrappers_check.cpp
     src/core/locale_data_check.cpp
     src/core/locale_native_check.cpp
@@ -990,6 +1003,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/physics/mechanical_drag_check.cpp
     src/physics/rts_profile_thread_allocation_check.cpp
     src/physics/rts_native_pure_methods_check.cpp
+    src/physics/rts_custom_memory_pure_check.cpp
     src/physics/coefficient_table_check.cpp
     src/physics/profile_dependency_check.cpp
     src/physics/pit_lane_query_check.cpp

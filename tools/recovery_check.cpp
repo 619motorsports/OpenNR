@@ -22,7 +22,9 @@
 #include "graphics/startup_graphics_options.h"
 #include "graphics/ogl_renderer_module.h"
 #include "graphics/ogl_compiled_state.h"
+#include "graphics/ogl_crt_error.h"
 #include "physics/rts_profile_native_error.h"
+#include "physics/rts_custom_memory.h"
 #include "physics/rts_profile_locale_wrappers.h"
 #include "network/tapi_modem.h"
 #include "network/tapi_release.h"
@@ -158,7 +160,9 @@ int main() {
     nr2003::graphics::check_startup_graphics_options();
     nr::graphics::check_ogl_renderer_module_primitives();
     nr::graphics::check_ogl_compiled_state();
+    nr::graphics::check_ogl_crt_strings();
     nr::physics::check_rts_native_pure_methods();
+    if (!nr::physics::check_rts_custom_memory_pure()) return 1;
     nr::physics::check_rts_locale_strncnt();
     nr2003::network::check_tapi_transfer_window();
     nr::physics::check_rts_thread_allocation();
