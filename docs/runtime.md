@@ -56,3 +56,7 @@ Its declaration retains the unsigned-long output pointer, character buffer, sign
 The complete binding object and the new read declaration pass the local link-only check.
 These import bridges add no recovered-body count and provide no replacement queue implementation.
 The check executable did not run, and no original DLL loaded.
+
+The graphics caller now uses the exact native `fileShortName` export with a const character-pointer return.
+Its `PapyFile*` argument and decorated name pass the local link-only check.
+No original runtime code or native file operation runs for this check.

@@ -113,3 +113,5 @@ public:
     __declspec(dllimport) bool __thiscall write(unsigned long, const char*);
     __declspec(dllimport) bool __thiscall read(unsigned long*, char*, int);
 };
+
+__declspec(dllimport) const char* __cdecl fileShortName(PapyFile*);
