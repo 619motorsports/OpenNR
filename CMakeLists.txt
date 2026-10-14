@@ -147,6 +147,11 @@ add_library(nr2003_recovered STATIC
     src/core/crt_filter_install.cpp
     src/core/crt_unhandled_filter.cpp
     src/core/crt_multiply.cpp
+    src/core/crt_environment_capture.cpp
+    src/core/crt_environment_initialize.cpp
+    src/core/crt_environment_data.cpp
+    src/core/crt_multibyte_initialize.cpp
+    src/core/crt_filter_validate.cpp
     src/core/crt_upper.cpp
     src/core/crt_upper_native.cpp
     src/core/crt_strtol.cpp
@@ -246,6 +251,9 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_texture_cache_insert.cpp
     src/graphics/ogl_texture_name_compare.cpp
     src/graphics/ogl_texture_allocator_provider.cpp
+    src/graphics/ogl_texture_locale_locks.cpp
+    src/graphics/ogl_texture_character_classify.cpp
+    src/graphics/ogl_texture_exit_list.cpp
     src/graphics/bmp_headers.cpp
     src/graphics/bmp_uncompressed.cpp
     src/graphics/bmp_rle.cpp
@@ -378,7 +386,10 @@ add_library(nr2003_recovered STATIC
     src/network/session_context_transfers.cpp
     src/network/context_protected_data.cpp
     src/network/context_protected_initialize.cpp
+    src/network/context_protected_values_data.cpp
     src/network/context_protected_key.cpp
+    src/network/context_protected_relocate.cpp
+    src/network/context_protected_store_float.cpp
     src/network/context_protected_lock.cpp
     src/network/session_context_primary.cpp
     src/network/context_protected_pool_initialize.cpp
@@ -400,6 +411,7 @@ add_library(nr2003_recovered STATIC
     src/network/address_parsers.cpp
     src/network/address_enumeration.cpp
     src/runtime/rts_bindings.cpp
+    src/runtime/cpu_counter.cpp
     src/runtime/failed_load_callback.cpp
     src/runtime/winsock_close.cpp
     src/physics/mechanical_drag.cpp
@@ -446,6 +458,8 @@ add_library(nr2003_recovered STATIC
     src/physics/track_material_auxiliary.cpp
     src/physics/track_material_data.cpp
     src/physics/track_material_profile_storage.cpp
+    src/physics/track_material_profile_initialize.cpp
+    src/physics/track_material_arrays_initialize.cpp
     src/physics/track_material_profile_metadata.cpp
     src/physics/track_field_data.cpp
     src/physics/track_edge_fields.cpp
@@ -502,6 +516,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_descriptor_data_check.cpp
     src/core/crt_descriptor_native_check.cpp
     src/core/crt_c_initializer_check.cpp
+    src/core/crt_environment_check.cpp
     src/core/crt_heap_check.cpp
     src/core/crt_move_check.cpp
     src/core/crt_small_heap_check.cpp
@@ -562,6 +577,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/context_protected_data_check.cpp
     src/network/context_protected_pool_check.cpp
     src/network/context_protected_xor_check.cpp
+    src/network/context_protected_values_check.cpp
     src/network/session_queue_data_check.cpp
     src/physics/mechanical_drag_check.cpp
     src/physics/coefficient_table_check.cpp

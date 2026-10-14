@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 975 original functions.
+The current build contains source bodies for 997 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 260 | Original OpenGL locale comparison and cache provider, cache insertion, texture bind and lookup, renderer callers, triangles, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 112 | Material profile loading and records, track allocation and startup, surface sample population, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Graphics | 266 | Original OpenGL locale locks, classification and exit-list calls, cache provider and insertion, texture binding, renderer callers, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 122 | Original material-profile initializers, loading and records, track startup, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
 | Menus | 178 | View geometry, child creation, registration, mono PCM construction and playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 265 | C initializers, stream startup, multiplication, process entry, heap and descriptor startup, random numbers, locale APIs, exception support, exit finalization, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 160 | Socket lifecycle, session startup and queue callers, protected-context lifetime, pool providers, discovery, transfers, packets, and socket service | [Networking](networking.md) |
+| Core logic | 269 | Environment capture and initialization, C initializers, process entry, heap and descriptor startup, random numbers, locale APIs, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 162 | Protected-float storage and relocation, socket lifecycle, session startup, queues, pool providers, discovery, transfers, packets, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -264,6 +264,26 @@ The 48 profile objects retain their actual loader-zero storage. Their original s
 
 The isolated fixture checks the actual record writer and both getters without a native profile parser or constructor replacement.
 The native loader remains unexecuted.
+
+Four environment and startup helpers match 543 bytes and 33 checked relocated targets.
+Their new environment state matches twelve loader-zero bytes.
+The real capture fixture covers both initial and cached native API selection, complete returned bytes, allocation ownership, and state restoration.
+It does not print or save environment contents.
+The full vector initialization and multibyte code-page setter remain unexecuted.
+
+Ten original material-profile initializers match 430 bytes, 100 instructions, and 68 data targets.
+They retain all original field writes, array counts, and strides without host constructors or replacement callbacks.
+Six renderer locale and exit-list callees match 379 bytes, 135 instructions, and thirty checked targets.
+Their three actual Windows import names also match.
+Their native global and heap dependencies remain unresolved or unexecuted.
+
+Two protected-value callees match 1110 original bytes and 82 checked targets.
+The native fixture covers float storage, all three cell relocations, checksum repair, complete pool exhaustion, and state restoration.
+It uses the recovered context producer and actual Windows locks, without sockets or replacement callbacks.
+The existing CPU-counter binding and two state definitions now occupy separate source files.
+These separations prevent unrelated original DLL imports and add no recovered-body count.
+Both Debug checks passed the import gate and runtime checks after these changes.
+The linked PE safe-handler tables retain both actual recovered handlers.
 
 ## Static exports
 
