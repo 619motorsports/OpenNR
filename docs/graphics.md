@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 78 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 93 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -2308,6 +2308,69 @@ The constructor, profile registration, destructor, and Boolean input parser do n
 Their native and unresolved dependencies remain explicit.
 The original exports and branch mapping remain in `.local/graphics/startup-options`.
 No original executable, DLL, renderer, or asset runs during this work.
+
+## OpenGL module binding and lifetime
+
+This batch adds 15 complete `rend_ogl.dll` bodies in readable C++.
+The graphics source now contains 347 recovered functions.
+These original bodies occupy 1741 instruction bytes, without alignment padding.
+The source does not claim compiled byte equivalence.
+
+| Source method | Original address | Original bytes |
+| --- | --- | --- |
+| `rendererBind` | `0x100146D8` | 208 |
+| `rendererUnbind` | `0x100147A8` | 76 |
+| `construct_ogl_renderer_100126e0` | `0x100126E0` | 494 |
+| `ready_ogl_renderer_10015b20` | `0x10015B20` | 23 |
+| `delete_ogl_renderer_10015b40` | `0x10015B40` | 34 |
+| `destroy_ogl_renderer_100128d0` | `0x100128D0` | 113 |
+| `begin_ogl_pools_10021c60` | `0x10021C60` | 405 |
+| `end_ogl_pools_10021e00` | `0x10021E00` | 56 |
+| `initialize_ogl_pool_state_10015920` | `0x10015920` | 25 |
+| `set_ogl_pool_parameter_10021e40` | `0x10021E40` | 73 |
+| `allocate_ogl_renderer_10001000` | `0x10001000` | 29 |
+| `release_ogl_object_100060a0` | `0x100060A0` | 37 |
+| `release_ogl_renderer_child_10014cab` | `0x10014CAB` | 131 |
+| `end_ogl_renderer_10014874` | `0x10014874` | 5 |
+| `rndSeed` | `0x100593E0` | 32 |
+
+The binding exports retain their actual names and calling conventions.
+The allocator call retains all five original argument words, although its body consumes only the size.
+The original allocation proves the renderer storage extent of `0x6F7` bytes.
+The constructor retains all 71 original field writes and leaves other bytes unchanged.
+It keeps the native allocation, critical section, random seeds, and both Windows module loads.
+The source does not infer a larger class hierarchy or replace the native modules.
+
+The bind function retains partial pool allocation on failure.
+The pool startup function attempts all three 64-byte allocations before it reports failure.
+Each pool retains its actual table anchors, reference fields, and 25-byte initial state.
+The repeated source helper adds no recovered body.
+The parameter setter scales the first two values separately and forwards the third value without scaling.
+The original instructions correct the decompiler's third-value expression and stack interpretation.
+
+The renderer destructor releases its child, deletes the critical section, unloads both modules, and releases its owned allocation.
+The unbind export releases the three pools before it deletes the renderer.
+Reference counts retain wrapping 32-bit arithmetic and the original virtual delete slots.
+The shutdown function at `0x10014874` is genuinely empty in the original binary.
+It is not a substitute shutdown implementation.
+
+The module's `rndSeed` is a real exported body, not a six-byte RTS import jump.
+It writes either of two original seed words and maps every unsigned index of two or more to the first word.
+The source supplies the actual four-byte renderer interface owner at `0x10079E64`.
+It retains 62 loader-zero bytes, 105 writable string bytes, and eight read-only scale bytes.
+The native Windows and RTS imports retain all six actual identities and providers.
+
+Ten original table anchors and three code labels remain explicit unresolved declarations.
+The source supplies no guessed table length, replacement callback, or filler target.
+The private evidence records the concrete first targets, including the pool parameter target at `0x10022FD0`.
+These missing interface methods still prevent a complete native renderer.
+
+The original instruction exports and constructor write mapping remain in `.local/graphics/renderer-module`.
+The data command is `& .local/graphics/CheckOglRendererModuleData.ps1`.
+It checks original function spans, field bounds, native data, table targets, and import providers.
+The source check covers only seed indices, 25-byte initialization canaries, null release, and non-destructive reference-count branches.
+It does not call a loader, native allocator, critical section, or virtual delete callback.
+Native OpenGL binding and renderer execution remain unchecked.
 
 ## Local evidence
 
