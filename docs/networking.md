@@ -1260,3 +1260,76 @@ The shared Win32 build and both focused assertion checks pass with the isolated 
 Import inspection finds only Windows and development DLLs in those check executables.
 The producer, teardown, exit registration, timestamp paths, and native lock-lifecycle calls did not run.
 No original executable, original DLL, worker, or live network operation ran for this batch.
+
+## Session startup and native queue callers
+
+This batch adds eleven complete bodies. The networking total is 155 bodies.
+
+| Address | Bytes | Recovered body |
+| --- | --- | --- |
+| `0x005C2A50` | 653 | Associate the actual socket, set timeouts, update protected cells, and initialize the original queues. |
+| `0x005C28D0` | 49 | Start a primary session, reset task-rate adjustment, and report the start. |
+| `0x005C29E0` | 56 | Start an alternative session and conditionally report the start. |
+| `0x005C2E30` | 8 | Return the original socket pointer at context offset nine. |
+| `0x005C2E40` | 85 | Compute the original available send slots from protocol state, queued cells, and reserved slots. |
+| `0x005C2EC0` | 165 | Enqueue the original packet records through the native queue. |
+| `0x005C2EA0` | 18 | Return the native receive-queue count through the original tail-call path. |
+| `0x005C2F70` | 29 | Read receive cells through the original native argument order. |
+| `0x005C2F90` | 25 | Store the native receive-tail pointer in the supplied output address. |
+| `0x005C2FB0` | 29 | Clear the used receive cells through the native tail-advance call. |
+| `0x005C2FD0` | 31 | Read the existing native message queue with its original stack overwrite. |
+
+The existing decompiler evidence is `.local/main/exports/NR2003.exe/functions`.
+Direct LLVM instruction inspection covers all eleven complete bodies.
+The static comparison script is `.local/network/session-queue-static.ps1`.
+The recorded bounds, backing extents, and results are `.local/network/session-queue-evidence.json`.
+Comparison matches all 1148 instruction bytes and all 74 relocated targets.
+These callers use the actual native queue imports. They do not supply a queue implementation or a replacement worker.
+
+The shared startup body stores the supplied socket pointer before its three task-rate reads.
+It preserves the original x87 integer loads, float multiplications, and calls to `0x006C5018`.
+The first timeout argument sets fields `0x0D` and `0x15`. The second sets field `0x11`.
+The body retains the original state bytes, counter stores, and protected critical-section calls.
+It preserves the fault loop and all three timestamp-dependent cell relocations through the existing actual pool providers.
+It does not initialize substitute cells or change allocation-failure behavior.
+
+After the unlock, startup clears the context error word and initializes both original packet queues.
+The send queue starts at context offset `0xA2`, with 65 cells of 16 bytes.
+The receive queue starts at `0x11F9`, with 193 cells of 16 bytes.
+Startup calls the existing transfer reset and then sets protocol state one.
+The primary wrapper resets the actual task-rate adjustment and reports `0x401` after startup.
+The alternative wrapper reports that code only when the original connection logging byte is nonzero.
+
+The send backing at `0x00F023C8` contains 44 records with stride `0x410` and ends at `0x00F0D688`.
+The receive backing at `0x00EE10B8` contains 44 records with stride `0xC10` and ends at `0x00F02378`.
+The original context index selects both backing records.
+Both regions occupy virtual-only image data and start at zero.
+The source retains these extents without larger buffers, a substitute context, or a queue model.
+
+Send availability requires protocol state two and a nonpositive send countdown.
+It subtracts the queued and reserved slot counts through the original signed comparisons and wrapping arithmetic.
+The enqueue body preserves type `0x20`, its extra-cell count, and the strict available-slot comparison.
+It skips type one and retains the original second type read for other records.
+It advances the input index by the original number of 16-byte records even when no write occurs.
+The native write results remain ignored as in the original body.
+
+Receive count preserves the stack argument rewrite before the tail jump.
+The read wrapper preserves destination, count, and queue arguments in the original native order.
+The tail wrapper stores the returned pointer without copying a cell.
+The clear wrapper uses the current receive count as the native tail-advance amount.
+None of these callers adds a queue-capacity guard or changes native queue semantics.
+
+The report reader uses the actual message queue at context offset `0x86`.
+The native export is `?read@messageQueue@@QAE_NPAKPADH@Z`, with an unsigned-long output pointer, character buffer, and signed integer capacity.
+Its tag output points to the original capacity argument's stack slot.
+The body preserves this overwrite instead of introducing a separate output value.
+The native read result returns through the original call and return path.
+
+The isolated fixture checks only the real backing startup bytes and the socket-pointer getter across all 44 existing contexts.
+It checks unchanged context bytes without constructing a socket or a replacement queue.
+All eight new implementation and check files pass MSVC Win32 compilation checks.
+The shared MSVC Win32 Debug build and both focused checks pass.
+The isolated session-queue data fixture runs without original game DLL imports.
+The native import bindings receive a link-only check. No original DLL runs for that check.
+Session startup, native queue operations, reporting, workers, and socket calls did not run.
+No original executable, original DLL, worker, or live network operation ran for this batch.
