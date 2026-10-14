@@ -3030,3 +3030,95 @@ These checks do not prove compiled opcode identity or complete runtime graph equ
 The native pretermination callback at `0x1001A41C` and its stream dependencies remain unresolved for the next bounded batch.
 The original unsafe memory-move index bases remain unchanged.
 No original executable or DLL runs.
+
+## Native RTS pretermination and stream helpers
+
+This batch adds fifteen readable RTS bodies, for a physics total of 260.
+That total contains 152 main executable bodies and 108 RTS bodies.
+The stream graph uses its actual native data and low-level I/O dependencies.
+No host `FILE` record, callback, or allocation provider replaces those owners.
+
+| Recovered entry | Original address | Instruction bytes | Original instructions |
+|---|---|---:|---:|
+| existing pretermination callback | `0x1001A41C` and `0x1001F81B` | 149 | 54 |
+| `_flushall` | `0x10016F86` | 9 | 4 |
+| stream-table flush operation | `0x10016F8F` | 164 | 66 |
+| `fclose` | `0x10017207` | 49 | 20 |
+| `_fclose_lk` | `0x10017238` | 76 | 30 |
+| stream lock | `0x1001A430` | 47 | 17 |
+| stream unlock | `0x1001A482` | 47 | 17 |
+| indexed stream lock | `0x1001A45F` | 35 | 13 |
+| indexed stream unlock | `0x1001A4B1` | 35 | 13 |
+| `_fflush_lk` | `0x10016EFC` | 46 | 22 |
+| `_flush` | `0x10016F2A` | 92 | 40 |
+| `_freebuf` | `0x1001AB7F` | 43 | 17 |
+| `_close` | `0x1001AA9F` | 93 | 32 |
+| `_commit` | `0x1001A4D4` | 147 | 52 |
+| `_doserrno` | `0x1001A9AD` | 9 | 3 |
+
+The original-span check covers 1,041 instruction bytes and 400 instructions across sixteen complete code ranges.
+The pretermination callback contains a twenty-byte entry and its actual 129-byte noncontiguous tail.
+No unrelated code between those ranges enters the recovered body.
+This batch adds no alignment or padding bytes.
+All fifteen bodies use readable C++.
+
+Pretermination first calls the actual flush-all path.
+If the callable-exit byte is zero, it returns that flush count.
+Otherwise, it retains the original close loop from stream index three and the actual stream-table limit.
+Dynamic streams retain their native critical-section deletion, CRT release, and table-entry clear.
+The source reads the table again after each native operation at the original read positions.
+The existing pretermination table retains its actual callback binding at `0x1001A41C`.
+
+The canonical `RtsFile` record contains the actual eight four-byte fields and occupies 32 bytes on x86.
+The writable static owner at `0x1002C860` contains twenty records, for 640 bytes.
+Its first record retains flags `0x101`, a 4,096-byte buffer size, and both pointers to the actual stdin buffer at `0x10059380`.
+The next two records retain their original flags and descriptors.
+The other seventeen records retain their original zero bytes.
+No dynamic stream or descriptor table receives a guessed capacity or fabricated initial pointer.
+
+The actual stdin buffer contains 4,096 loader-zero bytes and ends at `0x1005A380`.
+The native descriptor-page owner at `0x10059260` contains sixty-four loader-zero pointers.
+The actual low-level descriptor limit, stream-table pointer, and stream limit retain their original loader-zero values.
+Together, these five owners contain 4,364 bytes.
+The static stream owner adds 640 bytes and two actual stdin-buffer relocations, for 5,004 data bytes in this batch.
+Startup providers remain separate from these proven data owners.
+
+Stream locks retain the original unsigned pointer range from the first record through the last record start at `0x1002CAC0`.
+The upper bound is not the end of the complete 640-byte owner.
+Static streams retain native locks 28 through 47.
+Dynamic streams retain the critical section at offset 32.
+Indexed locks retain the original signed comparison against twenty.
+No extra pointer validation changes these original boundaries.
+
+The flush operation retains both original modes, return counts, error flags, and buffer reset order.
+The source reads flags and table entries again after native calls where the original code does so.
+Buffer release retains its two-byte flag update, then its original cursor, base, and count stores.
+Other flag operations retain their original byte or four-byte access width.
+Volatile accesses retain these read and store positions when the compiler optimizes the code.
+Temporary-name release still occurs only after successful descriptor close.
+
+Descriptor operations retain the original signed page shift, 36-byte entry stride, and byte flag at offset four.
+Commit reads that flag again after the actual descriptor lock call.
+It retains `FlushFileBuffers`, `GetLastError`, and the original native error writes.
+The new `_doserrno` getter reuses actual thread data at offset twelve.
+The existing native `errno` getter remains unchanged.
+No host error slot, descriptor handle, or file provider replaces this chain.
+
+The compiled-object check requires all fifteen owner symbols and their actual native dependencies.
+It checks five original import-table API identities and rejects retained original image-address operands.
+Thirty-six raw instruction anchors cover the noncontiguous tail, lock boundary, flag widths, table reads, error path, and thread-data offset.
+Ordered source checks cover flush, close, free-buffer, pretermination, and commit reads and stores.
+The data check covers complete owner bounds, writable static bytes, both pointer relocations, and the existing pretermination target.
+These checks do not prove compiled opcode identity or runtime graph equivalence.
+
+The actual write, locked descriptor close, descriptor locks, and handle getter remain genuine unresolved callees.
+Their original addresses are `0x1001A567`, `0x1001AAFC`, `0x1001FBA3`, `0x1001FC02`, and `0x1001FABA`.
+No stream fixture runs while this provider graph remains unresolved.
+No fake callback or table makes that graph runnable.
+No runtime check calls the new stream, low-level I/O, or thread-error helpers.
+
+The local checks are `check-original.ps1`, `check-readable.ps1`, and `check-data.ps1` in `.local/physics/rts-native-stdio`.
+The compiled-object checks default to `build/nr2003_recovered.dir/Debug` and pass against current primary objects.
+The shared Debug archive, both existing focused checks, original-DLL import gates, and six linked SafeSEH entries pass.
+The original unsafe memory-move index bases remain unchanged.
+No original executable or DLL runs.
