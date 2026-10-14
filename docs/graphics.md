@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 174 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 177 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -2952,6 +2952,57 @@ The shared Debug checks, original-DLL import gates, and six linked SafeSEH entri
 The primary Debug and Release object proofs pass on October 14, 2026, including both exact native-frame comparisons.
 The actual size, error, startup, and remaining renderer dependencies still require recovery.
 No original binary, native realloc, legacy resize, heap allocation, SEH, callback, TLS, or startup path ran.
+
+## Allocation size and descriptor startup
+
+This batch adds three complete bodies and 766 distinct original instruction bytes.
+It closes the allocation-size calls from exit-list append and supplies the descriptor producer used by the recovered lower I/O methods.
+The source reuses the existing descriptor table, limit, allocator, free, lock, fatal, heap-state, and native handler owners.
+
+| Source function | Original address | Instruction bytes | Behavior |
+| --- | --- | --- | --- |
+| `size_ogl_crt_heap_1005adbb` | `0x1005ADBB` | 238 | Preserve native size lookup, both lock scopes, and actual HeapSize fallback. |
+| `initialize_ogl_descriptors_1005c11d` | `0x1005C11D` | 444 | Allocate real descriptor blocks, parse native inherited handles, and initialize standard handles. |
+| `destroy_ogl_descriptors_1005c2d9` | `0x1005C2D9` | 84 | Walk every real block slot, destroy actual locks, free blocks, and clear pointers. |
+
+Allocation size retains its original native SEH frame.
+Its main body contains 214 bytes. Two complete twelve-byte unwind entries remain inside the same recovered function.
+The readonly scope owner at `0x10067468` contains exactly 24 bytes.
+Its entries point to offsets `0x67` and `0xE2`, not normal unlock tails at `0x6A` and `0xE5`.
+Small allocations return the actual header DWORD minus nine. Legacy allocations return the marker BYTE shifted left four.
+Failed lookup retains the original stack-local reload before native HeapSize fallback, without a fabricated default size.
+
+Descriptor initialization requests `0x480` bytes per block without a zero-fill provider.
+It retains the initial fatal call, block-zero store, limit value 32, 36-byte descriptor stride, and actual field-width updates.
+Only the observed fields are initialized. Other descriptor bytes remain untouched.
+Each initialization loop reloads its actual block owner before the next bound test.
+The existing 64-slot table and four-byte limit retain their canonical definitions.
+
+Native inheritance uses the actual Windows SDK startup structure and its WORD and pointer fields.
+The handle-array address uses the raw inherited count before the signed limit at 2048.
+Negative counts retain their original skip behavior. Later allocation failure retains the actual partial-capacity fallback.
+Accepted handles and flags reload after the native file-type call.
+The source adds no blob-length guard, inferred capacity, replacement descriptor, or synthetic handle.
+
+The standard-handle loop processes exactly three real entries.
+It preserves actual input, output, and error selectors, unknown-handle behavior, low-byte type tests, and BYTE flag updates.
+Destruction covers the full 64-slot owner and reloads each block pointer around actual lock destruction and free calls.
+It clears each pointer with a DWORD read and write. It does not reset the limit or invent a host FILE.
+All mutable descriptor and state accesses retain their original BYTE or DWORD widths through volatile access.
+
+The private evidence is in `.local/graphics/heap-size-io-startup`.
+It contains complete bodies and internal-entry exports, bounded LLVM lists, raw instruction coverage, and current Debug/Release object snapshots.
+`CheckSizeIoStartup.ps1` checks three body ABIs and all 766 original code bytes.
+It compares the 238-byte native size body after eleven individually resolved relocation bindings.
+It also checks all 24 scope bytes, two true code-pointer addends, and six actual Windows import identities.
+The evidence covers 41 native branches, 88 address-bearing instructions, and 19 exact field and branch sites.
+Existing descriptor and producer data proofs pass again. No new mutable owner appears.
+The readable startup methods do not claim byte-identical compiler output.
+
+The primary Debug and Release object proofs pass on October 14, 2026, including both exact native-frame comparisons.
+Both archives, focused source checks, original-DLL import gates, and six SafeSEH entries also pass.
+The larger CRT dispatcher, environment, argument, and error dependencies remain recovery boundaries.
+No native fixture, descriptor startup, lock destruction, fatal path, SEH, TLS, heap allocation, or original binary ran.
 
 ## Verification and remaining work
 
