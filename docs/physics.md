@@ -3533,3 +3533,107 @@ All three checks pass against current primary Debug and Release objects.
 Floating-point setup, native copy, and fifty-four game initializer callbacks remain genuine unresolved providers.
 No native DLL startup, codepage, locale, heap, onexit, or original-module fixture runs.
 The original unsafe native move paths remain unchanged and unexecuted.
+
+## Native copy and floating-point startup recovery
+
+This batch adds eleven actual RTS bodies.
+The physics count becomes 300 bodies: 152 main-image bodies and 148 RTS bodies.
+The source closes native copy and the floating-point startup, processor probe, control-word mapping, and initial trap bodies.
+The five real conversion providers and fifty-four game callbacks remain unresolved.
+The full native DLL startup graph remains unexecuted.
+
+| Recovered entry | Original address | Instruction bytes | Original instructions |
+|---|---|---:|---:|
+| Native copy | `0x1001B3F0` | 664 | 231 |
+| Floating-point startup | `0x10016BFF` | 23 | 6 |
+| Install conversion vectors | `0x10016C17` | 56 | 8 |
+| Processor-feature lookup | `0x10019EF0` | 41 | 13 |
+| FDIV hardware probe | `0x10019EB2` | 62 | 24 |
+| Default precision update | `0x10019EA0` | 18 | 6 |
+| `_controlfp` | `0x1001EBEB` | 22 | 8 |
+| `_control87` | `0x1001EBB6` | 53 | 24 |
+| `_abstract_cw` | `0x1001EC2C` | 146 | 58 |
+| `_hw_cw` | `0x1001ECBE` | 137 | 53 |
+| `__fptrap` | `0x1001F6D5` | 9 | 4 |
+
+The complete original-span proof covers 1,231 instruction bytes and 435 instructions.
+The physical spans contain 1,388 bytes.
+Native copy contains 120 inline-table bytes and 37 alignment bytes in addition to its 664 instruction bytes.
+All ten floating-point bodies contain only their 567 instruction bytes.
+No selected body contains an original structured-exception frame.
+The source adds no exception handler.
+
+Native copy remains ordinary readable C++ with volatile byte and four-byte accesses.
+Its unsigned 32-bit address arithmetic retains the original overlap test and wraparound.
+The source retains forward and backward alignment paths, the eight-word threshold, unrolled small-word paths, and byte-tail order.
+It does not use a host copy provider.
+The original destination pointer remains the return value.
+
+The inline-table proof precedes the source branch implementation.
+It compares all thirty original pointers in six complete tables and requires each target to be an actual instruction entry.
+The forward narrow path retains evidence for subtraction by four and the original biased base at `0x1001B548`.
+The backward small-word path retains evidence for word-count negation and its biased base at `0x1001B680`.
+Unsigned 32-bit indexing reaches the original table entries without a corrected base or clipped table.
+The physical proof also compares all twenty alignment spans byte for byte.
+
+The copy ABI requires a clear direction flag, or DF, at entry on Windows x86.
+The forward and short backward paths do not change DF.
+The completed backward path with eight or more words retains an explicit `CLD` instruction.
+The source does not add an entry or unconditional `CLD`.
+Non-ABI entries and faults during the original `STD` and repeated-copy sequence are outside the proven equivalence.
+The older native move body at `0x1001F3A0` remains unchanged and unexecuted.
+
+The own-buffer check covers 66,564 overlap, alignment, length, guard-byte, return-pointer, and DF cases plus null-zero input.
+Lengths range from zero through 128, with four source alignments and displacements from minus sixty-four through sixty-four.
+Only the expected fixture buffer uses host `memmove`.
+The actual fixture buffer uses the new compiled native copy body.
+The fixture does not call a native heap, module initializer, or original DLL.
+
+Floating-point startup retains the actual vector installation, processor-feature result store, precision update, and final non-waiting exception clear.
+Its complete writable vector owner contains six four-byte fields at `0x1002C848`.
+All six original initial pointers target actual `__fptrap` at `0x1001F6D5`.
+That trap retains the actual native error-two fatal call.
+No fabricated callback replaces a slot.
+
+The installer retains crop, conversion, assignment, forced decimal point, sign check, and repeated conversion slots.
+It preserves the original write order, including the crop slot before the first conversion slot.
+All five real provider entry addresses remain genuine unresolved declarations.
+The conversion slots use a void C-declaration function with five stack arguments.
+The original caller at `0x10018803` removes twenty argument bytes and uses the output buffer, not a returned EAX value.
+The source does not infer a pointer-return contract from incidental EAX contents.
+
+The processor query retains `GetModuleHandleA`, the original `KERNEL32` name, and the actual `IsProcessorFeaturePresent` symbol.
+The dynamic query uses the native calling convention and feature zero.
+Its integer result remains unchanged.
+Missing module or symbol results reach the actual hardware probe.
+No host CPU model or guessed processor flag enters this batch.
+
+The hardware probe retains the original double constants, local stores, and extended-precision x87 division, multiplication, and reverse subtraction.
+Its final double store, x87 comparison, status-word read, and flag-based return remain intact.
+Control-word operations retain the waiting two-byte x87 read and actual two-byte hardware write.
+Readable integer code preserves every exception, rounding, precision, and infinity-control field mapping, including reserved precision behavior.
+The original `_controlfp` mask still excludes denormal-mask updates.
+The default precision wrapper changes only the original precision mask.
+
+Small inline-assembly blocks are necessary for these x87 effects and the completed backward-copy `CLD`.
+They do not replace readable integer, pointer, or callback control code.
+No host floating-point CRT, SSE arithmetic substitute, reset, or exception model enters the production source.
+No processor probe, floating-point startup, trap, or conversion fixture runs.
+These native state and failure paths remain unexecuted.
+
+The data proof covers 87 new owner bytes and six actual pointer relocations.
+The complete vector table contains twenty-four bytes, and the original loader-zero processor flag contains four bytes.
+Three raw double constants contain twenty-four bytes, and the exact API and library names contain thirty-five bytes.
+The source reuses the existing canonical startup pointer and actual native fatal provider.
+The native copy body adds no state owner or native import.
+
+The local copy checks are `check-original.ps1` and `check-readable.ps1` in `.local/physics/rts-native-copy`.
+The floating-point checks also include `check-data.ps1` in `.local/physics/rts-native-floating-startup`.
+Compiled-object checks default to `build/nr2003_recovered.dir/Debug`.
+All checks pass against current primary Debug and Release objects after the conversion-signature correction.
+Decoded evidence checks the actual x87 arithmetic and control-word instructions, complete typed vector offsets, and completed-copy `CLD`.
+These checks do not claim compiled opcode identity or full native runtime graph equivalence.
+
+The shared Debug own-source checks pass with the new bounded copy fixture after the original-DLL import gate.
+Original-DLL import checks and all six linked SafeSEH entries pass.
+No original executable, DLL, asset, or native startup graph runs.

@@ -38,5 +38,6 @@ void __cdecl rts_initmbctable();
 // Actual native CRT providers.
 std::int32_t __cdecl rts_setmbcp_1002162d(std::int32_t);
 void* __cdecl rts_memcpy_1001b3f0(void*, const void*, std::uint32_t);
+void check_rts_native_copy();
 
 }
