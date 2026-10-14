@@ -2,6 +2,7 @@
 #include "../core/crt_curve_math.h"
 #include "../core/task_clock_math.h"
 #include "../physics/track_initialization.h"
+#include "../physics/track_fields.h"
 
 #include <cmath>
 #include <cstring>
@@ -10,6 +11,9 @@ namespace nr2003::menus {
 
 const double exponential_curve_base_006f3828 = 2.7182818286;
 const float exponential_curve_sample_scale_006f3830 = 127.0f;
+const float bezier_curve_slope_scale_006f3814 = 256.0f;
+const double bezier_curve_sample_scale_006f3818 = 255.0;
+const float bezier_curve_sample_step_006f3820 = 1.0f / 255.0f;
 
 namespace {
 
@@ -22,51 +26,182 @@ void evaluate_curve(void* curve, const void* const* table, SoundCurvePoint* poin
 
 bool __fastcall evaluate_bezier_curve_004e9250(
     BezierSoundCurve* curve, void*, SoundCurvePoint* point, float input, std::uint8_t remap) {
+    using nr::physics::track_one_006e97d8;
+    using nr::physics::track_zero_006ea454;
+    using nr::physics::track_field_three_006ea62c;
     if (curve->cached) {
-        const double normalized = (static_cast<double>(input) - curve->range.minimum) * curve->range.reciprocal;
-        const float parameter = static_cast<float>(normalized);
-        const int index = (normalized >= 0 ? 1 : 0) - (normalized <= 1 ? 1 : 0);
+        float parameter;
+        std::uint8_t at_most_one;
+        std::uint32_t negative;
+        __asm {
+            mov ecx, curve
+            fld input
+            fsub dword ptr [ecx + 24h]
+            fmul dword ptr [ecx + 2Ch]
+            fcom dword ptr [track_one_006e97d8]
+            fst parameter
+            fnstsw ax
+            test ah, 41h
+            setnp at_most_one
+            fcomp dword ptr [track_zero_006ea454]
+            fnstsw ax
+            and eax, 100h
+            mov negative, eax
+        }
+        const int index = (negative == 0 ? 1 : 0) - at_most_one;
         using Callback = void (__thiscall*)(void*, SoundCurvePoint*, float, std::uint8_t);
         reinterpret_cast<Callback>(curve->callbacks[index + 1])(curve, point, parameter, remap);
         return true;
     }
 
-    if (input < 0) input = 0;
-    else if (input > 1) input = 1;
-    const double parameter = input;
-    const double square = parameter * parameter;
-    const double cube = square * parameter;
-    const double remaining = 1.0 - parameter;
-    const double remaining_square = remaining * remaining;
-    const double remaining_cube = remaining_square * remaining;
-    const double output = ((remaining_square * curve->controls[1].output * parameter +
-        remaining * curve->controls[2].output * square) * 3.0 +
-        remaining_cube * curve->controls[0].output + cube * curve->controls[3].output) * curve->scale;
-    point->output = static_cast<float>(output);
-    point->input = static_cast<float>((static_cast<double>(curve->range.maximum) - curve->range.minimum) *
-        ((remaining_square * curve->controls[1].input * parameter +
-          remaining * curve->controls[2].input * square) * 3.0 +
-         remaining_cube * curve->controls[0].input + cube * curve->controls[3].input) + curve->range.minimum);
-    if (point->output < 0) point->output = 0;
+    std::uint8_t negative;
+    std::uint32_t at_most_one;
+    __asm {
+        fld input
+        fcomp dword ptr [track_zero_006ea454]
+        fnstsw ax
+        test ah, 5
+        setnp negative
+    }
+    if (negative) input = 0;
+    else {
+        __asm {
+            fld input
+            fcomp dword ptr [track_one_006e97d8]
+            fnstsw ax
+            and eax, 4100h
+            mov at_most_one, eax
+        }
+        if (!at_most_one) input = 1;
+    }
+    // The original repeats the clamp before it retains the parameter in ST0.
+    __asm {
+        fld input
+        fld input
+        fcomp dword ptr [track_one_006e97d8]
+        fnstsw ax
+        and eax, 4100h
+        mov at_most_one, eax
+    }
+    if (!at_most_one) {
+        __asm {
+            fstp st(0)
+            fld dword ptr [track_one_006e97d8]
+        }
+    } else {
+        __asm {
+            fld input
+            fcomp dword ptr [track_zero_006ea454]
+            fnstsw ax
+            test ah, 5
+            setnp negative
+        }
+        if (negative) {
+            __asm {
+                fstp st(0)
+                fld dword ptr [track_zero_006ea454]
+            }
+        }
+    }
+    float output;
+    // Six polynomial terms remain in x87 registers until the original stores.
+    __asm {
+        mov ecx, curve
+        mov edx, point
+        fld st(0)
+        fmul st(0), st(1)
+        fld st(0)
+        fmul st(0), st(2)
+        fld dword ptr [track_one_006e97d8]
+        fsub st(0), st(3)
+        fld st(0)
+        fmul st(0), st(1)
+        fld st(0)
+        fmul st(0), st(2)
+        fld st(2)
+        fmul dword ptr [ecx + 18h]
+        fmul st(0), st(5)
+        fld st(2)
+        fmul dword ptr [ecx + 10h]
+        fmul st(0), st(7)
+        faddp st(1), st(0)
+        fmul dword ptr [track_field_three_006ea62c]
+        fld st(1)
+        fmul dword ptr [ecx + 8]
+        faddp st(1), st(0)
+        fld st(4)
+        fmul dword ptr [ecx + 20h]
+        faddp st(1), st(0)
+        fmul dword ptr [ecx + 30h]
+        fstp output
+        fxch st(2)
+        fmul dword ptr [ecx + 14h]
+        mov eax, dword ptr output
+        mov dword ptr [edx + 4], eax
+        fmul st(0), st(4)
+        fxch st(1)
+        fmul dword ptr [ecx + 0Ch]
+        fmul st(0), st(5)
+        faddp st(1), st(0)
+        fmul dword ptr [track_field_three_006ea62c]
+        fxch st(1)
+        fmul dword ptr [ecx + 4]
+        faddp st(1), st(0)
+        fxch st(1)
+        fmul dword ptr [ecx + 1Ch]
+        faddp st(1), st(0)
+        fld dword ptr [ecx + 28h]
+        fsub dword ptr [ecx + 24h]
+        fmulp st(1), st(0)
+        fadd dword ptr [ecx + 24h]
+        fstp dword ptr [edx]
+        fstp st(0)
+        fstp st(0)
+        fld output
+        fcomp dword ptr [track_zero_006ea454]
+        fnstsw ax
+        test ah, 5
+        setnp negative
+    }
+    if (negative) point->output = 0;
     return true;
 }
 
 void __fastcall initialize_bezier_curve_004e93c0(BezierSoundCurve* curve, void*) {
     curve->cached = 0;
     for (std::int32_t index = 0; index != 256; ++index) {
-        const float input = static_cast<float>(static_cast<double>(index) * (1.0f / 255.0f));
+        float input;
+        __asm {
+            fild index
+            fmul dword ptr [bezier_curve_sample_step_006f3820]
+            fstp input
+        }
         evaluate_curve(curve, curve->table, &curve->samples[index], input);
     }
-    const double first_input = static_cast<double>(curve->samples[1].input) - curve->samples[0].input;
-    curve->samples[256] = curve->samples[255];
-    curve->cached = 1;
-    curve->first_input_slope = static_cast<float>(first_input * 256.0);
-    curve->first_output_slope = static_cast<float>(
-        (static_cast<double>(curve->samples[1].output) - curve->samples[0].output) * 256.0);
-    curve->last_input_slope = static_cast<float>(
-        (static_cast<double>(curve->samples[255].input) - curve->samples[254].input) * 256.0);
-    curve->last_output_slope = static_cast<float>(
-        (static_cast<double>(curve->samples[255].output) - curve->samples[254].output) * 256.0);
+    __asm {
+        mov esi, curve
+        fld dword ptr [esi + 3Dh]
+        fsub dword ptr [esi + 35h]
+        mov ecx, dword ptr [esi + 82Dh]
+        mov edx, dword ptr [esi + 831h]
+        mov dword ptr [esi + 835h], ecx
+        mov dword ptr [esi + 839h], edx
+        fmul dword ptr [bezier_curve_slope_scale_006f3814]
+        mov byte ptr [esi + 34h], 1
+        fstp dword ptr [esi + 841h]
+        fld dword ptr [esi + 41h]
+        fsub dword ptr [esi + 39h]
+        fmul dword ptr [bezier_curve_slope_scale_006f3814]
+        fstp dword ptr [esi + 83Dh]
+        fld dword ptr [esi + 82Dh]
+        fsub dword ptr [esi + 825h]
+        fmul dword ptr [bezier_curve_slope_scale_006f3814]
+        fstp dword ptr [esi + 849h]
+        fld dword ptr [esi + 831h]
+        fsub dword ptr [esi + 829h]
+        fmul dword ptr [bezier_curve_slope_scale_006f3814]
+        fstp dword ptr [esi + 845h]
+    }
 }
 
 bool __fastcall evaluate_exponential_curve_004e9570(

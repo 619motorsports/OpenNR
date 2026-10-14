@@ -3,9 +3,90 @@
 #include <cassert>
 #include <cmath>
 #include <cstring>
+#include <initializer_list>
 #include <limits>
+#include <xmmintrin.h>
 
 namespace nr2003::menus {
+namespace {
+
+void check_bezier_precision() {
+    alignas(4) std::uint32_t saved_state[27];
+    const auto saved_mxcsr = _mm_getcsr();
+    __asm { fnsave saved_state }
+    BezierSoundCurve curve{};
+    curve.controls[0] = {0, 1};
+    curve.controls[1] = {0, 2};
+    curve.controls[2] = {1, 4};
+    curve.controls[3] = {1, 8};
+    curve.range = {-2, 6, 0.125f};
+    curve.scale = 2;
+    curve.callbacks[0] = reinterpret_cast<const void*>(evaluate_bezier_first_004e9130);
+    curve.callbacks[1] = reinterpret_cast<const void*>(evaluate_bezier_cached_004e9180);
+    curve.callbacks[2] = reinterpret_cast<const void*>(evaluate_bezier_last_004e9200);
+    for (int index = 0; index != 257; ++index) {
+        curve.samples[index] = {static_cast<float>(index), static_cast<float>(index * 2)};
+    }
+    curve.first_input_slope = 1;
+    curve.first_output_slope = 2;
+    curve.last_input_slope = 3;
+    curve.last_output_slope = 4;
+    const float inputs[] = {-3, -2, 0, 2, 6, 7};
+    const float parameters[] = {-1, 0, 0.1f, 0.5f, 1, 2};
+    SoundCurvePoint expected[6], uncached[6];
+    for (const std::uint16_t control : {std::uint16_t(0x027F), std::uint16_t(0x037F), std::uint16_t(0x0A7F)}) {
+        __asm { fldcw control }
+        _mm_setcsr(saved_mxcsr & ~0xE040U);
+        curve.cached = 0;
+        SoundCurvePoint point;
+        assert(evaluate_bezier_curve_004e9250(&curve, nullptr, &point, 0.5f, 0));
+        assert(point.input == 2 && point.output == 6.75f);
+        for (int index = 0; index != 6; ++index) {
+            assert(evaluate_bezier_curve_004e9250(&curve, nullptr, &uncached[index], parameters[index], 0));
+        }
+        curve.cached = 1;
+        for (int index = 0; index != 6; ++index) {
+            assert(evaluate_bezier_curve_004e9250(&curve, nullptr, &expected[index], inputs[index], 1));
+        }
+        for (const auto rounding : {0x2000U, 0x4000U, 0x6000U}) {
+            _mm_setcsr((saved_mxcsr & ~0xE040U) | rounding);
+            curve.cached = 0;
+            assert(evaluate_bezier_curve_004e9250(&curve, nullptr, &point, 0.5f, 0));
+            assert(point.input == 2 && point.output == 6.75f);
+            for (int index = 0; index != 6; ++index) {
+                assert(evaluate_bezier_curve_004e9250(&curve, nullptr, &point, parameters[index], 0));
+                assert(std::memcmp(&point, &uncached[index], sizeof(point)) == 0);
+            }
+            curve.cached = 1;
+            for (int index = 0; index != 6; ++index) {
+                assert(evaluate_bezier_curve_004e9250(&curve, nullptr, &point, inputs[index], 1));
+                assert(std::memcmp(&point, &expected[index], sizeof(point)) == 0);
+            }
+            std::uint16_t current_control, status;
+            __asm {
+                fnstcw current_control
+                fnstsw status
+            }
+            assert(current_control == control && (status & 0x3800) == 0);
+        }
+    }
+    curve.cached = 0;
+    SoundCurvePoint point;
+    evaluate_bezier_curve_004e9250(&curve, nullptr, &point, -1, 0);
+    assert(point.input == -2 && point.output == 2);
+    evaluate_bezier_curve_004e9250(&curve, nullptr, &point, 2, 0);
+    assert(point.input == 6 && point.output == 16);
+    evaluate_bezier_curve_004e9250(&curve, nullptr, &point,
+        std::numeric_limits<float>::quiet_NaN(), 0);
+    assert(std::isnan(point.input) && std::isnan(point.output));
+    curve.scale = -1;
+    evaluate_bezier_curve_004e9250(&curve, nullptr, &point, 0.5f, 0);
+    assert(point.input == 2 && point.output == 0);
+    __asm { frstor saved_state }
+    _mm_setcsr(saved_mxcsr);
+}
+
+}
 
 void check_sound_curve_callbacks() {
     const double double_constants[] = {2.7182818286, 0.001, 0.00001};
@@ -71,6 +152,7 @@ void check_sound_curve_callbacks() {
     assert(linear.slope == 2 && linear.intercept == 0);
     evaluate_linear_curve_004e9bd0(&linear, nullptr, &point, 5, 0);
     assert(point.input == 5 && point.output == 0);
+    check_bezier_precision();
 }
 
 }

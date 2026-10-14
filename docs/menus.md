@@ -1660,7 +1660,15 @@ The plateau paths copy the center output bits without a floating-point conversio
 
 The read-only owners at `0x006F3828` and `0x006F3830` contain the eight-byte base and four-byte sample scale.
 The evaluator reuses the canonical half-width constant at `0x006EA44C` and zero constant at `0x006EA4B0`.
-The script `.local/menus/sound-curve-precision-static.ps1` checks both compiled owners against 12 original bytes.
+The Bezier owners at `0x006F3814`, `0x006F3818`, and `0x006F3820` contain the slope scale, sample scale, and sample step.
+The script `.local/menus/sound-curve-precision-static.ps1` checks all five compiled owners against 28 original read-only bytes.
+
+The Bezier evaluator at `0x004E9250` retains both original parameter clamps and the x87 status masks.
+Its polynomial terms remain in x87 registers until the original float stores.
+The three Bezier callbacks retain x87 extrapolation and interpolation arithmetic.
+The cached callback retains its fraction across the integral conversion without a double spill.
+Initializer `0x004E93C0` retains the sample loop, raw extra-sample copy, cached flag order, and four x87 slope stores.
+The precision script also checks that these five compiled bodies contain no SSE arithmetic or comparisons.
 
 Ghidra and LLVM exports remain in `.local/menus/decoder-closure`.
 The helper export at `0x004E9770` has an inaccurate decompiler result, so the full LLVM instruction span supplies its evidence.
@@ -1670,6 +1678,10 @@ The script `.local/menus/sound-curve-table-static.ps1` checks all 49 read-only p
 It also checks original literal bytes, including both sample reciprocals and the fallback reciprocal.
 
 The focused check calls six real callbacks and the real linear initializer and evaluator.
+It also compares uncached and cached Bezier results across SSE rounding modes through the real callbacks.
+The Bezier checks retain three x87 control words and restore the full x87 and SSE state.
+The separate initializer check retains the canonical table, all cache samples, slope checks, and extra-sample checks.
+That check compiles in the archive but remains unexecuted because the complete table has unresolved native dependencies.
 The power check also calls the repaired exponential evaluator, including uncached, cached, boundary, and first-sample paths.
 It keeps different x87 and SSE rounding modes and checks the original raw signaling-NaN plateau copy.
 It covers interpolation, boundaries, extrapolation, remap flags, equal endpoints, NaN clamping, and constant bit encodings.
@@ -1679,5 +1691,5 @@ Both focused executables pass and contain no original game DLL import.
 The current primary Debug table object passes all 49 exact relocation checks and the original literal checks.
 Its path is `build/nr2003_recovered.dir/Debug/sound_curve_tables.obj`.
 Other curve bodies do not claim runtime equivalence to extended-precision x87 intermediates.
-Native file access, full curve initialization, and audio playback remain unexecuted.
+Native file access, full Bezier and exponential initialization, and audio playback remain unexecuted.
 No original executable or game DLL ran.
