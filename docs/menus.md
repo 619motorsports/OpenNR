@@ -1076,8 +1076,8 @@ Its pool-return call receives the original 46-byte size argument.
 
 The actual format table at `0x006F3AA0` contains thirteen entries.
 Its shared cursor-reset and primitive entries retain their existing real methods.
-Clone `0x004F1660`, read `0x004F1750`, skip `0x004F1850`, seek `0x004F18E0`, and position `0x004F1920` remain genuine declarations.
-These declarations have no replacement playback implementation or native Vorbis substitute.
+The next playback batch supplies clone `0x004F1660`, read `0x004F1750`, skip `0x004F1850`, seek `0x004F18E0`, and position `0x004F1920`.
+Those complete bodies use the original playback arithmetic without a native Vorbis substitute.
 
 The allocator and return body reuse the actual pool pointer at `0x00A57430`.
 They retain the original ignored size argument, unchecked pool assumption, exhaustion result, and end-pointer writes.
@@ -1137,3 +1137,54 @@ All three new implementation and check files pass MSVC Win32 compilation checks.
 The shared MSVC Win32 Debug build and both focused checks pass with the playback fixture.
 Import inspection finds no original game DLLs in those check executables.
 No original executable, game DLL, or native worker ran.
+
+## View resource registration
+
+This batch adds four complete bodies. The menus total is 174.
+
+| Original address | Bytes | Role |
+| --- | --- | --- |
+| `0x00610E50` | 249 | Insert a resource in the primary array, update the secondary array, and notify the actual resource. |
+| `0x00610DA0` | 115 | Bind a resource identity and deduplicate the registry's identity array. |
+| `0x00610E20` | 39 | Bind a resource after successful registration. |
+| `0x00613710` | 35 | Attach the resource at object offset four through the existing registry getter. |
+
+The original decompiler files are in `.local/main/exports/NR2003.exe/functions`.
+Direct LLVM instruction inspection covers all four complete spans.
+The script `.local/menus/registry-registration-static.ps1` matches all 438 instruction bytes and all five direct relocated targets.
+The source uses the existing registry layout and getter without new global state or substitute resources.
+All entries retain the original `ECX` object argument, stack cleanup, and low-byte result.
+
+The insertion body returns success for an existing pointer before its capacity check.
+It rejects a missing pointer only when the primary count equals 768.
+The original body does not reject all larger counts.
+Insertion compares the actual virtual ordering values as signed integers and preserves the order of resources with equal values.
+It retains both ordering-value reads for each comparison and the original backward pointer shift.
+
+The primary array starts at `0x11`, with its count at `0xC11`.
+The secondary array starts at `0xC15`, with its count at `0x1815`.
+The insertion body calls virtual slots 17 and 18 through the original short-circuit path.
+A true result appends the actual resource to the secondary array without a new capacity guard.
+It then calls virtual slot 23 with the registry pointer and clears the resource field at `0x43`.
+
+Both binding bodies store the supplied identity at resource offset `0x43`, then call virtual slot two.
+The identity-binding body rereads that field after the call, so the callback can change the identity.
+It calls the identity's actual virtual slot 23 and appends a true, nonduplicate identity.
+The identity array starts at `0x1819`, with its count at `0x2419`.
+The source preserves the original missing identity-capacity guard.
+Both binding bodies return the insertion result rather than the identity predicate result.
+
+The attach body retains both calls to the existing registry getter at `0x00610890`.
+It passes the actual resource at object offset four and the original object as the identity.
+It returns false when the first registry result is null.
+It does not construct a resource, registry, or replacement callback.
+
+The isolated fixture uses pointer-identity tokens only on paths that run no virtual callback.
+It covers duplicate pointers, duplicate null pointers, duplicate full arrays, and rejection of a missing pointer at capacity.
+It also covers both binding failure paths and checks unchanged registry bytes.
+No fixture supplies a virtual table, callback, or simulated resource object.
+All four new implementation and check files pass MSVC Win32 compilation checks.
+The shared MSVC Win32 build and both focused checks pass with the registration guard fixture.
+Import inspection finds no original game DLLs in the check executables.
+Sorted insertion, successful binding, identity callbacks, and the attach caller remain unexecuted.
+No original executable, original game DLL, or native worker ran.
