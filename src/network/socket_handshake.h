@@ -17,10 +17,9 @@ bool __cdecl socket_address_exists_005c7050(const sockaddr*, std::uint32_t);
 int __cdecl advance_socket_handshake_005c70b0(SocketObject*);
 void check_socket_handshake_primitives();
 
-// These original address helpers remain genuine source dependencies.
 void __cdecl decode_socket_address_005c84b0(std::uint8_t*, const sockaddr*);
 void __cdecl format_socket_address_005c8410(char*, const std::uint8_t*);
-int __cdecl find_socket_adapter_005c5130(std::int32_t*, const std::uint8_t*);
+bool __cdecl find_socket_adapter_005c5130(std::int32_t*, const std::uint8_t*);
 
 int WSAAPI ioctl_native_socket_006c377c(SOCKET, long, u_long*);
 int WSAAPI bind_native_socket_006c3782(SOCKET, const sockaddr*, int);

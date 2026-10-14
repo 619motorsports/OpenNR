@@ -1786,3 +1786,60 @@ All seven new implementation and check files pass MSVC Win32 compilation checks.
 The shared MSVC Win32 Debug build and the actual queue/address fixture pass.
 Factory success, receive, polling, handshake setup, communication ticks, native sockets, and workers remain unexecuted.
 No original executable or original game DLL ran.
+
+## Original socket address dependencies
+
+This batch adds three complete bodies. The networking total is 194.
+It closes the receive chain's address decoder, address formatter, and adapter lookup.
+The formatter still calls the genuine unresolved `core::format_006c4f81` backend, without a host formatting replacement.
+
+| Original address | Bytes | Role |
+| --- | --- | --- |
+| `0x005C5130` | 164 | Find the first matching actual IPv4 or IPX adapter and return its index. |
+| `0x005C8410` | 157 | Retain the original IPv4 and IPX address formats and argument order. |
+| `0x005C84B0` | 114 | Decode the original native address families and port byte order. |
+
+The original decompiler files remain in `.local/main/exports/NR2003.exe/functions`.
+Direct LLVM instruction inspection covers all three complete spans and every return path.
+The script `.local/network/socket-address-static.ps1` matches all 435 instruction bytes and all 12 relocated targets.
+It checks the current primary Debug objects in `build/nr2003_recovered.dir/Debug`.
+It also checks the original fifteen-byte IPv4 format and nine-byte IPX format.
+The IPX format retains the original hyphen between its network and node fields.
+The source preserves the original `CMPSW` prefix order and accumulator-form `CMP AX` encodings.
+
+Adapter lookup returns a Boolean through `AL`, not a full integer through `EAX`.
+The original success and failure paths retain unspecified upper `EAX` bits, including pointer bits in the IPX branch.
+The existing receive caller already tests `AL`, and its declaration now matches that original contract.
+The source retains first-match behavior, signed count checks, and original strides `0x119` and `0x12B`.
+IPv4 lookup compares the address value, while IPX lookup compares exactly five two-byte values.
+An absent adapter clears the caller's index to zero.
+
+The two canonical adapter arrays move unchanged from `address_enumeration.cpp` to the data-only address file.
+Their exact extents remain six IPv4 records, or `0x696` bytes, and two IPX records, or `0x256` bytes.
+Both original ranges occupy the virtual-only zero area.
+The source adds no duplicate adapter record, count, readiness flag, or discovery provider.
+
+The decoder maps native IPv4 family two to the original family-zero representation.
+It retains native host-order conversion for the port and IPv4 address, and leaves unrelated output bytes unchanged.
+It maps native IPX family six to family one and copies the original ten address bytes without a new interpretation.
+A null input or another family leaves the output unchanged.
+The formatter retains the original native integer argument widths and existing IPX hexadecimal formatter.
+It clears only the first output byte for null or unsupported input.
+
+The decoder's short-conversion call targets the original thunk at `0x006C37BE`.
+That thunk jumps through import slot `0x006E9470`, original `wsock32.dll` ordinal fifteen, for `ntohs`.
+The remaining long conversion reuses the canonical native binding at `0x006C37C4`.
+Neither conversion adds a socket, protocol provider, or replacement bit-swap routine.
+
+The fixture saves and restores the actual adapter arrays, counts, and received-address storage.
+It checks both address families and ports zero, one, `0x7FFE`, and `0xFFFF` with the genuine native byte-order imports.
+Guard bytes cover the complete output and the IPv4 fields that the original decoder leaves unchanged.
+The fixture covers all six IPv4 entries, both IPX entries, absent values, duplicate first matches, and zero counts.
+It checks the original low-byte return on IPX failure, where upper pointer bits remain nonzero.
+The fixture uses only actual storage and performs no discovery, socket setup, callback, or live network operation.
+
+All five new implementation and check files pass MSVC Win32 compilation checks.
+The shared MSVC Win32 Debug build and both focused executables pass, including the actual adapter and decoder fixture.
+The native import proof, original-DLL import gates, linked SafeSEH proof, and Release library build pass.
+Address formatting, discovery, factory success, receive, polling, native socket setup, communication ticks, and workers remain unexecuted.
+No original executable or original game DLL ran.

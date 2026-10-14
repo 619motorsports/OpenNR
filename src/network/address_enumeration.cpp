@@ -5,8 +5,6 @@
 
 namespace nr2003::network {
 
-NetworkIpv4Record ipv4_records_00f48490[6]{};
-NetworkIpxRecord ipx_records_00f48b98[2]{};
 std::uint8_t ipv4_disabled_00f542e3{};
 std::uint8_t ipx_disabled_00f542e4{};
 
