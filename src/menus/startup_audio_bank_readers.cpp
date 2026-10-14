@@ -1,17 +1,9 @@
 #include "startup_audio.h"
 #include "../core/filter_startup.h"
 #include "wave_factory.h"
+#include "sound_curves.h"
 
 #include <cstddef>
-
-extern "C" {
-void sound_decoder_callback_004e9130();
-void sound_decoder_callback_004e9180();
-void sound_decoder_callback_004e9200();
-void sound_decoder_callback_004e9500();
-void sound_decoder_callback_004e9510();
-void sound_decoder_callback_004e9540();
-}
 
 namespace nr2003::menus {
 
@@ -209,9 +201,9 @@ void __fastcall select_sound_decoder_004e9d10(void* receiver, void*, std::uint32
             buffer->decoder = decoder;
             decoder->flag_20 = 0;
             decoder->table = sound_decoder_type_1_table_006f3884;
-            decoder->callbacks[0] = reinterpret_cast<const void*>(sound_decoder_callback_004e9500);
-            decoder->callbacks[1] = reinterpret_cast<const void*>(sound_decoder_callback_004e9510);
-            decoder->callbacks[2] = reinterpret_cast<const void*>(sound_decoder_callback_004e9540);
+            decoder->callbacks[0] = reinterpret_cast<const void*>(evaluate_exponential_boundary_004e9500);
+            decoder->callbacks[1] = reinterpret_cast<const void*>(evaluate_exponential_first_004e9510);
+            decoder->callbacks[2] = reinterpret_cast<const void*>(evaluate_exponential_cached_004e9540);
             return;
         }
         break;
@@ -221,9 +213,9 @@ void __fastcall select_sound_decoder_004e9d10(void* receiver, void*, std::uint32
             buffer->decoder = decoder;
             decoder->flag_34 = 0;
             decoder->table = sound_decoder_type_2_table_006f38b0;
-            decoder->callbacks[0] = reinterpret_cast<const void*>(sound_decoder_callback_004e9130);
-            decoder->callbacks[1] = reinterpret_cast<const void*>(sound_decoder_callback_004e9180);
-            decoder->callbacks[2] = reinterpret_cast<const void*>(sound_decoder_callback_004e9200);
+            decoder->callbacks[0] = reinterpret_cast<const void*>(evaluate_bezier_first_004e9130);
+            decoder->callbacks[1] = reinterpret_cast<const void*>(evaluate_bezier_cached_004e9180);
+            decoder->callbacks[2] = reinterpret_cast<const void*>(evaluate_bezier_last_004e9200);
             return;
         }
         break;

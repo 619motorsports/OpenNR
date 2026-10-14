@@ -1542,10 +1542,8 @@ The unsigned comparison against four proves the original table bound.
 The translation uses an ordinary C++ switch for the four allocation cases and the default path.
 Private case addresses are not additional recovered-body counts.
 
-The five decoder tables remain genuine unresolved declarations without guessed extents.
-The six decoder callback addresses remain genuine unresolved symbols without replacement callbacks.
-Only their addresses are used, and their call signatures remain unproven.
-These declarations do not supply initialized decoder objects or virtual methods.
+The next batch supplies actual decoder pointer prefixes and six complete callbacks.
+The section below records their proven layouts, dependencies, and remaining limits.
 
 The LLVM instruction exports and prior assembly evidence remain in `.local/menus/audio-readers`.
 The original Ghidra function list independently records all nine body boundaries.
@@ -1563,4 +1561,111 @@ Positive-count constructor dispatch remains unrun because its genuine callback g
 The bank reader retains its unchecked sample count and ignored file-read status values.
 The source adds no new validation that changes the original file behavior.
 Decoder allocation, file access, virtual dispatch, and audio playback remain unexecuted.
+No original executable or game DLL ran.
+
+## Sound curve methods and callback tables
+
+This batch adds 48 complete C++ bodies, for a menu total of 297.
+The bodies comprise 41 distinct table methods, six cache callbacks, and one extent-search helper.
+The original spans contain 3,215 instruction bytes.
+The original empty and constant methods retain their distinct callable identities.
+
+| Original address | Original bytes | Recovered name |
+|---|---:|---|
+| `0x004E9130` | 67 | `evaluate_bezier_first_004e9130` |
+| `0x004E9180` | 115 | `evaluate_bezier_cached_004e9180` |
+| `0x004E9200` | 79 | `evaluate_bezier_last_004e9200` |
+| `0x004E9250` | 364 | `evaluate_bezier_curve_004e9250` |
+| `0x004E93C0` | 180 | `initialize_bezier_curve_004e93c0` |
+| `0x004E9480` | 92 | `read_bezier_curve_004e9480` |
+| `0x004E94E0` | 22 | `write_bezier_curve_004e94e0` |
+| `0x004E9500` | 14 | `evaluate_exponential_boundary_004e9500` |
+| `0x004E9510` | 33 | `evaluate_exponential_first_004e9510` |
+| `0x004E9540` | 36 | `evaluate_exponential_cached_004e9540` |
+| `0x004E9570` | 505 | `evaluate_exponential_curve_004e9570` |
+| `0x004E9770` | 376 | `exponential_curve_extent_004e9770` |
+| `0x004E98F0` | 614 | `initialize_exponential_curve_004e98f0` |
+| `0x004E9B60` | 77 | `read_exponential_curve_004e9b60` |
+| `0x004E9BB0` | 22 | `write_exponential_curve_004e9bb0` |
+| `0x004E9BD0` | 68 | `evaluate_linear_curve_004e9bd0` |
+| `0x004E9C20` | 40 | `initialize_linear_curve_004e9c20` |
+| `0x004E9C50` | 32 | `read_linear_curve_004e9c50` |
+| `0x004E9C70` | 22 | `write_linear_curve_004e9c70` |
+| `0x004EA4B0` | 30 | `copy_parameters_bezier_curve_004ea4b0` |
+| `0x004EA4D0` | 76 | `set_parameters_bezier_curve_004ea4d0` |
+| `0x004EA520` | 26 | `bounds_bezier_curve_004ea520` |
+| `0x004EA540` | 4 | `scale_bezier_curve_004ea540` |
+| `0x004EA550` | 3 | `flag_bezier_curve_004ea550` |
+| `0x004EA560` | 5 | `set_flag_bezier_curve_004ea560` |
+| `0x004EA570` | 3 | `extra_bezier_curve_004ea570` |
+| `0x004EA580` | 30 | `copy_parameters_exponential_curve_004ea580` |
+| `0x004EA5A0` | 32 | `set_parameters_exponential_curve_004ea5a0` |
+| `0x004EA5C0` | 45 | `bounds_exponential_curve_004ea5c0` |
+| `0x004EA5F0` | 4 | `scale_exponential_curve_004ea5f0` |
+| `0x004EA600` | 3 | `flag_exponential_curve_004ea600` |
+| `0x004EA610` | 5 | `set_flag_exponential_curve_004ea610` |
+| `0x004EA620` | 3 | `extra_exponential_curve_004ea620` |
+| `0x004EA630` | 30 | `copy_parameters_linear_curve_004ea630` |
+| `0x004EA650` | 32 | `set_parameters_linear_curve_004ea650` |
+| `0x004EA670` | 45 | `bounds_linear_curve_004ea670` |
+| `0x004EA6A0` | 4 | `scale_linear_curve_004ea6a0` |
+| `0x004EA6B0` | 1 | `initialize_neutral_curve_004ea6b0` |
+| `0x004EA6C0` | 16 | `evaluate_neutral_curve_004ea6c0` |
+| `0x004EA6D0` | 3 | `read_neutral_curve_004ea6d0` |
+| `0x004EA6E0` | 3 | `write_neutral_curve_004ea6e0` |
+| `0x004EA6F0` | 13 | `copy_parameters_neutral_curve_004ea6f0` |
+| `0x004EA700` | 3 | `set_parameters_neutral_curve_004ea700` |
+| `0x004EA710` | 20 | `bounds_neutral_curve_004ea710` |
+| `0x004EA730` | 7 | `scale_neutral_curve_004ea730` |
+| `0x004EA740` | 3 | `flag_neutral_curve_004ea740` |
+| `0x004EA750` | 5 | `set_flag_neutral_curve_004ea750` |
+| `0x004EA760` | 3 | `extra_neutral_curve_004ea760` |
+
+The five definitions contain 49 actual original pointer words, or 196 bytes.
+Their known prefixes contain 11, eight, 11, 11, and eight entries, respectively.
+These prefixes start at `0x006F3838`, `0x006F3864`, `0x006F3884`, `0x006F38B0`, and `0x006F38DC`.
+The public declarations retain unknown array bounds.
+These definitions do not prove the maximum virtual capacity of each class.
+
+The curve wrapper at `0x004E9EF9` consumes eight entries through offset `0x1C`.
+The three additional derived entries contain proven original targets, but no identified curve caller consumes these entries.
+The next table owner at `0x006F38FC` corroborates the observed prefix boundary.
+Constructor `0x004EA810` installs that owner through its store at `0x004EA827`.
+The abstract prefix uses eight references to the existing genuine pure-call body at `0x006C4AC0`.
+No placeholder method or invented table tail replaces an original pointer.
+
+The packed curve records retain sizes `0x20`, `0x859`, and `0x86D`.
+The Bezier initializer calls the actual evaluator 256 times and copies the last sample into the extra slot.
+The exponential initializer calls the actual evaluator for two 128-sample caches.
+It retains the original sign changes, boundary stores, extra sample calculation, and initialization order.
+The extent search retains its unbounded refinement loop.
+
+The Bezier file reader retains both reads into the same 48-byte record.
+The readers and writers retain ignored status values and use the canonical native file bindings.
+The linear evaluator clamps negative and unordered results.
+The uncached Bezier evaluator clamps only negative stored-float results and preserves NaN and negative zero.
+The cached exponential evaluator retains its unchecked index logic and the original invalid callback hazard for unordered fractions.
+
+The original pow entry at `0x006C5C40` consumes operands from the x87 floating-point stack.
+The typed bridge supplies the original base and exponent order without a host pow replacement.
+The base literal is exactly `2.7182818286`, not the usual mathematical constant.
+The underlying pow implementation remains genuinely unresolved.
+The callbacks reuse the recovered modf body and the actual floating-point conversion bridge.
+
+Ghidra and LLVM exports remain in `.local/menus/decoder-closure`.
+The helper export at `0x004E9770` has an inaccurate decompiler result, so the full LLVM instruction span supplies its evidence.
+The source readback covers original branch predicates, store order, virtual calls, cache loops, and ignored file status values.
+The script `.local/menus/sound-curve-source-static.ps1` checks all 48 instruction spans and unique C++ definitions.
+The script `.local/menus/sound-curve-table-static.ps1` checks all 49 read-only pointer relocations against the original image.
+It also checks original literal bytes, including both sample reciprocals and the fallback reciprocal.
+
+The focused check calls six real callbacks and the real linear initializer and evaluator.
+It covers interpolation, boundaries, extrapolation, remap flags, equal endpoints, NaN clamping, and constant bit encodings.
+It supplies no substitute table, allocator, file provider, or callback.
+The shared Debug archive and both focused executables compile successfully.
+Both focused executables pass and contain no original game DLL import.
+The current primary Debug table object passes all 49 exact relocation checks and the original literal checks.
+Its path is `build/nr2003_recovered.dir/Debug/sound_curve_tables.obj`.
+The C++ arithmetic does not claim runtime equivalence to extended-precision x87 intermediates.
+Native file access, unresolved pow, full curve initialization, and audio playback remain unexecuted.
 No original executable or game DLL ran.
