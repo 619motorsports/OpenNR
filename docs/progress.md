@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1083 original functions.
+The current build contains source bodies for 1107 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 276 | Original OpenGL exception dispatch and unwind, stack probe, memory fill, text wrappers, locale locks, cache provider, texture binding, renderer callers, archive, and surfaces | [Graphics](graphics.md) |
+| Graphics | 276 | Native text classification and mapping, original exception dispatch and unwind, stack probe, memory fill, locale locks, cache provider, texture binding, archive, and surfaces | [Graphics](graphics.md) |
 | Physics | 157 | Original RTS profile lifecycle and registration, material-profile startup and destruction, loading and records, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
-| Menus | 181 | Registry cleanup, view geometry, child creation, registration, mono PCM construction and playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 288 | Math startup, control words, argument and multibyte initialization, environment capture and vector construction, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 181 | Socket dispatch leaves, factory and availability, socket-pool acquisition and release, protected values, socket lifecycle, session startup, queues, discovery, transfers, packets, and socket service | [Networking](networking.md) |
+| Menus | 190 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
+| Core logic | 298 | Original float entries, math startup, control words, argument and multibyte initialization, environment construction, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 186 | Complete socket dispatch targets, communication ticks and sender phase, factory, availability, pools, protected values, socket lifecycle, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -296,7 +296,8 @@ Their actual native profile destructor remains unexecuted.
 Three renderer text bodies match 917 bytes and 37 targets, including all private exception fragments.
 Their original scope metadata matches 36 bytes and six function-pointer addends.
 The bounded text-length fixture passes 39 assertions.
-The later renderer recovery supplies their original exception-dispatch dependency. The two text wrappers remain unexecuted.
+The later renderer recovery supplies their original exception-dispatch dependency and native text-state owners.
+Both text wrappers now pass native-path checks without a replacement handler or cache preset.
 
 Four socket-pool bodies match 191 bytes and twelve targets.
 The fixture covers all 42 actual slots, exhaustion, activity predicates, and both release guards without native socket access.
@@ -318,7 +319,8 @@ Their native allocator dependency and cleanup paths remain unexecuted.
 
 Three socket factory and availability bodies match 514 bytes and sixteen targets.
 The actual dispatch table matches eighty bytes and all twenty original targets.
-The later leaf recovery resolves twelve table targets. Both communication ticks remain genuine unresolved dependencies, without replacement callbacks.
+The later leaf and tick recovery supplies all twenty table target bodies, without replacement callbacks.
+Receive, polling, queue, and formatting dependencies remain unresolved.
 The availability fixture covers actual flags and signed count extremes without discovery, workers, or socket access.
 The complete factory remains unexecuted.
 
@@ -326,7 +328,8 @@ Ten math startup and control-word bodies match 567 bytes and 28 targets.
 Their data matches 59 initialized bytes, 24 static pointer bytes with six targets, and four loader-zero bytes.
 The fixture covers every sixteen-bit control word, normalized encoding, twelve hardware control updates, native processor features, and the original division probe.
 It preserves the complete x87 state and leaves hardware exceptions masked.
-The full initializer still requires five genuine float-entry bodies and remains unexecuted.
+The later recovery supplies all five installed float-entry bodies and five immediate callers.
+Their numeric conversion backends remain unresolved, and the full initializer remains unexecuted.
 
 The actual environment vector initializer now runs after the recovered multibyte initialization.
 The fixture checks all retained native strings, skipped drive-directory records, final null pointers, allocation ownership, and state restoration.
@@ -340,13 +343,35 @@ Full exception dispatch and native unwinding remain unexecuted.
 
 Twelve socket dispatch leaves match 428 bytes and two references to the existing four-byte float constant.
 The fixture covers all 42 actual records, header negotiation, signed cooldown limits, capacities, intervals, and buffer addresses without native socket access.
-The dispatch table still requires its two original communication ticks.
+The later recovery supplies both original communication ticks, without native network execution.
 
 Five native RTS profile bodies match 1338 bytes, 463 instructions, and 66 targets.
 Their original tables match 48 readonly bytes and twelve targets.
 Their state matches 139 initialized string bytes and nineteen loader-zero bytes, without host initialization callbacks.
 The source reuses the actual packed profile layout, but its allocator and tree dependencies remain unresolved.
 The native lifecycle and registration paths remain unexecuted.
+
+Ten float-entry bodies match 754 bytes and 26 targets, with the original one-byte decimal separator.
+The converter retains its five actual stack arguments, despite the misleading six-argument Ghidra library match.
+The fixture covers eight trimming cases, five decimal insertion cases, seven sign comparisons, buffer guards, and full x87 state restoration.
+Full numeric conversion and assignment still require genuine unresolved digit, rounding, output, and extended-conversion backends.
+
+Nine view-object disposal and dispatch bodies match 256 bytes and five targets.
+Their actual virtual table remains unresolved, without guessed capacity or callback entries.
+The virtual and destruction paths remain unexecuted.
+
+Five socket tick and sender bodies match 752 bytes and 34 targets.
+Their data matches 74 initialized bytes, eighty queue bytes, and four existing counter bytes.
+The actual queue producer proves four twenty-byte entries, not a capacity inferred from adjacent storage.
+The token fixture covers all 42 actual objects and canonical port flags and values without network activity.
+The native datagram bridge matches the original six-byte jump and native symbol, without a body-count increase.
+The ticks and sender remain unexecuted.
+
+Four renderer text-state owners match sixteen actual loader-zero bytes, without new body counts.
+Seven native wrapper calls cover initial and cached classification, lowercase output and query, sort-key output and query, and a small-buffer failure.
+Native Windows outputs, adjacent bytes, the exception-frame chain, caches, thread locale, error values, and FX state pass their checks.
+Both Debug executables pass their import gates and focused checks, and the Release library builds.
+Full native unwinding, GPU work, and complete game startup remain unexecuted.
 
 ## Static exports
 

@@ -175,6 +175,17 @@ add_library(nr2003_recovered STATIC
     src/core/crt_encode_x87_control.cpp
     src/core/crt_math_probe_data.cpp
     src/core/crt_float_unavailable.cpp
+    src/core/crt_float_convert.cpp
+    src/core/crt_float_output.cpp
+    src/core/crt_float_assign.cpp
+    src/core/crt_float_decimal.cpp
+    src/core/crt_float_adjust.cpp
+    src/core/crt_float_exponential.cpp
+    src/core/crt_float_fixed.cpp
+    src/core/crt_float_general.cpp
+    src/core/crt_scan_double.cpp
+    src/core/crt_scan_float.cpp
+    src/core/crt_float_decimal_data.cpp
     src/core/crt_filter_validate.cpp
     src/core/crt_upper.cpp
     src/core/crt_upper_native.cpp
@@ -279,6 +290,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_texture_character_classify.cpp
     src/graphics/ogl_text_classify.cpp
     src/graphics/ogl_text_mapping.cpp
+    src/graphics/ogl_text_state.cpp
     src/graphics/ogl_text_length.cpp
     src/graphics/ogl_stack_probe.cpp
     src/graphics/ogl_exception_dispatch.cpp
@@ -356,6 +368,9 @@ add_library(nr2003_recovered STATIC
     src/menus/view_registry_child_remove.cpp
     src/menus/view_registry_primary_cleanup.cpp
     src/menus/view_registry_dispose.cpp
+    src/menus/view_object_dispose.cpp
+    src/menus/view_object_destroy.cpp
+    src/menus/view_object_dispatch.cpp
     src/menus/view_registry_attach.cpp
     src/menus/view_registry_rectangle.cpp
     src/menus/view_registry_geometry_refresh.cpp
@@ -432,6 +447,11 @@ add_library(nr2003_recovered STATIC
     src/network/socket_factory_dispatch.cpp
     src/network/socket_dispatch_getters.cpp
     src/network/socket_dispatch_headers.cpp
+    src/network/socket_tick_first.cpp
+    src/network/socket_tick_second.cpp
+    src/network/socket_tick_sender.cpp
+    src/network/socket_tick_tokens.cpp
+    src/network/socket_tick_data.cpp
     src/network/socket_factory_adapter_data.cpp
     src/network/socket_service_data.cpp
     src/network/context_protected_key.cpp
@@ -461,6 +481,7 @@ add_library(nr2003_recovered STATIC
     src/runtime/cpu_counter.cpp
     src/runtime/failed_load_callback.cpp
     src/runtime/winsock_close.cpp
+    src/runtime/winsock_sendto.cpp
     src/physics/mechanical_drag.cpp
     src/physics/coefficient_table.cpp
     src/physics/coefficient_aliases.cpp
@@ -578,8 +599,10 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_multibyte_check.cpp
     src/core/crt_arguments_check.cpp
     src/core/crt_math_control_check.cpp
+    src/core/crt_float_entries_check.cpp
     src/graphics/ogl_memory_fill_check.cpp
     src/graphics/ogl_exception_guard_check.cpp
+    src/graphics/ogl_native_text_check.cpp
     src/core/crt_heap_check.cpp
     src/core/crt_move_check.cpp
     src/core/crt_small_heap_check.cpp
@@ -644,6 +667,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/socket_pool_check.cpp
     src/network/socket_factory_availability_check.cpp
     src/network/socket_dispatch_check.cpp
+    src/network/socket_tick_tokens_check.cpp
     src/network/session_queue_data_check.cpp
     src/physics/mechanical_drag_check.cpp
     src/physics/coefficient_table_check.cpp
