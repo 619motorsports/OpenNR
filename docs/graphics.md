@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 68 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
+The graphics source contains 74 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -1884,7 +1884,8 @@ The native path rounds the size to sixteen bytes and retains its original zero-s
 The free method accepts null without a heap call and otherwise tries the selected small heap before native release.
 These are original paths, not a substitute allocation algorithm.
 
-The mode selector at `0x1005f2db` and mode-two and mode-three heap internals remain unresolved source dependencies.
+The later selector batch supplies the method at `0x1005f2db`.
+The numeric parser and mode-two and mode-three heap internals remain unresolved source dependencies.
 This batch does not preset the mode or supply substitute small-heap data.
 The three methods remain unrun. There is no native heap fixture in this batch.
 
@@ -1900,6 +1901,80 @@ The original-DLL import gates and actual linked PE SafeSEH gates also passed.
 The optimized Win32 Release library build passed.
 These results do not cover native allocation, heap initialization, free, finally execution, or exception unwind in the three new methods.
 No original executable or DLL ran.
+
+## Heap selection and original string helpers
+
+This batch adds six complete renderer methods. The graphics count is 290.
+It supplies the real heap selector and its immediate helpers, without a host selector or numeric-parser replacement.
+
+| Original address | Source method | Main code bytes | Instructions |
+| --- | --- | --- | --- |
+| `0x1005f2db` | `select_ogl_heap_mode_1005f2db` | 328 | 115 |
+| `0x1005f2ae` | `read_ogl_linker_version_1005f2ae` | 45 | 17 |
+| `0x10059db0` | `compare_ogl_selector_prefix_10059db0` | 56 | 31 |
+| `0x10059d00` | `find_ogl_substring_10059d00` | 128 | 66 |
+| `0x1005c640` | `find_ogl_character_1005c640` | 188 | 86 |
+| `0x10062f8f` | `parse_ogl_heap_integer_10062f8f` | 23 | 7 |
+
+The character search also uses the genuine five-byte return fragment at `0x1005c630`.
+This fragment contributes three instructions, not another recovered method.
+The original layout places eleven padding bytes between that fragment and the public character-search entry.
+Those bytes encode seven-byte and four-byte `LEA ESP,[ESP+0]` instructions, not `CC` padding.
+One MASM section preserves the fragment, exact padding, public entry, and short backward branch.
+
+The substring helper's one-byte case restores its saved registers and jumps to `0x1005c646`.
+That target is the actual character method plus six bytes.
+The private entry uses the already prepared character in `EAX`, instead of the normal stack argument.
+The relocation proof checks this exact addend.
+It also checks the real shared-fragment symbol and the public entry sixteen bytes later.
+
+The Ghidra substring export includes the outlying five-byte return fragment in its 133-byte body.
+The source and proof account for 128 main bytes and count the shared five bytes only once.
+The six methods therefore contain 773 genuine code bytes and 325 instructions.
+The eleven original padding bytes remain separate from those body totals.
+
+| Original address | Data owner | Complete size | Original text |
+| --- | --- | --- | --- |
+| `0x10067670` | `ogl_global_heap_prefix_10067670` | 23 bytes | `__GLOBAL_HEAP_SELECTED` |
+| `0x10067688` | `ogl_heap_environment_10067688` | 21 bytes | `__MSVCRT_HEAP_SELECT` |
+
+Both owners retain their original NUL bytes. No other selector storage or capacity is necessary.
+The selector reserves its original `0x122c` stack bytes through the recovered EAX-sized probe.
+It retains the `OSVERSIONINFOA` size `0x94`, environment-buffer size `0x1090`, and module-name buffer size `0x104`.
+These are actual stack-frame sizes, not substitute global buffers.
+
+If the native version query reports NT platform two and major version five or later, the selector returns heap mode one.
+The other path reads the actual environment value and converts only ASCII lowercase letters to uppercase.
+It retains the global-prefix comparison, module-name substring search, comma search, and first-semicolon truncation.
+The real numeric entry supplies three stack arguments and a fourth zero flag to parser `0x10062fa6`.
+That parser remains an unresolved source dependency, not a host `strtol` call.
+The original accepted environment modes are one, two, and three.
+
+The fallback reads the main module's actual linker-version bytes through `GetModuleHandleA`.
+The major linker version selects mode two for values less than six, and mode three otherwise.
+The source preserves the original unchecked query lengths and PE-header accesses.
+The selector, version helper, numeric entry, and native heap paths remain unrun.
+
+The approved helper fixture makes 65547 direct prefix comparisons and 2080 direct character searches.
+It also makes 68 substring searches with literal expected offsets.
+The cases cover all unsigned-byte pairs, zero count, four input alignments, high bytes, NUL searches, and masked character arguments.
+They cover the genuine unaligned return and one-byte substring tail entry.
+The buffers include valid padding for the original DWORD reads.
+The fixture checks unchanged inputs and calls no selector, parser, native heap, or replacement callback.
+
+Only the fixture uses host CRT results for prefix and character comparisons.
+
+The private proof command is `& .local/graphics/CompareOglHeapSelector.ps1`.
+It rejects primary Debug objects older than the current source.
+It passed for all six main spans, fourteen code targets, the shared fragment, and all eleven original padding bytes.
+It also passed for 44 actual string bytes and the exact character-entry addend and source layout.
+The four original native IAT names are `GetVersionExA`, `GetEnvironmentVariableA`, `GetModuleFileNameA`, and `GetModuleHandleA`.
+The selected local instruction evidence remains in `.local/graphics/selected`.
+
+Both shared MSVC Win32 Debug executables passed, including the actual helper fixture.
+The original-DLL import gates and actual linked PE SafeSEH gates passed before the fixture ran.
+The optimized Win32 Release library build also passed.
+No original executable or DLL ran. These checks do not prove native heap selection or allocation.
 
 ## Local evidence
 
