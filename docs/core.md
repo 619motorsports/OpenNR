@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 417 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 426 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2590,3 +2590,45 @@ The existing initializer at `0x00581710` remains unchanged and retains its earli
 Native profile registration and destruction remain unexecuted.
 Earlier short-name and integer tables still use the existing dynamic member-address initialization.
 Full startup ordering and linked-game behavior remain unresolved.
+
+## Curve math and native write boundary
+
+Nine complete bodies recover the original `modf` chain and its error helpers.
+The original spans total 884 instruction bytes.
+These bodies use readable C++ with small x87 blocks for hardware operations and reserved exception flags.
+They do not use host `modf`, `trunc`, or math-error substitutes.
+
+| Original address | Behavior |
+| --- | --- |
+| `0x006C6A24` | Split a value into its integer and fractional parts, with the original control and error paths. |
+| `0x006CD58B` | Round through the live x87 control word. |
+| `0x006CD62A` | Classify infinities and quiet or signaling NaN bit patterns. |
+| `0x006C75E6` | Copy the sign bit without changing the magnitude. |
+| `0x006CCDCE` | Retain the quiet-NaN error path and errno behavior. |
+| `0x006CCE82` | Retain masked errors, the actual exception-record call, and the original error callback path. |
+| `0x006CD489` | Build the actual 32-byte math-error record and call the existing math-error handler. |
+| `0x006CD539` | Search the original 27 operation-name records. |
+| `0x006CD55E` | Preserve the original priority among error flags. |
+
+The data check covers 362 original bytes, including 27 operation-name pointers.
+The names retain readonly storage.
+The operation records, control value, and default NaN retain writable storage.
+The evidence remains in `.local/core/curve-math`.
+The C++ objects are not claimed to match original instruction bytes.
+
+The focused check covers nine result pairs, control restoration, raw NaN classification, sign copying, and error-flag priority.
+Its x87 and SSE rounding modes deliberately differ.
+SSE means Streaming SIMD Extensions.
+The check restores both floating-point states.
+An uncounted typed bridge calls the existing x87 integer converter and retains its 64-bit result.
+
+The original entry at `0x006C5C40` consumes operands in ST0 and ST1, not two stack arguments.
+An uncounted typed bridge preserves that interface for readable callers.
+Its original `pow` kernel and private register-based dependencies remain unrecovered.
+The bridge supplies no replacement power function.
+The math-error exception paths remain unexecuted.
+
+The native write boundary at `0x005CFD2C` binds to the actual RTS `fileWrite` import at `0x006E96B4`.
+Its signature retains three arguments, a const source buffer, and the original enum result.
+This readable boundary adds no recovered-body count.
+The underlying native filesystem body remains unrecovered and unexecuted.

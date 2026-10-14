@@ -31,6 +31,7 @@ void __cdecl free_filter_004697d0(void*);
 void __cdecl release_filter_00469990(void*);
 std::uint32_t __cdecl file_size_005cfe22(PapyFile*);
 std::int32_t __cdecl file_read_exact_005cfdb6(PapyFile*, void*, std::uint32_t);
+std::int32_t __cdecl file_write_005cfd2c(PapyFile*, const void*, std::uint32_t);
 void __cdecl fix_filter_pointers_004e34f0(void*, void*);
 void check_filter_pointer();
 void __cdecl end_00538aa0();

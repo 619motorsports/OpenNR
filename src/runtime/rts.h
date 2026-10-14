@@ -46,6 +46,7 @@ __declspec(dllimport) success __cdecl fileReadUint16(PapyFile*, unsigned short*)
 __declspec(dllimport) success __cdecl fileReadInt16(PapyFile*, short*);
 __declspec(dllimport) success __cdecl fileReadFloat(PapyFile*, float*);
 __declspec(dllimport) success __cdecl _fileReadExact(PapyFile*, void*, unsigned long);
+__declspec(dllimport) success __cdecl fileWrite(PapyFile*, const void*, unsigned long);
 __declspec(dllimport) success __cdecl _fileReadInt32(PapyFile*, long*);
 __declspec(dllimport) success __cdecl _fileReadUint32(PapyFile*, unsigned long*);
 __declspec(dllimport) success __cdecl fileReadUint8(PapyFile*, unsigned char*);
