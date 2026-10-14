@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1493 original functions.
+The current build contains source bodies for 1526 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 332 | Startup renderer and Boolean profiles, native text classification and mapping, exception dispatch and unwind, memory fill, locale locks, texture binding, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 211 | Original RTS locale wrappers, profile lifecycle and registration, material-profile startup and destruction, loading and records, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Graphics | 347 | OpenGL module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, memory fill, texture binding, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 214 | Original RTS constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
 | Menus | 297 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 436 | Original float backends and entries, math startup, control words, argument and multibyte initialization, environment construction, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 217 | TAPI dispatcher APIs and handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, socket lifecycle, session startup, discovery, transfers, and packets | [Networking](networking.md) |
+| Core logic | 446 | Original power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 222 | TAPI teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 14, 2026.
@@ -23,7 +23,27 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds 36 original bodies with 2,106 original instruction bytes.
+The latest batch adds 33 original bodies with 3,956 original instruction bytes.
+Core adds ten power and special-case bodies.
+Graphics adds fifteen OpenGL module, lifetime, pool, allocation, and seed bodies.
+Physics adds three RTS constructor and manager-startup bodies.
+Networking adds five teardown, status, phase, and lazy-API bodies.
+
+The tire-wear caller now uses the recovered original power intrinsic, not the installed CRT implementation.
+The power-to-curve check exposed an SSE rounding fault in the previous C++ evaluator.
+The repaired evaluator retains x87 precision and status masks with readable branch and callback control.
+This repair adds no recovered function count.
+
+The checks cover finite and special powers, restored floating-point state, real curve callbacks, and raw plateau copies.
+They also cover actual cached API failures, status-output preservation, OpenGL seed selection, guarded initialization, and reference-count branches.
+The primary data and instruction checks pass for all four areas.
+Both focused executables pass the original-DLL import gate and the six linked SafeSEH checks.
+
+The constructor check remains compile-only because its actual table and lifecycle graph contain 31 unresolved dependencies.
+OpenGL table and callback targets remain genuine unresolved dependencies, without a substitute backend.
+Native module binding, profile construction, TAPI teardown, unmasked power errors, and complete curve initialization remain unchecked.
+
+The previous batch adds 36 original bodies with 2,106 original instruction bytes.
 Graphics adds 26 renderer and Boolean-profile bodies.
 Physics adds three RTS locale and bounded-string bodies.
 Networking adds seven TAPI dispatcher and handle-release bodies.
@@ -35,7 +55,7 @@ The checks do not supply fake providers or run native profile constructors, loca
 The private evidence checks cover 750 graphics bytes, 920 native CRT bytes, and 436 networking bytes.
 Compiler-generated exception cleanup retains the original catch-all allocation behavior, without an instruction-identity claim.
 
-The previous batch adds 68 original bodies with 5,064 original instruction bytes.
+An earlier batch adds 68 original bodies with 5,064 original instruction bytes.
 Core adds nine curve-math bodies.
 Menus adds 48 curve methods, callbacks, and cache producers.
 Networking adds eight modem setup, rollback, rate, phase, and transfer-window bodies.
@@ -51,7 +71,7 @@ Static checks cover 196 curve-table bytes, 362 math-data bytes, 124 native alloc
 The curve definitions retain 49 original pointer words.
 Their known prefixes do not prove a maximum virtual capacity.
 The original curve base is exactly `2.7182818286`, not the usual value of e.
-The typed power bridge retains the real floating-point stack order, without a replacement power kernel.
+The typed power bridge retains the real floating-point stack order and now calls the recovered original kernel.
 
 The focused check covers real callbacks, linear interpolation, nine modf result pairs, raw NaN classification, and control restoration.
 It also covers native partial initialization, a null allocation callback, modem phase, wrapping transfer arithmetic, and video pacing.
@@ -59,7 +79,7 @@ No fake provider supplies native behavior.
 Both focused executables pass the original-DLL import gate.
 All six actual recovered handlers remain in the linked SafeSEH table.
 
-Native power, file access, allocation, exception paths, complete curve initialization, and playback remain unexecuted.
+Slow-mode power errors, native file access, allocation, exception paths, complete curve initialization, and playback remain unexecuted.
 Extended-precision equivalence of the C++ curve arithmetic remains unproven.
 The full game and its startup graph remain unrecovered.
 
@@ -294,7 +314,7 @@ The focused executables contain no original game DLL imports.
 The runtime bindings passed a link-only check against local DLL exports.
 That executable did not run. See [Runtime bindings](runtime.md).
 The unresolved caller chains have compile and instruction evidence, with no replacement runtime checks.
-The installed power runtime has the original calling convention, but its rounding equivalence remains unproven.
+The power caller now uses the recovered original kernel instead of the installed runtime.
 They do not prove complete game compatibility.
 
 The latest heap teardown body matches 168 bytes and thirteen checked state or import targets.

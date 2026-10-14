@@ -56,20 +56,41 @@ add_library(nr2003_recovered STATIC
     src/core/crt_curve_math_errors.cpp
     src/core/crt_curve_math_data.cpp
     src/core/crt_pow_bridge.cpp
+    src/core/crt_pow_data.cpp
+    src/core/crt_pow_special.cpp
+    src/core/crt_pow_kernel.cpp
+    src/core/crt_pow_edges.cpp
     src/graphics/startup_graphics_options.cpp
     src/graphics/startup_graphics_options_data.cpp
     src/graphics/startup_graphics_options_tables.cpp
     src/graphics/startup_graphics_options_lifetime.cpp
     src/graphics/bool_profile_input.cpp
     src/graphics/bool_profile_values.cpp
+    src/graphics/ogl_renderer_module.cpp
+    src/graphics/ogl_renderer_module_allocate.cpp
+    src/graphics/ogl_renderer_module_construct.cpp
+    src/graphics/ogl_renderer_module_data.cpp
+    src/graphics/ogl_renderer_module_lifetime.cpp
+    src/graphics/ogl_renderer_module_pools.cpp
+    src/graphics/ogl_renderer_module_primitives.cpp
+    src/graphics/ogl_renderer_module_seed.cpp
     src/physics/rts_profile_map_text.cpp
     src/physics/rts_profile_string_type.cpp
     src/physics/rts_profile_strncnt.cpp
     src/physics/rts_profile_locale_wrappers_data.cpp
+    src/physics/rts_profile_construct.cpp
+    src/physics/rts_profile_default_construct.cpp
+    src/physics/rts_profile_manager_begin.cpp
+    src/physics/rts_profile_construction_check.cpp
     src/network/tapi_dispatch_apis.cpp
     src/network/tapi_release_apis.cpp
     src/network/tapi_release.cpp
     src/network/tapi_release_data.cpp
+    src/network/tapi_teardown.cpp
+    src/network/tapi_teardown_apis.cpp
+    src/network/tapi_phase.cpp
+    src/network/tapi_idle_state.cpp
+    src/network/tapi_teardown_data.cpp
     src/physics/rts_profile_compare_span.cpp
     src/physics/rts_profile_find_text.cpp
     src/physics/rts_profile_parse_integer.cpp
@@ -837,7 +858,9 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/filter_pointer_check.cpp
     src/core/season_profile_fields_check.cpp
     src/core/crt_curve_math_check.cpp
+    src/core/crt_pow_check.cpp
     src/graphics/startup_graphics_options_check.cpp
+    src/graphics/ogl_renderer_module_check.cpp
     src/physics/rts_profile_locale_wrappers_check.cpp
     src/core/locale_data_check.cpp
     src/core/locale_native_check.cpp
