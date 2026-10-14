@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 288 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 305 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2334,5 +2334,45 @@ The fixture checks eight trimming cases, five decimal insertion cases, and adjac
 Seven comparison cases cover both zeros, both signs, infinities, and an unordered value.
 The comparison fixture saves and restores the complete x87 state.
 
-Digit generation, rounding, final output construction, extended parsing, and extended conversion remain genuine unresolved dependencies.
+The later backend recovery supplies rounding, output construction, and extended conversion.
+Extended parsing and the decimal-digit producer remain genuine unresolved dependencies.
 The full numeric conversion, assignment, float-entry installation, and math startup remain unexecuted.
+
+## Original float backends
+
+Seventeen complete bodies retain the original digit rounding, output construction, binary conversion, and mantissa helpers.
+
+| Address | Body | Bytes | Checked targets |
+| --- | --- | --- | --- |
+| `0x006D7000` | `crt_float_digits` | 92 | 3 |
+| `0x006D6F89` | `crt_round_float_digits` | 119 | 2 |
+| `0x006CBDC8` | `crt_write_float_exponent` | 194 | 4 |
+| `0x006CBEDF` | `crt_write_float_fixed` | 167 | 5 |
+| `0x006D705C` | `crt_double_to_extended` | 182 | 0 |
+| `0x006D6E5B` | `crt_extended_to_double` | 22 | 2 |
+| `0x006D6E71` | `crt_extended_to_float` | 22 | 2 |
+| `0x006CC06A` | `crt_shift_float_text` | 37 | 2 |
+| `0x006D6CEF` | `crt_convert_extended` | 364 | 12 |
+| `0x006D6B94` | `crt_round_mantissa` | 140 | 2 |
+| `0x006D6C20` | `crt_copy_mantissa` | 27 | 0 |
+| `0x006D6C3B` | `crt_zero_mantissa` | 12 | 0 |
+| `0x006D6C47` | `crt_mantissa_is_zero` | 27 | 0 |
+| `0x006D6C62` | `crt_shift_mantissa` | 141 | 0 |
+| `0x006D6AF5` | `crt_mantissa_tail_zero` | 73 | 0 |
+| `0x006D6B3E` | `crt_increment_mantissa` | 86 | 2 |
+| `0x006D8546` | `crt_add_mantissa_word` | 33 | 0 |
+
+The complete objects match 1738 original bytes and 36 relocated targets.
+The exponent template and two format descriptors match all 54 initialized bytes.
+The evidence is `.local/core/float-backends/check.ps1` and `check-data.ps1`.
+One literal instruction encoding retains the original `TEST ESI,ECX` bytes instead of MASM's equivalent encoding.
+
+The fixture checks seven rounding cases, carry, fixed output, exponential output, and adjacent buffer bytes.
+Five binary cases cover both zeros, both signs, and an exact fractional value.
+The original conversion maps negative zero to positive zero. The fixture retains that behavior.
+It checks untouched record padding, conversion status, and exact single- and double-precision result bits.
+These checks use the recovered functions, not host numeric formatting or parsing.
+
+The decimal-digit producer at `0x006D8BF4` and extended parser at `0x006D86E7` remain unresolved.
+Full formatting, parsing, assignment, and process startup remain unexecuted.
+NaNs, overflow, denormal inputs, and exhaustive rounding boundaries remain unchecked.
