@@ -2275,3 +2275,51 @@ The existing `check-data.ps1` also checks the four-byte head, for 23 total nativ
 No runtime fixture calls this unresolved native graph.
 The native classifiers and comparator remain unexecuted.
 No original executable or DLL runs.
+
+## Native RTS name comparison and locks
+
+This batch adds three complete native RTS bodies, for a physics total of 163.
+That total contains 152 main executable bodies and eleven RTS bodies.
+The existing import boundaries remain unchanged.
+
+| Original RTS function | Address | Bytes | Instructions | Call/data targets |
+|---|---|---:|---:|---:|
+| case-insensitive name comparison | `0x100180E0` | 208 | 88 | 9 |
+| native CRT lock | `0x1001A7EC` | 97 | 37 | 9 |
+| native CRT unlock | `0x1001A84D` | 21 | 7 | 2 |
+
+The comparator retains both original paths.
+The default path compares bytes and folds ASCII uppercase letters.
+The locale path retains the atomic reader counter, writer check, native lock, and native lowercase calls.
+The source preserves every branch, register, stack operation, and return value.
+Five byte-register instructions retain their literal original encoding because MSVC selects a different equivalent encoding.
+
+The lock routine retains lazy allocation, allocation failure, recursive lock seventeen, and the original allocation race.
+It allocates 24 bytes through the genuine native CRT allocator.
+The race loser calls the genuine native CRT free routine.
+The native Windows critical-section calls retain their exact IAT targets.
+Unlock reads the same original pointer table and calls native `LeaveCriticalSection`.
+
+The original lock table at `0x1002CAE0` contains 48 writable pointer entries.
+The cleanup routine at `0x1001A780` walks that exact range through the exclusive end at `0x1002CBA0`.
+Entries one, nine, thirteen, and seventeen point to four separate original static critical sections.
+Their addresses are `0x10058BA8`, `0x10058BD8`, `0x10058BF0`, and `0x10058BC0`.
+The source retains all 44 null entries and all four static pointer relocations.
+These static critical sections retain their original loader-zero bytes, not a forced initialized state.
+
+The six locale IDs at `0x10058C1C` occupy 24 original loader-zero bytes.
+The native locale setter at `0x1001B725` restricts the category index to zero through five.
+The reader and writer counters at `0x10059254` and `0x10059250` each occupy four original loader-zero bytes.
+The source does not share these owners with the main executable or renderer CRT.
+
+The full-span MSVC proof covers 326 bytes, 132 instructions, and twenty call/data targets.
+Every original instruction offset, length, non-relocation byte, branch, target, and zero relocation addend matches.
+No equivalent instruction encoding or normalization enters the accepted proof.
+The data proof checks 128 loader-zero bytes, 192 mutable table bytes, four static pointer targets, and three native KERNEL32 IAT names.
+The local checks are `.local/physics/rts-profile-compare/check-bodies.ps1` and `check-data.ps1`.
+The sources pass direct MSVC compilation with `/W4`.
+
+No runtime fixture calls this native graph.
+The genuine native allocator, free routine, fatal handler, and lowercase routine remain unresolved.
+The native critical-section startup producer also remains unrecovered.
+No original executable or DLL runs.
