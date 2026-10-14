@@ -116,3 +116,10 @@ The evidence is `.local/core/application-startup/check-import-bridges.ps1` and `
 The link-only probe contains the two original compatibility imports and nine proven native forwarders.
 The probe did not run. No socket operation or original game DLL ran.
 These bridges add no recovered-body count.
+
+The address decoder also uses the original bridge at `0x006C37BE`, through import slot `0x006E9470`.
+Its original `wsock32.dll` ordinal fifteen forwards to the native WinSock2 `ntohs` provider.
+The source retains the six-byte import jump, unsigned-short result, and one-argument `__stdcall` convention.
+The byte, slot, ordinal, and native-symbol proof is `.local/core/application-startup/check-import-bridges.ps1`.
+The focused address fixture uses that actual byte-order conversion without a socket operation.
+This bridge adds no recovered-body count.
