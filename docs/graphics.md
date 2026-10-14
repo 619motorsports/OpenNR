@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 74 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
+The graphics source contains 78 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -1885,7 +1885,8 @@ The free method accepts null without a heap call and otherwise tries the selecte
 These are original paths, not a substitute allocation algorithm.
 
 The later selector batch supplies the method at `0x1005f2db`.
-The numeric parser and mode-two and mode-three heap internals remain unresolved source dependencies.
+The later integer batch supplies the numeric parser.
+Its TLS producer and mode-two and mode-three heap internals remain unresolved source dependencies.
 This batch does not preset the mode or supply substitute small-heap data.
 The three methods remain unrun. There is no native heap fixture in this batch.
 
@@ -1947,7 +1948,7 @@ If the native version query reports NT platform two and major version five or la
 The other path reads the actual environment value and converts only ASCII lowercase letters to uppercase.
 It retains the global-prefix comparison, module-name substring search, comma search, and first-semicolon truncation.
 The real numeric entry supplies three stack arguments and a fourth zero flag to parser `0x10062fa6`.
-That parser remains an unresolved source dependency, not a host `strtol` call.
+The later integer batch supplies that parser, without a host `strtol` call.
 The original accepted environment modes are one, two, and three.
 
 The fallback reads the main module's actual linker-version bytes through `GetModuleHandleA`.
@@ -1975,6 +1976,75 @@ Both shared MSVC Win32 Debug executables passed, including the actual helper fix
 The original-DLL import gates and actual linked PE SafeSEH gates passed before the fixture ran.
 The optimized Win32 Release library build also passed.
 No original executable or DLL ran. These checks do not prove native heap selection or allocation.
+
+## Integer parser and original character state
+
+This batch adds four complete renderer methods. The graphics count is 294.
+It closes the selector's actual numeric parser and its uppercase and error-pointer dependencies.
+The real TLS producer still needs recovery before this parser can run.
+
+| Original address | Source method | Full bytes | Instructions |
+| --- | --- | --- | --- |
+| `0x10062fa6` | `parse_ogl_integer_core_10062fa6` | 517 | 195 |
+| `0x10063fde` | `upper_ogl_character_10063fde` | 111 | 44 |
+| `0x1006404d` | `upper_ogl_character_private_1006404d` | 204 | 71 |
+| `0x100626b5` | `ogl_error_pointer_100626b5` | 9 | 3 |
+
+The parser uses the original four-argument cdecl stack layout, not the decompiler's inferred `thiscall` label.
+It retains whitespace classification, sign handling, base selection, hexadecimal prefixes, and digit conversion.
+The original bases are zero or two through 36.
+The source retains the unsigned division cutoff, overflow flag, signed range checks, end-pointer write, and final sign operation.
+It does not call host `strtol`, `isalpha`, `isdigit`, or `toupper` implementations.
+
+Flag mask `0x01` selects unsigned conversion. Mask `0x02` records a negative sign.
+Mask `0x04` records overflow. Mask `0x08` records a converted digit.
+The overflow path writes error `0x22` through the actual error-pointer method and retains the original saturation behavior.
+These are original instruction paths, not a replacement parsing algorithm.
+
+| Original address | Source owner | Proven size | Initial state |
+| --- | --- | --- | --- |
+| `0x100729a8` | `ogl_character_table_100729a8` | 514 bytes | 257 original WORDs |
+| `0x100729a0` | `ogl_character_types_100729a0` | 4 bytes | Table + 2 bytes |
+| `0x10072bac` | `ogl_multibyte_width_10072bac` | 4 bytes | One |
+| `0x10194198` | `ogl_locale_writers_10194198` | 4 bytes | Loader zero |
+| `0x1019419c` | `ogl_locale_readers_1019419c` | 4 bytes | Loader zero |
+
+The existing character method's direct table range covers minus one through 255.
+The 257 words therefore include the EOF entry and all 256 byte-code entries.
+The canonical pointer addresses byte code zero, so EOF uses the preceding word.
+All 514 source table bytes match the original raw PE data.
+The table and pointer retain writable ownership, without a computed host classification table.
+
+The source supplies single owners for the existing pointer, width, reader count, and writer count declarations.
+The width retains its original four-byte value one.
+Both counter fields lie wholly in the original writable virtual zero-fill tail.
+The five owners cover exactly 530 data bytes, without a larger locale object or inferred capacity.
+
+If the LCID field is zero, both uppercase methods use their original ASCII path.
+The other path retains reader tracking, writer detection, and original lock nineteen.
+The private method retains one-byte and two-byte input packing and native uppercase mapping flag `0x200`.
+It retains its original signed range checks and unchecked table reads.
+Mapping failure returns the original character.
+
+The error-pointer method calls the real TLS producer at `0x1005ed6f` and adds the original eight-byte field offset.
+That producer remains a genuine unresolved dependency.
+The source supplies no host error pointer, static thread block, or replacement callback.
+No parser, uppercase, TLS, or native allocation fixture runs in this batch.
+
+The private proof command is `& .local/graphics/CompareOglInteger.ps1`.
+It rejects primary Debug objects older than their source.
+The proof passed for all 841 body bytes, 313 instructions, and 27 code relocation targets.
+It also passed for the complete table, canonical pointer addend, width, and both counter fields.
+It checks the actual `InterlockedIncrement` and `InterlockedDecrement` IAT names and their original direct-import targets.
+The existing 379-byte locale and classifier comparison also passed.
+
+The instruction and decompiler evidence remains in `.local/graphics/selected`.
+The original game files remain unchanged. No original executable or DLL ran.
+
+The shared MSVC Win32 Debug build and both focused executables passed.
+The original-DLL import gates and actual six-handler SafeSEH gate also passed.
+The optimized Win32 Release library build passed.
+These checks do not run the new parser, uppercase, or TLS paths.
 
 ## Local evidence
 
