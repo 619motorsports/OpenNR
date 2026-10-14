@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 174 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 185 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -1734,3 +1734,50 @@ The fixture releases its own reservations and heap, then restores the header, cu
 Both focused checks and the shared MSVC Win32 build pass without original game DLL imports.
 Allocation failure, invalid frees, native decommit failure, and concurrent provider access remain unexecuted.
 Heap startup, resizing, error-writer dependencies, and full game execution remain incomplete.
+
+## Heap thresholds and original x87 helpers
+
+This batch adds eleven complete core bodies. The dedicated core total is 185 bodies.
+The ten application bodies increase the combined core total to 195 bodies.
+
+| Address | Original body | Bytes | Checked relocations |
+| --- | --- | --- | --- |
+| `0x006D0DB0` | Read this module's two linker-version bytes from its executable header. | 45 | 1 |
+| `0x006D1206` | Change the small-block threshold or initialize the selected original provider. | 179 | 10 |
+
+Both objects match all 224 instruction bytes except eleven checked import, call, and state relocations.
+The byte check is `.local/core/heap-threshold/check.ps1`.
+The decompiler evidence remains in `.local/main/exports/NR2003.exe/functions`.
+The version helper reads linker versions, not Windows versions or executable product versions.
+It retains the original signature and nonzero-header-offset checks without extra header validation.
+
+Mode three accepts requests through `0x3F8` and stores the exact request.
+Mode two rounds requests to sixteen bytes and accepts results through `0x780`.
+The original unsigned addition can wrap large requests to zero. The recovered body preserves that result.
+Mode one rejects zero and uses this module's linker version to choose the original provider.
+It calls the existing complete mode-two or mode-three initializer and changes the mode only after success.
+The linker-version call overwrites the actual argument slot while the saved register retains the original request.
+The body adds no locking, overflow correction, or replacement allocator.
+
+The fixture reads its own executable header and compares both actual linker-version bytes.
+It checks request boundaries, sixteen-byte rounding, unsigned wrap, invalid modes, and unchanged thresholds after rejection.
+It then creates a Windows heap and runs the actual mode-one transition to the mode-three provider.
+The fixture checks the real initialized header pointer, cursor, capacity, count, and deferred pointer.
+It releases its own allocation and heap, then restores all changed shared state and the Windows error value.
+The legacy-linker transition, allocation failure, and concurrent threshold changes remain unexecuted.
+
+The other nine core bodies supply the original x87 chain used by the track record builder.
+Their complete spans contain 632 bytes and 191 instructions, including 36 x87 instructions.
+They recover the classifier, sine, cosine, square root, precision helper, NaN helper, two exits, and error-frame body.
+The source retains the original incoming registers, flags, x87 stack value, and private stack-frame interfaces.
+It does not call host math functions or introduce ordinary C++ argument adapters.
+The original data owner retains the exact extended reduction constant, control word, NaN bytes, names, and zero-initialized mode flag.
+Full bounds, instruction comparisons, symbol targets, and data evidence are in [Physics](physics.md#original-x87-entries-used-by-the-record-builder).
+The local comparison record is `.local/physics/track-x87/static-evidence.txt`.
+
+The classifier fixture checks eleven raw double patterns, the returned bits, and the actual zero flag.
+It also checks the live x87 stack value and control word.
+The remaining engines and error paths remain unexecuted through the genuine unresolved dispatcher at `0x006D7209`.
+No replacement exception or thread-data path supplies that dependency.
+The shared MSVC Win32 Debug build and both focused checks pass without original game DLL imports.
+Heap startup, resizing, the full math-error dispatcher, and complete CRT startup remain incomplete.

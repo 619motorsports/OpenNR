@@ -18,6 +18,9 @@ void* __cdecl crt_callocate_006d2a92(std::uint32_t, std::uint32_t);
 void* __cdecl crt_fill_006d5d40(void*, std::int32_t, std::uint32_t);
 void check_crt_heap_data();
 void check_crt_fill();
+void __cdecl crt_module_linker_version_006d0db0(std::uint32_t*);
+std::int32_t __cdecl crt_set_small_heap_threshold_006d1206(std::uint32_t);
+void check_crt_heap_threshold();
 
 // Original small-block providers, not replacements from the host CRT.
 void* __cdecl crt_small_heap_allocate_006d1655(std::uint32_t);
