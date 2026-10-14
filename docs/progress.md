@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1232 original functions.
+The current build contains source bodies for 1247 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 294 | Native text classification and mapping, original exception dispatch and unwind, stack probe, memory fill, locale locks, cache provider, texture binding, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 175 | Original RTS profile lifecycle and registration, material-profile startup and destruction, loading and records, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Graphics | 297 | Native text classification and mapping, original exception dispatch and unwind, stack probe, memory fill, locale locks, cache provider, texture binding, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 183 | Original RTS profile lifecycle and registration, material-profile startup and destruction, loading and records, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
 | Menus | 230 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 339 | Original float backends and entries, math startup, control words, argument and multibyte initialization, environment construction, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 194 | Original handshake receive and poll, complete socket dispatch targets, communication ticks and sender phase, factory, availability, pools, protected values, socket lifecycle, session startup, discovery, transfers, and packets | [Networking](networking.md) |
+| Core logic | 341 | Original float backends and entries, math startup, control words, argument and multibyte initialization, environment construction, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 196 | Original handshake receive and poll, complete socket dispatch targets, communication ticks and sender phase, factory, availability, pools, protected values, socket lifecycle, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -23,11 +23,13 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds sixty complete bodies across core logic, graphics, physics, and menus.
-Their objects match 5349 original code bytes and 149 relocated code targets.
-The native RTS unwind bridge adds six separately checked bytes, without another recovered-body count.
-Three original menu tables retain 264 bytes and all 66 actual pointer targets.
-The numeric output data, renderer character state, and native RTS scopes also pass static comparison.
+The latest batch adds fifteen complete startup bodies across core logic, graphics, physics, and networking.
+Their primary Debug objects match 1882 original code bytes and 92 relocated code targets.
+The native heap data retains 8228 mutable bytes, 44 string bytes, twenty loader-zero bytes, and five exact pointer targets.
+The platform and TAPI data retain eleven original loader-zero bytes.
+The address fixture now calls the original IPv4 and IPX formatters, without a host formatter or native network calls.
+Its first run exposed a fixture-order error: thread-data allocation preceded heap startup.
+The fixture now runs inside the existing recovered heap and thread-local lifetime, with explicit precondition checks.
 
 The original variadic formatter now supports the recovered game and networking callers.
 Twenty-one output cases check the actual integer, string, wide-character, pointer, count, and floating-point paths.

@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 329 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 331 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2466,3 +2466,15 @@ No host formatter, parser, replacement callback, native file write, process laun
 
 Untrusted format strings retain the original unchecked behavior, including `%n` and output-buffer overflow.
 Native file output, stream allocation failure, non-ASCII locale conversion, extreme numeric values, and complete startup remain unchecked.
+
+## Platform lifecycle entries
+
+The two entries retain the complete bodies at `0x005D03F0` (29 bytes) and `0x005D0410` (12 bytes).
+Their primary Debug objects match all 41 bytes and five relocated targets.
+The data proof retains the original one-byte, loader-zero flag at `0x00F5D4F0`.
+The evidence is `.local/core/game-entry-exact/check-platform.ps1` and `check-platform-data.ps1`.
+
+The game-entry header now uses the existing renderer bind, unbind, and desktop-depth declarations from their canonical namespace.
+This correction adds no body or forwarding wrapper.
+The platform option, initialization, and shutdown dependencies remain unresolved.
+No fixture calls these entries or opens a window.

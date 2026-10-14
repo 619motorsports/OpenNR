@@ -121,7 +121,6 @@ int main() {
     nr2003::core::check_crt_float_producer();
     nr2003::core::check_crt_formatted_output();
     nr2003::network::check_socket_handshake_primitives();
-    nr2003::network::check_socket_address_dependencies();
     nr::graphics::check_ogl_text_length();
     nr::graphics::check_ogl_memory_fill();
     nr::graphics::check_ogl_unwind_guard();

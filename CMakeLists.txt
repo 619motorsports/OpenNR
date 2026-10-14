@@ -20,6 +20,7 @@ set_source_files_properties(src/graphics/ogl_exception_safe.asm PROPERTIES COMPI
 set_source_files_properties(src/physics/rts_profile_tables.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/graphics/ogl_selector_character.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/physics/rts_profile_seh_safe.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/physics/rts_profile_old_region_data.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/core/crt_error_heap_data.asm src/core/crt_error_strings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 
 add_library(nr2003_recovered STATIC
@@ -30,6 +31,25 @@ add_library(nr2003_recovered STATIC
     src/core/random_normal.cpp
     src/core/random_data.cpp
     src/core/game_main.cpp
+    src/core/platform_begin.cpp
+    src/core/platform_end.cpp
+    src/core/platform_lifecycle_data.cpp
+    src/graphics/startup_dib_create.cpp
+    src/graphics/startup_dib_present.cpp
+    src/graphics/startup_dib_clear.cpp
+    src/network/tapi_begin.cpp
+    src/network/tapi_end.cpp
+    src/network/tapi_lifecycle_data.cpp
+    src/physics/rts_profile_destroy_heap.cpp
+    src/physics/rts_profile_fill_bytes.cpp
+    src/physics/rts_profile_heap_image_version.cpp
+    src/physics/rts_profile_heap_startup_data.cpp
+    src/physics/rts_profile_initialize_heap.cpp
+    src/physics/rts_profile_initialize_old_region.cpp
+    src/physics/rts_profile_initialize_small_heap.cpp
+    src/physics/rts_profile_old_region_data.asm
+    src/physics/rts_profile_select_heap.cpp
+    src/physics/rts_profile_stack_probe.cpp
     src/core/category_points.cpp
     src/core/command_line.cpp
     src/core/category_state.cpp

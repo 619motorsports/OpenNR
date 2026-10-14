@@ -7,6 +7,7 @@
 #include "crt_multibyte.h"
 #include "network/context_protected_values.h"
 #include "network/socket_pool.h"
+#include "network/socket_address.h"
 #include "network/crt_thread.h"
 #include "physics/track_initialization.h"
 
@@ -48,6 +49,7 @@ void check_crt_heap_resize() {
     assert(initialize_thread_tls_006cfa74() == 1);
     auto* thread = get_thread_data_006cfaf9();
     assert(thread && thread->thread_id == GetCurrentThreadId());
+    nr2003::network::check_socket_address_dependencies();
     nr::physics::check_track_x87_runtime();
     check_crt_environment_capture();
     check_crt_multibyte();

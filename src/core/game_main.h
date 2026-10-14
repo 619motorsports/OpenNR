@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../graphics/main_renderer.h"
+
 #include <cstddef>
 #include <cstdint>
 
@@ -58,7 +60,7 @@ void __cdecl task_callback_00546f80();
 std::uint8_t __cdecl mode_0056e2b0();
 std::int32_t __cdecl value_005007f0();
 void __cdecl set_value_005007d0(std::int32_t value);
-std::int32_t __cdecl desktop_depth_005d3390();
+using nr2003::menus::desktop_depth_005d3390;
 std::uint8_t __cdecl value_00443070();
 std::uint8_t __cdecl value_00443090();
 void __cdecl begin_window_004e8450(const char* confidentiality, const char* version,
@@ -86,7 +88,7 @@ void __cdecl begin_0060e2b0(std::uint8_t value, std::uint32_t second,
                            std::uint32_t third, std::uint32_t fourth);
 void __cdecl end_0060e3f0();
 void __cdecl renderer_filename_004415e0(char* name, std::uint32_t capacity);
-std::int32_t __cdecl bind_renderer_005d3180(const char* filename);
-std::int32_t __cdecl unbind_renderer_005d3440();
+using nr2003::menus::bind_renderer_005d3180;
+using nr2003::menus::unbind_renderer_005d3440;
 
 }
