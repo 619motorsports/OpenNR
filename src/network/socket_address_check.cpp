@@ -11,6 +11,9 @@ void check_socket_address_dependencies() {
     __asm { lea eax, saved_fpu
         fnsave [eax] }
     const DWORD saved_error = GetLastError();
+    assert(core::crt_heap_handle_00faeb68 != nullptr);
+    assert(core::crt_tls_index_0075d74c != TLS_OUT_OF_INDEXES);
+    assert(TlsGetValue(core::crt_tls_index_0075d74c) != nullptr);
     auto* thread = core::get_thread_data_006cfaf9();
     const auto saved_errno = thread->errno_value;
     const auto saved_dos_errno = thread->dos_errno;

@@ -1873,13 +1873,15 @@ Direct LLVM instruction inspection covers all 103 bytes and every return path.
 The script `.local/network/tapi-lifecycle-static.ps1` checks every instruction byte and all thirteen relocated operands.
 It also checks the four original zero-storage ranges.
 The current primary Debug objects pass this proof, including their four typed zero-data symbols.
-The shared runtime gates remain pending.
+The shared Debug build, both focused executables, and linked six-handler SafeSEH proof pass.
+The expanded address fixture passes inside the genuine heap and thread-data lifetime.
 
 The existing actual address fixture now calls the complete socket address formatter and its IPX hexadecimal dependencies.
 It covers ports zero, one, `0x7FFE`, and `0xFFFF`, plus all-zero and all-255 IPv4 addresses.
 It covers null and unsupported input, uppercase IPX digits, the original hyphen, complete output guards, and untouched bytes after the terminator.
 It retains the existing save and restoration of actual adapter arrays, counts, and received-address storage.
 It also saves and restores the actual thread error values, Windows last-error value, and complete x87 state.
+The shared heap fixture supplies the genuine recovered heap and thread-data lifetime before this address fixture runs.
 These integer and string paths require no float-entry replacement or fake formatter.
 
 TAPI startup, TAPI shutdown, callback paths, discovery, native sockets, communication ticks, and workers remain unexecuted.
