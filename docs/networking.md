@@ -1886,3 +1886,50 @@ These integer and string paths require no float-entry replacement or fake format
 
 TAPI startup, TAPI shutdown, callback paths, discovery, native sockets, communication ticks, and workers remain unexecuted.
 No original executable or original game DLL ran.
+
+## Original TAPI dynamic loader
+
+This batch adds three complete bodies. The networking total is 199.
+It closes the original initialize and shutdown wrappers called by the previous TAPI lifecycle bodies.
+The actual TAPI callback at `0x005C95E0` remains a genuine unresolved dependency.
+
+| Original address | Bytes | Role |
+| --- | --- | --- |
+| `0x006BF2E8` | 75 | Load the original TAPI module and resolve the requested function. |
+| `0x006C0FD2` | 78 | Resolve, cache, and call the five-argument initialization function. |
+| `0x006C2325` | 63 | Resolve, cache, and call the one-argument shutdown function. |
+
+The loader retains the original `TAPI32.DLL` name and native `LoadLibraryA` and `GetProcAddress` calls.
+It calls `LoadLibraryA` only while the canonical module value is zero.
+A failed module load stores the original `-1` sentinel and prevents subsequent loads.
+The loader stores the actual `GetProcAddress` result through the caller's pointer, including a null result.
+It returns zero for a resolved function and `0x80000049` for a failed module or function lookup.
+It retains the original absence of locks, module release, and error translation.
+
+Both wrappers retain their own canonical cached function values and original names `lineInitialize` and `lineShutdown`.
+A failed lookup stores `-1` in that wrapper's cache and preserves the loader's error result.
+A cached `-1` returns `0x80000049` without another loader call.
+Successful paths call the actual resolved function with the original argument order.
+The loader and wrappers retain `__stdcall` cleanup of eight, twenty, and four bytes, respectively.
+The source adds no direct TAPI import, host replacement, callable placeholder, or synthetic callback.
+
+The three canonical four-byte globals occupy original addresses `0x00F9DA04`, `0x00F9DB9C`, and `0x00F9DCA4`.
+Each original range occupies the virtual-only zero area.
+The source owns only these three values, without an invented shared table or adjacent storage.
+The three original strings occupy `0x006FE80C`, `0x006FEF88`, and `0x006FF4A0`, with eleven, fifteen, and thirteen bytes, respectively.
+
+The original decompiler files remain in `.local/main/exports/NR2003.exe/functions`.
+Direct LLVM inspection covers every complete span and return path, without an omitted private fragment.
+The script `.local/network/tapi-loader-static.ps1` checks all 216 code bytes, eighteen relocated operands, and 39 string bytes.
+It checks all three original zero-data ranges and the typed zero-data symbols in the compiled object.
+An independent instruction inventory requires a relocation at every original address operand and rejects extra address relocations.
+It also reads the original PE import table to identify both native import slots.
+Slot `0x006E9264` names `KERNEL32.dll:LoadLibraryA`, and slot `0x006E9260` names `KERNEL32.dll:GetProcAddress`.
+
+The current primary Debug objects pass the complete code, data, address-relocation, and native-import proofs.
+The script reads objects from `build/nr2003_recovered.dir/Debug`.
+The shared Debug archive, both focused checks, original-DLL import gates, and linked six-handler SafeSEH proof pass.
+The Release archive also passes.
+This batch adds no runtime fixture because the requested loader paths call native TAPI modules or resolved functions.
+TAPI module loads, initialization, shutdown, callbacks, hidden windows, native sockets, and workers remain unexecuted.
+No original executable or original game DLL ran.
