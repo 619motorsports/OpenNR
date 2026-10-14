@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 997 original functions.
+The current build contains source bodies for 1039 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 266 | Original OpenGL locale locks, classification and exit-list calls, cache provider and insertion, texture binding, renderer callers, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 122 | Original material-profile initializers, loading and records, track startup, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Graphics | 269 | Original OpenGL text wrappers, locale locks, classification and exit-list calls, cache provider and insertion, texture binding, renderer callers, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 152 | Original material-profile startup and destruction, initializers, loading and records, track startup, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
 | Menus | 178 | View geometry, child creation, registration, mono PCM construction and playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 269 | Environment capture and initialization, C initializers, process entry, heap and descriptor startup, random numbers, locale APIs, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 162 | Protected-float storage and relocation, socket lifecycle, session startup, queues, pool providers, discovery, transfers, packets, and socket service | [Networking](networking.md) |
+| Core logic | 274 | Multibyte initialization, environment capture and initialization, C initializers, process entry, heap and descriptor startup, random numbers, locale APIs, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 166 | Socket-pool acquisition and release, protected-float storage and relocation, socket lifecycle, session startup, queues, pool providers, discovery, transfers, packets, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -269,7 +269,7 @@ Four environment and startup helpers match 543 bytes and 33 checked relocated ta
 Their new environment state matches twelve loader-zero bytes.
 The real capture fixture covers both initial and cached native API selection, complete returned bytes, allocation ownership, and state restoration.
 It does not print or save environment contents.
-The full vector initialization and multibyte code-page setter remain unexecuted.
+The full environment vector initialization remains unexecuted.
 
 Ten original material-profile initializers match 430 bytes, 100 instructions, and 68 data targets.
 They retain all original field writes, array counts, and strides without host constructors or replacement callbacks.
@@ -284,6 +284,24 @@ The existing CPU-counter binding and two state definitions now occupy separate s
 These separations prevent unrelated original DLL imports and add no recovered-body count.
 Both Debug checks passed the import gate and runtime checks after these changes.
 The linked PE safe-handler tables retain both actual recovered handlers.
+
+Five multibyte initialization bodies match 984 bytes and 61 targets.
+Their original data matches 244 initialized bytes and 545 loader-zero bytes, including the existing ready flag.
+The native fixture covers code-page selection, locale selection, reset, actual initialization, repeated initialization, and state restoration.
+
+Thirty material-profile startup, registration, and destructor bodies match 356 bytes, 100 instructions, and sixty targets.
+The original forty-byte startup-table fragment also matches.
+Their actual native profile destructor remains unexecuted.
+
+Three renderer text bodies match 917 bytes and 37 targets, including all private exception fragments.
+Their original scope metadata matches 36 bytes and six function-pointer addends.
+The bounded text-length fixture passes 39 assertions.
+The two text wrappers retain unresolved native exception and stack-probe dependencies and remain unexecuted.
+
+Four socket-pool bodies match 191 bytes and twelve targets.
+The fixture covers all 42 actual slots, exhaustion, activity predicates, and both release guards without native socket access.
+The unchanged socket service state now resides in a separate source file to avoid unrelated original DLL imports.
+Both Debug executables pass the import gate and focused checks, and the Release library builds.
 
 ## Static exports
 

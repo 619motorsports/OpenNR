@@ -4,7 +4,9 @@
 #include "crt_termination.h"
 #include "crt_descriptor_startup.h"
 #include "crt_environment.h"
+#include "crt_multibyte.h"
 #include "network/context_protected_values.h"
+#include "network/socket_pool.h"
 #include "network/crt_thread.h"
 #include "physics/track_initialization.h"
 
@@ -48,7 +50,9 @@ void check_crt_heap_resize() {
     assert(thread && thread->thread_id == GetCurrentThreadId());
     nr::physics::check_track_x87_runtime();
     check_crt_environment_capture();
+    check_crt_multibyte();
     nr2003::network::check_context_protected_values();
+    nr2003::network::check_socket_pool();
     check_crt_descriptor_native_io();
     const auto saved_exit_functions = exit_functions_00fafcb0;
     const auto saved_exit_next = exit_next_00fafcac;
