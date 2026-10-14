@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1526 original functions.
+The current build contains source bodies for 1579 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 347 | OpenGL module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, memory fill, texture binding, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 214 | Original RTS constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Graphics | 367 | OpenGL module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, memory fill, texture binding, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 231 | Original RTS constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
 | Menus | 297 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 446 | Original power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 222 | TAPI teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
+| Core logic | 460 | Original power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 224 | TAPI teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 14, 2026.
@@ -23,7 +23,27 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds 33 original bodies with 3,956 original instruction bytes.
+The latest batch adds 53 original bodies with 6,409 original instruction bytes.
+Core adds fourteen scanner, stream, locale, descriptor-read, and shift bodies.
+Graphics adds twenty real compiled-state methods, defaults, and callbacks.
+Physics adds seventeen RTS table, string, fatal, message, and exit bodies.
+Networking adds two TAPI phase-service and answer bodies.
+
+Five existing Bezier bodies now retain x87 precision with readable branch, callback, and loop control.
+This repair adds no recovered body count.
+The runtime check covers real callbacks across three x87 controls and three SSE rounding modes.
+The full initializer check remains compile-only because its canonical table pulls unresolved decoder and native file dependencies.
+
+The scanner check also calls the real Boolean input setter without a host scanf replacement.
+The source retains legacy modifiers, original EOF rules, unchecked format behavior, and actual data owners.
+All primary instruction and data checks pass.
+The Debug behavior checks, Release archive, original-DLL import gate, and all six linked SafeSEH checks pass.
+
+Native file reads, locale conversion, renderer deletion, fatal and exit paths, and virtual modem service remain unexecuted.
+The native constructor and curve-initialization graphs remain unresolved, without substitute tables or providers.
+The complete game remains unrecovered.
+
+The previous batch adds 33 original bodies with 3,956 original instruction bytes.
 Core adds ten power and special-case bodies.
 Graphics adds fifteen OpenGL module, lifetime, pool, allocation, and seed bodies.
 Physics adds three RTS constructor and manager-startup bodies.
@@ -43,7 +63,7 @@ The constructor check remains compile-only because its actual table and lifecycl
 OpenGL table and callback targets remain genuine unresolved dependencies, without a substitute backend.
 Native module binding, profile construction, TAPI teardown, unmasked power errors, and complete curve initialization remain unchecked.
 
-The previous batch adds 36 original bodies with 2,106 original instruction bytes.
+An earlier batch adds 36 original bodies with 2,106 original instruction bytes.
 Graphics adds 26 renderer and Boolean-profile bodies.
 Physics adds three RTS locale and bounded-string bodies.
 Networking adds seven TAPI dispatcher and handle-release bodies.

@@ -17,9 +17,12 @@
 #include "core/season_profile_fields.h"
 #include "core/crt_curve_math.h"
 #include "core/crt_pow.h"
+#include "core/crt_scan.h"
 #include "graphics/startup_video.h"
 #include "graphics/startup_graphics_options.h"
 #include "graphics/ogl_renderer_module.h"
+#include "graphics/ogl_compiled_state.h"
+#include "physics/rts_profile_native_error.h"
 #include "physics/rts_profile_locale_wrappers.h"
 #include "network/tapi_modem.h"
 #include "network/tapi_release.h"
@@ -149,10 +152,13 @@ int main() {
     nr2003::menus::check_sound_array_constructor();
     nr2003::core::check_crt_curve_math();
     nr2003::core::check_crt_pow();
+    nr2003::core::check_crt_scan();
     nr2003::graphics::check_startup_video_pace();
     nr2003::network::check_tapi_cached_failures();
     nr2003::graphics::check_startup_graphics_options();
     nr::graphics::check_ogl_renderer_module_primitives();
+    nr::graphics::check_ogl_compiled_state();
+    nr::physics::check_rts_native_pure_methods();
     nr::physics::check_rts_locale_strncnt();
     nr2003::network::check_tapi_transfer_window();
     nr::physics::check_rts_thread_allocation();

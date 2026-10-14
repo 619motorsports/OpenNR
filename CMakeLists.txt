@@ -60,11 +60,20 @@ add_library(nr2003_recovered STATIC
     src/core/crt_pow_special.cpp
     src/core/crt_pow_kernel.cpp
     src/core/crt_pow_edges.cpp
+    src/core/crt_scan_data.cpp
+    src/core/crt_scan_primitives.cpp
+    src/core/crt_scan_string.cpp
+    src/core/crt_scan_stream.cpp
+    src/core/crt_input_stream.cpp
+    src/core/crt_multibyte_character.cpp
+    src/core/crt_descriptor_read.cpp
+    src/core/crt_shift_left.cpp
     src/graphics/startup_graphics_options.cpp
     src/graphics/startup_graphics_options_data.cpp
     src/graphics/startup_graphics_options_tables.cpp
     src/graphics/startup_graphics_options_lifetime.cpp
     src/graphics/bool_profile_input.cpp
+    src/graphics/bool_profile_set_value.cpp
     src/graphics/bool_profile_values.cpp
     src/graphics/ogl_renderer_module.cpp
     src/graphics/ogl_renderer_module_allocate.cpp
@@ -74,6 +83,12 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_renderer_module_pools.cpp
     src/graphics/ogl_renderer_module_primitives.cpp
     src/graphics/ogl_renderer_module_seed.cpp
+    src/graphics/ogl_renderer_defaults.cpp
+    src/graphics/ogl_compiled_state_values.cpp
+    src/graphics/ogl_compiled_state_lifetime.cpp
+    src/graphics/ogl_compiled_state_error.cpp
+    src/graphics/ogl_compiled_state_data.cpp
+    src/graphics/ogl_compiled_state_tables.cpp
     src/physics/rts_profile_map_text.cpp
     src/physics/rts_profile_string_type.cpp
     src/physics/rts_profile_strncnt.cpp
@@ -82,6 +97,13 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_profile_default_construct.cpp
     src/physics/rts_profile_manager_begin.cpp
     src/physics/rts_profile_construction_check.cpp
+    src/physics/rts_profile_value_setters.cpp
+    src/physics/rts_profile_value_delete.cpp
+    src/physics/rts_native_fatal.cpp
+    src/physics/rts_native_exit.cpp
+    src/physics/rts_native_strings.cpp
+    src/physics/rts_native_message.cpp
+    src/physics/rts_native_error_data.cpp
     src/network/tapi_dispatch_apis.cpp
     src/network/tapi_release_apis.cpp
     src/network/tapi_release.cpp
@@ -91,6 +113,9 @@ add_library(nr2003_recovered STATIC
     src/network/tapi_phase.cpp
     src/network/tapi_idle_state.cpp
     src/network/tapi_teardown_data.cpp
+    src/network/tapi_phase_service.cpp
+    src/network/tapi_answer.cpp
+    src/network/tapi_phase_service_data.cpp
     src/physics/rts_profile_compare_span.cpp
     src/physics/rts_profile_find_text.cpp
     src/physics/rts_profile_parse_integer.cpp
@@ -127,6 +152,7 @@ add_library(nr2003_recovered STATIC
     src/menus/sound_curve_parameters.cpp
     src/menus/sound_curve_evaluate.cpp
     src/menus/sound_curve_tables.cpp
+    src/menus/sound_curve_initialization_check.cpp
     src/physics/rts_profile_create_small_region.cpp
     src/physics/rts_profile_commit_small_group.cpp
     src/physics/rts_profile_allocate_old_slot.cpp
@@ -859,8 +885,10 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/season_profile_fields_check.cpp
     src/core/crt_curve_math_check.cpp
     src/core/crt_pow_check.cpp
+    src/core/crt_scan_check.cpp
     src/graphics/startup_graphics_options_check.cpp
     src/graphics/ogl_renderer_module_check.cpp
+    src/graphics/ogl_compiled_state_check.cpp
     src/physics/rts_profile_locale_wrappers_check.cpp
     src/core/locale_data_check.cpp
     src/core/locale_native_check.cpp
@@ -961,6 +989,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/session_queue_data_check.cpp
     src/physics/mechanical_drag_check.cpp
     src/physics/rts_profile_thread_allocation_check.cpp
+    src/physics/rts_native_pure_methods_check.cpp
     src/physics/coefficient_table_check.cpp
     src/physics/profile_dependency_check.cpp
     src/physics/pit_lane_query_check.cpp
