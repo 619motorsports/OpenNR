@@ -19,7 +19,7 @@ std::uint32_t main_surface_bytes_00f6e884 = 0;
 std::uint32_t image_id_counter_00f5e878 = 0;
 
 // NR2003.exe 0x006f380c contains one deleting destructor entry.
-static void* image_table_006f380c[] = {reinterpret_cast<void*>(destroy_image_004e8de0)};
+void* image_table_006f380c[] = {reinterpret_cast<void*>(destroy_image_004e8de0)};
 
 // NR2003.exe 0x005eba40. See docs/graphics.md.
 void __cdecl release_main_surface_005eba40(void* value) {

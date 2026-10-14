@@ -28,6 +28,7 @@ static_assert(offsetof(MainImage, frame_count) == 20);
 
 extern std::uint32_t main_surface_bytes_00f6e884;
 extern std::uint32_t image_id_counter_00f5e878;
+extern void* image_table_006f380c[1];
 std::int32_t __cdecl load_stp_005d3ad0(PapyFile*, void**);
 std::int32_t __cdecl load_bitmap_005d5670(PapyFile*, void**);
 bool __cdecl bind_bitmap_005d3930(void*, void**);

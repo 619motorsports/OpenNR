@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 78 complete functions from `rend_ogl.dll` and 219 complete functions from `NR2003.exe`.
+The graphics source contains 78 complete functions from `rend_ogl.dll` and 223 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -2061,7 +2061,7 @@ The source retains the original register ABI, stack probe, native calls, and fai
 The object has eleven four-byte fields and occupies exactly 44 bytes.
 The startup caller initializes its table pointer and ten fields at `0x004e845a` through `0x004e8494`.
 The methods use pixels at offset `0x10` and stride at offset `0x28`.
-The source supplies no replacement table for the unresolved original table at `0x006f3810`.
+The next section records the actual one-entry table at `0x006f3810`.
 It adds no global surface owner or inferred capacity.
 
 The create method retains its 4096-byte stack allocation and canonical stack probe at `0x006c5af0`.
@@ -2082,8 +2082,64 @@ All three sources compiled in the shared MSVC Win32 Debug build.
 The complete body, target, import, address-operand, and layout proof passed on those current objects.
 
 This batch does not run a native window, bitmap, video, or renderer fixture.
-The complete `beginWindow` caller and its original interface table remain outside this bounded batch.
+The next batch recovers the complete `beginWindow` caller and its original interface table.
 No original executable or DLL runs.
+
+## Startup window and DIB interface
+
+Four complete methods recover the startup window caller and its connected color and lifetime methods.
+The canonical `nr2003::core::begin_window_004e8450` definition now matches the `GameMain` declaration.
+It calls the actual DIB methods from the previous batch.
+
+| Source method | Binary address | Size | Evidence |
+| --- | --- | --- | --- |
+| `begin_window_004e8450` | `0x004e8450` | 2293 bytes | The caller prepares the window, loads the copyright image, converts pixels, draws text, and clears the DIB. |
+| `read_startup_argb4444_004e8d70` | `0x004e8d70` | 105 bytes | The reader expands four nibbles through the original register and stack operations. |
+| `construct_startup_color_00465b80` | `0x00465b80` | 32 bytes | The constructor writes the four-byte color in blue, green, red, alpha order. |
+| `destroy_startup_dib_004e8e10` | `0x004e8e10` | 36 bytes | The deleting destructor restores its actual table, clears the DIB, and optionally frees the object. |
+
+The original DIB table at `0x006f3810` has one four-byte destructor pointer to `0x004e8e10`.
+The next four bytes contain the float value 256, not another method pointer.
+The source exposes the existing image table at `0x006f380c` without another owner or another counted body.
+The original image destructor remains the sole entry in that table.
+
+The caller subtracts three from the pixel format and compares the result with eight at `0x004e88e6`.
+Its nine-entry table occupies 36 bytes at `0x004e8d48`.
+The table retains all nine original private offsets into the complete caller.
+The final two entries select the original default case.
+The copyright string occupies exactly 14 bytes at `0x00748414`, including its terminator.
+The window handle at `0x00986ce4` has one four-byte owner in the original writable, loader-zero region.
+
+Eight uncounted native bridges retain the original six-byte indirect jump encoding.
+Each bridge uses the actual original RTS import address, decorated name, module, and calling convention.
+The handle bridge at `0x005cfe9a` targets `0x006e9544` and `rts.dll` export `?rtsGetHandle@@YAPAXXZ`.
+That export returns `void*` through its original C calling convention.
+The other bridges retain allocation, free, home directory, directory change, file open, file name, and file close imports.
+No bridge replaces a native allocator or file provider.
+
+The caller retains its native window styles, fullscreen fallback, message dispatch, reference count, and failure paths.
+The pixel conversion retains its original format cases and row bounds.
+The source does not replace that conversion with a host image algorithm.
+The actual intro-video backend at `0x004e7e90` remains an unresolved dependency.
+No preset callback, replacement interface, or native window fixture closes that dependency.
+
+The local proof command is `& .local/graphics/CompareStartupWindow.ps1`.
+It passed on current primary MSVC Win32 Debug objects.
+The four bodies contain 2466 exact bytes, 754 instructions, and 89 checked code relocation targets.
+The eight native bridges add 48 exact bytes and eight checked import targets, without additional body counts.
+The proof checks all 78 original absolute address operands and 41 actual import names and providers.
+It repeats the 573-byte DIB method proof and the original eleven-word local layout proof.
+
+The table and data proof passed for both actual tables, all nine private offsets, the string, and the window handle.
+The selected instructions and decompiler output remain in `.local/graphics/startup-window`.
+The source requires no dynamic initializer for the original table offsets or data owners.
+No new startup window, bitmap, video, or renderer path runs in this batch.
+No original executable or DLL runs.
+
+The shared MSVC Win32 Debug archive and both focused executables passed.
+The original-DLL import gates and actual SafeSEH gate also passed.
+The optimized Win32 Release library build passed.
+These checks do not run the new native window or intro-video paths.
 
 ## Local evidence
 
