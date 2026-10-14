@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 185 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 193 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -1781,3 +1781,75 @@ The remaining engines and error paths remain unexecuted through the genuine unre
 No replacement exception or thread-data path supplies that dependency.
 The shared MSVC Win32 Debug build and both focused checks pass without original game DLL imports.
 Heap startup, resizing, the full math-error dispatcher, and complete CRT startup remain incomplete.
+
+## Original heap startup and integer parser
+
+This batch adds eight complete bodies. The dedicated core total is 193 bodies before the parallel math-error additions.
+The ten application bodies increase this core total to 203 bodies.
+
+| Address | Complete original body | Bytes | Checked relocations |
+| --- | --- | --- | --- |
+| `0x006C5AF0` | Probe native stack pages and allocate the requested stack extent. | 47 | 0 |
+| `0x006D0DDD` | Select the original heap mode from Windows, environment text, or linker version. | 328 | 11 |
+| `0x006D0F25` | Create the native heap and initialize the selected small-block provider. | 93 | 8 |
+| `0x006C6C02` | Convert a character to uppercase through the original locale reader and lock protocol. | 111 | 8 |
+| `0x006C6C71` | Convert a character with the original byte classification and native locale mapping. | 204 | 7 |
+| `0x006C702B` | Enter the shared parser with signed-result flags. | 23 | 1 |
+| `0x006C7042` | Parse the original integer radix, sign, digits, limits, and end pointer. | 517 | 11 |
+| `0x006C7247` | Enter the same parser with unsigned-result flags. | 23 | 1 |
+
+All 1,346 instruction bytes match except 47 checked native imports, calls, and canonical state operands.
+The complete spans contain 486 original instructions.
+The comparison checks every relocation target instead of ignoring its instruction operand.
+The byte check is `.local/core/heap-startup/check.ps1`.
+The full decompiler evidence remains in `.local/main/exports/NR2003.exe/functions`.
+Direct LLVM inspection proves the unsigned entry and both exact parser boundaries.
+The source does not append the next unsigned entry to the shared parser body.
+
+The stack probe consumes the original byte count in EAX, touches each required page, and moves ESP by that count.
+It preserves ECX and returns through the original relocated stack frame.
+Its declaration describes this private interface, not an ordinary zero-argument C++ operation.
+The fixture supplies twelve counts through a literal register-based caller and restores its own stack.
+It checks zero, unaligned counts, page boundaries, the selector's exact allocation size, and a sixty-four-kilobyte allocation.
+It checks the exact stack movement and preserved register without a host stack-probe replacement.
+
+The heap selector uses the actual `GetVersionExA` import and its original `0x94`-byte structure size.
+Successful NT platform results with major version five or greater select mode one before any environment parsing.
+Other results read `__MSVCRT_HEAP_SELECT` into the original stack buffer.
+The body uppercases ASCII letters in place and checks the exact 22-byte `__GLOBAL_HEAP_SELECTED` prefix.
+Otherwise, it searches for its uppercase module path with the canonical recovered substring body.
+It finds the comma, terminates the first semicolon, and calls the actual signed parser with radix ten.
+Only results one, two, and three become selected modes.
+The fallback reads this module's linker version and selects mode two or three at the original major-version threshold.
+The source adds no environment-length or truncated-module-path checks that the original lacks.
+
+The two original environment names have one immutable owner in `crt_heap_startup_data.cpp`.
+The data check compares all 45 compiled section bytes with the original names, terminators, and alignment byte.
+Its local record is `.local/core/heap-startup/check-data.ps1`.
+
+Heap startup retains the original `HeapCreate` flags, initial size, stored handle, selected mode, and provider calls.
+A zero input requests the original no-serialization flag. A nonzero input clears that flag.
+Mode three calls the existing threshold initializer with `0x3F8`; mode two calls the actual region provider.
+Provider failure destroys the native heap but preserves the original stale global handle.
+The source does not repair that failure path or substitute a host allocator.
+
+Uppercase conversion reuses the actual locale identifier, reader counter, writer counter, lock functions, and classification table.
+The wrapper preserves the native interlocked import calls and the original argument-slot overwrite.
+The native helper retains its one-byte and two-byte encoding, signed comparisons, map arguments, and unchanged-input failure result.
+Both paths retain their genuine native locale dependencies.
+
+The parser preserves original whitespace classification, sign flags, radix selection, hexadecimal prefixes, and unsigned digit arithmetic.
+Invalid radices return zero and the original end pointer without a new error-code write.
+The original hexadecimal prefix can consume text before the body finds a digit.
+The overflow path continues to consume valid digits, writes error code 34 through the actual thread-error getter, and applies original result limits.
+The unsigned entry retains the original negative-result wrap.
+Neither entry calls an installed CRT parser or provides substitute thread data.
+
+The shared MSVC Win32 Debug build and both focused checks pass without original game DLL imports.
+Only the new stack-probe body runs in the focused startup fixture.
+The selector, heap creation body, parser, and uppercase chain retain static evidence, not runtime-equivalence claims.
+The local startup link-only probe remains in `.local/core/heap-startup/link` and does not run.
+Its genuine missing dependencies include locale mapping and classification, error output, heap resizing, and stream commit or close bodies.
+The existing thread-data getter already has a complete body in `network/crt_thread_tls.cpp`.
+Its unresolved error-output and allocator graph prevents this complete startup chain from linking.
+Heap teardown, complete CRT initialization, and full game execution remain incomplete.

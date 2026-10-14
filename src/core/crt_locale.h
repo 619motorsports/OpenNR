@@ -8,6 +8,8 @@ extern std::uint16_t default_ctype_0075d258[257];
 extern std::uint16_t* ctype_table_0075d250;
 extern std::int32_t multibyte_width_0075d45c;
 std::int32_t __cdecl lower_char_006c6254(std::int32_t);
+std::int32_t __cdecl upper_char_006c6c02(std::int32_t);
+std::int32_t __cdecl locale_upper_006c6c71(std::int32_t);
 std::uint32_t __cdecl classify_character_006cbb7b(std::int32_t, std::uint32_t);
 std::int32_t __cdecl locale_text_length_006d04e8(const char*, std::int32_t);
 
