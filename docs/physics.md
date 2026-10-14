@@ -3828,3 +3828,46 @@ The compiled proof includes the corrected bias-before-maximum descriptor read or
 The shared Debug recovery and pixel checks pass with the new binary fixture after the original-DLL import gates.
 All six linked SafeSEH entries pass.
 No original executable, DLL, asset, or native startup graph runs.
+
+### Native decimal word dependencies
+
+Four additional RTS bodies supply genuine dependencies for the remaining decimal backends.
+They contain 384 instruction bytes and 156 instructions.
+The batch adds no data owner, import, power table, or native startup path.
+
+| Original address | Bytes | Recovered body |
+| --- | ---: | --- |
+| `0x100220C3` | 94 | `rts_add12_100220c3` |
+| `0x10022121` | 46 | `rts_shl12_10022121` |
+| `0x1002214F` | 45 | `rts_shr12_1002214f` |
+| `0x1002217C` | 199 | `rts_digits12_1002217c` |
+
+These decimal helpers use low-first DWORD order, unlike the binary fraction helpers.
+The addition body calls the existing canonical carry helper at `0x100220A2`.
+It reloads each source word after earlier destination writes.
+Exact aliasing and partial overlap therefore retain the original results, not a host integer-addition replacement.
+The shift bodies keep the original DWORD access order and wrapped carries.
+
+The digit body multiplies the accumulated integer by ten through three shifts and two additions.
+Each signed input byte enters the low DWORD only.
+The normalization keeps the original wrapping exponent changes and final WORD store at offset ten.
+Zero accumulated input retains the original nonterminating normalization loop.
+No new count clamp, zero guard, decimal parser, or host floating converter changes this behavior.
+
+The guarded-buffer check covers ten shift calls, carry overflow, exact aliasing, partial overlap, and nine nonzero digit records.
+Its expected results are hexadecimal literals, not host floating conversions or fabricated providers.
+Input guards, input contents, and both output guards remain unchanged.
+The isolated own-source Debug check passes after the original-DLL import gate.
+It does not run zero normalization or either remaining native decimal backend.
+
+The private evidence directory is `.local/physics/rts-native-decimal-words`.
+Its `check.ps1` compares every original instruction boundary with Ghidra, LLVM, and the original PE bytes.
+The current Debug and Release checks pass against the primary objects and archives.
+They cover actual C-declaration signatures, canonical carry bindings, signed byte loads, and the final narrow exponent store.
+The Release check also covers the original access order and actual inlined shift and addition operations.
+All four distinct archive bodies remain present when Release inlines their callers.
+
+The decimal formatter at `0x10022750` and string parser at `0x10022243` remain unresolved.
+The real multiplier, scaler, and complete power tables remain separate recovery work.
+The original unsafe move at `0x1001F3A0` remains unchanged and unexecuted.
+No original executable, DLL, asset, or native startup graph runs.
