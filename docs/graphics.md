@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 23 complete functions from `rend_ogl.dll` and 215 complete functions from `NR2003.exe`.
+The graphics source contains 31 complete functions from `rend_ogl.dll` and 215 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -1283,6 +1283,77 @@ The shared MSVC Win32 Debug build and both focused check executables passed, inc
 Their imports contain no original DLLs.
 The file, image allocation, formatting, bind, and deleting-slot paths remain unchecked at runtime.
 No original executable or DLL ran. Allocator and scratch-buffer extents remain unresolved.
+
+## OpenGL image binding and cache keys
+
+This batch adds eight complete renderer functions. Two native import bridges do not increase the function count.
+
+| Address | Source method | Bytes | Instructions |
+| --- | --- | --- | --- |
+| `0x100341e0` | `bind_ogl_texture_100341e0` | 583 | 177 |
+| `0x10034430` | `lookup_ogl_texture_10034430` | 267 | 79 |
+| `0x100369d0` | `initialize_ogl_texture_key_100369d0` | 16 | 4 |
+| `0x100369e0` | `set_ogl_texture_image_key_100369e0` | 16 | 4 |
+| `0x10036a00` | `set_ogl_texture_key_10036a00` | 84 | 39 |
+| `0x10036aa0` | `dispose_ogl_texture_key_10036aa0` | 34 | 12 |
+| `0x10037100` | `copy_ogl_texture_record_10037100` | 46 | 15 |
+| `0x10036ca0` | `destroy_ogl_texture_key_10036ca0` | 34 | 13 |
+
+The constructor at `0x100126e0` installs the interface table at `0x100659f8`.
+The actual table contains `0x100341e0` at slot `0xf4` and `0x10034430` at slot `0xf8`.
+Their table entries occupy `0x10065aec` and `0x10065af0`.
+The source does not create a partial interface table.
+
+The binding method searches the actual texture cache and handles both cache hits and cache misses.
+It acquires the texture interface at object offset `0x34` through the original virtual call.
+The cache-miss path allocates `0xbd` bytes and calls the original texture constructor and population method.
+It preserves the original update, context, insertion, release, and failure branches.
+The second cache condition uses the exact nine-byte string `".cup.car"` at `0x100720fc`.
+
+Both interface methods remove twelve argument bytes from the stack.
+The lookup method ignores incoming `ECX`. Its source declaration uses `__stdcall` with three stack arguments.
+The binding method retains the original `ECX` receiver through the existing fastcall convention.
+The source leaves the actual renderer object at `0x10079e64` unresolved.
+This object differs from the conversion interface at `0x10079e88`.
+
+The original key occupies eight bytes. Its string pointer occupies offset four.
+The original cache record occupies twelve bytes. Its texture pointer occupies offset eight.
+The key table at `0x10066ee4` contains one pointer, to `0x10036ca0`.
+The adjacent word at `0x10066ee8` contains float data `0x4051eb85`, not another method.
+The header contains assertions for these object sizes and field offsets.
+
+The key setter retains the original string scan, native allocation, and byte copy.
+It does not free an existing string or accept a null input string safely.
+The record copy returns its record even if the string allocation fails.
+The deleting method frees the object only if the low flag bit is set.
+The source adds no guards to these original paths.
+
+The import address table (IAT) contains DLL function pointers.
+The native allocation bridge at `0x10057d0e` contains the original six-byte jump through IAT entry `0x100653ac`.
+The native free bridge at `0x10057d08` contains the original six-byte jump through IAT entry `0x100653b0`.
+These entries name `rts.dll` exports `?_memAlloc@@YA?AW4success@@PAPAXK@Z` and `?_memFree@@YAXPAX@Z`, with export ordinals 150 and 152.
+The bridges use the canonical native declarations. They do not replace the allocator.
+The original five-byte calls and all internal branch displacements remain unchanged.
+
+The complete-span comparison passed for 1080 body bytes and twelve bridge bytes.
+It compared every byte outside relocation fields and checked all 61 relocation targets against original operands and source symbols.
+A relocation field supplies an address when the linker builds the program.
+The comparison also passed for both interface entries, the key table, and the exact tag bytes.
+The local command is `& .local/graphics/CompareOglTexture.ps1`.
+The selected evidence contains 343 body instructions.
+
+The shared MSVC Win32 Debug build and both focused checks passed with these sources.
+The checks are `pixels_check.exe` and `recovery_check.exe`.
+The optimized Win32 Release library build also passed.
+The import check found only Windows and development DLLs. The actual SafeSEH table check also passed.
+SafeSEH identifies permitted exception handlers in a Windows executable.
+No original DLL or executable ran.
+
+These new methods received static checks, not a runtime texture fixture.
+Their real cache, context, GPU, and native allocation dependencies remain unresolved or unrun.
+The declarations preserve the observed call conventions and stack cleanup for those dependencies.
+The cache anchors at `0x1016f9f4`, `0x1016f9f8`, `0x1016fa00`, and `0x1016fa08` remain declarations without guessed storage sizes.
+The source supplies no replacement renderer, callback, virtual method, or cache capacity.
 
 ## Local evidence
 
