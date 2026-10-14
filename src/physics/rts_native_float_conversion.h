@@ -49,7 +49,7 @@ std::int32_t __cdecl rts_ld12tod_1001f0e2(const RtsExtended12*, void*);
 std::int32_t __cdecl rts_ld12tof_1001f0f8(const RtsExtended12*, void*);
 bool check_rts_native_cropzeros();
 
-// Genuine native backends, outside this bounded batch.
+// Genuine native backends; decimal production and string parsing remain separate.
 void __cdecl rts_dtold_1001f2e3(RtsExtended10*, const double*);
 std::int32_t __cdecl rts_ldtoa_10022750(RtsExtended10, std::int32_t, std::int32_t, RtsDecimalDigits*);
 std::int32_t __cdecl rts_strgtold12_10022243(RtsExtended12*, const char**, const char*,

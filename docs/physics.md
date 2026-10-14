@@ -3741,3 +3741,90 @@ The shared archive gate finds each of the eighteen body owners and five complete
 The shared Debug recovery and pixel checks pass after the original-DLL import gates, including all twelve new crop cases.
 All six linked SafeSEH entries pass.
 No original executable, DLL, asset, or native startup graph runs.
+
+## Native binary conversion and IEEE packing closure
+
+This batch defines ten complete native bodies in `rts.dll`.
+The physics total is 328 bodies: 152 main-image bodies and 176 native RTS bodies.
+It closes the double-to-extended backend and the extended-to-IEEE backend with all their actual direct helpers.
+The decimal-digit producer and string parser remain genuine forward dependencies.
+The batch adds no state owner, native import, or exception handler.
+
+| Body | Original address | Instruction bytes | Instructions |
+| --- | --- | --- | --- |
+| Double bits to ten-byte extended value | `0x1001F2E3` | 182 | 70 |
+| Twelve-byte extended value to IEEE bits | `0x1001EF76` | 364 | 138 |
+| Fraction rounding | `0x1001EE1B` | 140 | 71 |
+| Forward three-word copy | `0x1001EEA7` | 27 | 13 |
+| Three-word clear | `0x1001EEC2` | 12 | 8 |
+| Three-word zero predicate | `0x1001EECE` | 27 | 13 |
+| Two-pass fraction shift | `0x1001EEE9` | 141 | 64 |
+| Discarded-bit zero predicate | `0x1001ED7C` | 73 | 36 |
+| Fraction increment with carry | `0x1001EDC5` | 86 | 43 |
+| Actual unsigned add-with-carry provider | `0x100220A2` | 33 | 15 |
+
+The complete proof covers 1,085 instruction bytes and 471 instructions across ten unique body owners.
+The physical spans contain the same 1,085 bytes, with no alignment gap or inline data.
+Every raw byte and instruction boundary agrees between the original PE, Ghidra, and independent LLVM decoding.
+Every original direct call reaches an actual body in this batch.
+No selected body contains a native import operand, floating-point instruction, or structured-exception frame.
+
+Double conversion reads the original sign word, high fraction DWORD, and low fraction DWORD in that order.
+It retains separate zero, subnormal, normal, and special-exponent branches.
+The original zero branch writes high DWORD, low DWORD, and exponent word without preserving the sign of negative zero.
+The normalization loop retains its low-word read, low-word store, high-word store, and wrapping exponent adjustment.
+The backend writes exactly ten output bytes and leaves the two-byte temporary padding unchanged.
+It uses integer bit operations, not a host floating converter or x87 approximation.
+
+The packer reads twelve-byte input fields with the original two-, four-, four-, and two-byte widths.
+It reuses both complete canonical descriptors at `0x1002EF60` and `0x1002EF78`.
+Each descriptor still contains its six original signed DWORD fields.
+The proof compares all forty-eight canonical bytes, permissions, bounds, and caller bindings.
+No copied, reduced, or fabricated descriptor enters this batch.
+
+The packer retains zero, underflow, subnormal, normal, rounding-carry, and overflow paths.
+It preserves signed threshold comparisons, masked x86 shifts, wrapping exponent arithmetic, and the original status values.
+The overflow path reads the descriptor bias before its maximum exponent.
+Separate volatile loads prevent C++ argument evaluation from reversing these original reads.
+The fraction flag changes remain byte-width read-modify-write operations.
+Double output keeps the high-DWORD store before the low-DWORD store, and float output writes only one DWORD.
+
+The rounding helper retains the original discarded-bit predicate and carry propagation.
+An exact midpoint without lower discarded bits does not increment the retained fraction.
+This rule does not become a host nearest-even conversion.
+The packer maps special extended exponents to its original overflow-infinity result and status one.
+This result also applies to NaN inputs.
+No standard-library conversion changes these results.
+
+The fraction helpers keep volatile DWORD accesses, forward copy order, and both passes of the original right shift.
+The carry helper compares the wrapped sum against both original operands before its output store.
+The increment helper returns the actual final carry rather than an invented void result.
+Signed division and masked variable shifts retain the original behavior without count validation or clamping.
+The original repeated clear requires the normal Windows x86 clear-direction-flag ABI.
+Non-ABI entries and fault timing during original repeated instructions remain outside the proven equivalence.
+
+The separate own-source check uses twelve literal double-bit patterns and seventeen extended records with both actual descriptors.
+The thirty-four packed-output calls cover signed zero, normal and subnormal values, underflow, overflow, NaN, midpoint rounding, and carry.
+Guards cover input records, output buffers, untouched float-output bytes, and ten-byte output padding.
+Additional assertions cover carry, word shifting, rounding overflow, zero detection, clear, and forward overlapping copy.
+The expected outputs are independent hexadecimal literals, not host conversion results or fabricated providers.
+These integer-only functions do not touch x87 state.
+
+The isolated own-source check passes after its original-DLL import inspection.
+It calls no original DLL, formatter, numeric string parser, TLS provider, or native startup graph.
+The decimal backends at `0x10022750` and `0x10022243` remain unresolved.
+The original unsafe move at `0x1001F3A0` and both previously documented narrow-index bases remain unchanged and unexecuted.
+No new caller redirects that move to another provider.
+
+The local proof directory is `.local/physics/rts-native-numeric-backends`.
+Its checks are `check-original.ps1`, `check-readable.ps1`, and `check-data.ps1`.
+Compiled checks default to the primary Debug directory and accept the primary Release directory through `-ObjectDirectory`.
+The compiled proof covers all ten C-declaration signatures, real caller bindings, narrow accesses, store order, and Release helper inlining.
+Distinct archive definitions remain actual body owners when Release inlines a helper call.
+The proof does not claim identical compiled opcodes or an executable native formatter graph.
+
+All original, readable-code, and canonical-data proofs pass against the final primary Debug and Release objects.
+The compiled proof includes the corrected bias-before-maximum descriptor read order and actual inlined helper operations.
+The shared Debug recovery and pixel checks pass with the new binary fixture after the original-DLL import gates.
+All six linked SafeSEH entries pass.
+No original executable, DLL, asset, or native startup graph runs.
