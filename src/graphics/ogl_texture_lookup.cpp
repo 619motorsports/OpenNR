@@ -99,4 +99,3 @@ __declspec(naked) std::uint32_t __stdcall lookup_ogl_texture_10034430(void**, co
 }
 
 }
-

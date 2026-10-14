@@ -58,4 +58,3 @@ bool __cdecl release_ogl_object_100060a0(void*);
 std::uint32_t __fastcall refresh_ogl_texture_10034b90(void*);
 
 }
-

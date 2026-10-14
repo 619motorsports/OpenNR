@@ -204,4 +204,3 @@ __declspec(naked) std::uint32_t __fastcall bind_ogl_texture_100341e0(void*, void
 }
 
 }
-

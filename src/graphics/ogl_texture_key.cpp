@@ -139,4 +139,3 @@ __declspec(naked) void* __fastcall destroy_ogl_texture_key_10036ca0(void*, void*
 }
 
 }
-
