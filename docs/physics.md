@@ -1927,3 +1927,60 @@ The strict Win32 Clang compile, shared MSVC build, and both focused executables 
 The original-DLL import inspection and linked SafeSEH table proof also pass.
 The nonempty segment population path and native game allocator remain unexecuted.
 No original executable or DLL runs.
+
+## Track allocation and startup rollback
+
+This batch adds three complete physics bodies, for a physics total of 108.
+They connect the original allocation, sample population, and cleanup calls.
+They do not implement a replacement track loader or scene.
+
+| Address | Complete body | Bytes | Instructions |
+|---|---|---:|---:|
+| `0x0050F780` | Track allocation and rollback | 61 | 21 |
+| `0x0050F7C0` | Track storage release | 18 | 4 |
+| `0x00573010` | Track startup and partial cleanup | 199 | 64 |
+
+The allocation method calls the actual segment builder first.
+After segment success, it sets the shared refresh flag and allocates the actual surface samples.
+If sample allocation fails, it frees the segments and clears the flag.
+If segment allocation fails, it clears the flag without a second allocation.
+Its success and failure results retain the original full EAX values.
+
+The release method frees the surface samples before the segments.
+Then it clears the same refresh flag.
+It retains the original two cleanup calls and their storage ownership.
+The actual callers are `0x00572F86` and `0x00573C7B`.
+The allocation caller is `0x00572E89`.
+
+The startup method retains its path, material, graphics, sample, directory, section, environment, camera, view, and scene calls.
+It stores the original track-name pointer and installs the actual failed-load callback.
+Each failure enters the original partial cleanup sequence.
+Success clears the callback and returns one.
+Failure clears the callback where required, frees the path resources, and returns zero.
+The actual caller is `0x00572F1E`.
+
+The new global at `0x00C721D4` owns the original four-byte track-name pointer.
+Its PE section offset exceeds the raw data size and remains inside the virtual section.
+Thus, its initial state is the original loader-zero state.
+The existing refresh-flag owner at `0x00BCF730` remains unchanged.
+No new track object, geometry buffer, or substitute allocator enters the path.
+
+Sixteen scene call targets and the callback at `0x00572FD0` remain genuine unresolved declarations.
+The callback declaration retains its integer argument, enum result, and original calling convention.
+The native boundary at `0x005CFF24` retains the exact `fileSetFailedLoadCallback` import.
+No mock callback, replacement virtual method, or partial scene body enters the archive.
+The startup methods retain the original stack arguments and full-register success branches.
+
+The full-span MSVC proof covers 278 bytes, 89 instructions, and 30 call/data relocations.
+Every instruction offset, length, local branch, and non-relocated byte matches.
+Every relocated call or data target also matches, including the callback address.
+The local evidence is `.local/physics/track-startup/static-evidence.txt`.
+
+Win32 Clang compiles the allocation, release, and data sources.
+Clang cannot encode the original function-address relocation in the startup method's literal `PUSH OFFSET` instruction.
+The MSVC source retains that instruction without an address adapter.
+The shared MSVC build, both focused executables, import inspection, and linked SafeSEH table proof pass.
+The exact native callback binding also passes a link-only export check, without original DLL execution.
+No runtime fixture calls the unresolved scene graph.
+The nonempty allocation, rollback, startup, and cleanup paths remain unexecuted.
+No original executable or DLL runs.
