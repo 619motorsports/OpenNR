@@ -3277,3 +3277,67 @@ All checks pass against current primary Debug and Release objects.
 The shared Debug archive, both existing focused checks, original-DLL import gates, and six linked SafeSEH entries pass.
 No startup fixture runs while actual heap, thread, and higher-level DLL startup remain unresolved.
 No original executable or DLL runs.
+
+## Native TLS lifecycle recovery
+
+This batch adds three real RTS thread-local storage functions in readable C++.
+Thread-local storage, or TLS, holds a separate thread-record pointer for each thread.
+The physics count becomes 275 bodies: 152 main-image bodies and 123 RTS bodies.
+No replacement TLS provider, thread record, heap, lock table, or exception-action table enters this batch.
+
+| Recovered entry | Original address | Instruction bytes | Original instructions |
+|---|---|---:|---:|
+| `_mtinit` | `0x1001BFED` | 84 | 32 |
+| `_mtterm` | `0x1001C041` | 30 | 8 |
+| `_freeptd` | `0x1001C0D9` | 160 | 62 |
+
+The original-span check covers all 274 instruction bytes and 102 instructions in three complete bodies.
+The bodies contain no alignment gaps, data, or original structured-exception registration.
+The new source adds no exception frame or handler.
+The actual DLL startup caller at `0x10017C2F` supplies the process and thread lifecycle calls.
+That caller remains outside this batch.
+
+Thread startup initializes the actual native locks before it allocates a TLS slot.
+It stores the slot index in the canonical owner at `0x1002CE88`.
+It allocates one 116-byte thread record through actual native calloc.
+It reads the current canonical index again for `TlsSetValue`, then calls the actual thread initializer.
+It stores the invalid thread handle at offset four before it stores the current thread identifier at offset zero.
+The handle update retains the original volatile four-byte read, OR operation, and write.
+Each failure returns zero without freeing the record, slot, or initialized locks.
+
+Thread teardown destroys the actual locks before it captures the TLS index once.
+If that captured index is valid, it calls `TlsFree` and sets the canonical index to the original invalid value.
+That update retains the original post-call volatile four-byte read, OR operation, and write.
+It ignores the API result, as the original does.
+The source does not add cleanup retries or error handling.
+
+Thread-record release returns immediately if its captured TLS index is invalid, even with a nonnull record argument.
+If the argument is null, it obtains the record through `TlsGetValue` with that captured index.
+It conditionally frees pointers at offsets `0x24`, `0x28`, `0x30`, `0x38`, `0x40`, and `0x44`, in that order.
+Each volatile pointer load occurs after the prior release and retains the original four-byte width.
+It does not clear those fields or add pointer validation.
+
+The pointer at offset `0x50` is exempt only when it equals the actual exception-action table at `0x1002F708`.
+Other values, including null, reach actual native CRT free.
+The record itself then reaches the same native free function.
+The final `TlsSetValue` call reloads the current canonical index after all native releases.
+A null record still reaches that final slot-clear call.
+
+This batch adds zero data bytes and zero data relocations.
+The data proof compares the existing four-byte TLS initializer and writable 120-byte exception-action table with the original raw bytes.
+The original table-size and record-count owners prove ten twelve-byte records.
+The source reuses the existing lock, native calloc, thread initializer, and native free owners.
+It does not substitute a read-only table or a host CRT provider.
+
+The current-object proof checks three C-declaration ABIs, all canonical operand bindings, and five original native API import identities.
+Twenty-seven raw instruction anchors and ordered source checks cover allocation, failure, index capture, field order, table exclusion, and release order.
+Decoded current Debug instructions retain the actual private buffer-release helper.
+Decoded current Release instructions inline all six original conditional release sequences and retain the final canonical-index reload.
+These checks do not claim compiled opcode identity or runtime graph equivalence.
+
+The local checks are `check-original.ps1`, `check-readable.ps1`, and `check-data.ps1` in `.local/physics/rts-native-tls-startup`.
+The compiled-object checks default to `build/nr2003_recovered.dir/Debug`.
+All three checks pass against current primary Debug and Release objects.
+The higher-level DLL graph still needs actual command-line, environment, argument, initializer, and termination closure.
+No TLS, heap, descriptor-startup, stream-startup, or original-module fixture runs.
+The original unsafe native move paths remain unchanged and unexecuted.
