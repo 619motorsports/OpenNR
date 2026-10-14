@@ -2204,3 +2204,52 @@ All five implementation and data files and both updated checks pass MSVC Win32 c
 The original data and native-import evidence checks pass.
 The shared Debug checks, Release archive, original-DLL import gate, and linked SafeSEH checks pass.
 Native teardown, TAPI calls, windows, sockets, workers, and original binaries remain unexecuted.
+
+## Readable TAPI phase service and asynchronous answer
+
+This batch supplies two complete original functions as readable C++.
+The networking total is 224, including the existing mixed legacy source.
+It retains the original phase service and closes its genuine asynchronous-answer dependency.
+
+| Original function | Original code bytes | Role |
+| --- | --- | --- |
+| `0x005C8E70` | 348 | Service the original answer deadline and phase-dependent identity sends. |
+| `0x006BF4E0` | 71 | Resolve and call the actual `lineAnswer` provider. |
+
+The original decompiler files remain in `.local/main/exports/NR2003.exe/functions`.
+Direct LLVM inspection covers all 419 original code bytes and every return path.
+The separate twenty-byte switch table at `0x005C8FCC` establishes the original phase mapping, without an additional function count.
+Phases zero and two return without action, phase one services the answer deadline, and phases three and four retain their identity branches.
+Values outside the original switch range also return without action.
+The readable C++ switch does not reuse stale instruction-offset pointers from the original executable.
+
+Phase one retains the original signed comparison between the actual interrupt count and the stored deadline at `0xA1`.
+The captured record pointer remains the same across the counter call, as in the original instructions.
+A nonnegative native answer result includes asynchronous request identifiers and stores phase two.
+A failed answer conditionally reports `0x41F` through the global log flag, then sets the error, state four, and terminal flag.
+This error report does not use the separate record-level reporting condition.
+
+Phase three requires a zero byte at `0xA6` and a successful actual ready call.
+It copies the original seventeen-byte `Not an ID string` text and sends seventeen bytes.
+Phase four retains the nonzero-`0xA6` server branch and the zero-`0xA6`, nonzero-`0xB` client branch.
+Those branches copy the original twenty-one-byte server text or twenty-five-byte client text, including their terminators.
+All identity writes use the original opaque record offset `0x8F2`.
+The source does not invent the full modem record extent or replace these original texts with a new protocol.
+
+All ready and send calls use the actual object's dispatch slots at `0x3C` and `0x40`.
+The existing canonical interface and static offset assertions preserve their original argument contracts.
+The source adds no dispatch table, callback, ready provider, native handle, or fabricated record.
+It refreshes the record pointer after the actual ready call before copying, as the original does.
+
+The answer wrapper retains its three-word `__stdcall` interface, canonical lazy loader, and original error paths.
+Its cached function word occupies four original zero-data bytes at `0x00F9DA24`.
+The original eleven-byte `lineAnswer` name remains at `0x006FE884`.
+The identity texts remain at `0x007538E0`, `0x007538F8`, and `0x00753914`.
+The evidence command `.local/network/tapi-phase-service-evidence.ps1` checks all four strings, their 74 bytes, the cache extent, and all switch targets.
+
+The existing cached-failure check saves and restores the actual answer cache and covers only its original `-1` sentinel branch.
+It loads no DLL and calls no native answer function, phase service, or virtual ready/send path.
+All three implementation and data files and the updated check pass MSVC Win32 compilation with warnings enabled.
+Original data and switch evidence checks pass.
+The shared Debug checks, Release archive, original-DLL import gate, and linked SafeSEH checks pass.
+Native answers, identity sends, TAPI services, windows, sockets, workers, and original binaries remain unexecuted.

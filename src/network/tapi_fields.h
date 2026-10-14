@@ -13,6 +13,7 @@ constexpr std::size_t state = 0;
 constexpr std::size_t phase = 4;
 constexpr std::size_t terminal_flag = 0xC;
 constexpr std::size_t line_flag = 0xA;
+constexpr std::size_t identity_flag = 0xB;
 constexpr std::size_t rate = 0xD;
 constexpr std::size_t maximum_rate = 0x35;
 constexpr std::size_t saved_timeouts = 0x81;
@@ -24,6 +25,7 @@ constexpr std::size_t quiet_reporting = 0xA6;
 constexpr std::size_t comm_handle = 0xA7;
 constexpr std::size_t setup_flag = 0xAB;
 constexpr std::size_t purge_flag = 0xAC;
+constexpr std::size_t identity_buffer = 0x8F2;
 }
 
 // The original modem record is packed; its full layout remains unresolved.
