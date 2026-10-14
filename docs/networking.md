@@ -2312,3 +2312,70 @@ All three implementation files and the updated check pass standalone MSVC Win32 
 The original span, target, and native-import evidence checks pass.
 The shared Debug archive, both own-source checks, and original-DLL import gates pass.
 Native completion polls, cleanup, TAPI services, windows, sockets, workers, and original binaries remain unexecuted.
+
+## Readable complete TAPI identity receive chain
+
+This batch supplies six complete original functions as readable C++.
+The networking total is 236, including the existing mixed legacy source.
+The receive controller retains the original identity exchange and its direct native-read dependencies.
+
+| Original function | Original code bytes | Role |
+| --- | --- | --- |
+| `0x005C9190` | 22 | Service identity reception only in state one. |
+| `0x005C91B0` | 320 | Service the complete identity receive phase controller. |
+| `0x005C8E00` | 40 | Read a frame into the original identity buffer. |
+| `0x005C9310` | 34 | Read raw bytes through the original communication subrecord. |
+| `0x005CB590` | 595 | Read and decode a communication frame with its original transport branches. |
+| `0x005CB7F0` | 193 | Read raw communication bytes and retain the original failure paths. |
+
+The controller captures the identity buffer at opaque modem offset `0x8F2` before its phase call.
+Phase three reads up to `0x200` raw bytes and advances to phase four only after a nonempty successful read.
+Phase four retains separate server and client branches selected by the original byte at `0xA6`.
+Other phases return without action.
+The separate twenty-byte switch table at `0x005C92F0` establishes all five original targets.
+
+The server branch accepts the original client identity, sets the identity flag, and stores state two.
+Its success report depends only on the global log flag.
+The client branch first accepts the server identity and sets the identity flag without changing its state.
+After that flag is nonzero, another server identity leaves the state unchanged.
+A different decoded frame stores state two and phase one after the original conditional report.
+The source preserves captured pointers and flag values across the text comparisons.
+
+Both adapters use the original communication subrecord at modem offset `0xA5`.
+The raw reader uses the actual handle at subrecord offset two and the existing `OVERLAPPED` structure at `0x424`.
+It does not clear that structure before the raw read.
+The framed reader calls `ClearCommError`, ignores its result, then clears the twenty-byte structure before `ReadFile`.
+It appends bytes at `0x438` plus the stored count at `0x838`, with the original unsigned remaining-capacity subtraction.
+The source adds no record extent, buffer owner, synthetic handle, or socket table.
+
+The framed reader passes its actual frame object at `0x438` to the original advance and decode helpers.
+Those genuine dependencies remain declarations at `0x005CC0B0` and `0x005CBF50`.
+Their register object and stack cleanup contracts remain explicit through the `__fastcall` declarations with an ignored EDX argument.
+The original helpers consume one and three stack arguments, respectively.
+The source calls the actual state dispatch slot at offset `0xC`, without a replacement callback.
+
+The framed reader retains both original transport branches, not only the modem branch.
+Read failure stores error `0x413` for the other transport or `0x41F` for the modem, then stores state four.
+The report condition reads the actual subrecord flag and the canonical global log flag.
+A successful decoder writes the output size before the identity branches.
+A matching client identity can return false instead of advancing the phase.
+The original machine branches establish this result, despite the inaccurate decompiler return in the modem path.
+
+The other transport also retains its unexpected-server failure branch and its separate phase setter.
+Its genuine state and phase dependencies remain at `0x005CBB90`, `0x005CBBB0`, and `0x005CBBC0`.
+The framed reader uses distinct original identity texts at `0x00753A08` and `0x00753A20`.
+Their exact extents are twenty-one and twenty-five bytes, including terminators.
+The controller reuses the existing canonical texts at `0x007538E0` and `0x007538F8`.
+
+The evidence command `.local/network/tapi-identity-evidence.ps1` covers all 1204 original instruction bytes and their terminal boundaries.
+It checks every decoded byte, direct callee, virtual-address operand, switch target, and native-import name.
+It checks current Debug objects and the archive for six unique function owners and two unique identity-data owners.
+It also checks canonical COFF relocations and the actual compiled identity bytes.
+Readable C++ does not claim instruction-byte equivalence with the original machine code.
+
+All three implementation files pass standalone MSVC Win32 compilation with warnings enabled.
+The shared Debug archive and both own-source check executables compile and link successfully.
+The complete original-span and current-object evidence checks pass.
+Runtime gates remain pending at this handoff.
+No runtime fixture fabricates the unresolved modem record, frame parser, or dispatch provider.
+Native reads, communication services, TAPI calls, windows, sockets, workers, and original binaries remain unexecuted.
