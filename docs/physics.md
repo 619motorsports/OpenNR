@@ -2859,3 +2859,90 @@ All three checks pass against current primary objects.
 The constructor check remains compile-only.
 No runtime check calls either constructor, manager startup, or native registration.
 No original executable or DLL runs.
+
+## Native RTS table methods and runtime error path
+
+This batch adds seventeen RTS bodies, for a physics total of 231.
+That total contains 152 main executable bodies and seventy-nine RTS bodies.
+Sixteen new bodies use readable C++.
+The nine-byte purecall entry uses a necessary application binary interface bridge that retains the original EAX return register.
+
+| Recovered entry | Original address | Original bytes | Original instructions |
+|---|---|---:|---:|
+| scalar deleting `ProfileValue` destructor | `0x10002F50` | 34 | 13 |
+| found-in-file setter | `0x10002EA0` | 10 | 3 |
+| found-on-command-line setter | `0x10002EB0` | 10 | 3 |
+| `_purecall` | `0x10016732` | 9 | 4 |
+| `_amsg_exit` | `0x10017DA5` | 48 | 12 |
+| `_FF_MSGBANNER` | `0x1001C83D` | 57 | 18 |
+| `_NMSG_WRITE` | `0x1001C876` | 339 | 100 |
+| `__crtMessageBoxA` | `0x10021C64` | 137 | 50 |
+| native `strlen` | `0x10019DB0` | 123 | 44 |
+| native `strcpy` entry | `0x1001CAF0` | 7 | 3 |
+| native `strcat`, including shared copy tail | `0x1001CB00` | 224 | 84 |
+| native `strncpy` | `0x10016800` | 254 | 109 |
+| native `_exit` | `0x10018CA1` | 17 | 6 |
+| native `_doexit` | `0x10018CD0` | 163 | 51 |
+| exit lock wrapper | `0x10018D75` | 9 | 4 |
+| exit unlock wrapper | `0x10018D7E` | 9 | 4 |
+| `_initterm` | `0x10018D87` | 26 | 12 |
+
+The native table retains all eleven original targets and the existing packed 34-byte `SeriesProfileValue` record.
+The setters write only offsets `0x1C` and `0x1D`.
+The deleting destructor calls the existing native destructor before it tests deletion bit zero or the object pointer.
+Its allocation provider remains the genuine custom free function at `0x1000C5B0`.
+The native CRT free function does not replace that provider.
+
+Purecall passes native error 25 to the actual fatal path.
+The fatal path retains its console-mode predicate, banner callback, message lookup, and exit code 255.
+The actual exit-function owner at `0x1002C600` initially points to native `_exit` at `0x10018CA1`.
+No host abort or simplified process-exit call replaces this chain.
+The original fatal indirect call has no return continuation.
+Its callback is not tested with a fabricated returning provider.
+
+The native runtime-message table at `0x1002CE90` contains eighteen eight-byte pairs and remains writable.
+The eighteen text pointers retain their exact original strings.
+The final comparison still reads the adjacent canonical old-region owner at `0x1002CF20` when no table entry matches.
+If that comparison matches, the original text-pointer read also comes from the old-region owner.
+No extra table entry, sentinel, or safe lookup replaces those reads.
+This unsafe path remains unexecuted.
+
+The message writer retains the original 260-byte filename buffer and 160-byte message buffer.
+It retains the unchecked native string operations, filename truncation, and console `WriteFile` output.
+The message-box helper retains its three lazy function-pointer caches and actual `LoadLibraryA` and `GetProcAddress` names.
+It does not free the loaded module or substitute a host message provider.
+Native API and fatal paths remain unexecuted.
+
+Native string operations retain byte, word, and double-word access widths.
+A double word contains four bytes on this x86 target.
+Volatile accesses preserve the original repeated loads and partial stores when the compiler optimizes the code.
+Length and append operations repeat their word read only after the original zero-byte probe succeeds.
+The copy tail and bounded copy operation perform both original word reads before that decision.
+The seven-byte `strcpy` entry and `strcat` share one readable copy helper for the original tail at `0x1001CB61`.
+
+The exit path retains lock 13, process-exit flags, reverse exit callbacks, and both actual termination-table ranges.
+The twelve-byte pretermination owner at `0x1002B0F4` contains null, actual callback `0x1001A41C`, and null.
+Its exclusive range ends at the final null slot.
+The four-byte termination owner at `0x1002B100` contains the actual null slot.
+The native file-stream callback at `0x1001A41C` remains genuinely unresolved.
+No guessed file-stream state, allocation provider, or callback closes that graph.
+
+The original-span check covers all 1,476 bytes and 520 instructions in seventeen complete spans.
+The compiled-object check requires every recovered owner, canonical dependency relocations, and eight actual original import-table API identities.
+It rejects retained original image-address operands and checks the nine-byte purecall bridge and its fatal-call relocation.
+The data check covers eleven loader-zero owners with 41 field bytes, twenty pointer relocations, and 764 exact string bytes.
+It also checks the 144-byte message table, sixteen termination-table bytes, and four-byte exit pointer.
+These 969 data bytes exclude compiler padding and reuse the existing old-region owner.
+
+The safe own-source check passes 84,504 operation cases with byte canaries.
+These cover 260 length cases, 84,240 copy and append cases, and four setter combinations.
+The check uses bounded storage and calls only the recovered pure string operations and setters.
+Private Debug and optimized Release runs pass.
+It does not call native allocation, registration, fatal handling, process termination, or any native API.
+The canonical default-constructor check remains compile-only until its genuine table and lifecycle dependencies close.
+
+The local checks are `check-original.ps1`, `check-readable.ps1`, and `check-data.ps1` in `.local/physics/rts-profile-table-lifecycle`.
+The compiled-object checks default to `build/nr2003_recovered.dir/Debug` and pass against current primary objects.
+These checks do not prove compiled opcode identity or runtime equivalence.
+The original unsafe memory-move index bases remain unchanged.
+No original executable or DLL runs.
