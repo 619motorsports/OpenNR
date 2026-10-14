@@ -3341,3 +3341,105 @@ All three checks pass against current primary Debug and Release objects.
 The higher-level DLL graph still needs actual command-line, environment, argument, initializer, and termination closure.
 No TLS, heap, descriptor-startup, stream-startup, or original-module fixture runs.
 The original unsafe native move paths remain unchanged and unexecuted.
+
+## Native DLL startup control recovery
+
+This batch adds eight actual RTS startup-control bodies in readable C++.
+The physics count becomes 283 bodies: 152 main-image bodies and 131 RTS bodies.
+The full DLL startup graph remains unresolved and unexecuted.
+The source does not replace the original CRT entry, callback tables, environment, argument parser, or native allocation providers.
+
+| Recovered entry | Original address | Instruction bytes | Original instructions |
+|---|---|---:|---:|
+| `_CRT_INIT` | `0x10017C2F` | 217 | 57 |
+| `__crtGetEnvironmentStringsA` | `0x1001C48B` | 306 | 132 |
+| `_setenvp` | `0x1001C185` | 185 | 71 |
+| `_setargv` | `0x1001C23E` | 153 | 62 |
+| `parse_cmdline` | `0x1001C2D7` | 436 | 187 |
+| `_cinit` | `0x10018C63` | 45 | 12 |
+| `_cexit` | `0x10018CB2` | 15 | 6 |
+| `__initmbctable` | `0x10021A15` | 28 | 7 |
+
+The complete original-span proof covers 1,385 instruction bytes and 534 instructions.
+These eight bodies contain no gaps, embedded data, or structured-exception registration.
+The readable source adds no exception frame or handler.
+The actual `_CRT_INIT` ABI removes twelve argument bytes from the stack.
+Its module and reserved arguments remain unused, as the original does.
+
+Process attachment retains the actual version query, heap initialization, version-field writes, and TLS initialization order.
+The minor-version read retains its original byte width.
+The version shift and attachment-count updates retain their original four-byte read-modify-write accesses.
+Heap failure returns zero without new cleanup.
+TLS failure destroys only the heap before it returns zero.
+
+Successful attachment retains command-line capture, environment copying, descriptor initialization, argument setup, environment setup, and callback initialization, in that order.
+Only then does it increase the actual attachment count.
+Process detachment retains the signed nonpositive-count return and actual conditional callable exit.
+It destroys descriptors, TLS locks and slot, then the heap.
+Thread detachment calls actual thread-record release with a null argument.
+Other reasons return one without new initialization.
+
+The environment-copy helper retains its first successful Unicode or narrow API selection and the original cached values zero, one, and two.
+An unknown cached value returns null.
+The Unicode path scans actual two-byte characters and retains the signed character-count calculation.
+Both conversion calls use the original zero codepage and zero flags.
+Allocation and conversion failures retain their actual native free and environment-release paths.
+The narrow path calls the genuine unresolved native copy body at `0x1001B3F0`, not a host copy function.
+
+Environment setup retains both scans, native length calls, and exclusion of entries that start with an equals sign.
+The pointer-count allocation retains original 32-bit overflow behavior.
+Each copied entry uses actual native allocation and string copy.
+The producer frees the canonical environment block, clears that pointer, writes the final null entry, then sets the original ready flag.
+It does not add a null-block guard, partial-allocation cleanup, or a new fatal-return check.
+The original null-block failure path remains unexecuted.
+
+Argument setup retains the actual 260-byte module-name buffer and a null module argument for `GetModuleFileNameA`.
+It does not create a substitute module handle.
+The command-line fallback and both original parser passes remain intact.
+The combined allocation retains the original four-byte pointer elements, 32-bit size arithmetic, error-eight fatal call, and final argument count.
+No host argument parser or replacement `argv` fixture enters this batch.
+
+The parser retains its separate program-name path, whitespace rules, quote state, backslash parity, doubled quotes, and actual multibyte-table lookups.
+The quote state persists across arguments.
+Byte loads and stores retain their original order around possible aliases.
+Counter increments retain unsigned four-byte wraparound.
+Zero terminators and the final null pointer retain their original volatile read-modify-write accesses.
+
+The quoted program-name count pass retains the original lead-byte behavior.
+That path counts an extra byte but advances past the lead byte only when an output buffer exists.
+The source does not normalize the count pass to the copy pass.
+The actual classifier owner at `0x10059120` contains 257 bytes, and each character lookup uses its original offset of one.
+Static producer bytes at `0x10021858` prove sixty-four four-byte clears and one final byte clear.
+No guessed classification table replaces this owner.
+
+The original C++ initializer range is `0x1002B000` through `0x1002B0DC`, with the end address excluded.
+Its complete 220-byte owner contains one null entry and fifty-four actual game callbacks.
+The original CRT initializer range is `0x1002B0E0` through `0x1002B0F0`, with the end address excluded.
+Its sixteen-byte owner contains null, actual onexit initialization, actual stream initialization, and actual multibyte initialization.
+The floating-point callback owner at `0x1002C5E8` retains its actual target `0x10016BFF`.
+No callback table becomes empty or shorter to hide unresolved dependencies.
+
+Callback initialization calls the actual floating-point pointer, then both complete original ranges through canonical `_initterm`.
+Callable exit retains actual `_doexit(0, 0, 1)`.
+Multibyte initialization calls the genuine backend at `0x1002162D` with minus three, ignores its result, then sets the ready flag.
+The native copy, multibyte backend, floating-point setup, onexit initialization, and game callbacks remain genuine unresolved providers.
+This batch does not claim complete startup closure or a runnable native DLL graph.
+
+The data proof covers 813 new owner bytes and fifty-eight actual pointer relocations.
+Sixteen original zero or loader-zero owners contain 573 bytes.
+The two initializer tables and floating-point pointer contain 240 bytes.
+The proof checks complete raw table bounds, every original target, and each compiled pointer relocation with its actual zero addend.
+Existing heap, TLS, stream, exit, and onexit owners remain canonical.
+
+The current-object proof checks all eight original ABIs, actual state bindings, and eight original `KERNEL32.dll` API identities.
+Seventy raw instruction anchors and ordered source checks cover the complete control, environment, and parser paths.
+Compiled evidence checks the actual twelve-byte stack cleanup, initializer-range end addends sixteen and 220, and both parser call sites.
+Debug retains four classifier branch bindings with the original offset of one.
+Release merges two classifier branches but retains three actual offset-one bindings, byte rereads, and zero-update reads.
+These checks do not claim compiled opcode identity or runtime graph equivalence.
+
+The local checks are `check-original.ps1`, `check-readable.ps1`, and `check-data.ps1` in `.local/physics/rts-native-crt-startup`.
+The compiled-object checks default to `build/nr2003_recovered.dir/Debug`.
+All three checks pass against current primary Debug and Release objects.
+No native startup, environment, argument, heap, or original-DLL fixture runs.
+The original unsafe native move paths remain unchanged and unexecuted.
