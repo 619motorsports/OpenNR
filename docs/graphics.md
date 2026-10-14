@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 155 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 160 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -2677,7 +2677,9 @@ Debug and Release retain both exact funclet offsets and the existing SafeSEH han
 
 The allocator preserves the low-32-bit count-times-size product, zero normalization, and 16-byte rounding.
 Its small-heap branch fills the original product. Its legacy branch fills the rounded size.
-The original heap-mode and size branches remain unchanged, including paths that reach retry without a HeapAlloc call.
+The original heap-mode and size branches remain unchanged.
+Rejected small or legacy requests reach the null-result test and then the native HeapAlloc fallback.
+Only an excessive rounded size skips that fallback and reaches the retry decision directly.
 The native HeapAlloc fallback retains flag 8 and the rounded size.
 The small and legacy allocator methods remain real unresolved dependencies. No host allocator or handler substitutes for them.
 
@@ -2695,6 +2697,64 @@ The ordinary C++ functions do not claim byte-identical code generation.
 The shared Debug archive, both focused source checks, original-DLL gates, and six linked SafeSEH entries pass on October 14, 2026.
 The Release archive and native allocator proof also pass.
 Only existing pure own-source checks ran. No TLS, heap, native free, SEH path, or original game binary ran.
+
+## Heap producers and lifetime
+
+The producer batch supplies five complete bodies and 844 distinct original instruction bytes.
+These readable functions close both initialization calls from the actual heap wrapper and the direct legacy lifetime walk.
+The existing selector, HeapCreate wrapper, native SEH allocators, and zero-fill body keep their canonical owners.
+They add no new recovered-function count in this batch.
+
+| Source function | Original address | Instruction bytes | Behavior |
+| --- | --- | --- | --- |
+| `initialize_ogl_small_heap_1006035e` | `0x1006035E` | 72 | Allocate the real metadata buffer and initialize the observed scalar and pointer fields. |
+| `initialize_ogl_legacy_heap_10060ea5` | `0x10060EA5` | 324 | Select static or dynamic metadata, reserve and commit native memory, and initialize the exact pair records. |
+| `terminate_ogl_heap_1005f480` | `0x1005F480` | 168 | Preserve both actual metadata walks, native release calls, and unconditional HeapDestroy. |
+| `release_ogl_legacy_region_10060fe9` | `0x10060FE9` | 86 | Release native memory, retain link updates and the current-pointer update, or invalidate the static base. |
+| `decommit_ogl_legacy_pages_1006103f` | `0x1006103F` | 194 | Preserve the reverse metadata scan, native decommit calls, wrapping count, and actual empty-region release. |
+
+The legacy metadata allocation has exactly `0x2020` bytes.
+The static owner starts at `0x10072F00`; the next actual pointer owner starts at `0x10074F20`.
+The producer proves a 24-byte header followed by 1024 eight-byte pair records.
+The final eight allocation bytes retain raw names. These bodies do not write them.
+The source supplies no guessed page class or larger small-heap object.
+
+The original static header contains two self pointers, two pair-zero pointers, and two `0xFFFFFFFF` address words.
+Only its first pair initially contains `0xF0` and `0xF1`. All other pair and tail bytes contain zero.
+The current-node owner points to the same static metadata.
+Five small-heap scalar or pointer owners and the legacy committed counter contain loader zeros.
+These eight actual writable owners occupy 8252 bytes and have five original pointer bindings.
+
+Small initialization requests `0x140` bytes without a zero-fill flag. Failure changes only the result owner.
+Success preserves the two DWORD clears, current-pointer store, actual input limit, and capacity value 16.
+Legacy initialization reserves `0x400000` bytes and commits the first `0x10000` bytes through the actual VirtualAlloc API.
+Its metadata loop performs exactly 1024 paired DWORD writes and retains the sixteen-record threshold.
+Its page loop preserves the byte-sized `0xFF` update and both DWORD stores at their original offsets.
+Failure releases reserved memory and dynamic metadata in the original order, without a replacement provider.
+
+The lifetime methods ignore the same native release results as the original code.
+Small termination retains the captured header pointer, 20-byte stride, and signed count reload at the iteration tail.
+Legacy release preserves the exact pointer-read order around both link updates.
+Decommit retains unsigned hint comparisons, signed page-offset comparisons, and wrapping requested and committed counts.
+It has no initial positive-count gate and does not advance an invalid node.
+No clamp, safer sentinel rule, fake page, or host allocator replaces these branches.
+
+The private evidence is in `.local/graphics/heap-producers`.
+It includes five complete Ghidra exports, five bounded LLVM lists, the branch map, and current Debug and Release COFF snapshots.
+`CheckHeapProducers.ps1` compares all 8252 original owner bytes, writable permissions, and five real pointer bindings.
+It covers five exact body ABIs, 844 decoded instruction bytes, and seven object bindings for five actual SDK imports.
+It also covers 26 original metadata, stride, field-width, and branch sites plus the canonical fill dependency.
+The readable C++ bodies do not claim byte-identical code generation.
+
+The earlier calloc branch description received a documentation-only correction.
+The null-result test at `0x1005C415` falls through to HeapAlloc at `0x1005C41A`.
+Rejected small or legacy requests retain that fallback. Only an excessive rounded size bypasses it.
+The exact 317-byte native allocator source remains unchanged. This correction adds no recovered body.
+
+The primary Debug and Release archives pass on October 14, 2026.
+Both focused source checks, original-DLL import gates, and six linked SafeSEH entries also pass.
+The higher small and legacy allocation/free methods remain real recovery boundaries.
+No native heap initialization, page operation, release path, fake fixture, or original module ran.
 
 ## Verification and remaining work
 
