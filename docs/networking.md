@@ -1933,3 +1933,74 @@ The Release archive also passes.
 This batch adds no runtime fixture because the requested loader paths call native TAPI modules or resolved functions.
 TAPI module loads, initialization, shutdown, callbacks, hidden windows, native sockets, and workers remain unexecuted.
 No original executable or original game DLL ran.
+
+## Readable TAPI callback and complete call dispatcher
+
+This batch translates three complete original functions into readable C++.
+It does not claim new assembly recovery or instruction-byte equality.
+The earlier networking count refers to mixed legacy sources, not the new readable-code goal.
+
+| Original function | Original bytes | Readable role |
+| --- | --- | --- |
+| `0x005C95E0` | 97 | Handle the original six-argument TAPI callback. |
+| `0x005C9650` | 1057 | Dispatch the original call states and preserve all modem setup and error paths. |
+| `0x005CA1F0` | 21 | Store the original state value and clear its phase. |
+
+The descriptive function names retain their original addresses because original internal symbol names remain unknown.
+The local Windows SDK supplies the original TAPI message, call-state, and disconnect-mode names.
+The callback retains its six-word `__stdcall` interface.
+`LINE_CALLSTATE` forwards all original callback words to the dispatcher.
+`LINE_CLOSE` retains its nonzero-state condition, error report, state transition, and terminal flag.
+Other messages return without a new action.
+
+The original decompiler files remain in `.local/main/exports/NR2003.exe/functions`.
+Direct LLVM instruction inspection supplies the branch, field, and call-order evidence.
+The original dispatcher code ends at `0x005C9A70`, before three alignment bytes.
+Its five-entry table at `0x005C9A74` and sixteen-byte index table at `0x005C9A88` establish the C++ switch cases.
+The translated source removes the old relocated tables because C++ instruction offsets differ.
+
+| Original branch | Original state | C++ branch and preserved action |
+| --- | --- | --- |
+| `0x005C968C` | 1 | `LINECALLSTATE_IDLE`: require nonzero state, store four, and set the terminal flag. |
+| `0x005C96BB` | 2 | `LINECALLSTATE_OFFERING`: store the call handle, set parameters, compute the deadline, and store phase one. |
+| `0x005C970F` | 4 | `LINECALLSTATE_ACCEPTED`: retain conditional report `0x41A`. |
+| `0x005C974B` | 16 | `LINECALLSTATE_DIALING`: retain conditional report `0x416`. |
+| `0x005C9787` | 64 | `LINECALLSTATE_BUSY`: retain report, error, state transition, and terminal flag. |
+| `0x005C98DA` | 256 | `LINECALLSTATE_CONNECTED`: retain device lookup, handle replacement, setup, and original rollback order. |
+| `0x005C982D` | 16384 | `LINECALLSTATE_DISCONNECTED`: retain reason reports and the nonzero-state condition. |
+| `0x005C9801` | 32768 | `LINECALLSTATE_UNKNOWN`: retain the state transition and terminal flag. |
+
+The packed modem record remains incomplete.
+Small field-access helpers use `memcpy` instead of unaligned typed dereferences or an invented record layout.
+Both translated functions use the actual callback-instance object's state pointer at offset eight.
+The state setter writes the original four-byte fields at offsets zero and four.
+The source preserves fresh state-pointer reads after callees where the original reloads that pointer.
+
+Named offsets retain the original call handle, maximum rate, deadline, reporting flag, and communication handle.
+The deadline calculation retains explicit unsigned 32-bit wraparound.
+The connected branch retains a sixteen-byte report buffer and a `0x1000`-byte native device buffer.
+It preserves the original clearing and size initialization before the native device lookup.
+It trusts the returned `VARSTRING` offset at `0x14`, without a new bounds check or a replacement native provider.
+The compiler controls stack layout and stack probes for the readable translation.
+
+The original timeout failure performs no rollback.
+A mask failure restores only timeouts.
+A rate failure restores the mask and then timeouts.
+A successful setup retains two separate transfer-window calls, phase three, and conditional rate reporting.
+Failure retains report `0x41F`, the error call, state four, and the terminal flag.
+
+The canonical connection-log flag at `0x00F45ED9` remains the only global state reference.
+The original modem-class and rate strings remain at `0x007539E4` and `0x007539F4`.
+The actual lazy-load wrappers at `0x006C1C67` and `0x006C09BA` remain genuine unresolved dependencies.
+The modem timeout, mask, rate, phase, and transfer-window helpers also remain genuine unresolved dependencies.
+The source adds no direct SDK substitute, synthetic callback, object, state record, handle, or worker.
+
+All four translated implementation and data files pass MSVC Win32 compilation with warnings enabled.
+The small state-setter fixture acquires an actual record through the genuine pool provider.
+It saves and restores both complete canonical arrays and compares the complete record and object after each call.
+It covers state zero, four, and `UINT32_MAX`, with a nonzero initial phase.
+It changes no native handle, dispatch table, callback, or provider.
+The standalone own-source compilation command includes `/std:c++17 /EHsc /W4 /DWIN32=1 /Isrc` and all five implementation and check files.
+The shared build, state-setter fixture, and behavior-review gates remain pending.
+No native callback or dispatcher fixture runs.
+TAPI callbacks, modem setup, hidden windows, sockets, workers, and original binaries remain unexecuted.
