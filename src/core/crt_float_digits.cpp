@@ -49,4 +49,3 @@ __declspec(naked) void __cdecl crt_float_digits_006d7000(double, void*, char*) {
 }
 
 }
-

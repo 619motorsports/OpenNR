@@ -89,4 +89,3 @@ __declspec(naked) void __cdecl crt_write_float_fixed_006cbedf(char*, std::int32_
 }
 
 }
-

@@ -76,4 +76,3 @@ __declspec(naked) void __cdecl crt_shift_mantissa_006d6c62(std::uint32_t*, std::
 }
 
 }
-

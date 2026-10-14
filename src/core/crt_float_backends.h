@@ -31,4 +31,3 @@ std::uint32_t __cdecl crt_format_extended_006d8bf4(std::uint32_t, std::uint32_t,
 void check_crt_float_backends();
 
 }
-

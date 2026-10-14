@@ -22,4 +22,3 @@ __declspec(naked) void __cdecl crt_copy_mantissa_006d6c20(std::uint32_t*, const 
 }
 
 }
-

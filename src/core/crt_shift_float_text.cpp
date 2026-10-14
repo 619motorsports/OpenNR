@@ -27,4 +27,3 @@ __declspec(naked) void __cdecl crt_shift_float_text_006cc06a(char*, std::int32_t
 }
 
 }
-

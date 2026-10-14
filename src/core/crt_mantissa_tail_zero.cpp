@@ -47,4 +47,3 @@ __declspec(naked) std::uint32_t __cdecl crt_mantissa_tail_zero_006d6af5(const st
 }
 
 }
-

@@ -74,4 +74,3 @@ __declspec(naked) void __cdecl crt_round_float_digits_006d6f89(char*, std::int32
 }
 
 }
-

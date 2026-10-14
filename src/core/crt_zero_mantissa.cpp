@@ -16,4 +16,3 @@ __declspec(naked) void __cdecl crt_zero_mantissa_006d6c3b(std::uint32_t*) {
 }
 
 }
-

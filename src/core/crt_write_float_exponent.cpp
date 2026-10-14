@@ -107,4 +107,3 @@ __declspec(naked) void __cdecl crt_write_float_exponent_006cbdc8(char*, std::int
 }
 
 }
-

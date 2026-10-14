@@ -14,4 +14,3 @@ __declspec(naked) std::uint32_t __cdecl crt_extended_to_double_006d6e5b(const vo
 }
 
 }
-

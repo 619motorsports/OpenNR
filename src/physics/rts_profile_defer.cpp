@@ -101,4 +101,3 @@ __declspec(naked) std::uint8_t __cdecl rts_defer_profile_10010960(nr2003::core::
 }
 
 }
-

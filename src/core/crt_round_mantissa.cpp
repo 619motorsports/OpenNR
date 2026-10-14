@@ -82,4 +82,3 @@ __declspec(naked) std::uint32_t __cdecl crt_round_mantissa_006d6b94(std::uint32_
 }
 
 }
-

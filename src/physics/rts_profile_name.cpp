@@ -83,4 +83,3 @@ __declspec(naked) std::uint8_t __cdecl rts_valid_profile_name_100108b0(const cha
 }
 
 }
-

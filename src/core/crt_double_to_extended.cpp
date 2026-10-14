@@ -87,4 +87,3 @@ __declspec(naked) void __cdecl crt_double_to_extended_006d705c(void*, const doub
 }
 
 }
-

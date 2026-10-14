@@ -25,4 +25,3 @@ __declspec(naked) std::uint32_t __cdecl crt_add_mantissa_word_006d8546(std::uint
 }
 
 }
-

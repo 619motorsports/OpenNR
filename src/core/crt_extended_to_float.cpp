@@ -14,4 +14,3 @@ __declspec(naked) std::uint32_t __cdecl crt_extended_to_float_006d6e71(const voi
 }
 
 }
-

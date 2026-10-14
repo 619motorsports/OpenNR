@@ -53,4 +53,3 @@ __declspec(naked) std::uint32_t __cdecl crt_increment_mantissa_006d6b3e(std::uin
 }
 
 }
-

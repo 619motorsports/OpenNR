@@ -158,4 +158,3 @@ __declspec(naked) std::uint32_t __cdecl crt_convert_extended_006d6cef(const void
 }
 
 }
-
