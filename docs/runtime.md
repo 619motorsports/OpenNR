@@ -71,3 +71,11 @@ The installed 32-bit Windows module forwards that ordinal to the actual WinSock2
 The source retains the native socket argument and `__stdcall` convention.
 Neither bridge adds a recovered-body count or supplies a substitute implementation.
 The byte and target comparison is `.local/core/application-startup/check-import-bridges.ps1`.
+
+The existing CPU-counter binding now resides in `src/runtime/cpu_counter.cpp`.
+This separation prevents a counter call from pulling unrelated original DLL imports into a focused check.
+The binding retains its existing `__rdtsc()` implementation and 64-bit return value.
+The original game bridge at `0x005CFCFC` jumps through import entry `0x006E96D4`.
+The original RTS export at `0x10012F00` contains 27 bytes and one `RDTSC` instruction.
+It returns the timestamp in EDX:EAX without serialization or a context switch.
+The separation and caller updates add no recovered-body count.

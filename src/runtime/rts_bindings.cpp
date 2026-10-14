@@ -7,7 +7,6 @@
 #include "core/series_profiles.h"
 #include "network/session_queues.h"
 
-#include <intrin.h>
 #include <new>
 
 namespace nr2003::core {
@@ -59,7 +58,6 @@ void __cdecl test_stack_usage_begin_005cfda4(const char* name, std::uint32_t siz
 void __cdecl test_stack_usage_end_005cfd80(const char* name, std::uint32_t size) { ::testStackUsageEnd(name, size); }
 std::int32_t __cdecl libfile_begin_005cfd9e() { return static_cast<int>(::libfileBegin()); }
 void __cdecl libfile_end_005cfd86() { ::libfileEnd(); }
-std::uint64_t __cdecl rdtsc_005cfcfc() { return __rdtsc(); }
 const char* __cdecl product_name_005cfd98() { return ::productName(); }
 const char* __cdecl product_version_005cfd92() { return ::productVersionString(); }
 const char* __cdecl confidentiality_message_005cfd8c() { return ::confidentialityMessage(); }
