@@ -26,6 +26,12 @@ static_assert(offsetof(CrtOldSmallHeader, trailing) == 0x2018);
 
 extern CrtOldSmallHeader crt_old_small_header_0075db18;
 extern CrtOldSmallHeader* crt_old_small_cursor_0075fb38;
+extern std::uint32_t crt_old_small_empty_pages_00f9f4d0;
+CrtOldSmallHeader* __cdecl create_old_small_region_006d2222();
+void __cdecl release_old_small_region_006d2366(CrtOldSmallHeader*);
+void __cdecl trim_old_small_heap_006d23bc(std::int32_t);
+void* __cdecl allocate_old_small_page_006d2722(void*, std::uint32_t, std::uint32_t);
+void check_crt_old_small_regions();
 void check_crt_old_small_heap_data();
 
 }
