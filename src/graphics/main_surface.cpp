@@ -1,4 +1,5 @@
 #include "main_image.h"
+#include "main_surface_validation.h"
 #include "pixels.h"
 #include "runtime/rts.h"
 
@@ -100,7 +101,7 @@ static std::int32_t __cdecl main_surface_header_005eba80(void* value, unsigned l
 }
 
 // NR2003.exe 0x005ebbb0 is the original rejection callback.
-static std::int32_t __cdecl main_surface_reject_005ebbb0(void*, unsigned long, unsigned long, long, ::PapyFile*) {
+std::int32_t __cdecl main_surface_reject_005ebbb0(void*, unsigned long, unsigned long, long, ::PapyFile*) {
     return 0;
 }
 
@@ -128,11 +129,6 @@ static std::int32_t __cdecl main_surface_data_005ebbc0(void* value, unsigned lon
     return 0;
 }
 
-struct MainSurfaceEntry {
-    unsigned long identifier;
-    std::int32_t (__cdecl* callback)(void*, unsigned long, unsigned long, long, ::PapyFile*);
-};
-static_assert(sizeof(MainSurfaceEntry) == 8);
 // NR2003.exe 0x007553e4.
 static MainSurfaceEntry main_surface_table_007553e4[] = {
     {0x424d4844, main_surface_header_005eba80}, {0x434d4150, main_surface_reject_005ebbb0},

@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 23 complete functions from `rend_ogl.dll` and 195 complete functions from `NR2003.exe`.
+The graphics source contains 23 complete functions from `rend_ogl.dll` and 198 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -1038,8 +1038,8 @@ It adds no range checks for exponent, surface count, or allocation-size overflow
 The reader allocates the actual pointer array, clears its entries, and reads surfaces in reverse index order.
 It calls the existing complete `read_main_surface_005eb930` body.
 It retains the packed image field writes through offset `0x41`, including the unaligned words at `0x35` and `0x3D`.
-Both read and skip methods call the original chunk-validation dependency at `0x005EB9C0`.
-That body remains a genuine external declaration with its observed file argument and caller stack cleanup.
+Both read and skip methods call the original chunk validator at `0x005EB9C0`.
+The next batch supplies that complete body with its observed file argument and caller stack cleanup.
 The source does not replace chunk validation with a seek operation.
 
 The source uses canonical native `fileName`, `fileGetHomeDir`, `fileGetCurrentPosition`, and `_fileReadExact` declarations.
@@ -1057,7 +1057,50 @@ No new runtime fixture calls the native file, allocation, decoder, or renderer p
 The shared MSVC Win32 build and both focused checks pass with all five new image source files.
 Import inspection finds no original game DLLs in those check executables.
 These paths remain unchecked at runtime. No original executable or DLL ran.
-The image table, original storage extents, scratch-buffer extent, and chunk-validation body remain unresolved.
+The image table, original storage extents, and scratch-buffer extent remain unresolved.
+
+## Texture surface chunk validation
+
+This batch adds three complete `NR2003.exe` bodies and the actual three-entry parse table.
+The texture surface read and skip methods now call the recovered validator instead of an unresolved declaration.
+The source shares the existing rejection callback. It does not count that body a second time.
+
+| Source | Complete bodies | Binary addresses and sizes |
+| --- | --- | --- |
+| `main_surface_validation.cpp` | 3 | `0x005EB9C0` (114 bytes), `0x005EBB30` (119 bytes), `0x005EBCE0` (94 bytes) |
+
+The table at `0x007553FC` contains these exact identifier and callback pairs:
+
+| Identifier | Original callback | Source body |
+| --- | --- | --- |
+| `0x424D4844` (`BMHD`) | `0x005EBB30` | Validate and read the surface header. |
+| `0x434D4150` (`CMAP`) | `0x005EBBB0` | Existing rejection callback, which returns zero. |
+| `0x44415441` (`DATA`) | `0x005EBCE0` | Validate the data header, then skip its payload. |
+
+The table contains three eight-byte entries. The validator passes the actual count three to native `piffParseContainer`.
+The source shares the existing `MainSurfaceEntry` type with the surface reader table at `0x007553E4`.
+The original six table words came directly from the local executable bytes.
+
+The validator first calls native `piffPeekChunkHeader` and requires the original `BMAP` identifier `0x424D4150`.
+It initializes only the original context bytes at offsets `0x0E` and `0x0F`, plus the pointer at `0x10`.
+The remaining context bytes retain the original uninitialized state until the header callback fills them.
+Successful container parsing must also set the header-read byte before the validator returns one.
+
+The header callback reads the actual chunk header and compares its identifier, version, and size with all three incoming values.
+It requires the original fourteen-byte payload, reads exactly those bytes, and sets the context header-read byte.
+Unlike the surface reader header callback at `0x005EBA80`, this callback does not allocate a surface.
+The data callback also compares all three header values before it calls native `fileSeekFromCurrent` with the original payload size.
+It returns the original native seek result without a replacement file reader or extra size checks.
+
+The instruction comparison passed for all 124 instructions across the three bodies.
+The comparison covers all 327 original bytes of function scope and permits only symbols, branch labels, and MSVC hexadecimal syntax changes.
+The successful read-only exports appear in `texture-chunk-validation.log`.
+The full instruction and decompiler listings remain in `.local/graphics/main-selected`.
+`texture-chunk-proof.txt` records the instruction scope, exact table words, and existing callback reuse.
+
+No new runtime fixture calls the native parser, file reader, or seek function.
+These native paths remain unchecked at runtime. No original executable or DLL ran.
+The image table, original storage extents, and scratch-buffer extent remain unresolved.
 
 ## Local evidence
 
