@@ -132,14 +132,10 @@ The source preserves this comparison.
 The grip routine passes the base in `ST(1)` and the exponent in `ST(0)`.
 The original runtime entry at `0x006C5C40` consumes these two x87 values.
 It calls the static power implementation at `0x006C5C62`.
-That runtime implementation remains unrecovered.
-
-The source uses `_CIpow` from the installed Microsoft C runtime as an external dependency.
-SDK `10.0.28000.0` supplies the x86 symbol `__CIpow` in `libucrt.lib`.
-Static inspection of its `pow_impl.obj` confirms the same x87 input convention.
-The installed runtime also contains a processor dispatch and newer power implementations.
-Its rounding, exceptional values, and error behavior can differ from the original runtime.
-The project does not claim exact equivalence for this runtime dependency.
+The source now calls the recovered original intrinsic and its actual private dependencies.
+It no longer uses the installed `_CIpow` implementation.
+The original control, special-value, and error paths remain explicit in the core source.
+See [Original power intrinsic](core.md#original-power-intrinsic-and-special-cases).
 
 The assert checks cover exponent two, negative wear, condition products, and the x87 stack position.
 The exponent-two check requires the power calculation.
@@ -521,7 +517,7 @@ Its genuine time, race-mode, configuration, and virtual-method dependencies rema
 The source retains declarations for `0x00509A20`, `0x005099B0`, and `0x00544BF0`.
 No original executable, library, or update loop ran.
 The full coefficient configuration loader remains incomplete.
-The installed `_CIpow` dependency still has unproven equivalence with the original runtime.
+The original power intrinsic now has recovered source, without a host CRT replacement.
 
 ## Coefficient loader evidence
 
@@ -687,7 +683,7 @@ No native profile method, scanner, formatter, category loader, or pit-lane targe
 The category loader at `0x00529B90` and pit-lane target at `0x004FFE10` now use the actual metadata and native profile methods.
 The original scanner and formatter dependencies remain explicit.
 The shutdown of the general and per-track wrapper arrays remains outside this batch.
-The installed `_CIpow` still has unproven equivalence with the original runtime.
+The original power intrinsic now has recovered source, without a host CRT replacement.
 The full configuration chain still has no runtime equivalence check.
 
 ## Category and pit-lane profile dependencies
@@ -2801,4 +2797,65 @@ The compiled-object checks default to the shared Debug build.
 The shared Debug bounded-count check and Release archive build pass.
 No check calls either native locale wrapper or forces stack overflow.
 The original unsafe memory-move index bases remain unchanged.
+No original executable or DLL runs.
+
+## Native RTS profile constructors and manager startup
+
+This batch adds three readable RTS bodies, for a physics total of 214.
+That total contains 152 main executable bodies and sixty-two RTS bodies.
+
+| Recovered entry | Original address | Original bytes | Original instructions |
+|---|---|---:|---:|
+| parameterized `ProfileValue` constructor | `0x10012760` | 77 | 25 |
+| default `ProfileValue` constructor | `0x10002E80` | 29 | 10 |
+| `ProfileManager::Begin` | `0x100103B0` | 60 | 19 |
+
+The original PE exports identify both constructors and manager startup.
+PE means portable executable.
+The constructors use the existing packed 34-byte `SeriesProfileValue` record and eleven-slot native table at `0x100251E8`.
+No second profile layout or replacement table enters this batch.
+
+The parameterized constructor retains its six original stack arguments.
+It stores the file ID, three text pointers, and both save options.
+It clears both found flags and the next-value link.
+It assigns the actual native table, calls the existing native registration body, and returns the original object.
+It does not call the reinitialization or unregister path.
+
+The default constructor clears only the original text pointers, found flags, and link before it assigns the table.
+It leaves the file ID at offset `0x04` and options at offsets `0x14` and `0x18` untouched.
+It returns the original object without registration.
+No whole-record clear or guessed default value replaces this partial initialization.
+
+The readable constructor entries use the x86 `__fastcall` member-ABI equivalent.
+ABI means application binary interface.
+ECX carries the canonical object, and the unused EDX parameter adds no stack argument.
+The parameterized entry retains twenty-four bytes of callee stack cleanup.
+The default entry retains zero bytes of stack cleanup.
+No shared core declaration or original import binding changes in this batch.
+
+Manager startup retains the original initialized guard and initializing flag.
+It obtains the actual deferred-list owner and calls native registration for each value.
+It reads the next link after each registration call, not before it.
+It retains the final initializing-zero and initialized-one writes.
+It does not clear the deferred-list owner or add a loop limit.
+
+The original-span check covers all 166 instruction bytes and fifty-four instructions.
+The compiled-symbol check requires three readable owners and seven actual native table, state, and registration dependencies.
+The export and data check retains the three native export addresses, six existing loader-zero bytes, and all eleven table targets.
+This batch adds no data owners.
+These checks do not prove compiled byte identity or runtime equivalence.
+
+The default-constructor check uses the actual canonical record, table owner, and byte canaries.
+Its assertions cover the returned object, table identity, eighteen cleared bytes, twelve untouched field bytes, and sixteen surrounding guard bytes.
+The check compiles but does not run.
+The shared link reports thirty-one genuine unresolved symbols in the canonical table, lifecycle, and registration graph.
+These include deleting destructors, found-flag setters, purecall, file deletion, pool and file-tree providers, and exit registration.
+No fake table, callback, allocation provider, or registration body closes this graph.
+The genuine graphics constructor import remains unchanged.
+
+The local checks are `check-original.ps1`, `check-readable.ps1`, and `check-data.ps1` in `.local/physics/rts-profile-construction`.
+The compiled-object checks default to the shared Debug build.
+All three checks pass against current primary objects.
+The constructor check remains compile-only.
+No runtime check calls either constructor, manager startup, or native registration.
 No original executable or DLL runs.
