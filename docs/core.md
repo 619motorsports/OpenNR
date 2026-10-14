@@ -2751,3 +2751,24 @@ The fixture restores descriptor owners, error fields, and character-table state.
 The Debug behavior check passes after the original-DLL import gate.
 No original executable or DLL runs.
 Character-device adoption, descriptor exhaustion, concurrent access, and non-C locale conversion remain unchecked.
+
+## Readable character classification and native conversion
+
+The existing classifier at `0x006CBB7B` now uses readable C++ instead of assembly.
+Its original span contains 117 bytes and 46 decoded instructions.
+This change adds no recovered body.
+The source retains the unsigned range check, EOF table entry, byte-wide lead flag, and one-byte or two-byte input.
+It retains the original high-word output value before the real native helper writes its result.
+The current object references the canonical character table and locale-type helper.
+The command is `& .local/core/character-classification/check.ps1`.
+
+The existing native fixture covers all 257 direct table entries and packed single-byte classification.
+It configures the actual writable locale owners for CP1252 and CP932 inputs.
+The native helpers convert the accented byte and ideographic space through actual Windows APIs.
+The check covers null output, null input, short multibyte input, signed count rejection, error 42, output guards, and reader-counter restoration.
+It restores the actual character-table pointer, lead flag, locale fields, multibyte width, and thread state.
+No substitute provider or locale-initialization function enters the check.
+
+The Debug behavior check and Release archive pass.
+The original-DLL import gate passes before the own-source executable runs.
+Locale initialization, concurrent locale changes, unsupported code pages, and complete scanner equivalence remain unchecked.

@@ -1,5 +1,6 @@
 #include "crt_multibyte.h"
 #include "crt_arguments.h"
+#include "crt_scan.h"
 #include "network/crt_thread.h"
 
 #include <cassert>
@@ -46,6 +47,39 @@ void check_crt_multibyte() {
     assert(std::memcmp(initialized_case, crt_multibyte_case_00fae940, sizeof(initialized_case)) == 0);
     check_crt_arguments();
     check_crt_environment_vector();
+    const auto saved_locale = locale_identifier_00f9f3a8;
+    const auto saved_locale_codepage = locale_codepage_00f9f3b8;
+    const auto saved_width = multibyte_width_0075d45c;
+    auto* saved_ctype = ctype_table_0075d250;
+    const auto saved_lead = default_ctype_0075d258[130];
+    const auto saved_readers = locale_readers_00faec90;
+    ctype_table_0075d250 = default_ctype_0075d258 + 1;
+    for (std::int32_t character = -1; character < 256; ++character)
+        assert(classify_character_006cbb7b(character, UINT32_MAX) == ctype_table_0075d250[character]);
+    locale_identifier_00f9f3a8 = 0x409;
+    locale_codepage_00f9f3b8 = 1252;
+    multibyte_width_0075d45c = 1;
+    assert(classify_character_006cbb7b(0x141, C1_UPPER) == C1_UPPER);
+    assert(classify_character_006cbb7b(0x120, C1_SPACE) == C1_SPACE);
+    wchar_t guarded[] = {0x55, 0x55, 0x55};
+    const char accented[] = {static_cast<char>(0xe9), 0};
+    assert(crt_multibyte_character_006d6678(guarded + 1, accented, 1) == 1 && guarded[1] == 0xe9);
+    assert(crt_multibyte_character_006d6678(nullptr, accented, 1) == 1);
+    assert(crt_multibyte_character_006d6678(guarded + 1, nullptr, 1) == 0 && guarded[1] == 0xe9);
+    locale_codepage_00f9f3b8 = 932;
+    multibyte_width_0075d45c = 2;
+    default_ctype_0075d258[130] |= 0x8000;
+    const char space[] = {static_cast<char>(0x81), 0x40, 0};
+    assert(classify_character_006cbb7b(0x8140, C1_SPACE) == C1_SPACE);
+    assert(crt_multibyte_character_006d6678(guarded + 1, space, 2) == 2 && guarded[1] == 0x3000);
+    assert(crt_multibyte_character_006d6678(guarded + 1, space, 1) == -1 && thread->errno_value == 42);
+    assert(crt_multibyte_character_006d6678(guarded + 1, space, UINT32_MAX) == -1 && guarded[1] == 0x3000);
+    assert(guarded[0] == 0x55 && guarded[2] == 0x55 && locale_readers_00faec90 == saved_readers);
+    default_ctype_0075d258[130] = saved_lead;
+    ctype_table_0075d250 = saved_ctype;
+    multibyte_width_0075d45c = saved_width;
+    locale_codepage_00f9f3b8 = saved_locale_codepage;
+    locale_identifier_00f9f3a8 = saved_locale;
     crt_multibyte_default_00f9f550 = saved_default;
     crt_multibyte_codepage_00fae910 = saved_codepage;
     crt_multibyte_active_00fae92c = saved_active;
