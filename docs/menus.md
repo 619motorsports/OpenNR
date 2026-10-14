@@ -1374,3 +1374,81 @@ Tables `0x006FA028`, `0x006FA058`, and `0x006FA4C0` remain canonical unresolved 
 The allocator, table callbacks, and view construction paths remain unexecuted.
 Full-span static comparison supplies the focused check for these dependency-bound bodies.
 No original executable, original game DLL, host allocator, or replacement callback ran.
+
+
+## Canonical view tables and required methods
+
+This batch adds 33 complete bodies. The menus total is 230.
+It also supplies three actual read-only tables, not replacement callbacks.
+
+| Original address | Bytes | Role |
+| --- | --- | --- |
+| `0x005FC770` | 3 | Return one in `AL`. |
+| `0x005FC780` | 1 | Return without a state change. |
+| `0x006136A0` | 8 | Return `0xF00E` and discard one stack word. |
+| `0x005FC7D0` | 4 | Read the ordering word at `0x2E`. |
+| `0x005FC7E0` | 5 | Jump through table entry `0x1C`. |
+| `0x005FC7F0` | 4 | Read byte `0x3E`. |
+| `0x005FC800` | 3 | Return one in `AL`. |
+| `0x005FC810` | 3 | Return without a state change. Discard 9 stack words. |
+| `0x005FC820` | 1 | Return without a state change. |
+| `0x005FC830` | 5 | Clear `AL` and return. Discard 1 stack words. |
+| `0x005FC840` | 3 | Return without a state change. Discard 17 stack words. |
+| `0x005FC850` | 1 | Return without a state change. |
+| `0x005FC860` | 5 | Clear `AL` and return. Discard 1 stack words. |
+| `0x005FC870` | 3 | Clear `AL` and return. |
+| `0x005FC880` | 3 | Clear `AL` and return. |
+| `0x005FC890` | 3 | Return without a state change. Discard 1 stack words. |
+| `0x005FC8A0` | 3 | Return without a state change. Discard 1 stack words. |
+| `0x005FC8B0` | 55 | Retain the visible flag and inclusive signed point bounds. |
+| `0x005FC8F0` | 3 | Clear `AL` and return. |
+| `0x005FC900` | 3 | Clear `AL` and return. |
+| `0x00615080` | 41 | Install the base table and remove a registered resource before the final flag clear. |
+| `0x00613950` | 34 | Dispose the derived resource and conditionally free its receiver. |
+| `0x00616F30` | 34 | Dispose the base resource and conditionally free its receiver. |
+| `0x00613930` | 17 | Invalidate the resource, then jump to primary invalidation. |
+| `0x006151B0` | 39 | Invalidate and store a changed ordering value, then call the real registry sort. |
+| `0x006151E0` | 21 | Invalidate a visible resource before the visibility clear. |
+| `0x00615200` | 17 | Set visibility before the original invalidation callback. |
+| `0x006150D0` | 109 | Invalidate before and after a changed position and retain the inclusive spans. |
+| `0x00615140` | 97 | Invalidate before and after a changed size and retain the original minimum-span correction. |
+| `0x00615220` | 10 | Store the actual registry pointer at `0x3F`. |
+| `0x00613880` | 15 | Call the actual child registry draw body when the child exists. |
+| `0x00613890` | 38 | Move the actual child registry before the base resource. |
+| `0x006138D0` | 36 | Resize the base resource before the actual child registry. |
+
+The original decompiler and instruction exports remain in `.local/menus/view-tables`.
+Direct LLVM instruction inspection covers every complete span, including the second return in the point predicate.
+The script `.local/menus/view-tables-static.ps1` matches all 627 instruction bytes and all 15 relocated body targets.
+All three new implementation files pass standalone MSVC Win32 compilation with `/W4`.
+
+The view table at `0x006FA028` contains 12 entries and ends at the derived resource table at `0x006FA058`.
+The derived table contains 28 entries and ends at `0x006FA0C8`, the table installed by constructor `0x00613980`.
+The base table at `0x006FA4C0` contains 26 entries and ends at `0x006FA528`.
+Constructor `0x00615260` installs that next table through its store at `0x0061529E`.
+Those adjacent constructors supply boundary evidence, not additional recovered-body counts.
+
+The script `.local/menus/view-tables-data-static.ps1` matches all 264 read-only bytes through all 66 exact pointer relocations.
+The tables use their actual method symbols and the existing pure-call symbol at `0x006C4AC0`.
+The existing constructors and disposal body now reference these canonical owners without duplicate storage.
+These owners replace the prior unresolved table declarations.
+The original empty methods retain their distinct addresses, return registers, and stack cleanup.
+They are actual table dependencies rather than substitute implementations.
+
+Base disposal retains its actual registry predicate and resource-removal calls before the byte at `0x3E` becomes zero.
+Both scalar destructors retain disposal before their receiver-null and flag-bit checks.
+Movement retains both virtual invalidation calls and rereads the offset fields after the first callback.
+Resize retains its signed span comparison, minimum-span correction, and second invalidation call.
+The point predicate preserves its flag guard and inclusive signed bounds, without a new rectangle normalization.
+
+The derived invalidator loads its child pointer before the actual primary-invalidation tail jump.
+The original primary invalidator ignores that receiver and obtains the canonical primary registry instead.
+The source retains this distinction and does not invent child-specific invalidation behavior.
+The derived move and resize bodies retain their original child-before-base and base-before-child order.
+
+Registry draw `0x006112A0`, move `0x00611760`, resize `0x00611820`, and sort `0x006115E0` remain genuine unresolved declarations.
+The source supplies no host allocator, synthetic resource, or replacement registry callback.
+Full-span and data comparison supply the focused checks for this batch.
+Runtime table dispatch, geometry callbacks, resource destruction, and allocation remain unexecuted.
+The existing allocation-failure and registry-cleanup hazards remain unchanged.
+No original executable or game DLL ran.

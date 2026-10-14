@@ -5,8 +5,8 @@
 
 namespace nr2003::menus {
 
-extern const std::byte view_resource_table_006fa058[];
-extern const std::byte view_resource_base_table_006fa4c0[];
+extern void* const view_resource_table_006fa058[28];
+extern void* const view_resource_base_table_006fa4c0[26];
 std::int32_t __cdecl mem_allocate_005cfce4(void**, std::uint32_t);
 void* __fastcall initialize_view_object_006134b0(void*, void*, void*);
 void* __fastcall initialize_view_resource_00613840(void*, void*, std::int32_t, std::int32_t, std::int32_t, std::int32_t, void*, void*);
