@@ -15,7 +15,7 @@ std::int32_t __cdecl rts_isctype(std::int32_t character, std::int32_t mask) {
     input[1] = leadByte ? static_cast<char>(character) : '\0';
     input[2] = '\0';
     std::uint16_t classification;
-    if (rts_profile_string_type_1001ea46(1, input, leadByte ? 2 : 1, &classification, 0, 0, 1) == 0) {
+    if (rts_crtGetStringTypeA(1, input, leadByte ? 2 : 1, &classification, 0, 0, 1) == 0) {
         return 0;
     }
     return classification & mask;

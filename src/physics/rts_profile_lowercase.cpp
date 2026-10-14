@@ -73,7 +73,7 @@ __declspec(naked) std::int32_t __cdecl rts_profile_tolower_100179d7(std::int32_t
         PUSH EAX
         PUSH EDI
         PUSH dword ptr [rts_profile_locale_ids_10058c1c + 0x8]
-        CALL rts_profile_map_text_1001bd9e
+        CALL rts_crtLCMapStringA
         ADD ESP,0x20
         TEST EAX,EAX
         JZ L10017a34

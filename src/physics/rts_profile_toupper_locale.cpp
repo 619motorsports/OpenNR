@@ -21,7 +21,7 @@ std::int32_t __cdecl rts_toupper_lk(std::int32_t character) {
     input[1] = leadByte ? static_cast<char>(character) : '\0';
     input[2] = '\0';
     char output[3];
-    const auto length = rts_profile_map_text_1001bd9e(locale, 0x200, input, leadByte ? 2 : 1,
+    const auto length = rts_crtLCMapStringA(locale, 0x200, input, leadByte ? 2 : 1,
                                                      output, 3, 0, 1);
     if (length == 0) return character;
     const auto first = static_cast<unsigned char>(output[0]);

@@ -2738,3 +2738,67 @@ The safe own-source check passes in both private and shared Debug builds.
 Native allocation, TLS lookup, heap backends, and exception cleanup remain unexecuted.
 The original unsafe memory-move index bases remain unchanged.
 No original executable or DLL runs.
+
+## Native RTS locale API wrappers
+
+This batch adds three readable RTS bodies, for a physics total of 211.
+That total contains 152 main executable bodies and fifty-nine RTS bodies.
+
+| Recovered name | Original address | Original physical bytes | Original instructions |
+|---|---|---:|---:|
+| `rts_crtLCMapStringA` | `0x1001BD9E` | 548 | 193 |
+| `rts_crtGetStringTypeA` | `0x1001EA46` | 329 | 123 |
+| `rts_strncnt` | `0x1001BFC2` | 43 | 20 |
+
+The locale wrappers retain their separate first-probe and cached API-selection paths.
+Each probe tries the original wide Windows API before its narrow fallback.
+The cache values remain zero for an unresolved choice, one for the wide API, and two for the narrow API.
+The sources use the actual native SDK functions, not host locale routines.
+
+Text mapping retains positive-count truncation, the native default codepage, and both multibyte conversion passes.
+Its first conversion query uses flags one or nine.
+The actual conversion uses flag one.
+The wide mapping query retains the sort-key path and the second temporary-buffer path.
+The final narrow conversion retains flags `0x220`.
+The sort-key path retains the queried byte count rather than the second API result.
+
+Character classification retains its own cached choice and narrow-path locale fallback.
+The wide path clears its temporary buffer through the existing native byte-fill routine.
+It passes the actual second conversion count to the wide classification API.
+Both wrappers retain their original zero result after conversion, mapping, or allocation failure.
+
+The sources use `_alloca` for the original stack buffers.
+Their allocation arguments retain the original 32-bit calculation `(count * 2 + 3) & 0xFFFFFFFC`.
+The protected blocks use MSVC `__try` and `__except(EXCEPTION_EXECUTE_HANDLER)`.
+The classification block also protects its native byte-fill call.
+No heap buffer, stack-reset call, or narrower exception filter replaces these paths.
+
+The original mapping span includes thirty-seven bytes of allocation-filter and handler instructions.
+The classification span includes eleven such bytes.
+All three filters use the actual four-byte sequence `6A 01 58 C3` and accept every structured exception.
+These bytes are instructions, not padding.
+The complete original evidence covers 920 instruction bytes and 336 instructions.
+The compiler generates the readable source's SEH records.
+These records do not claim identity with the original native handler or scope tables.
+
+The codepage at `0x10058C34` and caches at `0x10058C3C` and `0x10058D58` add twelve original loader-zero bytes.
+The empty probe inputs at `0x10025670` and `0x10025674` add one narrow byte and two wide bytes.
+The data check also covers the three original alignment bytes between these probe owners.
+The sources reuse the canonical native locale IDs and byte-fill provider.
+
+The bounded-count helper retains its final byte read after a zero or exhausted count.
+The final read is volatile so that Release optimization does not delete it.
+The own-source check uses valid bounded storage for ten cases.
+It calls only the recovered bounded-count helper.
+
+The compiled-symbol check requires three readable owners and eighteen actual native dependencies.
+The data check covers the five owner extents, three catch-all scope entries, and six original KERNEL32 IAT names.
+The original-span check covers every instruction, including all filter and handler bytes.
+These checks do not prove compiled byte identity or runtime equivalence.
+
+The local checks are `check-original.ps1`, `check-readable.ps1`, and `check-data.ps1` in `.local/physics/rts-profile-locale-wrappers`.
+The compiled-object checks default to the shared Debug build.
+The shared Debug bounded-count check and Release archive build pass.
+No check calls either native locale wrapper or forces stack overflow.
+The original unsafe memory-move index bases remain unchanged.
+No original executable or DLL runs.
