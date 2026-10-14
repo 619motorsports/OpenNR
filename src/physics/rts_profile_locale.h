@@ -21,4 +21,17 @@ void* __cdecl rts_profile_crt_malloc_100191be(std::uint32_t);
 void __cdecl rts_profile_crt_free_1001a9b6(void*);
 void __cdecl rts_profile_crt_fatal_10017da5(std::int32_t);
 
+extern std::uint16_t rts_profile_character_table_1002c638[257];
+extern std::uint16_t* rts_profile_character_pointer_1002c630;
+extern std::int32_t rts_profile_multibyte_width_1002c83c;
+extern std::int32_t rts_profile_new_handler_mode_10058d54;
+void __cdecl rts_profile_initialize_locks_1001a757();
+void __cdecl rts_profile_destroy_locks_1001a780();
+void* __cdecl rts_profile_allocate_retry_100191d0(std::uint32_t, std::int32_t);
+void* __cdecl rts_profile_allocate_heap_100191fc(std::uint32_t);
+std::int32_t __cdecl rts_profile_new_handler_1001e61a(std::uint32_t);
+std::int32_t __cdecl rts_profile_classify_10019e2b(std::int32_t, std::int32_t);
+std::int32_t __cdecl rts_profile_map_text_1001bd9e(std::uint32_t, std::uint32_t, const char*,
+                                               std::int32_t, char*, std::int32_t, std::uint32_t, std::int32_t);
+
 }

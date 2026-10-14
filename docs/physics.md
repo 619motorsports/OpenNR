@@ -2323,3 +2323,54 @@ No runtime fixture calls this native graph.
 The genuine native allocator, free routine, fatal handler, and lowercase routine remain unresolved.
 The native critical-section startup producer also remains unrecovered.
 No original executable or DLL runs.
+
+## Native RTS lowercase and lock lifetime
+
+This batch adds five complete RTS bodies, for a physics total of 168.
+That total contains 152 main executable bodies and sixteen RTS bodies.
+The main executable and renderer CRT state remain separate.
+
+| Original RTS function | Address | Bytes | Instructions | Call/data targets |
+|---|---|---:|---:|---:|
+| lowercase conversion | `0x100179D7` | 203 | 78 | 7 |
+| native malloc entry | `0x100191BE` | 18 | 6 | 2 |
+| native allocation retry | `0x100191D0` | 44 | 16 | 2 |
+| static lock startup | `0x1001A757` | 41 | 12 | 5 |
+| native lock teardown | `0x1001A780` | 108 | 34 | 12 |
+
+The lowercase routine retains the default ASCII path and the native locale path.
+Its locale path preserves character classification, lead-byte checks, source-byte assembly, native text mapping, and result-byte assembly.
+It uses the existing native locale IDs.
+The native classifier at `0x10019E2B` and native text mapper at `0x1001BD9E` remain unresolved.
+No host lowercase routine or main-executable CRT routine replaces either callee.
+
+The native malloc entry reads its real new-handler mode and calls the actual allocation retry.
+The retry routine retains the unsigned size limit, allocation failure, optional new-handler call, and retry loop.
+Its real backend at `0x100191FC` and new-handler routine at `0x1001E61A` remain unresolved.
+The source does not redirect these calls to a host allocator.
+
+Static lock startup initializes the four actual static critical sections through their original pointer-table entries.
+The order remains seventeen, thirteen, nine, and one.
+Teardown walks all 48 entries and skips these four static entries during the first pass.
+It deletes each dynamic critical section and calls the genuine unresolved native free routine at `0x1001A9B6`.
+Then it deletes the four static critical sections in the original order.
+The source retains every pointer addend and native Windows IAT call.
+
+The native character table at `0x1002C638` contains 257 mutable WORD entries and occupies 514 bytes.
+The original classifier permits indices minus one through 255 at `0x10019E32` through `0x10019E43`.
+The pointer owner at `0x1002C630` retains its original table-plus-two-byte target.
+The maximum multibyte width at `0x1002C83C` retains its original value of one.
+This width is not a codepage identifier.
+The new-handler mode at `0x10058D54` retains four original loader-zero bytes.
+
+The full-span MSVC proof covers 414 bytes, 146 instructions, and twenty-eight call/data targets.
+Every instruction offset, length, non-relocation byte, branch, target, and pointer addend matches.
+No equivalent instruction encoding or normalization enters the proof.
+The data proof checks the 514 table bytes, four width bytes, four pointer bytes, four loader-zero bytes, and one DIR32 relocation.
+It also checks the native KERNEL32 IAT names for critical-section initialization and deletion.
+The sources pass direct MSVC compilation with `/W4`.
+
+The local proof files are `.local/physics/rts-profile-locale/check-bodies.ps1` and `check-data.ps1`.
+No runtime fixture calls this native graph.
+Native allocation, new-handler dispatch, locale mapping, and full lock lifetime remain unexecuted.
+No original executable or DLL runs.
