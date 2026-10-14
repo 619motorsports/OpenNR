@@ -2062,3 +2062,58 @@ It supplies no backend object, table, native constructor, or COM provider substi
 
 Both primary archives compile successfully. Both shared Debug checks pass after an import check excludes original game DLLs.
 Native open, factory, lifetime, table dispatch, format setup, and exit registration remain unexecuted.
+
+## Mode-two dispatch and native creation
+
+Nine complete bodies add 811 original instruction bytes. The menu count is now 368.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004F3DB0` | `create_backend_two_buffer` | 82 |
+| `0x004F3E10` | `update_backend_two_listener` | 379 |
+| `0x004F3F90` | `commit_backend_two_listener` | 16 |
+| `0x0061BB40` | `create_direct_sound` | 223 |
+| `0x006C3B10` | `set_audio_rate_limits` | 20 |
+| `0x00401CF0` | `delete_no_track_object` | 18 |
+| `0x0061BB20` | `initialize_audio_com` | 9 |
+| `0x004EFD80` | `current_listener_mode` | 6 |
+| `0x006C3B70` | `convert_audio_volume` | 58 |
+
+These bodies supply the three remaining mode-two table methods and the native creation dependencies from the preceding section.
+The source reuses both complete five-slot tables and all canonical backend owners.
+The buffer method retains the real allocator and constructor declarations at `0x004F42B0` and `0x004F4270`.
+It reads the unaligned DWORD at offset `0x27`, then uses the actual deleting-destructor slot after native-buffer failure.
+The listener retains the real vector-transform dependency at `0x005F6DC0`.
+These three dependencies remain unresolved, not substitute providers.
+
+The listener retains raw DWORD argument reads, x87 negations, single-precision output stores, and native receiver/table capture order.
+Mode two captures the third position DWORD before its nine-DWORD matrix copy, then stores that captured value afterward.
+The source polls the canonical mode getter three times and reloads the native listener between calls.
+The volume path retains its unordered comparison behavior and cached primary table across the volume converter.
+It reloads the primary receiver after conversion and acknowledges the saved volume bits even after native call failure.
+
+The real snapshot at `0x00F9DDBC` occupies 48 zero-initialized bytes: nine matrix DWORDs and three position DWORDs.
+Five mutable scalar owners occupy twenty bytes at `0x00748430`, `0x00748504`, `0x00748508`, `0x0075CA34`, and `0x0075CA38`.
+Three native identifiers occupy sixteen bytes each at `0x006FC530`, `0x006FB220`, and `0x006FC550`.
+Two volume constants occupy eight bytes each at `0x006F3C68` and `0x006EE688`.
+These owners total 132 bytes. Their extents follow actual reads and writes, not nearby addresses.
+
+The creation wrapper retains COM initialization, vendor queries, unsigned capability comparison, device initialization, and fallback behavior.
+It retains the twenty-byte vendor capability structure, ignored vendor-call results, and original reference ownership.
+The six-byte fallback at `0x0061B830` is genuine import glue and adds zero recovered bodies.
+Original IAT entries `0x006E94CC`, `0x006E94D0`, and `0x006E9030` bind `CoInitialize`, `CoCreateInstance`, and `DirectSoundCreate`.
+The source uses the installed Windows SDK `ole32` and `dsound` import libraries. It does not bypass the game wrapper.
+
+Ghidra listings remain in `.local/menus/audio-backend-dispatch`.
+The script `.local/menus/audio-dispatch-static.ps1` passes against current primary Debug and Release objects.
+It checks all full raw spans, unique source/compiled owners, calling conventions, stack cleanup, genuine dependencies, and exact data bytes/protection.
+It also checks both canonical tables, original IAT names, installed SDK providers, and compiled listener argument/capture order.
+The volume kernel matches all 58 original bytes after three genuine relocation fields, including the canonical `ftol` call.
+The readable C++ bodies use instruction-level source and compiled readback, not a byte-equivalence claim.
+
+Debug retains nine four-byte CRT `memcpy` calls for raw float-bit copies. Release uses DWORD and `MOVSS` copies instead.
+Neither configuration replaces x87 arithmetic with SSE arithmetic or introduces an audio provider substitute.
+Both primary archives compile successfully. Both shared Debug checks pass after an import check excludes original game DLLs.
+The independent volume fixture passes 33 cases across three x87 precision settings and restores the complete x87 state.
+Six SafeSEH entries also pass the shared check.
+Native creation, listener dispatch, buffer construction, and shutdown remain unexecuted.
