@@ -1500,3 +1500,60 @@ The fixture retains both inclusive endpoints and rejects an outside parameter.
 The bounds predicates and object point writer remain unexecuted.
 The full initialized geometry path remains unexecuted.
 No original executable or DLL ran.
+
+## Original segment bounds, edge planes, and links
+
+This group adds three complete bodies.
+The physics area now contains 97 recovered bodies.
+
+| Original address range | Source body | Span and instruction count |
+| --- | --- | --- |
+| `0x005125BA` through `0x00512D6C` | `build_track_bounds_005125ba` | 1,971 bytes, 606 instructions |
+| `0x00512DEA` through `0x00513704` | `build_track_edge_planes_00512dea` | 2,331 bytes, 637 instructions |
+| `0x0051208A` through `0x00512364` | `build_track_links_0051208a` | 731 bytes, 245 instructions |
+
+The source files are `track_bounds.cpp`, `track_edge_planes.cpp`, and `track_links.cpp`.
+All three bodies retain their original C calling convention and complete instruction spans.
+
+The bounds writer reads the original segment record and writes its original temporary output block.
+The original caller reserves sixty-eight bytes for this block.
+The writer retains its original count field and separate coordinate regions.
+The source keeps both pointers opaque instead of defining a new polygon or track record.
+It retains every straight, positive-curve, and negative-curve branch.
+Its real dependencies now resolve to the actual intersection helper and object point writer.
+
+The edge-plane writer reads the original edge coefficients and both adjacent segment records.
+It retains its original polynomial evaluations, coefficient derivatives, cross products, plane offsets, and flag writes.
+All eight original normalization calls target the complete vector helper at `0x005F6A70`.
+It preserves every single-precision temporary store and every x87 comparison mask.
+The source adds no alternate plane calculation, new threshold, or geometric fallback.
+
+The link builder uses the existing count at `0x00BAD920` and segment pointer at `0x00BCF734`.
+It preserves the original `0x1550`-byte segment stride and next-segment wrap.
+It first clears the current segment's low adjacency flags.
+It retains the original boundary comparisons, next-segment flags, and paired boundary-index writes.
+Its edge loop calls the actual edge-plane writer and retains the original paired edge-flag selection.
+
+The builder then calls the actual bounds writer for the current segment.
+Its later-segment loop retains the original circular-distance exclusion and actual bounds-overlap predicate.
+Each successful native allocation creates the original eight-byte link node.
+The builder stores the original segment index and previous link pointer in each node.
+It preserves the independent allocation failures and original list-head writes for both directions.
+No replacement allocator, container, parser, or geometry object changes this path.
+
+All genuine dependencies of `build_track_links_0051208a` now have complete source or the existing exact native allocation binding.
+The previously unresolved segment-link declaration now resolves to this original body.
+The initializer and record builder still retain the genuine unresolved legacy x87 CRT helpers.
+This batch does not replace those helpers with host math.
+
+Strict Win32 Clang compilation passes for all three writers and their data owner.
+The shared MSVC Win32 build and both focused checks pass.
+The import inspection finds no original game DLL imports.
+Full-span comparison matches every original instruction offset, length, mnemonic, and normalized operand.
+Every x87 opcode and operand byte matches after absolute data relocation normalization.
+The symbol check matches every direct call and absolute data reference to its actual owner.
+The evidence directory and comparison record are `.local/physics/track-links`.
+
+The writers and complete initialized geometry path did not run.
+The fixture supplies no synthesized segment, bounds object, edge record, link node, or callback.
+No original executable or DLL ran.
