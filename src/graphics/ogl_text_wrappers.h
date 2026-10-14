@@ -1,0 +1,35 @@
+#pragma once
+
+#include "ogl_texture_runtime.h"
+#include <cstddef>
+
+namespace nr::graphics {
+
+struct OglTextScope {
+    std::int32_t enclosing;
+    const unsigned char* filter;
+    const unsigned char* handler;
+};
+static_assert(sizeof(OglTextScope) == 12);
+static_assert(offsetof(OglTextScope, filter) == 4);
+static_assert(offsetof(OglTextScope, handler) == 8);
+
+extern const OglTextScope ogl_classify_scopes_100679b0[1];
+extern const OglTextScope ogl_mapping_scopes_100679f8[2];
+extern const std::uint32_t ogl_probe_ansi_100679a8;
+extern const std::uint32_t ogl_probe_wide_100679ac;
+
+// These real renderer locale fields remain unresolved, without new storage.
+extern std::uint32_t ogl_classify_mode_1017ab60;
+extern std::uint32_t ogl_mapping_mode_1017abb4;
+extern std::uint32_t ogl_locale_codepage_1017abac;
+
+// Original SEH dispatcher and EAX-sized stack probe, not replacement routines.
+int __cdecl ogl_exception_handler_10061aa8(void*, void*, void*, void*);
+void __cdecl probe_ogl_stack_10059d80();
+void* __cdecl zero_ogl_memory_1005ffc0(void*, int, std::uint32_t);
+
+std::uint32_t __cdecl ogl_text_length_10063458(const char*, std::uint32_t);
+void check_ogl_text_length();
+
+}

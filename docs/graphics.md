@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 50 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
+The graphics source contains 53 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -1446,7 +1446,8 @@ The lowercase method retains the original single-byte and multibyte paths.
 It reads the original classification pointer at `0x100729a0` and multibyte width at `0x10072bac`.
 Their original file values are `0x100729aa` and one.
 The method retains character classification and the original mapping call at `0x10063234`.
-The lock and classification routines now have recovered source in the next section. The mapping routine remains a declared dependency.
+The lock and classification routines now have recovered source in the next section.
+The mapping routine appears in the later text-wrapper section.
 The source does not define their locale state or table capacity.
 
 The allocator provider reads the actual guard byte at `0x1018ee5d`.
@@ -1516,7 +1517,7 @@ It reads the existing classification pointer at `0x100729a0`.
 The other path retains the original lead-byte condition, one-byte or two-byte input, and native text classification call.
 The output occupies the original scratch word within the argument slot.
 The method returns zero on mapping failure and otherwise applies the original mask.
-The native wrapper at `0x100624f9` remains a genuine dependency.
+The native wrapper at `0x100624f9` now has recovered source in the later text-wrapper section.
 
 The exit-list writer uses the actual begin pointer at `0x10195530` and current pointer at `0x1019552c`.
 It acquires lock `0x0d` through the recovered nine-byte wrapper.
@@ -1546,6 +1547,67 @@ The shared MSVC Win32 Debug build passed with all three new sources.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 The import check found only Windows and development DLLs. The actual SafeSEH table check also passed.
 These checks ran no original executable or DLL.
+
+## OpenGL native text wrappers
+
+This batch adds two complete text wrappers and their connected length helper.
+The source preserves the native ANSI and Unicode paths, conversion flags, failure returns, and exception paths.
+
+| Address | Source method | Full span | Instructions |
+| --- | --- | --- | --- |
+| `0x100624f9` | `classify_ogl_text_100624f9` | 329 bytes | 123 |
+| `0x10063234` | `map_ogl_characters_10063234` | 545 bytes | 193 |
+| `0x10063458` | `ogl_text_length_10063458` | 43 bytes | 20 |
+
+Ghidra reports 318 and 511 bytes for the two wrapper bodies.
+Those sets omit 45 bytes of inline exception filters and cleanup entries.
+The complete source spans include those bytes at their original offsets.
+LLVM disassembly and the original scope records supply the omitted instructions.
+The inline entries do not increase the function count.
+
+The classification wrapper retains the original `GetStringTypeW` and `GetStringTypeA` probes and calls.
+The conversion path retains `MultiByteToWideChar`, the original code-page fallback, and the original temporary stack buffer.
+The mapping wrapper retains both `LCMapString` variants and `WideCharToMultiByte`.
+It preserves the sort-key branch, output-size conditions, bounded input length, and conversion failure paths.
+The source leaves the actual mode and code-page fields unresolved. It does not select a substitute mode.
+
+The native IAT entries are `0x10065048`, `0x1006504c`, `0x10065050`, `0x10065038`, `0x100650a4`, and `0x10065090`.
+They name `GetStringTypeW`, `GetStringTypeA`, `MultiByteToWideChar`, `LCMapStringA`, `LCMapStringW`, and `WideCharToMultiByte`, respectively.
+The source uses their real Windows declarations and preserves the original six-byte calls.
+The two probe slots at `0x100679a8` and `0x100679ac` contain their original eight zero bytes.
+The source does not create replacement native callbacks or character tables.
+
+The original classification scope table at `0x100679b0` contains one twelve-byte entry.
+Its enclosing index is minus one. Its filter and cleanup pointers target `0x100625f2` and `0x100625f6`.
+
+The mapping table at `0x100679f8` contains two twelve-byte entries, each with enclosing index minus one.
+Their pointer pairs target `0x10063344`/`0x10063348` and `0x100633f8`/`0x100633fc`.
+The source tables retain the six original method-pointer addends. The compiler supplies static relocations, not a dynamic initializer.
+
+Each inline filter retains the original `PUSH 1`, `POP EAX`, and `RET` instructions.
+The cleanup entries restore the saved stack pointer and retain the original register and frame updates.
+Both wrappers retain their original `FS:[0]` exception-frame operations.
+The actual dispatcher at `0x10061aa8`, stack probe at `0x10059d80`, and memory fill at `0x1005ffc0` remain declared dependencies.
+The source does not replace those routines. These wrappers remain unrun.
+
+The complete-span comparison passed for all 917 code bytes and 336 instructions.
+Every byte outside relocation fields matches the original, including all branches and inline exception entries.
+All 37 code relocation targets and six scope-pointer addends match original operands and actual source symbols.
+The comparison also checks all six original IAT names, 36 scope bytes, and eight probe bytes.
+The local command is `& .local/graphics/CompareOglText.ps1`.
+
+The independent length fixture ran 39 assertions against the actual recovered helper.
+It covers empty input, short strings, zero limits, bounded nonterminated input, and an interior null byte.
+The original helper reads the byte at every limit, including zero.
+The fixture supplies this byte. It does not add a guard or change that unsafe contract.
+The native wrappers receive no runtime fixture.
+
+The shared MSVC Win32 Debug build and both focused checks passed.
+The optimized Win32 Release library build also passed. The import check found only Windows and development DLLs.
+The actual SafeSEH table check passed for the focused executables, which do not link or run these native wrappers.
+
+MSVC reports C4733 for their manual exception frames. This batch does not prove SafeSEH support for a future executable with those wrappers.
+No original DLL or executable ran.
 
 ## Local evidence
 
