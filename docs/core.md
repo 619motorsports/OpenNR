@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 426 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 436 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2624,11 +2624,62 @@ An uncounted typed bridge calls the existing x87 integer converter and retains i
 
 The original entry at `0x006C5C40` consumes operands in ST0 and ST1, not two stack arguments.
 An uncounted typed bridge preserves that interface for readable callers.
-Its original `pow` kernel and private register-based dependencies remain unrecovered.
-The bridge supplies no replacement power function.
+Its original `pow` kernel and private dependencies now have recovered source, as described next.
+The bridge calls that source without a host power function.
 The math-error exception paths remain unexecuted.
 
 The native write boundary at `0x005CFD2C` binds to the actual RTS `fileWrite` import at `0x006E96B4`.
 Its signature retains three arguments, a const source buffer, and the original enum result.
 This readable boundary adds no recovered-body count.
 The underlying native filesystem body remains unrecovered and unexecuted.
+
+## Original power intrinsic and special cases
+
+This batch adds ten complete original bodies with 1,357 instruction bytes.
+LLVM decodes 482 instructions across their exact spans.
+The three ordinary helpers use readable C++ with small x87 arithmetic blocks.
+Seven private entries retain assembly because they share incoming registers, flags, floating-point operands, and an existing stack frame.
+
+| Original address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `0x006C5C40` | 25 | Consume the base in ST1 and exponent in ST0. |
+| `0x006C5C62` | 467 | Retain the original power branches, control word, and special-case frame. |
+| `0x006C5E35` | 40 | Classify integer parity through live x87 rounding and status flags. |
+| `0x006CFE20` | 23 | Retain the binary error arguments and shared error-frame interior. |
+| `0x006CFE80` | 21 | Calculate a power of two with the original x87 instruction sequence. |
+| `0x006CFEC5` | 67 | Load finite values or construct the original extended special value. |
+| `0x006CFF69` | 163 | Retain result classification, scaling, error dispatch, and control restoration. |
+| `0x006D000C` | 304 | Handle the original infinite operands and unsupported output cases. |
+| `0x006D013C` | 101 | Retain ordinary integer parity, including unordered comparison behavior. |
+| `0x006C7A00` | 146 | Retain `_fpclass`, including the signaling-NaN load and denormal classes. |
+
+The power kernel retains its 116-byte temporary frame and complete 108-byte x87 save area.
+An unsupported special-case helper returns without an output write, as in the original.
+The private load retains its original extended-bit construction and status flags.
+No host `pow`, error callback, or replacement exception provider supplies this behavior.
+
+The binary error entry branches nine bytes into the canonical unary error frame.
+The private evidence checks the actual compiled prefix and relocation addend.
+It also checks 153 relocated opcode bytes across the intrinsic wrapper, private parity, exp2, and special load.
+The other compiled bodies do not claim byte identity with the original compiler output.
+
+Eleven new data owners retain 86 original initialized bytes and their actual writable or readonly storage.
+Existing owners supply the control state, infinity, default NaN, zero, and one.
+The original underflow scale is zero and overflow scale is infinity, not guessed finite constants.
+The evidence command is `& .local/core/pow-closure/check-evidence.ps1`.
+
+The tire-wear caller now calls the original recovered intrinsic instead of the installed CRT implementation.
+The exponential curve calls the intrinsic directly with its original extended-precision operands.
+The ordinary double interface retains the typed bridge.
+The focused check covers finite powers, signed zero, denormal classification, parity, signaling NaNs, and the original unordered comparisons.
+It also covers special-case output preservation, underlying x87 stack values, and three restored control words.
+The check saves and restores the full x87 state, SSE state, and real fast-mode owner.
+Domain and pole cases use the original fast mode without a native error path.
+
+The curve check exposed SSE rounding in the previous C++ evaluator.
+The repaired evaluator uses x87 arithmetic with readable branch and callback control.
+The unchanged check now covers uncached powers with different x87 and SSE rounding modes.
+It also covers real cached callbacks and the original raw signaling-NaN plateau copy.
+
+Unmasked exceptions, slow-mode domain errors, overflow, underflow, and complete curve initialization remain unchecked.
+These checks do not prove complete game or Release runtime equivalence.

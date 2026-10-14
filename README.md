@@ -19,8 +19,8 @@ Runtime bindings use the original `rts.dll` exports, including archive-aware fil
 These bindings do not replace runtime source recovery.
 Do not run an executable that imports the original DLL during static recovery.
 The physics source uses x87 instructions to retain the original arithmetic precision.
-The tire wear calculation uses the installed power runtime.
-Its equivalence with the original runtime remains unproven.
+The tire wear calculation calls the recovered original power intrinsic.
+The focused checks do not prove complete runtime equivalence.
 
 For checks of recovered behavior, run `cmake --build build --config Debug --target pixels_check recovery_check`.
 Run `build\Debug\pixels_check.exe`.

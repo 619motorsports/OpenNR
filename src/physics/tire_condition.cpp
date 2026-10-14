@@ -1,10 +1,11 @@
 #include "tire_condition.h"
+#include "../core/crt_pow.h"
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
 #error This recovered function requires MSVC x86 inline assembly.
 #endif
 
-extern "C" double __cdecl _CIpow();
+using nr2003::core::crt_x87_pow_006c5c40;
 
 namespace nr::physics {
 
@@ -30,7 +31,7 @@ __declspec(naked) float __cdecl get_tire_wear_exp() {
     }
 }
 
-// NR2003.exe 0x0054ef10. See docs/physics.md for the external CRT limit.
+// NR2003.exe 0x0054ef10, with the original recovered power intrinsic.
 __declspec(naked) float __cdecl tire_wear_grip(float wear) {
     __asm {
         sub esp, 8
@@ -39,7 +40,7 @@ __declspec(naked) float __cdecl tire_wear_grip(float wear) {
         call get_tire_wear_exp
         fld qword ptr [esp]
         fxch st(1)
-        call _CIpow
+        call crt_x87_pow_006c5c40
         fstp dword ptr [esp + 12]
         call get_tire_wear_loss
         fmul dword ptr [esp + 12]
