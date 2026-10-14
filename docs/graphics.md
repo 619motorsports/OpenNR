@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 171 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 174 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -2900,6 +2900,58 @@ The previous producer and selected-group owner proofs pass again. This batch def
 The primary Debug and Release archives and both lifetime proofs pass on October 14, 2026.
 Higher realloc, error, and startup dependencies remain recovery boundaries.
 No native heap fixture ran. No original module, page operation, release, startup, TLS, or substitute provider ran.
+
+## Higher realloc and direct dependencies
+
+This batch adds three complete bodies and 1648 distinct original instruction bytes.
+It supplies the real higher realloc method and its two unresolved direct dependencies.
+Existing allocation, free, lookup, lock, retry, callback, heap-state, and native handler owners keep their canonical definitions.
+
+| Source function | Original address | Instruction bytes | Behavior |
+| --- | --- | --- | --- |
+| `resize_ogl_crt_heap_1005aa8c` | `0x1005AA8C` | 815 | Preserve the actual mode-specific realloc paths, native frame, retries, and complete unwind entries. |
+| `resize_ogl_legacy_block_100614c9` | `0x100614C9` | 169 | Preserve actual marker shrink/growth and page-prefix updates. |
+| `copy_ogl_memory_10061590` | `0x10061590` | 664 | Supply the distinct original copy body without a forwarding alias or host substitute. |
+
+The higher realloc keeps its exact native frame instead of a host exception model.
+Its main body contains 781 bytes. Two complete unwind entries add 34 bytes, within the same recovered function.
+The complete 815-byte physical span contains code only. No setup instruction is padding.
+The readonly scope owner at `0x10067450` contains two real twelve-byte records.
+They point to unwind entries at offsets `0x183` and `0x2D3`, not normal unlock calls at `0x18B` and `0x2D9`.
+Both unwind entries reload the original frame arguments and retain their actual register resets.
+
+Null input calls the canonical allocator. A non-null input with zero size calls the canonical free method.
+Other inputs retain the actual mode selection, maximum-size comparisons, lock scopes, native heap fallbacks, and retry-size mutations.
+Successful small-block replacement finds the old header again after copy. Its heap fallback instead frees the captured header.
+The source preserves that distinction and the legacy marker comparisons around the actual unlock tail.
+It supplies no invented error update, default handler, retry result, or safer allocation model.
+
+Legacy in-place resize uses the actual marker BYTE and pair DWORDs.
+Shrink resets the second pair word. Growth does not reset it.
+Equal size returns zero without mutation, unlike the recovered small-block resize.
+Growth retains the byte scan, exact page boundary, cursor/cache write order, and wrapping free-count update.
+All original mutable accesses retain volatile BYTE and DWORD widths.
+
+The distinct copy body has 664 instruction bytes, 120 readonly table bytes, and 37 padding bytes in its 821-byte physical span.
+Its six tables contain 30 real targets. Each target names an actual original instruction.
+Every original copy instruction matches the move instruction after an exact address shift.
+The source has its own complete body, not a call to move or a shared recovered-function alias.
+It retains the same overlap, alignment, width, direction-flag, and result-pointer rules.
+The independent copy check passes 132096 own-buffer cases, plus null/zero count, without native providers.
+
+The private evidence is in `.local/graphics/heap-realloc`.
+It contains complete main and internal-entry exports, bounded LLVM lists, exact instruction coverage, scopes, and all copy table targets.
+`CheckHeapRealloc.ps1` checks all 815 native code bytes after 42 individually resolved relocation bindings.
+It also checks three body ABIs, all 1648 original code bytes, both scope entries, and the actual Windows imports.
+The readonly scope owner contains exactly 24 bytes and has two canonical code-pointer bindings.
+The copy check also rejects a move-body alias or a host copy provider.
+The readable dependencies do not claim byte-identical code generation.
+Current Debug and Release archive checks prove one owner for each body and the complete scope table.
+The shared Debug checks, original-DLL import gates, and six linked SafeSEH entries pass.
+
+The primary Debug and Release object proofs pass on October 14, 2026, including both exact native-frame comparisons.
+The actual size, error, startup, and remaining renderer dependencies still require recovery.
+No original binary, native realloc, legacy resize, heap allocation, SEH, callback, TLS, or startup path ran.
 
 ## Verification and remaining work
 

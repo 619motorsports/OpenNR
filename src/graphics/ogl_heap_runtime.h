@@ -13,7 +13,7 @@ extern const OglTextScope ogl_heap_free_scopes_10067990[2];
 
 int __cdecl initialize_ogl_heap_1005f423(int);
 
-// Genuine small-heap methods remain unresolved, without replacement storage.
+// Actual renderer CRT heap dependencies.
 void* __cdecl allocate_ogl_small_block_100606fa(std::uint32_t);
 void* __cdecl allocate_ogl_legacy_block_1006119d(std::uint32_t);
 void* __cdecl find_ogl_small_block_100603a6(const void*);
