@@ -27,6 +27,7 @@
 #include "physics/rts_custom_memory.h"
 #include "physics/rts_profile_locale_wrappers.h"
 #include "network/tapi_modem.h"
+#include "network/comm_frame.h"
 #include "network/tapi_release.h"
 #include "physics/rts_profile_thread_allocation.h"
 #include "graphics/ogl_text_wrappers.h"
@@ -67,6 +68,7 @@
 #include "menus/wave_voice_pool.h"
 #include "menus/wave_voice_methods.h"
 #include "menus/wave_voice_mono_22050.h"
+#include "menus/wave_voice_mono_5500.h"
 #include "menus/wave_voice_mono_22050_16.h"
 #include "menus/wave_compressed.h"
 #include "menus/view_manager.h"
@@ -150,6 +152,7 @@ int main() {
     nr2003::network::check_socket_availability();
     nr2003::network::check_socket_dispatch_leaves();
     nr2003::network::check_tapi_state();
+    nr2003::network::check_comm_frame();
     nr2003::core::check_season_profile_fields();
     nr2003::menus::check_sound_array_constructor();
     nr2003::core::check_crt_curve_math();
@@ -201,6 +204,7 @@ int main() {
     nr2003::menus::check_wave_voice_mono();
     nr2003::menus::check_wave_voice_mono_22050_length();
     nr2003::menus::check_wave_voice_mono_22050_playback();
+    nr2003::menus::check_wave_voice_mono_5500_playback();
     nr2003::menus::check_wave_voice_mono_22050_16_length();
     nr2003::menus::check_wave_voice_mono_22050_16_playback();
     nr2003::menus::check_wave_compressed_primitives();

@@ -98,6 +98,13 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_crt_stream_locks.cpp
     src/graphics/ogl_crt_stream_flush.cpp
     src/graphics/ogl_crt_stream_close.cpp
+    src/graphics/ogl_crt_lowio_data.cpp
+    src/graphics/ogl_crt_lowio_error.cpp
+    src/graphics/ogl_crt_lowio_locks.cpp
+    src/graphics/ogl_crt_lowio_handle.cpp
+    src/graphics/ogl_crt_lowio_commit.cpp
+    src/graphics/ogl_crt_lowio_close.cpp
+    src/graphics/ogl_crt_lowio_write.cpp
     src/physics/rts_profile_map_text.cpp
     src/physics/rts_profile_string_type.cpp
     src/physics/rts_profile_strncnt.cpp
@@ -122,6 +129,10 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_native_stdio_lock.cpp
     src/physics/rts_native_stdio_close.cpp
     src/physics/rts_native_stdio_lowio.cpp
+    src/physics/rts_native_lowio_error.cpp
+    src/physics/rts_native_lowio_handle.cpp
+    src/physics/rts_native_lowio_lock.cpp
+    src/physics/rts_native_lowio_write.cpp
     src/network/tapi_dispatch_apis.cpp
     src/network/tapi_release_apis.cpp
     src/network/tapi_release.cpp
@@ -140,6 +151,11 @@ add_library(nr2003_recovered STATIC
     src/network/tapi_identity.cpp
     src/network/tapi_identity_adapters.cpp
     src/network/comm_read.cpp
+    src/network/comm_frame.cpp
+    src/network/comm_state.cpp
+    src/network/comm_crc16.cpp
+    src/network/comm_crc16_data.cpp
+    src/core/comm_frame_search.cpp
     src/physics/rts_profile_compare_span.cpp
     src/physics/rts_profile_find_text.cpp
     src/physics/rts_profile_parse_integer.cpp
@@ -608,6 +624,11 @@ add_library(nr2003_recovered STATIC
     src/menus/wave_voice_mono_22050_lifetime.cpp
     src/menus/wave_voice_mono_22050_length.cpp
     src/menus/wave_voice_mono_22050_construct.cpp
+    src/menus/wave_voice_mono_5500_construct.cpp
+    src/menus/wave_voice_mono_5500_lifetime.cpp
+    src/menus/wave_voice_mono_5500_playback.cpp
+    src/menus/wave_voice_mono_5500_pool.cpp
+    src/menus/wave_voice_mono_5500_table.cpp
     src/menus/wave_voice_mono_22050_clone.cpp
     src/menus/wave_voice_mono_22050_playback.cpp
     src/menus/wave_voice_mono_22050_16_table.cpp
@@ -968,6 +989,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/menus/wave_voice_mono_check.cpp
     src/menus/wave_voice_mono_22050_check.cpp
     src/menus/wave_voice_mono_22050_playback_check.cpp
+    src/menus/wave_voice_mono_5500_playback_check.cpp
     src/menus/wave_voice_mono_22050_16_check.cpp
     src/menus/wave_voice_mono_22050_16_playback_check.cpp
     src/menus/wave_compressed_primitives_check.cpp
@@ -1009,6 +1031,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/socket_handshake_check.cpp
     src/network/socket_address_check.cpp
     src/network/tapi_state_check.cpp
+    src/network/comm_frame_check.cpp
     src/network/tapi_cached_failure_check.cpp
     src/network/tapi_transfer_window_check.cpp
     src/network/session_queue_data_check.cpp
