@@ -43,6 +43,8 @@ struct PlatformInputDevice {
     void __thiscall release_005d29e0();
 };
 BOOL __stdcall input_enumeration_005d1cf0(const void*, void*);
+BOOL __stdcall input_axis_enumeration_005d2870(const void*, void*);
+void check_platform_input_devices();
 void __cdecl input_calibrate_axis_005d0a40(std::int32_t);
 std::uint32_t __cdecl input_ticks_005d20a0();
 void __cdecl input_query_axes_005d1ff0(std::uint32_t*, std::uint32_t);

@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 467 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 471 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2944,3 +2944,34 @@ Current Debug and Release proofs pass, including the real RTS device imports and
 The shared Debug checks, original-DLL import gates, six linked SafeSEH entries, and both archive builds pass.
 No fixture runs platform startup, drivers, DirectInput, device enumeration, calibration, or shutdown.
 Calibration, native context storage, enumeration, and per-device helpers remain genuine unresolved dependencies.
+
+## Platform device metadata and lifetime
+
+Four readable bodies cover 598 original bytes and 196 instructions.
+The core total is now 481, including ten application bodies.
+Calibration at `005D27B0` contains 192 bytes.
+Axis enumeration at `005D2870` contains 176 bytes.
+POV setup at `005D2920` contains 179 bytes, and release at `005D29E0` contains 51 bytes.
+These bodies add no data owner or native context storage.
+
+Calibration retains the captured occupancy masks, masked shift before the index bound, native callback, and ordered field writes.
+Axis enumeration retains unsigned capacity checks and its DWORD, byte, pointer, and mask read order.
+Four per-axis DWORD fields clear before the optional conversion.
+An absent flag leaves the prior byte flag and scale value unchanged.
+The conversion retains unsigned extension, an x87 64-bit integer load, and a direct 32-bit float store.
+No host converter or intermediate double replaces these instructions.
+
+POV setup retains the initial occupied mask and reserves four bits for each accepted control.
+The original index limit, wrapped shifts, count stores, and final byte flag remain unchanged.
+Release retains the captured interface pointer and reads its table again between native unacquire and release calls.
+The source adds no null callback, substitute COM table, inferred device array, or host input provider.
+
+The independent check covers 132 POV combinations and 33 enumeration cases in guarded ordinary buffers.
+It checks all untouched bytes, wrapped bit positions, unsigned conversion, stale fields, and the rejected-capacity path.
+It saves and restores the full x87 state.
+It calls no native COM method, calibration path, device factory, or input service.
+
+`& .local/core/platform-devices/check.ps1` checks all raw spans, unique current owners, calling conventions, return cleanup, and x87 widths.
+Current Debug and Release object proofs pass.
+The shared Debug checks and original-DLL import gates pass.
+Native calibration and release, concurrent metadata mutation, invalid pointers, and Release runtime equivalence remain unchecked.
