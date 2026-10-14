@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1150 original functions.
+The current build contains source bodies for 1172 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 284 | Native text classification and mapping, original exception dispatch and unwind, stack probe, memory fill, locale locks, cache provider, texture binding, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 163 | Original RTS profile lifecycle and registration, material-profile startup and destruction, loading and records, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Graphics | 290 | Native text classification and mapping, original exception dispatch and unwind, stack probe, memory fill, locale locks, cache provider, texture binding, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 168 | Original RTS profile lifecycle and registration, material-profile startup and destruction, loading and records, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
 | Menus | 197 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 315 | Original float backends and entries, math startup, control words, argument and multibyte initialization, environment construction, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 191 | Original handshake receive and poll, complete socket dispatch targets, communication ticks and sender phase, factory, availability, pools, protected values, socket lifecycle, session startup, discovery, transfers, and packets | [Networking](networking.md) |
+| Core logic | 323 | Original float backends and entries, math startup, control words, argument and multibyte initialization, environment construction, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 194 | Original handshake receive and poll, complete socket dispatch targets, communication ticks and sender phase, factory, availability, pools, protected values, socket lifecycle, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -23,13 +23,21 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds thirteen complete bodies across graphics, physics, and menus.
-Their objects match 1451 original code bytes and 69 relocated code targets.
-The original renderer and profile state owners also pass static comparison.
+The latest batch adds 22 complete bodies across core logic, graphics, physics, and networking.
+Their objects match 4513 original code bytes and 106 relocated code targets.
+The renderer's genuine five-byte shared return fragment and eleven padding bytes also retain their original layout.
+The original numeric tables, renderer strings, profile character state, and socket arrays pass static comparison.
 
-Eleven additional socket import bridges now bind to actual Windows providers, without another recovered-body count.
+The full numeric parser and fixed/exponential formatter chain now run in the focused fixture.
+Eight parsed values retain exact result bits and end pointers. Ten formatted outputs match their expected text.
+The parser retains all twelve private branch targets, without a host parser or formatter.
+The address fixture calls the actual decoder and lookup, with native byte-order conversions but no socket calls.
+The renderer string fixture retains the genuine shared return and private substring tail entry.
+
+Twelve additional socket import bridges now bind to actual Windows providers, without another recovered-body count.
 Two corrected socket declarations retain the original import ordinals and caller argument counts.
 Two native compatibility wrappers retain their original module, rather than direct WinSock2 substitutions.
+The adapter lookup also retains its original Boolean result in AL, without a return adapter.
 
 The numeric fixture checks rounding, output construction, and five basic binary conversions.
 The socket fixture checks the actual queue and address matcher without native network calls.

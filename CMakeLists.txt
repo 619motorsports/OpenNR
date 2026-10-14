@@ -18,6 +18,7 @@ set_source_files_properties(src/core/crt_move_alternate.asm PROPERTIES COMPILE_O
 set_source_files_properties(src/core/crt_seh_safe.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/graphics/ogl_exception_safe.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/physics/rts_profile_tables.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/graphics/ogl_selector_character.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/core/crt_error_heap_data.asm src/core/crt_error_strings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 
 add_library(nr2003_recovered STATIC
@@ -211,6 +212,15 @@ add_library(nr2003_recovered STATIC
     src/core/crt_increment_mantissa.cpp
     src/core/crt_add_mantissa_word.cpp
     src/core/crt_float_backend_data.cpp
+    src/core/crt_format_extended.cpp
+    src/core/crt_scan_extended.cpp
+    src/core/crt_scale_extended.cpp
+    src/core/crt_multiply_extended.cpp
+    src/core/crt_shift_extended_left.cpp
+    src/core/crt_shift_extended_right.cpp
+    src/core/crt_add_extended_words.cpp
+    src/core/crt_digits_to_extended.cpp
+    src/core/crt_float_producer_data.cpp
     src/core/crt_filter_validate.cpp
     src/core/crt_upper.cpp
     src/core/crt_upper_native.cpp
@@ -323,6 +333,11 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_heap_free.cpp
     src/graphics/ogl_heap_initialize.cpp
     src/graphics/ogl_heap_state.cpp
+    src/graphics/ogl_heap_selector.cpp
+    src/graphics/ogl_heap_linker_version.cpp
+    src/graphics/ogl_heap_selector_strings.cpp
+    src/graphics/ogl_heap_integer_entry.cpp
+    src/graphics/ogl_selector_character.asm
     src/graphics/ogl_new_handler.cpp
     src/graphics/ogl_text_length.cpp
     src/graphics/ogl_stack_probe.cpp
@@ -494,6 +509,10 @@ add_library(nr2003_recovered STATIC
     src/network/socket_handshake_advance.cpp
     src/network/socket_handshake_queue.cpp
     src/network/socket_handshake_data.cpp
+    src/network/socket_address_lookup.cpp
+    src/network/socket_address_format.cpp
+    src/network/socket_address_decode.cpp
+    src/network/socket_address_data.cpp
     src/network/socket_factory_adapter_data.cpp
     src/network/socket_service_data.cpp
     src/network/context_protected_key.cpp
@@ -535,6 +554,7 @@ add_library(nr2003_recovered STATIC
     src/runtime/winsock_37ca.cpp
     src/runtime/winsock_37d0.cpp
     src/runtime/winsock_37d6.cpp
+    src/runtime/winsock_37be.cpp
     src/physics/mechanical_drag.cpp
     src/physics/coefficient_table.cpp
     src/physics/coefficient_aliases.cpp
@@ -596,6 +616,12 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_profile_lock.cpp
     src/physics/rts_profile_unlock.cpp
     src/physics/rts_profile_locale_data.cpp
+    src/physics/rts_profile_lowercase.cpp
+    src/physics/rts_profile_malloc.cpp
+    src/physics/rts_profile_allocate_retry.cpp
+    src/physics/rts_profile_initialize_locks.cpp
+    src/physics/rts_profile_destroy_locks.cpp
+    src/physics/rts_profile_character_data.cpp
     src/physics/rts_profile_tables.asm
     src/physics/track_material_arrays_initialize.cpp
     src/physics/track_material_profile_metadata.cpp
@@ -663,10 +689,12 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_math_control_check.cpp
     src/core/crt_float_entries_check.cpp
     src/core/crt_float_backends_check.cpp
+    src/core/crt_float_producer_check.cpp
     src/graphics/ogl_memory_fill_check.cpp
     src/graphics/ogl_exception_guard_check.cpp
     src/graphics/ogl_native_text_check.cpp
     src/graphics/ogl_lock_state_check.cpp
+    src/graphics/ogl_heap_selector_check.cpp
     src/core/crt_heap_check.cpp
     src/core/crt_move_check.cpp
     src/core/crt_small_heap_check.cpp
@@ -733,6 +761,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/socket_dispatch_check.cpp
     src/network/socket_tick_tokens_check.cpp
     src/network/socket_handshake_check.cpp
+    src/network/socket_address_check.cpp
     src/network/session_queue_data_check.cpp
     src/physics/mechanical_drag_check.cpp
     src/physics/coefficient_table_check.cpp
