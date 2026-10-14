@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 177 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 180 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -3003,6 +3003,60 @@ The primary Debug and Release object proofs pass on October 14, 2026, including 
 Both archives, focused source checks, original-DLL import gates, and six SafeSEH entries also pass.
 The larger CRT dispatcher, environment, argument, and error dependencies remain recovery boundaries.
 No native fixture, descriptor startup, lock destruction, fatal path, SEH, TLS, heap allocation, or original binary ran.
+
+## Native environment startup
+
+This batch adds three actual bodies and 519 instruction bytes.
+It adds no extracted-helper body, replacement environment, or host locale provider.
+
+| Source method | Binary address | Size | Evidence |
+| --- | --- | --- | --- |
+| `retrieve_ogl_environment_1005f17c` | `0x1005f17c` | 306 bytes | Cached native API selection, complete block scan, conversion, allocation, and cleanup. |
+| `initialize_ogl_environment_1005ee76` | `0x1005ee76` | 185 bytes | Two-pass environment filtering, pointer storage, fatal checks, and raw-block release. |
+| `initialize_ogl_multibyte_10062f73` | `0x10062f73` | 28 bytes | Actual one-time guard and unresolved codepage-provider call. |
+
+The startup caller at `1005a444` stores the retrieved block at `1017a9cc`.
+The recovered initializer consumes that real pointer. It does not create an empty fallback block.
+The larger caller remains unrecovered.
+
+Retrieval caches mode 1 after wide-API success and mode 2 after ANSI-API success.
+Later conversion or allocation failure does not reset that mode.
+Modes other than 0, 1, and 2 return null.
+The scans retain repeated WORD or BYTE reads and stop at the final empty string.
+An initially empty block has the original one-character count; the source adds no second-null correction.
+The wide path retains the signed arithmetic shift and both zero-codepage conversion calls.
+It releases allocated memory if the second conversion fails.
+Both paths release the native block after a completed retrieval, including allocation failure.
+The ANSI path calls the actual recovered copy body, not a host string or memory replacement.
+
+The initializer excludes entries whose first byte is `=`.
+It preserves the original DWORD allocation-size arithmetic and final null pointer.
+It stores the vector before the allocation-failure fatal call.
+It also stores each string pointer before its fatal call and reloads that pointer before copying.
+Fatal calls retain their actual fallthrough; the source adds no return or host exit.
+The raw-block pointer is reloaded before release, then cleared before the final slot and status stores.
+All mutable scalar, slot, and scanned-byte accesses retain their original widths through volatile access.
+
+Five actual mutable owners supply 20 bytes of zero-initialized storage:
+`1017ab4c`, `1017a9cc`, `1017a9a0`, `10195524`, and `10195528`.
+The evidence checks their original writable sections, zero DWORDs, and current four-byte extents.
+These owners do not imply a capacity for an environment vector.
+The guard calls actual provider `10062b9b` with `-3` and sets its flag regardless of the returned value.
+That provider remains unresolved. No inferred multibyte table or host locale routine replaces it.
+The guard remains a separate call, which preserves both original state reads under optimization.
+
+Private evidence is in `.local/graphics/environment-startup`.
+It contains complete Ghidra exports, bounded LLVM instruction lists, original imports, and current object snapshots.
+`CheckEnvironment.ps1` checks all 519 original bytes, three body signatures, and five data owners.
+It checks five actual Windows import names and their current stack widths and relocation types.
+The SDK name `GetEnvironmentStringsA` resolves to the original unsuffixed `GetEnvironmentStrings` import.
+The proof also covers 34 original branches, 39 address-bearing instructions, and 22 exact access or mutation sites.
+Current Debug and Release object and archive checks pass.
+Both archives contain each of the three bodies and five data owners exactly once.
+The final object proof requires two distinct DWORD flag reads and the actual guard call.
+Readable C++ does not claim identical compiler bytes.
+The dispatcher, argument parser, and full codepage producer remain recovery boundaries.
+No environment startup, allocator, fatal path, native provider, or original binary ran.
 
 ## Verification and remaining work
 
