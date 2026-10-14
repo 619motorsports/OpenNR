@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 113 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 125 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -1527,7 +1527,8 @@ It retains the pointer adjustment, callback write, current-pointer increment, an
 The recovered release wrapper leaves lock `0x0d`.
 
 The later allocator batches supply the entry, retry policy, underlying heap method, and free method.
-The size, resize, and fatal methods remain declared dependencies.
+The size and resize methods remain declared dependencies.
+The later error batch supplies the actual fatal method and both exit-list pointer owners.
 It does not call a host allocator or create an exit-list capacity.
 Other locale fields and singleton storage remain unresolved.
 The original selected evidence remains in `.local/graphics/selected`.
@@ -1806,7 +1807,8 @@ Both allocator fields have separate loader-zero owners.
 The four native locks and two fields occupy exactly 104 nonoverlapping source bytes.
 This batch supplies no larger locale block, heap state, or singleton storage.
 The later heap batch supplies the underlying heap method and heap release.
-The fatal error path remains a genuine unresolved dependency.
+The later error batch supplies the fatal error entry and its reporter.
+The remaining termination methods stay explicit dependencies.
 
 The fixture calls only the genuine null-handler path with eight sizes.
 It checks the exact initial table, four native zero-storage spans, and both scalar fields.
@@ -2410,7 +2412,7 @@ The next original words begin floating-point constants, not additional method ta
 The empty and constant methods have complete original bodies.
 Their stack cleanup widths remain zero, four, eight, or twelve bytes, as the original instructions specify.
 The pure virtual boundary calls the actual module function `__amsg_exit` at `0x1005A5BA` with argument 25.
-That callee remains unresolved.
+The later error batch supplies that callee.
 The source does not replace it with a host abort or exception.
 
 The table and callback evidence remains in `.local/graphics/pool-interface`.
@@ -2436,6 +2438,74 @@ It also contains the original color constructor and color copy evidence.
 Ghidra rejects project path components that start with a period.
 The junction `H:/OpenNR2003LocalGraphics` points to `H:/OpenNR2003/.local/graphics`.
 The project files remain physically inside `.local`.
+
+## Runtime error and termination dependencies
+
+The error batch supplies twelve complete bodies in readable C++.
+Their original instructions occupy 1415 distinct bytes.
+These functions close the compiled-state error call and the native lock allocation error call.
+They do not close the complete CRT termination graph.
+
+| Source function | Original address | Distinct instruction bytes | Behavior |
+| --- | --- | --- | --- |
+| `ogl_amsg_exit_1005a5ba` | `0x1005A5BA` | 48 | Select the console banner, report the error, and call the exit pointer with 255. |
+| `ogl_error_banner_1005f528` | `0x1005F528` | 57 | Report 252, call the optional hook, and report 255 for console mode. |
+| `ogl_write_runtime_error_1005f561` | `0x1005F561` | 339 | Select the error message and write to stderr or display the runtime dialog. |
+| `ogl_runtime_message_box_100631ab` | `0x100631AB` | 137 | Resolve three USER32 functions and display the dialog with its active owner. |
+| `ogl_quick_exit_10059969` | `0x10059969` | 17 | Call the termination method with quick mode and no return mode. |
+| `ogl_doexit_10059989` | `0x10059989` | 163 | Preserve the exit lock, flags, reverse callbacks, initializer calls, and native process termination. |
+| `ogl_call_initializers_10059a40` | `0x10059A40` | 26 | Call each nonnull callback before the end pointer. |
+| `ogl_stdio_termination_10059b3e` | `0x10059B3E` | 20 | Return the flush result or transfer control to the close method. |
+| `ogl_strcpy_1005fed0` | `0x1005FED0` | 7 | Enter the shared copy tail at `0x1005FF41`. |
+| `ogl_strcat_1005fee0` | `0x1005FEE0` | 224 | Find the destination terminator and copy through the shared tail. |
+| `ogl_strlen_1005d2d0` | `0x1005D2D0` | 123 | Scan bytes to alignment, then scan four-byte words for the first zero. |
+| `ogl_strncpy_10059c00` | `0x10059C00` | 254 | Preserve the count, aligned reads, partial copies, and zero padding. |
+
+The copy tail contains 125 bytes from `0x1005FF41` through `0x1005FFBF`.
+Both copy entries reach that complete tail. The total counts the shared instructions once.
+The source helpers preserve the tail but add no recovered-function count.
+The string methods preserve repeated volatile reads and the original byte, word, and DWORD stores.
+They preserve four-byte reads beyond the first terminator. They do not call host string methods.
+
+The reporter owns eighteen writable descriptors at `0x10072E38`, with eight bytes per descriptor.
+The original loop performs a final comparison after those descriptors.
+The adjacent writable DWORDs contain 1024 at `0x10072EC8` and `0xFFFFFC01` at `0x10072ECC`.
+If the error code equals 1024, the original reporter uses the second word as an invalid message pointer.
+The source preserves that branch with separate actual owners. It does not invent a nineteenth descriptor or a safe sentinel.
+The two words also start the floating conversion parameters that `0x1005FCBA` passes to `0x1005FB4E`.
+That consumer reads the parameters. The full decompiler exports show no direct write to these words or the descriptors.
+The source uses volatile owners to preserve the original repeated loads without a separate-translation-unit assumption.
+
+The reporter preserves the unchecked 260-byte path and 160-byte message buffers.
+Its path shortening replaces three bytes but adds no terminator.
+Its error output ignores the result from `WriteFile`.
+The dialog method retains the loaded USER32 module and retries a failed function lookup on the next call.
+No error, dialog, or process termination path ran.
+
+The initial exit pointer at `0x100727F0` targets the actual quick-exit entry.
+The original fatal entry contains no return instruction after its indirect exit call.
+The source uses `__assume(0)` for that nonreturn control flow. A returning replacement callback remains unsupported and untested.
+The two preterminator slots at `0x1006A310` contain zero and the actual stdio callback.
+The single terminator slot at `0x1006A31C` contains zero.
+The source supplies no callback for either zero slot.
+
+The stdio callback preserves its EAX result.
+Its real flush target at `0x1005C575` and close target at `0x1005C46A` remain unresolved.
+Ghidra includes 129 bytes from the close target in its callback export because of the tail jump.
+The callback count excludes those unresolved bytes.
+The broader renderer and pool table anchors remain unsized. This batch proves no additional interface slots.
+
+The private evidence is in `.local/graphics/crt-errors`.
+It includes complete Ghidra exports, bounded LLVM instruction lists, and current primary COFF symbols and relocations.
+`CheckCrtErrorData.ps1` checks 44 actual data owners, 973 data bytes, and 20 pointer targets against the original binary.
+It also checks the twelve complete decoded spans, including the shared-tail accounting.
+The existing locale comparison passes 379 instruction bytes and 30 relocation targets after the canonical fatal-name change.
+
+The MSVC Win32 checks passed on October 14, 2026.
+The pure string fixture covers all four source and destination alignments, short lengths, high-bit bytes, count-zero, and zero padding.
+It checks return pointers and adjacent-byte canaries.
+The shared Debug archive and both focused executables pass the original-DLL import gate and six SafeSEH entries.
+Only newly compiled source ran. No original renderer DLL, game executable, native fatal path, or dialog path ran.
 
 ## Verification and remaining work
 

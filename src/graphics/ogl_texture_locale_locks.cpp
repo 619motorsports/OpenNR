@@ -27,7 +27,7 @@ __declspec(naked) void __cdecl lock_ogl_locale_1005b7e6(int) {
         TEST EDI,EDI
         JNZ loc_1005b815
         PUSH 011h
-        CALL fatal_ogl_crt_error_1005a5ba
+        CALL ogl_amsg_exit_1005a5ba
         POP ECX
     loc_1005b815:
         PUSH 011h
