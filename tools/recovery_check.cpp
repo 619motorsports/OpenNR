@@ -9,6 +9,7 @@
 #include "core/crt_locale.h"
 #include "core/locale_native.h"
 #include "graphics/ogl_text_wrappers.h"
+#include "network/socket_factory.h"
 #include "core/crt_locks.h"
 #include "core/crt_termination.h"
 #include "core/crt_stream_state.h"
@@ -105,6 +106,8 @@ int main() {
     nr2003::core::check_crt_locale_data();
     nr2003::core::check_crt_locale_native();
     nr::graphics::check_ogl_text_length();
+    nr::graphics::check_ogl_memory_fill();
+    nr2003::network::check_socket_availability();
     nr2003::core::check_crt_static_locks();
     nr2003::core::check_crt_termination_walker();
     nr2003::core::check_crt_exit_handles();

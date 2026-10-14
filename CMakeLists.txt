@@ -157,6 +157,11 @@ add_library(nr2003_recovered STATIC
     src/core/crt_multibyte_locale.cpp
     src/core/crt_reset_multibyte.cpp
     src/core/crt_build_multibyte_case.cpp
+    src/core/crt_initialize_arguments.cpp
+    src/core/crt_parse_arguments.cpp
+    src/core/crt_is_lead_byte.cpp
+    src/core/crt_classify_byte.cpp
+    src/core/crt_argument_data.cpp
     src/core/crt_filter_validate.cpp
     src/core/crt_upper.cpp
     src/core/crt_upper_native.cpp
@@ -262,6 +267,8 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_text_classify.cpp
     src/graphics/ogl_text_mapping.cpp
     src/graphics/ogl_text_length.cpp
+    src/graphics/ogl_stack_probe.cpp
+    src/graphics/ogl_memory_fill.cpp
     src/graphics/ogl_texture_exit_list.cpp
     src/graphics/bmp_headers.cpp
     src/graphics/bmp_uncompressed.cpp
@@ -329,6 +336,9 @@ add_library(nr2003_recovered STATIC
     src/menus/view_registry_remove.cpp
     src/menus/view_registry_insert.cpp
     src/menus/view_registry_bind.cpp
+    src/menus/view_registry_child_remove.cpp
+    src/menus/view_registry_primary_cleanup.cpp
+    src/menus/view_registry_dispose.cpp
     src/menus/view_registry_attach.cpp
     src/menus/view_registry_rectangle.cpp
     src/menus/view_registry_geometry_refresh.cpp
@@ -400,6 +410,10 @@ add_library(nr2003_recovered STATIC
     src/network/socket_pool_predicates.cpp
     src/network/socket_pool_release.cpp
     src/network/socket_pool_data.cpp
+    src/network/socket_factory.cpp
+    src/network/socket_factory_availability.cpp
+    src/network/socket_factory_dispatch.cpp
+    src/network/socket_factory_adapter_data.cpp
     src/network/socket_service_data.cpp
     src/network/context_protected_key.cpp
     src/network/context_protected_relocate.cpp
@@ -536,6 +550,8 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_environment_check.cpp
     src/graphics/ogl_text_length_check.cpp
     src/core/crt_multibyte_check.cpp
+    src/core/crt_arguments_check.cpp
+    src/graphics/ogl_memory_fill_check.cpp
     src/core/crt_heap_check.cpp
     src/core/crt_move_check.cpp
     src/core/crt_small_heap_check.cpp
@@ -598,6 +614,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/context_protected_xor_check.cpp
     src/network/context_protected_values_check.cpp
     src/network/socket_pool_check.cpp
+    src/network/socket_factory_availability_check.cpp
     src/network/session_queue_data_check.cpp
     src/physics/mechanical_drag_check.cpp
     src/physics/coefficient_table_check.cpp

@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1039 original functions.
+The current build contains source bodies for 1051 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 269 | Original OpenGL text wrappers, locale locks, classification and exit-list calls, cache provider and insertion, texture binding, renderer callers, archive, and surfaces | [Graphics](graphics.md) |
+| Graphics | 271 | Original OpenGL stack probe, memory fill, text wrappers, locale locks, classification and exit-list calls, cache provider, texture binding, renderer callers, archive, and surfaces | [Graphics](graphics.md) |
 | Physics | 152 | Original material-profile startup and destruction, initializers, loading and records, track startup, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
-| Menus | 178 | View geometry, child creation, registration, mono PCM construction and playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 274 | Multibyte initialization, environment capture and initialization, C initializers, process entry, heap and descriptor startup, random numbers, locale APIs, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 166 | Socket-pool acquisition and release, protected-float storage and relocation, socket lifecycle, session startup, queues, pool providers, discovery, transfers, packets, and socket service | [Networking](networking.md) |
+| Menus | 181 | Registry cleanup, view geometry, child creation, registration, mono PCM construction and playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
+| Core logic | 278 | Argument and multibyte initialization, environment capture, C initializers, process entry, heap and descriptor startup, random numbers, locale APIs, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 169 | Socket factory and availability, socket-pool acquisition and release, protected values, socket lifecycle, session startup, queues, discovery, transfers, packets, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -296,12 +296,31 @@ Their actual native profile destructor remains unexecuted.
 Three renderer text bodies match 917 bytes and 37 targets, including all private exception fragments.
 Their original scope metadata matches 36 bytes and six function-pointer addends.
 The bounded text-length fixture passes 39 assertions.
-The two text wrappers retain unresolved native exception and stack-probe dependencies and remain unexecuted.
+The two text wrappers retain an unresolved native exception dependency and remain unexecuted.
 
 Four socket-pool bodies match 191 bytes and twelve targets.
 The fixture covers all 42 actual slots, exhaustion, activity predicates, and both release guards without native socket access.
 The unchanged socket service state now resides in a separate source file to avoid unrelated original DLL imports.
 Both Debug executables pass the import gate and focused checks, and the Release library builds.
+
+Four argument startup bodies match 655 bytes and nineteen targets.
+Their state matches 276 loader-zero bytes, including the existing command-line pointer.
+The fixture covers seven parser cases, count-only and populated passes, character classification, actual native startup allocation, and state restoration.
+The fixture does not print or save the command line or program path.
+
+The renderer stack probe and memory fill match all 135 bytes without relocation masking.
+The fill fixture covers 33795 inputs, including alignment, all byte values, boundaries, return pointers, and adjacent bytes.
+The stack probe remains unexecuted because it uses the original EAX-sized calling convention.
+
+Three menu registry cleanup bodies match 326 bytes and fifteen targets.
+They retain the original unchecked array shift and apparent duplicate-free hazard.
+Their native allocator dependency and cleanup paths remain unexecuted.
+
+Three socket factory and availability bodies match 514 bytes and sixteen targets.
+The actual dispatch table matches eighty bytes and all twenty original targets.
+Fourteen table targets remain genuine unresolved source dependencies, without replacement callbacks.
+The availability fixture covers actual flags and signed count extremes without discovery, workers, or socket access.
+The complete factory remains unexecuted.
 
 ## Static exports
 
