@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 78 complete functions from `rend_ogl.dll` and 223 complete functions from `NR2003.exe`.
+The graphics source contains 78 complete functions from `rend_ogl.dll` and 228 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -2120,7 +2120,8 @@ No bridge replaces a native allocator or file provider.
 The caller retains its native window styles, fullscreen fallback, message dispatch, reference count, and failure paths.
 The pixel conversion retains its original format cases and row bounds.
 The source does not replace that conversion with a host image algorithm.
-The actual intro-video backend at `0x004e7e90` remains an unresolved dependency.
+The next section recovers the intro-video caller at `0x004e7e90`.
+The native Bink backend remains an external dependency.
 No preset callback, replacement interface, or native window fixture closes that dependency.
 
 The local proof command is `& .local/graphics/CompareStartupWindow.ps1`.
@@ -2140,6 +2141,69 @@ The shared MSVC Win32 Debug archive and both focused executables passed.
 The original-DLL import gates and actual SafeSEH gate also passed.
 The optimized Win32 Release library build passed.
 These checks do not run the new native window or intro-video paths.
+
+## Startup intro video
+
+Five complete methods close the original intro-video caller chain.
+The canonical `nr2003::core::startup_intro_004e7e90` definition now resolves the startup window call.
+The source retains the original Bink imports instead of a substitute video backend.
+Bink is the native video library that the original game imports from `binkw32.dll`.
+The recovered source does not load or run that DLL during these checks.
+
+| Source method | Binary address | Size | Evidence |
+| --- | --- | --- | --- |
+| `startup_intro_004e7e90` | `0x004e7e90` | 647 bytes | The caller opens the movie and buffer, dispatches messages, advances playback, and restores the window procedure. |
+| `draw_startup_video_frame_004e8120` | `0x004e8120` | 112 bytes | The method decodes a frame, copies pixels, blits the native rectangles, and advances the frame. |
+| `pace_startup_video_004e8190` | `0x004e8190` | 217 bytes | The method retains the native performance counter, sleep, compensation, multiplication, and division operations. |
+| `startup_video_window_proc_004e8270` | `0x004e8270` | 317 bytes | The actual window procedure retains pause, position, paint, and stop-message paths. |
+| `paint_startup_video_004e8410` | `0x004e8410` | 60 bytes | The method begins painting, clears the original 4096-by-4096 rectangle, and ends painting. |
+
+The source reuses the existing four-byte window handle owner at `0x00986ce4`.
+Nine other scalar owners occupy exactly 36 original loader-zero bytes.
+They retain both offsets, the movie, buffer, previous procedure, stop flag, pending time, compensation, and frequency flag.
+The frequency owner at `0x00748408` occupies eight mutable bytes with the original initial value 1000.
+Both original path separators at `0x00748410` and `0x00748412` occupy two mutable bytes with value `0x005c`.
+The source supplies no larger state block or assumed native handle capacity.
+
+The window procedure subtracts seven from the message and compares the result with 63 at `0x004e828c`.
+Its byte map occupies exactly 64 bytes at `0x004e83c8`.
+Each map entry selects one of six actual method offsets in the 24-byte table at `0x004e83b0`.
+The source retains every original map byte and private offset into the complete window procedure.
+These tables add 88 original bytes, without replacement targets.
+
+Seventeen native Bink imports retain their actual IAT addresses and decorated `STDCALL` export names.
+The export suffix records the number of stack argument bytes.
+The source uses opaque movie and buffer handles, without an invented complete object layout.
+The sound setup retains the actual `BinkOpenDirectSound` provider address from the original import slot.
+It supplies no replacement callback or fake rectangle array.
+
+Two uncounted RTS bridges retain their original six-byte indirect jumps.
+The bridge at `0x005cfe94` targets `0x006e9548` and `?fileCdromPresent@@YA_NXZ` in `rts.dll`.
+The bridge at `0x005cfe8e` targets `0x006e954c` and `?fileGetCdromHomeDir@@YAPBDXZ` in `rts.dll`.
+The existing native handle and home-directory bridges remain canonical.
+The pacing method reuses the actual multiply and unsigned divide bodies at `0x006c69f0` and `0x006c6980`.
+It supplies no host timing or arithmetic substitute.
+
+The caller retains its unchecked path copies into the original 260-byte local buffer.
+The buffer-open failure closes the movie but leaves its global pointer unchanged.
+The stop flag retains its original lifetime and has no added reset.
+The frequency flag retains its original write before the native frequency query.
+The source does not add error recovery or normalize the original timing behavior.
+
+The local proof command is `& .local/graphics/CompareStartupVideo.ps1`.
+It passed on current primary MSVC Win32 Debug objects.
+
+The five bodies contain 1353 exact bytes, 434 instructions, and 97 code relocation targets.
+The two native bridges add 12 exact bytes and two checked targets, without additional body counts.
+The proof checks all 90 original absolute address operands and 32 actual import names and providers.
+It also checks all 17 actual Bink exports through static inspection of the original DLL.
+The window and DIB proofs from both previous batches also passed.
+
+The data proof checks all 136 new original bytes, including both message tables and all scalar owners.
+The source preserves the frequency owner's original four-byte field offset.
+The selected instructions and decompiler output remain in `.local/graphics/startup-video`.
+No new native UI, movie, audio, paint, sleep, or GPU fixture runs.
+No original executable or DLL runs.
 
 ## Local evidence
 
