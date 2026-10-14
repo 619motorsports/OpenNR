@@ -18,6 +18,8 @@ std::int32_t __cdecl create_tapi_server_005c8900(SocketObject**, const std::uint
 void __cdecl destroy_tapi_connection_005c8ac0(SocketObject*);
 void check_tapi_pool();
 
+extern const volatile float tapi_parameter_006f796c;
+extern const volatile float tapi_parameter_006f7970;
 float __cdecl tapi_parameter_005c9aa0();
 float __cdecl tapi_parameter_005c9ab0();
 bool __cdecl tapi_progress_005c9ac0(SocketObject*);

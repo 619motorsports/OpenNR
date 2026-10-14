@@ -39,6 +39,22 @@ void check_tapi_pool() {
     assert(socket == &tapi_object_storage_00f57568[0]);
     auto* data = tapi_data(socket);
     std::uint8_t expected_record[0xB02];
+    assert(tapi_parameter_005c9aa0() == 60.0f);
+    assert(tapi_parameter_005c9ab0() == 10.0f);
+    const std::uint32_t states[] = {0, 1, 2, 0xFFFFFFFF};
+    const std::uint32_t phases[] = {0, 1, 0xFFFFFFFF};
+    const std::uint8_t directions[] = {0, 1, 0xFF};
+    for (const auto direction : directions)
+        for (const auto state : states)
+            for (const auto phase : phases) {
+                data[0xA6] = direction;
+                write_tapi_field(data, 0, state);
+                write_tapi_field(data, 4, phase);
+                std::memcpy(expected_record, data, sizeof(expected_record));
+                assert(tapi_progress_005c9ac0(socket) == (direction == 0 || state != 1 || phase != 0));
+                assert(std::memcmp(data, expected_record, sizeof(expected_record)) == 0);
+                assert(std::memcmp(tapi_object_storage_00f57568, expected_objects, sizeof(expected_objects)) == 0);
+            }
     data[0xAC] = 0;
     data[0xAB] = 0;
     std::memcpy(expected_record, data, sizeof(expected_record));

@@ -2684,3 +2684,61 @@ It also checks eight unique current archive definitions, canonical constructor a
 The existing pool proof retains the actual storage, table, and native event-provider evidence.
 Standalone MSVC Win32 compilation and the primary Debug and Release object proofs pass.
 The shared Debug checks, original-DLL import gates, linked SafeSEH gate, and Release archive pass.
+
+## Readable modem metadata and native connection entry
+
+This batch supplies four complete original networking functions as readable C++.
+The networking total is 265, including the existing mixed legacy source.
+All twenty original modem dispatch methods now have genuine function definitions.
+Their native dependencies do not yet form a complete runnable graph.
+
+| Original function | Original code bytes | Role |
+| --- | --- | --- |
+| `0x005C9AA0` | 7 | Return the original sixty-valued float parameter. |
+| `0x005C9AB0` | 7 | Return the original ten-valued float parameter. |
+| `0x005C9AC0` | 35 | Read the original direction, state, and phase predicate. |
+| `0x005C8B20` | 310 | Enter native modem setup and retain the original success and failure branches. |
+
+The two float owners occupy original addresses `0x006F796C` and `0x006F7970`.
+Their four-byte representations are `0x42700000` and `0x41200000`.
+The compiler retains their readonly storage and x87 return loads.
+These owners contain eight original data bytes, not additional recovered functions.
+
+The progress predicate returns false only for nonzero direction, state one, and phase zero.
+It reads the direction byte at `0xA6` before the state DWORD and phase DWORD.
+Short-circuit conditions retain that read order.
+The existing actual-pool fixture covers thirty-six combinations and restores the complete pool afterward.
+The fixture checks both float values and compares complete records and objects after each predicate call.
+It installs no provider, callback, dispatch substitute, or native handle.
+
+The connection entry first sets state one through the actual recovered setter.
+It reads a device index at `0x5D` and computes the original wrapped `0xC0` stride.
+The genuine device-storage base remains an unsized external declaration at `0x00F54300`.
+Its full extent remains unresolved, so this batch supplies no inferred or clipped storage array.
+The original device fields at offsets zero and `0xBC` supply the line identifier and API version.
+
+The native `lineOpen` call retains all nine original arguments and its zero-only success condition.
+Success sets the line flag before the native status-message request.
+A failed status-message request closes the captured line and clears the captured record's line handle and flag.
+Other setup failures retain the original dependencies and do not add cleanup that the original branch omits.
+
+The entry then retains the line-availability check, communication-handle lookup, and native communication configuration.
+Client success requires the genuine dial method to return one.
+A failed dial calls the genuine configuration-restore method before the common failure path.
+Server success skips dialing and reports only when the actual log flag is nonzero.
+Client success retains the original unconditional success report.
+
+Failure retains the conditional report, error store, state-four transition, and terminal-byte store in that order.
+The source reloads the actual record pointer at the original call boundaries.
+The five communication helpers remain genuine unresolved declarations, without host replacements.
+The dynamic `lineOpen` and `lineSetStatusMessages` wrappers also remain genuine unresolved dependencies.
+Their original caches, function-name bytes, and stack cleanup establish their native identities and argument counts.
+
+The local exports are `.local/network/tapi-frontier`.
+The evidence command is `.local/network/tapi-frontier/check.ps1` with `-ObjectRoot` for the selected build configuration.
+It covers all 359 raw instruction bytes, thirteen direct calls, complete return boundaries, and original address operands.
+It also checks four actual table slots, current unique archive owners, canonical references, and both readonly float representations.
+The native connection entry receives no fixture call.
+The current primary Debug and Release object proofs pass.
+The shared Debug checks, original-DLL import gates, six linked SafeSEH entries, and Release archive pass.
+Original binaries, TAPI calls, modem setup, sockets, windows, and workers remain unexecuted.
