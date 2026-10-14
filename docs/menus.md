@@ -1046,3 +1046,54 @@ All three new implementation and check files pass MSVC Win32 compilation checks.
 The shared Win32 build and both focused assertion checks pass.
 Import inspection finds only Windows and development DLLs in those check executables.
 No original executable or game DLL ran.
+
+## Mono 22050 Hz sixteen-bit PCM construction and cleanup
+
+This batch adds six original bodies. The menu count is now 165.
+The factory selects this branch for one channel, 22050 samples per second, and sixteen-bit PCM input.
+
+| Address | Bytes | Behavior |
+| --- | --- | --- |
+| `0x004F1600` | 73 | Calls the existing common PCM constructor and installs the original sixteen-bit format table. |
+| `0x004F1710` | 23 | Removes a voice from the existing shared pool. |
+| `0x004F1730` | 18 | Returns a voice through the existing pool's end pointer. |
+| `0x004F1650` | 11 | Installs the original format table and jumps to common PCM cleanup. |
+| `0x004F1960` | 32 | Calls cleanup and conditionally returns the 46-byte object to the shared pool. |
+| `0x004F16E0` | 35 | Returns half the signed sample-byte count, zero for null input, or minus one for looping input. |
+
+The existing constructor and allocator exports remain in `.local/main/exports/NR2003.exe/functions`.
+Direct LLVM instruction inspection covers all six complete bodies.
+The static comparison script is `.local/menus/mono-22050-16-static.ps1`.
+The recorded bounds, results, and original table entries are `.local/menus/mono-22050-16-evidence.json`.
+Comparison matches all 192 instruction bytes and all ten relocated targets.
+The source does not add a substitute PCM voice, allocator, pool, or native decoder.
+
+The constructor preserves its `ECX` receiver, twelve-byte stack cleanup, and four-byte input buffer by value.
+It uses the existing retained-buffer copy, common PCM constructor, and original conditional memory-release method.
+The disposal body preserves its tail jump to `0x004EDBD0`.
+The scalar destructor preserves the original flag-bit test and four-byte stack cleanup.
+Its pool-return call receives the original 46-byte size argument.
+
+The actual format table at `0x006F3AA0` contains thirteen entries.
+Its shared cursor-reset and primitive entries retain their existing real methods.
+Clone `0x004F1660`, read `0x004F1750`, skip `0x004F1850`, seek `0x004F18E0`, and position `0x004F1920` remain genuine declarations.
+These declarations have no replacement playback implementation or native Vorbis substitute.
+
+The allocator and return body reuse the actual pool pointer at `0x00A57430`.
+They retain the original ignored size argument, unchecked pool assumption, exhaustion result, and end-pointer writes.
+The existing real-pool fixture now uses all three recovered format allocators during the 1536-entry scan.
+It covers exhaustion and rotation through the new return body alongside the two existing return bodies.
+It preserves and restores the actual pool pointer and complete backing storage.
+It supplies no replacement pool, constructor, table, callback, or allocation helper.
+
+The length method retains `CDQ`, subtraction, and arithmetic shift to divide the signed byte count by two toward zero.
+Odd positive and negative byte counts retain their original results without clamping.
+The looping byte takes priority over the input pointer, so looping null input still returns minus one.
+The isolated fixture covers both integer extremes, positive and negative odd counts, zero, null input, and nonzero loop flags.
+It checks unchanged voice bytes and the original reference count.
+
+All six new implementation and check files and the updated pool fixture pass MSVC Win32 compilation checks.
+The shared Win32 build and both focused checks pass with the updated actual-pool and half-length fixtures.
+Import inspection finds only Windows and development DLLs in those check executables.
+The constructor and cleanup paths did not run because their dependency graph still includes original runtime methods.
+No original executable or game DLL ran.
