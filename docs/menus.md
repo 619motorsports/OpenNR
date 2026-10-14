@@ -1661,7 +1661,8 @@ The plateau paths copy the center output bits without a floating-point conversio
 The read-only owners at `0x006F3828` and `0x006F3830` contain the eight-byte base and four-byte sample scale.
 The evaluator reuses the canonical half-width constant at `0x006EA44C` and zero constant at `0x006EA4B0`.
 The Bezier owners at `0x006F3814`, `0x006F3818`, and `0x006F3820` contain the slope scale, sample scale, and sample step.
-The script `.local/menus/sound-curve-precision-static.ps1` checks all five compiled owners against 28 original read-only bytes.
+The exponential owners at `0x006EA4A8`, `0x006EFDF0`, and `0x006F3834` contain minus one, the span limit, and the sample step.
+The script `.local/menus/sound-curve-precision-static.ps1` checks all eight compiled owners against 44 original read-only bytes.
 
 The Bezier evaluator at `0x004E9250` retains both original parameter clamps and the x87 status masks.
 Its polynomial terms remain in x87 registers until the original float stores.
@@ -1669,6 +1670,16 @@ The three Bezier callbacks retain x87 extrapolation and interpolation arithmetic
 The cached callback retains its fraction across the integral conversion without a double spill.
 Initializer `0x004E93C0` retains the sample loop, raw extra-sample copy, cached flag order, and four x87 slope stores.
 The precision script also checks that these five compiled bodies contain no SSE arithmetic or comparisons.
+
+The extent search at `0x004E9770` retains all 376 original instruction bytes as its static evidence.
+It retains the original threshold masks, convergence comparison, float step stores, and callback-table load order.
+Its refinement loop remains unbounded, including the original unordered-input behavior.
+Initializer `0x004E98F0` retains all 614 original instruction bytes as its static evidence.
+Its initial first output remains in an x87 register across the sign changes and temporary last-output store.
+Its reciprocal branches retain the extent or span in an x87 register until the original float store.
+The fallback reciprocal stores retain the original immediate bits `0x497423F0` without an invented constant owner.
+The initializer retains both sample loops, multiplication by minus one, raw field copies, saved-field restoration, and cached flag order.
+The precision script checks all eight repaired curve bodies for SSE arithmetic and comparisons.
 
 Ghidra and LLVM exports remain in `.local/menus/decoder-closure`.
 The helper export at `0x004E9770` has an inaccurate decompiler result, so the full LLVM instruction span supplies its evidence.
@@ -1682,6 +1693,8 @@ It also compares uncached and cached Bezier results across SSE rounding modes th
 The Bezier checks retain three x87 control words and restore the full x87 and SSE state.
 The separate initializer check retains the canonical table, all cache samples, slope checks, and extra-sample checks.
 That check compiles in the archive but remains unexecuted because the complete table has unresolved native dependencies.
+The exponential initializer check also remains compile-only and retains the full canonical table.
+It covers both sign paths, all cache bytes, range pointers, saved fields, extra samples, and x87 control words across SSE rounding modes.
 The power check also calls the repaired exponential evaluator, including uncached, cached, boundary, and first-sample paths.
 It keeps different x87 and SSE rounding modes and checks the original raw signaling-NaN plateau copy.
 It covers interpolation, boundaries, extrapolation, remap flags, equal endpoints, NaN clamping, and constant bit encodings.

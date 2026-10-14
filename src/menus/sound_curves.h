@@ -8,11 +8,15 @@ namespace nr2003::menus {
 
 void check_sound_curve_callbacks();
 void check_bezier_initialization_precision();
+void check_exponential_initialization_precision();
 extern const double exponential_curve_base_006f3828;
 extern const float exponential_curve_sample_scale_006f3830;
 extern const float bezier_curve_slope_scale_006f3814;
 extern const double bezier_curve_sample_scale_006f3818;
 extern const float bezier_curve_sample_step_006f3820;
+extern const float exponential_curve_negative_one_006ea4a8;
+extern const double exponential_curve_span_limit_006efdf0;
+extern const float exponential_curve_sample_step_006f3834;
 
 struct SoundCurvePoint { float input; float output; };
 struct SoundCurveRange { float minimum; float maximum; float reciprocal; };

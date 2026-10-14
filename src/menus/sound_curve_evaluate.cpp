@@ -3,8 +3,9 @@
 #include "../core/task_clock_math.h"
 #include "../physics/track_initialization.h"
 #include "../physics/track_fields.h"
+#include "../physics/track_links.h"
+#include "../physics/track_surface_population.h"
 
-#include <cmath>
 #include <cstring>
 
 namespace nr2003::menus {
@@ -14,6 +15,9 @@ const float exponential_curve_sample_scale_006f3830 = 127.0f;
 const float bezier_curve_slope_scale_006f3814 = 256.0f;
 const double bezier_curve_sample_scale_006f3818 = 255.0;
 const float bezier_curve_sample_step_006f3820 = 1.0f / 255.0f;
+const float exponential_curve_negative_one_006ea4a8 = -1.0f;
+const double exponential_curve_span_limit_006efdf0 = 0.00001;
+const float exponential_curve_sample_step_006f3834 = 1.0f / 127.0f;
 
 namespace {
 
@@ -386,101 +390,307 @@ bool __fastcall evaluate_exponential_curve_004e9570(
 }
 
 float __fastcall exponential_curve_extent_004e9770(ExponentialSoundCurve* curve, void*) {
-    const float tolerance_scale = 0.001f;
-    float step = static_cast<float>(static_cast<double>(curve->last_exponent) * tolerance_scale * 10.0);
+    using nr::physics::surface_milli_006ea67c;
+    using nr::physics::track_constant_006ea478;
+    using nr::physics::track_link_constant_006ed098;
+    using nr::physics::track_half_006ea44c;
+    float step;
     float position = 0;
     SoundCurvePoint point;
-    evaluate_curve(curve, curve->table, &point, 0);
+    const void* const* table;
+    __asm {
+        mov esi, curve
+        fld dword ptr [esi + 14h]
+        fmul dword ptr [surface_milli_006ea67c]
+        mov eax, dword ptr [esi]
+        mov table, eax
+        fmul dword ptr [track_constant_006ea478]
+        fstp step
+    }
+    evaluate_curve(curve, table, &point, 0);
+    std::uint32_t status;
+    __asm {
+        mov esi, curve
+        fld point.output
+        fld dword ptr [esi + 10h]
+        fadd qword ptr [track_link_constant_006ed098]
+        fcompp
+        fnstsw ax
+        and eax, 4100h
+        mov status, eax
+    }
     float previous_output = point.output;
-    if (point.output < static_cast<double>(curve->last_output) + 0.001) return position;
+    if (!status) return position;
 
     for (;;) {
-        float candidate = static_cast<float>(static_cast<double>(position) + step);
-        evaluate_curve(curve, curve->table, &point, candidate);
-        const double threshold = static_cast<double>(curve->last_output) + 0.001;
-        if (!(point.output <= threshold)) {
+        float candidate;
+        __asm {
+            mov esi, curve
+            fld position
+            fadd step
+            mov eax, dword ptr [esi]
+            mov table, eax
+            fstp candidate
+        }
+        evaluate_curve(curve, table, &point, candidate);
+        __asm {
+            mov esi, curve
+            fld point.output
+            fld dword ptr [esi + 10h]
+            fadd qword ptr [track_link_constant_006ed098]
+            fcompp
+            fnstsw ax
+            and eax, 100h
+            mov status, eax
+        }
+        if (status) {
             position = candidate;
             continue;
         }
-        if (std::fabs(static_cast<double>(previous_output) - point.output) < 0.001) return position;
-
-        step = static_cast<float>(static_cast<double>(step) * 0.5);
-        candidate = static_cast<float>(static_cast<double>(position) + step);
-        evaluate_curve(curve, curve->table, &point, candidate);
-        while (point.output <= static_cast<double>(curve->last_output) + 0.001) {
-            step = static_cast<float>(static_cast<double>(step) * 0.5);
-            candidate = static_cast<float>(static_cast<double>(position) + step);
-            evaluate_curve(curve, curve->table, &point, candidate);
+        std::uint8_t converged;
+        __asm {
+            fld previous_output
+            fsub point.output
+            fabs
+            fcomp qword ptr [track_link_constant_006ed098]
+            fnstsw ax
+            test ah, 5
+            setnp converged
         }
+        if (converged) return position;
+
+        do {
+            __asm {
+                mov esi, curve
+                fld step
+                fmul dword ptr [track_half_006ea44c]
+                mov eax, dword ptr [esi]
+                mov table, eax
+                fstp step
+                fld position
+                fadd step
+                fstp candidate
+            }
+            evaluate_curve(curve, table, &point, candidate);
+            __asm {
+                mov esi, curve
+                fld point.output
+                fld dword ptr [esi + 10h]
+                fadd qword ptr [track_link_constant_006ed098]
+                fcompp
+                fnstsw ax
+                and eax, 100h
+                mov status, eax
+            }
+        } while (!status);
         position = candidate;
         previous_output = point.output;
-        step = static_cast<float>(static_cast<double>(step) * 0.5);
+        __asm {
+            fld step
+            fmul dword ptr [track_half_006ea44c]
+            fstp step
+        }
     }
 }
 
 void __fastcall initialize_exponential_curve_004e98f0(ExponentialSoundCurve* curve, void*) {
-    const float first_output = curve->first_output;
-    const float last_output = curve->last_output;
-    const float center = curve->center;
-    const float first_exponent = curve->first_exponent;
-    const float last_exponent = curve->last_exponent;
-    const float center_output = curve->center_output;
-    const float plateau_width = curve->plateau_width;
-    curve->cached = 0;
-    curve->center = 0;
-    curve->plateau_width = 0;
-    if (center_output < 0) {
-        curve->center_output = -curve->center_output;
-        curve->first_output = -curve->first_output;
-        curve->last_output = -curve->last_output;
+    using nr::physics::track_zero_006ea454;
+    using nr::physics::track_one_006e97d8;
+    float first_output, last_output, center, first_exponent, last_exponent, center_output, plateau_width;
+    std::uint8_t negative, small_span;
+    // The first output remains in ST0 until the temporary last-output store.
+    __asm {
+        mov esi, curve
+        fld dword ptr [esi + 0Ch]
+        mov eax, dword ptr [esi + 4]
+        mov center, eax
+        mov ecx, dword ptr [esi + 8]
+        mov first_exponent, ecx
+        fst first_output
+        fld dword ptr [esi + 18h]
+        fcomp dword ptr [track_zero_006ea454]
+        mov edx, dword ptr [esi + 14h]
+        mov last_exponent, edx
+        mov eax, dword ptr [esi + 10h]
+        mov last_output, eax
+        mov ecx, dword ptr [esi + 18h]
+        mov center_output, ecx
+        fnstsw ax
+        mov edx, dword ptr [esi + 1Ch]
+        mov plateau_width, edx
+        test ah, 5
+        setnp negative
+        mov byte ptr [esi + 20h], 0
+        mov dword ptr [esi + 4], 0
+        mov dword ptr [esi + 1Ch], 0
     }
-    curve->last_output = first_output;
-    curve->last_exponent = curve->first_exponent;
-    const double first_extent = exponential_curve_extent_004e9770(curve, nullptr);
-    curve->first_range.minimum = static_cast<float>(-first_extent);
-    curve->first_range.maximum = 0;
-    curve->first_range.reciprocal = !(first_extent < 0.00001)
-        ? static_cast<float>(1.0 / first_extent) : 999999.0f;
+    if (negative) {
+        __asm {
+            mov esi, curve
+            fld dword ptr [esi + 18h]
+            fmul dword ptr [exponential_curve_negative_one_006ea4a8]
+            fstp dword ptr [esi + 18h]
+            fld dword ptr [esi + 0Ch]
+            fmul dword ptr [exponential_curve_negative_one_006ea4a8]
+            fstp dword ptr [esi + 0Ch]
+            fld dword ptr [esi + 10h]
+            fmul dword ptr [exponential_curve_negative_one_006ea4a8]
+            fstp dword ptr [esi + 10h]
+        }
+    }
+    __asm {
+        mov esi, curve
+        mov eax, dword ptr [esi + 8]
+        fstp dword ptr [esi + 10h]
+        mov dword ptr [esi + 14h], eax
+        mov ecx, esi
+        call exponential_curve_extent_004e9770
+        mov esi, curve
+        mov dword ptr [esi + 42Dh], 0
+        fchs
+        fst dword ptr [esi + 429h]
+        fchs
+        fcom qword ptr [exponential_curve_span_limit_006efdf0]
+        fnstsw ax
+        test ah, 5
+        setnp small_span
+    }
+    if (small_span) {
+        __asm {
+            mov esi, curve
+            mov dword ptr [esi + 431h], 497423F0h
+        }
+    }
+    else {
+        __asm {
+            fld dword ptr [track_one_006e97d8]
+            fdiv st(0), st(1)
+            mov esi, curve
+            fstp dword ptr [esi + 431h]
+        }
+    }
+    __asm { fstp st(0) }
     for (std::int32_t index = 0; index != 128; ++index) {
-        const float input = static_cast<float>(static_cast<double>(index) * (1.0f / 127.0f) *
-            -curve->first_range.minimum + curve->first_range.minimum);
-        evaluate_curve(curve, curve->table, &curve->first_samples[index], input);
+        float input;
+        const void* const* table;
+        __asm {
+            fild index
+            mov esi, curve
+            mov edx, dword ptr [esi]
+            mov table, edx
+            fmul dword ptr [exponential_curve_sample_step_006f3834]
+            fld dword ptr [esi + 429h]
+            fchs
+            fmulp st(1), st(0)
+            fadd dword ptr [esi + 429h]
+            fstp input
+        }
+        evaluate_curve(curve, table, &curve->first_samples[index], input);
     }
 
-    curve->last_output = last_output;
-    curve->last_exponent = last_exponent;
-    curve->last_range.minimum = 0;
-    const double last_extent = exponential_curve_extent_004e9770(curve, nullptr);
-    curve->last_range.maximum = static_cast<float>(last_extent);
-    const double last_span = last_extent - curve->last_range.minimum;
-    curve->last_range.reciprocal = !(last_span < 0.00001)
-        ? static_cast<float>(1.0 / last_span) : 999999.0f;
+    __asm {
+        mov esi, curve
+        mov ecx, dword ptr last_output
+        mov eax, dword ptr last_exponent
+        mov dword ptr [esi + 10h], ecx
+        mov dword ptr [esi + 14h], eax
+        mov dword ptr [esi + 83Dh], 0
+        mov ecx, esi
+        call exponential_curve_extent_004e9770
+        mov esi, curve
+        fst dword ptr [esi + 841h]
+        fsub dword ptr [esi + 83Dh]
+        fcom qword ptr [exponential_curve_span_limit_006efdf0]
+        fnstsw ax
+        test ah, 5
+        setnp small_span
+    }
+    if (small_span) {
+        __asm {
+            mov esi, curve
+            mov dword ptr [esi + 845h], 497423F0h
+        }
+    }
+    else {
+        __asm {
+            fld dword ptr [track_one_006e97d8]
+            fdiv st(0), st(1)
+            mov esi, curve
+            fstp dword ptr [esi + 845h]
+        }
+    }
+    __asm { fstp st(0) }
     for (std::int32_t index = 0; index != 128; ++index) {
-        const float input = static_cast<float>(static_cast<double>(index) * (1.0f / 127.0f) *
-            curve->last_range.maximum);
-        evaluate_curve(curve, curve->table, &curve->last_samples[index], input);
+        float input;
+        const void* const* table;
+        __asm {
+            fild index
+            mov esi, curve
+            mov edx, dword ptr [esi]
+            mov table, edx
+            fmul dword ptr [exponential_curve_sample_step_006f3834]
+            fmul dword ptr [esi + 841h]
+            fstp input
+        }
+        evaluate_curve(curve, table, &curve->last_samples[index], input);
     }
 
-    curve->first_samples[128] = curve->first_samples[127];
-    curve->sample_tables[0] = curve->first_samples;
-    curve->sample_tables[1] = curve->last_samples;
-    curve->ranges[1] = &curve->last_range;
-    curve->boundary_outputs[0] = curve->first_output;
-    curve->last_samples[128].input = static_cast<float>(128.0 * (1.0f / 127.0f) + curve->last_samples[127].input);
-    curve->center = center;
-    curve->last_samples[128].output = curve->last_output;
-    curve->boundary_outputs[1] = curve->last_output;
-    curve->first_output = first_output;
-    curve->plateau_width = plateau_width;
-    curve->first_exponent = first_exponent;
-    curve->ranges[0] = &curve->first_range;
-    curve->last_exponent = last_exponent;
-    curve->last_output = last_output;
-    curve->cached = 1;
-    if (center_output < 0) {
-        curve->center_output = -curve->center_output;
-        curve->first_output = -first_output;
-        curve->last_output = -last_output;
+    const std::int32_t extra_index = 128;
+    __asm {
+        fild extra_index
+        mov esi, curve
+        mov eax, dword ptr [esi + 419h]
+        mov ecx, dword ptr [esi + 41Dh]
+        mov dword ptr [esi + 421h], eax
+        lea eax, [esi + 21h]
+        fmul dword ptr [exponential_curve_sample_step_006f3834]
+        mov dword ptr [esi + 849h], eax
+        lea eax, [esi + 435h]
+        mov edx, dword ptr [esi + 10h]
+        mov dword ptr [esi + 84Dh], eax
+        fadd dword ptr [esi + 82Dh]
+        lea eax, [esi + 83Dh]
+        mov dword ptr [esi + 425h], ecx
+        mov dword ptr [esi + 855h], eax
+        mov eax, dword ptr [esi + 0Ch]
+        mov dword ptr [esi + 859h], eax
+        mov eax, dword ptr center
+        fstp dword ptr [esi + 835h]
+        fld center_output
+        fcomp dword ptr [track_zero_006ea454]
+        mov dword ptr [esi + 4], eax
+        mov eax, dword ptr first_output
+        mov dword ptr [esi + 839h], edx
+        mov dword ptr [esi + 85Dh], edx
+        mov dword ptr [esi + 0Ch], eax
+        fnstsw ax
+        mov edx, dword ptr plateau_width
+        mov dword ptr [esi + 1Ch], edx
+        mov ecx, dword ptr first_exponent
+        mov dword ptr [esi + 8], ecx
+        lea ebx, [esi + 429h]
+        mov dword ptr [esi + 851h], ebx
+        test ah, 5
+        setnp negative
+        mov edx, dword ptr last_exponent
+        mov dword ptr [esi + 14h], edx
+        mov ecx, dword ptr last_output
+        mov dword ptr [esi + 10h], ecx
+        mov byte ptr [esi + 20h], 1
+    }
+    if (negative) {
+        __asm {
+            mov esi, curve
+            fld dword ptr [esi + 18h]
+            fmul dword ptr [exponential_curve_negative_one_006ea4a8]
+            fstp dword ptr [esi + 18h]
+            fld first_output
+            fmul dword ptr [exponential_curve_negative_one_006ea4a8]
+            fstp dword ptr [esi + 0Ch]
+            fld last_output
+            fmul dword ptr [exponential_curve_negative_one_006ea4a8]
+            fstp dword ptr [esi + 10h]
+        }
     }
 }
 
