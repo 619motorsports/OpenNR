@@ -2726,5 +2726,28 @@ The check restores actual locale owners, float entries, and both floating-point 
 The primary instruction, symbol, data, and shift-opcode evidence passes.
 The command is `& .local/core/scanner/check-evidence.ps1`.
 All eight production files and the focused check compile under MSVC Win32 with `/W4`.
-Native file reads, non-C locale conversion, malformed scansets, and empty-format stack behavior remain unexecuted.
+Non-C locale conversion, malformed scansets, and empty-format stack behavior remain unexecuted.
 The C++ bodies do not claim original compiler instruction identity or complete runtime equivalence.
+
+## Readable handle adoption and native scanner input
+
+The existing `0x006D7C81` handle-adoption body now uses readable C++ instead of assembly.
+This change adds no recovered body.
+It retains the original mode bits, native file-type comparisons, allocation error, handle assignment, and unlock order.
+The original 167-byte span and nine targets remain covered by the retained instruction-reference objects.
+The current object contains one actual body and references all nine canonical targets.
+The command is `& .local/core/descriptor-adopt-readable.ps1`.
+The readable body does not claim original compiler instruction identity.
+
+The existing native fixture now reads its binary temporary file through the recovered descriptor reader.
+It also passes a real buffered stream to the original scanner.
+A three-byte buffer forces CRLF lookahead through the actual seek helper.
+The check covers integer and string input, consumed-character count, Ctrl-Z, EOF, guard bytes, and released descriptor locks.
+An owned anonymous pipe covers saved lookahead bytes, split CRLF input, and the original broken-pipe result.
+The handle-adoption check covers disk, pipe, mode bits, and native invalid-handle error mapping.
+The actual close body deletes the temporary file and closes the pipe.
+The fixture restores descriptor owners, error fields, and character-table state.
+
+The Debug behavior check passes after the original-DLL import gate.
+No original executable or DLL runs.
+Character-device adoption, descriptor exhaustion, concurrent access, and non-C locale conversion remain unchecked.

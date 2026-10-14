@@ -1,5 +1,6 @@
 #include "crt_descriptor_startup.h"
 #include "crt_c_initializers.h"
+#include "crt_scan.h"
 
 #include <cassert>
 #include <cstring>
@@ -64,12 +65,58 @@ void check_crt_descriptor_native_io() {
     assert(crt_seek_descriptor_locked_006d475f(descriptor, 0, FILE_BEGIN) == 0);
     crt_unlock_descriptor_006d7d87(descriptor);
     std::uint8_t received[sizeof(payload)]{};
-    DWORD received_count = 0;
-    assert(ReadFile(file, received, sizeof(received), &received_count, nullptr));
-    assert(received_count == sizeof(payload) && std::memcmp(received, payload, sizeof(payload)) == 0);
+    assert(crt_read_descriptor_006d44bc(descriptor, received, sizeof(received)) == sizeof(payload));
+    assert(std::memcmp(received, payload, sizeof(payload)) == 0);
+    assert(crt_read_descriptor_006d44bc(descriptor, received, 0) == 0);
+    assert(crt_read_descriptor_006d44bc(descriptor, received, 1) == 0);
+    assert(record.lock.RecursionCount == 0);
+
+    assert(crt_seek_descriptor_locked_006d475f(descriptor, 0, FILE_BEGIN) == 0);
+    const char text_payload[] = {'4', '2', '\r', '\n', 'c', 'a', 't', 0x1a, 'x'};
+    assert(crt_write_descriptor_006d3dac(descriptor, text_payload, sizeof(text_payload)) == sizeof(text_payload));
+    assert(SetEndOfFile(file));
+    assert(crt_seek_descriptor_locked_006d475f(descriptor, 0, FILE_BEGIN) == 0);
+    record.flags = 0x81;
+    std::uint8_t scan_buffer[3];
+    CrtStream input{};
+    input.current = input.buffer = scan_buffer;
+    input.flags = 0x101;
+    input.descriptor = descriptor;
+    const std::uint32_t scan_capacity = sizeof(scan_buffer);
+    std::memcpy(input.unknown_14 + 4, &scan_capacity, sizeof(scan_capacity));
+    const auto saved_ctype = ctype_table_0075d250;
+    ctype_table_0075d250 = default_ctype_0075d258 + 1;
+    std::int32_t value = -1, consumed = -1;
+    char word[5] = {0x55, 0x55, 0x55, 0x55, 0x55};
+    void* arguments[] = {&value, word, &consumed};
+    assert(crt_scan_stream_006cb04b(&input, "%d %3s%n", arguments) == 2);
+    assert(value == 42 && std::strcmp(word, "cat") == 0 && word[4] == 0x55 && consumed == 6);
+    assert(crt_scan_get_006cbaa7(&input) == UINT32_MAX);
+    assert((input.flags & 0x10) != 0 && input.remaining == 0 && (record.flags & 2) != 0);
+    assert(record.lock.RecursionCount == 0);
+    ctype_table_0075d250 = saved_ctype;
     assert(crt_close_descriptor_006d42d5(descriptor) == 0);
     assert(record.handle == INVALID_HANDLE_VALUE && record.flags == 0 && record.lock.RecursionCount == 0);
     assert(GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES && GetLastError() == ERROR_FILE_NOT_FOUND);
+    HANDLE pipe_input, pipe_output;
+    assert(CreatePipe(&pipe_input, &pipe_output, nullptr, 0));
+    const char pipe_payload[] = {'A', '\r', 'B', '\r', '\n', 'C'};
+    DWORD sent;
+    assert(WriteFile(pipe_output, pipe_payload, sizeof(pipe_payload), &sent, nullptr) && sent == sizeof(pipe_payload));
+    assert(CloseHandle(pipe_output));
+    const auto pipe_descriptor = adopt_crt_descriptor_handle_006d7c81(pipe_input, 0x4008);
+    assert(pipe_descriptor >= 3);
+    auto& pipe_record = crt_descriptor_blocks_00faeb80[pipe_descriptor >> 5][pipe_descriptor & 31];
+    assert(pipe_record.flags == 0xa9);
+    assert(crt_read_descriptor_006d44bc(pipe_descriptor, received, 2) == 2);
+    assert(received[0] == 'A' && received[1] == '\r' && pipe_record.unknown_05[0] == 'B');
+    assert(crt_read_descriptor_006d44bc(pipe_descriptor, received, 2) == 2);
+    assert(received[0] == 'B' && received[1] == '\n' && pipe_record.unknown_05[0] == '\n');
+    assert(crt_read_descriptor_006d44bc(pipe_descriptor, received, 2) == 1 && received[0] == 'C');
+    assert(crt_read_descriptor_006d44bc(pipe_descriptor, received, 2) == 0);
+    assert(pipe_record.lock.RecursionCount == 0 && crt_close_descriptor_006d42d5(pipe_descriptor) == 0);
+    assert(adopt_crt_descriptor_handle_006d7c81(INVALID_HANDLE_VALUE, 0) == -1);
+    assert(thread->errno_value == 9 && thread->dos_errno == ERROR_INVALID_HANDLE);
     delete_crt_descriptors_006d0d5c();
     for (auto* block : crt_descriptor_blocks_00faeb80) assert(block == nullptr);
     assert(crt_descriptor_count_00faec80 >= 32);
