@@ -71,6 +71,40 @@ void check_crt_descriptor_native_io() {
     assert(crt_read_descriptor_006d44bc(descriptor, received, 1) == 0);
     assert(record.lock.RecursionCount == 0);
 
+    char translated_input[2050];
+    std::memset(translated_input, 'x', sizeof(translated_input));
+    translated_input[1023] = translated_input[1024] = '\n';
+    record.flags = 0x81;
+    assert(crt_seek_descriptor_locked_006d475f(descriptor, 0, FILE_BEGIN) == 0);
+    assert(crt_write_descriptor_006d3dac(descriptor, translated_input, sizeof(translated_input)) == sizeof(translated_input));
+    assert(crt_seek_descriptor_locked_006d475f(descriptor, 0, FILE_BEGIN) == 0);
+    char translated_output[2052];
+    DWORD translated_count;
+    assert(ReadFile(file, translated_output, sizeof(translated_output), &translated_count, nullptr));
+    assert(translated_count == sizeof(translated_output));
+    for (unsigned i = 0; i < sizeof(translated_output); ++i) {
+        const char expected = i == 1023 || i == 1025 ? '\r' : i == 1024 || i == 1026 ? '\n' : 'x';
+        assert(translated_output[i] == expected);
+    }
+    record.flags = 0xa1;
+    assert(crt_seek_descriptor_locked_006d475f(descriptor, 0, FILE_BEGIN) == 0);
+    assert(crt_write_descriptor_006d3dac(descriptor, "z\n", 2) == 2);
+    assert(crt_seek_descriptor_locked_006d475f(descriptor, 2052, FILE_BEGIN) == 2052);
+    char tail[4] = {0x55, 0x55, 0x55, 0x55};
+    assert(ReadFile(file, tail, 3, &translated_count, nullptr) && translated_count == 3);
+    assert(tail[0] == 'z' && tail[1] == '\r' && tail[2] == '\n' && tail[3] == 0x55);
+    assert(record.lock.RecursionCount == 0);
+    HANDLE readonly_handle;
+    assert(DuplicateHandle(GetCurrentProcess(), file, GetCurrentProcess(), &readonly_handle, GENERIC_READ, FALSE, 0));
+    const auto readonly_descriptor = adopt_crt_descriptor_handle_006d7c81(readonly_handle, 0);
+    assert(readonly_descriptor >= 3);
+    assert(crt_write_descriptor_006d3dac(readonly_descriptor, "!", 1) == -1);
+    assert(thread->errno_value == 9 && thread->dos_errno == ERROR_ACCESS_DENIED);
+    assert(crt_close_descriptor_006d42d5(readonly_descriptor) == 0);
+    assert(crt_write_descriptor_006d3dac(-1, nullptr, 0) == -1);
+    assert(thread->errno_value == 9 && thread->dos_errno == 0);
+    record.flags = 1;
+
     assert(crt_seek_descriptor_locked_006d475f(descriptor, 0, FILE_BEGIN) == 0);
     const char text_payload[] = {'4', '2', '\r', '\n', 'c', 'a', 't', 0x1a, 'x'};
     assert(crt_write_descriptor_006d3dac(descriptor, text_payload, sizeof(text_payload)) == sizeof(text_payload));

@@ -2775,3 +2775,30 @@ No substitute provider or locale-initialization function enters the check.
 The Debug behavior check and Release archive pass.
 The original-DLL import gate passes before the own-source executable runs.
 Locale initialization, concurrent locale changes, unsupported code pages, and complete scanner equivalence remain unchecked.
+
+## Readable descriptor writers
+
+The existing writer bodies at `0x006D3DAC` and `0x006D3E11` now use readable C++ instead of assembly.
+Their complete original spans contain 496 bytes and 169 instructions.
+This change adds no recovered body.
+The source retains the descriptor guard, lock order, real native calls, append seek, and original error mapping.
+It ignores append-seek failure, as the original does.
+
+The text writer retains its 1,028-byte scratch buffer and 1,024-byte loop threshold.
+An LF in the last position produces a 1,025-byte chunk before the limit check.
+Volatile byte accesses retain the original input and output widths.
+The inserted-CR count includes the final translated chunk even after a short or failed native write.
+The source retains the signed received-count comparison and unsigned result wrapping.
+It adds no short-write clamp or new input validation.
+
+The existing owned-file fixture now covers the oversized chunk, CRLF conversion, and append mode through actual recovered functions.
+A raw Windows read checks every translated byte and the appended tail.
+A read-only duplicate handle covers the original access-denied error override.
+An invalid descriptor retains its failure even when the byte count is zero.
+The fixture closes its extra handle and restores the actual descriptor and error state.
+
+The current-object proof covers both real bodies, eleven canonical targets, and both original Windows import names.
+The command is `& .local/core/descriptor-write/check.ps1`.
+The Debug behavior check, original-DLL import gate, and Release archive pass.
+The retained assembly-reference objects do not prove opcode identity for the new C++ bodies.
+Partial writes, failed append seeks, device Ctrl-Z handling, and concurrent descriptor changes remain unexecuted.
