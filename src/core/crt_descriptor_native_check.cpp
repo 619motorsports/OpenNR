@@ -1,6 +1,7 @@
 #include "crt_descriptor_startup.h"
 #include "crt_c_initializers.h"
 #include "crt_scan.h"
+#include "crt_stream_write.h"
 
 #include <cassert>
 #include <cstring>
@@ -19,6 +20,7 @@ void check_crt_descriptor_native_io() {
     const auto saved_dos_errno = thread->dos_errno;
     const auto saved_application_type = crt_application_type_0075cc24;
     auto* saved_lock = crt_lock_table_0075d7b0[18];
+    auto* saved_stream_lock = crt_lock_table_0075d7b0[31];
     const DWORD standard_ids[] = {STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE};
     HANDLE saved_standard[3];
     for (unsigned i = 0; i < 3; ++i) saved_standard[i] = GetStdHandle(standard_ids[i]);
@@ -131,10 +133,59 @@ void check_crt_descriptor_native_io() {
     thread->dos_errno = 123;
     assert(crt_flush_stream_006d2f1c(&output) == -1);
     assert(thread->errno_value == 9 && thread->dos_errno == 123);
+    output.flags = 0x102;
+    output.descriptor = readonly_descriptor;
+    const std::uint32_t readonly_capacity = 4;
+    std::memcpy(output.unknown_14 + 4, &readonly_capacity, sizeof(readonly_capacity));
+    assert(crt_write_stream_locked_006c8b8f("FAIL", 2, 2, &output) == 0);
+    assert(output.flags == 0x122 && output.current == flush_buffer && output.remaining == 0);
+    assert(thread->errno_value == 9 && thread->dos_errno == ERROR_ACCESS_DENIED);
     assert(crt_close_descriptor_006d42d5(readonly_descriptor) == 0);
     assert(crt_write_descriptor_006d3dac(-1, nullptr, 0) == -1);
     assert(thread->errno_value == 9 && thread->dos_errno == 0);
     record.flags = 1;
+
+    auto& buffered_output = crt_static_streams_0075cc90[3];
+    std::uint8_t saved_output[sizeof(buffered_output)];
+    std::memcpy(saved_output, &buffered_output, sizeof(buffered_output));
+    std::uint8_t write_buffer[8];
+    buffered_output.current = buffered_output.buffer = write_buffer;
+    buffered_output.remaining = sizeof(write_buffer);
+    buffered_output.flags = 0x102;
+    buffered_output.descriptor = descriptor;
+    const std::uint32_t write_capacity = sizeof(write_buffer);
+    std::memcpy(buffered_output.unknown_14 + 4, &write_capacity, sizeof(write_capacity));
+    assert(crt_write_stream_locked_006c8b8f(nullptr, 0x80000000, 2, nullptr) == 0);
+    assert(crt_write_stream_006c8b60(nullptr, 0, 9, &buffered_output) == 0);
+    assert(buffered_output.current == write_buffer && buffered_output.remaining == 8);
+    assert(crt_seek_descriptor_locked_006d475f(descriptor, 0, FILE_BEGIN) == 0);
+    assert(crt_write_stream_006c8b60("ABCDEF", 3, 2, &buffered_output) == 2);
+    assert(std::memcmp(write_buffer, "ABCDEF", 6) == 0 && buffered_output.remaining == 2);
+    assert(crt_write_stream_006c8b60("GH", 1, 2, &buffered_output) == 2);
+    const std::uint8_t next_bytes[] = {0x80, 'Q', 'R', 'S'};
+    assert(crt_write_stream_006c8b60(next_bytes, 2, 2, &buffered_output) == 2);
+    assert(buffered_output.remaining == 4 && buffered_output.current == write_buffer + 4);
+    assert(std::memcmp(write_buffer, next_bytes, sizeof(next_bytes)) == 0);
+    assert(crt_flush_stream_006d2f1c(&buffered_output) == 0);
+    assert(crt_seek_descriptor_locked_006d475f(descriptor, 0, FILE_BEGIN) == 0);
+    std::uint8_t stream_bytes[12];
+    assert(ReadFile(file, stream_bytes, sizeof(stream_bytes), &translated_count, nullptr));
+    assert(translated_count == sizeof(stream_bytes) && std::memcmp(stream_bytes, "ABCDEFGH", 8) == 0);
+    assert(std::memcmp(stream_bytes + 8, next_bytes, sizeof(next_bytes)) == 0);
+    buffered_output.remaining = 8;
+    assert(crt_write_stream_006c8b60("IJ", 2, 0x80000001, &buffered_output) == 0x80000001);
+    assert(buffered_output.remaining == 6 && write_buffer[0] == 'I' && write_buffer[1] == 'J');
+    buffered_output.current = write_buffer;
+    buffered_output.remaining = 0;
+    const std::uint32_t zero_capacity = 0;
+    std::memcpy(buffered_output.unknown_14 + 4, &zero_capacity, sizeof(zero_capacity));
+    assert(crt_write_stream_006c8b60("UVWXYZ", 3, 2, &buffered_output) == 2);
+    assert(buffered_output.current == write_buffer && buffered_output.remaining == 0 && buffered_output.flags == 0x102);
+    assert(crt_seek_descriptor_locked_006d475f(descriptor, 12, FILE_BEGIN) == 12);
+    assert(ReadFile(file, stream_bytes, 6, &translated_count, nullptr) && translated_count == 6);
+    assert(std::memcmp(stream_bytes, "UVWXYZ", 6) == 0);
+    assert(crt_lock_table_0075d7b0[31]->RecursionCount == 0);
+    std::memcpy(&buffered_output, saved_output, sizeof(buffered_output));
 
     assert(crt_seek_descriptor_locked_006d475f(descriptor, 0, FILE_BEGIN) == 0);
     const char text_payload[] = {'4', '2', '\r', '\n', 'c', 'a', 't', 0x1a, 'x'};
@@ -190,6 +241,12 @@ void check_crt_descriptor_native_io() {
         DeleteCriticalSection(crt_lock_table_0075d7b0[18]);
         crt_free_006c6751(crt_lock_table_0075d7b0[18]);
         crt_lock_table_0075d7b0[18] = saved_lock;
+    }
+    if (crt_lock_table_0075d7b0[31] != saved_stream_lock) {
+        assert(crt_lock_table_0075d7b0[31]->RecursionCount == 0);
+        DeleteCriticalSection(crt_lock_table_0075d7b0[31]);
+        crt_free_006c6751(crt_lock_table_0075d7b0[31]);
+        crt_lock_table_0075d7b0[31] = saved_stream_lock;
     }
     for (unsigned i = 0; i < 3; ++i) {
         if (GetStdHandle(standard_ids[i]) != saved_standard[i]) assert(SetStdHandle(standard_ids[i], saved_standard[i]));

@@ -2837,3 +2837,38 @@ The command is `& .local/core/stream-flush/check.ps1`.
 The original-byte, current-object owner, and canonical-call checks pass for Debug and Release.
 The Debug behavior checks, original-DLL import gates, linked SafeSEH gate, and Release archive pass.
 Concurrent buffer mutation, partial writes, and native commit failure on an otherwise valid descriptor remain unexecuted.
+
+## Original buffered stream writer
+
+The original `fwrite` pair now uses readable C++ in `src/core/crt_stream_write.cpp`.
+The public body at `0x006C8B60` contains 47 bytes.
+The locked body at `0x006C8B8F` contains 266 bytes.
+Their complete original spans contain 313 bytes and 124 instructions.
+These two bodies increase the core total to 463.
+
+The public wrapper locks the actual stream before the size-times-count calculation.
+The locked body retains the unsigned low-word product and zero-product return.
+A wrapped nonzero product still returns the original requested item count after success.
+The initial buffer-mode test reads the original flag word.
+The loop retains its flag, capacity, count, and pointer read widths and positions.
+
+Buffered copies call the actual alternate memory-move body.
+The source reloads the remaining count and current pointer after that call.
+Direct writes retain the original whole-buffer multiple and zero-capacity path.
+Character writes retain signed byte input and the later signed capacity clamp.
+Failure retains consumed-byte accounting, whole-item division, and the original error flag.
+The source adds no size validation, count clamp, host stream, or host writer.
+
+The existing owned-file fixture binds an eight-byte user buffer to a saved actual static stream.
+It uses the actual stream lock and descriptor functions with the existing real heap and TLS producers.
+The fixture covers buffered copies, buffer exhaustion, high bytes, zero capacity, wrapped counts, and access-denied errors.
+A raw Windows read checks the buffered and direct output bytes.
+The fixture restores the original stream record and lock pointer.
+It deletes and frees only the extra lock that its actual lock producer allocates.
+
+The evidence command is `& .local/core/stream-write/check.ps1`.
+The proof covers both complete raw original spans, both C-declaration owners, seven original calls, and seven canonical compiled targets.
+Both current archives contain one owner for each body.
+Debug behavior checks and current Debug and Release object checks pass.
+The original-DLL import gates, linked SafeSEH gate, and Release archive pass.
+Partial native writes, concurrent stream mutation, automatic buffer allocation, and complete file-open integration remain unchecked.
