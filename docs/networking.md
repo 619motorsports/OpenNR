@@ -2917,3 +2917,71 @@ It also checks genuine dependencies, original and current native cleanup, SDK im
 The primary Debug and Release archive builds and current-object evidence commands pass.
 The shared Debug checks pass after the original-DLL import gate, including the parameter fixture and both new cached-failure branches.
 Native TAPI calls, hardware setup, windows, sockets, workers, and original binaries remain unexecuted.
+
+## Readable TAPI static timing, record, and profile startup
+
+This batch adds nine actual bodies and 258 original instruction bytes.
+The networking total is 297, including the existing mixed legacy source.
+Five pure tail-jump entries add 25 bytes of glue but receive no recovered-body count.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `0x005C8590` | 19 | Divide the actual phase numerator by its denominator and store the float result. |
+| `0x005C85C0` | 19 | Store the reciprocal of the phase scale. |
+| `0x005C85F0` | 19 | Divide the actual frame numerator by its denominator and store the float result. |
+| `0x005C8620` | 19 | Store the reciprocal of the frame scale. |
+| `0x005C8650` | 83 | Initialize the two actual buffers and selected fields in all four modem records. |
+| `0x005C86C0` | 67 | Construct the actual assumed-rate profile and set its destination, defaults, and table. |
+| `0x005C86B0` | 10 | Initialize the profile and return its exit-registration result. |
+| `0x005C8710` | 12 | Register the actual profile destructor and return the original registration result. |
+| `0x005C8720` | 10 | Destroy the actual native profile through its existing RTS boundary. |
+
+The five uncounted tail-jump entries start at `0x005C8580`, `0x005C85B0`, `0x005C85E0`, `0x005C8610`, and `0x005C8640`.
+Each entry calls its genuine initializer through readable C++ glue.
+The four small arithmetic kernels retain their actual x87 load, divide, and float-store operations.
+They do not use host division, replacement constants, or SSE arithmetic.
+
+The phase numerator at `0x006E97D4` has bits `0x48FFFFE0`, and its denominator at `0x006F7964` has bits `0x43960000`.
+The frame numerator at `0x006E97DC` has bits `0x43FF8000`, and its denominator at `0x006F7968` has bits `0x40490FDB`.
+Both reciprocals reuse the existing canonical one at `0x006E97D8`.
+The four mutable results start at `0x00F57514`, `0x00F542F8`, `0x00F57510`, and `0x00F54900`.
+The last result is a separate float, not evidence for the unresolved device-storage extent.
+
+The record initializer reuses the proven four-record modem pool at `0x00F54908`.
+It first clears the word at `0x4C5`, then fills the `0x400` bytes at `0xC5` with minus-one words.
+It clears the word at `0x8DD` and the byte at `0x8E9` before it fills the second buffer at `0x4DD`.
+It then clears the word at `0x8EE` before the word at `0x8EA`.
+Ordered volatile accesses retain those original widths and the partial untouched record contents.
+The source adds no substitute record pool or native field initialization.
+
+The actual assumed-rate profile starts at `0x00F57538` and owns 46 original zero bytes.
+The existing packed `SeriesIntegerProfile` supplies its complete base and three derived fields.
+The initializer retains the original constructor arguments and writes the actual rate destination at offset `0x22`.
+It writes the captured default and current values at offsets `0x26` and `0x2A` before it replaces the table pointer.
+It reuses the existing complete thirteen-slot integer table at `0x006EC710`.
+
+The constructor at `0x005CFD02` remains a genuine typed unresolved import boundary.
+The original import names the six-argument native `ProfileValue` constructor in `rts.dll`.
+The source does not redirect that boundary to a different constructor or count a new constructor body.
+The destructor reuses `SeriesProfileValue::destroy_005CFCD2`, and exit registration reuses the actual CRT function at `0x006C4F40`.
+
+The complete description at `0x0075397C` occupies 34 bytes, including its terminating zero.
+The key at `0x007539A0` occupies 25 bytes, and the section at `0x007539BC` occupies 15 bytes.
+The twelve new full data owners total 152 bytes.
+Four constants are readonly, four result floats and the profile are writable, and the three texts are readonly.
+
+The focused check snapshots and restores the real modem pool and all four timing results.
+It inspects every byte after the initializer, including untouched fields and buffer endpoints.
+It saves and restores all 108 x87 state bytes and compares the timing results with four literal bit patterns.
+It supplies no native profile, callable replacement provider, window, handle, or device-storage model.
+Native profile construction and exit registration remain unexecuted.
+
+The private complete exports are in `.local/network/tapi-static-startup`.
+The evidence command is `.local/network/tapi-static-startup/check.ps1` with `-ObjectRoot` for the selected configuration.
+It checks all 283 original code and glue bytes, three direct calls, current typed owners, and all 152 data bytes.
+It also checks the exact 76 x87 opcode bytes, twelve actual operand relocations, the native constructor identity, and all thirteen canonical profile-table targets.
+Debug uses its existing compiler-generated initializer, with thirteen exact table-store addends and full 52-byte storage.
+Release uses thirteen direct data relocations to the same actual targets.
+The primary Debug and Release archive builds and complete current-object proofs pass.
+The shared Debug checks pass after the original-DLL import gate, including the restored pool and x87-state fixture.
+Native TAPI calls, profile construction, hardware setup, windows, sockets, workers, and original binaries remain unexecuted.
