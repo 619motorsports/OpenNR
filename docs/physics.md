@@ -2499,3 +2499,53 @@ No runtime fixture calls this native heap graph.
 The four native string callees and six native small-heap backends remain unresolved.
 Native heap selection, initialization, allocation, and teardown remain unexecuted.
 No original executable or DLL runs.
+
+## Native RTS small-heap backends
+
+This batch adds six complete RTS bodies, for a physics total of 189.
+That total contains 152 main executable bodies and thirty-seven RTS bodies.
+The existing native heap caller declarations remain unchanged.
+
+| Original RTS function | Address | Bytes | Instructions | Call/data targets |
+|---|---|---:|---:|---:|
+| small-heap allocation | `0x1001D1F8` | 777 | 275 | 9 |
+| old-heap allocation | `0x1001E0BD` | 520 | 180 | 11 |
+| small-heap lookup | `0x1001CEA4` | 43 | 14 | 2 |
+| small-heap free | `0x1001CECF` | 809 | 265 | 23 |
+| old-heap lookup | `0x1001E021` | 87 | 34 | 1 |
+| old-heap free | `0x1001E078` | 69 | 19 | 3 |
+
+Small-heap allocation retains size alignment, bitmap searches, region selection, group selection, block splits, free-list updates, and allocation failure.
+Small-heap lookup retains the actual twenty-byte record traversal and original unsigned one-megabyte range check.
+Small-heap free retains block-state checks, adjacent-block coalescing, bitmap updates, free-list updates, group release, and region deletion.
+It retains the native virtual-memory and heap calls.
+The native record-table move helper remains unresolved.
+
+Old-heap allocation retains circular region traversal, page selection, native slot allocation, virtual-memory commit, and allocation failure.
+Its region-creation path calls the recovered actual old-region producer.
+Its memory-write path calls the recovered actual byte-fill routine.
+Old-heap lookup retains its strict address range, sixteen-byte alignment, page offset, and two original output writes.
+Old-heap free retains the native size-byte updates, page counters, empty-page threshold, and native collection call.
+No host allocator or replacement free-list model enters these paths.
+
+The sources reuse the actual native heap state, raw static region, and current-region pointer.
+No second object layout or guessed allocator capacity enters this batch.
+The group state at `0x1005922C` and empty-page counter at `0x10058D4C` add eight original loader-zero bytes.
+Both owners remain separate from main-executable and renderer CRT state.
+
+Five genuine native helpers remain unresolved.
+They are region creation at `0x1001D501`, group commit at `0x1001D5B2`, and record-table movement at `0x1001F3A0`.
+The other two are old-slot allocation at `0x1001E2C5` and old-page collection at `0x1001DF5F`.
+The source retains their actual calls and does not define substitute callbacks to make this graph link.
+
+The full-span MSVC proof covers 2,305 bytes, 787 instructions, and forty-nine call/data targets.
+Every instruction offset, length, non-relocation byte, branch, target, and relocation addend matches.
+No alternative instruction encoding or normalization enters the proof.
+The original image-address operand search finds only address comments in the six body sources.
+The data proof checks the eight loader-zero bytes and three native KERNEL32 IAT names.
+The current sources pass direct MSVC compilation with `/W4`.
+
+The local checks are `.local/physics/rts-profile-heap-backends/check-bodies.ps1` and `check-data.ps1`.
+No runtime fixture calls the native heap graph.
+Native allocation, lookup, free, coalescing, and page collection remain unexecuted.
+No original executable or DLL runs.
