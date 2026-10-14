@@ -35,7 +35,7 @@ void __cdecl rts_cinit();
 void __cdecl rts_cexit();
 void __cdecl rts_initmbctable();
 
-// Genuine native providers; their original bodies remain outside this batch.
+// Actual native CRT providers.
 std::int32_t __cdecl rts_setmbcp_1002162d(std::int32_t);
 void* __cdecl rts_memcpy_1001b3f0(void*, const void*, std::uint32_t);
 

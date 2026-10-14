@@ -3443,3 +3443,93 @@ The compiled-object checks default to `build/nr2003_recovered.dir/Debug`.
 All three checks pass against current primary Debug and Release objects.
 No native startup, environment, argument, heap, or original-DLL fixture runs.
 The original unsafe native move paths remain unchanged and unexecuted.
+
+## Native multibyte and onexit startup recovery
+
+This batch adds six actual RTS startup dependencies in readable C++.
+The physics count becomes 289 bodies: 152 main-image bodies and 137 RTS bodies.
+The source closes the original multibyte producer and onexit initialization behind the recovered CRT startup tables.
+The full native DLL startup graph remains unresolved and unexecuted.
+
+| Recovered entry | Original address | Instruction bytes | Original instructions |
+|---|---|---:|---:|
+| `__onexitinit` | `0x100167CB` | 47 | 14 |
+| `_setmbcp` | `0x1002162D` | 429 | 143 |
+| `GetCodePage` | `0x100217DA` | 74 | 15 |
+| `CPtoLCID` | `0x10021824` | 51 | 19 |
+| `setSBCS` | `0x10021857` | 41 | 17 |
+| `setSBUpLow` | `0x10021880` | 389 | 124 |
+
+The complete original-span proof covers 1,031 instruction bytes and 332 instructions.
+These six bodies contain no alignment gaps, embedded data, or structured-exception registration.
+The readable source adds no exception frame or handler.
+The two original native API tails remain ordinary calls with the same calling convention and results.
+The source does not substitute a host codepage, locale, case table, or exit-callback provider.
+
+Onexit initialization allocates the actual 128-byte block through native CRT malloc.
+It stores that pointer in the existing canonical begin owner before it checks for allocation failure.
+The error-twenty-four path retains its actual fatal call and subsequent begin-pointer reload.
+The first callback entry retains its original four-byte zero read-modify-write.
+The end pointer then receives the current canonical begin pointer.
+No allocation, fatal, or callback fixture runs.
+
+Codepage selection first clears the original default flag with a four-byte read-modify-write.
+Minus two selects the native OEM codepage, and minus three selects the native ANSI codepage.
+Minus four reads the existing canonical locale-codepage owner.
+Each of these choices sets the original default flag to one.
+Other arguments retain their original 32-bit value.
+No guessed locale or codepage replaces an API result.
+
+The multibyte producer acquires actual lock twenty-five before it selects a codepage.
+An unchanged codepage returns zero without a new classification or case-map reset.
+Every return releases that same native lock.
+The source retains the original five-record search, forty-eight-byte stride, and excluded end address at `0x1002F888`.
+Each record contains a codepage, three four-byte information fields, and four eight-byte range groups.
+
+Known codepages retain all original range-pair reads, range flags, and byte-sized OR updates at classification offset one.
+The producer clears exactly sixty-four four-byte classification words and the final byte.
+It sets the actual multibyte state and codepage before it obtains the original locale identifier.
+The information-field transfer retains two four-byte writes, the locale-identifier write, then the final four-byte write.
+Volatile source and target views preserve that original transfer order.
+No record, flag, or range becomes shorter to hide a dependency.
+
+Unknown codepages retain the actual `GetCPInfo` call and its comparison with exactly one.
+Successful probes retain the real `CPINFO` size of twenty bytes and lead-byte offset six.
+The source preserves the single-byte and multibyte branches, original lead-byte ranges, and trailing-byte flags for character values one through 254.
+Failed explicit probes return minus one without new state cleanup.
+Failed default probes retain the original single-byte reset and case-map rebuild.
+The single-byte reset does not clear the separate case-map owner.
+
+Case-map setup retains the actual 256-byte input, lower, and upper arrays and the 256-element two-byte classification array.
+The original local payload also includes the twenty-byte `CPINFO` record.
+Lead-byte substitution retains four-byte space writes followed by the original trailing byte writes.
+The three calls use the existing native string-type and mapping wrappers with their original codepage, locale, flags, counts, and order.
+The source ignores all three results, as the original does.
+It does not initialize partial local arrays or add failure checks.
+
+The successful probe path retains two-byte classification reads, original byte flags, and byte case-map results.
+The failed probe path retains the original ASCII upper-case and lower-case ranges.
+Unclassified characters retain the original byte-sized zero read-modify-write.
+No host case conversion or fabricated classification table enters this batch.
+The native API and partial-local failure paths remain unexecuted.
+
+The data proof covers 528 new owner bytes with zero pointer relocations.
+Six actual zero or loader-zero owners contain 284 bytes.
+The four writable range flags at `0x1002F790` and five complete writable records at `0x1002F798` contain 244 raw bytes.
+The record codepages remain 932, 936, 949, 950, and 1361.
+The source reuses the canonical 257-byte classifier, four-byte locale codepage, and eight bytes of onexit pointer state.
+It does not duplicate these existing owners.
+
+The current-object proof checks six C-declaration ABIs and all actual native state and provider bindings.
+Three original `KERNEL32.dll` import identities prove `GetCPInfo`, `GetACP`, and `GetOEMCP`.
+Fifty-eight raw instruction anchors and ordered source checks cover selectors, records, ranges, resets, locks, partial locals, and onexit state.
+Decoded Debug and Release evidence checks the 48-byte record stride, complete classification clear, information-field write order, and onexit zero-update read.
+Compiled record operands retain the actual codepage, information-field, and range offsets.
+These checks do not claim compiled opcode identity or runtime graph equivalence.
+
+The local checks are `check-original.ps1`, `check-readable.ps1`, and `check-data.ps1` in `.local/physics/rts-native-multibyte`.
+The compiled-object checks default to `build/nr2003_recovered.dir/Debug`.
+All three checks pass against current primary Debug and Release objects.
+Floating-point setup, native copy, and fifty-four game initializer callbacks remain genuine unresolved providers.
+No native DLL startup, codepage, locale, heap, onexit, or original-module fixture runs.
+The original unsafe native move paths remain unchanged and unexecuted.
