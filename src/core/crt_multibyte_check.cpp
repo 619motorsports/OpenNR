@@ -45,6 +45,7 @@ void check_crt_multibyte() {
     assert(std::memcmp(initialized_types, crt_multibyte_type_00faea40, sizeof(initialized_types)) == 0);
     assert(std::memcmp(initialized_case, crt_multibyte_case_00fae940, sizeof(initialized_case)) == 0);
     check_crt_arguments();
+    check_crt_environment_vector();
     crt_multibyte_default_00f9f550 = saved_default;
     crt_multibyte_codepage_00fae910 = saved_codepage;
     crt_multibyte_active_00fae92c = saved_active;
