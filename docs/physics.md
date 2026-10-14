@@ -1411,3 +1411,92 @@ It calls original geometric helpers at `0x00512DEA`, `0x005125BA`, and `0x005123
 The three legacy x87 math helpers called by the record builder also remain unresolved.
 The track allocator, loader, initialization chain, and complete initialized geometry path remain unexecuted.
 No original executable or DLL ran.
+
+## Original link predicates and scalar math
+
+This group adds six complete bodies.
+The physics area now contains 94 recovered bodies.
+
+| Original address range | Source body | Span and instruction count |
+| --- | --- | --- |
+| `0x0051236A` through `0x005123BC` | `track_bounds_overlap_0051236a` | 83 bytes, 42 instructions |
+| `0x005123CA` through `0x005124E6` | `track_line_bounds_overlap_005123ca` | 285 bytes, 105 instructions |
+| `0x005124EA` through `0x005125AE` | `track_segments_intersect_005124ea` | 197 bytes, 62 instructions |
+| `0x00512D7A` through `0x00512DDA` | `track_line_intersection_00512d7a` | 97 bytes, 31 instructions |
+| `0x00519540` through `0x005195CA` | `calculate_track_point_00519540` | 141 bytes, 46 instructions |
+| `0x005F6A70` through `0x005F6AD4` | `normalize_track_vector_005f6a70` | 101 bytes, 39 instructions |
+
+The source files are `track_link_predicates.cpp` and `track_link_math.cpp`.
+The shared header is `track_links.h`.
+The evidence directory is `.local/physics/track-links`.
+The complete selected exports record every original instruction and the original callers.
+
+The first predicate reads the original signed vertex count and separate coordinate blocks.
+It retains the signed remainder operation that selects each next vertex.
+The line predicate retains both original side flags and its original empty-count result.
+Its complete body calls the actual scalar segment predicate.
+
+The scalar segment predicate preserves the original determinant and two parameter calculations.
+For ordinary finite inputs, its accepted parameter ranges include both zero and one.
+The line-intersection helper writes both output coordinates only after the original nonzero-determinant branch.
+It does not restrict the intersection to either segment.
+Both bodies retain their original x87 comparison masks and NaN branches.
+
+All four predicate declarations expose the low return byte that their original callers consume.
+The literal bodies retain every original upper-register value.
+No conversion changes an original return instruction or clears its upper bits.
+
+The point writer reads its original object pointer from ECX and removes sixteen argument bytes on return.
+Its naked fastcall declaration reserves the unused EDX argument without a wrapper.
+The actual callers retain their original ECX, four stack words, and direct call instruction.
+Its straight and curved branches retain every original field offset and trigonometric operation.
+The source does not define a new track object layout.
+
+The vector helper reads and writes the original three floats.
+It retains the original squared-length calculation, square root, threshold branch, and reciprocal calculation.
+The fallback writes the original vector `(1, 0, 0)`.
+It uses no host vector or math library.
+
+The read-only data owner is `track_link_data.cpp`.
+It contains exact patterns for nine original constant addresses.
+The header reuses the existing zero, one, and one-half owners.
+It creates no new mutable track state.
+
+| Original address | Original words |
+| --- | --- |
+| `0x006ED098` | `D2F1A9FC 3F50624D` |
+| `0x006F4650` | `47AE147B BF847AE1` |
+| `0x006EF4C8` | `47AE147B 3F847AE1` |
+| `0x006EC6D8` | `3F0CCCCD` |
+| `0x006EA508` | `3D4CCCCD` |
+| `0x006F465C` | `BD4CCCCD` |
+| `0x006F4658` | `3EE66666` |
+| `0x006EFAD8` | `3F866666` |
+| `0x006F8B88` | `1E3CE508` |
+
+The first three constants retain their original double width.
+The remaining constants retain their original float width.
+The two point-writer stack instructions retain their explicit zero-displacement bytes through emitted instructions.
+
+Strict Win32 Clang compilation passes.
+Full-span comparison matches every instruction offset, length, mnemonic, and normalized operand.
+Every x87 opcode and operand byte matches after absolute data relocation normalization.
+A separate symbol check matches each call and data relocation to its actual source owner.
+The evidence record is `.local/physics/track-links/static-evidence.txt`.
+
+The small check is `track_link_math_check.cpp`.
+It uses the actual scalar intersection and normalization bodies.
+It covers parallel lines, unchanged outputs, an ordinary crossing, an unbounded intersection, both endpoints, and the outside range.
+It also checks the zero-vector fallback and the original three-four-five normalization.
+A live x87 value and the control word remain unchanged.
+The check creates no track record, geometry collection, callback table, or native allocation.
+The isolated rebuilt check passes and imports only `KERNEL32.dll`.
+
+The original upper-limit branch accepts an equal parameter of one.
+The `TEST AH,0x41` result has odd parity for equality and a smaller parameter.
+Its `JP` branch rejects a larger parameter.
+The fixture retains both inclusive endpoints and rejects an outside parameter.
+
+The bounds predicates and object point writer remain unexecuted.
+The full initialized geometry path remains unexecuted.
+No original executable or DLL ran.
