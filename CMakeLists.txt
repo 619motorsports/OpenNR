@@ -83,11 +83,27 @@ add_library(nr2003_recovered STATIC
     src/core/crt_signed_divide.cpp
     src/core/crt_module_linker_version.cpp
     src/core/crt_heap_threshold.cpp
+    src/core/crt_stack_probe.cpp
+    src/core/crt_heap_startup_data.cpp
+    src/core/crt_heap_select.cpp
+    src/core/crt_heap_start.cpp
+    src/core/crt_upper.cpp
+    src/core/crt_upper_native.cpp
+    src/core/crt_strtol.cpp
+    src/core/crt_strtoul.cpp
+    src/core/crt_integer_parse.cpp
     src/core/crt_x87_classifier.cpp
     src/core/crt_x87_engines.cpp
     src/core/crt_x87_support.cpp
     src/core/crt_x87_error_frame.cpp
     src/core/crt_x87_data.cpp
+    src/core/crt_x87_error_dispatch.cpp
+    src/core/crt_x87_exception_record.cpp
+    src/core/crt_x87_masked.cpp
+    src/core/crt_x87_mantissa.cpp
+    src/core/crt_x87_status.cpp
+    src/core/crt_x87_errno.cpp
+    src/core/crt_x87_error_data.cpp
     src/core/task_sync.cpp
     src/core/task_data.cpp
     src/core/task_clock.cpp
@@ -140,6 +156,11 @@ add_library(nr2003_recovered STATIC
     src/graphics/renderer_texture_copy.cpp
     src/graphics/renderer_texture_load.cpp
     src/graphics/renderer_texture_cache_lookup.cpp
+    src/graphics/renderer_texture_cache_data.cpp
+    src/graphics/renderer_texture_cache_initialize.cpp
+    src/graphics/renderer_texture_cache_startup.cpp
+    src/graphics/renderer_texture_cache_clear.cpp
+    src/graphics/renderer_texture_cache_nodes.cpp
     src/graphics/renderer_texture_cache_insert.cpp
     src/graphics/renderer_texture_cache_key.cpp
     src/graphics/renderer_texture_cache_allocator.cpp
@@ -202,6 +223,8 @@ add_library(nr2003_recovered STATIC
     src/menus/wave_voice_mono_22050_16_lifetime.cpp
     src/menus/wave_voice_mono_22050_16_length.cpp
     src/menus/wave_voice_mono_22050_16_construct.cpp
+    src/menus/wave_voice_mono_22050_16_clone.cpp
+    src/menus/wave_voice_mono_22050_16_playback.cpp
     src/menus/wave_compressed_callbacks.cpp
     src/menus/wave_compressed_primitives.cpp
     src/menus/wave_compressed_decode.cpp
@@ -376,7 +399,9 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_old_small_heap_regions_check.cpp
     src/core/crt_signed_divide_check.cpp
     src/core/crt_heap_threshold_check.cpp
+    src/core/crt_stack_probe_check.cpp
     src/core/crt_x87_classifier_check.cpp
+    src/core/crt_x87_error_primitives_check.cpp
     src/menus/menu_flag_check.cpp
     src/menus/resource_tree_check.cpp
     src/menus/bff_tree_check.cpp
@@ -392,6 +417,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/menus/wave_voice_mono_22050_check.cpp
     src/menus/wave_voice_mono_22050_playback_check.cpp
     src/menus/wave_voice_mono_22050_16_check.cpp
+    src/menus/wave_voice_mono_22050_16_playback_check.cpp
     src/menus/wave_compressed_primitives_check.cpp
     src/menus/view_primitives_check.cpp
     src/menus/view_selection_check.cpp

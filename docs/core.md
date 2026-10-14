@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 193 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 204 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -1853,3 +1853,44 @@ Its genuine missing dependencies include locale mapping and classification, erro
 The existing thread-data getter already has a complete body in `network/crt_thread_tls.cpp`.
 Its unresolved error-output and allocator graph prevents this complete startup chain from linking.
 Heap teardown, complete CRT initialization, and full game execution remain incomplete.
+
+## Original x87 math-error dispatcher
+
+This batch adds eleven complete core bodies. The dedicated core total is 204 bodies.
+The ten application bodies increase the combined core total to 214 bodies.
+
+| Address | Complete original body | Bytes |
+| --- | --- | --- |
+| `0x006D7206` | Return the original default math-error result. | 3 |
+| `0x006D7209` | Dispatch the original masked-error, exception, handler, and error-code paths. | 208 |
+| `0x006CCFBF` | Build the original floating-point exception record and call Windows exception raising. | 691 |
+| `0x006CD272` | Apply the original masked-error result and status handling. | 535 |
+| `0x006CD511` | Map the original math-error category to the actual thread error code. | 40 |
+| `0x006CD762` | Read and change the original masked x87 control bits. | 35 |
+| `0x006CD745` | Read the actual x87 status word. | 14 |
+| `0x006CD753` | Return the original status word and clear its exception flags. | 15 |
+| `0x006CD785` | Raise the original hardware exception flags. | 86 |
+| `0x006CD684` | Decompose a double into its original mantissa and exponent. | 193 |
+| `0x006CD59D` | Set the original double exponent bits. | 41 |
+
+The complete spans contain 1,861 instruction bytes.
+Full-span comparison covers all 713 instructions, including 94 x87 instructions, and 36 checked call or data targets.
+It matches original instruction offsets, lengths, normalized operands, and every x87 byte after checked data relocation.
+The comparison record is `.local/physics/x87-error/static-evidence.txt`.
+The default handler retains its original three-byte zero-result body. It is not a replacement handler.
+The dispatcher reuses the actual thread-error getter and the original Windows exception import.
+No host math-error callback, replacement exception record, or substitute thread data supplies the implementation.
+The recovered source keeps the original private x87 return conventions.
+The two mantissa entries return through ST0, which their callers capture directly through assembly.
+Literal instruction bytes preserve four original encodings that the installed assemblers otherwise change without changing their operations.
+
+The data owner preserves the actual initialized selector at `0x00760470`, including its original value `0x2694`.
+It also preserves the original zero, infinity, largest-finite double, and two extended constants.
+The source does not change that selector or those constants to bypass error handling.
+
+The primitive fixture saves and restores the complete 108-byte native x87 state.
+It checks masked control-word changes and readback, signed mantissa results, zero decomposition, and the smallest subnormal input.
+It checks returned status flags, actual flag clearing, and the preserved live stack value.
+The shared MSVC Win32 Debug build and both focused checks pass without original game DLL imports.
+The dispatcher, exception record, exception raising, error-code writes, callbacks, and full geometry path remain unexecuted.
+The existing thread-data getter remains complete, but its allocator and error-output dependencies still prevent the full error graph from linking.

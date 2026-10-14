@@ -11,11 +11,13 @@
 #include "core/crt_termination.h"
 #include "core/crt_stream_state.h"
 #include "core/crt_heap.h"
+#include "core/crt_heap_startup.h"
 #include "core/crt_memory.h"
 #include "core/crt_small_heap.h"
 #include "core/crt_old_small_heap.h"
 #include "core/crt_integer_math.h"
 #include "core/crt_x87.h"
+#include "core/crt_x87_error.h"
 #include "menus/menu_flag.h"
 #include "menus/resource_manager.h"
 #include "menus/bff_tree.h"
@@ -96,7 +98,9 @@ int main() {
     nr2003::core::check_crt_old_small_regions();
     nr2003::core::check_crt_signed_divide();
     nr2003::core::check_crt_heap_threshold();
+    nr2003::core::check_crt_stack_probe();
     nr2003::core::check_crt_x87_classifier();
+    nr2003::core::check_crt_x87_error_primitives();
     nr2003::menus::check_set_byte_00489120();
     nr2003::menus::check_resource_tree();
     nr2003::menus::check_bff_tree();
@@ -112,6 +116,7 @@ int main() {
     nr2003::menus::check_wave_voice_mono_22050_length();
     nr2003::menus::check_wave_voice_mono_22050_playback();
     nr2003::menus::check_wave_voice_mono_22050_16_length();
+    nr2003::menus::check_wave_voice_mono_22050_16_playback();
     nr2003::menus::check_wave_compressed_primitives();
     nr2003::menus::check_view_primitives();
     nr2003::menus::check_view_selection();
