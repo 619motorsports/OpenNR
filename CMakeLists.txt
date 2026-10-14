@@ -43,11 +43,35 @@ add_library(nr2003_recovered STATIC
     src/core/filter_file_size.cpp
     src/core/season_startup.cpp
     src/core/season_startup_data.cpp
+    src/core/season_static_startup.cpp
+    src/core/season_initialize.cpp
+    src/core/season_register.cpp
+    src/core/season_destroy.cpp
+    src/core/season_name_methods.cpp
+    src/core/season_event_methods.cpp
+    src/core/season_lifetime_data.cpp
+    src/physics/rts_profile_compare_span.cpp
+    src/physics/rts_profile_find_text.cpp
+    src/physics/rts_profile_parse_integer.cpp
+    src/physics/rts_profile_parse_integer_flags.cpp
+    src/physics/rts_profile_toupper.cpp
+    src/physics/rts_profile_toupper_locale.cpp
+    src/physics/rts_profile_classify.cpp
+    src/physics/rts_profile_errno.cpp
+    src/physics/rts_profile_get_thread_data.cpp
+    src/physics/rts_profile_find_character.cpp
+    src/physics/rts_profile_selector_data.cpp
+    src/network/tapi_callback.cpp
+    src/network/tapi_call_dispatch.cpp
+    src/network/tapi_state.cpp
+    src/network/tapi_callback_data.cpp
     src/menus/startup_audio.cpp
     src/menus/startup_audio_flags.cpp
     src/menus/startup_audio_banks.cpp
     src/menus/startup_audio_data.cpp
     src/menus/startup_audio_initialize.cpp
+    src/menus/startup_audio_bank_readers.cpp
+    src/menus/startup_audio_vector.cpp
     src/physics/rts_profile_create_small_region.cpp
     src/physics/rts_profile_commit_small_group.cpp
     src/physics/rts_profile_allocate_old_slot.cpp
@@ -756,7 +780,7 @@ add_library(nr2003_recovered STATIC
 )
 target_include_directories(nr2003_recovered PUBLIC src)
 target_compile_features(nr2003_recovered PUBLIC cxx_std_17)
-target_compile_definitions(nr2003_recovered PUBLIC WIN32_LEAN_AND_MEAN)
+target_compile_definitions(nr2003_recovered PUBLIC WIN32=1 WIN32_LEAN_AND_MEAN)
 add_dependencies(nr2003_recovered wsock32_legacy_imports)
 target_link_libraries(nr2003_recovered PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/.local/runtime/rts.lib"
     "${CMAKE_CURRENT_BINARY_DIR}/wsock32_legacy.lib" ws2_32 winmm user32 gdi32 advapi32)
@@ -777,6 +801,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/bounded_copy_check.cpp
     src/core/crt_string_check.cpp
     src/core/filter_pointer_check.cpp
+    src/core/season_profile_fields_check.cpp
     src/core/locale_data_check.cpp
     src/core/locale_native_check.cpp
     src/core/crt_locks_check.cpp
@@ -821,6 +846,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/menus/bff_metrics_check.cpp
     src/menus/bff_vertical_check.cpp
     src/menus/wave_input_check.cpp
+    src/menus/startup_audio_vector_check.cpp
     src/menus/wave_voice_check.cpp
     src/menus/wave_voice_pool_check.cpp
     src/menus/wave_voice_primitives_check.cpp
@@ -867,6 +893,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/socket_tick_tokens_check.cpp
     src/network/socket_handshake_check.cpp
     src/network/socket_address_check.cpp
+    src/network/tapi_state_check.cpp
     src/network/session_queue_data_check.cpp
     src/physics/mechanical_drag_check.cpp
     src/physics/coefficient_table_check.cpp

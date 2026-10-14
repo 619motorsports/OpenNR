@@ -1,5 +1,7 @@
 #include "season_lifetime.h"
 
+#pragma const_seg(".rdata")
+
 // Fastcall aliases retain ECX and the original thiscall stack arguments.
 extern "C" {
 void __fastcall season_base_initialize(nr2003::core::SeriesProfileValue*, void*, std::int32_t, const char*, const char*, const char*, std::int32_t, std::int32_t);
@@ -46,6 +48,7 @@ __declspec(allocate(".rdata")) void* season_event_profile_table_006f6804[13] = {
     reinterpret_cast<void*>(&season_reset_default_00581f00)
 };
 
+#pragma const_seg()
 ExitFunction season_startup_entries_0071dbbc[15] = {
     season_startup_00580ac0,
     season_startup_00580b20,

@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1289 original functions.
+The current build contains source bodies for 1389 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -12,18 +12,36 @@ No files from this work went to GitHub.
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
 | Graphics | 306 | Native text classification and mapping, original exception dispatch and unwind, stack probe, memory fill, locale locks, cache provider, texture binding, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 195 | Original RTS profile lifecycle and registration, material-profile startup and destruction, loading and records, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
-| Menus | 240 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 349 | Original float backends and entries, math startup, control words, argument and multibyte initialization, environment construction, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 199 | Original handshake receive and poll, complete socket dispatch targets, communication ticks and sender phase, factory, availability, pools, protected values, socket lifecycle, session startup, discovery, transfers, and packets | [Networking](networking.md) |
+| Physics | 205 | Original RTS profile lifecycle and registration, material-profile startup and destruction, loading and records, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Menus | 249 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
+| Core logic | 427 | Original float backends and entries, math startup, control words, argument and multibyte initialization, environment construction, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 202 | Original handshake receive and poll, complete socket dispatch targets, communication ticks and sender phase, factory, availability, pools, protected values, socket lifecycle, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
-The shared MSVC Win32 Debug build passed on October 13, 2026.
+The shared MSVC Win32 Debug build passed on October 14, 2026.
 The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds twenty-three complete startup bodies across core logic, graphics, physics, and menus.
+The latest batch adds 100 complete bodies in readable C++.
+Core adds 78 season lifetime and string-profile methods.
+Physics adds ten native CRT selector dependencies with recovered names.
+Menus adds nine bank, sample, decoder, and resource readers.
+Networking adds three TAPI callback, dispatch, and state bodies.
+
+The source retains original branches, packed fields, call targets, and failure paths.
+Current C++ objects are not claimed to match original instruction bytes.
+Original instruction exports and address evidence remain in `.local`.
+The new season tables retain readonly storage and 41 actual table or startup targets.
+No replacement native callbacks, profile constructors, or decoders supply missing behavior.
+
+Three small checks cover selective season field writes, actual-record TAPI state changes, and the audio constructor's signed count guard.
+Neither focused executable imports the original game DLLs.
+All six recovered exception handlers remain in the linked SafeSEH table.
+Native startup, profile registration, audio, file access, and TAPI dispatch remain unexecuted.
+Earlier recovered assembly remains in the baseline; this batch adds none.
+
+The preceding exact-instruction batch added twenty-three complete startup bodies across core logic, graphics, physics, and menus.
 Their primary Debug objects match 5904 original code, embedded-table, and padding bytes with 405 relocated targets.
 Four uncounted native import bridges retain 24 original bytes and four exact targets.
 The season initializer retains its actual 64-event and eight-session bounds, without replacement profile constructors.

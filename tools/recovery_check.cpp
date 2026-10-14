@@ -14,6 +14,7 @@
 #include "core/crt_float_producer.h"
 #include "core/crt_formatted_output.h"
 #include "core/filter_startup.h"
+#include "core/season_profile_fields.h"
 #include "graphics/ogl_text_wrappers.h"
 #include "graphics/ogl_exception_runtime.h"
 #include "graphics/ogl_heap_selector.h"
@@ -21,6 +22,7 @@
 #include "network/socket_ticks.h"
 #include "network/socket_handshake.h"
 #include "network/socket_address.h"
+#include "network/tapi_callback.h"
 #include "core/crt_locks.h"
 #include "core/crt_termination.h"
 #include "core/crt_stream_state.h"
@@ -38,6 +40,7 @@
 #include "core/crt_x87.h"
 #include "core/crt_x87_error.h"
 #include "menus/menu_flag.h"
+#include "menus/startup_audio.h"
 #include "menus/resource_manager.h"
 #include "menus/bff_tree.h"
 #include "menus/bff_input.h"
@@ -131,6 +134,9 @@ int main() {
     nr::graphics::check_ogl_selector_strings();
     nr2003::network::check_socket_availability();
     nr2003::network::check_socket_dispatch_leaves();
+    nr2003::network::check_tapi_state();
+    nr2003::core::check_season_profile_fields();
+    nr2003::menus::check_sound_array_constructor();
     nr2003::network::check_socket_port_tokens();
     nr2003::core::check_crt_static_locks();
     nr2003::core::check_crt_termination_walker();
