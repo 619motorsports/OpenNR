@@ -2842,3 +2842,78 @@ The local and primary Debug and Release objects pass these static checks.
 Release retains the real provider arguments through a tail jump and preserves cleanup on both failure branches.
 The shared Debug checks and original-DLL import gates pass, including all four restored sentinel-cache cases.
 Native TAPI calls, modem setup, windows, sockets, workers, and original binaries remain unexecuted.
+
+## Readable TAPI device enumeration and capabilities
+
+This batch adds thirteen actual bodies and 1,656 original instruction bytes.
+The networking total is 288, including the existing mixed legacy source.
+The source now connects the native capability producer to enumeration and the existing modem setup chain.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `0x005C87D0` | 116 | Enumerate hardware devices and retain only accepted capability records. |
+| `0x005C8850` | 23 | Reset the accepted count and readiness flag unless TAPI is disabled. |
+| `0x005CA230` | 20 | Read the accepted count and apply the original disabled mask. |
+| `0x005CA250` | 49 | Copy sixteen words from the selected device name. |
+| `0x005CA290` | 49 | Copy thirty words from the selected device configuration. |
+| `0x005C9340` | 672 | Negotiate the version, inspect capabilities, open the communication handle, and build the actual configuration. |
+| `0x005CA2D0` | 174 | Write the supported rates and original default rates. |
+| `0x005CA380` | 94 | Write the supported and selected flow-control values. |
+| `0x005CA3E0` | 144 | Write the supported and selected parity values. |
+| `0x005CA470` | 100 | Write the supported and selected stop-bit values. |
+| `0x005CA4E0` | 56 | Write the original provider flags and clear the last configuration word. |
+| `0x006C127F` | 81 | Resolve and call the actual six-argument `lineNegotiateAPIVersion` provider. |
+| `0x006C0694` | 78 | Resolve and call the actual five-argument `lineGetDevCaps` provider. |
+
+The hardware count comes from the original TAPI initializer.
+The producer uses a `0xC0` stride and increments the accepted count only after a return value of one.
+It reloads the hardware count after each native query.
+It retains the original zero first-slot register and reloads the accepted count only between iterations.
+After enumeration, it clears the four real modem occupation bytes and sets the readiness byte.
+
+The producer contains no capacity check.
+The complete device-storage extent at `0x00F54300` remains unresolved, so the source retains its genuine unsized external declaration.
+The nearby operand `0x00F54900` belongs to a float initializer, not an array boundary or device constructor.
+The source defines no inferred eight-record array, replacement allocation, or substitute provider.
+
+The query keeps the original aligned `0x307C` stack probe.
+A small native entry supplies the readable C++ body with the actual scratch regions.
+The three native buffers each occupy `0x1000` bytes.
+The local DCB, extension identifier, and name remain partially uninitialized until their original providers write them.
+The extension identifier starts at frame offset `0x2C`, before the name at `0x3C`.
+The result, native line output, and saved communication handle retain frame offsets `0x04`, `0x08`, and `0x0C`.
+The query writes the device identifier before negotiation and preserves all exact-zero TAPI success checks.
+
+The query requires the original capability bits at offsets `0x34`, `0x3C`, and `0xEC`.
+It reads the actual string-format word at capability offset `0x28`.
+It uses the genuine line-open, device-ID, line-close, Windows-version, and parameter-builder functions.
+It accepts provider subtype six or Windows version three or later before it requests the native DCB.
+The name copy accepts string format one, limits the original length to 63, and preserves the forward copy order.
+It closes the native communication handle and line on their original branches.
+The source adds no bounds checks or initialization that changes the original native contract.
+
+The five builders write the actual thirty-word configuration at device offset `0x44`.
+They retain unused words, partial lists, defaults, unknown-selection zeros, and the original provider-bit mapping.
+The rate builder still writes 38,400 as its first rate even when the reported maximum is smaller.
+The parity and stop-bit builders preserve their original selected-value mappings.
+The flow-control and flag builders receive the provider subrecord at native property offset `0x3C`.
+Ordered volatile output accesses preserve the observed read and write sequence.
+
+The new readiness byte starts at `0x00F57598`, and the accepted-count word starts at `0x00F575A4`.
+The two actual cache words start at `0x00F9DBC0` and `0x00F9DB18`.
+The full export names start at `0x006FF02C` and `0x006FED30`.
+The distinct class text at `0x007539D4` contains `comm/datamodem` and its terminating zero.
+These seven complete owners total 67 bytes and have one definition each.
+
+The parameter check supplies ordinary independent scratch buffers and one guarded thirty-word configuration.
+It covers rate boundaries, untouched list slots, all selected parity and stop-bit bytes, and provider-flag combinations.
+The existing cached-failure check also covers both new wrapper sentinels and restores the real cache words.
+Neither check supplies a callable replacement provider, native handle, device pool, or fake native record.
+
+The private complete exports are in `.local/network/tapi-devices`.
+The evidence command is `.local/network/tapi-devices/check.ps1` with `-ObjectRoot` for the selected configuration.
+It checks complete raw instruction spans, seventeen direct calls, original address operands, typed current owners, and all 67 data bytes.
+It also checks genuine dependencies, original and current native cleanup, SDK import identities, the stack probe, and the unresolved storage declaration.
+The primary Debug and Release archive builds and current-object evidence commands pass.
+The shared Debug checks pass after the original-DLL import gate, including the parameter fixture and both new cached-failure branches.
+Native TAPI calls, hardware setup, windows, sockets, workers, and original binaries remain unexecuted.
