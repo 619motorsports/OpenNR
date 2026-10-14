@@ -10,6 +10,13 @@ std::int32_t __cdecl rts_profile_purecall_10016732();
 
 namespace nr::physics {
 
+extern nr2003::core::SeriesProfileValue* rts_deferred_profile_head_1004ce70;
+nr2003::core::SeriesProfileValue** __cdecl rts_profile_deferred_head_10010340();
+std::int32_t __cdecl rts_profile_isspace_10016a3f(std::int32_t);
+std::int32_t __cdecl rts_profile_ispunct_10016a67(std::int32_t);
+std::int32_t __cdecl rts_profile_iscntrl_10016b19(std::int32_t);
+std::int32_t __cdecl rts_profile_isprint_10016abd(std::int32_t);
+
 extern std::uint8_t rts_profiles_initialized_1004ce74;
 extern std::uint8_t rts_profiles_initializing_1004ce75;
 extern void* rts_cached_profile_file_1004ce78;

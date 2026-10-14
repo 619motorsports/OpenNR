@@ -2,6 +2,8 @@
 
 namespace nr::physics {
 
+nr2003::core::SeriesProfileValue* rts_deferred_profile_head_1004ce70{};
+
 std::uint8_t rts_profiles_initialized_1004ce74{};
 std::uint8_t rts_profiles_initializing_1004ce75{};
 void* rts_cached_profile_file_1004ce78{};

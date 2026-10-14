@@ -2234,3 +2234,44 @@ The Release library also compiles successfully.
 No runtime fixture calls this unresolved native lifecycle graph.
 The source does not define missing methods or abstract entries to make that graph link.
 No original executable or DLL runs.
+
+## Native RTS deferred profiles
+
+This batch adds three complete RTS bodies, for a physics total of 160.
+That total contains 152 main executable bodies and eight RTS bodies.
+The existing native import boundaries remain unchanged.
+
+| Original RTS function | Address | Bytes | Instructions | Call/data targets |
+|---|---|---:|---:|---:|
+| deferred head accessor | `0x10010340` | 6 | 2 | 1 |
+| profile name validator | `0x100108B0` | 163 | 70 | 5 |
+| deferred registration | `0x10010960` | 191 | 83 | 5 |
+
+The head accessor returns the address of the original four-byte state at `0x1004CE70`.
+It does not allocate or initialize a list.
+The PE places this state beyond the raw data, within the writable virtual data section.
+Its section offset is `0x21E70`, with raw size `0x5000` and virtual size `0x2F39C`.
+The source retains the original loader-zero value.
+
+The name validator rejects null pointers, empty names, and names with whitespace at either end.
+It rejects punctuation except underscores, control characters, nonprintable characters, and semicolons.
+Its four native character-classification callees remain genuine unresolved declarations.
+The source preserves signed character extension and the original AL result.
+The source does not replace the native locale tables or classification rules with a host parser.
+
+Deferred registration uses the existing packed `core::SeriesProfileValue` layout.
+It retains name checks, the signed file-ID subtraction, native name comparisons, and list insertion through the unaligned field at `+0x1E`.
+Equal names retain the original traversal behavior.
+The source does not allocate replacement nodes or define a second profile layout.
+The native comparator at `0x100180E0` remains unresolved.
+
+The full-span MSVC proof covers 360 bytes, 155 instructions, and eleven call/data relocations.
+Every instruction offset, length, non-relocation byte, branch, target, and zero relocation addend matches.
+No equivalent instruction encoding or normalization enters the proof.
+The sources pass direct MSVC compilation with `/W4`.
+The local proof files are `.local/physics/rts-profile/deferred-body-evidence.json` and `check-deferred-bodies.ps1`.
+The existing `check-data.ps1` also checks the four-byte head, for 23 total native zero-state bytes.
+
+No runtime fixture calls this unresolved native graph.
+The native classifiers and comparator remain unexecuted.
+No original executable or DLL runs.
