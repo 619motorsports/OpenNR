@@ -1,5 +1,6 @@
 #include "tapi_teardown.h"
 #include "tapi_service.h"
+#include "tapi_identity.h"
 #include "socket_pool.h"
 
 #include <cassert>
@@ -49,6 +50,19 @@ void check_tapi_state() {
         assert(tapi_phase_005ca220(socket) == value);
         assert(std::memcmp(socket->data, &expected, sizeof(expected)) == 0);
         assert(std::memcmp(socket, &acquired_object, sizeof(acquired_object)) == 0);
+    }
+    for (const auto state : shutdown_states) {
+        set_comm_state_005cbb90(socket, state);
+        write_tapi_field(reinterpret_cast<std::uint8_t*>(&expected), 0, state);
+        write_tapi_field(reinterpret_cast<std::uint8_t*>(&expected), 4, std::uint32_t{0});
+        assert(std::memcmp(socket->data, &expected, sizeof(expected)) == 0);
+        for (const auto phase : phases) {
+            set_comm_phase_005cbbb0(socket, phase);
+            write_tapi_field(reinterpret_cast<std::uint8_t*>(&expected), 4, phase);
+            assert(comm_phase_005cbbc0(socket) == phase);
+            assert(std::memcmp(socket->data, &expected, sizeof(expected)) == 0);
+            assert(std::memcmp(socket, &acquired_object, sizeof(acquired_object)) == 0);
+        }
     }
     const auto saved_status = tapi_call_status_api_00f9db04;
     const auto saved_error = GetLastError();

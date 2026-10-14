@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 450 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 451 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2802,3 +2802,19 @@ The command is `& .local/core/descriptor-write/check.ps1`.
 The Debug behavior check, original-DLL import gate, and Release archive pass.
 The retained assembly-reference objects do not prove opcode identity for the new C++ bodies.
 Partial writes, failed append seeks, device Ctrl-Z handling, and concurrent descriptor changes remain unexecuted.
+
+## Original bounded byte search
+
+The original `memchr` body at `0x006C7500` now has a readable implementation in `src/core/comm_frame_search.cpp`.
+Its complete span contains 165 instruction bytes.
+The original low-byte conversion, unaligned prologue, aligned word probe, conditional reread, and bounded tail remain intact.
+Volatile byte and word accesses retain the original read widths under optimization.
+The canonical core string header declares this helper.
+The recovered communication parser calls this actual body, not a host search replacement.
+
+The ordinary input check covers all byte values across four alignments and bounded counts.
+It also covers a zero count without an input read.
+The complete source and current-object evidence passes in `.local/network/comm-frame-evidence.ps1`.
+This body adds one to the core count, separate from the eight networking bodies in that batch.
+The shared Debug check passes after the original-DLL import gate.
+Unbounded or invalid memory inputs remain unchecked, as in the original contract.

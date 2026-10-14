@@ -2,6 +2,7 @@
 
 #include "tapi_service.h"
 #include "packet_text.h"
+#include "comm_frame.h"
 
 namespace nr2003::network {
 
@@ -16,9 +17,6 @@ bool __cdecl read_comm_bytes_005cb7f0(std::uint8_t*, SocketObject*, std::uint32_
 void __cdecl set_comm_state_005cbb90(SocketObject*, std::uint32_t);
 void __cdecl set_comm_phase_005cbbb0(SocketObject*, std::uint32_t);
 std::uint32_t __cdecl comm_phase_005cbbc0(SocketObject*);
-void __fastcall advance_comm_frame_005cc0b0(std::uint8_t*, void*, std::uint32_t);
-std::int32_t __fastcall decode_comm_frame_005cbf50(std::uint8_t*, void*,
-    std::uint32_t*, std::uint8_t*, std::uint32_t);
 extern const char comm_server_identity_00753a08[21];
 extern const char comm_client_identity_00753a20[25];
 

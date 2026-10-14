@@ -2379,3 +2379,80 @@ The complete original-span and current-object evidence checks pass.
 Runtime gates remain pending at this handoff.
 No runtime fixture fabricates the unresolved modem record, frame parser, or dispatch provider.
 Native reads, communication services, TAPI calls, windows, sockets, workers, and original binaries remain unexecuted.
+
+## Readable communication frame parser and buffer advance
+
+This batch supplies eight complete networking functions as readable C++.
+The networking total is 244, including the existing mixed legacy source.
+One additional generic core function supplies the actual byte search, with a separate core count.
+Together, these functions close the frame and transport-helper dependencies from the identity receive chain.
+
+| Original function | Original code bytes | Role |
+| --- | --- | --- |
+| `0x005CBF00` | 80 | Discard bytes through an actual buffer pointer and retain the remaining bytes. |
+| `0x005CBF50` | 330 | Decode the selected escaped frame and check its original CRC16 residue. |
+| `0x005CC0B0` | 231 | Advance the input count and locate complete frames. |
+| `0x005CC1A0` | 125 | Select the last complete frame from the actual input buffer. |
+| `0x005F7610` | 61 | Calculate the original sixteen-bit CRC from its actual table. |
+| `0x005CBB90` | 21 | Store the other transport's state and clear its phase. |
+| `0x005CBBB0` | 15 | Store the other transport's phase. |
+| `0x005CBBC0` | 11 | Read the other transport's phase. |
+| `0x006C7500` (core) | 165 | Search bounded bytes with the original alignment and word-probe branches. |
+
+The eight networking bodies cover 874 original instruction bytes.
+The core search covers another 165 bytes, including all private branches and return fragments.
+No host `memchr` replaces the original search.
+The discard helper calls the existing recovered core move at `0x006C5390`.
+The frame helpers retain their register-object and stack-argument contracts through the existing `__fastcall` interface.
+The CRC return uses AX, because the original zero-length path leaves the upper EAX bits undefined.
+
+The original input buffer spans `0x400` bytes from the frame pointer.
+The observed fields are the used count at `0x400`, payload pointers at `0x404` and `0x408`, and ready byte at `0x40C`.
+The byte counters occupy `0x40D` and `0x411`.
+The source uses these packed fields without declaring a full native modem extent or a new storage owner.
+The ordinary parser fixture supplies only this proven field footprint and bounded input bytes.
+
+The advance helper adds the received count, clears readiness, and locates delimiter byte `0x7E`.
+It discards leading noise, clears a delimiter-free buffer, and retains one delimiter from a delimiter-only buffer.
+The boundary selector scans all complete frames and stores the last payload range.
+An incomplete tail does not replace that selected range.
+The decoder later discards bytes up to the closing delimiter, which remains in the buffer.
+
+The decoder first fills the caller's output range with `0xFF`.
+It uses escape byte `0x7D` and XOR value `0x20`, as the original instructions establish.
+It checks the decoded bytes, including their two checksum bytes, against CRC residue `0xF0B8`.
+Success copies the payload without those checksum bytes.
+Invalid CRC, short frames, output-capacity failure, and a full decoded work buffer return zero and clear the output size.
+The decoder consumes a selected frame even after these failures.
+
+A trailing escape does not automatically reject an otherwise valid decoded checksum.
+The original branch stops decoding that escape before the checksum check.
+The source retains this behavior rather than adding a new packet rule.
+The advance and decode helpers do not validate arbitrary stored pointer ranges or appended capacity.
+An empty used range with a delimiter in the first buffer byte can reach the original unsafe discard calculation.
+The fixture does not run invalid pointer ranges, buffer overflow, or that unsafe case.
+
+The CRC16 table occupies 512 original read-only bytes at `0x006F8B90`.
+The source retains all 256 original words, rather than generating a guessed replacement table.
+The core search retains the original low-byte argument conversion, alignment reads, word probe, and first-match return.
+Volatile byte and aligned word reads preserve the original candidate-word read count under optimization.
+Its declaration remains in the canonical core string header.
+It reads no input for a zero byte count.
+It uses no native import or replacement provider.
+
+The ordinary frame check covers fixed valid CRC vectors, escaped payload and checksum bytes, corruption, and output-capacity failure.
+It also covers fragmented input, empty payload, short frames, trailing escapes, noise, repeated delimiters, and last-complete-frame selection.
+It checks output guards and the actual retained-buffer and byte-counter results.
+The search check covers all byte values across four alignments and bounded counts.
+The existing state check also covers the three actual transport helpers with complete record comparisons and state restoration.
+Neither check supplies a callback, dispatch table, native handle, worker, or communication provider.
+
+The evidence command `.local/network/comm-frame-evidence.ps1` covers all nine decoded spans and their 1039 original instruction bytes.
+It checks all direct targets, original address operands, stack cleanup, current Debug definition owners, and canonical relocations.
+It also checks the actual compiled CRC table against all 512 original bytes.
+Readable C++ does not claim instruction-byte equivalence with the original machine code.
+Standalone MSVC Win32 compilation passes with warnings enabled.
+The shared Debug archive builds successfully, and complete current-object evidence checks pass.
+The optimized standalone search object retains both the original probe-word read and the conditional candidate-word reread.
+The shared Debug behavior checks, original-DLL import gates, and six linked SafeSEH checks pass.
+Native communication, malformed storage, and unchecked counter or pointer overflow remain unexecuted.
