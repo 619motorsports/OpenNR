@@ -18,18 +18,22 @@
 #include "core/crt_curve_math.h"
 #include "core/crt_pow.h"
 #include "core/crt_scan.h"
+#include "core/platform_input.h"
 #include "graphics/startup_video.h"
 #include "graphics/startup_graphics_options.h"
 #include "graphics/ogl_renderer_module.h"
 #include "graphics/ogl_compiled_state.h"
 #include "graphics/ogl_crt_error.h"
 #include "graphics/ogl_legacy_blocks.h"
+#include "graphics/ogl_small_lifetime.h"
 #include "physics/rts_profile_native_error.h"
 #include "physics/rts_custom_memory.h"
+#include "physics/rts_native_crt_startup.h"
 #include "physics/rts_profile_locale_wrappers.h"
 #include "network/tapi_modem.h"
 #include "network/comm_frame.h"
 #include "network/tapi_pool.h"
+#include "network/tapi_connection_begin.h"
 #include "network/tapi_release.h"
 #include "physics/rts_profile_thread_allocation.h"
 #include "graphics/ogl_text_wrappers.h"
@@ -76,6 +80,7 @@
 #include "menus/wave_compressed_playback.h"
 #include "menus/wave_compressed_lifetime.h"
 #include "menus/audio_root.h"
+#include "menus/audio_backend_two.h"
 #include "menus/view_manager.h"
 #include "menus/view_registry.h"
 #include "menus/view_registry_registration.h"
@@ -218,6 +223,11 @@ int main() {
     nr2003::menus::check_compressed_voice_metrics();
     nr2003::menus::check_compressed_pool_storage();
     nr2003::menus::check_audio_root_pool();
+    nr2003::core::check_platform_input_devices();
+    nr::graphics::check_ogl_memory_move();
+    nr::physics::check_rts_native_copy();
+    nr2003::menus::check_backend_two_pool();
+    nr2003::network::check_tapi_dcb();
     nr2003::menus::check_view_primitives();
     nr2003::menus::check_view_selection();
     nr2003::menus::check_view_registry();

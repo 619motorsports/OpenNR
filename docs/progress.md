@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1795 original functions.
+The current build contains source bodies for 1836 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 421 | OpenGL descriptor I/O, stream cleanup, error and termination paths, module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, memory fill, texture binding, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 289 | Original RTS descriptor I/O, native stream cleanup, custom memory release, constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
-| Menus | 343 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM variants, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 477 | Original byte search, power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 265 | Original frame parser and CRC16, TAPI identity reception, framed and raw reads, lifecycle, completion polling, teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
+| Graphics | 425 | OpenGL descriptor I/O, stream cleanup, error and termination paths, module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, memory fill, texture binding, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 300 | Original RTS descriptor I/O, native stream cleanup, custom memory release, constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Menus | 359 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM variants, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
+| Core logic | 481 | Original byte search, power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 271 | Original frame parser and CRC16, TAPI identity reception, framed and raw reads, lifecycle, completion polling, teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 14, 2026.
@@ -23,7 +23,33 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds thirty-three original bodies with 4,226 unique original instruction bytes.
+The latest batch adds forty-one original bodies with 6,306 unique original instruction bytes.
+Graphics adds four small-block finder, free, resize, and memory-move bodies without new state owners.
+Physics adds eleven native copy and floating-point startup, control, probe, and trap bodies.
+Each copy routine spans 821 physical bytes, including 664 instruction bytes, 120 table bytes, and 37 padding bytes.
+Both complete sets of thirty original table targets have raw byte and address evidence.
+The readable copy bodies retain byte and DWORD widths, alignment, overlap direction, and the completed backward-copy clear of DF.
+
+Core adds four device calibration, enumeration, POV setup, and release bodies without fabricated native context storage.
+Networking adds six actual modem setup and DCB bodies, with five small original stack-probe shims.
+The readable setup code retains partial stores, original provider offsets, returned sizes, and native failure behavior.
+The DCB check covers 1,980 guarded cases without a native modem provider.
+
+Menus adds sixteen mode-two audio factory, pool, base, lifetime, open, format, and shutdown bodies.
+Both complete five-slot tables retain genuine forward dependencies.
+The actual DirectSound creation wrapper remains explicit and is not replaced with a host factory.
+The real pool contains two four-byte records, including its sentinel.
+Its focused check restores all twenty-eight storage bytes without a constructor or native audio call.
+
+Current Debug and Release object proofs pass for full spans, actual data, calling conventions, and canonical bindings.
+The independent copies, device metadata, DCB, and actual audio-pool checks pass in the shared Debug driver.
+Both Debug executables pass the original-DLL import gates, and all six SafeSEH entries remain present.
+Both archive builds pass, but neither proves full-game linking or Release runtime behavior.
+Native heap, floating-point startup, COM devices, modem setup, and native audio paths remain unexecuted.
+Non-ABI DF states, fault-mid-copy behavior, invalid pointers, and concurrent mutation remain unchecked.
+No original executable or DLL ran, and no original assets or private evidence left this workspace.
+
+The previous batch adds thirty-three original bodies with 4,226 unique original instruction bytes.
 Graphics adds three small-block region, group, and allocation producers with the real native heap and state owners.
 Physics adds six multibyte and onexit startup bodies with 528 exact original state and table bytes.
 Networking adds four remaining modem-table bodies with two real readonly float owners.
