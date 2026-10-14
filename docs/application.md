@@ -65,3 +65,8 @@ The source declares these real dependencies without replacement bodies.
 The window procedure boundary is now in the Ghidra project.
 Its instruction and decompiler reports remain in `.local/application`.
 A compiled archive does not prove that the complete application can link or run.
+
+The launch-error caller now uses the recovered formatter at `0x006C4F81` instead of host `sprintf`.
+The original call references are at `0x005F53FF` and `0x005F544B`.
+The focused fixture checks the error text with a literal sample path, without a process launch or message box.
+This caller update adds no recovered-body count.

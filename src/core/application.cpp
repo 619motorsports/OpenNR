@@ -1,8 +1,8 @@
 #include "application.h"
 #include "command_line.h"
+#include "crt_formatted_output.h"
 
 #include <shellapi.h>
-#include <cstdio>
 #include <cstring>
 
 namespace nr2003::core {
@@ -52,11 +52,11 @@ void __cdecl launch_process_005f5390() {
     char error[0x400];
     if (state.shell_launch == 0) {
         if (!CreateProcessA(state.launch_path, state.launch_arguments, nullptr, nullptr, FALSE, 0, nullptr, nullptr, &startup, &process)) {
-            std::sprintf(error, "Error starting %s", state.launch_path);
+            format_006c4f81(error, "Error starting %s", state.launch_path);
             MessageBoxA(nullptr, error, "Error", 0x10);
         }
     } else if (reinterpret_cast<std::intptr_t>(ShellExecuteA(nullptr, nullptr, state.launch_path, nullptr, nullptr, 10)) < 33) {
-        std::sprintf(error, "Error ShellExecute()ing <%s>", state.launch_path);
+        format_006c4f81(error, "Error ShellExecute()ing <%s>", state.launch_path);
         MessageBoxA(nullptr, error, "Error", 0x10);
     }
 }
