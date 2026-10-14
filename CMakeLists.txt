@@ -105,6 +105,9 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_crt_lowio_commit.cpp
     src/graphics/ogl_crt_lowio_close.cpp
     src/graphics/ogl_crt_lowio_write.cpp
+    src/graphics/ogl_crt_tls.cpp
+    src/graphics/ogl_crt_tls_data.cpp
+    src/graphics/ogl_crt_calloc.cpp
     src/physics/rts_profile_map_text.cpp
     src/physics/rts_profile_string_type.cpp
     src/physics/rts_profile_strncnt.cpp
@@ -133,6 +136,9 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_native_lowio_handle.cpp
     src/physics/rts_native_lowio_lock.cpp
     src/physics/rts_native_lowio_write.cpp
+    src/physics/rts_native_io_initialize.cpp
+    src/physics/rts_native_io_terminate.cpp
+    src/physics/rts_native_stdio_initialize.cpp
     src/network/tapi_dispatch_apis.cpp
     src/network/tapi_release_apis.cpp
     src/network/tapi_release.cpp
@@ -155,6 +161,11 @@ add_library(nr2003_recovered STATIC
     src/network/comm_state.cpp
     src/network/comm_crc16.cpp
     src/network/comm_crc16_data.cpp
+    src/network/tapi_pool.cpp
+    src/network/tapi_pool_data.cpp
+    src/network/tapi_pool_dispatch.cpp
+    src/network/tapi_connection_create.cpp
+    src/network/tapi_connection_destroy.cpp
     src/core/comm_frame_search.cpp
     src/physics/rts_profile_compare_span.cpp
     src/physics/rts_profile_find_text.cpp
@@ -1032,6 +1043,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/socket_address_check.cpp
     src/network/tapi_state_check.cpp
     src/network/comm_frame_check.cpp
+    src/network/tapi_pool_check.cpp
     src/network/tapi_cached_failure_check.cpp
     src/network/tapi_transfer_window_check.cpp
     src/network/session_queue_data_check.cpp

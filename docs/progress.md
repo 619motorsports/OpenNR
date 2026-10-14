@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1685 original functions.
+The current build contains source bodies for 1697 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 403 | OpenGL descriptor I/O, stream cleanup, error and termination paths, module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, memory fill, texture binding, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 269 | Original RTS descriptor I/O, native stream cleanup, custom memory release, constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Graphics | 409 | OpenGL descriptor I/O, stream cleanup, error and termination paths, module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, memory fill, texture binding, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 272 | Original RTS descriptor I/O, native stream cleanup, custom memory release, constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
 | Menus | 308 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM variants, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
 | Core logic | 461 | Original byte search, power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 244 | Original frame parser and CRC16, TAPI identity reception, framed and raw reads, lifecycle, completion polling, teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
+| Networking | 247 | Original frame parser and CRC16, TAPI identity reception, framed and raw reads, lifecycle, completion polling, teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 14, 2026.
@@ -23,7 +23,29 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds 41 original bodies with 4,596 original instruction bytes.
+The latest batch adds twelve original bodies with 1,826 unique original instruction bytes.
+Graphics adds six TLS initialization, lifetime, and zero-allocation bodies.
+The allocator retains its actual native exception frame, two scope records, and internal unwind entries.
+Its 317-byte coverage includes 28 internal unwind bytes, not two extra function bodies.
+The existing renderer memory-fill owner and its tests remain unchanged.
+
+Physics adds three actual descriptor and stream-table startup and teardown bodies.
+They reuse the actual descriptor pages, stream table, heap functions, and native imports.
+They retain the original unchecked inherited-handle layout, signed count behavior, fallback, and partial initialization.
+Networking adds the actual modem pool allocator, constructor, destructor, and twenty-entry dispatch table.
+Its producer proves four records and four objects without inferred capacity.
+
+Two existing core flush bodies now use readable C++ instead of assembly.
+Their 138 original bytes add no recovered body count.
+The owned-file check covers buffered writes, native commit, update-mode flags, input reset, and write and commit errors.
+The pure modem allocator check covers every actual slot, exhaustion, unchanged bytes, and restored state.
+
+Both current build configurations pass original-span, state-owner, native-import, ABI, and canonical-binding evidence.
+The Debug checks, original-DLL gates, all six linked SafeSEH entries, and Release archive pass.
+Native renderer and RTS startup, modem creation and destruction, and complete application integration remain unexecuted.
+The complete game remains unrecovered.
+
+The previous batch adds 41 original bodies with 4,596 original instruction bytes.
 Graphics adds twelve lower descriptor I/O, locking, handle, and native error bodies.
 Physics adds nine lower descriptor I/O, locking, handle, and native error bodies.
 Networking adds eight frame parsing, CRC16, and transport-state bodies.

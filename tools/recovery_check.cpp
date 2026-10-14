@@ -28,6 +28,7 @@
 #include "physics/rts_profile_locale_wrappers.h"
 #include "network/tapi_modem.h"
 #include "network/comm_frame.h"
+#include "network/tapi_pool.h"
 #include "network/tapi_release.h"
 #include "physics/rts_profile_thread_allocation.h"
 #include "graphics/ogl_text_wrappers.h"
@@ -153,6 +154,7 @@ int main() {
     nr2003::network::check_socket_dispatch_leaves();
     nr2003::network::check_tapi_state();
     nr2003::network::check_comm_frame();
+    nr2003::network::check_tapi_pool();
     nr2003::core::check_season_profile_fields();
     nr2003::menus::check_sound_array_constructor();
     nr2003::core::check_crt_curve_math();
