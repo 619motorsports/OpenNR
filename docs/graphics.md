@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 65 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
+The graphics source contains 68 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -1526,8 +1526,8 @@ The original growth path requests the allocation size plus `0x10` bytes.
 It retains the pointer adjustment, callback write, current-pointer increment, and allocation-failure return.
 The recovered release wrapper leaves lock `0x0d`.
 
-The later allocator batch supplies the entry and retry policy, with the underlying heap method still unresolved.
-The free, size, resize, and fatal methods remain declared dependencies.
+The later allocator batches supply the entry, retry policy, underlying heap method, and free method.
+The size, resize, and fatal methods remain declared dependencies.
 It does not call a host allocator or create an exit-list capacity.
 Other locale fields and singleton storage remain unresolved.
 The original selected evidence remains in `.local/graphics/selected`.
@@ -1805,7 +1805,8 @@ It normalizes a nonzero callback result to one without a replacement callback.
 Both allocator fields have separate loader-zero owners.
 The four native locks and two fields occupy exactly 104 nonoverlapping source bytes.
 This batch supplies no larger locale block, heap state, or singleton storage.
-The underlying heap method, heap release, and fatal error path remain genuine unresolved dependencies.
+The later heap batch supplies the underlying heap method and heap release.
+The fatal error path remains a genuine unresolved dependency.
 
 The fixture calls only the genuine null-handler path with eight sizes.
 It checks the exact initial table, four native zero-storage spans, and both scalar fields.
@@ -1823,6 +1824,81 @@ The shared MSVC Win32 Debug build and both focused executables passed.
 The actual linked PE SafeSEH and original-DLL import gates also passed.
 The new fixture passed all eight null-handler cases and initial-state checks.
 The allocator, callback, lock initialization, and teardown paths remain unrun.
+No original executable or DLL ran.
+
+## Native heap allocation, free, and initialization
+
+This batch adds three complete renderer methods. The graphics count is 284.
+It preserves both small-heap paths and the native Win32 heap path.
+No host allocator, preset heap mode, or replacement callback is necessary.
+
+| Original address | Source method | Full span | Instructions |
+| --- | --- | --- | --- |
+| `0x1005aee7` | `allocate_ogl_heap_block_1005aee7` | 252 bytes | 89 |
+| `0x100618c5` | `free_ogl_crt_heap_100618c5` | 233 bytes | 83 |
+| `0x1005f423` | `initialize_ogl_heap_1005f423` | 93 bytes | 30 |
+
+The allocation span includes 21 bytes of inline finally code that the main decompiler body excludes.
+The free span includes another 18 bytes of inline finally code.
+These fragments retain their actual byte positions inside the complete methods.
+They are not separate recovered-body counts.
+
+Each memory method installs its actual frame in `FS:[0]` and restores the saved chain before return.
+Both retain the canonical renderer exception dispatcher at `0x10061aa8`.
+The source reuses its existing genuine SafeSEH annotation, without another handler or replacement dispatcher.
+No exception or native unwind ran in this batch.
+
+| Original scope table | Enclosing index | Filter | Finally entry | Source offset |
+| --- | --- | --- | --- | --- |
+| `0x10067480`, entry 0 | -1 | Null | `0x1005af4e` | Allocation + `0x67` |
+| `0x10067480`, entry 1 | -1 | Null | `0x1005afaa` | Allocation + `0xc3` |
+| `0x10067990`, entry 0 | -1 | Null | `0x1006192f` | Free + `0x6a` |
+| `0x10067990`, entry 1 | -1 | Null | `0x10061987` | Free + `0xc2` |
+
+The allocation's second finally entry starts with the original `MOV ESI,[EBP+8]`.
+Its normal cleanup call starts three bytes later, at `0x1005afad`.
+The actual scope table points to the earlier entry, not the normal call target.
+All four entries release original lock nine through the recovered unlock method.
+
+| Original address | Scalar owner | Proven size | Initial value |
+| --- | --- | --- | --- |
+| `0x101943e0` | `ogl_small_heap_limit_101943e0` | 4 bytes | Loader zero |
+| `0x101943e4` | `ogl_heap_handle_101943e4` | 4 bytes | Loader zero |
+| `0x101943e8` | `ogl_heap_mode_101943e8` | 4 bytes | Loader zero |
+| `0x10074f24` | `ogl_legacy_small_limit_10074f24` | 4 bytes | `0x1e0` |
+
+The three zero fields lie wholly in the original writable virtual zero-fill tail.
+The legacy limit retains its original four raw bytes in writable storage.
+The source supplies exactly sixteen state bytes through these four owners.
+It does not define a larger heap object, descriptor array, or inferred capacity.
+
+The initializer calls the actual `HeapCreate` with initial size `0x1000` and maximum size zero.
+It retains the original option derived from its input argument.
+It stores the native handle, calls the real mode selector, then initializes the selected small heap if required.
+After small-heap initialization failure, it destroys the native heap and returns zero.
+It retains the original handle value after that failure.
+
+The allocator retains mode-three size comparison and mode-two size conversion into sixteen-byte units.
+It preserves the small-heap attempts under lock nine and the actual finally releases.
+The native path rounds the size to sixteen bytes and retains its original zero-size behavior.
+The free method accepts null without a heap call and otherwise tries the selected small heap before native release.
+These are original paths, not a substitute allocation algorithm.
+
+The mode selector at `0x1005f2db` and mode-two and mode-three heap internals remain unresolved source dependencies.
+This batch does not preset the mode or supply substitute small-heap data.
+The three methods remain unrun. There is no native heap fixture in this batch.
+
+The private proof command is `& .local/graphics/CompareOglHeapCore.ps1`.
+It passed for 578 complete code bytes, 202 instructions, and 34 code relocation targets.
+It also checks 48 scope-table bytes, all four finally addends, and all sixteen state bytes.
+The four native IAT names are `HeapAlloc`, `HeapFree`, `HeapCreate`, and `HeapDestroy`.
+The proof also repeats the existing renderer dispatcher, native unwind bridge, notification record, and genuine SafeSEH metadata checks.
+The selected instruction evidence remains in `.local/graphics/selected`.
+
+The shared MSVC Win32 Debug build and both focused executables passed.
+The original-DLL import gates and actual linked PE SafeSEH gates also passed.
+The optimized Win32 Release library build passed.
+These results do not cover native allocation, heap initialization, free, finally execution, or exception unwind in the three new methods.
 No original executable or DLL ran.
 
 ## Local evidence
