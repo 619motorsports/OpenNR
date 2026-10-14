@@ -13,21 +13,21 @@ GameMainState game_main_state_00894ce4{};
 GameConfiguration game_configuration_0072c310{-1, -1, 1, 0x280, 0x1E0, 0x10};
 std::uint8_t task_flag_00f728fc{};
 
-extern const char game_text_0072c4f8[5] = {109, 97, 105, 110, 0};
-extern const char game_text_0072c500[9] = {99, 111, 114, 101, 46, 105, 110, 105, 0};
-extern const char game_text_0072c50c[13] = {45, 102, 114, 101, 101, 122, 101, 97, 110, 105, 109, 115, 0};
-extern const char game_text_0072c51c[8] = {97, 112, 112, 46, 105, 110, 105, 0};
-extern const char game_text_0072c524[9] = {45, 110, 111, 105, 110, 116, 114, 111, 0};
-extern const char game_text_0072c530[10] = {105, 110, 116, 114, 111, 46, 98, 105, 107, 0};
-extern const char game_text_0072c53c[7] = {78, 82, 50, 48, 48, 51, 0};
-extern const char game_text_0072c544[7] = {78, 82, 50, 48, 48, 51, 0};
-extern const char game_text_0072c54c[13] = {114, 101, 110, 100, 115, 101, 114, 118, 46, 100, 108, 108, 0};
-extern const char game_text_0072c55c[8] = {97, 112, 112, 46, 105, 110, 105, 0};
-extern const char game_text_0072c564[9] = {99, 111, 114, 101, 46, 105, 110, 105, 0};
-extern const char game_text_0072c570[13] = {99, 111, 110, 102, 105, 103, 46, 101, 120, 101, 32, 34, 0};
-extern const char game_text_0072c57e[2] = {34, 0};
-extern const char game_text_0072c580[11] = {99, 111, 110, 102, 105, 103, 46, 101, 120, 101, 0};
-extern const char game_text_0072c58c[5] = {109, 97, 105, 110, 0};
+char game_text_0072c4f8[5] = {109, 97, 105, 110, 0};
+char game_text_0072c500[9] = {99, 111, 114, 101, 46, 105, 110, 105, 0};
+char game_text_0072c50c[13] = {45, 102, 114, 101, 101, 122, 101, 97, 110, 105, 109, 115, 0};
+char game_text_0072c51c[8] = {97, 112, 112, 46, 105, 110, 105, 0};
+char game_text_0072c524[9] = {45, 110, 111, 105, 110, 116, 114, 111, 0};
+char game_text_0072c530[10] = {105, 110, 116, 114, 111, 46, 98, 105, 107, 0};
+char game_text_0072c53c[7] = {78, 82, 50, 48, 48, 51, 0};
+char game_text_0072c544[7] = {78, 82, 50, 48, 48, 51, 0};
+char game_text_0072c54c[13] = {114, 101, 110, 100, 115, 101, 114, 118, 46, 100, 108, 108, 0};
+char game_text_0072c55c[8] = {97, 112, 112, 46, 105, 110, 105, 0};
+char game_text_0072c564[9] = {99, 111, 114, 101, 46, 105, 110, 105, 0};
+char game_text_0072c570[13] = {99, 111, 110, 102, 105, 103, 46, 101, 120, 101, 32, 34, 0};
+char game_text_0072c57e[2] = {34, 0};
+char game_text_0072c580[11] = {99, 111, 110, 102, 105, 103, 46, 101, 120, 101, 0};
+char game_text_0072c58c[5] = {109, 97, 105, 110, 0};
 
 // NR2003.exe 0043E5A0..0043E977.
 __declspec(naked) std::uint32_t __cdecl game_main_0043e5a0(std::int32_t, char**) {

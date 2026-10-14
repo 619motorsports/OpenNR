@@ -13,6 +13,7 @@
 #include "core/crt_float_backends.h"
 #include "core/crt_float_producer.h"
 #include "core/crt_formatted_output.h"
+#include "core/filter_startup.h"
 #include "graphics/ogl_text_wrappers.h"
 #include "graphics/ogl_exception_runtime.h"
 #include "graphics/ogl_heap_selector.h"
@@ -120,6 +121,7 @@ int main() {
     nr2003::core::check_crt_float_backends();
     nr2003::core::check_crt_float_producer();
     nr2003::core::check_crt_formatted_output();
+    nr2003::core::check_filter_pointer();
     nr2003::network::check_socket_handshake_primitives();
     nr::graphics::check_ogl_text_length();
     nr::graphics::check_ogl_memory_fill();

@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 337 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 339 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2510,5 +2510,45 @@ The evidence is `.local/core/game-entry-exact/check-filter.ps1`, `check-filter-d
 
 The loader retains its original unchecked size-field read and XOR decode bound.
 Malformed filter files can read or write outside their allocation.
-Native file size, exact-read, filter relocation, and later subsystem teardown remain genuine unresolved dependencies.
+The pointer setter and two native file-import boundaries now have exact source bodies, as the later evidence records.
+The underlying filesystem implementations and later subsystem teardown remain genuine unresolved dependencies.
 No fixture reads game assets, runs these startup bodies, or substitutes a regular-expression engine.
+
+## Filter pointer and native file boundaries
+
+The complete body at `0x004E34F0` retains sixteen bytes without relocation masking.
+It writes the supplied pointer at record offset eight and ignores a null record.
+Three guarded fixture calls cover a non-null pointer, a null pointer, a null record, and all untouched bytes.
+The fixture does not load a compiled filter or call the native filesystem.
+
+The exact file-read and file-size boundaries retain twelve original bytes and two actual RTS import targets.
+These jumps add no recovered-body count.
+Their original names, providers, and argument widths match the existing native declarations.
+The evidence is `.local/core/filter-relocation/check.ps1`.
+
+## Season profile startup
+
+The complete initializer at `0x00581710` retains all 1,449 original bytes and 160 relocated code or data targets.
+It generates 64 event labels and eight labels for each session field.
+It then registers the actual season, event, and session profiles through the canonical runtime initializer.
+The source uses the existing formatter, bounded copy body, profile base, and integer and short-string record layouts.
+
+| Profile records | Count | Record bytes |
+| --- | --- | --- |
+| Season name | 1 | 550 |
+| Season year and event count | 2 | 46 |
+| Track directory and event artwork | 2 arrays of 64 | 102 |
+| Event name and short name | 2 arrays of 64 | 134 |
+| Event integer fields | 5 arrays of 64 | 46 |
+| Session day, hour, and minute | 3 arrays of 64 by 8 | 46 |
+
+The original loop bounds and strides establish these counts, not gaps between neighboring data symbols.
+The data proof covers 35 loader-zero owners with 135,594 bytes and 34 original strings with 635 bytes.
+Three writes after the session-cursor increment use the minute-profile owner with negative addends.
+They do not depend on the linker preserving adjacency with the previous profile array.
+The evidence is `.local/core/game-entry-exact/check-season.ps1` and `check-season-data.ps1`.
+
+The season metadata, existing game-entry strings, and filter strings now retain the original writable section property.
+Their instruction, content, and storage checks pass again, without another function count.
+The profile constructors, complete static initialization, native registration graph, and later season operations remain incomplete.
+No fixture runs the season initializer or supplies replacement profile constructors.
