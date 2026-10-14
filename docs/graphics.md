@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 23 complete functions from `rend_ogl.dll` and 202 complete functions from `NR2003.exe`.
+The graphics source contains 23 complete functions from `rend_ogl.dll` and 207 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -915,8 +915,8 @@ The source does not correct this original behavior or add cleanup for partially 
 The graph-copy method retains the original lookup, factory, copy-failure release, and graph registration calls.
 
 The image-lifetime batch now supplies the original one-entry table at `0x006F85D8` and its actual deleting destructor.
-The cache anchors at `0x00F6E468`, `0x00F6E46C`, and `0x00F6E474` also remain external declarations.
-These declarations do not define storage or imply a complete cache layout.
+The cache-startup batch now supplies one original twenty-byte tree for the anchors at `0x00F6E468`, `0x00F6E46C`, and `0x00F6E474`.
+The source preserves their relative addresses through one owner and exact field addends.
 The image-source batch now supplies the bodies at `0x005E9740`, `0x005E9A00`, and `0x005EA190`.
 Their selected instruction exports establish the register arguments and stack cleanup.
 The next batch supplies the cache methods and image follow-up method that this loader calls.
@@ -939,7 +939,7 @@ No original executable or DLL ran. The scratch-buffer extent remains unresolved.
 This batch adds ten complete `NR2003.exe` bodies downstream of the texture loader.
 It supplies the actual cache lookup, insertion, key, and allocator methods.
 It also supplies the renderer follow-up and image surface cleanup methods.
-It does not define the unresolved allocator or cache storage.
+It does not define the unresolved allocator storage. The cache-startup batch supplies the actual cache tree.
 The image-lifetime batch supplies the actual image table.
 
 | Source group | Complete bodies | Binary addresses |
@@ -1137,7 +1137,7 @@ The source does not add a renderer-interface replacement or repair repeated clea
 The cache removal retains the empty-tree return, successor traversal, count decrement, node unlink, and native memory free.
 It reuses the actual minimum-node method at `0x004712E0` and the recovered `ResourceNodeBase::remove_005cfe04` method.
 It clears all three node links before the memory free.
-The original guard byte at `0x00FAE600` remains an external declaration.
+The cache-startup batch now defines the original guard byte at `0x00FAE600` from its zero-filled PE storage.
 The source retains both guard checks and both possible registrations of the actual cleanup at `0x005E49C0`.
 It does not infer allocator storage from this byte.
 
@@ -1153,7 +1153,70 @@ The complete listings remain in `.local/graphics/main-selected`.
 `texture-image-lifetime-proof.txt` records the instruction scope, table boundary, and reused dependencies.
 
 The image cleanup, deleting destructor, and cache removal remain unchecked at runtime.
-No original executable or DLL ran. The cache, allocator, and scratch-buffer storage extents remain unresolved.
+No original executable or DLL ran. The allocator and scratch-buffer storage extents remain unresolved.
+
+## Texture cache initialization and teardown
+
+This batch adds five complete `NR2003.exe` bodies and the proven cache-state owner.
+It supplies the original startup wrapper, initializer, cleanup registration, global cleanup, and recursive node cleanup.
+It does not supply an allocator object or infer a scratch-buffer capacity.
+
+| Source group | Complete bodies | Binary addresses and sizes |
+| --- | --- | --- |
+| `renderer_texture_cache_startup.cpp` | 2 | `0x005E90C0` (10 bytes), `0x005E9100` (12 bytes) |
+| `renderer_texture_cache_initialize.cpp` | 1 | `0x005E90D0` (33 bytes) |
+| `renderer_texture_cache_clear.cpp` | 1 | `0x005E9110` (140 bytes) |
+| `renderer_texture_cache_nodes.cpp` | 1 | `0x005EA980` (139 bytes) |
+
+The initializer writes these exact five words:
+
+| Original address | `ResourceTree` field | Original initialized value |
+| --- | --- | --- |
+| `0x00F6E468` | Count at offset zero. | Zero. |
+| `0x00F6E46C` | Sentinel color at offset four. | Zero. |
+| `0x00F6E470` | Sentinel parent at offset eight. | Address `0x00F6E46C`. |
+| `0x00F6E474` | Sentinel left/root pointer at offset twelve. | Null. |
+| `0x00F6E478` | Sentinel right pointer at offset sixteen. | Null. |
+
+These writes match the actual twenty-byte `ResourceTree` layout already used by the recovered cache methods.
+The global cleanup accesses a separate guard byte at `0x00F6E47C`, immediately after the tree.
+Together, the initializer, field references, and next guard establish this exact object span.
+`renderer_texture_cache_data.cpp` defines one tree owner. The source does not define three independent address anchors.
+Existing loader and image cleanup instructions now use this owner with the original four-byte and twelve-byte addends.
+
+The tree and guard bytes at `0x00F6E47C` and `0x00FAE600` occupy the original zero-filled tail of the PE `.data` section.
+The section starts at RVA `0x0031B000`, with virtual size `0x00895000` and raw size `0x00046000`.
+All three addresses fall after its raw bytes and within its virtual bytes.
+Their source definitions retain the original zero values before the explicit cache initializer runs.
+This evidence does not establish the allocator object extent at `0x00FAE620`.
+
+The startup wrapper at `0x005E90C0` appears in the original initializer table at `0x0071E628`.
+It calls the initializer, then transfers control to the original cleanup registration method.
+That method registers the actual cleanup at `0x005E9110` through canonical `register_exit_006c4f40`.
+The source does not add automatic execution of this wrapper from an unrelated constructor.
+
+The global cleanup sets bit zero of its guard before it traverses the cache root.
+It clears both child links, retains the original allocator getter and guard handling, and frees the root through canonical native memory free.
+It then clears only the original root and count fields. It does not reset the remaining sentinel fields or disposal guard.
+The recursive cleanup retains left-first and right-second traversal, both original guard checks, node free, and count decrement.
+It does not add a recursion limit or release an image pointer that the original body does not release.
+
+The instruction comparison passed for all 106 instructions across the five new bodies and their 334-byte original scope.
+A second comparison covered the three existing image cleanup and loader bodies after the address conversion.
+All 420 instructions in the eight affected bodies matched their original listings.
+The complete listings remain in `.local/graphics/main-selected`.
+`texture-cache-state-proof.txt` records the object fields, PE section values, address conversion, and instruction scope.
+
+The selected exports for `0x005E90D0` and `0x005EA980` appear before an unrelated boundary error in `texture-cache-initialize.log`.
+The requested address `0x005EA900` belongs to the existing erase body. It adds no new recovered function.
+The successful wrapper and registration exports appear in `texture-cache-initialize-callers.log`.
+The successful global cleanup export appears in `texture-cache-clear.log`.
+
+The shared MSVC Win32 Debug build and both focused check executables passed.
+Their imports contain no original DLLs. The actual initializer check passed for all five fields and the unchanged disposal guard.
+The check runs only the recovered initializer. It does not call native memory free, cleanup registration, or recursive cleanup.
+Those paths remain unchecked at runtime. No original executable or DLL ran.
+The allocator and scratch-buffer storage extents remain unresolved.
 
 ## Local evidence
 
