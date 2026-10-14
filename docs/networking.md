@@ -1574,7 +1574,7 @@ It uses the existing packet-count setter and the original configuration words at
 Those words remain fields of the canonical `packet_config_0075316c` array, not duplicate globals.
 The original packet thresholds remain `0x304`.
 
-The factory copies exactly 37 words, or `0x94` bytes, from the original list to record offset `0x10`.
+The factory copies exactly 37 four-byte values, or `0x94` bytes, from the original list to record offset `0x10`.
 It then calls the existing state setter and clears the original `0xB8` through `0xE7` fields in their original order.
 It publishes the actual object pointer before the final three zero stores, as the original body does.
 The body adds no constructor, allocator, worker, socket opening, or dispatch call.
@@ -1591,4 +1591,60 @@ The shared MSVC Win32 Debug build, both focused executables, and the linked Safe
 Both executable import checks find no original game DLLs before execution.
 The actual-state availability fixture and the shared Release library build pass.
 Factory success, dispatch callbacks, adapter discovery, native sockets, and workers remain unexecuted.
+No original executable or original game DLL ran.
+
+## Original socket dispatch leaves
+
+This batch adds twelve complete bodies. The networking total is 181.
+It closes the factory table's parameter, state, header, buffer, and readiness leaves.
+The two communication ticks at `0x005C60D0` and `0x005C6340` remain genuine unresolved dependencies.
+
+| Original address | Bytes | Role |
+| --- | --- | --- |
+| `0x005C53F0` | 7 | Load the original shared float into x87 `ST0`. |
+| `0x005C5400` | 7 | Load the same original shared float into x87 `ST0`. |
+| `0x005C5450` | 10 | Read the actual four-byte socket state. |
+| `0x005C5460` | 19 | Read and mask the send-capacity word. |
+| `0x005C5480` | 17 | Read the unsigned receive-size word. |
+| `0x005C54A0` | 17 | Read the send-interval nibble. |
+| `0x005C54C0` | 22 | Read the receive-interval nibble. |
+| `0x005C54E0` | 40 | Copy the original sixteen-byte header. |
+| `0x005C5510` | 144 | Apply the original header negotiation limits. |
+| `0x005C55A0` | 13 | Return the original packet buffer address. |
+| `0x005C55B0` | 13 | Return the same original packet buffer address. |
+| `0x005C5750` | 19 | Check that the signed ICMP cooldown is zero or negative. |
+
+Direct LLVM instruction inspection covers all twelve complete spans and their return paths.
+The script `.local/network/socket-dispatch-static.ps1` matches all 428 instruction bytes and both relocated constant targets.
+It also checks the original four constant bytes at `0x006EA514`, which represent `5.0f`.
+Both parameter functions reuse the existing `nr::physics::track_five_006ea514` definition, with no duplicate constant or adapter.
+The original calling conventions and existing table declarations remain unchanged.
+
+The state getter reads the four-byte value at record offset zero.
+The capacity getter masks the low word at `0xA8`, and the receive-size getter reads the word at `0xAA`.
+The interval getters retain their original nibble masks at `0xA5` and `0xA4`.
+Both buffer getters return record offset `0x127` without allocating or accessing a native socket.
+The readiness getter retains the signed comparison at `0xB4` and its low-byte Boolean return.
+
+The header writer copies exactly four four-byte values from record offset `0xA4` to the caller's buffer.
+The header reader takes the proposed interval from the high nibble of input byte two.
+It leaves an equal interval unchanged and rejects a value below the low nibble of record byte `0xA7`.
+Otherwise, it updates only bits eight through eleven of the word at `0xA4`.
+The size check reads input word `0x0A`, retains equal sizes, and rejects values above the low word at record offset `0xB0`.
+An accepted size updates only the word at record offset `0xA8`, including the original zero-size acceptance path.
+
+The fixture saves and restores both canonical arrays and the complete native x87 state.
+It uses real acquisition for all 42 matching records and supplies no substitute object or dispatch entry.
+It covers states zero through four, masked capacity and interval fields, exact header export, and both actual packet-buffer addresses.
+Each record receives 25 header cases for equal, rejected, boundary, and accepted intervals and sizes.
+The cooldown cases include zero, positive and negative values, and both signed integer extremes.
+The fixture leaves the shared socket count and each object's dispatch pointer unchanged.
+
+All three new implementation and check files pass MSVC Win32 compilation checks.
+The shared MSVC Win32 Debug build, both focused executables, and the linked SafeSEH check pass.
+Both executable import checks find no original game DLLs before execution.
+The actual 42-record dispatch-leaf fixture passes all getter, header, buffer, cooldown, and state-restoration checks.
+The shared MSVC Win32 Release library build passes with these leaf bodies.
+
+Factory success, communication ticks, dispatch callbacks, native sockets, and workers remain unexecuted.
 No original executable or original game DLL ran.

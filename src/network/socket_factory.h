@@ -11,8 +11,8 @@ int __cdecl ipx_available_005c7e70();
 extern SocketDispatch socket_dispatch_00753118;
 static_assert(sizeof(SocketDispatch) == 0x50);
 void check_socket_availability();
+void check_socket_dispatch_leaves();
 
-// These original table targets remain genuine source dependencies.
 float __cdecl socket_parameter_005c53f0();
 float __cdecl socket_parameter_005c5400();
 std::int32_t __cdecl socket_state_005c5450(SocketObject*);
@@ -25,6 +25,7 @@ void __cdecl read_socket_header_005c5510(SocketObject*, std::uint8_t*);
 std::uint8_t* __cdecl socket_send_buffer_005c55a0(SocketObject*);
 std::uint8_t* __cdecl socket_receive_buffer_005c55b0(SocketObject*);
 bool __cdecl socket_ready_005c5750(SocketObject*);
+// These original tick targets remain genuine source dependencies.
 void __cdecl socket_first_tick_005c60d0(SocketObject*);
 void __cdecl socket_second_tick_005c6340(SocketObject*);
 
