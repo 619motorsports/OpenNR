@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 164 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 167 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -2802,6 +2802,52 @@ It checks fast allocation, cache exhaustion, unchanged failure, suffix skip, wra
 It links only the actual helper and its own-buffer check. It supplies no fake heap node or callback.
 The higher mode-3 allocation, lookup, release, and actual realloc dependencies remain recovery boundaries.
 No native heap startup, allocation, decommit, lifetime, TLS, or original binary path ran.
+
+## Small-allocation producers
+
+This batch adds three complete bodies and 1205 distinct original instruction bytes.
+They close the actual mode-3 allocation dependency from the recovered calloc and heap-allocation callers.
+Existing heap state, native SEH callers, and metadata owners keep their canonical definitions.
+
+| Source function | Original address | Instruction bytes | Behavior |
+| --- | --- | --- | --- |
+| `allocate_ogl_small_block_100606fa` | `0x100606FA` | 777 | Scan actual region and group masks, select a free block, and preserve its split and list updates. |
+| `create_ogl_small_region_10060a03` | `0x10060A03` | 177 | Resize the actual header array, allocate the control buffer, and reserve native pages. |
+| `commit_ogl_small_group_10060ab4` | `0x10060AB4` | 251 | Initialize the actual list heads, commit a group, and retain page-chain and mask updates. |
+
+The actual header stride is 20 bytes. The native control allocation contains exactly `0x41C4` bytes.
+The group stride is `0x204`, with its first group at control offset `0x144`.
+The source retains offset-based access. It does not invent a complete heap class.
+The only new static owner is the four-byte selected-group word at `0x101943CC`.
+The original writable section supplies four zero bytes. Actual allocation and free instructions prove DWORD consumers.
+This data owner does not claim recovery of the remaining free body.
+
+The region producer retains its header-array resize, zero-filled control allocation, and native page reservation.
+It stores each allocation result before its failure branch and preserves the original cleanup and dangling field values.
+Its resize does not repair other captured header pointers.
+Group commitment initializes exactly 63 list heads before the native commit call.
+Failure returns `-1` after those writes. Success requires a nonzero result, not the legacy exact-address comparison.
+The page loop retains unsigned endpoint comparisons, DWORD boundary tags, and actual first and last list links.
+
+Allocation captures the original header range and retains both mask scans and both commitment scans.
+It stores the current header before the control scan.
+Its selected control pointer reloads remain separate across the indexed store and failure test.
+The source retains signed category comparisons, masked x86 shift counts, and the unguarded zero-mask loops.
+It also retains byte-sized class counters and ordered pointer reloads around list mutation.
+All mutable field and state accesses use their actual BYTE or DWORD widths through volatile access.
+No clamp, replacement heap, extra bound, or synthetic provider repairs the original behavior.
+
+The private evidence is in `.local/graphics/small-allocation`.
+It contains complete Ghidra exports, bounded LLVM lists, the branch map, and current primary object snapshots.
+`CheckSmallAllocation.ps1` checks three exact body ABIs and all 1205 decoded bytes against the original raw PE bytes.
+It checks the new data owner, four actual Windows imports, two direct calls, and nine canonical mutable bindings.
+The evidence covers all 60 native branches and 197 address-bearing instructions, with 19 exact mutation and extent checks.
+The existing producer proof also checks all 8252 previous owner bytes and five pointer bindings.
+Readable C++ does not claim byte-identical code generation.
+
+The primary Debug and Release archives and both static proofs pass on October 14, 2026.
+The actual mode-3 finder, free, realloc, and move dependencies remain recovery boundaries.
+No native allocation fixture ran. No original module, heap startup, page operation, lifetime path, or substitute provider ran.
 
 ## Verification and remaining work
 
