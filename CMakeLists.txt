@@ -6,6 +6,13 @@ if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
 endif()
 
 enable_language(ASM_MASM)
+add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/wsock32_legacy.lib"
+    COMMAND "${CMAKE_AR}" /nologo /machine:x86
+        "/def:${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/wsock32_legacy.def"
+        "/out:${CMAKE_CURRENT_BINARY_DIR}/wsock32_legacy.lib"
+    DEPENDS src/runtime/wsock32_legacy.def
+    VERBATIM)
+add_custom_target(wsock32_legacy_imports DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/wsock32_legacy.lib")
 set_source_files_properties(src/core/crt_move.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/core/crt_move_alternate.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/core/crt_seh_safe.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
@@ -312,6 +319,10 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_lock_state.cpp
     src/graphics/ogl_lock_lifetime.cpp
     src/graphics/ogl_heap_retry.cpp
+    src/graphics/ogl_heap_allocate.cpp
+    src/graphics/ogl_heap_free.cpp
+    src/graphics/ogl_heap_initialize.cpp
+    src/graphics/ogl_heap_state.cpp
     src/graphics/ogl_new_handler.cpp
     src/graphics/ogl_text_length.cpp
     src/graphics/ogl_stack_probe.cpp
@@ -378,6 +389,9 @@ add_library(nr2003_recovered STATIC
     src/menus/wave_compressed_decode.cpp
     src/menus/bff_vertical.cpp
     src/menus/view_primitives.cpp
+    src/menus/view_object_initialize.cpp
+    src/menus/view_resource_initialize.cpp
+    src/menus/view_resource_invalidate.cpp
     src/menus/view_selection.cpp
     src/menus/view_lifecycle.cpp
     src/menus/view_cleanup.cpp
@@ -510,6 +524,17 @@ add_library(nr2003_recovered STATIC
     src/runtime/failed_load_callback.cpp
     src/runtime/winsock_close.cpp
     src/runtime/winsock_sendto.cpp
+    src/runtime/winsock_377c.cpp
+    src/runtime/winsock_3782.cpp
+    src/runtime/winsock_3788.cpp
+    src/runtime/winsock_378e.cpp
+    src/runtime/winsock_3794.cpp
+    src/runtime/winsock_37ac.cpp
+    src/runtime/winsock_37b2.cpp
+    src/runtime/winsock_37c4.cpp
+    src/runtime/winsock_37ca.cpp
+    src/runtime/winsock_37d0.cpp
+    src/runtime/winsock_37d6.cpp
     src/physics/mechanical_drag.cpp
     src/physics/coefficient_table.cpp
     src/physics/coefficient_aliases.cpp
@@ -567,6 +592,10 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_profile_name.cpp
     src/physics/rts_profile_defer.cpp
     src/physics/rts_profile_deferred_head.cpp
+    src/physics/rts_profile_compare.cpp
+    src/physics/rts_profile_lock.cpp
+    src/physics/rts_profile_unlock.cpp
+    src/physics/rts_profile_locale_data.cpp
     src/physics/rts_profile_tables.asm
     src/physics/track_material_arrays_initialize.cpp
     src/physics/track_material_profile_metadata.cpp
@@ -599,7 +628,9 @@ add_library(nr2003_recovered STATIC
 target_include_directories(nr2003_recovered PUBLIC src)
 target_compile_features(nr2003_recovered PUBLIC cxx_std_17)
 target_compile_definitions(nr2003_recovered PUBLIC WIN32_LEAN_AND_MEAN)
-target_link_libraries(nr2003_recovered PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/.local/runtime/rts.lib" ws2_32 winmm user32 gdi32 advapi32)
+add_dependencies(nr2003_recovered wsock32_legacy_imports)
+target_link_libraries(nr2003_recovered PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/.local/runtime/rts.lib"
+    "${CMAKE_CURRENT_BINARY_DIR}/wsock32_legacy.lib" ws2_32 winmm user32 gdi32 advapi32)
 target_link_options(nr2003_recovered INTERFACE "/INCLUDE:_crt_seh_safe_handlers" "/INCLUDE:_ogl_seh_safe_handlers" "/INCREMENTAL:NO" "/OPT:NOICF")
 
 add_executable(pixels_check EXCLUDE_FROM_ALL tools/graphics/pixels_check.cpp)
