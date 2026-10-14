@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 137 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 149 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -2546,7 +2546,7 @@ A failed buffer write sets error bit `0x20` but still resets the cursor and coun
 Descriptor close still runs after a failed flush. A failed descriptor close retains the temporary-name pointer.
 The source retains each unchecked native pointer and the original lock order.
 
-The write target at `0x10061F55`, commit target at `0x10061EC2`, and descriptor-close target at `0x100638B7` remain unresolved.
+The later lower-I/O batch supplies the write target `0x10061F55`, commit target `0x10061EC2`, and descriptor-close target `0x100638B7`.
 The source declares their actual argument widths and keeps all three calls.
 It reuses the recovered CRT heap free and locale lock methods.
 The native EnterCriticalSection, LeaveCriticalSection, and DeleteCriticalSection calls retain their exact SDK identities.
@@ -2563,6 +2563,76 @@ The MSVC Win32 Debug archive and both focused source checks pass on October 14, 
 Both executables pass the original-DLL import gate and six linked SafeSEH checks.
 Every new stream body needs a real lock or lower provider. No fake backend supplies an isolated runtime fixture.
 No stream flush, close, native lock, file operation, or original game binary ran.
+
+## Native lower descriptor I/O
+
+The lower-I/O batch supplies twelve complete module bodies and 1428 distinct original instruction bytes.
+It closes the three lower calls from the recovered stream code.
+The actual TLS producer remains unresolved. This batch supplies no host errno, fake handle, or host `FILE` provider.
+
+| Source function | Original address | Instruction bytes | Behavior |
+| --- | --- | --- | --- |
+| `ogl_write_descriptor_10061f55` | `0x10061F55` | 101 | Validate the descriptor, lock it, call the locked writer, and unlock it. |
+| `ogl_commit_descriptor_10061ec2` | `0x10061EC2` | 147 | Validate twice around the lock, flush the native handle, and preserve errors. |
+| `ogl_close_descriptor_100638b7` | `0x100638B7` | 93 | Validate, lock, call the locked close body, and unlock. |
+| `ogl_write_descriptor_lk_10061fba` | `0x10061FBA` | 395 | Preserve binary writes, text conversion, partial counts, and error branches. |
+| `ogl_close_descriptor_lk_10063914` | `0x10063914` | 131 | Preserve standard-handle aliases, native close, detach, and flag clear. |
+| `ogl_descriptor_handle_10063a41` | `0x10063A41` | 66 | Return the actual handle or retain the invalid-descriptor error path. |
+| `ogl_lock_descriptor_10063a83` | `0x10063A83` | 95 | Preserve lazy native lock initialization and the final block-pointer reload. |
+| `ogl_unlock_descriptor_10063ae2` | `0x10063AE2` | 34 | Reload the actual block and leave its native lock. |
+| `ogl_os_error_pointer_100626be` | `0x100626BE` | 9 | Call the real TLS producer and add the original twelve-byte field offset. |
+| `ogl_map_os_error_10062642` | `0x10062642` | 115 | Store the native error and preserve the ordered table and range mapping. |
+| `ogl_detach_descriptor_handle_100639c2` | `0x100639C2` | 127 | Clear the native standard handle when applicable and invalidate the real record handle. |
+| `ogl_seek_descriptor_lk_100621aa` | `0x100621AA` | 115 | Preserve the native seek result, error mapping, and flag update. |
+
+The actual block table at `0x10194400` contains 64 loader-zero pointers.
+The separate descriptor limit at `0x10194500` also contains loader zero.
+The producer allocates `0x480` bytes for 32 entries and caps inherited descriptors at `0x800`.
+The teardown scans table pointers until `0x10194500` and uses a 36-byte entry stride.
+These consumers prove the table extent. Their full native bodies remain outside this batch.
+
+Each entry has a handle DWORD at offset 0, a flag byte at offset 4, and a lock-initialization DWORD at offset 8.
+Its native critical section starts at offset 12. The three bytes at offsets 5 through 7 retain raw names.
+The source preserves arithmetic descriptor-group shifts, low-five-bit indices, and unsigned validity comparisons.
+It preserves table reloads around locks and native calls. It does not allocate a replacement block or handle.
+
+The 45 writable error pairs occupy `0x10074F40` through `0x100750A7`.
+Windows error 6 occurs twice, with runtime values 9 and 22. The first-match scan retains both pairs.
+The source supplies no sentinel or deduplicated map.
+The three actual data owners occupy 620 bytes.
+The mapper calls the canonical errno getter before its selected runtime-error reload, as the original instructions specify.
+
+The text writer retains its 1028-byte scratch buffer.
+An LF at chunk offset 1023 inserts CR and makes a 1025-byte native write.
+The return calculation subtracts all inserted CR bytes, including bytes that a short or failed write does not deliver.
+The received-versus-chunk comparison is signed. The consumed-input comparison is unsigned.
+Any nonzero accumulated count returns before native error mapping. This calculation can produce a negative result.
+Append seek failure does not stop the subsequent write.
+
+Count zero returns without descriptor, buffer, or TLS access in the locked writer.
+Access-denied write error 5 maps to errno 9 and OS error 5, not the general error-table value 13.
+Zero-byte writes retain the control-Z device branch and errno 28 fallback.
+A failed native flush or close with zero from `GetLastError` retains the original success branch.
+The locked close preserves the handle-2 then handle-1 lookup order and skips `CloseHandle` for equal standard handles.
+Detach and the byte-sized flag clear still occur after a native close failure.
+
+The source reuses the actual errno pointer at `0x100626B5` and the recovered locale lock methods.
+Both error-pointer methods call the real unresolved TLS producer at `0x1005ED6F`.
+They add the original eight-byte and twelve-byte offsets without a guessed thread-state object.
+The descriptor producer, native TLS producer, and their heap/startup dependencies remain genuine recovery boundaries.
+No native I/O fixture runs before that graph exists.
+
+The private evidence is in `.local/graphics/crt-lowio`.
+It contains twelve complete Ghidra exports, twelve bounded LLVM lists, and seven current primary COFF snapshots.
+The branch map records all validation, lock, native-call, error, return, and read/store branches.
+`CheckLowio.ps1` compares all 620 data bytes and writable permissions, twelve exact body ABIs, and 1428 decoded instruction bytes.
+It also covers seventeen canonical or TLS call relocations and twelve object bindings for nine actual SDK imports.
+The final static check covers 32 original byte, DWORD, and signed/unsigned branch sites.
+It does not claim byte-identical C++ code generation.
+
+The seven production files compile with MSVC Win32 on October 14, 2026.
+The primary Debug archive build passes.
+No descriptor producer, native handle, TLS path, lock, file operation, fake provider, or original game binary ran.
 
 ## Verification and remaining work
 
