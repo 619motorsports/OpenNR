@@ -29,7 +29,7 @@ void __cdecl rts_profile_initialize_locks_1001a757();
 void __cdecl rts_profile_destroy_locks_1001a780();
 void* __cdecl rts_profile_allocate_retry_100191d0(std::uint32_t, std::int32_t);
 void* __cdecl rts_profile_allocate_heap_100191fc(std::uint32_t);
-std::int32_t __cdecl rts_profile_new_handler_1001e61a(std::uint32_t);
+std::int32_t __cdecl rts_callnewh(std::uint32_t);
 std::int32_t __cdecl rts_isctype(std::int32_t, std::int32_t);
 std::int32_t __cdecl rts_profile_map_text_1001bd9e(std::uint32_t, std::uint32_t, const char*,
                                                std::int32_t, char*, std::int32_t, std::uint32_t, std::int32_t);

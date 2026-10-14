@@ -16,7 +16,7 @@ __declspec(naked) void* __cdecl rts_profile_allocate_retry_100191d0(std::uint32_
         CMP dword ptr [ESP + 0x8],EAX
         JZ L100191fb
         PUSH dword ptr [ESP + 0x4]
-        CALL rts_profile_new_handler_1001e61a
+        CALL rts_callnewh
         TEST EAX,EAX
         POP ECX
         JNZ L100191d7

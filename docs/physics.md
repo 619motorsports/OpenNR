@@ -2682,3 +2682,59 @@ Their default object directory is the shared Debug build.
 No runtime fixture calls this native selector, parser, TLS path, or heap graph.
 The original unsafe memory-move index bases remain unchanged and unexecuted.
 No original executable or DLL runs.
+
+## Native RTS thread allocation and partial initialization
+
+This batch adds three readable RTS bodies, for a physics total of 208.
+That total contains 152 main executable bodies and fifty-six RTS bodies.
+
+| Recovered name | Original address | Original physical bytes | Original instructions |
+|---|---|---:|---:|
+| `rts_calloc` | `0x1001F6DE` | 317 | 111 |
+| `rts_initptd` | `0x1001C05F` | 19 | 4 |
+| `rts_callnewh` | `0x1001E61A` | 27 | 13 |
+
+Native allocation retains the original 32-bit multiplication without a new overflow check.
+It retains zero-size handling, sixteen-byte rounding, heap-mode selection, native thresholds, and the two existing heap backends.
+Small-heap clearing uses the original requested size.
+Old-heap clearing uses the rounded size.
+Fallback allocation calls the actual native HeapAlloc import with its zero-memory flag.
+Failure retains the actual new-handler mode, callback result, and retry loop.
+This function does not add an error-number write.
+
+The complete allocation span includes two fourteen-byte exception cleanup paths.
+Their scope entries are `0x1001F772` and `0x1001F7FB`.
+Each path begins with five register-setup bytes before its nine-byte unlock helper.
+Normal cleanup calls enter those helpers at `0x1001F777` and `0x1001F800`.
+Those register-setup bytes are instructions, not padding.
+The original full-span evidence covers 363 instruction bytes and 128 instructions across the three bodies.
+
+The readable source uses two MSVC `__try` and `__finally` blocks to retain lock release after a structured exception.
+SEH means structured exception handling.
+The compiler supplies its own SEH handler and scope records.
+These generated records do not claim identity with the original native handler or table.
+No handwritten assembly or invented recovered handler enters this batch.
+
+The partial initializer retains only the original table-pointer write at offset `0x50` and seed write at offset `0x14`.
+It does not clear or construct a guessed thread-record layout.
+The default exception-action table at `0x1002F708` adds 120 exact initialized bytes.
+The actual signal consumer at `0x10021CED` copies 120 bytes and uses ten records with a twelve-byte stride.
+The native new-handler pointer at `0x10058D50` adds four original loader-zero bytes.
+The callback helper reads that owner once and returns zero or one from the actual callback result.
+
+The compiled-symbol check requires three readable owners and fourteen actual native dependencies.
+The data check covers the table, new-handler pointer, original table bounds, native HeapAlloc IAT name, and both original cleanup scopes.
+The original-byte check covers every instruction, including both cleanup prefixes.
+These checks do not prove compiled byte identity or runtime equivalence.
+
+The small own-source check uses the 116-byte extent from the actual thread-data allocation call.
+It checks both initializer writes and all 108 untouched bytes.
+It also checks the actual null-handler path with the saved and restored native callback owner.
+It supplies no replacement callback or allocator.
+
+The local checks are `check-original.ps1`, `check-readable.ps1`, and `check-data.ps1` in `.local/physics/rts-profile-thread-allocation`.
+The compiled-object checks default to the shared Debug build.
+The safe own-source check passes in both private and shared Debug builds.
+Native allocation, TLS lookup, heap backends, and exception cleanup remain unexecuted.
+The original unsafe memory-move index bases remain unchanged.
+No original executable or DLL runs.
