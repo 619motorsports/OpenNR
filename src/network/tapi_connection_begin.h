@@ -14,5 +14,10 @@ std::int32_t __cdecl acquire_tapi_comm_handle_005c9c60(SocketObject*);
 std::int32_t __cdecl configure_tapi_comm_005c9d50(SocketObject*);
 std::int32_t __cdecl dial_tapi_call_005c8c60(SocketObject*);
 void __cdecl restore_tapi_comm_005c9ec0(SocketObject*);
+std::int32_t __cdecl set_tapi_dcb_005c9f60(const std::uint8_t*, std::uint8_t*);
+extern const char tapi_comm_class_007539f8[15];
+std::int32_t __stdcall tapi_get_address_status_006bffd4(std::uint32_t, std::uint32_t, void*);
+std::int32_t __stdcall tapi_make_call_006c10c8(std::uint32_t, void*, const char*, std::uint32_t, const void*);
+void check_tapi_dcb();
 
 }

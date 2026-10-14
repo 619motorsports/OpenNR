@@ -2742,3 +2742,64 @@ The native connection entry receives no fixture call.
 The current primary Debug and Release object proofs pass.
 The shared Debug checks, original-DLL import gates, six linked SafeSEH entries, and Release archive pass.
 Original binaries, TAPI calls, modem setup, sockets, windows, and workers remain unexecuted.
+
+## Readable native modem setup dependencies
+
+This batch supplies six complete original functions as readable C++ with small native stack-probe entries.
+The networking total is 271, including the existing mixed legacy source.
+The native graph still has unresolved device storage and TAPI wrappers.
+No replacement provider or device array makes this graph appear runnable.
+
+| Original function | Original code bytes | Role |
+| --- | --- | --- |
+| `0x005C9C60` | 125 | Request the actual communication handle through `lineGetID`. |
+| `0x005C9CE0` | 104 | Read address availability through `lineGetAddressStatus`. |
+| `0x005C9D50` | 356 | Save and change the actual native communication configuration. |
+| `0x005C9EC0` | 148 | Restore the original saved configuration fields. |
+| `0x005C8C60` | 146 | Create the actual outgoing call through `lineMakeCall`. |
+| `0x005C9F60` | 266 | Change the original DCB fields and retain partial writes on failure. |
+
+The five native entries call the actual recovered stack probe at `0x006C5AF0`.
+Their original allocation sizes are `0x1000`, `0x1000`, `0x100C`, `0x1004`, and `0x1000`.
+The configuration and dial entries retain eight-byte stack alignment.
+Private C++ bodies supply their readable control flow and add no recovered-function count.
+No host stack probe, heap buffer, substitute TAPI provider, or native-path fixture replaces these entries.
+
+The handle request uses the original fifteen-byte communication-class owner at `0x007539F8`.
+Its bytes are `comm/datamodem` plus the terminating zero.
+Success reads the returned VARSTRING offset, then stores the DWORD handle at record offset `0xA7`.
+The address helper returns false only for a successful request with mask `0x02` set at result offset `0x1C`.
+Native errors return true without an additional record change.
+
+The configuration helper requires native success and provider subtype six.
+It saves all seven DCB DWORDs and the provider DWORD before the actual DCB updater.
+The provider DWORD uses the returned provider offset plus `0x20`.
+The original flag mapping and separate writes remain unchanged.
+Both configuration paths pass the size returned by `GetCommConfig` to `SetCommConfig`.
+
+Failed `SetCommConfig` rejects setup only when the genuine Windows-version helper returns less than three.
+Accepted setup stores the original stop-bit and parity predicates at record offsets `0x11` and `0x15`.
+Restore copies the seven saved DCB DWORDs and writes the saved provider DWORD at fixed buffer offset `0x50`.
+This fixed restore offset differs from the variable configuration offset in the original instructions.
+The source retains this difference without a corrective interpretation.
+
+The dial helper retains the original 4096-byte call-parameter buffer and eight DWORD writes.
+It passes the actual line handle, call-handle output, destination bytes, zero country code, and parameter pointer.
+A nonnegative native return produces success one.
+The helper does not wait for asynchronous completion or add a new cleanup branch.
+
+The DCB updater always stores byte size eight before baud validation.
+Nine accepted input rates all select the original output rate `0x9600`.
+Flow, parity, and stop-bit validation retain their original masks, mappings, and preceding partial stores.
+The pure fixture covers 1,980 combinations, three initial flag patterns, complete guarded records, and unchanged input bytes.
+It calls only the genuine DCB updater with ordinary independent buffers.
+It supplies no native handle, record pool, callback, or provider.
+
+The private exports are `.local/network/tapi-setup` and the existing `.local/network/tapi-frontier`.
+The evidence command is `.local/network/tapi-setup/check.ps1` with `-ObjectRoot` for the selected build configuration.
+It covers all 1,145 original instruction bytes, ten direct calls, complete return boundaries, and original address operands.
+It checks the actual TAPI wrapper caches, function-name bytes, and native stack cleanup.
+It also checks the original `KERNEL32.dll` import identities, current canonical references, five probe entries, and the readonly class owner.
+The current primary Debug and Release builds and static object proofs pass.
+The shared Debug checks pass after the original-DLL import gates.
+Original binaries and all five native setup paths remain unexecuted.
