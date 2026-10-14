@@ -1097,3 +1097,43 @@ The shared Win32 build and both focused checks pass with the updated actual-pool
 Import inspection finds only Windows and development DLLs in those check executables.
 The constructor and cleanup paths did not run because their dependency graph still includes original runtime methods.
 No original executable or game DLL ran.
+
+## Mono 22050 Hz 16-bit playback methods
+
+This batch adds five complete bodies. The menus total is 170.
+
+| Original address | Bytes | Role |
+| --- | --- | --- |
+| `0x004F1660` | 123 | Clone the voice through the existing actual pool and retain its input reference. |
+| `0x004F1750` | 248 | Copy 16-bit samples and repeat complete input blocks when the loop byte is nonzero. |
+| `0x004F1850` | 136 | Advance the sample cursor with the original finite or looping arithmetic. |
+| `0x004F18E0` | 64 | Set the cursor from the original float fraction and aligned byte offset. |
+| `0x004F1920` | 56 | Return the cursor fraction through the original x87 division. |
+
+Direct LLVM instruction inspection covers all five complete bodies.
+The static comparison script is `.local/menus/mono-22050-16-playback-static.ps1`.
+It matches all 627 instruction bytes and all four relocated targets.
+The clone retains the actual allocator at `0x004F1710` and both original table identities.
+It copies the original 46-byte record fields and increments the existing input reference only when that pointer is nonnull.
+Allocation failure returns null without a replacement object or allocator.
+
+The read method copies sample bytes without conversion or a volume transformation.
+It preserves the signed half-length calculation, unsigned comparisons, and original repeated block copies.
+The final stack argument remains ignored as in the original body.
+The skip method retains the original unsigned remainder for looping input.
+Empty looping skip retains its original division by zero and does not run in the fixture.
+
+The seek method retains the x87 float multiplication and the existing conversion body at `0x006C5018`.
+It clears the low offset bit, then stores the original cursor two bytes before the calculated sample position.
+The position method divides the signed cursor byte offset by the original input byte count.
+It retains four explicit zero displacements from the original machine instructions.
+No new range guard or empty-input position result changes these methods.
+
+The isolated fixture uses the existing voice and input record layouts with guarded sample storage.
+It covers finite and looping reads, partial reads, zero reads, finite skip, looping skip, seek, and position.
+It checks output guards, the input guard, and the unchanged input reference count.
+It runs no constructor, clone, native allocator, native queue, or voice-table method.
+All three new implementation and check files pass MSVC Win32 compilation checks.
+The shared MSVC Win32 Debug build and both focused checks pass with the playback fixture.
+Import inspection finds no original game DLLs in those check executables.
+No original executable, game DLL, or native worker ran.

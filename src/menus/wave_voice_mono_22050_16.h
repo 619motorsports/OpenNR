@@ -10,6 +10,7 @@ void __fastcall dispose_mono_22050_16_voice_004f1650(WaveVoice*);
 WaveVoice* __fastcall destroy_mono_22050_16_voice_004f1960(WaveVoice*, void*, std::uint8_t);
 std::int32_t __fastcall mono_22050_16_voice_length_004f16e0(WaveVoice*);
 void check_wave_voice_mono_22050_16_length();
+void check_wave_voice_mono_22050_16_playback();
 
 // Original table methods retain their actual register and stack arguments.
 WaveVoice* __fastcall clone_mono_22050_16_voice_004f1660(WaveVoice*);
