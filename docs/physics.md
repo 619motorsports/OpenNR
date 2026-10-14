@@ -1203,7 +1203,7 @@ This method preserves the original float spacing and double angle constants with
 It also preserves the double constant at `0x006F4640`, whose value matches the original converted float spacing.
 
 The next batch supplies the field builders at `0x005113BA`, `0x005114AA`, `0x005115EA`, `0x0051172A`, `0x0051177A`, and `0x005117BA`.
-The remaining field builders at `0x0051193A`, `0x00511ACA`, and `0x00511C9A` remain genuine unresolved dependencies.
+The later edge batch supplies the remaining field builders at `0x0051193A`, `0x00511ACA`, and `0x00511C9A`.
 The segment-link builder at `0x0051208A` also remains unresolved.
 The three original x87 math helpers at `0x006C6EA0`, `0x006C6DF0`, and `0x006C6D40` remain unresolved.
 Their assembly callers preserve the original `ST0` input and output transfers.
@@ -1317,8 +1317,97 @@ It covers all twenty-four original table entries, both signed extremes, negative
 It also checks that the mapper preserves a live x87 stack value and the existing control word.
 The fixture uses no track record, fake helper, callback table, or allocated geometry.
 
-The remaining field builders at `0x0051193A`, `0x00511ACA`, and `0x00511C9A` remain unresolved.
+The next edge batch supplies the remaining field builders at `0x0051193A`, `0x00511ACA`, and `0x00511C9A`.
 The segment-link builder and three original legacy x87 math helpers also remain unresolved.
 The new polynomial and boundary calculation paths did not run.
 The native allocator, original track loader, and complete initialized geometry path remain unexecuted.
+No original executable or DLL ran.
+
+## Original edge fields and curve coefficients
+
+This batch adds four complete bodies.
+The physics area now contains 88 recovered bodies.
+All nine field-builder definitions called by the original record builder at `0x00510F00` now have complete source bodies.
+
+| Original address range | Source body | Span and instruction count |
+| --- | --- | --- |
+| `0x0051193A` through `0x00511AC8` | `build_track_field_0051193a` | 399 bytes, 89 instructions |
+| `0x00511ACA` through `0x00511C94` | `build_track_field_00511aca` | 459 bytes, 123 instructions |
+| `0x00511C9A` through `0x00512085` | `build_track_field_00511c9a` | 1,004 bytes, 304 instructions |
+| `0x005F65A0` through `0x005F6A48` | `build_track_curve_005f65a0` | 1,193 bytes, 346 instructions |
+
+The complete selected evidence is in `.local/physics/track-edges`.
+The source files are `track_edge_fields.cpp`, `track_curve.cpp`, and `track_edge_data.cpp`.
+The header is `track_edges.h`.
+Each body preserves its complete original instruction span and C calling convention.
+
+The first field builder tests the original source byte at offset `0x41`.
+Its active branch increments the destination count at offset `0x5C` and writes the original first edge record.
+It calls the actual curve helper twice with the original offset inputs, mode words, and coefficient pointers.
+It copies the actual polynomial coefficients into the original destination fields and retains the original constant and zero writes.
+Its inactive branch preserves the destination completely.
+
+The final field builder tests the original source byte at offset `0x40`.
+Its active branch calculates the original final boundary and polynomial addresses from their counts.
+It increments the edge count, calls the actual curve helper twice, and writes the original final edge record.
+It preserves the indexed previous-record pointer and its final limit writes.
+Its other branch retains the original signed-count test and pointer selection without new field initialization.
+
+The indexed field builder reads the original source pointer array at offset `0x56`.
+It updates the actual edge counts and cached indices at destination offsets `0x5C`, `0x60`, and `0x64`.
+It uses the original `0x108`-byte edge-record stride and the original destination field addresses.
+It calls the actual material mapper for the packed source identifier.
+It then keeps the original curve-helper calls, backward polynomial scan, `FPATAN` operations, trigonometric operations, and coefficient differences.
+It adds no scan bound, fallback polynomial, replacement edge record, or new geometry interpretation.
+
+The three field bodies retain every original double-to-float store, arithmetic order, x87 comparison, and branch.
+Their direct dependencies now resolve to the actual material mapper and full curve-coefficient helper.
+They do not call a host geometry library or a substitute interpolation function.
+The source and destination record pointers remain opaque outside their proven instruction offsets.
+
+The shared curve helper takes a source pointer, two double inputs, one mode stack word, and two output pointers.
+Its original source reads include the double fields at offsets `0x10`, `0x18`, `0x20`, `0x28`, `0x30`, and `0x38`.
+It uses the original geometry flag at source offset `0x0C` and only the low mode byte at stack offset `0x1C`.
+The source keeps the mode as a complete word so original callers can retain their upper register residue.
+It does not convert the incoming word to a C++ Boolean value.
+
+Each output contains five floats, with a proven extent of twenty bytes.
+`TrackCurveCoefficients` records only this proven output layout.
+Compile-time assertions protect its extent and the four-byte float width.
+The header defines no synthetic track object, input geometry, or allocated record collection.
+
+The helper preserves both original calculation branches and their actual coefficient writes.
+It retains the aligned local stack, `FSINCOS`, `FSIN`, `FCOS`, `FSQRT`, angle-wrap calculation, and all original temporary stores.
+It has no external calls and does not depend on the unresolved legacy CRT math helpers.
+The source retains its original NaN status masks, rounding points, and arithmetic direction.
+The field callers pass their original pointer and stack arguments directly to this body.
+
+The four new read-only constants retain their original patterns.
+Address `0x006ECFC8` contains float word `0x41A00000`.
+Address `0x006EA668` contains double words `0x00000000` and `0x3FE00000`.
+Address `0x006E9838` contains double words `0x00000000` and `0x40080000`.
+Address `0x006F3E2C` contains float word `0x40C00000`.
+The source reuses the existing immutable owners for all other constants in these bodies.
+
+Two self-add encodings and twenty-one explicit-zero-displacement x87 encodings retain their original bytes through emitted instructions.
+This method preserves the original operand sizes and instruction lengths when the assembler selects a shorter equivalent form.
+It adds no instructions, stack adapter, register conversion, or changed arithmetic operation.
+Comments identify each preserved instruction form.
+
+Static comparison asserts every original instruction offset, length, mnemonic, and normalized operand across all four full spans.
+All x87 opcode and operand bytes match after absolute data relocation normalization.
+Only call relocations, data relocations, and internal branch base addresses change in the comparison.
+The evidence record is `.local/physics/track-edges/static-evidence.txt`.
+
+Strict Win32 Clang compilation and the shared MSVC Win32 build pass.
+Both existing focused checks pass without original game DLL imports.
+No new numeric geometry fixture supplies invented source records or callback implementations.
+The compile-time layout assertions and full-span static comparisons cover this literal source batch.
+The four new calculation bodies did not run.
+
+The original segment-link builder at `0x0051208A` remains a genuine unresolved declaration.
+Its complete selected evidence is available for the next bounded batch.
+It calls original geometric helpers at `0x00512DEA`, `0x005125BA`, and `0x0051236A`, plus the native allocator.
+The three legacy x87 math helpers called by the record builder also remain unresolved.
+The track allocator, loader, initialization chain, and complete initialized geometry path remain unexecuted.
 No original executable or DLL ran.
