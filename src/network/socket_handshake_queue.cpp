@@ -33,4 +33,3 @@ __declspec(naked) int __cdecl queue_socket_handshake_005c7330() {
 }
 
 }
-

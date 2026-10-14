@@ -245,4 +245,3 @@ __declspec(naked) int __cdecl advance_socket_handshake_005c70b0(SocketObject*) {
 }
 
 }
-

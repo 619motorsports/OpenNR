@@ -651,4 +651,3 @@ __declspec(naked) void __cdecl socket_receive_phase_005c63a0(SocketObject*) {
 }
 
 }
-

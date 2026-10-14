@@ -94,4 +94,3 @@ __declspec(naked) bool __cdecl poll_socket_handshake_005c6f30() {
 }
 
 }
-

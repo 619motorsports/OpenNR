@@ -57,4 +57,3 @@ __declspec(naked) bool __cdecl socket_address_exists_005c7050(const sockaddr*, s
 }
 
 }
-
