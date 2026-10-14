@@ -34,5 +34,16 @@ void __fastcall read_sound_bank_004ea2d0(void*, void*, ::PapyFile*);
 std::int32_t __fastcall load_sound_sample_004ea050(void*, void*);
 void __fastcall release_sound_sample_004ea030(void*, void*);
 void* __cdecl create_sound_bank_resource_004ea990(void*, std::int32_t, std::uint32_t);
+void __fastcall read_sound_sample_004ea090(void*, void*, ::PapyFile*, std::uint32_t);
+void __fastcall read_sound_buffer_pair_004e9f30(void*, void*, ::PapyFile*, std::uint32_t);
+void __fastcall read_sound_buffer_004e9e80(void*, void*, ::PapyFile*, std::uint32_t);
+void __fastcall select_sound_decoder_004e9d10(void*, void*, std::uint32_t);
+void* __cdecl create_sound_sample_resource_004ed320(const char*, float, std::int32_t);
+extern const void* const sound_decoder_base_table_006f38dc[];
+extern const void* const sound_decoder_type_0_table_006f3864[];
+extern const void* const sound_decoder_type_1_table_006f3884[];
+extern const void* const sound_decoder_type_2_table_006f38b0[];
+extern const void* const sound_decoder_type_4_table_006f3838[];
+void check_sound_array_constructor();
 
 }

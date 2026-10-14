@@ -1,0 +1,256 @@
+#include "startup_audio.h"
+#include "../core/filter_startup.h"
+#include "wave_factory.h"
+
+#include <cstddef>
+
+extern "C" {
+void sound_decoder_callback_004e9130();
+void sound_decoder_callback_004e9180();
+void sound_decoder_callback_004e9200();
+void sound_decoder_callback_004e9500();
+void sound_decoder_callback_004e9510();
+void sound_decoder_callback_004e9540();
+}
+
+namespace nr2003::menus {
+
+using nr2003::core::file_read_exact_005cfdb6;
+using nr2003::graphics::startup_allocate_005cfce4;
+using nr2003::graphics::startup_free_005cfccc;
+using nr2003::graphics::startup_open_005cfd0e;
+using nr2003::graphics::startup_close_005cfd08;
+
+namespace {
+
+#pragma pack(push, 1)
+struct SoundBuffer {
+    const void* const* table;
+    std::uint32_t decoder_kind;
+    std::uint8_t unknown_08[12];
+    void* decoder;
+};
+struct SoundBufferPair { SoundBuffer buffers[2]; };
+struct SoundSample {
+    char filename[64];
+    SoundBufferPair buffer_pairs[2];
+    std::uint32_t value_a0;
+    std::uint32_t value_a4;
+    std::uint32_t value_a8;
+    std::uint32_t value_ac;
+    std::uint32_t value_b0;
+    void* resource;
+    std::uint8_t flag_b8;
+    std::uint32_t index;
+};
+struct SoundBank {
+    SoundSample samples[32];
+    SoundSample* ordered_samples[32];
+    std::int32_t sample_count;
+    std::uint32_t values_1824[2];
+    std::uint32_t values_182c[8];
+    std::uint32_t values_184c[8];
+    std::uint32_t values_186c[4];
+    std::int32_t version;
+};
+struct DecoderType0 {
+    const void* const* table;
+    std::uint8_t unknown_04[28];
+};
+struct DecoderType1 {
+    const void* const* table;
+    std::uint8_t unknown_04[28];
+    std::uint8_t flag_20;
+    std::uint8_t unknown_21[0x840];
+    const void* callbacks[3];
+};
+struct DecoderType2 {
+    const void* const* table;
+    std::uint8_t unknown_04[48];
+    std::uint8_t flag_34;
+    std::uint8_t unknown_35[0x818];
+    const void* callbacks[3];
+};
+struct DecoderType4 { const void* const* table; };
+#pragma pack(pop)
+
+static_assert(sizeof(SoundBuffer) == 0x18);
+static_assert(offsetof(SoundBuffer, decoder) == 0x14);
+static_assert(sizeof(SoundSample) == 0xBD);
+static_assert(offsetof(SoundSample, buffer_pairs) == 0x40);
+static_assert(offsetof(SoundSample, value_a0) == 0xA0);
+static_assert(offsetof(SoundSample, resource) == 0xB4);
+static_assert(offsetof(SoundSample, flag_b8) == 0xB8);
+static_assert(offsetof(SoundSample, index) == 0xB9);
+static_assert(sizeof(SoundBank) == 0x1880);
+static_assert(offsetof(SoundBank, ordered_samples) == 0x17A0);
+static_assert(offsetof(SoundBank, sample_count) == 0x1820);
+static_assert(offsetof(SoundBank, values_1824) == 0x1824);
+static_assert(offsetof(SoundBank, values_182c) == 0x182C);
+static_assert(offsetof(SoundBank, values_184c) == 0x184C);
+static_assert(offsetof(SoundBank, values_186c) == 0x186C);
+static_assert(offsetof(SoundBank, version) == 0x187C);
+static_assert(sizeof(DecoderType0) == 0x20);
+static_assert(sizeof(DecoderType1) == 0x86D);
+static_assert(offsetof(DecoderType1, callbacks) == 0x861);
+static_assert(sizeof(DecoderType2) == 0x859);
+static_assert(offsetof(DecoderType2, callbacks) == 0x84D);
+static_assert(sizeof(DecoderType4) == 4);
+
+void* allocate_decoder(std::uint32_t kind, std::uint32_t bytes) {
+    void* allocation = reinterpret_cast<void*>(static_cast<std::uintptr_t>(kind));
+    if (startup_allocate_005cfce4(&allocation, bytes) == 0) return nullptr;
+    return allocation;
+}
+
+}
+
+void __fastcall read_sound_bank_004ea2d0(void* receiver, void*, ::PapyFile* file) {
+    auto* bank = static_cast<SoundBank*>(receiver);
+    auto* native_file = reinterpret_cast<nr2003::core::PapyFile*>(file);
+    for (std::uint32_t index = 0; index != 32; ++index) {
+        bank->ordered_samples[index] = &bank->samples[index];
+    }
+
+    file_read_exact_005cfdb6(native_file, &bank->version, 4);
+    if (bank->version <= 1) return;
+
+    file_read_exact_005cfdb6(native_file, bank->values_1824, 8);
+    for (std::uint32_t index = 0; index != 8; ++index) {
+        file_read_exact_005cfdb6(native_file, &bank->values_182c[index], 4);
+        file_read_exact_005cfdb6(native_file, &bank->values_184c[index], 4);
+    }
+    for (std::uint32_t index = 0; index != 4; ++index) {
+        file_read_exact_005cfdb6(native_file, &bank->values_186c[index], 4);
+    }
+    file_read_exact_005cfdb6(native_file, &bank->sample_count, 4);
+
+    auto next = reinterpret_cast<std::uintptr_t>(bank->ordered_samples);
+    for (std::int32_t index = 0; index < bank->sample_count; ++index) {
+        auto* sample = *reinterpret_cast<SoundSample**>(next);
+        read_sound_sample_004ea090(sample, nullptr, file, static_cast<std::uint32_t>(bank->version));
+        sample = *reinterpret_cast<SoundSample**>(next);
+        sample->index = static_cast<std::uint32_t>(index);
+        next += sizeof(SoundSample*);
+    }
+}
+
+void __fastcall release_sound_sample_004ea030(void* receiver, void*) {
+    auto* sample = static_cast<SoundSample*>(receiver);
+    if (!sample->resource) return;
+
+    using Destroy = void (__thiscall*)(void*, std::uint32_t);
+    const auto* table = *static_cast<const void* const**>(sample->resource);
+    reinterpret_cast<Destroy>(table[0])(sample->resource, 1);
+    sample->resource = nullptr;
+}
+
+std::int32_t __fastcall load_sound_sample_004ea050(void* receiver, void*) {
+    auto* sample = static_cast<SoundSample*>(receiver);
+    if (!sample->resource) {
+        sample->resource = create_sound_sample_resource_004ed320(
+            sample->filename, 1.0f, sample->value_a4 == 0 ? 1 : 0);
+    }
+    return sample->resource != nullptr ? 1 : 0;
+}
+
+void __fastcall read_sound_sample_004ea090(
+    void* receiver, void*, ::PapyFile* file, std::uint32_t version) {
+    auto* sample = static_cast<SoundSample*>(receiver);
+    auto* native_file = reinterpret_cast<nr2003::core::PapyFile*>(file);
+    file_read_exact_005cfdb6(native_file, sample->filename, 64);
+    file_read_exact_005cfdb6(native_file, &sample->value_a0, 4);
+    file_read_exact_005cfdb6(native_file, &sample->value_a4, 4);
+    file_read_exact_005cfdb6(native_file, &sample->value_a8, 4);
+    file_read_exact_005cfdb6(native_file, &sample->flag_b8, 1);
+    file_read_exact_005cfdb6(native_file, &sample->value_ac, 4);
+    file_read_exact_005cfdb6(native_file, &sample->value_b0, 4);
+    read_sound_buffer_pair_004e9f30(&sample->buffer_pairs[1], nullptr, file, version);
+    read_sound_buffer_pair_004e9f30(&sample->buffer_pairs[0], nullptr, file, version);
+}
+
+void __fastcall read_sound_buffer_pair_004e9f30(
+    void* receiver, void*, ::PapyFile* file, std::uint32_t version) {
+    auto* pair = static_cast<SoundBufferPair*>(receiver);
+    read_sound_buffer_004e9e80(&pair->buffers[0], nullptr, file, version);
+    read_sound_buffer_004e9e80(&pair->buffers[1], nullptr, file, version);
+}
+
+void __fastcall read_sound_buffer_004e9e80(
+    void* receiver, void*, ::PapyFile* file, std::uint32_t version) {
+    auto* buffer = static_cast<SoundBuffer*>(receiver);
+    file_read_exact_005cfdb6(
+        reinterpret_cast<nr2003::core::PapyFile*>(file), &buffer->decoder_kind, 4);
+    select_sound_decoder_004e9d10(buffer, nullptr, buffer->decoder_kind);
+    if (!buffer->decoder) return;
+
+    using Read = void (__thiscall*)(void*, ::PapyFile*, std::uint32_t);
+    const auto* table = *static_cast<const void* const**>(buffer->decoder);
+    reinterpret_cast<Read>(table[2])(buffer->decoder, file, version);
+}
+
+void __fastcall select_sound_decoder_004e9d10(void* receiver, void*, std::uint32_t kind) {
+    auto* buffer = static_cast<SoundBuffer*>(receiver);
+    if (buffer->decoder) startup_free_005cfccc(buffer->decoder);
+    buffer->decoder_kind = kind;
+
+    switch (kind) {
+    case 0:
+        if (auto* decoder = static_cast<DecoderType0*>(allocate_decoder(kind, sizeof(DecoderType0)))) {
+            decoder->table = sound_decoder_base_table_006f38dc;
+            buffer->decoder = decoder;
+            decoder->table = sound_decoder_type_0_table_006f3864;
+            return;
+        }
+        break;
+    case 1:
+        if (auto* decoder = static_cast<DecoderType1*>(allocate_decoder(kind, sizeof(DecoderType1)))) {
+            decoder->table = sound_decoder_base_table_006f38dc;
+            buffer->decoder = decoder;
+            decoder->flag_20 = 0;
+            decoder->table = sound_decoder_type_1_table_006f3884;
+            decoder->callbacks[0] = reinterpret_cast<const void*>(sound_decoder_callback_004e9500);
+            decoder->callbacks[1] = reinterpret_cast<const void*>(sound_decoder_callback_004e9510);
+            decoder->callbacks[2] = reinterpret_cast<const void*>(sound_decoder_callback_004e9540);
+            return;
+        }
+        break;
+    case 2:
+        if (auto* decoder = static_cast<DecoderType2*>(allocate_decoder(kind, sizeof(DecoderType2)))) {
+            decoder->table = sound_decoder_base_table_006f38dc;
+            buffer->decoder = decoder;
+            decoder->flag_34 = 0;
+            decoder->table = sound_decoder_type_2_table_006f38b0;
+            decoder->callbacks[0] = reinterpret_cast<const void*>(sound_decoder_callback_004e9130);
+            decoder->callbacks[1] = reinterpret_cast<const void*>(sound_decoder_callback_004e9180);
+            decoder->callbacks[2] = reinterpret_cast<const void*>(sound_decoder_callback_004e9200);
+            return;
+        }
+        break;
+    case 4:
+        if (auto* decoder = static_cast<DecoderType4*>(allocate_decoder(kind, sizeof(DecoderType4)))) {
+            decoder->table = sound_decoder_base_table_006f38dc;
+            buffer->decoder = decoder;
+            decoder->table = sound_decoder_type_4_table_006f3838;
+            return;
+        }
+        break;
+    default:
+        break;
+    }
+    buffer->decoder = nullptr;
+}
+
+void* __cdecl create_sound_sample_resource_004ed320(
+    const char* filename, float scale, std::int32_t option) {
+    if (!filename || !*filename) return nullptr;
+
+    auto* file = reinterpret_cast<::PapyFile*>(const_cast<char*>(filename));
+    if (startup_open_005cfd0e(&file, filename) == 0) return nullptr;
+    void* resource = create_wave_004ed370(
+        reinterpret_cast<PapyFile*>(file), scale, option, -1);
+    startup_close_005cfd08(file);
+    return resource;
+}
+
+}

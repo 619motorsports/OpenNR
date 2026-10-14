@@ -1505,3 +1505,62 @@ Full-span and data comparison supply the focused checks for this batch.
 Runtime table dispatch, geometry callbacks, resource destruction, and allocation remain unexecuted.
 The existing allocation-failure and registry-cleanup hazards remain unchanged.
 No original executable or game DLL ran.
+
+## Sound bank readers and decoder selection
+
+This batch adds nine complete bodies, for a menu total of 249.
+These bodies connect bank construction and loading to the existing wave factory.
+The implementation uses readable C++, not assembly bodies.
+
+| Original address | Original bytes | Behavior |
+|---|---:|---|
+| `0x00401FC0` | 42 | Call the actual constructor for each record and retain the signed count guard. |
+| `0x004EA2D0` | 269 | Initialize bank pointers, read the version and bank fields, and read the original sample count. |
+| `0x004EA030` | 31 | Destroy an existing sample resource through its real virtual method, then clear its pointer. |
+| `0x004EA050` | 60 | Load a missing sample resource and return the original pointer predicate. |
+| `0x004EA090` | 144 | Read the sample fields and both original buffer pairs. |
+| `0x004E9F30` | 36 | Read two adjacent buffers in their original order. |
+| `0x004E9E80` | 58 | Read the decoder kind, select its object, and call the actual virtual file reader. |
+| `0x004E9D10` | 336 | Free the prior decoder and retain every original selection case and failure path. |
+| `0x004ED320` | 75 | Open a nonempty filename, call the existing wave factory, close the file, and return its resource. |
+
+The vector constructor retains the real `__thiscall` receiver and the original sixteen-byte stack cleanup.
+The bank reader retains the original `0x1880`-byte bank layout and `0xBD`-byte sample stride.
+The sample reader retains both buffer pairs and their ordering at offsets `0x70` and `0x40`.
+The filename opener forwards the full third DWORD to `create_wave_004ed370`.
+The source adds no second wave factory or replacement file reader.
+
+Packed field views describe only the original record spans.
+Compile-time assertions cover the record sizes and the critical field offsets.
+Unknown bytes remain unknown and do not receive synthetic initialization.
+The decoder allocation sizes remain `0x20`, `0x86D`, `0x859`, and four bytes.
+The source retains the null checks, field stores, callback addresses, and table addresses.
+
+The original selector occupies 336 instruction bytes.
+Its original switch table at `0x004E9E60` contains five entries and 20 pointer bytes.
+The unsigned comparison against four proves the original table bound.
+The translation uses an ordinary C++ switch for the four allocation cases and the default path.
+Private case addresses are not additional recovered-body counts.
+
+The five decoder tables remain genuine unresolved declarations without guessed extents.
+The six decoder callback addresses remain genuine unresolved symbols without replacement callbacks.
+Only their addresses are used, and their call signatures remain unproven.
+These declarations do not supply initialized decoder objects or virtual methods.
+
+The LLVM instruction exports and prior assembly evidence remain in `.local/menus/audio-readers`.
+The original Ghidra function list independently records all nine body boundaries.
+These original spans total 1,051 instruction bytes.
+The script `.local/menus/audio-readers-cpp-trace.ps1` checks source call order, branches, field operations, and original boundary evidence.
+A full source readback review covers the same state and call transitions.
+The C++ translation does not claim compiled byte equivalence.
+
+Standalone MSVC Win32 compilation with `/W4` passes.
+The focused vector check passes for zero and both tested negative-count encodings.
+It uses no constructor callback and leaves the storage guards unchanged.
+The focused executable has no original game DLL import.
+Positive-count constructor dispatch remains unrun because its genuine callback graph is incomplete.
+
+The bank reader retains its unchecked sample count and ignored file-read status values.
+The source adds no new validation that changes the original file behavior.
+Decoder allocation, file access, virtual dispatch, and audio playback remain unexecuted.
+No original executable or game DLL ran.
