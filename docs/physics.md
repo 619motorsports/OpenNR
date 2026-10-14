@@ -1646,3 +1646,93 @@ The isolated rebuilt executable imports only `KERNEL32.dll`.
 The classifier is the only new calculation body that ran.
 The engines, special-value math paths, error frame, and complete initialized geometry path remain unexecuted.
 No original executable or DLL ran.
+
+## Original x87 error-dispatch chain
+
+This batch adds eleven complete shared CRT bodies.
+The physics area remains at 100 recovered bodies.
+The new bodies close the direct math-error dependencies of the original track record builder.
+They belong to the core count, not the physics count.
+
+| Original address | Shared CRT body | Span and instruction count |
+| --- | --- | --- |
+| `0x006D7209` | `crt_x87_error_dispatch_006d7209` | 208 bytes, 94 instructions |
+| `0x006D7206` | `crt_x87_default_matherr_006d7206` | 3 bytes, 2 instructions |
+| `0x006CCFBF` | `crt_x87_raise_record_006ccfbf` | 691 bytes, 258 instructions |
+| `0x006CD272` | `crt_x87_handle_masked_006cd272` | 535 bytes, 189 instructions |
+| `0x006CD785` | `crt_x87_raise_flags_006cd785` | 86 bytes, 38 instructions |
+| `0x006CD59D` | `crt_x87_set_exponent_006cd59d` | 41 bytes, 16 instructions |
+| `0x006CD684` | `crt_x87_decompose_006cd684` | 193 bytes, 72 instructions |
+| `0x006CD762` | `crt_x87_control_006cd762` | 35 bytes, 16 instructions |
+| `0x006CD745` | `crt_x87_status_006cd745` | 14 bytes, 8 instructions |
+| `0x006CD753` | `crt_x87_clear_status_006cd753` | 15 bytes, 8 instructions |
+| `0x006CD511` | `crt_x87_set_errno_006cd511` | 40 bytes, 12 instructions |
+
+The shared header is `core/crt_x87_error.h`.
+The source files separate dispatch, exception records, masked handling, mantissa calculations, status control, and errno writes.
+The original dispatcher now resolves from the actual error frame at `0x006CFE37`.
+
+The dispatcher retains its original error-code selection, control-word input, argument fields, and callback condition.
+The default math-error entry contains the actual original `XOR EAX,EAX` and `RET`.
+These three bytes are original source evidence, not a new callback stub.
+The actual initialized selector at `0x00760470` retains DWORD `0x00002694`.
+The source does not change this selector to bypass a branch.
+
+The masked handler retains every original flag condition, rounding-mode branch, overflow limit, and underflow bit loop.
+Its original flag helper uses the exact extended constants and original x87 operations to set hardware exception status.
+No host scaling, exponent, exception, or math-error function replaces these instructions.
+
+The exception-record body retains every original field offset, packed flag, argument copy, status read, and post-exception update.
+Its record pointer remains opaque.
+The source does not define a replacement record layout or exception callback.
+The indirect `RaiseException` call retains the actual Windows import and calling convention.
+The fixture does not call it.
+
+The errno writer uses the existing canonical getter at `0x006D0586`.
+That getter's full source remains in `network/crt_thread_error.cpp`.
+Its actual thread-data getter remains in `network/crt_thread_tls.cpp`.
+This batch adds no host errno pointer, fake thread data, or new TLS implementation.
+TLS means thread-local storage.
+
+The two mantissa entries retain their original double and integer or pointer stack arguments.
+Their low-level declarations use a private ST0 result instead of an ordinary C++ return declaration.
+ST0 is the top x87 register.
+The actual callers consume this register directly.
+This declaration prevents a compiler-generated prefix without an argument or return adapter.
+
+The exact data owner is `core/crt_x87_error_data.cpp`.
+The immutable zero at `0x006FFAB8` retains eight zero bytes.
+The initialized infinity at `0x0075D560` retains words `00000000 7FF00000`.
+The initialized finite limit at `0x0075D570` retains words `FFFFFFFF 7FEFFFFF`.
+The extended constant at `0x0075D588` retains bytes `00 00 00 00 00 00 00 80 10 44`.
+The extended constant at `0x0075D594` retains bytes `01 00 00 00 00 00 00 80 00 30`.
+The mutable owners preserve their original initialized values and exact widths.
+
+The complete selected evidence is in `.local/physics/x87-error`.
+The final comparison record is `.local/physics/x87-error/static-evidence.txt`.
+The proof uses the latest MSVC Win32 objects for all eleven bodies.
+It covers 1,861 bytes, 713 instructions, 94 x87 instructions, and 36 call or data targets.
+Every original instruction offset, length, mnemonic, and normalized operand matches.
+Every x87 opcode and operand byte matches after absolute data relocation normalization.
+The Windows exception import resolves to the real `__imp__RaiseException@16` symbol.
+
+Four emitted instruction forms preserve the original full-width immediate and three register-test encodings.
+They add no instructions or changed arithmetic.
+Ten bodies also compile with strict Win32 Clang settings.
+The large exception-record block exceeds Clang's inline-assembly register allocation, but the complete MSVC object passes the same static proof.
+
+The small check is `core/crt_x87_error_primitives_check.cpp`.
+It uses the actual control, status, exponent, and mantissa bodies.
+It covers masked control-word changes, zero, positive and negative values, and the smallest double subnormal.
+It also checks the status-clear result, a live x87 value, and full saved-state restoration.
+The final live-value assertion uses integer bits after the original environment returns.
+The isolated rebuilt executable imports only `KERNEL32.dll` and passes.
+The shared MSVC Win32 build and both focused checks pass.
+The import inspection finds no original game DLL imports.
+
+The direct math-error bodies now have complete source.
+The genuine thread, error-writer, stream, locale, and heap-resize dependency graph still requires its own link work.
+No substitute bypasses that graph.
+The dispatcher, exception-record, flag-raising, errno, and thread-initialization paths did not run.
+The original track loader and complete initialized geometry path remain unexecuted.
+No original executable or DLL ran.
