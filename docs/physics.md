@@ -2102,7 +2102,7 @@ All ten declarations now resolve to their actual initializer bodies.
 The original startup wrappers call these initializers and then enter separate exit-registration methods.
 The wrappers start at `0x0050F7F0`, `0x0050F850`, `0x0050F8B0`, `0x0050F910`, and `0x0050F970`.
 The other wrappers start at `0x0050F9E0`, `0x0050FA40`, `0x0050FAA0`, `0x0050FB00`, and `0x0050FB60`.
-Those wrappers, registration methods, and native destructor callbacks remain outside this batch.
+The later lifecycle batch recovers those wrappers, registration methods, and native destructor callbacks.
 No modern `std::atexit` call replaces the original registration path.
 The complete startup lifecycle remains outside the runnable checks.
 
@@ -2117,4 +2117,64 @@ No runtime fixture calls these initializers.
 Their real table requires the actual native profile bindings, which can pull original DLL imports into an executable.
 The checks do not use a fake table to avoid that dependency.
 The initializer paths and native profile load path remain unexecuted.
+No original executable or DLL runs.
+
+## Original profile startup and exit chain
+
+This batch adds thirty complete physics bodies, for a physics total of 152.
+Each of the ten original profile groups has a startup wrapper, an exit registration, and a destructor callback.
+The sources are `track_material_profile_startup.cpp`, `track_material_profile_register.cpp`, and `track_material_profile_destroy.cpp`.
+Their declarations are in `track_material_profile_lifetime.h`.
+No host constructor, replacement table, or modern exit registration enters this chain.
+
+| Profile group | Startup wrapper | Exit registration | Destructor callback |
+|---|---|---|---|
+| wear | `0x0050F7F0` | `0x0050F830` | `0x0050F840` |
+| loss | `0x0050F850` | `0x0050F890` | `0x0050F8A0` |
+| exponent | `0x0050F8B0` | `0x0050F8F0` | `0x0050F900` |
+| heat | `0x0050F910` | `0x0050F950` | `0x0050F960` |
+| materials | `0x0050F970` | `0x0050F9B0` | `0x0050F9C0` |
+| wear override | `0x0050F9E0` | `0x0050FA20` | `0x0050FA30` |
+| loss override | `0x0050FA40` | `0x0050FA80` | `0x0050FA90` |
+| exponent override | `0x0050FAA0` | `0x0050FAE0` | `0x0050FAF0` |
+| heat override | `0x0050FB00` | `0x0050FB40` | `0x0050FB50` |
+| material overrides | `0x0050FB60` | `0x0050FBA0` | `0x0050FBB0` |
+
+Each startup wrapper calls its actual initializer and tail-jumps to its actual exit registration.
+Each registration pushes the original callback address and calls `register_exit_006c4f40()`.
+That method uses the recovered original CRT array and lock path.
+The source does not call the host `std::atexit` function.
+The original register values, stack cleanup, and tail calls remain unchanged.
+
+The eight scalar callbacks load their real object address into ECX and tail-jump to the actual base destructor.
+The two array callbacks destroy twenty original objects in reverse order.
+They retain the exact `0x2E`-byte stride, twenty-step loop, and saved registers.
+Their end pointers retain the original array addend `0x398`.
+The destructor calls keep the real `__thiscall` target at `0x005CFCD2`.
+No object argument enters a replacement C calling convention.
+
+The original C++ startup table contains these ten wrapper addresses at `0x0071D198` through `0x0071D1BC`.
+The static evidence checks those forty original bytes and the Ghidra references.
+The source does not define a partial replacement for that wider table.
+The existing 48 profile objects, vtable, and initializers remain shared with the loader.
+This batch adds no production data.
+
+The full-span MSVC proof covers 356 bytes, 100 instructions, and sixty call/data relocations.
+The wrappers contribute 100 bytes and twenty instructions.
+The registrations contribute 120 bytes and forty instructions.
+The scalar callbacks contribute eighty bytes and sixteen instructions.
+The array callbacks contribute 56 bytes and twenty-four instructions.
+Every instruction span, branch, target, and array addend matches.
+
+The local evidence is `.local/physics/track-profile-lifetime/static-evidence.txt`.
+The startup source passes strict Win32 Clang compilation.
+The registration and destructor sources retain the actual function-address and non-static member references for MSVC.
+No ABI adapter replaces the original callback or destructor target.
+The final shared Win32 Debug build, both focused checks, import inspections, and linked SafeSEH table proof pass.
+The Release library also compiles successfully.
+
+No runtime fixture calls this chain.
+The real vtable and destructor bindings require original native profile imports.
+The checks do not replace those imports or table entries to make the chain run.
+The native profile loader, startup wrappers, registrations, and destructor callbacks remain unexecuted.
 No original executable or DLL runs.
