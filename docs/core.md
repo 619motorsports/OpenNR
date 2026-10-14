@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 436 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 450 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2683,3 +2683,48 @@ It also covers real cached callbacks and the original raw signaling-NaN plateau 
 
 Unmasked exceptions, slow-mode domain errors, overflow, underflow, and complete curve initialization remain unchecked.
 These checks do not prove complete game or Release runtime equivalence.
+
+## Original scanner and input helpers
+
+This batch adds fourteen original bodies with 4,058 instruction bytes and 1,456 decoded instructions.
+The scanner uses readable C++ and actual stream, locale, descriptor, and floating-point helpers.
+Only the register-based 64-bit shift retains a 31-byte assembly body.
+An uncounted typed bridge preserves its EDX:EAX and CL inputs.
+
+| Source group | Original addresses | Bodies | Original bytes |
+| --- | --- | ---: | ---: |
+| String entry and complete parser | `0x006C4AC9`, `0x006CB04B` | 2 | 2649 |
+| Space, hexadecimal, get, unget, and skip helpers | `0x006C4CD1`, `0x006CBA70`, `0x006CBAA7`, `0x006CBAC1`, `0x006CBAD8` | 5 | 180 |
+| Stream pushback and refill | `0x006CAB87`, `0x006D43E0` | 2 | 330 |
+| Multibyte character and locale boundary | `0x006D6678`, `0x006D66D5` | 2 | 294 |
+| Descriptor read and locked read | `0x006D44BC`, `0x006D4521` | 2 | 574 |
+| Register-based shift | `0x006D67A0` | 1 | 31 |
+
+The string entry writes only the four original stream fields and retains flag `0x49`.
+The parser retains assignment suppression, field widths, legacy modifiers, integer wrapping, scansets, wide characters, and the actual floating-point dispatcher.
+The two writable character-set owners retain eight exact original bytes.
+Existing owners supply the character table, decimal point, locale state, floating-point entries, and descriptor records.
+No host `scanf`, `strtol`, or multibyte conversion routine replaces the original bodies.
+
+After EOF, the parser continues only for an immediate `%n`, not `%I64n`.
+The wide integer `%n` store retains the original zero accumulator.
+Pointer input treats the leading zero as a value rather than a `0x` prefix.
+The parser retains the untouched stack word for an empty format and the unchecked search for a scanset's closing bracket.
+These unsafe cases remain outside the runtime check.
+
+The stream helpers retain readonly string pushback, EOF handling, allocation paths, descriptor flags, and buffer-size changes.
+The descriptor reader retains native ReadFile errors, saved pipe bytes, Ctrl-Z handling, CRLF conversion, lookahead, and the real seek helper.
+The locale boundary retains the original reader counter and lock behavior.
+All native providers remain actual Windows APIs or canonical recovered functions.
+
+The focused check covers integer widths, overflow, signs, hexadecimal and octal input, suppression, scansets, wide output, floating input, and pushback.
+It also checks the original EOF rule and actual Boolean profile input, including default restoration and parsed-value updates.
+The Boolean input setter has its own source file, separate from unrelated native initialization and destruction.
+This split adds no recovered body and changes no callee.
+The check restores actual locale owners, float entries, and both floating-point states.
+
+The primary instruction, symbol, data, and shift-opcode evidence passes.
+The command is `& .local/core/scanner/check-evidence.ps1`.
+All eight production files and the focused check compile under MSVC Win32 with `/W4`.
+Native file reads, non-C locale conversion, malformed scansets, and empty-format stack behavior remain unexecuted.
+The C++ bodies do not claim original compiler instruction identity or complete runtime equivalence.
