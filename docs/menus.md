@@ -631,6 +631,65 @@ It excludes the two relocated call offsets and checks their original targets aga
 The byte wrappers compile and pass the focused fixture. Their instruction encodings differ from the original compiler output.
 No original executable or game DLL ran.
 
+## Mono 5500 voice factory and table
+
+The wave factory selects this variant for `0x1588`, which is 5512 samples per second.
+The descriptive `5500` names do not replace this original rate.
+
+| Original address | Bytes | Recovered body |
+| --- | ---: | --- |
+| `0x004F1CC0` | 73 | `initialize_wave_voice_004f1cc0` |
+| `0x004F1D10` | 11 | `dispose_mono_5500_voice_004f1d10` |
+| `0x004F1D20` | 123 | `clone_mono_5500_voice_004f1d20` |
+| `0x004F1DA0` | 23 | `allocate_wave_voice_004f1da0` |
+| `0x004F1DC0` | 18 | `free_wave_voice_004f1dc0` |
+| `0x004F1DE0` | 31 | `mono_5500_voice_length_004f1de0` |
+| `0x004F1E00` | 330 | `read_mono_5500_voice_004f1e00` |
+| `0x004F1F50` | 191 | `skip_mono_5500_voice_004f1f50` |
+| `0x004F2010` | 62 | `seek_mono_5500_voice_004f2010` |
+| `0x004F2050` | 56 | `mono_5500_voice_position_004f2050` |
+| `0x004F2090` | 32 | `destroy_mono_5500_voice_004f2090` |
+
+These eleven complete bodies cover 950 original instruction bytes.
+Ten bodies use readable C++ with a small x87 conversion block in the seek method.
+The position method returns the unrounded x87 quotient without a float memory store.
+Its machine-specific return prevents an ordinary C++ float return from changing the result.
+
+The constructor calls the actual buffer-copy and PCM constructor bodies and consumes the incoming buffer reference.
+The clone retains the original field copies, buffer-reference increment, and final table installation.
+The allocator and deallocator reuse the actual pool at `0x00A57430` and ignore their size arguments.
+The disposer retains the actual PCM provider cleanup, including its native provider paths.
+No replacement allocator or provider supplies these bodies.
+
+The read method expands each source byte into four signed 16-bit output samples.
+Its phase increment wraps to eight bits before the mask and cursor increment.
+The first segment loads the phase before the output store and writes the phase after that store.
+The complete-cycle and remainder loops retain the phase locally until their final phase store.
+The cursor check uses equality, not a range bound, and invalid phases remain unchecked.
+The skip method retains the same phase and unsigned loop-count rules.
+
+The length method retains 32-bit scaling wrap and the original unlimited-loop result of `-1`.
+The seek method retains unsigned 64-bit input conversion, the real floating-point conversion intrinsic, and the original pointer offset of seven.
+It does not reset the phase.
+The position method retains the signed byte-offset and signed size division.
+
+The read-only table at `0x006F3B08` contains thirteen exact pointers in 52 bytes.
+Seven pointers target this variant, and six pointers reuse the proven shared methods.
+The complete table retains the actual destructor, clone, read, skip, reset, seek, position, and query methods.
+No clipped table replaces the original owner.
+
+Ghidra exports remain in `.local/menus/mono-5500`.
+The script `.local/menus/mono-5500-static.ps1` checks complete original spans, unique source bodies, compiled stack cleanup, and all thirteen table relocations.
+It also checks seventeen original phase, output, and seek anchors and the genuine shared dependency bindings.
+The current primary Debug objects pass these checks without a C++ instruction-identity claim.
+Private optimized disassembly retains byte phase accesses, word output stores, and the alias-sensitive phase reloads.
+
+The focused check calls the real read, skip, length, seek, position, and cursor-reset bodies with ordinary PCM data.
+It covers partial reads, fourfold expansion, full loops, phase wrap, output aliases, length wrap, and the original seek offset.
+It leaves the unused table field zero and supplies no substitute table or provider.
+The Debug checks pass, and the Release archive compiles.
+The 5500 constructor and native provider, DirectSound, and Vorbis paths remain unexecuted.
+
 ## Sound startup and bank lifetime
 
 This batch adds ten complete bodies, for a menu total of 240.
