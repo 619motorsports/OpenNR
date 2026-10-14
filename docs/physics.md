@@ -3203,3 +3203,77 @@ These checks do not prove compiled opcode identity or runtime graph equivalence.
 No lower I/O fixture runs while actual descriptor, heap, and thread startup remain unresolved.
 No fabricated provider or table makes the native graph runnable.
 No original executable or DLL runs.
+
+## Native RTS descriptor and stream startup
+
+This batch adds three readable RTS bodies, for a physics total of 272.
+That total contains 152 main executable bodies and 120 RTS bodies.
+The producers reuse the actual descriptor and stream owners from the previous batches.
+No replacement page, stream table, startup callback, or allocation provider enters this batch.
+
+| Recovered entry | Original address | Instruction bytes | Original instructions |
+|---|---|---:|---:|
+| `_ioinit` | `0x1001ADE2` | 444 | 150 |
+| `_ioterm` | `0x1001AF9E` | 84 | 33 |
+| `_initstdio` | `0x1001A374` | 168 | 60 |
+
+The original-span check covers all 696 instruction bytes and 243 instructions in three complete contiguous bodies.
+The bodies contain no data, alignment gaps, or original structured-exception registration.
+The readable source adds no exception handler.
+The original initializer pointer at `0x1002B0E8` targets `_initstdio` at `0x1001A374`.
+The source does not invent a replacement initializer table.
+
+Descriptor startup first obtains the actual 1,152-byte page from native CRT malloc.
+It retains the original error-27 fatal call if that allocation fails.
+The producer assigns the first canonical page pointer and descriptor limit of thirty-two before it initializes the page.
+Each 36-byte record retains only the original flag-byte clear, invalid handle, zero initialization count, and line-feed byte at offset five.
+Other descriptor bytes remain untouched.
+Both original page loops read their actual page owner again after each record.
+
+Startup retains the native `GetStartupInfoA` record size of 68 bytes and reserved-field offsets fifty and fifty-two.
+The original inherited-input guard checks only a nonzero reserved-byte count and a nonnull pointer.
+It does not check whether that count covers the inherited data.
+The handle-array offset uses the original raw descriptor count before the signed clamp to 2,048.
+Negative signed counts retain the original skipped allocation and copy loops.
+No new length check, unsigned clamp, or corrected input layout replaces this unsafe behavior.
+
+Additional pages retain their actual allocation size, descriptor-limit increments, and field initialization order.
+If an additional allocation fails, the inherited-copy limit becomes the current actual descriptor limit.
+The source does not free prior pages or add a new failure return.
+Inherited flag and handle reads retain their original widths and read positions around `GetFileType` and descriptor stores.
+Inherited pipe flags retain the original file-type bypass.
+The unchecked inherited-data path remains unexecuted.
+
+The first three descriptors retain their original standard-handle queries, text flag, device flag, and pipe flag.
+Existing inherited handles receive the original text flag.
+The producer retains the final native `SetHandleCount` call.
+Descriptor teardown scans all sixty-four canonical page pointers and deletes only the original initialized critical sections.
+It reads page pointers again during each page loop, calls actual native CRT free, then clears the page pointer.
+It does not reset the descriptor limit.
+
+Stream startup retains the original signed stream limit, default of 512, and minimum of twenty.
+It uses actual native calloc with four-byte pointer elements.
+If the first allocation fails, it retains the twenty-element fallback and error-26 fatal call.
+The source binds exactly twenty actual static stream records and reads the canonical table pointer for each store.
+The first three stream descriptors retain the original invalid-handle or null-handle marking.
+No guessed stream count or host `FILE` initialization replaces these writes.
+
+This batch adds no data owners or data relocations.
+The data check reuses all 5,004 proven stream-owner bytes and both actual stdin-buffer pointer relocations.
+It also checks the original initializer-pointer target and rejects new writable producer storage.
+The compiled-object check requires three void, no-argument C-declaration owners and their actual native allocator and state bindings.
+Five original import-table API identities and thirty raw instruction anchors cover the complete producer paths.
+Ordered source checks cover partial allocation, inherited layout, read widths, fallback, page reloads, and teardown.
+
+Release inlines the canonical descriptor accessor in two producer files.
+Its proof checks the actual page-owner relocations, decoded accessor mask, shift, stride, and inlined handle and flag stores.
+It does not require a nonexistent call relocation to that private accessor.
+Debug retains its actual accessor-call relocations.
+These checks do not prove compiled opcode identity or runtime graph equivalence.
+
+The local checks are `check-original.ps1`, `check-readable.ps1`, and `check-data.ps1` in `.local/physics/rts-native-io-startup`.
+The compiled-object checks default to `build/nr2003_recovered.dir/Debug`.
+All checks pass against current primary Debug and Release objects.
+The shared Debug archive, both existing focused checks, original-DLL import gates, and six linked SafeSEH entries pass.
+No startup fixture runs while actual heap, thread, and higher-level DLL startup remain unresolved.
+No original executable or DLL runs.
