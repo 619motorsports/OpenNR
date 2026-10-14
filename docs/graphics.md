@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 44 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
+The graphics source contains 50 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -1446,7 +1446,7 @@ The lowercase method retains the original single-byte and multibyte paths.
 It reads the original classification pointer at `0x100729a0` and multibyte width at `0x10072bac`.
 Their original file values are `0x100729aa` and one.
 The method retains character classification and the original mapping call at `0x10063234`.
-The actual lock, classification, and mapping routines remain declared dependencies.
+The lock and classification routines now have recovered source in the next section. The mapping routine remains a declared dependency.
 The source does not define their locale state or table capacity.
 
 The allocator provider reads the actual guard byte at `0x1018ee5d`.
@@ -1459,7 +1459,7 @@ The source does not create singleton storage or infer its size.
 The exit registration method calls the original exit-list writer at `0x10059555`.
 It returns zero for a nonzero result and minus one for a zero result.
 The source preserves that call and its original stack cleanup.
-The exit-list writer remains a genuine dependency. The source does not create a host callback list.
+The exit-list writer now has recovered source in the next section. The source does not create a host callback list.
 These five methods introduce no new native imports.
 
 The complete-span comparison passed for all 471 body bytes and 184 instructions.
@@ -1484,6 +1484,68 @@ Its source is `main_renderer_surface.cpp`.
 It returns the actual surface anchor at `0x00f5e85c` through `MOV EAX,[address]` and `RET`.
 It reuses the existing anchor and does not create a replacement surface.
 This getter is separate from the five renderer DLL methods in this batch.
+
+## OpenGL locale locks, classification, and exit list
+
+This batch adds six complete callees required by the cache comparison and allocator provider.
+
+| Address | Source method | Bytes | Instructions |
+| --- | --- | --- | --- |
+| `0x1005b7e6` | `lock_ogl_locale_1005b7e6` | 97 | 37 |
+| `0x1005b847` | `unlock_ogl_locale_1005b847` | 21 | 7 |
+| `0x1005d34b` | `classify_ogl_character_1005d34b` | 117 | 46 |
+| `0x10059555` | `append_ogl_exit_callback_10059555` | 126 | 37 |
+| `0x10059a2e` | `lock_ogl_exit_list_10059a2e` | 9 | 4 |
+| `0x10059a37` | `unlock_ogl_exit_list_10059a37` | 9 | 4 |
+
+The lock method reads the real pointer table at `0x100728a0`.
+If the requested lock pointer is null, the method allocates `0x18` bytes.
+It retains the original fatal allocation path with error `0x11`.
+It acquires lock `0x11`, checks the pointer again, and either initializes the new lock or frees the unused allocation.
+Then it releases lock `0x11` and enters the requested lock.
+The source declares the table without a capacity or storage definition.
+
+The three native calls retain their original six-byte IAT encodings.
+The original entries are `0x100650bc` for `InitializeCriticalSection`, `0x1006510c` for `EnterCriticalSection`, and `0x10065108` for `LeaveCriticalSection`.
+The Windows header supplies their real Win32 declarations.
+An assertion checks the original 24-byte critical-section size.
+No replacement lock, host heap, or extra native bridge is necessary.
+
+The classification method retains the original table path for character values from minus one through 255.
+It reads the existing classification pointer at `0x100729a0`.
+The other path retains the original lead-byte condition, one-byte or two-byte input, and native text classification call.
+The output occupies the original scratch word within the argument slot.
+The method returns zero on mapping failure and otherwise applies the original mask.
+The native wrapper at `0x100624f9` remains a genuine dependency.
+
+The exit-list writer uses the actual begin pointer at `0x10195530` and current pointer at `0x1019552c`.
+It acquires lock `0x0d` through the recovered nine-byte wrapper.
+It compares the native allocation size with the pointer difference and one additional pointer slot.
+The original growth path requests the allocation size plus `0x10` bytes.
+It retains the pointer adjustment, callback write, current-pointer increment, and allocation-failure return.
+The recovered release wrapper leaves lock `0x0d`.
+
+The source leaves the actual renderer CRT allocate, free, size, resize, and fatal methods as declared dependencies.
+It does not call a host allocator or create an exit-list capacity.
+The locale, lock-table, and singleton storage also remain unresolved.
+The original selected evidence remains in `.local/graphics/selected`.
+No original executable or DLL ran.
+
+The complete-span comparison passed for all 379 body bytes and 135 instructions.
+Every byte outside relocation fields matches the original, including all internal branches.
+All thirty relocation targets match original operands and actual source symbols.
+The comparison also checks all three original Windows IAT names directly from the PE file.
+The original import metadata places those entries in `KERNEL32.dll`.
+The local command is `& .local/graphics/CompareOglLocaleCallees.ps1`.
+
+The no-argument exit-lock wrappers retain explicit one-byte `RET` instructions.
+The header and sources contain no replacement allocator, classification table, callback list, or native lock.
+These six methods received static checks only. Their native and renderer CRT paths remain unrun.
+
+The shared MSVC Win32 Debug build passed with all three new sources.
+Both `pixels_check.exe` and `recovery_check.exe` passed.
+The import check found only Windows and development DLLs. The actual SafeSEH table check also passed.
+These checks ran no original executable or DLL.
 
 ## Local evidence
 
