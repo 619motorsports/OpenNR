@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 278 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 288 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2290,9 +2290,9 @@ The fixture saves and restores the full 108-byte x87 state and Windows error val
 It leaves all hardware exceptions masked during these checks.
 
 The float-entry installer and full math initializer remain unexecuted.
-Their five original installed float targets remain genuine unresolved dependencies.
+The later float-entry recovery supplies all five original installed targets and five immediate callees.
 The original unavailable-conversion callback remains unexecuted.
-Address-only declarations supply no replacement callbacks or caller interfaces.
+The source supplies no replacement callbacks or host numeric conversion.
 Unmasked exceptions and complete process startup remain unexecuted.
 
 ## Native environment vector check
@@ -2303,3 +2303,36 @@ It releases every copied string and the vector through the recovered heap.
 The original builder releases the captured block and clears its actual pointer.
 The fixture restores all environment state and error values without printing or saving environment contents.
 This check adds no recovered-body count.
+
+## Original float entries
+
+Ten complete bodies retain the installed float-entry chain and its immediate conversion callers.
+
+| Address | Body | Bytes | Checked targets |
+| --- | --- | --- | --- |
+| `0x006CC019` | Select the original exponential, fixed, or general formatter. | 81 | 3 |
+| `0x006CBCC3` | Remove trailing fractional zeros and an empty decimal separator. | 78 | 1 |
+| `0x006CBD29` | Assign the parsed single- or double-precision value. | 62 | 2 |
+| `0x006CBC69` | Insert the original decimal separator into the digit string. | 90 | 5 |
+| `0x006CBD11` | Return the original nonnegative comparison result, including unordered input. | 24 | 1 |
+| `0x006CBD67` | Generate, round, and format exponential digits. | 97 | 3 |
+| `0x006CBE8A` | Generate, round, and format fixed digits. | 85 | 3 |
+| `0x006CBF86` | Select fixed or exponential output from the original exponent and precision. | 147 | 4 |
+| `0x006D6F01` | Parse the original extended record and convert it to a double. | 45 | 2 |
+| `0x006D6F5C` | Parse the original extended record and convert it to a float. | 45 | 2 |
+
+The complete objects match 754 bytes and 26 relocated targets.
+The decimal separator retains its original one-byte value, `.`.
+The source reuses the actual character tables and original eight-byte zero constant.
+The evidence is `.local/core/float-entries/check.ps1` and `check-data.ps1`.
+
+The original converter reads five stack arguments, not the six arguments that the Ghidra library match suggests.
+The literal bodies retain the original caller cleanup, return registers, and x87 operations.
+The source does not add a return adapter or host formatting function.
+
+The fixture checks eight trimming cases, five decimal insertion cases, and adjacent buffer bytes.
+Seven comparison cases cover both zeros, both signs, infinities, and an unordered value.
+The comparison fixture saves and restores the complete x87 state.
+
+Digit generation, rounding, final output construction, extended parsing, and extended conversion remain genuine unresolved dependencies.
+The full numeric conversion, assignment, float-entry installation, and math startup remain unexecuted.

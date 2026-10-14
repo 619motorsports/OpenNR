@@ -14,12 +14,11 @@ extern const double crt_fdiv_limit_006ffa70;
 extern const char crt_kernel32_name_006ffdcc[9];
 extern const char crt_processor_feature_name_006ffdb0[26];
 
-// Address-only float entries remain unresolved; these declarations are not caller interfaces.
-void __cdecl crt_float_convert_006cc019();
-void __cdecl crt_float_output_006cbcc3();
-void __cdecl crt_float_assign_006cbd29();
-void __cdecl crt_float_decimal_006cbc69();
-void __cdecl crt_float_adjust_006cbd11();
+void __cdecl crt_float_convert_006cc019(const double*, char*, std::int32_t, std::int32_t, std::int32_t);
+void __cdecl crt_float_output_006cbcc3(char*);
+void __cdecl crt_float_assign_006cbd29(std::int32_t, void*, const char*);
+void __cdecl crt_float_decimal_006cbc69(char*);
+std::int32_t __cdecl crt_float_adjust_006cbd11(const double*);
 void __cdecl crt_initialize_math_006c4e62();
 void __cdecl crt_install_float_entries_006c4e7a();
 std::uint32_t __cdecl crt_processor_fdiv_flag_006cbc40();
