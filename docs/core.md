@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 168 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 174 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -1231,7 +1231,8 @@ Cleanup does not clear freed table entries, as the original instructions require
 
 Lazy creation retains the original 24-byte allocation, fatal allocation failure, recursive lock 17, and competing-allocation release.
 The source calls the genuine allocator at `0x006C683A`, release function at `0x006C6751`, and message-exit function at `0x006C6708`.
-The allocation and release source bodies are recovered. Their remaining mode-two providers and message-exit code still prevent complete lazy creation.
+Both heap modes now have their actual allocation and release providers.
+The error-writer and finalizer dependencies still prevent complete lazy creation from linking.
 No host allocator replaces them.
 Existing locale and exit-registration callers now resolve to the recovered lock functions.
 
@@ -1463,7 +1464,7 @@ Otherwise, flag bit `0x4000` requests the actual descriptor commit call.
 The wrapper converts any nonzero commit result to minus one through the original `NEG` and `SBB` instructions.
 
 The descriptor writer at `0x006D3DAC`, descriptor commit at `0x006D7641`, and stream close at `0x006C8C99` remain genuine unresolved declarations.
-The canonical free function at `0x006C6751` now has its source body. Mode-two allocation and coalescing remain unresolved.
+The canonical free function at `0x006C6751` now has its source body and both actual small-block release providers.
 No host `fflush`, `fclose`, descriptor writer, or allocator replaces these dependencies.
 The earlier termination callback connects directly to the recovered flush-all and close-all source bodies.
 The complete cleanup path cannot link and run until its real dependencies are available.
@@ -1521,7 +1522,7 @@ All size limits and zero-size rounding remain unchanged.
 The heap handle, heap mode, mode-three threshold, handler mode, and handler pointer start at zero in virtual-only data.
 The original mode-two threshold at `0x0075FB3C` starts at `0x1E0`.
 These fields have one source owner in `crt_heap_data.cpp`.
-Heap startup and the mode-two allocation and coalescing providers remain unresolved.
+The later batches recover both small-block provider chains. Heap startup remains unresolved.
 No replacement heap, allocation model, or provider supplies them.
 
 The focused check covers initial metadata and the actual handler wrapper with synthetic handler input.
@@ -1580,7 +1581,7 @@ The compressed read callback now resolves directly to this actual core helper.
 The integrated MSVC Win32 build and both focused checks pass without original game DLL imports.
 The later batches recover mode-three allocation and mode-two ownership lookup.
 The later release batch recovers mode-three coalescing.
-Mode-two coalescing, mode-two allocation, and the original heap selector remain unresolved.
+The later mode-two batch recovers its allocation and release chain. The original heap selector remains unresolved.
 No original executable or DLL ran.
 
 ## Small-block allocation and bounded comparison
@@ -1604,7 +1605,7 @@ It covers every supported request size from zero through `0x3F8` and repeated ma
 It checks cursor wrap, deferred-group cancellation, alignment, both allocation tags, payload retention, and exact total allocation counts.
 The fixture releases only its own Windows reservations and heap, then restores all shared metadata.
 Allocation failure and table relocation during allocation remain unexecuted.
-The later release batch recovers the mode-three free provider. Mode-two allocation, mode-two release, and heap startup remain unresolved.
+The later release batches recover both free providers. Heap startup remains unresolved.
 
 The bounded comparator at `0x006C4FE0` retains all 56 original bytes without relocation masks.
 Its static evidence is `.local/graphics/main-selected/006c4fe0.asm` and the corresponding decompiler file.
@@ -1636,7 +1637,7 @@ It retains the original sixteen-byte alignment and page-header exclusions.
 It returns the original page metadata address and writes the header and page-base outputs only after successful lookup.
 The fixture checks every initial field, all page records, and rejected addresses across both 32-bit halves.
 It also checks that failed lookup leaves both output pointers unchanged.
-No active mode-two region, allocator, or release path runs. Their genuine dependencies remain unresolved.
+The later mode-two provider fixture runs the actual region, allocation, lookup, and release chain with Windows-owned memory.
 
 ## Original overlap movement and small-block release
 
@@ -1678,4 +1679,58 @@ Image-path callers use this canonical core body instead of a substitute search.
 Full decompiler evidence remains in `.local/main/exports/NR2003.exe/functions`.
 The search also has selected evidence in `.local/graphics/main-selected/006c5b20.asm` and its corresponding decompiler file.
 The byte checks are `.local/core/small-heap/check-move.ps1` and `.local/core/small-heap/check-free.ps1`.
-Heap startup, mode-two allocation and release, heap resizing, and complete CRT startup remain unresolved.
+The later mode-two batch recovers its allocation and release chain.
+Heap startup, heap resizing, and complete CRT startup remain unresolved.
+
+## Complete mode-two small-block providers
+
+This batch adds six complete bodies. The dedicated core total is 174 bodies.
+The ten application bodies increase the combined core total to 184 bodies.
+
+| Address | Original body | Bytes | Checked relocations |
+| --- | --- | --- | --- |
+| `0x006D2222` | Create and initialize a four-megabyte region. | 324 | 17 |
+| `0x006D2366` | Release a reservation and unlink a dynamic region header. | 86 | 7 |
+| `0x006D23BC` | Decommit empty pages and release completely empty regions. | 194 | 5 |
+| `0x006D24D5` | Return a bitmap allocation and update the empty-page counter. | 69 | 3 |
+| `0x006D251A` | Search regions and pages, commit pages, and allocate the original unit count. | 520 | 11 |
+| `0x006D2722` | Search the actual page bitmap and update the original scan cursor. | 292 | 0 |
+
+All 519 instructions retain their original bytes across the six full spans.
+Comparison matches every one of the 1,485 bytes except 43 checked calls, native imports, and shared-state operands.
+The check also checks original addends for fields within the actual shared header.
+The source reuses the existing header, cursor, heap handle, and memory-fill body.
+The empty-page counter at `0x00F9F4D0` occupies virtual-only image data and starts at zero.
+It has one owner in `crt_old_small_heap_data.cpp`.
+The full decompiler evidence remains in `.local/main/exports/NR2003.exe/functions`.
+The byte check is `.local/core/old-small-heap/check-providers.ps1`.
+
+Region creation preserves the original `0x2020`-byte header allocation and four-megabyte native reservation.
+It commits the first sixteen pages and initializes all 1,024 metadata records.
+Each page retains its original scan pointer, free-unit count, bitmap bytes, and `0xFF` sentinel at offset `0xF8`.
+The region links and current-page pointers use the actual shared header layout.
+Additional regions use the original native heap allocation, not substitute storage.
+
+Allocation retains signed free-count comparisons, unsigned failure cutoffs, circular region search, page scan wrap, and sixteen-page commit batches.
+It stores the original byte-sized unit count in the page bitmap and returns the actual aligned payload address.
+The commitment path retains its original zero-length fill call with the committed byte count in the fill-value argument.
+Native commitment supplies the zero-filled pages. The source does not correct the original call arguments.
+Release clears only the original bitmap start byte, updates the actual free count, and resets the original failure cutoff.
+It requests a sixteen-page trim only when the empty-page counter reaches thirty-two.
+
+The fixture uses a Windows heap and the actual original region providers.
+It checks every initial page field and byte, then makes 2,200 allocations across two native reservations.
+It covers every unit count from one through 120, repeated maximum requests, actual ownership outputs, bitmap tags, alignment, and page bounds.
+It then releases allocations in a fixed permuted order and checks all live payload bytes before release.
+The actual automatic trim, complete-region removal, static-header reuse, dynamic-header unlink, and cursor update paths run.
+Native memory queries check actual reservation release.
+
+Unused committed pages do not increase the original empty-page counter.
+A trim request greater than that counter can therefore wrap it through the original DWORD decrements.
+The fixture checks this exact result against the actual number of committed empty pages before the complete trim.
+It does not add a saturation rule or change the source behavior.
+The fixture releases its own reservations and heap, then restores the header, cursor, counter, heap handle, and Windows error value.
+
+Both focused checks and the shared MSVC Win32 build pass without original game DLL imports.
+Allocation failure, invalid frees, native decommit failure, and concurrent provider access remain unexecuted.
+Heap startup, resizing, error-writer dependencies, and full game execution remain incomplete.
