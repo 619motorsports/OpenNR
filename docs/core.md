@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 268 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 278 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2136,7 +2136,8 @@ The comparison is `.local/core/application-startup/check-metadata.ps1`.
 
 The source reuses the recovered heap, thread, descriptor, exception, error-output, application, and exit bodies.
 The later argument, environment, and multibyte recovery supplies those complete bodies.
-The math initializer and complete initializer table remain unresolved.
+The later math recovery supplies the original initializer body, with genuine unresolved float-entry dependencies.
+The complete initializer table remains unresolved.
 It supplies no replacement initialization callbacks or partial tables.
 The argument tail retains the original unsigned-byte comparisons and conditional multibyte initialization.
 The complete entry, initializer walk, fatal exit, and argument tail remain unexecuted.
@@ -2187,7 +2188,8 @@ This batch adds four complete startup helpers.
 | `0x006D63B9` | Initialize the original multibyte code page once and retain its original flag update. | 28 | 3 |
 
 The complete objects match all 543 bytes except 33 checked state, call, and native import targets.
-The API selector, environment vector, and ready flag have one twelve-byte loader-zero owner.
+The API selector, environment vector, and ready flag retain their twelve original loader-zero bytes.
+The existing block pointer now resides in the same source object, with four additional loader-zero bytes.
 The comparisons are `.local/core/environment-startup/check.ps1` and `.local/core/environment-startup/check-data.ps1`.
 The instruction and decompiler reports remain in the same local directory.
 
@@ -2198,7 +2200,8 @@ The fixture does not print or save environment contents.
 It releases all owned blocks and restores the API state, thread error fields, and Windows error value.
 
 The fixture also calls the real code-pointer validator for null and actual compiled-code pointers.
-The environment vector builder, ANSI fallback, and allocation failure remain unexecuted.
+The native vector fixture now calls the complete environment vector builder.
+The ANSI fallback and allocation failure remain unexecuted.
 The multibyte setter and its four direct dependencies now have complete recovered bodies.
 The source does not force a ready flag or install a substitute code-page table.
 Full process initialization remains incomplete.
@@ -2256,3 +2259,47 @@ The startup fixture uses the actual Windows command line and program path.
 It releases the actual recovered heap allocation and restores all argument state.
 It does not print or save the command line or program path.
 Allocation failure, non-ANSI code pages, and complete process entry remain unexecuted.
+
+## Original math startup and control word
+
+Ten complete bodies retain the original math initializer and x87 control-word chain.
+
+| Address | Body | Bytes | Checked targets |
+| --- | --- | --- | --- |
+| `0x006C4E62` | Install float entries, store the processor flag, set precision, and clear exceptions. | 23 | 4 |
+| `0x006C4E7A` | Install the six original float-entry pointers. | 56 | 11 |
+| `0x006CBC40` | Query the native processor feature or use the original x87 fallback. | 41 | 5 |
+| `0x006CBC02` | Perform the original division-error probe. | 62 | 3 |
+| `0x006CBBF0` | Select the original double-precision control bits. | 18 | 1 |
+| `0x006D6964` | Preserve the denormal-exception mask during control-word updates. | 22 | 1 |
+| `0x006D692F` | Read, decode, update, encode, and load the actual x87 control word. | 53 | 2 |
+| `0x006D69A5` | Decode the native control word into CRT flags. | 146 | 0 |
+| `0x006D6A37` | Encode the CRT flags into the native control word. | 137 | 0 |
+| `0x006D7112` | Call the original fatal error for unavailable float conversion. | 9 | 1 |
+
+The complete objects match 567 original bytes and 28 relocated targets.
+The three probe constants and two native symbol strings match 59 original initialized bytes.
+The processor flag retains its four original loader-zero bytes.
+The mutable six-entry table matches 24 original bytes and six static pointer targets.
+All six initial targets point to the original unavailable-conversion body, without a host initialization callback.
+The evidence is `.local/core/math-startup/check.ps1` and `check-data.ps1`.
+
+The fixture checks all 65536 native control words, their normalized encoding, twelve precision-and-rounding updates, and actual hardware control bits.
+It also checks the preserved denormal mask, original precision initializer, native processor feature result, and original division probe.
+The fixture saves and restores the full 108-byte x87 state and Windows error value.
+It leaves all hardware exceptions masked during these checks.
+
+The float-entry installer and full math initializer remain unexecuted.
+Their five original installed float targets remain genuine unresolved dependencies.
+The original unavailable-conversion callback remains unexecuted.
+Address-only declarations supply no replacement callbacks or caller interfaces.
+Unmasked exceptions and complete process startup remain unexecuted.
+
+## Native environment vector check
+
+The environment vector fixture runs after actual multibyte initialization.
+It captures the native environment, checks every retained string, omits drive-directory records, and checks the final null pointer.
+It releases every copied string and the vector through the recovered heap.
+The original builder releases the captured block and clears its actual pointer.
+The fixture restores all environment state and error values without printing or saving environment contents.
+This check adds no recovered-body count.
