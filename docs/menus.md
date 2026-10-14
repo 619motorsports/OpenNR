@@ -1332,3 +1332,45 @@ No original executable or game DLL ran.
 The shared Debug build and both existing focused checks pass after the original-DLL import gate.
 The SafeSEH check and shared Release library build also pass.
 These checks do not run the new virtual dispatch or destruction paths.
+
+## View-object construction and invalidation
+
+This batch adds seven complete bodies. The menus total is 197.
+
+| Original address | Bytes | Role |
+| --- | --- | --- |
+| `0x006134B0` | 272 | Initialize the view object, create its child registry, and allocate its actual resource. |
+| `0x00613840` | 60 | Initialize the resource base and store its child registry and owner. |
+| `0x00614FD0` | 167 | Initialize the base fields and inclusive rectangle with the original dimension clamp. |
+| `0x006150B0` | 26 | Invalidate the primary registry through the resource's original flag and registry guards. |
+| `0x006136F0` | 1 | Return without a state change through the original one-byte `RET`. |
+| `0x00611940` | 8 | Call primary invalidation and discard the original rectangle argument. |
+| `0x00611930` | 13 | Obtain the actual primary registry and clear its byte at `0x241E`. |
+
+The original decompiler files remain in `.local/main/exports/NR2003.exe/functions`.
+The five construction-chain exports also remain in `.local/menus/view-construction`.
+Direct LLVM instruction inspection supplies the complete spans for both registry invalidation bodies.
+The script `.local/menus/view-construction-static.ps1` matches all 547 instruction bytes and all 15 relocated targets.
+All three implementation files pass standalone MSVC Win32 compilation with `/W4`.
+
+The view constructor obtains dimensions from the actual primary registry when either supplied dimension equals zero.
+It retains all three registry-getter calls, inclusive span arithmetic, and the original stores to the supplied description.
+It creates the actual child before the `0x4F`-byte resource allocation through the existing memory service.
+It retains the resource initialization, actual virtual predicate at `0x28`, and child byte at `0x241D`.
+It calls the genuine one-byte return body before its final flag writes.
+
+The original failed-allocation path sets the resource pointer to zero, then dereferences that pointer.
+The source preserves this behavior without a new null guard or substitute resource.
+The base constructor clamps each signed dimension to at least one before its wrapping inclusive-coordinate arithmetic.
+It retains the original field writes and untouched bytes, rather than clearing a guessed record size.
+The derived constructor installs its original table only after the complete base constructor returns.
+
+Resource invalidation reads the flag at `0x18` before the registry pointer at `0x3F`.
+Its rectangle wrapper discards the supplied rectangle without a new geometry operation.
+Primary invalidation retains the actual getter and its unchecked returned-pointer dereference.
+The source uses the existing canonical registry owners and adds no global state.
+
+Tables `0x006FA028`, `0x006FA058`, and `0x006FA4C0` remain canonical unresolved declarations without guessed lengths or substitute entries.
+The allocator, table callbacks, and view construction paths remain unexecuted.
+Full-span static comparison supplies the focused check for these dependency-bound bodies.
+No original executable, original game DLL, host allocator, or replacement callback ran.
