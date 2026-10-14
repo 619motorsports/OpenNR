@@ -2117,3 +2117,87 @@ Both primary archives compile successfully. Both shared Debug checks pass after 
 The independent volume fixture passes 33 cases across three x87 precision settings and restores the complete x87 state.
 Six SafeSEH entries also pass the shared check.
 Native creation, listener dispatch, buffer construction, and shutdown remain unexecuted.
+
+## Packed audio-buffer construction and lifetime
+
+Nineteen complete bodies add 1,327 original instruction bytes. The menu count is now 387.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004F4270` | `initialize_backend_two_buffer` | 57 |
+| `0x004F42B0` | `allocate_backend_two_buffer` | 23 |
+| `0x005F6DC0` | `transform_listener_vector` | 121 |
+| `0x006C3EE0` | `initialize_native_audio_buffer` | 123 |
+| `0x006C45F0` | `initialize_audio_buffer_base` | 59 |
+| `0x006C3CA0` | `open_native_audio_buffer` | 575 |
+| `0x006C3C10` | `initialize_audio_buffer_pool` | 76 |
+| `0x006C3C00` | `start_audio_buffer_pool` | 10 |
+| `0x006C3C60` | `register_audio_buffer_pool_exit` | 12 |
+| `0x006C3C70` | `finalize_audio_buffer_pool` | 1 |
+| `0x006C3C90` | `bind_audio_buffer_pool` | 11 |
+| `0x004F42D0` | `free_backend_two_buffer` | 18 |
+| `0x004F4360` | `destroy_backend_two_buffer` | 32 |
+| `0x006C3F60` | `dispose_native_audio_buffer` | 70 |
+| `0x006C4630` | `dispose_audio_buffer_base` | 29 |
+| `0x006C45D0` | `destroy_native_audio_buffer` | 32 |
+| `0x006C4960` | `destroy_audio_buffer_base` | 30 |
+| `0x006C3FD0` | `free_native_audio_buffer` | 18 |
+| `0x004ED030` | `zero_audio_words` | 30 |
+
+These bodies close the buffer allocator, constructor, failure cleanup, and listener transform from the preceding section.
+The packed buffer occupies 79 bytes. The native constructor writes its final byte at offset `0x4E`.
+The factory requests `0x4F` bytes, and the actual pool producer uses a 79-byte stride.
+The layout retains unaligned native pointers, byte flags, the sixteen-bit channel count, and all unknown DWORD fields.
+The constructors retain the byte truncation, mode correction, table stores, and native-open call order.
+
+The complete tables at `0x006F3C88`, `0x006FF9D0`, and `0x006FFA20` each contain nineteen slots and occupy 76 bytes.
+The source retains all 57 actual targets, including genuine unresolved methods and eleven original pure-call entries in the abstract table.
+It does not include the separate five-slot backend table at `0x006F3CD4` in the buffer table.
+The constructor and final floating-return methods supply table-boundary evidence.
+No table contains a substitute method or dummy slot.
+
+The pool owner at `0x00F9DDF8` occupies 5,076 bytes: a twenty-byte descriptor and 64 packed entries.
+The producer starts the entries at `0x00F9DE0C` and stops at `0x00F9F1CC`.
+The final entry acts as the tail sentinel. The allocator therefore permits 63 allocations before exhaustion.
+Return appends through the old tail and retains the other 75 bytes of each entry.
+The separate pool pointer at `0x00F9DDF0` occupies four zero-initialized bytes.
+
+Startup entries at `0x0071E7A4` and `0x0071E7A8` select the actual pool initializer chain and binding thunk.
+The five-byte binding thunk at `0x006C3C80` adds zero recovered bodies.
+The source retains the original exit registration and one-byte no-operation finalizer.
+Native disposal releases the buffer, spatial interface, and property interface in order.
+It clears the first two fields, retains the property field, then decrements the real voice reference count.
+The deleting destructors retain their original flag tests and pool-return or guarded-delete targets.
+
+Native open retains the actual eighteen-byte wave format and 36-byte buffer descriptor.
+It uses the canonical task-rate body at `0x005F7C50` and retains wrapping DWORD arithmetic before unsigned division.
+It retains byte-controlled channel selection, native creation, float virtual arguments, lock/restore/retry, output block order, interface query, and playback.
+The sixteen-byte spatial identifier at `0x006FB1F0` matches the original image.
+The pool, pointer, tables, and identifier total 5,324 data bytes.
+All native providers remain the actual Windows SDK interfaces.
+
+The zero helper doubles its word count with DWORD wrap, then writes complete DWORDs and the byte remainder.
+Native open supplies half of each lock-block byte count, as the original does.
+The vector kernel retains all x87 multiply/add operations, their order, and direct single-precision output stores.
+Only exact output/input equality selects its temporary vector. Partial overlap retains the original in-place behavior.
+The source retains the original four-byte `LEA` encoding inside the 121-byte kernel.
+Ghidra listings and proof scripts remain in `.local/menus/audio-buffer` and `.local/menus/audio-buffer-static.ps1`.
+
+The static proof passes against current primary Debug and Release objects and archives.
+It checks every full raw span, unique archive/source/compiled owner, calling convention, stack cleanup, and actual dependency.
+It checks all 57 table relocations, real float/byte return signatures, exact identifier bytes, full storage extent, protection, and startup bindings.
+The vector kernel matches all 121 original bytes with no relocation fields.
+The readable C++ bodies use instruction-level source and compiled readback, not a byte-equivalence claim.
+
+Volatile constructor writes retain separate byte stores and the original sixteen-bit channel store.
+Release can inline the genuine helpers without removal of their intermediate table stores.
+Its constructor sequence retains the abstract table, native table, native-open call, then derived table.
+Both configurations retain the native lock receiver across restore/retry and the original output block order.
+
+The independent fixture uses only the real pool, zero helper, and vector kernel.
+It checks untouched entry bytes, exhaustion, tail append, zero-fill guards, wrapping counts, and exact and partial vector aliasing.
+It restores the complete pool, separate pointer, and x87 state.
+The fixture passes after an import check excludes original game DLLs.
+It includes 63 allocations, tail return paths, two zero-fill paths, and nine vector calls across three x87 precision settings.
+Both primary archives compile successfully.
+Native construction, table dispatch, interface release, and exit registration remain unexecuted.
