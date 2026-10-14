@@ -1,4 +1,5 @@
 #include "crt_descriptor_startup.h"
+#include "crt_c_initializers.h"
 
 #include <cassert>
 #include <cstring>
@@ -22,6 +23,25 @@ void check_crt_descriptor_native_io() {
     for (unsigned i = 0; i < 3; ++i) saved_standard[i] = GetStdHandle(standard_ids[i]);
 
     initialize_crt_descriptors_006d0ba0();
+    const auto saved_stream_table = crt_stream_table_00faec94;
+    const auto saved_stream_count = crt_stream_count_00fafca0;
+    assert(saved_stream_table == nullptr && saved_stream_count == 0);
+    std::int32_t saved_standard_descriptors[3];
+    for (unsigned i = 0; i < 3; ++i) saved_standard_descriptors[i] = crt_static_streams_0075cc90[i].descriptor;
+    crt_initialize_stream_table_006c7bd0();
+    assert(crt_stream_count_00fafca0 == 512 && crt_stream_table_00faec94 != nullptr);
+    for (unsigned i = 0; i < 512; ++i) {
+        assert(crt_stream_table_00faec94[i] == (i < 20 ? &crt_static_streams_0075cc90[i] : nullptr));
+    }
+    for (unsigned i = 0; i < 3; ++i) {
+        const auto handle = crt_descriptor_blocks_00faeb80[0][i].handle;
+        assert(crt_static_streams_0075cc90[i].descriptor ==
+            (handle == INVALID_HANDLE_VALUE || handle == nullptr ? -1 : saved_standard_descriptors[i]));
+        crt_static_streams_0075cc90[i].descriptor = saved_standard_descriptors[i];
+    }
+    crt_free_006c6751(crt_stream_table_00faec94);
+    crt_stream_table_00faec94 = saved_stream_table;
+    crt_stream_count_00fafca0 = saved_stream_count;
     assert(crt_descriptor_count_00faec80 >= 32 && crt_descriptor_count_00faec80 <= 2048);
     wchar_t directory[MAX_PATH];
     wchar_t path[MAX_PATH];
