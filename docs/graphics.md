@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 167 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 171 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -2848,6 +2848,58 @@ Readable C++ does not claim byte-identical code generation.
 The primary Debug and Release archives and both static proofs pass on October 14, 2026.
 The actual mode-3 finder, free, realloc, and move dependencies remain recovery boundaries.
 No native allocation fixture ran. No original module, heap startup, page operation, lifetime path, or substitute provider ran.
+
+## Small-block lifetime and in-place resize
+
+This batch adds four complete bodies and 2274 distinct original instruction bytes.
+They close the actual finder and free calls from the native mode-3 heap-free path.
+They also supply the genuine in-place resize method and the overlap move that removes released header entries.
+Existing heap state, control buffers, native SEH frames, and metadata owners add no new body count here.
+
+| Source function | Original address | Instruction bytes | Behavior |
+| --- | --- | --- | --- |
+| `find_ogl_small_block_100603a6` | `0x100603A6` | 43 | Scan the captured header range with the actual unsigned reservation test. |
+| `free_ogl_small_block_100603d1` | `0x100603D1` | 809 | Coalesce real free blocks, update lists and tags, then retain native release and header removal. |
+| `resize_ogl_small_block_10060baf` | `0x10060BAF` | 758 | Preserve signed growth and shrink decisions and the actual remainder mutations. |
+| `move_ogl_memory_10060020` | `0x10060020` | 664 | Preserve overlap direction, alignment paths, DWORD transfers, byte tails, and the result pointer. |
+
+Free retains the original allocated-tag gate, next-header and previous-footer reads, and unsigned class caps.
+Its list mutations retain BYTE class counters, DWORD masks, and fresh pointer reads between stores.
+An unchanged preceding class retains its original list membership.
+Zero allocation count activates the actual pending-region release path.
+The source preserves state and control reloads around native decommit, class-counter changes, full reservation release, and header removal.
+It does not clamp the wrapping header-move count or repair the native release results.
+
+In-place resize reads the next block header before its size branch.
+Its size and growth-remainder comparisons remain signed. Its class caps remain unsigned.
+Failed growth returns zero without a replacement provider or an error-state update.
+Equal size returns one without mutation.
+Growth and shrink retain the original list, mask, counter-byte, and allocated/free boundary-tag write order.
+The shared inline source helpers add no recovered functions or fake providers.
+
+The move's physical span contains 821 bytes: 664 instruction bytes, 120 readonly table bytes, and 37 padding bytes.
+Six actual tables contain 30 targets. Every target is an original instruction entry.
+The alignment tables have three slots each. Their indexed bases precede their actual owners by four bytes.
+The short forward path and small backward word path also retain their proved index biases.
+The source switches express these actual paths without a fake fourth slot or copied filler.
+
+Every move transfer retains its original BYTE or DWORD width through volatile access.
+Only the native backward repeated-word paths clear the direction flag. The readable source retains inline `CLD` on that path.
+The Windows x86 calling convention requires a zero direction flag at entry.
+Invalid entry flags and faults during the native repeat instruction have no claimed runtime equivalence.
+The independently linked move check passes 132096 overlap, alignment, and count cases, plus null/zero count.
+It checks the complete own buffer and result pointer. No host memory-move function substitutes for the recovered function.
+
+The private evidence is in `.local/graphics/small-lifetime`.
+It contains four complete exports, bounded LLVM lists, exact move instruction coverage, all table targets, and current Debug/Release object snapshots.
+`CheckSmallLifetime.ps1` checks four actual body ABIs and all 2274 original instruction bytes against the raw PE bytes.
+It also checks six canonical mutable bindings, native release providers, the canonical move call, and the compiled backward-path `CLD`.
+The evidence covers 99 native branches and 390 address-bearing instructions, with 20 exact mutation checks.
+The previous producer and selected-group owner proofs pass again. This batch defines no new data owner.
+
+The primary Debug and Release archives and both lifetime proofs pass on October 14, 2026.
+Higher realloc, error, and startup dependencies remain recovery boundaries.
+No native heap fixture ran. No original module, page operation, release, startup, TLS, or substitute provider ran.
 
 ## Verification and remaining work
 
