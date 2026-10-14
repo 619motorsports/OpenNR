@@ -2001,6 +2001,84 @@ It saves and restores both complete canonical arrays and compares the complete r
 It covers state zero, four, and `UINT32_MAX`, with a nonzero initial phase.
 It changes no native handle, dispatch table, callback, or provider.
 The standalone own-source compilation command includes `/std:c++17 /EHsc /W4 /DWIN32=1 /Isrc` and all five implementation and check files.
-The shared build, state-setter fixture, and behavior-review gates remain pending.
+The shared Debug build and actual-record state check pass.
+The callback and dispatcher retain static behavior evidence only.
 No native callback or dispatcher fixture runs.
 TAPI callbacks, modem setup, hidden windows, sockets, workers, and original binaries remain unexecuted.
+
+## Readable TAPI modem setup and rollback helpers
+
+This batch supplies eight complete original functions as readable C++.
+It closes the dispatcher's phase, timeout, communication-mask, call-rate, and transfer-window helper chain.
+The native call-info wrapper retains the original lazy loader, without a direct TAPI substitute.
+
+| Original function | Original bytes | Readable role |
+| --- | --- | --- |
+| `0x005CA210` | 15 | Store the original phase field at offset four. |
+| `0x005CA520` | 97 | Save native communication timeouts and set the original replacement values. |
+| `0x005CA590` | 28 | Restore saved communication timeouts and ignore the native result. |
+| `0x005CA5B0` | 63 | Save the native communication mask and set it to zero. |
+| `0x005CA5F0` | 28 | Restore the saved mask and ignore the native result. |
+| `0x005CA610` | 151 | Read actual call information and select the original connection rate. |
+| `0x005CAF80` | 53 | Retain the original unsigned transfer-window arithmetic. |
+| `0x006C0470` | 67 | Resolve and call the actual `lineGetCallInfo` function. |
+
+The original decompiler files remain in `.local/main/exports/NR2003.exe/functions`.
+Direct LLVM inspection covers all 602 original code bytes and every return path.
+These byte counts describe the original evidence, not instruction equality with the readable translation.
+The functions retain their original calling conventions and actual callees.
+Original internal names remain unknown, so descriptive names retain the original addresses.
+
+The timeout setter passes the actual packed record's twenty-byte storage at `0x81` directly to `GetCommTimeouts`.
+The mask setter passes the actual four-byte storage at `0x95` directly to `GetCommMask`.
+Both preserve native partial writes, including writes before a failed native result.
+Only a successful getter permits the corresponding setter call.
+The communication handle remains the actual four-byte field at `0xA7`.
+Neither helper adds validation, rollback, or error translation.
+
+The replacement timeouts retain `MAXDWORD` for the read interval and zero for the four other fields.
+The replacement mask remains zero.
+Restore helpers ignore the native setter result, as the originals do.
+The complete dispatcher still restores no settings after a timeout failure.
+It restores only timeouts after a mask failure, and restores the mask before timeouts after a rate failure.
+
+The call-rate reader retains a zeroed `0x1000`-byte buffer with its original total-size word.
+It calls the genuine call-info wrapper with the actual handle at offset `0x9D`.
+A failed call leaves the rate field unchanged and returns zero.
+A successful call reads `LINECALLINFO.dwRate` at offset `0x1C`, without a buffer-growth retry.
+A nonzero assumed rate takes priority over the native rate and maximum rate.
+Otherwise, a nonzero maximum caps the native rate through the original unsigned comparison.
+
+The assumed rate's canonical four-byte owner remains `0x00F575A8`.
+Original initializer `0x005C86C0` identifies this backing value as the `assumedModemConnectSpeed` profile entry.
+The source does not invent or run that profile initializer.
+The call-info cache's canonical four-byte owner remains `0x00F9DAF8`.
+Both original ranges occupy the virtual-only zero area.
+The original sixteen-byte name at `0x006FEC9C` remains `lineGetCallInfo`.
+
+The call-info wrapper retains cache-zero lookup, the cached `-1` failure sentinel, and error `0x80000049`.
+It preserves the original loader error and calls only the actual resolved function.
+Its two-word `__stdcall` interface remains unchanged.
+The original lazy loader retains its canonical source owner.
+Other unresolved TAPI parameter and device-ID wrappers remain genuine dependencies.
+
+The transfer-window calculation performs three unsigned 32-bit divisions in the original order.
+It first divides the actual task rate by the caller's divisor, then shifts the quotient left by three.
+The numerator multiplication, denominator addition, shift, and final subtraction retain 32-bit wraparound.
+The original divisions have no zero-divisor fallback.
+The source does not use the decompiler's misleading 64-bit expression or add a substitute result.
+
+The evidence command `.local/network/tapi-modem-evidence.ps1` checks both original zero-data ranges and the call-info name.
+It reads the original PE import table for all four communication functions.
+Slots `0x006E92B8`, `0x006E92BC`, `0x006E92C0`, and `0x006E92C4` identify the actual `KERNEL32.dll` setters and getters.
+The source uses those real native APIs and their original two-word calling conventions.
+
+The existing actual-record fixture now covers the phase setter and preserves every other record and object byte.
+It saves and restores both complete canonical arrays, without a fake object or provider.
+The transfer-window fixture saves and restores the actual task-rate globals.
+Its eleven valid-domain cases cover truncation, wrapping arithmetic, unsigned inputs, and the actual task-rate override.
+It does not run a native callback, communication API, TAPI loader, or zero-divisor case.
+
+All five new implementation and data files and both focused check files pass MSVC Win32 compilation with warnings enabled.
+The shared Debug build and both focused behavior checks pass.
+Native modem setup, rollback, TAPI calls, windows, sockets, workers, and original binaries remain unexecuted.
