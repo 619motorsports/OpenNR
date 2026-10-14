@@ -2726,7 +2726,7 @@ The check restores actual locale owners, float entries, and both floating-point 
 The primary instruction, symbol, data, and shift-opcode evidence passes.
 The command is `& .local/core/scanner/check-evidence.ps1`.
 All eight production files and the focused check compile under MSVC Win32 with `/W4`.
-Non-C locale conversion, malformed scansets, and empty-format stack behavior remain unexecuted.
+Other locale-conversion cases, malformed scansets, and empty-format stack behavior remain unexecuted.
 The C++ bodies do not claim original compiler instruction identity or complete runtime equivalence.
 
 ## Readable handle adoption and native scanner input
@@ -2750,7 +2750,7 @@ The fixture restores descriptor owners, error fields, and character-table state.
 
 The Debug behavior check passes after the original-DLL import gate.
 No original executable or DLL runs.
-Character-device adoption, descriptor exhaustion, concurrent access, and non-C locale conversion remain unchecked.
+Character-device adoption, descriptor exhaustion, concurrent access, and unsupported code pages remain unchecked.
 
 ## Readable character classification and native conversion
 
@@ -2759,12 +2759,15 @@ Its original span contains 117 bytes and 46 decoded instructions.
 This change adds no recovered body.
 The source retains the unsigned range check, EOF table entry, byte-wide lead flag, and one-byte or two-byte input.
 It retains the original high-word output value before the real native helper writes its result.
+A second native type word overwrites the mask argument's low word in the original stack layout.
+The readable two-word output preserves this overlap without a new out-of-bounds store.
 The current object references the canonical character table and locale-type helper.
 The command is `& .local/core/character-classification/check.ps1`.
 
 The existing native fixture covers all 257 direct table entries and packed single-byte classification.
 It configures the actual writable locale owners for CP1252 and CP932 inputs.
 The native helpers convert the accented byte and ideographic space through actual Windows APIs.
+An inconsistent lead flag also covers the original two-result mask overwrite through the actual type helper.
 The check covers null output, null input, short multibyte input, signed count rejection, error 42, output guards, and reader-counter restoration.
 It restores the actual character-table pointer, lead flag, locale fields, multibyte width, and thread state.
 No substitute provider or locale-initialization function enters the check.

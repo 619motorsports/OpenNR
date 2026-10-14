@@ -20,10 +20,10 @@ std::uint32_t __cdecl classify_character_006cbb7b(std::int32_t character, std::u
         input[1] = 0;
         count = 1;
     }
-    // The original uses the argument's high word as the native output slot.
-    auto type = static_cast<std::uint16_t>(bits >> 16);
-    if (!locale_character_type_006d67bf(1, input, count, &type, 0, 0, 1)) return 0;
-    return type & mask;
+    // A second native type word overwrites the original mask argument's low word.
+    std::uint16_t types[2] = {static_cast<std::uint16_t>(bits >> 16), static_cast<std::uint16_t>(mask)};
+    if (!locale_character_type_006d67bf(1, input, count, types, 0, 0, 1)) return 0;
+    return types[0] & ((mask & 0xffff0000u) | types[1]);
 }
 
 }

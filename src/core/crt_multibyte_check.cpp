@@ -61,6 +61,12 @@ void check_crt_multibyte() {
     multibyte_width_0075d45c = 1;
     assert(classify_character_006cbb7b(0x141, C1_UPPER) == C1_UPPER);
     assert(classify_character_006cbb7b(0x120, C1_SPACE) == C1_SPACE);
+    const auto saved_ascii_lead = default_ctype_0075d258['A' + 1];
+    default_ctype_0075d258['A' + 1] |= 0x8000;
+    std::uint16_t pair_types[2];
+    assert(locale_character_type_006d67bf(1, "AB", 2, pair_types, 0, 0, 1) != 0);
+    assert(classify_character_006cbb7b(0x4142, C1_LOWER) == (pair_types[0] & pair_types[1]));
+    default_ctype_0075d258['A' + 1] = saved_ascii_lead;
     wchar_t guarded[] = {0x55, 0x55, 0x55};
     const char accented[] = {static_cast<char>(0xe9), 0};
     assert(crt_multibyte_character_006d6678(guarded + 1, accented, 1) == 1 && guarded[1] == 0xe9);
