@@ -40,6 +40,7 @@ loc_6c53e4:
     nop
 loc_6c53ec:
     jmp dword ptr [4*ecx + loc_6c546c]
+; The unused first alignment entry overlaps the preceding jump operand.
 loc_6c53f0 EQU $-3
     nop
     dd OFFSET loc_6c5400
