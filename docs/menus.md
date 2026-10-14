@@ -1928,3 +1928,68 @@ Release retains the unchecked clone store and the second source read after alloc
 The genuine RTS memory import and Vorbis imports remain explicit dependencies.
 Instruction-level source readback supplies behavior evidence. The readable C++ bodies do not claim compiled byte equivalence.
 The clone and producer remain unexecuted. This batch supplies no substitute native fixture.
+
+## Audio root and device startup
+
+Thirteen complete bodies add 606 original instruction bytes. The menu count is now 343.
+The separate five-byte pool-binding thunk adds no function to this count.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004EE810` | `begin_audio_device` | 253 |
+| `0x004F3360` | `initialize_audio_root` | 60 |
+| `0x004F33A0` | `dispose_audio_root` | 7 |
+| `0x004F33B0` | `allocate_audio_root` | 23 |
+| `0x004F33D0` | `free_audio_root` | 18 |
+| `0x004F33F0` | `set_audio_root_gain` | 66 |
+| `0x004F3440` | `set_audio_root_offset` | 37 |
+| `0x004F3810` | `destroy_audio_root` | 32 |
+| `0x004F32D0` | `initialize_audio_root_pool` | 76 |
+| `0x004F3350` | `bind_audio_root_pool` | 11 |
+| `0x004F32C0` | `start_audio_root_pool` | 10 |
+| `0x004F3320` | `register_audio_root_pool_exit` | 12 |
+| `0x004F3330` | `finalize_audio_root_pool` | 1 |
+| `0x004F3340` | `start_audio_root_pool_binding` (thunk) | 5 |
+
+The recovered main startup body at `0x00556D40` calls the actual device startup at `0x004EE810`.
+Device startup retains the temporary and global root references, including the original virtual deletion paths.
+Mode one calls factory `0x004F4C80`, mode two calls `0x004F3CA0`, and mode three calls `0x004F4400`.
+Mode zero can succeed without a backend. An unsupported mode retains the original failure path.
+
+If a backend already exists, startup clears the channel count and started flag, then returns zero without a new factory call.
+These backend factories remain genuine declarations. This batch supplies no substitute device or playback provider.
+
+The root constructor supplies the actual twenty-four-byte layout and initializes all six fields.
+The field names describe their current source use. The instruction offsets supply the layout evidence.
+The gain field at offset `0x0C` retains the original zero-to-one clamp.
+The offset field at `0x10` retains the original lower clamp.
+
+Both setters retain the x87 status tests and raw input copies, including signaling NaN bits and signed zero.
+Their compiled instruction spans match all 103 original bytes, with three relocations to the canonical zero and one owners.
+
+The complete read-only table at `0x006F3C40` contains one destructor pointer and occupies four bytes.
+The next four bytes are padding, not another table slot.
+The destructor retains flag bit zero and returns the root to the actual pool.
+
+The storage at `0x00ACC8B8` contains a twenty-byte descriptor and eight twenty-four-byte entries, for 212 bytes total.
+The producer links entries from `0x00ACC8CC` to the exclusive end at `0x00ACC98C`.
+It changes only the descriptor and four-byte entry links. All other entry bytes remain unchanged.
+The final entry acts as the tail sentinel, so the pool permits seven allocations before exhaustion.
+Return changes the old tail link and tail pointer without clearing the returned root.
+
+The storage, pool pointer, current root, channel count, started byte, backend pointer, and two mode owners occupy 237 original zero-initialized bytes.
+The initializer entries at `0x0071CE34` and `0x0071CE38` point to the actual startup body and binding thunk.
+Exit registration uses the canonical game CRT registration body. The original finalizer contains only a return instruction.
+
+Ghidra listings remain in `.local/menus/audio-root-startup`.
+The script `.local/menus/audio-root-static.ps1` passes against current primary Debug and Release objects.
+It checks all fourteen full raw spans, compiled owners, calling conventions, stack cleanup, dependency targets, and mode-to-factory bindings.
+It also checks the exact x87 bytes, full table relocation, complete storage extent, original zero-initialized owners, and initializer pointers.
+The readable C++ bodies use instruction-level source readback, not a compiled byte-equivalence claim.
+
+The independent fixture calls the real pool methods, constructor, clamps, and complete-table destructor dispatch.
+It checks every untouched entry byte, exhaustion, lower and upper clamps, raw signaling NaN bits, destructor flags, and tail behavior.
+It restores the complete storage, pool pointer, and x87 state.
+The primary Debug and Release archives compile successfully.
+Both shared Debug checks pass after an import check excludes original game DLLs.
+Device startup, native backend factories, and exit registration remain unexecuted.

@@ -1,0 +1,62 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+
+namespace nr2003::menus {
+
+struct AudioRoot {
+    void** table;
+    std::uint32_t references;
+    std::int32_t mode;
+    float gain;
+    float offset;
+    std::uint32_t group;
+};
+static_assert(sizeof(AudioRoot) == 0x18);
+static_assert(offsetof(AudioRoot, references) == 4);
+static_assert(offsetof(AudioRoot, gain) == 0xC);
+static_assert(offsetof(AudioRoot, group) == 0x14);
+struct AudioRootPool { void* first; void* last; };
+struct AudioRootPoolStorage {
+    AudioRootPool pool;
+    std::uint8_t* begin;
+    std::uint32_t bytes;
+    std::uint32_t stride;
+    AudioRoot entries[8];
+};
+static_assert(offsetof(AudioRootPoolStorage, entries) == 0x14);
+static_assert(sizeof(AudioRootPoolStorage) == 0xD4);
+struct AudioBackend;
+
+extern void* const audio_root_table_006f3c40[1];
+extern AudioRootPoolStorage audio_root_storage_00acc8b8;
+extern AudioRootPool* audio_root_pool_00acc8b0;
+extern AudioRoot* audio_root_current_00a6bfe8;
+extern std::int32_t audio_channel_count_00a6c1f8;
+extern std::uint8_t audio_started_00a6c240;
+extern AudioBackend* audio_backend_00a6c244;
+extern std::int32_t audio_mode_00a6c24c;
+extern std::int32_t audio_requested_mode_00a6c250;
+
+AudioRoot* __cdecl allocate_audio_root_004f33b0(std::uint32_t);
+void __cdecl free_audio_root_004f33d0(AudioRoot*, std::uint32_t);
+AudioRoot* __fastcall initialize_audio_root_004f3360(AudioRoot*, void*, std::int32_t,
+    std::uint32_t, float, float);
+void __fastcall dispose_audio_root_004f33a0(AudioRoot*);
+AudioRoot* __fastcall destroy_audio_root_004f3810(AudioRoot*, void*, std::uint8_t);
+void __fastcall set_audio_root_gain_004f33f0(AudioRoot*, void*, float);
+void __fastcall set_audio_root_offset_004f3440(AudioRoot*, void*, float);
+void __cdecl initialize_audio_root_pool_004f32d0();
+void __cdecl bind_audio_root_pool_004f3350();
+void __cdecl finalize_audio_root_pool_004f3330();
+std::int32_t __cdecl register_audio_root_pool_exit_004f3320();
+std::int32_t __cdecl start_audio_root_pool_004f32c0();
+void __cdecl start_audio_root_pool_binding_004f3340();
+std::uint8_t __cdecl begin_audio_device_004ee810(std::int32_t);
+AudioBackend* __cdecl create_audio_backend_004f4c80();
+AudioBackend* __cdecl create_audio_backend_004f3ca0();
+AudioBackend* __cdecl create_audio_backend_004f4400();
+void check_audio_root_pool();
+
+}
