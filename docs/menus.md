@@ -1189,6 +1189,7 @@ Import inspection finds no original game DLLs in the check executables.
 Sorted insertion, successful binding, identity callbacks, and the attach caller remain unexecuted.
 No original executable, original game DLL, or native worker ran.
 
+
 ## View geometry and child creation
 
 This batch adds four complete menu bodies. The menus total is 178.
@@ -1245,3 +1246,42 @@ The integrated rectangle fixture and both focused checks pass after import inspe
 Those check executables contain no original game DLL imports.
 Child creation, child initialization, recursive refresh, renderer callbacks, and the surface getter remain unexecuted.
 No original executable, original game DLL, or native worker ran.
+
+## Registry destruction chain
+
+This batch adds three complete bodies. The menus total is 181.
+
+| Original address | Bytes | Role |
+| --- | --- | --- |
+| `0x006109C0` | 115 | Remove a child pointer from the actual registry array, dispose the child, and free it. |
+| `0x00610A40` | 39 | Dispose and free the primary registry, then clear its canonical pointer. |
+| `0x00610CF0` | 172 | Dispose the primary registry's child array through the original recursive calls and memory service. |
+
+The original decompiler files remain in `.local/main/exports/NR2003.exe/functions`.
+Direct LLVM instruction inspection covers each complete span, including the child-removal branch after its first return.
+The script `.local/menus/registry-dispose-static.ps1` matches all 326 instruction bytes and all 15 relocated targets.
+The source retains the existing canonical registry pointers and the real memory-service binding at `0x005CFCCC`.
+It adds no substitute allocator, registry array, resource callback, or global state.
+
+Child removal retains its null-array and null-child guards.
+It compares child pointers, shifts the actual array, decreases the count, and then calls disposal before the free.
+A missing nonnull child retains the original unchecked shift from beyond the array's end.
+The source does not change this invalid-input behavior.
+
+Disposal returns immediately unless its receiver equals the actual primary registry pointer.
+For the primary receiver, it removes array entries, calls disposal recursively, and frees each selected pointer through the original memory service.
+The original body shifts the first array entry before it reads that entry for disposal.
+This order can select a different child and later free the same pointer again.
+The source preserves this order and does not claim safe cleanup for every child array.
+
+Disposal frees a nonnull backing array, clears its pointer and the count and capacity fields, then frees the array record.
+It clears the canonical array pointer after the final free.
+Primary cleanup clears the canonical primary pointer only after disposal and the primary-object free.
+The source preserves the original signed count comparisons and conditional field writes.
+
+All three implementation files pass standalone MSVC Win32 compilation with `/W4`.
+The shared Debug build and both existing focused checks pass after the original-DLL import gate.
+The shared Release library build also passes.
+Full-span static comparison supplies the focused check for this chain.
+The destruction paths remain unexecuted because they require the original memory service and retain the observed cleanup hazards.
+No original executable or game DLL ran.
