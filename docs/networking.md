@@ -1462,3 +1462,58 @@ The actual producer, store, relocation, checksum repair, destructor, and pool ex
 Counter-dependent branch selection uses the real processor counter. The fixture does not force those sampled branches.
 Full protocol receive and native socket paths remain unexecuted.
 No original executable, original game DLL, worker, or live network operation ran.
+
+## Original socket pool acquisition and release
+
+This batch adds four complete bodies. The networking total is 166.
+The protected-value callee chain already has complete source, so this batch closes the next genuine session dependency.
+
+| Original address | Bytes | Role |
+| --- | --- | --- |
+| `0x005C6CA0` | 69 | Find the first unoccupied socket record and connect its matching original object. |
+| `0x005C6CF0` | 47 | Find an occupied record with nonzero mode and state one. |
+| `0x005C6D20` | 28 | Find any occupied socket record. |
+| `0x005C53B0` | 47 | Release a record and close the shared socket list only after the last record. |
+
+The original socket factory at `0x005C51F0` calls acquisition.
+The original communication tick at `0x005C6340` calls the state-one predicate at `0x005C6360`.
+The original type-two release dispatcher at `0x005C3600` jumps to release at `0x005C3620`.
+These caller bodies remain genuine unresolved dependencies, not substitute handlers.
+The script `.local/network/socket-pool-static.ps1` matches all 191 instruction bytes and all 12 relocated targets.
+Direct LLVM instruction inspection also covers the caller targets and complete return paths.
+
+The data array starts at `0x00F48EB8` and contains 42 records with stride `0x42F`.
+Its exact extent is `0xAFB6` bytes, through the exclusive end at `0x00F53E6E`.
+The matching object array starts at `0x00F540C8` and contains 42 twelve-byte objects.
+Its exact extent is `0x1F8` bytes, through the exclusive end at `0x00F542C0`.
+Both arrays occupy the original `.data` section's virtual-only zero area, which starts at `0x00761000`.
+The source defines only those arrays, with no copied address gap or additional pool state.
+
+The existing shared native-handle array and two log flags move unchanged from `socket_service.cpp` to `socket_service_data.cpp`.
+This data-only split keeps the close-list dependency from pulling unrelated reporting imports into the fixture.
+It adds no body, handle, callback, or initialization change.
+
+Acquisition scans the occupancy byte at record offset `0xF4`.
+The original endpoint comparisons use `0x00F53F62` and `0x00F53F63` for occupancy and mode scans.
+Those addresses terminate the scans without reading a forty-third record.
+Acquisition writes only the matching object's data pointer at offset eight and returns its address.
+It does not claim the record, install a dispatch table, initialize a native socket, or alter the remaining object fields.
+The predicates retain the original low-byte Boolean return and treat every nonzero occupancy or mode byte as true.
+
+Release clears the occupancy byte before the any-active predicate call.
+If another record remains occupied, release returns without querying the shared socket count.
+If no record remains occupied and the shared count is nonzero, release passes the original list at record offset `0x10` to native closing.
+The source preserves those calls and their original order, with no replacement socket operation.
+
+The actual-data fixture saves and restores both canonical arrays and the shared socket count.
+It checks initial zero storage, all 42 matching addresses, repeated acquisition without a claim, and exhaustion.
+It covers occupancy, mode, and state conditions at every actual record, including nonzero high-bit flags.
+The release checks retain either a zero socket count or another occupied actual record, so native closing cannot run.
+The fixture supplies no fake record, dispatch table, callback, or native handle.
+
+All new implementation and check files pass MSVC Win32 compilation checks.
+The shared MSVC Win32 Debug build, both focused executables, and the linked SafeSEH check pass.
+Both executable import checks find no original game DLLs before execution.
+The actual socket-pool fixture passes all acquisition, predicate, release-guard, and state-restoration checks.
+The factory, full communication tick, native close branch, workers, and live sockets remain unexecuted.
+No original executable or original game DLL ran.
