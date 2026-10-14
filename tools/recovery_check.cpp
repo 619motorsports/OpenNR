@@ -73,6 +73,7 @@
 #include "menus/wave_voice_mono_22050_16.h"
 #include "menus/wave_compressed.h"
 #include "menus/wave_compressed_playback.h"
+#include "menus/wave_compressed_lifetime.h"
 #include "menus/view_manager.h"
 #include "menus/view_registry.h"
 #include "menus/view_registry_registration.h"
@@ -212,6 +213,7 @@ int main() {
     nr2003::menus::check_wave_voice_mono_22050_16_playback();
     nr2003::menus::check_wave_compressed_primitives();
     nr2003::menus::check_compressed_voice_metrics();
+    nr2003::menus::check_compressed_pool_storage();
     nr2003::menus::check_view_primitives();
     nr2003::menus::check_view_selection();
     nr2003::menus::check_view_registry();

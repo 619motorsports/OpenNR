@@ -108,6 +108,9 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_crt_tls.cpp
     src/graphics/ogl_crt_tls_data.cpp
     src/graphics/ogl_crt_calloc.cpp
+    src/graphics/ogl_heap_producers_initialize.cpp
+    src/graphics/ogl_heap_producers_lifetime.cpp
+    src/graphics/ogl_heap_producers_data.cpp
     src/physics/rts_profile_map_text.cpp
     src/physics/rts_profile_string_type.cpp
     src/physics/rts_profile_strncnt.cpp
@@ -139,6 +142,9 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_native_io_initialize.cpp
     src/physics/rts_native_io_terminate.cpp
     src/physics/rts_native_stdio_initialize.cpp
+    src/physics/rts_native_tls_initialize.cpp
+    src/physics/rts_native_tls_terminate.cpp
+    src/physics/rts_native_thread_release.cpp
     src/network/tapi_dispatch_apis.cpp
     src/network/tapi_release_apis.cpp
     src/network/tapi_release.cpp
@@ -158,6 +164,13 @@ add_library(nr2003_recovered STATIC
     src/network/tapi_identity_adapters.cpp
     src/network/comm_read.cpp
     src/network/comm_frame.cpp
+    src/network/comm_frame_encode.cpp
+    src/network/comm_write.cpp
+    src/network/comm_write_data.cpp
+    src/network/tapi_ready.cpp
+    src/network/tapi_send.cpp
+    src/network/tapi_buffers.cpp
+    src/network/tapi_completion.cpp
     src/network/comm_state.cpp
     src/network/comm_crc16.cpp
     src/network/comm_crc16_data.cpp
@@ -324,6 +337,7 @@ add_library(nr2003_recovered STATIC
     src/core/crt_stream_locks.cpp
     src/core/crt_stream_single_flush.cpp
     src/core/crt_stream_buffer_flush.cpp
+    src/core/crt_stream_write.cpp
     src/core/crt_stream_data.cpp
     src/core/crt_heap_data.cpp
     src/core/crt_new_handler.cpp
@@ -655,6 +669,11 @@ add_library(nr2003_recovered STATIC
     src/menus/wave_compressed_decoder_playback.cpp
     src/menus/wave_compressed_voice_playback.cpp
     src/menus/wave_compressed_voice_metrics.cpp
+    src/menus/wave_compressed_lifetime.cpp
+    src/menus/wave_compressed_voice_pool.cpp
+    src/menus/wave_compressed_state_storage.cpp
+    src/menus/wave_compressed_startup.cpp
+    src/menus/wave_compressed_voice_table.cpp
     src/menus/bff_vertical.cpp
     src/menus/view_primitives.cpp
     src/menus/view_tables.cpp
@@ -1008,6 +1027,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/menus/wave_voice_mono_22050_16_playback_check.cpp
     src/menus/wave_compressed_primitives_check.cpp
     src/menus/wave_compressed_voice_metrics_check.cpp
+    src/menus/wave_compressed_state_storage_check.cpp
     src/menus/view_primitives_check.cpp
     src/menus/view_selection_check.cpp
     src/menus/view_registry_check.cpp

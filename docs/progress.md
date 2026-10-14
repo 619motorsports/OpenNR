@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1705 original functions.
+The current build contains source bodies for 1732 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 409 | OpenGL descriptor I/O, stream cleanup, error and termination paths, module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, memory fill, texture binding, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 272 | Original RTS descriptor I/O, native stream cleanup, custom memory release, constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
-| Menus | 316 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM variants, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 461 | Original byte search, power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 247 | Original frame parser and CRC16, TAPI identity reception, framed and raw reads, lifecycle, completion polling, teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
+| Graphics | 414 | OpenGL descriptor I/O, stream cleanup, error and termination paths, module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, memory fill, texture binding, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 275 | Original RTS descriptor I/O, native stream cleanup, custom memory release, constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Menus | 327 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM variants, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
+| Core logic | 463 | Original byte search, power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 253 | Original frame parser and CRC16, TAPI identity reception, framed and raw reads, lifecycle, completion polling, teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 14, 2026.
@@ -23,7 +23,35 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds twenty original bodies with 2,294 unique original instruction bytes.
+The latest batch adds twenty-seven original bodies with 2,371 unique original instruction bytes.
+Graphics adds five real heap initialization, teardown, region-release, and decommit bodies.
+Their eight mutable owners match 8,252 original bytes and five actual pointer bindings.
+The earlier calloc branch description now states its original HeapAlloc fallthrough.
+That documentation correction changes no source body or count.
+
+Physics adds three actual TLS initialization, teardown, and thread-release bodies.
+They reuse the actual TLS index, thread initializer, heap functions, locks, and exception-action table.
+The source preserves original failure retention, ordered frees, and both post-call memory reads.
+Networking adds six frame-encoding, send, readiness, and buffer-access bodies.
+Its unchanged completion adapter moves to a separate source file without a body-count increase.
+
+Core adds the original public and locked buffered stream writers.
+The owned-file check covers buffer exhaustion, high bytes, zero capacity, wrapped counts, and access-denied errors.
+Menus adds eleven compressed-voice lifetime and pool-startup bodies with the real thirteen-slot table.
+The exact five-byte bind thunk adds separate glue, not an original body count.
+The pool producer proves twenty descriptor bytes and thirty-two 749-byte records.
+
+The encoder, actual modem-pool readiness branches, and compressed-pool checks pass without native transport or decoder providers.
+The compressed pool retains its original sentinel and partial initialization.
+Its check restores all actual storage and the actual pool pointer.
+The full voice table retains its genuine unresolved clone target.
+
+Both build configurations pass original-span, state-owner, native-import, ABI, and canonical-binding evidence.
+The Debug checks, original-DLL import gates, six linked SafeSEH entries, and Release archive pass.
+The new renderer heap, RTS TLS, transport, and compressed-voice lifetime paths remain unexecuted.
+The complete game remains unrecovered.
+
+The previous batch adds twenty original bodies with 2,294 unique original instruction bytes.
 Graphics adds six TLS initialization, lifetime, and zero-allocation bodies.
 The allocator retains its actual native exception frame, two scope records, and internal unwind entries.
 Its 317-byte coverage includes 28 internal unwind bytes, not two extra function bodies.
