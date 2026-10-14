@@ -79,3 +79,9 @@ The original game bridge at `0x005CFCFC` jumps through import entry `0x006E96D4`
 The original RTS export at `0x10012F00` contains 27 bytes and one `RDTSC` instruction.
 It returns the timestamp in EDX:EAX without serialization or a context switch.
 The separation and caller updates add no recovered-body count.
+
+The socket datagram bridge at `0x006C37A0` retains the original six-byte import jump through `0x006E9428`.
+The original `wsock32.dll` import uses ordinal twenty, which the installed 32-bit provider forwards to `WS2_32.sendto`.
+The source retains the six arguments and original `__stdcall` convention through the native `sendto` import.
+The byte and symbol comparison is `.local/core/application-startup/check-import-bridges.ps1`.
+This bridge adds no recovered-body count. No datagram operation ran.
