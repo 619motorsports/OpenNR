@@ -2,7 +2,7 @@
 
 namespace nr::graphics {
 
-// rend_ogl.dll 100626BE, 9 bytes; the actual TLS producer stays unresolved.
+// rend_ogl.dll 100626BE, 9 bytes; calls the actual module TLS producer.
 volatile std::uint32_t* __cdecl ogl_os_error_pointer_100626be() {
     return reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(get_ogl_thread_state_1005ed6f()) + 12);
 }

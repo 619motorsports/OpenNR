@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 149 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 155 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -2568,7 +2568,7 @@ No stream flush, close, native lock, file operation, or original game binary ran
 
 The lower-I/O batch supplies twelve complete module bodies and 1428 distinct original instruction bytes.
 It closes the three lower calls from the recovered stream code.
-The actual TLS producer remains unresolved. This batch supplies no host errno, fake handle, or host `FILE` provider.
+The later TLS batch supplies the actual producer. This source supplies no host errno, fake handle, or host `FILE` provider.
 
 | Source function | Original address | Instruction bytes | Behavior |
 | --- | --- | --- | --- |
@@ -2617,9 +2617,10 @@ The locked close preserves the handle-2 then handle-1 lookup order and skips `Cl
 Detach and the byte-sized flag clear still occur after a native close failure.
 
 The source reuses the actual errno pointer at `0x100626B5` and the recovered locale lock methods.
-Both error-pointer methods call the real unresolved TLS producer at `0x1005ED6F`.
+Both error-pointer methods call the real module TLS producer at `0x1005ED6F`.
 They add the original eight-byte and twelve-byte offsets without a guessed thread-state object.
-The descriptor producer, native TLS producer, and their heap/startup dependencies remain genuine recovery boundaries.
+The later TLS batch supplies the native producer and its direct lifetime methods.
+The descriptor producer and remaining heap/startup dependencies remain genuine recovery boundaries.
 No native I/O fixture runs before that graph exists.
 
 The private evidence is in `.local/graphics/crt-lowio`.
@@ -2633,6 +2634,67 @@ It does not claim byte-identical C++ code generation.
 The seven production files compile with MSVC Win32 on October 14, 2026.
 The primary Debug archive build passes.
 No descriptor producer, native handle, TLS path, lock, file operation, fake provider, or original game binary ran.
+
+## Native TLS producer and lifetime
+
+The TLS batch supplies six complete entry bodies and 713 distinct original instruction bytes.
+Five TLS methods use readable C++. The allocator retains its exact native SEH frame.
+SEH is Windows structured exception handling. The source retains the actual module handler, not a host CRT replacement.
+
+| Source function | Original address | Instruction bytes | Behavior |
+| --- | --- | --- | --- |
+| `get_ogl_thread_state_1005ed6f` | `0x1005ED6F` | 103 | Preserve the native last error, retrieve or allocate the real TLS state, and return it. |
+| `initialize_ogl_thread_runtime_1005ecea` | `0x1005ECEA` | 84 | Initialize native locks, allocate the TLS index, and publish the initial state. |
+| `destroy_ogl_thread_runtime_1005ed3e` | `0x1005ED3E` | 30 | Destroy the native locks, free the captured index, and retain the final index update. |
+| `initialize_ogl_thread_fields_1005ed5c` | `0x1005ED5C` | 19 | Store the actual default-actions pointer and the initialized DWORD at offset `0x14`. |
+| `release_ogl_thread_state_1005edd6` | `0x1005EDD6` | 160 | Free the actual nested pointers and state, then clear the native TLS slot. |
+| `allocate_zero_ogl_blocks_1005c32d` | `0x1005C32D` | 317 | Preserve size rounding, native heap branches, zero fill, SEH unlocks, and the real retry handler. |
+
+TLS is Windows thread-local storage. The source calls the original TlsAlloc, TlsGetValue, TlsSetValue, and TlsFree APIs.
+It requests `0x74` bytes through the actual allocator. This request does not define a guessed full thread object.
+The source accesses only the original initialized fields and cleanup pointers.
+The default-actions address `0x100750B0` remains a real unsized external anchor.
+These consumers do not prove its table extent or callback targets. No filler table replaces it.
+
+Startup and lazy allocation preserve the original publication order and failure leaks.
+A failed lazy allocation or publication calls the canonical fatal entry with error 16.
+The getter preserves `GetLastError` across every normal return.
+Teardown destroys locks first, then passes the captured index to TlsFree and ignores its result.
+Release skips all work for an invalid index, even with an explicit state pointer.
+It frees nested pointers in the original order and retains the default-actions pointer comparison, including the null-free branch.
+
+The mutable index at `0x10072E30` begins with `0xFFFFFFFF`.
+The two readonly scope records at `0x10067568` contain 24 bytes.
+Their handler pointers target allocator offsets `0x94` and `0x11D`, with enclosing index -1 and zero filters.
+These 28 bytes are the only new data owners in this batch.
+Existing heap state, lock state, retry state, and the memory-fill body keep their canonical owners.
+
+The allocator has 289 main instruction bytes and two internal 14-byte unwind entries.
+The 317-byte total counts each instruction once. The unwind entries add no recovered-function count.
+Each entry restores two registers before its shared unlock tail.
+The native frame retains the real handler at `0x10061AA8` and the original FS:0 chain.
+Debug and Release retain both exact funclet offsets and the existing SafeSEH handler identity.
+
+The allocator preserves the low-32-bit count-times-size product, zero normalization, and 16-byte rounding.
+Its small-heap branch fills the original product. Its legacy branch fills the rounded size.
+The original heap-mode and size branches remain unchanged, including paths that reach retry without a HeapAlloc call.
+The native HeapAlloc fallback retains flag 8 and the rounded size.
+The small and legacy allocator methods remain real unresolved dependencies. No host allocator or handler substitutes for them.
+
+The existing `zero_ogl_memory_1005ffc0` body in `ogl_memory_fill.cpp` supplies the zero-fill dependency.
+Its complete 88-byte original comparison passes. Its existing own-buffer fixture covers alignment, counts, byte values, and adjacent bytes.
+It also covers high and negative values and a null destination with count zero.
+This batch adds no duplicate fill owner, fixture, or recovered-function count.
+
+The private evidence is in `.local/graphics/crt-tls`.
+It contains complete Ghidra exports, bounded LLVM lists, the branch map, and current Debug and Release COFF snapshots.
+`CheckTls.ps1` compares all 317 allocator bytes after sixteen verified code relocations.
+It covers six body ABIs, 713 decoded bytes, 28 data bytes, eight actual SDK imports, and both scope-pointer addends.
+The ordinary C++ functions do not claim byte-identical code generation.
+
+The shared Debug archive, both focused source checks, original-DLL gates, and six linked SafeSEH entries pass on October 14, 2026.
+The Release archive and native allocator proof also pass.
+Only existing pure own-source checks ran. No TLS, heap, native free, SEH path, or original game binary ran.
 
 ## Verification and remaining work
 
