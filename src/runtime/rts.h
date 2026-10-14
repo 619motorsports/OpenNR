@@ -111,4 +111,5 @@ class messageQueue {
 public:
     __declspec(dllimport) void __thiscall init(int, unsigned char*);
     __declspec(dllimport) bool __thiscall write(unsigned long, const char*);
+    __declspec(dllimport) bool __thiscall read(unsigned long*, char*, int);
 };

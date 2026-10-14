@@ -49,3 +49,10 @@ The check executable did not run.
 The focused recovery executables contain no original DLL imports.
 
 The full runtime library still needs source recovery.
+
+The session callers reuse the actual ring-buffer exports through the canonical runtime bindings.
+The message reader uses the exact `?read@messageQueue@@QAE_NPAKPADH@Z` export.
+Its declaration retains the unsigned-long output pointer, character buffer, signed capacity, and native member calling convention.
+The complete binding object and the new read declaration pass the local link-only check.
+These import bridges add no recovered-body count and provide no replacement queue implementation.
+The check executable did not run, and no original DLL loaded.

@@ -5,6 +5,7 @@
 #include "core/task_scheduler.h"
 #include "core/task_clock.h"
 #include "core/series_profiles.h"
+#include "network/session_queues.h"
 
 #include <intrin.h>
 #include <new>
@@ -76,5 +77,19 @@ std::int32_t __cdecl file_open_read_005cfd0e(PapyFile** file, const char* name) 
     return static_cast<int>(::libfileOpenRead(reinterpret_cast<::PapyFile**>(file), name));
 }
 std::int32_t __cdecl file_close_005cfd08(PapyFile* file) { return static_cast<int>(::fileClose(reinterpret_cast<::PapyFile*>(file))); }
+
+}
+
+namespace nr2003::network {
+
+void __cdecl ring_init_005cff00(void* ring, int count, int size, void* storage) { ::ringbufInit(ring, count, size, storage); }
+int __cdecl ring_used_005cfcde(void* ring) { return ::ringbufUsed(ring); }
+void __cdecl ring_write_005cff2a(void* ring, int count, const void* data) { ::ringbufWrite(ring, count, data); }
+void __cdecl ring_read_005cff60(void* ring, int count, void* data) { ::ringbufRead(ring, count, data); }
+void* __cdecl ring_tail_005cff66(void* ring) { return ::ringbufTail(ring); }
+void __cdecl ring_advance_tail_005cff6c(void* ring, int count) { ::ringbufAdvanceTail(ring, count); }
+bool __fastcall message_read_005cfe2e(::messageQueue* queue, void*, unsigned long* type, char* data, int size) {
+    return queue->read(type, data, size);
+}
 
 }
