@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 160 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 164 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -2755,6 +2755,53 @@ The primary Debug and Release archives pass on October 14, 2026.
 Both focused source checks, original-DLL import gates, and six linked SafeSEH entries also pass.
 The higher small and legacy allocation/free methods remain real recovery boundaries.
 No native heap initialization, page operation, release path, fake fixture, or original module ran.
+
+## Legacy block allocation and release
+
+This batch adds four complete bodies and 968 distinct original instruction bytes.
+It closes the direct legacy allocation, marker lookup, and release calls from the recovered mode-2 heap paths.
+The source reuses the actual metadata, producer, decommit, and memory-fill owners. These dependencies add no body count here.
+
+| Source function | Original address | Instruction bytes | Behavior |
+| --- | --- | --- | --- |
+| `find_ogl_legacy_block_10061101` | `0x10061101` | 87 | Find the actual region and page, then return its allocation marker. |
+| `free_ogl_legacy_block_10061158` | `0x10061158` | 69 | Update the actual pair and marker, then retain the decommit threshold. |
+| `allocate_ogl_legacy_block_1006119d` | `0x1006119D` | 520 | Scan both pair ranges, commit actual pages, or call the canonical region producer. |
+| `allocate_ogl_legacy_page_100613a5` | `0x100613A5` | 292 | Preserve the cached, suffix, and wrap searches in the actual page prefix. |
+
+Lookup retains strict unsigned region bounds, sixteen-byte alignment, and the minimum payload offset.
+Failure leaves both output locations unchanged. Success stores the region before the page address.
+Release reads the marker BYTE and updates the pair DWORD before clearing the marker BYTE.
+It captures the first-word equality result before writing the second word.
+The counter at `0x1017AB54` increments when release reaches `0xF0` and decrements after successful native decommit.
+Allocation and commitment do not increment it. Its existing name does not establish a committed-page count invariant.
+
+Allocation retains signed first-word eligibility and unsigned second-word eligibility.
+It reloads the cursor and base between the two scans and reloads the current owner at the region tail.
+The commit scan preserves the next pair read before its sixteen-page limit, including the possible tail-word read.
+VirtualAlloc must return the exact requested address.
+The original call forwards `zero_ogl_memory_1005ffc0(page, pages << 12, 0)`.
+The fill value is the committed byte count; the fill count is zero. The source does not repair this anomaly.
+The new-region branch also retains its low-byte subtraction from the first metadata word.
+
+The page helper loads the cached DWORD before the cursor DWORD.
+It retains byte scans, DWORD updates, unsigned comparisons, wrapping subtraction, and the affine payload calculation.
+The fast path writes the marker before the header. Slow success writes the header before the marker.
+All original mutable loads and stores use volatile access, including zero-clears and read-modify-writes.
+There is no replacement heap, guessed page class, extra bounds rule, or synthetic provider.
+
+The private evidence is in `.local/graphics/legacy-blocks`.
+It includes four full Ghidra exports, bounded LLVM lists, the complete branch map, and both primary configurations' COFF and instruction snapshots.
+`CheckLegacyBlocks.ps1` checks all 968 original decoded bytes against the raw PE bytes and checks four exact current body ABIs.
+It also checks five canonical call bindings, four mutable owner bindings, the actual VirtualAlloc import, and 54 original branch and access sites.
+The existing producer proof checks all 8252 data bytes and five pointer bindings again.
+The readable bodies do not claim byte-identical code generation.
+
+The independent Win32 page-buffer check passes without native providers.
+It checks fast allocation, cache exhaustion, unchanged failure, suffix skip, wrap allocation, and adjacent canaries.
+It links only the actual helper and its own-buffer check. It supplies no fake heap node or callback.
+The higher mode-3 allocation, lookup, release, and actual realloc dependencies remain recovery boundaries.
+No native heap startup, allocation, decommit, lifetime, TLS, or original binary path ran.
 
 ## Verification and remaining work
 
