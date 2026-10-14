@@ -1,11 +1,15 @@
 #include "crt_heap_resize.h"
 #include "crt_heap_startup.h"
 #include "crt_integer_parse.h"
+#include "crt_termination.h"
+#include "crt_descriptor_startup.h"
 #include "network/crt_thread.h"
 #include "physics/track_initialization.h"
 
 #include <cassert>
 #include <cstring>
+#include <algorithm>
+#include <vector>
 
 namespace nr2003::core {
 
@@ -41,6 +45,25 @@ void check_crt_heap_resize() {
     auto* thread = get_thread_data_006cfaf9();
     assert(thread && thread->thread_id == GetCurrentThreadId());
     nr::physics::check_track_x87_runtime();
+    check_crt_descriptor_native_io();
+    const auto saved_exit_functions = exit_functions_00fafcb0;
+    const auto saved_exit_next = exit_next_00fafcac;
+    initialize_exit_array_006c4f52();
+    assert(exit_functions_00fafcb0 && exit_next_00fafcac == exit_functions_00fafcb0);
+    assert(*exit_functions_00fafcb0 == nullptr);
+    const auto initial_exit_capacity = crt_heap_size_006cc3be(exit_functions_00fafcb0);
+    const ExitFunction exit_entries[] = {crt_stream_cleanup_006c7c78, crt_handle_cleanup_006dad79};
+    for (unsigned i = 0; i < 130; ++i) {
+        assert(register_exit_006c4f40(exit_entries[i % 2]) == 0);
+        assert(exit_next_00fafcac == exit_functions_00fafcb0 + i + 1);
+        for (unsigned j = 0; j <= i; ++j) assert(exit_functions_00fafcb0[j] == exit_entries[j % 2]);
+    }
+    assert(register_exit_006c4f40(nullptr) == -1);
+    assert(exit_next_00fafcac == exit_functions_00fafcb0 + 131 && exit_functions_00fafcb0[130] == nullptr);
+    assert(crt_heap_size_006cc3be(exit_functions_00fafcb0) > initial_exit_capacity);
+    crt_free_006c6751(exit_functions_00fafcb0);
+    exit_functions_00fafcb0 = saved_exit_functions;
+    exit_next_00fafcac = saved_exit_next;
     struct ParseCase { const char* text; std::int32_t base; bool unsigned_result; std::uint32_t value; unsigned end; bool overflow; };
     const ParseCase cases[] = {
         {" \t-42xyz", 10, false, 0xffffffd6, 5, false},
@@ -123,7 +146,52 @@ void check_crt_heap_resize() {
         DeleteCriticalSection(crt_lock_table_0075d7b0[index]);
     }
     std::memcpy(crt_static_locks_00f9f340, saved_locks, sizeof(saved_locks));
-    assert(HeapDestroy(crt_heap_handle_00faeb68));
+    const auto heap_is_listed = [](HANDLE heap) {
+        const auto count = GetProcessHeaps(0, nullptr);
+        assert(count != 0);
+        std::vector<HANDLE> heaps(count);
+        assert(GetProcessHeaps(count, heaps.data()) == count);
+        return std::find(heaps.begin(), heaps.end(), heap) != heaps.end();
+    };
+    auto owned_heap = crt_heap_handle_00faeb68;
+    assert(heap_is_listed(owned_heap));
+    crt_destroy_heap_006d0f82();
+    assert(!heap_is_listed(owned_heap));
+    for (const auto mode : {3, 2}) {
+        assert(crt_initialize_heap_006d0f25(1) == 1 && crt_heap_mode_00faeb6c == 1);
+        owned_heap = crt_heap_handle_00faeb68;
+        assert(heap_is_listed(owned_heap));
+        void* reservations[2];
+        if (mode == 3) {
+            assert(crt_set_small_heap_threshold_006d1206(0x3f8) == 1);
+            assert(crt_small_heap_allocate_006d1655(96));
+            assert(create_small_region_006d195e());
+            assert(crt_small_count_00faeb5c == 2);
+            reservations[0] = crt_small_headers_00faeb60[0].reservation;
+            reservations[1] = crt_small_headers_00faeb60[1].reservation;
+        } else {
+            auto* first = create_old_small_region_006d2222();
+            auto* second = create_old_small_region_006d2222();
+            assert(first == &crt_old_small_header_0075db18 && second && second != first);
+            crt_heap_mode_00faeb6c = 2;
+            assert(crt_old_small_heap_allocate_006d251a(6));
+            reservations[0] = first->reservation;
+            reservations[1] = second->reservation;
+        }
+        for (const auto reservation : reservations) {
+            MEMORY_BASIC_INFORMATION info{};
+            assert(VirtualQuery(reservation, &info, sizeof(info)) == sizeof(info));
+            assert(info.AllocationBase == reservation && info.State != MEM_FREE);
+        }
+        crt_destroy_heap_006d0f82();
+        assert(!heap_is_listed(owned_heap));
+        for (const auto reservation : reservations) {
+            MEMORY_BASIC_INFORMATION info{};
+            assert(VirtualQuery(reservation, &info, sizeof(info)) == sizeof(info));
+            assert(info.State == MEM_FREE);
+        }
+        assert(crt_heap_handle_00faeb68 == owned_heap && crt_heap_mode_00faeb6c == mode);
+    }
     crt_tls_index_0075d74c = saved_tls;
     crt_heap_handle_00faeb68 = saved_heap;
     crt_heap_mode_00faeb6c = saved_mode;
