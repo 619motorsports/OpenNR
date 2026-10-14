@@ -19,6 +19,7 @@ set_source_files_properties(src/core/crt_seh_safe.asm PROPERTIES COMPILE_OPTIONS
 set_source_files_properties(src/graphics/ogl_exception_safe.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/physics/rts_profile_tables.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/graphics/ogl_selector_character.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/physics/rts_profile_seh_safe.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/core/crt_error_heap_data.asm src/core/crt_error_strings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 
 add_library(nr2003_recovered STATIC
@@ -221,6 +222,23 @@ add_library(nr2003_recovered STATIC
     src/core/crt_add_extended_words.cpp
     src/core/crt_digits_to_extended.cpp
     src/core/crt_float_producer_data.cpp
+    src/core/crt_format.cpp
+    src/core/crt_format_stream.cpp
+    src/core/crt_flush_character.cpp
+    src/core/crt_output_character.cpp
+    src/core/crt_output_repeated.cpp
+    src/core/crt_output_span.cpp
+    src/core/crt_format_argument32.cpp
+    src/core/crt_format_argument64.cpp
+    src/core/crt_format_argument16.cpp
+    src/core/crt_wide_character.cpp
+    src/core/crt_wide_character_native.cpp
+    src/core/crt_unsigned_remainder64.cpp
+    src/core/crt_unsigned_divide64.cpp
+    src/core/crt_descriptor_is_tty.cpp
+    src/core/crt_allocate_stream_buffer.cpp
+    src/core/crt_seek_descriptor.cpp
+    src/core/crt_formatted_output_data.cpp
     src/core/crt_filter_validate.cpp
     src/core/crt_upper.cpp
     src/core/crt_upper_native.cpp
@@ -337,6 +355,10 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_heap_linker_version.cpp
     src/graphics/ogl_heap_selector_strings.cpp
     src/graphics/ogl_heap_integer_entry.cpp
+    src/graphics/ogl_integer_parse.cpp
+    src/graphics/ogl_integer_upper.cpp
+    src/graphics/ogl_integer_error.cpp
+    src/graphics/ogl_integer_state.cpp
     src/graphics/ogl_selector_character.asm
     src/graphics/ogl_new_handler.cpp
     src/graphics/ogl_text_length.cpp
@@ -404,6 +426,9 @@ add_library(nr2003_recovered STATIC
     src/menus/wave_compressed_decode.cpp
     src/menus/bff_vertical.cpp
     src/menus/view_primitives.cpp
+    src/menus/view_tables.cpp
+    src/menus/view_table_primitives.cpp
+    src/menus/view_resource_methods.cpp
     src/menus/view_object_initialize.cpp
     src/menus/view_resource_initialize.cpp
     src/menus/view_resource_invalidate.cpp
@@ -622,6 +647,17 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_profile_initialize_locks.cpp
     src/physics/rts_profile_destroy_locks.cpp
     src/physics/rts_profile_character_data.cpp
+    src/physics/rts_profile_allocate_heap.cpp
+    src/physics/rts_profile_free.cpp
+    src/physics/rts_profile_seh_handler.cpp
+    src/physics/rts_profile_seh_global.cpp
+    src/physics/rts_profile_seh_guard.cpp
+    src/physics/rts_profile_seh_local.cpp
+    src/physics/rts_profile_seh_notify.cpp
+    src/physics/rts_profile_seh_import.cpp
+    src/physics/rts_profile_heap_data.cpp
+    src/physics/rts_profile_seh_data.cpp
+    src/physics/rts_profile_seh_safe.asm
     src/physics/rts_profile_tables.asm
     src/physics/track_material_arrays_initialize.cpp
     src/physics/track_material_profile_metadata.cpp
@@ -657,7 +693,7 @@ target_compile_definitions(nr2003_recovered PUBLIC WIN32_LEAN_AND_MEAN)
 add_dependencies(nr2003_recovered wsock32_legacy_imports)
 target_link_libraries(nr2003_recovered PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/.local/runtime/rts.lib"
     "${CMAKE_CURRENT_BINARY_DIR}/wsock32_legacy.lib" ws2_32 winmm user32 gdi32 advapi32)
-target_link_options(nr2003_recovered INTERFACE "/INCLUDE:_crt_seh_safe_handlers" "/INCLUDE:_ogl_seh_safe_handlers" "/INCREMENTAL:NO" "/OPT:NOICF")
+target_link_options(nr2003_recovered INTERFACE "/INCLUDE:_crt_seh_safe_handlers" "/INCLUDE:_ogl_seh_safe_handlers" "/INCLUDE:_rts_profile_seh_safe_handlers" "/INCREMENTAL:NO" "/OPT:NOICF")
 
 add_executable(pixels_check EXCLUDE_FROM_ALL tools/graphics/pixels_check.cpp)
 target_link_libraries(pixels_check PRIVATE nr2003_recovered)
@@ -690,6 +726,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_float_entries_check.cpp
     src/core/crt_float_backends_check.cpp
     src/core/crt_float_producer_check.cpp
+    src/core/crt_formatted_output_check.cpp
     src/graphics/ogl_memory_fill_check.cpp
     src/graphics/ogl_exception_guard_check.cpp
     src/graphics/ogl_native_text_check.cpp
