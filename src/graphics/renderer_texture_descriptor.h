@@ -23,8 +23,9 @@ static_assert(offsetof(RendererTextureDescriptor, flag_15) == 0x15);
 extern void* texture_descriptor_table_006f88c8[8];
 extern const char texture_descriptor_name_text[];
 
-// Original image and cache storage remain unresolved dependencies.
-extern void* texture_image_table_006f85d8[];
+extern void* texture_image_table_006f85d8[1];
+
+// Original cache storage remains an unresolved dependency.
 extern std::uint32_t texture_cache_00f6e468;
 extern std::uint32_t texture_cache_sentinel_00f6e46c;
 extern void* texture_cache_root_00f6e474;
