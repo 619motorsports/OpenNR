@@ -2205,6 +2205,12 @@ The selected instructions and decompiler output remain in `.local/graphics/start
 No new native UI, movie, audio, paint, sleep, or GPU fixture runs.
 No original executable or DLL runs.
 
+The final shared MSVC Win32 Debug archive and both focused executables passed.
+The current-primary static proofs, expanded original-DLL import gate, and actual six-handler SafeSEH gate passed.
+The import gate includes `BINKW32.dll`.
+The optimized Win32 Release library build passed.
+These checks do not run the new native video or UI paths.
+
 ## Local evidence
 
 The Ghidra project and reports remain in `.local/graphics`.
