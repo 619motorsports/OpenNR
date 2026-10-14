@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 204 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 236 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -1893,4 +1893,144 @@ It checks masked control-word changes and readback, signed mantissa results, zer
 It checks returned status flags, actual flag clearing, and the preserved live stack value.
 The shared MSVC Win32 Debug build and both focused checks pass without original game DLL imports.
 The dispatcher, exception record, exception raising, error-code writes, callbacks, and full geometry path remain unexecuted.
-The existing thread-data getter remains complete, but its allocator and error-output dependencies still prevent the full error graph from linking.
+The next batch recovers its remaining allocator, locale, stream, and error-output link dependencies.
+
+## Native locale, stream, and descriptor dependencies
+
+This batch adds two locale bodies and fifteen stream or descriptor bodies.
+The parallel heap and error-output work increases the dedicated core total to 236 bodies.
+The ten application bodies increase the combined core total to 246 bodies.
+
+The locale bodies at `0x006D02C4` and `0x006D67BF` retain all 877 bytes, 316 instructions, and 37 checked relocated targets.
+Their source keeps the original native API probes, conversions, temporary stack allocation, failure branches, and embedded exception entries.
+The original metadata has three twelve-byte scope records with six pointers into those complete bodies.
+The objects contain 44 readonly bytes and twelve zero-initialized bytes, without initializer code.
+The comparison record is `.local/core/locale-map/static-evidence.txt`.
+Complete API, state, and scope evidence is in [Physics](physics.md).
+
+The native locale fixture checks query and write results, uppercase and lowercase conversion, truncation, short-output failure, sort keys, and character classification.
+It checks the actual scope pointers and unchanged exception-chain head.
+It uses the original API-probe state rather than a replacement callback or forced API mode.
+The exception filters and recovery blocks remain unexecuted.
+
+| Address | Complete stream or descriptor body |
+| --- | --- |
+| `0x006C8C99`, `0x006C8CCA` | Close a stream through its original lock, flush, buffer, and descriptor paths. |
+| `0x006C7C8C`, `0x006C7CDE` | Lock and unlock the original static or dynamic stream. |
+| `0x006D43B5` | Release the original owned stream buffer and clear its exact fields. |
+| `0x006D7641` | Commit the original native descriptor handle. |
+| `0x006D3DAC`, `0x006D3E11` | Validate and write a descriptor through the original text, append, and error paths. |
+| `0x006D7D28`, `0x006D7D87` | Initialize, lock, and unlock the descriptor's native critical section. |
+| `0x006D7C3F`, `0x006D7BC0` | Read and clear the original native handle. |
+| `0x006D42D5`, `0x006D4332` | Validate and close the descriptor through its original locked body. |
+| `0x006D475F` | Move the native file pointer through the original locked seek path. |
+
+All fifteen bodies match 1,566 instruction bytes and 84 checked relocated targets.
+Nine native import identities also match the original executable's import table.
+The checks are `.local/core/stream-io-static.ps1` and `.local/core/stream-imports.ps1`.
+The source supplies no host CRT stream implementation or replacement descriptor block.
+The original descriptor record has a 36-byte stride, flags at offset four, an initialization word at eight, and a critical section at twelve.
+Its canonical state contains the original 64 block pointers and descriptor count, all initially zero.
+
+The original static stream table contains twenty 32-byte records at `0x0075CC90` and ends at `0x0075CF10`.
+The first record points to the original 4,096-byte zero-initialized input buffer and retains flags `0x101`, descriptor zero, and size `0x1000`.
+The next two records retain flags two and descriptors one and two.
+All other original record bytes retain their exact initial values.
+The data proof matches all 640 bytes and both buffer-pointer relocations in `.local/core/static-stream-data-proof.ps1`.
+
+The fixture checks only actual initial data. Native descriptor allocation, file writes, commits, seeks, and closes remain unexecuted.
+
+## Original heap resize and exception support
+
+This batch adds ten complete bodies, including the independent overlap-move body used by reallocation.
+
+| Address | Original body | Bytes | Checked targets |
+| --- | --- | --- | --- |
+| `0x006CA5D0` | Dispatch the original exception filters, unwind paths, and handlers. | 189 | 4 |
+| `0x006C8038` | Request the original native global unwind and restore its saved registers. | 32 | 2 |
+| `0x006C8058` | Return the original unwind guard result and dispatcher output. | 34 | 0 |
+| `0x006C807A` | Traverse the actual scope table and call its original cleanup entries. | 104 | 2 |
+| `0x006C810E` | Record the original notification values through incoming registers and stack frame. | 24 | 1 |
+| `0x006CC3BE` | Read the original mode-specific allocation size with its real exception cleanup. | 238 | 11 |
+| `0x006CC08F` | Resize or migrate the allocation through the original providers, native heap, and handler loop. | 815 | 42 |
+| `0x006D1B0A` | Resize a mode-three block through original tags, free lists, masks, and coalescing. | 967 | 19 |
+| `0x006D2846` | Resize a mode-two bitmap allocation and update the original scan metadata. | 169 | 0 |
+| `0x006D3FA0` | Move overlapping bytes through its separate original instruction body and embedded tables. | 821 | 46 |
+
+The first nine objects match all 2,572 instruction bytes except 81 checked call, import, code, and state relocations.
+Their complete spans contain 899 instructions.
+The move object matches all 821 code and embedded-table bytes except 46 checked table targets.
+Its separate source emits the actual second body. It is not an alias to `0x006C5390`.
+The existing move fixture now checks both original bodies across 66,564 cases each.
+The byte checks are `.local/core/heap-resize/check.ps1` and `.local/core/heap-resize/check-move.ps1`.
+
+The native unwind import bridge retains the original six-byte jump at `0x006DA0DA` and adds no body count.
+The source calls the actual Windows unwind import without a new argument frame or handler replacement.
+The notification record at `0x0075CF10` has one sixteen-byte zero-initialized owner directly after the original static stream extent.
+The guard fixture checks original result codes, dispatcher writes, and unchanged input across sixteen flag combinations.
+
+The heap metadata contains four original twelve-byte scope records.
+Their handlers point to the complete private recovery entries, including the register reloads before the normal unlock entries.
+The data check matches all 48 bytes and four actual code targets in `.local/core/heap-resize/check-metadata.ps1`.
+The scope entries do not add separate function counts.
+The complete literal bodies retain the original exception-chain writes, active-scope indices, cleanup calls, and chain restoration.
+
+The build disables incremental linking and identical-code folding for all consumers of the recovered library.
+Incremental jump entries can invalidate the original interior code offsets.
+An explicit MASM record registers both actual recovered exception handlers in the linked image's safe-handler table.
+The forced linker anchor emits no executable body or runtime state.
+The check compares both linked handler addresses with that actual table, not only with assembler declarations.
+Its evidence is `.local/core/heap-resize/check-safe-handlers.ps1`.
+
+The compiler can still report literal exception-chain writes because it cannot see that separate metadata record.
+
+The fixture runs actual heap startup and thread-local initialization with a Windows-owned heap, slot, and original static locks.
+It then runs both integer-parser entries across nineteen sign, radix, prefix, limit, overflow, and end-pointer cases.
+Overflow writes the actual thread-local error field. No installed parser or substitute error storage supplies the result.
+
+The same real thread state supports three original x87 math entries and the masked negative square-root path.
+That path returns the original NaN and writes error 33 without exception raising or a replacement math handler.
+The fixture restores the full x87 state and error field. See [Physics](physics.md).
+
+The fixture runs allocation, size lookup, shrink, growth, migration, oversized rejection, and zero-size release through all three original heap modes.
+It checks retained payloads and original sizes, then releases its own reservations, allocations, slot, locks, and heap.
+It restores all changed shared state and the Windows error value.
+The recovered size and resize bodies also restore the original exception-chain head.
+Unmasked exception dispatch, unwind callbacks, allocation failure, invalid pointers, and concurrent heap access remain unexecuted.
+
+## Original error output and adjacent heap data
+
+This batch adds five complete error-output and string bodies.
+
+| Address | Original body | Bytes | Checked targets |
+| --- | --- | --- | --- |
+| `0x006D1063` | Find the original error text and write the console message or prepare the native dialog. | 339 | 25 |
+| `0x006D75B8` | Load and cache the original native dialog APIs and select the parent window. | 137 | 13 |
+| `0x006CBB00` | Read the original aligned and unaligned byte-string length. | 123 | 0 |
+| `0x006D3A20`, `0x006D3A30` | Copy or append bytes through both original entries and their shared tail. | 240 | 0 |
+
+All 599 bytes in the first three bodies match except 38 checked relocated targets.
+The two string entries and their original alignment bytes match all 240 bytes without relocation masks.
+The installed assembler shortens one alignment instruction; literal bytes preserve its original width and operation.
+The comparison checks are `.local/core/error-output/check.ps1` and `.local/core/error-output/check-data.ps1`.
+All 27 original strings match 764 bytes, including terminators, in `.local/core/error-output/check-strings.ps1`.
+
+The eighteen error records at `0x0075DA88` immediately precede the existing old-heap header at `0x0075DB18`.
+The original search reads that header's first two words after it exhausts the records.
+The source preserves this adjacency in `crt_error_heap_data.asm` instead of placing unrelated memory after the table.
+The existing header keeps its original symbol, type, self pointers, page records, and trailing bytes.
+The combined region matches all 8,368 bytes except 22 checked pointers. Its separate cursor matches four bytes and one checked pointer.
+
+The old provider bodies still match their original instructions and field addends.
+The source does not add a missing-code guard or repair the original invalid-code behavior.
+
+The fixture checks an independent error-table content hash, exact header adjacency, string alignment, return pointers, and surrounding bytes.
+It then directs the actual console error writer to an owned Windows pipe and checks all eighteen original messages.
+An absent code produces no output through the actual search path.
+The fixture restores the standard-error handle, mode, and Windows error value and closes its owned handles.
+No native dialog, dynamic dialog API, original executable, or original DLL runs.
+
+The shared MSVC Win32 Debug build and both focused checks pass without original game DLL imports.
+The startup link-only executable now links through all eight previously missing locale, heap, stream, and error-output bodies.
+That executable remains unexecuted. The focused fixture runs the actual startup chain with owned resources instead.
+Heap teardown, descriptor initialization, full application startup, and complete game execution remain incomplete.

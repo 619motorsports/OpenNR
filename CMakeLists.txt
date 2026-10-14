@@ -7,6 +7,9 @@ endif()
 
 enable_language(ASM_MASM)
 set_source_files_properties(src/core/crt_move.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/core/crt_move_alternate.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/core/crt_seh_safe.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/core/crt_error_heap_data.asm src/core/crt_error_strings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 
 add_library(nr2003_recovered STATIC
     src/core/application.cpp
@@ -41,12 +44,21 @@ add_library(nr2003_recovered STATIC
     src/core/locale_lower.cpp
     src/core/locale_classify.cpp
     src/core/locale_length.cpp
+    src/core/locale_map.cpp
+    src/core/locale_character_type.cpp
+    src/core/locale_native_data.cpp
     src/core/locale_data.cpp
     src/core/crt_lock_data.cpp
     src/core/crt_lock_initialize.cpp
     src/core/crt_lock_acquire.cpp
     src/core/crt_lock_delete.cpp
     src/core/crt_error.cpp
+    src/core/crt_error_heap_data.asm
+    src/core/crt_error_strings.asm
+    src/core/crt_error_text_data.cpp
+    src/core/crt_error_write.cpp
+    src/core/crt_strlen.cpp
+    src/core/crt_message_box.cpp
     src/core/crt_termination.cpp
     src/core/crt_termination_data.cpp
     src/core/crt_termination_walker.cpp
@@ -54,6 +66,17 @@ add_library(nr2003_recovered STATIC
     src/core/crt_stream_cleanup.cpp
     src/core/crt_stream_flush.cpp
     src/core/crt_stream_close.cpp
+    src/core/crt_descriptor_close.cpp
+    src/core/crt_descriptor_commit.cpp
+    src/core/crt_descriptor_data.cpp
+    src/core/crt_descriptor_handle.cpp
+    src/core/crt_descriptor_lock.cpp
+    src/core/crt_descriptor_seek.cpp
+    src/core/crt_descriptor_write.cpp
+    src/core/crt_static_stream_data.cpp
+    src/core/crt_stream_close_single.cpp
+    src/core/crt_stream_lock_pointer.cpp
+    src/core/crt_stream_free_buffer.cpp
     src/core/crt_stream_locks.cpp
     src/core/crt_stream_single_flush.cpp
     src/core/crt_stream_buffer_flush.cpp
@@ -65,6 +88,20 @@ add_library(nr2003_recovered STATIC
     src/core/crt_heap_callocate.cpp
     src/core/crt_fill.cpp
     src/core/crt_move.asm
+    src/core/crt_move_alternate.asm
+    src/core/crt_seh_handler.cpp
+    src/core/crt_seh_safe.asm
+    src/core/crt_seh_global.cpp
+    src/core/crt_seh_guard.cpp
+    src/core/crt_seh_local.cpp
+    src/core/crt_seh_notify.cpp
+    src/core/crt_seh_data.cpp
+    src/core/crt_seh_import.cpp
+    src/core/crt_heap_size.cpp
+    src/core/crt_heap_resize.cpp
+    src/core/crt_heap_resize_data.cpp
+    src/core/crt_small_heap_resize.cpp
+    src/core/crt_old_small_heap_resize.cpp
     src/core/crt_small_heap_data.cpp
     src/core/crt_small_heap_initialize.cpp
     src/core/crt_small_heap_find.cpp
@@ -173,6 +210,10 @@ add_library(nr2003_recovered STATIC
     src/graphics/renderer_texture_image_lifetime.cpp
     src/graphics/renderer_texture_image_cache_end.cpp
     src/graphics/renderer_texture_image_cache_erase.cpp
+    src/graphics/renderer_texture_caller_path.cpp
+    src/graphics/renderer_texture_caller_file.cpp
+    src/graphics/renderer_texture_caller_bind.cpp
+    src/graphics/renderer_texture_caller_references.cpp
     src/graphics/bmp_headers.cpp
     src/graphics/bmp_uncompressed.cpp
     src/graphics/bmp_rle.cpp
@@ -372,6 +413,7 @@ target_include_directories(nr2003_recovered PUBLIC src)
 target_compile_features(nr2003_recovered PUBLIC cxx_std_17)
 target_compile_definitions(nr2003_recovered PUBLIC WIN32_LEAN_AND_MEAN)
 target_link_libraries(nr2003_recovered PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/.local/runtime/rts.lib" ws2_32 winmm user32 gdi32 advapi32)
+target_link_options(nr2003_recovered INTERFACE "/INCLUDE:_crt_seh_safe_handlers" "/INCREMENTAL:NO" "/OPT:NOICF")
 
 add_executable(pixels_check EXCLUDE_FROM_ALL tools/graphics/pixels_check.cpp)
 target_link_libraries(pixels_check PRIVATE nr2003_recovered)
@@ -388,10 +430,12 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/bounded_copy_check.cpp
     src/core/crt_string_check.cpp
     src/core/locale_data_check.cpp
+    src/core/locale_native_check.cpp
     src/core/crt_locks_check.cpp
     src/core/crt_termination_check.cpp
     src/core/crt_exit_handles_check.cpp
     src/core/crt_stream_data_check.cpp
+    src/core/crt_descriptor_data_check.cpp
     src/core/crt_heap_check.cpp
     src/core/crt_move_check.cpp
     src/core/crt_small_heap_check.cpp
@@ -399,6 +443,9 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_old_small_heap_regions_check.cpp
     src/core/crt_signed_divide_check.cpp
     src/core/crt_heap_threshold_check.cpp
+    src/core/crt_heap_resize_check.cpp
+    src/core/crt_seh_check.cpp
+    src/core/crt_error_text_check.cpp
     src/core/crt_stack_probe_check.cpp
     src/core/crt_x87_classifier_check.cpp
     src/core/crt_x87_error_primitives_check.cpp
@@ -429,6 +476,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/graphics/renderer_appearance_check.cpp
     src/graphics/renderer_texture_check.cpp
     src/graphics/renderer_texture_cache_check.cpp
+    src/graphics/renderer_texture_references_check.cpp
     src/network/crc32_check.cpp
     src/network/socket_service_check.cpp
     src/network/icmp_text_check.cpp
@@ -453,6 +501,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/physics/track_frame_check.cpp
     src/physics/track_coordinates_check.cpp
     src/physics/track_fpu_check.cpp
+    src/physics/track_x87_runtime_check.cpp
     src/physics/track_material_check.cpp
     src/physics/track_link_math_check.cpp
     src/physics/damage_classification_check.cpp
@@ -464,3 +513,4 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/physics/tire_condition_check.cpp
 )
 target_link_libraries(recovery_check PRIVATE nr2003_recovered)
+target_link_options(recovery_check PRIVATE "/MAP:${CMAKE_CURRENT_BINARY_DIR}/recovery_check.map")

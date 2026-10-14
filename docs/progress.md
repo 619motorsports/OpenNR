@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 869 original functions.
+The current build contains source bodies for 909 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,10 +11,10 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 230 | Cache initialization and lifetime, image cleanup, surface validation, renderer callers, descriptors, triangles, vertex lists, archive, and surfaces | [Graphics](graphics.md) |
+| Graphics | 238 | Image load and bind callers, reference methods, cache lifetime, surface validation, renderer callers, descriptors, triangles, archive, and surfaces | [Graphics](graphics.md) |
 | Physics | 100 | Original x87 entries, segment links, bounds, edge planes, intersection, vector normalization, track fields, models, coefficients, and damage | [Physics](physics.md) |
 | Menus | 170 | Mono PCM construction, cloning, playback, allocation and lifetime, 16-bit playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 214 | Heap startup, integer parsing, original x87 error handling, small-block providers, overlap movement, heap dispatch, streams, exit finalization, and game entry | [Core logic](core.md), [Application](application.md) |
+| Core logic | 246 | Linked heap startup and resizing, native locale APIs, integer parsing, error output, original exception support, stream I/O, exit finalization, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 155 | Session startup and queue callers, protected-context lifetime, pool providers, thread exceptions, discovery, transfers, packets, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
@@ -169,9 +169,35 @@ The original empty-loop division by zero remains unchanged and unexecuted.
 The eleven math-error bodies retain the actual dispatcher, exception record, default handler, status, control, and mantissa operations.
 Full-span comparison covers 1,861 bytes, 713 instructions, 94 x87 instructions, and 36 checked call or data targets.
 Their primitive fixture checks control-word changes, smallest-subnormal decomposition, status clearing, and full x87 state restoration.
-Exception raising, math-error callbacks, the integer parser, native locale conversion, and the full heap-startup chain remain unexecuted.
-The startup link-only probe identifies eight genuine missing locale, error-output, heap-resize, and stream dependencies.
+At that stage, exception raising, math-error callbacks, integer parsing, native locale conversion, and the full heap-startup chain remained unexecuted.
+The initial startup link-only probe identified eight genuine missing locale, error-output, heap-resize, and stream dependencies.
+
+The later recovery resolves all eight. That startup executable now links without original game DLL imports and remains unexecuted.
+The actual owned-resource fixture runs heap startup, original thread-local initialization, nineteen parser cases, and all three heap resize modes.
+It also runs the original square-root, cosine, and sine entries with real thread-local error storage.
+The masked negative square root returns the original NaN and error 33 without raising an exception.
+
+The fixture restores the full x87 state and error field. Unmasked exceptions and math-error callbacks remain unexecuted.
+The ten heap and exception-support bodies match 3,393 code and table bytes with 127 checked relocated targets.
+Four scope records match 48 metadata bytes and their exact private recovery entries.
+The build disables incremental linking and code folding to preserve the original interior offsets.
+Both recovered exception-handler addresses occur in the linked image's actual safe-handler table.
+
+The fifteen stream and descriptor bodies match 1,566 bytes and 84 checked relocated targets.
+Their real startup data includes twenty static stream records, the input buffer, and the original descriptor table.
+All 640 stream bytes and both original buffer pointers match. Native descriptor allocation and I/O remain unexecuted.
+The two native locale bodies retain 877 bytes, 316 instructions, and 37 checked relocated targets.
+
+Their fixture runs native query, conversion, classification, truncation, failure, and sort-key paths with the actual API-probe state.
+The five error-output and string bodies match 839 bytes and 38 checked relocated targets.
+Their data preserves all eighteen error records, the adjacent old-heap header, and all 27 original strings.
+
+The console fixture checks actual Windows pipe output for every original record, without a replacement writer.
+The independent second move body now receives the same 66,564 overlap and alignment checks as the first body.
+The eight graphics caller and reference bodies retain 763 bytes and 307 instructions.
+The reference fixture covers actual nonterminal release, positive increments, overflow, guards, and untouched fields without replacement virtual methods.
 The focused executables contain no original game DLL imports.
+
 The runtime bindings passed a link-only check against local DLL exports.
 That executable did not run. See [Runtime bindings](runtime.md).
 The unresolved caller chains have compile and instruction evidence, with no replacement runtime checks.
@@ -217,9 +243,9 @@ Recover the remaining profile, filesystem, allocator, and parser dependencies of
 Recover the remaining PCM variants, compressed decoding, and the remaining font, view, and resource integration.
 Recover later writes and configuration for the model record arrays.
 Recover native profile parsing, remaining track-segment dependencies, and later coefficient writes.
-Recover native locale mapping, protocol session state, and remaining thread and signal initialization.
+Recover protocol session state and remaining thread and signal initialization.
 Recover the renderer interfaces, contexts, textures, and geometry.
-Recover heap teardown and resizing, native locale APIs, error output, exit-array resizing, stream writes and commits, and remaining subsystem initialization.
+Recover heap teardown, descriptor initialization, exit-array resizing, and remaining subsystem initialization.
 Recover and compile the runtime library and dedicated server from their static exports.
 
 The game loop, full menus, full physics, graphics integration, and network sessions remain incomplete.

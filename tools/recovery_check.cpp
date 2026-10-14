@@ -7,11 +7,16 @@
 #include "core/crt_startup.h"
 #include "core/crt_strings.h"
 #include "core/crt_locale.h"
+#include "core/locale_native.h"
 #include "core/crt_locks.h"
 #include "core/crt_termination.h"
 #include "core/crt_stream_state.h"
+#include "core/crt_descriptor_state.h"
 #include "core/crt_heap.h"
 #include "core/crt_heap_startup.h"
+#include "core/crt_heap_resize.h"
+#include "core/crt_seh.h"
+#include "core/crt_error_text.h"
 #include "core/crt_memory.h"
 #include "core/crt_small_heap.h"
 #include "core/crt_old_small_heap.h"
@@ -41,6 +46,7 @@
 #include "graphics/renderer_appearance.h"
 #include "graphics/renderer_texture_descriptor.h"
 #include "graphics/renderer_texture_cache.h"
+#include "graphics/renderer_texture_callers.h"
 #include "network/crc32.h"
 #include "network/socket_service.h"
 #include "network/icmp_text.h"
@@ -86,10 +92,12 @@ int main() {
     nr2003::core::check_bounded_copy();
     nr2003::core::check_crt_string_search();
     nr2003::core::check_crt_locale_data();
+    nr2003::core::check_crt_locale_native();
     nr2003::core::check_crt_static_locks();
     nr2003::core::check_crt_termination_walker();
     nr2003::core::check_crt_exit_handles();
     nr2003::core::check_crt_stream_data();
+    nr2003::core::check_crt_descriptor_data();
     nr2003::core::check_crt_heap_data();
     nr2003::core::check_crt_fill();
     nr2003::core::check_crt_move();
@@ -99,6 +107,9 @@ int main() {
     nr2003::core::check_crt_signed_divide();
     nr2003::core::check_crt_heap_threshold();
     nr2003::core::check_crt_stack_probe();
+    nr2003::core::check_crt_seh_data();
+    nr2003::core::check_crt_error_text();
+    nr2003::core::check_crt_heap_resize();
     nr2003::core::check_crt_x87_classifier();
     nr2003::core::check_crt_x87_error_primitives();
     nr2003::menus::check_set_byte_00489120();
@@ -128,6 +139,7 @@ int main() {
     nr2003::menus::check_renderer_appearance_name();
     nr2003::menus::check_renderer_texture_descriptor_name();
     nr2003::menus::check_renderer_texture_cache();
+    nr2003::menus::check_renderer_texture_references();
     nr2003::network::check_crc32();
     nr2003::network::check_network_service_primitives();
     nr2003::network::check_icmp_text();
