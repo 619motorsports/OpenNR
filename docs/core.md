@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 339 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 417 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2550,5 +2550,43 @@ The evidence is `.local/core/game-entry-exact/check-season.ps1` and `check-seaso
 
 The season metadata, existing game-entry strings, and filter strings now retain the original writable section property.
 Their instruction, content, and storage checks pass again, without another function count.
-The profile constructors, complete static initialization, native registration graph, and later season operations remain incomplete.
+The complete static initialization graph, native registration graph, and later season operations remain incomplete.
 No fixture runs the season initializer or supplies replacement profile constructors.
+
+## Readable season profile lifetime
+
+This batch adds 78 complete bodies in ordinary C++.
+Sixty bodies initialize, register, start, or destroy the fifteen season profile groups.
+Eighteen methods implement the recovered `ProfileCString<256>` and `ProfileCString<48>` interfaces.
+Their source names describe the methods and retain the original addresses.
+
+The fifteen startup entries span `0x00580AC0` through `0x005810B0`.
+Their constructors span `0x00580AD0` through `0x005810C0`.
+Each startup calls its constructor before registering its real destructor through `0x006C4F40`.
+Array destruction walks each actual owner in reverse order.
+It does not rely on adjacent arrays or replacement callbacks.
+
+Constructors change only the table, three DWORD fields, two flags, and the final DWORD in the 34-byte base.
+All other fields remain untouched.
+The small field-write check verifies both cleared and untouched bytes without native initialization.
+The original scalar, 64-record, and 64-by-eight-record bounds remain unchanged.
+
+The string methods retain signed-character whitespace classification, bounded copies, forced termination, trimming, and the parsed-value flag.
+Their null-input paths still perform the original parsed copy when requested.
+Deletion calls the real base destructor before testing the allocation-release flag.
+No host profile implementation replaces these calls.
+
+The new tables at `0x006EC8A4` and `0x006F6804` retain thirteen entries each and readonly storage.
+Four linker aliases bind shared entries directly to the existing methods, without wrappers or dynamic table initialization.
+The writable fragment at `0x0071DBBC` retains fifteen startup pointers.
+The object checks cover 164 pointer bytes and 41 original targets.
+The fragment is not a complete recovered CRT startup list.
+
+Original exports cover 2,050 instruction bytes and 717 instructions.
+The local evidence is `.local/core/season-lifetime`, including `check-readable.ps1`.
+Current C++ objects are not claimed to match original instruction bytes.
+The existing initializer at `0x00581710` remains unchanged and retains its earlier exact evidence.
+
+Native profile registration and destruction remain unexecuted.
+Earlier short-name and integer tables still use the existing dynamic member-address initialization.
+Full startup ordering and linked-game behavior remain unresolved.
