@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 909 original functions.
+The current build contains source bodies for 936 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,15 +11,18 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 238 | Image load and bind callers, reference methods, cache lifetime, surface validation, renderer callers, descriptors, triangles, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 100 | Original x87 entries, segment links, bounds, edge planes, intersection, vector normalization, track fields, models, coefficients, and damage | [Physics](physics.md) |
-| Menus | 170 | Mono PCM construction, cloning, playback, allocation and lifetime, 16-bit playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 246 | Linked heap startup and resizing, native locale APIs, integer parsing, error output, original exception support, stream I/O, exit finalization, and game entry | [Core logic](core.md), [Application](application.md) |
+| Graphics | 246 | Original OpenGL texture bind and lookup, image callers, reference methods, cache lifetime, renderer callers, triangles, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 105 | Surface sample population, original x87 entries, segment links, bounds, edge planes, intersection, track fields, models, coefficients, and damage | [Physics](physics.md) |
+| Menus | 174 | View registration, mono PCM construction and playback, allocation and lifetime, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
+| Core logic | 256 | Heap startup and teardown, descriptor startup and I/O, original random numbers, native locale APIs, parsing, exception support, exit finalization, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 155 | Session startup and queue callers, protected-context lifetime, pool providers, thread exceptions, discovery, transfers, packets, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
+The optimized Win32 Release library build also passed.
+That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
+
 The checks cover synthetic inputs and independent recovered behavior.
 The model fixture calls the actual damage-update chain, without a substitute model-total function.
 The tree fixture uses recovered rotations, removal, and balancing code without an allocator mock.
@@ -204,6 +207,26 @@ The unresolved caller chains have compile and instruction evidence, with no repl
 The installed power runtime has the original calling convention, but its rounding equivalence remains unproven.
 They do not prove complete game compatibility.
 
+The latest heap teardown body matches 168 bytes and thirteen checked state or import targets.
+The fixture runs all three heap modes and proves native heap destruction and release of four owned reservations.
+The actual exit array also grows through 130 registrations, with all entries retained and the original null-registration result.
+The five descriptor startup bodies match 1,110 bytes and 51 checked targets.
+Their native fixture runs real startup, file adoption, binary write, commit, seek, close, file deletion, and descriptor cleanup.
+It restores all changed shared state and releases its owned resources.
+
+The four random-number bodies match 245 bytes, 74 instructions, and fifteen checked targets.
+Physics and networking now share their original seed state and canonical entries.
+The five surface population bodies match 2,016 bytes, 580 instructions, and 104 checked targets.
+The fixture checks real random-number results, empty population, recursive sample construction, stride, clamp, and full x87 state restoration.
+The four view registration bodies match 438 bytes and five checked direct targets.
+Their fixture checks duplicate and capacity guards without virtual callbacks.
+
+The eight OpenGL texture bodies recover the actual renderer slots, cache lookup, and original key lifetime chain.
+They match all 1,080 bytes with 59 checked relocated targets.
+Two uncounted import bridges retain twelve original jump bytes and two checked import targets.
+Native texture creation, GPU calls, full surface population, and view registration callbacks remain unexecuted.
+The full game remains incomplete.
+
 ## Static exports
 
 The initial Ghidra analysis recognized 16816 functions in the main executable.
@@ -245,7 +268,7 @@ Recover later writes and configuration for the model record arrays.
 Recover native profile parsing, remaining track-segment dependencies, and later coefficient writes.
 Recover protocol session state and remaining thread and signal initialization.
 Recover the renderer interfaces, contexts, textures, and geometry.
-Recover heap teardown, descriptor initialization, exit-array resizing, and remaining subsystem initialization.
+Recover remaining subsystem initialization and connect the complete application startup chain.
 Recover and compile the runtime library and dedicated server from their static exports.
 
 The game loop, full menus, full physics, graphics integration, and network sessions remain incomplete.

@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 236 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 246 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2033,4 +2033,76 @@ No native dialog, dynamic dialog API, original executable, or original DLL runs.
 The shared MSVC Win32 Debug build and both focused checks pass without original game DLL imports.
 The startup link-only executable now links through all eight previously missing locale, heap, stream, and error-output bodies.
 That executable remains unexecuted. The focused fixture runs the actual startup chain with owned resources instead.
-Heap teardown, descriptor initialization, full application startup, and complete game execution remain incomplete.
+At that stage, heap teardown and descriptor initialization remained incomplete.
+Full application startup and complete game execution remain incomplete.
+
+## Heap teardown and native descriptor startup
+
+The next batch recovers the complete heap teardown at `0x006D0F82`.
+All 168 instruction bytes match except thirteen checked state and Windows import targets.
+The body decommits and releases mode-three reservations, frees region metadata, and releases the header array.
+For mode two, it traverses the original header chain and releases each reservation.
+All modes then call the actual Windows heap destructor.
+The original body leaves its global handles and pointers unchanged.
+
+The check is `.local/core/heap-resize/check.ps1`. The instruction and decompiler evidence is in `.local/core/heap-teardown`.
+
+The fixture calls the actual teardown for all three heap modes.
+Both small-block modes contain two actual regions, including committed memory and a live allocation.
+Native process-heap enumeration proves that each owned heap disappears.
+Native memory queries prove that all four reservations become free.
+The fixture restores the original shared state after teardown.
+
+The fixture also initializes the actual exit array and registers 130 entries through the recovered size and resize chain.
+It checks every retained entry after each registration and proves that the allocation grows.
+Null registration retains its original failure result and appended null entry.
+The fixture does not run registered callbacks. It frees its allocation through the actual recovered free body and restores both original pointers.
+
+This batch also adds five complete descriptor bodies.
+
+| Address | Original body | Bytes | Checked targets |
+| --- | --- | --- | --- |
+| `0x006D0BA0` | Initialize actual descriptors from native startup information and standard handles. | 444 | 19 |
+| `0x006D0D5C` | Delete initialized descriptor locks and free all actual descriptor blocks. | 84 | 4 |
+| `0x006D7A21` | Find or allocate a descriptor and return with its actual lock held. | 291 | 13 |
+| `0x006D7B44` | Assign the native handle and retain original invalid-input errors. | 124 | 6 |
+| `0x006D7C81` | Adopt the native handle with its original file type and mode flags. | 167 | 9 |
+
+All 1,110 instruction bytes match except 51 checked targets in `.local/core/descriptor-init-static.ps1`.
+The import check proves ten original Windows import identities in `.local/core/descriptor-init-imports.ps1`.
+Startup allocates the actual 1,152-byte blocks of 32 records, without substitute storage.
+It retains the original inherited-handle count clamp, unchecked reserved-data extent, and partial-allocation behavior.
+Cleanup deletes only initialized locks and frees each block. It does not close inherited handles or reset the original count.
+
+The native fixture runs inside the real heap and thread-local lifetime.
+It calls actual descriptor startup with the native process startup information.
+It then adopts an owned temporary file and writes binary bytes, including null, line endings, control-Z, and `0xFF`.
+The actual commit, seek, and close bodies run. A native read checks the exact output bytes.
+The fixture also checks native file deletion after close.
+
+Actual descriptor cleanup releases the blocks and initialized record locks.
+The fixture releases its newly created global lock and restores the descriptor state, error fields, standard handles, and Windows error value.
+Neither original executables nor original DLLs run.
+The shared build, both focused executables, import gate, and linked safe-handler table check pass.
+Inherited-handle edge cases, text-mode translation, allocation failure, and concurrent descriptor access remain unexecuted.
+
+## Original random-number chain
+
+This batch also recovers four complete random-number bodies from `NR2003.exe`.
+The seed entry is `0x005F5650`, and the integer entry is `0x005F5670`.
+The uniform and normal entries are `0x005F56B0` and `0x005F56E0`.
+Their complete objects match 245 bytes, 74 instructions, 23 x87 instructions, and fifteen checked call or data targets.
+The evidence is `.local/physics/track-surface-population/static-evidence.txt`.
+The repeatable comparison is `.local/physics/track-surface-population/check.ps1`.
+
+The two seed words at `0x00F6EAE4` have one eight-byte zero-initialized owner.
+The new read-only constants match forty original bytes. The normal body reuses the existing half-value owner at `0x006EA668`.
+The game startup, physics population, and network caller use the same canonical entries.
+The original floating-point results remain on the x87 stack, without a host return adapter or installed random-number generator.
+
+The fixture checks original integer sequences, both seed slots, index fallback, and exact uniform result bits.
+It also checks the normal result sign, finite result, two-draw state, and deterministic repetition.
+The expected sign follows the actual odd-bit uniform scaling by `2^-31` and the second result minus one half.
+The fixture preserves a live x87 value and restores the full floating-point state and both seed words.
+See [Physics](physics.md) for the recovered surface population chain and its checks.
+Other random seeds and normal rejection paths remain unexecuted.

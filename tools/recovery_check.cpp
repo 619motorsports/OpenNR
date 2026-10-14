@@ -39,6 +39,7 @@
 #include "menus/wave_compressed.h"
 #include "menus/view_manager.h"
 #include "menus/view_registry.h"
+#include "menus/view_registry_registration.h"
 #include "graphics/main_bitmap.h"
 #include "graphics/renderer_vertices.h"
 #include "graphics/renderer_triangles.h"
@@ -70,6 +71,7 @@
 #include "physics/track_frame.h"
 #include "physics/track_coordinates.h"
 #include "physics/track_initialization.h"
+#include "physics/track_surface_population.h"
 #include "physics/track_fields.h"
 #include "physics/track_links.h"
 #include "physics/damage_classification.h"
@@ -82,6 +84,7 @@
 #include "physics/tire_condition.h"
 
 int main() {
+    nr::physics::check_track_surface_population();
     nr2003::core::check_series_classes();
     nr2003::core::check_command_line();
     nr2003::core::check_category_points();
@@ -132,6 +135,7 @@ int main() {
     nr2003::menus::check_view_primitives();
     nr2003::menus::check_view_selection();
     nr2003::menus::check_view_registry();
+    nr2003::menus::check_view_registry_registration_guards();
     nr2003::menus::check_main_bitmap_pixels();
     nr2003::menus::check_renderer_vertices_access();
     nr2003::menus::check_renderer_triangle_branches();

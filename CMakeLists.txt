@@ -13,6 +13,11 @@ set_source_files_properties(src/core/crt_error_heap_data.asm src/core/crt_error_
 
 add_library(nr2003_recovered STATIC
     src/core/application.cpp
+    src/core/random_seed.cpp
+    src/core/random_integer.cpp
+    src/core/random_uniform.cpp
+    src/core/random_normal.cpp
+    src/core/random_data.cpp
     src/core/game_main.cpp
     src/core/category_points.cpp
     src/core/command_line.cpp
@@ -67,6 +72,11 @@ add_library(nr2003_recovered STATIC
     src/core/crt_stream_flush.cpp
     src/core/crt_stream_close.cpp
     src/core/crt_descriptor_close.cpp
+    src/core/crt_descriptor_initialize.cpp
+    src/core/crt_descriptor_delete.cpp
+    src/core/crt_descriptor_allocate.cpp
+    src/core/crt_descriptor_assign.cpp
+    src/core/crt_descriptor_adopt.cpp
     src/core/crt_descriptor_commit.cpp
     src/core/crt_descriptor_data.cpp
     src/core/crt_descriptor_handle.cpp
@@ -124,6 +134,7 @@ add_library(nr2003_recovered STATIC
     src/core/crt_heap_startup_data.cpp
     src/core/crt_heap_select.cpp
     src/core/crt_heap_start.cpp
+    src/core/crt_heap_destroy.cpp
     src/core/crt_upper.cpp
     src/core/crt_upper_native.cpp
     src/core/crt_strtol.cpp
@@ -214,6 +225,10 @@ add_library(nr2003_recovered STATIC
     src/graphics/renderer_texture_caller_file.cpp
     src/graphics/renderer_texture_caller_bind.cpp
     src/graphics/renderer_texture_caller_references.cpp
+    src/graphics/ogl_texture_bind.cpp
+    src/graphics/ogl_texture_lookup.cpp
+    src/graphics/ogl_texture_key.cpp
+    src/graphics/ogl_native_memory.cpp
     src/graphics/bmp_headers.cpp
     src/graphics/bmp_uncompressed.cpp
     src/graphics/bmp_rle.cpp
@@ -278,6 +293,9 @@ add_library(nr2003_recovered STATIC
     src/menus/view_resource_notify.cpp
     src/menus/view_registry_lifecycle.cpp
     src/menus/view_registry_remove.cpp
+    src/menus/view_registry_insert.cpp
+    src/menus/view_registry_bind.cpp
+    src/menus/view_registry_attach.cpp
     src/network/crc32.cpp
     src/network/socket_packets.cpp
     src/network/socket_state.cpp
@@ -370,6 +388,12 @@ add_library(nr2003_recovered STATIC
     src/physics/track_frame.cpp
     src/physics/track_frame_data.cpp
     src/physics/track_coordinates.cpp
+    src/physics/track_surface_values.cpp
+    src/physics/track_surface_subdivide.cpp
+    src/physics/track_surface_midpoint.cpp
+    src/physics/track_surface_random.cpp
+    src/physics/track_surface_populate.cpp
+    src/physics/track_surface_population_data.cpp
     src/physics/track_boundary.cpp
     src/physics/track_surface.cpp
     src/physics/track_coordinate_data.cpp
@@ -436,6 +460,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_exit_handles_check.cpp
     src/core/crt_stream_data_check.cpp
     src/core/crt_descriptor_data_check.cpp
+    src/core/crt_descriptor_native_check.cpp
     src/core/crt_heap_check.cpp
     src/core/crt_move_check.cpp
     src/core/crt_small_heap_check.cpp
@@ -469,6 +494,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/menus/view_primitives_check.cpp
     src/menus/view_selection_check.cpp
     src/menus/view_registry_check.cpp
+    src/menus/view_registry_registration_check.cpp
     src/graphics/bmp_pixels_check.cpp
     src/graphics/renderer_vertices_check.cpp
     src/graphics/renderer_triangles_check.cpp
@@ -502,6 +528,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/physics/track_coordinates_check.cpp
     src/physics/track_fpu_check.cpp
     src/physics/track_x87_runtime_check.cpp
+    src/physics/track_surface_population_check.cpp
     src/physics/track_material_check.cpp
     src/physics/track_link_math_check.cpp
     src/physics/damage_classification_check.cpp
