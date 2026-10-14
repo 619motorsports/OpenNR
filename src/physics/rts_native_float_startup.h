@@ -40,7 +40,7 @@ std::uint32_t __cdecl rts_abstract_cw(std::uint32_t);
 std::uint32_t __cdecl rts_hardware_cw(std::uint32_t);
 void __cdecl rts_fptrap();
 
-// Genuine native conversion providers; only their entry addresses enter this startup batch.
+// Genuine native conversion providers; the formatter/parser backends remain separate.
 void __cdecl rts_cfltcvt_1001a2c9(const double*, char*, std::int32_t, std::int32_t, std::int32_t);
 void __cdecl rts_cropzeros_10019f73(char*);
 void __cdecl rts_fassign_10019fd9(std::int32_t, void*, const char*);

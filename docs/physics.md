@@ -3597,7 +3597,7 @@ No fabricated callback replaces a slot.
 
 The installer retains crop, conversion, assignment, forced decimal point, sign check, and repeated conversion slots.
 It preserves the original write order, including the crop slot before the first conversion slot.
-All five real provider entry addresses remain genuine unresolved declarations.
+That startup batch leaves all five real provider entry addresses as genuine unresolved declarations.
 The conversion slots use a void C-declaration function with five stack arguments.
 The original caller at `0x10018803` removes twenty argument bytes and uses the output buffer, not a returned EAX value.
 The source does not infer a pointer-return contract from incidental EAX contents.
@@ -3636,4 +3636,108 @@ These checks do not claim compiled opcode identity or full native runtime graph 
 
 The shared Debug own-source checks pass with the new bounded copy fixture after the original-DLL import gate.
 Original-DLL import checks and all six linked SafeSEH entries pass.
+No original executable, DLL, asset, or native startup graph runs.
+
+## Native floating conversion front and vector closure
+
+This batch defines eighteen complete native bodies in `rts.dll`.
+The physics total is 318 bodies: 152 main-image bodies and 166 native RTS bodies.
+The five conversion-vector providers now have actual readable definitions.
+Four larger native conversion backends remain genuine forward dependencies.
+This batch does not make the native formatter or startup graph runnable.
+
+| Body | Original address | Instruction bytes | Instructions |
+| --- | --- | --- | --- |
+| `_cfltcvt`, void dispatcher | `0x1001A2C9` | 81 | 29 |
+| `_cropzeros` | `0x10019F73` | 78 | 38 |
+| `_fassign` | `0x10019FD9` | 62 | 29 |
+| `_forcdecpt` | `0x10019F19` | 90 | 37 |
+| `_positive` | `0x10019FC1` | 24 | 11 |
+| Native `tolower` wrapper | `0x10017968` | 111 | 44 |
+| Exponent format front | `0x1001A017` | 97 | 42 |
+| Fixed format front | `0x1001A13A` | 85 | 37 |
+| General format front | `0x1001A236` | 147 | 66 |
+| Exponent format tail | `0x1001A078` | 194 | 91 |
+| Fixed format tail | `0x1001A18F` | 167 | 73 |
+| String insertion | `0x1001A31A` | 37 | 18 |
+| Digit rounding | `0x1001F210` | 119 | 57 |
+| Decimal-digit producer front | `0x1001F287` | 92 | 41 |
+| Double parser front | `0x1001F188` | 45 | 21 |
+| Float parser front | `0x1001F1E3` | 45 | 21 |
+| Double descriptor wrapper | `0x1001F0E2` | 22 | 6 |
+| Float descriptor wrapper | `0x1001F0F8` | 22 | 6 |
+
+The proof covers 1,518 instruction bytes and 667 instructions across eighteen unique body owners.
+The physical spans also contain 1,518 bytes, with no alignment gap or inline table.
+Raw PE bytes, Ghidra instruction boundaries, and independent LLVM instruction boundaries agree throughout every span.
+No selected body contains a native structured-exception frame.
+The readable source adds no exception handler.
+
+The formatter fronts keep the original 24-byte digit scratch area and sixteen-byte result record.
+The digit producer keeps its twelve-byte temporary slot and twenty-eight-byte decimal result.
+The outgoing native extended argument reserves twelve stack bytes but copies only ten initialized bytes.
+Debug copies four, four, and two bytes; Release copies eight and two bytes without writing the final two bytes.
+The source does not initialize the temporary slot, decimal record, or parser output before its actual native producer.
+Static layout checks preserve every record extent and accessed field offset.
+
+The digit result retains its status store, signed byte read, sign store, signed word read, and decimal-point store.
+The actual native string copy precedes the final digit-pointer store.
+Volatile result views preserve this read and write order in both compiled configurations.
+Parser fronts pass their own by-value string parameter object as the output end pointer.
+Both parser fronts return the genuine descriptor-wrapper status in EAX; assignment ignores that result.
+Release inlines the wrappers but retains their distinct archive definitions, actual descriptors, backend calls, and unchanged status return.
+
+The format dispatcher retains separate exponent, fixed, and default-general branches.
+Its five-argument conversion contract remains void.
+Readable integer code retains signed precision tests, wrapping exponent arithmetic, carry handling, and original negative-count behavior.
+The general format path retains the byte operation before the old terminator after a rounding carry.
+Exponent output retains the complete six-byte template and the original three decimal exponent digits.
+No host formatter, parser, floating conversion, or locale provider replaces an original call.
+
+Forced-decimal insertion keeps signed-byte character arguments and the original low-byte classification-table read.
+It calls the actual lowercase wrapper, not the uppercase wrapper.
+The source retains the byte read after each shifting store.
+Zero cropping captures the decimal byte before its first string read and retains the original duplicate reads and tail-copy order.
+Volatile byte operations retain the original read-modify-write zeroing and increment operations.
+No buffer validation, count clamp, or corrected string operation changes these bodies.
+
+Small inline x87 blocks retain each front's double load and store before its native digit call.
+The positive predicate keeps its x87 comparison and non-waiting status read.
+It accepts both signed zeros and rejects unordered comparisons.
+No host comparison or SSE arithmetic replaces these effects.
+The lowercase wrapper reuses actual locale state, reader and writer counters, lock nineteen, and native interlocked imports.
+Original IAT evidence identifies both imports as `KERNEL32.dll` functions.
+
+The new data proof covers five complete owners and 66 bytes.
+The writable decimal-point DWORD at `0x1002C840` starts at `0x2E`.
+The readonly double zero at `0x100255F0` contains eight bytes, and the exponent template at `0x100255F8` contains six bytes.
+The double descriptor at `0x1002EF60` and float descriptor at `0x1002EF78` each contain six actual signed DWORD fields.
+All original bytes and section permissions are proven before the definitions.
+The canonical six-slot conversion vector remains unchanged and binds all five real providers.
+
+String insertion and digit rounding still call the original native move body at `0x1001F3A0`.
+Its previously documented unsafe narrow-index bases remain unchanged.
+The source does not redirect either call to the newer recovered copy body.
+The real backends at `0x1001F2E3`, `0x10022750`, `0x10022243`, and `0x1001EF76` remain unresolved.
+No formatter, numeric parser, native floating startup, or unsafe move graph runs.
+No fabricated table, callback, or converter closes that graph.
+
+The separate own-source check runs twelve guarded ordinary-string zero-cropping cases.
+Literal expected outputs cover absent decimals, decimal-only endings, zero and nonzero tails, both exponent cases, and another decimal byte.
+The check compares all forty-eight buffer bytes, including guards and untouched bytes after the new terminator.
+It saves and restores the actual decimal-point DWORD and checks that cropping does not change it.
+It calls no formatter, parser, native backend, or original module.
+The check adds no recovered-body count.
+
+The local proof directory is `.local/physics/rts-native-float-conversion`.
+Its checks are `check-original.ps1`, `check-readable.ps1`, and `check-data.ps1`.
+Compiled checks default to the primary Debug directory; `-ObjectDirectory build/nr2003_recovered.dir/Release` selects primary Release objects.
+All checks pass in both configurations after the parser-return and narrow-read-order corrections.
+Current object evidence covers all actual original address bindings, native imports, public calling conventions, packing, and critical access sequences.
+These checks do not claim identical compiled opcodes or full native runtime equivalence.
+
+The shared archive gate finds each of the eighteen body owners and five complete data owners exactly once in Debug and Release.
+
+The shared Debug recovery and pixel checks pass after the original-DLL import gates, including all twelve new crop cases.
+All six linked SafeSEH entries pass.
 No original executable, DLL, asset, or native startup graph runs.
