@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 55 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
+The graphics source contains 60 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -1587,7 +1587,7 @@ The source tables retain the six original method-pointer addends. The compiler s
 Each inline filter retains the original `PUSH 1`, `POP EAX`, and `RET` instructions.
 The cleanup entries restore the saved stack pointer and retain the original register and frame updates.
 Both wrappers retain their original `FS:[0]` exception-frame operations.
-The actual dispatcher at `0x10061aa8` remains a declared dependency.
+The actual dispatcher at `0x10061aa8` now has recovered source in the later exception-dispatch section.
 The stack probe at `0x10059d80` and memory fill at `0x1005ffc0` now have recovered source in the next section.
 The source does not replace those routines. These wrappers remain unrun.
 
@@ -1633,7 +1633,7 @@ The method adds no capacity check or positive-count null guard.
 It retains the original assumption that the direction flag is clear.
 
 Neither method uses native imports, global storage, callbacks, or allocation state.
-The exception dispatcher remains unresolved. The source does not replace it.
+The exception dispatcher now has recovered source in the next section. The source does not replace it.
 The text wrappers and stack probe remain unrun.
 
 The complete-span comparison passed for all 135 bytes and 57 instructions.
@@ -1650,6 +1650,66 @@ The shared MSVC Win32 Debug build and both focused checks passed.
 The checks are `pixels_check.exe` and `recovery_check.exe`.
 The optimized Win32 Release library build also passed.
 The import check found only Windows and development DLLs.
+No original executable or DLL ran.
+
+## OpenGL exception dispatch and unwind
+
+This batch adds five complete renderer routines and one uncounted native import bridge.
+The source comes from the renderer's own instructions. It does not call the main executable's dispatcher as a replacement.
+
+| Address | Source method | Bytes | Instructions |
+| --- | --- | --- | --- |
+| `0x10061aa8` | `ogl_exception_handler_10061aa8` | 189 | 73 |
+| `0x100619b0` | `global_ogl_unwind_100619b0` | 32 | 18 |
+| `0x100619f2` | `local_ogl_unwind_100619f2` | 104 | 33 |
+| `0x100619d0` | `guard_ogl_unwind_100619d0` | 34 | 9 |
+| `0x10061a86` | `notify_ogl_jump_10061a86` | 24 | 10 |
+
+The dispatcher retains the real four-argument Win32 exception ABI.
+It distinguishes dispatch from unwind through exception flag mask six.
+The dispatch path stores the actual exception pointers at registration offset minus four and reads the original scope pointer and index.
+It retains filter calls, negative-result continuation, parent-scope search, global unwind, local unwind, and the actual handler call.
+The filter and handler calls retain their original `EBP` frame convention.
+The source adds no scope-index capacity or pointer guards.
+
+The local unwind routine installs the original temporary registration through `FS:[0]`.
+It preserves the collided-unwind guard address, current scope index, parent updates, cleanup conditions, and restoration of the exception chain.
+The global unwind routine calls the original `RtlUnwind` bridge and resumes at method offset `0x18`.
+The actual six-byte bridge at `0x100643d0` jumps through IAT entry `0x1006505c`.
+That original entry names `RtlUnwind`. The source uses the real Windows declaration and keeps the original five-byte call.
+
+The jump notification retains incoming `EAX` and `EBP` and removes one four-byte stack argument.
+It stores `EAX` at record offset four, the value at `EBP+8` at offset eight, and `EBP` at offset twelve.
+The source supplies one real sixteen-byte record at `0x10074f30`.
+Its original initial words are `0x19930520`, zero, zero, and zero.
+The next word at `0x10074f40` is one and remains outside this owner.
+The header contains assertions for the record size, field offsets, and native exception flag offset.
+
+The complete-span comparison passed for 383 counted body bytes and 143 instructions, plus six native bridge bytes.
+Every byte outside relocation fields matches the original, including the branches and exception-frame operations.
+All ten code relocation targets match original operands and actual source symbols.
+The comparison also checks the native IAT name, sixteen record bytes, and the exact native continuation offset.
+The local command is `& .local/graphics/CompareOglException.ps1`.
+
+The SafeSEH annotation names only the real dispatcher and collided-unwind guard.
+The compiled `.sxdata` contains their two actual symbol indexes.
+This link-time metadata adds no recovered body, placeholder handler, or replacement callback.
+The native text scope tables still use their original inline filter and cleanup offsets.
+The dispatcher, local unwind, global unwind, and jump notification remain unrun.
+
+The pure guard fixture ran 32 flag cases through the actual recovered guard.
+It uses the SDK `EXCEPTION_RECORD` and an opaque input pointer, not a synthetic registration frame.
+It checks dispositions one and three, the dispatcher output pointer, and unchanged input data.
+The fixture also checks the real notification record's initial fields.
+It triggers no exception or native unwind.
+
+The shared MSVC Win32 Debug build and both focused checks passed.
+The import checks found only Windows and development DLLs.
+The actual linked PE SafeSEH tables contain the two core handlers and both genuine renderer handlers.
+The gate checks all four handler RVAs in both focused executables.
+The optimized Win32 Release library build also passed.
+
+These results do not prove the unrun dispatcher or native unwind paths.
 No original executable or DLL ran.
 
 ## Local evidence

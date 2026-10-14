@@ -3,6 +3,9 @@
 #include "ogl_texture_runtime.h"
 #include <cstddef>
 
+struct _EXCEPTION_RECORD;
+struct _CONTEXT;
+
 namespace nr::graphics {
 
 struct OglTextScope {
@@ -24,8 +27,8 @@ extern std::uint32_t ogl_classify_mode_1017ab60;
 extern std::uint32_t ogl_mapping_mode_1017abb4;
 extern std::uint32_t ogl_locale_codepage_1017abac;
 
-// The original SEH dispatcher remains unresolved; the probe takes its size in EAX.
-int __cdecl ogl_exception_handler_10061aa8(void*, void*, void*, void*);
+// The dispatcher retains its Win32 ABI; the probe takes its size in EAX.
+int __cdecl ogl_exception_handler_10061aa8(_EXCEPTION_RECORD*, void*, _CONTEXT*, void*);
 void __cdecl probe_ogl_stack_10059d80();
 void* __cdecl zero_ogl_memory_1005ffc0(void*, int, std::uint32_t);
 
