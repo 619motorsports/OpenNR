@@ -2014,8 +2014,8 @@ No replacement native callback or parsing method hides a missing dependency.
 
 The 48 profile objects retain 2,208 bytes of original loader-zero storage.
 The material overrides, section buffer, and four scalar overrides add 160 loader-zero bytes.
-The ten original startup initializers remain genuine unresolved declarations.
-Their original table assignment and destructor registration remain outside this four-body batch.
+The later initializer batch recovers all ten original initializer bodies.
+This four-body batch leaves table assignment and destructor registration to their separate original paths.
 No host static constructor or `std::atexit` registration replaces that lifecycle.
 The loader is source-complete, but its original lifecycle is not yet runnable.
 
@@ -2058,4 +2058,63 @@ Clang rejects the literal non-static member calls in the loader.
 MSVC compiles those actual calls without an ABI bridge.
 The latest shared MSVC build and both focused executables pass, including the numeric fixture.
 The original-DLL import inspection and linked SafeSEH table proof also pass.
+No original executable or DLL runs.
+
+## Original material profile initializers
+
+This batch adds ten complete physics bodies, for a physics total of 122.
+The new sources are `track_material_profile_initialize.cpp` and `track_material_arrays_initialize.cpp`.
+They initialize the existing raw storage for 48 original profile objects.
+They do not add a host constructor, a replacement table, or new profile data.
+
+| Address | Original object | Count |
+|---|---|---:|
+| `0x0050F800` | Tire wear profile at `0x00BA72B8` | 1 |
+| `0x0050F860` | Wear-loss profile at `0x00BCF6FC` | 1 |
+| `0x0050F8C0` | Wear-exponent profile at `0x00BC0BC8` | 1 |
+| `0x0050F920` | Tire heat profile at `0x00BA7288` | 1 |
+| `0x0050F980` | Material profiles at `0x00B9CBC0` | 20 |
+| `0x0050F9F0` | Wear override at `0x00BB3F60` | 1 |
+| `0x0050FA50` | Wear-loss override at `0x00BA7250` | 1 |
+| `0x0050FAB0` | Wear-exponent override at `0x00BCF6C0` | 1 |
+| `0x0050FB10` | Heat override at `0x00BA721C` | 1 |
+| `0x0050FB70` | Material overrides at `0x00BC0BF8` | 20 |
+
+Each body occupies exactly 43 original bytes.
+Each scalar body contains nine instructions.
+Each array body contains fourteen instructions, with the original count of twenty and `0x2E`-byte stride.
+The array sources also contain compile-time checks against the proven `PhysicsFloatProfile` span.
+These checks do not require a substitute table or native execution.
+
+The bodies assign the actual table at `0x006ED6E8`.
+They clear the original DWORD fields at offsets `0x08`, `0x0C`, `0x10`, and `0x1E`.
+They also clear the original byte fields at offsets `0x1C` and `0x1D`.
+The destination pointer, default value, and current value remain unchanged.
+The other opaque fields also remain unchanged.
+There is no whole-object reset or new default value.
+
+The existing constructor at `0x004FFAC0` writes the same table and fields.
+However, the ten original bodies contain direct writes, not a call to that constructor.
+The source preserves those direct writes and all original instruction spans.
+No new constructor call changes the register results or original code structure.
+All ten declarations now resolve to their actual initializer bodies.
+
+The original startup wrappers call these initializers and then enter separate exit-registration methods.
+The wrappers start at `0x0050F7F0`, `0x0050F850`, `0x0050F8B0`, `0x0050F910`, and `0x0050F970`.
+The other wrappers start at `0x0050F9E0`, `0x0050FA40`, `0x0050FAA0`, `0x0050FB00`, and `0x0050FB60`.
+Those wrappers, registration methods, and native destructor callbacks remain outside this batch.
+No modern `std::atexit` call replaces the original registration path.
+The complete startup lifecycle remains outside the runnable checks.
+
+The full-span MSVC proof covers 430 bytes, 100 instructions, and 68 data relocations.
+Every instruction offset, length, local branch, source object, table target, and array addend matches.
+The local evidence is `.local/physics/track-profile/initializer-static-evidence.txt`.
+Both sources pass strict Win32 Clang compilation.
+The current shared MSVC build, both focused executables, import inspection, and linked SafeSEH table proof also pass.
+No new production data or counted helper joins this batch.
+
+No runtime fixture calls these initializers.
+Their real table requires the actual native profile bindings, which can pull original DLL imports into an executable.
+The checks do not use a fake table to avoid that dependency.
+The initializer paths and native profile load path remain unexecuted.
 No original executable or DLL runs.

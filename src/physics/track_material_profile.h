@@ -45,7 +45,7 @@ extern char track_profile_text_0074ba00[6];
 extern char track_profile_text_0074ba08[7];
 extern char track_profile_text_0074ba10[6];
 
-// Original startup callbacks remain unresolved. No host constructor replaces them.
+// Original initializer bodies. Exit registration remains a separate original path.
 void __cdecl initialize_track_wear_profile_0050f800();
 void __cdecl initialize_track_loss_profile_0050f860();
 void __cdecl initialize_track_exponent_profile_0050f8c0();
