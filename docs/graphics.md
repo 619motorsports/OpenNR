@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 78 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
+The graphics source contains 78 complete functions from `rend_ogl.dll` and 219 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -2045,6 +2045,45 @@ The shared MSVC Win32 Debug build and both focused executables passed.
 The original-DLL import gates and actual six-handler SafeSEH gate also passed.
 The optimized Win32 Release library build passed.
 These checks do not run the new parser, uppercase, or TLS paths.
+
+## Startup DIB surface
+
+Three complete methods close the native surface chain called by `beginWindow` at `0x004e8450`.
+A DIB is a Windows device-independent bitmap.
+The source retains the original register ABI, stack probe, native calls, and failure paths.
+
+| Source method | Binary address | Size | Evidence |
+| --- | --- | --- | --- |
+| `present_startup_dib_005d7750` | `0x005d7750` | 137 bytes | The method selects `BitBlt` or `StretchBlt`, then releases the window DC. |
+| `create_startup_dib_005d77e0` | `0x005d77e0` | 368 bytes | The method creates a top-down DIB, a memory DC, and the original stride fields. |
+| `clear_startup_dib_005d7950` | `0x005d7950` | 68 bytes | The method restores the previous bitmap, deletes the memory DC, and deletes the DIB. |
+
+The object has eleven four-byte fields and occupies exactly 44 bytes.
+The startup caller initializes its table pointer and ten fields at `0x004e845a` through `0x004e8494`.
+The methods use pixels at offset `0x10` and stride at offset `0x28`.
+The source supplies no replacement table for the unresolved original table at `0x006f3810`.
+It adds no global surface owner or inferred capacity.
+
+The create method retains its 4096-byte stack allocation and canonical stack probe at `0x006c5af0`.
+It writes the original 40-byte bitmap header and clears all 256 palette entries.
+Its stride calculation uses depth times width, shifted right three bits, without row alignment.
+Its byte count uses depth times width times height, shifted right three bits.
+The failure paths retain the original missing `ReleaseDC` call.
+The clear method leaves the previous bitmap field unchanged.
+
+The local proof command is `& .local/graphics/CompareStartupDib.ps1`.
+It requires current primary MSVC Debug objects and compares all 573 original body bytes.
+It checks 16 relocation targets, including the canonical stack probe and ten genuine Windows imports.
+It also scans all 15 original absolute address operands and checks their source relocations.
+The original executable has no base relocation table and sets `IMAGE_FILE_RELOCS_STRIPPED`.
+The selected instructions and decompiler output remain in `.local/graphics/startup-dib`.
+
+All three sources compiled in the shared MSVC Win32 Debug build.
+The complete body, target, import, address-operand, and layout proof passed on those current objects.
+
+This batch does not run a native window, bitmap, video, or renderer fixture.
+The complete `beginWindow` caller and its original interface table remain outside this bounded batch.
+No original executable or DLL runs.
 
 ## Local evidence
 
