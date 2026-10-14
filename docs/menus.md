@@ -1285,3 +1285,50 @@ The shared Release library build also passes.
 Full-span static comparison supplies the focused check for this chain.
 The destruction paths remain unexecuted because they require the original memory service and retain the observed cleanup hazards.
 No original executable or game DLL ran.
+
+## View-object disposal and dispatch
+
+This batch adds nine complete bodies. The menus total is 190.
+
+| Original address | Bytes | Role |
+| --- | --- | --- |
+| `0x006135C0` | 81 | Install the original table, clear an owner backlink, destroy a resource, and remove a child registry. |
+| `0x00613900` | 34 | Call disposal, conditionally free the receiver, and return its address. |
+| `0x00613620` | 8 | Call the receiver's table entry at `0x20`, then return one in `AL`. |
+| `0x00613630` | 5 | Jump through the receiver's table entry at `0x1C`. |
+| `0x00613640` | 25 | Notify the resource through entry `0x14`, then notify a nonnull owner through entry `0x08`. |
+| `0x00613660` | 8 | Jump through the resource's table entry at `0x18`. |
+| `0x00613670` | 35 | Copy two position words and call the resource's table entry at `0x1C`. |
+| `0x006136B0` | 30 | Set byte `0x09` and send code six or minus ten through resource entry `0x0C`. |
+| `0x006136D0` | 30 | Clear byte `0x09` and send code five or minus ten through resource entry `0x0C`. |
+
+The original decompiler files remain in `.local/main/exports/NR2003.exe/functions`.
+Direct LLVM instruction inspection covers all nine complete spans, including their indirect tail jumps and second return paths.
+Methods `0x00613660` and `0x00613670` have no existing decompiler export.
+The script `.local/menus/view-object-static.ps1` matches all 256 instruction bytes and all five relocated targets.
+The recorded results remain in `.local/menus/view-object-evidence.json`.
+All three implementation files pass standalone MSVC Win32 compilation with `/W4`.
+
+Disposal clears the owner's field at `0x47` only when that field points to its receiver.
+It calls a nonnull resource's actual destructor entry with flag one, then clears the resource pointer at `0x04`.
+It retains the registry getter call before the existing child-removal body at `0x006109C0`.
+It clears the child pointer at `0x17` only after that body returns.
+The scalar destructor calls disposal before its receiver-null and flag-bit checks.
+It retains the real memory-service binding and the four-byte stack cleanup.
+
+The dispatch bodies retain the original receiver registers, virtual offsets, calls, and tail jumps.
+Position copying rereads the input words before the resource call, as the original instructions do.
+Both code-dispatch bodies select minus ten when byte `0x16` is nonzero.
+The activation result changes only `AL`, without a new full-register Boolean conversion.
+The source does not add resource-null checks or replacement virtual callbacks.
+
+The table address `0x006FA028` remains a canonical unresolved declaration without a guessed size or substitute entries.
+No new global storage or host allocator replaces this table or the actual child registry.
+Full-span static comparison supplies the focused check for these callback-dependent bodies.
+The runtime paths remain unexecuted because the original table, resource callbacks, and memory service remain incomplete.
+The source retains the original registry-cleanup hazards.
+No original executable or game DLL ran.
+
+The shared Debug build and both existing focused checks pass after the original-DLL import gate.
+The SafeSEH check and shared Release library build also pass.
+These checks do not run the new virtual dispatch or destruction paths.
