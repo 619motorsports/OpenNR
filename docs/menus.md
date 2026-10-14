@@ -631,6 +631,59 @@ It excludes the two relocated call offsets and checks their original targets aga
 The byte wrappers compile and pass the focused fixture. Their instruction encodings differ from the original compiler output.
 No original executable or game DLL ran.
 
+## Sound startup and bank lifetime
+
+This batch adds ten complete bodies, for a menu total of 240.
+The source retains the actual startup calls from `GameMain` and their cleanup order.
+
+| Original address | Bytes | Behavior |
+|---|---:|---|
+| `0x00556D40` | 69 | Enter the home directory, initialize sound flags, and conditionally start audio and sound banks. |
+| `0x00556D90` | 15 | Stop sound dispatch, release sound banks, and jump to audio cleanup. |
+| `0x0057DD30` | 6 | Return the original success value of one. |
+| `0x0057DD40` | 1 | Retain the original empty cleanup body. |
+| `0x00557400` | 124 | Initialize both arrays of twenty sound flags and their exact overrides. |
+| `0x00556A50` | 341 | Load 41 sound resources, load four tire banks, and load the engine bank. |
+| `0x00556BB0` | 387 | Release the sound resources, destroy bank resources, and release the original sample buffers. |
+| `0x005568F0` | 79 | Construct five banks with 32 samples each and initialize their pointer arrays. |
+| `0x00556990` | 133 | Initialize the engine samples, count, and pointer array. |
+| `0x005578D0` | 110 | Initialize one original `0xBD`-byte sample object. |
+
+The five-bank constructor proves the bank count and the `0x1880`-byte record stride.
+Its owner spans `0x00BF9810` through `0x00C0128F` and ends at the sound flags.
+The engine constructor and bank reader at `0x004EA2D0` prove the engine record at `0x00BF7268`.
+The bank reader accesses the final version field at offset `0x187C`.
+The source keeps these bank records as exact byte spans without an invented object layout.
+
+The flags share one 160-byte owner at `0x00C01290`.
+This owner preserves the original producer's subtraction of `0x50` between the two arrays.
+The cleanup loop proves five resource pointers at `0x00C0150C` through `0x00C0151F`.
+All four zero-storage owners total 37,812 bytes and match the original virtual-zero section.
+These owners represent the original initial state, not initialized or synthetic sound banks.
+
+The four tire filenames retain their actual table at `0x0074D0DC` and their exact pointer targets.
+The six string owners contain 81 original bytes.
+The filename table contains 16 bytes and four pointer relocations.
+The loader retains its sound-resource rollback and the original partial-cleanup behavior after a sample-load failure.
+It also retains success after missing sound files and the engine count clear after a missing engine file.
+
+The original instruction and decompiler exports remain in `.local/menus/startup`.
+The script `.local/menus/startup-static.ps1` matches all 1,265 instruction bytes and all 74 relocated targets.
+It also requires a relocation for each original absolute-address operand.
+The data scripts match the exact zero spans, raw strings, and filename pointer targets.
+The five implementation files pass standalone MSVC Win32 compilation with `/W4`.
+All three scripts also pass against the current primary Debug objects in `build/nr2003_recovered.dir/Debug`.
+
+The shared Debug builds, both focused checks, and the Release library build pass.
+The expanded import check and all six SafeSEH checks also pass.
+
+The source reuses the existing graphics-owned RTS import jumps for directory, file, and memory calls.
+The vector constructor at `0x00401FC0` and the sample table at `0x006EC874` remain genuine unresolved declarations.
+Audio device, resource, sample, dispatch, and bank-resource dependencies also remain unresolved.
+The source supplies no substitute audio device, file reader, allocator, sample constructor, or virtual method.
+Bank construction, file access, audio playback, and cleanup remain unexecuted.
+No original executable or game DLL ran.
+
 ## Wave factory
 
 `wave_factory.cpp` adds two complete original bodies.
