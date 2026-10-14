@@ -1993,3 +1993,72 @@ It restores the complete storage, pool pointer, and x87 state.
 The primary Debug and Release archives compile successfully.
 Both shared Debug checks pass after an import check excludes original game DLLs.
 Device startup, native backend factories, and exit registration remain unexecuted.
+
+## Mode-two audio backend
+
+Sixteen complete bodies add 1,058 original instruction bytes. The menu count is now 359.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004F3CA0` | `create_audio_backend` | 114 |
+| `0x004F3C30` | `initialize_backend_two_pool` | 76 |
+| `0x004F3C20` | `start_backend_two_pool` | 10 |
+| `0x004F3C80` | `register_backend_two_pool_exit` | 12 |
+| `0x004F3C90` | `finalize_backend_two_pool` | 1 |
+| `0x004F3D70` | `allocate_backend_two` | 27 |
+| `0x004F3D90` | `free_backend_two` | 18 |
+| `0x004F3D20` | `release_backend_two` | 54 |
+| `0x004F3D60` | `dispose_backend_two` | 11 |
+| `0x004F4250` | `destroy_backend_two` | 32 |
+| `0x006C3970` | `initialize_audio_backend_base` | 9 |
+| `0x006C3980` | `dispose_audio_backend_base` | 7 |
+| `0x006C3990` | `destroy_audio_backend_base` | 30 |
+| `0x004F3FA0` | `open_backend_two` | 419 |
+| `0x004F4150` | `close_backend_two` | 87 |
+| `0x004F41B0` | `set_backend_two_format` | 151 |
+
+The factory supplies the real mode-two target from device startup.
+It retains the shared reference count, native-open arguments, allocation-failure cleanup, base constructor, and derived table store.
+Release closes native resources only when the receiver matches the current backend and the reference count reaches zero.
+It reloads the current object after shutdown, calls the real deleting-destructor slot, and clears the singleton pointer.
+The base deleting destructor retains the genuine guarded delete dependency at `0x00401CF0`.
+
+The object contains one four-byte table pointer. Its reference count remains a separate global owner.
+The complete mode-two table at `0x006F3C70` and base table at `0x006FF9B4` each contain five slots and occupy twenty bytes.
+The three remaining mode-two methods at `0x004F3DB0`, `0x004F3E10`, and `0x004F3F90` remain genuine declarations.
+The base table retains its four real pure-call entries and deleting destructor. Neither table contains a substitute slot.
+
+The pool owner at `0x00ACC98C` occupies twenty-eight bytes: a twenty-byte descriptor and two four-byte entries.
+The final entry acts as the tail sentinel, so the allocator permits one allocation before exhaustion.
+Return appends through the old tail and does not clear the returned entry.
+The pool and five separate native-state owners occupy 48 original zero-initialized bytes.
+The initializer entry at `0x0071CE3C` points to the actual pool startup body.
+
+Native open uses the Windows SDK DirectSound interfaces and the original COM call slots.
+COM is the Windows interface-call convention used by these native objects.
+The source retains capability flags, cooperative level, primary-buffer flags, format setup, playback, and sample-rate defaults.
+The format helper retains sixteen-bit input truncation, signed division by eight, block-alignment truncation, and wrapping average-byte arithmetic.
+Open ignores format failure and listener-query failure, as the original does.
+It retains the unchecked listener call at slot `0x3C`, which supplies `SetRolloffFactor(0.5f, 0)`.
+
+The actual listener identifier at `0x006FB200` occupies sixteen bytes and matches the original image.
+The source asserts native structure extents: 96-byte `DSCAPS`, 36-byte `DSBUFFERDESC`, and eighteen-byte `WAVEFORMATEX`.
+The native creation dependency at `0x0061BB40` is a 223-byte game wrapper, not an import thunk.
+The declaration retains its three stack arguments and twelve-byte stack cleanup.
+
+The wrapper uses COM and vendor queries before its DirectSound fallback. The source does not replace this path with a host call.
+The rate-limit dependency at `0x006C3B10` also remains genuine and unresolved.
+
+Shutdown retains listener release, primary-buffer stop and release, device release, and pointer-clearing order.
+Current Debug and Release disassembly retains the listener reload after its query and the primary-pointer reload after stop.
+Ghidra listings remain in `.local/menus/audio-backend-two`.
+The script `.local/menus/audio-backend-two-static.ps1` passes against both current primary configurations.
+It checks all sixteen raw spans, source and compiled owners, calling conventions, stack cleanup, dependencies, and native COM slots.
+It also checks all ten table relocations, all identifier bytes, complete storage extents, original protection, initializer binding, and native provider metadata.
+
+Instruction-level source readback supplies behavior evidence. The readable C++ bodies do not claim compiled byte equivalence.
+The independent fixture calls only the real pool initializer, allocator, and return method, then restores all twenty-eight storage bytes.
+It supplies no backend object, table, native constructor, or COM provider substitute.
+
+Both primary archives compile successfully. Both shared Debug checks pass after an import check excludes original game DLLs.
+Native open, factory, lifetime, table dispatch, format setup, and exit registration remain unexecuted.
