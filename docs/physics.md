@@ -1984,3 +1984,78 @@ The exact native callback binding also passes a link-only export check, without 
 No runtime fixture calls the unresolved scene graph.
 The nonempty allocation, rollback, startup, and cleanup paths remain unexecuted.
 No original executable or DLL runs.
+
+## Track material profile and shared values
+
+This batch adds four complete physics bodies, for a physics total of 112.
+The loader and writer use the same tire values as the recovered tire condition and model wear methods.
+The material getters read the actual shared grip table and auxiliary table.
+No host profile parser, formatter, or scene model enters these bodies.
+
+| Address | Complete body | Bytes | Instructions |
+|---|---|---:|---:|
+| `0x0050FBD0` | Track material profile loader | 1,123 | 273 |
+| `0x00510040` | Material and tire record writer | 61 | 17 |
+| `0x005100C0` | Material grip getter | 24 | 7 |
+| `0x005100E0` | Material auxiliary getter | 24 | 7 |
+
+The loader retains eight single profiles and two arrays of twenty profiles.
+Each profile occupies the original packed `0x2E`-byte span.
+Its destination pointer, default value, and current value retain offsets `0x22`, `0x26`, and `0x2A`.
+The loader registers all profiles, calls the actual native load method, and unregisters all profiles.
+It retains the original series-specific section, scalar overrides, material overrides, and final scale multiplication.
+It also retains the original x87 sentinel comparisons and integer sentinel comparisons.
+
+The native profile calls retain their real `__thiscall` declarations and ECX object pointers.
+The loader keeps its literal string scans, copies, and zero/value fills.
+The section copy retains the original unchecked buffer behavior.
+The native load path remains unexecuted.
+No replacement native callback or parsing method hides a missing dependency.
+
+The 48 profile objects retain 2,208 bytes of original loader-zero storage.
+The material overrides, section buffer, and four scalar overrides add 160 loader-zero bytes.
+The ten original startup initializers remain genuine unresolved declarations.
+Their original table assignment and destructor registration remain outside this four-body batch.
+No host static constructor or `std::atexit` registration replaces that lifecycle.
+The loader is source-complete, but its original lifecycle is not yet runnable.
+
+The metadata preserves twenty key pointers and twenty description pointers.
+The final description pointer is null in the original image.
+The description sequence also differs from the key sequence.
+The source preserves both details without a correction.
+The metadata contains 53 strings with 1,357 bytes and 192 pointer bytes.
+The object proof checks all 47 non-null pointer targets and the original null slot.
+
+The new numeric data contains 84 writable bytes and 164 read-only bytes.
+This includes the original heat value, twenty grip values, twenty scale values, twenty auxiliary values, and the sentinel.
+The source reuses the existing tire wear, wear-loss, and wear-exponent owners.
+Each stored word matches the original PE bytes.
+The metadata and profile storage stay separate from the numeric data.
+Thus, the numeric fixture does not pull the native profile loader into its executable.
+
+The record writer copies twenty grip words and four tire words without a floating conversion.
+The tire words retain input offsets `0x50`, `0x54`, `0x58`, and `0x5C`.
+Both getters use the original unsigned index branch.
+If the index exceeds nineteen, the grip getter returns one and the auxiliary getter returns zero.
+Both results retain the original extended value in ST0, the top x87 register.
+There is no C++ return adapter.
+
+The MSVC proof covers 1,232 bytes, 304 instructions, 25 x87 instructions, and 162 call/data relocations.
+Every instruction span, branch, target, and array addend matches.
+The data proof also checks 2,368 loader-zero bytes and 1,797 initialized bytes, excluding compiler padding.
+The local evidence is `.local/physics/track-profile/static-evidence.txt`.
+The separate data proof is `.local/physics/track-profile/check-data.ps1`.
+
+The fixture entry is `check_track_material_profile()` in `track_material_profile_check.cpp`.
+It calls the real record writer and both getters for indices zero, nineteen, twenty, and `0xFFFFFFFF`.
+It checks all 24 words, the null description, the last key, the scale bits, and the sentinel.
+It saves and restores every changed value and the complete 108-byte FPU state.
+It also checks control word `0x027F` and the live x87 value.
+The fixture does not call the native loader or initialize substitute profiles.
+
+Win32 Clang compiles the three numeric bodies, data, and fixture.
+Clang rejects the literal non-static member calls in the loader.
+MSVC compiles those actual calls without an ABI bridge.
+The latest shared MSVC build and both focused executables pass, including the numeric fixture.
+The original-DLL import inspection and linked SafeSEH table proof also pass.
+No original executable or DLL runs.
