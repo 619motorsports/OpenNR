@@ -46,7 +46,7 @@ void __cdecl save_track_fpu_0056772e(TrackFpuState*, std::uint32_t rounding, std
 void __cdecl restore_track_fpu_0056775d(const TrackFpuState*);
 void check_track_fpu();
 
-// Genuine original dependencies. The x87 helpers consume and return ST0.
+// Original x87 entries consume and return ST0.
 void __cdecl track_x87_006c6ea0();
 void __cdecl track_x87_006c6df0();
 void __cdecl track_x87_006c6d40();

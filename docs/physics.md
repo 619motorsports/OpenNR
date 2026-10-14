@@ -1557,3 +1557,92 @@ The evidence directory and comparison record are `.local/physics/track-links`.
 The writers and complete initialized geometry path did not run.
 The fixture supplies no synthesized segment, bounds object, edge record, link node, or callback.
 No original executable or DLL ran.
+
+## Original x87 entries used by the record builder
+
+This batch adds three complete physics entry bodies.
+The physics area now contains 100 recovered bodies.
+It also adds nine complete shared CRT bodies under `nr2003::core`.
+Those nine bodies belong to the core count, not the physics count.
+
+| Original address range | Physics entry | Span and instruction count |
+| --- | --- | --- |
+| `0x006C6EA0` through `0x006C6EB3` | `track_x87_006c6ea0` | 20 bytes, 6 instructions |
+| `0x006C6DF0` through `0x006C6E03` | `track_x87_006c6df0` | 20 bytes, 6 instructions |
+| `0x006C6D40` through `0x006C6D53` | `track_x87_006c6d40` | 20 bytes, 6 instructions |
+
+The physics source is `track_x87.cpp`.
+The three original callers remain in `track_segment_build.cpp` at addresses `0x00511014`, `0x0051113E`, and `0x0051114C`.
+Each entry retains its incoming x87 value in ST0 and stores the original cached double argument on the stack.
+It calls the actual classifier and corresponding square-root, cosine, or sine engine.
+It returns the original result through ST0.
+No wrapper calls a host math function or replaces the original exceptional-value path.
+
+| Original address | Shared CRT body | Span and instruction count |
+| --- | --- | --- |
+| `0x006CFF08` | `crt_x87_classify_006cff08` | 22 bytes, 7 instructions |
+| `0x006C6D5D` | `crt_x87_sin_006c6d5d` | 145 bytes, 43 instructions |
+| `0x006C6E0D` | `crt_x87_cos_006c6e0d` | 145 bytes, 43 instructions |
+| `0x006C6EBD` | `crt_x87_sqrt_006c6ebd` | 157 bytes, 41 instructions |
+| `0x006CFE95` | `crt_x87_set_precision_006cfe95` | 23 bytes, 6 instructions |
+| `0x006CFEAC` | `crt_x87_nan_006cfeac` | 25 bytes, 7 instructions |
+| `0x006CFF1E` | `crt_x87_control_exit_006cff1e` | 13 bytes, 5 instructions |
+| `0x006CFF2B` | `crt_x87_math_exit_006cff2b` | 42 bytes, 16 instructions |
+| `0x006CFE37` | `crt_x87_error_frame_006cfe37` | 60 bytes, 23 instructions |
+
+The shared header is `core/crt_x87.h`.
+The source files separate the classifier, engines, support entries, error frame, and original data.
+The internal entries use incoming registers, flags, ST0, and an existing math stack frame.
+Their declarations do not define ordinary C++ call interfaces for that private ABI.
+Every call and cross-entry branch retains the original instruction and genuine target.
+The source adds no argument adapter, new stack frame, or synthesized return value.
+
+The classifier reads the cached double's high word.
+For a finite exponent, it returns the masked exponent in EAX.
+For an all-ones exponent, it returns the original high word and retains the zero flag.
+The engines consume that actual flag and cached argument.
+They preserve the original NaN, infinity, negative-zero, and negative-input branches.
+
+The sine and cosine engines retain their original `FSIN`, `FCOS`, and large-angle `FPREM1` loops.
+They load the original ten-byte reduction constant instead of a host double approximation.
+The square-root engine retains the original `FSQRT` and precision helper.
+All engines keep their original control-word saves, comparison masks, waits, error codes, and exit branches.
+The two exit entries restore the actual saved control word under their original conditions.
+
+The original data owner is `core/crt_x87_data.cpp`.
+The four-byte flag at `0x00F9F1CC` retains its proven initial zero state in BSS.
+BSS is the executable section that supplies zero-initialized memory.
+The source does not initialize this flag to a new mode for a check.
+
+The immutable double at `0x006FFF80` retains words `00000000 3FF00000`.
+The control word at `0x006FFF88` retains bytes `7F 02`.
+The extended reduction constant at `0x006FFF8A` retains bytes `35 C2 68 21 A2 DA 0F C9 3E 40`.
+The initialized extended NaN at `0x0075D5A0` retains bytes `00 00 00 00 00 00 00 C0 FF FF`.
+The actual sixteen-byte names at `0x0075CC40`, `0x0075CC50`, and `0x0075CC60` retain `sin`, `cos`, and `sqrt`, with zero padding.
+No new metadata table or exception callback replaces this data.
+
+The error-frame body preserves its original local values, cached argument fields, control-word restoration, and result reload.
+It calls the genuine error dispatcher at `0x006D7209`.
+That dispatcher's exception, math-error, and thread-data dependency graph remains unresolved.
+The source declares this dependency without a host `matherr` or exception replacement.
+Thus, the initialized track chain remains unavailable for runtime verification.
+
+The complete selected evidence is in `.local/physics/track-x87`.
+The comparison record is `.local/physics/track-x87/static-evidence.txt`.
+All twelve bodies match every original instruction offset, length, mnemonic, and normalized operand.
+Every x87 opcode and operand byte matches after absolute data relocation normalization.
+The original wait prefixes retain their separate LLVM instruction counts.
+A separate symbol check matches direct calls, external branches, and data references to their actual owners.
+
+Strict Win32 Clang compilation passes for all twelve bodies and their data owner.
+The shared MSVC Win32 build and both focused checks pass.
+The import inspection finds no original game DLL imports.
+The isolated check is `core/crt_x87_classifier_check.cpp`.
+It passes for eleven raw double patterns and checks both EAX and the zero flag.
+It covers signed zeros, ordinary finite values, a subnormal value, the largest finite exponent, infinities, and both NaN classes.
+It also checks a live x87 value and the control word.
+The isolated rebuilt executable imports only `KERNEL32.dll`.
+
+The classifier is the only new calculation body that ran.
+The engines, special-value math paths, error frame, and complete initialized geometry path remain unexecuted.
+No original executable or DLL ran.
