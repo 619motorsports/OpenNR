@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 264 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 268 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2135,7 +2135,8 @@ The scope record matches twelve original bytes and both exact private entries.
 The comparison is `.local/core/application-startup/check-metadata.ps1`.
 
 The source reuses the recovered heap, thread, descriptor, exception, error-output, application, and exit bodies.
-It leaves the real argument, environment, multibyte, math, and initializer-table dependencies unresolved.
+The later argument, environment, and multibyte recovery supplies those complete bodies.
+The math initializer and complete initializer table remain unresolved.
 It supplies no replacement initialization callbacks or partial tables.
 The argument tail retains the original unsigned-byte comparisons and conditional multibyte initialization.
 The complete entry, initializer walk, fatal exit, and argument tail remain unexecuted.
@@ -2146,7 +2147,7 @@ The archive does not yet produce the game executable.
 This batch recovers the complete six-entry C initializer table at `0x0071E7B4`.
 All 24 bytes match, including the null entry and five checked function targets.
 The source uses the actual exit-array, stream, timestamp, multibyte, and exception-filter initializers.
-The table adds no function count. The multibyte initializer remains a genuine unresolved dependency.
+The table adds no function count. The later multibyte recovery supplies its original initializer and setter chain.
 
 Five more complete bodies support that startup chain.
 
@@ -2228,3 +2229,30 @@ The fixture does not replace a code-page table or force a ready flag.
 
 The initialization check uses the actual system ANSI code page.
 Other setter branches, allocation failure, and complete process startup remain unexecuted.
+
+## Original argument initialization
+
+Four complete bodies retain the original command-line parser and startup allocation.
+
+| Address | Body | Bytes | Checked targets |
+| --- | --- | --- | --- |
+| `0x006D0821` | Capture the program path, count arguments, allocate one block, and construct the argument vector. | 153 | 12 |
+| `0x006D08BA` | Parse the program name and arguments, with the original quote, backslash, and lead-byte rules. | 436 | 4 |
+| `0x006D753E` | Return the original lead-byte classification. | 17 | 1 |
+| `0x006D7587` | Combine the original multibyte flags and default character flags. | 49 | 2 |
+
+The complete objects match 655 original bytes and nineteen targets.
+The program buffer, program pointer, argument vector, argument count, and command-line pointer match 276 loader-zero bytes.
+The existing command-line pointer now resides with the argument state, without a new owner or body count.
+The classifier reuses the actual default character table and multibyte table.
+The evidence is `.local/core/argument-startup/check.ps1` and `check-data.ps1`.
+
+The fixture runs inside the existing native heap, thread, and multibyte initialization lifetime.
+Seven parser cases cover empty input, spaces, tabs, quoted paths, empty arguments, doubled quotes, escaped quotes, and an unfinished quote.
+Each case checks the count-only pass, populated pointers and bytes, final null pointer, and adjacent guards.
+The classifier checks 512 inputs and six default masks, including the original low-byte truncation.
+
+The startup fixture uses the actual Windows command line and program path.
+It releases the actual recovered heap allocation and restores all argument state.
+It does not print or save the command line or program path.
+Allocation failure, non-ANSI code pages, and complete process entry remain unexecuted.
