@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 60 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
+The graphics source contains 65 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -1504,7 +1504,7 @@ If the requested lock pointer is null, the method allocates `0x18` bytes.
 It retains the original fatal allocation path with error `0x11`.
 It acquires lock `0x11`, checks the pointer again, and either initializes the new lock or frees the unused allocation.
 Then it releases lock `0x11` and enters the requested lock.
-The source declares the table without a capacity or storage definition.
+The later lock-lifecycle batch supplies the original table and its proven storage.
 
 The three native calls retain their original six-byte IAT encodings.
 The original entries are `0x100650bc` for `InitializeCriticalSection`, `0x1006510c` for `EnterCriticalSection`, and `0x10065108` for `LeaveCriticalSection`.
@@ -1526,9 +1526,10 @@ The original growth path requests the allocation size plus `0x10` bytes.
 It retains the pointer adjustment, callback write, current-pointer increment, and allocation-failure return.
 The recovered release wrapper leaves lock `0x0d`.
 
-The source leaves the actual renderer CRT allocate, free, size, resize, and fatal methods as declared dependencies.
+The later allocator batch supplies the entry and retry policy, with the underlying heap method still unresolved.
+The free, size, resize, and fatal methods remain declared dependencies.
 It does not call a host allocator or create an exit-list capacity.
-The locale, lock-table, and singleton storage also remain unresolved.
+Other locale fields and singleton storage remain unresolved.
 The original selected evidence remains in `.local/graphics/selected`.
 No original executable or DLL ran.
 
@@ -1761,6 +1762,68 @@ Both focused Debug executables passed, including all seven native wrapper calls.
 The optimized Win32 Release library build passed. No original executable or DLL ran.
 These results cover normal classification, mapping, and sort-key failure paths, not exception handling or native unwind.
 The GPU, rendering context, texture-object interfaces, other locale fields, and native cache storage still need recovery.
+
+## Native lock storage and allocator retry
+
+This batch adds five complete renderer methods. The graphics count is 281.
+It also supplies their original state.
+It does not replace the native heap allocator or new-handler callback.
+
+| Original address | Source method | Full size | Instructions |
+| --- | --- | --- | --- |
+| `0x1005b751` | `initialize_ogl_locks_1005b751` | 41 bytes | 12 |
+| `0x1005b77a` | `destroy_ogl_locks_1005b77a` | 108 bytes | 34 |
+| `0x1005aea9` | `allocate_ogl_crt_heap_1005aea9` | 18 bytes | 6 |
+| `0x1005aebb` | `allocate_ogl_with_retry_1005aebb` | 44 bytes | 16 |
+| `0x10061572` | `call_ogl_new_handler_10061572` | 27 bytes | 13 |
+
+The original teardown walks pointer slots from `0x100728a0` to `0x10072960`, with the final address excluded.
+This loop proves exactly 48 slots and 192 bytes.
+The raw PE table contains four nonzero pointers. All other 44 entries are zero.
+The source supplies one owner for this exact table, without an inferred capacity.
+
+| Pointer slot | Original table address | Original target | Native storage size |
+| --- | --- | --- | --- |
+| 1 | `0x100728a4` | `0x1017a9e0` | 24 bytes |
+| 9 | `0x100728c4` | `0x1017aa10` | 24 bytes |
+| 13 | `0x100728d4` | `0x1017aa28` | 24 bytes |
+| 17 | `0x100728e4` | `0x1017a9f8` | 24 bytes |
+
+Each target supplies one actual Win32 `CRITICAL_SECTION`, whose x86 SDK size is 24 bytes.
+All four spans lie wholly in the original writable loader-zero tail.
+The initializer calls the real `InitializeCriticalSection` on slots 17, 13, 9, and 1, in that order.
+The teardown excludes those four slots from heap release, then deletes their critical sections.
+The existing lock methods still use unchecked indexes. The teardown does not clear deleted pointers.
+
+The original allocator entry reads its four-byte retry flag at `0x1017ab5c`.
+The retry policy rejects unsigned sizes greater than `0xffffffe0`.
+Otherwise, it calls the actual heap method at `0x1005aee7`.
+After allocation failure, a nonzero retry flag permits the original new-handler call.
+The dispatcher reads the four-byte callback pointer at `0x1017ab58` and returns zero if that pointer is null.
+It normalizes a nonzero callback result to one without a replacement callback.
+
+Both allocator fields have separate loader-zero owners.
+The four native locks and two fields occupy exactly 104 nonoverlapping source bytes.
+This batch supplies no larger locale block, heap state, or singleton storage.
+The underlying heap method, heap release, and fatal error path remain genuine unresolved dependencies.
+
+The fixture calls only the genuine null-handler path with eight sizes.
+It checks the exact initial table, four native zero-storage spans, and both scalar fields.
+It does not change the cache, initialize a lock, call the allocator, or install a handler.
+The dispatcher has a separate source file, so this fixture does not pull the unresolved allocation body.
+
+The selected instructions and decompiler output remain in `.local/graphics/selected`.
+The startup calls at `0x1005eceb` and `0x1005ed3e` identify the real lock initializer and teardown callers.
+The repeatable proof command is `& .local/graphics/CompareOglLockHeap.ps1`.
+It checks full code spans, every target and table addend, the original table entries, native storage, and IAT names.
+The comparison passed for all 238 body bytes, 81 instructions, and 22 code relocation targets.
+The data proof passed for 192 table bytes, four pointer targets, and all 104 zero-storage bytes.
+
+The shared MSVC Win32 Debug build and both focused executables passed.
+The actual linked PE SafeSEH and original-DLL import gates also passed.
+The new fixture passed all eight null-handler cases and initial-state checks.
+The allocator, callback, lock initialization, and teardown paths remain unrun.
+No original executable or DLL ran.
 
 ## Local evidence
 
