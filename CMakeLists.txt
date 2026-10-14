@@ -9,6 +9,8 @@ enable_language(ASM_MASM)
 set_source_files_properties(src/core/crt_move.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/core/crt_move_alternate.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/core/crt_seh_safe.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/graphics/ogl_exception_safe.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/physics/rts_profile_tables.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/core/crt_error_heap_data.asm src/core/crt_error_strings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 
 add_library(nr2003_recovered STATIC
@@ -162,6 +164,17 @@ add_library(nr2003_recovered STATIC
     src/core/crt_is_lead_byte.cpp
     src/core/crt_classify_byte.cpp
     src/core/crt_argument_data.cpp
+    src/core/crt_initialize_math.cpp
+    src/core/crt_install_float_entries.cpp
+    src/core/crt_processor_fdiv_flag.cpp
+    src/core/crt_fdiv_probe.cpp
+    src/core/crt_initialize_precision.cpp
+    src/core/crt_control_fp.cpp
+    src/core/crt_control_x87.cpp
+    src/core/crt_decode_x87_control.cpp
+    src/core/crt_encode_x87_control.cpp
+    src/core/crt_math_probe_data.cpp
+    src/core/crt_float_unavailable.cpp
     src/core/crt_filter_validate.cpp
     src/core/crt_upper.cpp
     src/core/crt_upper_native.cpp
@@ -268,6 +281,10 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_text_mapping.cpp
     src/graphics/ogl_text_length.cpp
     src/graphics/ogl_stack_probe.cpp
+    src/graphics/ogl_exception_dispatch.cpp
+    src/graphics/ogl_exception_unwind.cpp
+    src/graphics/ogl_exception_notify.cpp
+    src/graphics/ogl_exception_safe.asm
     src/graphics/ogl_memory_fill.cpp
     src/graphics/ogl_texture_exit_list.cpp
     src/graphics/bmp_headers.cpp
@@ -413,6 +430,8 @@ add_library(nr2003_recovered STATIC
     src/network/socket_factory.cpp
     src/network/socket_factory_availability.cpp
     src/network/socket_factory_dispatch.cpp
+    src/network/socket_dispatch_getters.cpp
+    src/network/socket_dispatch_headers.cpp
     src/network/socket_factory_adapter_data.cpp
     src/network/socket_service_data.cpp
     src/network/context_protected_key.cpp
@@ -490,6 +509,13 @@ add_library(nr2003_recovered STATIC
     src/physics/track_material_profile_startup.cpp
     src/physics/track_material_profile_register.cpp
     src/physics/track_material_profile_destroy.cpp
+    src/physics/rts_profile_initialize.cpp
+    src/physics/rts_profile_uninitialize.cpp
+    src/physics/rts_profile_destroy.cpp
+    src/physics/rts_profile_register.cpp
+    src/physics/rts_profile_unregister.cpp
+    src/physics/rts_profile_data.cpp
+    src/physics/rts_profile_tables.asm
     src/physics/track_material_arrays_initialize.cpp
     src/physics/track_material_profile_metadata.cpp
     src/physics/track_field_data.cpp
@@ -522,7 +548,7 @@ target_include_directories(nr2003_recovered PUBLIC src)
 target_compile_features(nr2003_recovered PUBLIC cxx_std_17)
 target_compile_definitions(nr2003_recovered PUBLIC WIN32_LEAN_AND_MEAN)
 target_link_libraries(nr2003_recovered PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/.local/runtime/rts.lib" ws2_32 winmm user32 gdi32 advapi32)
-target_link_options(nr2003_recovered INTERFACE "/INCLUDE:_crt_seh_safe_handlers" "/INCREMENTAL:NO" "/OPT:NOICF")
+target_link_options(nr2003_recovered INTERFACE "/INCLUDE:_crt_seh_safe_handlers" "/INCLUDE:_ogl_seh_safe_handlers" "/INCREMENTAL:NO" "/OPT:NOICF")
 
 add_executable(pixels_check EXCLUDE_FROM_ALL tools/graphics/pixels_check.cpp)
 target_link_libraries(pixels_check PRIVATE nr2003_recovered)
@@ -551,7 +577,9 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/graphics/ogl_text_length_check.cpp
     src/core/crt_multibyte_check.cpp
     src/core/crt_arguments_check.cpp
+    src/core/crt_math_control_check.cpp
     src/graphics/ogl_memory_fill_check.cpp
+    src/graphics/ogl_exception_guard_check.cpp
     src/core/crt_heap_check.cpp
     src/core/crt_move_check.cpp
     src/core/crt_small_heap_check.cpp
@@ -615,6 +643,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/context_protected_values_check.cpp
     src/network/socket_pool_check.cpp
     src/network/socket_factory_availability_check.cpp
+    src/network/socket_dispatch_check.cpp
     src/network/session_queue_data_check.cpp
     src/physics/mechanical_drag_check.cpp
     src/physics/coefficient_table_check.cpp
