@@ -94,6 +94,10 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_crt_error_state.cpp
     src/graphics/ogl_crt_terminate.cpp
     src/graphics/ogl_crt_strings.cpp
+    src/graphics/ogl_crt_stream_data.cpp
+    src/graphics/ogl_crt_stream_locks.cpp
+    src/graphics/ogl_crt_stream_flush.cpp
+    src/graphics/ogl_crt_stream_close.cpp
     src/physics/rts_profile_map_text.cpp
     src/physics/rts_profile_string_type.cpp
     src/physics/rts_profile_strncnt.cpp
@@ -113,6 +117,11 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_custom_memory_defaults.cpp
     src/physics/rts_custom_memory_free.cpp
     src/physics/rts_custom_memory_coalesce.cpp
+    src/physics/rts_native_stdio_data.cpp
+    src/physics/rts_native_stdio_flush.cpp
+    src/physics/rts_native_stdio_lock.cpp
+    src/physics/rts_native_stdio_close.cpp
+    src/physics/rts_native_stdio_lowio.cpp
     src/network/tapi_dispatch_apis.cpp
     src/network/tapi_release_apis.cpp
     src/network/tapi_release.cpp
@@ -128,6 +137,9 @@ add_library(nr2003_recovered STATIC
     src/network/tapi_shutdown_request.cpp
     src/network/tapi_service.cpp
     src/network/comm_overlapped_poll.cpp
+    src/network/tapi_identity.cpp
+    src/network/tapi_identity_adapters.cpp
+    src/network/comm_read.cpp
     src/physics/rts_profile_compare_span.cpp
     src/physics/rts_profile_find_text.cpp
     src/physics/rts_profile_parse_integer.cpp

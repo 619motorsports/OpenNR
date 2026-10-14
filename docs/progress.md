@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1611 original functions.
+The current build contains source bodies for 1644 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 379 | OpenGL error and termination paths, module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, memory fill, texture binding, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 245 | Original RTS custom memory release, constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Graphics | 391 | OpenGL stream cleanup, error and termination paths, module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, memory fill, texture binding, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 260 | Original RTS native stream cleanup, custom memory release, constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
 | Menus | 297 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
 | Core logic | 460 | Original power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 230 | TAPI lifecycle, completion polling, teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
+| Networking | 236 | TAPI identity reception, framed and raw reads, lifecycle, completion polling, teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 14, 2026.
@@ -23,7 +23,30 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds 32 original bodies with 3,141 original instruction bytes.
+The latest batch adds 33 original bodies with 3,017 original instruction bytes.
+Graphics adds twelve native stream, flush, close, and lock bodies.
+Physics adds fifteen native stream, pretermination, descriptor boundary, and error-access bodies.
+Networking adds six identity reception, adapter, and framed or raw read bodies.
+Both native stream groups retain their actual static tables, buffers, locks, and genuine lower I/O dependencies.
+The original noncontiguous RTS pretermination tail remains part of its actual body.
+
+The existing core classifier now uses readable C++ and retains the native two-word result's overlap with the mask argument.
+The native converter check covers configured CP1252 and CP932 cases through actual Windows APIs.
+It also covers direct table entries, packed characters, short-input errors, output guards, and restored shared state.
+These checks do not prove complete locale initialization or concurrent locale behavior.
+
+Two existing exponential callbacks now retain their original x87 operation and store order.
+Their checks cover differing floating-point rounding modes, aliased output, unchanged input, and signaling-NaN status.
+All ten repaired curve bodies pass the current-object precision check.
+The full curve initializers remain compile-only through their canonical tables.
+
+Current original-span, data, ABI, import, and archive-owner checks pass for all new groups.
+The shared Debug checks, Release archive, original-DLL gates, and all six linked SafeSEH entries pass.
+Native stream cleanup, identity reception, and framed or raw communication reads remain unexecuted.
+Their genuine lower providers and parser dependencies remain unresolved.
+The complete game remains unrecovered.
+
+The previous batch adds 32 original bodies with 3,141 original instruction bytes.
 Graphics adds twelve original error, string, and termination bodies.
 Physics adds fourteen custom-memory release, coalescing, and default-callback bodies.
 Networking adds six TAPI lifecycle and native completion-poll bodies.
