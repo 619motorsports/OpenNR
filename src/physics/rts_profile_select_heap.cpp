@@ -52,7 +52,7 @@ __declspec(naked) std::int32_t __cdecl rts_profile_select_heap_1001c5ea() {
         PUSH 0x16
         PUSH EAX
         PUSH offset rts_profile_heap_global_selection_10025690
-        CALL rts_profile_compare_span_10016900
+        CALL rts_strncmp
         ADD ESP,0xc
         TEST EAX,EAX
         JNZ L1001c691
@@ -84,7 +84,7 @@ __declspec(naked) std::int32_t __cdecl rts_profile_select_heap_1001c5ea() {
         PUSH EAX
         LEA EAX,[EBP + 0xffffedd4]
         PUSH EAX
-        CALL rts_profile_find_text_100178e0
+        CALL rts_strstr
         POP ECX
         POP ECX
     L1001c6da:
@@ -92,7 +92,7 @@ __declspec(naked) std::int32_t __cdecl rts_profile_select_heap_1001c5ea() {
         JZ L1001c71c
         PUSH 0x2c
         PUSH EAX
-        CALL rts_profile_find_character_10016c70
+        CALL rts_strchr
         POP ECX
         CMP EAX,EBX
         POP ECX
@@ -115,7 +115,7 @@ __declspec(naked) std::int32_t __cdecl rts_profile_select_heap_1001c5ea() {
         PUSH 0xa
         PUSH EBX
         PUSH EAX
-        CALL rts_profile_parse_integer_10021a31
+        CALL rts_strtol
         ADD ESP,0xc
         CMP EAX,0x2
         JZ L1001c72f

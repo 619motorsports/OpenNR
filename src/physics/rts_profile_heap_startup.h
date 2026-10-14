@@ -26,9 +26,9 @@ void* __cdecl rts_profile_initialize_old_region_1001ddc5();
 void __cdecl rts_profile_stack_probe_10016bd0();
 void* __cdecl rts_profile_fill_bytes_1001e930(void*, std::int32_t, std::uint32_t);
 
-std::int32_t __cdecl rts_profile_compare_span_10016900(const char*, const char*, std::uint32_t);
-char* __cdecl rts_profile_find_text_100178e0(const char*, const char*);
-char* __cdecl rts_profile_find_character_10016c70(const char*, std::int32_t);
-std::int32_t __cdecl rts_profile_parse_integer_10021a31(const char*, char**, std::int32_t);
+std::int32_t __cdecl rts_strncmp(const char*, const char*, std::uint32_t);
+char* __cdecl rts_strstr(const char*, const char*);
+char* __cdecl rts_strchr(const char*, std::int32_t);
+std::int32_t __cdecl rts_strtol(const char*, char**, std::int32_t);
 
 }

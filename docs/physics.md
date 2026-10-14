@@ -2611,3 +2611,74 @@ Their default object directory is the shared Debug build, not the private compil
 The native selector's four string callees remain unresolved.
 Native heap selection, allocation, free, page collection, and both unsafe narrow-copy paths remain unexecuted.
 No original executable or DLL runs.
+
+## Native RTS heap selector and integer parser
+
+This batch adds ten readable RTS bodies, for a physics total of 205.
+That total contains 152 main executable bodies and fifty-three RTS bodies.
+The sources use the recovered CRT names with an `rts_` prefix.
+CRT means C runtime library.
+
+| Recovered name | Original address | Original instruction bytes | Original instructions |
+|---|---|---:|---:|
+| `rts_strncmp` | `0x10016900` | 56 | 31 |
+| `rts_strstr` | `0x100178E0` | 128 | 66 |
+| `rts_strchr` | `0x10016C70` | 193 | 89 |
+| `rts_strtol` | `0x10021A31` | 23 | 7 |
+| `rts_strtoxl` | `0x10021A48` | 517 | 195 |
+| `rts_toupper` | `0x1001779E` | 111 | 44 |
+| `rts_toupper_lk` | `0x1001780D` | 204 | 71 |
+| `rts_isctype` | `0x10019E2B` | 117 | 46 |
+| `rts_errno` | `0x1001A9A4` | 9 | 3 |
+| `rts_getptd` | `0x1001C072` | 103 | 38 |
+
+These bodies use ordinary C++.
+No inline assembly, naked function, or MASM source implements this batch.
+The original disassembly and exact-byte evidence remain in the ignored local evidence folder.
+The readable compiled bodies do not claim byte identity with the original instructions.
+
+The bounded comparison retains its first-string scan and its minus-one, zero, or plus-one result.
+Text search retains its one-character delegation and two-character comparison loop.
+Character search retains its initial byte scan, aligned DWORD loads, zero-byte masks, and ordered byte checks.
+A DWORD is a 32-bit value.
+The original DWORD load can read past a terminator.
+The readable source retains that load and does not claim a safer memory-access contract.
+
+The original character-search body includes a five-byte return tail at `0x10016C60`.
+The evidence covers that tail, eleven padding bytes, and the entry span through `0x10016D2B`.
+The readable C++ uses an ordinary return for the shared tail.
+The original text-search jump to `0x10016C76` becomes a call to `rts_strchr`.
+No compiled code-interior address or original padding enters the readable source.
+
+The integer parser retains whitespace, signs, base selection, hexadecimal prefixes, digit conversion, overflow flags, and end-pointer updates.
+Unsigned arithmetic retains the original 32-bit accumulation and negation behavior.
+Invalid bases and absent digits retain the original end-pointer rules.
+The error-number path calls the actual native thread-data lookup.
+No host parser or host error-number owner enters these paths.
+
+Uppercase retains the native locale reader and writer counters, lock calls, character table, and locale mapping call.
+Character classification retains the single-byte table path and actual multibyte string-type call.
+These sources reuse the existing native character, locale, and lock owners.
+No duplicate table or guessed locale state enters this batch.
+
+Thread-data lookup retains last-error preservation, native TLS lookup, native allocation, TLS registration, thread initialization, and fatal allocation failure.
+TLS means thread-local storage.
+The actual TLS index at `0x1002CE88` adds four initialized bytes with original value `0xFFFFFFFF`.
+No new loader-zero state enters this batch.
+The allocator at `0x1001F6DE` and initializer at `0x1001C05F` remain genuine unresolved callees.
+The locale mapper at `0x1001BD9E` and string-type provider at `0x1001EA46` also remain genuine unresolved callees.
+The source does not replace these callees with callbacks or host routines.
+
+Original static evidence covers 1,472 physical bytes, 590 instructions, and forty-two address operands.
+Those physical bytes contain 1,461 instruction bytes and eleven padding bytes.
+The readable-source audit compares the original control flow, state accesses, call targets, flags, and return values.
+The compiled-symbol check requires the recovered owners and their actual native dependencies.
+This check does not prove runtime equivalence.
+The data check retains the four TLS-index bytes and seven original KERNEL32 IAT names.
+IAT means import address table.
+The local checks are `check-readable.ps1` and `check-data.ps1` in `.local/physics/rts-profile-selector`.
+Their default object directory is the shared Debug build.
+
+No runtime fixture calls this native selector, parser, TLS path, or heap graph.
+The original unsafe memory-move index bases remain unchanged and unexecuted.
+No original executable or DLL runs.

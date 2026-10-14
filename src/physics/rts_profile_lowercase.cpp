@@ -31,7 +31,7 @@ __declspec(naked) std::int32_t __cdecl rts_profile_tolower_100179d7(std::int32_t
         JLE L10017a26
         PUSH ESI
         PUSH EBX
-        CALL rts_profile_classify_10019e2b
+        CALL rts_isctype
         POP ECX
         POP ECX
         JMP L10017a30
