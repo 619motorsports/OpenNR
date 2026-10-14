@@ -1,4 +1,5 @@
 #include "renderer_texture_cache.h"
+#include "renderer_texture_image_lifetime.h"
 
 #include <cassert>
 #include <cstring>
@@ -39,6 +40,9 @@ void check_renderer_texture_cache() {
     ResourceTree tree{};
     ResourceNodeBase* result = nullptr;
     assert(texture_cache_end_005e45a0(&tree, nullptr, &result) == &result);
+    assert(result == &tree.sentinel);
+    result = nullptr;
+    assert(texture_image_cache_end_005ea8b0(&tree, nullptr, &result) == &result);
     assert(result == &tree.sentinel);
     assert(texture_cache_find_005e45b0(&tree, nullptr, &result, "middle") == &result);
     assert(result == &tree.sentinel);

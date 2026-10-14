@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 23 complete functions from `rend_ogl.dll` and 198 complete functions from `NR2003.exe`.
+The graphics source contains 23 complete functions from `rend_ogl.dll` and 202 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -914,7 +914,7 @@ It allocates the destination image record, but it passes the source image to `0x
 The source does not correct this original behavior or add cleanup for partially copied data.
 The graph-copy method retains the original lookup, factory, copy-failure release, and graph registration calls.
 
-The original image table at `0x006F85D8` remains an incomplete external array. Its extent remains unresolved.
+The image-lifetime batch now supplies the original one-entry table at `0x006F85D8` and its actual deleting destructor.
 The cache anchors at `0x00F6E468`, `0x00F6E46C`, and `0x00F6E474` also remain external declarations.
 These declarations do not define storage or imply a complete cache layout.
 The image-source batch now supplies the bodies at `0x005E9740`, `0x005E9A00`, and `0x005EA190`.
@@ -939,7 +939,8 @@ No original executable or DLL ran. The scratch-buffer extent remains unresolved.
 This batch adds ten complete `NR2003.exe` bodies downstream of the texture loader.
 It supplies the actual cache lookup, insertion, key, and allocator methods.
 It also supplies the renderer follow-up and image surface cleanup methods.
-It does not define the unresolved allocator, cache, or image-table storage.
+It does not define the unresolved allocator or cache storage.
+The image-lifetime batch supplies the actual image table.
 
 | Source group | Complete bodies | Binary addresses |
 | --- | --- | --- |
@@ -1057,7 +1058,7 @@ No new runtime fixture calls the native file, allocation, decoder, or renderer p
 The shared MSVC Win32 build and both focused checks pass with all five new image source files.
 Import inspection finds no original game DLLs in those check executables.
 These paths remain unchecked at runtime. No original executable or DLL ran.
-The image table, original storage extents, and scratch-buffer extent remain unresolved.
+The original storage extents and scratch-buffer extent remain unresolved.
 
 ## Texture surface chunk validation
 
@@ -1102,7 +1103,57 @@ No new runtime fixture calls the native parser, file reader, or seek function.
 The shared MSVC Win32 build and both focused checks pass with the validator source.
 Import inspection finds no original game DLLs in those check executables.
 These native paths remain unchecked at runtime. No original executable or DLL ran.
-The image table, original storage extents, and scratch-buffer extent remain unresolved.
+The original storage extents and scratch-buffer extent remain unresolved.
+
+## Texture image lifetime and cache removal
+
+This batch adds four complete `NR2003.exe` bodies and resolves the actual image table.
+It retains the image destructor, cache removal, native memory calls, and renderer-object release.
+It does not define cache or allocator storage from unproven extents.
+
+| Source group | Complete bodies | Binary addresses and sizes |
+| --- | --- | --- |
+| `renderer_texture_image_lifetime.cpp` | 2 | `0x005D5360` (34 bytes), `0x005E91A0` (256 bytes) |
+| `renderer_texture_image_cache_end.cpp` | 1 | `0x005EA8B0` (12 bytes) |
+| `renderer_texture_image_cache_erase.cpp` | 1 | `0x005EA8C0` (179 bytes) |
+
+The image table at `0x006F85D8` contains exactly one pointer to the deleting destructor at `0x005D5360`.
+The next table at `0x006F85DC` belongs to a separate twelve-byte descriptor object.
+That object's destructor at `0x005E3AC0` and factory at `0x005D8A90` each write `0x006F85DC` as the object table.
+These actual table writes establish the image table's four-byte boundary.
+The source does not append the adjacent descriptor methods to the image table.
+
+The deleting destructor calls the complete image cleanup before it examines bit zero of the original stack flag.
+If that bit is set and the object pointer is non-null, it calls the canonical native memory free.
+It returns the original object pointer and retains its four-byte stack cleanup.
+
+The image cleanup searches the actual cache with a 256-byte filename copy and the original cache-root payload.
+It removes a matching cache node through the complete method at `0x005EA8C0`.
+It then frees the strings at image offsets eight, `0x10`, and `0x14`.
+It does not clear those three freed pointers, as in the original body.
+It calls the referenced renderer object's slot four, clears the pointer at `0x18`, and calls the existing surface-array cleanup.
+The source does not add a renderer-interface replacement or repair repeated cleanup hazards.
+
+The cache removal retains the empty-tree return, successor traversal, count decrement, node unlink, and native memory free.
+It reuses the actual minimum-node method at `0x004712E0` and the recovered `ResourceNodeBase::remove_005cfe04` method.
+It clears all three node links before the memory free.
+The original guard byte at `0x00FAE600` remains an external declaration.
+The source retains both guard checks and both possible registrations of the actual cleanup at `0x005E49C0`.
+It does not infer allocator storage from this byte.
+
+The end method at `0x005EA8B0` returns the output pointer in `EAX` and writes the cache address plus four through it.
+Its source retains the original twelve-byte body instead of an alias to the earlier end method.
+The existing cache check now calls this actual independent body and checks both pointer results.
+The check supplies no renderer object, virtual method, native allocator, or cache-global replacement.
+
+The instruction comparison passed for all 161 instructions across the four bodies.
+The comparison covers all 481 original bytes of function scope and permits only symbols, branch labels, and MSVC hexadecimal syntax changes.
+The successful read-only exports appear in `texture-image-lifetime.log`, `texture-image-dispose.log`, and `texture-image-cache-erase.log`.
+The complete listings remain in `.local/graphics/main-selected`.
+`texture-image-lifetime-proof.txt` records the instruction scope, table boundary, and reused dependencies.
+
+The image cleanup, deleting destructor, and cache removal remain unchecked at runtime.
+No original executable or DLL ran. The cache, allocator, and scratch-buffer storage extents remain unresolved.
 
 ## Local evidence
 
