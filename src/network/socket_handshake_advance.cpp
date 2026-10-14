@@ -78,7 +78,7 @@ __declspec(naked) int __cdecl advance_socket_handshake_005c70b0(SocketObject*) {
         mov word ptr [esi + 0xba], ax
         mov ecx, dword ptr [edi + 0x1c]
         push ecx
-        call bind_native_socket_006c37d6
+        call network_native_long_006c37d6
         mov dword ptr [esi + 0xbc], eax
         mov ax, word ptr [socket_received_address_00f48b80]
         jmp handshake_5c71d3
@@ -164,7 +164,7 @@ __declspec(naked) int __cdecl advance_socket_handshake_005c70b0(SocketObject*) {
         push 0x10
         push esi
         push ecx
-        call get_native_socket_option_006c3782
+        call bind_native_socket_006c3782
         test eax, eax
         jne handshake_5c730b
         mov edi, 0x2
@@ -177,7 +177,7 @@ __declspec(naked) int __cdecl advance_socket_handshake_005c70b0(SocketObject*) {
         push 0x10
         push esi
         push edx
-        call get_native_socket_option_006c3782
+        call bind_native_socket_006c3782
         test eax, eax
         jne handshake_5c730b
     handshake_5c728e:

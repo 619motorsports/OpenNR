@@ -1723,6 +1723,10 @@ This batch adds five complete bodies. The networking total is 191.
 It closes the receive and polling calls from the original communication ticks.
 Address decoding, address formatting, adapter lookup, and the canonical formatting backend remain genuine unresolved dependencies.
 Eleven additional native WinSock import declarations also remain unresolved in this batch, without substitute bindings.
+The later native import recovery supplies those eleven bridges and corrects two declarations against the original ordinal table.
+The bridge at `0x006C3782` is three-argument `bind`, not five-argument `getsockopt`.
+The bridge at `0x006C37D6` is one-argument `htonl`, not three-argument `bind`.
+The original caller pushes match both corrected declarations. The body instructions remain unchanged.
 
 | Original address | Bytes | Role |
 | --- | --- | --- |

@@ -1,0 +1,4 @@
+LIBRARY wsock32.dll
+EXPORTS
+    nr2003_setsockopt@20 @21 NONAME
+    nr2003_recvfrom@24 @17 NONAME

@@ -85,3 +85,34 @@ The original `wsock32.dll` import uses ordinal twenty, which the installed 32-bi
 The source retains the six arguments and original `__stdcall` convention through the native `sendto` import.
 The byte and symbol comparison is `.local/core/application-startup/check-import-bridges.ps1`.
 This bridge adds no recovered-body count. No datagram operation ran.
+
+## Additional native socket imports
+
+Eleven original six-byte import jumps now bind to their actual Windows providers.
+The import-slot and ordinal checks also correct two earlier declaration errors without changing the original caller instructions.
+
+| Bridge | Original import slot | Original ordinal | Native target |
+| --- | --- | --- | --- |
+| `0x006C377C` | `0x006E9410` | 12 | `ioctlsocket` |
+| `0x006C3782` | `0x006E9414` | 2 | `bind` |
+| `0x006C3788` | `0x006E9418` | 21 | `setsockopt` |
+| `0x006C378E` | `0x006E941C` | 23 | `socket` |
+| `0x006C3794` | `0x006E9420` | 111 | `WSAGetLastError` |
+| `0x006C37AC` | `0x006E9430` | 112 | `WSASetLastError` |
+| `0x006C37B2` | `0x006E9454` | 17 | `recvfrom` |
+| `0x006C37C4` | `0x006E946C` | 14 | `ntohl` |
+| `0x006C37CA` | `0x006E9468` | 9 | `htons` |
+| `0x006C37D0` | `0x006E9464` | 4 | `connect` |
+| `0x006C37D6` | `0x006E9460` | 8 | `htonl` |
+
+The original module imports all eleven targets from `wsock32.dll` by ordinal.
+The installed 32-bit module forwards nine targets to WinSock2.
+Its `setsockopt` and `recvfrom` exports retain compatibility wrappers, not direct forwarders.
+The generated import library preserves their original module and ordinals through unique source symbol names.
+The source does not replace those compatibility wrappers with WinSock2 calls.
+
+The complete bridges match 66 original bytes, eleven import slots, eleven ordinals, and eleven native relocation targets.
+The evidence is `.local/core/application-startup/check-import-bridges.ps1` and `check-socket-import-link.ps1`.
+The link-only probe contains the two original compatibility imports and nine proven native forwarders.
+The probe did not run. No socket operation or original game DLL ran.
+These bridges add no recovered-body count.

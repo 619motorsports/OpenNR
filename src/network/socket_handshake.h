@@ -23,7 +23,7 @@ void __cdecl format_socket_address_005c8410(char*, const std::uint8_t*);
 int __cdecl find_socket_adapter_005c5130(std::int32_t*, const std::uint8_t*);
 
 int WSAAPI ioctl_native_socket_006c377c(SOCKET, long, u_long*);
-int WSAAPI get_native_socket_option_006c3782(SOCKET, int, int, char*, int*);
+int WSAAPI bind_native_socket_006c3782(SOCKET, const sockaddr*, int);
 int WSAAPI set_native_socket_option_006c3788(SOCKET, int, int, const char*, int);
 SOCKET WSAAPI create_native_socket_006c378e(int, int, int);
 int WSAAPI get_native_socket_error_006c3794();
@@ -32,6 +32,6 @@ int WSAAPI receive_native_datagram_006c37b2(SOCKET, char*, int, int, sockaddr*, 
 u_long WSAAPI host_native_long_006c37c4(u_long);
 u_short WSAAPI network_native_short_006c37ca(u_short);
 int WSAAPI connect_native_socket_006c37d0(SOCKET, const sockaddr*, int);
-int WSAAPI bind_native_socket_006c37d6(SOCKET, const sockaddr*, int);
+u_long WSAAPI network_native_long_006c37d6(u_long);
 
 }
