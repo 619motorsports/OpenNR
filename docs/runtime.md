@@ -32,6 +32,8 @@ The four archive transfer methods passed a link-only check against their exact d
 These methods transfer bytes, persistent objects, strings, and pointers.
 The check did not run native archive code.
 The unsigned `fileSize` export passed the same link-only symbol check.
+The current-position export and existing home-directory export passed the same link-only check.
+They retain the native unsigned-long position and const character-pointer return types.
 The directory push/pop exports and failed-load callback getter passed the same link-only symbol check.
 The callback getter uses the actual `eFailedLoadReturnFlags` return type and one integer argument.
 The message-queue initializer and four-argument `ringbufInit` export passed the same link-only symbol check.

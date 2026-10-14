@@ -51,6 +51,7 @@ __declspec(dllimport) success __cdecl fileReadUint8(PapyFile*, unsigned char*);
 __declspec(dllimport) success __cdecl fileSeekFromCurrent(PapyFile*, long);
 __declspec(dllimport) success __cdecl fileSeekFromStart(PapyFile*, long);
 __declspec(dllimport) success __cdecl fileGetDir(char*);
+__declspec(dllimport) unsigned long __cdecl fileGetCurrentPosition(PapyFile*);
 __declspec(dllimport) success __cdecl filePushDir();
 __declspec(dllimport) success __cdecl filePopDir();
 __declspec(dllimport) success __cdecl fileGetFailedLoadCallback(eFailedLoadReturnFlags (__cdecl**)(int));
