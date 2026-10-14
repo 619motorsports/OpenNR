@@ -1517,3 +1517,78 @@ Both executable import checks find no original game DLLs before execution.
 The actual socket-pool fixture passes all acquisition, predicate, release-guard, and state-restoration checks.
 The factory, full communication tick, native close branch, workers, and live sockets remain unexecuted.
 No original executable or original game DLL ran.
+
+## Original socket factory and adapter availability
+
+This batch adds three complete bodies. The networking total is 169.
+It connects the original factory to the actual 42-slot pool without a replacement object or callback.
+
+| Original address | Bytes | Role |
+| --- | --- | --- |
+| `0x005C51F0` | 442 | Check adapter availability, claim an actual pool record, install its original dispatch table, and initialize its packet header. |
+| `0x005C7D30` | 36 | Require started networking, ready IPv4 discovery, and a positive signed IPv4 count. |
+| `0x005C7E70` | 36 | Require started networking, ready IPX discovery, and a positive signed IPX count. |
+
+Direct LLVM instruction inspection covers all three complete return paths.
+The original factory and availability decompiler files remain in `.local/main/exports/NR2003.exe/functions`.
+The script `.local/network/socket-factory-static.ps1` matches all 514 instruction bytes and all 16 relocated code targets.
+It also checks the exact 80-byte dispatch table at `0x00753118` and all 20 original pointer targets.
+The table contains the original functions below, with no synthetic callback or placeholder entry.
+
+| Table offset | Original target | Source status |
+| --- | --- | --- |
+| `0x00` | `0x005C53F0` | Genuine forward dependency |
+| `0x04` | `0x005C5400` | Genuine forward dependency |
+| `0x08` | `0x005C5410` | Existing complete body |
+| `0x0C` | `0x005C5450` | Genuine forward dependency |
+| `0x10` | `0x005C5460` | Genuine forward dependency |
+| `0x14` | `0x005C5480` | Genuine forward dependency |
+| `0x18` | `0x005C54A0` | Genuine forward dependency |
+| `0x1C` | `0x005C54C0` | Genuine forward dependency |
+| `0x20` | `0x005C54E0` | Genuine forward dependency |
+| `0x24` | `0x005C5510` | Genuine forward dependency |
+| `0x28` | `0x005C55A0` | Genuine forward dependency |
+| `0x2C` | `0x005C55B0` | Genuine forward dependency |
+| `0x30` | `0x005C55C0` | Existing complete body |
+| `0x34` | `0x005C5680` | Existing complete body |
+| `0x38` | `0x005C56F0` | Existing complete body |
+| `0x3C` | `0x005C5750` | Genuine forward dependency |
+| `0x40` | `0x005C5770` | Existing complete body |
+| `0x44` | `0x005C5930` | Existing complete body |
+| `0x48` | `0x005C60D0` | Genuine forward dependency |
+| `0x4C` | `0x005C6340` | Genuine forward dependency |
+
+The source retains fourteen unresolved table functions as real declarations with their original calling convention.
+They add no recovered body and supply no substitute execution path.
+The factory and table remain archive-only until those genuine dependencies have complete source.
+
+The factory clears the output pointer before checking the original address list.
+It checks family zero through IPv4 availability and family one through IPX availability, with the original `0x12`-byte entry stride.
+Other family values retain the original unchecked acceptance path.
+The source adds no list-count limit or replacement validation.
+It preserves the original zero-count acceptance and negative-count rejection paths.
+
+After acquisition, the factory sets the occupancy and mode bytes and installs the original type-two table.
+It sets the socket and index fields to minus one without inventing other native-handle initialization.
+It uses the existing packet-count setter and the original configuration words at `0x0075317C` through `0x00753188`.
+Those words remain fields of the canonical `packet_config_0075316c` array, not duplicate globals.
+The original packet thresholds remain `0x304`.
+
+The factory copies exactly 37 words, or `0x94` bytes, from the original list to record offset `0x10`.
+It then calls the existing state setter and clears the original `0xB8` through `0xE7` fields in their original order.
+It publishes the actual object pointer before the final three zero stores, as the original body does.
+The body adds no constructor, allocator, worker, socket opening, or dispatch call.
+
+The two count definitions move unchanged from `address_enumeration.cpp` to a data-only file.
+Their zero values and canonical ownership remain unchanged.
+This split keeps availability checks separate from unrelated native discovery dependencies.
+The fixture saves and restores the actual started byte, both ready bytes, and both signed counts.
+It covers zero and high-bit flags, zero and positive counts, negative counts, and both signed integer extremes.
+It checks unchanged state after each call and supplies no adapter record or native discovery result.
+
+All new implementation and check files pass MSVC Win32 compilation checks.
+The shared MSVC Win32 Debug build, both focused executables, and the linked SafeSEH check pass.
+Both executable import checks find no original game DLLs before execution.
+The actual-state availability fixture and the shared Release library build pass.
+Factory success, dispatch callbacks, adapter discovery, native sockets, and workers remain unexecuted.
+No original executable or original game DLL ran.
