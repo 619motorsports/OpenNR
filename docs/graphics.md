@@ -1569,7 +1569,8 @@ The classification wrapper retains the original `GetStringTypeW` and `GetStringT
 The conversion path retains `MultiByteToWideChar`, the original code-page fallback, and the original temporary stack buffer.
 The mapping wrapper retains both `LCMapString` variants and `WideCharToMultiByte`.
 It preserves the sort-key branch, output-size conditions, bounded input length, and conversion failure paths.
-The source leaves the actual mode and code-page fields unresolved. It does not select a substitute mode.
+The actual mode and code-page fields now have scalar owners in the later native-state section.
+The source does not select a substitute mode.
 
 The native IAT entries are `0x10065048`, `0x1006504c`, `0x10065050`, `0x10065038`, `0x100650a4`, and `0x10065090`.
 They name `GetStringTypeW`, `GetStringTypeA`, `MultiByteToWideChar`, `LCMapStringA`, `LCMapStringW`, and `WideCharToMultiByte`, respectively.
@@ -1589,7 +1590,7 @@ The cleanup entries restore the saved stack pointer and retain the original regi
 Both wrappers retain their original `FS:[0]` exception-frame operations.
 The actual dispatcher at `0x10061aa8` now has recovered source in the later exception-dispatch section.
 The stack probe at `0x10059d80` and memory fill at `0x1005ffc0` now have recovered source in the next section.
-The source does not replace those routines. These wrappers remain unrun.
+The source does not replace those routines. This batch did not run the wrappers.
 
 The complete-span comparison passed for all 917 code bytes and 336 instructions.
 Every byte outside relocation fields matches the original, including all branches and inline exception entries.
@@ -1601,7 +1602,7 @@ The independent length fixture ran 39 assertions against the actual recovered he
 It covers empty input, short strings, zero limits, bounded nonterminated input, and an interior null byte.
 The original helper reads the byte at every limit, including zero.
 The fixture supplies this byte. It does not add a guard or change that unsafe contract.
-The native wrappers receive no runtime fixture.
+The native wrappers received no runtime fixture in that batch.
 
 The shared MSVC Win32 Debug build and both focused checks passed.
 The optimized Win32 Release library build also passed. The import check found only Windows and development DLLs.
@@ -1634,7 +1635,8 @@ It retains the original assumption that the direction flag is clear.
 
 Neither method uses native imports, global storage, callbacks, or allocation state.
 The exception dispatcher now has recovered source in the next section. The source does not replace it.
-The text wrappers and stack probe remain unrun.
+The later native-state fixture runs the normal text-wrapper paths and their small stack allocations.
+It does not test the stack probe's multi-page loop.
 
 The complete-span comparison passed for all 135 bytes and 57 instructions.
 Neither method contains a relocation field. Every code byte matches without a masked address or adjusted branch displacement.
@@ -1711,6 +1713,54 @@ The optimized Win32 Release library build also passed.
 
 These results do not prove the unrun dispatcher or native unwind paths.
 No original executable or DLL ran.
+
+## Native text state and actual API coverage
+
+This batch adds no recovered function bodies. The graphics count remains 276.
+It closes four real state fields and runs the existing native text wrappers with valid inputs.
+
+| Original address | Source owner | Proven size | Initial value |
+| --- | --- | --- | --- |
+| `0x1017ab60` | `ogl_classify_mode_1017ab60` | 4 bytes | Zero |
+| `0x1017abb4` | `ogl_mapping_mode_1017abb4` | 4 bytes | Zero |
+| `0x1017ab9c` | `ogl_locale_lcid_1017ab9c` | 4 bytes | Zero |
+| `0x1017abac` | `ogl_locale_codepage_1017abac` | 4 bytes | Zero |
+
+All four DWORD fields lie wholly in the original writable `.data` virtual zero-fill tail.
+The original section starts at RVA `0x6a000`, with virtual size `0x12b534` and raw size `0xc000`.
+The Windows loader supplies the zero bytes beyond the raw file data.
+The source has four unique `.bss` owners, with exactly sixteen bytes and no dynamic initializer.
+It does not create a larger locale object, lookup table, or singleton capacity.
+The original comparison anchor at `0x1017ab94` remains unresolved.
+
+The cache fields start at their actual loader-zero values.
+The recovered wrappers make the original Windows API probes and produce their own cache selectors.
+The fixture does not preset a supported API, assign a ready flag, or reset a cache during its cases.
+It supplies the actual thread locale and code page 1252 as ordinary function arguments.
+The shared locale fields retain their original initial values. This does not prove recovery of the renderer CRT locale initializer.
+
+The approved fixture makes seven actual calls to the recovered wrappers.
+It covers classification twice, lowercase output, lowercase size query, sort-key size query, sort-key output, and undersized sort-key output failure.
+The expected results come from real `GetStringTypeA` and `LCMapStringA` calls with the same valid ASCII inputs.
+The sort-key buffers use the actual native size query. The fixture checks returned sizes, output bytes, and adjacent bytes.
+
+The native producer chooses the available API path. The fixture does not force the alternative ANSI fallback.
+
+Every wrapper call restores the real `FS:[0]` chain to its saved value.
+The fixture supplies no synthetic exception frame and triggers no exception or native unwind.
+It saves and restores all four scalar fields, CRT error state, Win32 last-error state, and the SDK's 512-byte x87/SSE state.
+The thread locale remains unchanged. Temporary test buffers are released before `FXRSTOR` restores the saved floating-point state.
+The cache snapshots are restored only after the actual cases finish.
+
+The state proof checks all four original field widths and zero-fill ranges, and the sixteen-byte COFF ownership layout.
+The local command is `& .local/graphics/CompareOglTextState.ps1`.
+It also repeats the full text-wrapper byte, scope-table, probe, and IAT proof.
+The dispatcher proof, four-handler linked SafeSEH gate, and original-DLL import gates also passed before the approved fixture ran.
+
+Both focused Debug executables passed, including all seven native wrapper calls.
+The optimized Win32 Release library build passed. No original executable or DLL ran.
+These results cover normal classification, mapping, and sort-key failure paths, not exception handling or native unwind.
+The GPU, rendering context, texture-object interfaces, other locale fields, and native cache storage still need recovery.
 
 ## Local evidence
 
