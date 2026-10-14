@@ -1843,3 +1843,44 @@ The shared MSVC Win32 Debug build and both focused executables pass, including t
 The native import proof, original-DLL import gates, linked SafeSEH proof, and Release library build pass.
 Address formatting, discovery, factory success, receive, polling, native socket setup, communication ticks, and workers remain unexecuted.
 No original executable or original game DLL ran.
+
+## Original TAPI lifecycle and address-format coverage
+
+This batch adds two complete bodies. The networking total is 196.
+The existing three IPX hexadecimal bodies receive no additional count.
+The original core formatter now supplies the genuine backend for the existing socket address formatter.
+
+| Original address | Bytes | Role |
+| --- | --- | --- |
+| `0x005C8730` | 52 | Initialize the original TAPI application unless its disable flag is nonzero. |
+| `0x005C8770` | 51 | Shut down the initialized TAPI application and clear its handle and initialization flag. |
+
+TAPI is the Windows telephony interface.
+The begin body retains the original application-instance getter at `0x005F50C0`.
+It passes the original callback target `0x005C95E0`, application name, application-handle address, and device-count address to `0x006C0FD2`.
+The five-argument initialize wrapper retains its original `__stdcall` contract.
+The end body calls the original one-argument shutdown wrapper at `0x006C2325` only for a nonzero application handle.
+It retains the exact initialized-flag comparison with one, and ignores the native shutdown result.
+
+The callback and dynamic TAPI wrappers remain genuine unresolved dependencies.
+The source adds no callback body, substitute telephony provider, native bridge, worker, or hidden window.
+The new canonical state definitions cover only the original bytes at `0x00F57599`, `0x00F5759C`, `0x00F575A0`, and `0x00F575AC`.
+Their respective sizes are one, four, four, and one bytes.
+The original executable places all four ranges in its virtual-only zero area.
+
+The decompiler files remain in `.local/main/exports/NR2003.exe/functions`.
+Direct LLVM instruction inspection covers all 103 bytes and every return path.
+The script `.local/network/tapi-lifecycle-static.ps1` checks every instruction byte and all thirteen relocated operands.
+It also checks the four original zero-storage ranges.
+The current primary Debug objects pass this proof, including their four typed zero-data symbols.
+The shared runtime gates remain pending.
+
+The existing actual address fixture now calls the complete socket address formatter and its IPX hexadecimal dependencies.
+It covers ports zero, one, `0x7FFE`, and `0xFFFF`, plus all-zero and all-255 IPv4 addresses.
+It covers null and unsupported input, uppercase IPX digits, the original hyphen, complete output guards, and untouched bytes after the terminator.
+It retains the existing save and restoration of actual adapter arrays, counts, and received-address storage.
+It also saves and restores the actual thread error values, Windows last-error value, and complete x87 state.
+These integer and string paths require no float-entry replacement or fake formatter.
+
+TAPI startup, TAPI shutdown, callback paths, discovery, native sockets, communication ticks, and workers remain unexecuted.
+No original executable or original game DLL ran.

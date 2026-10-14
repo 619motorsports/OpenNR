@@ -1,4 +1,5 @@
 #include "socket_address.h"
+#include "crt_thread.h"
 
 #include <cassert>
 #include <cstring>
@@ -6,6 +7,13 @@
 namespace nr2003::network {
 
 void check_socket_address_dependencies() {
+    unsigned char saved_fpu[108];
+    __asm { lea eax, saved_fpu
+        fnsave [eax] }
+    const DWORD saved_error = GetLastError();
+    auto* thread = core::get_thread_data_006cfaf9();
+    const auto saved_errno = thread->errno_value;
+    const auto saved_dos_errno = thread->dos_errno;
     NetworkIpv4Record saved_ipv4[6];
     NetworkIpxRecord saved_ipx[2];
     std::memcpy(saved_ipv4, ipv4_records_00f48490, sizeof(saved_ipv4));
@@ -55,6 +63,38 @@ void check_socket_address_dependencies() {
         decode_socket_address_005c84b0(decoded, &socket_received_address_00f48b80);
         assert(std::memcmp(guarded, expected, sizeof(expected)) == 0);
     }
+    char formatted[64];
+    const auto check_format = [&](const std::uint8_t* address, const char* result) {
+        std::memset(formatted, '#', sizeof(formatted));
+        format_socket_address_005c8410(formatted + 1, address);
+        const auto length = std::strlen(result);
+        assert(std::strcmp(formatted + 1, result) == 0);
+        assert(formatted[0] == '#');
+        for (std::size_t index = length + 2; index < sizeof(formatted); ++index)
+            assert(formatted[index] == '#');
+    };
+    check_format(nullptr, "");
+    store_value(decoded, 0, 2);
+    check_format(decoded, "");
+    const char* ipv4_text[] = {"192.0.2.255:0", "192.0.2.255:1", "192.0.2.255:32766", "192.0.2.255:65535"};
+    const char* ipx_text[] = {"12345678-9ABCDEF00001:0", "12345678-9ABCDEF00001:1",
+                             "12345678-9ABCDEF00001:32766", "12345678-9ABCDEF00001:65535"};
+    const std::uint8_t ipx_address[] = {0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0xDE, 0xF0, 0, 1};
+    for (unsigned index = 0; index < 4; ++index) {
+        store_value(decoded, 0, 0);
+        store_value(decoded, 4, 0xC00002FF);
+        store_word(decoded, 14, ports[index]);
+        check_format(decoded, ipv4_text[index]);
+        store_value(decoded, 0, 1);
+        std::memcpy(decoded + 4, ipx_address, sizeof(ipx_address));
+        check_format(decoded, ipx_text[index]);
+    }
+    store_value(decoded, 0, 0);
+    store_value(decoded, 4, 0xFFFFFFFF);
+    check_format(decoded, "255.255.255.255:65535");
+    store_value(decoded, 4, 0);
+    store_word(decoded, 14, 0);
+    check_format(decoded, "0.0.0.0:0");
     for (unsigned index = 0; index < 6; ++index) ipv4_records_00f48490[index].address = 0xC0000201 + index;
     ipv4_count_00f542d0 = 6;
     store_value(decoded, 0, 0);
@@ -102,6 +142,11 @@ void check_socket_address_dependencies() {
     ipv4_count_00f542d0 = saved_ipv4_count;
     ipx_count_00f542d8 = saved_ipx_count;
     socket_received_address_00f48b80 = saved_source;
+    thread->errno_value = saved_errno;
+    thread->dos_errno = saved_dos_errno;
+    SetLastError(saved_error);
+    __asm { lea eax, saved_fpu
+        frstor [eax] }
 }
 
 }
