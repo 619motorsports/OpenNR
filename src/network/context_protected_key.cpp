@@ -1,6 +1,6 @@
 #include "context_protected.h"
 #include "context_protocol_internal.h"
-#include "runtime/rts.h"
+#include "core/game_main.h"
 
 namespace nr2003::network {
 
@@ -10,12 +10,12 @@ void __fastcall refill_key_004f68c0(void*, void*, void* destination, std::uint32
         auto words = bytes >> 2;
         bytes -= words * 4;
         do {
-            context_store(output, 0, static_cast<std::uint32_t>(::rdtsc()));
+            context_store(output, 0, static_cast<std::uint32_t>(core::rdtsc_005cfcfc()));
             output += 4;
         } while (--words != 0);
     }
     while (bytes != 0) {
-        *output++ = static_cast<std::uint8_t>(::rdtsc());
+        *output++ = static_cast<std::uint8_t>(core::rdtsc_005cfcfc());
         --bytes;
     }
 }

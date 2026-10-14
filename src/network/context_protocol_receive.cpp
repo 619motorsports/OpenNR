@@ -1,11 +1,7 @@
 #include "context_protocol_internal.h"
-#include "runtime/rts.h"
+#include "core/game_main.h"
 
 namespace nr2003::network {
-
-// Both DWORDs occupy the original image's virtual-only zero data.
-std::uint32_t protected_mask_00f72118{};
-std::uint32_t protected_fault_00f7212c{};
 
 void __cdecl context_second_state2_005cdbe0(std::uint8_t* context) {
     auto* socket = context_socket(context);
@@ -36,24 +32,24 @@ void __cdecl context_second_state2_005cdbe0(std::uint8_t* context) {
             bits = *context_load<std::uint32_t*>(context, 0x5E) ^ protected_mask_00f72118;
             // The original comparison is a DWORD comparison, not a float comparison.
             if (bits != *context_load<std::uint32_t*>(context, 0x5A)) {
-                do { protected_fault_00f7212c = static_cast<std::uint32_t>(::rdtsc()); }
+                do { protected_fault_00f7212c = static_cast<std::uint32_t>(core::rdtsc_005cfcfc()); }
                 while (protected_fault_00f7212c == 0);
             }
-            if ((::rdtsc() & 0x3F) == 0)
+            if ((core::rdtsc_005cfcfc() & 0x3F) == 0)
                 refill_key_004f68c0(protected_record, nullptr, context_load<void*>(context, 0x62), 4);
             xor_bytes_00425e80(protected_record, nullptr, context_load<void*>(context, 0x5A),
                 &replacement, context_load<void*>(context, 0x62), 4);
             xor_bytes_00425e80(protected_record, nullptr, context_load<void*>(context, 0x5E),
                 &protected_mask_00f72118, context_load<void*>(context, 0x5A), 4);
-            if ((::rdtsc() & 0x3FF) == 0) {
+            if ((core::rdtsc_005cfcfc() & 0x3FF) == 0) {
                 auto* moved = relocate_protected_0051c5d0(protected_record, nullptr, context_load<void*>(context, 0x62));
                 context_store(context, 0x62, moved);
             }
-            if ((::rdtsc() & 0x1FF) == 0) {
+            if ((core::rdtsc_005cfcfc() & 0x1FF) == 0) {
                 auto* moved = relocate_protected_0051c5d0(protected_record, nullptr, context_load<void*>(context, 0x5A));
                 context_store(context, 0x5A, moved);
             }
-            if ((::rdtsc() & 0x7FF) == 0) {
+            if ((core::rdtsc_005cfcfc() & 0x7FF) == 0) {
                 auto* moved = relocate_protected_0051c5d0(protected_record, nullptr, context_load<void*>(context, 0x5E));
                 context_store(context, 0x5E, moved);
             }

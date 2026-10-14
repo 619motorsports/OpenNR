@@ -1,6 +1,6 @@
 #include "context_protected.h"
 #include "context_protocol_internal.h"
-#include "runtime/rts.h"
+#include "core/game_main.h"
 
 namespace nr2003::network {
 
@@ -21,11 +21,11 @@ void __fastcall initialize_context_record_005c2610(std::uint8_t* context) {
     auto* plain = context_load<std::uint32_t*>(context, 0x5A);
     const auto decoded = *encoded ^ mask;
     if (decoded != *plain) {
-        do { protected_fault_00f7212c = static_cast<std::uint32_t>(::rdtsc()); }
+        do { protected_fault_00f7212c = static_cast<std::uint32_t>(core::rdtsc_005cfcfc()); }
         while (protected_fault_00f7212c == 0);
     }
-    if ((::rdtsc() & 0x3FULL) == 0) {
-        const auto bits = static_cast<std::uint32_t>(::rdtsc());
+    if ((core::rdtsc_005cfcfc() & 0x3FULL) == 0) {
+        const auto bits = static_cast<std::uint32_t>(core::rdtsc_005cfcfc());
         *context_load<std::uint32_t*>(context, 0x62) = bits;
     }
     auto* raw = context_load<std::uint32_t*>(context, 0x62);
@@ -33,7 +33,7 @@ void __fastcall initialize_context_record_005c2610(std::uint8_t* context) {
     const auto value = *raw;
     *plain = value;
     *context_load<std::uint32_t*>(context, 0x5E) = value ^ current_mask;
-    if ((::rdtsc() & 0x3FFULL) == 0) {
+    if ((core::rdtsc_005cfcfc() & 0x3FFULL) == 0) {
         if (protected_pool_ready_00f7212a == 0) {
             initialize_protected_pool_004f6a80(&protected_pool_00f6eafc, nullptr,
                 protected_pool_storage_00f70918, 0x1800, 5);
@@ -46,7 +46,7 @@ void __fastcall initialize_context_record_005c2610(std::uint8_t* context) {
         context_store(context, 0x62, replacement);
         *replacement = saved;
     }
-    if ((::rdtsc() & 0x1FFULL) == 0) {
+    if ((core::rdtsc_005cfcfc() & 0x1FFULL) == 0) {
         plain = context_load<std::uint32_t*>(context, 0x5A);
         if (protected_pool_ready_00f7212a == 0) {
             initialize_protected_pool_004f6a80(&protected_pool_00f6eafc, nullptr,
@@ -60,7 +60,7 @@ void __fastcall initialize_context_record_005c2610(std::uint8_t* context) {
         context_store(context, 0x5A, replacement);
         *replacement = saved;
     }
-    if ((::rdtsc() & 0x7FFULL) == 0) {
+    if ((core::rdtsc_005cfcfc() & 0x7FFULL) == 0) {
         encoded = context_load<std::uint32_t*>(context, 0x5E);
         initialize_protected_storage_004f67d0(protected_record);
         const auto saved = *encoded;

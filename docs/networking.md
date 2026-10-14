@@ -1393,3 +1393,72 @@ Import inspection finds no original game DLLs in those check executables.
 The native close binding matches the original six-byte import-jump shape and receives no runtime socket call.
 The lifecycle callbacks, reporting, socket opening, and native socket closing remain unexecuted.
 No original executable, original game DLL, worker, or live network operation ran.
+
+## Protected receive-value dependencies
+
+This batch adds two complete bodies. The networking total is 162.
+Both bodies close existing calls in the state-two receive handler at `0x005CDBE0`.
+
+| Original address | Bytes | Role |
+| --- | --- | --- |
+| `0x0051C3F0` | 476 | Store the original protected float, retain its integrity check, and perform sampled cell moves. |
+| `0x0051C5D0` | 634 | Allocate a replacement cell, return the previous cell to the actual pool, and preserve its value. |
+
+Direct LLVM instruction inspection covers both complete spans.
+The original decompiler files are in `.local/main/exports/NR2003.exe/functions`.
+The script `.local/network/protected-values-static.ps1` matches all 1110 instruction bytes and all 82 relocated targets.
+The source reuses the canonical pool, backing, mask, fault word, ready byte, locks, and counter binding.
+It adds no protected-object model, allocator, callback, or socket implementation.
+
+The protected record contains encoded, masked, and key pointers at offsets zero, four, and eight.
+Its native critical section starts at offset `0x0C`.
+The actual context contains that record at `0x5A`, with its critical section at `0x66`.
+The store body first checks that the masked value XOR the global mask equals the encoded value.
+A mismatch writes the counter's low word to the existing fault word and repeats only while that word remains zero.
+The mismatch path raises no exception and starts no callback, worker, or socket operation.
+
+The body stores the input float's original bits XOR the key, then stores the encoded bits XOR the global mask.
+It retains the original sampled key refresh and three independent counter conditions for cell moves.
+The source preserves the distinct lazy initialization paths, including the masked-cell path's direct counter assignment to the mask.
+It unlocks before loading the original input float into x87 `ST0`.
+The return path adds no floating-point adapter or host math replacement.
+
+Relocation retains the original inlined pool initialization and five buckets over the existing `0x1800`-byte backing.
+It removes a free cell under the original `LOCK INC` and `LOCK DEC` operations.
+It selects a return bucket through the original signed free-count comparison, threshold `0x600`, and retry loop.
+It returns the old cell to that bucket before copying its saved value to the replacement cell.
+The caller receives the new pointer through `EAX` and retains responsibility for updating its actual record field.
+The body preserves exhaustion behavior rather than adding a null-allocation guard.
+
+The original game counter thunk at `0x005CFCFC` is `FF 25 D4 96 6E 00`.
+Its import slot resolves to the original `rts.dll` export `rdtsc`, ordinal 316, at `0x10012F00`.
+Static instruction inspection covers that export's complete 27-byte body through `0x10012F1A`.
+It contains one `0F 31` counter instruction and returns the counter through `EDX:EAX` with a plain `RET`.
+It contains no fence, `CPUID`, `RDTSCP`, or context-switch operation.
+
+The existing refill, context initializer, and receive callers now use the canonical `__rdtsc` binding instead of importing the original DLL.
+The refill's original calls at `0x004F68DC` and `0x004F68EE` already target the same game counter thunk.
+The initializer's six calls at `0x005C269C`, `0x005C26AA`, `0x005C26B8`, `0x005C26E3`, `0x005C2759`, and `0x005C27CE` target that thunk.
+The receive handler's five calls at `0x005CDD0F`, `0x005CDD1D`, `0x005CDD62`, `0x005CDD80`, and `0x005CDD9C` also target that thunk.
+These caller changes add no recovered body or replacement clock.
+
+The mask and fault definitions now occupy a separate data-only file, with the same zero initial values.
+This split keeps their genuine storage from pulling unrelated protocol imports into the fixture.
+
+The fixture runs inside the existing genuine heap and thread-data scope.
+It uses the actual producer at `0x005C2060` to initialize all 44 canonical contexts and their native critical sections.
+It checks the three original cell pointers, initial encoded zero, unlocked records, and the actual free-cell count.
+It stores finite values and signed zero, relocates all three primary record cells, and exercises an owned checksum mismatch and repair.
+The actual destructor at `0x005C21B0` deletes the native locks and returns the cells.
+The fixture then exhausts and refills the real pool to check all 1521 distinct cell addresses.
+It restores all context bytes, pool metadata, backing bytes, mask, fault, ready byte, thread data, last error, and native x87 state.
+The fixture supplies no fake protected object, virtual table, callback, worker, or socket.
+
+Both new implementations, the check file, and the updated refill caller pass MSVC Win32 compilation checks.
+The shared MSVC Win32 Debug build, both focused executables, and the actual PE SafeSEH check pass.
+Both executable import checks find no original game DLLs before execution.
+The actual producer, store, relocation, checksum repair, destructor, and pool exhaustion checks pass.
+
+Counter-dependent branch selection uses the real processor counter. The fixture does not force those sampled branches.
+Full protocol receive and native socket paths remain unexecuted.
+No original executable, original game DLL, worker, or live network operation ran.
