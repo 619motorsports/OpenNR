@@ -1698,7 +1698,7 @@ The ten application bodies increase the combined core total to 184 bodies.
 
 All 519 instructions retain their original bytes across the six full spans.
 Comparison matches every one of the 1,485 bytes except 43 checked calls, native imports, and shared-state operands.
-The check also checks original addends for fields within the actual shared header.
+Each shared-header operand retains its checked original field addend.
 The source reuses the existing header, cursor, heap handle, and memory-fill body.
 The empty-page counter at `0x00F9F4D0` occupies virtual-only image data and starts at zero.
 It has one owner in `crt_old_small_heap_data.cpp`.

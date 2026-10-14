@@ -74,6 +74,12 @@ add_library(nr2003_recovered STATIC
     src/core/crt_small_heap_free.cpp
     src/core/crt_old_small_heap_data.cpp
     src/core/crt_old_small_heap_find.cpp
+    src/core/crt_old_small_heap_initialize.cpp
+    src/core/crt_old_small_heap_release.cpp
+    src/core/crt_old_small_heap_trim.cpp
+    src/core/crt_old_small_heap_free.cpp
+    src/core/crt_old_small_heap_allocate.cpp
+    src/core/crt_old_small_heap_page.cpp
     src/core/crt_signed_divide.cpp
     src/core/task_sync.cpp
     src/core/task_data.cpp
@@ -89,6 +95,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/surface_load.cpp
     src/graphics/main_image.cpp
     src/graphics/main_surface.cpp
+    src/graphics/main_surface_validation.cpp
     src/graphics/main_bitmap.cpp
     src/graphics/main_renderer.cpp
     src/graphics/renderer_callbacks.cpp
@@ -180,6 +187,11 @@ add_library(nr2003_recovered STATIC
     src/menus/wave_voice_mono_22050_construct.cpp
     src/menus/wave_voice_mono_22050_clone.cpp
     src/menus/wave_voice_mono_22050_playback.cpp
+    src/menus/wave_voice_mono_22050_16_table.cpp
+    src/menus/wave_voice_mono_22050_16_pool.cpp
+    src/menus/wave_voice_mono_22050_16_lifetime.cpp
+    src/menus/wave_voice_mono_22050_16_length.cpp
+    src/menus/wave_voice_mono_22050_16_construct.cpp
     src/menus/wave_compressed_callbacks.cpp
     src/menus/wave_compressed_primitives.cpp
     src/menus/wave_compressed_decode.cpp
@@ -254,6 +266,11 @@ add_library(nr2003_recovered STATIC
     src/network/context_protected_pool_allocate.cpp
     src/network/context_protected_pool_free.cpp
     src/network/context_protected_pool_startup.cpp
+    src/network/context_protected_producer.cpp
+    src/network/context_protected_destroy.cpp
+    src/network/context_protected_exit.cpp
+    src/network/context_protected_xor.cpp
+    src/network/context_protected_lock_lifetime.cpp
     src/network/address_parsers.cpp
     src/network/address_enumeration.cpp
     src/runtime/rts_bindings.cpp
@@ -289,6 +306,12 @@ add_library(nr2003_recovered STATIC
     src/physics/track_edge_fields.cpp
     src/physics/track_curve.cpp
     src/physics/track_edge_data.cpp
+    src/physics/track_link_predicates.cpp
+    src/physics/track_link_math.cpp
+    src/physics/track_bounds.cpp
+    src/physics/track_edge_planes.cpp
+    src/physics/track_links.cpp
+    src/physics/track_link_data.cpp
     src/physics/model_select.cpp
     src/physics/profile_dependency_data.cpp
     src/physics/damage_update.cpp
@@ -332,6 +355,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_move_check.cpp
     src/core/crt_small_heap_check.cpp
     src/core/crt_old_small_heap_check.cpp
+    src/core/crt_old_small_heap_regions_check.cpp
     src/core/crt_signed_divide_check.cpp
     src/menus/menu_flag_check.cpp
     src/menus/resource_tree_check.cpp
@@ -347,6 +371,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/menus/wave_voice_mono_check.cpp
     src/menus/wave_voice_mono_22050_check.cpp
     src/menus/wave_voice_mono_22050_playback_check.cpp
+    src/menus/wave_voice_mono_22050_16_check.cpp
     src/menus/wave_compressed_primitives_check.cpp
     src/menus/view_primitives_check.cpp
     src/menus/view_selection_check.cpp
@@ -373,6 +398,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/session_context_check.cpp
     src/network/context_protected_data_check.cpp
     src/network/context_protected_pool_check.cpp
+    src/network/context_protected_xor_check.cpp
     src/physics/mechanical_drag_check.cpp
     src/physics/coefficient_table_check.cpp
     src/physics/profile_dependency_check.cpp
@@ -381,6 +407,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/physics/track_coordinates_check.cpp
     src/physics/track_fpu_check.cpp
     src/physics/track_material_check.cpp
+    src/physics/track_link_math_check.cpp
     src/physics/damage_classification_check.cpp
     src/physics/damage_condition_input_check.cpp
     src/physics/model_iteration_check.cpp

@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 781 original functions.
+The current build contains source bodies for 811 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 218 | Image filenames, preparation, renderer and surface callers, texture cache, descriptors, triangles, vertex lists, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 88 | All nine track field builders, curve coefficients, material mapping, segment initialization, floating-point state, models, coefficients, and damage | [Physics](physics.md) |
-| Menus | 159 | Mono PCM construction, cloning, playback, allocation and lifetime, compressed-wave callbacks, voice pool, font drawing, and resource trees | [Menus](menus.md) |
-| Core logic | 178 | Mode-three allocation and coalescing, both ownership queries, overlap movement, byte searches, heap dispatch, streams, exit finalization, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 138 | Protected-pool providers, context initialization, primary acquisition, session lifecycle, thread exceptions, discovery, transfers, packets, and socket service | [Networking](networking.md) |
+| Graphics | 221 | Surface chunk validation, image preparation, renderer callers, texture cache, descriptors, triangles, vertex lists, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 97 | Segment links, bounds, edge planes, intersection, vector normalization, track fields, curve coefficients, models, coefficients, and damage | [Physics](physics.md) |
+| Menus | 165 | Mono PCM construction, cloning, playback, allocation and lifetime, 16-bit format construction, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
+| Core logic | 184 | Both small-block provider chains, overlap movement, byte searches, heap dispatch, streams, exit finalization, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 144 | Protected-context production and teardown, pool providers, session lifecycle, thread exceptions, discovery, transfers, packets, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -131,6 +131,24 @@ All four pool-provider bodies match 774 bytes except 21 checked relocated target
 The five mono PCM clone and playback methods match 575 bytes except four checked relocated targets.
 The playback fixture checks sample conversion, reads, skips, looping, seeks, position, null input, and adjacent guards.
 Cloning and the original looping-empty skip division-by-zero path remain unexecuted.
+The six mode-two heap providers match all 1,485 original bytes except 43 checked relocations and field addends.
+The real-memory fixture covers 2,200 allocations, every supported unit count, bitmap tags, page bounds, payload retention, trimming, and region release.
+It preserves the original zero-length fill call and checks the original empty-page counter wrap during a complete trim.
+Both small-block allocation, ownership, and release chains now have complete source bodies, without host allocator replacements.
+The three surface-validator bodies retain all 124 original instructions and the actual three-entry parse table.
+They share the existing rejection callback without a duplicate body count. Native parser, reader, and seek paths remain unexecuted.
+The nine segment-link bodies retain comparison evidence for all 1,813 instructions, including exact bytes for 1,201 x87 instructions.
+Every direct call and absolute data symbol resolves to its actual original owner in the static comparison.
+The scalar fixture checks normalization, parallel lines, intersections, inclusive segment endpoints, outside-range rejection, and floating-point state preservation.
+Full bounds, edge-plane, link allocation, and initialized geometry paths remain unexecuted.
+The six protected-context lifecycle bodies match 1,121 bytes except fifty checked relocated targets.
+The XOR fixture checks aligned and unaligned buffers, lengths, guards, in-place results, and zero-length null inputs.
+The actual context producer, teardown, exit registration, and native critical-section lifecycle remain unexecuted.
+The six 16-bit mono PCM construction and lifetime bodies match 192 bytes except ten checked relocated targets.
+The source retains the actual thirteen-entry format table and the shared original voice pool.
+The length fixture checks odd, negative, extreme, null, and looping inputs with the original division toward zero.
+The real-pool fixture now checks allocation, exhaustion, returns, and rotation through all three recovered format providers.
+The 16-bit constructor, cleanup, and remaining playback methods remain unexecuted.
 The focused executables contain no original game DLL imports.
 The runtime bindings passed a link-only check against local DLL exports.
 That executable did not run. See [Runtime bindings](runtime.md).
@@ -179,7 +197,7 @@ Recover later writes and configuration for the model record arrays.
 Recover native profile parsing, remaining track-segment dependencies, and later coefficient writes.
 Recover native locale mapping, protocol session state, and remaining thread and signal initialization.
 Recover the renderer interfaces, contexts, textures, and geometry.
-Recover the remaining small-block allocation and coalescing providers, heap startup, exit-array resizing, stream writes and commits, and remaining subsystem initialization.
+Recover heap startup and resizing, exit-array resizing, stream writes and commits, and remaining subsystem initialization.
 Recover and compile the runtime library and dedicated server from their static exports.
 
 The game loop, full menus, full physics, graphics integration, and network sessions remain incomplete.

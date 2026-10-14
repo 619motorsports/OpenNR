@@ -1099,6 +1099,8 @@ The full instruction and decompiler listings remain in `.local/graphics/main-sel
 `texture-chunk-proof.txt` records the instruction scope, exact table words, and existing callback reuse.
 
 No new runtime fixture calls the native parser, file reader, or seek function.
+The shared MSVC Win32 build and both focused checks pass with the validator source.
+Import inspection finds no original game DLLs in those check executables.
 These native paths remain unchecked at runtime. No original executable or DLL ran.
 The image table, original storage extents, and scratch-buffer extent remain unresolved.
 

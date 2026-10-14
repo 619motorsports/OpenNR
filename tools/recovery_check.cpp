@@ -27,6 +27,7 @@
 #include "menus/wave_voice_pool.h"
 #include "menus/wave_voice_methods.h"
 #include "menus/wave_voice_mono_22050.h"
+#include "menus/wave_voice_mono_22050_16.h"
 #include "menus/wave_compressed.h"
 #include "menus/view_manager.h"
 #include "menus/view_registry.h"
@@ -60,6 +61,7 @@
 #include "physics/track_coordinates.h"
 #include "physics/track_initialization.h"
 #include "physics/track_fields.h"
+#include "physics/track_links.h"
 #include "physics/damage_classification.h"
 #include "physics/damage_condition_input.h"
 #include "physics/model_damage_input.h"
@@ -89,6 +91,7 @@ int main() {
     nr2003::core::check_crt_move();
     nr2003::core::check_crt_small_regions();
     nr2003::core::check_crt_old_small_heap_data();
+    nr2003::core::check_crt_old_small_regions();
     nr2003::core::check_crt_signed_divide();
     nr2003::menus::check_set_byte_00489120();
     nr2003::menus::check_resource_tree();
@@ -104,6 +107,7 @@ int main() {
     nr2003::menus::check_wave_voice_mono();
     nr2003::menus::check_wave_voice_mono_22050_length();
     nr2003::menus::check_wave_voice_mono_22050_playback();
+    nr2003::menus::check_wave_voice_mono_22050_16_length();
     nr2003::menus::check_wave_compressed_primitives();
     nr2003::menus::check_view_primitives();
     nr2003::menus::check_view_selection();
@@ -131,6 +135,7 @@ int main() {
     nr2003::network::check_session_context_primitives();
     nr2003::network::check_context_protected_data();
     nr2003::network::check_context_protected_pool();
+    nr2003::network::check_context_protected_xor();
     nr2003::network::check_network_address_parsers();
     nr::physics::check_mechanical_drag();
     nr::physics::check_coefficient_table();
@@ -140,6 +145,7 @@ int main() {
     nr::physics::check_track_coordinates();
     nr::physics::check_track_fpu();
     nr::physics::check_track_material();
+    nr::physics::check_track_link_math();
     nr::physics::check_damage_classification();
     nr::physics::check_damage_condition_input();
     nr::physics::check_model_damage_input();
