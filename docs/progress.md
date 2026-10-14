@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 936 original functions.
+The current build contains source bodies for 956 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 246 | Original OpenGL texture bind and lookup, image callers, reference methods, cache lifetime, renderer callers, triangles, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 105 | Surface sample population, original x87 entries, segment links, bounds, edge planes, intersection, track fields, models, coefficients, and damage | [Physics](physics.md) |
+| Graphics | 254 | Original OpenGL cache insertion, search, texture bind and lookup, image callers, renderer callers, triangles, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 108 | Track allocation and startup, surface sample population, original x87 entries, segment links, bounds, track fields, models, coefficients, and damage | [Physics](physics.md) |
 | Menus | 174 | View registration, mono PCM construction and playback, allocation and lifetime, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 256 | Heap startup and teardown, descriptor startup and I/O, original random numbers, native locale APIs, parsing, exception support, exit finalization, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 155 | Session startup and queue callers, protected-context lifetime, pool providers, thread exceptions, discovery, transfers, packets, and socket service | [Networking](networking.md) |
+| Core logic | 260 | Process entry, initializer walk, heap and descriptor startup, original random numbers, native locale APIs, parsing, exception support, exit finalization, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 160 | Socket lifecycle, session startup and queue callers, protected-context lifetime, pool providers, discovery, transfers, packets, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -226,6 +226,24 @@ They match all 1,080 bytes with 59 checked relocated targets.
 Two uncounted import bridges retain twelve original jump bytes and two checked import targets.
 Native texture creation, GPU calls, full surface population, and view registration callbacks remain unexecuted.
 The full game remains incomplete.
+
+The latest process entry and three startup helpers match 433 bytes and 41 checked relocated targets.
+Their data retains all seven loader-zero fields, the actual optional initializer, and the complete twelve-byte entry scope.
+The entry includes its original private handler, not only the shorter Ghidra function span.
+Argument, environment, multibyte, math, and initializer-table dependencies remain unresolved.
+The full entry does not run during the checks.
+
+Eight more OpenGL cache bodies match 840 bytes, 300 instructions, and fourteen checked targets.
+They retain the actual red-black insertion, key copy and comparison, node allocation, and exact debug label.
+The real locale comparison, allocator singleton, texture constructor, and GPU dependencies remain unresolved or unexecuted.
+Three track allocation and startup bodies match 278 bytes, 89 instructions, and thirty checked targets.
+They retain the actual rollback order and callback address, without a replacement scene or allocator.
+
+Five socket lifecycle bodies match 448 bytes and 21 checked targets.
+Their count fixture covers the original signed predicate and restores its shared state, without a socket or callback replacement.
+Both new native import bridges retain their original six-byte jumps and add no body counts.
+The native track callback export also passes a link-only probe, which remains unexecuted.
+The shared Debug build, both focused executables, original-DLL import gate, and linked safe-handler table check pass.
 
 ## Static exports
 

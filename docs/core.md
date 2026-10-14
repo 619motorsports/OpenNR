@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 246 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 250 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2106,3 +2106,37 @@ The expected sign follows the actual odd-bit uniform scaling by `2^-31` and the 
 The fixture preserves a live x87 value and restores the full floating-point state and both seed words.
 See [Physics](physics.md) for the recovered surface population chain and its checks.
 Other random seeds and normal rejection paths remain unexecuted.
+
+## Original process entry and initializer walk
+
+This batch adds four complete startup bodies.
+
+| Address | Original body | Bytes | Checked targets |
+| --- | --- | --- | --- |
+| `0x006C6600` | Start the original heap, thread state, descriptors, environment, arguments, initializers, and Windows application. | 264 | 26 |
+| `0x006C672D` | Write the original fatal startup error and call the native process exit. | 36 | 4 |
+| `0x006C7A92` | Call the optional initializer and traverse both original initializer ranges. | 45 | 7 |
+| `0x006D0710` | Find the argument tail after the executable name, with the original quoted and lead-byte rules. | 88 | 4 |
+
+The complete objects match all 433 bytes except 41 checked state, call, and import targets.
+The repeatable comparison is `.local/core/application-startup/check.ps1`.
+The original instructions and decompiler reports remain in `.local/core/application-startup`.
+
+Ghidra reports 253 bytes for the entry but omits its adjacent eleven-byte private exception handler.
+The recovered entry retains that handler through the next actual function boundary at `0x006C6708`.
+Its scope record contains the actual filter at entry offset `0xE9` and handler at offset `0xFD`.
+The fatal body also retains the original trailing return after the non-returning native exit call.
+Private entries and alignment bytes add no separate body counts.
+
+The startup data contains four original OS words, command and environment pointers, and the multibyte initialization flag.
+PE section bounds prove all seven loader-zero fields, totaling 28 bytes.
+The optional initializer pointer at `0x0075CB98` retains its actual initial target, `0x006C4E62`.
+The scope record matches twelve original bytes and both exact private entries.
+The comparison is `.local/core/application-startup/check-metadata.ps1`.
+
+The source reuses the recovered heap, thread, descriptor, exception, error-output, application, and exit bodies.
+It leaves the real argument, environment, multibyte, math, and initializer-table dependencies unresolved.
+It supplies no replacement initialization callbacks or partial tables.
+The argument tail retains the original unsigned-byte comparisons and conditional multibyte initialization.
+The complete entry, initializer walk, fatal exit, and argument tail remain unexecuted.
+The archive does not yet produce the game executable.

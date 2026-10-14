@@ -50,6 +50,7 @@
 #include "graphics/renderer_texture_callers.h"
 #include "network/crc32.h"
 #include "network/socket_service.h"
+#include "network/socket_lifecycle.h"
 #include "network/icmp_text.h"
 #include "network/socket_port.h"
 #include "network/socket_startup.h"
@@ -84,6 +85,7 @@
 #include "physics/tire_condition.h"
 
 int main() {
+    nr2003::network::check_socket_lifecycle_primitives();
     nr::physics::check_track_surface_population();
     nr2003::core::check_series_classes();
     nr2003::core::check_command_line();

@@ -135,6 +135,11 @@ add_library(nr2003_recovered STATIC
     src/core/crt_heap_select.cpp
     src/core/crt_heap_start.cpp
     src/core/crt_heap_destroy.cpp
+    src/core/crt_process_entry.cpp
+    src/core/crt_process_fatal.cpp
+    src/core/crt_process_initializers.cpp
+    src/core/crt_process_argument_tail.cpp
+    src/core/crt_process_startup_data.cpp
     src/core/crt_upper.cpp
     src/core/crt_upper_native.cpp
     src/core/crt_strtol.cpp
@@ -229,6 +234,8 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_texture_lookup.cpp
     src/graphics/ogl_texture_key.cpp
     src/graphics/ogl_native_memory.cpp
+    src/graphics/ogl_texture_cache_search.cpp
+    src/graphics/ogl_texture_cache_insert.cpp
     src/graphics/bmp_headers.cpp
     src/graphics/bmp_uncompressed.cpp
     src/graphics/bmp_rle.cpp
@@ -300,6 +307,11 @@ add_library(nr2003_recovered STATIC
     src/network/socket_packets.cpp
     src/network/socket_state.cpp
     src/network/socket_service.cpp
+    src/network/socket_lifecycle_progress.cpp
+    src/network/socket_lifecycle_begin.cpp
+    src/network/socket_lifecycle_close.cpp
+    src/network/socket_lifecycle_primitives.cpp
+    src/network/socket_lifecycle_data.cpp
     src/network/socket_message.cpp
     src/network/task_rate.cpp
     src/network/socket_open.cpp
@@ -373,6 +385,8 @@ add_library(nr2003_recovered STATIC
     src/network/address_parsers.cpp
     src/network/address_enumeration.cpp
     src/runtime/rts_bindings.cpp
+    src/runtime/failed_load_callback.cpp
+    src/runtime/winsock_close.cpp
     src/physics/mechanical_drag.cpp
     src/physics/coefficient_table.cpp
     src/physics/coefficient_aliases.cpp
@@ -394,6 +408,10 @@ add_library(nr2003_recovered STATIC
     src/physics/track_surface_random.cpp
     src/physics/track_surface_populate.cpp
     src/physics/track_surface_population_data.cpp
+    src/physics/track_allocation.cpp
+    src/physics/track_release.cpp
+    src/physics/track_startup.cpp
+    src/physics/track_startup_data.cpp
     src/physics/track_boundary.cpp
     src/physics/track_surface.cpp
     src/physics/track_coordinate_data.cpp
@@ -505,6 +523,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/graphics/renderer_texture_references_check.cpp
     src/network/crc32_check.cpp
     src/network/socket_service_check.cpp
+    src/network/socket_lifecycle_check.cpp
     src/network/icmp_text_check.cpp
     src/network/socket_startup_check.cpp
     src/network/communication_check.cpp
