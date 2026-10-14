@@ -3,7 +3,7 @@
 The source recovers the Windows entry body at `NR2003.exe` address `0x005F5180`.
 It also recovers the window procedure and eight related state, launch, and screensaver methods.
 The source does not provide a replacement game loop.
-The entry calls the original game body at `0x0043E5A0`, which remains unrecovered.
+The entry calls the recovered game body at `0x0043E5A0`, whose full startup dependencies remain incomplete.
 The original call passes through the jump thunk at `0x005F5600`.
 
 The executable SHA-256 is `abe08ca80b2eb94e571a2e5228a5f16cf226c140a5fbca0e9a893e6a2d43a6f2`.
@@ -59,7 +59,8 @@ The Windows entry, settings methods, and process methods did not run.
 
 ## Remaining dependencies
 
-The entry still needs the game body at `0x0043E5A0`.
+The game body now matches all 984 original bytes and 91 relocated targets in its primary Debug object.
+Its full subsystem and game-loop dependencies remain incomplete.
 It also needs runtime imports at `0x006C3938` and `0x006C3932`.
 The source declares these real dependencies without replacement bodies.
 The window procedure boundary is now in the Ghidra project.

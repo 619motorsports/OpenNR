@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 331 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 337 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -8,7 +8,7 @@ Two functions expose and search the registry of car classes.
 Five more functions change the selected series, search its directory, change the profile series, or return directory strings.
 
 Twelve more bodies load series, initialize profiles, release cars, reset car metadata, or set the category.
-The latest batch adds the game entry body, eight category methods, and twenty profile methods.
+The initial core batch includes the game entry body, eight category methods, and twenty profile methods.
 The scheduler batch adds twenty-seven bodies for task startup, shared state, signals, and cleanup.
 The clock batch adds nine bodies for the timer worker, CPU calibration, time period control, and x87 conversion.
 The service batch adds thirteen bodies for timer service, worker startup, thread methods, and lock rotation.
@@ -536,6 +536,12 @@ No runtime check or mock replaces the unresolved loader or cleanup dependencies.
 ## Game entry body
 
 `src/core/game_main.cpp` recovers `0x0043E5A0` (file offset `0x0003E5A0`).
+The exact instruction body now replaces the earlier C++ translation, without another recovered-function count.
+Its primary Debug object matches all 984 bytes and 91 relocated targets.
+The evidence includes every original address operand, private branch, and indexed filename-copy instruction.
+Fifteen distinct strings retain 129 original bytes, alongside 24 configuration bytes and 77 loader-zero state bytes.
+The checks are `.local/core/game-entry-exact/check-game.ps1` and `check-game-data.ps1`.
+
 The recovered WinMain calls this source body.
 The body first stores the argument pointer and count at `0x00894CE4` and `0x00894CE8`.
 It then calls `secondsPastExpiration` at `0x005CFDAA`.
@@ -2478,3 +2484,31 @@ The game-entry header now uses the existing renderer bind, unbind, and desktop-d
 This correction adds no body or forwarding wrapper.
 The platform option, initialization, and shutdown dependencies remain unresolved.
 No fixture calls these entries or opens a window.
+
+## Game-entry filter startup
+
+Six complete bodies retain the original compiled-filter allocation, loading, startup, release, and cleanup chain.
+
+| Address | Body | Bytes |
+| --- | --- | --- |
+| `0x004697B0` | Allocate through the original runtime memory service. | 29 |
+| `0x004697D0` | Free a non-null allocation through that service. | 18 |
+| `0x00469800` | Install the actual allocator callbacks and load both filter pairs. | 132 |
+| `0x00469890` | Load, decode, and relocate a compiled filter. | 254 |
+| `0x00469990` | Release a non-null compiled filter. | 18 |
+| `0x004699C0` | Release and clear both original pairs. | 56 |
+
+The primary Debug objects match 507 original bytes and 33 relocated targets.
+The two loops prove two pointers in each filter array and each filename table.
+The data proof retains 69 string bytes, 24 pointer bytes, six actual pointer targets, and sixteen loader-zero bytes.
+The initial allocator pointers use the existing recovered CRT allocation and release bodies.
+Startup replaces these pointers with the actual runtime callbacks, not host allocator substitutes.
+
+Three original five-byte entry jumps retain their genuine targets at `0x00469800`, `0x004699C0`, and `0x00538AA0`.
+These jumps add no recovered-body count.
+The evidence is `.local/core/game-entry-exact/check-filter.ps1`, `check-filter-data.ps1`, and `check-jumps.ps1`.
+
+The loader retains its original unchecked size-field read and XOR decode bound.
+Malformed filter files can read or write outside their allocation.
+Native file size, exact-read, filter relocation, and later subsystem teardown remain genuine unresolved dependencies.
+No fixture reads game assets, runs these startup bodies, or substitutes a regular-expression engine.

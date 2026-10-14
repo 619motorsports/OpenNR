@@ -29,6 +29,7 @@ struct GameConfiguration {
 static_assert(offsetof(GameMainState, argument_count) == 4);
 static_assert(offsetof(GameMainState, value_00894d20) == 0x3C);
 static_assert(offsetof(GameMainState, initial_byte_00894d2c) == 0x48);
+static_assert(sizeof(GameMainState) == 0x4C);
 static_assert(sizeof(GameConfiguration) == 0x18);
 
 extern GameMainState game_main_state_00894ce4;
@@ -80,10 +81,10 @@ void __cdecl begin_0061cd40(const char* name, const char* directory);
 void __cdecl begin_0041c0e0();
 void __cdecl end_0041c100();
 void __cdecl begin_00415220();
-void __cdecl end_00538aa0();
+void __cdecl end_004152e0();
 void __cdecl begin_00581710();
-void __cdecl begin_00469800();
-void __cdecl end_004699c0();
+void __cdecl begin_004697f0();
+void __cdecl end_004699b0();
 void __cdecl begin_0060e2b0(std::uint8_t value, std::uint32_t second,
                            std::uint32_t third, std::uint32_t fourth);
 void __cdecl end_0060e3f0();
