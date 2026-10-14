@@ -2374,3 +2374,63 @@ The local proof files are `.local/physics/rts-profile-locale/check-bodies.ps1` a
 No runtime fixture calls this native graph.
 Native allocation, new-handler dispatch, locale mapping, and full lock lifetime remain unexecuted.
 No original executable or DLL runs.
+
+## Native RTS heap allocation and exception handling
+
+This batch adds seven complete RTS bodies, for a physics total of 175.
+That total contains 152 main executable bodies and twenty-three RTS bodies.
+The native RtlUnwind import bridge is separate and does not increase the recovered-body count.
+
+| Original RTS function | Address | Bytes | Instructions | Call/data targets |
+|---|---|---:|---:|---:|
+| native heap allocation | `0x100191FC` | 252 | 89 | 13 |
+| native free | `0x1001A9B6` | 233 | 83 | 13 |
+| native exception handler | `0x1001E730` | 189 | 73 | 4 |
+| global unwind | `0x1001E638` | 32 | 18 | 2 |
+| unwind guard | `0x1001E658` | 34 | 9 | 0 |
+| local unwind | `0x1001E67A` | 104 | 33 | 2 |
+| debugger notification | `0x1001E70E` | 24 | 10 | 1 |
+
+Allocation retains both original small-heap modes, native lock nine, scope changes, failure fallback, and the Windows heap path.
+Free retains its null-pointer branch, both original small-heap modes, native lock nine, and Windows heap fallback.
+All six native small-heap callees remain genuine unresolved declarations.
+The source does not redirect those calls to the main executable, renderer, or host CRT.
+
+The allocation span includes both embedded cleanup entries and the three-byte instruction at `0x100192BF`.
+Its second scope callback starts at that instruction, before the direct cleanup call target at `0x100192C2`.
+The first allocation callback starts at `0x10019263`.
+The free span includes its original cleanup entries at `0x1001AA20` and `0x1001AA78`.
+These four embedded entries do not add four more recovered bodies.
+The sources retain the physical spans and original interior addresses.
+
+The five native exception bodies retain frame access, scope traversal, filter calls, cleanup calls, nested guard registration, and debugger notification.
+They use their real native state and callees, not the main executable's exception handler.
+The scope records reuse the existing twelve-byte `core::CrtSehScope` type without a second record layout.
+Their actual native arrays remain separate.
+The original RtlUnwind bridge at `0x10024DF8` retains its six-byte IAT jump.
+
+The allocation and free scope arrays occupy 48 readonly bytes at `0x10025598` and `0x10025600`.
+Their four DIR32 callbacks retain addends `0x67`, `0xC3`, `0x6A`, and `0xC2`.
+The native threshold, heap handle, and heap mode retain twelve loader-zero bytes at `0x10059244` through `0x1005924F`.
+The old-heap threshold at `0x1002EF44` retains its initialized value of `0x1E0`.
+The sixteen-byte notification array at `0x1002EF48` retains its initial first DWORD of `0x19930520`.
+Its remaining three DWORDs retain zero.
+
+The notification array has its own source file.
+This separation lets the linker select the closed native exception chain without selecting unresolved heap scope callbacks.
+The MASM file records the actual native handler and guard in SafeSEH metadata.
+SafeSEH identifies valid exception handlers in the recompiled Windows image.
+Its force-link marker is `_rts_profile_seh_safe_handlers`.
+
+The seven-body full-span proof covers 868 bytes, 315 instructions, and thirty-five call/data targets.
+The uncounted native bridge adds six bytes, one instruction, and one target to the proof.
+Every instruction offset, length, non-relocation byte, branch, target, and resume-label offset matches.
+The data proof checks twelve loader-zero bytes, twenty initialized bytes, 48 scope bytes, and all four scope callbacks.
+It also checks both SafeSEH object entries and three native KERNEL32 IAT names.
+MSVC compiles the sources with `/W4` and reports the expected C4733 warning for inline exception-frame writes.
+
+The local checks are `.local/physics/rts-profile-heap/check-bodies.ps1` and `check-data.ps1`.
+No runtime fixture calls the native heap or exception graph.
+The six small-heap callees and real heap startup remain unresolved.
+Native allocation, native free, and exception dispatch remain unexecuted.
+No original executable or DLL runs.
