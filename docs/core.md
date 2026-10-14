@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 451 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 467 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2909,3 +2909,38 @@ Current Debug and Release object proofs pass.
 Release inlining retains separately defined genuine owners.
 The Debug owned-file check, original-DLL import gates, six linked SafeSEH entries, and both archive builds pass.
 Allocation failures, partial native writes, concurrent mutation, and Release runtime equivalence remain unchecked.
+
+## Platform input startup and shutdown
+
+Seven readable C++ bodies cover 1,025 original bytes and 301 instructions.
+The core total is now 477, including ten application bodies.
+The entries are `005D0950` (227 bytes), `005D0690` (48), and `005D1FF0` (174) for initialization, reset, and axis queries.
+`005D1BA0` (325 bytes) selects the legacy driver or DirectInput path.
+`005D1FA0` (69 bytes) shuts down the selected path.
+The context methods at `005D24A0` (124 bytes) and `005D2520` (58 bytes) prepare and release devices.
+
+The initializer proves sixteen DWORDs in each of eleven arrays.
+All new mutable owners match 747 original zero/BSS bytes.
+The source reuses the existing platform-active owner and actual PDevice method bindings.
+The complete native context storage remains unresolved.
+Its declaration supplies method signatures, not a guessed object extent or replacement device array.
+
+The source retains ordered per-slot clears, compacted axis indices, wrapped center bounds, and post-calibration state writes.
+Device loops retain unsigned bounds, the original 610-byte stride, and immediate count reads after each call.
+Queries retain distinct NT request pointers and the partially initialized 108-byte legacy request.
+The legacy query failure closes the actual device.
+The option body preserves its original success-flag writes, including native failure paths.
+Shutdown retains native release order and the actual interface-pointer clear.
+
+The original DirectInput thunk binds `dinput.dll/DirectInputCreateA` through slot `006E9028`.
+The installed SDK lacks its legacy import library.
+A metadata-only import library retains that exact DLL and export name.
+The linker alias maps the typed sixteen-byte stdcall import to this genuine IAT entry.
+A link-only PE check proves the name and provider without a native call.
+No original DLL or asset supplies the generated library.
+
+`& .local/core/platform-startup/check.ps1` checks complete raw spans, current owners, real calls, state bytes, and native bindings.
+Current Debug and Release proofs pass, including the real RTS device imports and DirectInput link metadata.
+The shared Debug checks, original-DLL import gates, six linked SafeSEH entries, and both archive builds pass.
+No fixture runs platform startup, drivers, DirectInput, device enumeration, calibration, or shutdown.
+Calibration, native context storage, enumeration, and per-device helpers remain genuine unresolved dependencies.

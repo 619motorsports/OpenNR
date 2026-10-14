@@ -1,0 +1,51 @@
+#pragma once
+
+#include "platform_lifecycle.h"
+#include "task_clock.h"
+
+namespace nr2003::core {
+
+extern volatile std::uint32_t input_count_00f5d208;
+extern volatile std::uint32_t input_mask_00f5d20c;
+extern volatile std::uint32_t input_minimum_00f5d210[16];
+extern volatile std::uint32_t input_low_limit_00f5d250[16];
+extern volatile std::uint32_t input_center_00f5d290[16];
+extern volatile std::uint32_t input_maximum_00f5d2d0[16];
+extern volatile std::uint32_t input_high_limit_00f5d310[16];
+extern volatile std::uint32_t input_curve_mask_00f5d350;
+extern volatile std::uint32_t input_quadratic_00f5d354[16];
+extern volatile std::uint32_t input_linear_00f5d394[16];
+extern volatile std::uint32_t input_constant_00f5d3d4[16];
+extern volatile std::uint32_t input_samples_00f5d418[16];
+extern volatile std::uint32_t input_sample_tick_00f5d458;
+extern volatile std::uint32_t input_raw_centers_00f5d460[16];
+extern volatile std::uint32_t input_previous_buttons_00f5d4a0;
+extern volatile std::uint32_t input_start_tick_00f5d4a4;
+extern volatile std::uint32_t input_axis_indices_00f5d4a8[16];
+extern volatile std::uint32_t input_buttons_00f5d4e8;
+extern volatile std::uint32_t input_button_changes_00f5d4ec;
+extern TaskClockDevice input_device_00f5d500;
+extern volatile std::uint8_t input_direct_mode_00f5e844;
+extern volatile std::uint8_t input_initialized_00f5e845;
+extern volatile std::uint8_t input_nt_driver_00f5e846;
+extern void* volatile input_direct_interface_00f5e848;
+
+// The native context extent and enumeration callback remain genuine unresolved dependencies.
+struct PlatformInputContext {
+    void __thiscall prepare_005d24a0();
+    void __thiscall release_005d2520();
+    void __thiscall query_axes_005d2560(std::uint32_t*, std::uint32_t);
+};
+extern PlatformInputContext input_context_00f5d508;
+struct PlatformInputDevice {
+    void __thiscall calibrate_005d27b0(std::uint32_t*, std::uint32_t*);
+    void __thiscall begin_poll_005d2920(std::uint32_t*);
+    void __thiscall release_005d29e0();
+};
+BOOL __stdcall input_enumeration_005d1cf0(const void*, void*);
+void __cdecl input_calibrate_axis_005d0a40(std::int32_t);
+std::uint32_t __cdecl input_ticks_005d20a0();
+void __cdecl input_query_axes_005d1ff0(std::uint32_t*, std::uint32_t);
+void __cdecl input_reset_005d0690();
+
+}
