@@ -24,8 +24,9 @@ extern std::uint8_t protected_pool_ready_00f7212a;
 
 std::int32_t __cdecl acquire_primary_context_005c2860(std::uint8_t**);
 void check_context_protected_data();
+void check_context_protected_pool();
 
-// Original pool providers, with the actual ECX receiver and stack cleanup.
+// The original providers retain the ECX receiver and stack cleanup.
 void __fastcall initialize_protected_pool_004f6a80(
     ProtectedPool*, void*, void*, std::int32_t, std::int32_t);
 std::uint32_t* __fastcall allocate_protected_cell_004f6900(ProtectedPool*);

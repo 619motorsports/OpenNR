@@ -1136,7 +1136,68 @@ The isolated assertion check covers only the actual pool layout, backing extent,
 All six new implementation and check files pass MSVC Win32 compilation checks.
 The parent agent reports that the integrated build and both focused assertion checks pass.
 Import inspection finds only Windows and development DLLs in those check executables.
-The protected-cell providers at `0x004F6A80`, `0x004F6900`, `0x004F69A0`, and `0x004F67D0` remain real unresolved dependencies.
+The next section records all four protected-cell providers at their original addresses.
 The original static producer at `0x005C2060` still supplies the initial protected cells and native critical sections.
 The initializer, primary acquisition, timestamp refill, and native lock calls did not run.
+No original executable, original DLL, worker, or live network operation ran for this batch.
+
+## Original protected-pool providers
+
+This batch adds four complete bodies. The networking total is 138 bodies.
+
+| Address | Bytes | Recovered body |
+| --- | --- | --- |
+| `0x004F6A80` | 168 | Initialize the original bucket records and cell lists in the supplied backing region. |
+| `0x004F6900` | 156 | Acquire a cell through the original atomic bucket scan. |
+| `0x004F69A0` | 224 | Return a cell through the original bucket selection and retry loop. |
+| `0x004F67D0` | 226 | Initialize the canonical backing region once and publish the timestamp mask. |
+
+The full decompiler evidence is `.local/main/exports/NR2003.exe/functions`.
+Direct LLVM instruction inspection covers each complete body.
+The static comparison script is `.local/network/protected-pool-static.ps1`.
+The recorded layout and results are `.local/network/protected-pool-evidence.json`.
+Comparison matches all 774 instruction bytes and all 21 relocated targets.
+The three allocation providers have no relocations. The startup body uses only the existing globals and timestamp callee.
+
+The initializer retains its `ECX` pool receiver and twelve-byte stack cleanup.
+It sets the cell width to four and clears the bucket count and pointer before the remaining-byte comparison.
+It subtracts twelve bytes per requested bucket without extra range checks.
+For a nonpositive remainder, it leaves the backing bytes unchanged and returns an empty pool.
+Otherwise, it sets each bucket lock to minus one, clears its count and head, and assigns cells in round-robin order.
+It preserves the signed division and the unused byte tail after the last complete cell.
+
+The canonical `0x1800`-byte region contains five 12-byte bucket records and 1521 four-byte cells.
+The first cell starts at `0x00F70954`.
+The initial free counts are 305 for bucket zero and 304 for each other bucket.
+Each list uses the cell's own first DWORD as its next pointer.
+The source does not supply substitute cells, allocate a second pool, or use a host heap.
+
+Allocation preserves each original `LOCK INC` and `LOCK DEC` instruction.
+It uses the zero flag from the increment to identify an acquired bucket.
+It does not replace that flag with a later memory read or an atomic-library return value.
+It scans each bucket once and returns null when no acquired bucket has a cell.
+On success, it removes the first cell, decreases the free count, releases the bucket, and returns the actual cell pointer.
+
+The return body scans acquired buckets for the smallest signed free count, with the original initial score of `0x600`.
+It retains the strict comparison and first selected index.
+If the selected bucket is busy, its retry loop uses the original signed-division remainder to advance the index.
+It links the cell through the selected head, increases the free count, and releases the bucket.
+It preserves the unchecked cell pointer and bucket-count assumptions without new validation or a fallback handler.
+
+The startup body initializes the existing pool at `0x00F6EAFC` and backing at `0x00F70918` only when the ready byte is zero.
+It preserves all original field stores, the 60-byte header boundary, and the five-bucket cell distribution.
+It sets the original ready byte before the timestamp call.
+It calls the existing original thunk binding at `0x005CFCFC` and stores the low timestamp DWORD in the canonical mask.
+The startup body did not run during checks.
+
+The independent fixture borrows and restores the actual pool object and its complete backing region.
+It calls the real initializer, allocator, and return bodies without replacement callbacks or pool objects.
+It covers the 59-byte and 60-byte empty cases, unused tail bytes, exact initial heads and counts, and a busy bucket.
+It exhausts all 1521 cells, checks unique aligned addresses, returns every cell, and exhausts the restored lists again.
+It preserves the ready byte and restores the previous backing bytes and pool fields.
+The contended return retry and native timestamp path remain static-only checks.
+All five new implementation and check files pass MSVC Win32 compilation checks.
+The shared Win32 build and both focused assertion checks pass with the actual-pool fixture.
+Import inspection finds only Windows and development DLLs in those check executables.
+The original context producer at `0x005C2060` remains a real unresolved startup dependency.
 No original executable, original DLL, worker, or live network operation ran for this batch.
