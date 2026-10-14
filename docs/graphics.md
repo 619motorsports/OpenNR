@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 93 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 113 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -2360,7 +2360,7 @@ The source supplies the actual four-byte renderer interface owner at `0x10079E64
 It retains 62 loader-zero bytes, 105 writable string bytes, and eight read-only scale bytes.
 The native Windows and RTS imports retain all six actual identities and providers.
 
-Ten original table anchors and three code labels remain explicit unresolved declarations.
+This first binding batch left ten original table anchors and three code labels as unresolved declarations.
 The source supplies no guessed table length, replacement callback, or filler target.
 The private evidence records the concrete first targets, including the pool parameter target at `0x10022FD0`.
 These missing interface methods still prevent a complete native renderer.
@@ -2371,6 +2371,57 @@ It checks original function spans, field bounds, native data, table targets, and
 The source check covers only seed indices, 25-byte initialization canaries, null release, and non-destructive reference-count branches.
 It does not call a loader, native allocator, critical section, or virtual delete callback.
 Native OpenGL binding and renderer execution remain unchecked.
+
+## Compiled state tables and constructor callbacks
+
+This batch adds 20 complete OpenGL bodies in readable C++.
+The original bodies contain 456 instruction bytes, without alignment padding.
+The graphics source now contains 367 recovered functions.
+The source does not claim compiled byte equivalence.
+
+| Source group | Original addresses | Bodies | Original bytes |
+| --- | --- | --- | --- |
+| Renderer default callbacks | `0x10011EF0`, `0x10011F10`, `0x10011F90` | 3 | 277 |
+| Parameter and identity methods | `0x10022FD0`, `0x10022FE0`, `0x10022FF0`, `0x10016C40` | 4 | 29 |
+| Reference methods | `0x100060D0`, `0x10023040`, `0x10023050` | 3 | 25 |
+| Deleting destructors and adjustment | `0x10023000`, `0x10023520`, `0x10015900` | 3 | 100 |
+| Actual default and empty methods | `0x10005B00`, `0x10005A30`, `0x10005BF0`, `0x10005BD0`, `0x10005C80`, `0x10057A30` | 6 | 16 |
+| Pure virtual error boundary | `0x1005954C` | 1 | 9 |
+
+The actual class-name getter returns `CompiledStateVariable` from 22 original writable bytes at `0x1007196C`.
+The parameter methods copy raw stack words into fields four and eight of their subobject.
+The source does not infer a larger logical class hierarchy.
+The reference methods retain wrapping arithmetic and the actual eight-byte archive adjustment.
+The deleting adjustment subtracts `0x2C` before it calls the actual class destructor.
+
+The renderer constructor now stores the three real callback function addresses.
+The first callback clears 88 bytes and writes the original value at offset `0x2C`.
+The other callbacks write eleven and thirteen caller-supplied words in the original order.
+They retain the original result of zero and the behavior of overlapping output pointers.
+No callback model or preset backend replaces those functions.
+
+Six original read-only tables now contain all 25 actual targets.
+The four final pool tables contain 2, 1, 2, and 17 slots at `0x1006654C`, `0x10066554`, `0x10066558`, and `0x10066560`.
+The initial parameter table at `0x100665A4` contains two actual pure virtual error targets.
+The base deleting table at `0x10065EF4` contains one actual destructor target.
+The source retains their original 100-byte total, without extra or filler entries.
+The next original words begin floating-point constants, not additional method targets.
+
+The empty and constant methods have complete original bodies.
+Their stack cleanup widths remain zero, four, eight, or twelve bytes, as the original instructions specify.
+The pure virtual boundary calls the actual module function `__amsg_exit` at `0x1005A5BA` with argument 25.
+That callee remains unresolved.
+The source does not replace it with a host abort or exception.
+
+The table and callback evidence remains in `.local/graphics/pool-interface`.
+The data command is `& .local/graphics/CheckOglCompiledStateData.ps1`.
+It checks all 100 read-only table bytes and targets, the class-name bytes, original function spans, and current constructor bindings.
+The source check covers canaries, overlapping outputs, raw parameter words, reference wrapping, and real adjustment methods.
+It does not supply a fake virtual table or run a delete, allocator, or error path.
+
+The two renderer tables and two initial pool base tables remain unresolved declarations.
+Their missing methods still prevent complete native OpenGL linkage and execution.
+No original executable, DLL, or game asset runs during this work.
 
 ## Local evidence
 

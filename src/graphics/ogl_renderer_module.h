@@ -55,9 +55,6 @@ extern void* ogl_pool_table_10066560[];
 extern void* ogl_pool_table_10066558[];
 extern void* ogl_pool_table_10066554[];
 extern void* ogl_pool_table_1006654c[];
-extern const std::uint8_t ogl_callback_code_10011ef0[];
-extern const std::uint8_t ogl_callback_code_10011f10[];
-extern const std::uint8_t ogl_callback_code_10011f90[];
 
 extern "C" std::int32_t __cdecl rendererBind(void**);
 extern "C" void __cdecl rendererUnbind();

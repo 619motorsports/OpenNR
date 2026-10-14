@@ -1,13 +1,13 @@
-#include "ogl_renderer_module.h"
+#include "ogl_compiled_state.h"
 
 namespace nr::graphics {
 
 // rend_ogl.dll 100126E0..100128CD; untouched fields retain their original allocation contents.
 OglRendererStorage* __fastcall construct_ogl_renderer_100126e0(OglRendererStorage* renderer) {
     ogl_module_store(renderer, 0, ogl_renderer_table_10065c18);
-    ogl_module_store(renderer, 0x4, ogl_callback_code_10011ef0);
-    ogl_module_store(renderer, 0x8, ogl_callback_code_10011f10);
-    ogl_module_store(renderer, 0xc, ogl_callback_code_10011f90);
+    ogl_module_store(renderer, 0x4, &initialize_ogl_defaults_10011ef0);
+    ogl_module_store(renderer, 0x8, &initialize_ogl_outputs_10011f10);
+    ogl_module_store(renderer, 0xc, &initialize_ogl_outputs_10011f90);
     ogl_module_store(renderer, 0x10, std::uint32_t(0));
     ogl_module_store(renderer, 0x14, 1.0f);
     ogl_module_store(renderer, 0x18, std::uint32_t(0));
