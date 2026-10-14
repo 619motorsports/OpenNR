@@ -1817,3 +1817,47 @@ SafeSEH records the permitted exception-handler addresses in the executable.
 
 The exception filters, stack-failure recovery, and original initialized geometry path remain unexecuted.
 No original executable or DLL ran.
+
+## Linked track math runtime check
+
+This batch adds no recovered body or production data.
+The physics area remains at 100 recovered bodies.
+The new fixture is `track_x87_runtime_check.cpp`.
+Its entry is `check_track_x87_runtime()`.
+
+The fixture requires the caller's actual initialized Windows heap, CRT locks, and thread-local storage.
+The caller runs it inside `check_crt_heap_resize()`, before that caller frees its owned runtime state.
+The fixture does not initialize or free those globals.
+It uses the real errno pointer from `thread_errno_006d0586()`.
+
+The fixture saves the complete 108-byte x87 environment and loads control word `0x027F`.
+It then calls the actual three track entries directly through assembly.
+Square root of four returns the exact double bits for two.
+Cosine of zero returns the exact double bits for one.
+Sine of zero returns zero bits.
+The finite calls preserve the actual thread errno value.
+
+The fixture also checks the original masked negative-square-root path.
+The engine at `0x006C6EBD` loads its actual extended NaN and sends error code one to the original error frame.
+The dispatcher at `0x006D7209` selects flag eight.
+The handler at `0x006CD272` sees the invalid-operation mask in the saved control word.
+It calls the actual flag helper, clears the remaining flag, and returns full EAX equal to one.
+
+Thus, the dispatcher skips its exception-record and `RaiseException` calls.
+The flag helper's invalid integer store remains masked by control word `0x027F`.
+The actual errno writer at `0x006CD511` writes 33 through the real thread-data getter.
+The result retains the original quiet-NaN double bits `FFF8000000000000`.
+The fixture does not change the math-error selector or force a math mode.
+
+The fixture restores the original errno value and complete FPU environment.
+It also checks the live x87 value, unchanged control word, and actual invalid-operation status bit.
+Its final assertions use integer bits after state restoration.
+It uses no host math routine, substitute callback, temporary thread model, or fake heap.
+
+The fixture passes strict Win32 Clang compilation.
+The static branch evidence is `.local/physics/track-x87/runtime-fixture-evidence.txt`.
+The shared MSVC Win32 build and both focused executables pass with this fixture inside the actual heap and TLS lifetime.
+The SafeSEH table proof and original-DLL import gate also pass.
+The masked check runs the actual error frame, dispatcher, flag helper, and errno writer without Windows exception dispatch.
+Unmasked exceptions, Windows exception dispatch, large-angle reduction, and complete initialized geometry remain outside this check.
+No original executable or DLL runs.

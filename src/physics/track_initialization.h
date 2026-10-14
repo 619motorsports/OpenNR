@@ -45,6 +45,7 @@ void __cdecl free_track_segments_00510b00();
 void __cdecl save_track_fpu_0056772e(TrackFpuState*, std::uint32_t rounding, std::uint32_t precision);
 void __cdecl restore_track_fpu_0056775d(const TrackFpuState*);
 void check_track_fpu();
+void check_track_x87_runtime();
 
 // Original x87 entries consume and return ST0.
 void __cdecl track_x87_006c6ea0();
