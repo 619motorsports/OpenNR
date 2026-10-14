@@ -41,7 +41,7 @@ void __cdecl platform_initialize_005d0950() {
 void __cdecl input_reset_005d0690() {
     if (platform_active_00f5d4f0 != 0) {
         input_sample_tick_00f5d458 = 0;
-        input_start_tick_00f5d4a4 = input_ticks_005d20a0();
+        input_start_tick_00f5d4a4 = input_query_buttons_005d20a0();
         input_buttons_00f5d4e8 = 0;
         input_button_changes_00f5d4ec = 0;
         input_previous_buttons_00f5d4a0 = 0;

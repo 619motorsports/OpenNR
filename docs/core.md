@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 479 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 494 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2943,7 +2943,8 @@ No original DLL or asset supplies the generated library.
 Current Debug and Release proofs pass, including the real RTS device imports and DirectInput link metadata.
 The shared Debug checks, original-DLL import gates, six linked SafeSEH entries, and both archive builds pass.
 No fixture runs platform startup, drivers, DirectInput, device enumeration, calibration, or shutdown.
-Calibration, native context storage, enumeration, and per-device helpers remain genuine unresolved dependencies.
+The later batches supply context storage, enumeration, and per-device helpers.
+The axis-calibration provider and complete joystick format remain unresolved.
 
 ## Platform device metadata and lifetime
 
@@ -2982,7 +2983,8 @@ Eight readable bodies cover 1366 original bytes and 500 instructions.
 The core total is now 489, including ten application bodies.
 Enumeration and configuration retain the actual COM slots, success tests, release conditions, and native property records.
 The device GUID has one complete sixteen-byte read-only owner.
-The full joystick format and context storage remain genuine unresolved dependencies.
+The full joystick format remains a genuine unresolved dependency.
+The following batch supplies the context storage.
 No inferred array or substitute interface supplies them.
 
 Device initialization keeps the partially initialized forty-four-byte capability record and original field write order.
@@ -2998,3 +3000,70 @@ It also checks the GUID bytes, actual WinMM binding, and unresolved context and 
 Current Debug and Release object proofs pass.
 The Debug archive, shared checks, original-DLL import gates, and six linked SafeSEH entries pass.
 Native device paths, invalid pointers, concurrent mutation, and Release runtime equivalence remain unchecked.
+
+## Input context lifetime, buttons, and effects
+
+Fifteen complete bodies cover 868 original bytes and 317 instructions.
+The core total is now 504, including ten application bodies.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `005D2320` | 48 | Initialize the eight device tables, context table, count, and cached tick. |
+| `005D2350` | 32 | Restore the context table and eight device tables in reverse order. |
+| `005D1B70` | 10 | Initialize the actual global context. |
+| `005D1B90` | 10 | Dispose the actual global context. |
+| `005D1B80` | 12 | Register the actual disposal callback through the canonical exit provider. |
+| `005D1B60` | 10 | Initialize the context and return the actual registration result. |
+| `005D2600` | 112 | Combine device buttons and the original legacy joystick fallback. |
+| `005D2AE0` | 176 | Decode selected button bytes and unmasked POV directions. |
+| `005D20A0` | 140 | Retain direct input and both partially initialized driver requests. |
+| `005D22E0` | 20 | Stop effects when direct input is enabled. |
+| `005D2300` | 20 | Start effects when direct input is enabled. |
+| `005D23F0` | 48 | Stop effects across the actual device records. |
+| `005D2420` | 48 | Start effects across the actual device records. |
+| `005D2E10` | 83 | Stop each present native effect through its actual table slot. |
+| `005D2E70` | 99 | Start each present native effect with one iteration and zero flags. |
+
+The constructor and disposer prove eight records with a 610-byte stride after the four-byte context table.
+Count and tick fields follow those records at offsets `0x1314` and `0x1318`.
+Two actual sixteen-byte WinMM records start at `0x131C` and `0x132C`.
+The final button read reaches offset `0x1338`, and the native output records end at `0x133C`.
+These producers and consumers prove the complete 4924-byte context owner at `00F5D508`.
+The device callback also reaches the final DWORD that ends at offset `0x262`.
+
+The new context definition contains the original writable loader-zero bytes, with four-byte alignment and no automatic native initializer.
+Its extent does not come from the adjacent flag address.
+The actual constructor writes only tables, count, and tick. It does not clear device or joystick state.
+Disposal writes the context table first, then device tables backward, without native release calls or count clearing.
+Both virtual tables remain genuine unsized external declarations until their full owners are proven.
+No clipped table, substitute callback, or host constructor supplies them.
+
+Context loops retain their unsigned count reload after each device call.
+The legacy button fallback reads the second joystick first and ignores the requested mask.
+Button decoding captures the count and starting bit, then uses masked x86 shifts and the original high-bit byte tests.
+POV decoding retains every unsigned boundary, invalid-angle behavior, wrapped output bit, and four-bit step.
+The mask filters ordinary buttons but not POV directions.
+
+Driver requests keep the actual four-byte NT input and output locations and the partially initialized 108-byte legacy request.
+The recovered `005D20A0` routine returns button state, so its name now identifies that query rather than timer ticks.
+The legacy operation writes only request word four before its native call and returns request word seven.
+Its failure path still closes the actual device.
+The NT failure path still returns the native output storage without a fabricated default.
+No fixture runs either driver.
+
+Effect methods capture a positive signed axis count and read each of four actual pointers before its native call.
+They retain the original pointer order, stop slot eight, start slot seven, and native arguments.
+Native calls do not change the captured per-device loop count.
+The context loop instead reads its count again after each device method.
+The source adds no native provider, count clamp, release, or safer failure path.
+
+The independent button check covers 792 button cases and 1728 POV cases in guarded ordinary buffers.
+It covers all button counts through 32, four masks, wrapped bit positions, every angle boundary, and unchanged record bytes.
+It supplies no context table, effect interface, driver, or native callback.
+`& .local/core/platform-lifetime/check.ps1` checks all raw spans, current unique owners, calling conventions, return cleanup, and canonical calls.
+The layout proof checks the actual constructor, disposer, final device field, both native joystick records, and original loader-zero span.
+
+Current Debug and Release object and archive proofs pass.
+The shared Debug checks pass after the original-DLL import gates, including all 2520 new button cases.
+All six actual linked SafeSEH entries pass.
+Native lifetime, effects, input services, driver failures, invalid pointers, concurrent mutation, and Release runtime equivalence remain unchecked.

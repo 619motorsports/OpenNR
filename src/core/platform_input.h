@@ -30,31 +30,52 @@ extern volatile std::uint8_t input_initialized_00f5e845;
 extern volatile std::uint8_t input_nt_driver_00f5e846;
 extern void* volatile input_direct_interface_00f5e848;
 
-// The native context storage extent remains a genuine unresolved dependency.
 struct PlatformInputContext {
+    std::uint8_t storage[0x133c];
+    PlatformInputContext* __thiscall initialize_005d2320();
+    void __thiscall dispose_005d2350();
     void __thiscall prepare_005d24a0();
     void __thiscall release_005d2520();
     void __thiscall query_axes_005d2560(std::uint32_t*, std::uint32_t);
     void __thiscall refresh_005d2670(std::uint32_t);
     std::uint32_t __thiscall add_device_005d2450(void*);
+    std::uint32_t __thiscall query_buttons_005d2600(std::uint32_t);
+    void __thiscall stop_effects_005d23f0();
+    void __thiscall play_effects_005d2420();
 };
 extern PlatformInputContext input_context_00f5d508;
 struct PlatformInputDevice {
+    std::uint8_t storage[0x262];
     void __thiscall calibrate_005d27b0(std::uint32_t*, std::uint32_t*);
     void __thiscall begin_poll_005d2920(std::uint32_t*);
     void __thiscall release_005d29e0();
     std::uint32_t __thiscall initialize_005d2710(void*);
     void __thiscall poll_005d2a20(std::uint32_t);
     void __thiscall read_axes_005d2a80(std::uint32_t*, std::uint32_t);
+    std::uint32_t __thiscall read_buttons_005d2ae0(std::uint32_t);
+    void __thiscall stop_effects_005d2e10();
+    void __thiscall play_effects_005d2e70();
 };
+static_assert(sizeof(PlatformInputDevice) == 0x262);
+static_assert(sizeof(PlatformInputContext) == 4 + 8 * sizeof(PlatformInputDevice) + 8 + 2 * 16);
+static_assert(sizeof(PlatformInputContext) == 0x133c);
+extern void* const input_context_table_006f85c8[];
+extern void* const input_device_table_006f85cc[];
+PlatformInputContext* __cdecl initialize_input_context_005d1b70();
+void __cdecl dispose_input_context_005d1b90();
+std::int32_t __cdecl register_input_context_exit_005d1b80();
+std::int32_t __cdecl start_input_context_005d1b60();
+void __cdecl input_stop_effects_005d22e0();
+void __cdecl input_play_effects_005d2300();
 extern const GUID input_device_iid_006fb700;
 extern const std::uint8_t input_joystick_format_0061bb00[];
 std::uint32_t __cdecl configure_input_device_005d1db0(void*);
 BOOL __stdcall input_enumeration_005d1cf0(const void*, void*);
 BOOL __stdcall input_axis_enumeration_005d2870(const void*, void*);
 void check_platform_input_devices();
+void check_platform_input_buttons();
 void __cdecl input_calibrate_axis_005d0a40(std::int32_t);
-std::uint32_t __cdecl input_ticks_005d20a0();
+std::uint32_t __cdecl input_query_buttons_005d20a0();
 void __cdecl input_query_axes_005d1ff0(std::uint32_t*, std::uint32_t);
 void __cdecl input_reset_005d0690();
 
