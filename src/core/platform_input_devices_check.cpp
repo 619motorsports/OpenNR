@@ -65,6 +65,31 @@ void check_platform_input_devices() {
     assert(input_axis_enumeration_005d2870(nullptr, data) == 0);
     assert(std::memcmp(record, expected, sizeof(record)) == 0);
     __asm { frstor saved_x87 }
+    std::uint32_t output[34], expected_output[34];
+    const std::uint32_t masks[] = {0u, 0xffffffffu, 0x55555555u, 0x80000001u};
+    for (unsigned first = 0; first < 32; ++first) {
+        for (unsigned count = 0; count <= 16 && first + count <= 32; ++count) {
+            for (std::uint32_t mask : masks) {
+                std::memset(record, 0xa5, sizeof(record));
+                put(data, 0xae, count);
+                put(data, 0xf2, first);
+                for (unsigned index = 0; index < 20; ++index)
+                    put(data, 8 + index * 4, index % 3 == 0 ? 0xffffffffu : index * 317);
+                for (unsigned index = 0; index < count; ++index) put(data, 0xb2 + index * 4, (19 - index) * 4);
+                std::memcpy(expected, record, sizeof(record));
+                for (unsigned index = 0; index < 34; ++index) output[index] = expected_output[index] = 0xabcdef12u;
+                for (unsigned index = 0; index < count; ++index) {
+                    if (mask & (1u << (first + index))) {
+                        const auto value = get(data, 8 + (19 - index) * 4);
+                        expected_output[1 + first + index] = value == 0xffffffffu ? 0 : value;
+                    }
+                }
+                reinterpret_cast<PlatformInputDevice*>(data)->read_axes_005d2a80(output + 1, mask);
+                assert(std::memcmp(output, expected_output, sizeof(output)) == 0);
+                assert(std::memcmp(record, expected, sizeof(record)) == 0);
+            }
+        }
+    }
 }
 
 }

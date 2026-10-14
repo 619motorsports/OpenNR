@@ -30,18 +30,26 @@ extern volatile std::uint8_t input_initialized_00f5e845;
 extern volatile std::uint8_t input_nt_driver_00f5e846;
 extern void* volatile input_direct_interface_00f5e848;
 
-// The native context extent and enumeration callback remain genuine unresolved dependencies.
+// The native context storage extent remains a genuine unresolved dependency.
 struct PlatformInputContext {
     void __thiscall prepare_005d24a0();
     void __thiscall release_005d2520();
     void __thiscall query_axes_005d2560(std::uint32_t*, std::uint32_t);
+    void __thiscall refresh_005d2670(std::uint32_t);
+    std::uint32_t __thiscall add_device_005d2450(void*);
 };
 extern PlatformInputContext input_context_00f5d508;
 struct PlatformInputDevice {
     void __thiscall calibrate_005d27b0(std::uint32_t*, std::uint32_t*);
     void __thiscall begin_poll_005d2920(std::uint32_t*);
     void __thiscall release_005d29e0();
+    std::uint32_t __thiscall initialize_005d2710(void*);
+    void __thiscall poll_005d2a20(std::uint32_t);
+    void __thiscall read_axes_005d2a80(std::uint32_t*, std::uint32_t);
 };
+extern const GUID input_device_iid_006fb700;
+extern const std::uint8_t input_joystick_format_0061bb00[];
+std::uint32_t __cdecl configure_input_device_005d1db0(void*);
 BOOL __stdcall input_enumeration_005d1cf0(const void*, void*);
 BOOL __stdcall input_axis_enumeration_005d2870(const void*, void*);
 void check_platform_input_devices();

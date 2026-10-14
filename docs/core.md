@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 471 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 479 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2975,3 +2975,26 @@ It calls no native COM method, calibration path, device factory, or input servic
 Current Debug and Release object proofs pass.
 The shared Debug checks and original-DLL import gates pass.
 Native calibration and release, concurrent metadata mutation, invalid pointers, and Release runtime equivalence remain unchecked.
+
+## Platform input enumeration and polling
+
+Eight readable bodies cover 1366 original bytes and 500 instructions.
+The core total is now 489, including ten application bodies.
+Enumeration and configuration retain the actual COM slots, success tests, release conditions, and native property records.
+The device GUID has one complete sixteen-byte read-only owner.
+The full joystick format and context storage remain genuine unresolved dependencies.
+No inferred array or substitute interface supplies them.
+
+Device initialization keeps the partially initialized forty-four-byte capability record and original field write order.
+Polling keeps exact-zero success, the two acquire errors, and the ordered twenty-DWORD saved-state copy.
+Context refresh keeps post-call count reads, the captured tick, and both native WinMM queries.
+The no-device fallback writes four outputs regardless of the mask.
+Axis output stores each selected sample before replacing minus-one with zero.
+
+The guarded axis check covers starting indices, zero through sixteen axes, four masks, saved-state offsets, and sentinel samples.
+It checks output guards and all unchanged device bytes without calling native COM or input services.
+`& .local/core/platform-context/check.ps1` checks complete raw spans, current unique owners, calling conventions, return cleanup, and canonical targets.
+It also checks the GUID bytes, actual WinMM binding, and unresolved context and format ownership.
+Current Debug and Release object proofs pass.
+The Debug archive, shared checks, original-DLL import gates, and six linked SafeSEH entries pass.
+Native device paths, invalid pointers, concurrent mutation, and Release runtime equivalence remain unchecked.
