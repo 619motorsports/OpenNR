@@ -10,8 +10,9 @@ void __fastcall dispose_mono_22050_voice_004f19d0(WaveVoice*);
 WaveVoice* __fastcall destroy_mono_22050_voice_004f1ca0(WaveVoice*, void*, std::uint8_t);
 std::int32_t __fastcall mono_22050_voice_length_004f1aa0(WaveVoice*);
 void check_wave_voice_mono_22050_length();
+void check_wave_voice_mono_22050_playback();
 
-// Original table methods, not replacement playback functions.
+// Original methods retain the ECX object receiver and stack arguments.
 WaveVoice* __fastcall clone_mono_22050_voice_004f19e0(WaveVoice*);
 std::uint32_t __fastcall read_mono_22050_voice_004f1ac0(
     WaveVoice*, void*, std::uint16_t*, std::uint32_t, std::uint32_t);

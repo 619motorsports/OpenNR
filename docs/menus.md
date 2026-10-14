@@ -969,8 +969,8 @@ The cleanup body keeps the original tail jump, not an extra cleanup callback.
 
 The format table at `0x006F3AD4` contains thirteen entries.
 The source preserves each actual target, including the existing cursor-reset body and common primitive methods.
-The clone, sample-read, skip, seek, and position methods remain real declarations at their original addresses.
-These declarations do not replace PCM playback or native Vorbis functions.
+The next section records the full clone, sample-read, skip, seek, and position methods at those addresses.
+The source does not replace native Vorbis functions.
 
 The allocator and pool-return body use the existing pointer at `0x00A57430`.
 They ignore the size argument and preserve the original unchecked pool assumption.
@@ -991,4 +991,58 @@ All six new implementation and check files pass MSVC Win32 compilation checks.
 The shared Win32 build and both focused checks passed after the real-pool fixture update.
 Import inspection showed Windows and development runtime DLLs only before those checks ran.
 The constructor and cleanup paths did not run because their dependency graph still includes original runtime methods.
+No original executable or game DLL ran.
+
+## Mono 22050 Hz PCM playback methods
+
+This batch adds five original bodies. The menu count is now 159.
+The existing length method does not add another body to this count.
+
+| Address | Bytes | Behavior |
+| --- | --- | --- |
+| `0x004F19E0` | 123 | Clones the original fields and retains the sample block through the existing voice pool. |
+| `0x004F1AC0` | 211 | Converts unsigned eight-bit samples to signed sixteen-bit output and advances the original input pointer. |
+| `0x004F1BA0` | 123 | Advances the original pointer with the original limit or looping remainder. |
+| `0x004F1C20` | 62 | Applies the original x87 seek calculation and byte-pointer offset. |
+| `0x004F1C60` | 56 | Returns the original x87 ratio of byte position to sample-byte count. |
+
+Direct LLVM instruction inspection covers each complete body.
+The static comparison script is `.local/menus/mono-22050-playback-static.ps1`.
+The recorded results are `.local/menus/mono-22050-playback-evidence.json`.
+Comparison matches all 575 instruction bytes and all four relocated targets.
+The position body preserves four explicit zero-displacement stack instructions through `_emit`.
+The source does not use a replacement resampler, playback model, or audio callback.
+
+The clone uses the original allocator at `0x004F1A60` and returns null on allocation failure.
+It installs the original base table before copying the retained input and remaining fields.
+It increments the existing sample-block reference count without adding an atomic operation.
+It installs the selected format table at `0x006F3AD4` after the field copies.
+The clone path did not run during checks.
+
+The read method converts each source byte once through the original `0x80` XOR and high-byte placement.
+It does not repeat each sample as the 11025 Hz method does.
+It preserves the exact end-pointer comparison, looping flag, complete-loop copy path, and final partial-loop path.
+Within the voice, it updates only the original data pointer and returns the number of output samples.
+Its third stack argument remains unused, with twelve-byte callee cleanup.
+
+The nonlooping skip method returns the available byte count when the request exceeds the remaining input.
+The looping skip method returns the requested count and advances through the original unsigned division remainder.
+For looping empty input, the original divisor is zero.
+The source retains that unchecked division without a new guard. This unsafe path did not run.
+
+The seek method uses the existing full x87 conversion body at `0x006C5018`.
+It multiplies the input byte count by the supplied position and preserves the original truncation.
+It sets the pointer to the block address plus that integer result plus seven.
+Thus, position zero sets the pointer one byte before the payload. The source does not add clamping.
+The position method retains its signed x87 numerator and signed integer divisor.
+
+The independent fixture supplies only a guarded sample block and the actual voice layout.
+It calls the real read, skip, seek, position, and existing cursor-reset bodies.
+It covers conversion bytes, untouched output guards, partial reads, loop boundaries, skip limits, empty reads, and original seek offsets.
+It checks that the sample-block reference count remains unchanged.
+It supplies no allocator, table, constructor, cleanup helper, native decoder, or replacement callback.
+
+All three new implementation and check files pass MSVC Win32 compilation checks.
+The shared Win32 build and both focused assertion checks pass.
+Import inspection finds only Windows and development DLLs in those check executables.
 No original executable or game DLL ran.
