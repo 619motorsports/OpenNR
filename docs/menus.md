@@ -1773,3 +1773,63 @@ Its path is `build/nr2003_recovered.dir/Debug/sound_curve_tables.obj`.
 Other curve bodies do not claim runtime equivalence to extended-precision x87 intermediates.
 Native file access, full Bezier and exponential initialization, and audio playback remain unexecuted.
 No original executable or game DLL ran.
+
+## Compressed playback methods
+
+Eight complete bodies add 468 original instruction bytes. The menu count is now 316.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004F0EA0` | `reset_compressed_decoder` | 41 |
+| `0x004F0ED0` | `seek_compressed_decoder` | 32 |
+| `0x004F0F10` | `read_compressed_decoder` | 119 |
+| `0x004F10C0` | `compressed_voice_length` | 28 |
+| `0x004F1120` | `read_compressed_voice` | 32 |
+| `0x004F1140` | `skip_compressed_voice` | 92 |
+| `0x004F11A0` | `seek_compressed_voice` | 58 |
+| `0x004F11E0` | `compressed_voice_position` | 66 |
+
+The source names describe behavior. Each source symbol also contains its original address.
+The Ghidra instruction listings remain in `.local/menus/compressed-playback`.
+The complete listings supply the branch, field, argument, and native-call evidence.
+Table references at `0x006F3A40`, `0x006F3A44`, `0x006F3A48`, `0x006F3A50`, and `0x006F3A54` identify the five voice methods.
+This batch adds no replacement table, allocator, callback, or audio provider.
+
+The decoder methods reuse the actual packed `CompressedWaveState` layout.
+The voice methods use the state pointer at offset `0x20` and loop byte at offset `0x2D`.
+The read wrapper removes twelve argument bytes, including its unused third argument.
+It returns the native byte count shifted right by one.
+
+For valid state, the decoder read calls the native function at least once.
+It retains wrapping 32-bit channel multiplication, output addressing, and count arithmetic.
+The loop continues only when the remaining count is positive as a signed 32-bit value.
+It reloads the stored output count after the native calls, then adds the produced bytes.
+It does not add a count guard or clamp a native overread.
+Reset clears the output count after native seek. Seek leaves that count unchanged.
+Skip retains unsigned wrapping and the original unchecked remainder operation for looping voices.
+
+Fractional seek retains the original x87 multiplication and integral conversion without an intermediate float store.
+Position returns its unrounded x87 quotient in `ST0`, the floating-point result register.
+Its numerator is the unsigned output count. Its signed denominator retains the wrapping expression `total * 2 - 2`.
+Zero denominators and wrapped counts retain the original behavior.
+The null-state path reuses the canonical zero owner at `0x006EA454`.
+
+The script `.local/menus/compressed-playback-static.ps1` checks all eight complete original spans and their unique source definitions.
+It compares every LLVM instruction byte with the original image and checks each original direct-call target.
+It checks each current compiled function owner, its register-based calling convention, and its stack cleanup.
+It also checks the original table pointers, zero bytes, native thunks, import slots, and import names.
+It also checks 124 compiled bytes for the two assembly bodies against the original image.
+Both primary Debug and Release objects pass those byte checks, including two call relocations and one constant relocation.
+The remaining six readable C++ bodies use instruction-level source readback, not a compiled byte-equivalence claim.
+
+The genuine native declarations remain `ov_pcm_seek` and `ov_read` from `vorbisfile.dll`.
+Their original thunks are `0x006BEFB2` and `0x006BEFBE`; their import slots are `0x006E9734` and `0x006E973C`.
+These dependencies remain unresolved in this source batch and unexecuted.
+
+The independent fixture calls only the real length and position methods with the actual layouts.
+It checks null state, loop mode, high counts, wrapped denominators, infinity, NaN, and signed zero.
+It compares the full 80-bit result across three x87 precision settings and two SSE rounding settings.
+It restores the complete x87 and SSE state and checks that the decoder state remains unchanged.
+The shared Debug checks pass after an import check excludes original game DLLs.
+The primary Debug and Release archives compile successfully.
+Native decoder read, reset, seek, and voice playback remain unexecuted.
