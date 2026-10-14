@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 313 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 329 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2289,7 +2289,8 @@ It also checks the preserved denormal mask, original precision initializer, nati
 The fixture saves and restores the full 108-byte x87 state and Windows error value.
 It leaves all hardware exceptions masked during these checks.
 
-The float-entry installer and full math initializer remain unexecuted.
+The later formatted-output fixture runs the actual float-entry installer and restores all six entries.
+The full math initializer remains unexecuted.
 The later float-entry recovery supplies all five original installed targets and five immediate callees.
 The original unavailable-conversion callback remains unexecuted.
 The source supplies no replacement callbacks or host numeric conversion.
@@ -2335,8 +2336,9 @@ Seven comparison cases cover both zeros, both signs, infinities, and an unordere
 The comparison fixture saves and restores the complete x87 state.
 
 The later backend recovery supplies rounding, output construction, and extended conversion.
-Extended parsing and the decimal-digit producer remain genuine unresolved dependencies.
-The full numeric conversion, assignment, float-entry installation, and math startup remain unexecuted.
+The later producer batch supplies extended parsing and the decimal-digit producer.
+Later fixtures run bounded formatting, parsing, assignment, and float-entry installation cases.
+Complete math startup remains unexecuted.
 
 ## Original float backends
 
@@ -2374,7 +2376,7 @@ It checks untouched record padding, conversion status, and exact single- and dou
 These checks use the recovered functions, not host numeric formatting or parsing.
 
 The later producer batch supplies the decimal-digit producer and extended parser, with their actual arithmetic helpers and tables.
-Assignment and process startup remain unexecuted.
+The later formatted-output fixture checks two assignment cases. Process startup remains unexecuted.
 NaNs, overflow, denormal inputs, and exhaustive rounding boundaries remain unchecked.
 
 ## Original decimal producer and parser
@@ -2415,5 +2417,52 @@ The fixture saves and restores the complete 108-byte x87 state.
 
 The parser now declares its actual status return in EAX. Its existing caller instructions remain unchanged.
 No replacement callback or float-entry table supports these checks.
-Float-entry installation, assignment, and complete process startup remain unexecuted.
+The later formatted-output fixture runs float-entry installation and two assignment cases.
+Complete process startup remains unexecuted.
 Special values, extreme exponents, all parser modes, and exhaustive rounding boundaries remain unchecked.
+
+## Original formatted output
+
+Sixteen complete bodies close the original variadic formatter, its stream writers, argument readers, and immediate supporting methods.
+The application launch-error caller now uses the original formatter, not host `sprintf`.
+This caller change adds no recovered-body count and does not run a process or window.
+
+| Address | Body | Bytes |
+| --- | --- | --- |
+| `0x006C4F81` | `format` | 82 |
+| `0x006CC5C4` | `crt_format_stream` | 1825 |
+| `0x006CC4AC` | `crt_flush_character` | 280 |
+| `0x006CCD05` | `crt_output_character` | 53 |
+| `0x006CCD3A` | `crt_output_repeated` | 49 |
+| `0x006CCD6B` | `crt_output_span` | 56 |
+| `0x006CCDA3` | `crt_format_argument32` | 13 |
+| `0x006CCDB0` | `crt_format_argument64` | 16 |
+| `0x006CCDC0` | `crt_format_argument16` | 14 |
+| `0x006D7144` | `crt_wide_character` | 89 |
+| `0x006D719D` | `crt_wide_character_native` | 105 |
+| `0x006C82D0` | `crt_unsigned_remainder64` | 117 |
+| `0x006C6980` | `crt_unsigned_divide64` | 104 |
+| `0x006D711B` | `crt_descriptor_is_tty` | 41 |
+| `0x006D646F` | `crt_allocate_stream_buffer` | 68 |
+| `0x006D46FA` | `crt_seek_descriptor` | 101 |
+
+The complete objects match 3013 original bytes and 72 relocated targets.
+The check requires a source relocation for every original address operand, including immediate data pointers.
+This requirement caught a missed relocation in the wide-character reader counter before the batch passed.
+The corrected body retains the original instructions and uses the canonical recovered counter.
+The evidence is `.local/core/formatted-output/check.ps1` and `check-data.ps1`.
+
+The actual lookup table contains 89 bytes. Its two uses retain their original base offset and bounds.
+The data proof covers 146 initialized raw bytes, 40 pointer bytes, ten exact targets, and four loader-zero bytes.
+These owners include the null strings, eight private formatter targets, invalid descriptor, and stream allocation counter.
+The sixteen-bit argument reader returns AX. The two unsigned arithmetic helpers retain their original sixteen-byte stack cleanup.
+
+The fixture calls the original float-entry installer and restores all six canonical table entries.
+Twenty-one output cases cover integer limits, flags, padding, precision, null text, wide ASCII, pointers, count output, and floating-point conversion.
+The 64-bit decimal and hexadecimal cases call the recovered unsigned divide and remainder methods.
+Two assignment cases check exact single- and double-precision result bits through the original assignment body.
+The fixture restores the complete x87 state and Windows error value.
+No host formatter, parser, replacement callback, native file write, process launch, or original DLL supports these checks.
+
+Untrusted format strings retain the original unchecked behavior, including `%n` and output-buffer overflow.
+Native file output, stream allocation failure, non-ASCII locale conversion, extreme numeric values, and complete startup remain unchecked.
