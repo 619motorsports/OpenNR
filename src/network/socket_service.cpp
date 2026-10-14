@@ -10,7 +10,6 @@ namespace network {
 std::uint8_t connection_log_flag_00f45ed9{};
 std::uint8_t network_log_flag_00f45eda{};
 SOCKET sockets_00f48b60[8]{};
-std::int32_t socket_count_00f48b58{};
 
 namespace {
 

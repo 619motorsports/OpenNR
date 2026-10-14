@@ -1333,3 +1333,63 @@ The isolated session-queue data fixture runs without original game DLL imports.
 The native import bindings receive a link-only check. No original DLL runs for that check.
 Session startup, native queue operations, reporting, workers, and socket calls did not run.
 No original executable, original DLL, worker, or live network operation ran for this batch.
+
+## Native socket lifecycle callers
+
+This batch adds five complete bodies. The networking total is 160.
+
+| Original address | Bytes | Role |
+| --- | --- | --- |
+| `0x005C5410` | 55 | Return the original progress predicate through the actual socket state callback and phase getter. |
+| `0x005C55C0` | 178 | Begin socket state, clear the original counters, and open the existing socket list when necessary. |
+| `0x005C5680` | 112 | Close the native handle and preserve the original success and failure states. |
+| `0x005C56F0` | 89 | Force the original close path and discard the native close result. |
+| `0x005C6EC0` | 14 | Return whether the actual socket count is a positive signed integer. |
+
+Direct LLVM instruction inspection covers all five complete spans.
+The existing decompiler files are in `.local/main/exports/NR2003.exe/functions`.
+The force-close body also has direct instruction evidence despite its missing initial decompiler export.
+The script `.local/network/socket-lifecycle-static.ps1` matches all 448 instruction bytes and all 21 relocated targets.
+The original dispatch table at `0x00753118` identifies progress, begin, close, and force-close at offsets `0x08`, `0x30`, `0x34`, and `0x38`.
+These offsets contain the corresponding four recovered addresses in the original image.
+The source does not supply a substitute dispatch table or construct a socket object.
+
+The progress body skips the state callback when the original mode byte at `0xF5` is zero.
+Otherwise, it calls the actual state entry and returns false only for state one with phase zero.
+It preserves the native object argument and the original caller stack cleanup.
+
+Begin first sets state one through the existing state helper and clears the ICMP cooldown at `0xB4`.
+The zero-mode path clears `0xEC`, sets phase one, and reports `0x408` without a new logging guard.
+The nonzero-mode path retains an existing positive socket count or opens the original address list at data offset `0x10`.
+Open failure sets error `0x40C`, sets state four, reports that error, and returns through the original path.
+The successful nonzero-mode path clears `0xEC` and reports `0x408` only when the original connection logging byte is nonzero.
+
+Normal close sets state zero when the native handle already equals `INVALID_SOCKET`.
+That path retains the existing handle-index field and runs no native close call.
+For a valid handle, native failure selects state four and native success selects state zero.
+The body then clears the handle and socket index to `INVALID_SOCKET` even after native failure.
+It reports `0x40A` for zero mode or a nonzero connection logging byte.
+The source adds no retry or replacement error result.
+
+Forced close ignores the native result, clears the handle and index, and retains the original report guard.
+It then sets state zero, including the already-invalid handle path.
+The report occurs before that final state store, as in the original instructions.
+The normal and forced paths preserve their different data-pointer reloads and call order.
+
+The original close import thunk at `0x006C3776` jumps to import slot `0x006E9404`.
+The original image imports that slot from `wsock32.dll`, ordinal three.
+Static inspection of the current 32-bit Windows DLL identifies that ordinal as `closesocket`, forwarded to `ws2_32.closesocket`.
+The native binding retains the WinSock `__stdcall` argument cleanup and four-byte socket handle.
+No original game DLL supplies a substitute close routine.
+
+The socket-count definition moves from `socket_service.cpp` to `socket_lifecycle_data.cpp` without new state or initialization changes.
+The isolated fixture saves and restores that actual count.
+It covers zero, positive and negative counts, and both signed integer extremes.
+It checks unchanged count values after every predicate call.
+It constructs no socket, dispatch table, callback, or replacement context.
+All six new implementation and check files pass MSVC Win32 compilation checks.
+The shared MSVC Win32 build and both focused checks pass with the actual-count fixture.
+Import inspection finds no original game DLLs in those check executables.
+The native close binding matches the original six-byte import-jump shape and receives no runtime socket call.
+The lifecycle callbacks, reporting, socket opening, and native socket closing remain unexecuted.
+No original executable, original game DLL, worker, or live network operation ran.
