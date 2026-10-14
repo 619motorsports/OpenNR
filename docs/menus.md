@@ -1833,3 +1833,59 @@ It restores the complete x87 and SSE state and checks that the decoder state rem
 The shared Debug checks pass after an import check excludes original game DLLs.
 The primary Debug and Release archives compile successfully.
 Native decoder read, reset, seek, and voice playback remain unexecuted.
+
+## Compressed voice construction and pool startup
+
+Eleven complete bodies add 314 original instruction bytes. The menu count is now 327.
+The separate five-byte binding thunk adds no function to this count.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004F0FA0` | `initialize_compressed_voice` | 47 |
+| `0x004F0FD0` | `dispose_compressed_voice` | 75 |
+| `0x004F10E0` | `allocate_wave_voice` | 23 |
+| `0x004F1100` | `free_wave_voice` | 18 |
+| `0x004F1230` | `destroy_compressed_voice` | 32 |
+| `0x004F1250` | `initialize_empty_wave_buffer` | 9 |
+| `0x004F0B10` | `initialize_compressed_pool` | 76 |
+| `0x004F0B90` | `bind_compressed_pool` | 11 |
+| `0x004F0B60` | `register_compressed_pool_exit` | 12 |
+| `0x004F0B70` | `finalize_compressed_pool` | 1 |
+| `0x004F0B00` | `start_compressed_pool` | 10 |
+| `0x004F0B80` | `start_compressed_pool_binding` (thunk) | 5 |
+
+The constructor uses the real empty buffer constructor and canonical PCM constructor, then installs the compressed table and state pointer.
+Disposal releases the state input reference, clears that input, returns the state to its pool, and clears the voice state pointer.
+Then disposal calls canonical PCM disposal. The original does not call `ov_clear` on this path.
+The deleting destructor retains flag bit zero and returns the voice to the canonical voice pool.
+The finalizer contains only an original return instruction. It does not free or close anything.
+The registration body uses the recovered game CRT exit registration, not the host CRT.
+
+The complete read-only table at `0x006F3A38` contains thirteen pointers and occupies 52 bytes.
+The next table starts at `0x006F3A6C`.
+The table reuses the existing playback methods and canonical PCM reset, status, and unit methods.
+Its clone slot remains the genuine unresolved function at `0x004F1020`. This batch supplies no replacement clone.
+
+The canonical storage owner at `0x00AC6AF8` occupies `0x5DB4` bytes of original zero-initialized storage.
+Its descriptor occupies twenty bytes. Its thirty-two packed state entries each occupy 749 bytes.
+The original producer stores byte extent `0x5DA0` and stride `0x2ED`, then stops at address `0x00ACC8AC`.
+Initialization changes only the descriptor and four-byte links. It leaves all other entry bytes unchanged.
+The final entry contains a null link and acts as the tail sentinel.
+The existing allocator permits thirty-one allocations before the head reaches that sentinel.
+Return appends through the old tail. It does not clear the returned entry link.
+Binding uses the existing canonical pool pointer at `0x00ACC8AC`.
+Original initializer entries at `0x0071CE2C` and `0x0071CE30` point to the startup body and binding thunk.
+
+Ghidra instruction listings remain in `.local/menus/compressed-lifetime`.
+The script `.local/menus/compressed-lifetime-static.ps1` passes against both primary Debug and Release objects.
+It checks all twelve raw spans, source definitions, compiled owners, calling conventions, stack cleanup, and genuine dependency targets.
+It also checks all thirteen table relocations, read-only protection, initializer pointers, and original and compiled storage extents.
+Instruction-level source readback supplies behavior evidence. These readable C++ bodies do not claim compiled byte equivalence.
+
+The independent fixture calls the real pool initializer, binder, allocator, and return method.
+It checks every entry link, every untouched entry byte, exhaustion, and the original tail-sentinel behavior.
+It restores the complete storage owner and original pool pointer.
+The shared Debug checks pass after an import check excludes original game DLLs.
+The primary Debug and Release archives compile successfully.
+Construction, disposal, table dispatch, clone, exit registration, and native decoding remain unexecuted.
+This batch adds no substitute allocator, callback, table slot, or native audio provider.
