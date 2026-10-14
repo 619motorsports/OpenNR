@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 23 complete functions from `rend_ogl.dll` and 207 complete functions from `NR2003.exe`.
+The graphics source contains 23 complete functions from `rend_ogl.dll` and 215 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -1217,6 +1217,72 @@ Their imports contain no original DLLs. The actual initializer check passed for 
 The check runs only the recovered initializer. It does not call native memory free, cleanup registration, or recursive cleanup.
 Those paths remain unchecked at runtime. No original executable or DLL ran.
 The allocator and scratch-buffer storage extents remain unresolved.
+
+## Texture image load callers and references
+
+This batch adds eight complete `NR2003.exe` bodies connected to the recovered image loader and renderer binding.
+It retains the original path open, image allocation, file-position suffix, bind, and reference-count operations.
+It supplies no file, allocator, formatter, or renderer replacement.
+
+| Source group | Complete bodies | Binary addresses and sizes |
+| --- | --- | --- |
+| `renderer_texture_caller_path.cpp` | 2 | `0x005D3B60` (73 bytes), `0x005D3D80` (67 bytes) |
+| `renderer_texture_caller_file.cpp` | 1 | `0x005D3BB0` (456 bytes) |
+| `renderer_texture_caller_bind.cpp` | 1 | `0x005D39D0` (97 bytes) |
+| `renderer_texture_caller_references.cpp` | 4 | `0x005D3E50` (8 bytes), `0x005D3E60` (27 bytes), `0x005D3E80` (8 bytes), `0x005D3E90` (27 bytes) |
+
+The path loader clears the output, opens the original path through native `libfileOpenRead`, and requires the native result one.
+It calls the file loader with the actual three flag values zero, zero, and one.
+It closes the file after that call, regardless of the load result.
+The path bind method then passes the actual image and flag one to `0x005D39D0`.
+Load failure clears its output and returns zero.
+
+The file loader allocates exactly `0x42` bytes and retains the actual one-entry image table at `0x006F85D8`.
+Its inline field initialization matches the earlier loader and copy bodies.
+The source writes only those original fields. It does not clear the remaining image bytes.
+The loader calls the complete method at `0x005EA190` with all three original incoming flag words.
+
+If the native file position is nonzero, the loader copies the short filename and appends the original `|%d` suffix.
+The format string at `0x00754660` contains the bytes `7C 25 64 00`.
+The source retains the sixteen-byte automatic format buffer, signed decimal conversion, and filename allocation with fifteen extra bytes.
+It calls canonical `nr2003::core::format_006c4f81`, which remains an original source dependency.
+If the file position is zero, it uses the native short filename without that allocation.
+
+The loader retains the original temporary-string cleanup, image-reference decrement, and deleting-destructor calls.
+If image allocation fails and the later suffix allocation also fails, the original failure path dereferences the null image pointer.
+The source preserves this path. It does not add an early image-allocation return or alternate memory allocator.
+It also retains the original unbounded filename scan and raw copies.
+
+The bind method uses the renderer object at image offset `0x18`, if present, and calls its actual slot zero.
+Otherwise, it uses the canonical renderer through slot `0xF4` with the original output, image, and flag arguments.
+It releases one image reference in every path, including renderer failure and a null renderer.
+If the remaining signed count is nonpositive, it calls the actual image deleting destructor through slot zero with flag one.
+Its return value retains the original comparison with result one.
+
+The paired reference methods retain each distinct original body, even where their instructions match.
+The retain methods increment the word at offset four without a null guard or overflow check.
+The release methods decrement that word and use the original signed positive-count branch.
+For a nonpositive result, they call the actual deleting slot with flag one and return true in `AL`.
+Otherwise, they return false in `AL`. The source does not replace this behavior with a shared-pointer model.
+
+The instruction comparison passed for all 307 instructions across the eight bodies and their 763-byte original scope.
+It permits only symbols, branch labels, MSVC hexadecimal syntax, and repeat-instruction syntax changes.
+The successful read-only exports appear in `texture-image-callers.log` and `texture-image-references.log`.
+The complete listings remain in `.local/graphics/main-selected`.
+`texture-image-caller-proof.txt` records the instruction scope, format bytes, and actual dependency reuse.
+
+Static inspection of `rts.dll` identified `fileShortName` as `const char* __cdecl fileShortName(PapyFile*)`.
+Its original decorated name is `?fileShortName@@YAPBDPAVPapyFile@@@Z`, ordinal 207, RVA `0x6A70`.
+The source uses the canonical native declaration instead of an import wrapper.
+The exact export passed the local link-only probe. That probe did not run.
+
+`check_renderer_texture_references()` calls all four actual reference methods.
+It covers positive non-destructor counts, increment wrap, and adjacent header fields.
+It does not supply a virtual method or call a deleting slot.
+The shared MSVC Win32 Debug build and both focused check executables passed, including this actual reference check.
+Their imports contain no original DLLs.
+The file, image allocation, formatting, bind, and deleting-slot paths remain unchecked at runtime.
+No original executable or DLL ran. Allocator and scratch-buffer extents remain unresolved.
 
 ## Local evidence
 
