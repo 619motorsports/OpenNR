@@ -140,6 +140,13 @@ add_library(nr2003_recovered STATIC
     src/core/crt_process_initializers.cpp
     src/core/crt_process_argument_tail.cpp
     src/core/crt_process_startup_data.cpp
+    src/core/crt_c_initializer_data.cpp
+    src/core/crt_time_data.cpp
+    src/core/crt_stream_initialize.cpp
+    src/core/crt_time_initialize.cpp
+    src/core/crt_filter_install.cpp
+    src/core/crt_unhandled_filter.cpp
+    src/core/crt_multiply.cpp
     src/core/crt_upper.cpp
     src/core/crt_upper_native.cpp
     src/core/crt_strtol.cpp
@@ -174,6 +181,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/main_surface_validation.cpp
     src/graphics/main_bitmap.cpp
     src/graphics/main_renderer.cpp
+    src/graphics/main_renderer_surface.cpp
     src/graphics/renderer_callbacks.cpp
     src/graphics/renderer_clone_objects.cpp
     src/graphics/renderer_clone_copy.cpp
@@ -236,6 +244,8 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_native_memory.cpp
     src/graphics/ogl_texture_cache_search.cpp
     src/graphics/ogl_texture_cache_insert.cpp
+    src/graphics/ogl_texture_name_compare.cpp
+    src/graphics/ogl_texture_allocator_provider.cpp
     src/graphics/bmp_headers.cpp
     src/graphics/bmp_uncompressed.cpp
     src/graphics/bmp_rle.cpp
@@ -303,6 +313,11 @@ add_library(nr2003_recovered STATIC
     src/menus/view_registry_insert.cpp
     src/menus/view_registry_bind.cpp
     src/menus/view_registry_attach.cpp
+    src/menus/view_registry_rectangle.cpp
+    src/menus/view_registry_geometry_refresh.cpp
+    src/menus/view_registry_child_initialize.cpp
+    src/menus/view_registry_child_create.cpp
+    src/menus/view_registry_geometry_data.cpp
     src/network/crc32.cpp
     src/network/socket_packets.cpp
     src/network/socket_state.cpp
@@ -425,6 +440,13 @@ add_library(nr2003_recovered STATIC
     src/physics/track_polynomial_fields.cpp
     src/physics/track_boundary_fields.cpp
     src/physics/track_material.cpp
+    src/physics/track_material_profile_load.cpp
+    src/physics/track_material_record.cpp
+    src/physics/track_material_grip.cpp
+    src/physics/track_material_auxiliary.cpp
+    src/physics/track_material_data.cpp
+    src/physics/track_material_profile_storage.cpp
+    src/physics/track_material_profile_metadata.cpp
     src/physics/track_field_data.cpp
     src/physics/track_edge_fields.cpp
     src/physics/track_curve.cpp
@@ -479,6 +501,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_stream_data_check.cpp
     src/core/crt_descriptor_data_check.cpp
     src/core/crt_descriptor_native_check.cpp
+    src/core/crt_c_initializer_check.cpp
     src/core/crt_heap_check.cpp
     src/core/crt_move_check.cpp
     src/core/crt_small_heap_check.cpp
@@ -513,6 +536,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/menus/view_selection_check.cpp
     src/menus/view_registry_check.cpp
     src/menus/view_registry_registration_check.cpp
+    src/menus/view_registry_geometry_check.cpp
     src/graphics/bmp_pixels_check.cpp
     src/graphics/renderer_vertices_check.cpp
     src/graphics/renderer_triangles_check.cpp
@@ -549,6 +573,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/physics/track_x87_runtime_check.cpp
     src/physics/track_surface_population_check.cpp
     src/physics/track_material_check.cpp
+    src/physics/track_material_profile_check.cpp
     src/physics/track_link_math_check.cpp
     src/physics/damage_classification_check.cpp
     src/physics/damage_condition_input_check.cpp

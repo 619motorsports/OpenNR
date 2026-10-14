@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 250 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 255 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2140,3 +2140,36 @@ It supplies no replacement initialization callbacks or partial tables.
 The argument tail retains the original unsigned-byte comparisons and conditional multibyte initialization.
 The complete entry, initializer walk, fatal exit, and argument tail remain unexecuted.
 The archive does not yet produce the game executable.
+
+## Original C initializer table and callbacks
+
+This batch recovers the complete six-entry C initializer table at `0x0071E7B4`.
+All 24 bytes match, including the null entry and five checked function targets.
+The source uses the actual exit-array, stream, timestamp, multibyte, and exception-filter initializers.
+The table adds no function count. The multibyte initializer remains a genuine unresolved dependency.
+
+Five more complete bodies support that startup chain.
+
+| Address | Original body | Bytes | Checked targets |
+| --- | --- | --- | --- |
+| `0x006C7BD0` | Allocate the stream pointer table and bind the twenty original streams to actual descriptor state. | 168 | 14 |
+| `0x006CB016` | Store the native Windows file time through the original multiplication helper. | 53 | 4 |
+| `0x006D3B56` | Install the actual unhandled filter and preserve the previous native filter. | 17 | 3 |
+| `0x006C69F0` | Multiply both original 64-bit arguments with the actual sixteen-byte stack cleanup. | 52 | 0 |
+| `0x006D3B10` | Dispatch the original C++ exception branch or validated previous filter. | 70 | 4 |
+
+The complete objects match all 360 bytes except 25 checked call, import, and state targets.
+The clock has one eight-byte loader-zero owner at `0x00F9F278`.
+The repeatable comparisons are `.local/core/c-initializers/check.ps1` and `.local/core/c-initializers/check-data.ps1`.
+The selected instructions and decompiler reports remain in that same local directory.
+
+The existing descriptor fixture runs the actual stream initializer inside its real heap and thread-local lifetime.
+It checks all 512 table entries, twenty exact stream pointers, zero trailing entries, and the resulting standard-stream descriptors.
+It frees the actual table allocation and restores both globals and all three standard-stream descriptors.
+Allocation failure and the original fallback to twenty entries remain unexecuted.
+
+The multiplication fixture checks 36 operand pairs, including high words and unsigned wrap.
+The timestamp fixture checks the actual stored value between two native Windows time reads.
+It restores both original clock words.
+The filter installation, C++ exception entry, previous-filter validation, and complete initializer walk remain unexecuted.
+The source supplies no substitute exception handler or initialization callback.

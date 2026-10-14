@@ -14,6 +14,7 @@
 #include "core/crt_descriptor_state.h"
 #include "core/crt_heap.h"
 #include "core/crt_heap_startup.h"
+#include "core/crt_c_initializers.h"
 #include "core/crt_heap_resize.h"
 #include "core/crt_seh.h"
 #include "core/crt_error_text.h"
@@ -40,6 +41,7 @@
 #include "menus/view_manager.h"
 #include "menus/view_registry.h"
 #include "menus/view_registry_registration.h"
+#include "menus/view_registry_geometry.h"
 #include "graphics/main_bitmap.h"
 #include "graphics/renderer_vertices.h"
 #include "graphics/renderer_triangles.h"
@@ -74,6 +76,7 @@
 #include "physics/track_initialization.h"
 #include "physics/track_surface_population.h"
 #include "physics/track_fields.h"
+#include "physics/track_material_profile.h"
 #include "physics/track_links.h"
 #include "physics/damage_classification.h"
 #include "physics/damage_condition_input.h"
@@ -85,6 +88,8 @@
 #include "physics/tire_condition.h"
 
 int main() {
+    nr::physics::check_track_material_profile();
+    nr2003::core::check_crt_c_initializer_primitives();
     nr2003::network::check_socket_lifecycle_primitives();
     nr::physics::check_track_surface_population();
     nr2003::core::check_series_classes();
@@ -138,6 +143,7 @@ int main() {
     nr2003::menus::check_view_selection();
     nr2003::menus::check_view_registry();
     nr2003::menus::check_view_registry_registration_guards();
+    nr2003::menus::check_view_registry_geometry();
     nr2003::menus::check_main_bitmap_pixels();
     nr2003::menus::check_renderer_vertices_access();
     nr2003::menus::check_renderer_triangle_branches();

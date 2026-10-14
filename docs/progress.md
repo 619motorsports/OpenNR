@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 956 original functions.
+The current build contains source bodies for 975 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,10 +11,10 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 254 | Original OpenGL cache insertion, search, texture bind and lookup, image callers, renderer callers, triangles, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 108 | Track allocation and startup, surface sample population, original x87 entries, segment links, bounds, track fields, models, coefficients, and damage | [Physics](physics.md) |
-| Menus | 174 | View registration, mono PCM construction and playback, allocation and lifetime, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 260 | Process entry, initializer walk, heap and descriptor startup, original random numbers, native locale APIs, parsing, exception support, exit finalization, and game entry | [Core logic](core.md), [Application](application.md) |
+| Graphics | 260 | Original OpenGL locale comparison and cache provider, cache insertion, texture bind and lookup, renderer callers, triangles, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 112 | Material profile loading and records, track allocation and startup, surface sample population, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Menus | 178 | View geometry, child creation, registration, mono PCM construction and playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
+| Core logic | 265 | C initializers, stream startup, multiplication, process entry, heap and descriptor startup, random numbers, locale APIs, exception support, exit finalization, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 160 | Socket lifecycle, session startup and queue callers, protected-context lifetime, pool providers, discovery, transfers, packets, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
@@ -244,6 +244,26 @@ Their count fixture covers the original signed predicate and restores its shared
 Both new native import bridges retain their original six-byte jumps and add no body counts.
 The native track callback export also passes a link-only probe, which remains unexecuted.
 The shared Debug build, both focused executables, original-DLL import gate, and linked safe-handler table check pass.
+
+The latest five core bodies match 360 bytes and 25 checked relocated targets.
+The complete C initializer table matches 24 bytes and five exact function pointers.
+The stream fixture runs actual startup inside the real heap and thread-local lifetime, checks all 512 entries, and restores its state.
+The multiplication and timestamp fixtures check integer boundaries, wrap, and the actual native Windows time value.
+Exception installation and the complete initializer walk remain unexecuted.
+
+Five more renderer bodies match 471 bytes, 184 instructions, and 22 checked targets.
+They retain original locale comparison, lazy allocator access, the actual one-byte callback, and exit registration.
+Four menu geometry and creation bodies plus one renderer getter match 685 bytes and fifteen checked targets.
+The rectangle fixture checks the exact `1.34` threshold, integer clamp, signed dimensions, untouched fields, and full x87 state restoration.
+Native renderer callbacks and object creation remain unexecuted.
+
+Four material-profile bodies match 1,232 bytes, 304 instructions, and 162 checked call or data targets.
+Their metadata preserves 53 original strings, 47 pointer targets, and the original null description.
+Their numeric data matches 248 bytes and reuses the existing tire state owners.
+The 48 profile objects retain their actual loader-zero storage. Their original startup initializers remain unresolved.
+
+The isolated fixture checks the actual record writer and both getters without a native profile parser or constructor replacement.
+The native loader remains unexecuted.
 
 ## Static exports
 
