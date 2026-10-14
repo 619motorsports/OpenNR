@@ -15,20 +15,4 @@ std::uint32_t startup_video_frequency_00748408[2] = {1000, 0};
 std::uint16_t startup_video_home_separator_00748410 = 0x005c;
 std::uint16_t startup_video_cd_separator_00748412 = 0x005c;
 
-const void* const startup_video_message_targets_004e83b0[6] = {
-    reinterpret_cast<const char*>(startup_video_window_proc_004e8270) + 0x48,
-    reinterpret_cast<const char*>(startup_video_window_proc_004e8270) + 0x34,
-    reinterpret_cast<const char*>(startup_video_window_proc_004e8270) + 0x5b,
-    reinterpret_cast<const char*>(startup_video_window_proc_004e8270) + 0x83,
-    reinterpret_cast<const char*>(startup_video_window_proc_004e8270) + 0x8d,
-    reinterpret_cast<const char*>(startup_video_window_proc_004e8270) + 0x11d
-};
-
-const std::uint8_t startup_video_message_map_004e83c8[64] = {
-    0, 1, 5, 5, 5, 5, 5, 5, 2, 5, 5, 5, 5, 3, 5, 5,
-    5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-    5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-    5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4
-};
-
 }

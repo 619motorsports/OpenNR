@@ -2144,6 +2144,9 @@ These checks do not run the new native window or intro-video paths.
 
 ## Startup intro video
 
+This section records the original assembly recovery and its earlier byte comparison.
+The next section describes the current readable C++ implementation.
+
 Five complete methods close the original intro-video caller chain.
 The canonical `nr2003::core::startup_intro_004e7e90` definition now resolves the startup window call.
 The source retains the original Bink imports instead of a substitute video backend.
@@ -2168,8 +2171,8 @@ The source supplies no larger state block or assumed native handle capacity.
 The window procedure subtracts seven from the message and compares the result with 63 at `0x004e828c`.
 Its byte map occupies exactly 64 bytes at `0x004e83c8`.
 Each map entry selects one of six actual method offsets in the 24-byte table at `0x004e83b0`.
-The source retains every original map byte and private offset into the complete window procedure.
-These tables add 88 original bytes, without replacement targets.
+The earlier assembly source retained every original map byte and private offset into the complete window procedure.
+These original tables occupy 88 bytes.
 
 Seventeen native Bink imports retain their actual IAT addresses and decorated `STDCALL` export names.
 The export suffix records the number of stack argument bytes.
@@ -2191,15 +2194,15 @@ The frequency flag retains its original write before the native frequency query.
 The source does not add error recovery or normalize the original timing behavior.
 
 The local proof command is `& .local/graphics/CompareStartupVideo.ps1`.
-It passed on current primary MSVC Win32 Debug objects.
+It passed on the earlier assembly objects, not the current C++ bodies.
 
-The five bodies contain 1353 exact bytes, 434 instructions, and 97 code relocation targets.
+The earlier assembly bodies matched 1353 original bytes, 434 instructions, and 97 code relocation targets.
 The two native bridges add 12 exact bytes and two checked targets, without additional body counts.
 The proof checks all 90 original absolute address operands and 32 actual import names and providers.
 It also checks all 17 actual Bink exports through static inspection of the original DLL.
 The window and DIB proofs from both previous batches also passed.
 
-The data proof checks all 136 new original bytes, including both message tables and all scalar owners.
+The earlier data proof checked all 136 original bytes, including both message tables and all scalar owners.
 The source preserves the frequency owner's original four-byte field offset.
 The selected instructions and decompiler output remain in `.local/graphics/startup-video`.
 No new native UI, movie, audio, paint, sleep, or GPU fixture runs.
@@ -2210,6 +2213,40 @@ The current-primary static proofs, expanded original-DLL import gate, and actual
 The import gate includes `BINKW32.dll`.
 The optimized Win32 Release library build passed.
 These checks do not run the new native video or UI paths.
+
+## Readable startup video
+
+On October 14, 2026, readable C++ replaced the five assembly bodies in the previous section.
+The function names, original addresses, actual Bink imports, and original scalar owners remain unchanged.
+This translation adds no recovered bodies to the graphics count of 306.
+
+The caller keeps the unchecked 260-byte path buffer, home-directory lookup, CD fallback, message loop, and cleanup order.
+If buffer creation fails, it closes the movie without clearing the movie pointer.
+The caller does not reset the stop flag or timing state.
+It reads the canonical window owner at each original window operation.
+
+The frame method reads only the fields that the original instructions prove.
+The native movie and buffer types remain opaque.
+The field reader copies one four-byte value without an assumed complete object layout.
+This source helper does not count as a recovered function.
+
+The window procedure uses the actual Windows message names and the Windows `WINDOWPOS` type.
+Compile-time assertions retain the original position and flag offsets.
+The C++ switch preserves all original map cases, offset changes, stop messages, and default forwarding.
+The original 88-byte selector tables remain in private evidence, not the compiled source.
+Their old instruction offsets do not apply to C++ output.
+
+The pacing method keeps wrapping 32-bit arithmetic, the strict 1000-microsecond threshold, signed division, and remainder.
+It calls the existing recovered 64-bit multiply and unsigned divide helpers.
+The small source check covers the threshold, compensation, retained pending time, and signed wraparound.
+This check does not call a native clock, sleep, window, or video function.
+
+The branch and field mapping remains in `.local/graphics/startup-video/readable-branches.md`.
+The current data and message mapping command is `& .local/graphics/CheckStartupVideoReadable.ps1`.
+It checks original selector targets, message values, native import identities, and the 48 bytes of current scalar storage.
+The MSVC Win32 Debug library build passed.
+These C++ bodies do not claim compiled byte equivalence.
+Native playback and UI behavior remain unchecked.
 
 ## Local evidence
 

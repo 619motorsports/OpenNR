@@ -3,6 +3,8 @@
 #include "startup_window.h"
 
 #include <Windows.h>
+#include <cstddef>
+#include <cstring>
 
 // Opaque native handles. The recovered callers do not prove their full storage extent.
 struct StartupBinkMovie;
@@ -42,8 +44,13 @@ extern std::int32_t startup_video_frequency_ready_00986d00;
 extern std::uint32_t startup_video_frequency_00748408[2];
 extern std::uint16_t startup_video_home_separator_00748410;
 extern std::uint16_t startup_video_cd_separator_00748412;
-extern const void* const startup_video_message_targets_004e83b0[6];
-extern const std::uint8_t startup_video_message_map_004e83c8[64];
+
+// Only the original callers prove these fields, not the complete native objects.
+inline std::uint32_t startup_video_word(const void* object, std::size_t offset) {
+    std::uint32_t value;
+    std::memcpy(&value, static_cast<const char*>(object) + offset, sizeof(value));
+    return value;
+}
 
 bool __cdecl draw_startup_video_frame_004e8120(StartupBinkMovie*, StartupBinkBuffer*);
 std::int32_t __cdecl pace_startup_video_004e8190(std::int32_t);
@@ -51,5 +58,6 @@ LRESULT __stdcall startup_video_window_proc_004e8270(HWND, UINT, WPARAM, LPARAM)
 void __cdecl paint_startup_video_004e8410(HWND);
 bool __cdecl startup_cd_present_005cfe94();
 const char* __cdecl startup_cd_home_005cfe8e();
+void check_startup_video_pace();
 
 }
