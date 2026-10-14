@@ -30,6 +30,8 @@
 #include "physics/rts_custom_memory.h"
 #include "physics/rts_native_crt_startup.h"
 #include "physics/rts_native_float_conversion.h"
+#include "physics/rts_native_float_binary.h"
+#include "network/tapi_devices.h"
 #include "physics/rts_profile_locale_wrappers.h"
 #include "network/tapi_modem.h"
 #include "network/comm_frame.h"
@@ -84,6 +86,7 @@
 #include "menus/audio_root.h"
 #include "menus/audio_backend_two.h"
 #include "menus/audio_backend_dispatch.h"
+#include "menus/audio_buffer_layout.h"
 #include "menus/view_manager.h"
 #include "menus/view_registry.h"
 #include "menus/view_registry_registration.h"
@@ -175,6 +178,7 @@ int main() {
     nr2003::core::check_crt_scan();
     nr2003::graphics::check_startup_video_pace();
     nr2003::network::check_tapi_cached_failures();
+    nr2003::network::check_tapi_device_parameters();
     nr2003::graphics::check_startup_graphics_options();
     nr::graphics::check_ogl_renderer_module_primitives();
     nr::graphics::check_ogl_compiled_state();
@@ -227,12 +231,16 @@ int main() {
     nr2003::menus::check_compressed_pool_storage();
     nr2003::menus::check_audio_root_pool();
     nr2003::core::check_platform_input_devices();
+    nr2003::core::check_platform_input_buttons();
     nr::graphics::check_ogl_memory_move();
     nr::graphics::check_ogl_memory_copy();
     nr::physics::check_rts_native_copy();
     if (!nr::physics::check_rts_native_cropzeros()) return 1;
+    if (!nr::physics::check_rts_native_float_binary()) return 1;
     nr2003::menus::check_backend_two_pool();
     nr2003::menus::check_audio_volume();
+    nr2003::menus::check_audio_buffer_pool();
+    nr2003::menus::check_audio_listener_transform();
     nr2003::network::check_tapi_dcb();
     nr2003::menus::check_view_primitives();
     nr2003::menus::check_view_selection();
