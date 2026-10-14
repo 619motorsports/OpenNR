@@ -10,6 +10,64 @@
 namespace nr2003::menus {
 namespace {
 
+void check_exponential_callback_precision() {
+    alignas(4) std::uint32_t saved_state[27];
+    const auto saved_mxcsr = _mm_getcsr();
+    __asm { fnsave saved_state }
+    ExponentialSoundCurve curve{};
+    curve.first_output = 0.1f;
+    const SoundCurvePoint samples[] = {{3, 0.2f}, {7, 0.9f}};
+    const float fractions[] = {-0.5f, 0.1f, 0.25f, 1};
+    SoundCurvePoint expected[4][2];
+    SoundCurvePoint point{17, 19};
+    for (const std::uint16_t control : {std::uint16_t(0x027F), std::uint16_t(0x037F), std::uint16_t(0x0A7F)}) {
+        __asm { fldcw control }
+        _mm_setcsr(saved_mxcsr & ~0xE040U);
+        for (int index = 0; index != 4; ++index) {
+            evaluate_exponential_first_004e9510(&curve, nullptr, &point, 0, fractions[index], samples, 0);
+            expected[index][0] = point;
+            evaluate_exponential_cached_004e9540(&curve, nullptr, &point, 0, fractions[index], samples, 0);
+            expected[index][1] = point;
+        }
+        for (const auto rounding : {0x2000U, 0x4000U, 0x6000U}) {
+            _mm_setcsr((saved_mxcsr & ~0xE040U) | rounding);
+            for (int index = 0; index != 4; ++index) {
+                evaluate_exponential_first_004e9510(&curve, nullptr, &point, 0, fractions[index], samples, 0);
+                assert(point.input == 17 && std::memcmp(&point, &expected[index][0], sizeof(point)) == 0);
+                evaluate_exponential_cached_004e9540(&curve, nullptr, &point, 0, fractions[index], samples, 0);
+                assert(point.input == 17 && std::memcmp(&point, &expected[index][1], sizeof(point)) == 0);
+            }
+        }
+        std::uint16_t current_control, status;
+        __asm {
+            fnstcw current_control
+            fnstsw status
+        }
+        assert(current_control == control && (status & 0x3800) == 0);
+    }
+    curve.first_output = 10;
+    SoundCurvePoint aliased[] = {{3, 2}, {7, 6}};
+    evaluate_exponential_first_004e9510(&curve, nullptr, &aliased[0], 0, -0.5f, aliased, 0);
+    assert(aliased[0].input == 3 && aliased[0].output == 6);
+    aliased[0].output = 2;
+    evaluate_exponential_cached_004e9540(&curve, nullptr, &aliased[0], 0, 0.25f, aliased, 0);
+    assert(aliased[0].input == 3 && aliased[0].output == 3);
+    const std::uint32_t signaling_bits = 0x7F800001U;
+    float signaling;
+    std::memcpy(&signaling, &signaling_bits, sizeof(signaling));
+    for (const auto callback : {evaluate_exponential_first_004e9510, evaluate_exponential_cached_004e9540}) {
+        __asm { fnclex }
+        _mm_setcsr(saved_mxcsr & ~0xE041U);
+        callback(&curve, nullptr, &point, 0, signaling, samples, 0);
+        std::uint16_t status;
+        __asm { fnstsw status }
+        assert((status & 1) == 1 && (_mm_getcsr() & 1) == 0);
+        assert(point.input == 17 && std::isnan(point.output));
+    }
+    __asm { frstor saved_state }
+    _mm_setcsr(saved_mxcsr);
+}
+
 void check_bezier_precision() {
     alignas(4) std::uint32_t saved_state[27];
     const auto saved_mxcsr = _mm_getcsr();
@@ -153,6 +211,7 @@ void check_sound_curve_callbacks() {
     evaluate_linear_curve_004e9bd0(&linear, nullptr, &point, 5, 0);
     assert(point.input == 5 && point.output == 0);
     check_bezier_precision();
+    check_exponential_callback_precision();
 }
 
 }

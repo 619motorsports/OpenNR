@@ -112,15 +112,33 @@ void __fastcall evaluate_exponential_boundary_004e9500(
 void __fastcall evaluate_exponential_first_004e9510(
     ExponentialSoundCurve* curve, void*, SoundCurvePoint* point, std::int32_t index,
     float fraction, const SoundCurvePoint* samples, float) {
-    point->output = static_cast<float>(static_cast<double>(samples[index].output) -
-        (static_cast<double>(curve->first_output) - samples[index].output) * fraction);
+    __asm {
+        mov eax, samples
+        mov edx, index
+        mov ecx, curve
+        fld dword ptr [ecx + 0Ch]
+        fsub dword ptr [eax + edx*8 + 4]
+        fmul fraction
+        fsubr dword ptr [eax + edx*8 + 4]
+        mov eax, point
+        fstp dword ptr [eax + 4]
+    }
 }
 
 void __fastcall evaluate_exponential_cached_004e9540(
     ExponentialSoundCurve*, void*, SoundCurvePoint* point, std::int32_t index,
     float fraction, const SoundCurvePoint* samples, float) {
-    point->output = static_cast<float>(
-        (static_cast<double>(samples[index + 1].output) - samples[index].output) * fraction + samples[index].output);
+    __asm {
+        mov ecx, samples
+        mov edx, index
+        fld dword ptr [ecx + edx*8 + 0Ch]
+        fsub dword ptr [ecx + edx*8 + 4]
+        lea eax, [ecx + edx*8 + 4]
+        fmul fraction
+        fadd dword ptr [eax]
+        mov eax, point
+        fstp dword ptr [eax + 4]
+    }
 }
 
 }

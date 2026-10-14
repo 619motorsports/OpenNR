@@ -1679,7 +1679,13 @@ Its initial first output remains in an x87 register across the sign changes and 
 Its reciprocal branches retain the extent or span in an x87 register until the original float store.
 The fallback reciprocal stores retain the original immediate bits `0x497423F0` without an invented constant owner.
 The initializer retains both sample loops, multiplication by minus one, raw field copies, saved-field restoration, and cached flag order.
-The precision script checks all eight repaired curve bodies for SSE arithmetic and comparisons.
+The precision script checks all ten repaired curve bodies for SSE arithmetic and comparisons.
+
+Callbacks `0x004E9510` and `0x004E9540` retain their original 33-byte and 36-byte instruction spans as static evidence.
+Their x87 kernels retain each subtraction, multiplication, reload, and final store in the original order.
+The first callback retains the reverse subtraction rather than an algebraic replacement.
+Both callbacks retain the unchecked sample index and leave the point input untouched.
+The precision script also checks their compiled x87 operation order against the original exports.
 
 Ghidra and LLVM exports remain in `.local/menus/decoder-closure`.
 The helper export at `0x004E9770` has an inaccurate decompiler result, so the full LLVM instruction span supplies its evidence.
@@ -1691,6 +1697,8 @@ It also checks original literal bytes, including both sample reciprocals and the
 The focused check calls six real callbacks and the real linear initializer and evaluator.
 It also compares uncached and cached Bezier results across SSE rounding modes through the real callbacks.
 The Bezier checks retain three x87 control words and restore the full x87 and SSE state.
+The exponential callback checks cover three x87 control words, different SSE rounding modes, sample-output aliasing, and signaling-NaN status.
+They call the real callbacks without a substitute table or provider and restore the full floating-point state.
 The separate initializer check retains the canonical table, all cache samples, slope checks, and extra-sample checks.
 That check compiles in the archive but remains unexecuted because the complete table has unresolved native dependencies.
 The exponential initializer check also remains compile-only and retains the full canonical table.
