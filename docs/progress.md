@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1266 original functions.
+The current build contains source bodies for 1289 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,10 +11,10 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 301 | Native text classification and mapping, original exception dispatch and unwind, stack probe, memory fill, locale locks, cache provider, texture binding, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 189 | Original RTS profile lifecycle and registration, material-profile startup and destruction, loading and records, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
-| Menus | 230 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 347 | Original float backends and entries, math startup, control words, argument and multibyte initialization, environment construction, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Graphics | 306 | Native text classification and mapping, original exception dispatch and unwind, stack probe, memory fill, locale locks, cache provider, texture binding, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 195 | Original RTS profile lifecycle and registration, material-profile startup and destruction, loading and records, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Menus | 240 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
+| Core logic | 349 | Original float backends and entries, math startup, control words, argument and multibyte initialization, environment construction, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 199 | Original handshake receive and poll, complete socket dispatch targets, communication ticks and sender phase, factory, availability, pools, protected values, socket lifecycle, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
@@ -23,14 +23,16 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds nineteen complete startup bodies across core logic, graphics, physics, and networking.
-Their primary Debug objects match 5494 original code bytes and 189 relocated code targets.
-The existing game-entry body now matches all 984 original bytes and 91 targets, without another body count.
-Eleven uncounted native and entry bridges retain 63 original bytes and their exact targets.
-The filter, startup display, native heap, and dynamic TAPI owners also pass original-data comparison.
-The startup display preserves the actual one-slot interface table and all nine private format targets.
-The TAPI wrappers retain the original lazy loader, cached failures, dynamic calls, and native import providers.
-No startup window, bitmap, native RTS heap, TAPI service, or original game module runs during these checks.
+The latest batch adds twenty-three complete startup bodies across core logic, graphics, physics, and menus.
+Their primary Debug objects match 5904 original code, embedded-table, and padding bytes with 405 relocated targets.
+Four uncounted native import bridges retain 24 original bytes and four exact targets.
+The season initializer retains its actual 64-event and eight-session bounds, without replacement profile constructors.
+The audio sources retain the actual five-bank and engine-bank producers, loader, and cleanup order.
+The video sources retain the full original loop, frame, pacing, window procedure, and paint bodies.
+The native copy routine includes all 157 bytes that the initial Ghidra function extent omitted.
+Its two suspicious indexed bases remain unchanged and unexecuted, not redirected to different tables.
+The pointer fixture checks only the actual sixteen-byte setter, without native file access.
+Both focused executables exclude Bink and the other original game DLL imports.
 
 The original variadic formatter now supports the recovered game and networking callers.
 Twenty-one output cases check the actual integer, string, wide-character, pointer, count, and floating-point paths.

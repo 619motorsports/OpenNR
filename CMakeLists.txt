@@ -21,6 +21,7 @@ set_source_files_properties(src/physics/rts_profile_tables.asm PROPERTIES COMPIL
 set_source_files_properties(src/graphics/ogl_selector_character.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/physics/rts_profile_seh_safe.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/physics/rts_profile_old_region_data.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/physics/rts_profile_move_bytes.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/core/crt_error_heap_data.asm src/core/crt_error_strings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 
 add_library(nr2003_recovered STATIC
@@ -37,6 +38,28 @@ add_library(nr2003_recovered STATIC
     src/core/filter_allocate.cpp
     src/core/filter_free.cpp
     src/core/filter_release.cpp
+    src/core/filter_pointer.cpp
+    src/core/filter_file_read.cpp
+    src/core/filter_file_size.cpp
+    src/core/season_startup.cpp
+    src/core/season_startup_data.cpp
+    src/menus/startup_audio.cpp
+    src/menus/startup_audio_flags.cpp
+    src/menus/startup_audio_banks.cpp
+    src/menus/startup_audio_data.cpp
+    src/menus/startup_audio_initialize.cpp
+    src/physics/rts_profile_create_small_region.cpp
+    src/physics/rts_profile_commit_small_group.cpp
+    src/physics/rts_profile_allocate_old_slot.cpp
+    src/physics/rts_profile_collect_old_pages.cpp
+    src/physics/rts_profile_release_old_region.cpp
+    src/physics/rts_profile_move_bytes.asm
+    src/graphics/startup_video_loop.cpp
+    src/graphics/startup_video_frame.cpp
+    src/graphics/startup_video_pace.cpp
+    src/graphics/startup_video_window.cpp
+    src/graphics/startup_video_data.cpp
+    src/graphics/startup_video_native.cpp
     src/core/filter_startup_data.cpp
     src/core/game_startup_jumps.cpp
     src/graphics/startup_window.cpp
@@ -753,6 +776,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/task_feedback_check.cpp
     src/core/bounded_copy_check.cpp
     src/core/crt_string_check.cpp
+    src/core/filter_pointer_check.cpp
     src/core/locale_data_check.cpp
     src/core/locale_native_check.cpp
     src/core/crt_locks_check.cpp

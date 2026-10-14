@@ -63,6 +63,8 @@ __declspec(dllimport) success __cdecl piffReadChunkHeader(unsigned long*, unsign
 __declspec(dllimport) success __cdecl piffParseContainer(void*, piffParseList*, int, PapyFile*);
 __declspec(dllimport) success __cdecl fileChDir(const char*);
 __declspec(dllimport) const char* __cdecl fileGetHomeDir();
+__declspec(dllimport) bool __cdecl fileCdromPresent();
+__declspec(dllimport) const char* __cdecl fileGetCdromHomeDir();
 __declspec(dllimport) success __cdecl fileFindFirstDir(char*, const char*);
 __declspec(dllimport) success __cdecl fileFindNextDir(char*);
 __declspec(dllimport) void __cdecl fileFindDone();
