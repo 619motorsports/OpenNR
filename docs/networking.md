@@ -2082,3 +2082,59 @@ It does not run a native callback, communication API, TAPI loader, or zero-divis
 All five new implementation and data files and both focused check files pass MSVC Win32 compilation with warnings enabled.
 The shared Debug build and both focused behavior checks pass.
 Native modem setup, rollback, TAPI calls, windows, sockets, workers, and original binaries remain unexecuted.
+
+## Readable TAPI dispatcher APIs and handle release
+
+This batch supplies seven complete original functions as readable C++.
+It closes both remaining TAPI wrappers used by the dispatcher and the immediate handle-release helper chain.
+The full teardown controller at `0x005C8FE0` remains a genuine unresolved frontier.
+This batch does not claim a partial controller or a new networking model.
+
+| Original function | Original bytes | Role |
+| --- | --- | --- |
+| `0x006C1C67` | 78 | Resolve and call the actual `lineSetCallParams` provider. |
+| `0x006C09BA` | 81 | Resolve and call the actual `lineGetID` provider. |
+| `0x006BF8DC` | 63 | Resolve and call the actual `lineDeallocateCall` provider. |
+| `0x006BF5FC` | 63 | Resolve and call the actual `lineClose` provider. |
+| `0x005CA070` | 53 | Close the actual communication handle and retain its original sentinel update. |
+| `0x005CA130` | 43 | Deallocate the actual call and clear its stored handle even after failure. |
+| `0x005CA160` | 55 | Close a nonzero line and clear its original handle and flag. |
+
+The original decompiler files remain in `.local/main/exports/NR2003.exe/functions`.
+Direct LLVM instruction inspection covers all 436 original code bytes and every return path.
+These counts describe source evidence, not instruction equality with the readable translation.
+The four wrapper interfaces retain their original `__stdcall` argument counts of five, six, one, and one.
+Their successful paths call only the actual function pointers from the canonical lazy loader.
+The source adds no direct TAPI import, synthetic provider, or callback replacement.
+
+Each wrapper retains its actual cached function word and original export name.
+A zero cache calls the original loader at `0x006BF2E8`.
+A failed lookup stores the original `-1` sentinel and preserves the loader's error result.
+A cached failure returns `0x80000049` without another load attempt.
+The original module cache and loader retain their canonical source owners.
+
+The four new cache owners occupy original addresses `0x00F9DC48`, `0x00F9DB44`, `0x00F9DA5C`, and `0x00F9DA34`.
+Each owner contains exactly four original zero-data bytes, without an invented shared API table.
+The original names occupy `0x006FF2BC`, `0x006FEDF0`, `0x006FE99C`, and `0x006FE8CC`.
+Their respective sizes are eighteen, ten, nineteen, and ten bytes.
+The evidence command `.local/network/tapi-release-evidence.ps1` checks all four names, extents, zero-data ranges, and the original `CloseHandle` import.
+
+Communication-handle release skips only `INVALID_HANDLE_VALUE`, not a null handle.
+After any native close attempt, it stores `INVALID_HANDLE_VALUE`, including after a failed attempt.
+Call release always attempts native deallocation, then clears the call-handle field at `0x9D`, including after failure.
+Line release skips a zero handle without changing the byte flag at `0xA`.
+After a nonzero line-close attempt, it clears the handle at `0x99` and that flag, including after failure.
+All three helpers retain full 32-bit zero-or-one results, rather than an ambiguous low-byte Boolean declaration.
+
+Original teardown controller `0x005C8FE0` supplies the immediate caller evidence for these three helpers.
+Its separate call-status, asynchronous-drop, purge, reporting, and phase branches remain unrecovered, not replaced.
+The source retains the incomplete packed modem record and its actual state pointer, without a fabricated complete layout.
+It adds no native fixture or fake handle to reach a cleanup branch.
+The small cached-failure check saves and restores the four actual cache words and the Windows last-error value.
+It sets only the original `-1` failure sentinel and checks all four existing error returns.
+It supplies no callable provider, loads no DLL, and runs no teardown helper.
+
+All four implementation and data files and the cached-failure check pass MSVC Win32 compilation with warnings enabled.
+The original data and native-import evidence checks pass.
+The shared Debug build, cached-failure check, original-DLL import gate, and linked SafeSEH checks pass.
+Native dispatcher APIs, handle release, TAPI calls, windows, sockets, workers, and original binaries remain unexecuted.
