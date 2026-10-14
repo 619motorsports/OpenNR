@@ -1889,3 +1889,42 @@ The shared Debug checks pass after an import check excludes original game DLLs.
 The primary Debug and Release archives compile successfully.
 Construction, disposal, table dispatch, clone, exit registration, and native decoding remain unexecuted.
 This batch adds no substitute allocator, callback, table slot, or native audio provider.
+
+## Compressed clone and state producer
+
+Three complete bodies add 371 original instruction bytes. The menu count is now 330.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004F1020` | `clone_compressed_voice` | 158 |
+| `0x004ED690` | `rebuild_compressed_voice_state` | 209 |
+| `0x004ED680` | `compressed_voice_state` | 4 |
+
+The clone now supplies the real function for the existing table slot at `0x006F3A3C`.
+It uses the canonical voice pool and copies the original fields with their byte, word, and doubleword widths.
+It increments the shared input reference and retains both original table stores.
+Then it clears the copied state pointer and calls the actual state producer.
+
+If allocation returns null, the original still writes zero to address `0x20` and calls the producer with a null receiver.
+The source retains that unchecked store. It does not add an early return.
+
+The producer reads the source state before it changes the destination.
+It releases the old destination input reference, clears that input, and returns the old state to the canonical pool.
+Then it allocates and initializes a real 749-byte state and stores its pointer in the destination.
+
+It reads the source state again after allocation. This second read retains the original behavior when source and destination refer to one voice.
+The producer increments the input reference, calls the real compressed-read helper, ignores its status, and releases the temporary reference.
+Its channel output uses the lower word of an initialized doubleword. Its rate output uses a full doubleword.
+The source retains the actual new state across the second accessor call, rather than the inaccurate decompiler register result.
+
+The batch reuses the existing 46-byte voice layout, 749-byte state layout, thirteen-slot compressed table, base table, and both actual pools.
+It adds no data owner, allocator, callback, or native decoder provider.
+The complete instruction listings remain in `.local/menus/compressed-lifetime`.
+The script `.local/menus/compressed-clone-static.ps1` supplies the full-span, owner, calling-convention, dependency, and canonical-table checks.
+Both primary Debug and Release objects pass these checks, including the actual native DLL names, import slots, and thunks.
+Both primary archives compile successfully.
+Release retains the unchecked clone store and the second source read after allocation, including the inlined producer path.
+
+The genuine RTS memory import and Vorbis imports remain explicit dependencies.
+Instruction-level source readback supplies behavior evidence. The readable C++ bodies do not claim compiled byte equivalence.
+The clone and producer remain unexecuted. This batch supplies no substitute native fixture.

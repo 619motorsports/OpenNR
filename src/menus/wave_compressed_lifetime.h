@@ -10,6 +10,8 @@ WaveBuffer* __fastcall initialize_empty_wave_buffer_004f1250(WaveBuffer*);
 void __fastcall dispose_compressed_voice_004f0fd0(WaveVoice*);
 WaveVoice* __fastcall destroy_compressed_voice_004f1230(WaveVoice*, void*, std::uint8_t);
 WaveVoice* __fastcall clone_compressed_voice_004f1020(WaveVoice*);
+CompressedWaveState* __fastcall compressed_voice_state_004ed680(WaveVoice*);
+void __fastcall rebuild_compressed_voice_state_004ed690(WaveVoice*, void*, WaveVoice*);
 void __cdecl free_wave_voice_004f1100(WaveVoice*, std::uint32_t);
 
 struct CompressedWavePoolStorage {
