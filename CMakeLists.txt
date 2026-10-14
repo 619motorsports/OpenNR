@@ -652,6 +652,9 @@ add_library(nr2003_recovered STATIC
     src/menus/wave_compressed_callbacks.cpp
     src/menus/wave_compressed_primitives.cpp
     src/menus/wave_compressed_decode.cpp
+    src/menus/wave_compressed_decoder_playback.cpp
+    src/menus/wave_compressed_voice_playback.cpp
+    src/menus/wave_compressed_voice_metrics.cpp
     src/menus/bff_vertical.cpp
     src/menus/view_primitives.cpp
     src/menus/view_tables.cpp
@@ -1004,6 +1007,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/menus/wave_voice_mono_22050_16_check.cpp
     src/menus/wave_voice_mono_22050_16_playback_check.cpp
     src/menus/wave_compressed_primitives_check.cpp
+    src/menus/wave_compressed_voice_metrics_check.cpp
     src/menus/view_primitives_check.cpp
     src/menus/view_selection_check.cpp
     src/menus/view_registry_check.cpp
