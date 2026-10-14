@@ -1199,5 +1199,64 @@ The contended return retry and native timestamp path remain static-only checks.
 All five new implementation and check files pass MSVC Win32 compilation checks.
 The shared Win32 build and both focused assertion checks pass with the actual-pool fixture.
 Import inspection finds only Windows and development DLLs in those check executables.
-The original context producer at `0x005C2060` remains a real unresolved startup dependency.
+The next section records the full context producer at `0x005C2060` and its original teardown.
+No original executable, original DLL, worker, or live network operation ran for this batch.
+
+## Static protected-context production and teardown
+
+This batch adds six complete bodies. The networking total is 144 bodies.
+
+| Address | Bytes | Recovered body |
+| --- | --- | --- |
+| `0x005C2060` | 314 | Supply original protected cells and native locks for all 44 contexts. |
+| `0x005C21B0` | 683 | Return the original cells and delete the native locks in reverse context order. |
+| `0x005C21A0` | 12 | Register the actual teardown through the original CRT exit function. |
+| `0x00425E80` | 88 | Apply the original DWORD and byte XOR loops. |
+| `0x005F5870` | 12 | Call native `InitializeCriticalSection` on the supplied address. |
+| `0x005F5880` | 12 | Call native `DeleteCriticalSection` on the supplied address. |
+
+The full decompiler evidence is `.local/main/exports/NR2003.exe/functions`.
+Direct LLVM instruction inspection covers every complete body.
+The static comparison script is `.local/network/protected-producer-static.ps1`.
+The recorded bounds, offsets, and results are `.local/network/protected-producer-evidence.json`.
+Comparison matches all 1121 instruction bytes and all 50 relocated targets.
+This comparison also covers both original native import slots and the actual exit callback address.
+
+The producer starts at the protected group at `0x00F0D6F2` and advances through 44 records with stride `0x128D`.
+It uses the existing context storage, pool object, backing bytes, ready byte, and mask.
+It initializes the actual pool only when the ready byte is zero.
+It preserves the original timestamp refill of the mask before the first cell assignment.
+The raw-cell allocation remains the original inline atomic scan, including the zero flag from `LOCK INC`.
+The following plain and masked cell allocations call the existing actual provider at `0x004F6900`.
+
+The producer stores the raw pointer at `0x62`, plain pointer at `0x5A`, and masked pointer at `0x5E`.
+It writes a timestamp to the raw cell, copies that value to the plain cell, and XORs the plain cell with the original mask.
+It initializes the native critical section at context offset `0x66`.
+The original caller pushes an extra `0x20` argument, and the native wrapper ignores that argument.
+The source does not interpret it as a spin count or replace the native API.
+The producer clears the two DWORDs at `0x86` and `0x8A` without clearing other context fields.
+
+The teardown preserves its original end pointer at `0x00F4072E` and traverses the same 44 contexts in reverse order.
+The relocated end expression uses the existing context storage, not an additional record or backing region.
+For each context, it returns the raw cell first, then the plain cell, then the masked cell.
+Each return retains the original inline bucket scan, atomic acquire and release, signed retry division, and free-count update.
+It calls the actual lock-deletion wrapper after the three cell returns.
+It does not clear the original pointer fields or add allocation-failure guards.
+
+The exit-registration body passes the actual teardown address to the existing CRT method at `0x006C4F40`.
+It does not substitute host `atexit` or a replacement cleanup callback.
+The native lock wrappers retain the original import slots at `0x006E92EC` and `0x006E92F0`.
+They preserve their original stack calls and returns without new synchronization logic.
+
+The XOR body retains its unused register arguments and sixteen-byte stack cleanup.
+It uses the original signed DWORD-loop threshold and then processes the remaining bytes in forward order.
+It does not replace those loops with a new buffer operation or overlap policy.
+The independent fixture covers lengths zero through 17, unaligned byte buffers, untouched guards, and either input as the output buffer.
+It also covers the original zero-length call with null addresses.
+This fixture calls only the real XOR body and supplies no context, cell, lock, or callback substitutes.
+
+All six new implementation and check files pass MSVC Win32 compilation checks.
+The shared Win32 build and both focused assertion checks pass with the isolated XOR fixture.
+Import inspection finds only Windows and development DLLs in those check executables.
+The producer, teardown, exit registration, timestamp paths, and native lock-lifecycle calls did not run.
 No original executable, original DLL, worker, or live network operation ran for this batch.
