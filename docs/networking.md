@@ -2803,3 +2803,42 @@ It also checks the original `KERNEL32.dll` import identities, current canonical 
 The current primary Debug and Release builds and static object proofs pass.
 The shared Debug checks pass after the original-DLL import gates.
 Original binaries and all five native setup paths remain unexecuted.
+
+## Readable TAPI connection and dialing wrappers
+
+This batch closes four actual dynamic dependencies of the native modem setup chain.
+The networking total is 275, including the existing mixed legacy source.
+Device storage and its startup producer remain unresolved.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `0x006C1321` | 90 | Resolve and call the original nine-argument `lineOpen` provider. |
+| `0x006C1FE1` | 71 | Resolve and call the original three-argument `lineSetStatusMessages` provider. |
+| `0x006BFFD4` | 71 | Resolve and call the original three-argument `lineGetAddressStatus` provider. |
+| `0x006C10C8` | 78 | Resolve and call the original five-argument `lineMakeCall` provider. |
+
+All four bodies use the canonical loader at `0x006BF2E8`.
+A zero cache requests the original export name.
+A lookup failure stores the original minus-one sentinel and returns the loader error unchanged.
+A cached sentinel returns `0x80000049`, without a loader or provider call.
+A valid cache receives every original argument through its actual `__stdcall` interface.
+The source adds no direct TAPI import or substitute provider.
+
+The actual four cache words start at `0x00F9DBC8`, `0x00F9DC78`, `0x00F9DAB8`, and `0x00F9DBA8`.
+Each cache owns four original zero bytes.
+The exact export names start at `0x006FF05C`, `0x006FF3C0`, `0x006FEB38`, and `0x006FEFC0`.
+Their complete null-terminated extents total 65 readonly bytes.
+The source owns these data values once and reuses the existing setup declarations.
+
+The existing cached-failure check covers all four new sentinel branches.
+It saves and restores the actual cache values and leaves the native last error unchanged.
+It supplies no callable address, native handle, device record, or replacement provider.
+It loads no module and runs no native TAPI function.
+
+The evidence command is `.local/network/tapi-setup-apis/check.ps1`.
+It checks all 310 raw instruction bytes, four actual loader calls, every original address operand, and all eight complete data owners.
+It also checks original and compiled argument cleanup, unique archive ownership, canonical dependency references, and readonly name bytes.
+The local and primary Debug and Release objects pass these static checks.
+Release retains the real provider arguments through a tail jump and preserves cleanup on both failure branches.
+The shared Debug checks and original-DLL import gates pass, including all four restored sentinel-cache cases.
+Native TAPI calls, modem setup, windows, sockets, workers, and original binaries remain unexecuted.
