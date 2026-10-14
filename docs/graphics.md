@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 125 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 137 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -2490,9 +2490,9 @@ The single terminator slot at `0x1006A31C` contains zero.
 The source supplies no callback for either zero slot.
 
 The stdio callback preserves its EAX result.
-Its real flush target at `0x1005C575` and close target at `0x1005C46A` remain unresolved.
+The later stream batch supplies its real flush target at `0x1005C575` and close target at `0x1005C46A`.
 Ghidra includes 129 bytes from the close target in its callback export because of the tail jump.
-The callback count excludes those unresolved bytes.
+The callback count excludes those separate close-method bytes.
 The broader renderer and pool table anchors remain unsized. This batch proves no additional interface slots.
 
 The private evidence is in `.local/graphics/crt-errors`.
@@ -2506,6 +2506,63 @@ The pure string fixture covers all four source and destination alignments, short
 It checks return pointers and adjacent-byte canaries.
 The shared Debug archive and both focused executables pass the original-DLL import gate and six SafeSEH entries.
 Only newly compiled source ran. No original renderer DLL, game executable, native fatal path, or dialog path ran.
+
+## Native stream flush and close
+
+The stream batch supplies twelve complete bodies and 772 distinct original instruction bytes.
+It closes the two actual stdio calls from the recovered termination callback.
+It preserves the original stream storage and native synchronization. It does not use a host `FILE` object.
+
+| Source function | Original address | Instruction bytes | Behavior |
+| --- | --- | --- | --- |
+| `ogl_flush_all_1005c575` | `0x1005C575` | 9 | Forward mode 1 to the table walk. |
+| `ogl_flush_stream_table_1005c57e` | `0x1005C57E` | 164 | Lock the table, lock each active stream, and retain the original mode-dependent result. |
+| `ogl_flush_stream_1005c4eb` | `0x1005C4EB` | 46 | Flush the stream buffer and conditionally commit the descriptor. |
+| `ogl_flush_stream_buffer_1005c519` | `0x1005C519` | 92 | Write pending bytes, preserve flags and errors, and reset the cursor and count. |
+| `ogl_close_all_1005c46a` | `0x1005C46A` | 129 | Close entries after the three standard streams and free dynamic entries. |
+| `ogl_close_stream_10061e45` | `0x10061E45` | 49 | Preserve the special-stream branch or lock and close the stream. |
+| `ogl_fclose_lk_10061e76` | `0x10061E76` | 76 | Flush, free the buffer, close the descriptor, and conditionally free the temporary name. |
+| `ogl_free_stream_buffer_10063997` | `0x10063997` | 43 | Preserve the real `__freebuf` branch, word-sized flag update, and pointer reset. |
+| `ogl_lock_stream_10059b52` | `0x10059B52` | 47 | Select the static lock by pointer or enter the native dynamic lock. |
+| `ogl_unlock_stream_10059ba4` | `0x10059BA4` | 47 | Select the static unlock by pointer or leave the native dynamic lock. |
+| `ogl_lock_stream_index_10059b81` | `0x10059B81` | 35 | Select the static or dynamic lock by signed stream index. |
+| `ogl_unlock_stream_index_10059bd3` | `0x10059BD3` | 35 | Select the static or dynamic unlock by signed stream index. |
+
+The static array at `0x100724D8` contains twenty 32-byte records.
+The last record starts at `0x10072738`. The pointer lock accepts that inclusive start address, not the entire final record.
+Negative indices retain the original static-lock branch in the indexed helpers.
+Dynamic locks start at stream offset `0x20`. This offset does not prove the full dynamic allocation size.
+The source preserves raw DWORD fields at offsets `0x14` and `0x18` without an additional layout model.
+
+The array's first cursor and base point to the 4096-byte zero buffer at `0x10194520`.
+Its initial flags are `0x101`, descriptor is zero, and size word is `0x1000`.
+The next two records contain flags 2 and descriptors 1 and 2. The remaining seventeen records contain zero.
+The separate table pointer at `0x1019450C` and signed count at `0x10195520` contain loader zeros.
+These four actual owners occupy 4744 bytes. The source supplies no invented table initializer.
+
+The stream and table fields use volatile accesses to retain original reloads around locks, callbacks, and heap calls.
+The code preserves low-byte flag tests, full-DWORD stores, and the word-sized `0xFBF7` update in `__freebuf`.
+A failed buffer write sets error bit `0x20` but still resets the cursor and count.
+Descriptor close still runs after a failed flush. A failed descriptor close retains the temporary-name pointer.
+The source retains each unchecked native pointer and the original lock order.
+
+The write target at `0x10061F55`, commit target at `0x10061EC2`, and descriptor-close target at `0x100638B7` remain unresolved.
+The source declares their actual argument widths and keeps all three calls.
+It reuses the recovered CRT heap free and locale lock methods.
+The native EnterCriticalSection, LeaveCriticalSection, and DeleteCriticalSection calls retain their exact SDK identities.
+No host stdio function, replacement provider, or callback substitutes for these dependencies.
+
+The private evidence is in `.local/graphics/crt-streams`.
+It contains complete Ghidra exports, twelve bounded LLVM lists, the complete branch map, and current primary COFF snapshots.
+The corrected callback export contains twenty bytes. Its separate close-all export contains 129 bytes.
+`CheckStreamData.ps1` checks 4744 data bytes, both buffer pointers, twelve body ABIs, and 772 decoded instruction bytes.
+It also checks fourteen canonical or lower call relocations and three actual SDK import identities.
+This proof does not claim byte-identical C++ code generation.
+
+The MSVC Win32 Debug archive and both focused source checks pass on October 14, 2026.
+Both executables pass the original-DLL import gate and six linked SafeSEH checks.
+Every new stream body needs a real lock or lower provider. No fake backend supplies an isolated runtime fixture.
+No stream flush, close, native lock, file operation, or original game binary ran.
 
 ## Verification and remaining work
 
