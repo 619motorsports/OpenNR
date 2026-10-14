@@ -2946,3 +2946,87 @@ The compiled-object checks default to `build/nr2003_recovered.dir/Debug` and pas
 These checks do not prove compiled opcode identity or runtime equivalence.
 The original unsafe memory-move index bases remain unchanged.
 No original executable or DLL runs.
+
+## Native RTS custom memory release
+
+This batch adds fourteen readable RTS bodies, for a physics total of 245.
+That total contains 152 main executable bodies and ninety-three RTS bodies.
+Custom memory release remains separate from the native CRT heap graph.
+
+| Recovered entry | Original address | Instruction bytes | Original instructions |
+|---|---|---:|---:|
+| exported `_memFree` | `0x1000C5B0` | 124 | 33 |
+| direct custom release | `0x1000C200` | 107 | 34 |
+| actual global-memory release backend | `0x1000CB10` | 12 | 4 |
+| large-block release | `0x1000B500` | 85 | 28 |
+| small-block release | `0x1000B710` | 133 | 49 |
+| region lookup | `0x1000B860` | 35 | 12 |
+| region block release | `0x1000BD50` | 182 | 74 |
+| region release | `0x1000B410` | 32 | 14 |
+| adjacent-block coalescing | `0x1000BAA0` | 677 | 252 |
+| size-class selector | `0x1000B3F0` | 30 | 11 |
+| actual default unavailable predicate | `0x10014650` | 3 | 2 |
+| actual default dispatch predicate | `0x10014660` | 3 | 2 |
+| actual default direct predicate | `0x10014670` | 3 | 2 |
+| actual default dispatcher | `0x10014680` | 1 | 1 |
+
+The complete original bodies contain 1,427 instruction bytes and 518 instructions.
+Their physical evidence spans contain another six alignment bytes, for 1,433 bytes in total.
+The six bytes at `0x1000C5EA` through `0x1000C5EF` are original no-operation instructions between the release entry and its dispatch tail.
+They do not increase the recovered instruction-byte count.
+No production assembly replaces these readable bodies.
+
+The exported release entry retains all three actual predicate calls and their original order.
+The sixteen-byte callback owner initially points to the four original default callbacks.
+Those callbacks return zero, zero, and one, followed by an actual one-byte return body.
+They are original defaults, not invented providers.
+The configured path retains its seven-word operation record and actual dispatcher callback at `0x1000C110`.
+That ten-operation callback remains genuinely unresolved.
+
+Direct release retains its null guard, global-mode branch, and both original allocation tags.
+The twelve-byte header starts with `0xBEEFF00D` and retains the original counter and backend arguments.
+The `0x0ABCDEF0` tag selects the actual large-block header twenty bytes before the user pointer.
+The remaining path uses the real small-block region and free-list helpers.
+Only the actual backend at `0x1000CB10` calls `GlobalFree`.
+Native CRT free and host allocation functions do not replace this backend.
+
+The canonical custom-region owner at `0x1003F010` contains 256 packed 97-byte records.
+The original high tag byte selects the record, and the original lookup uses a 97-byte stride.
+The complete 24,832-byte owner ends at the existing global-mode address `0x10045110`.
+The PE section and original field references establish this extent.
+PE means portable executable.
+No guessed pool size, extra class, or dynamic capacity enters this batch.
+
+Block release clears the allocation bit, stores the original footer, inserts the block, coalesces adjacent free blocks, then decreases the allocation count.
+Coalescing retains both original unsigned region-bound comparisons and byte-wide allocation-bit reads.
+It retains the original next-block and previous-block merge paths.
+Size-class minus one still reads the actual region field at offset `0x15`.
+No added sentinel or size guard replaces that access.
+
+The source review retains the original read and store order within both unlink variants.
+The current-block variant keeps its next pointer across the first neighbor store.
+The adjacent-block variant reads that next pointer again after the store.
+Volatile byte and double-word accesses retain these operations when the compiler optimizes the source.
+Footer writes use the cached new tag, while insertion reads the tag again after the footer store.
+Tag merges retain the original masks, unsigned wrap, and high tag byte.
+
+The data check covers seven loader-zero owners with 24,850 bytes.
+It also covers the sixteen callback-pointer bytes, four actual pointer relocations, and four-byte empty-region limit of three.
+These owners contain 24,870 bytes, excluding compiler padding.
+The original-span check covers every body byte and all six alignment bytes.
+The compiled-object check covers actual owner symbols, canonical dependencies, the original `GlobalFree` import identity, and member stack cleanup.
+It also rejects original image-address operands and checks twenty-three raw branch and store-order anchors against readable source sequences.
+
+The safe own-source fixture covers eighty-five class-boundary checks, four actual default callbacks, and six bounded coalescing inputs.
+The coalescing inputs cover no merge, each individual merge, both merges, a single-block boundary, and class-minus-one access.
+Assertions cover tags, footers, list links, class entries, allocation counts, and byte guards.
+Private Debug and optimized Release runs pass.
+The shared Debug fixture also passes.
+No fixture calls custom free, the configured dispatcher, a native allocation provider, or `GlobalFree`.
+
+The local checks are `check-original.ps1`, `check-readable.ps1`, and `check-data.ps1` in `.local/physics/rts-memory-release-file`.
+The compiled-object checks default to `build/nr2003_recovered.dir/Debug` and pass against current primary objects.
+These checks do not prove compiled opcode identity or complete runtime graph equivalence.
+The native pretermination callback at `0x1001A41C` and its stream dependencies remain unresolved for the next bounded batch.
+The original unsafe memory-move index bases remain unchanged.
+No original executable or DLL runs.

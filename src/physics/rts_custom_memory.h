@@ -1,0 +1,70 @@
+#pragma once
+
+#include "rts_profile_locale.h"
+
+namespace nr::physics {
+
+struct RtsCustomBlock {
+    volatile std::uint32_t tag;
+    RtsCustomBlock* volatile next;
+    RtsCustomBlock* volatile previous;
+};
+
+#pragma pack(push, 1)
+struct RtsCustomRegion {
+    volatile std::uint32_t allocation_flags;
+    volatile std::uint8_t flags;
+    std::uint8_t unknown_05[4];
+    volatile std::uint32_t allocated_blocks;
+    std::uint8_t unknown_0d[4];
+    RtsCustomBlock* volatile last_free;
+    RtsCustomBlock* volatile first_free;
+    RtsCustomBlock* volatile free_classes[16];
+    void* volatile begin;
+    void* volatile end;
+
+    void __thiscall release_block_1000bd50(RtsCustomBlock*);
+    void __thiscall coalesce_block_1000baa0(RtsCustomBlock*);
+};
+#pragma pack(pop)
+static_assert(sizeof(RtsCustomRegion) == 0x61);
+static_assert(sizeof(RtsCustomBlock) == 12);
+static_assert(offsetof(RtsCustomRegion, flags) == 4);
+static_assert(offsetof(RtsCustomRegion, allocated_blocks) == 9);
+static_assert(offsetof(RtsCustomRegion, last_free) == 0x11);
+static_assert(offsetof(RtsCustomRegion, first_free) == 0x15);
+static_assert(offsetof(RtsCustomRegion, free_classes) == 0x19);
+static_assert(offsetof(RtsCustomRegion, begin) == 0x59);
+static_assert(offsetof(RtsCustomRegion, end) == 0x5d);
+
+using RtsMemoryPredicate = std::uint8_t (__cdecl*)();
+using RtsMemoryOperation = void (__cdecl*)(std::int32_t*, std::uint32_t*);
+using RtsMemoryDispatch = void (__cdecl*)(RtsMemoryOperation, void**, std::uint32_t*);
+extern RtsMemoryPredicate rts_memory_unavailable_1002bb94;
+extern RtsMemoryPredicate rts_memory_dispatch_enabled_1002bb98;
+extern RtsMemoryPredicate rts_memory_direct_enabled_1002bb9c;
+extern RtsMemoryDispatch rts_memory_dispatch_1002bba0;
+extern RtsCustomRegion rts_custom_regions_1003f010[256];
+extern std::uint8_t rts_custom_global_mode_10045110;
+extern std::uint8_t rts_custom_heap_enabled_10045111;
+extern std::uint32_t* rts_custom_large_head_1004511c;
+extern std::uint32_t rts_custom_allocated_bytes_10045124;
+extern std::uint32_t rts_custom_missing_provider_1004512c;
+extern std::uint32_t rts_custom_global_bytes_1003ef7c;
+extern std::uint32_t rts_custom_empty_region_limit_1002b4a0;
+
+std::uint8_t __cdecl rts_memory_default_unavailable_10014650();
+std::uint8_t __cdecl rts_memory_default_dispatch_enabled_10014660();
+std::uint8_t __cdecl rts_memory_default_direct_enabled_10014670();
+void __cdecl rts_memory_default_dispatch_10014680(RtsMemoryOperation, void**, std::uint32_t*);
+void __cdecl rts_memory_operation_1000c110(std::int32_t*, std::uint32_t*);
+void __cdecl rts_memory_free_direct_1000c200(void*);
+void __cdecl rts_custom_global_free_1000cb10(void*, std::uint32_t);
+void __cdecl rts_custom_free_large_1000b500(std::uint32_t*);
+void __cdecl rts_custom_free_small_1000b710(void*);
+RtsCustomRegion* __cdecl rts_custom_find_region_1000b860(RtsCustomBlock*);
+void __cdecl rts_custom_release_region_1000b410(RtsCustomRegion*);
+std::int32_t __cdecl rts_custom_size_class_1000b3f0(std::uint32_t);
+bool check_rts_custom_memory_pure();
+
+}
