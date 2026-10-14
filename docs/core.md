@@ -2818,3 +2818,22 @@ The complete source and current-object evidence passes in `.local/network/comm-f
 This body adds one to the core count, separate from the eight networking bodies in that batch.
 The shared Debug check passes after the original-DLL import gate.
 Unbounded or invalid memory inputs remain unchecked, as in the original contract.
+
+## Readable stream flush
+
+The existing flush bodies at `0x006D2F1C` and `0x006D2F4A` now use readable C++ instead of assembly.
+Their complete original spans contain 138 bytes and 62 instructions.
+This change adds no recovered body.
+The source retains the signed wrapped buffer distance, output flags, error flag, and post-write buffer reload.
+It retains the byte-sized commit test and the count read before its reset.
+Both functions call their actual recovered descriptor dependencies.
+
+The owned-file check covers buffered output, update-mode flag clearing, native commit, and input-buffer reset.
+A read-only descriptor covers write failure and pointer reset without a later commit.
+An empty buffer with an invalid descriptor covers commit failure and the unchanged native-error value.
+The fixture closes its actual handles and restores shared state.
+
+The command is `& .local/core/stream-flush/check.ps1`.
+The original-byte, current-object owner, and canonical-call checks pass for Debug and Release.
+The Debug behavior checks, original-DLL import gates, linked SafeSEH gate, and Release archive pass.
+Concurrent buffer mutation, partial writes, and native commit failure on an otherwise valid descriptor remain unexecuted.
