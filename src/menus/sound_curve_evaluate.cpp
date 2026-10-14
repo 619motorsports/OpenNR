@@ -1,10 +1,16 @@
 #include "sound_curves.h"
 #include "../core/crt_curve_math.h"
+#include "../core/task_clock_math.h"
+#include "../physics/track_initialization.h"
 
 #include <cmath>
 #include <cstring>
 
 namespace nr2003::menus {
+
+const double exponential_curve_base_006f3828 = 2.7182818286;
+const float exponential_curve_sample_scale_006f3830 = 127.0f;
+
 namespace {
 
 void evaluate_curve(void* curve, const void* const* table, SoundCurvePoint* point, float input) {
@@ -65,15 +71,69 @@ void __fastcall initialize_bezier_curve_004e93c0(BezierSoundCurve* curve, void*)
 
 bool __fastcall evaluate_exponential_curve_004e9570(
     ExponentialSoundCurve* curve, void*, SoundCurvePoint* point, float input, std::uint8_t) {
-    const double distance = static_cast<double>(input) - curve->center;
-    point->input = input;
-    const float half_width = static_cast<float>(static_cast<double>(curve->plateau_width) * 0.5);
-    if (distance >= -static_cast<double>(half_width) && distance <= half_width) {
+    using nr::physics::track_half_006ea44c;
+    using nr::physics::track_constant_006ea4b0;
+    using nr2003::core::crt_modf_006c6a24;
+    using nr2003::core::ftol_006c5018;
+    using nr2003::core::crt_x87_pow_006c5c40;
+    float half_width, shifted;
+    std::uint32_t below_plateau;
+    std::uint8_t in_plateau = 0, shift_left;
+    // The first comparison retains the unrounded half-width in ST0.
+    __asm {
+        mov esi, curve
+        mov ecx, point
+        fld input
+        fsub dword ptr [esi + 4]
+        fld input
+        fstp dword ptr [ecx]
+        fld dword ptr [esi + 1Ch]
+        fmul dword ptr [track_half_006ea44c]
+        fst half_width
+        fchs
+        fld st(1)
+        fcomp
+        fnstsw ax
+        and eax, 100h
+        mov below_plateau, eax
+    }
+    if (!below_plateau) {
+        __asm {
+            fld st(1)
+            fcomp half_width
+            fnstsw ax
+            test ah, 41h
+            setnp in_plateau
+        }
+    }
+    if (in_plateau) {
+        __asm {
+            fstp st(0)
+            fstp st(0)
+        }
         point->output = curve->center_output;
         return true;
     }
-    const float shifted = static_cast<float>(distance < -static_cast<double>(half_width)
-        ? distance + half_width : distance - half_width);
+    __asm {
+        fld st(1)
+        fcompp
+        fnstsw ax
+        test ah, 5
+        setnp shift_left
+    }
+    if (shift_left) {
+        __asm {
+            fld half_width
+            fadd st(0), st(1)
+            fstp shifted
+            fstp st(0)
+        }
+    } else {
+        __asm {
+            fsub half_width
+            fstp shifted
+        }
+    }
 
     if (curve->cached) {
         std::uint32_t bits;
@@ -82,37 +142,110 @@ bool __fastcall evaluate_exponential_curve_004e9570(
         const auto* samples = curve->sample_tables[side];
         const auto* range = curve->ranges[side];
         double integral;
-        const double fraction = nr2003::core::crt_modf_006c6a24(
-            (static_cast<double>(shifted) - range->minimum) * range->reciprocal * 127.0, &integral);
-        const auto index = static_cast<std::int32_t>(
-            static_cast<std::uint32_t>(nr2003::core::crt_ftol_double(integral)));
+        std::int32_t index;
+        // The modf fraction stays in ST0 while ftol consumes the integral value.
+        __asm {
+            mov eax, range
+            fld shifted
+            fsub dword ptr [eax]
+            fmul dword ptr [eax + 8]
+            fmul dword ptr [exponential_curve_sample_scale_006f3830]
+            lea edx, integral
+            push edx
+            sub esp, 8
+            fstp qword ptr [esp]
+            call crt_modf_006c6a24
+            add esp, 0Ch
+            fld integral
+            call ftol_006c5018
+            mov index, eax
+        }
         const int outside = index < 0 || index >= 128 ? 1 : 0;
-        const int before_first = index == 0 && fraction < 0 ? 1 : 0;
-        const int nonnegative = (!outside || before_first) && fraction >= 0 ? 1 : 0;
+        std::uint8_t before_first = 0;
+        std::uint32_t negative = 1;
+        if (index == 0) {
+            __asm {
+                fcom qword ptr [track_constant_006ea4b0]
+                fnstsw ax
+                test ah, 5
+                setnp before_first
+            }
+        }
+        if (!outside || before_first) {
+            __asm {
+                fcom qword ptr [track_constant_006ea4b0]
+                fnstsw ax
+                and eax, 100h
+                mov negative, eax
+            }
+        }
+        const int nonnegative = negative == 0 ? 1 : 0;
         const int callback_index = outside + 3 * nonnegative + 2 * before_first;
         std::uintptr_t callback;
-        std::memcpy(&callback, reinterpret_cast<const std::uint8_t*>(&curve->boundary_outputs[1]) +
-            callback_index * sizeof(callback), sizeof(callback));
+        const auto* callback_address = reinterpret_cast<const std::uint8_t*>(&curve->boundary_outputs[1]) +
+            callback_index * sizeof(callback);
         using Callback = void (__thiscall*)(void*, SoundCurvePoint*, std::int32_t, float,
             const SoundCurvePoint*, float);
-        reinterpret_cast<Callback>(callback)(curve, point, index, static_cast<float>(fraction),
+        float fraction;
+        __asm {
+            mov eax, callback_address
+            mov eax, dword ptr [eax]
+            mov callback, eax
+            fstp fraction
+        }
+        reinterpret_cast<Callback>(callback)(curve, point, index, fraction,
             samples, curve->boundary_outputs[index > 0 ? 1 : 0]);
         return true;
     }
 
-    constexpr double base = 2.7182818286;
-    if (input < static_cast<double>(curve->center) - half_width) {
-        const double exponent = -static_cast<double>(shifted) * shifted /
-            (static_cast<double>(curve->first_exponent) * curve->first_exponent);
-        point->output = static_cast<float>((static_cast<double>(curve->center_output) - curve->first_output) *
-            nr2003::core::crt_pow_double(base, exponent) + curve->first_output);
-    } else if (input > static_cast<double>(curve->center) + half_width) {
-        const double exponent = -static_cast<double>(shifted) * shifted /
-            (static_cast<double>(curve->last_exponent) * curve->last_exponent);
-        point->output = static_cast<float>((static_cast<double>(curve->center_output) - curve->last_output) *
-            nr2003::core::crt_pow_double(base, exponent) + curve->last_output);
-    } else {
-        point->output = curve->center_output;
+    std::uint32_t first_side;
+    __asm {
+        mov esi, curve
+        fld dword ptr [esi + 4]
+        fsub half_width
+        fcomp input
+        fnstsw ax
+        and eax, 4100h
+        mov first_side, eax
+    }
+    const bool first = first_side == 0;
+    if (!first) {
+        std::uint8_t last_side;
+        __asm {
+            mov esi, curve
+            fld half_width
+            fadd dword ptr [esi + 4]
+            fcomp input
+            fnstsw ax
+            test ah, 5
+            setnp last_side
+        }
+        if (!last_side) {
+            point->output = curve->center_output;
+            return true;
+        }
+    }
+    const float* exponent = first ? &curve->first_exponent : &curve->last_exponent;
+    const float* endpoint = first ? &curve->first_output : &curve->last_output;
+    // Keep the exponent and result in x87 registers across the intrinsic call.
+    __asm {
+        mov eax, exponent
+        fld qword ptr [exponential_curve_base_006f3828]
+        fld shifted
+        fmul shifted
+        fld dword ptr [eax]
+        fmul dword ptr [eax]
+        fdivp st(1), st(0)
+        fchs
+        call crt_x87_pow_006c5c40
+        mov esi, curve
+        mov eax, endpoint
+        fld dword ptr [esi + 18h]
+        fsub dword ptr [eax]
+        fmulp st(1), st(0)
+        fadd dword ptr [eax]
+        mov ecx, point
+        fstp dword ptr [ecx + 4]
     }
     return true;
 }

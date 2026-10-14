@@ -7,6 +7,8 @@
 namespace nr2003::menus {
 
 void check_sound_curve_callbacks();
+extern const double exponential_curve_base_006f3828;
+extern const float exponential_curve_sample_scale_006f3830;
 
 struct SoundCurvePoint { float input; float output; };
 struct SoundCurveRange { float minimum; float maximum; float reciprocal; };
