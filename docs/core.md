@@ -2871,4 +2871,41 @@ The proof covers both complete raw original spans, both C-declaration owners, se
 Both current archives contain one owner for each body.
 Debug behavior checks and current Debug and Release object checks pass.
 The original-DLL import gates, linked SafeSEH gate, and Release archive pass.
-Partial native writes, concurrent stream mutation, automatic buffer allocation, and complete file-open integration remain unchecked.
+Partial native writes and concurrent stream mutation remain unchecked.
+
+## Original stream opening and descriptor resizing
+
+Seven new bodies cover 1,745 original instruction bytes and 599 instructions.
+The core total is now 470, including ten application bodies.
+The entries are `006C8B1C` (49 bytes), `006C8B4D` (19), and `006D3B74` (368) for stream opening.
+`006D3CE4` (200 bytes) selects and locks an actual free stream.
+`006D7752` (719 bytes) opens the native descriptor.
+`006D90B4` (293 bytes) changes its length.
+`006D9BED` (97 bytes) changes its text or binary mode.
+
+These bodies use readable C++ and the existing real heap, TLS, stream, descriptor, and lock owners.
+The length entry keeps a small shim for the original stack probe and its 4-KiB scratch buffer.
+Its private C++ helper adds no body count.
+Three mutable DWORD owners match twelve original zero/BSS bytes at `00F9F568`, `00F9F58C`, and `00F9F1FC`.
+No host stream, heap, stack probe, placeholder callback, or native module replaces an original provider.
+
+Stream selection retains the locked table rereads and exact 56-byte dynamic record allocation.
+Mode parsing retains signed byte reads and the extra byte read after an invalid suffix.
+An invalid suffix stops parsing but still opens the valid prefix.
+Descriptor opening retains sharing, permissions, native error ordering, append flags, and default text mode.
+The zero-count Ctrl-Z result from the text reader drives the original tail removal.
+
+Length changes retain wrapped subtraction, binary zero writes, mode restoration, and final position restoration.
+The zero-write growth loop remains unchanged.
+
+The owned-file check opens eighteen real streams to reach the dynamic record producer.
+It checks invalid suffixes, Ctrl-Z tail removal, automatic buffering, binary newlines, and delete-on-close cleanup.
+It grows a file across the 4-KiB boundary, checks every zero byte, and checks shrink and position restoration.
+It restores actual state and frees only test-created records and locks.
+The original game executables and DLLs do not run.
+
+`& .local/core/stream-open/check.ps1` checks complete raw spans, genuine calls, SDK bindings, unique owners, and BSS extents.
+Current Debug and Release object proofs pass.
+Release inlining retains separately defined genuine owners.
+The Debug owned-file check, original-DLL import gates, six linked SafeSEH entries, and both archive builds pass.
+Allocation failures, partial native writes, concurrent mutation, and Release runtime equivalence remain unchecked.

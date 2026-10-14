@@ -2,6 +2,7 @@
 #include "crt_c_initializers.h"
 #include "crt_scan.h"
 #include "crt_stream_write.h"
+#include "crt_stream_open.h"
 
 #include <cassert>
 #include <cstring>
@@ -42,9 +43,6 @@ void check_crt_descriptor_native_io() {
             (handle == INVALID_HANDLE_VALUE || handle == nullptr ? -1 : saved_standard_descriptors[i]));
         crt_static_streams_0075cc90[i].descriptor = saved_standard_descriptors[i];
     }
-    crt_free_006c6751(crt_stream_table_00faec94);
-    crt_stream_table_00faec94 = saved_stream_table;
-    crt_stream_count_00fafca0 = saved_stream_count;
     assert(crt_descriptor_count_00faec80 >= 32 && crt_descriptor_count_00faec80 <= 2048);
     wchar_t directory[MAX_PATH];
     wchar_t path[MAX_PATH];
@@ -233,6 +231,10 @@ void check_crt_descriptor_native_io() {
     assert(pipe_record.lock.RecursionCount == 0 && crt_close_descriptor_006d42d5(pipe_descriptor) == 0);
     assert(adopt_crt_descriptor_handle_006d7c81(INVALID_HANDLE_VALUE, 0) == -1);
     assert(thread->errno_value == 9 && thread->dos_errno == ERROR_INVALID_HANDLE);
+    check_crt_stream_native_open();
+    crt_free_006c6751(crt_stream_table_00faec94);
+    crt_stream_table_00faec94 = saved_stream_table;
+    crt_stream_count_00fafca0 = saved_stream_count;
     delete_crt_descriptors_006d0d5c();
     for (auto* block : crt_descriptor_blocks_00faeb80) assert(block == nullptr);
     assert(crt_descriptor_count_00faec80 >= 32);
