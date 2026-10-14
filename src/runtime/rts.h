@@ -115,3 +115,4 @@ public:
 };
 
 __declspec(dllimport) const char* __cdecl fileShortName(PapyFile*);
+__declspec(dllimport) success __cdecl fileSetFailedLoadCallback(eFailedLoadReturnFlags (__cdecl*)(int));

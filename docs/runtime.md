@@ -60,3 +60,14 @@ The check executable did not run, and no original DLL loaded.
 The graphics caller now uses the exact native `fileShortName` export with a const character-pointer return.
 Its `PapyFile*` argument and decorated name pass the local link-only check.
 No original runtime code or native file operation runs for this check.
+
+The track startup uses the exact native `fileSetFailedLoadCallback` export and its original callback enum type.
+Its decorated export passes the local link-only probe. That executable remains unexecuted.
+The bridge at `0x005CFF24` retains the original six-byte jump through import entry `0x006E950C`.
+
+The socket close bridge at `0x006C3776` retains the original six-byte import jump.
+The original `wsock32.dll` import at `0x006E9404` uses ordinal three.
+The installed 32-bit Windows module forwards that ordinal to the actual WinSock2 `closesocket` provider.
+The source retains the native socket argument and `__stdcall` convention.
+Neither bridge adds a recovered-body count or supplies a substitute implementation.
+The byte and target comparison is `.local/core/application-startup/check-import-bridges.ps1`.
