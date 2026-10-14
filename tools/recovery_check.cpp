@@ -29,6 +29,7 @@
 #include "physics/rts_profile_native_error.h"
 #include "physics/rts_custom_memory.h"
 #include "physics/rts_native_crt_startup.h"
+#include "physics/rts_native_float_conversion.h"
 #include "physics/rts_profile_locale_wrappers.h"
 #include "network/tapi_modem.h"
 #include "network/comm_frame.h"
@@ -39,6 +40,7 @@
 #include "graphics/ogl_text_wrappers.h"
 #include "graphics/ogl_exception_runtime.h"
 #include "graphics/ogl_heap_selector.h"
+#include "graphics/ogl_heap_realloc.h"
 #include "network/socket_factory.h"
 #include "network/socket_ticks.h"
 #include "network/socket_handshake.h"
@@ -81,6 +83,7 @@
 #include "menus/wave_compressed_lifetime.h"
 #include "menus/audio_root.h"
 #include "menus/audio_backend_two.h"
+#include "menus/audio_backend_dispatch.h"
 #include "menus/view_manager.h"
 #include "menus/view_registry.h"
 #include "menus/view_registry_registration.h"
@@ -225,8 +228,11 @@ int main() {
     nr2003::menus::check_audio_root_pool();
     nr2003::core::check_platform_input_devices();
     nr::graphics::check_ogl_memory_move();
+    nr::graphics::check_ogl_memory_copy();
     nr::physics::check_rts_native_copy();
+    if (!nr::physics::check_rts_native_cropzeros()) return 1;
     nr2003::menus::check_backend_two_pool();
+    nr2003::menus::check_audio_volume();
     nr2003::network::check_tapi_dcb();
     nr2003::menus::check_view_primitives();
     nr2003::menus::check_view_selection();
