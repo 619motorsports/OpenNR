@@ -2549,3 +2549,65 @@ The local checks are `.local/physics/rts-profile-heap-backends/check-bodies.ps1`
 No runtime fixture calls the native heap graph.
 Native allocation, lookup, free, coalescing, and page collection remain unexecuted.
 No original executable or DLL runs.
+
+## Native RTS heap region and page helpers
+
+This batch adds six complete RTS bodies, for a physics total of 195.
+That total contains 152 main executable bodies and forty-three RTS bodies.
+The six native allocation, lookup, and free backends now have their actual region and page helpers.
+
+| Original RTS function | Address | Physical bytes | Instructions | Call/data targets |
+|---|---|---:|---:|---:|
+| small-region creation | `0x1001D501` | 177 | 53 | 15 |
+| small-group commit | `0x1001D5B2` | 251 | 85 | 1 |
+| old-slot allocation | `0x1001E2C5` | 292 | 125 | 0 |
+| old-page collection | `0x1001DF5F` | 194 | 66 | 5 |
+| old-region release | `0x1001DF09` | 86 | 27 | 7 |
+| native memory move | `0x1001F3A0` | 821 | 231 | 46 |
+
+Small-region creation retains record-table growth through native HeapReAlloc, bookkeeping allocation, virtual reservation, failure cleanup, and the original state updates.
+Small-group commit retains bitmap selection, circular free-list initialization, virtual commit, page markers, bitmap updates, and the original group result.
+Both functions reuse the actual native heap state.
+No replacement region class or fixed-capacity host allocator enters this path.
+
+Old-slot allocation retains the actual page scan, size bytes, free-slot scan, bounds, and failure result.
+Old-page collection retains the backward region traversal, empty-page checks, decommit calls, page counters, and region-release call.
+Old-region release retains virtual release, current-region updates, circular-list updates, native HeapFree, and the static-region reset.
+These functions reuse the actual raw region storage and current-region owner.
+This batch adds no global data owners.
+
+The native memory-move body retains forward and backward overlap paths, alignment handling, DWORD copies, byte copies, and direction-flag restoration.
+Its complete physical span contains 664 instruction bytes, 120 pointer-table bytes, and 37 padding bytes.
+The six inline tables contain thirty original pointer entries.
+The sixteen indexed address operands retain their exact original code-relative offsets.
+The source does not use a host memory-move routine.
+
+Two original narrow-copy index bases remain unsafe.
+The forward operand at `0x1001F3F4` uses `0x1001F4F8`, which contains instruction bytes.
+The adjacent four-entry tail table starts at `0x1001F4E8`.
+The backward operand at `0x1001F562` uses `0x1001F630`, the final entry of an eight-entry table.
+Its later indices reach instruction bytes instead of the four-entry tail table at `0x1001F680`.
+The source preserves both original operands without correction.
+
+The forward indexed operand retains a DIR32 relocation to the native move owner with addend `0x158`.
+The bytes at that interior offset remain `8B 45 08`, the original `MOV EAX,[EBP+8]` instruction.
+The proof checks the original raw PE bytes and the compiled operand separately.
+This evidence does not prove a safe narrow-copy path.
+No runtime fixture calls the native memory-move body or native heap graph.
+
+The five C++ bodies contribute 1,000 bytes, 356 instructions, and twenty-eight call/data targets.
+The MASM memory-move proof covers all 821 bytes, 231 instructions, and forty-six DIR32 targets.
+Those targets include all thirty table entries and all sixteen indexed address operands.
+The combined proof covers 1,821 physical bytes, 587 instructions, and seventy-four targets.
+Every instruction byte, branch, pointer-table entry, padding byte, target, and original addend matches.
+No alternate instruction encoding or table-base correction enters the proof.
+
+The data check retains the original five KERNEL32 IAT names.
+MSVC compiles the C++ sources with `/W4`.
+MASM compiles the memory-move source with `/safeseh`.
+The local checks are `check-bodies.ps1`, `check-move.ps1`, and `check-data.ps1` in `.local/physics/rts-profile-heap-helpers`.
+Their default object directory is the shared Debug build, not the private compile directory.
+
+The native selector's four string callees remain unresolved.
+Native heap selection, allocation, free, page collection, and both unsafe narrow-copy paths remain unexecuted.
+No original executable or DLL runs.
