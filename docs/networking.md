@@ -2456,3 +2456,81 @@ The shared Debug archive builds successfully, and complete current-object eviden
 The optimized standalone search object retains both the original probe-word read and the conditional candidate-word reread.
 The shared Debug behavior checks, original-DLL import gates, and six linked SafeSEH checks pass.
 Native communication, malformed storage, and unchecked counter or pointer overflow remain unexecuted.
+
+## Readable actual modem pool producer and event lifetime
+
+This batch supplies three complete original networking functions as readable C++.
+The networking total is 247, including the existing mixed legacy source.
+The actual modem pool is separate from the forty-two-slot socket pool.
+The source now owns the proven modem storage instead of assuming that the smaller socket record fits.
+
+| Original function | Original code bytes | Role |
+| --- | --- | --- |
+| `0x005CA1A0` | 67 | Acquire an available actual modem object without reserving it. |
+| `0x005C8990` | 303 | Create its event and initialize the original record and dispatch fields. |
+| `0x005C8AC0` | 47 | Clear occupation and release the actual event handle. |
+
+The original allocator scans four records at `0x00F54908`, each with a `0xB02` stride.
+Their full storage extent is `0x2C08` bytes, ending at `0x00F57510`.
+The four common twelve-byte objects occupy 48 bytes at `0x00F57568`, ending at `0x00F57598`.
+The adjacent discovery flag at `0x00F57598` is not part of that owner.
+PE section evidence establishes zero startup values for both storage owners.
+The relocated source retains both exact extents and the original packed stride.
+
+The allocator selects the first record with a zero occupation byte at offset eight.
+It stores that record's pointer in the corresponding object's data field, then returns the object.
+It does not change occupation, state, dispatch, or any record byte.
+Repeated acquisition can return the same object until the original producer marks it occupied.
+All occupied records return a null object.
+
+The constructor first compares the configuration's device word with the actual TAPI device count.
+An invalid device returns zero without changing the caller's output pointer.
+For a valid device, it clears that pointer before acquisition.
+It calls the original `CreateEventA` contract with manual reset, false initial state, and no event name.
+The event handle goes into the acquired record at `0xC1` before the failure branch.
+Event failure returns zero without occupation, additional initialization, or rollback of the allocator's pointer write.
+
+Successful creation preserves every original selected store and buffer fill.
+It writes the device at `0x5D`, protocol words `0x44`, occupation, the modem subrecord selector, and the observed state flags.
+The common object's tag word becomes four and its dispatch pointer selects the actual table at `0x00753928`.
+The original sixty-byte configuration copy goes into offset `0x21` through forward DWORD reads and writes.
+The source does not add configuration validation, clear the entire record, or initialize untouched handle fields.
+It returns the acquired object only after those stores.
+
+The outgoing frame buffer starts at `0xC5`, while its used count occupies `0x4C5`.
+The initializer retains its original DWORD stores through `0x4D9`, including the bytes between that frame object and the incoming buffer.
+The incoming frame buffer starts at `0x4DD`, with its used count at `0x8DD`.
+Its ready byte and counters occupy `0x8E9`, `0x8EA`, and `0x8EE`.
+The initializer leaves its payload pointers at `0x8E1` and `0x8E5` untouched.
+Both buffers receive the original `0xFF` fill over exactly `0x400` bytes.
+
+The incoming parser's observed field footprint ends at `0x8F2`, which is the identity buffer's original start.
+That identity buffer spans `0x200` bytes through `0xAF2`.
+The original sixteen-byte protocol header then occupies `0xAF2` through the record's `0xB02` end.
+These boundaries come from the producer stride and the existing original field and capacity instructions.
+The source keeps the record as raw bytes rather than inventing a modem class layout.
+
+The destructor clears occupation and the line handle before the native close.
+It calls `CloseHandle` even for a null event and ignores the native result, as the original does.
+It then clears the stored event handle.
+It does not clear the record, dispatch, common tag, call handle, or communication handle.
+The existing native-handle and TAPI teardown functions remain separate parts of the original lifetime graph.
+
+The actual dispatch table contains twenty pointer words over eighty original bytes.
+Each relocated slot names its genuine original function, including the recovered shutdown, release, receive, and service functions.
+Fourteen targets remain genuine forward declarations, including native setup, header operations, and send/readiness adapters.
+The source supplies no substitute callback, callable stub, or fabricated transport table.
+The two destructor tail adapters at `0x005C88F0` and `0x005C8980` remain outside this three-body count.
+
+The evidence command `.local/network/tapi-pool-evidence.ps1` covers all 417 decoded original instruction bytes and their return boundaries.
+It checks every original address operand, both original BSS extents, native IAT identities, and all twenty original table targets.
+It also checks six unique definition owners, canonical references, BSS allocation extents, and all table relocations in each build configuration.
+The event APIs retain their original `kernel32.dll` providers and sixteen-byte and four-byte `__stdcall` contracts.
+Readable C++ does not claim instruction-byte equivalence with the original machine code.
+
+The pure allocator check saves and restores all four actual records and objects.
+It covers exhaustion, each available slot, unchanged record bytes, exact data-pointer writes, and repeated acquisition without implicit occupation.
+It calls no constructor, dispatch entry, destructor, TAPI function, or native event API.
+Standalone MSVC Win32 compilation and the complete current-object evidence checks pass.
+The shared Debug and Release archives, allocator behavior check, original-DLL import gate, and six-handler SafeSEH checks pass.
+Native creation, destruction, setup, communication services, windows, sockets, workers, and original binaries remain unexecuted.
