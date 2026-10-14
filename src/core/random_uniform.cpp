@@ -19,4 +19,3 @@ __declspec(naked) void __cdecl random_uniform_005f56b0(std::uint32_t) {
 }
 
 }
-

@@ -23,4 +23,3 @@ __declspec(naked) std::int32_t __cdecl random_integer_005f5670(std::uint32_t) {
 }
 
 }
-

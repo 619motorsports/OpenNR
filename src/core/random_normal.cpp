@@ -68,4 +68,3 @@ __declspec(naked) void __cdecl random_normal_005f56e0(std::uint32_t) {
 }
 
 }
-

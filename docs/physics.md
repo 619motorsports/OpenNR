@@ -1861,3 +1861,69 @@ The SafeSEH table proof and original-DLL import gate also pass.
 The masked check runs the actual error frame, dispatcher, flag helper, and errno writer without Windows exception dispatch.
 Unmasked exceptions, Windows exception dispatch, large-angle reduction, and complete initialized geometry remain outside this check.
 No original executable or DLL runs.
+
+## Original track surface population
+
+This batch adds five physics bodies, for a physics total of 105.
+Four shared random-number bodies also join the core area.
+The population method supplies the sample storage that `adjust_track_surface_00513eaa()` reads.
+No replacement surface model, parser, random generator, or callback enters this path.
+
+| Address | Complete body | Bytes | Instructions |
+|---|---|---:|---:|
+| `0x00510100` | Sample values and zero tail | 189 | 48 |
+| `0x005101C0` | Recursive subdivision | 282 | 90 |
+| `0x005102E0` | Midpoint and derivative | 190 | 54 |
+| `0x005103A0` | Scaled normal offset | 541 | 139 |
+| `0x005105C0` | Segment sample population | 814 | 249 |
+
+The population method walks the actual segment array with a `0x1550`-byte stride.
+It writes counts and pointers at offsets `0x1540`, `0x1544`, `0x1548`, and `0x154C`.
+The input descriptor retains its original unaligned counts and pointers at offsets `0x5A`, `0x5E`, `0x62`, and `0x66`.
+The first headers occupy `0x14` bytes, with eight-byte samples.
+The second headers occupy `0x20` bytes.
+The second pass writes the original differences between adjacent records and samples.
+
+The recursive method retains its original split threshold, shared output index, and zero-tail behavior.
+The midpoint method retains the original clamp branches and derivative calculation.
+The offset method retains every length interval, interpolation branch, normal draw, and extended-precision result.
+All five methods preserve the original x87 instruction order and status-word branches.
+Their storage fields remain opaque where the original use does not prove a name.
+
+The shared random methods are `0x005F5650`, `0x005F5670`, `0x005F56B0`, and `0x005F56E0`.
+Their actual two seed words occupy eight bytes at `0x00F6EAE4`.
+An unsigned index less than two selects its word with a four-byte stride.
+All other indices select the first word.
+The uniform result uses the original odd integer and scale `2^-31`.
+The normal method retains both rejection branches and its literal `FYL2X` calculation.
+
+The physics scratch data occupies 40 loader-zero bytes at the original five addresses.
+The original default record at `0x006F45E0` contributes 48 read-only bytes.
+Six scalar constants contribute another 24 read-only bytes.
+The shared random data adds eight loader-zero bytes and 40 read-only bytes.
+The normal method reuses the existing constant owner at `0x006EA668`.
+PE section bounds prove these zero states and read-only records.
+
+The MSVC objects match all 2,261 original bytes across 654 instructions.
+The proof covers 227 x87 instructions and 119 call/data relocations, including each array addend.
+The physics portion covers 2,016 bytes, 580 instructions, and 104 targets.
+The core portion covers 245 bytes, 74 instructions, and 15 targets.
+Six literal encodings preserve two original self-add instructions and four zero-displacement stack operations.
+The local evidence is `.local/physics/track-surface-population/static-evidence.txt`.
+
+The fixture entry is `check_track_surface_population()` in `track_surface_population_check.cpp`.
+It checks both actual seed slots, index fallback, the exact uniform result, and normal acceptance with deterministic repetition.
+It also calls the actual recursive builder, midpoint method, offset method, and empty population branch.
+The sample check covers the clamp, eight-byte stride, zero tail, live x87 value, and control word.
+The fixture saves and restores all changed data and the complete 108-byte FPU environment.
+It uses no track object, substitute allocator, or mock callback.
+
+The initial normal-sign assertion used an incorrect `2^-32` scale in its derivation.
+The original constant proves `2^-31`, so the second draw exceeds one-half and the result is positive.
+Only that fixture assertion changed.
+The recovered instruction bodies did not change.
+
+The strict Win32 Clang compile, shared MSVC build, and both focused executables pass.
+The original-DLL import inspection and linked SafeSEH table proof also pass.
+The nonempty segment population path and native game allocator remain unexecuted.
+No original executable or DLL runs.

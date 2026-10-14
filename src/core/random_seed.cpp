@@ -19,4 +19,3 @@ __declspec(naked) void __cdecl seed_random_005f5650(std::int32_t, std::uint32_t)
 }
 
 }
-
