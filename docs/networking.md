@@ -1648,3 +1648,71 @@ The shared MSVC Win32 Release library build passes with these leaf bodies.
 
 Factory success, communication ticks, dispatch callbacks, native sockets, and workers remain unexecuted.
 No original executable or original game DLL ran.
+
+## Original socket communication ticks
+
+This batch adds five complete bodies. The networking total is 186.
+Both original communication ticks now have complete source, which closes all twenty factory-table target bodies.
+The receive, shared polling, and formatting graph still has genuine unresolved dependencies.
+
+| Original address | Bytes | Role |
+| --- | --- | --- |
+| `0x005C60D0` | 201 | Flush pending replies, decrement the ICMP cooldown, and run the state-one sender. |
+| `0x005C6340` | 91 | Poll shared handshake input once per interrupt and run state-one receive. |
+| `0x005C61A0` | 404 | Retain the original phase-dependent identity message and retry countdown. |
+| `0x005C6B30` | 27 | Add the configured port, object index, and original bias. |
+| `0x005C6B50` | 29 | Compute the original object index with signed reciprocal division. |
+
+Direct LLVM instruction inspection covers all five complete spans and all original return paths.
+The script `.local/network/socket-tick-static.ps1` matches all 752 instruction bytes and all 34 relocated targets.
+It also checks 74 initialized data bytes for the original identities, formats, and last-interrupt value.
+The last-interrupt value at `0x00753198` starts at minus one, not zero.
+The existing pending-reply count moves unchanged from `socket_startup.cpp` to the data-only tick file.
+This move adds no body or replacement state.
+
+The original queue producer at `0x005C7330` compares the count with four at `0x005C7336`.
+It uses twenty-byte entries at `0x00F48418`, with a socket index followed by a sixteen-byte native address.
+The source defines exactly four entries, or 80 bytes, in the original virtual-only zero area.
+It does not infer six entries from the next nearby object or copy the intervening address gap.
+The producer remains a genuine unresolved function, not a fixture or substitute queue.
+
+The first tick flushes pending replies only when the original mode byte is nonzero.
+It uses the existing port getter, original full-reply format, original CRC append body, shared native handles, and original native `sendto` dependency.
+The reply length includes the original terminating zero before the CRC append operation.
+The tick retains the original count reset and signed loop, without a new count clamp.
+It decrements the cooldown through the original 32-bit instruction and runs the sender only in state one.
+
+The second tick retains two separate interrupt-count reads and the original last-interrupt store order.
+It skips shared polling when an occupied, mode-enabled state-one record exists.
+Otherwise, it retains the original polling and queue loop through `0x005C6F30` and `0x005C7330`.
+It calls the original receive dependency at `0x005C63A0` only when the actual record state is one.
+No replacement polling result, callback, or receive handler supplies those unresolved calls.
+
+The sender retains both original phase branches and the original countdown at record offset `0xEC`.
+It calls the actual readiness and send entries at table offsets `0x3C` and `0x40`.
+The server-mode branches retain the original token formatting and identity choices.
+The other branches copy the original client identity and retain the fixed twenty-five-byte send length.
+Only a successful send resets the countdown from the low nibble of record byte `0xA5`.
+The source keeps the actual formatted messages and native calls unexecuted.
+
+The original native-send thunk at `0x006C37A0` is `FF 25 28 94 6E 00`.
+Its import slot at `0x006E9428` belongs to original `wsock32.dll` ordinal twenty.
+Static inspection of the current 32-bit Windows DLL identifies `sendto`, forwarded to `ws2_32.sendto`.
+The runtime binding retains the original six-byte jump to the real `__stdcall` import with six arguments.
+Static import-bridge checks cover its original slot and MSVC `__imp__sendto@24` target.
+The binding adds no recovered body, and no datagram ran.
+The original formatting dependency remains the canonical `core::format_006c4f81` declaration.
+
+The token helper retains the original addition of the port, valid object index, and bias two.
+The object helper retains the original signed arithmetic over the twelve-byte canonical object stride.
+The fixture supplies only addresses of the actual 42 objects, including both endpoints.
+It saves and restores the actual started byte, port-ready byte, and port value, and checks unchanged object storage.
+It covers zero and high-bit flags, zero and positive ports, and port `0xFFFF` without an extra token truncation.
+The fixture constructs no socket, dispatch table, callback, or queue and calls neither communication tick.
+
+All six new implementation and check files pass MSVC Win32 compilation checks.
+The shared MSVC Win32 Debug build, both focused executables, and the linked SafeSEH check pass.
+Both executable import checks find no original game DLLs before execution.
+The actual-object token fixture and the shared Release library build pass.
+Factory success, communication ticks, phase sending, receive, polling, native sockets, and workers remain unexecuted.
+No original executable or original game DLL ran.

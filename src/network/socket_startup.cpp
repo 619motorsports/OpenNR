@@ -12,7 +12,6 @@ std::uint8_t winsock2_00f542e0{};
 std::uint8_t ras_disabled_00f542e1{};
 std::int32_t last_network_interrupt_00f48b5c{};
 std::int32_t current_socket_index_00f48b94{};
-std::int32_t network_counter_00f48e98{};
 
 int __cdecl load_ras_005c4c20() {
     ras_enum_connections_00f542c4 = nullptr;
