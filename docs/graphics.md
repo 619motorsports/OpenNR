@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 53 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
+The graphics source contains 55 complete functions from `rend_ogl.dll` and 216 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -1587,7 +1587,8 @@ The source tables retain the six original method-pointer addends. The compiler s
 Each inline filter retains the original `PUSH 1`, `POP EAX`, and `RET` instructions.
 The cleanup entries restore the saved stack pointer and retain the original register and frame updates.
 Both wrappers retain their original `FS:[0]` exception-frame operations.
-The actual dispatcher at `0x10061aa8`, stack probe at `0x10059d80`, and memory fill at `0x1005ffc0` remain declared dependencies.
+The actual dispatcher at `0x10061aa8` remains a declared dependency.
+The stack probe at `0x10059d80` and memory fill at `0x1005ffc0` now have recovered source in the next section.
 The source does not replace those routines. These wrappers remain unrun.
 
 The complete-span comparison passed for all 917 code bytes and 336 instructions.
@@ -1608,6 +1609,48 @@ The actual SafeSEH table check passed for the focused executables, which do not 
 
 MSVC reports C4733 for their manual exception frames. This batch does not prove SafeSEH support for a future executable with those wrappers.
 No original DLL or executable ran.
+
+## OpenGL stack probe and memory fill
+
+This batch adds two complete dependencies of the native text wrappers.
+
+| Address | Source method | Bytes | Instructions |
+| --- | --- | --- | --- |
+| `0x10059d80` | `probe_ogl_stack_10059d80` | 47 | 17 |
+| `0x1005ffc0` | `zero_ogl_memory_1005ffc0` | 88 | 40 |
+
+The stack probe takes its byte count in `EAX`, not a stack argument.
+It reads each `0x1000`-byte page and the final stack address through the original `TEST` instructions.
+It restores the caller's `ECX` and moves the return address onto the adjusted stack.
+The caller resumes with `ESP` reduced by the requested byte count.
+The source retains the original one-byte `RET` encoding.
+This custom ABI cannot use an ordinary C++ call with a size argument.
+
+The memory-fill method retains the original zero-count return, leading alignment bytes, repeated dword writes, and final byte writes.
+It uses the low eight bits of the integer fill value and returns the original destination pointer.
+The zero-count path does not dereference the destination. It permits a null destination with zero count.
+The method adds no capacity check or positive-count null guard.
+It retains the original assumption that the direction flag is clear.
+
+Neither method uses native imports, global storage, callbacks, or allocation state.
+The exception dispatcher remains unresolved. The source does not replace it.
+The text wrappers and stack probe remain unrun.
+
+The complete-span comparison passed for all 135 bytes and 57 instructions.
+Neither method contains a relocation field. Every code byte matches without a masked address or adjusted branch displacement.
+The local command is `& .local/graphics/CompareOglStackFill.ps1`.
+
+The actual memory-fill fixture ran 33795 input cases.
+It covers four alignments, counts from zero through 32, and all 256 fill bytes.
+Each case checks the return pointer, requested bytes, and every byte before and after the destination range.
+Additional cases cover null with zero count, a negative fill value, and a fill value with nonzero upper bits.
+The fixture runs only the recovered fill routine. It does not call the stack probe or native text wrappers.
+
+The shared MSVC Win32 Debug build and both focused checks passed.
+The checks are `pixels_check.exe` and `recovery_check.exe`.
+The optimized Win32 Release library build also passed.
+The import check found only Windows and development DLLs.
+No original executable or DLL ran.
 
 ## Local evidence
 

@@ -24,12 +24,13 @@ extern std::uint32_t ogl_classify_mode_1017ab60;
 extern std::uint32_t ogl_mapping_mode_1017abb4;
 extern std::uint32_t ogl_locale_codepage_1017abac;
 
-// Original SEH dispatcher and EAX-sized stack probe, not replacement routines.
+// The original SEH dispatcher remains unresolved; the probe takes its size in EAX.
 int __cdecl ogl_exception_handler_10061aa8(void*, void*, void*, void*);
 void __cdecl probe_ogl_stack_10059d80();
 void* __cdecl zero_ogl_memory_1005ffc0(void*, int, std::uint32_t);
 
 std::uint32_t __cdecl ogl_text_length_10063458(const char*, std::uint32_t);
 void check_ogl_text_length();
+void check_ogl_memory_fill();
 
 }
