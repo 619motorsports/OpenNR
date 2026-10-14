@@ -114,7 +114,7 @@ __declspec(naked) std::uint32_t __fastcall load_texture_descriptor_005e2b30(void
         LEA EDX,[ESP + 014h]
         PUSH ECX
         PUSH EDX
-        MOV ECX,offset texture_cache_00f6e468
+        MOV ECX,offset texture_cache_state_00f6e468
         MOV dword ptr [ESP + 0120h],EAX
         CALL texture_cache_insert_005e4630
         MOV EAX,dword ptr [ESP + 010h]
@@ -128,11 +128,11 @@ __declspec(naked) std::uint32_t __fastcall load_texture_descriptor_005e2b30(void
         ADD ESP,0210h
         RET 08h
     loc_005e2c8d:
-        MOV EAX,[texture_cache_00f6e468]
+        MOV EAX,[texture_cache_state_00f6e468]
         MOV byte ptr [ESP + 0fh],BL
         CMP EAX,EBX
         JZ loc_005e2cc8
-        MOV EAX,[texture_cache_root_00f6e474]
+        MOV EAX,[texture_cache_state_00f6e468 + 0ch]
         LEA ECX,[ESP + 011ch]
         ADD EAX,0110h
         PUSH EAX
@@ -142,17 +142,17 @@ __declspec(naked) std::uint32_t __fastcall load_texture_descriptor_005e2b30(void
         LEA EDX,[ESP + 014h]
         PUSH EAX
         PUSH EDX
-        MOV ECX,offset texture_cache_00f6e468
+        MOV ECX,offset texture_cache_state_00f6e468
         CALL texture_cache_find_005e45b0
         JMP loc_005e2cd7
     loc_005e2cc8:
         LEA EAX,[ESP + 014h]
-        MOV ECX,offset texture_cache_00f6e468
+        MOV ECX,offset texture_cache_state_00f6e468
         PUSH EAX
         CALL texture_cache_end_005e45a0
     loc_005e2cd7:
         MOV EDI,dword ptr [EAX]
-        CMP EDI,offset texture_cache_sentinel_00f6e46c
+        CMP EDI,offset texture_cache_state_00f6e468 + 04h
         JZ loc_005e2d3d
         MOV ECX,dword ptr [ESI + 0ch]
         MOV EDX,dword ptr [ECX + 04h]
@@ -227,7 +227,7 @@ __declspec(naked) std::uint32_t __fastcall load_texture_descriptor_005e2b30(void
         LEA EDX,[ESP + 014h]
         PUSH ECX
         PUSH EDX
-        MOV ECX,offset texture_cache_00f6e468
+        MOV ECX,offset texture_cache_state_00f6e468
         MOV dword ptr [ESP + 0120h],EAX
         CALL texture_cache_insert_005e4630
     loc_005e2dc4:

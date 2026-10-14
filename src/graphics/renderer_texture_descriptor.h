@@ -25,10 +25,8 @@ extern const char texture_descriptor_name_text[];
 
 extern void* texture_image_table_006f85d8[1];
 
-// Original cache storage remains an unresolved dependency.
-extern std::uint32_t texture_cache_00f6e468;
-extern std::uint32_t texture_cache_sentinel_00f6e46c;
-extern void* texture_cache_root_00f6e474;
+struct ResourceTree;
+extern ResourceTree texture_cache_state_00f6e468;
 
 void* __fastcall initialize_texture_descriptor_005deac0(void*);
 void __fastcall dispose_texture_descriptor_005deb50(void*);

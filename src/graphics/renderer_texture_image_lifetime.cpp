@@ -49,12 +49,12 @@ __declspec(naked) void __fastcall dispose_texture_image_005e91a0(void*) {
         LEA EAX,[ESP + 0118h]
         PUSH EAX
         CALL copy_n_006c4b00
-        MOV EAX,[texture_cache_00f6e468]
+        MOV EAX,[texture_cache_state_00f6e468]
         ADD ESP,0ch
         TEST EAX,EAX
         JZ loc_005e9224
         PUSH EDI
-        MOV EDI,dword ptr [texture_cache_root_00f6e474]
+        MOV EDI,dword ptr [texture_cache_state_00f6e468 + 0ch]
         LEA ECX,[ESP + 0114h]
         PUSH 0100h
         LEA EDX,[ESP + 014h]
@@ -67,7 +67,7 @@ __declspec(naked) void __fastcall dispose_texture_image_005e91a0(void*) {
         LEA EDX,[ESP + 0ch]
         PUSH ECX
         PUSH EDX
-        MOV ECX,offset texture_cache_00f6e468
+        MOV ECX,offset texture_cache_state_00f6e468
         MOV dword ptr [ESP + 0118h],EAX
         CALL texture_cache_find_005e45b0
         MOV EAX,dword ptr [EAX]
@@ -76,17 +76,17 @@ __declspec(naked) void __fastcall dispose_texture_image_005e91a0(void*) {
         JMP loc_005e9237
     loc_005e9224:
         LEA EAX,[ESP + 04h]
-        MOV ECX,offset texture_cache_00f6e468
+        MOV ECX,offset texture_cache_state_00f6e468
         PUSH EAX
         CALL texture_image_cache_end_005ea8b0
         MOV EAX,dword ptr [ESP + 04h]
     loc_005e9237:
-        CMP EAX,offset texture_cache_sentinel_00f6e46c
+        CMP EAX,offset texture_cache_state_00f6e468 + 04h
         JZ loc_005e924e
         LEA ECX,[ESP + 08h]
         PUSH EAX
         PUSH ECX
-        MOV ECX,offset texture_cache_00f6e468
+        MOV ECX,offset texture_cache_state_00f6e468
         CALL texture_image_cache_erase_005ea8c0
     loc_005e924e:
         MOV EAX,dword ptr [ESI + 08h]

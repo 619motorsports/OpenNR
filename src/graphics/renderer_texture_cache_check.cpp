@@ -1,5 +1,6 @@
 #include "renderer_texture_cache.h"
 #include "renderer_texture_image_lifetime.h"
+#include "renderer_texture_cache_startup.h"
 
 #include <cassert>
 #include <cstring>
@@ -7,6 +8,19 @@
 namespace nr2003::menus {
 
 void check_renderer_texture_cache() {
+    ResourceNodeBase seed{};
+    texture_cache_state_00f6e468.count = 3;
+    texture_cache_state_00f6e468.sentinel = {1, &seed, &seed, &seed};
+    texture_cache_dispose_guard_00f6e47c = 3;
+    initialize_texture_cache_005e90d0();
+    assert(texture_cache_state_00f6e468.count == 0);
+    assert(texture_cache_state_00f6e468.sentinel.color == 0);
+    assert(texture_cache_state_00f6e468.sentinel.parent == &texture_cache_state_00f6e468.sentinel);
+    assert(texture_cache_state_00f6e468.sentinel.left == nullptr);
+    assert(texture_cache_state_00f6e468.sentinel.right == nullptr);
+    assert(texture_cache_dispose_guard_00f6e47c == 3);
+    texture_cache_dispose_guard_00f6e47c = 0;
+
     int token = 0;
     void* image = &token;
     RendererTextureCacheKey key{};
