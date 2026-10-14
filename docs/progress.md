@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 811 original functions.
+The current build contains source bodies for 840 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 221 | Surface chunk validation, image preparation, renderer callers, texture cache, descriptors, triangles, vertex lists, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 97 | Segment links, bounds, edge planes, intersection, vector normalization, track fields, curve coefficients, models, coefficients, and damage | [Physics](physics.md) |
+| Graphics | 225 | Image lifetime and cache removal, surface chunk validation, renderer callers, texture cache, descriptors, triangles, vertex lists, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 100 | Original x87 entries, segment links, bounds, edge planes, intersection, vector normalization, track fields, models, coefficients, and damage | [Physics](physics.md) |
 | Menus | 165 | Mono PCM construction, cloning, playback, allocation and lifetime, 16-bit format construction, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 184 | Both small-block provider chains, overlap movement, byte searches, heap dispatch, streams, exit finalization, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 144 | Protected-context production and teardown, pool providers, session lifecycle, thread exceptions, discovery, transfers, packets, and socket service | [Networking](networking.md) |
+| Core logic | 195 | Heap thresholds, original x87 helpers, both small-block provider chains, overlap movement, heap dispatch, streams, exit finalization, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 155 | Session startup and queue callers, protected-context lifetime, pool providers, thread exceptions, discovery, transfers, packets, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -149,6 +149,15 @@ The source retains the actual thirteen-entry format table and the shared origina
 The length fixture checks odd, negative, extreme, null, and looping inputs with the original division toward zero.
 The real-pool fixture now checks allocation, exhaustion, returns, and rotation through all three recovered format providers.
 The 16-bit constructor, cleanup, and remaining playback methods remain unexecuted.
+The four image-lifetime bodies retain all 161 instructions across 481 bytes and the proven one-entry image table.
+The cache fixture also checks the actual independent cache-end body.
+The eleven session and queue callers match 1,148 instruction bytes and 74 checked relocated targets.
+Their fixture checks the two actual backing regions and socket getter across all 44 existing contexts.
+The two heap-threshold bodies match 224 bytes and eleven checked import, call, and state targets.
+The fixture covers actual linker-version bytes, limits, rounding, unsigned wrap, invalid modes, and native provider initialization.
+The three physics entries and nine shared x87 helpers retain 692 bytes, 209 instructions, and 39 x87 instructions.
+The classifier fixture checks returned bits, the zero flag, a live x87 value, and the control word across eleven raw double patterns.
+The x87 engines, math-error dispatcher, image cleanup, session startup, and native queue paths remain unexecuted.
 The focused executables contain no original game DLL imports.
 The runtime bindings passed a link-only check against local DLL exports.
 That executable did not run. See [Runtime bindings](runtime.md).

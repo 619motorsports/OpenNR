@@ -81,6 +81,13 @@ add_library(nr2003_recovered STATIC
     src/core/crt_old_small_heap_allocate.cpp
     src/core/crt_old_small_heap_page.cpp
     src/core/crt_signed_divide.cpp
+    src/core/crt_module_linker_version.cpp
+    src/core/crt_heap_threshold.cpp
+    src/core/crt_x87_classifier.cpp
+    src/core/crt_x87_engines.cpp
+    src/core/crt_x87_support.cpp
+    src/core/crt_x87_error_frame.cpp
+    src/core/crt_x87_data.cpp
     src/core/task_sync.cpp
     src/core/task_data.cpp
     src/core/task_clock.cpp
@@ -142,6 +149,9 @@ add_library(nr2003_recovered STATIC
     src/graphics/renderer_texture_image_load.cpp
     src/graphics/renderer_texture_image_surfaces.cpp
     src/graphics/renderer_texture_image_skip.cpp
+    src/graphics/renderer_texture_image_lifetime.cpp
+    src/graphics/renderer_texture_image_cache_end.cpp
+    src/graphics/renderer_texture_image_cache_erase.cpp
     src/graphics/bmp_headers.cpp
     src/graphics/bmp_uncompressed.cpp
     src/graphics/bmp_rle.cpp
@@ -271,6 +281,13 @@ add_library(nr2003_recovered STATIC
     src/network/context_protected_exit.cpp
     src/network/context_protected_xor.cpp
     src/network/context_protected_lock_lifetime.cpp
+    src/network/session_start.cpp
+    src/network/session_start_wrappers.cpp
+    src/network/session_queue_primitives.cpp
+    src/network/session_queue_send.cpp
+    src/network/session_queue_receive.cpp
+    src/network/session_queue_report.cpp
+    src/network/session_queue_data.cpp
     src/network/address_parsers.cpp
     src/network/address_enumeration.cpp
     src/runtime/rts_bindings.cpp
@@ -308,6 +325,7 @@ add_library(nr2003_recovered STATIC
     src/physics/track_edge_data.cpp
     src/physics/track_link_predicates.cpp
     src/physics/track_link_math.cpp
+    src/physics/track_x87.cpp
     src/physics/track_bounds.cpp
     src/physics/track_edge_planes.cpp
     src/physics/track_links.cpp
@@ -357,6 +375,8 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_old_small_heap_check.cpp
     src/core/crt_old_small_heap_regions_check.cpp
     src/core/crt_signed_divide_check.cpp
+    src/core/crt_heap_threshold_check.cpp
+    src/core/crt_x87_classifier_check.cpp
     src/menus/menu_flag_check.cpp
     src/menus/resource_tree_check.cpp
     src/menus/bff_tree_check.cpp
@@ -399,6 +419,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/context_protected_data_check.cpp
     src/network/context_protected_pool_check.cpp
     src/network/context_protected_xor_check.cpp
+    src/network/session_queue_data_check.cpp
     src/physics/mechanical_drag_check.cpp
     src/physics/coefficient_table_check.cpp
     src/physics/profile_dependency_check.cpp
