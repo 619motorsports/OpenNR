@@ -2138,3 +2138,69 @@ All four implementation and data files and the cached-failure check pass MSVC Wi
 The original data and native-import evidence checks pass.
 The shared Debug build, cached-failure check, original-DLL import gate, and linked SafeSEH checks pass.
 Native dispatcher APIs, handle release, TAPI calls, windows, sockets, workers, and original binaries remain unexecuted.
+
+## Readable complete TAPI teardown controller
+
+This batch supplies five complete original functions as readable C++.
+It closes the full teardown controller and every remaining direct status and drop dependency.
+It reuses the actual communication, call, and line-release bodies, without a substitute cleanup provider.
+
+| Original function | Original bytes | Role |
+| --- | --- | --- |
+| `0x005C8FE0` | 428 | Perform the complete phase-dependent teardown and preserve all original error paths. |
+| `0x005CA220` | 11 | Read the actual phase field at offset four. |
+| `0x005CA0B0` | 115 | Read native call status and return its original idle bit. |
+| `0x006C0539` | 67 | Resolve and call the actual `lineGetCallStatus` provider. |
+| `0x006BFA89` | 71 | Resolve and call the actual asynchronous `lineDrop` provider. |
+
+The original decompiler files remain in `.local/main/exports/NR2003.exe/functions`.
+Direct LLVM instruction inspection covers all 692 original code bytes and every return path.
+These counts describe source evidence, not byte equality with the readable translation.
+The controller includes both original success fragments and the complete failure fragment through `0x005C918B`.
+The misleading decompiler signature for the status reader does not change its actual two-argument `__cdecl` interface.
+
+The controller calls native `PurgeComm` only for a nonzero flag at offset `0xAC`.
+It uses the original transmit-abort and receive-abort flags, ignores the native result, and always clears that stored flag.
+This step occurs before phase selection, including for phases that later return without cleanup.
+The phase getter then reads the actual record through the current object pointer.
+
+| Actual phase | Preserved behavior |
+| --- | --- |
+| Zero | Close the communication handle, inspect a nonzero call, request asynchronous drop if needed, or release the call and line. |
+| One | Wait for an idle call, then release the call and line. |
+| Other values | Return after the initial purge-flag step. |
+
+A phase-zero call handle of zero skips status and call deallocation but still attempts line release.
+An accepted asynchronous drop includes any nonnegative original return, not only zero.
+It stores phase one and returns without premature call or line release.
+Phase one returns unchanged while the call is not idle.
+Each status or release failure reaches the original conditional error report and state-four transition.
+That failure path does not add a terminal-flag write.
+
+Successful cleanup retains conditional report `0x41E`, state zero, and terminal-flag clearing.
+Failure retains conditional report `0x41F`, the original error call, and state four.
+The source preserves fresh record-pointer reads after callees where the original reloads that pointer.
+It adds no new validation, retry, native handle, callback, record layout, or worker.
+
+The idle reader retains a zeroed `0x1000`-byte buffer and its original total-size word.
+It reads the actual call handle at `0x9D` and calls the genuine status wrapper.
+A failed status call returns zero without changing the caller's output byte.
+On success, it writes only the low bit of `LINECALLSTATUS.dwCallState` at offset `0xC` and returns one.
+It does not replace that original bit operation with a whole-word state comparison or a buffer-growth retry.
+
+The two wrappers retain cache-zero lookup, the cached `-1` sentinel, original loader errors, and error `0x80000049`.
+Their actual native interfaces retain two-word and three-word `__stdcall` argument lists.
+The caches occupy exactly four zero-data bytes each at `0x00F9DB04` and `0x00F9DA74`.
+The original names remain at `0x006FECD4` and `0x006FE9FC`, with eighteen and nine bytes, respectively.
+The evidence command `.local/network/tapi-teardown-evidence.ps1` checks both names, zero-data extents, and native `PurgeComm` slot `0x006E92A4`.
+
+The existing actual-cache check now includes both new cached-failure paths, without a DLL load or callable replacement.
+The actual-record check now covers the phase getter for zero, one, two, three, and `UINT32_MAX`.
+It also checks the idle reader's cached-failure path and complete guarded output preservation.
+Both checks save and restore their real cache words, full canonical arrays, and affected Windows error state.
+Neither check calls the teardown controller, native TAPI, or native communication APIs.
+
+All five implementation and data files and both updated checks pass MSVC Win32 compilation with warnings enabled.
+The original data and native-import evidence checks pass.
+The shared Debug checks, Release archive, original-DLL import gate, and linked SafeSEH checks pass.
+Native teardown, TAPI calls, windows, sockets, workers, and original binaries remain unexecuted.

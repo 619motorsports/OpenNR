@@ -1,4 +1,4 @@
-#include "tapi_callback.h"
+#include "tapi_teardown.h"
 #include "socket_pool.h"
 
 #include <cassert>
@@ -28,9 +28,20 @@ void check_tapi_state() {
     for (const auto value : phases) {
         std::memcpy(&expected.phase, &value, sizeof(value));
         set_tapi_phase_005ca210(socket, value);
+        assert(tapi_phase_005ca220(socket) == value);
         assert(std::memcmp(socket->data, &expected, sizeof(expected)) == 0);
         assert(std::memcmp(socket, &acquired_object, sizeof(acquired_object)) == 0);
     }
+    const auto saved_status = tapi_call_status_api_00f9db04;
+    const auto saved_error = GetLastError();
+    tapi_call_status_api_00f9db04 = UINTPTR_MAX;
+    std::uint8_t guarded_idle[] = {0xA5, 0xC3, 0x5A};
+    assert(read_tapi_idle_state_005ca0b0(socket, &guarded_idle[1]) == 0);
+    assert(guarded_idle[0] == 0xA5 && guarded_idle[1] == 0xC3 && guarded_idle[2] == 0x5A);
+    assert(std::memcmp(socket->data, &expected, sizeof(expected)) == 0);
+    assert(std::memcmp(socket, &acquired_object, sizeof(acquired_object)) == 0);
+    tapi_call_status_api_00f9db04 = saved_status;
+    SetLastError(saved_error);
     std::memcpy(socket_data_storage_00f48eb8, saved_data, sizeof(saved_data));
     std::memcpy(socket_object_storage_00f540c8, saved_objects, sizeof(saved_objects));
 }

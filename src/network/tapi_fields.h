@@ -23,6 +23,7 @@ constexpr std::size_t event_deadline = 0xA1;
 constexpr std::size_t quiet_reporting = 0xA6;
 constexpr std::size_t comm_handle = 0xA7;
 constexpr std::size_t setup_flag = 0xAB;
+constexpr std::size_t purge_flag = 0xAC;
 }
 
 // The original modem record is packed; its full layout remains unresolved.
