@@ -5,6 +5,9 @@ if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
     message(FATAL_ERROR "Recovered object layouts require a 32-bit build.")
 endif()
 
+enable_language(ASM_MASM)
+set_source_files_properties(src/core/crt_move.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+
 add_library(nr2003_recovered STATIC
     src/core/application.cpp
     src/core/game_main.cpp
@@ -33,6 +36,7 @@ add_library(nr2003_recovered STATIC
     src/core/exit_registration.cpp
     src/core/string_compare.cpp
     src/core/string_compare_n.cpp
+    src/core/string_last_character.cpp
     src/core/string_search.cpp
     src/core/locale_lower.cpp
     src/core/locale_classify.cpp
@@ -60,12 +64,14 @@ add_library(nr2003_recovered STATIC
     src/core/crt_heap_free.cpp
     src/core/crt_heap_callocate.cpp
     src/core/crt_fill.cpp
+    src/core/crt_move.asm
     src/core/crt_small_heap_data.cpp
     src/core/crt_small_heap_initialize.cpp
     src/core/crt_small_heap_find.cpp
     src/core/crt_small_heap_region.cpp
     src/core/crt_small_heap_group.cpp
     src/core/crt_small_heap_allocate.cpp
+    src/core/crt_small_heap_free.cpp
     src/core/crt_old_small_heap_data.cpp
     src/core/crt_old_small_heap_find.cpp
     src/core/crt_signed_divide.cpp
@@ -124,6 +130,11 @@ add_library(nr2003_recovered STATIC
     src/graphics/renderer_texture_cache_key.cpp
     src/graphics/renderer_texture_cache_allocator.cpp
     src/graphics/renderer_texture_cache_image.cpp
+    src/graphics/renderer_texture_image_filename.cpp
+    src/graphics/renderer_texture_image_renderer.cpp
+    src/graphics/renderer_texture_image_load.cpp
+    src/graphics/renderer_texture_image_surfaces.cpp
+    src/graphics/renderer_texture_image_skip.cpp
     src/graphics/bmp_headers.cpp
     src/graphics/bmp_uncompressed.cpp
     src/graphics/bmp_rle.cpp
@@ -167,6 +178,8 @@ add_library(nr2003_recovered STATIC
     src/menus/wave_voice_mono_22050_lifetime.cpp
     src/menus/wave_voice_mono_22050_length.cpp
     src/menus/wave_voice_mono_22050_construct.cpp
+    src/menus/wave_voice_mono_22050_clone.cpp
+    src/menus/wave_voice_mono_22050_playback.cpp
     src/menus/wave_compressed_callbacks.cpp
     src/menus/wave_compressed_primitives.cpp
     src/menus/wave_compressed_decode.cpp
@@ -237,6 +250,10 @@ add_library(nr2003_recovered STATIC
     src/network/context_protected_key.cpp
     src/network/context_protected_lock.cpp
     src/network/session_context_primary.cpp
+    src/network/context_protected_pool_initialize.cpp
+    src/network/context_protected_pool_allocate.cpp
+    src/network/context_protected_pool_free.cpp
+    src/network/context_protected_pool_startup.cpp
     src/network/address_parsers.cpp
     src/network/address_enumeration.cpp
     src/runtime/rts_bindings.cpp
@@ -269,6 +286,9 @@ add_library(nr2003_recovered STATIC
     src/physics/track_boundary_fields.cpp
     src/physics/track_material.cpp
     src/physics/track_field_data.cpp
+    src/physics/track_edge_fields.cpp
+    src/physics/track_curve.cpp
+    src/physics/track_edge_data.cpp
     src/physics/model_select.cpp
     src/physics/profile_dependency_data.cpp
     src/physics/damage_update.cpp
@@ -309,6 +329,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_exit_handles_check.cpp
     src/core/crt_stream_data_check.cpp
     src/core/crt_heap_check.cpp
+    src/core/crt_move_check.cpp
     src/core/crt_small_heap_check.cpp
     src/core/crt_old_small_heap_check.cpp
     src/core/crt_signed_divide_check.cpp
@@ -325,6 +346,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/menus/wave_voice_primitives_check.cpp
     src/menus/wave_voice_mono_check.cpp
     src/menus/wave_voice_mono_22050_check.cpp
+    src/menus/wave_voice_mono_22050_playback_check.cpp
     src/menus/wave_compressed_primitives_check.cpp
     src/menus/view_primitives_check.cpp
     src/menus/view_selection_check.cpp
@@ -350,6 +372,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/crt_exception_action_check.cpp
     src/network/session_context_check.cpp
     src/network/context_protected_data_check.cpp
+    src/network/context_protected_pool_check.cpp
     src/physics/mechanical_drag_check.cpp
     src/physics/coefficient_table_check.cpp
     src/physics/profile_dependency_check.cpp

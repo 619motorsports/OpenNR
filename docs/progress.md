@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 759 original functions.
+The current build contains source bodies for 781 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 212 | Texture-cache keys, lookup, insertion, image cleanup, descriptors, triangle interfaces, vertex lists, archive, and renderer surfaces | [Graphics](graphics.md) |
-| Physics | 84 | Track polynomial and boundary fields, material mapping, segment initialization, floating-point state, models, coefficients, and damage | [Physics](physics.md) |
-| Menus | 154 | Mono PCM construction, allocation, lifetime and processing, compressed-wave callbacks, voice pool, font drawing, and resource trees | [Menus](menus.md) |
-| Core logic | 175 | Small-block allocation, both ownership queries, bounded comparison, signed division, heap dispatch, streams, exit finalization, locale, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 134 | Protected-context initialization, primary acquisition, session lifecycle, thread exceptions, discovery, transfers, packets, and socket service | [Networking](networking.md) |
+| Graphics | 218 | Image filenames, preparation, renderer and surface callers, texture cache, descriptors, triangles, vertex lists, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 88 | All nine track field builders, curve coefficients, material mapping, segment initialization, floating-point state, models, coefficients, and damage | [Physics](physics.md) |
+| Menus | 159 | Mono PCM construction, cloning, playback, allocation and lifetime, compressed-wave callbacks, voice pool, font drawing, and resource trees | [Menus](menus.md) |
+| Core logic | 178 | Mode-three allocation and coalescing, both ownership queries, overlap movement, byte searches, heap dispatch, streams, exit finalization, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 138 | Protected-pool providers, context initialization, primary acquisition, session lifecycle, thread exceptions, discovery, transfers, packets, and socket service | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
@@ -111,11 +111,26 @@ All 358 instructions across the ten cache and image bodies have full-span static
 The material fixture covers all twenty-four original mapping entries, out-of-domain inputs, and floating-point stack and control preservation.
 The six polynomial and boundary builders retain all original x87 instruction bytes, including nine self-add encodings.
 The protected-pool fixture checks actual zero-initialized metadata and the exact backing extent, without replacement cells.
-Protected-cell allocation, relocation, timestamp refill, and original native lock paths remain unexecuted.
+Protected-context relocation, timestamp refill, and original native lock paths remain unexecuted.
 The mono PCM allocation and lifetime chain adds six bodies with 182 matching bytes and ten checked relocation targets.
 The existing real-pool fixture now exercises both mono allocation and return bodies, exhaustion, and release rotation.
 The length fixture checks null input, loop flags, signed sizes, and unchanged voice and reference fields.
-The constructor, destructor, disposal, and remaining playback-table dependencies remain unexecuted.
+The constructor, destructor, and disposal paths remain unexecuted.
+The overlap-move body matches all 821 instruction and embedded-table bytes except 46 checked code and table relocations.
+Its fixture covers 66,564 alignment, overlap, separation, and length cases, adjacent bytes, return values, and direction-flag restoration.
+The mode-three release body matches all 809 bytes except 23 checked shared-state, Windows import, and recovered-call relocations.
+The real region fixture now releases all 2,041 allocations in a fixed permuted order and checks retained live payloads.
+It checks coalescing masks, repeated-free rejection, native decommit and reservation release, header removal, and the last deferred group.
+The final-character search matches all 39 bytes and checks repeated matches, high bytes, empty input, terminators, alignments, and flag restoration.
+The six image-path bodies retain comparison evidence for all 634 original instructions. Their native runtime paths remain unexecuted.
+The four remaining field and curve bodies retain full-span evidence for all original instructions and x87 bytes.
+All nine field builders now have complete source bodies, without a replacement geometry library or synthetic track records.
+The protected-pool fixture uses and restores the actual backing region and pool object.
+It checks original minimum-size rejection, partial-cell tails, busy buckets, 1,521-cell exhaustion, returns, and reuse.
+All four pool-provider bodies match 774 bytes except 21 checked relocated targets. Their lazy timestamp path remains unexecuted.
+The five mono PCM clone and playback methods match 575 bytes except four checked relocated targets.
+The playback fixture checks sample conversion, reads, skips, looping, seeks, position, null input, and adjacent guards.
+Cloning and the original looping-empty skip division-by-zero path remain unexecuted.
 The focused executables contain no original game DLL imports.
 The runtime bindings passed a link-only check against local DLL exports.
 That executable did not run. See [Runtime bindings](runtime.md).

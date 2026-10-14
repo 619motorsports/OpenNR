@@ -11,6 +11,7 @@
 #include "core/crt_termination.h"
 #include "core/crt_stream_state.h"
 #include "core/crt_heap.h"
+#include "core/crt_memory.h"
 #include "core/crt_small_heap.h"
 #include "core/crt_old_small_heap.h"
 #include "core/crt_integer_math.h"
@@ -85,6 +86,7 @@ int main() {
     nr2003::core::check_crt_stream_data();
     nr2003::core::check_crt_heap_data();
     nr2003::core::check_crt_fill();
+    nr2003::core::check_crt_move();
     nr2003::core::check_crt_small_regions();
     nr2003::core::check_crt_old_small_heap_data();
     nr2003::core::check_crt_signed_divide();
@@ -101,6 +103,7 @@ int main() {
     nr2003::menus::check_wave_voice_primitives();
     nr2003::menus::check_wave_voice_mono();
     nr2003::menus::check_wave_voice_mono_22050_length();
+    nr2003::menus::check_wave_voice_mono_22050_playback();
     nr2003::menus::check_wave_compressed_primitives();
     nr2003::menus::check_view_primitives();
     nr2003::menus::check_view_selection();
@@ -127,6 +130,7 @@ int main() {
     nr2003::core::check_crt_exception_action_lookup();
     nr2003::network::check_session_context_primitives();
     nr2003::network::check_context_protected_data();
+    nr2003::network::check_context_protected_pool();
     nr2003::network::check_network_address_parsers();
     nr::physics::check_mechanical_drag();
     nr::physics::check_coefficient_table();

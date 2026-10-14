@@ -1054,6 +1054,8 @@ The complete listings remain in `.local/graphics/main-selected`.
 `texture-image-proof.txt` records the instruction scope and the original constant bytes.
 
 No new runtime fixture calls the native file, allocation, decoder, or renderer paths.
+The shared MSVC Win32 build and both focused checks pass with all five new image source files.
+Import inspection finds no original game DLLs in those check executables.
 These paths remain unchecked at runtime. No original executable or DLL ran.
 The image table, original storage extents, scratch-buffer extent, and chunk-validation body remain unresolved.
 
