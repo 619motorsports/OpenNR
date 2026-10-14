@@ -3122,3 +3122,84 @@ The compiled-object checks default to `build/nr2003_recovered.dir/Debug` and pas
 The shared Debug archive, both existing focused checks, original-DLL import gates, and six linked SafeSEH entries pass.
 The original unsafe memory-move index bases remain unchanged.
 No original executable or DLL runs.
+
+## Native RTS lower I/O providers
+
+This batch adds nine readable RTS bodies, for a physics total of 269.
+That total contains 152 main executable bodies and 117 RTS bodies.
+These bodies use the existing canonical descriptor-page pointers, descriptor limit, application type, and native thread-error getters.
+They do not create descriptor pages or replace startup providers.
+
+| Recovered entry | Original address | Instruction bytes | Original instructions |
+|---|---|---:|---:|
+| `_write` | `0x1001A567` | 101 | 34 |
+| `_write_lk` | `0x1001A5CC` | 395 | 135 |
+| `_close_lk` | `0x1001AAFC` | 131 | 52 |
+| `_lock_fhandle` | `0x1001FBA3` | 95 | 34 |
+| `_unlock_fhandle` | `0x1001FC02` | 34 | 10 |
+| `_get_osfhandle` | `0x1001FABA` | 66 | 19 |
+| `_free_osfhnd` | `0x1001FA3B` | 127 | 48 |
+| `_dosmaperr` | `0x1001A931` | 115 | 37 |
+| `_lseek_lk` | `0x1001B057` | 115 | 41 |
+
+The original-span check covers all 1,179 bytes and 410 instructions in nine complete contiguous bodies.
+These code ranges contain no embedded data or alignment gaps.
+They contain no original structured-exception registration or handler scope.
+The readable source adds no catch, cleanup handler, or fabricated exception table.
+An exception from native critical-section initialization retains the original propagation behavior.
+
+The `RtsLowIo` record is a 36-byte view over the existing descriptor storage.
+It retains the four-byte handle, byte flags, four-byte initialization count, and native critical section at offset twelve.
+The page index retains the original signed shift by five.
+The record index retains the original mask and 36-byte stride.
+No replacement page, handle table, or data instance enters this batch.
+
+Descriptor locking retains native lock seventeen and both original initialization-count reads.
+It retains the initialization call, count increment, and native lock release order.
+The final critical-section entry reads the actual descriptor-page pointer again.
+Descriptor unlock retains its separate page read and native critical-section offset.
+Volatile fields retain the original byte and four-byte access widths.
+
+The writer retains descriptor validation, native lock calls, append seek, text-mode selection, and binary writes.
+The append path ignores the original seek result rather than adding a new failure return.
+The translation buffer occupies 1,028 bytes within the original 1,044-byte local allocation.
+Its loop threshold is 1,024 bytes, but an inserted carriage return permits a 1,025-byte chunk.
+Each input line feed adds a carriage return before the original byte.
+Volatile byte reads and stores retain those original access widths.
+
+The original short-write comparison is signed, while input progress and byte totals retain their unsigned arithmetic.
+The returned count subtracts all inserted carriage returns, including those from an unwritten final chunk.
+The source does not correct that original partial-write behavior.
+Zero-byte writes retain the original early return within the locked helper.
+The device control-Z case, error-five special case, disk-full error, and native error-map path retain their original order.
+No host writer or newline converter replaces this algorithm.
+
+Locked close retains its original repeated handle reads.
+For standard output and standard error, it reads descriptor two before descriptor one and avoids closing a shared handle.
+It still releases the native handle state and clears the descriptor flag byte after a failed `CloseHandle` call.
+Standard-handle release retains the original application-type guard and descriptor-page read after `SetStdHandle`.
+Seek retains the null high-offset pointer and does not clear the previous native last-error value before `SetFilePointer`.
+Its successful path retains the byte-wide descriptor-flag update.
+
+The new writable error-map owner at `0x1002CBA0` contains forty-five eight-byte pairs, for 360 bytes.
+Its exclusive end is `0x1002CD08`.
+Both original error-six entries remain in order, so the first match retains priority.
+Error mapping stores the native OS error before the table search.
+On a match, it obtains the actual native error slot before it reads the mapped table value.
+The original fallback ranges and error values remain unchanged.
+
+The compiled-object check requires nine actual C-declaration owners and exact native target relocations.
+It checks eight original import-table API identities and rejects retained original image-address operands.
+Thirty-eight raw instruction anchors cover the translation extent, partial writes, page reads, handle order, initialization, seek, and error mapping.
+Ordered source checks retain the original branch, read, and store sequences.
+The data check covers every new map byte, writable flags, duplicate-entry order, complete bounds, and reused canonical descriptor and application owners.
+This batch adds no data-pointer relocations or loader-zero owners.
+
+The local checks are `check-original.ps1`, `check-readable.ps1`, and `check-data.ps1` in `.local/physics/rts-native-lowio`.
+The compiled-object checks default to `build/nr2003_recovered.dir/Debug`.
+All three checks pass against current primary objects.
+The shared Debug archive also passes.
+These checks do not prove compiled opcode identity or runtime graph equivalence.
+No lower I/O fixture runs while actual descriptor, heap, and thread startup remain unresolved.
+No fabricated provider or table makes the native graph runnable.
+No original executable or DLL runs.
