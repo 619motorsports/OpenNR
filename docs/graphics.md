@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 78 complete functions from `rend_ogl.dll` and 228 complete functions from `NR2003.exe`.
+The graphics source contains 78 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -2218,7 +2218,7 @@ These checks do not run the new native video or UI paths.
 
 On October 14, 2026, readable C++ replaced the five assembly bodies in the previous section.
 The function names, original addresses, actual Bink imports, and original scalar owners remain unchanged.
-This translation adds no recovered bodies to the graphics count of 306.
+This translation adds no recovered bodies.
 
 The caller keeps the unchecked 260-byte path buffer, home-directory lookup, CD fallback, message loop, and cleanup order.
 If buffer creation fails, it closes the movie without clearing the movie pointer.
@@ -2247,6 +2247,67 @@ It checks original selector targets, message values, native import identities, a
 The MSVC Win32 Debug library build passed.
 These C++ bodies do not claim compiled byte equivalence.
 Native playback and UI behavior remain unchecked.
+
+## Renderer filename and startup options
+
+This batch adds 26 complete `NR2003.exe` bodies in readable C++.
+The graphics source now contains 332 recovered functions.
+The original functions occupy 750 instruction bytes, without alignment padding.
+The source does not claim compiled byte equivalence.
+
+| Source group | Original addresses | Bodies | Original bytes |
+| --- | --- | --- | --- |
+| Renderer filename | `0x004415E0` | 1 | 54 |
+| Startup option getters and setters | `0x00443070`, `0x00443080`, `0x00443090`, `0x004430A0` | 4 | 42 |
+| Renderer profile lifetime | `0x0043FA90`, `0x0043FAA0`, `0x0043FB00`, `0x0043FB10` | 4 | 127 |
+| Intro profile lifetime | `0x00442D30`, `0x00442D40`, `0x00442D90`, `0x00442DA0` | 4 | 99 |
+| Menu animation profile lifetime | `0x00442DB0`, `0x00442DC0`, `0x00442E10`, `0x00442E20` | 4 | 99 |
+| Boolean profile methods | `0x00401250`, `0x00401FF0`, `0x00402030`, `0x00402040`, `0x00402050`, `0x00402070`, `0x004020A0`, `0x004020D0`, `0x00422FC0` | 9 | 329 |
+
+The binary exports the Boolean methods as `ProfileSingleValue<bool, ProfileValue::BOOL_FORMAT>` methods.
+The source retains their method names and original addresses.
+The packed record occupies 40 bytes, with the destination pointer at `0x22` and value bytes at `0x26` and `0x27`.
+Byte fields retain the original raw values instead of C++ Boolean normalization.
+
+The filename method retains the original unsigned capacity comparison.
+If the output pointer is null, it returns without a write.
+If capacity is less than 256, it writes an empty string, including the original zero-capacity case.
+Larger capacities use the recovered bounded-copy body and an explicit final zero byte.
+The menu animation setter also writes the canonical task flag at `0x00F728FC`.
+It does not supply a separate copy of that flag.
+
+Three profile initializers retain the actual native `ProfileValue` constructor, file identifier 10, and both save-option values 2.
+The renderer profile uses `Graphics` and `lastRendererDLL`.
+The other profiles use `Gameplay Options` with `sequences` and `menuBackgroundAnimations`.
+They retain the original post-constructor field order and default snapshots.
+Each startup wrapper calls its initializer before the actual recovered exit registration.
+Each cleanup callback calls the canonical native base destructor.
+
+The constructor boundary is the original six-byte jump at `0x005CFD02` through IAT slot `0x006E96D0`.
+The actual import is `??0ProfileValue@@QAE@HQBD00W4SaveOption@0@1@Z` in `rts.dll`.
+A verified import alias preserves ECX and six stack arguments without a replacement constructor.
+This alias adds no recovered body.
+The native constructor remains a real dependency, not a host initializer or `Initialize` substitute.
+
+The 13-entry Boolean table at `0x006ED680` occupies 52 original read-only bytes.
+It reuses the four canonical base methods and supplies all nine actual Boolean methods.
+The renderer profile reuses the existing table at `0x006EC8A4` and the existing 550-byte string-profile layout.
+Three original initializer entries occupy 12 writable bytes at `0x0071B950`, `0x0071BA74`, and `0x0071BA78`.
+The source does not register these entries through the host CRT.
+
+The data source retains 449 original writable bytes and 630 original loader-zero bytes.
+These owners include the 256-byte renderer filename, both option bytes, nine metadata strings, the format string, and three profile records.
+No larger profile block or speculative adjacent data owner closes a dependency.
+The private data command is `& .local/graphics/CheckStartupOptionsData.ps1`.
+It passed on the current primary MSVC Win32 Debug objects.
+The shared Debug library build also passed without new warnings.
+
+The small source check covers raw option bytes, the task flag, null output, filename capacity boundaries, and Boolean value methods.
+It uses the actual recovered bounded-copy and formatted-output bodies.
+The constructor, profile registration, destructor, and Boolean input parser do not run in this check.
+Their native and unresolved dependencies remain explicit.
+The original exports and branch mapping remain in `.local/graphics/startup-options`.
+No original executable, DLL, renderer, or asset runs during this work.
 
 ## Local evidence
 
