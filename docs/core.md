@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 305 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 313 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -2373,6 +2373,47 @@ The original conversion maps negative zero to positive zero. The fixture retains
 It checks untouched record padding, conversion status, and exact single- and double-precision result bits.
 These checks use the recovered functions, not host numeric formatting or parsing.
 
-The decimal-digit producer at `0x006D8BF4` and extended parser at `0x006D86E7` remain unresolved.
-Full formatting, parsing, assignment, and process startup remain unexecuted.
+The later producer batch supplies the decimal-digit producer and extended parser, with their actual arithmetic helpers and tables.
+Assignment and process startup remain unexecuted.
 NaNs, overflow, denormal inputs, and exhaustive rounding boundaries remain unchecked.
+
+## Original decimal producer and parser
+
+Eight complete bodies close the original numeric formatter and parser dependencies.
+The source retains the original integer arithmetic, character tables, record layouts, and branch targets.
+It supplies no host numeric parser, formatter, or extended floating-point type.
+
+| Address | Body | Bytes |
+| --- | --- | --- |
+| `0x006D8BF4` | `crt_format_extended` | 659 |
+| `0x006D86E7` | `crt_scan_extended` | 1185 |
+| `0x006D962A` | `crt_scale_extended` | 124 |
+| `0x006D940A` | `crt_multiply_extended` | 544 |
+| `0x006D85C5` | `crt_shift_extended_left` | 46 |
+| `0x006D85F3` | `crt_shift_extended_right` | 45 |
+| `0x006D8567` | `crt_add_extended_words` | 94 |
+| `0x006D8620` | `crt_digits_to_extended` | 199 |
+
+The complete objects match 2896 original bytes and 52 relocated targets.
+One literal compare encoding retains the original full-width immediate instead of MASM's shorter equivalent.
+The four special-value strings and two power tables match 722 initialized bytes.
+The twelve parser entries match 48 original bytes and twelve exact private targets with their addends.
+The evidence is `.local/core/float-producer/check.ps1` and `check-data.ps1`.
+
+Each power table contains 29 original twelve-byte records, not host-generated decimal powers.
+The parser bounds its effective exponent to the original range from -5200 through 5200 before scaling.
+The record-index check covers all magnitudes from one through 5200.
+These reads remain inside the original 348-byte spans.
+The decimal producer's exponent estimate also remains inside that range.
+Out-of-range direct calls to the scaler retain the original unchecked behavior.
+
+The fixture calls the actual parser, converter, scanner wrapper, and full fixed/exponential formatter chain.
+Eight parser cases cover signs, fractional digits, whitespace, decimal exponents, result bits, end pointers, and adjacent bytes.
+The no-digit case checks the original status four and unchanged end pointer.
+Five values each receive fixed and exponential output checks through the real formatter dispatcher.
+The fixture saves and restores the complete 108-byte x87 state.
+
+The parser now declares its actual status return in EAX. Its existing caller instructions remain unchanged.
+No replacement callback or float-entry table supports these checks.
+Float-entry installation, assignment, and complete process startup remain unexecuted.
+Special values, extreme exponents, all parser modes, and exhaustive rounding boundaries remain unchecked.

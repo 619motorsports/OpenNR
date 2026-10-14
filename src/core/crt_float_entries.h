@@ -21,7 +21,7 @@ void __cdecl crt_float_digits_006d7000(double, void*, char*);
 void __cdecl crt_round_float_digits_006d6f89(char*, std::int32_t, void*);
 void __cdecl crt_write_float_exponent_006cbdc8(char*, std::int32_t, std::int32_t, void*, std::int32_t);
 void __cdecl crt_write_float_fixed_006cbedf(char*, std::int32_t, void*, std::int32_t);
-void __cdecl crt_scan_extended_006d86e7(void*, const char**, const char*, std::int32_t, std::int32_t, std::int32_t, std::int32_t);
+std::uint32_t __cdecl crt_scan_extended_006d86e7(void*, const char**, const char*, std::int32_t, std::int32_t, std::int32_t, std::int32_t);
 std::uint32_t __cdecl crt_extended_to_double_006d6e5b(const void*, double*);
 std::uint32_t __cdecl crt_extended_to_float_006d6e71(const void*, float*);
 void check_crt_float_entries();
