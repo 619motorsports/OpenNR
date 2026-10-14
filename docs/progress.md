@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1107 original functions.
+The current build contains source bodies for 1137 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,15 +11,21 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 276 | Native text classification and mapping, original exception dispatch and unwind, stack probe, memory fill, locale locks, cache provider, texture binding, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 157 | Original RTS profile lifecycle and registration, material-profile startup and destruction, loading and records, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Graphics | 281 | Native text classification and mapping, original exception dispatch and unwind, stack probe, memory fill, locale locks, cache provider, texture binding, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 160 | Original RTS profile lifecycle and registration, material-profile startup and destruction, loading and records, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
 | Menus | 190 | View-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM playback, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 298 | Original float entries, math startup, control words, argument and multibyte initialization, environment construction, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 186 | Complete socket dispatch targets, communication ticks and sender phase, factory, availability, pools, protected values, socket lifecycle, session startup, discovery, transfers, and packets | [Networking](networking.md) |
+| Core logic | 315 | Original float backends and entries, math startup, control words, argument and multibyte initialization, environment construction, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 191 | Original handshake receive and poll, complete socket dispatch targets, communication ticks and sender phase, factory, availability, pools, protected values, socket lifecycle, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 13, 2026.
 The optimized Win32 Release library build also passed.
+The latest batch adds 30 complete bodies across core logic, graphics, physics, and networking.
+Their objects match 5356 original code bytes and 216 relocated code targets.
+The original numeric, renderer, profile, and socket data owners also pass static comparison.
+The numeric fixture checks rounding, output construction, and five basic binary conversions.
+The socket fixture checks the actual queue and address matcher without native network calls.
+The renderer fixture checks the actual lock table and null-handler dispatcher without heap allocation.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 

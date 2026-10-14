@@ -186,6 +186,24 @@ add_library(nr2003_recovered STATIC
     src/core/crt_scan_double.cpp
     src/core/crt_scan_float.cpp
     src/core/crt_float_decimal_data.cpp
+    src/core/crt_float_digits.cpp
+    src/core/crt_round_float_digits.cpp
+    src/core/crt_write_float_exponent.cpp
+    src/core/crt_write_float_fixed.cpp
+    src/core/crt_double_to_extended.cpp
+    src/core/crt_extended_to_double.cpp
+    src/core/crt_extended_to_float.cpp
+    src/core/crt_shift_float_text.cpp
+    src/core/crt_convert_extended.cpp
+    src/core/crt_round_mantissa.cpp
+    src/core/crt_copy_mantissa.cpp
+    src/core/crt_zero_mantissa.cpp
+    src/core/crt_mantissa_is_zero.cpp
+    src/core/crt_shift_mantissa.cpp
+    src/core/crt_mantissa_tail_zero.cpp
+    src/core/crt_increment_mantissa.cpp
+    src/core/crt_add_mantissa_word.cpp
+    src/core/crt_float_backend_data.cpp
     src/core/crt_filter_validate.cpp
     src/core/crt_upper.cpp
     src/core/crt_upper_native.cpp
@@ -291,6 +309,10 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_text_classify.cpp
     src/graphics/ogl_text_mapping.cpp
     src/graphics/ogl_text_state.cpp
+    src/graphics/ogl_lock_state.cpp
+    src/graphics/ogl_lock_lifetime.cpp
+    src/graphics/ogl_heap_retry.cpp
+    src/graphics/ogl_new_handler.cpp
     src/graphics/ogl_text_length.cpp
     src/graphics/ogl_stack_probe.cpp
     src/graphics/ogl_exception_dispatch.cpp
@@ -452,6 +474,12 @@ add_library(nr2003_recovered STATIC
     src/network/socket_tick_sender.cpp
     src/network/socket_tick_tokens.cpp
     src/network/socket_tick_data.cpp
+    src/network/socket_handshake_receive.cpp
+    src/network/socket_handshake_poll.cpp
+    src/network/socket_handshake_address.cpp
+    src/network/socket_handshake_advance.cpp
+    src/network/socket_handshake_queue.cpp
+    src/network/socket_handshake_data.cpp
     src/network/socket_factory_adapter_data.cpp
     src/network/socket_service_data.cpp
     src/network/context_protected_key.cpp
@@ -536,6 +564,9 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_profile_register.cpp
     src/physics/rts_profile_unregister.cpp
     src/physics/rts_profile_data.cpp
+    src/physics/rts_profile_name.cpp
+    src/physics/rts_profile_defer.cpp
+    src/physics/rts_profile_deferred_head.cpp
     src/physics/rts_profile_tables.asm
     src/physics/track_material_arrays_initialize.cpp
     src/physics/track_material_profile_metadata.cpp
@@ -600,9 +631,11 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_arguments_check.cpp
     src/core/crt_math_control_check.cpp
     src/core/crt_float_entries_check.cpp
+    src/core/crt_float_backends_check.cpp
     src/graphics/ogl_memory_fill_check.cpp
     src/graphics/ogl_exception_guard_check.cpp
     src/graphics/ogl_native_text_check.cpp
+    src/graphics/ogl_lock_state_check.cpp
     src/core/crt_heap_check.cpp
     src/core/crt_move_check.cpp
     src/core/crt_small_heap_check.cpp
@@ -668,6 +701,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/socket_factory_availability_check.cpp
     src/network/socket_dispatch_check.cpp
     src/network/socket_tick_tokens_check.cpp
+    src/network/socket_handshake_check.cpp
     src/network/session_queue_data_check.cpp
     src/physics/mechanical_drag_check.cpp
     src/physics/coefficient_table_check.cpp
