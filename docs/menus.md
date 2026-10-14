@@ -1188,3 +1188,60 @@ The shared MSVC Win32 build and both focused checks pass with the registration g
 Import inspection finds no original game DLLs in the check executables.
 Sorted insertion, successful binding, identity callbacks, and the attach caller remain unexecuted.
 No original executable, original game DLL, or native worker ran.
+
+## View geometry and child creation
+
+This batch adds four complete menu bodies. The menus total is 178.
+The required surface getter adds one graphics body, not a fifth menu body.
+
+| Original address | Bytes | Role |
+| --- | --- | --- |
+| `0x00610A70` | 147 | Store the original rectangle with its span correction and aspect clamp. |
+| `0x00610B10` | 117 | Refresh child geometry and obtain actual renderer dimensions when the receiver requires them. |
+| `0x00610C30` | 185 | Initialize a child registry and compare its rectangle with the actual primary registry. |
+| `0x006108D0` | 230 | Allocate and initialize a child, grow the actual registry array, and append the child. |
+
+Direct LLVM instruction inspection covers each complete body.
+The creation body starts at `0x006108D0`. The initial decompiler export at `0x006108DE` starts at an interior label.
+The script `.local/menus/registry-geometry-static.ps1` matches 679 menu instruction bytes and 14 relocated menu targets.
+It also matches the six-byte graphics getter at `0x005D35F0` and its one relocated target.
+The combined comparison covers 685 instruction bytes and 15 targets.
+The getter reads the existing canonical surface pointer at `0x00F5E85C` without a duplicate data owner or substitute renderer.
+
+The original aspect constant at `0x006F8E34` is `1.34f`, with bits `0x3FAB851F`.
+The separate data script `.local/menus/registry-geometry-data-static.ps1` matches all four constant bytes.
+The rectangle body computes signed spans through the original wrapping subtraction.
+An odd horizontal span adds one to both spans before the x87 ratio comparison.
+The clamp uses the original wrapping integer shift and division by three, not multiplication by the float threshold.
+The body retains the odd-span correction and stores the original top and bottom values.
+It adds no zero-height guard or modern rectangle normalization.
+
+Refresh visits children only when the receiver equals the actual primary registry and the registry array exists.
+It captures the original begin and end pointers and retains recursive calls through those actual child pointers.
+A nonzero flag at `0x10` obtains the real surface and calls its height entry before its width entry.
+Those calls retain their original virtual slots, object register, and result order.
+Refresh sets a zero-origin rectangle from the dimensions, then clears the byte at `0x241E`.
+It does not construct a virtual surface object or replace the dimension callbacks.
+
+Child initialization converts the supplied dimensions to inclusive end coordinates before the rectangle call.
+It clears the flag at `0x10`, then sets that flag only when all four coordinates equal the actual primary rectangle.
+It sets `0x241D`, clears all three registry counts, and clears `0x2424`.
+It preserves the untouched array contents and other fields rather than adding a full-record initialization.
+The primary getter result receives no new null guard.
+
+Creation first returns null when the canonical registry array is absent.
+It uses the actual allocator binding for the `0x2428`-byte child and calls the complete child initializer.
+The original signed capacity comparison, growth arithmetic, pointer copies, and old-buffer free remain intact.
+A failed growth allocation returns the initialized child without a new cleanup or array append.
+The body preserves its original allocation-result checks and incoming stack-word overwrite.
+It does not use a host allocator, replacement array, or substitute child object.
+
+The isolated fixture runs only the complete rectangle body and reads the exact constant.
+It covers an unchanged narrow rectangle, the float threshold, clamped even and odd spans, offsets, and signed negative spans.
+It checks all registry bytes and surrounding guards, then restores the complete 108-byte native x87 state.
+No fixture supplies a virtual table, renderer callback, allocator, or synthetic runtime object.
+All seven new implementation and check files pass MSVC Win32 compilation checks.
+The integrated rectangle fixture and both focused checks pass after import inspection.
+Those check executables contain no original game DLL imports.
+Child creation, child initialization, recursive refresh, renderer callbacks, and the surface getter remain unexecuted.
+No original executable, original game DLL, or native worker ran.
