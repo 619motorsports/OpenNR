@@ -1736,3 +1736,84 @@ No substitute bypasses that graph.
 The dispatcher, exception-record, flag-raising, errno, and thread-initialization paths did not run.
 The original track loader and complete initialized geometry path remain unexecuted.
 No original executable or DLL ran.
+
+## Original locale mapping dependencies
+
+This batch adds two complete shared CRT bodies.
+The physics area remains at 100 recovered bodies.
+These functions remove the two locale source blockers in the track and CRT dependency graphs.
+They belong to the core count, not the physics count.
+
+| Original address range | Shared CRT body | Complete span |
+| --- | --- | --- |
+| `0x006D02C4` through `0x006D04E7` | `locale_map_006d02c4` | 548 bytes, 193 instructions |
+| `0x006D67BF` through `0x006D6907` | `locale_character_type_006d67bf` | 329 bytes, 123 instructions |
+
+The sources are `core/locale_map.cpp` and `core/locale_character_type.cpp`.
+The header is `core/locale_native.h`.
+The existing declarations in `core/crt_locale.h` remain unchanged.
+
+The mapping function retains its original wide-API probe and ANSI fallback.
+It keeps the original positive input-length limit, codepage selection, strict query flag, and final conversion flags.
+Its wide branch retains both stack allocations and all conversion failure returns.
+The sort-key branch retains its original byte-count query, destination-size condition, and direct wide-API output.
+No host locale object, Unicode library, or replacement mapping function changes this path.
+
+The character-type function retains its independent wide-API probe and ANSI fallback.
+It uses the original codepage and locale defaults when the corresponding argument is zero.
+Its wide branch retains the actual zero-fill, stack allocation, conversion, and native classification calls.
+Both functions retain the original C calling convention, stack arguments, register saves, and return values.
+
+The actual native imports remain `LCMapStringW`, `LCMapStringA`, `MultiByteToWideChar`, `WideCharToMultiByte`, `GetStringTypeW`, and `GetStringTypeA`.
+The source retains each original indirect import call.
+The code reuses the actual length routine at `0x006D04E8`, stack probe at `0x006C5AF0`, and fill routine at `0x006D5D40`.
+
+Both functions retain their literal structured exception handling, or SEH.
+They register the canonical original handler at `0x006CA5D0`.
+They do not use a host-language exception wrapper.
+The complete contiguous bodies contain six original private filter or recovery entries.
+These entries remain inside their original primary bodies and add no duplicate recovered-body count.
+
+The original mapping scope table at `0x006FFFD8` contains two twelve-byte records.
+Their fields are `(-1, 0x006D03D4, 0x006D03D8)` and `(-1, 0x006D0488, 0x006D048C)`.
+The character-type scope table at `0x00700A58` contains `(-1, 0x006D68B8, 0x006D68BC)`.
+The data source uses the shared `CrtSehScope` layout and verified function-interior offsets.
+The source creates no synthetic filter, callback, cleanup function, or substitute scope table.
+
+The original data owner is `core/locale_native_data.cpp`.
+The codepage at `0x00F9F3B8` and probe states at `0x00F9F3C0` and `0x00F9F558` retain their four-byte BSS zero state.
+The empty ANSI and wide probe strings at `0x006FFFD0` and `0x006FFFD4` each retain four zero bytes.
+The source reuses the existing locale-identifier owner at `0x00F9F3A8`.
+
+Both data objects retain twelve BSS bytes and forty-four immutable bytes.
+The six exact function relocations retain addends `0x110`, `0x114`, `0x1C4`, `0x1C8`, `0xF9`, and `0xFD`.
+Neither compiler creates a dynamic initializer or metadata adapter.
+The data source also passes strict Win32 Clang compilation.
+
+The full selected evidence is in `.local/core/locale-map`.
+The final comparison record is `.local/core/locale-map/static-evidence.txt`.
+The Ghidra primary bodies omit thirty-seven and eleven embedded SEH bytes.
+The source retains these bytes in the complete 548-byte and 329-byte spans.
+
+The latest MSVC objects match every original instruction offset, length, mnemonic, and normalized operand.
+The symbol check covers thirty-seven helper, import, global, and immediate-pointer targets.
+All six `FS:[0]` registration, read, and restoration instructions match the original bytes.
+This batch contains no x87 instructions.
+
+The native check is `core/locale_native_check.cpp`.
+It uses the genuine linked functions, English locale, and codepage 1252.
+It covers output-length queries, uppercase and lowercase output, positive-length truncation, a short destination, sort-key output, and character-type flags.
+It also checks the original relocated scope entries and exception-chain restoration.
+The check does not force either probe mode or replace a callback.
+The shared MSVC Win32 build and both checks pass, including this complete native fixture.
+The import inspection finds no original game DLL imports.
+
+The recovered-library consumers require `/INCREMENTAL:NO`.
+Incremental linking can expose a function thunk while an interior scope relocation addresses the actual body.
+The fixture detected this address difference before any native API call.
+The build setting keeps direct function addresses without a pointer adapter or metadata change.
+The linked PE SafeSEH table also contains the actual handler RVAs.
+SafeSEH records the permitted exception-handler addresses in the executable.
+
+The exception filters, stack-failure recovery, and original initialized geometry path remain unexecuted.
+No original executable or DLL ran.
