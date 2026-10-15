@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 686 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 697 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -4048,6 +4048,51 @@ The existing track-update and session-model proof pairs also pass.
 
 This batch adds zero storage owners or runtime fixtures.
 The model, weight, key, scalar, and history views remain unsized undefined declarations.
-Providers `00547FA0`, `0053EED0`, and `004F6E90` remain genuinely unresolved.
-Their complete exports support the call evidence but add no recovered-body count.
+At this stage, providers `00547FA0`, `0053EED0`, and `004F6E90` remain genuinely unresolved.
+Their complete exports support the call evidence but add no recovered-body count at this stage.
 The native model, damage, callback, and random paths remain unrun.
+
+## Damage reception and weighted event selection
+
+Eleven complete bodies add 1,429 original instruction bytes and 436 instructions.
+They recover the actual damage receiver and event-selection dependencies of the model initializer.
+The weight finalizer at `004F6E90` remains unresolved.
+
+| Address | Bytes | Recovered behavior |
+| --- | ---: | --- |
+| `0053EED0` | 328 | Validate the session packet, update its model, and notify the session interface. |
+| `0054B3E0` | 38 | Copy four forward DWORDs and initialize the remaining packet fields. |
+| `0053B530` | 15 | Clear the indexed session flag byte. |
+| `00547FA0` | 866 | Build weighted event candidates, select one, and update the packed damage word. |
+| `00547F50` | 14 | Read the override bit without a byte-return conversion. |
+| `00548310` | 19 | Compare the six-bit value with its complete mask. |
+| `00548790` | 45 | Decode the gated component into extended ST0. |
+| `005489B0` | 22 | Read the indexed mask bit and retain the native upper EAX bytes. |
+| `00548B90` | 25 | Extract the indexed WORD pair with the native shift count. |
+| `00548BF0` | 27 | Extract the indexed pair from the other packed WORD. |
+| `00548CE0` | 30 | Read the paired flag and retain the native upper EAX bytes. |
+
+The receiver reloads its incoming packet slot after the sequence query.
+It retains the signed 28-bit session comparison and the unsigned phase comparison.
+The prefix comparison uses the original four-DWORD repeated comparison, with an early exit for an equal payload.
+The expanded packet occupies 26 DWORDs and copies forward into the canonical model owner.
+Context and local index reloads remain after their original callbacks and flag stores.
+The two race-mode queries remain distinct, and the virtual callback retains its full pointer result.
+
+The selector retains all 35 candidate stores, including repeated candidates that establish the native weights.
+Its comparison fragment consumes each extended result without an intermediate FLOAT store.
+The native status-word mask rejects equal, less, and unordered comparisons.
+The random path uses the canonical generator, integer multiply, native conversion, and signed index clamps.
+Two small instruction fragments retain the incoming mode-slot write and the component's incoming argument-slot write before `FILD`.
+The final event update retains the two separate flags and six-bit masked store.
+
+The private evidence is in `.local/core/model-damage-receive` and `.local/core/model-damage-adjust`.
+The proofs check raw PE bytes, Ghidra boundaries, complete current code sections, typed owners, and stack cleanup.
+They also check the complete comparison stream, weighted stores, branch alternatives, partial-register results, canonical providers, and incoming argument slots.
+Private and shared Debug and Release builds and static proofs pass.
+The existing model-preparation, session-model, session-provider, packet-value, and session-step proof pairs also pass.
+An independent static review found an omitted argument-slot write; the source and both compiled proofs now include that write.
+
+This batch adds zero storage owners or runtime fixtures.
+The comparison threshold remains an unsized undefined view, and the model storage reuses its existing canonical owner.
+Native packet reception, model callbacks, weighted selection, and random paths remain unrun.
