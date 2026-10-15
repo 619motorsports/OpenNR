@@ -3892,3 +3892,70 @@ The complete stream formatter at `10018459` remains a genuine typed unresolved p
 No runtime fixture enters this batch.
 Native formatting, streams, file handles, and thread interleavings remain unrun.
 Both undefined empty views and the unsized TAPI storage remain unchanged.
+
+## Complete native stream formatter
+
+Eleven complete RTS bodies add 2,441 original instruction bytes and 849 native instructions.
+The networking total is now 391.
+These bodies close the previously unresolved formatter at `10018459` and its direct character, argument, wide-conversion, and integer-division helpers.
+
+| Native address | Bytes | Function |
+| --- | ---: | --- |
+| `10018459` | 1,825 | Parse the native format and write through the actual stream |
+| `10018B9A` | 53 | Write one character and update the actual result counter |
+| `10018BCF` | 49 | Repeat a character with the native full-word result |
+| `10018C00` | 56 | Write signed source bytes with the native full-word result |
+| `10018C38` | 13 | Advance and read one DWORD argument |
+| `10018C45` | 16 | Advance and read one 64-bit argument |
+| `10018C55` | 14 | Read one WORD argument and retain the upper return bits |
+| `1001CCC8` | 89 | Apply the actual locale lock protocol to wide conversion |
+| `1001CD21` | 105 | Convert one wide character through the actual Windows API |
+| `1001CA00` | 104 | Divide unsigned 64-bit values with the native fault behavior |
+| `1001CA70` | 117 | Calculate the unsigned 64-bit remainder with the native fault behavior |
+
+The six source units use the `rts_stream_formatter` prefix.
+Their suffixes are empty, `_arguments`, `_output`, `_wide`, `_divide`, and `_data`.
+The canonical declarations are in `rts_stream_formatter.h` and `rts_message_format.h`.
+No forwarding wrapper or host formatter enters this graph.
+
+Four complete data owners add 29 bytes.
+The read-only narrow literal at `10025560` contains all seven bytes of `"(null)"`, including its terminator.
+The read-only wide literal at `10025550` contains all fourteen bytes of the same terminated text.
+The writable DWORD slots at `1002C610` and `1002C614` contain the actual pointers to those literals.
+The proof covers complete terminated sequences, native pointer values, all exported references, current relocation targets, and section permissions.
+
+The packed classification and state lookup at `100254F4` remains undefined and unsized.
+The proof covers 89 readable bytes, both native lookup views, and all actual state transitions.
+Those reads do not prove the complete enclosing owner.
+No lookup initializer, guessed array, or partial owner enters the source.
+
+The formatter retains its actual 584-byte local frame without a synthetic zero-fill.
+The 512-byte buffer shares that frame with the adjacent float words, as in the native body.
+The source preserves signed characters, BYTE and WORD flag accesses, wrapped width and precision arithmetic, and partial-register results.
+It preserves argument-cursor stores and reloads, low-then-high double reads, and the actual floating-vector slots at offsets zero, twelve, and four.
+The wide-output loop retains the upper register bits when it replaces AX.
+The `%n` case retains the actual WORD or DWORD output store.
+
+The three output helpers retain full pointer or count return words, including error exits.
+The locale wrapper retains all three atomic reader-counter operations and the actual lock number nineteen.
+Wide conversion uses the original `WideCharToMultiByte` arguments and reuses the actual output-pointer argument slot for the API result flag.
+The two integer helpers retain 221 native instruction bytes because hardware DIV faults and EDX:EAX results are observable behavior.
+Their current Debug and Release bytes match the complete originals, including stack cleanup.
+The remaining bodies use readable C++ without proof-only inlining restrictions.
+
+The private evidence directory is `.local/network/stream-formatter`.
+Its original proof covers all 2,441 code bytes, complete Ghidra and LLVM instruction boundaries, and 39 actual calls.
+The physical envelope also contains a complete 32-byte state table and eight INT3 padding bytes.
+Those forty bytes do not increase instruction-byte or data-owner totals.
+Both Support exports reach their completion markers and terminate with exit code zero.
+The Support lease is released.
+
+Private and final shared Debug and Release static checks pass.
+The current proof covers complete function sections, exact typed signatures, native return cleanup, branch targets, and unique archive owners.
+It covers both compiled switch tables, all 54 conversion-selector bytes, compiler frame metadata, and exact canonical provider relocations.
+The earlier formatter-output, message-queue lifetime, and physics startup checks require only the exact new canonical formatter owner.
+They retain all other unresolved-storage exclusions.
+
+No runtime fixture enters this batch.
+Native formatting, stream faults, Windows conversion, locale changes, and thread interleavings remain unrun.
+The two undefined empty views, the bad-descriptor anchor, and the unsized TAPI storage remain unchanged.
