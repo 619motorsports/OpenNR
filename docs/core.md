@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 532 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 546 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -3415,3 +3415,55 @@ The extended `server-context-updates/check.ps1` checks all twelve entries, inclu
 Its complete original spans total 842 bytes and 273 instructions.
 It also checks the corrected caller boundary, typed arguments, current provider bindings, and unique archive ownership.
 The native context-close callback and its device providers remain unrun.
+
+## Server phase orchestration and context visitors
+
+Fourteen complete bodies add 1077 original instruction bytes and 371 instructions.
+The core total is now 556, including ten application bodies.
+This batch adds no global data owner.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `00545760` | 217 | Run phase-one context updates and the original 48-model mask walk. |
+| `00546200` | 161 | Run phase-two gates, session advancement, model closure, and the final context walk. |
+| `00546720` | 41 | Run phase-three context updates and its conditional second walk. |
+| `00545710` | 67 | Process phase-one transfers or disconnect the original state-three/four model. |
+| `00545CD0` | 67 | Process phase-two transfers before the repeated phase check. |
+| `00545E60` | 30 | Call the actual phase-two tail provider for state two. |
+| `00546650` | 54 | Process transfers and clear received packets for state two. |
+| `00546690` | 143 | Prepare and enqueue the original phase-three packet with both availability checks. |
+| `00544D80` | 86 | Close the context, reload its model after the reason query, then release and clear it. |
+| `00544D20` | 33 | Read the actual record state through the original 1004-byte stride. |
+| `00509990` | 11 | Retain the discarded phase query before the native session-index read. |
+| `005099D0` | 6 | Read the actual unaligned session-count DWORD. |
+| `0056E680` | 37 | Initialize only the original session bytes, DWORDs, and eight-DWORD span. |
+| `005A7210` | 124 | Coordinate the actual transfer queries and dispatch without changing their partial stack words. |
+
+The first phase retains all three possible calls to the canonical physics model getter.
+It reads the native flags at offsets `59A` and `1182` and checks the two model-mask words through the original record stride.
+It preserves the context iterator's final pointer instead of replacing that pointer with an inferred found flag.
+The second phase retains both phase reads, both conditional counter reads, and the canonical race getter.
+Session-index increment and session-count decrement retain wrapped DWORD arithmetic.
+
+The visitors retain the original signed state gates and repeated phase checks after transfer callbacks.
+The phase-three tail checks send availability twice, with the actual preparation callback between those checks.
+Its local packet contains sixteen bytes, without zero initialization.
+Only the native header bits and sequence DWORD change before the original one-slot enqueue.
+The discarded context-index call remains before the record-state getter's separate index call.
+
+The session initializer retains BYTE stores at offsets zero and `20`, plus DWORD stores at `40` and `67`.
+Its forward intrinsic clears eight DWORDs from offset `44`, then clears the WORD at `64` and BYTE at `66`.
+It does not clear the remaining session bytes or claim a new complete session-storage extent.
+The three session/count views remain unsized external declarations.
+
+The transfer coordinator retains its complete 124-byte native body with five canonical call relocations.
+The actual query writes only one byte into a local DWORD, while the coordinator forwards the whole DWORD.
+The source therefore retains the original upper three stack bytes and both original output-pointer locations.
+It does not replace those words with zero-extended identifiers or new temporary objects.
+The four actual networking query/reason providers have their own source entries and counts.
+
+The private `server-phases/check.ps1` checks every raw byte, complete Ghidra/LLVM boundary, typed ABI, canonical call, and unique archive owner.
+It also checks the full transfer island, model-loop bounds, repeated reads, packet initialization limits, and sparse session stores.
+Debug and Release static proofs pass.
+The phase-specific update helpers, model release, session advancement, transfer acceptance/dispatch, and final phase service remain genuine unresolved providers.
+The native phase, session, model, transfer-callback, and packet graphs remain unrun.
