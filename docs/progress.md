@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 2587 original functions.
+The current build contains source bodies for 2604 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 580 | Native texture conversion, block decoding, upload, creation, alpha scanning, white-resource lifetime, renderer, profiles, textures, archive, and surfaces | [Graphics](graphics.md) |
+| Graphics | 582 | Native texture-cache pressure, eviction, conversion, block decoding, upload, creation, alpha scanning, renderer, profiles, textures, archive, and surfaces | [Graphics](graphics.md) |
 | Physics | 436 | Native heap startup and shutdown, page touching, memory-capacity queries, allocation backends, regions, profiles, materials, models, and damage | [Physics](physics.md) |
-| Menus | 549 | Native sound-bank control, metrics, class tables, construction, lifetime, routing, pools, sound profiles, audio, views, fonts, and wave decoding | [Menus](menus.md) |
-| Core logic | 645 | Native session steps, model providers, packet values, bank cleanup, interface callbacks, session selection, timed updates, context resets, phases, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 377 | Native message-queue lifetime and formatting, receive acceptance, transfer matching, submission, queries, rings, discovery, sockets, protocols, TAPI, transfers, and packets | [Networking](networking.md) |
+| Menus | 555 | Native sound-bank weights, transitions, control, metrics, class tables, construction, lifetime, pools, sound profiles, audio, views, fonts, and wave decoding | [Menus](menus.md) |
+| Core logic | 651 | Native model-list updates, damage events, session steps, packet values, bank cleanup, interface callbacks, session selection, timed updates, phases, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 380 | Native formatter output, descriptor helpers, message queues, receive acceptance, transfer matching, queries, rings, discovery, sockets, protocols, TAPI, and packets | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -23,7 +23,29 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds forty-seven complete bodies with 8,287 original instruction bytes and 2,668 instructions.
+The latest batch adds seventeen complete bodies with 5,368 original instruction bytes and 1,694 instructions.
+Graphics adds the actual texture-cache pressure processor and mip-eviction provider.
+Menus adds six sound-bank weight, finish, transition, curve, and time bodies.
+Core adds six model-list, bank, packet-write, and damage-event bodies.
+Networking adds three formatter-output and descriptor helpers.
+Physics retains its 436 bodies and corrects the existing damage-snapshot return contract.
+
+Four complete data owners add 78 bytes.
+They contain three readonly float constants and the writable renderer path string.
+The renderer retains the exact 532-byte eviction frame and genuine external cache state.
+The core code adds no model or event storage owner.
+The snapshot correction returns the native destination pointer and retains the original forward 26-DWORD copy.
+Its existing isolated check now also checks the returned pointer, without another recovered-body count.
+
+Both shared builds and the existing Debug checks pass.
+The Debug checks pass the original-DLL import gates, and all six SafeSEH entries remain present.
+The focused static checks cover complete native spans, current instructions, typed owners, x87 widths, and pointer reloads.
+The renderer rebuild still emits existing C4733 warnings in legacy exception code.
+No new runtime fixture enters this batch.
+Actual eviction, playback, formatter I/O, model lists, damage events, and callbacks remain unrun.
+The game executable and runtime equivalence remain unproven.
+
+The preceding batch adds forty-seven complete bodies with 8,287 original instruction bytes and 2,668 instructions.
 Graphics adds nine conversion, tiling, color, and compressed-block decoding bodies.
 Physics adds nine heap startup, shutdown, cleanup, and page-touch bodies.
 Menus adds fifteen sound-bank control, forwarding, clone, and metric bodies.

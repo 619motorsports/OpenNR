@@ -114,4 +114,3 @@ __declspec(naked) void __fastcall transition_sound_bank_parent_004f02d0(
 }
 
 }
-

@@ -127,7 +127,8 @@ void check_model_damage_input() {
     receive_model_damage_005675c0(input);
     assert(get<float>(record, 0x1D82) == 0.25f && get<float>(damage, 0x58) == 0.0f);
     for (unsigned index = 0; index != 0x68; ++index) damage[index] = static_cast<unsigned char>(index);
-    assert(snapshot_model_damage_00567630(47) == model_damage_snapshots_00c53500[47]);
+    auto* snapshot = snapshot_model_damage_00567630(47);
+    assert(snapshot == model_damage_snapshots_00c53500[47]);
     assert(std::memcmp(damage, model_damage_snapshots_00c53500[47], 0x68) == 0);
     std::memset(damage, 0xA5, 0x68);
     const auto previous_interrupt = nr2003::core::task_signals_007559b8.interrupt_count;
