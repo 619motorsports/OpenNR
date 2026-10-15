@@ -3063,8 +3063,8 @@ The blend method retains its non-popping float store and its live extended retur
 Its parent branch instead uses the rounded float local, as the native body requires.
 The status-word branches retain native negative and unordered behavior.
 
-Five actual playback methods remain undefined: `0x004EB260`, `0x004EBE10`, `0x004EC530`, `0x004EC640`, and `0x004ECD60`.
-Their real prototypes and table references do not constitute recovered playback bodies.
+This stage retained five undefined playback methods: `0x004EB260`, `0x004EBE10`, `0x004EC530`, `0x004EC640`, and `0x004ECD60`.
+The next control batch supplies the first two methods and their actual transition dependencies.
 This batch adds no guessed scratch owner, MMX approximation, fake callback, startup call, or runtime fixture.
 No original executable or DLL runs. Actual bank playback and startup remain unexecuted.
 
@@ -3073,3 +3073,59 @@ It checks all 1,167 original bytes and all 383 Ghidra instruction boundaries and
 It also checks current calling conventions, argument cleanup, full table storage, static relocations, operand order, x87 widths, and unique archive definitions.
 Both current configurations retain all thirty-six x87 operations.
 The inherited checks retain the complete factory, pool, shared layout, and unchanged-reader evidence.
+
+## Sound bank weight and finish control
+
+Six complete bodies add 2,031 original instruction bytes. The menu count is now 555.
+This graph connects bank weights and finish handling to the actual curve and parent-transition providers.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004EB260` | `update_sound_bank_weights_004eb260` | 524 |
+| `0x004EBE10` | `finish_sound_bank_voice_004ebe10` | 522 |
+| `0x004E9CE0` | `evaluate_sound_buffer_curve_004e9ce0` | 44 |
+| `0x004EEBF0` | `sound_bank_time_004eebf0` | 7 |
+| `0x004F02D0` | `transition_sound_bank_parent_004f02d0` | 239 |
+| `0x004EAEA0` | `transition_sound_bank_children_004eaea0` | 695 |
+
+One complete readonly scalar adds four bytes at `0x006EA480`.
+The native float addition at `0x004EB40A` proves its width. Its raw bits are `0x3727C5AC`.
+The code reuses the canonical interrupt counter, unit and zero floats, zero double, and half double.
+It adds no duplicate owner for those providers.
+
+Weight updates retain the native signed tick difference, thirteen-byte channel stride, and unchecked sample indices.
+The non-popping float stores retain the live extended x87 values for the next comparisons and additions.
+Both curve callbacks retain their low-byte results and the actual point-output stack locations.
+The code reloads the selected sample after the callbacks and reads the live bucket count at each loop boundary.
+Normalization retains its native float store before the second loop.
+
+The curve bridge forwards all three original stack arguments through the actual decoder table.
+Its absent-decoder path writes the exact unit-float DWORD and returns only a zero low byte.
+The time getter loads the native eight-byte timestamp through a genuine unsized external view at `0x00A6C238`.
+This load does not prove a complete clock owner or supply a replacement timestamp initializer.
+
+Finish handling captures the parent before any child callback.
+Mode zero retains the first count across the second-bucket callbacks. Mode one reloads its first count after those callbacks.
+The callback compares the full returned DWORD with the original argument.
+Mode two reads each child before the corresponding sample field and retains the unchecked native loop count.
+The unmatched owned-parent path retains the flag clear, double timestamp store, and actual state-transition call.
+
+Parent transitions retain the original timestamp comparisons, unordered branches, state stores, and child callback order.
+Explicit case branches replace only the private four-entry jump table at `0x004F03C0`.
+The proof checks all four original targets and the complete unsigned case partition. This replacement adds no table owner.
+Child transitions capture each destination table before the source metric callback and its live extended subtraction from one.
+They retain the original receiver captures, bucket-boundary reloads, and absence of added null guards.
+
+The remaining playback methods at `0x004EC530`, `0x004EC640`, and `0x004ECD60` remain genuine unresolved providers.
+The actual PCM mixers, imported MMX capability query, and scratch-storage graph remain separate dependencies.
+This batch adds no guessed scratch owner, approximate mixer, fake clock, replacement callback, or runtime fixture.
+No original executable or DLL runs. Actual playback and startup remain unexecuted.
+
+The private raw script `.local/menus/audio-bank-playback-raw.ps1` checks all 2,031 bytes and all 623 Ghidra boundaries and lengths against LLVM.
+The current proof `.local/menus/audio-bank-playback-static.ps1` passes with `-Configuration Debug` and `-Configuration Release`.
+It includes the complete earlier table, factory, pool, layout, and reader checks.
+It checks current instruction operands, calling conventions, stack cleanup, captures, scalar storage, native constants, and archive definitions.
+
+The original graph contains sixty-six x87 operations. Both current configurations contain sixty-five.
+The finish method shares one timestamp-store block across two modes, instead of two exclusive native blocks.
+Every executed path still rounds once to a double, then copies the raw bits without another conversion.
