@@ -3494,3 +3494,54 @@ The final shared Debug and Release archives pass the complete static proof.
 No new runtime fixture enters the public source or shared driver.
 The existing import-gated Debug checks and SafeSEH checks pass with the integrated sources.
 Serial restoration, native releases, callbacks, global pools, sockets, hardware operations, and original binaries remain unexecuted.
+
+## Server transfer queries
+
+Four complete functions add 317 original bytes without new data owners.
+The networking total is now 360.
+These functions supply the actual transfer and close-reason queries used by the server phase coordinator.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `005C39B0` | 161 | Retire a completed queued transfer and report states two or three |
+| `005C3A60` | 80 | Read an eligible pending transfer's identifier and word |
+| `005C3AE0` | 65 | Take a state-three transfer's identifier, word, and size |
+| `005C3150` | 11 | Read the context's close-reason word |
+
+All four bodies use readable C++.
+They reuse the existing queue descriptor at context offset `0xB6`.
+The original import at `005CFF7E` names `rts.dll!ringbufTail`, whose actual native entry is `10012D30`.
+The source calls that existing recovered export directly, as the existing packet and acknowledgement providers do.
+Queue advancement uses the existing `005CFF6C` binding to `ringbufAdvanceTail`, whose native entry is `10012D60`.
+
+The completed-transfer query compares the captured count with the completed count before it tests the completion byte.
+One path clears the matching buffer's active word.
+The native loop proves five candidates with a `0x104` stride; it does not define a new buffer owner.
+The other path calls the actual stored callback with four DWORD arguments.
+The callback's flag word retains the captured count's upper three bytes and takes only its low byte from record offset `0x21`.
+The separate count argument retains all four original bytes.
+
+The eligible-transfer query retains the complete native return word, not only a Boolean result.
+On success, it replaces the captured word's low byte with one.
+On failure, it clears the word output before the identifier output and returns the word-output pointer with its low byte cleared.
+The state-three query retains the context pointer's upper three bytes and changes only its result byte.
+Its failure path writes no outputs.
+
+The state-three query captures the identifier before it clears the state.
+It stores that identifier before it reads the word, then stores the word before it reads the size.
+These ordered accesses preserve ordinary output-buffer aliases with later context fields.
+Volatile BYTE and DWORD accesses retain native widths and reloads without new locks, host atomics, or replacement callbacks.
+The final state read follows any callback and queue advancement.
+
+The private evidence directory is `.local/network/transfer-queries`.
+Its static check covers all 317 original bytes, 107 Ghidra instruction boundaries, two direct calls, and the actual indirect callback.
+It checks complete signatures, cdecl stack cleanup, native import identities, full return words, callback arguments, and compiled alias-sensitive accesses.
+It also checks unique archive definitions and the existing recovered ring providers.
+The readable bodies do not claim identical generated instruction encodings.
+
+Private Debug and Release compilations and checks pass.
+The final shared Debug and Release archives pass the complete static check.
+The existing import-gated Debug checks and SafeSEH checks also pass with these integrated sources.
+No new runtime fixture is necessary for this bounded static batch.
+Native queues, callbacks, server integration, sockets, and original binaries remain unrun.
+The TAPI storage at `00F54300` remains unsized and unchanged.
