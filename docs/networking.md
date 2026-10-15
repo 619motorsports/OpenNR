@@ -4080,3 +4080,57 @@ The physics file-operation, startup-provider, and command-line checks also pass 
 No runtime fixture enters this batch.
 Native resource queries, allocation failures, startup dispatch, and network paths remain unrun.
 The earlier undefined formatter, descriptor, and TAPI storage views remain unchanged.
+
+## Canonical profile startup bindings
+
+Four existing Main profile boundaries now select their exact recovered RTS providers through linker aliases.
+The networking total remains 400. This change adds no recovered body or data owner.
+The three deleted forwarding functions were uncounted runtime bindings, as the earlier runtime documentation states.
+The four canonical RTS bodies already belong to the physics count.
+
+| Main boundary | Original import slot | Canonical RTS provider | Existing bytes |
+| --- | --- | --- | ---: |
+| `005CFD02` | `006E96D0` | `10012760` constructor | 77 |
+| `005CFCC6` | `006E96F8` | `100127B0` initializer | 72 |
+| `005CFCC0` | `006E96FC` | `10012800` uninitializer | 8 |
+| `005CFCD2` | `006E96F0` | `10012810` destructor | 14 |
+
+The shared edits add four exact aliases to `series_profiles.h` and remove three forwarding functions from `rts_bindings.cpp`.
+No duplicate global class method, constructor adapter, or replacement profile object enters the source.
+The original constructor returns the same object pointer through EAX and receives the object through ECX.
+Its six stack arguments occupy 24 bytes, which the callee removes.
+The initializer retains the same receiver and stack cleanup.
+The uninitializer and destructor use ECX and remove no stack arguments.
+The unused fastcall EDX parameter does not add a stack argument or replace a native input.
+
+These aliases reuse the complete 34-byte native base record.
+The field stores extend through the DWORD at offset `0x1E`.
+The integer and float profiles retain their complete 46-byte layouts.
+The target profile retains both 128-byte text fields and its complete 294-byte layout.
+No 32-byte text profile replaces that target profile.
+The existing read-only tables retain their original slot order and their exact native method identities.
+Their two-stage base aliases now end at the canonical RTS initializer and uninitializer.
+
+The private evidence directory is `.local/network/profile-bindings`.
+The original proof covers four complete Main thunks, their import slots, exact decorated exports, and all four complete RTS bodies.
+Those existing providers contain 171 bytes and 58 native instructions.
+The four thunks contribute 24 evidence bytes and four instructions, without a recovered-body count.
+Five complete supporting callers contribute 363 evidence bytes and 76 instructions.
+The proof also checks all five actual compiled network constructor callers and their canonical alias destinations.
+Both Main and Support exports terminate with exit code zero after their completion markers and successful saves.
+Both project leases are released.
+
+Private Debug and Release compilations and static checks pass with frame pointers enabled.
+Thirteen existing source units compile against the exact alias declarations.
+The checks cover whole current providers, typed signatures, native cleanup, object layouts, and both stages of table-alias resolution.
+They reject forwarding bodies, duplicate providers, and the old scoped `ProfileValue` imports.
+The earlier table checks require the original 22 table aliases plus these four exact canonical aliases.
+Final shared Debug and Release archive checks pass.
+The canonical profile-table and TAPI startup regression checks pass in both configurations.
+The existing constructor's compiled-readable checks pass against both shared object directories.
+The profile-file-open, file-operation, startup-provider, and command-line regression checks also pass against both shared archives.
+
+This change closes only these four profile boundaries.
+Other RTS imports remain. The full native registry still requires three undefined and unsized pool anchors.
+No runtime fixture or native profile-registration path runs for this change.
+All other unresolved networking storage views remain unchanged.

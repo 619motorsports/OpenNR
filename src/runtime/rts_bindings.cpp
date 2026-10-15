@@ -25,17 +25,6 @@ void __cdecl file_find_done_005cfd32() { ::fileFindDone(); }
 bool __cdecl file_exists_005cfd74(const char* name) { return ::fileExists(name); }
 std::int32_t __cdecl load_profile_005cfd26(std::int32_t id, const char* name) { return nr::physics::rts_memory_load_profiles_10010b50(id, name); }
 std::int32_t __cdecl save_profile_005cfd44(std::int32_t id, const char* name) { return static_cast<int>(::ProfileManager::Save(id, name)); }
-void __thiscall SeriesProfileValue::initialize_005cfcc6(std::int32_t id, const char* section,
-    const char* key, const char* description, std::int32_t option_5, std::int32_t option_6) {
-    reinterpret_cast<::ProfileValue*>(this)->ProfileValue::Initialize(id, section, key, description,
-        static_cast<::ProfileValue::SaveOption>(option_5), static_cast<::ProfileValue::SaveOption>(option_6));
-}
-void __thiscall SeriesProfileValue::uninitialize_005cfcc0() {
-    reinterpret_cast<::ProfileValue*>(this)->ProfileValue::Uninitialize();
-}
-void __thiscall SeriesProfileValue::destroy_005cfcd2() {
-    reinterpret_cast<::ProfileValue*>(this)->ProfileValue::~ProfileValue();
-}
 std::int32_t __cdecl rts_begin_006c3938(char* command, HWND* window, bool third) { return static_cast<int>(::rtsBegin(command, window, third)); }
 void __cdecl rts_end_006c3932() { ::rtsEnd(); }
 RtsTaskPredicate __cdecl replace_foreground_006c3950(RtsTaskPredicate function) { return ::replaceInForegroundFct(function); }

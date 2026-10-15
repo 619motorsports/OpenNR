@@ -39,8 +39,10 @@ The callback getter uses the actual `eFailedLoadReturnFlags` return type and one
 The message-queue initializer and four-argument `ringbufInit` export passed the same link-only symbol check.
 Original DLL instructions prove the ring-buffer initializer's four stack arguments and unchanged caller cleanup.
 The wave loader interprets its returned bits as a signed count before it allocates the input block.
-Profile bindings call the imported methods directly on existing native-layout object addresses.
-They do not construct replacement profile objects.
+The four Main profile bindings now select existing recovered RTS providers through exact symbol aliases.
+They retain the existing native-layout object addresses and add no forwarding bodies or replacement profile objects.
+The constructor, initializer, uninitializer, and destructor add no recovered-body count.
+Other RTS imports remain genuine imports. The full native profile registry still requires unresolved pool storage.
 
 The compiled binding object linked against the generated import library on October 13, 2026.
 This link-only check proves that the declared symbol names exist.

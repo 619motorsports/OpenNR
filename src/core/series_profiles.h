@@ -3,6 +3,12 @@
 #include <cstdint>
 #include <cstddef>
 
+// Original Main profile import thunks select the canonical RTS bodies without forwarding code.
+#pragma comment(linker, "/alternatename:?construct_profile_005cfd02@core@nr2003@@YIPAUSeriesProfileValue@12@PAU312@PAXHPBD22HH@Z=?rts_ProfileValue_construct@physics@nr@@YIPAUSeriesProfileValue@core@nr2003@@PAU345@PAXHPBD22HH@Z")
+#pragma comment(linker, "/alternatename:?initialize_005cfcc6@SeriesProfileValue@core@nr2003@@QAEXHPBD00HH@Z=?initialize_rts_100127b0@SeriesProfileValue@core@nr2003@@QAEXHPBD00HH@Z")
+#pragma comment(linker, "/alternatename:?uninitialize_005cfcc0@SeriesProfileValue@core@nr2003@@QAEXXZ=?uninitialize_rts_10012800@SeriesProfileValue@core@nr2003@@QAEXXZ")
+#pragma comment(linker, "/alternatename:?destroy_005cfcd2@SeriesProfileValue@core@nr2003@@QAEXXZ=?destroy_rts_10012810@SeriesProfileValue@core@nr2003@@QAEXXZ")
+
 namespace nr2003 {
 namespace core {
 
