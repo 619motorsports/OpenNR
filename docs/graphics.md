@@ -3022,11 +3022,13 @@ The larger caller remains unrecovered.
 Retrieval caches mode 1 after wide-API success and mode 2 after ANSI-API success.
 Later conversion or allocation failure does not reset that mode.
 Modes other than 0, 1, and 2 return null.
+
 The scans retain repeated WORD or BYTE reads and stop at the final empty string.
 An initially empty block has the original one-character count; the source adds no second-null correction.
 The wide path retains the signed arithmetic shift and both zero-codepage conversion calls.
 It releases allocated memory if the second conversion fails.
 Both paths release the native block after a completed retrieval, including allocation failure.
+
 The ANSI path calls the actual recovered copy body, not a host string or memory replacement.
 
 The initializer excludes entries whose first byte is `=`.
@@ -3041,6 +3043,7 @@ Five actual mutable owners supply 20 bytes of zero-initialized storage:
 `1017ab4c`, `1017a9cc`, `1017a9a0`, `10195524`, and `10195528`.
 The evidence checks their original writable sections, zero DWORDs, and current four-byte extents.
 These owners do not imply a capacity for an environment vector.
+
 The guard calls actual provider `10062b9b` with `-3` and sets its flag regardless of the returned value.
 That provider remains unresolved. No inferred multibyte table or host locale routine replaces it.
 The guard remains a separate call, which preserves both original state reads under optimization.

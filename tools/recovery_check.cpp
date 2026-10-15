@@ -32,6 +32,7 @@
 #include "physics/rts_native_float_conversion.h"
 #include "physics/rts_native_float_binary.h"
 #include "network/tapi_devices.h"
+#include "network/tapi_static_startup.h"
 #include "physics/rts_profile_locale_wrappers.h"
 #include "network/tapi_modem.h"
 #include "network/comm_frame.h"
@@ -179,6 +180,7 @@ int main() {
     nr2003::graphics::check_startup_video_pace();
     nr2003::network::check_tapi_cached_failures();
     nr2003::network::check_tapi_device_parameters();
+    nr2003::network::check_tapi_static_startup();
     nr2003::graphics::check_startup_graphics_options();
     nr::graphics::check_ogl_renderer_module_primitives();
     nr::graphics::check_ogl_compiled_state();
@@ -237,9 +239,11 @@ int main() {
     nr::physics::check_rts_native_copy();
     if (!nr::physics::check_rts_native_cropzeros()) return 1;
     if (!nr::physics::check_rts_native_float_binary()) return 1;
+    if (!nr::physics::check_rts_native_decimal_words()) return 1;
     nr2003::menus::check_backend_two_pool();
     nr2003::menus::check_audio_volume();
     nr2003::menus::check_audio_buffer_pool();
+    nr2003::menus::check_audio_buffer_leaf();
     nr2003::menus::check_audio_listener_transform();
     nr2003::network::check_tapi_dcb();
     nr2003::menus::check_view_primitives();
