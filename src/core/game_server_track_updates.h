@@ -17,6 +17,8 @@ struct SessionTrackModel {
     void __thiscall prepare_00529c70(void*);
     void __thiscall update_0052b930();
     void __thiscall finish_0052b520();
+    void __thiscall refresh_primary_0052bf80(void*);
+    void __thiscall refresh_secondary_0052c010(void*);
 };
 void __cdecl reset_track_controllers_004018d0();
 void __cdecl release_track_pending_0050d710();

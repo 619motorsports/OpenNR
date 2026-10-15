@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 710 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 719 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -4280,3 +4280,61 @@ This batch adds zero data owners or runtime fixtures.
 Five constant views remain unsized undefined declarations, while the threshold and zero reuse their existing canonical owners.
 The child stride does not establish a complete child-object extent.
 Native child updates, virtual methods, distribution clamps, and complete model finishing remain unrun.
+
+## Track-child reaction providers
+
+Nine complete providers add 1,592 native bytes and 456 instructions.
+The core total is 729 bodies, including the ten application bodies.
+These providers supply actual dependencies of the track-finish child at `00530110`.
+That complete 2,880-byte child remains evidence only and adds no recovered-body count.
+
+| Address | Source name | Native bytes |
+| --- | --- | ---: |
+| `0052BF80` | `SessionTrackModel::refresh_primary_0052bf80` | 138 |
+| `0052C010` | `SessionTrackModel::refresh_secondary_0052c010` | 138 |
+| `004FFFA0` | `TrackPitSelection::flag_004fffa0` | 17 |
+| `004FFF80` | `TrackPitSelection::speed_004fff80` | 23 |
+| `0052AC80` | `track_pair_response_0052ac80` | 68 |
+| `0052B3D0` | `track_pair_scaled_response_0052b3d0` | 77 |
+| `0052B290` | `track_pair_mode_limit_0052b290` | 309 |
+| `0052A960` | `track_pair_gate_0052a960` | 457 |
+| `0052B120` | `track_pair_limit_0052b120` | 365 |
+
+Both cache refreshers call the real virtual query at offset `4C` (hexadecimal) before they publish its complete pointer result.
+They retain the native rounded FLOAT sample, subsequent FLOAT reload, and `FISTP` conversion under the current rounding mode.
+The final virtual methods retain offsets `10` and `0C`, five actual stack arguments, and two distinct output fields.
+The native cache objects and parent receiver remain captured across the callbacks.
+
+The pit getters reuse the existing `PitLaneMap::segment_00536260` provider and canonical map at `00BDBD98`.
+They read the actual BYTE at offset `8` or unaligned FLOAT at offset `2B`.
+The speed getter retains its live extended product in ST0.
+No replacement pit table, map owner, or layout enters this batch.
+
+The response wrappers retain all twelve raw DWORD curve arguments and the actual curve provider.
+The mode-five branch retains its signed integer load, live extended blend values, conditional scratch stores, and original parameter constants.
+The other mode uses the actual grip field and FLOAT conversion before that same curve call.
+The gate retains both real provider branches, the captured virtual receiver, and the native status predicates.
+Its absolute-value path clears the sign bit after the actual FLOAT store.
+The limit retains its rounded scratch argument, both raw fallback values, and final extended maximum.
+
+Private object review found incoming receiver reloads after callbacks in the first optimized gate and limit drafts.
+Explicit captured pointers now retain their original identities.
+The limit uses one contiguous capture object because the compiler otherwise reused an incoming slot.
+The proof requires distinct negative stack slots and rejects later incoming receiver reloads or capture overwrites.
+These local captures make no claim about the original physical frame layout.
+
+The evidence directory is `.local/core/track-child`.
+Fresh Ghidra exports terminate with exit code zero and a successful project save.
+Private Debug and Release compilations and complete-body proofs pass.
+The proofs cover all original PE bytes, Ghidra boundaries, complete current code sections, typed providers, and stack cleanup.
+They compare 180 x87 operations and complete status-labelled floating-point, call, and raw-store decision graphs.
+All twenty status-word reads and all 65,536 parity words enter these checks.
+Fourteen symbolic argument paths check the twelve curve DWORDs, five cache-method arguments, canonical pit receiver, and actual getter fields.
+An independent complete source review found no remaining fidelity fault after the capture corrections.
+Shared Debug and Release builds and complete-body proof pairs pass.
+The track-finish, track-update, track-provider, and model-preparation regression pairs also pass.
+
+This batch adds zero data owners or runtime fixtures.
+The constants, cache scales, default receiver, and runtime views remain unsized undefined declarations unless an existing canonical owner supplies them.
+The curve, pair distance, braking, coordinate wrap, and default-provider methods remain actual unresolved dependencies.
+Native pit queries, cache refreshes, numerical reactions, child updates, and complete model finishing remain unrun.
