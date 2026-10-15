@@ -3260,3 +3260,68 @@ The data proof covers every complete owner and all thirteen original and current
 It also checks that neither the raw storage nor its lifetime functions introduce an automatic host profile constructor.
 The final shared Debug and Release builds pass this complete static proof.
 Native profile construction, registration, destruction, queues, sockets, hardware operations, and original binaries remain unexecuted.
+
+## Readable discovery target-profile startup and lifetime
+
+This batch adds thirteen actual bodies and 489 original instruction bytes.
+The networking total is 337, including the existing mixed legacy source.
+The complete native string profile now supplies the configuration body's 128-byte target input.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `0x005CC420` | 10 | Initialize the target profile and return its exit-registration result. |
+| `0x005CC430` | 95 | Construct the actual target profile and copy both complete 128-byte values. |
+| `0x005CC490` | 12 | Register the actual target-profile destructor. |
+| `0x005CC4A0` | 10 | Destroy the actual target profile. |
+| `0x00422E30` | 89 | Initialize the base profile, destination, default value, and current value. |
+| `0x00422E90` | 22 | Copy the complete destination into the default value. |
+| `0x00422EB0` | 147 | Trim whitespace, retain at most 127 characters, and optionally copy the parsed value. |
+| `0x00422F50` | 22 | Restore the complete default value. |
+| `0x00422F70` | 27 | Compare the destination and default value across the full 128-byte limit. |
+| `0x00422F90` | 6 | Return the actual destination pointer. |
+| `0x00422FA0` | 6 | Return the actual default-value pointer. |
+| `0x00422FB0` | 9 | Return the actual current-value pointer. |
+| `0x00423020` | 34 | Destroy the native base and conditionally free the instance. |
+
+The producer proves the complete 294-byte instance at `0x00F5A5E8`.
+The native base occupies 34 bytes, and the destination pointer occupies four bytes.
+The default buffer starts at offset `0x26`, and the current buffer starts at offset `0xA6`.
+Both buffers occupy 128 bytes.
+The source defines this full layout instead of the existing, smaller 32-byte string profile.
+The trivial aggregate retains the original zero bytes without an automatic host profile constructor.
+
+The startup initializer uses the actual native constructor at `0x005CFD02`.
+It retains file zero, both save arguments of two, and the original description, key, and section.
+It writes the actual destination pointer and canonical table pointer before both bounded copies.
+The existing target owner at `0x00F5BB58` remains unchanged and receives no new data count.
+The lifecycle entries retain the actual destructor and CRT exit-registration boundaries.
+
+The value method retains the original signed-character whitespace classification.
+It forces byte 127 to zero after the bounded copy.
+It does not change the parsed value unless the parsed argument is true.
+A null input still permits a parsed copy from the existing destination.
+The three string methods ignore their output buffers and capacities and return the original internal pointers.
+The initializer and default methods retain full bounded copies without an additional forced terminator.
+
+The five complete data owners total 407 bytes.
+The instance supplies 294 zero bytes, and the complete thirteen-slot table supplies 52 bytes.
+The description, key, and section at `0x00753BE0`, `0x00753C00`, and `0x00753C10` supply 31, 15, and 15 bytes.
+These text extents include their terminating zeros.
+The table retains all nine actual string methods and four existing native base methods.
+The unresolved TAPI device-storage declaration remains unsized and unchanged.
+
+The ordinary-buffer check calls seven string methods on a local aggregate and a guarded 128-byte destination.
+It covers trimming, blank input, truncation, parsed copies, null input, null destination, and exact pointer identities.
+It also covers complete nonterminated default copies and a mismatch in the final byte.
+It changes no native profile, global input, callback, queue, socket, or hardware owner.
+It returns a Boolean result with a precise diagnostic instead of an assertion dialog.
+
+The complete exports and evidence command are in `.local/network/discovery-target-profile`.
+The command accepts `-ObjectRoot` for the selected build configuration.
+It checks all 489 original raw bytes against the image and every Ghidra instruction boundary.
+It also checks seventeen original calls, two original tails, complete current signatures, stack cleanup, and unique archive ownership.
+The data proof covers all five complete owners and all thirteen original and current table targets.
+The final shared Debug and Release builds pass this complete static proof.
+The lifecycle methods occupy a separate source file, so the buffer fixture does not link their unresolved native imports.
+The shared Debug checks pass after the original-DLL import check.
+Native profile construction, registration, destruction, allocation, queues, sockets, hardware operations, and original binaries remain unexecuted.
