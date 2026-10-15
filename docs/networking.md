@@ -3678,3 +3678,36 @@ No new runtime fixture enters this batch.
 The native queue paths and thread interleavings remain unrun.
 The corrected formatter, its writable literal owners, and both undefined empty views remain unchanged.
 `F54300` remains unsized and undefined.
+
+## Receive transfer acceptance setters
+
+Two complete network bodies add 34 original bytes and eight native instructions.
+The networking total is now 368.
+Their source is `session_transfer_accept.cpp` with its canonical header.
+They supply the actual receive-state providers for the recovered server acceptance policy.
+
+| Native address | Bytes | Function |
+| --- | ---: | --- |
+| `005C3AB0` | 22 | Store the destination pointer and then set the accepted byte |
+| `005C3AD0` | 12 | Set the rejection byte without another context-field store |
+
+The acceptance provider writes a DWORD at context offset `0x5E7` before the byte at `0x5EB`.
+The rejection provider writes only the byte at `0x5EC`.
+Both original bodies retain the captured context pointer in EAX.
+Their pointer-return declarations expose that actual word to the policy without a register adapter.
+The source adds no state guard, substitute buffer, callback, or data owner.
+
+The private evidence directory is `.local/network/transfer-accept`.
+Its combined proof covers these 34 bytes and all 330 bytes of the actual core policy at `005A7290`.
+It covers 139 complete Ghidra and LLVM instruction boundaries and fourteen native calls.
+It checks the native policy's complete control tables and all 256 identifier outcomes against current compiled code.
+Current checks also cover complete signatures, cdecl cleanup, pointer returns, field-store order, and unique archive owners.
+The written Ghidra exports contain complete bounds and the script's completion marker.
+Their launcher returns exit code one, without a claim of successful termination.
+
+Private Debug and Release compilations and static checks pass.
+The final shared Debug and Release archives pass the complete acceptance proof.
+No new runtime fixture enters this batch.
+The actual receive-state and queue paths remain unrun.
+Both destination storage views remain unsized and undefined.
+The earlier formatter, empty views, and unsized TAPI storage remain unchanged.
