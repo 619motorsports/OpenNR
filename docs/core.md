@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 601 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 613 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -3696,7 +3696,8 @@ A zero budget skips the loop, without a new signed-positive guard.
 
 Two complete readonly doubles at `006ED6D0` and `006F54C8` add sixteen data bytes.
 All model interfaces, the bank, the session engine, and other unproven state remain genuine external views.
-The remaining field initializer, track updates, interface updates, and session-step provider remain unresolved native dependencies.
+The following batch recovers the field initializer and interface updates.
+The track updates and session-step provider remain unresolved native dependencies.
 Debug and Release static checks cover full spans, typed owners, canonical dependencies, native operand widths, and arithmetic order.
 No session, timing loop, model callback, original executable, or original DLL ran for this batch.
 
@@ -3711,3 +3712,39 @@ It adds no wrapper body, function count, data owner, or startup simulation.
 The private `core/profile-static-tables/check.ps1` checks all 26 original targets and all 22 complete member aliases.
 It also checks readonly current storage, exact extents, unique canonical methods, and the absence of emitted initializer code.
 Both Debug and Release object checks pass.
+
+## Session defaults and bank cleanup
+
+Twelve complete bodies add 903 original instruction bytes and 339 instructions.
+The private `.local/core/session-providers` exports and `check.ps1` contain the native spans and current object checks.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `0054B410` | 125 | Store eleven model values, four packed values, six scalar values, and the final zero DWORD. |
+| `0056E7B0` | 91 | Decide whether to skip a session from signed limits, lap WORDs, raw time bits, and ordered x87 comparisons. |
+| `00578610` | 25 | Clear the bank index, external counter, external flag, and special-session byte. |
+| `00578630` | 206 | Release the captured link range, reload the active group, and unlink the remaining list. |
+| `00577EE0` | 184 | Release a link payload, unlink both object chains, and release both reference-counted objects. |
+| `00577860` | 51 | Release child payloads recursively, with the sibling pointer captured before each callback. |
+| `00578550` | 16 | Return a link to the actual pool descriptor inside the bank view. |
+| `00577AD0` | 16 | Return a payload to its separate native pool descriptor. |
+| `00538AC0` | 6 | Read the session interface pointer. |
+| `00538AF0` | 14 | Read an indexed interface through the actual table pointer. |
+| `00538CC0` | 95 | Call the four interfaces, then 26 indexed interfaces, before the final mode and session queries. |
+| `00538D20` | 74 | Call the 26 indexed interfaces, then the four interfaces in reverse order. |
+
+The packet initializer rounds each native provider result to a stored float.
+The eight value providers retain their genuine unresolved addresses and typed x87 return boundaries.
+The skip decision retains two separate time-field reads and ordered x87 comparisons against the canonical zero constant.
+It retains the raw `4913A800` comparison, signed session limit, and original lap WORD reads.
+
+Bank cleanup captures its range before callbacks and reloads the active index after those callbacks.
+Its list operations retain each pre-store pointer capture and post-store reload.
+Both reference counts use wrapped DWORD subtraction and a signed result comparison before the real deleting callback.
+The two pool descriptors use offsets `9974` and `9980` within the existing bank view.
+This batch adds no complete state owner or substitute pool.
+
+The static checks compare every original instruction with raw bytes and complete Ghidra exports.
+They also check full current objects, typed signatures, unique archive owners, callbacks, float stores, and list-field order.
+Debug and Release checks pass.
+The actual callbacks, payloads, model banks, and session paths remain unrun.

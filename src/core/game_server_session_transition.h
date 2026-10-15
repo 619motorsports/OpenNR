@@ -24,20 +24,41 @@ struct ServerRaceFlags {
 };
 struct ServerSessionAuxiliary { void __thiscall shift_ticks_005a0b20(std::uint32_t); };
 
-// Native providers and storage with unproven complete extents stay external.
 struct ServerModelBank {
     void __thiscall begin_session_00578610();
     void __thiscall end_session_00578630();
 };
+struct ServerSessionLink { void __thiscall release_00577ee0(); };
+struct ServerSessionPayload { void __thiscall release_00577860(); };
+void __cdecl recycle_session_link_00578550(std::uint8_t*);
+void __cdecl recycle_session_payload_00577ad0(ServerSessionPayload*);
+void* __cdecl server_session_interface_00538ac0();
+void* __cdecl server_named_interface_00538af0(std::uint32_t);
+void __cdecl end_session_interfaces_00538d20();
+void __cdecl begin_session_interfaces_00538cc0();
+std::uint8_t __cdecl skip_server_session_0056e7b0(void*, std::uint32_t);
+
+// Native providers and storage with unproven complete extents stay external.
 struct ServerSessionEngine { void __thiscall begin_session_005a4100(std::uint32_t, std::uint32_t, void*); };
 void __cdecl initialize_session_packets_00551800();
 void __cdecl update_session_track_0050f2e0();
-void __cdecl end_session_interfaces_00538d20();
 void __cdecl unlink_session_model_004f60c0(void*);
 void __cdecl copy_session_model_00433cb0(std::uint32_t, void*, void*);
-void __cdecl begin_session_interfaces_00538cc0();
 void __cdecl begin_session_track_0050f1c0();
-std::uint8_t __cdecl skip_server_session_0056e7b0(void*, std::uint32_t);
+float __cdecl session_packet_value_005486a0(void*, std::uint32_t);
+float __cdecl session_packet_value_00548c50(void*, std::uint32_t);
+float __cdecl session_packet_value_00548910(void*);
+float __cdecl session_packet_value_00548960(void*);
+float __cdecl session_packet_value_005487f0(void*);
+float __cdecl session_packet_value_00548360(void*);
+float __cdecl session_packet_value_005488b0(void*);
+float __cdecl session_packet_value_00548850(void*);
+extern std::uint8_t server_bank_counter_00d358f4[];
+extern std::uint8_t server_bank_flag_00cb72f8[];
+extern std::uint8_t server_session_interface_00be0e2c[];
+extern std::uint8_t server_named_interfaces_00be0e58[];
+extern std::uint8_t server_interface_mode_00be0e64[];
+extern std::uint8_t server_interface_session_0074c6f4[];
 void __cdecl step_server_session_00545e80();
 extern std::uint8_t server_selected_model_00c06926[];
 extern std::uint8_t server_model_interfaces_00c12030[];
