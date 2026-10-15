@@ -2909,7 +2909,7 @@ These static checks do not establish startup runtime closure.
 ## Sound bank pool startup and lifetime
 
 Ten complete bodies add 197 original instruction bytes. The menu count is now 522.
-This graph supplies the native pool for both unrecovered bank-construction paths at `0x004EA990`.
+This graph supplies the native pool for both bank-construction paths at `0x004EA990`.
 
 | Address | Source name | Original bytes |
 | --- | --- | ---: |
@@ -2952,3 +2952,60 @@ It also checks complete owner extents, native protection, address uniqueness, ca
 The full native factory and both deleting callers supply the supporting size-argument evidence.
 Release retains the final slot address in a register, with the same result as the native final-stride subtraction.
 Its callback's `RET 0` preserves the native `RET` stack behavior without an added cleanup action.
+
+## Sound bank factory and class lifetime
+
+Twelve complete bodies add 1,680 original instruction bytes. The menu count is now 534.
+This graph supplies the actual bank factory, both constructors, and their direct lifetime providers.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004EA810` | `initialize_sound_bank_base_004ea810` | 267 |
+| `0x004EA920` | `destroy_sound_bank_resource_004ea920` | 98 |
+| `0x004EA990` | `create_sound_bank_resource_004ea990` | 85 |
+| `0x004EC250` | `classify_sound_bank_route_004ec250` | 68 |
+| `0x004EC2A0` | `finish_sound_bank_base_004ec2a0` | 15 |
+| `0x004EC2B0` | `initialize_sound_bank_zero_004ec2b0` | 637 |
+| `0x004ECC20` | `initialize_sound_bank_one_004ecc20` | 313 |
+| `0x004ECEA0` | `sound_bank_unit_scale_004ecea0` | 7 |
+| `0x004ECEB0` | `delete_sound_bank_base_004eceb0` | 34 |
+| `0x004ECF30` | `delete_sound_bank_zero_004ecf30` | 35 |
+| `0x004ECF60` | `delete_sound_bank_one_004ecf60` | 35 |
+| `0x004F0270` | `unlink_sound_bank_resource_004f0270` | 86 |
+
+This graph adds no data owners.
+It reuses the complete native bank pool and the canonical voice constructor, voice table, memory-release provider, and unit-float constant.
+The shared header `sound_bank_layout.h` retains the reader's exact packed bank, sample, and buffer layouts.
+The resource layout retains its proven `0x7C4`-byte allocation extent without a replacement initializer for untouched fields.
+
+The factory selects only the native zero and one paths. Unsupported kinds and failed allocations return null.
+An absent clone result does not cancel construction or add a failure branch.
+
+Class zero reads `value_a4` after the clone callback. Class one checks that field before the callback.
+Class zero captures the second-pass kind before both route-predicate calls.
+Both constructors retain unchecked sample counts and wrapped bucket-address arithmetic.
+
+The route predicate returns the original DWORD, not a Boolean approximation.
+Its result retains the upper twenty-four bits of the last sample value and the native low-byte comparison result.
+Both constructors test only that low byte.
+The terminal output method stores the exact unit-float DWORD and returns a full zero DWORD with twenty-four bytes of stack cleanup.
+The scale method retains the native single-precision x87 load from the canonical readonly constant at `0x006E97D8`.
+
+Destruction captures the parent before it installs the base table.
+It retains the native parent-delete or unlink branch, then releases each captured child before it clears that child slot.
+It restores the canonical voice table last.
+The unlink method retains the actual list at offset eight and the count at offset `0x18`, without a guessed parent capacity.
+Its wrapped byte count controls the forward DWORD copy, including zero-word overflow cases.
+The deleting wrappers inspect the native flag byte, use the actual memory-release or pool provider, and return the captured receiver.
+
+The three bank tables at `0x006F38FC`, `0x006F396C`, and `0x006F39B0` remain genuine unsized external views.
+Their native references are readonly. This batch does not infer complete table owners from adjacent pointers or constants.
+Their remaining virtual methods and complete storage extents remain unresolved.
+No bank constructor, file access, original executable, original DLL, or startup fixture runs during this recovery.
+
+The script `.local/menus/audio-bank-class-static.ps1` passes with `-Configuration Debug` and `-Configuration Release` against current primary objects and archives.
+It checks all 1,680 original bytes and all 517 Ghidra instruction boundaries and lengths against LLVM.
+It also checks typed calling conventions, stack cleanup, callback receivers, field reloads, bucket-address equations, x87 width, and unique archive definitions.
+The reader regression compares the shared layouts and unchanged bodies with checkpoint `3b565d1390f6a139ef7a0dec8a1344e9b5bdfc2f`.
+It retains the reader's complete compiled switch cases and suffix data, without a first-label cutoff.
+These checks do not replace the unresolved method tables or establish startup runtime closure.
