@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 329 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 331 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -3831,6 +3831,50 @@ Release inlines the row copies and block writes. The checks cover their REP widt
 The existing upload and texture-creation checks also pass in both configurations.
 The renderer, driver, allocator, and storage boundaries retain their existing owners and limits.
 No original binary, decoder fixture, replacement allocator, fake GL context, or native upload graph ran for this batch.
+
+## Texture-budget processing and mip eviction
+
+Two complete renderer bodies add 1,222 native bytes and 378 instructions.
+The graphics total is 582 unique bodies: 331 renderer bodies and 251 main-image bodies.
+
+| Source | Native address | Native bytes |
+| --- | --- | ---: |
+| `ogl_texture_pressure.cpp` | `10035F80` | 430 |
+| `ogl_texture_evict.cpp` | `10036130` | 792 |
+
+The existing bind and lookup paths now have the actual texture-budget provider and its mip-eviction dependency.
+The processor returns a full DWORD in EAX. Its declaration now states this result instead of `void`.
+The existing callers ignore the result. No wrapper or second provider replaces the native entry.
+
+The processor captures the budget once through the existing filter-state view at offset `30`.
+It retains the renderer callback at slot `180`, both cache traversals, threshold writes, and eviction-result checks.
+Sixteen x87 instructions retain the native order, DWORD operands, status-word decisions, and unordered comparisons.
+The first traversal computes each texture priority before its mip-count branch. The second traversal first checks the mip count.
+
+The eviction function retains the complete 532-byte local transfer layout.
+The header occupies 20 bytes. Four 32-DWORD lanes start at offsets `14`, `94`, `114`, and `194`.
+The source adds no mip-count guard, array clipping, replacement allocation, or host texture conversion.
+Allocation failure retains the output-pointer reload and reverse cleanup of earlier allocations.
+The native dimension queries, captured format, SDK pointer caching, texture-name reset, and upload order remain unchanged.
+Compressed reads and uploads retain the actual three-argument and eight-argument stdcall callbacks at capability offsets eight and four.
+Accounting retains its captured values, DWORD wrap, field-write order, base-size query, and final error-report result.
+
+Three complete data owners add 74 bytes in `ogl_texture_pressure_data.cpp`.
+Readonly floats at `100653D8` and `10066180` contain bits `38D1B717` and `41000000`.
+Their twelve and eight native references all use four-byte floating-point reads.
+The writable path at `10072348` contains 66 bytes, including its terminator. Ghidra identifies the same complete string extent.
+The source adds no filter-state, capability, cache, texture-name, budget, or accounting storage owner.
+
+Private evidence is in `.local/graphics/texture-pressure`.
+The original check covers complete PE, Ghidra, and LLVM instruction spans, native return contracts, data bytes, references, and permissions.
+Current shared Debug and Release checks pass for 941 and 427 decoded body instructions, respectively.
+The checks cover complete object bytes, field widths and reload order, all sixteen x87 instructions, and all eleven SDK call occurrences.
+They also cover typed provider calls, callback offsets, canonical relocation addends, five unique archive owners, and the corrected result declaration.
+Debug includes compiler stack checks. Release retains code blocks after its shared return instruction.
+The pixel-store SDK pointer has exactly two import reads. Its second read follows the transfer loop and excludes the empty-loop path.
+The existing bind/key, upload, and conversion checks pass in both configurations.
+No original binary, texture eviction, fake context, replacement callback, or runtime fixture ran for this batch.
+The live renderer state remains unresolved. This batch does not make the full upload graph ready to link or run.
 
 ## Verification and remaining work
 

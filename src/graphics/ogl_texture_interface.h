@@ -71,7 +71,7 @@ void* __fastcall end_ogl_texture_cache_10006140(void*, void*, void*);
 void* __fastcall initialize_ogl_texture_object_10036cd0(void*);
 std::uint32_t __fastcall populate_ogl_texture_10034610(void*, void*, void*, std::uint32_t);
 std::uint32_t __fastcall update_ogl_texture_100347e0(void*, void*, void*, std::uint32_t);
-void __cdecl process_ogl_textures_10035f80();
+std::uint32_t __cdecl process_ogl_textures_10035f80();
 void __fastcall initialize_ogl_draw_state_100133b0(OglRendererStorage*);
 void* __fastcall insert_ogl_texture_cache_10036df0(void*, void*, void*, const void*);
 const char* __cdecl find_ogl_substring_10059d00(const char*, const char*);
