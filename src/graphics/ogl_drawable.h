@@ -18,7 +18,7 @@ void __fastcall release_ogl_alpha_texture_10007030(OglRendererStorage*);
 void __fastcall release_ogl_noise_texture_100138a0(OglRendererStorage*);
 void __fastcall release_ogl_white_texture_10013af0(OglRendererStorage*);
 
-// These actual native providers remain unresolved.
+// Actual first-context providers.
 void __fastcall initialize_ogl_alpha_texture_10006f80(OglRendererStorage*);
 void __fastcall initialize_ogl_noise_texture_10013760(OglRendererStorage*);
 void __fastcall initialize_ogl_white_texture_100138c0(OglRendererStorage*);

@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 277 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 290 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -3570,6 +3570,68 @@ Current Debug and Release checks cover complete function spans, all ten typed AB
 Release retains valid destructor inlining and merged failure exits. The source adds no noinline constraint.
 Debug contains 1,338 current instructions. Release contains 480 current instructions, including compiler instrumentation and alignment instructions within function spans.
 No context lifecycle, callback, SDK operation, fixture, or original binary ran for this batch.
+
+## First-context initialization and capability probe
+
+Thirteen complete bodies add 4,188 native instruction bytes and 1,270 LLVM instructions to the lifecycle dependency graph.
+The graphics total is 541 unique bodies: 290 renderer bodies and 251 main-image bodies.
+
+| Source | Native addresses | Bodies | Native bytes |
+| --- | --- | ---: | ---: |
+| `ogl_first_context_textures.cpp` | `10006F80`, `10013760`, `100138C0` | 3 | 1,034 |
+| `ogl_first_context_state.cpp` | `100133B0` | 1 | 553 |
+| `ogl_capability_probe.cpp` | `1000AA40` | 1 | 1,957 |
+| `ogl_multitexture_probe.cpp` | `1000B1F0` | 1 | 213 |
+| `ogl_extension_tokens.cpp` | `1000B2D0`, `10059DF0` | 2 | 173 |
+| `ogl_first_context_math.cpp` | `10059400`, `10059440`, `10059470`, `10059614`, `100594F0` | 5 | 258 |
+
+These bodies define the five actual initialization providers from the drawable lifecycle batch.
+They do not make the context graph linkable. Genuine native storage and tables still have unresolved extents.
+The alpha image at `1006A4D0`, texture-name storage at `1016D9D0`, and capability object at `10075D60` remain unsized external views.
+The empty-string view at `10075DE4` and the actual resource tables also remain unowned.
+No replacement image, default capability object, clipped table, or fake callback defines these boundaries.
+
+The data source contains 71 complete writable text literals, for 1,756 bytes, and eight complete readonly doubles, for 64 bytes.
+Each literal retains its actual start, terminating zero, byte sequence, and native writable permission.
+Each double retains all eight native bytes and readonly permission. The source adds no overlapping canonical data owner.
+The random-number bodies reuse the canonical two-seed owner at `1017A970`.
+The extension helpers reuse the canonical native prefix comparison and substring providers.
+
+The texture initializers retain the real OpenGL argument order, native field widths, allocation paths, and failure-path leaks.
+The noise loop retains the native normal distribution, x87 multiplication by `255.9900054931640625`, and actual truncation kernel.
+The white-texture initializer proves its complete 189-byte heap allocation, including the last byte at offset `BC`.
+It retains every actual table installation, the canonical pool initializer, texture-name search, and native missing-slot behavior.
+This allocation evidence does not define any of its unresolved tables or texture-name storage.
+
+The state initializer retains both virtual calls, native rectangle reads and writes, wrapped integer arithmetic, and actual SDK calls.
+Its x87 ratio comparison uses the exact native threshold `1.34`, not an inferred four-thirds ratio.
+The alpha comparison uses native enum `206`, and the float argument retains raw bits `3B810204`.
+Integer coordinates convert exactly to the four double arguments of the actual GLU entry.
+
+The extension matcher returns its Boolean result in AL and removes eight stack bytes.
+Its delimiter helper retains the complete 256-bit byte-membership operation without a host string substitute.
+The multitexture loader retains reverse unit order, real callback reloads, SDK calls, and error-consumer paths.
+The capability probe retains packed byte and DWORD fields, short-circuit extension checks, and the full 4,096-byte ATI query buffer.
+It retains the actual extension-string and bump-query callback contracts. It does not fabricate a GL context or callback provider.
+
+The random kernels retain native x87 precision, rejection order, and EDX preservation across their internal calls.
+The truncation kernel retains the saved control word, both waits, signed 64-bit result, and restored control word.
+Ghidra combines the first wait and control-word store. LLVM decodes them as two instructions, with identical raw bytes.
+Three zero-displacement stack operands shorten the current normal kernel by three bytes without a source encoding constraint.
+The current GLU entry uses a five-byte SDK tail call instead of the original six-byte import-pointer tail call.
+Both entries use the real `gluOrtho2D` provider and the same four-double stdcall contract.
+Release inlines the real delimiter helper into the extension matcher and moves cold capability loader blocks without changing their execution order.
+The compiler emits `__chkstk` for the real query buffer, plus Debug stack checks and local instrumentation.
+These compiler instructions do not add recovered native bodies or replace a capability provider with a stub.
+
+Private evidence is in `.local/graphics/first-context-initialize`.
+The original check covers all instruction bytes, Ghidra and LLVM bounds, exact stack cleanup, complete literals, and mathematical data.
+Current Debug and Release checks pass for 2,921 and 1,302 instructions, respectively.
+They cover all thirteen typed ABIs, full function spans, actual SDK and callback occurrences, source freshness, and unique archive ownership.
+All 82 mathematical-kernel instructions receive complete native/current operand, canonical-address, and branch-target comparisons.
+The checks cover the full extents, permissions, and bytes of all 79 data owners, for 1,820 bytes.
+The SDK audit corrected the alpha enum to `GL_GEQUAL` and the texture-generation names to `GL_TEXTURE_GEN_S` and `GL_TEXTURE_GEN_T`.
+No initializer, random kernel, extension callback, GL operation, fake context, fixture, or original binary ran for this batch.
 
 ## Verification and remaining work
 
