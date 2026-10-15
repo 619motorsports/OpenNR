@@ -3156,6 +3156,49 @@ It covers empty input, quotes, whitespace, backslashes, multibyte trails, pointe
 The fixture restores the codepage table after the check.
 The native initializer, heap graph, fatal path, original executable, and original DLL remain unrun.
 
+## Native CRT attach and detach
+
+Five readable bodies supply the renderer CRT dispatcher and two startup initializers.
+
+| Original entry | Instruction bytes | Source |
+| --- | ---: | --- |
+| `1005A444` | 217 | `ogl_crt_dispatcher.cpp` |
+| `1005992B` | 45 | `ogl_crt_dispatcher.cpp` |
+| `1005997A` | 15 | `ogl_crt_dispatcher.cpp` |
+| `100595E5` | 47 | `ogl_crt_initializers.cpp` |
+| `10059A96` | 168 | `ogl_crt_initializers.cpp` |
+
+The dispatcher retains the three-argument Win32 ABI and the original `RET 0C` cleanup.
+The decompiler omitted the unused third argument.
+Process attach retains version reads, heap and thread startup, native command-line retrieval, descriptors, arguments, environment, and callback order.
+Process detach retains the signed attach-count guard, callback guard, descriptor release, thread release, and heap release.
+Thread detach passes a null pointer to the actual thread-state release function.
+Other reasons return success without these operations.
+
+Five DWORD owners supply 20 bytes of original zero-filled storage.
+They cover OS build, combined version, major version, minor version, and the process attach count.
+The source retains the separate byte read of the original minor version.
+Attach-count changes retain 32-bit wrap.
+
+The exit-list initializer allocates 128 bytes through the actual renderer allocator.
+Its failure branch retains fatal error 24 and the subsequent pointer reload.
+The stream initializer retains the signed count rules, 512-slot default, 20-slot fallback, and fatal error 26.
+It binds all 20 existing static streams and checks the first three native descriptor handles.
+No host CRT initializer replaces these functions.
+
+The complete initializer intervals contain 190 slots at `1006A000` and four slots at `1006A2FC`.
+The first slot of each interval is null.
+The FP callback at `100724A8` points to the actual native setup function at `100594FC`.
+Both tables and the FP callback remain explicit unresolved boundaries.
+The source does not define clipped tables or substitute callbacks.
+
+Private evidence is in `.local/graphics/crt-dispatcher`.
+`CheckDispatcher.ps1` checks all 492 original instruction bytes, the complete startup call sequence, native SDK targets, and five data owners.
+It checks the full original table spans and all 193 executable callback targets.
+Current object and archive checks also cover the original ABI and canonical dependency owners.
+The compiled-order check rejects an exit-guard read before the detach-count store.
+No native startup, shutdown, heap, thread, stream, or FP callback graph ran.
+
 ## Verification and remaining work
 
 `tools/graphics/pixels_check.cpp` covers all 65536 possible RGB565 pixels.
