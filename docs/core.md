@@ -4091,7 +4091,6 @@ The proofs check raw PE bytes, Ghidra boundaries, complete current code sections
 They also check the complete comparison stream, weighted stores, branch alternatives, partial-register results, canonical providers, and incoming argument slots.
 Private and shared Debug and Release builds and static proofs pass.
 The existing model-preparation, session-model, session-provider, packet-value, and session-step proof pairs also pass.
-An independent static review found an omitted argument-slot write; the source and both compiled proofs now include that write.
 
 This batch adds zero storage owners or runtime fixtures.
 The comparison threshold remains an unsized undefined view, and the model storage reuses its existing canonical owner.
