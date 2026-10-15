@@ -28,8 +28,6 @@ volatile OglRuntimeError ogl_error_messages_10072e38[18] = {
     {28, ogl_error_100676e4}, {120, ogl_error_100676d4}, {121, ogl_error_100676c4},
     {122, ogl_error_100676b4}, {252, ogl_error_100676b0}, {255, ogl_error_100676a0}
 };
-volatile std::uint32_t ogl_error_adjacent_code_10072ec8 = 1024;
-volatile std::uint32_t ogl_error_adjacent_word_10072ecc = 0xfffffc01u;
 const char ogl_runtime_title_1006792c[37] = "Microsoft Visual C++ Runtime Library";
 const char ogl_error_separator_10067954[3] = "\n\n";
 const char ogl_error_prefix_10067958[26] = "Runtime Error!\n\nProgram: ";

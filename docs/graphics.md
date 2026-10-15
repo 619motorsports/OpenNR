@@ -2471,7 +2471,8 @@ The reporter owns eighteen writable descriptors at `0x10072E38`, with eight byte
 The original loop performs a final comparison after those descriptors.
 The adjacent writable DWORDs contain 1024 at `0x10072EC8` and `0xFFFFFC01` at `0x10072ECC`.
 If the error code equals 1024, the original reporter uses the second word as an invalid message pointer.
-The source preserves that branch with separate actual owners. It does not invent a nineteenth descriptor or a safe sentinel.
+The source preserves that branch through the actual fields of the complete floating conversion descriptor.
+It does not invent a nineteenth error descriptor or a safe sentinel.
 The two words also start the floating conversion parameters that `0x1005FCBA` passes to `0x1005FB4E`.
 That consumer reads the parameters. The full decompiler exports show no direct write to these words or the descriptors.
 The source uses volatile owners to preserve the original repeated loads without a separate-translation-unit assumption.
@@ -3234,7 +3235,7 @@ They include the startup callback pointer, six formatter pointers, one result DW
 
 The six formatter pointers initially refer to the actual fatal handler at `10060355`.
 The binder preserves all six writes in native order.
-Five actual formatter targets remain typed unresolved dependencies.
+The next formatter section supplies all five actual callback targets.
 The source does not replace them with host formatting or dummy functions.
 The complete 190-slot and four-slot initializer tables also remain unresolved.
 
@@ -3249,6 +3250,67 @@ The focused mapper fixture checks all 65,536 input words and all 2,048 combinati
 Each case also checks ignored bits.
 The fixture uses integer operations only.
 Native startup, the processor probe, FDIV probe, control-word update, fatal handler, and formatter graph remain unrun.
+
+## Native floating formatter providers
+
+Eighteen original bodies supply all five callbacks that the native FP binder installs.
+They also supply the actual formatter, digit, parse-wrapper, and locale dependencies of those callbacks.
+
+| Original entries | Bodies | Instruction bytes | Source |
+| --- | ---: | ---: | --- |
+| `1005AA16`, `1005A726`, `1005A666`, `1005A70E` | 4 | 257 | `ogl_float_callbacks.cpp` |
+| `1005A6C0` | 1 | 78 | `ogl_float_trim.cpp` |
+| `1005A764`, `1005A887`, `1005A983`, `1005A7C5`, `1005A8DC` | 5 | 690 | `ogl_float_format.cpp` |
+| `1005AA67`, `1005FD40`, `1005FDB7` | 3 | 248 | `ogl_float_digits.cpp` |
+| `1005FCE6`, `1005FD13`, `1005FCBA`, `1005FCD0` | 4 | 134 | `ogl_float_parse.cpp` |
+| `1005F81A` | 1 | 111 | `ogl_float_lower.cpp` |
+
+All 1,518 renderer instruction bytes match the corresponding native RTS bodies after explicit code and data address mapping.
+The check covers all 667 instructions, complete bodies, branch offsets, native API slots, and direct call targets in both original images.
+The source reuses the readable RTS algorithms only after that comparison.
+Each renderer entry has its own compiled body and renderer data owners.
+No renderer function calls an RTS provider as a substitute.
+
+The callbacks retain exponential, fixed, and general format selection, decimal insertion, zero trimming, numeric assignment, and the original sign predicate.
+The general formatter retains its pre-round and post-round decimal positions.
+The exponential renderer retains the original three-digit exponent template and signed precision operations.
+All buffer insertions and digit shifts call the already recovered renderer move function at `10060020`.
+They do not call host formatting, parsing, memory, or locale functions as replacements.
+
+The formatter retains the original x87 double load and store before digit conversion.
+Packed extended arguments contain ten initialized bytes in twelve stack bytes.
+The parser wrappers retain partially uninitialized twelve-byte outputs and native status returns.
+The float assignment branch retains its original argument-slot output storage.
+The locale wrapper retains signed character checks, actual reader counters, lock 19, native interlocked calls, and the canonical renderer lowercase function.
+
+Five complete data owners supply 66 bytes.
+The decimal DWORD at `10072BB0`, zero double at `10067440`, and six-byte exponent template at `10067448` supply 18 bytes.
+Two complete six-DWORD conversion descriptors at `10072EC8` and `10072EE0` supply 48 bytes.
+The native consumer at `1005FB4E` reads all six fields of each descriptor.
+Its complete 364-byte original body proves that layout.
+
+The first descriptor replaces the two earlier scalar owners at `10072EC8` and `10072ECC`.
+The runtime error reporter now reads fields zero and one through the complete descriptor owner.
+Those reads remain volatile DWORD loads with relocation addends zero and four.
+The original invalid-message-pointer branch remains unchanged.
+This change adds 58 new data bytes after subtraction of the earlier eight bytes.
+No two owners represent the same original storage.
+
+Four real numeric backends remain unresolved at `1005FE13`, `10063624`, `100626CA`, and `1005FB4E`.
+They cover binary extension, decimal digit conversion, extended parsing, and binary packing.
+The source does not replace them with host converters.
+Both complete initializer tables also remain unresolved.
+
+Private evidence is in `.local/graphics/float-providers`.
+`CheckOriginal.ps1` checks both native images and the complete descriptor consumer.
+`CheckCurrent.ps1` checks current cdecl contracts, actual renderer dependencies, complete data bytes, unique archive owners, and the reporter's field views.
+The earlier FP and runtime-error checks now use the recovered callback bodies and the complete descriptor owner.
+
+The focused fixture checks twelve literal zero-trim cases with complete 48-byte expected buffers.
+It also checks guard bytes, exponent text, custom decimal bytes, and unchanged decimal storage.
+The fixture restores the decimal DWORD after the check.
+Only the closed trim helper runs with ordinary buffers.
+The formatter, numeric backend, native locale, assignment, and FP graphs remain unrun.
 
 ## Verification and remaining work
 

@@ -29,12 +29,12 @@ void __cdecl ogl_write_runtime_error_1005f561(std::uint32_t code) {
         if (code == ogl_error_messages_10072e38[index].code) break;
         ++index;
     } while (index < 18);
-    const auto selected_code = index == 18 ? ogl_error_adjacent_code_10072ec8 :
+    const auto selected_code = index == 18 ? static_cast<std::uint32_t>(ogl_double_descriptor_10072ec8.fields[0]) :
         ogl_error_messages_10072e38[index].code;
     if (code != selected_code) return;
     // The original final comparison reaches adjacent conversion parameters.
     const auto message = [index]() -> const char* {
-        return index == 18 ? reinterpret_cast<const char*>(ogl_error_adjacent_word_10072ecc) :
+        return index == 18 ? reinterpret_cast<const char*>(static_cast<std::uint32_t>(ogl_double_descriptor_10072ec8.fields[1])) :
             ogl_error_messages_10072e38[index].message;
     };
     if (ogl_error_mode_1017a9d4 == 1 ||
