@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 2422 original functions.
+The current build contains source bodies for 2477 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 541 | Actual context initialization and capability probes, lifetime and registration, framebuffer interface, renderer, numeric providers, profiles, textures, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 414 | Native region creation and block splitting, allocation dispatch, profile trees, text loaders, heap, descriptor I/O, materials, models, and damage | [Physics](physics.md) |
-| Menus | 508 | Startup sound resources, three native audio backends, property methods, channel allocation, pools, lifetime, views, fonts, and wave decoding | [Menus](menus.md) |
-| Core logic | 591 | Actual packet reception and acceptance, session queries, status packets, model selection, response service, phase orchestration, context updates, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 368 | Actual receive acceptance flags, transfer matching, submission, queries, ring operations, message formatting, discovery, sockets, protocols, TAPI, queues, and packets | [Networking](networking.md) |
+| Graphics | 561 | White-resource lifetime and actual tables, context initialization, capability probes, framebuffer interface, renderer, numeric providers, profiles, textures, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 422 | Native allocation backends, region creation, block splitting, profile trees, text loaders, heap, descriptor I/O, materials, models, and damage | [Physics](physics.md) |
+| Menus | 512 | Native sound-variant profile lifetime, startup resources, three audio backends, property methods, channel allocation, pools, views, fonts, and wave decoding | [Menus](menus.md) |
+| Core logic | 611 | Actual session selection and timed updates, model packets, context resets, packet reception, acceptance, response service, phase orchestration, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 371 | Native message queues, receive acceptance flags, transfer matching, submission, queries, ring operations, discovery, sockets, protocols, TAPI, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -23,7 +23,32 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds thirty-seven complete bodies with 7,895 original instruction bytes and 2,521 instructions.
+The latest batch adds fifty-six complete bodies with 3,283 original instruction bytes and 1,048 instructions.
+Graphics adds twenty-one white-resource lifetime, cache, adapter, and table-method bodies.
+Physics adds eight actual allocation and region-operation backends.
+Menus adds four sound-variant profile construction and lifetime bodies.
+Core adds twenty session-selection, timing, packet, flag, and context-reset bodies.
+Networking adds the three actual message-queue methods used by existing callers.
+
+The count also removes one duplicated renderer body at `10057A30`.
+All callers now use its older canonical one-byte return body, without an alias wrapper or another count.
+The original `100133B0` context-state provider also replaces an older unresolved source name at its actual caller.
+These corrections make the net increase fifty-five bodies, from 2,422 to 2,477.
+
+Ten new complete data owners contain 255 original bytes.
+They consist of four renderer tables, one renderer class name, three sound-profile objects or strings, and two timing constants.
+Two existing profile tables now retain their complete 104 readonly bytes through static method relocations, without runtime table initializers.
+The message class retains its proven 28-byte layout and the existing twenty-byte ring descriptor.
+The source adds no fake queue, host container, callback provider, or state owner.
+
+The final shared Debug and Release builds and focused static checks pass.
+The existing Debug checks pass the original-DLL import gates, and all six SafeSEH entries remain present.
+The current checks retain native alias-sensitive loads, x87 rounding, unsigned timing arithmetic, and queue truncation or draining behavior.
+No new runtime fixture enters this batch.
+The graphics, audio startup, heap, native queues, session updates, and actual callbacks remain unrun.
+The complete game remains unrecovered and does not produce a game executable.
+
+The preceding batch adds thirty-seven complete bodies with 7,895 original instruction bytes and 2,521 instructions.
 Graphics adds thirteen initialization, extension, random-number, conversion, and GLU bodies.
 Physics adds five actual region and block allocation bodies.
 Menus adds two startup sound-resource bodies.
