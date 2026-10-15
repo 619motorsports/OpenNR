@@ -54,11 +54,11 @@ void __cdecl initialize_session_packets_00551800();
 void __cdecl unlink_session_model_004f60c0(void*);
 std::uint32_t __cdecl copy_session_model_00433cb0(std::uint32_t, void*, void*);
 void __cdecl step_server_session_00545e80();
+void __cdecl update_session_track_0050f2e0();
+void __cdecl begin_session_track_0050f1c0();
 
 // Native providers and storage with unproven complete extents stay external.
 struct ServerSessionEngine { void __thiscall begin_session_005a4100(std::uint32_t, std::uint32_t, void*); };
-void __cdecl update_session_track_0050f2e0();
-void __cdecl begin_session_track_0050f1c0();
 extern std::uint8_t session_packet_fields_006f56b8[];
 extern std::uint8_t server_bank_counter_00d358f4[];
 extern std::uint8_t server_bank_flag_00cb72f8[];

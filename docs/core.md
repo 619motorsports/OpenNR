@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 641 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 654 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -3697,7 +3697,7 @@ A zero budget skips the loop, without a new signed-positive guard.
 Two complete readonly doubles at `006ED6D0` and `006F54C8` add sixteen data bytes.
 All model interfaces, the bank, the session engine, and other unproven state remain genuine external views.
 The following batch recovers the field initializer and interface updates.
-The track updates remain unresolved native dependencies.
+The later track-update batch recovers the track entry bodies, with their deeper providers still external.
 The later session-step batch recovers the step provider.
 Debug and Release static checks cover full spans, typed owners, canonical dependencies, native operand widths, and arithmetic order.
 No session, timing loop, model callback, original executable, or original DLL ran for this batch.
@@ -3824,7 +3824,7 @@ No new storage owner, callback substitute, model table, or session engine enters
 The selected packet object uses offset `993C` within the existing bank view, not another global owner.
 
 The source reuses the canonical model record, damage, time, auxiliary initializer, and iteration providers.
-The deeper engine, model creation, track updates, and unproven storage extents remain genuinely unresolved.
+The deeper engine, model creation, track backends, and unproven storage extents remain genuinely unresolved.
 The following batch recovers the packet writer and further model providers.
 Both builds pass complete native-byte, Ghidra, current-object, typed-owner, x87, and callback-order checks.
 The current-object check includes helper bodies, cold blocks, and Debug runtime-check metadata.
@@ -3871,3 +3871,50 @@ This correction adds no function or storage count.
 Its existing check also checks that return value.
 Both shared configurations pass the full native-byte, current-object, typed-owner, list, and x87 checks.
 No actual model list, bank object, damage event, original executable, or original DLL runs for this batch.
+
+## Track updates and controller dispatch
+
+Thirteen complete bodies add 1,912 original instruction bytes and 576 instructions.
+The private `.local/core/track-updates` exports and `check.ps1` record the complete evidence.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `0050F010` | 373 | Update input and timers, then run both native model passes and clear the original flags. |
+| `0050F1C0` | 275 | Initialize track targets, prepare models, link the native timers, and reset controllers. |
+| `0050F2E0` | 525 | Advance track rows, calculate the native average and target, and release pending objects. |
+| `0050F4F0` | 1 | Return from the actual empty track callback. |
+| `0050F500` | 52 | Dispatch a timer and its children when the unchecked unsigned period divides the current tick. |
+| `00509230` | 38 | Select a controller update from the wrapped model-index and tick calculation. |
+| `0052BE50` | 39 | Select a model update from its wrapped tick or original override byte. |
+| `005AF840` | 75 | Poll input and call the selected native callback before clearing the input state. |
+| `0050D710` | 110 | Release fifteen pending slots and three captured object pointers in native order. |
+| `004018D0` | 213 | Assign the actual controller view and call its first method for each enabled model. |
+| `0045AE20` | 71 | Select the native configuration and pass the raw target bits to its actual writer. |
+| `0045AE70` | 69 | Select that configuration and read its native target count. |
+| `0045AEC0` | 71 | Select that configuration and write its native target count. |
+
+The dispatcher retains unsigned division, the original callback arguments, and model-pointer reloads after calls.
+It captures the controller pointer before the tick query, as the native body requires.
+The two update gates retain DWORD wraparound and their original low-bit masks.
+The timer dispatcher retains recursive child calls and the post-call sibling reload.
+No zero-period guard replaces the native division behavior.
+
+Track initialization retains one configuration query and the original non-popping FLOAT store before the second FLOAT store.
+It uses the canonical extended-to-integer helper when it initializes the existing timer link.
+The three target accessors retain the server/background selection order, configuration callback, and subsequent DWORD flag read.
+Controller assignment retains the selected-model comparison before the race-mode query and the controller reload after its store.
+
+The average fragment keeps its accumulator in extended x87 precision across the complete row loop.
+It retains FLOAT row stores, non-popping stores before comparisons, NaN branches, and the final FLOAT average store.
+The target calculation retains signed integer conversions, the uncapped next-count argument, and the capped blend-count argument.
+No host floating-point reduction or extra DOUBLE rounding enters the source.
+
+The object checks cover all native bytes, Ghidra boundaries, current code sections, helpers, and Debug runtime-check metadata.
+They compare the executed floating-point paths, including mutually exclusive conversion branches and the shared accumulator pop.
+Release can inline the average fragment and both integer gates without a new recovered-body count.
+The private and shared Debug and Release checks pass.
+
+This batch adds no data owner, replacement controller, input table, timer tree, or runtime fixture.
+The actual controller objects, callback tables, track rows, scalar views, and other unproven storage remain unsized external views.
+The larger model, input, configuration, and release providers remain genuinely unresolved.
+No native track path, model callback, original executable, or original DLL runs for this batch.
