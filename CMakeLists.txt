@@ -132,6 +132,10 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_environment_native.cpp
     src/graphics/ogl_environment_initialize.cpp
     src/graphics/ogl_environment_data.cpp
+    src/graphics/ogl_codepage.cpp
+    src/graphics/ogl_codepage_case.cpp
+    src/graphics/ogl_codepage_resolve.cpp
+    src/graphics/ogl_codepage_data.cpp
     src/graphics/ogl_legacy_resize.cpp
     src/graphics/ogl_legacy_blocks_find_free.cpp
     src/graphics/ogl_legacy_blocks_allocate.cpp
@@ -189,6 +193,8 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_native_float_parse.cpp
     src/physics/rts_native_float_binary.cpp
     src/physics/rts_native_decimal_words.cpp
+    src/physics/rts_native_decimal_scale.cpp
+    src/physics/rts_native_decimal_scale_data.cpp
     src/physics/rts_native_float_words.cpp
     src/network/tapi_dispatch_apis.cpp
     src/network/tapi_release_apis.cpp
@@ -231,6 +237,10 @@ add_library(nr2003_recovered STATIC
     src/network/tapi_static_timing.cpp
     src/network/tapi_static_records.cpp
     src/network/tapi_static_profile.cpp
+    src/network/discovery_data.cpp
+    src/network/discovery_metadata.cpp
+    src/network/discovery_send.cpp
+    src/network/discovery_receive.cpp
     src/network/tapi_device_apis.cpp
     src/network/tapi_device_parameters.cpp
     src/network/tapi_device_query.cpp
@@ -313,6 +323,8 @@ add_library(nr2003_recovered STATIC
     src/core/platform_input_enumeration.cpp
     src/core/platform_input_enumeration_data.cpp
     src/core/platform_input_format.cpp
+    src/core/platform_input_sample.cpp
+    src/core/platform_input_sample_data.cpp
     src/core/platform_input_context_data.cpp
     src/core/platform_input_lifetime.cpp
     src/core/platform_input_context_buttons.cpp
@@ -788,6 +800,8 @@ add_library(nr2003_recovered STATIC
     src/menus/audio_buffer_leaf.cpp
     src/menus/audio_buffer_scalar_data.cpp
     src/menus/audio_buffer_scalar_math.cpp
+    src/menus/audio_buffer_spatial.cpp
+    src/menus/audio_buffer_restore.cpp
     src/menus/audio_listener_transform.cpp
     src/menus/audio_backend_two_tables.cpp
     src/menus/audio_backend_two_pool.cpp
@@ -1106,6 +1120,8 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_stream_open_native_check.cpp
     src/core/platform_input_devices_check.cpp
     src/core/platform_input_buttons_check.cpp
+    src/core/platform_input_sample_check.cpp
+    src/graphics/ogl_codepage_check.cpp
     src/core/crt_c_initializer_check.cpp
     src/core/crt_environment_check.cpp
     src/graphics/ogl_text_length_check.cpp
@@ -1206,6 +1222,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/tapi_cached_failure_check.cpp
     src/network/tapi_device_parameters_check.cpp
     src/network/tapi_static_startup_check.cpp
+    src/network/discovery_metadata_check.cpp
     src/network/tapi_transfer_window_check.cpp
     src/network/session_queue_data_check.cpp
     src/physics/mechanical_drag_check.cpp
@@ -1215,6 +1232,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/physics/rts_native_cropzeros_check.cpp
     src/physics/rts_native_float_binary_check.cpp
     src/physics/rts_native_decimal_words_check.cpp
+    src/physics/rts_native_decimal_scale_check.cpp
     src/physics/rts_custom_memory_pure_check.cpp
     src/physics/coefficient_table_check.cpp
     src/physics/profile_dependency_check.cpp
