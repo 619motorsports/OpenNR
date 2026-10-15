@@ -58,7 +58,7 @@ void __cdecl task_callback_0057e070();
 void __cdecl task_callback_0055cef0();
 void __cdecl task_callback_00546f80();
 
-std::uint8_t __cdecl mode_0056e2b0();
+std::uint32_t __cdecl mode_0056e2b0();
 std::int32_t __cdecl value_005007f0();
 void __cdecl set_value_005007d0(std::int32_t value);
 using nr2003::menus::desktop_depth_005d3390;

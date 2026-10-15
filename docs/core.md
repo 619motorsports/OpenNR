@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 566 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 581 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -3556,3 +3556,88 @@ That thunk has separate static address evidence and no additional recovered-body
 Debug and Release static checks pass for complete raw spans, typed unique bodies, dependencies, sparse packets, and x87 widths.
 Release can inline the separately defined selector, pending clear, and error-code addition.
 The native view, model, packet, and transfer paths remain unrun.
+
+## Server packet reception and session queries
+
+Fourteen complete bodies add 1,870 original instruction bytes and 585 instructions.
+The private `core/server-receive-phase` exports and `check.ps1` record the address, byte, ABI, and dependency evidence.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `005458A0` | 1050 | Receive phase-two packets, retain state changes, and assemble extended packets. |
+| `00545840` | 83 | Select the actual auxiliary model decoder and model receiver. |
+| `00546500` | 34 | Set the context record's pending packet flag. |
+| `005463B0` | 293 | Format each pending message and send it to its first matching context. |
+| `00625CF0` | 60 | Take the native pending message list through its three state gates. |
+| `00546170` | 138 | Check race completion through the session flag and actual context states. |
+| `00509A70` | 55 | Clear the pending transition flag after the native tick threshold. |
+| `005464E0` | 28 | Save the server count, select phase three, and set its count. |
+| `00544EA0` | 10 | Write the original phase count. |
+| `005099A0` | 11 | Read the native session mode after the phase query. |
+| `005099B0` | 19 | Read the signed session mode WORD with its eight-byte stride. |
+| `00509A20` | 39 | Return the native extended x87 quotient of signed ticks and task rate. |
+| `0056E2B0` | 36 | Query three native mode flags and return the complete zero-or-one DWORD. |
+| `00539840` | 14 | Read a model status session flag through its actual member receiver. |
+
+The receive body retains its repeated packet-type queries and native queue reads.
+Its sixteen-byte packet and following 256-byte scratch buffer share the original relative layout, without zero initialization.
+Extended reception copies all four header DWORDs before reading the additional slots.
+The signed session extraction keeps the original DWORD read, shift, WORD sign extension, and arithmetic shift.
+The session query precedes that read.
+
+Both model decoder calls use the canonical auxiliary array and the original task-rate bits.
+The later model query reloads the packet field after decoding.
+The actual decoder and receiver methods remain unresolved member providers, not replacement callbacks.
+The receive dispatcher has separate evidence for all four original jump-table targets.
+
+The time provider stores signed ticks as DOUBLE before querying the task rate.
+Its division result stays extended in ST(0), without a C++ DOUBLE return conversion.
+Existing callers retain their separate native FLOAT and DOUBLE conversions.
+Only this small arithmetic boundary uses its exact register-level body.
+
+The message code retains its two native formatting calls, unbounded terminator scan, and first-match behavior.
+Its only new data owner is the complete seven-byte writable format at `0074C874`.
+Message storage, mode flags, and pending state remain genuine unsized external views.
+These paths have static checks only; no original game code ran.
+
+## Server transfer acceptance policy
+
+The complete policy at `005A7290` adds one core body with 330 original instruction bytes and 131 native instructions.
+Its source is `game_server_transfer_accept.cpp`.
+The two actual network acceptance setters close the policy's receive-state dependency.
+This graph adds no data owner or runtime fixture.
+
+The policy reads the complete identifier DWORD before it selects the low byte.
+Its third native argument is unused.
+The source retains every one of the 256 identifier outcomes.
+Indexed cases use the actual wrapped context index and `0x3EC` stride.
+Their destination at `BE127C` uses the existing unsized `game_server_records_00be11a7` view plus `0xD5`.
+The separate `BEBE4A` destination uses the existing unsized reset view plus four.
+
+The acceptance setter stores the payload pointer before the accepted byte.
+The rejection setter stores only the rejection byte.
+Both setters retain the captured context pointer in EAX.
+The policy preserves its upper 24 bits and changes only AL after those calls.
+Its canonical declaration therefore returns a full DWORD.
+The existing native transfer coordinator continues to consume only AL.
+
+Identifier `0x0C` performs no setter call and returns the complete value one.
+Identifiers `0x43` and `0x44` set the rejection flag but retain a true policy result.
+Default cases, including `0xD3`, set the rejection flag and clear only the low result byte.
+The source adds no new length or identifier guard.
+
+The private evidence directory is `.local/network/transfer-accept`.
+The native policy's physical span contains 608 bytes.
+It contains 330 instruction bytes, a 52-byte target table, a 212-byte selector map, and fourteen alignment bytes.
+The first two alignment bytes encode `MOV EDI,EDI`, and the remaining twelve bytes are NOPs.
+Those control and alignment bytes do not count as instructions or new global owners.
+
+The complete written Ghidra exports and native LLVM byte checks cover the policy and both setters.
+The export launcher returns exit code one after the script's completion marker.
+The current proof compares all 256 compiled selector outcomes with the complete native map.
+It also checks typed signatures, full current instruction bytes, native store widths, view addends, and the coordinator's AL use.
+Private Debug and Release compilations and static proofs pass.
+The final shared Debug and Release archives pass the complete acceptance proof.
+
+The destination views remain unsized and undefined.
+The actual context, transfer, queue, and callback paths remain unrun.

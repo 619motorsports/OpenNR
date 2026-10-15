@@ -56,7 +56,10 @@ std::int32_t __cdecl game_server_phase_count_00544e90();
 void __cdecl set_game_server_record_state_00544c20(std::uint8_t*, std::uint32_t);
 void __cdecl mark_game_server_view_00625f00(std::int32_t);
 std::int32_t __cdecl write_game_server_report_004fabc0(unsigned long, const char*);
-struct ServerModelStatus { std::uint8_t __thiscall flag_00539850(); };
+struct ServerModelStatus {
+    std::uint8_t __thiscall session_flag_00539840(std::int32_t);
+    std::uint8_t __thiscall flag_00539850();
+};
 
 extern std::uint8_t game_server_record_state_00be11a3[];
 extern std::uint8_t game_server_view_sequence_00f99a6c[];

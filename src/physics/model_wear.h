@@ -26,7 +26,7 @@ void __cdecl update_model_wear_0052f430();
 float __cdecl track_tire_wear_value_00510080();
 void* __cdecl model_interface_00538ab0();
 void* __cdecl race_interface_00538ae0();
-double __cdecl model_time_00509a20();
+void __cdecl model_time_00509a20(); // The native result stays extended in ST(0).
 std::int32_t __cdecl race_mode_005099b0();
 void* __cdecl race_configuration_00544bf0();
 void check_model_iteration();
