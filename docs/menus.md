@@ -3640,3 +3640,71 @@ Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
 
 This batch adds no runtime fixture, host stream replacement, heap substitute, synthetic callback, or original executable run.
 The undefined storage owners and application startup remain runtime boundaries.
+
+## Stereo PCM voice at 22,050 Hz
+
+Twelve complete bodies add 851 original instruction bytes and 325 native instructions. The menu count is now 700.
+These bodies supply the actual two-channel, 16-bit voice selected by the existing wave factory at 22,050 Hz.
+The constructor and allocator close the last undefined native voice providers in that factory.
+This batch adds no storage owner.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004F1260` | `initialize_wave_voice_004f1260` | 73 |
+| `0x004F12B0` | `dispose_stereo_22050_16_voice_004f12b0` | 11 |
+| `0x004F12C0` | `clone_stereo_22050_16_voice_004f12c0` | 123 |
+| `0x004F1340` | `stereo_22050_16_voice_length_004f1340` | 43 |
+| `0x004F1370` | `allocate_wave_voice_004f1370` | 23 |
+| `0x004F1390` | `free_wave_voice_004f1390` | 18 |
+| `0x004F13B0` | `read_stereo_22050_16_voice_004f13b0` | 265 |
+| `0x004F14C0` | `skip_stereo_22050_16_voice_004f14c0` | 140 |
+| `0x004F1550` | `seek_stereo_22050_16_voice_004f1550` | 64 |
+| `0x004F1590` | `stereo_22050_16_voice_position_004f1590` | 56 |
+| `0x004F15D0` | `stereo_22050_16_voice_format_004f15d0` | 3 |
+| `0x004F15E0` | `destroy_stereo_22050_16_voice_004f15e0` | 32 |
+
+The source reuses the canonical 46-byte `WaveVoice` layout and existing voice pool at `0x00A57430`.
+The allocator captures the original first and last nodes before its comparison.
+The release method publishes the new last node before the old last node receives its link.
+No host allocator or replacement pool accompanies these methods.
+
+The constructor captures the repeat argument before the canonical buffer copy.
+It forwards the scale as raw DWORD bits to the canonical PCM constructor.
+After that call, it captures the original input block before the table store.
+It decrements that block's reference count, then reloads the count before the conditional free.
+The clone retains the original packed DWORD, WORD, and BYTE copy order.
+Its reference increment remains one unprefixed memory `INC`.
+
+The length method retains signed division by four and the original repeat sentinel.
+The reader captures the size, block, and cursor before its forward DWORD copies.
+Its available-frame calculation retains an arithmetic shift followed by a logical shift.
+The copy count retains the original 32-bit multiplication wrap.
+The repeat path retains the full-block loop, final partial copy, late cursor store, and full-DWORD result.
+No host copy routine changes the original overlap behavior.
+
+The skip method retains two separate input-size captures.
+Its repeat path uses halfword offsets and multiplication by two, despite the four-byte frames in its nonrepeat path.
+The source preserves this native formula and its unguarded unsigned division.
+The seek method retains the actual cursor formula `block + 4 + (ftol_result & 0xFFFFFFFC)`.
+It does not replace the native `+4` with the input-data offset `+8`.
+The position method retains signed integer operands and the live x87 return value.
+
+Ten methods use readable C++.
+The seek and position methods retain two necessary complete x87 bodies without an intermediate float spill.
+The four x87 instructions retain their original widths, stack operations, and conversion provider.
+The format method returns the original low byte `1`.
+
+The observed table at `0x006F3A6C` contains thirteen actual virtual targets.
+Eight targets select new bodies, and five targets reuse existing PCM or base methods.
+The table remains an undefined, unsized readonly view without an invented storage extent.
+The batch defines no table copy or additional pool storage.
+
+The private proof `.local/menus/stereo-voice-static.ps1` checks every original byte and every Ghidra/LLVM instruction boundary and length.
+It checks all twelve current bodies, exact calling conventions, stack cleanup, canonical references, and the eight native direct edges.
+It checks readable source order and compiled operands in Debug and Release.
+It compares every opcode, register, operand, and branch in both complete x87 bodies.
+The shared mode checks unique archive definitions and one actual provider for each observed table target.
+Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
+
+This batch adds no runtime fixture, synthetic wave buffer, replacement callback, host stream, or original executable run.
+The undefined table owner, other unresolved storage owners, and application startup remain runtime boundaries.
