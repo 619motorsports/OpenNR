@@ -4934,3 +4934,64 @@ The source uses the same copy width and returns the canonical snapshot slot.
 The session damage-event caller uses this result as its input buffer.
 The existing isolated check also checks the returned pointer.
 This correction adds no recovered function or storage owner.
+
+## Native profile default restoration
+
+Two complete RTS bodies add 404 code bytes and 151 native instructions.
+The physics total is now 445, including 293 RTS bodies and 152 main-executable bodies.
+The new source is `rts_profile_restore_defaults.cpp`.
+The declarations remain in `rts_startup_providers.h`.
+
+| Native address | Code bytes | Function |
+| --- | ---: | --- |
+| `10010EE0` | 385 | `ProfileManager::RestoreDefaults` |
+| `10011FE0` | 19 | Return the leftmost node from ECX |
+
+The original export names `ProfileManager::RestoreDefaults(int)` at RVA `10EE0`.
+The deferred path gets the canonical list before it reads the incoming identifier.
+It compares the signed identifier at offset four and calls virtual slot `0x10` for each match.
+The next pointer at offset `0x1E` loads after each actual callback.
+
+The initialized path constructs the actual three-word file key in native store order.
+It searches the canonical file tree with signed identifier comparisons.
+The incoming argument slot then holds the selected node or the actual tree-end result.
+The code calls the tree provider again before it reloads that slot.
+It retains both nested tree traversals and the actual virtual restore calls.
+The key destructor runs after traversal, including the missing-file and missing-tree paths.
+
+Value links load after each callback.
+The value-tree end pointer remains captured across those calls.
+The section traversal retains the distinct native helper at `10011FE0`.
+After each section advance, the code reloads the file argument slot and the canonical section-tree end.
+If a section has no value tree, the native path does not advance that section.
+The source retains this behavior without an added null guard or host container.
+
+The startup file-buffer loader now calls the existing canonical parser `rts_parse_profile_text_10011790`.
+Its actual mutable buffer matches the canonical `char*` parameter.
+The old unresolved alias `rts_profile_parse_text_10011790` no longer enters that path.
+This routing correction adds no recovered function, wrapper, or data owner.
+No new data owners enter this batch.
+
+The private evidence directory is `.local/physics/rts-profile-defaults`.
+The original proof checks complete Ghidra bounds, all 404 raw code bytes, and all 151 LLVM instructions.
+Five complete supporting providers add 316 evidence bytes without another recovered-body count.
+The Support export reaches its completion marker, saves the project, and terminates with exit code zero.
+The Support lease is released.
+
+Private Debug and Release compilations and static proofs pass.
+The proofs cover whole compiled functions and fragments, bounded branches, actual return cleanup, typed signatures, and canonical providers.
+They check callback order, argument-slot reuse, signed comparisons, key stores, tree reloads, and the native missing-value-tree branch.
+Release can inline the section traversal helper without a compiler constraint.
+The refreshed startup proof requires the actual mutable parser signature and rejects the old alias.
+Its final shared check also requires one canonical parser owner in `rts_initialized_parse.obj`.
+
+Final shared Debug and Release builds and both default-restoration proofs pass.
+The compiled proofs cover 459 Debug instructions and 200 Release instructions, including the complete current fragments.
+Both archive checks find exactly one owner for each new native body.
+The refreshed startup proof also passes against both final shared archives.
+It finds the actual mutable parser reference and its unique canonical owner.
+The combined final proof process terminates with exit code zero.
+
+The larger directory, file, command-line, and stream backends remain unresolved dependencies of the startup graph.
+No runtime fixture enters this batch.
+Native profile restoration, tokenizer callbacks, filesystem operations, and thread interleavings remain unrun.

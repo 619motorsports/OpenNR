@@ -38,7 +38,7 @@ std::uint32_t __cdecl rts_profile_load_file_10011380(std::int32_t identifier, vo
         const auto current_mode = *reinterpret_cast<volatile std::uint32_t*>(&mode);
         const auto current_id = *reinterpret_cast<volatile std::int32_t*>(&identifier);
         *reinterpret_cast<volatile std::uint8_t*>(reinterpret_cast<std::uintptr_t>(buffer) + bytes) = 0;
-        rts_profile_parse_text_10011790(current_id, buffer, current_mode);
+        rts_parse_profile_text_10011790(current_id, buffer, current_mode);
         loaded = 1;
     }
     rts_memory_free_1000c5b0(buffer);
