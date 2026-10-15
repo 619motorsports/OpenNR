@@ -7,7 +7,6 @@
 #include <cstring>
 
 __declspec(dllimport) success __cdecl _fileReadInt32(::PapyFile*, long*);
-__declspec(dllimport) success __cdecl fileGetDir(char*);
 extern "C" __declspec(dllimport) unsigned long long __cdecl rdtsc();
 
 namespace nr2003::menus {

@@ -5471,3 +5471,70 @@ No original binary, filesystem operation, directory callback, host provider, or 
 The remaining directory dispatcher, archive-open graph, original tables, and CRT providers still prevent runtime filesystem closure.
 The main-executable `fileGetDir` declarations in `src/runtime/rts.h` and `src/graphics/main_image.cpp` still use the original DLL import.
 Those callers do not yet bind the actual provider from this batch.
+
+## Native CRT directory graph and main-image binding
+
+Five complete RTS bodies add 489 code bytes, 173 native instructions, and 22 native calls.
+The physics total is now 487, including 335 RTS bodies and 152 main-executable bodies.
+The source files are `src/physics/rts_directory_crt.cpp` and `src/physics/rts_directory_crt_path.cpp`.
+The graph uses the actual Win32 imports and existing canonical CRT providers.
+It adds no data owner, host directory adapter, or replacement allocator.
+
+| Native address | Complete range | Code bytes | Function |
+| --- | --- | ---: | --- |
+| `10017128` | `10017128` through `1001716A` | 67 | Get the one-based CRT drive number |
+| `1001716B` | `1001716B` through `100171DD` | 115 | Set the one-based CRT drive number |
+| `10017F78` | `10017F78` through `10017F9E` | 39 | Lock, get the directory, and unlock |
+| `10017FC8` | `10017FC8` through `1001809C` | 213 | Get or allocate a directory string |
+| `1001809D` | `1001809D` through `100180D3` | 55 | Inspect the native drive type |
+
+The drive query uses a 260-byte local buffer and the actual `GetCurrentDirectoryA` import.
+It requires a nonzero result and a colon at the second BYTE.
+It passes the unsigned first BYTE to the canonical `toupper` provider and subtracts `40` (hexadecimal).
+
+The drive change accepts signed values one through 31.
+Invalid values set the CRT error to 13, then the DOS error to 15, and return negative one.
+The valid path captures the drive before the canonical lock call.
+It writes the directory string into the actual incoming argument word, without a replacement path buffer.
+It clears BYTE two, writes the captured drive letter and colon, then calls the actual `SetCurrentDirectoryA` import.
+A failed operation passes `GetLastError` to the canonical error mapper.
+Both operation paths unlock and preserve the complete native result.
+
+The directory wrapper reuses the existing canonical startup name for `10017F78`.
+It reloads both incoming arguments after the lock call and preserves the complete pointer through the unlock call.
+The shared backend retains the native argument-word path for nonzero drives and the actual drive-type query.
+An invalid drive sets the DOS error before the CRT error, in the opposite order from the drive-change body.
+
+The backend uses `GetFullPathNameA` or `GetCurrentDirectoryA` with a 260-byte local buffer.
+Its length increment retains DWORD wraparound, followed by the native unsigned size limit.
+It reloads the original output-pointer word only after the Win32 call and length checks.
+One small native register fragment prevents the compiler's security cookie code from substituting an entry-time pointer copy.
+The capacity comparisons remain signed, including the allocation-size choice.
+The actual CRT allocator and string-copy providers retain their canonical owners.
+The allocation and range errors remain 12 and 34, respectively.
+
+The main-image binding now closes the import boundary from the previous checkpoint.
+The native entry at `005CFD20` contains six bytes and jumps through IAT slot `006E96BC`.
+That slot belongs to `rts.dll` and names `?fileGetDir@@YA?AW4success@@PAD@Z`.
+RTS export ordinal 177 points to the actual provider at `10006140`.
+The 249-byte main-image caller at `005D7A40` calls that import entry at `005D7A4F`.
+Both complete bodies supply 105 instructions of binding evidence, without another recovered-body count.
+
+The public declaration now uses a scoped linker alias to the existing actual physics provider.
+The duplicate DLL-import declaration in `main_image.cpp` is removed.
+The compiled caller uses a direct relative call and contains the exact alias directive, without an original DLL-import reference.
+The Release compiler also places that caller in the existing decode body, and the proof covers both call sites.
+No forwarder, substitute body, or new recovered function represents this binding.
+
+Private evidence is in `.local/physics/rts-directory-crt`.
+The fresh Main and Support exports complete, save their projects, and terminate with exit code zero.
+Private Debug and Release compilations and static proofs pass.
+The proofs cover every native instruction byte and address, complete compiled bodies, branch targets, typed relocations, and cdecl returns.
+They retain the actual Win32 import names, native argument-word strings, signed capacities, late reads, and error order.
+The Debug and Release objects contain 344 and 225 body instructions, respectively.
+The shared Debug and Release builds and archive proofs pass.
+Both configurations retain one actual owner for each recovered body and each canonical dependency.
+The directory-state, file-open, concrete-file, stream-read, startup-provider, and command-line regression proofs also pass in both configurations.
+
+No original binary, Win32 directory call, allocator callback, host provider, or runtime fixture ran for this batch.
+The remaining directory dispatcher, direct directory-change body, archive-open graph, and original tables still prevent runtime filesystem closure.
