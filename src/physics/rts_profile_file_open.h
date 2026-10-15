@@ -1,0 +1,48 @@
+#pragma once
+
+#include "rts_profile_file_operations.h"
+
+namespace nr::physics {
+
+using RtsFailedLoadCallback = std::uint32_t (__cdecl*)(std::uint32_t);
+
+extern std::uint8_t rts_file_failed_load_callback_1003bdf0[];
+extern std::uint8_t rts_file_primary_drive_1003deec[];
+extern std::uint8_t rts_file_alternate_enabled_1003def0[];
+extern std::uint8_t rts_file_alternate_drive_1003def4[];
+extern std::uint8_t rts_file_alternate_active_1003def8[];
+extern std::uint8_t rts_file_path_separator_1002b30c[];
+extern char rts_file_open_log_1002b310[];
+extern std::uint8_t rts_archive_path_separator_1002b42e[];
+extern std::uint8_t rts_archive_alternate_separator_1002b430[];
+
+std::uint32_t __cdecl rts_profile_open_bridge_10008720(void**, const char*);
+std::uint32_t __cdecl rts_profile_open_shared_10009430(void**, const char*);
+std::uint32_t __cdecl rts_file_open_raw_100064c0(void**, const char*);
+std::uint32_t __cdecl rts_file_open_direct_10005a70(void**, const char*);
+std::uint32_t __cdecl rts_file_open_native_100073e0(void**, const char*);
+std::uint32_t __cdecl rts_file_get_failed_callback_100063d0(RtsFailedLoadCallback*);
+std::uint32_t __cdecl rts_file_get_failed_callback_direct_10006340(RtsFailedLoadCallback*);
+
+// Actual native dependencies. These declarations create no storage or replacement backend.
+std::uint32_t __cdecl rts_file_get_drive_100062c0(std::uint32_t*);
+std::uint32_t __cdecl rts_file_set_drive_10006980(std::uint32_t);
+std::uint32_t __cdecl rts_file_get_directory_10006140(char*);
+std::uint32_t __cdecl rts_file_push_directory_10007f50();
+std::uint32_t __cdecl rts_file_pop_directory_10007fc0();
+std::uint8_t __cdecl rts_file_log_enabled_10007a70();
+void __cdecl rts_file_log_10007a80(const char*, ...);
+
+// ABI-only tags. The source does not construct host instances or infer complete object extents.
+struct RtsRawFileOpaque {
+    RtsRawFileOpaque* __thiscall construct_10007350(const char*, std::uint32_t);
+    std::uint32_t __thiscall open_10006e80(const char*, std::uint32_t, std::uint32_t);
+    std::uint32_t __thiscall prepare_100078a0(std::uint32_t);
+};
+struct RtsArchiveFileOpaque {
+    RtsArchiveFileOpaque* __thiscall construct_100085b0(const char*, std::uint32_t);
+    std::uint32_t __thiscall open_100092a0(std::uint32_t, const char*);
+    void __thiscall allocate_buffer_10008660();
+};
+
+}

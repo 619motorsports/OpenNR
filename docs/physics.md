@@ -5161,3 +5161,91 @@ The inherited startup and command-line checks also pass in both shared configura
 The larger file-open and directory providers remain unresolved.
 The shared callback dispatcher, concrete file-object methods, and original virtual tables still need complete recovery.
 Native file operations, dispatch callbacks, destruction, and thread interleavings remain unrun.
+
+## Native profile file-open paths
+
+Eight complete RTS bodies add 1260 code bytes, 409 native instructions, and 36 calls.
+The physics total is now 463, including 311 RTS bodies and 152 main-executable bodies.
+The new sources are `rts_profile_file_open.cpp` and `rts_profile_file_open_dispatch.cpp`.
+The provider declarations are in `rts_profile_file_open.h`.
+The existing startup header retains the canonical public open declaration.
+This batch adds no data owner.
+
+| Native address | Code bytes | Function |
+| --- | ---: | --- |
+| `10008340` | 5 | Public profile-open bridge |
+| `10008720` | 5 | Shared-open bridge |
+| `10009430` | 700 | Shared-open attempts, archive fallback, and callback retry |
+| `100064C0` | 105 | Actual raw-open selector |
+| `10005A70` | 5 | Direct raw-open bridge |
+| `100073E0` | 321 | Native raw-file allocation and open path |
+| `100063D0` | 101 | Failed-load callback selector |
+| `10006340` | 18 | Direct callback getter |
+
+The two selectors each contain two complete code ranges.
+Their nine-byte alignment gaps do not enter the code-byte total.
+Both predicates compare AL with one. The unavailable paths call the canonical unavailable provider and return zero.
+The raw-open callback uses operation 20 with pointers to both logical incoming argument slots.
+The callback getter uses operation five with one argument-slot pointer and three zero pointer words.
+Both callbacks return through the same separate uninitialized result slot that the dispatcher receives.
+
+The shared-open path captures the filename after the callback getter, not before it.
+Each raw-open attempt reloads the output argument after its drive-selection callback.
+The archive attempt captures the primary drive, reloads the output argument, stores the archive object, and calls its real open method.
+Failure reloads the output argument, captures the saved drive, clears the output, and restores that drive.
+The filename remains the same captured pointer through all retries.
+
+The failed-load callback receives the current attempt DWORD.
+Result one repeats that callback and increments the attempt DWORD each time.
+Result zero ends the outer retry loop. Other nonzero results permit another complete open attempt.
+The source retains the saved attempt count across those attempts.
+The first callback path pushes the directory once. Both terminal paths pop it only after that push.
+The source reloads the callback pointer for each call and retains the full DWORD callback result.
+
+The archive fallback retains both drive attempts, the virtual path update at offset `2C`, and the optional buffer call after success.
+Its failed open deletes the captured archive object before it clears the caller output.
+The raw-file path retains the native allocation request `922` and the archive path retains request `129` (hexadecimal).
+Those requests do not define complete source object extents.
+Both source tags provide only the real thiscall method signatures, without inferred member layouts or host instances.
+
+The raw-file path retains unaligned DWORD fields at offsets `111`, `115`, and `119`, and BYTE fields at `110` and `921`.
+It reloads the output argument between the pointer-field stores and the final zero-field stores.
+It stores the file pointer before the actual logging and prepare calls.
+Only the initial open result one permits those success-side changes.
+Only a final result zero permits deletion. Other nonzero results survive unchanged.
+The source retains partial output state and does not add cleanup after allocation or constructor failure.
+
+The path fragments retain the native bounded REP scan and the DWORD-then-BYTE REP copy.
+The source preserves separate source and destination scans, WORD separator stores, prefix lengths, and original call order.
+It adds no bounds policy, overlap-safe copy, host filename operation, or replacement file backend.
+
+Normal MSVC security instrumentation copies pointer parameters before callbacks in both buffer-owning functions.
+Narrow x86 assembly loads the actual incoming words at their native capture points instead.
+The private proof requires EBP-based frames, two late filename loads, and five late output loads across those two functions.
+It rejects incoming argument reads before the first native callback and retains the security-cookie checks.
+The rest of both bodies uses readable C++. No compiler-option exception disables the security instrumentation.
+The selector frames describe logical argument objects, not an asserted identical physical stack layout.
+
+All nine new data views remain unsized extern declarations.
+The views identify the callback at `1003BDF0`, drives at `1003DEEC` and `1003DEF4`, and BYTE state at `1003DEF0` and `1003DEF8`.
+The other views identify the real log string at `1002B310` and separator words at `1002B30C`, `1002B42E`, and `1002B430`.
+Neither these views nor the original callback switch creates a guessed storage owner.
+The allocation calls use the existing canonical `1000C530` body.
+
+Private evidence is in `.local/physics/rts-profile-file-open`.
+The complete Ghidra exports cover the eight recovered bodies and their real directory and archive call boundaries.
+The final export reaches its completion marker, saves the Support project, and terminates with exit code zero.
+The Support lease is released.
+The original proof checks every native code byte and instruction address and all 18 excluded padding bytes.
+It also checks the actual operation-five and operation-20 switch cases as bounded evidence, without a recovered callback-owner claim.
+
+Private Debug and Release compilations and static proofs pass.
+The proofs cover 797 Debug body instructions and 537 Release body instructions, plus 111 and 100 compiled fragment instructions, respectively.
+They cover complete COFF bytes, branch targets, cdecl returns, bridge tails, exact typed call relocations, and undefined native data views.
+They also cover native predicate widths, callback retry results, late argument loads, field-store order, and virtual call arguments.
+Shared Debug and Release builds and archive checks pass.
+The inherited file-operation, startup-provider, and command-line regression pairs also pass against both shared archives.
+
+The concrete raw-file methods, archive methods, directory providers, original virtual tables, and complete dispatcher still need recovery.
+No original binary, file operation, allocator callback, archive method, replacement provider, or runtime fixture ran for this batch.
+These unresolved native providers and live filesystem state still prevent runtime closure.
