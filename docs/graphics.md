@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 253 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 267 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -3476,6 +3476,56 @@ They also check every current SDK call sequence, x87 operand widths, and the ind
 Release separates indexed and sequential loops. Its wider unaligned bit copies retain the same vertex components without floating conversions.
 The readable C++ bodies do not claim byte identity with the native compiler output.
 No OpenGL context, renderer method, replacement callback, or original binary ran for this batch.
+
+## Native drawable binding and scissor interface
+
+Fourteen complete bodies add 887 native instruction bytes and 281 instructions to the framebuffer and context graph.
+The graphics total is 518 unique bodies: 267 renderer bodies and 251 main-image bodies.
+
+| Source | Native entries | Bodies | Bytes |
+| --- | --- | ---: | ---: |
+| `ogl_context_refresh.cpp` | `10006910`, `100143B3` | 2 | 205 |
+| `ogl_texture_unit_reset.cpp` | `10012950` | 1 | 220 |
+| `ogl_framebuffer_bindings.cpp` | `10015760`, `10012CF0`, `10012D20`, `10012D40`, `10012D60`, `10012DD0`, `10012DF0`, `10012E00`, `10012E20`, `10012E90`, `10012F20` | 11 | 462 |
+
+The binding method retains virtual reset dispatch at offset `180`, real drawable activation, and the native current-context comparison.
+A failed activation or mismatched current context clears the bound drawable field. A null drawable retains the original successful unbind path.
+The second context getter at `10015760` remains a distinct original provider, not an alias of `10012DF0`.
+The scissor method retains virtual dispatch at offset `210`, through the canonical global renderer pointer.
+Drawable dispatch retains the actual slot-zero call and its DWORD argument.
+These calls do not create a vtable owner or substitute a fixed provider for a virtual target.
+
+Drawable activation retains the old device context, requests a new one, and restores the old field if that request fails.
+It retains the ignored pixel-format request, native context bind, old-context release, and success or failure paths.
+The success path retains the native client-rectangle request and one-unit expansion of equal endpoints, with DWORD wrapping.
+No larger drawable layout or allocation extent follows from these individual field accesses.
+
+The error consumer at `100143B3` calls the real `glGetError` and returns a Boolean result.
+Actual callers pass file, line, and flag arguments through cdecl. The native body ignores those three arguments.
+It does not consume an argument from ECX, despite the earlier decompiler prototype.
+Release inlines this actual consumer into drawable activation and removes its unused file, line, and flag arguments.
+The separate public provider retains its complete cdecl contract. The proof checks the inlined SDK calls without a noinline constraint.
+Three complete writable 66-byte path literals retain their native starts, terminators, bytes, and permissions, for 198 bytes.
+
+Texture reset retains the cached unit count, callback conditions, field reloads, and reverse unit order.
+The enum field read precedes the current-unit store. The second count check sees changes from the first callback.
+Each unit retains the actual texture disable, zero texture bind, and client-array disable calls.
+The single-unit path and final error-consumer call remain unchanged.
+
+The capability producer at `1000A930` proves that these reset fields belong to the object at `10075D60`.
+Its complete 235-byte body installs a vtable and initializes packed byte, DWORD, and callback members through offset `83`.
+This audit does not prove the complete object extent. The producer and its containing storage remain unrecovered source boundaries.
+One genuine unsized extern preserves the object base. No five-field fragment, guessed layout, default callbacks, or replacement storage defines it.
+
+Viewport and scissor getters retain interleaved DWORD reads and output writes, including aliased outputs.
+The scissor setter retains the native field-store order, callback boundary, coordinate reads, wrapped arithmetic, and SDK calls.
+These methods use no floating conversion or x87 arithmetic.
+
+Private evidence is in `.local/graphics/framebuffer-interface`.
+The static checks cover full native raw, Ghidra, and LLVM spans, SDK and virtual operands, callback order, and the complete path literals.
+Current Debug and Release checks cover complete body disassembly, typed stack contracts, native SDK arguments, canonical dependencies, and archive ownership.
+The capability object and complete native vtables remain explicit unresolved dependencies.
+No native device context, callback, framebuffer method, replacement object, fixture, or original binary ran for this batch.
 
 ## Verification and remaining work
 
