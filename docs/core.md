@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 531 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 532 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -3392,9 +3392,25 @@ The real queue boundary remains the imported `messageQueue::write` method.
 The private proof resolves thunk `005CFEB8` through the native PE import directory and checks its exact DLL and decorated symbol.
 That binding is not a recovered RTS method or a simulated queue.
 
-The private `server-context-updates/check.ps1` checks all eleven raw bodies and complete Ghidra/LLVM instruction boundaries.
+The private `server-context-updates/check.ps1` checks the raw bodies and complete Ghidra/LLVM instruction boundaries.
 It also checks typed ABI, unique archive owners, exact dispatch bytes, current rounding stores, complete format owners, and canonical dependencies.
 Release inlines the report writer and model flag in their callers.
 The proof checks those actual inlined operations and their separate archive owners.
 Debug and Release static proofs pass.
 The server contexts, queue writer, view records, model callbacks, and native runtime graph remain unrun.
+
+## Server socket-close caller
+
+The complete body at `00547250` adds 22 original bytes and six instructions.
+The core total is now 542, including ten application bodies.
+It obtains the actual context socket through canonical networking entry `005C2E30`.
+Its final jump enters the separate networking dispatcher at `005C3600`.
+The readable source calls that actual provider and adds no substitute socket storage or close callback.
+
+Ghidra originally combined this caller and the separate dispatcher into one discontiguous function.
+The corrected boundaries retain the 22-byte caller and the complete 56-byte dispatcher as separate functions.
+The original larger listing remains supporting evidence, not an additional source-body count.
+The extended `server-context-updates/check.ps1` checks all twelve entries, including both networking parameter dispatchers.
+Its complete original spans total 842 bytes and 273 instructions.
+It also checks the corrected caller boundary, typed arguments, current provider bindings, and unique archive ownership.
+The native context-close callback and its device providers remain unrun.
