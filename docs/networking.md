@@ -4356,3 +4356,46 @@ These bodies close the file-startup and file-shutdown dependencies of runtime st
 The separate CRT directory change also closes the current-directory dependency.
 Eight native startup backends and all five original startup storage views remain unresolved.
 No runtime fixture, original binary, file operation, callback, or native startup path runs for this change.
+
+## Native profile shutdown
+
+The networking total is now 424.
+Two complete RTS bodies add 404 instruction bytes, 146 native instructions, and fifteen calls.
+
+| RTS address | Bytes | Function |
+| --- | ---: | --- |
+| `100103F0` | 265 | End the profile manager |
+| `100125F0` | 139 | Erase the profile tree nodes |
+
+Shutdown clears the existing initialized BYTE before it reads the canonical file tree.
+The first pass visits the values in tree order.
+Each nonnull value receives its actual virtual destructor call with the complete DWORD argument one.
+Shutdown reads the next node links after that call.
+It calls the canonical tree getter for each end-node comparison.
+
+The second pass erases node storage through the recovered recursive helper.
+Each erase visits the left child before it reads the right child and clears the left link.
+It reads the existing node-pool guard before it clears the right link.
+If bit zero is clear, it sets that bit and registers the existing native exit callback.
+It reads the guard again after registration and retains the original second registration path.
+The actual memory-free call precedes the count read and decrement.
+Shutdown clears the root after the storage pass, including the empty-tree path.
+
+The helper retains the captured tree and node identities across calls.
+Both compiled configurations use distinct negative local slots for these captured pointers.
+No new tree, node pool, callback registry, allocation provider, scalar owner, or storage view supplies this graph.
+The existing canonical tree getter, guard BYTE, initialized BYTE, exit callback, exit-registration provider, and memory-free provider remain unique.
+
+The evidence directory is `.local/network/profile-shutdown`.
+The fresh Support Ghidra export terminates with exit code zero, a complete marker, and a successful save.
+The Support project lease is released.
+Private Debug and Release compilations and whole-function static checks pass.
+The checks cover all fifteen complete call argument, receiver, and target tuples.
+They cover caller cleanup, every compiled branch target, the exact typed field helpers, and late guard and count reads.
+Bounded operand checks supplement the complete source and native instruction review. They do not claim a general integer-control-flow equivalence proof.
+Shared Debug and Release archive builds and whole-function static checks pass.
+The runtime-startup, canonical tree-lifecycle, and profile-binding regression checks pass in both configurations.
+
+This graph closes the profile-shutdown dependency of runtime startup.
+Seven native startup backends and all five original startup storage views remain unresolved.
+No original binary, virtual destructor, callback, memory-free operation, or native shutdown path runs for this change.

@@ -53,6 +53,7 @@ struct RtsProfileOpaque {
     RtsProfileOpaque* __thiscall delete_section_10011ec0(std::uint8_t);
     void __thiscall erase_section_nodes_100124d0(void*);
     void __thiscall erase_file_nodes_10012560(void*);
+    void __thiscall erase_profile_nodes_100125f0(void*);
     void __thiscall section_tree_end_10012250(void**);
 };
 
