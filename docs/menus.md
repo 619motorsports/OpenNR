@@ -2818,3 +2818,49 @@ The proof checks complete owner bytes, native protection, table providers, addre
 It also checks ordered x87 operations and compiled operands for the legacy descriptor, HRESULT branches, raw float arguments, property payloads, and receiver reloads.
 The listener proof retains the explicit transformed-output map for its two exclusive native velocity loads.
 These static checks do not establish startup or device runtime closure.
+
+## Startup sound resources
+
+Two complete bodies add 516 original instruction bytes. The menu count is now 508.
+The loader at `0x00593AD0` occupies 481 bytes. The release method at `0x00593CC0` occupies 35 bytes.
+They connect the existing startup bank loop to the actual sample-resource factory and deleting callback.
+
+The loader's sole native caller iterates through indices zero through forty.
+The native release loop starts at forty and includes zero.
+These complete consumers prove the 41-entry descriptor table and 41 resource pointers, not an inferred span between nearby objects.
+The readonly table at `0x006F6B28` contains 41 packed nine-byte descriptors, for 369 bytes.
+Each descriptor retains its filename pointer, one-byte option, and unaligned four-byte scale bits.
+
+The writable zero-storage array at `0x00D8C358` contains 41 pointers, for 164 bytes.
+The writable DWORD at `0x00D8C3FC` retains the actual variant input and its zero initial state.
+The native profile binding at `0x00593A60` supports that DWORD owner but remains separate recovery work.
+Forty complete writable filename strings add 328 bytes. Nine complete writable directory, suffix, variant, and fallback strings add 55 bytes.
+All 52 complete owners total 920 bytes and retain their native protection.
+
+Descriptor eleven points to the actual empty-name target at `0x00D8C400`.
+The full reference audit does not prove that target's complete storage extent.
+It remains an unsized external declaration, without an initializer or substitute string owner.
+The adjacent profile-description target at `0x00D8C401` supplies no additional owner or inferred bound.
+This unresolved storage boundary prevents a startup runtime-closure claim.
+
+The loader preserves unchecked wrapped index arithmetic and success after an empty filename clears its resource slot.
+It uses the canonical home-directory, directory-change, bounded-copy, and sample-resource providers.
+Indices twenty through thirty-one retain their actual variant selection and fallback filename.
+The scale reaches the factory as unchanged float bits. The option uses the original zero-extended byte in a four-byte argument slot.
+
+Direct factory success clears the resource's DWORD reference count at offset four.
+Fallback success does not perform that clear. The source retains this native difference.
+Release retains the captured resource and deleting callback before it clears the array slot.
+The graph supplies no replacement file reader, allocator, device, callback, or runtime fixture.
+File access, bank construction, and playback remain unexecuted.
+
+The DirectSound provider at `0x0061B830` already retains its complete six-byte native import jump through `0x006E9030`.
+The import binds `dsound.dll!DirectSoundCreate`. It has no separate game-owned module loader or procedure table to recover.
+This batch does not add another provider, module owner, or function count for that existing boundary.
+
+The script `.local/menus/audio-resource-static.ps1` passes with `-Configuration Debug` and `-Configuration Release` against current primary objects and archives.
+It checks all 516 original bytes and all 156 Ghidra instruction boundaries and lengths against LLVM.
+It also checks complete native callers, table relocations, literal bytes, owner extents, protection, address uniqueness, typed calling conventions, and compiled operand maps.
+Both compiled factory paths preserve the raw scale bits and zero-extended option byte.
+The compiled release path retains the captured receiver and callback-before-clear order.
+The proof does not replace the unresolved empty-name owner or establish startup runtime closure.
