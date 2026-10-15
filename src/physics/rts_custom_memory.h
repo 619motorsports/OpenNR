@@ -25,6 +25,8 @@ struct RtsCustomRegion {
 
     void __thiscall release_block_1000bd50(RtsCustomBlock*);
     void __thiscall coalesce_block_1000baa0(RtsCustomBlock*);
+    std::uint32_t __thiscall allocate_first_block_1000be10(RtsCustomBlock**, std::uint32_t);
+    std::uint32_t __thiscall allocate_from_block_1000be80(RtsCustomBlock*, std::uint32_t);
 };
 #pragma pack(pop)
 static_assert(sizeof(RtsCustomRegion) == 0x61);
@@ -52,12 +54,29 @@ extern std::uint32_t rts_custom_allocated_bytes_10045124;
 extern std::uint32_t rts_custom_missing_provider_1004512c;
 extern std::uint32_t rts_custom_global_bytes_1003ef7c;
 extern std::uint32_t rts_custom_empty_region_limit_1002b4a0;
+extern std::uint32_t rts_custom_region_bytes_1002b49c;
+extern std::uint32_t rts_custom_large_threshold_1002b4a4;
+extern std::uint32_t rts_custom_peak_bytes_10045128;
 
 std::uint8_t __cdecl rts_memory_default_unavailable_10014650();
 std::uint8_t __cdecl rts_memory_default_dispatch_enabled_10014660();
 std::uint8_t __cdecl rts_memory_default_direct_enabled_10014670();
 void __cdecl rts_memory_default_dispatch_10014680(RtsMemoryOperation, void**, std::uint32_t*);
 void __cdecl rts_memory_operation_1000c110(std::int32_t*, std::uint32_t*);
+std::int32_t __cdecl rts_memory_allocate_direct_1000c050(void**, std::uint32_t);
+std::uint32_t __cdecl rts_custom_allocate_1000b5e0(void**, std::uint32_t, std::uint32_t);
+void* __cdecl rts_custom_global_allocate_1000cb00(std::uint32_t, std::uint32_t*);
+std::uint32_t __cdecl rts_custom_allocate_large_1000b480(void**, std::uint32_t);
+RtsCustomBlock* __cdecl rts_custom_find_free_1000b560(RtsCustomRegion**, std::uint32_t, std::uint32_t);
+std::uint32_t __cdecl rts_custom_create_region_1000b2b0(RtsCustomRegion**, std::uint32_t, std::uint8_t, std::uint32_t);
+std::int32_t __cdecl rts_memory_initialize_direct_1000bf10(std::uint32_t);
+void __cdecl rts_memory_shutdown_direct_1000bf40();
+std::int32_t __cdecl rts_memory_trim_direct_1000bf70(std::uint32_t);
+void __cdecl rts_memory_query_direct_1000c270(void*);
+std::int32_t __cdecl rts_memory_resize_direct_1000c290(void**, std::uint32_t);
+void __cdecl rts_memory_release_direct_1000c2f0(void*);
+void __cdecl rts_memory_set_mode_direct_1000c300(std::uint32_t);
+std::int32_t __cdecl rts_memory_allocate_extended_direct_1000c310(void**, std::uint32_t, std::uint32_t, std::uint32_t);
 void __cdecl rts_memory_free_direct_1000c200(void*);
 void __cdecl rts_custom_global_free_1000cb10(void*, std::uint32_t);
 void __cdecl rts_custom_free_large_1000b500(std::uint32_t*);

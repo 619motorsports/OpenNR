@@ -4462,4 +4462,91 @@ Private Debug and Release compilations and static checks pass.
 The final shared Debug and Release archives pass the complete insertion check.
 No runtime fixture enters this batch.
 The actual heap, tree, pool, locale, and profile callback paths remain unrun.
-The native allocator at `1000C530` and the three unsized pool owners remain unresolved.
+At this checkpoint, `1000C530` and the three unsized pool owners remain unresolved.
+
+## Native memory allocation and operation dispatch
+
+Five complete RTS bodies add 766 instruction bytes.
+The physics total is now 409, including 257 RTS bodies and 152 main-executable bodies.
+The profile insertion path now binds the actual allocator at `1000C530`.
+Deeper region and block providers remain genuine unresolved functions.
+
+| Native address | Instruction bytes | Function |
+| --- | ---: | --- |
+| `1000B5E0` | 291 | Select large, existing-region, or new-region allocation and update the counters |
+| `1000C050` | 167 | Select the actual custom or Windows allocation backend |
+| `1000C110` | 187 | Dispatch all ten native memory operations |
+| `1000C530` | 107 | Select direct allocation or the native operation callback |
+| `1000CB00` | 14 | Call `GlobalAlloc(0, bytes)` and ignore the second argument |
+
+The source files are `rts_custom_memory_allocate.cpp`, `rts_custom_memory_allocate_region.cpp`, and `rts_custom_memory_operation.cpp`.
+The fourth file, `rts_custom_memory_allocate_data.cpp`, defines three complete writable DWORD owners.
+`rts_custom_memory.h` retains the existing packed region and block layouts.
+It declares the actual unresolved backend functions and the two native region methods.
+This batch adds no host allocation substitute, dynamic global constructor, runtime fixture, or proof-only compiler attribute.
+
+The native allocation entry spans `1000C530..1000C550` and `1000C560..1000C5A9`.
+Its fifteen internal padding bytes do not count as instructions.
+The five aligned physical spans contain 864 bytes in total.
+They contain 766 instruction bytes, forty switch-table bytes, and 58 padding bytes.
+The switch table at `1000C1CC` contains exactly ten native case addresses.
+The table and padding do not count as new global owners.
+
+| Writable owner | Bytes | Initial DWORD | Extent evidence |
+| --- | ---: | ---: | --- |
+| `1002B49C` | 4 | `00080000` | Complete profile producer `1000AF80` and DWORD allocation consumers |
+| `1002B4A4` | 4 | `00020000` | Complete profile producer `1000B080` and DWORD threshold comparison |
+| `10045128` | 4 | `00000000` | Complete initialization at `1000B1F0` and both DWORD peak-counter updates |
+
+The three owners add twelve writable bytes.
+The two profile producers retain each owner's address and copy its DWORD into both native profile value slots.
+Their complete 67-byte bodies are evidence only, with no recovered-body count.
+The source reuses the existing 256-region array, flags, counters, and mutable callback pointers.
+No adjacent profile object receives an inferred definition.
+
+The custom allocation coordinator retains every bit of each helper result.
+It calls the first-block method only when region creation returns exactly one.
+It retains the original nonzero-result path without an added safety guard.
+Both accounting paths read the allocated counter before the block size or tag.
+They then read the peak counter before either counter store.
+Each path always writes the peak counter, including an unchanged maximum.
+The output-pointer load occurs after those stores.
+
+The region mode occupies one native byte.
+The original coordinator pushes a DWORD from a local slot whose upper three bytes have no initializer.
+The full region-create body reads only the mode byte, never the upper bytes or their address.
+Its only two actual callers are `1000B1F0` and `1000B5E0`.
+The typed boundary therefore uses a byte parameter without a fabricated initialized DWORD.
+The source retains the complete caller flags word until the actual backend consumes it.
+
+The direct allocator reads both native byte flags before its branch.
+Its tagged Windows path retains unsigned alignment wrap, the late byte-count reload, and the native header-store order.
+It stores the output before the global allocation counter update.
+The operation callback retains all ten cases and the full result word.
+Case zero preserves the operation pointer's upper 24 bits in its actual mode argument.
+Case eight reads offsets sixteen, twelve, eight, and four in that order.
+
+The allocation entry produces the actual seven-DWORD operation buffer.
+It passes the address of its first parameter word to the dispatcher.
+After dispatch, it returns that word without Boolean normalization.
+The existing default dispatcher does not change that word.
+The direct path can inline without a requirement for an artificial call boundary.
+
+The private evidence directory is `.local/physics/rts-memory-allocation`.
+The original proof covers all 766 instruction bytes and 259 complete Ghidra and LLVM instruction boundaries.
+It checks 22 calls, 34 external operands, every padding byte, the complete control table, and the actual Windows import.
+It also checks the complete downstream signatures, both mode callers, and all owner producers against native bytes.
+The two additional producer-export commands end with exit code one after the script's completion marker.
+Their complete written Ghidra instruction bounds and independent native-byte checks remain the evidence, not a claim of launcher success.
+
+Private Debug and Release compilations pass.
+The final shared Debug and Release archives pass the complete allocator proof.
+The current proof checks full typed signatures, return cleanup, all current instruction bytes, and unique archive owners.
+It checks each compiled switch-table entry against its actual case provider.
+It retains the accounting, callback, field-width, and reload checks in both configurations.
+The prior insertion proof also passes in both configurations with the exact new allocator binding.
+
+The three pool anchors at `10058EE0`, `10058F00`, and `10058F20` remain undefined and unsized.
+The node allocator does not read its ECX pool input, so the existing callers cannot prove any pool extent.
+Thirteen deeper backend functions remain typed unresolved boundaries.
+The native heap, Windows calls, operation dispatcher, profile callbacks, and thread interleavings remain unrun.
