@@ -3254,9 +3254,9 @@ The special-voice query retains its indirect tail and low-byte result without an
 
 The clock at `0x00A6C238` remains an unsized undefined view despite its now-recovered producer.
 The separate registration lists at `0x00A6BFB8` do not reuse an unrelated per-channel pool owner.
-The queue anchors at `0x00A6BF80`, `0x00A6BF84`, `0x00A6C1F0`, and `0x00A6C1F4` also remain unsized undefined views.
+The tick batch retained undefined queue anchors at `0x00A6BF80`, `0x00A6BF84`, `0x00A6C1F0`, and `0x00A6C1F4`.
 Other new state views retain native writable protection without inferred storage bounds or initial values.
-Supporting producers at `0x004EE270`, `0x004EE6E0`, and `0x004EE780` remain unrecovered.
+The following startup batch supplies independently proven owners and recovers the three supporting producers.
 
 Two readonly scalar views preserve exact native access spans, not complete storage-owner claims.
 The eight-byte access at `0x006ECFD0` has raw bits `0x4024000000000000`.
@@ -3273,3 +3273,76 @@ The proof also includes the earlier PCM and playback checks.
 
 This batch adds no runtime fixture, synthetic queue, callback replacement, device provider, or original executable run.
 The complete code graph does not establish startup or playback closure while native state owners and runtime callbacks remain unresolved.
+
+## Audio registration startup and lifetime
+
+Thirteen complete bodies add 583 original instruction bytes and 185 native instructions. The menu count is now 609.
+This graph supplies the actual startup and exit paths for the tick's registration lists and two reference rings.
+It adds nine complete writable owners with 13,393 bytes.
+All thirteen bodies use C++ and reuse the canonical exit registrar and reference-release provider.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004EE260` | `start_audio_registration_lists_004ee260` | 10 |
+| `0x004EE270` | `initialize_audio_registration_lists_004ee270` | 157 |
+| `0x004EE310` | `register_audio_registration_lists_exit_004ee310` | 12 |
+| `0x004EE320` | `dispose_audio_registration_lists_004ee320` | 123 |
+| `0x004F00C0` | `finalize_audio_registration_nodes_004f00c0` | 1 |
+| `0x004EE6D0` | `start_audio_registration_ring_004ee6d0` | 10 |
+| `0x004EE6E0` | `initialize_audio_registration_ring_004ee6e0` | 75 |
+| `0x004EE730` | `register_audio_registration_ring_exit_004ee730` | 12 |
+| `0x004EE740` | `dispose_audio_registration_ring_004ee740` | 43 |
+| `0x004EE770` | `start_audio_completed_ring_004ee770` | 10 |
+| `0x004EE780` | `initialize_audio_completed_ring_004ee780` | 75 |
+| `0x004EE7D0` | `register_audio_completed_ring_exit_004ee7d0` | 12 |
+| `0x004EE7E0` | `dispose_audio_completed_ring_004ee7e0` | 43 |
+
+| Native address | Complete owner | Bytes |
+| --- | --- | ---: |
+| `0x00A6BFB8` | Three registration lists | 48 |
+| `0x00FA5D40` | 1,024 twelve-byte nodes and four pool fields | 12,304 |
+| `0x00FA5D30` | Pool once flag | 1 |
+| `0x00A6BFF0` | 64 registration ring nodes | 512 |
+| `0x00A6BD80` | 64 completed ring nodes | 512 |
+| `0x00A6BF80` | Completed ring head pointer | 4 |
+| `0x00A6BF84` | Completed ring tail pointer | 4 |
+| `0x00A6C1F0` | Registration ring head pointer | 4 |
+| `0x00A6C1F4` | Registration ring tail pointer | 4 |
+
+The list producer initializes exactly three 16-byte lists.
+The reverse list destructor and channel processor at `0x004EED60` independently retain the same three-list extent.
+These registration lists remain distinct from the existing three root lists at `0x00A6BF88`.
+The code adds no fourth list or combined owner from neighboring addresses.
+
+The shared pool producer writes a 12,288-byte node span, a twelve-byte stride, and the actual head and begin fields.
+Its loop stops at the head field at pool offset `0x3000` and terminates the final node link.
+The consumers independently use that offset through each list's stored pool pointer.
+The once flag retains its byte width and original bit-preserving update.
+The native finalizer at `0x004F00C0` contains one `RET`, so its empty C++ body is not a substitute stub.
+
+Each ring producer clears exactly 64 eight-byte entries, writes 63 forward links, and links the final entry to the first.
+The corresponding destructor independently visits all 64 payload slots in reverse order.
+The head and tail remain separate pointer owners, not fields in an inferred adjacent aggregate.
+Both producers publish the tail before the head.
+The destructors retain reference changes and receiver captures without clearing payload slots or cursor owners.
+
+The list destructor captures the preceding node before its callback.
+It retains the original link reloads, post-callback pool read, free-list stores, and final live count decrement.
+The initializer retains the once-byte capture before the list stores and registers the exit callback before it publishes the pool pointer.
+The entry wrappers retain the actual exit-registration result.
+Compiler inlining does not create additional recovered bodies.
+
+Native section evidence proves writable, nonexecuting storage and zero initial bytes or loader-zero storage for every complete owner.
+The current data object uses ordinary uninitialized storage without a dynamic initializer or overlapping owners.
+Its seven alignment bytes do not increase the recovered owner count or byte total.
+Only the five proven tick views change to typed declarations.
+The clock and other unresolved state views retain their existing unsized declarations.
+
+The private proof `.local/menus/audio-global-startup-static.ps1` checks all 583 bytes, 185 instruction boundaries, complete owner extents, and native storage protection.
+Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
+The current checks include complete disassembly readback, compiled operand maps, call conventions, reference captures, pool reloads, and destructor order.
+The primary proof also checks unique archive definitions and the complete affected tick proof chain.
+The native one-byte `RET`, compiler `RET 0`, and Debug stack-frame form retain the same empty finalizer behavior.
+
+This batch adds no startup fixture, synthetic list, allocator replacement, callback substitute, or original executable run.
+These complete owners close the registration storage gap, not the remaining device, clock-owner, or application-startup boundaries.

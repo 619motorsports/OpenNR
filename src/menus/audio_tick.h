@@ -4,15 +4,11 @@
 #include "audio_root_registry.h"
 #include "audio_backend_dispatch.h"
 #include "sound_bank_playback_control.h"
+#include "audio_registration_state.h"
 
 namespace nr2003::menus {
 
 // Unsized native views. Their complete storage owners remain unresolved.
-extern std::uint8_t audio_registration_lists_00a6bfb8[];
-extern std::uint8_t audio_completed_head_00a6bf80[];
-extern std::uint8_t audio_completed_tail_00a6bf84[];
-extern std::uint8_t audio_registration_head_00a6c1f0[];
-extern std::uint8_t audio_registration_tail_00a6c1f4[];
 extern std::uint8_t audio_tick_step_ready_00a6c1fc[];
 extern std::uint8_t audio_tick_step_00a6c230[];
 extern std::uint8_t audio_poll_buffers_00a6c234[];
