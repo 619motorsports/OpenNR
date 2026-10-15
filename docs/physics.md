@@ -5249,3 +5249,100 @@ The inherited file-operation, startup-provider, and command-line regression pair
 The concrete raw-file methods, archive methods, directory providers, original virtual tables, and complete dispatcher still need recovery.
 No original binary, file operation, allocator callback, archive method, replacement provider, or runtime fixture ran for this batch.
 These unresolved native providers and live filesystem state still prevent runtime closure.
+
+## Concrete raw and archive file state
+
+Seven complete RTS bodies add 839 code bytes, 265 native instructions, and eight calls.
+The physics total is now 470, including 318 RTS bodies and 152 main-executable bodies.
+The sources are `rts_concrete_file_construct.cpp`, `rts_concrete_file_stream.cpp`, and `rts_concrete_file_data.cpp`.
+The declarations are in `rts_concrete_file.h` and the existing `rts_profile_file_open.h`.
+The existing file-open paths now use these actual concrete method owners.
+
+| Native address | Code bytes | Function |
+| --- | ---: | --- |
+| `10006CF0` | 73 | Construct the actual stream-file base state |
+| `10007350` | 62 | Construct the actual raw-file state |
+| `10006E80` | 318 | Select the mode and open the actual native stream |
+| `10007110` | 107 | Read the actual native stream and return its error status |
+| `100078A0` | 128 | Retain or refill the actual raw-file buffer |
+| `100085B0` | 113 | Construct the actual archive-file state |
+| `10008660` | 38 | Allocate and store the archive's one-byte buffer |
+
+The constructors retain their original table transitions without complete C++ object layouts.
+The base and archive constructors capture the name before the first table store.
+Both call the canonical bounded string provider for 255 bytes, then reload the prefix argument.
+The source does not add a terminator after that copy.
+The raw constructor captures the prefix before the name, then calls the complete base constructor.
+All constructors retain their native DWORD and BYTE initialization order, including the unaligned raw fields.
+
+The stream-open method accepts only native state zero, one, or two.
+It reads the low force BYTE before it clears the eight-byte local mode buffer.
+The ordinary path copies the default mode before it captures the flags DWORD.
+The source retains the original `201`, `202`, `2`, `A`, and `8` mask priority (hexadecimal).
+The `A` branch remains after the earlier `2` branch, without a rewritten append policy.
+The text flag calls the canonical character-search provider and changes only the matching local `b` BYTE to `t`.
+
+The filename argument load follows mode selection and that optional character callback.
+A narrow x86 load keeps this late capture under the normal MSVC security instrumentation.
+The method calls the canonical native stream-open body, stores its complete pointer, and returns a complete DWORD zero or one.
+The source uses no host stream, OS handle, or replacement filesystem provider.
+
+The raw-read method captures the byte count, stream pointer, and output-buffer pointer in native order.
+It calls the genuine native CRT read boundary at `1001748D` with an element size of one.
+A nonzero read reloads the count-output argument and stores the complete returned count before it returns one.
+A zero read examines only the stream's flag BYTE at offset twelve.
+It captures the error predicate before it reloads the count-output argument and stores zero.
+The return value is one unless that BYTE contains bit `20` (hexadecimal).
+
+The buffer method retains the wrapped end-address calculation and unsigned comparison.
+An existing buffer returns the complete DWORD one unless the low force BYTE equals one.
+Refill passes the address of that same force argument as the read-count output word.
+Only a complete read result one permits the buffer-pointer, count, end-pointer, and EOF stores.
+The source captures the returned count before those stores and preserves the original read result.
+Failure sets the EOF BYTE and returns that complete result, without normalization or extra cleanup.
+
+The archive buffer method initializes its allocation-output word with the receiver pointer.
+It requests one byte from the existing canonical memory allocator.
+After the call, it reads that same output word even on failure.
+It masks the word with zero or all ones according to the complete allocation result, then stores the DWORD at offset `11C`.
+The Release object retains the native NEG, SBB, AND sequence.
+
+Seven complete mutable mode strings add 25 initialized data bytes.
+The identical `w+b` strings retain distinct owners and original addresses.
+All seven original owners are in a writable PE section with flags `C0000040`.
+
+| Native address | Bytes | Mode |
+| --- | ---: | --- |
+| `1002B2DC` | 4 | `w+b` and terminator |
+| `1002B2E0` | 3 | `rb` and terminator |
+| `1002B2E4` | 3 | `wb` and terminator |
+| `1002B2E8` | 4 | `w+b` and terminator |
+| `1002B2EC` | 4 | `r+b` and terminator |
+| `1002B2F0` | 4 | `a+b` and terminator |
+| `1002B2F4` | 3 | `ab` and terminator |
+
+The four real table addresses `100252B8`, `10025284`, `10025250`, and `100252EC` remain unsized extern views.
+These declarations add no guessed table extent or fake storage owner.
+The source reuses the canonical string-copy, character-search, stream-open, and allocation bodies.
+The actual CRT read provider remains undefined, not a host adapter or a counted stub.
+
+Private evidence is in `.local/physics/rts-concrete-file`.
+The complete Support export reaches its completion marker, saves the project, and terminates with exit code zero.
+The Support lease is released.
+The original proof checks every native instruction byte and address for all seven complete bodies.
+The complete 47-byte CRT read export adds eighteen evidence instructions, not another recovered-body count.
+
+Private Debug and Release compilations and static proofs pass.
+The proofs cover 615 Debug body instructions and 348 Release body instructions, plus 63 and 57 compiled fragment instructions, respectively.
+They cover complete COFF bytes, branch targets, typed calls, RET0/4/8/12, field widths, late captures, mode priority, and the shared count word.
+The Release checks include the complete inlined base-constructor and raw-read paths.
+The data checks cover every literal byte, mutable storage, exact native references, and all four unsized table declarations.
+Final shared Debug and Release builds and archive checks pass.
+Each archive contains one canonical owner for each of the seven bodies and seven distinct writable literal owners.
+The four original table views and native CRT read boundary remain undefined, without invented providers.
+The file-open, prior file-operation, startup-provider, and command-line regression pairs also pass against both final shared archives.
+The combined shared proof process terminates with exit code zero.
+
+The complete directory dispatcher, directory providers, archive-open graph, original tables, and native CRT read backend still need recovery.
+No original binary, file operation, allocator callback, virtual method, host provider, or runtime fixture ran for this batch.
+These native dependencies and live filesystem state still prevent runtime closure.
