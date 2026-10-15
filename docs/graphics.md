@@ -3045,7 +3045,7 @@ The evidence checks their original writable sections, zero DWORDs, and current f
 These owners do not imply a capacity for an environment vector.
 
 The guard calls actual provider `10062b9b` with `-3` and sets its flag regardless of the returned value.
-That provider remains unresolved. No inferred multibyte table or host locale routine replaces it.
+The codepage recovery below supplies that provider with the original tables and native API calls.
 The guard remains a separate call, which preserves both original state reads under optimization.
 
 Private evidence is in `.local/graphics/environment-startup`.
@@ -3058,8 +3058,63 @@ Current Debug and Release object and archive checks pass.
 Both archives contain each of the three bodies and five data owners exactly once.
 The final object proof requires two distinct DWORD flag reads and the actual guard call.
 Readable C++ does not claim identical compiler bytes.
-The dispatcher, argument parser, and full codepage producer remain recovery boundaries.
+The dispatcher and argument parser remain recovery boundaries.
 No environment startup, allocator, fatal path, native provider, or original binary ran.
+
+## Renderer multibyte codepage producer
+
+Five readable C++ bodies close the actual codepage call chain from the environment guard.
+
+| Body | Address | Original size |
+| --- | --- | --- |
+| `set_ogl_multibyte_codepage_10062b9b` | `0x10062b9b` | 429 bytes |
+| `resolve_ogl_codepage_10062d48` | `0x10062d48` | 74 bytes |
+| `ogl_codepage_locale_10062d92` | `0x10062d92` | 51 bytes |
+| `reset_ogl_multibyte_10062dc5` | `0x10062dc5` | 41 bytes |
+| `initialize_ogl_multibyte_case_10062dee` | `0x10062dee` | 389 bytes |
+
+The producer holds actual lock 25 through the matching unlock.
+The resolver preserves all three negative selectors, the initial default-flag clear, and the native OEM or ANSI codepage calls.
+An unchanged codepage returns zero without table changes.
+An unsupported explicit codepage returns minus one after a failed `GetCPInfo` call.
+A failed default codepage resets the original state instead.
+The source adds no host locale fallback.
+
+Nine writable owners supply 785 original data bytes.
+The five records at `10075140` contain 240 bytes, including all three full-width DWORDs and all four range groups.
+The producer's end comparison proves five records, not a nearby symbol.
+The four masks at `10075138` contain exactly four bytes, without the adjacent alignment gap.
+
+The type table at `101942c0` contains 257 bytes.
+Both native clear paths write 64 DWORDs and one final BYTE.
+The case map at `101941c0` contains 256 bytes.
+The remaining owners contain the actual codepage, default flag, active flag, three full-width DWORDs, and locale DWORD.
+All initial bytes match the original writable section or loader-zero storage.
+
+The native single-byte path leaves all multibyte range bits clear.
+The native multibyte path marks trail bytes 1 through 254, not 0 through 255.
+The table path preserves the original locale store between the second and third full-width DWORD stores.
+The case initializer calls the existing recovered classifier and character mapper.
+It preserves both ignored mapping results and the original uninitialized output buffers after native failure.
+It also preserves the original ASCII branch after `GetCPInfo` failure.
+
+The reset clears the type table and scalar state, but leaves the case map and default flag unchanged.
+
+Private evidence is in `.local/graphics/codepage`.
+The evidence includes full Ghidra bodies and a raw PE reader.
+`CheckCodepage.ps1` checks all 984 original instruction bytes, complete data bytes, native SDK identities, and current body owners.
+It also checks the complete record and table bounds, canonical dependencies, and unique archive definitions.
+
+Current Debug and Release object and archive checks pass.
+Release shares one actual reset call between the zero-selector and default-failure branches.
+The proof checks the default-failure branch target rather than requiring two compiler call sites.
+
+The focused fixture runs only the actual reset and locale-map bodies.
+It checks all 257 reset bytes, all 256 untouched case bytes, the unchanged default flag, and 1402 locale-map inputs.
+The fixture restores every mutable field that it changes.
+
+No native codepage graph, renderer startup, original executable, or original DLL ran.
+The full game remains incomplete.
 
 ## Verification and remaining work
 
