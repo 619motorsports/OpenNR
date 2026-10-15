@@ -1,6 +1,7 @@
 #pragma once
 
 #include "renderer_clone_methods.h"
+#include "physics/track_links.h"
 
 namespace nr2003::menus {
 
@@ -54,7 +55,7 @@ void __fastcall vertex_list_coordinates_005e3d80(void*, void*, std::uint32_t, fl
 std::uint32_t __fastcall vertex_list_count_005e3d90(void*);
 void __fastcall plain_vertices_coordinates_005dad30(void*, void*, std::uint32_t, float*);
 std::uint32_t __fastcall plain_vertices_count_005dad20(void*);
-void __cdecl normalize_vertex_normal_005f6a70(float*);
+using nr::physics::normalize_track_vector_005f6a70;
 std::uint32_t __fastcall archive_vertex_list_005e0be0(void*, void*, Archive*);
 std::uint32_t __fastcall archive_plain_vertices_005e11f0(void*, void*, Archive*);
 std::uint32_t __fastcall archive_vertex_channels_005e0c40(void*, void*, Archive*, std::uint32_t);

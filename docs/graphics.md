@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 180 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 220 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -571,14 +571,15 @@ Scratch storage and the diagnostic formatter still need recovery.
 
 ## Vertex-list interfaces
 
-This batch adds 29 complete original bodies. The graphics count is now 147.
+This batch supplies 28 unique graphics bodies.
+The earlier 29-body count also included the existing physics normalizer at `005F6A70`.
 It recovers the concrete `PlainVertexListDescriptor` interface and its `VertexListDescriptor` base.
 These are original descriptor names, not substitute mesh classes.
 
 | Source group | Complete bodies | Binary addresses |
 | --- | --- | --- |
 | `renderer_vertices_lifetime.cpp` | 12 | `0x005DA000`, `0x005DA070`, `0x005DA080`, `0x005DA0E0`, `0x005DAA20`, `0x005DAA70`, `0x005E3DB0`, `0x005E3DE0`, `0x005E3E20`, `0x005E4A10`, `0x005D81C0`, `0x005DA010` |
-| `renderer_vertices_access.cpp` | 8 | `0x005E3DA0`, `0x005E3E10`, `0x005E3D70`, `0x005E3D80`, `0x005E3D90`, `0x005DAD30`, `0x005DAD20`, `0x005F6A70` |
+| `renderer_vertices_access.cpp` | 7 | `0x005E3DA0`, `0x005E3E10`, `0x005E3D70`, `0x005E3D80`, `0x005E3D90`, `0x005DAD30`, `0x005DAD20` |
 | `renderer_vertices_archive.cpp` | 3 | `0x005E0BE0`, `0x005E11F0`, `0x005E0C40` |
 | `renderer_vertices_copy.cpp` | 6 | `0x005DA2C0`, `0x005DAD60`, `0x005DAFE0`, `0x005DAC80`, `0x005DAB40`, `0x005DAFA0` |
 
@@ -619,6 +620,8 @@ The visitor reads three source vertices, calculates their normal, and stores the
 
 Its normal method at `0x005F6A70` retains the original zero-length fallback and x87 square root.
 The constants at `0x006F8B88` and `0x006E97D8` retain their exact bits: `0x1E3CE508` and `0x3F800000`.
+The visitor and fixture reuse canonical `nr::physics::normalize_track_vector_005f6a70`.
+Graphics does not own a second normalizer body or duplicate copies of those constants.
 
 The archive methods retain version checks, native archive calls, and the original count limit.
 The attribute archive method retains its 24 array transfers and version-dependent fields.
@@ -1220,7 +1223,9 @@ The allocator and scratch-buffer storage extents remain unresolved.
 
 ## Texture image load callers and references
 
-This batch adds eight complete `NR2003.exe` bodies connected to the recovered image loader and renderer binding.
+This batch supplies six unique graphics bodies connected to the recovered image loader and renderer binding.
+Two release dependencies reuse the existing core bodies at `005D3E60` and `005D3E90`.
+The earlier eight-body graphics count included those core providers twice.
 It retains the original path open, image allocation, file-position suffix, bind, and reference-count operations.
 It supplies no file, allocator, formatter, or renderer replacement.
 
@@ -1229,7 +1234,7 @@ It supplies no file, allocator, formatter, or renderer replacement.
 | `renderer_texture_caller_path.cpp` | 2 | `0x005D3B60` (73 bytes), `0x005D3D80` (67 bytes) |
 | `renderer_texture_caller_file.cpp` | 1 | `0x005D3BB0` (456 bytes) |
 | `renderer_texture_caller_bind.cpp` | 1 | `0x005D39D0` (97 bytes) |
-| `renderer_texture_caller_references.cpp` | 4 | `0x005D3E50` (8 bytes), `0x005D3E60` (27 bytes), `0x005D3E80` (8 bytes), `0x005D3E90` (27 bytes) |
+| `renderer_texture_caller_references.cpp` | 2 | `0x005D3E50` (8 bytes), `0x005D3E80` (8 bytes) |
 
 The path loader clears the output, opens the original path through native `libfileOpenRead`, and requires the native result one.
 It calls the file loader with the actual three flag values zero, zero, and one.
@@ -1259,13 +1264,16 @@ It releases one image reference in every path, including renderer failure and a 
 If the remaining signed count is nonpositive, it calls the actual image deleting destructor through slot zero with flag one.
 Its return value retains the original comparison with result one.
 
-The paired reference methods retain each distinct original body, even where their instructions match.
-The retain methods increment the word at offset four without a null guard or overflow check.
-The release methods decrement that word and use the original signed positive-count branch.
+The reference methods retain each distinct original body, even where their instructions match.
+The two release bodies use the canonical providers in `src/core/resource_release.cpp`.
+Graphics does not add wrapper bodies or duplicate release definitions.
+The retain methods increment the DWORD at offset four without a null guard or overflow check.
+The release methods decrement that DWORD and use the original signed positive-count branch.
 For a nonpositive result, they call the actual deleting slot with flag one and return true in `AL`.
 Otherwise, they return false in `AL`. The source does not replace this behavior with a shared-pointer model.
 
-The instruction comparison passed for all 307 instructions across the eight bodies and their 763-byte original scope.
+The earlier instruction comparison covered all 307 instructions across eight original bodies and 763 original bytes.
+The unique graphics scope contains six bodies and 709 original bytes after removal of the two duplicate release definitions.
 It permits only symbols, branch labels, MSVC hexadecimal syntax, and repeat-instruction syntax changes.
 The successful read-only exports appear in `texture-image-callers.log` and `texture-image-references.log`.
 The complete listings remain in `.local/graphics/main-selected`.
@@ -1276,9 +1284,11 @@ Its original decorated name is `?fileShortName@@YAPBDPAVPapyFile@@@Z`, ordinal 2
 The source uses the canonical native declaration instead of an import wrapper.
 The exact export passed the local link-only probe. That probe did not run.
 
-`check_renderer_texture_references()` calls all four actual reference methods.
-It covers positive non-destructor counts, increment wrap, and adjacent header fields.
+`check_renderer_texture_references()` calls the two actual retainers and the two canonical core release providers.
+Its guarded object contains a real `ReferenceResource` header, not a cast of an unrelated renderer struct.
+It covers positive non-destructor counts, increment wrap, signed decrement wrap, and adjacent guard fields.
 It does not supply a virtual method or call a deleting slot.
+Private evidence in `.local/graphics/reference-canonical` checks original spans, cdecl and thiscall contracts, unique owners, and actual caller bindings.
 The shared MSVC Win32 Debug build and both focused check executables passed, including this actual reference check.
 Their imports contain no original DLLs.
 The file, image allocation, formatting, bind, and deleting-slot paths remain unchecked at runtime.

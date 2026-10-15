@@ -1155,7 +1155,7 @@ __declspec(naked) void __fastcall collect_plain_vertices_005dab40(void*, void*, 
         FMUL float ptr [ESP + 040h]
         FSUBP st(1), st(0)
         FSTP float ptr [ESP + 02ch]
-        CALL normalize_vertex_normal_005f6a70
+        CALL normalize_track_vector_005f6a70
         MOV ECX,dword ptr [ESI + 04h]
         MOV EAX,dword ptr [EBP + 08h]
         FLD float ptr [ESP + 01ch]

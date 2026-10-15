@@ -27,10 +27,10 @@ void check_renderer_vertices_access() {
     assert(output[0] == 2.5f && output[1] == 4.0f && output[2] == 6.0f);
 
     float zero[3]{};
-    normalize_vertex_normal_005f6a70(zero);
+    normalize_track_vector_005f6a70(zero);
     assert(zero[0] == 1.0f && zero[1] == 0.0f && zero[2] == 0.0f);
     float normal[3] = {3.0f, 4.0f, 0.0f};
-    normalize_vertex_normal_005f6a70(normal);
+    normalize_track_vector_005f6a70(normal);
     assert(normal[0] > 0.5999f && normal[0] < 0.6001f);
     assert(normal[1] > 0.7999f && normal[1] < 0.8001f);
     assert(normal[2] == 0.0f);

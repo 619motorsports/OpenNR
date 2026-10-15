@@ -4157,3 +4157,31 @@ The scanner's genuine incomplete descriptor sentinel remains unchanged and undef
 The existing profile and startup graphs still contain their other explicit native dependencies.
 
 The physics total is now 360, including 208 RTS bodies and 152 main-executable bodies.
+
+### Shared normalization owner correction
+
+The original normalizer at `0x005F6A70` has one canonical owner in `track_link_math.cpp`.
+The graphics vertex visitor now uses this physics owner through a namespace using-declaration.
+This declaration adds no adapter, thunk, replacement algorithm, or recovered count.
+The correction removes the separate graphics implementation and its two private scalar copies.
+The physics count remains 360, including 208 RTS bodies and 152 main-executable bodies.
+
+Both former implementations matched the complete 101-byte original body and all 39 instructions, including thirty x87 instructions.
+They used the same stack argument, `void __cdecl(float*)` declaration, comparison mask, fallback writes, and two plain returns.
+Their two scalar operands contained the same original bits.
+The retained providers are `track_link_constant_006f8b88` in `track_link_data.cpp` and `track_one_006e97d8` in `track_coordinate_data.cpp`.
+Their readonly DWORD values are `0x1E3CE508` and `0x3F800000`.
+
+The complete caller audit finds 25 original direct references to this same native function.
+Nine current native call sites comprise eight plane-builder calls and one graphics vertex-visitor call.
+The two existing focused checks each retain two normalization calls.
+Each deleted graphics scalar had one relocation reference, within the deleted duplicate body.
+The existing shared one constant has 36 current code references across physics, menus, core logic, and networking.
+Other readonly copies in texture and wave sources remain outside this correction.
+
+The private evidence directory is `.local/physics/normalize-owner-audit`.
+Its checks compare both original Ghidra exports, complete LLVM bytes, actual scalar storage, calling conventions, caller offsets, and archive ownership.
+This is a correction to unique ownership, not an additional recovered function.
+Debug and Release checks pass for the single owner and all nine current native call sites.
+Both existing buffer checks pass in the shared Debug driver after the original-DLL import gate.
+No original executable, DLL, or native startup graph runs.
