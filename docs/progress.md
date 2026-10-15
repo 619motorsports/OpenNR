@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 2540 original functions.
+The current build contains source bodies for 2587 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,10 +11,10 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 571 | Native texture upload, creation, alpha scanning, white-resource lifetime, context initialization, capability probes, renderer, numeric providers, profiles, textures, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 427 | Native memory-capacity queries, allocation backends, region creation, block splitting, profile trees, text loaders, heap, descriptor I/O, materials, models, and damage | [Physics](physics.md) |
-| Menus | 534 | Native sound-bank construction, lifetime, routing, pools, sound profiles, startup resources, audio backends, channel allocation, views, fonts, and wave decoding | [Menus](menus.md) |
-| Core logic | 631 | Native packet-value providers, session defaults, bank cleanup, interface callbacks, session selection, timed updates, model packets, context resets, phase orchestration, and game entry | [Core logic](core.md), [Application](application.md) |
+| Graphics | 580 | Native texture conversion, block decoding, upload, creation, alpha scanning, white-resource lifetime, renderer, profiles, textures, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 436 | Native heap startup and shutdown, page touching, memory-capacity queries, allocation backends, regions, profiles, materials, models, and damage | [Physics](physics.md) |
+| Menus | 549 | Native sound-bank control, metrics, class tables, construction, lifetime, routing, pools, sound profiles, audio, views, fonts, and wave decoding | [Menus](menus.md) |
+| Core logic | 645 | Native session steps, model providers, packet values, bank cleanup, interface callbacks, session selection, timed updates, context resets, phases, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 377 | Native message-queue lifetime and formatting, receive acceptance, transfer matching, submission, queries, rings, discovery, sockets, protocols, TAPI, transfers, and packets | [Networking](networking.md) |
 
 Recovery work covers these five areas.
@@ -23,7 +23,28 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds thirty-three complete bodies with 6,035 original instruction bytes and 1,858 instructions.
+The latest batch adds forty-seven complete bodies with 8,287 original instruction bytes and 2,668 instructions.
+Graphics adds nine conversion, tiling, color, and compressed-block decoding bodies.
+Physics adds nine heap startup, shutdown, cleanup, and page-touch bodies.
+Menus adds fifteen sound-bank control, forwarding, clone, and metric bodies.
+Core adds fourteen session-step and model-provider bodies.
+Networking retains its 377 existing bodies while the shared native runtime graph expands.
+
+Nine complete data owners add 4,317 bytes.
+They contain three readonly sound-bank tables and six writable memory-profile, region, and page-touch objects.
+The tables retain all 45 actual method targets through static relocations, including five genuinely unresolved playback providers.
+The step function's lower-address tail belongs to the same native body and adds no separate function count.
+The renderer uses the actual block decoders, not a host DXT substitute.
+The core code adds no model storage owner or callback substitute.
+
+Shared Debug and Release builds pass, as do the focused static checks and affected regression checks.
+The existing Debug checks pass the original-DLL import gates, and all six SafeSEH entries remain present.
+The menu table declaration emits C4325; the object checks independently confirm readonly storage and complete static relocations.
+No new runtime fixture enters this batch.
+The actual texture conversion, playback, native heap startup, page touching, session models, and callbacks remain unrun.
+These checks do not establish runtime equivalence or a complete game link.
+
+The preceding batch adds thirty-three complete bodies with 6,035 original instruction bytes and 1,858 instructions.
 Graphics adds seven actual upload, format, proxy, filter, level, and byte-accounting bodies.
 Menus adds twelve bank factory, construction, routing, and lifetime bodies.
 Core adds eight native packed-value providers used by the existing packet initializer.

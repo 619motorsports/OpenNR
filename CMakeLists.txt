@@ -190,6 +190,8 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_custom_block_split.cpp
     src/physics/rts_custom_memory_large_allocate.cpp
     src/physics/rts_custom_memory_backends.cpp
+    src/physics/rts_heap_lifecycle.cpp
+    src/physics/rts_memory_touch.cpp
     src/physics/rts_custom_memory_visit.cpp
     src/physics/rts_memory_capacity.cpp
     src/physics/rts_memory_windows_query.cpp
@@ -521,6 +523,8 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_session_bank.cpp
     src/core/game_server_session_defaults.cpp
     src/core/game_server_session_interfaces.cpp
+    src/core/game_server_step_models.cpp
+    src/core/game_server_session_step.cpp
     src/core/game_server_packet_values.cpp
     src/network/session_transfer_accept.cpp
     src/network/rts_message_queue.cpp
@@ -548,6 +552,10 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_texture_upload_level.cpp
     src/graphics/ogl_texture_upload_accounting.cpp
     src/graphics/ogl_texture_upload_data.cpp
+    src/graphics/ogl_texture_convert_colors.cpp
+    src/graphics/ogl_texture_convert_surface.cpp
+    src/graphics/ogl_texture_convert_tiles.cpp
+    src/graphics/ogl_texture_convert_blocks.cpp
     src/menus/sound_resource_load.cpp
     src/menus/sound_resource_data.cpp
     src/menus/sound_resource_strings.cpp
@@ -560,6 +568,10 @@ add_library(nr2003_recovered STATIC
     src/menus/sound_bank_resource_constructors.cpp
     src/menus/sound_bank_resource_lifetime.cpp
     src/menus/sound_bank_resource_scale.cpp
+    src/menus/sound_bank_resource_tables.cpp
+    src/menus/sound_bank_resource_clone.cpp
+    src/menus/sound_bank_resource_control.cpp
+    src/menus/sound_bank_resource_metrics.cpp
     src/core/task_dispatch.cpp
     src/core/task_feedback.cpp
     src/core/task_feedback_reset.cpp
