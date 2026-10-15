@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 370 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 381 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -4335,6 +4335,80 @@ The resource-populate, resource-acquire, cache-insertion, cache-lifecycle, image
 
 No original binary, OpenGL call, allocation callback, color callback, host provider, or runtime fixture ran for this batch.
 The remaining original tables, renderer methods, and initializer graph still prevent complete runtime closure.
+
+## Named-resource destruction
+
+Eleven complete renderer bodies add 894 code bytes, 293 native instructions, and 28 native calls.
+The graphics total is now 632, including 381 renderer bodies and 251 main-executable bodies.
+The source files are `ogl_named_resource_destroy.cpp`, `ogl_named_resource_destroy_textures.cpp`, and `ogl_named_resource_delete.cpp` in `src/graphics`.
+This batch closes the actual destruction graph for the named resources from the previous checkpoints.
+It adds no data owner, host resource model, or replacement cleanup provider.
+
+| Native address | Complete range | Code bytes | Function |
+| --- | --- | ---: | --- |
+| `10005F60` | `10005F60` through `10005F66` | 7 | Restore the base reference table |
+| `1002DDC0` | `1002DDC0` through `1002DDEA` | 43 | Find the next cache node |
+| `1002FC10` | `1002FC10` through `1002FCDC` | 205 | Remove the named resource from its cache |
+| `100302F0` | `100302F0` through `10030345` | 86 | Destroy the compact texture reference |
+| `100306C0` | `100306C0` through `10030751` | 146 | Destroy the tiled texture reference |
+| `10031140` | `10031140` through `10031217` | 216 | Destroy the split texture reference |
+| `10031250` | `10031250` through `10031275` | 38 | Destroy and conditionally free the compact object |
+| `100312F0` | `100312F0` through `10031315` | 38 | Destroy and conditionally free the named object |
+| `10031320` | `10031320` through `10031345` | 38 | Destroy and conditionally free the tiled object |
+| `10031350` | `10031350` through `10031375` | 38 | Destroy and conditionally free the split object |
+| `100313A0` | `100313A0` through `100313C6` | 39 | Destroy the linked regions recursively |
+
+The destructor receiver points four bytes after the object address.
+Table stores use the native receiver and receiver-minus-four addresses.
+The four deleting entries call the actual destructor before they reload the incoming flag BYTE.
+Bit zero permits the free call, which uses receiver minus four only for a nonnull object address.
+Each entry returns that object address and retains `RET 4`.
+The recursive region entry reloads its flag after the recursive call and returns its original region pointer.
+
+The cache destructor captures the cache count before either table store.
+It captures the root before the canonical string copy, then reads that root's payload after the copy.
+The actual lookup uses the 256-byte key and its adjacent payload word.
+A non-sentinel result requires a second nonzero count before the successor walk and removal.
+The body reloads the count after the successor walk, decrements it, and calls the canonical tree removal provider.
+It clears the three native node links, calls the allocator getter twice, and frees the node.
+
+The successor walk retains the native right-child, left-child, and parent traversal rules.
+The cache destructor clears the resource count and retains the native receiver-equals-four adjustment before the base table store.
+The Release compiler places the complete successor walk and base table store in the cache destructor.
+Both standalone source owners remain present, without another recovered-body count.
+
+The compact destructor captures its texture value before the table stores.
+It uses the actual unaligned texture address at receiver plus `111` (hexadecimal).
+It captures the allocation pointer before the texture-clear store, then frees and clears that allocation.
+The tiled and split destructors each capture the actual `glDeleteTextures` import pointer once for their loops.
+Their loops reload the object count after each call and before the index increment.
+The tiled loop skips zero texture names. The split loop submits every texture name.
+
+The split destructor captures the region array before it clears the texture-array field.
+It reads the native element count at array minus four and retains the signed test of the wrapped count minus one.
+It walks the 28-byte entries in reverse order, recursively destroys each linked tail, then frees the region.
+It frees the original array allocation, clears the native fields, and calls the actual cache destructor.
+All four destructor paths retain their native unaligned DWORD fields.
+They do not introduce host object layouts or guessed original storage extents.
+
+The cache, table, allocator, and guard storage retain their existing unsized declarations.
+The free, string-copy, lookup, allocator-getter, and tree-removal providers retain their existing canonical owners.
+The original tables still need recovery before their virtual entries can bind this complete destruction graph.
+
+Private evidence is in `.local/graphics/named-resource-destroy`.
+The fresh renderer export completes, saves the project, and terminates with exit code zero.
+Private Debug and Release compilations and static proofs pass.
+The proofs cover every native instruction byte and address, complete compiled bodies and field helpers, branch targets, typed relocations, and stack cleanup.
+The Debug objects contain 795 body instructions and 36 field-helper instructions.
+The Release objects contain 340 body instructions and 36 field-helper instructions.
+The checks retain native capture order, one import pointer for each loop, late flags, reverse array cleanup, and canonical providers.
+An independent source review also covers all eleven complete native bodies.
+The shared Debug and Release builds and archive proofs pass.
+Both configurations retain one actual owner for each recovered body and each canonical dependency.
+The pixel-upload, resource-populate, resource-acquire, cache-insertion, cache-lifecycle, and texture-conversion regression proofs also pass in both configurations.
+
+No original binary, OpenGL call, free callback, tree callback, host provider, or runtime fixture ran for this batch.
+The remaining original tables, resource creation methods, and renderer initializer graph still prevent complete runtime closure.
 
 ## Verification and remaining work
 
