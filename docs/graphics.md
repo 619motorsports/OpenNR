@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 342 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 348 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -3931,6 +3931,45 @@ Release inlines the actual destructor into scalar deletion. The checks accept th
 The existing bind/key, budget-processing, and upload checks pass in both configurations.
 No original binary, file-loading fixture, fake vtable, replacement file provider, or renderer runtime path ran for this batch.
 The unresolved table and live state still prevent full renderer runtime closure.
+
+## Image-cache startup and teardown
+
+Six complete renderer bodies add 375 native bytes and 118 instructions.
+The graphics total is 599 unique bodies: 348 renderer bodies and 251 main-image bodies.
+This batch adds no data owner.
+
+| Source | Native addresses | Bodies | Native bytes |
+| --- | --- | ---: | ---: |
+| `ogl_image_cache_startup.cpp` | `10010430`, `10010440`, `10010470` | 3 | 55 |
+| `ogl_image_cache_teardown.cpp` | `10010480`, `10011CE0` | 2 | 279 |
+| `ogl_image_cache_allocator.cpp` | `10011D70` | 1 | 41 |
+
+The actual initializer pointer at `1006A0D0` targets `10010430`.
+The complete ten-byte entry calls the reset provider, then jumps to callback registration. It retains both real dependencies and the tail return.
+The source does not replace this entry with two ordinary calls.
+Reset retains all five DWORD writes and the sentinel-parent pointer at cache offset eight.
+Registration uses the actual cache destructor callback and preserves the registration result in EAX.
+No initializer-table owner or shortened table replaces the unresolved original table.
+
+The destructor reads the BYTE lifecycle guard at cache offset `14`, captures the root, then sets the captured guard bit.
+It retains both child traversals, child-pointer clear order, allocator access, callback registration, root release, and final cache writes.
+The recursive clear captures the right child before it clears the left pointer.
+It reads the allocator guard before it clears the right pointer. It retains the second conditional guard read and callback registration.
+Each node release precedes the cache-count reload and DWORD decrement.
+The allocator accessor retains its guard check and returns the actual anchor at `1018EFE0` in EAX.
+
+Cache storage, lifecycle-guard storage, allocator storage, and allocator-guard storage remain unowned views.
+The observed reset writes do not establish the complete original cache extent.
+The source adds no zero-filled cache, allocator replacement, guessed table, or new exit-list storage.
+
+Private evidence is in `.local/graphics/image-cache-lifecycle`.
+The original check covers every PE, Ghidra, and LLVM instruction byte and address, the actual initializer slot, and native cleanup widths.
+Current shared Debug and Release checks pass for 319 and 112 body instructions, respectively.
+They cover complete object spans, typed ABIs, exact entry relocations, provider calls, field widths, and guard reload order.
+They also cover the allocator anchor and reset-pointer addends without new storage definitions.
+The checks establish six unique body owners and three unique existing dependencies. The previous texture-refresh checks also pass in both configurations.
+No original binary, cache lifecycle, callback registration, replacement allocator, or runtime fixture ran for this batch.
+The original initializer tables and live cache state still prevent startup runtime closure.
 
 ## Verification and remaining work
 
