@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 354 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 359 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -4070,6 +4070,87 @@ The image-surface-method regression also passes in both final shared configurati
 The combined final shared proof process terminates with exit code zero.
 No original binary, renderer callback, native cache tree, replacement provider, or runtime fixture ran for this batch.
 The original tables, allocator state, and live renderer state still prevent complete runtime closure.
+
+## Named-resource acquisition and shape selection
+
+Five complete renderer bodies add 1235 native bytes, 373 instructions, and 25 calls.
+The graphics total is 610 unique bodies: 359 renderer bodies and 251 main-image bodies.
+This batch adds no data owner.
+The sources are `ogl_named_resource_acquire.cpp`, `ogl_named_resource_shape.cpp`, and `ogl_named_resource.h`.
+
+| Native address | Native bytes | Function |
+| --- | ---: | --- |
+| `1002EB90` | 839 | Acquire, construct, populate, and cache a named resource |
+| `1002EF00` | 209 | Probe the original proxy texture and repair its aspect ratio |
+| `1002EFE0` | 91 | Select internal and external OpenGL formats |
+| `10031290` | 84 | Construct the original base resource state |
+| `10010410` | 12 | Read the original signed exponent BYTE |
+
+Acquisition uses the actual named-resource cache at `1016D990`.
+It captures the root before the key copy, then reads that root's payload after the copy.
+The search key contains 256 text bytes and a payload DWORD at offset `100` (hexadecimal).
+The source calls the existing canonical search and end providers.
+A cache hit captures the object, calls its original retain method, and returns the same object.
+This path does not use the separate image cache at `10079E40`.
+
+On a miss, acquisition captures the description and count from the original input.
+The original classifier clears the alpha BYTE for kinds three, six, and twelve through seventeen.
+The format helper first captures both output pointers and the kind, then clears both output DWORDs.
+Kinds three through seven use external RGBA and internal RGB or RGBA, according to the late alpha BYTE.
+Kind nine uses alpha for both formats. Other kinds return zero.
+The helper retains the native store order when both output pointers alias.
+
+The exponent helper reads a signed BYTE without a range check or invented table extent.
+The probe masks the shift counts to five bits and retains the original width and height capture order.
+It calls the real `glTexImage2D` and `glGetTexLevelParameteriv` imports with their actual stdcall signatures.
+Each attempt reloads the internal-format argument and reads the real proxy result after the first error check.
+Failure retains the second error check, signed aspect comparison, wrapped doubling, and equal-dimension stop condition.
+Success captures both output pointers before it stores either dimension.
+
+The compact-resource decision retains wrapped DWORD area products and the signed arithmetic right shift.
+It selects the compact branch for the native half-area comparison or an area no greater than 256.
+The other path reloads the original input for each 12-byte entry and sign-extends height before width from their native WORD fields.
+This path uses the same complete proxy probe for each entry.
+Allocation requests remain exactly `11E`, `11D`, and `11A` bytes (hexadecimal).
+These requests do not define complete C++ object layouts.
+
+The base constructor captures the text pointer before its field stores and reloads the alpha BYTE after the real bounded copy.
+It retains both original table transitions and the count, zero, and flag fields.
+The fallback branch retains the two consecutive primary-table stores before its text copy.
+All branches retain their distinct table addresses and unaligned DWORD fields at `111`, `115`, `119`, or `11A` (hexadecimal).
+The source adds no fake virtual table or host resource object.
+
+The populate callback receives a late reload of the original input and must return the complete EAX value one.
+Success copies the full key, stores the object payload, and calls the recovered named-cache insertion provider.
+A sentinel result or failed population calls the original release method at offset four.
+The source reloads the current virtual table for that release and returns zero.
+It retains the original allocation failures without extra cleanup.
+
+Narrow x86 loads retain three input captures and two late option-BYTE captures in the buffer-owning acquisition body.
+The compiled proof requires EBP-based frames and retains normal security-cookie instrumentation.
+The rest of the graph uses readable C++, the canonical allocator and string providers, and actual OpenGL imports.
+Fifteen unsized views identify the cache, exponent data, diagnostic strings, and eleven real table addresses.
+No guessed data extent, substitute renderer, or additional storage owner enters this batch.
+
+Private evidence is in `.local/graphics/named-resource-acquire`.
+The complete renderer export reaches its completion marker, saves the project, and terminates with exit code zero.
+No renderer analysis lease remains active.
+The original proof checks all five complete Ghidra bounds, every PE and LLVM instruction byte and address, and actual OpenGL import names.
+It also checks the classifier's real switch targets without another data-owner claim.
+
+Private Debug and Release compilations and static proofs pass.
+The current proofs cover 815 Debug body instructions and 421 Release body instructions, plus 72 and 62 compiled fragment instructions, respectively.
+They cover complete COFF bytes, bounded branches, typed call counts, RET8 and cdecl cleanup, signed fields, virtual calls, and late captures.
+They also cover actual format-store aliases, proxy arguments, table transitions, allocation requests, and canonical cache providers.
+Final shared Debug and Release builds and archive checks pass.
+Each archive contains one canonical owner for each of the five bodies, without an invented owner for any new native view.
+The named-cache insertion regression pair also passes: four complete bodies, 699 bytes, and 241 native instructions.
+The existing texture-cache tree pair passes for eight functions, 840 native bytes, and 14 relocation targets.
+The image-surface-method pair passes for both final shared configurations against the same current headers.
+The combined final proof process terminates with exit code zero.
+
+No original binary, OpenGL context, proxy call, native virtual method, replacement provider, or runtime fixture ran for this batch.
+The original resource tables, concrete virtual methods, initializer graph, and live renderer state still prevent complete runtime closure.
 
 ## Verification and remaining work
 
