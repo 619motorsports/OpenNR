@@ -2501,5 +2501,76 @@ It checks all 695 raw bytes and all 257 Ghidra instruction boundaries and length
 It also checks typed calling conventions, stack cleanup, canonical providers, unique owners, state order, and all 172 data bytes.
 The shared gated Debug recovery and pixel checks pass with the registry fixture and 26 dispatcher calls. All six linked SafeSEH entries pass.
 
-The native startup and exit-registration branches remain unexecuted. The larger channel initializer at `0x00443FC0` remains a genuine unresolved dependency.
+The native startup and exit-registration branches remain unexecuted. At this checkpoint, the channel initializer at `0x00443FC0` remains an unresolved dependency.
 These results do not establish complete audio startup or native-interface runtime behavior.
+
+## Audio startup configuration and channel records
+
+Twenty-five complete bodies add 1,181 original instruction bytes. The menu count is now 449.
+This graph closes all direct providers of the actual startup configuration body at `0x00443FC0`.
+
+| Address | Original bytes | Operation |
+| --- | ---: | --- |
+| `0x00443FC0` | 246 | Apply the actual audio options and channel gains. |
+| `0x00443D40` | 27 | Read and correct the device option. |
+| `0x00443D80` | 27 | Read and correct the channel-mode option. |
+| `0x00443DC0` | 33 | Read and correct the volume option. |
+| `0x00443E10` | 41 | Read a channel volume and clamp the result. |
+| `0x00443E70` | 37 | Read and correct the voice-count option. |
+| `0x00443ED0` | 36 | Read and correct the selection option. |
+| `0x00443F30` | 25 | Read and correct the flag option. |
+| `0x00443F90` | 33 | Map the device selection. |
+| `0x00557210` | 66 | Map and apply the requested device mode. |
+| `0x00557270` | 49 | Map and apply the channel mode. |
+| `0x005572C0` | 100 | Calculate capacity and register four actual channels. |
+| `0x00557340` | 13 | Forward the raw volume argument. |
+| `0x004531F0` | 13 | Forward the first flag argument. |
+| `0x00453200` | 13 | Forward the second flag argument. |
+| `0x00453210` | 32 | Clamp and store the selection. |
+| `0x004EF760` | 32 | Clamp and store the requested mode. |
+| `0x004EFD10` | 32 | Clamp and store the channel mode. |
+| `0x004EFC60` | 46 | Clamp capacity and reset the channel count. |
+| `0x004EF940` | 145 | Register the actual channel fields. |
+| `0x004EF9E0` | 34 | Register and store the special channel index. |
+| `0x006C4AA0` | 13 | Forward the raw volume argument to its control. |
+| `0x004548D0` | 10 | Store the actual low flag byte. |
+| `0x004548E0` | 10 | Store the other low flag byte. |
+| `0x004F37C0` | 68 | Clamp volume with the original x87 comparisons and raw final copy. |
+
+Twenty-six complete data owners add 13,686 bytes.
+The full channel owner at `0x00A68880` contains 256 packed records of 53 bytes, for 13,568 bytes.
+The supporting producer at `0x004EE4F0` supplies the literal count and stride. It initializes both lists and the DWORD at record offset `0x30`.
+The actual registrar checks the count against 256 and writes the terminal byte at offset `0x34`.
+These producer and consumer operands prove the extent, not the address of adjacent storage.
+
+The remaining owners preserve six option DWORDs, eight separate volume DWORDs, seven relative-volume floats, and the complete scale at `0x006F4A2C`.
+They also preserve capacity, buffer override, two channel handles, the special channel index, channel mode, selection, and two flag bytes.
+The source reuses the existing requested mode, channel count, channel gains, master volume, percentage scale, zero, one, and floating-point conversion provider.
+It adds no duplicate owner or automatic initializer.
+
+The eight volume DWORDs retain their native four-byte spacing. They do not form a newly inferred array owner.
+The getter reads `0x0072D858` for index eight. Otherwise, it uses the original wrapped address calculation from `0x0072D83C`.
+Indices seven and eight therefore select the same DWORD. The source adds no index guard and claims no storage extent for invalid indices.
+
+The registrar writes the first field before its optional Windows-version call.
+It reloads the channel count after that actual imported call, then selects the record for the remaining stores.
+The source retains the buffer override, wrapped multiplication, full-width results, low-byte flag stores, and original store order.
+The four channel registrations retain their actual arguments and handle stores.
+
+Small assembly sections retain the original floating-point operations, raw argument copies, and tail-call boundaries.
+The capacity calculation calls the canonical x87 conversion body. The gain products retain extended precision until each original float store.
+The seven relative multipliers apply to channel indices zero through six. The separate final product writes channel 63.
+The master-volume control retains its original NaN comparisons and raw final DWORD copy.
+
+The script `.local/menus/audio-startup-static.ps1` passes with `-Configuration Debug` and `-Configuration Release` against current primary objects and archives.
+It checks all 1,181 raw bytes and all 367 Ghidra instruction boundaries and lengths against LLVM.
+The supporting producer adds 246 raw bytes and 65 instruction boundaries to the evidence, not the recovered count.
+The proof also checks complete data bytes, protection, layout, calling conventions, canonical providers, exact assembly sections, and compiled store order.
+Both configurations retain the eight separate volume scalars in one ordinary writable section with native four-byte spacing.
+
+The startup owners remain in the archive. The current Debug executable does not include this graph, so linked startup placement remains unexercised.
+The existing gated Debug recovery and pixel checks pass. All six linked SafeSEH entries pass.
+
+The native channel-list producer at `0x004EE4F0` remains supporting static evidence, not a recovered or replacement initializer.
+No fixture supplies synthetic channel lists, devices, allocators, or Windows-version callbacks.
+The actual startup graph and imported Windows-version branch remain unexecuted. These changes do not establish complete game startup or hardware behavior.
