@@ -3416,3 +3416,76 @@ Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
 
 This batch adds no runtime fixture, synthetic list, replacement callback, allocator, device provider, or original executable run.
 The native clock owner, remaining device startup, and application startup remain separate unresolved boundaries.
+
+## Sound-dispatch startup and callback voice
+
+Eighteen complete bodies add 680 original instruction bytes and 254 native instructions. The menu count is now 640.
+This graph supplies the real sound-dispatch startup and shutdown calls from the existing application audio entry points.
+It also supplies the callback voice's complete constructor, clone, lifetime, pool methods, and remaining virtual methods.
+
+Seventeen bodies use C++. One seven-byte method retains the exact native x87 load.
+This batch adds no storage owner.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x00453070` | `begin_sound_dispatch_00453070` | 5 |
+| `0x00453090` | `end_sound_dispatch_00453090` | 5 |
+| `0x004530B0` | `initialize_sound_dispatch_004530b0` | 44 |
+| `0x004530E0` | `update_sound_dispatch_004530e0` | 35 |
+| `0x00453110` | `dispose_sound_dispatch_00453110` | 54 |
+| `0x004EDB40` | `create_callback_voice_004edb40` | 40 |
+| `0x004F3070` | `initialize_callback_voice_004f3070` | 56 |
+| `0x004F30B0` | `dispose_callback_voice_004f30b0` | 36 |
+| `0x004F30E0` | `clone_callback_voice_004f30e0` | 154 |
+| `0x004F3180` | `clone_callback_voice_source_004f3180` | 31 |
+| `0x004F31A0` | `callback_voice_duration_004f31a0` | 79 |
+| `0x004F31F0` | `allocate_callback_voice_004f31f0` | 23 |
+| `0x004F3210` | `free_callback_voice_004f3210` | 18 |
+| `0x004F3230` | `read_callback_voice_004f3230` | 34 |
+| `0x004F3260` | `seek_callback_voice_004f3260` | 24 |
+| `0x004F3280` | `callback_voice_noop_004f3280` | 3 |
+| `0x004F3290` | `callback_voice_zero_004f3290` | 7 |
+| `0x004F32A0` | `destroy_callback_voice_004f32a0` | 32 |
+
+The startup bridge at `0x00453070` calls the real initializer, not a replacement device factory.
+The initializer passes all four original DWORD arguments, including the ignored final argument.
+It publishes the actual factory result and sets the running byte even after allocation failure.
+The update bridge retains the original flag conditions, source receiver, and callback argument `0x1E78`.
+Shutdown captures the live source after the voice destructor, then clears the voice pointer before the source's stop call.
+It clears the running byte only on that original shutdown branch.
+
+The voice reuses the canonical 46-byte `WaveVoice` layout and the existing pool at `0x00A57430`.
+Its constructor passes the scale as raw DWORD bits to the canonical PCM constructor.
+No compiler floating-point reload changes those bits.
+The destructor captures the source before the table store, calls its actual release method, clears the source field, and calls the PCM destructor.
+The deleting method retains the original low-byte flag and the real pool release order.
+
+The clone retains all original DWORD, WORD, and BYTE loads and stores.
+It copies float fields as raw DWORDs, without an x87 conversion.
+It increments the actual input block's reference count and reloads the source field after the final table store.
+The native allocation-failure path still calls the source-clone method with a null destination receiver.
+The code adds no guard or replacement allocation for that path.
+
+The duration method captures the source and output receivers before its callbacks.
+It uses only the low byte of the first query, then retains full-DWORD callback results, wrapped multiplication, and unsigned division.
+It reloads each receiver's table before the next call and adds no divisor guard.
+The read and seek methods retain their distinct source-field read order, original stack arguments, and full-EAX forwarding results.
+The no-op at `0x004F3280` is the complete native `RET 4`, not an unresolved stub.
+The zero method uses the existing readonly scalar at `0x006EA454` with its original single-precision x87 load.
+
+The observed table at `0x006F3C0C` contains thirteen actual target pointers before the existing root table at `0x006F3C40`.
+Every observed target resolves to one canonical recovered body.
+This observation does not establish a new complete table owner.
+The table remains an undefined, unsized readonly view.
+The dispatch flag, source pointer, source state, voice pointer, and running byte also remain undefined, unsized views.
+No storage extent comes from an operand width or neighboring address.
+
+The private proof `.local/menus/audio-dispatch-startup-static.ps1` checks every native byte and every Ghidra/LLVM instruction boundary and length.
+It checks complete current bodies, typed call conventions, stack cleanup, canonical providers, packed copies, callback widths, receiver captures, and compiled operands.
+It checks the single x87 operation and rejects compiler floating-point copies in the integer paths.
+It also checks the thirteen observed table targets and the native protection of each unresolved view.
+The primary mode adds archive uniqueness and the affected audio startup, device, and tick proof chain.
+Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
+
+This batch adds no runtime fixture, synthetic source, replacement callback, pool substitute, or original executable run.
+The real source-object constructor, unresolved storage owners, and application startup remain runtime boundaries.
