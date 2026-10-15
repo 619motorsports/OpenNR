@@ -6,7 +6,7 @@
 
 namespace nr::graphics {
 
-static const char ogl_node_label_1006a434[] = "Node";
+char ogl_node_label_1006a434[5] = "Node";
 
 // rend_ogl.dll 0x10036df0. See docs/graphics.md.
 __declspec(naked) void* __fastcall insert_ogl_texture_cache_10036df0(void*, void*, void*, const void*) {

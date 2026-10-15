@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 348 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 354 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -4014,6 +4014,62 @@ The adjacent transform methods call original zero-return placeholders at `100013
 Those placeholders remain private evidence. This batch adds no conversion replacement or claimed conversion recovery.
 No original binary, renderer callback, replacement file provider, fake table, or runtime fixture ran for this batch.
 The unresolved original tables and live renderer state still prevent complete runtime closure.
+
+## Named-resource cache insertion and keys
+
+Four complete renderer bodies add 699 native bytes, 241 instructions, and eight direct calls.
+The graphics total is 605 unique bodies: 354 renderer bodies and 251 main-image bodies.
+This batch adds no data owner.
+
+| Source | Native address | Native bytes |
+| --- | --- | ---: |
+| `ogl_named_cache_insert.cpp` | `10031450` | 574 |
+| `ogl_named_cache_keys.cpp` | `10031720` | 42 |
+| `ogl_named_cache_keys.cpp` | `10031750` | 41 |
+| `ogl_named_cache_keys.cpp` | `10031780` | 42 |
+
+The actual caller at `1002EEA4` belongs to the complete native function at `1002EB90`.
+That 839-byte caller remains evidence only. This batch does not count it as recovered source.
+The caller uses the named-resource cache at `1016D990`, not the image cache at `10079E40`.
+The allocator view at `1018EE60` and guard view at `1018EF75` remain unsized declarations without invented storage.
+These views differ from the image allocator and its guard.
+
+Insertion retains allocation failure, sentinel traversal, attachment, both red-black repair branches, rotations, root color, and count update.
+The source retains the native field widths and repeated child-link and parent-field reads during rotations.
+The key reload follows node initialization and precedes each comparison.
+Both return paths reload the output slot before they store the result.
+The real allocator receives the native size, count, and shared label arguments.
+The existing node initializer remains the canonical provider.
+
+Key copy calls the real bounded string provider for 256 bytes, then reads and copies the payload DWORD at offset `100`.
+The comparison retains the complete EAX value and changes only its low BYTE predicate.
+Identical pointers return a true low BYTE. Distinct equal strings return a false low BYTE and take the opposite tree path.
+The allocator getter retains the guard BYTE access and the actual exit-registration call.
+The source uses no host tree, replacement string provider, or substitute callback.
+
+The existing five-byte `Node` owner at `1006A434` now has a shared declaration in `ogl_texture_interface.h`.
+Its definition remains in `ogl_texture_cache_insert.cpp`, with bytes `4E 6F 64 65 00`.
+The original PE section has writable flags `C0000040`. The source now uses mutable `char[5]`, not the previous read-only declaration.
+This correction adds no owner or recovered body.
+Both insertion paths refer to the same canonical symbol.
+
+Private evidence is in `.local/graphics/image-cache-insertion`.
+The complete exports include all four new bodies and two existing allocator helpers at `100063E0` and `10006410`.
+Those helpers add 59 evidence bytes, not new recovered bodies.
+The Ghidra export completed, saved the renderer project, and terminated successfully. No analysis lease remains active.
+
+Private and final shared Debug and Release checks pass for all four bodies.
+The current COFF checks cover 790 Debug instructions and 329 Release instructions, including the compiled tree fragments.
+The checks cover every native byte and address, complete compiled spans, branch targets, RET8/4/0, typed calls, field reloads, and rotations.
+They also cover the writable label bytes, its unique shared owner, and the unsized allocator views.
+The code-reference check excludes Debug metadata relocations but retains the exact DIR32 target and count.
+No source-specific compiler constraint or weakened ownership check is necessary.
+
+The existing texture-cache regression passes in both final shared configurations: eight functions, 840 native bytes, and 14 relocation targets.
+The image-surface-method regression also passes in both final shared configurations against the corrected common header.
+The combined final shared proof process terminates with exit code zero.
+No original binary, renderer callback, native cache tree, replacement provider, or runtime fixture ran for this batch.
+The original tables, allocator state, and live renderer state still prevent complete runtime closure.
 
 ## Verification and remaining work
 

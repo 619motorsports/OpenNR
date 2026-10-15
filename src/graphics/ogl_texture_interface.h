@@ -38,6 +38,7 @@ static_assert(offsetof(OglTextureNode, right) == 12);
 static_assert(offsetof(OglTextureNode, record) == 16);
 
 extern void* ogl_texture_key_table_10066ee4[1];
+extern char ogl_node_label_1006a434[5];
 
 // These original renderer/cache anchors have no guessed storage definitions.
 extern void* ogl_renderer_interface_10079e64;
