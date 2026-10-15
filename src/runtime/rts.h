@@ -3,7 +3,7 @@
 #include "../network/rts_ring.h"
 
 enum success : int;
-__declspec(dllimport) void* __cdecl rtsGetHandle();
+void* __cdecl rtsGetHandle();
 enum eFailedLoadReturnFlags : int;
 class PapyFile;
 class PersistentObject {
@@ -77,8 +77,8 @@ __declspec(dllimport) void __cdecl fileFindDone();
 __declspec(dllimport) bool __cdecl fileExists(const char*);
 __declspec(dllimport) success __cdecl libfileBegin();
 __declspec(dllimport) void __cdecl libfileEnd();
-__declspec(dllimport) success __cdecl rtsBegin(const char*, void*, bool);
-__declspec(dllimport) void __cdecl rtsEnd();
+success __cdecl rtsBegin(const char*, void*, bool);
+void __cdecl rtsEnd();
 using RtsTaskPredicate = bool (__cdecl*)();
 using RtsForegroundAction = void (__cdecl*)(void*, void*);
 using RtsActionRequest = void (__cdecl*)(RtsForegroundAction, void*, void*);

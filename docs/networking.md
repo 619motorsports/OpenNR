@@ -4184,3 +4184,70 @@ That bounded check covers sixteen complete current function sections, 664 instru
 
 No runtime fixture runs. Native callbacks, thread interleavings, heap dispatch, and hardware paths remain unrun.
 All other unresolved native providers and unsized storage views remain unchanged.
+
+## Native runtime startup and shutdown
+
+The networking total is now 410.
+Six complete RTS bodies add 893 instruction bytes, 296 native instructions, and 25 native calls.
+
+| RTS address | Bytes | Function |
+| --- | ---: | --- |
+| `10012F70` | 6 | `rtsGetHandle` |
+| `10012F80` | 408 | `rtsBegin` |
+| `10013120` | 72 | CPU feature detection |
+| `10013170` | 327 | Native startup options |
+| `10013300` | 39 | Remove one command argument |
+| `10013330` | 41 | `rtsEnd` |
+
+The startup frame contains one DWORD count, 64 pointers, 128 token bytes, and 1024 command bytes.
+Its complete size is 1412 bytes. The source does not initialize the unused frame fields.
+The parser retains the native signed-byte comparison, quote state, separators, pointer stores, and final count store.
+The original parser has no token-count or token-buffer limit. The source adds no replacement limit.
+The argument-removal body writes the count before it reads the index and array argument slots.
+Its forward DWORD copies retain the native overlap behavior and full EAX index result.
+
+The option processor reuses the canonical profile-prefix comparator at `10018240`.
+It retains the four error-device choices, both debug-memory destinations, the default options filename, and the actual profile loader boundary.
+Error-device calls supply complete native DWORD constants. The unresolved callee consumes their low byte.
+The original option body has 66 metadata bytes and seven padding bytes after its 327 instruction bytes.
+The metadata contains five code pointers and 46 selector bytes. These bytes add no data-owner count.
+The original physical envelope is 400 bytes.
+
+Startup retains the real executable-path API and the native current-directory boundary.
+It preserves each failure path and its original cleanup calls.
+The memory argument reload uses the complete incoming DWORD slot after file startup.
+The handle reload uses the incoming pointer slot after the canonical `rts_ProfileManager_Begin` call.
+Both current configurations retain these reads with normal stack protection.
+Shutdown clears the handle only after all five native cleanup calls.
+
+CPU detection clears three BYTE flags before the actual `CPUID` instruction with EAX equal to one.
+It sets only the native MMX, SSE, and SSE2 bits, then returns the original CPUID EAX result.
+A small assembly block retains this instruction order. The compiler intrinsic moved one flag clear after CPUID during private inspection.
+The remaining CPU logic uses C++.
+
+Ten complete writable owners add 87 bytes.
+The loader-zero handle DWORD and three feature BYTEs occupy seven bytes.
+Six terminated literals occupy 80 bytes: `.`, `-ke`, `-km`, `-kp`, `OPTIONS.INI`, and the original options message.
+Complete native reads, writes, references, bytes, and section permissions support these owners.
+The command, executable-path, directory, debug-memory, and `ProgramProfile` storage views remain undefined and unsized.
+No partial buffer or replacement profile object enters the source.
+
+The Main startup and shutdown names select their canonical RTS bodies through two exact linker aliases.
+Both aliases preserve the cdecl argument slots and DWORD return layout.
+They replace two documented uncounted forwarding functions and add no recovered-body count.
+This also removes the inherited Debug bridge's BYTE narrowing of the third argument.
+The six-byte handle getter import thunk supplies identity evidence without another forwarding body.
+
+The evidence directory is `.local/network/runtime-startup`.
+Fresh Main and Support Ghidra exports terminate with exit code zero, complete markers, and successful saves.
+Both project leases are released.
+The original check covers every instruction byte, the complete option metadata, exact Main import slots, and actual RTS export identities.
+Complete supporting functions add 2265 evidence bytes and 677 instructions without another recovered-body count.
+Private Debug and Release compilations and whole-function static checks pass with frame pointers enabled.
+The checks cover exact signatures, caller cleanup, branch bounds, canonical relocations, incoming argument slots, and complete data owners.
+Shared Debug and Release archive checks pass with six unique function providers and ten unique data owners.
+The prior profile-binding and task-callback checks pass in both configurations.
+The application import-bridge check also passes for all fifteen scoped native import entries.
+
+Thirteen native startup backends remain genuine unresolved providers.
+No runtime fixture, CPUID call, native startup call, file operation, profile operation, or hardware path runs for this change.

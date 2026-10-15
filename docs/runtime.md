@@ -44,6 +44,12 @@ They retain the existing native-layout object addresses and add no forwarding bo
 The constructor, initializer, uninitializer, and destructor add no recovered-body count.
 Other RTS imports remain genuine imports. The full native profile registry still requires unresolved pool storage.
 
+The Main startup and shutdown bindings now use exact aliases to the recovered `rtsBegin` and `rtsEnd` providers.
+Both bindings retain the native cdecl stack slots and DWORD return layout.
+The startup alias retains all bits in the third argument slot.
+The two removed forwarding functions were uncounted bindings. Their removal adds no recovered body.
+Other native startup dependencies and unproven storage extents remain unresolved.
+
 The compiled binding object linked against the generated import library on October 13, 2026.
 This link-only check proves that the declared symbol names exist.
 It does not prove runtime behavior or full object-layout compatibility.

@@ -39,6 +39,8 @@ std::uint32_t __stdcall win_main_005f5180(HINSTANCE instance, HINSTANCE previous
 
 std::int32_t __cdecl rts_begin_006c3938(char* command, HWND* window, bool argument_3);
 void __cdecl rts_end_006c3932();
+#pragma comment(linker, "/alternatename:?rts_begin_006c3938@core@nr2003@@YAHPADPAPAUHWND__@@_N@Z=?rtsBegin@@YA?AW4success@@PBDPAX_N@Z")
+#pragma comment(linker, "/alternatename:?rts_end_006c3932@core@nr2003@@YAXXZ=?rtsEnd@@YAXXZ")
 std::uint32_t __cdecl game_main_0043e5a0(std::int32_t count, char** arguments);
 
 }

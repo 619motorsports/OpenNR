@@ -25,8 +25,6 @@ void __cdecl file_find_done_005cfd32() { ::fileFindDone(); }
 bool __cdecl file_exists_005cfd74(const char* name) { return ::fileExists(name); }
 std::int32_t __cdecl load_profile_005cfd26(std::int32_t id, const char* name) { return nr::physics::rts_memory_load_profiles_10010b50(id, name); }
 std::int32_t __cdecl save_profile_005cfd44(std::int32_t id, const char* name) { return static_cast<int>(::ProfileManager::Save(id, name)); }
-std::int32_t __cdecl rts_begin_006c3938(char* command, HWND* window, bool third) { return static_cast<int>(::rtsBegin(command, window, third)); }
-void __cdecl rts_end_006c3932() { ::rtsEnd(); }
 RtsTaskPredicate __cdecl replace_foreground_006c3950(RtsTaskPredicate function) { return ::replaceInForegroundFct(function); }
 RtsTaskPredicate __cdecl replace_background_006c394a(RtsTaskPredicate function) { return ::replaceInBackgroundFct(function); }
 RtsTaskPredicate __cdecl replace_server_006c3944(RtsTaskPredicate function) { return ::replaceInServerFct(function); }
