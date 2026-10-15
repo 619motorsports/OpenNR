@@ -3868,6 +3868,49 @@ The Release check also covers the original access order and actual inlined shift
 All four distinct archive bodies remain present when Release inlines their callers.
 
 The decimal formatter at `0x10022750` and string parser at `0x10022243` remain unresolved.
-The real multiplier, scaler, and complete power tables remain separate recovery work.
+
+### Native decimal multiplier and power tables
+
+Two more RTS bodies close the shared decimal scale dependencies.
+The formatter and string parser remain unresolved.
+
+| Address | Recovered function | Original bytes |
+| --- | --- | ---: |
+| `0x10023A6C` | `rts_multiply12_10023a6c` | 544 |
+| `0x10023C8C` | `rts_scale10_10023c8c` | 124 |
+
+The multiplier uses integer arithmetic on the native 12-byte extended format.
+It retains the five upper convolution diagonals, the native normalization, and the sticky bit during underflow.
+Its rounding condition includes the exact midpoint and low-bit rule.
+The original overflow path produces the signed infinity record, including for nonfinite inputs.
+The source preserves the final WORD, DWORD, DWORD, WORD access widths and write order.
+It calls the existing carry and decimal shift helpers.
+
+The scale function reads the complete native tables at `0x1002FA30` and `0x1002FB90`.
+Each writable table contains 29 records of 12 bytes, for 696 bytes in total.
+Four groups contain seven powers each. The last record supplies the power of 4096.
+
+The base-eight exponent loop advances 84 bytes per group.
+The parser accepts scale exponents from -5200 through 5200.
+Its reachable indices cover all 29 records, including the final record.
+
+The formatter derives its exponent with the original linear integer expression.
+Its endpoints produce scale exponents from -4933 through 4932.
+Both callers therefore fit the complete tables. The scale function adds no new range guard.
+A factor with a low WORD of at least `0x8000` uses a local copy and decrements its DWORD at offset two.
+This equality case comes from the original unsigned branch, not the decompiler expression.
+An exponent of zero returns before the optional low-WORD clear.
+
+The focused buffer check covers 13 literal products, exact self-aliasing, and every table record with both low-WORD modes.
+It also covers the zero-exponent no-op, low-WORD clear, mixed exponent, and both accepted exponent limits.
+The check uses ordinary guarded buffers and the actual recovered integer bodies.
+It does not call a host floating converter or run the unresolved decimal formatter or parser.
+
+Private evidence remains in `.local/physics/rts-native-decimal-words` and `.local/physics/rts-native-numeric-backends`.
+The scale check compares all 668 original instruction bytes at 229 Ghidra and LLVM boundaries.
+It checks all 696 table bytes, writable permissions, complete reachable indices, current calling conventions, canonical dependencies, and exact-once archive owners.
+The current Debug and Release checks pass. The independent Debug buffer check passes after the original-DLL import gate.
+
+The physics total is now 334, including 182 RTS bodies and 152 main-executable bodies.
 The original unsafe move at `0x1001F3A0` remains unchanged and unexecuted.
 No original executable, DLL, asset, or native startup graph runs.
