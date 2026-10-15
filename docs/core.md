@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 621 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 635 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -3697,7 +3697,8 @@ A zero budget skips the loop, without a new signed-positive guard.
 Two complete readonly doubles at `006ED6D0` and `006F54C8` add sixteen data bytes.
 All model interfaces, the bank, the session engine, and other unproven state remain genuine external views.
 The following batch recovers the field initializer and interface updates.
-The track updates and session-step provider remain unresolved native dependencies.
+The track updates remain unresolved native dependencies.
+The later session-step batch recovers the step provider.
 Debug and Release static checks cover full spans, typed owners, canonical dependencies, native operand widths, and arithmetic order.
 No session, timing loop, model callback, original executable, or original DLL ran for this batch.
 
@@ -3782,3 +3783,49 @@ Their bytes match the native one-third, one-sixty-third, and two constants.
 The fresh Ghidra reference audit records 96 direct reads, all through four-byte x87 operands in readonly memory.
 Both configurations pass the complete body, scalar, calling-convention, and unique-owner checks.
 No packet provider, session path, original executable, or original DLL ran for this batch.
+
+## Session step and model providers
+
+Fourteen complete bodies add 1,962 original instruction bytes and 640 instructions.
+Private exports and `.local/core/session-step/check.ps1` record the evidence and checks.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `00545E80` | 1,114 | Advance auxiliary records and models, sort the active list, write packets, and update interfaces. |
+| `00551800` | 118 | Handle the pending background update and initialize both selected auxiliary records. |
+| `004F60C0` | 201 | Detach a bank model and unlink its embedded circular-list links. |
+| `00433CB0` | 198 | Select the special copy path or replace, attach, and activate the actual model object. |
+| `00578F20` | 85 | Clear the bank object's flag and conditionally unlink its secondary chain. |
+| `00578E60` | 18 | Store and return the indexed bank object. |
+| `0055AB10` | 18 | Compare the selected model with the supplied index. |
+| `00538B20` | 6 | Read the background interface pointer. |
+| `00433610` | 67 | Load a missing model type and copy its pointer into the other type slots. |
+| `00434780` | 33 | Select the model state's active or inactive value pair. |
+| `0053B550` | 15 | Mark the model byte and return its index. |
+| `0053B560` | 18 | Store the supplied model flag byte. |
+| `00546840` | 30 | Select the simulation tick source from the phase and signed phase count. |
+| `005A13F0` | 41 | Return the auxiliary-state pointer or null, with an AL-only result. |
+
+The step body contains 749 bytes at `00545E80` and a 365-byte tail at `00538EC0`.
+Ghidra assigns both ranges to one function.
+The unconditional jump at `00546168` enters that tail, which has no separate function entry.
+The source helpers divide this body for readability; they add no recovered function count.
+
+The list stores links four bytes inside each model record.
+Sorting retains the live x87 minimum, ordered comparisons, original pointer captures, and global-head reload.
+The callback tail stores time as DOUBLE before comparing each interface's DOUBLE deadline.
+It queries each receiver again before its callback and retains both original callback-group orders.
+The state query's other two native callers also consume only AL.
+
+Model replacement retains wrapped reference counts, the signed deletion condition, and the actual deleting callback.
+The corrected copy declaration returns the native DWORD result; its existing caller still ignores that result.
+Bank detach and list unlink retain pointer reloads after potentially overlapping stores.
+No new storage owner, callback substitute, model table, or session engine enters this batch.
+The selected packet object uses offset `993C` within the existing bank view, not another global owner.
+
+The source reuses the canonical model record, damage, time, auxiliary initializer, and iteration providers.
+The deeper engine, model creation, track updates, packet writer, and unproven storage extents remain genuinely unresolved.
+Both builds pass complete native-byte, Ghidra, current-object, typed-owner, x87, and callback-order checks.
+The current-object check includes helper bodies, cold blocks, and Debug runtime-check metadata.
+The existing session, packet-value, and readonly profile-table checks also pass in both configurations.
+No model path, session callback, original executable, or original DLL ran for this batch.

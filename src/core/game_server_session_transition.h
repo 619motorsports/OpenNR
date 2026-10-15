@@ -27,6 +27,8 @@ struct ServerSessionAuxiliary { void __thiscall shift_ticks_005a0b20(std::uint32
 struct ServerModelBank {
     void __thiscall begin_session_00578610();
     void __thiscall end_session_00578630();
+    void* __thiscall attach_model_00578e60(std::uint32_t, void*);
+    void __thiscall detach_model_00578f20(std::uint32_t);
 };
 struct ServerSessionLink { void __thiscall release_00577ee0(); };
 struct ServerSessionPayload { void __thiscall release_00577860(); };
@@ -48,13 +50,14 @@ float __cdecl session_packet_value_00548850(void*);
 extern const float session_packet_third_006f49d0;
 extern const float session_packet_sixty_third_006f5834;
 extern const float session_packet_two_006ea4a0;
+void __cdecl initialize_session_packets_00551800();
+void __cdecl unlink_session_model_004f60c0(void*);
+std::uint32_t __cdecl copy_session_model_00433cb0(std::uint32_t, void*, void*);
+void __cdecl step_server_session_00545e80();
 
 // Native providers and storage with unproven complete extents stay external.
 struct ServerSessionEngine { void __thiscall begin_session_005a4100(std::uint32_t, std::uint32_t, void*); };
-void __cdecl initialize_session_packets_00551800();
 void __cdecl update_session_track_0050f2e0();
-void __cdecl unlink_session_model_004f60c0(void*);
-void __cdecl copy_session_model_00433cb0(std::uint32_t, void*, void*);
 void __cdecl begin_session_track_0050f1c0();
 extern std::uint8_t session_packet_fields_006f56b8[];
 extern std::uint8_t server_bank_counter_00d358f4[];
@@ -63,7 +66,6 @@ extern std::uint8_t server_session_interface_00be0e2c[];
 extern std::uint8_t server_named_interfaces_00be0e58[];
 extern std::uint8_t server_interface_mode_00be0e64[];
 extern std::uint8_t server_interface_session_0074c6f4[];
-void __cdecl step_server_session_00545e80();
 extern std::uint8_t server_selected_model_00c06926[];
 extern std::uint8_t server_model_interfaces_00c12030[];
 extern std::uint8_t server_simulation_interface_00be0e30[];
