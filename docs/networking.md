@@ -4251,3 +4251,44 @@ The application import-bridge check also passes for all fifteen scoped native im
 
 Thirteen native startup backends remain genuine unresolved providers.
 No runtime fixture, CPUID call, native startup call, file operation, profile operation, or hardware path runs for this change.
+
+## Native memory startup and shutdown dispatch
+
+The networking total is now 414.
+Four complete RTS bodies add 200 instruction bytes, 56 native instructions, six calls, and four tail branches.
+This change adds no data owner or unresolved dependency.
+
+| RTS address | Bytes | Function |
+| --- | ---: | --- |
+| `1000C3C0` | 41 | `memBegin` |
+| `1000C3F0` | 31 | `memEnd` |
+| `1000C330` | 66 | Memory startup through the dispatcher |
+| `1000C380` | 62 | Memory shutdown through the dispatcher |
+
+The direct predicate runs before the dispatch predicate.
+Both predicates use their low-byte nonzero result, not equality with one.
+The direct startup path reads the complete incoming DWORD argument after the predicate call.
+It preserves the complete result from the canonical direct heap initializer at `1000BF10`.
+The direct shutdown path uses the canonical heap shutdown body at `1000BF40`.
+
+Each dispatched path supplies a complete 32-byte frame.
+The first DWORD remains undefined until the callback writes it.
+Six DWORD zero stores precede the operation store, which selects operation one or two.
+The dispatcher receives the canonical callback at `1000C110`, the output address, and the operation address.
+Startup returns the complete output DWORD. Shutdown does not read that word.
+The source retains the existing predicate pointers and dispatcher pointer at `1002BB9C`, `1002BB98`, and `1002BBA0`.
+
+The evidence directory is `.local/network/memory-startup`.
+The fresh Support Ghidra export terminates with exit code zero, a complete marker, and a successful save.
+The Support project lease is released.
+The static proof covers every native instruction byte and three complete canonical dependencies.
+Private Debug and Release compilations and whole-function checks pass with frame pointers enabled and normal stack protection.
+The checks cover complete signatures, caller cleanup, branch bounds, canonical relocations, predicate order, argument width, and both complete operation frames.
+The Release check also covers both complete inline dispatcher paths.
+Shared Debug and Release archive checks pass with four unique lifecycle providers.
+The checks require the three existing callback and heap providers and all three existing pointer owners.
+The prior runtime-startup checks pass in both configurations with the two new canonical lifecycle providers.
+
+These bodies close two actual dependencies of runtime startup and shutdown.
+Eleven native startup backends and all five unsized storage views remain unresolved.
+No runtime fixture, native memory call, callback, heap operation, or original binary runs for this change.
