@@ -2998,9 +2998,9 @@ The unlink method retains the actual list at offset eight and the count at offse
 Its wrapped byte count controls the forward DWORD copy, including zero-word overflow cases.
 The deleting wrappers inspect the native flag byte, use the actual memory-release or pool provider, and return the captured receiver.
 
-The three bank tables at `0x006F38FC`, `0x006F396C`, and `0x006F39B0` remain genuine unsized external views.
-Their native references are readonly. This batch does not infer complete table owners from adjacent pointers or constants.
-Their remaining virtual methods and complete storage extents remain unresolved.
+This factory batch initially retained three unsized external table views.
+The next bank-control batch proves their complete readonly extents and supplies the actual table owners.
+Five playback methods remain unresolved.
 No bank constructor, file access, original executable, original DLL, or startup fixture runs during this recovery.
 
 The script `.local/menus/audio-bank-class-static.ps1` passes with `-Configuration Debug` and `-Configuration Release` against current primary objects and archives.
@@ -3008,4 +3008,68 @@ It checks all 1,680 original bytes and all 517 Ghidra instruction boundaries and
 It also checks typed calling conventions, stack cleanup, callback receivers, field reloads, bucket-address equations, x87 width, and unique archive definitions.
 The reader regression compares the shared layouts and unchanged bodies with checkpoint `3b565d1390f6a139ef7a0dec8a1344e9b5bdfc2f`.
 It retains the reader's complete compiled switch cases and suffix data, without a first-label cutoff.
-These checks do not replace the unresolved method tables or establish startup runtime closure.
+These checks do not replace unresolved playback methods or establish startup runtime closure.
+
+## Sound bank control and virtual tables
+
+Fifteen complete bodies add 1,167 original instruction bytes. The menu count is now 549.
+This graph supplies child control, bucket selection, cloning, and metric methods for the actual bank classes.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004EB160` | `reset_sound_bank_children_004eb160` | 43 |
+| `0x004EB190` | `sound_bank_sentinel_004eb190` | 4 |
+| `0x004EB1A0` | `select_sound_bank_buckets_004eb1a0` | 192 |
+| `0x004EB470` | `sound_bank_active_004eb470` | 77 |
+| `0x004EB4C0` | `sound_bank_enabled_004eb4c0` | 3 |
+| `0x004EC020` | `forward_sound_bank_value_004ec020` | 327 |
+| `0x004EC170` | `sound_bank_child_metric_004ec170` | 220 |
+| `0x004ECC00` | `clone_sound_bank_zero_004ecc00` | 19 |
+| `0x004ECB70` | `sound_bank_zero_rate_004ecb70` | 38 |
+| `0x004ECBA0` | `sound_bank_zero_blend_004ecba0` | 25 |
+| `0x004EC610` | `sound_bank_zero_metric_004ec610` | 47 |
+| `0x004ECE80` | `clone_sound_bank_one_004ece80` | 19 |
+| `0x004ECDB0` | `sound_bank_one_rate_004ecdb0` | 41 |
+| `0x004ECDE0` | `sound_bank_one_blend_004ecde0` | 93 |
+| `0x004F03D0` | `sound_bank_parent_metric_004f03d0` | 19 |
+
+Three complete readonly owners add 180 bytes. Each table contains fifteen actual method pointers.
+
+| Address | Whole owner | Bytes |
+| --- | --- | ---: |
+| `0x006F38FC` | `sound_bank_base_table_006f38fc[15]` | 60 |
+| `0x006F396C` | `sound_bank_zero_table_006f396c[15]` | 60 |
+| `0x006F39B0` | `sound_bank_one_table_006f39b0[15]` | 60 |
+
+The constructors establish the three table identities.
+Calls at `0x004EB932` and `0x004EC8FE` dispatch through slot fourteen with six stack arguments.
+Independent next objects establish exact ends: the canonical wave table, an eight-byte double, and a four-byte float.
+The double consumers are `0x004EC7B3` and `0x004ECA76`. The float consumer is `0x004ECFDC`.
+Thus, adjacency alone does not define these table bounds.
+
+All forty-five entries use actual native targets and static method relocations.
+The current table section is readonly, with no executable code, zero-storage owner, or dynamic initializer.
+The source reuses canonical methods and constants without duplicate address owners.
+The table entries reuse the canonical pure-call provider from the graphics lifetime graph.
+
+The sentinel returns a full `0xFFFFFFFF` DWORD. The active and enabled methods return only the native low byte.
+The selector retains both flag-byte reads and all twelve count-before-pointer stores.
+Forwarding retains unchecked indices, raw DWORD arguments, captured child receivers, and second-bucket reads after the first callbacks.
+Both clone methods capture the key before the bank pointer, then call the actual factory.
+
+The metric methods retain native x87 instructions where C++ can change extended precision or tail-return behavior.
+Their checks compare every compiled instruction, operand, branch destination, and canonical relocation with the native body.
+The blend method retains its non-popping float store and its live extended return value on the direct-return branches.
+Its parent branch instead uses the rounded float local, as the native body requires.
+The status-word branches retain native negative and unordered behavior.
+
+Five actual playback methods remain undefined: `0x004EB260`, `0x004EBE10`, `0x004EC530`, `0x004EC640`, and `0x004ECD60`.
+Their real prototypes and table references do not constitute recovered playback bodies.
+This batch adds no guessed scratch owner, MMX approximation, fake callback, startup call, or runtime fixture.
+No original executable or DLL runs. Actual bank playback and startup remain unexecuted.
+
+The private script `.local/menus/audio-bank-virtuals-static.ps1` passes both primary configurations with `-Configuration Debug` and `-Configuration Release`.
+It checks all 1,167 original bytes and all 383 Ghidra instruction boundaries and lengths against LLVM.
+It also checks current calling conventions, argument cleanup, full table storage, static relocations, operand order, x87 widths, and unique archive definitions.
+Both current configurations retain all thirty-six x87 operations.
+The inherited checks retain the complete factory, pool, shared layout, and unchanged-reader evidence.

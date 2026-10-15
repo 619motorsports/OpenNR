@@ -58,9 +58,9 @@ static_assert(offsetof(SoundBankResource, values_7a0) == 0x7A0);
 static_assert(offsetof(SoundBankResource, owns_parent) == 0x7C0);
 static_assert(offsetof(SoundBankResource, flag) == 0x7C3);
 
-extern void* sound_bank_base_table_006f38fc[];
-extern void* sound_bank_zero_table_006f396c[];
-extern void* sound_bank_one_table_006f39b0[];
+extern void* sound_bank_base_table_006f38fc[15];
+extern void* sound_bank_zero_table_006f396c[15];
+extern void* sound_bank_one_table_006f39b0[15];
 
 SoundBankResource* __fastcall initialize_sound_bank_base_004ea810(SoundBankResource*, void*, SoundBank*);
 void __fastcall destroy_sound_bank_resource_004ea920(SoundBankResource*, void*);
@@ -74,5 +74,29 @@ std::uint32_t __stdcall classify_sound_bank_route_004ec250(SoundSample*, std::in
 std::uint32_t __fastcall finish_sound_bank_base_004ec2a0(SoundBankResource*, void*,
     std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, float*);
 float __fastcall sound_bank_unit_scale_004ecea0(SoundBankResource*, void*);
+
+void __fastcall reset_sound_bank_children_004eb160(SoundBankResource*, void*);
+std::uint32_t __fastcall sound_bank_sentinel_004eb190(SoundBankResource*, void*);
+void __fastcall select_sound_bank_buckets_004eb1a0(SoundBankResource*, void*);
+std::uint8_t __fastcall sound_bank_active_004eb470(SoundBankResource*, void*);
+std::uint8_t __fastcall sound_bank_enabled_004eb4c0(SoundBankResource*, void*);
+void __fastcall forward_sound_bank_value_004ec020(SoundBankResource*, void*, std::uint32_t);
+float __fastcall sound_bank_child_metric_004ec170(SoundBankResource*, void*);
+SoundBankResource* __fastcall clone_sound_bank_zero_004ecc00(SoundBankResource*, void*);
+float __fastcall sound_bank_zero_rate_004ecb70(SoundBankResource*, void*);
+float __fastcall sound_bank_zero_blend_004ecba0(SoundBankResource*, void*);
+float __fastcall sound_bank_zero_metric_004ec610(SoundBankResource*, void*);
+SoundBankResource* __fastcall clone_sound_bank_one_004ece80(SoundBankResource*, void*);
+float __fastcall sound_bank_one_rate_004ecdb0(SoundBankResource*, void*);
+float __fastcall sound_bank_one_blend_004ecde0(SoundBankResource*, void*);
+float __fastcall sound_bank_parent_metric_004f03d0(void*, void*);
+
+// Genuine native playback providers remain undefined.
+float __fastcall update_sound_bank_weights_004eb260(SoundBankResource*, void*);
+std::uint32_t __fastcall finish_sound_bank_voice_004ebe10(SoundBankResource*, void*, std::uint32_t);
+std::uint32_t __fastcall process_sound_bank_zero_004ec530(SoundBankResource*, void*, void*, std::uint32_t, std::uint32_t);
+std::uint32_t __fastcall render_sound_bank_zero_004ec640(SoundBankResource*, void*, void*, std::uint32_t,
+    std::uint32_t, float, std::uint32_t, float*);
+std::uint32_t __fastcall process_sound_bank_one_004ecd60(SoundBankResource*, void*, void*, std::uint32_t, std::uint32_t);
 
 }
