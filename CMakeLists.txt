@@ -207,6 +207,8 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_concrete_file_stream.cpp
     src/physics/rts_concrete_file_data.cpp
     src/physics/rts_native_stream_read.cpp
+    src/physics/rts_directory_dispatch.cpp
+    src/physics/rts_directory_state.cpp
     src/physics/rts_startup_peak_report.cpp
     src/physics/rts_custom_memory_visit.cpp
     src/physics/rts_memory_capacity.cpp
@@ -548,6 +550,11 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_bank_refresh.cpp
     src/core/game_server_track_dispatch.cpp
     src/core/game_server_track_finish.cpp
+    src/core/game_server_track_cache.cpp
+    src/core/game_server_track_pit.cpp
+    src/core/game_server_track_responses.cpp
+    src/core/game_server_track_pair_gate.cpp
+    src/core/game_server_track_pair_limit.cpp
     src/core/game_server_track_controls.cpp
     src/core/game_server_track_begin.cpp
     src/core/game_server_track_average.cpp
@@ -577,6 +584,7 @@ add_library(nr2003_recovered STATIC
     src/network/rts_runtime_options.cpp
     src/network/rts_runtime_cpu.cpp
     src/network/rts_runtime_startup_data.cpp
+    src/network/rts_runtime_memory_lifecycle.cpp
     src/network/rts_formatter_output.cpp
     src/network/rts_formatter_descriptor.cpp
     src/network/rts_message_queue_lifetime.cpp
@@ -641,6 +649,9 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_named_resource_populate.cpp
     src/graphics/ogl_named_resource_pixels.cpp
     src/graphics/ogl_named_resource_convert.cpp
+    src/graphics/ogl_named_resource_destroy.cpp
+    src/graphics/ogl_named_resource_destroy_textures.cpp
+    src/graphics/ogl_named_resource_delete.cpp
     src/menus/sound_resource_load.cpp
     src/menus/sound_resource_data.cpp
     src/menus/sound_resource_strings.cpp
@@ -1087,6 +1098,8 @@ add_library(nr2003_recovered STATIC
     src/menus/wave_voice_mono_22050_16_construct.cpp
     src/menus/wave_voice_mono_22050_16_clone.cpp
     src/menus/wave_voice_mono_22050_16_playback.cpp
+    src/menus/wave_voice_stereo_22050_16_lifetime.cpp
+    src/menus/wave_voice_stereo_22050_16_playback.cpp
     src/menus/wave_compressed_callbacks.cpp
     src/menus/wave_compressed_primitives.cpp
     src/menus/wave_compressed_decode.cpp

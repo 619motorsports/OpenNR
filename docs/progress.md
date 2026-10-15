@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 2911 original functions.
+The current build contains source bodies for 2957 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 621 | Native pixel upload, color conversion, compact-resource population, texture building, cache, renderer, profiles, textures, and surfaces | [Graphics](graphics.md) |
-| Physics | 472 | Native CRT stream reading, raw-file construction, stream opening, buffering, file-open retries, archive fallback, parser routing, memory, models, and damage | [Physics](physics.md) |
-| Menus | 688 | Native streaming-source construction, pumping, reading, segments, seeking, lifetime, sound dispatch, callback voices, queue control, playback, profiles, and views | [Menus](menus.md) |
-| Core logic | 720 | Native track finishing, weight construction, random updates, configuration, finalization, damage reception, model preparation, session input, controllers, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 410 | Native RTS startup, options parsing, CPU detection, task callbacks, profiles, output, queues, transfers, discovery, sockets, protocols, TAPI, and packets | [Networking](networking.md) |
+| Graphics | 632 | Native resource destruction, recursive release, pixel upload, color conversion, texture building, cache, renderer, profiles, textures, and surfaces | [Graphics](graphics.md) |
+| Physics | 482 | Native directory state, drive dispatch, CRT stream reading, raw files, buffering, archive fallback, parser routing, memory, models, and damage | [Physics](physics.md) |
+| Menus | 700 | Native stereo PCM construction, cloning, playback, seeking, streaming sources, sound dispatch, callback voices, queue control, profiles, and views | [Menus](menus.md) |
+| Core logic | 729 | Native track-child reactions, cache refresh, pit getters, track finishing, weights, damage reception, model preparation, session input, controllers, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 414 | Native memory startup and shutdown, RTS startup, options parsing, CPU detection, task callbacks, profiles, output, transfers, discovery, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -23,7 +23,33 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds fifty-one complete bodies with 7,210 original instruction bytes and 2,443 instructions.
+The latest batch adds forty-six complete bodies with 4,205 original instruction bytes and 1,326 instructions.
+Graphics adds eleven named-resource destructors, deleting entries, successor traversal, and recursive region-release bodies.
+Physics adds ten directory, drive, push/pop, and callback-dispatch bodies.
+Menus adds twelve actual stereo PCM constructor, pool, lifetime, clone, playback, seek, and position bodies.
+Core adds nine actual track-child reaction, cache-refresh, and pit-query providers.
+Networking adds four actual memory startup, shutdown, and operation-dispatch bodies.
+
+One complete writable directory-depth owner adds four bytes.
+The directory stack, stereo table, renderer tables, numerical constants, and deeper provider views remain unsized undefined declarations.
+The renderer reuses its actual cache, allocator, string, tree-removal, memory, and OpenGL providers.
+The stereo factory now resolves its last missing constructor and allocator to their actual providers.
+The complete track-finish child remains evidence only, while this batch supplies nine of its real dependencies.
+
+Both final shared builds and the existing Debug checks pass.
+All new static proofs and affected regression pairs pass in Debug and Release.
+The Debug checks pass the original-DLL import gates, and all six SafeSEH entries remain present.
+The core proofs compare 180 x87 operations and complete status-labelled floating-point, call, and raw-store decision graphs.
+They cover twenty status-word reads, all 65,536 parity words, and captures across callback boundaries.
+The directory dispatchers retain addresses of the actual incoming arguments and their native result frames.
+The stereo source retains its original halfword repeat skip and seek offset, without compatibility replacements.
+The renderer retains its adjusted receivers, captured OpenGL pointers, live loop counts, reverse destruction, and late release flags.
+
+No original executable, original DLL, or new runtime fixture runs.
+Native directory changes, memory startup, stereo playback, resource destruction, numerical reactions, and complete game behavior remain unrun.
+The game remains incomplete and does not link as a complete executable.
+
+The preceding batch adds fifty-one complete bodies with 7,210 original instruction bytes and 2,443 instructions.
 Graphics adds four pixel-upload, RGBA, RGB, and alpha-conversion bodies.
 Physics adds the actual CRT stream-read wrapper and backend.
 Menus adds thirty-eight streaming-source constructor, destructor, virtual, pool, segment, seek, pump, and read bodies.
