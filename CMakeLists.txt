@@ -156,6 +156,8 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_numeric_digits.cpp
     src/graphics/ogl_numeric_parse.cpp
     src/graphics/ogl_numeric_data.cpp
+    src/graphics/ogl_dll_entry.cpp
+    src/graphics/ogl_dll_entry_data.cpp
     src/graphics/ogl_crt_initializers.cpp
     src/graphics/ogl_crt_initializer_data.cpp
     src/graphics/ogl_arguments_data.cpp
@@ -230,6 +232,11 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_deferred_loader_data.cpp
     src/physics/rts_deferred_lookup.cpp
     src/physics/rts_deferred_parse.cpp
+    src/physics/rts_initialized_lookup.cpp
+    src/physics/rts_initialized_value_lookup.cpp
+    src/physics/rts_initialized_parse.cpp
+    src/physics/rts_initialized_assignment.cpp
+    src/physics/rts_initialized_loader_data.cpp
     src/physics/rts_native_tokenize.cpp
     src/physics/rts_profile_name_classifiers.cpp
     src/physics/rts_native_scan_string.cpp
@@ -300,6 +307,9 @@ add_library(nr2003_recovered STATIC
     src/network/discovery_target_profile_data.cpp
     src/network/discovery_target_profile_table.cpp
     src/network/rts_ring.cpp
+    src/network/session_socket_parameters.cpp
+    src/network/session_socket_release.cpp
+    src/network/session_serial_release.cpp
     src/network/discovery_startup_data.cpp
     src/network/discovery_add_socket.cpp
     src/network/discovery_socket_create.cpp
@@ -451,6 +461,12 @@ add_library(nr2003_recovered STATIC
     src/core/game_server.cpp
     src/core/game_server_contexts.cpp
     src/core/game_server_state.cpp
+    src/core/game_server_accept.cpp
+    src/core/game_server_context_updates.cpp
+    src/core/game_server_close_socket.cpp
+    src/core/game_server_report.cpp
+    src/core/game_server_record_state.cpp
+    src/core/game_server_report_data.cpp
     src/core/task_dispatch.cpp
     src/core/task_feedback.cpp
     src/core/task_feedback_reset.cpp
@@ -868,6 +884,10 @@ add_library(nr2003_recovered STATIC
     src/menus/audio_startup_data.cpp
     src/menus/audio_option_getters.cpp
     src/menus/audio_channel_registration.cpp
+    src/menus/audio_channel_pool_data.cpp
+    src/menus/audio_channel_pool_initialize.cpp
+    src/menus/audio_channel_lists_startup.cpp
+    src/menus/audio_channel_lists_dispose.cpp
     src/menus/audio_option_bridges.cpp
     src/menus/audio_option_controls.cpp
     src/menus/audio_backend_two_data.cpp
