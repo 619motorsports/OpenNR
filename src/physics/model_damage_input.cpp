@@ -4,6 +4,7 @@
 #include "network/socket_startup.h"
 
 #include <cstring>
+#include <intrin.h>
 
 namespace nr::physics {
 
@@ -25,9 +26,12 @@ void __cdecl receive_model_damage_005675c0(const void* input) {
     }
 }
 
-void __cdecl snapshot_model_damage_00567630(int index) {
+unsigned char* __cdecl snapshot_model_damage_00567630(int index) {
     auto* record = get_model_record_004f5970(index);
-    std::memcpy(model_damage_snapshots_00c53500[index], record + 0x1327, 0x68);
+    auto* output = reinterpret_cast<unsigned char*>(reinterpret_cast<std::uintptr_t>(model_damage_snapshots_00c53500)
+        + static_cast<std::uint32_t>(index) * 0x68u);
+    __movsd(reinterpret_cast<unsigned long*>(output), reinterpret_cast<const unsigned long*>(record + 0x1327), 26);
+    return output;
 }
 
 void __cdecl restore_model_damage_00567660(int index) {

@@ -4839,3 +4839,12 @@ The report flag at `10045120` remains an undefined, unsized anchor; its byte rea
 All three pool anchors remain undefined and unsized.
 No runtime fixture enters this batch.
 Startup, native directories and profiles, Windows APIs, heap cleanup, page reads, timers, and thread interleavings remain unrun.
+
+## Damage snapshot return contract
+
+The existing snapshot provider at `00567630` now returns its native destination pointer.
+The 48-byte native body copies 26 DWORDs forward and leaves that destination in EAX.
+The source uses the same copy width and returns the canonical snapshot slot.
+The session damage-event caller uses this result as its input buffer.
+The existing isolated check also checks the returned pointer.
+This correction adds no recovered function or storage owner.
