@@ -34,7 +34,9 @@
 #include "network/tapi_devices.h"
 #include "network/tapi_static_startup.h"
 #include "network/discovery_ticks.h"
+#include "network/discovery_startup.h"
 #include "graphics/ogl_codepage.h"
+#include "graphics/ogl_arguments.h"
 #include "physics/rts_profile_locale_wrappers.h"
 #include "network/tapi_modem.h"
 #include "network/comm_frame.h"
@@ -184,6 +186,7 @@ int main() {
     nr2003::network::check_tapi_device_parameters();
     nr2003::network::check_tapi_static_startup();
     nr2003::network::check_discovery_metadata();
+    nr2003::network::check_discovery_startup_guards();
     nr2003::graphics::check_startup_graphics_options();
     nr::graphics::check_ogl_renderer_module_primitives();
     nr::graphics::check_ogl_compiled_state();
@@ -238,7 +241,9 @@ int main() {
     nr2003::core::check_platform_input_devices();
     nr2003::core::check_platform_input_buttons();
     if (!nr2003::core::check_platform_input_samples()) return 1;
+    if (!nr2003::core::check_platform_input_calibration()) return 1;
     nr::graphics::check_ogl_codepage();
+    nr::graphics::check_ogl_arguments();
     nr::graphics::check_ogl_memory_move();
     nr::graphics::check_ogl_memory_copy();
     nr::physics::check_rts_native_copy();
@@ -246,6 +251,7 @@ int main() {
     if (!nr::physics::check_rts_native_float_binary()) return 1;
     if (!nr::physics::check_rts_native_decimal_words()) return 1;
     if (!nr::physics::check_rts_native_decimal_scale()) return 1;
+    if (!nr::physics::check_rts_native_decimal_providers()) return 1;
     nr2003::menus::check_backend_two_pool();
     nr2003::menus::check_audio_volume();
     nr2003::menus::check_audio_buffer_pool();

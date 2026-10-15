@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 1988 original functions.
+The current build contains source bodies for 2002 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 439 | OpenGL codepage, environment and descriptor startup, stream cleanup, error and termination paths, module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, heap size, resize and copying, texture binding, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 334 | Original RTS decimal multiplier, complete power tables, descriptor I/O, native stream cleanup, binary float conversion and decimal word helpers, formatter and parser fronts, custom memory release, constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
-| Menus | 407 | Audio buffer spatial, restore, voice and scalar methods, construction, pool, lifetime, and listener transform, backend dispatch and native creation, view-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM variants, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 505 | Axis sample update, complete joystick format, input context storage, lifetime, buttons, effects, enumeration and polling, original byte search, power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 303 | Original discovery send and receive ticks, frame parser and CRC16, TAPI timing and profile startup, capability production, enumeration, setup and dialing wrappers, identity reception, framed and raw reads, lifecycle, completion polling, teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
+| Graphics | 441 | OpenGL argument, codepage, environment and descriptor startup, stream cleanup, error and termination paths, module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, heap size, resize and copying, texture binding, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 336 | Original RTS decimal formatter and parser, multiplier, complete power tables, descriptor I/O, native stream cleanup, binary float conversion and decimal word helpers, custom memory release, constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Menus | 409 | Audio buffer processing, spatial, restore, voice and scalar methods, construction, pool, lifetime, and listener transform, backend dispatch and native creation, view-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM variants, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
+| Core logic | 506 | Axis calibration and sample update, complete joystick format, input context storage, lifetime, buttons, effects, enumeration and polling, original byte search, power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 310 | Original discovery startup, sockets, send and receive ticks, frame parser and CRC16, TAPI timing and profile startup, capability production, enumeration, setup and dialing wrappers, identity reception, framed and raw reads, lifecycle, completion polling, teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -802,6 +802,31 @@ Ponytail keeps each native dependency in a small source change without substitut
 Simple-English keeps the recovery notes short and records the precision-dependent threshold outcome.
 The full axis calibration, decimal formatter and parser, buffer processing, and remaining renderer interfaces still need recovery.
 Native input, codepage, discovery, queue, and spatial graphs remain unexecuted.
+Release runtime equivalence and the complete game executable remain unproven.
+
+## Calibration, arguments, and native numeric closure
+
+This checkpoint adds fourteen actual bodies and 4862 original instruction bytes.
+Nineteen complete data owners add 5215 original bytes.
+The source total is now 2002. This count excludes supporting exports, private helpers, and pure jump glue.
+
+Core adds the actual calibration entry and two-percent margin, with its real sample-update and conversion dependencies.
+Its complete kernel matches all original bytes after 47 actual operand relocations.
+Graphics adds the renderer argument builder and parser, including the original count-only multibyte discrepancy.
+Physics closes both actual decimal providers and retains their native digit, rollback, and narrow-output rules.
+Networking adds discovery startup, socket production, cleanup, and all producer-proven queue backing storage.
+Menus adds native audio processing and the actual voice-query dispatch.
+
+Current Debug and Release body, data, calling-convention, and archive checks pass across all five areas.
+The shared Debug recovery and pixel checks pass after the original-DLL import checks.
+All six actual linked SafeSEH entries pass.
+The focused checks include 432 calibration cases, twenty literal argument records, 109 decimal-provider calls, and native-free discovery guards.
+All changed fixture state returns to its saved value.
+
+Ponytail keeps the changes within real dependency boundaries and adds no substitute providers.
+Simple-English keeps the notes short and records the remaining unchecked paths.
+Input virtual tables, renderer initializer tables, discovery configuration, and the audio update graph remain recovery work.
+The unsafe-move formatting graph, native input and hardware services, and native playback remain unexecuted.
 Release runtime equivalence and the complete game executable remain unproven.
 
 ## Static exports
