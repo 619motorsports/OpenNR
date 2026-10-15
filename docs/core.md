@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 581 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 601 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -3641,3 +3641,73 @@ The final shared Debug and Release archives pass the complete acceptance proof.
 
 The destination views remain unsized and undefined.
 The actual context, transfer, queue, and callback paths remain unrun.
+
+## Session selection and timed updates
+
+Twenty complete bodies add 1,712 original instruction bytes and 523 instructions.
+The private `core/server-session-transition` exports and `check.ps1` record complete native spans, typed callers, and current object evidence.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `00509630` | 603 | Select a session, reset model state, copy native packets, and retain recursive session skipping. |
+| `00509890` | 223 | Finish eligible phases, unlink active model records, reset auxiliary records, and end the bank session. |
+| `005462B0` | 254 | Run a single update or the native cycle-budget loop. |
+| `005467E0` | 60 | Set the phase count and shift all 48 auxiliary tick pairs. |
+| `00509BD0` | 27 | Store the model mode and reset each context timestamp. |
+| `00509A00` | 19 | Read the signed session lap WORD with the native eight-byte stride. |
+| `00509A50` | 12 | Increment the original tick DWORD with wrapping. |
+| `00509A60` | 11 | Read that DWORD after the native phase query. |
+| `00544C50` | 32 | Change context record state three to state two. |
+| `00544C70` | 114 | Clear both timestamp words and reset two arrays of 48 model words. |
+| `00544CF0` | 48 | Store the original negative-five timestamp as two ordered DWORDs. |
+| `00509B60` | 102 | Query the actual race flag, virtual lap-record provider, and canonical lap count. |
+| `0053D5F0` | 20 | Copy one race flag byte and return the actual output pointer. |
+| `005A0B20` | 56 | Shift two auxiliary counters through the canonical ten-bit conversion. |
+| `0054B3C0` | 28 | Initialize the model packet prefix and call its real remaining field initializer. |
+| `00547EE0` | 52 | Clear four header words, set the packet type, and retain the masked model field. |
+| `00592DB0` | 10 | Return the native model packet view at offset `1493`. |
+| `0055AB00` | 6 | Read the selected model DWORD. |
+| `00538AD0` | 6 | Read the simulation interface pointer. |
+| `00562F70` | 29 | Return the model interface with wrapped stride `15B8`. |
+
+Session selection reuses both canonical 48-record arrays and the existing auxiliary initializer.
+It retains the signed task-rate conversion, FLOAT stores, and native reciprocal calculation.
+Its local packet contains 26 DWORDs without extra initialization.
+The forward copy retains all 104 bytes from the actual constructor call.
+Both recipient words receive the original zero stores before the later all-one stores.
+
+The virtual model initializer retains its actual receiver and subsequent cursor reloads.
+The scale bits and output pointer stay captured across the configuration query.
+The multiplier converts a signed 64-bit integer to FLOAT before the actual track-length call.
+The output flag store remains between the first and second native multiplications.
+The special-session byte at `00C7E77C` uses the actual bank view plus offset `995C`, without another state owner.
+
+The context reset retains its first index query and both repeated queries for every model.
+The tick-pair method reloads the second field before it stores the first result.
+The model-mode query reuses the existing lap-count body at `005443C0`.
+The timing gate reuses the existing default-model query at `00502460`.
+Neither existing function receives another body count or replacement implementation.
+
+The timed loop converts signed CPU-cycle bits to DOUBLE before the task-rate query.
+It divides through x87, multiplies the actual factor, and calls the canonical truncation body without an extra DOUBLE store.
+Its elapsed values use wrapped unsigned 64-bit arithmetic.
+The stop comparison adds the latest interval twice, as the original code does.
+A zero budget skips the loop, without a new signed-positive guard.
+
+Two complete readonly doubles at `006ED6D0` and `006F54C8` add sixteen data bytes.
+All model interfaces, the bank, the session engine, and other unproven state remain genuine external views.
+The remaining field initializer, track updates, interface updates, and session-step provider remain unresolved native dependencies.
+Debug and Release static checks cover full spans, typed owners, canonical dependencies, native operand widths, and arithmetic order.
+No session, timing loop, model callback, original executable, or original DLL ran for this batch.
+
+## Static profile table correction
+
+The existing thirteen-slot name and integer profile tables now contain static native method relocations.
+They retain all 104 bytes at `006EF59C` and `006EC710`, with the original readonly protection.
+The old helper calls emitted writable zero storage and runtime table initializers.
+The correction uses the established fastcall alias pattern and names the existing member bodies directly.
+It adds no wrapper body, function count, data owner, or startup simulation.
+
+The private `core/profile-static-tables/check.ps1` checks all 26 original targets and all 22 complete member aliases.
+It also checks readonly current storage, exact extents, unique canonical methods, and the absence of emitted initializer code.
+Both Debug and Release object checks pass.

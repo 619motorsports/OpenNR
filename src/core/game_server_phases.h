@@ -22,14 +22,14 @@ void __cdecl prepare_server_phase_messages_005463b0();
 void __cdecl update_server_race_phase_00509a70();
 bool __cdecl server_race_phase_complete_00546170();
 void __cdecl update_server_phase_two_context_005458a0(std::uint8_t*);
-
-// These remaining providers and storage views have no substitute owners.
 void __cdecl advance_server_session_00509890();
 void __cdecl select_server_session_00509630(std::uint32_t);
 void __cdecl update_server_phase_two_005462b0();
+std::uint32_t __cdecl accept_server_transfer_005a7290(std::uint8_t*, std::uint32_t, std::uint32_t);
+
+// These remaining providers and storage views have no substitute owners.
 void __cdecl update_server_model_context_004fa490(std::uint8_t*);
 void __cdecl release_server_model_004f8c80(std::uintptr_t, std::uint32_t);
-std::uint32_t __cdecl accept_server_transfer_005a7290(std::uint8_t*, std::uint32_t, std::uint32_t);
 void __cdecl dispatch_server_transfer_005a74f0(std::uint8_t*, std::uint32_t, std::uint32_t, std::uint32_t);
 extern std::uint8_t game_server_packet_count_00bebca8[];
 extern std::uint8_t game_server_session_index_00bebde9[];
