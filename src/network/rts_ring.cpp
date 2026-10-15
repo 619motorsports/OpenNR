@@ -173,3 +173,19 @@ extern "C" void __cdecl ringbufAdvanceHead(void* descriptor, int count) {
         while (head >= capacity) head = subtract_word(head, capacity);
     ring.head = head;
 }
+
+// rts.dll 10012D80, 78 bytes. One subtraction and a second tail read are intentional.
+extern "C" void* __cdecl ringbufPeekNFromTail(void* descriptor, int index) {
+    const auto& ring = *static_cast<volatile RtsRingDescriptor*>(descriptor);
+    const auto used = ringbufUsed(descriptor);
+    const auto requested = *reinterpret_cast<volatile int*>(&index);
+    if (used <= requested) return nullptr;
+    const auto tail = ring.tail;
+    const auto capacity = ring.capacity;
+    auto adjusted = requested;
+    if (add_word(tail, requested) >= capacity) adjusted = subtract_word(requested, capacity);
+    const auto current_tail = ring.tail;
+    const auto item_size = ring.item_size;
+    const auto storage = ring.storage;
+    return offset_pointer(storage, multiply_word(add_word(adjusted, current_tail), item_size));
+}

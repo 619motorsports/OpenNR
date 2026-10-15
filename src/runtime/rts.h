@@ -23,6 +23,7 @@ void __cdecl ringbufAdvanceHead(void*, int);
 void __cdecl ringbufRead(void*, int, void*);
 void* __cdecl ringbufTail(void*);
 void* __cdecl ringbufHead(void*);
+void* __cdecl ringbufPeekNFromTail(void*, int);
 int __cdecl ringbufAvail(void*);
 void __cdecl ringbufWrite(void*, int, const void*);
 }

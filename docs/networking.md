@@ -3620,3 +3620,61 @@ The final shared Debug and Release archives pass the corrected writable-literal 
 The final import-gated Debug checks and all six SafeSEH checks also pass.
 No new runtime fixture enters this batch.
 Native submission, queues, callbacks, formatter empty views, SDK paths, and original binaries remain unrun.
+
+## Transfer match queries and indexed ring access
+
+Three complete bodies add 194 original bytes without new data owners.
+The networking total is now 366.
+These providers close the actual transfer-query dependencies of the server status packet path.
+
+| Native address | Bytes | Function |
+| --- | ---: | --- |
+| `005C37F0` | 88 | Search queued transfers by identifier and the actual payload filter |
+| `005C3850` | 28 | Read the queue count and replace AL with the signed positive-count predicate |
+| `10012D80` | 78 | Return the indexed tail pointer with the native signed comparison and single wrap subtraction |
+
+The two query bodies use `session_transfer_match.cpp` and its canonical header.
+The existing `rts_ring.cpp` owns the actual exported `ringbufPeekNFromTail` body directly.
+The ordinary C declarations in `rts_ring.h` and `runtime/rts.h` do not add forwarding wrappers.
+The header includes a complete function-type assertion for the new export.
+
+The match query calls the real peek provider before it captures its filter and identifier arguments.
+It retains the complete filter pointer word and the identifier byte.
+Each iteration reads the identifier field before the internal-buffer flag.
+Only the remaining filter path reads the payload pointer.
+The loop increments its DWORD index with native wrap and stops when the real peek result is null.
+
+Both native query results change only AL.
+A successful match retains the record pointer's upper 24 bits and writes one into the low byte.
+The failed match returns zero because the last peek returns null.
+The queue-count predicate retains the count's upper 24 bits, including a negative count's upper bytes.
+Both canonical declarations therefore return a full DWORD.
+The three recovered server caller sites explicitly consume only the low byte.
+
+The peek provider first obtains the real used count.
+Its signed comparison accepts the original negative-index behavior without a new guard.
+It reads the tail before the capacity.
+It adds the requested index to the first tail value with DWORD wrap.
+It compares that sum with the captured capacity.
+The wrap path subtracts the capacity exactly once, without a replacement modulo loop.
+Both address paths reload the tail before the item-size and storage reads.
+The source retains the original DWORD arithmetic and reuses the canonical descriptor and arithmetic providers.
+
+The private evidence directory is `.local/network/transfer-match`.
+The proof covers all 194 bytes and 87 complete Ghidra and LLVM instruction boundaries against the native images.
+It checks four actual calls, all branch targets, complete signatures, cdecl return cleanup, and every current instruction byte.
+The six-byte main import tail at `005CFF78` remains evidence only, without another recovered-body count.
+Its native import name resolves to the actual `ringbufPeekNFromTail` export at `10012D80`.
+The written Ghidra exports contain complete instruction bounds and script completion markers.
+Their launchers return exit code one, so this record does not claim successful launcher termination.
+
+Private Debug and Release compilations and static proofs pass.
+The final shared Debug and Release archives pass the complete match and peek proof.
+The expanded ring proof also passes in both configurations.
+It covers thirteen bodies, 664 original bytes, seven actual calls, ten native exports, and ten import identities.
+It retains all previous descriptor-read, copy-order, alias, and session-queue checks.
+No new runtime fixture enters this batch.
+
+The native queue paths and thread interleavings remain unrun.
+The corrected formatter, its writable literal owners, and both undefined empty views remain unchanged.
+`F54300` remains unsized and undefined.
