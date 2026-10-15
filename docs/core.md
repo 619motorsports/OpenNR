@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 670 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 676 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -3966,4 +3966,42 @@ Private and shared Debug and Release builds and static checks pass.
 This batch adds zero storage owners.
 The configuration rows, fallback address, target bank, mapping table, pending rows, and pool anchors remain unsized undefined views.
 Instruction operands prove their accesses, not complete object extents.
-The model and input providers remain unresolved. Native target and release paths remain unrun.
+This stage leaves the model and input providers unresolved. Native target and release paths remain unrun.
+
+## Session input parser and command selection
+
+Six complete bodies add 1,158 original instruction bytes and 378 instructions.
+They supply the actual input dependencies of the track dispatcher.
+The shared command-selection and native-scan fragments add no recovered function count.
+
+| Address | Bytes | Recovered behavior |
+| --- | ---: | --- |
+| `005AF890` | 653 | Parse the native input buffer and select its command. |
+| `005AEE00` | 270 | Match or report the existing command token. |
+| `005AF0D0` | 141 | Append the native status suffix, report the input, and clear its state. |
+| `0057AF40` | 29 | Compare the input record's raw DWORD with `0x3F800000`. |
+| `005AEF10` | 59 | Append an error with forward DWORD and BYTE copies. |
+| `005CFF54` | 6 | Retain the actual `getToken` import jump. |
+
+The parser reuses the canonical scanner, bounded copy, locale conversion, formatter, and server report bodies.
+It retains the four-float limit, native string-length comparison, string-row end address, and wrapped counters.
+A stop token bypasses the argument-count stores before command selection.
+The two native float operations remain an x87 FLOAT load and FLOAT store, rather than a raw DWORD copy.
+This distinction retains their floating-point exception and NaN behavior.
+
+Command selection captures each pattern byte before its two signed locale calls.
+It retains empty-pattern acceptance, first-match selection, the longest-prefix rule, and the original substitution threshold.
+The status path retains each suffix's DWORD or BYTE width and its load order around the input scan.
+The error path retains forward DWORD copies before its BYTE tail, including the original overlap behavior.
+The scans retain the processor's maximum unsigned repeat count without an added safety limit.
+No host tokenizer, parser, string helper, or error-buffer guard replaces these paths.
+
+The six-byte import body jumps through the actual `rts.dll` symbol `?getToken@@YAPADPBDPADPAPAD@Z`.
+The private proof checks its complete opcode span and original import slot at `006E9704`.
+This body recovers the import boundary, not the DLL's tokenization implementation.
+The current-object proof also checks all native PE bytes, Ghidra boundaries, code sections, typed definitions, and calling conventions.
+Private and shared Debug and Release builds and static checks pass.
+
+This batch adds zero storage owners or runtime fixtures.
+The command table, input buffers, counts, scalar records, suffixes, and text literals remain genuine unsized undefined views.
+The game does not run, and native input paths remain unrun.
