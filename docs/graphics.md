@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 238 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 240 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -3391,6 +3391,48 @@ The current comparator adds three instruction bytes. The proof checks this addre
 It needs no separate byte owner at `1017AB94`. The body and data counts do not change.
 Native startup, heap, and locale-service graphs remain unrun.
 Both complete CRT initializer tables and the remaining renderer interfaces still need recovery.
+
+## Native DLL entry and renderer detach
+
+Two readable bodies add 252 native instruction bytes to the actual DLL lifecycle graph.
+The graphics total is 491 unique bodies: 240 renderer bodies and 251 main-image bodies.
+
+| Native entry | Bytes | Source entry |
+| --- | ---: | --- |
+| `1005A51D` | 157 | `enter_ogl_dll_1005a51d` |
+| `10011E90` | 95 | `dispatch_ogl_renderer_dll_10011e90` |
+
+The PE header identifies `1005A51D` as the original DLL entry point.
+Both bodies end with `RET 0C`, which proves their three-argument stdcall stack cleanup.
+The source retains all three arguments, including the reserved pointer, and the full integer return value.
+
+Attach calls the optional hook before the canonical CRT dispatcher, then calls the renderer handler.
+A failed renderer process attach calls the CRT dispatcher with process detach before the entry returns failure.
+Detach calls the renderer handler before the CRT dispatcher. The final hook runs only when both results remain nonzero.
+The initial process-detach guard checks the canonical attach count for zero, not for a negative value.
+Other reason values retain the original renderer-handler path.
+
+The renderer handler acts only on process detach with a nonnull canonical renderer pointer.
+It clears the current OpenGL context, reloads that pointer, and reads the actual byte at offset `7C`.
+That byte selects the native display-settings restore call.
+It reloads the renderer pointer again, calls the canonical destructor, frees the captured allocation, and clears the canonical pointer.
+These reloads remain volatile pointer reads. The source adds no null guard after the context call that the native body does not contain.
+
+One complete four-byte owner supplies the actual optional hook at `10194508`.
+Its native field is writable loader-zero storage. Its type is a three-argument stdcall callback with a full integer result.
+No automatic initializer, replacement callback, or duplicate renderer-state owner supplies this graph.
+
+Private evidence is in `.local/graphics/dll-entry`.
+`CheckEntry.ps1` checks complete native Ghidra and LLVM spans, call order, rollback anchors, native field widths, and both stdcall contracts.
+It also checks current canonical dependencies, SDK signatures, complete hook storage, freshness, and unique archive owners.
+The readable C++ bodies do not claim byte identity with the native compiler output.
+The complete current disassembly remains private evidence for each build configuration.
+Release inlines the actual renderer handler into the entry body and removes the unreachable rollback after its constant success result.
+The source retains that original rollback path. The proof accepts the compiler change and checks the actual pointer reads and cleanup order.
+
+The action-table audit remains in `.local/graphics/numeric-backends`.
+Its whole-PE scan finds only the two existing references to `100750B0` and does not prove a table extent.
+That table and both complete CRT initializer tables remain unresolved. No lifecycle graph, formatter fixture, or original binary ran.
 
 ## Verification and remaining work
 
