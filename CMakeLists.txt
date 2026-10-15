@@ -185,6 +185,9 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_custom_memory_allocate_region.cpp
     src/physics/rts_custom_memory_operation.cpp
     src/physics/rts_custom_memory_allocate_data.cpp
+    src/physics/rts_custom_region_create.cpp
+    src/physics/rts_custom_block_allocate.cpp
+    src/physics/rts_custom_block_split.cpp
     src/physics/rts_profile_default_construct.cpp
     src/physics/rts_profile_manager_begin.cpp
     src/physics/rts_profile_construction_check.cpp
@@ -501,6 +504,22 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_status_packet_build.cpp
     src/core/game_server_status_packet_select.cpp
     src/core/game_server_status_packet_contexts.cpp
+    src/core/game_server_session_queries.cpp
+    src/core/game_server_receive_state.cpp
+    src/core/game_server_receive_packets.cpp
+    src/core/game_server_receive_messages.cpp
+    src/core/game_server_transfer_accept.cpp
+    src/network/session_transfer_accept.cpp
+    src/graphics/ogl_first_context_data.cpp
+    src/graphics/ogl_first_context_math.cpp
+    src/graphics/ogl_extension_tokens.cpp
+    src/graphics/ogl_first_context_textures.cpp
+    src/graphics/ogl_first_context_state.cpp
+    src/graphics/ogl_multitexture_probe.cpp
+    src/graphics/ogl_capability_probe.cpp
+    src/menus/sound_resource_load.cpp
+    src/menus/sound_resource_data.cpp
+    src/menus/sound_resource_strings.cpp
     src/core/task_dispatch.cpp
     src/core/task_feedback.cpp
     src/core/task_feedback_reset.cpp

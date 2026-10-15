@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 2385 original functions.
+The current build contains source bodies for 2422 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,17 +11,36 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 528 | Actual context lifetime and registration, framebuffer interface, immediate-mode renderer, numeric and CRT providers, profiles, textures, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 409 | Native allocation dispatch and accounting, profile-tree insertion and lifetime, text loaders, tokenizer, heap, descriptor I/O, materials, models, and damage | [Physics](physics.md) |
-| Menus | 506 | All three native audio backend factories, property methods, channel allocation, startup, pools, list lifetime, views, resources, fonts, and wave decoding | [Menus](menus.md) |
-| Core logic | 576 | Actual status packets and model selection, response service, game callbacks, phase orchestration, sparse session initialization, context updates, shared providers, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 366 | Actual transfer matching, submission and queries, tail-relative ring peek, native message formatting, discovery, sockets, protocols, TAPI, queues, transfers, and packets | [Networking](networking.md) |
+| Graphics | 541 | Actual context initialization and capability probes, lifetime and registration, framebuffer interface, renderer, numeric providers, profiles, textures, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 414 | Native region creation and block splitting, allocation dispatch, profile trees, text loaders, heap, descriptor I/O, materials, models, and damage | [Physics](physics.md) |
+| Menus | 508 | Startup sound resources, three native audio backends, property methods, channel allocation, pools, lifetime, views, fonts, and wave decoding | [Menus](menus.md) |
+| Core logic | 591 | Actual packet reception and acceptance, session queries, status packets, model selection, response service, phase orchestration, context updates, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 368 | Actual receive acceptance flags, transfer matching, submission, queries, ring operations, message formatting, discovery, sockets, protocols, TAPI, queues, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
 The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
+
+The latest batch adds thirty-seven complete bodies with 7,895 original instruction bytes and 2,521 instructions.
+Graphics adds thirteen initialization, extension, random-number, conversion, and GLU bodies.
+Physics adds five actual region and block allocation bodies.
+Menus adds two startup sound-resource bodies.
+Core adds fourteen receive and session bodies, plus the actual transfer acceptance policy.
+Networking adds the two receive acceptance setters.
+
+The new data consists of 132 complete owners with 2,747 original bytes.
+These owners contain renderer literals and constants, sound descriptors and pointers, sound variant state, filenames, and one server format.
+Unproven storage extents remain unsized external views, without substitute owners.
+The time provider returns its extended x87 result without a DOUBLE conversion.
+The acceptance proof checks all 256 identifier outcomes against the original control tables.
+
+The final shared Debug and Release builds and focused static checks pass.
+The existing Debug checks pass their original-DLL import gates, and all six SafeSEH entries remain present.
+No new runtime fixture enters this batch.
+The actual graphics, sound-device, native heap, packet, transfer, and callback paths remain unrun.
+The complete game still does not link or run.
 
 An earlier batch adds forty-one original bodies with 6,306 unique original instruction bytes.
 Graphics adds four small-block finder, free, resize, and memory-move bodies without new state owners.
