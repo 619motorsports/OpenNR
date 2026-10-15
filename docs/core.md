@@ -3185,8 +3185,10 @@ No original executable or DLL runs during these static checks.
 
 ## Foreground callback and task-state exchange
 
-Nine complete bodies add 746 original bytes and 224 instructions.
-The core total is now 517, including ten application bodies.
+Eight complete bodies add 740 original bytes and 222 instructions.
+The core total is now 516, including ten application bodies.
+The background-counter read reuses the existing networking provider at `005F7CB0`.
+The earlier nine-body count included that provider twice.
 The actual foreground callback now supplies one of the three original game callbacks in the main startup chain.
 The other two callbacks remain unresolved.
 
@@ -3199,7 +3201,6 @@ The other two callbacks remain unresolved.
 | `005F8B80` | 41 | Clear one registration with its distinct native text owner. |
 | `005F8BB0` | 247 | Wait for background progress, acquire snapshots, and record native cycle durations. |
 | `005F8CB0` | 87 | Release snapshots, clear their pointers, and retain captured registration indices. |
-| `005F7CB0` | 6 | Read the actual background counter. |
 | `005F79F0` | 12 | Read the actual pending-action pointer and return the native Boolean result. |
 
 The initializer starts at `00F7235C`, advances by thirteen bytes, and stops at `00F7269C`.

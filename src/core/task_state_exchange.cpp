@@ -65,8 +65,7 @@ void __cdecl release_task_states_005f8cb0(std::uint32_t count, TaskStateRequest*
     enable_background_005f8980();
 }
 
-// NR2003.exe 005F7CB0, six bytes; 005F79F0, twelve bytes.
-std::int32_t __cdecl background_count_005f7cb0() { return task_signals_007559b8.counter_bc; }
+// NR2003.exe 005F79F0, twelve bytes.
 bool __cdecl foreground_action_requested_005f79f0() { return task_signals_007559b8.pending_action != nullptr; }
 
 }

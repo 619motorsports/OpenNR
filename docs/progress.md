@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 2063 original functions.
+The current build contains source bodies for 2062 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -14,7 +14,7 @@ No files from this work went to GitHub.
 | Graphics | 456 | OpenGL FP startup, processor probe, control words, CRT dispatcher, argument, codepage, environment and descriptor startup, stream cleanup, error and termination paths, module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, heap size, resize and copying, texture binding, archive, and surfaces | [Graphics](graphics.md) |
 | Physics | 354 | Original RTS scanner and input providers, move and extended-number conversion, decimal formatter and parser, multiplier, complete power tables, descriptor I/O, native stream cleanup, binary float conversion and decimal word helpers, custom memory release, constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
 | Menus | 412 | Audio root voice and spatial updates, proven listener pointer, buffer update, processing, spatial, restore, voice and scalar methods, construction, pool, lifetime, and listener transform, backend dispatch and native creation, view-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM variants, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 517 | Foreground game callback and state exchange, input deleting destructors and complete tables, axis calibration and sample update, complete joystick format, input context storage, lifetime, buttons, effects, enumeration and polling, original byte search, power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Core logic | 516 | Foreground game callback and state exchange, input deleting destructors and complete tables, axis calibration and sample update, complete joystick format, input context storage, lifetime, buttons, effects, enumeration and polling, original byte search, power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 324 | Original discovery timing profiles, configuration, startup, sockets, send and receive ticks, frame parser and CRC16, TAPI timing and profile startup, capability production, enumeration, setup and dialing wrappers, identity reception, framed and raw reads, lifecycle, completion polling, teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
@@ -857,7 +857,8 @@ Native startup, allocation, input, DNS, profile construction, and audio callback
 Nonstandard direction-flag states, mid-copy faults, invalid pointers, concurrent mutation, and Release runtime equivalence remain unchecked.
 The complete game executable remains unrecovered. No original executable or DLL ran, and no original assets left the workspace.
 
-The latest checkpoint adds 45 original bodies with 6402 original instruction bytes.
+The latest checkpoint adds 44 original bodies with 6396 original instruction bytes.
+The count excludes a duplicate background-counter provider found during the next integration check.
 Forty-two complete data owners add 1264 original bytes.
 Core adds the actual foreground callback and state-exchange methods, including the complete 64-record registry and its thirteen-byte stride.
 The other two main game callbacks and the foreground view storage remain unresolved.

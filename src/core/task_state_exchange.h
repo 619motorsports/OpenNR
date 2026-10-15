@@ -1,5 +1,6 @@
 #pragma once
 #include "task_feedback.h"
+#include "../network/communication.h"
 
 namespace nr2003::core {
 
@@ -39,7 +40,7 @@ void __cdecl register_task_state_005f8b50(std::uint32_t, const char*, TaskStateR
 void __cdecl unregister_task_state_005f8b80(std::uint32_t);
 void __cdecl acquire_task_states_005f8bb0(std::uint32_t, TaskStateRequest*, TaskStateCycles*);
 void __cdecl release_task_states_005f8cb0(std::uint32_t, TaskStateRequest*);
-std::int32_t __cdecl background_count_005f7cb0();
+using nr2003::network::background_count_005f7cb0;
 bool __cdecl foreground_action_requested_005f79f0();
 bool check_task_state_registration();
 
