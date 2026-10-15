@@ -199,6 +199,8 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_profile_command_option.cpp
     src/physics/rts_profile_command_strings.cpp
     src/physics/rts_profile_command_data.cpp
+    src/physics/rts_profile_file_dispatch.cpp
+    src/physics/rts_profile_file_direct.cpp
     src/physics/rts_startup_peak_report.cpp
     src/physics/rts_custom_memory_visit.cpp
     src/physics/rts_memory_capacity.cpp
@@ -552,6 +554,9 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_model_prepare_damage.cpp
     src/core/game_server_model_prepare_sample.cpp
     src/core/game_server_model_prepare_weights.cpp
+    src/core/game_server_model_damage_receive.cpp
+    src/core/game_server_model_damage_fields.cpp
+    src/core/game_server_model_damage_adjust.cpp
     src/core/game_server_packet_values.cpp
     src/network/session_transfer_accept.cpp
     src/network/rts_message_queue.cpp
@@ -567,6 +572,9 @@ add_library(nr2003_recovered STATIC
     src/network/rts_stream_formatter_data.cpp
     src/network/rts_product_version.cpp
     src/network/rts_product_version_parse.cpp
+    src/network/rts_product_initialize.cpp
+    src/network/rts_product_startup.cpp
+    src/network/rts_product_number.cpp
     src/graphics/ogl_first_context_data.cpp
     src/graphics/ogl_first_context_math.cpp
     src/graphics/ogl_extension_tokens.cpp
@@ -608,6 +616,8 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_image_cache_allocator.cpp
     src/graphics/ogl_image_acquire.cpp
     src/graphics/ogl_image_surface_upload.cpp
+    src/graphics/ogl_named_cache_insert.cpp
+    src/graphics/ogl_named_cache_keys.cpp
     src/menus/sound_resource_load.cpp
     src/menus/sound_resource_data.cpp
     src/menus/sound_resource_strings.cpp
@@ -648,6 +658,11 @@ add_library(nr2003_recovered STATIC
     src/menus/audio_registration_data.cpp
     src/menus/audio_registration_lists_startup.cpp
     src/menus/audio_reference_rings_startup.cpp
+    src/menus/audio_current_root_startup.cpp
+    src/menus/audio_registration_erase.cpp
+    src/menus/audio_voice_registration.cpp
+    src/menus/audio_queue_control.cpp
+    src/menus/audio_device_end.cpp
     src/core/task_dispatch.cpp
     src/core/task_feedback.cpp
     src/core/task_feedback_reset.cpp
@@ -1398,7 +1413,7 @@ target_compile_definitions(nr2003_recovered PUBLIC WIN32=1 WIN32_LEAN_AND_MEAN)
 add_dependencies(nr2003_recovered wsock32_legacy_imports dinput_legacy_imports)
 target_link_libraries(nr2003_recovered PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/.local/runtime/rts.lib"
     "${CMAKE_CURRENT_BINARY_DIR}/wsock32_legacy.lib" "${CMAKE_CURRENT_BINARY_DIR}/dinput_legacy.lib"
-    ws2_32 winmm user32 gdi32 advapi32 ole32 dsound)
+    ws2_32 winmm user32 gdi32 advapi32 ole32 dsound version)
 target_link_options(nr2003_recovered INTERFACE "/INCLUDE:_crt_seh_safe_handlers" "/INCLUDE:_ogl_seh_safe_handlers" "/INCLUDE:_rts_profile_seh_safe_handlers" "/INCREMENTAL:NO" "/OPT:NOICF")
 target_link_options(nr2003_recovered INTERFACE "/alternatename:__imp__DirectInputCreateA@16=__imp__DirectInputCreateA")
 
