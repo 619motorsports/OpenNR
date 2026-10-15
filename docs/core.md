@@ -3035,8 +3035,8 @@ The new context definition contains the original writable loader-zero bytes, wit
 Its extent does not come from the adjacent flag address.
 The actual constructor writes only tables, count, and tick. It does not clear device or joystick state.
 Disposal writes the context table first, then device tables backward, without native release calls or count clearing.
-Both virtual tables remain genuine unsized external declarations until their full owners are proven.
-No clipped table, substitute callback, or host constructor supplies them.
+This batch left both virtual tables unresolved until their full owners were proven.
+The later deleting-destructor recovery supplies their complete original entries without a substitute callback or host constructor.
 
 Context loops retain their unsigned count reload after each device call.
 The legacy button fallback reads the second joystick first and ignores the requested mask.
@@ -3085,7 +3085,7 @@ No host joystick descriptor or inferred record limit supplies the data.
 `& .local/core/platform-format/check.ps1` checks every data byte after its thirteen actual pointer relocations.
 It checks each relocation target, zero addend, archive owner, read-only section, and original descriptor-derived extent.
 This data recovery adds no counted function body.
-The two input virtual tables and axis-calibration provider remain unresolved.
+The later deleting-destructor and calibration recoveries supply the two input tables and the actual calibration provider.
 No native input service runs during this check.
 
 ## Axis sample update
@@ -3155,5 +3155,30 @@ It also checks the complete margin bytes and both canonical sample-update and co
 Current Debug and Release checks pass.
 The shared Debug recovery and pixel checks pass after their original-DLL import checks, including all six linked SafeSEH entries.
 
-Input virtual tables, native device setup, effects, driver failures, invalid indices, and Release runtime equivalence remain unchecked or unresolved.
+Native device setup, effects, driver failures, invalid indices, and Release runtime equivalence remain unchecked.
 The complete game remains unrecovered. No original executable or DLL ran.
+
+## Input deleting destructors and complete tables
+
+Two complete deleting destructors add 62 original bytes and 23 instructions.
+The core total is now 508, including ten application bodies.
+`005D3120` restores the device table, optionally deletes the object, and returns its original pointer.
+`005D3140` calls the actual context disposer before the same flag-controlled delete and pointer return.
+Both inspect only flag bit zero and retain the four-byte stack cleanup.
+
+The source uses the existing ECX-based fastcall representation with an unused EDX argument.
+This representation binds the original thiscall entry without an extra wrapper or dynamic table initializer.
+Both delete paths call the canonical `00401CF0` body and retain its actual RTS memory boundary.
+No host allocator, synthetic release, null guard, or safer failure path replaces the original operations.
+
+The constructor at `005D2320` installs two distinct tables at `006F85C8` and `006F85CC`.
+Their original DWORDs name the context and device deleting destructors, respectively.
+The next owner at `006F85D0` is an eight-byte constant, not another virtual entry.
+The actual QWORD comparison at `005D365A` proves that owner independently of symbol spacing.
+Together, these producers and consumers prove both complete one-entry tables, covering eight read-only bytes.
+
+The private `platform-delete/check.ps1` checks all original bytes and Ghidra and LLVM instruction boundaries.
+It checks the current return cleanup, canonical calls, unique archive owners, complete table relocations, and read-only storage.
+It also checks the native constructor operands and the adjacent QWORD comparison.
+The deleting graph remains unexecuted because it retains the actual RTS allocator dependency.
+No original executable or DLL runs during these static checks.

@@ -62,6 +62,8 @@ static_assert(sizeof(PlatformInputContext) == 4 + 8 * sizeof(PlatformInputDevice
 static_assert(sizeof(PlatformInputContext) == 0x133c);
 extern void* const input_context_table_006f85c8[];
 extern void* const input_device_table_006f85cc[];
+PlatformInputContext* __fastcall delete_input_context_005d3140(PlatformInputContext*, void*, std::uint8_t);
+PlatformInputDevice* __fastcall delete_input_device_005d3120(PlatformInputDevice*, void*, std::uint8_t);
 PlatformInputContext* __cdecl initialize_input_context_005d1b70();
 void __cdecl dispose_input_context_005d1b90();
 std::int32_t __cdecl register_input_context_exit_005d1b80();
