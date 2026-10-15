@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 709 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 710 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -4231,3 +4231,52 @@ This batch adds zero data owners or runtime fixtures.
 The eight construction, update, and configuration bodies add 1,683 native bytes, 418 instructions, and 148 x87 operations.
 An independent source review of all eight bodies found no fidelity fault.
 Native configuration reads, random updates, object construction, and complete model preparation remain unrun.
+
+## Model track-finish provider
+
+One complete body at `0052B520` adds 1,038 native bytes and 264 instructions.
+It supplies `SessionTrackModel::finish_0052b520`, which the existing track dispatcher already calls.
+The core total is 720 bodies, including the ten application bodies.
+The source contains 149 x87 operations and nineteen status-word reads.
+
+The disabled-model gate precedes all field stores and child calls.
+The initial snapshots retain their actual read and write order.
+Eight child updates use receivers from offset `13C3`, with stride `5D` (hexadecimal).
+The complete 2,880-byte child export at `00530110` remains evidence only and adds no recovered-body count.
+Its actual implementation remains an explicit dependency, not a replacement callback.
+
+Six raw DWORD locals represent the original 24-byte scratch area.
+The operation mapping accounts for the native pushes before stores to that area.
+The first absolute-value operation clears the sign bit after the original FLOAT store.
+The maximum-selection paths retain their extended values and original unordered-value behavior.
+
+Three real virtual callbacks retain offsets `40`, `48`, and `4C` (hexadecimal).
+Their arguments retain the model pointer, row index, and two distinct output addresses in native order.
+The first extended callback result reaches its original FLOAT store without a host return adapter.
+The third callback retains the complete pointer result and subsequent wrapped 28-byte row calculation.
+The weighted sum reaches its original store before that callback.
+
+Both distribution branches retain live extended values across their non-popping field stores.
+Their early exits, conditional pops, raw zero stores, and shared second clamp retain the actual status-word predicates.
+The final gain path retains its non-popping comparisons and conditional replacement of ST0.
+No host floating-point comparison, extra FLOAT conversion, or approximate distribution model replaces these paths.
+
+Private evidence and complete exports are in `.local/core/track-model-finish`.
+The proofs check all native PE bytes, Ghidra boundaries, complete current code sections, typed ownership, and stack cleanup.
+The path proof compares the complete status-labelled decision graphs for all 4,680 paths after the child batch.
+Its events include every x87 operation and operand, virtual callback, target capture, and raw zero or one store.
+The predicate checks cover all 65,536 status-word values.
+The prefix checks retain the disabled gate, ordered snapshots, and eight actual child calls.
+
+Debug and Release place some blocks differently, including a Release floating-point block after an earlier return.
+The proof follows every branch target and requires all 149 operations to remain reachable in the graph.
+It does not infer equivalence from physical instruction order or selected sample values.
+Private Debug and Release compilations and static proofs pass.
+Shared Debug and Release builds and the new complete-body proof pair pass.
+The track-update, track-provider, model-preparation, weight-response, weight-update, weight-configuration, and session-model regression pairs also pass.
+An independent full source review found no fidelity fault.
+
+This batch adds zero data owners or runtime fixtures.
+Five constant views remain unsized undefined declarations, while the threshold and zero reuse their existing canonical owners.
+The child stride does not establish a complete child-object extent.
+Native child updates, virtual methods, distribution clamps, and complete model finishing remain unrun.
