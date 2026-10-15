@@ -3489,3 +3489,61 @@ Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
 
 This batch adds no runtime fixture, synthetic source, replacement callback, pool substitute, or original executable run.
 The real source-object constructor, unresolved storage owners, and application startup remain runtime boundaries.
+
+## Streaming source and enabled-profile startup
+
+Ten complete entry points add 163 original instruction bytes and 38 native instructions. The menu count is now 650.
+Eight bodies supply the actual streaming source and enabled-profile startup and exit paths.
+Two six-byte bodies retain the real RTS constructor and destructor import jumps.
+This batch adds no storage owner or synthetic class layout.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x00452EF0` | `start_streaming_profile_00452ef0` | 10 |
+| `0x00452F00` | `initialize_streaming_profile_00452f00` | 67 |
+| `0x00452F50` | `register_streaming_profile_exit_00452f50` | 12 |
+| `0x00452F60` | `dispose_streaming_profile_00452f60` | 10 |
+| `0x00452F70` | `start_streaming_source_00452f70` | 10 |
+| `0x00452F80` | `initialize_streaming_source_00452f80` | 20 |
+| `0x00452FA0` | `register_streaming_source_exit_00452fa0` | 12 |
+| `0x00452FB0` | `dispose_streaming_source_00452fb0` | 10 |
+| `0x005CFDF8` | `construct_buffered_stream_source_005cfdf8` | 6 |
+| `0x005CFDFE` | `destroy_buffered_stream_source_005cfdfe` | 6 |
+
+The native initializer table references the profile and source entries at `0x0071BDE4` and `0x0071BDE8`.
+These references create no new initializer-table owner.
+Both entry wrappers retain the actual exit registrar's integer result.
+The source initializer passes `0x281C`, false, and false to the real constructor with the existing source address as receiver.
+The exit path calls the real imported destructor on that same address.
+
+The two import entries retain the actual `cBufferedMultiStreamingReadFromFile` constructor and virtual-destructor identities from `rts.dll`.
+Their native IAT slots are `0x006E962C` and `0x006E9628`.
+The current entries contain only the corresponding indirect jumps.
+Undefined linker aliases select the existing import-library symbols without local IAT storage, a replacement streaming provider, or a guessed class size.
+The actual RTS implementation bodies remain unrecovered boundaries.
+
+Ghidra includes the destructor import tail in a noncontiguous body for `0x00452FB0`.
+The proof retains that complete export and checks its two local instructions and the separate import instruction.
+The ten-byte exit and six-byte import entry account for each original byte once.
+No code disappears from the byte or instruction totals.
+
+The profile producer reuses the canonical 40-byte `ProfileSingleValueBool` layout and existing table at `0x006ED680`.
+It calls the canonical profile constructor before it captures the enabled byte.
+It stores the destination pointer at offset `0x22`, then the original byte at offsets `0x26` and `0x27`.
+The table store remains last.
+The byte values retain their original bits, without Boolean normalization.
+The exit method uses the canonical profile destructor.
+
+The source state at `0x008A2F60` and profile state at `0x008A3940` remain undefined, unsized views.
+The enabled byte and three profile text targets also retain their undefined, unsized declarations.
+Use of an existing typed layout does not define complete storage for a new owner.
+The producer adds no guessed initializer or storage extent.
+
+The private proof `.local/menus/audio-dispatch-source-static.ps1` checks every native byte and Ghidra/LLVM instruction boundary and length.
+It checks typed call conventions, exact import names, IAT slots, real import-library symbols, compiler directives, byte stores, and source publication order.
+It checks the complete six-byte current import jumps and the absence of replacement IAT storage.
+The primary mode also checks unique archive definitions and the full affected audio proof chain.
+Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
+
+This batch adds no runtime fixture, original executable run, source-object substitute, or RTS implementation model.
+The undefined storage owners, actual streaming providers, and application startup remain runtime boundaries.
