@@ -4693,3 +4693,68 @@ The three remaining backends at `1000BF10`, `1000BF40`, and `1000BF70` remain ty
 The three existing pool anchors remain undefined and unsized.
 No new runtime fixture enters this batch.
 The actual Windows calls, native heap, callbacks, profile path, and thread interleavings remain unrun.
+
+## Native memory-capacity query graph
+
+Five complete RTS bodies add 678 instruction bytes and 234 native instructions.
+The physics total is now 427, including 275 RTS bodies and 152 main-executable bodies.
+The sources are `rts_memory_capacity.cpp` and `rts_memory_windows_query.cpp` with declarations in `rts_custom_memory.h`.
+This graph supplies the actual capacity-query operation for the existing memory dispatcher.
+It does not replace that dispatcher or its callbacks.
+
+| Native address | Code bytes | Function |
+| --- | ---: | --- |
+| `1000BF70` | 188 | Select the native capacity query by memory type |
+| `1000C100` | 13 | Query type fifteen through the public entry |
+| `1000C410` | 202 | Select the direct or callback query and optional output store |
+| `1000C830` | 178 | Walk Windows memory regions with `VirtualQuery` |
+| `10014B60` | 97 | Return the actual Windows version category |
+
+The public entry at `1000C410` has three code ranges of 59, 58, and 85 bytes.
+They belong to one complete function, not three recovered bodies.
+Two selector maps and two jump tables occupy another 54 bytes.
+The physical spans also contain 25 padding bytes.
+The complete physical evidence therefore covers 757 bytes, with only 678 bytes counted as instructions.
+The native code contains thirteen calls.
+
+The source adds two complete writable DWORD owners, eight bytes in total.
+`10045114` contains the reserved-byte value and starts at zero.
+The complete profile producer at `1000B180` binds that separate DWORD as its four-byte output and default value.
+The complete initializer at `1000B1F0` scales that value with DWORD arithmetic.
+It also writes physical memory bytes to `10045118` from the actual `GlobalMemoryStatus` structure.
+The complete getter at `1000C510` reads that second DWORD.
+These three supporting functions contribute 232 evidence bytes but no recovered-body count.
+Their references prove the two separate scalar owners without another profile object or pool allocation.
+
+The capacity query retains both native address ranges for each Windows version category.
+The first region walk writes its result into the actual type argument slot.
+The second region walk writes the unused local result without an invented initial value.
+The code reads physical bytes before reserved bytes, then reloads the first result.
+It retains unsigned wrap and the native comparison before subtraction.
+The type-two path retains the actual recursion through `1000C100` and `1000C410`.
+
+The public entry retains its argument self-store, both predicates, and all seven actual callback-frame words.
+After the callback, it reads the output argument before the rewritten result argument.
+The region walker retains its limit self-store and the late start, end, record, capacity, and output reads.
+It advances before each Windows query and retains the signed record-capacity comparison.
+It writes each record address and size before it increments the count.
+The SDK structures retain their complete native sizes: 28 bytes and 148 bytes.
+The source adds no region limit, allocator substitute, or fake callback.
+
+The private evidence directory is `.local/physics/rts-memory-lifetime`.
+The original proof checks all code bytes, Ghidra bounds, LLVM instructions, both control maps, and all physical padding.
+It checks the actual RTS export identities and three real Windows import identities.
+The final producer and query export completes with its marker and launcher exit code zero.
+Earlier exploratory exports stop at incorrect interior addresses and do not claim completion.
+
+Private and final shared Debug and Release static proofs pass.
+The current proof checks whole compiled bytes, cdecl cleanup, exact typed owners, and every compiled selector-map outcome.
+It checks complete initialized SDK structures and the actual argument reloads and callback bindings.
+Release can inline the public query into the thirteen-byte wrapper without a compiler constraint.
+The updated prior allocator and eight-backend proofs also pass in both configurations.
+They now require the unique actual capacity provider instead of an unresolved symbol.
+No new runtime fixture enters this batch.
+
+Initialization at `1000BF10` and shutdown at `1000BF40` remain genuine unresolved functions.
+The three pool anchors remain undefined and unsized.
+The Windows APIs, native heap, callbacks, and thread interleavings remain unrun.

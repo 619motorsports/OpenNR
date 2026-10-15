@@ -74,6 +74,13 @@ std::uint32_t __cdecl rts_custom_create_region_1000b2b0(RtsCustomRegion**, std::
 std::int32_t __cdecl rts_memory_initialize_direct_1000bf10(std::uint32_t);
 void __cdecl rts_memory_shutdown_direct_1000bf40();
 std::int32_t __cdecl rts_memory_trim_direct_1000bf70(std::uint32_t);
+std::uint32_t __cdecl rts_memory_available_1000c410(std::uint32_t, std::uint32_t*);
+std::uint32_t __cdecl rts_memory_query_total_1000c100();
+std::uint32_t __cdecl rts_memory_windows_version_10014b60();
+void __cdecl rts_memory_query_regions_1000c830(std::uint32_t*, void*, std::int32_t*,
+    std::uint32_t, std::int32_t, const void*, const void*);
+extern std::uint32_t rts_custom_reserved_bytes_10045114;
+extern std::uint32_t rts_custom_physical_bytes_10045118;
 void __cdecl rts_memory_query_direct_1000c270(void*);
 std::int32_t __cdecl rts_memory_resize_direct_1000c290(void**, std::uint32_t);
 void __cdecl rts_memory_release_direct_1000c2f0(void*);
