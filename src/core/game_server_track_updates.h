@@ -23,13 +23,6 @@ void __cdecl release_track_pending_0050d710();
 void __cdecl set_track_target_0045ae20(std::uint32_t);
 std::int32_t __cdecl track_target_count_0045ae70();
 void __cdecl set_track_target_count_0045aec0(std::uint32_t);
-
-// These native providers and complete storage extents remain unresolved.
-void __cdecl update_track_models_0052c640();
-void __cdecl poll_session_input_005af890();
-std::uint32_t __cdecl session_input_active_0057af40(std::uint32_t);
-void __cdecl reset_session_input_005aee00();
-void __cdecl clear_session_input_005af0d0(std::uint32_t);
 std::uint8_t* __cdecl background_configuration_0055a680();
 std::uint32_t __cdecl configuration_track_index_005954d0(void*);
 void __cdecl write_track_target_0045ad40(std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
@@ -37,6 +30,13 @@ std::int32_t __cdecl read_track_target_count_0045ad70(std::uint32_t, std::uint32
 void __cdecl write_track_target_count_0045ada0(std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
 void __cdecl release_track_slot_0050d780(std::uint32_t);
 void __cdecl release_track_object_00583aa0(void*);
+
+// These native providers and complete storage extents remain unresolved.
+void __cdecl update_track_models_0052c640();
+void __cdecl poll_session_input_005af890();
+std::uint32_t __cdecl session_input_active_0057af40(std::uint32_t);
+void __cdecl reset_session_input_005aee00();
+void __cdecl clear_session_input_005af0d0(std::uint32_t);
 extern std::uint8_t track_input_mode_00751fe0[];
 extern std::uint8_t track_input_callbacks_00751ea0[];
 extern std::uint8_t track_timer_tick_00b93298[];

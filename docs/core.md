@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 654 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 670 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -3916,5 +3916,54 @@ The private and shared Debug and Release checks pass.
 
 This batch adds no data owner, replacement controller, input table, timer tree, or runtime fixture.
 The actual controller objects, callback tables, track rows, scalar views, and other unproven storage remain unsized external views.
-The larger model, input, configuration, and release providers remain genuinely unresolved.
+This stage retained unresolved model, input, configuration, and release providers.
+The next batch supplies the target-access and pending-release graph.
 No native track path, model callback, original executable, or original DLL runs for this batch.
+
+## Track target providers and pending-object release
+
+Sixteen complete bodies add 761 original instruction bytes and 264 instructions.
+The source supplies the actual dependencies of the earlier target accessors and pending-object release dispatcher.
+All sixteen bodies use C++ without assembly or host replacement providers.
+
+| Address | Bytes | Recovered behavior |
+| --- | ---: | --- |
+| `0055A680` | 6 | Return the native background configuration address. |
+| `005954C0` | 6 | Read the native track count. |
+| `005954D0` | 68 | Search track names with the canonical locale-aware comparison. |
+| `00595520` | 34 | Return a track row or the native fallback address. |
+| `00595830` | 25 | Search the 128 native mapping entries. |
+| `00459380` | 31 | Map a track name through its canonical index and target map. |
+| `00459060` | 26 | Select a bank count from its signed mode. |
+| `004593A0` | 59 | Resolve a signed bank index and write its actual output slot. |
+| `00459100` | 50 | Read the resolved row's target count. |
+| `00459240` | 52 | Mark the bank and write the raw target DWORD. |
+| `00459280` | 52 | Mark the bank and write the raw count DWORD. |
+| `0045AD40` | 41 | Remap and write a bounded target entry. |
+| `0045AD70` | 39 | Remap and read a bounded count entry. |
+| `0045ADA0` | 41 | Remap and write a bounded count entry. |
+| `0050D780` | 89 | Release every nonzero pointer in the selected pending row. |
+| `00583AA0` | 142 | Unlink an active object and prepend it to the actual free list. |
+
+The track-name search reloads its signed count after each comparison callback.
+Invalid name indices use the original fallback address, rather than an empty host string or an early failure.
+The bank methods pass the incoming index slot as the resolver output and reload that slot before the unaligned row-pointer read.
+The setters capture the raw input DWORD before they mark the bank and write the row.
+The outer accessors retain both unused native arguments and caller-owned stack cleanup.
+
+Pending-row selection uses the signed comparison against thirteen and wrapped address arithmetic.
+The two row paths retain their actual twenty- and thirty-seven-pointer limits.
+Each nonzero pointer returns to the native pool before its pending slot becomes zero.
+Pool release retains wrapped count subtraction, head and tail updates, and the previous-pointer reload after its neighboring store.
+It writes the object marker before it reads the free-list head and prepends the object.
+No host allocator, list container, null guard, or safety limit changes these native paths.
+
+The private evidence is in `.local/core/track-providers`.
+The current-object proof checks every raw PE byte, Ghidra instruction boundary, complete code section, typed ABI, and native stack cleanup.
+It also checks signed gates, native dependency identities, input-slot aliases, raw stores, and pool-pointer reloads.
+Private and shared Debug and Release builds and static checks pass.
+
+This batch adds zero storage owners.
+The configuration rows, fallback address, target bank, mapping table, pending rows, and pool anchors remain unsized undefined views.
+Instruction operands prove their accesses, not complete object extents.
+The model and input providers remain unresolved. Native target and release paths remain unrun.
