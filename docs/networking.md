@@ -4134,3 +4134,53 @@ This change closes only these four profile boundaries.
 Other RTS imports remain. The full native registry still requires three undefined and unsized pool anchors.
 No runtime fixture or native profile-registration path runs for this change.
 All other unresolved networking storage views remain unchanged.
+
+## Native task callback registration
+
+The networking total is now 404. Four complete RTS functions add 64 instruction bytes and sixteen native instructions.
+This change adds no data owner.
+
+| RTS address | Bytes | Actual exported function | Existing pointer owner |
+| --- | ---: | --- | --- |
+| `10014690` | 16 | `replaceInServerFct` | `1002BB94` |
+| `100146A0` | 16 | `replaceInBackgroundFct` | `1002BB98` |
+| `100146B0` | 16 | `replaceInForegroundFct` | `1002BB9C` |
+| `100146C0` | 16 | `replaceBgRequestFGActionFct` | `1002BBA0` |
+
+The actual global export names now have source bodies in `rts_task_callbacks.cpp`.
+Four ordinary declarations replace their import declarations in `runtime/rts.h`.
+The existing runtime adapters remain unchanged and uncounted.
+The task scheduler uses these adapters to install callbacks and restore the previous callbacks.
+
+Each function first reads the incoming pointer from its argument slot.
+Then it reads the old pointer, stores the incoming pointer, and returns the old pointer through EAX.
+Each pointer occupies a complete DWORD. No function calls a callback or converts a callback result to a Boolean value.
+The source uses volatile accesses for the native argument and pointer-slot memory order.
+Function-pointer casts retain all pointer bits between the existing callback declarations.
+Four compile-time size checks require the native four-byte pointer ABI.
+These accesses add no host atomics or memory barriers.
+
+The four writable pointer owners already belong to `physics/rts_custom_memory_data.cpp`.
+Their native initial values reference the existing three predicate defaults and the existing empty dispatcher.
+This change adds no replacement default callback, duplicate pointer object, or host constructor.
+The existing heap and file consumers retain those same canonical owners.
+
+The evidence directory is `.local/network/task-callbacks`.
+Fresh Main and Support Ghidra exports terminate with exit code zero, complete markers, and successful saves.
+Both project leases are released.
+The original proof covers every instruction byte, all four decorated export identities, and all four Main import-slot identities.
+Four complete Main thunks add 24 evidence bytes.
+Two complete scheduler callers add 179 evidence bytes.
+Together, these supporting functions contain 45 instructions and add no recovered-body count.
+
+Private Debug and Release compilations pass with frame pointers enabled.
+The current proofs cover complete function bytes, pointer widths, memory order, caller cleanup, and the unchanged old-pointer return.
+They also cover all four complete runtime adapters and eight actual scheduler call relocations.
+The proofs require the existing canonical pointer owners and reject the four old scoped import references.
+The shared Debug and Release archive checks pass.
+The canonical memory-data, default-callback, release-path, and profile-binding regressions pass in both configurations.
+The prior Release proof now checks complete native-mapped inline paths instead of requiring calls that the compiler removes.
+That bounded check covers sixteen complete current function sections, 664 instructions, and their exact canonical relocation graph.
+
+No runtime fixture runs. Native callbacks, thread interleavings, heap dispatch, and hardware paths remain unrun.
+All other unresolved native providers and unsized storage views remain unchanged.
