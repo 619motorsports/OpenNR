@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 310 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 313 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -3693,6 +3693,47 @@ The Debug check covers every ordered field-access width and offset through the a
 The Release check covers the borrowed flag, table stores, allocation reloads, GL arguments, texture-index reload, and both allocator-guard paths.
 The related locale, compiled-state, texture-binding, and first-context checks also pass in both configurations.
 No destructor, cache removal, native callback, GL operation, replacement object, or original binary ran for this batch.
+
+## Texture construction and population
+
+Three complete renderer bodies add 1,035 native bytes and 371 instructions.
+The graphics total is 564 unique bodies: 313 renderer bodies and 251 main-image bodies.
+
+| Source | Native address | Native bytes |
+| --- | --- | ---: |
+| `ogl_texture_construct.cpp` | `10036CD0` | 189 |
+| `ogl_texture_populate.cpp` | `10034610` | 428 |
+| `ogl_texture_alpha.cpp` | `10001650` | 418 |
+
+The constructor retains every native DWORD and BYTE store in order, including the seven actual table references.
+It leaves the native gaps unchanged. It does not clear an assumed object extent.
+The table at `10065E7C` remains unsized and unowned.
+
+Population first calls the actual renderer method at slot `104` with the thiscall contract and reads its AL result.
+A false result replaces only the low argument byte with one.
+The three name paths retain their allocation checks, source-pointer reloads, byte copies, and partial-allocation failure behavior.
+The bounded source loop preserves the original 32-bit string-length arithmetic.
+Population retains the descriptor load order and all byte-flag reads and stores.
+The binary flag receives the actual source override after the format dispatch.
+The renderer-dirty store reloads the renderer pointer. The upload call retains the full flag DWORD and its native condition.
+
+The alpha scanner retains the native byte and word widths, output alias order, row-height reloads, and initial width capture.
+The four-bit alpha path reads one byte and duplicates its high nibble.
+The compressed path compares unsigned endpoint words and advances eight bytes per four-column block.
+The one-bit alpha path retains the sign-bit result. Its unreachable partial-alpha assignment has no replacement side effect.
+
+This batch adds no data owner or imported substitute.
+The source switch uses all actual format outcomes. Its generated dispatch data belongs to the compiler, not a new recovered table.
+The real upload provider at `100347E0` remains an explicit unresolved dependency.
+The renderer interface, allocator state, and texture-cache storage remain their existing canonical views.
+
+Private evidence is in `.local/graphics/texture-create`.
+The original check covers all 1,035 raw bytes, Ghidra and LLVM bounds, exact stack cleanup, and all native dispatch targets and selectors.
+Current Debug and Release checks pass for 731 and 320 instructions, respectively.
+They cover all current text bytes, typed ABIs, callback and provider order, native-width operands, and three unique archive owners.
+Both checks prove all fifteen bounded format outcomes through their actual generated dispatch data.
+The Debug runtime-check metadata and compiler dispatch data are separate from the executable instruction counts.
+No texture allocation, scanner fixture, renderer callback, upload path, GL context, or original binary ran for this batch.
 
 ## Verification and remaining work
 
