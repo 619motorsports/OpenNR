@@ -3425,3 +3425,72 @@ The private core `server-context-updates/check.ps1` checks all 27 instruction by
 It also checks the typed signatures, unique archive owners, complete native boundaries, and actual server-call bindings.
 Debug and Release static proofs pass.
 The native session and backend dispatch graph remains unrun.
+
+## Server socket release and serial restoration
+
+Six complete bodies add 260 original bytes and 88 instructions.
+The networking total is now 356.
+They close the actual socket-release dispatcher and its serial-restoration dependencies.
+The batch adds no global data owner.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `0x005C3600` | 56 | Dispatch socket types one through four to the actual release providers. |
+| `0x005CF2C0` | 15 | Clear the local record's byte at offset `0x631`. |
+| `0x005CAA80` | 5 | Tail-jump to the actual serial destructor. |
+| `0x005C8980` | 5 | Tail-jump to the existing TAPI destructor. |
+| `0x005CAEC0` | 46 | Restore the serial connection, clear its active byte, and close its captured event. |
+| `0x005CAEF0` | 133 | Restore native port parameters, close the port, and retain the original failure reporting. |
+
+Four bodies use readable C++.
+The two five-byte tail entries remain literal native jumps with their actual separate entry identities.
+The dispatcher reads the actual first DWORD and returns without a release for other type values.
+Type two reuses the existing complete release provider at `0x005C53B0`.
+Type four reuses the existing complete TAPI destructor at `0x005C8AC0` through its actual tail entry.
+Neither existing provider receives another recovered-body count.
+
+The original analysis joined the dispatcher to a discontiguous core caller at `0x00547250`.
+A narrowly scoped private Ghidra script checks that exact 78-byte body and the complete four-entry switch before it separates the entries.
+The corrected core caller occupies 22 bytes, and the separate dispatcher occupies 56 bytes.
+The core caller uses the canonical socket getter and the new release entry.
+Its separate core count does not enter the six networking bodies.
+The read-only analysis run changes no persistent project or original image.
+
+The original sixteen-byte jump table supplies control evidence for all four actual case targets.
+The current proof decodes the complete function section, including local labels and all four compiled table entries.
+It permits the local byte-clear body to inline into the first case.
+It checks every remaining case's actual provider and the compiled table's full extent, targets, addends, and readonly storage.
+The source adds no replacement provider table or inferred global record array.
+The C++ bodies do not claim identical generated instruction encodings.
+
+Serial restoration captures the actual record pointer for both native parameter calls.
+It calls `SetCommTimeouts` with the saved timeouts at offset `0x5C` and ignores that result, as the original does.
+It reloads the packed handle at offset `0x72` before `SetCommState` uses the saved DCB at offset `0x40`.
+The actual SDK layouts retain twenty-byte timeouts and a twenty-eight-byte DCB.
+The source supplies no substitute communications provider.
+
+A failed state restore records state four, but the port-close attempt still occurs.
+The close path reloads the socket's record pointer and its packed handle.
+A successful close returns one.
+On failure, the function records state four again, then reloads the record pointer and the quiet-reporting byte at offset `0x71`.
+It retains the existing log flag and the exact report arguments: socket, `0x413`, and null.
+The original port-handle field remains unchanged.
+
+The destructor reloads the record after restoration, regardless of the restoration result.
+It clears byte eight and captures the event at offset `0x8C`.
+It calls the actual `CloseHandle` import and then clears that event field on the captured record, regardless of the close result.
+Volatile BYTE and DWORD accesses retain the original field widths and pointer reloads without new guards or host synchronization.
+These field accesses do not establish a complete serial-record or local-record extent.
+The TAPI device-storage declaration at `0x00F54300` remains unsized and unchanged.
+
+The private evidence directory is `.local/network/socket-release`.
+Its check accepts `-ObjectRoot` for the current build configuration.
+It checks all 260 original bytes and Ghidra instruction boundaries, four direct calls, four SDK calls, and six direct tails.
+It also checks the corrected 22-byte caller and both complete existing providers as supporting evidence without additional networking counts.
+The current checks cover full calling signatures, stack cleanup, unique archive owners, SDK identities, complete switch cases, and actual caller bindings.
+The Release check also covers native SDK argument offsets, ordered calls, record reloads, conditional reporting, and event-field stores.
+
+The final shared Debug and Release archives pass the complete static proof.
+No new runtime fixture enters the public source or shared driver.
+The existing import-gated Debug checks and SafeSEH checks pass with the integrated sources.
+Serial restoration, native releases, callbacks, global pools, sockets, hardware operations, and original binaries remain unexecuted.
