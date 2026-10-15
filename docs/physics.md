@@ -4626,3 +4626,70 @@ Nine deeper allocator or operation backends remain genuine unresolved functions.
 The pool anchors at `10058EE0`, `10058F00`, and `10058F20` remain undefined and unsized.
 No new runtime fixture enters this batch.
 The actual Windows allocation, native heap, profile, callback, and thread paths remain unrun.
+
+## Large allocation and remaining direct memory operations
+
+Eight complete RTS bodies add 311 original bytes without new data owners.
+The physics total is now 422, including 270 RTS bodies and 152 main-executable bodies.
+This graph closes six remaining backends of the actual allocation and operation providers.
+Initialization, shutdown, and the memory-capacity query remain genuine unresolved functions.
+
+| Native address | Bytes | Function |
+| --- | ---: | --- |
+| `1000B480` | 116 | Allocate and link a large block with the native header |
+| `1000B890` | 33 | Visit each active region in the canonical array |
+| `1000BEC0` | 1 | Return without another operation |
+| `1000C270` | 26 | Select the native Windows or custom small-block release path |
+| `1000C290` | 96 | Allocate with the native flagged custom fallback |
+| `1000C2F0` | 5 | Tail to the canonical direct release provider |
+| `1000C300` | 13 | Read and rewrite the argument DWORD before the region-visitor tail |
+| `1000C310` | 21 | Call the direct allocator and return the complete value zero |
+
+The source files are `rts_custom_memory_large_allocate.cpp`, `rts_custom_memory_backends.cpp`, and `rts_custom_memory_visit.cpp`.
+The header adds the actual region visitor and its member receiver.
+The source reuses the existing large-list head, region array, flag bytes, and canonical allocation or release providers.
+It adds no pool object, inferred field, replacement callback, or host allocation substitute.
+
+The large allocator retains unsigned wrap when it adds twenty bytes and rounds to the native page boundary.
+It captures the list head before its first block-header store.
+The block-size store precedes the original byte-count argument reload.
+The magic tag, argument word, previous link, and next link retain their native store order.
+The output-pointer load occurs before the global head store.
+Both successful and failed allocation paths write their actual output pointer.
+
+The alternate allocation path reads the heap byte before it captures the output pointer and byte count.
+Only the inactive-heap path reads the global-mode byte.
+A failed Windows allocation stores null before the actual custom fallback.
+The fallback retains the minimum request, complete result check, and native flag value one.
+The alternate release path calls the real `GlobalFree` import or the canonical small-block provider without another null guard.
+
+The native `1000C300` body reads and rewrites the same argument DWORD.
+The source retains both accesses before it reaches the visitor.
+The four-argument allocation operation consumes only its first two caller arguments.
+It reads the byte count before the output pointer and returns zero after the actual direct allocation call.
+These bodies retain their existing canonical names and native addresses.
+
+The complete native member at `1000BEC0` is exactly one `RET` byte.
+Its ordinary empty C++ body has a standalone typed archive owner.
+Release can inline that body into the visitor without a proof-only compiler attribute.
+The compiled visitor still reads the actual volatile begin pointer of each region.
+Its complete loop retains the canonical 256-region extent and `0x61` stride.
+No native callback or hardware path runs for this proof.
+
+The private evidence directory is `.local/physics/rts-memory-backends`.
+The original check covers all 311 bytes and 118 complete Ghidra and LLVM instruction boundaries.
+It checks six actual calls, fourteen external operands, the exact one-byte member boundary, and both native Windows import identities.
+The complete written Ghidra exports include their script completion marker.
+The launcher returns exit code one, without a claim of successful termination.
+
+Private Debug and Release compilations and static proofs pass.
+The current proof includes complete compiled bodies, including release tails after earlier return instructions.
+It checks full signatures, cdecl cleanup, every current instruction byte, unique owners, and actual caller bindings.
+It also checks header-store order, argument reloads, allocation fallback, the argument self-store, and the unchanged region extent.
+The prior allocator proof now requires all ten actual backend bindings.
+Final shared Debug and Release checks pass for this batch and the updated prior allocator proof.
+
+The three remaining backends at `1000BF10`, `1000BF40`, and `1000BF70` remain typed unresolved functions.
+The three existing pool anchors remain undefined and unsized.
+No new runtime fixture enters this batch.
+The actual Windows calls, native heap, callbacks, profile path, and thread interleavings remain unrun.

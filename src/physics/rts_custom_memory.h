@@ -28,6 +28,7 @@ struct RtsCustomRegion {
     std::uint32_t __thiscall allocate_first_block_1000be10(RtsCustomBlock**, std::uint32_t);
     std::uint32_t __thiscall allocate_from_block_1000be80(RtsCustomBlock*, std::uint32_t);
     void __thiscall split_block_1000b930(RtsCustomBlock*, std::uint32_t);
+    void __thiscall visit_memory_1000bec0();
 };
 #pragma pack(pop)
 static_assert(sizeof(RtsCustomRegion) == 0x61);
@@ -77,6 +78,7 @@ void __cdecl rts_memory_query_direct_1000c270(void*);
 std::int32_t __cdecl rts_memory_resize_direct_1000c290(void**, std::uint32_t);
 void __cdecl rts_memory_release_direct_1000c2f0(void*);
 void __cdecl rts_memory_set_mode_direct_1000c300(std::uint32_t);
+void __cdecl rts_custom_visit_regions_1000b890();
 std::int32_t __cdecl rts_memory_allocate_extended_direct_1000c310(void**, std::uint32_t, std::uint32_t, std::uint32_t);
 void __cdecl rts_memory_free_direct_1000c200(void*);
 void __cdecl rts_custom_global_free_1000cb10(void*, std::uint32_t);
