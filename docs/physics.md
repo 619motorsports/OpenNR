@@ -4185,3 +4185,68 @@ This is a correction to unique ownership, not an additional recovered function.
 Debug and Release checks pass for the single owner and all nine current native call sites.
 Both existing buffer checks pass in the shared Debug driver after the original-DLL import gate.
 No original executable, DLL, or native startup graph runs.
+
+### Native deferred-profile text loader
+
+Eleven recovered RTS providers add 1,075 original instruction bytes and 480 instructions.
+They connect the deferred profile list, text parsing, name validation, and native tokenizer dependencies.
+The initialized profile-tree and file-loading paths remain separate recovery work.
+
+| Address | Recovered function | Original bytes |
+| --- | --- | ---: |
+| `0x10011070` | `rts_find_deferred_file_10011070` | 41 |
+| `0x100110A0` | `rts_find_deferred_section_100110a0` | 75 |
+| `0x10011310` | `rts_find_deferred_value_10011310` | 98 |
+| `0x100116C0` | `rts_parse_deferred_text_100116c0` | 196 |
+| `0x10011870` | `rts_parse_deferred_section_10011870` | 152 |
+| `0x100119A0` | `rts_parse_deferred_assignment_100119a0` | 161 |
+| `0x10017B04` | `rts_strtok_10017b04` | 164 |
+| `0x10017BB0` | `rts_strspn_10017bb0` | 62 |
+| `0x10016A67` | `rts_profile_ispunct_10016a67` | 40 |
+| `0x10016ABD` | `rts_profile_isprint_10016abd` | 46 |
+| `0x10016B19` | `rts_profile_iscntrl_10016b19` | 40 |
+
+The lookup bodies use the existing packed 34-byte profile layout.
+They read the signed file identifier at offset four, section pointer at eight, key pointer at twelve, and unaligned next pointer at thirty.
+They retain the native ordered comparisons and early stops.
+The three classification bodies close the existing name validator's genuine dependencies.
+They retain the signed multibyte-width check, unmasked scaled character index, and actual BYTE or WORD table access.
+
+The tokenizer calls the canonical native thread-data provider.
+It reads and writes the actual tokenizer cursor at thread-record offset 24.
+Its complete local bitmap covers all 256 BYTE values and includes the delimiter terminator.
+The span helper retains its separate complete 256-bit local bitmap and excludes the terminator from the accepted set.
+No host tokenizer, host span helper, private cursor, or replacement TLS object supplies these operations.
+An uninitialized tokenizer cursor retains the original unchecked behavior.
+
+The text parser removes semicolon comments and uses the three original delimiter objects without merging them.
+Section and key trimming modifies the caller's buffer before name validation.
+The assignment parser passes the untrimmed value after the original equals sign.
+The native validation failures and partial buffer changes remain unchanged.
+The next token still uses actual thread state, including changes from reentrant callbacks.
+
+The assignment path retains virtual slots `0x0C`, `0x24`, and `0x28` with the native member-call convention.
+It reloads the actual object table before each call.
+The first mode word retains the matched profile pointer's upper three bytes and the result of the native low-byte zero comparison.
+The second call receives the DWORD one, and the final call receives the complete original mode word.
+The implementation adds no virtual table, callback provider, or synthetic profile instance.
+
+Three complete writable delimiter owners add eleven bytes at `0x1002BAF8`, `0x1002BAFC`, and `0x1002BB04`.
+Their spans contain two, seven, and two bytes, including the original NUL terminators.
+The first and continuation newline objects remain distinct writable storage.
+No descriptor sentinel, allocator-pool object, or inferred array extent enters this batch.
+
+The private evidence directory is `.local/physics/rts-deferred-loader`.
+The original check covers every byte and instruction boundary against complete Ghidra exports, LLVM decoding, and the native image.
+It checks all 31 external call and data operands, every internal target, all three strings, and the raw virtual argument instructions.
+The current checks cover all eleven typed calling conventions, plain returns, canonical dependencies, existing validator callers, and exact-once archive owners.
+They also check the complete writable storage and the readable algorithms' packed fields, branches, and side effects.
+
+Debug and Release checks pass.
+The Release check covers BYTE and WORD classifiers, signed list comparisons, local bitmaps, TLS cursor accesses, and destructive trimming.
+It also covers all three actual member calls, table reloads, and raw mode-word operations, including the inlined text-parser path.
+The C++ translations do not claim identical generated instruction encodings.
+The native TLS, tokenizer, profile callback, and full loader graphs remain unexecuted.
+The genuine incomplete descriptor sentinel remains unchanged and undefined.
+
+The physics total is now 371, including 219 RTS bodies and 152 main-executable bodies.
