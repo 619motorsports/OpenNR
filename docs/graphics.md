@@ -4458,6 +4458,35 @@ The destruction, pixel-upload, resource-populate, resource-acquire, cache-insert
 No original binary, allocator callback, region callback, host provider, or runtime fixture ran for this batch.
 The remaining split-resource creation graph, original tables, draw methods, and renderer initializer graph still prevent complete runtime closure.
 
+## Empty compact-resource checkpoint
+
+One complete renderer body adds 251 code bytes, 86 native instructions, and three native calls.
+The graphics total is now 636, including 385 OpenGL-renderer bodies and 251 main-executable bodies.
+`src/graphics/ogl_named_resource_empty.cpp` recovers `1002FE80` through `1002FF7A`.
+The body connects the canonical format mapper, texture builder, allocator, and existing floating-point constant.
+It adds no data owner or substitute resource provider.
+
+The method creates one texture and a 32-byte region descriptor.
+It retains the native count, texture pointer, row count, allocation result, and descriptor stores.
+The x87 helper retains both division and multiplication chains, extended intermediate precision, and all four single-precision stores.
+Width and height remain late reads of the actual incoming argument words after the allocator call.
+
+Private evidence is in `.local/graphics/named-resource-empty`.
+Fresh Renderer exports complete, save the project, and terminate with exit code zero.
+Private Debug and Release compilations and static proofs pass.
+The proofs cover every native byte and address, complete compiled bodies and helpers, branch targets, typed relocations, and eight-byte return cleanup.
+They check all ten texture-builder arguments, the receiver, and all six descriptor-helper pointers.
+They check the full x87 stack and store sequence, with separate width, height, column, and row operands.
+Release checks also cover the actual provider's inlined x87 copy.
+The compiled objects contain 199 and 148 instructions, respectively.
+Shared Debug and Release builds and archive proofs pass.
+Both configurations retain one actual owner for the new body and every canonical dependency.
+The region, destruction, pixel-upload, resource-populate, resource-acquire, cache-insertion, cache-lifecycle, and texture-conversion regression proofs pass in both configurations.
+
+The exported draw method at `10030570` remains evidence only, without a recovered-body count.
+Its native 44-byte argument cleanup needs a separate ABI recovery.
+No original binary, allocator, renderer callback, or runtime fixture ran.
+
 ## Verification and remaining work
 
 `tools/graphics/pixels_check.cpp` covers all 65536 possible RGB565 pixels.
