@@ -3182,3 +3182,62 @@ It checks the current return cleanup, canonical calls, unique archive owners, co
 It also checks the native constructor operands and the adjacent QWORD comparison.
 The deleting graph remains unexecuted because it retains the actual RTS allocator dependency.
 No original executable or DLL runs during these static checks.
+
+## Foreground callback and task-state exchange
+
+Nine complete bodies add 746 original bytes and 224 instructions.
+The core total is now 517, including ten application bodies.
+The actual foreground callback now supplies one of the three original game callbacks in the main startup chain.
+The other two callbacks remain unresolved.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `0057E070` | 100 | Initialize game states, register the interrupt, load series, run the session, and retain cleanup order. |
+| `0057E0E0` | 171 | Prepare the foreground view and wait on actual task-state snapshots. |
+| `005F8B10` | 34 | Initialize all 64 packed state registrations. |
+| `005F8B50` | 48 | Store the name, read callback, release callback, and inactive byte. |
+| `005F8B80` | 41 | Clear one registration with its distinct native text owner. |
+| `005F8BB0` | 247 | Wait for background progress, acquire snapshots, and record native cycle durations. |
+| `005F8CB0` | 87 | Release snapshots, clear their pointers, and retain captured registration indices. |
+| `005F7CB0` | 6 | Read the actual background counter. |
+| `005F79F0` | 12 | Read the actual pending-action pointer and return the native Boolean result. |
+
+The initializer starts at `00F7235C`, advances by thirteen bytes, and stops at `00F7269C`.
+Its name field precedes that cursor by four bytes.
+This loop proves 64 complete records and the 832-byte owner at `00F72358`.
+Each packed record contains three DWORDs and one byte, without invented alignment padding.
+Registration retains unchecked 32-bit index arithmetic. No new capacity guard changes the native behavior.
+
+The acquire loop reads each request index and argument before its callback.
+It reloads the index after that callback before it marks a registration active.
+The release loop instead captures its index before the callback and clears that original registration afterward.
+Its callback runs only when both the callback and state pointers are nonzero.
+It then clears the request pointer, even when no callback runs.
+
+Each request spans twelve bytes, as the native argument read, output-pointer address, and loop stride establish.
+The foreground caller passes one such request at `00D47DB4` and reads its pointer at `00D47DB8`.
+The source captures the initial state pointer across the state-transition call.
+Later iterations reload that pointer only after the actual release, action service, and acquire sequence.
+Each iteration captures the state value once before the zero and seven checks.
+
+Acquisition retains the single captured `Sleep` pointer, signed wait comparison, wrapped increment, and actual background-lock providers.
+It reads the native cycle counter before snapshot callbacks and again after the previous-duration stores.
+Both duration owners retain their separate low and high DWORD reads and writes.
+The optional output uses that same low-then-high order.
+
+Twelve complete owners add 905 bytes, including the registry, request, counters, duration pairs, flag, and four native texts.
+Every owner retains its original writable protection and initial bytes.
+The two `Unregistered` texts and two `FG` texts remain separate owners.
+No automatic constructor registers callbacks or runs native game startup.
+The foreground view remains a genuine unsized external declaration until its full storage owner is proven.
+
+The focused registry check makes 129 calls to the actual initializer, registration, and removal bodies.
+It covers all 64 indices, compares every registry byte, and restores all 832 original bytes.
+It calls no state provider, lock, timer, renderer, or game callback.
+The private `game-foreground/check.ps1` checks all raw spans, Ghidra and LLVM boundaries, current signatures, archive owners, and canonical calls.
+It also checks the native record loop, complete data owners, captured indices, and Release callback and state reloads.
+
+The Debug and Release proofs pass, including genuine Release inlining and the final background-enable tail.
+The shared Debug checks pass after the original-DLL import checks, including the registry and integer-only renderer mapper checks.
+The complete game-state, view, session, interrupt, and snapshot callback graphs remain unexecuted.
+Invalid indices, arbitrary aliasing, concurrent mutation, and full-game runtime behavior remain unchecked.
