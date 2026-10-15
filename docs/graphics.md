@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 240 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 253 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -3433,6 +3433,49 @@ The source retains that original rollback path. The proof accepts the compiler c
 The action-table audit remains in `.local/graphics/numeric-backends`.
 Its whole-PE scan finds only the two existing references to `100750B0` and does not prove a table extent.
 That table and both complete CRT initializer tables remain unresolved. No lifecycle graph, formatter fixture, or original binary ran.
+
+## Native immediate-mode renderer interface
+
+Thirteen complete methods add 1,195 native instruction bytes and 421 instructions to the renderer interface graph.
+The graphics total is 504 unique bodies: 253 renderer bodies and 251 main-image bodies.
+
+| Native entries | Source | Bodies | Bytes |
+| --- | --- | ---: | ---: |
+| `10012BC0`, `10012F60`, `100132D0`, `10013330` | `ogl_immediate_clear.cpp` | 4 | 434 |
+| `10012F80`, `10013000`, `10013070`, `100130E0`, `10013140`, `100131A0`, `100131E0`, `10013200`, `10013240` | `ogl_immediate_lines.cpp` | 9 | 761 |
+
+The native interface references identify these actual clear, color, line, vertex-submission, quad, and rectangle methods.
+Those references do not establish a complete vtable extent. No clipped vtable or new vtable owner supplies these methods.
+The current methods call the actual OpenGL SDK functions without replacement providers.
+
+The clear method retains the two buffer-selection bits and the native scissor disable, clear, and enable order.
+Its small x87 block retains all four integer loads, multiplications, and single-precision stores in their original order.
+The depth conversion also uses the original x87 single-to-double load and store.
+These operations use the native x87 control word, not an assumed SSE rounding mode.
+The color methods retain the native BGRA-to-RGBA byte order.
+
+The input record contains three packed doubles at offsets zero, eight, and sixteen, with a complete 24-byte stride.
+Two-dimensional methods also advance by 24 bytes and do not read the third component.
+Indexed methods read one signed DWORD index per iteration, or use the sequential index when the index pointer is null.
+Textured quads call the native texture-coordinate function before they read the matching position from the vertex buffer.
+The same captured index selects both records. The texture record also retains the 24-byte stride.
+
+Signed nonpositive counts suppress vertex reads without suppressing the native begin, end, or texture-state calls that surround a loop.
+The split begin method retains closed-loop priority over connected-strip mode. The split end method consumes no stack arguments.
+Integer lines retain their two endpoint calls. Filled rectangles retain four vertices and wrapped DWORD endpoint additions.
+No method restores an assumed previous OpenGL state that the original method does not restore.
+
+One complete read-only float owner at `100659A0` supplies the native bits `3B808081`.
+The owner search found no existing canonical owner in graphics, physics, or core.
+The native four-byte multiplication operands prove this scalar width. No surrounding constants or table bytes enter this owner.
+
+Private evidence is in `.local/graphics/renderer-interface`.
+`CheckOriginal.ps1` checks complete raw, Ghidra, and LLVM bodies, native interface references, SDK imports, and all call sequences.
+Current Debug and Release checks cover the typed stack contracts, complete current disassembly, canonical SDK providers, scalar bytes, and unique archive owners.
+They also check every current SDK call sequence, x87 operand widths, and the indexed texture-call-before-position-read sequence.
+Release separates indexed and sequential loops. Its wider unaligned bit copies retain the same vertex components without floating conversions.
+The readable C++ bodies do not claim byte identity with the native compiler output.
+No OpenGL context, renderer method, replacement callback, or original binary ran for this batch.
 
 ## Verification and remaining work
 
