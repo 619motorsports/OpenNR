@@ -3346,3 +3346,73 @@ The native one-byte `RET`, compiler `RET 0`, and Debug stack-frame form retain t
 
 This batch adds no startup fixture, synthetic list, allocator replacement, callback substitute, or original executable run.
 These complete owners close the registration storage gap, not the remaining device, clock-owner, or application-startup boundaries.
+
+## Audio registration, queue drain, and device shutdown
+
+Thirteen complete bodies add 1,434 original instruction bytes and 525 native instructions. The menu count is now 622.
+This graph connects voice registration, completed-reference cleanup, device shutdown, and the current root's startup and exit paths.
+All thirteen bodies use C++ and reuse the existing providers and storage owners.
+This batch adds no data owner or inferred storage extent.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004EE910` | `audio_device_started_004ee910` | 6 |
+| `0x004EE920` | `end_audio_device_004ee920` | 403 |
+| `0x004EEB20` | `register_audio_voice_004eeb20` | 206 |
+| `0x004EEC20` | `prune_registered_audio_voices_004eec20` | 313 |
+| `0x004EF680` | `drain_completed_audio_ring_004ef680` | 148 |
+| `0x004EF720` | `audio_queues_pending_004ef720` | 51 |
+| `0x004EFDA0` | `erase_registered_audio_node_004efda0` | 116 |
+| `0x004EFE20` | `erase_registered_audio_root_004efe20` | 114 |
+| `0x004EFF80` | `allocate_registered_audio_node_004eff80` | 18 |
+| `0x004EE210` | `start_current_audio_root_004ee210` | 10 |
+| `0x004EE220` | `initialize_current_audio_root_004ee220` | 11 |
+| `0x004EE230` | `register_current_audio_root_exit_004ee230` | 12 |
+| `0x004EE240` | `dispose_current_audio_root_004ee240` | 26 |
+
+The native shutdown caller at `0x00556D9A` retains the existing `end_audio_device_004ee920` name.
+The registration caller at `0x004ED14E` passes a reference slot and an unchecked DWORD group.
+The foreground branch captures the destination and input before its destructor call.
+Only that destructor branch reloads the registration cursor.
+The pool branch retains the native null returns, link stores, and live count update.
+The allocator removes an existing free node and does not allocate replacement storage.
+
+The pruning caller at `0x00573CF2` uses all three registration lists.
+Its complete body includes the native blocks after the first return at `0x004EEC90`.
+It retains the signed reference condition and the predicate's low-byte result.
+The completed-ring branch reloads the input payload after the old payload's destructor.
+The removal path retains both final iterator loads, not only the captured preceding node.
+
+The erase methods capture the old count and preceding node before the callback.
+They reload the pool after the callback and publish the free-list head before the node's next link.
+The pruning path instead writes the next link before the head and decrements the live count last.
+The registration and root pools retain their distinct head offsets, `0x3000` and `0x60`.
+The active-channel pool retains its separate `0x300` head offset.
+
+The drain callers at `0x0060F134` and `0x0060F15D` use the real completed ring.
+The drain captures the incoming reference before it releases the old retained reference.
+It clears the captured ring node before it reloads the global tail.
+The pending getter preserves the original full-DWORD zero-or-one result.
+The started getter preserves its byte return contract.
+
+Shutdown drains each registration list and root list, then the registration ring and active channels.
+It destroys active buffers without a reference decrement and retains the unchecked 53-byte channel stride.
+It resets channel capacity before it calls the actual backend destructor.
+It captures the current root before it clears the backend pointer.
+It releases the root, clears the started byte, and releases the final retained reference in native order.
+
+The current-root startup entry appears in the native initializer table at `0x0071CDFC`.
+Its initializer clears the existing root pointer without a release call.
+Its exit method decrements the captured root's reference count without clearing the pointer.
+The wrappers retain the real exit registrar and its return value.
+This reference proves no new initializer-table owner.
+
+The private proof `.local/menus/audio-device-lifetime-static.ps1` checks every native byte, instruction boundary, and instruction length.
+It checks current call conventions, stack cleanup, return widths, canonical providers, complete disassembly, and compiled operand maps.
+Debug runtime-check descriptors receive explicit structural checks before their exclusion from instruction checks.
+The proof does not discard arbitrary code after a return.
+The primary mode also checks archive uniqueness and the affected startup, owner, and tick proof chain.
+Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
+
+This batch adds no runtime fixture, synthetic list, replacement callback, allocator, device provider, or original executable run.
+The native clock owner, remaining device startup, and application startup remain separate unresolved boundaries.
