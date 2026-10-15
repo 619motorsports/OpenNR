@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 331 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 342 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -3875,6 +3875,62 @@ The pixel-store SDK pointer has exactly two import reads. Its second read follow
 The existing bind/key, upload, and conversion checks pass in both configurations.
 No original binary, texture eviction, fake context, replacement callback, or runtime fixture ran for this batch.
 The live renderer state remains unresolved. This batch does not make the full upload graph ready to link or run.
+
+## Texture refresh and image loading
+
+Eleven complete renderer bodies add 2,476 native bytes and 929 instructions.
+The graphics total is 593 unique bodies: 342 renderer bodies and 251 main-image bodies.
+
+| Source | Native addresses | Bodies | Native bytes |
+| --- | --- | ---: | ---: |
+| `ogl_texture_refresh.cpp` | `10034B90` | 1 | 400 |
+| `ogl_image_load.cpp` | `100114E0`, `100115C0` | 2 | 709 |
+| `ogl_image_paths.cpp` | `10010AB0`, `10010BC0` | 2 | 685 |
+| `ogl_image_lifetime.cpp` | `1000CD10`, `10010510` | 2 | 290 |
+| `ogl_image_cache.cpp` | `100313D0`, `10011C00` | 2 | 297 |
+| `ogl_image_strings.cpp` | `10059E80`, `10059DB0` | 2 | 95 |
+
+Texture refresh retains the complete 66-byte allocation, native field widths, reference decrement, directory changes, file-close order, and texture upload.
+Success releases the image before file close. Failure restores the directory before image release.
+The processor at `10035F80` remains the canonical texture-budget provider.
+
+The loader retains the renderer acquisition callback at slot `F8` and its three stack arguments.
+Its result uses the complete EAX value. The path-name call retains all three cdecl caller words, including the unused directory argument.
+The stream reader clears eight DWORDs, reads two header bytes, then reads thirty bytes.
+Its version check reads a DWORD and compares the low WORD.
+Nine x87 instructions retain the callback result at slot `F0`, subtraction order, status-word branches, and header changes.
+No double-precision spill replaces the native extended-precision value.
+Surface allocation, reverse reads, skipped levels, and partial-release behavior use the existing canonical surface providers.
+
+The path functions retain native byte reads, prefix and suffix comparisons, allocation sizes, and terminated copies.
+The source adds no bounds check or allocation-failure copy guard that the native bodies lack.
+The two CRT kernels retain all 95 native bytes, including REP scans, unsigned comparison results, and direction-flag restoration.
+Small shared C++ fragments retain the actual terminated scans and copies. The suffix copy reuses the existing DWORD/BYTE copy fragment.
+These fragments claim no additional native function addresses.
+
+Image destruction retains the table rebind, two 256-byte key copies, cache lookup, cache erase, and allocation-release order.
+The borrowed texture-view release uses its actual bool-result thiscall ABI before the image clears that pointer.
+Cache search retains the native same-address key decisions. Search and erase return the caller's output pointer in EAX.
+Cache erase reuses the actual node-removal bridge, shared exit callback, and callback registration provider.
+It retains both guard reads and both conditional callback registrations.
+
+Two complete writable literals add four bytes in `ogl_texture_refresh_data.cpp`.
+Each literal at `10070D3C` and `10070D3E` contains a backslash and a NUL byte.
+The literals remain distinct owners. Compiler alignment bytes are not native data owners.
+The table at `10065830`, image cache at `10079E40`, and allocator guard at `1018F0F5` remain unowned views.
+The float-zero view at `10065820` also remains unowned. Scalar reads do not establish its complete original object extent.
+This batch adds no table or state storage.
+
+Private evidence is in `.local/graphics/texture-refresh`.
+The checks cover complete PE, Ghidra, and LLVM spans, native ABIs, all data bytes, and actual RTS import names.
+Current shared Debug and Release checks pass for 1,863 and 1,119 body instructions, respectively.
+Shared implementation fragments add 79 Debug instructions and 57 Release instructions.
+The checks cover all field widths and reloads, nine ordered x87 operations, provider calls, callback arguments, and thirteen unique new archive owners.
+They also establish unique existing surface, CRT-copy, tree-removal, and callback providers.
+Release inlines the actual destructor into scalar deletion. The checks accept that complete provider sequence without a source wrapper.
+The existing bind/key, budget-processing, and upload checks pass in both configurations.
+No original binary, file-loading fixture, fake vtable, replacement file provider, or renderer runtime path ran for this batch.
+The unresolved table and live state still prevent full renderer runtime closure.
 
 ## Verification and remaining work
 
