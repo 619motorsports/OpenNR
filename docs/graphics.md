@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 381 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 384 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -4409,6 +4409,54 @@ The pixel-upload, resource-populate, resource-acquire, cache-insertion, cache-li
 
 No original binary, OpenGL call, free callback, tree callback, host provider, or runtime fixture ran for this batch.
 The remaining original tables, resource creation methods, and renderer initializer graph still prevent complete runtime closure.
+
+## Named-resource region splits
+
+Three complete renderer bodies add 585 code bytes, 208 native instructions, and two native calls.
+The graphics total is now 635, including 384 renderer bodies and 251 main-executable bodies.
+The source is `src/graphics/ogl_named_resource_regions.cpp`.
+The bodies inspect and split the actual linked regions behind the previous split-resource cleanup graph.
+They add no data owner, host region model, or substitute allocator.
+
+| Native address | Complete range | Code bytes | Function |
+| --- | --- | ---: | --- |
+| `10030D60` | `10030D60` through `10030D9F` | 64 | Report whether every linked region is ready |
+| `10030DA0` | `10030DA0` through `10030EA6` | 263 | Split unassigned regions at an x coordinate |
+| `10030EB0` | `10030EB0` through `10030FB1` | 258 | Split unassigned regions at a y coordinate |
+
+The readiness body captures the signed count and region-array pointer once.
+It scans each 28-byte entry and its linked regions.
+A zero readiness DWORD at region offset `20` (hexadecimal) returns zero immediately.
+The linked-list offset is `24` (hexadecimal).
+A nonpositive entry count or a complete ready scan returns one.
+
+Both split bodies reload the region-array pointer for each entry and retain a late signed count for the outer loop.
+They skip assigned regions and require the split coordinate to fall strictly inside the region.
+The endpoint sums retain DWORD wraparound before the signed comparison.
+Each split requests 40 bytes from the actual canonical allocator.
+The allocation output reuses the actual incoming coordinate word, while the comparison keeps the original captured coordinate.
+A zero allocation result or null output returns zero without a cleanup substitute.
+
+Each split captures two native source fields before ten DWORD zero stores to the new region.
+It reloads the remaining fields after those stores, which retains the native behavior for overlapping allocations.
+The x split stores the new node's next link before the old node's next link.
+The y split stores those links in the opposite order.
+Both bodies continue through the new node's late next link and preserve complete DWORD return values.
+Neither body clamps a coordinate or invents a complete object layout.
+
+Private evidence is in `.local/graphics/named-resource-regions`.
+The fresh renderer export completes, saves the project, and terminates with exit code zero.
+Private Debug and Release compilations and static proofs pass.
+The proofs cover every native instruction byte and address, complete compiled bodies and field helpers, branch targets, typed relocations, and stack cleanup.
+They retain the incoming allocation-output slot, ten DWORD zero stores, signed bounds, capture order, and distinct link-store orders.
+The Debug object contains 529 body instructions and 18 field-helper instructions.
+The Release object contains 211 body instructions and 18 field-helper instructions.
+The shared Debug and Release builds and archive proofs pass.
+Both configurations retain one actual owner for each recovered body and its canonical allocator.
+The destruction, pixel-upload, resource-populate, resource-acquire, cache-insertion, cache-lifecycle, and texture-conversion regression proofs also pass in both configurations.
+
+No original binary, allocator callback, region callback, host provider, or runtime fixture ran for this batch.
+The remaining split-resource creation graph, original tables, draw methods, and renderer initializer graph still prevent complete runtime closure.
 
 ## Verification and remaining work
 
