@@ -3116,6 +3116,46 @@ The fixture restores every mutable field that it changes.
 No native codepage graph, renderer startup, original executable, or original DLL ran.
 The full game remains incomplete.
 
+## Native command-line arguments
+
+Two readable bodies supply the actual renderer argument parser and its startup caller.
+
+| Original entry | Instruction bytes | Source |
+| --- | ---: | --- |
+| `1005EF2F` | 153 | `ogl_arguments_initialize.cpp` |
+| `1005EFC8` | 436 | `ogl_arguments_parse.cpp` |
+
+The startup caller retains the codepage guard, native module-name request, two parser calls, allocation, and fatal error 8.
+The allocation retains unsigned 32-bit addition and multiplication.
+The second parser call receives the character area after the counted pointer slots.
+The caller stores the actual argument vector and the count without its final null slot.
+
+The parser treats the program name separately from later arguments.
+Later arguments retain space and tab separation, quote state, doubled quotes, and odd or even backslash runs.
+The parser reads lead-byte flags from the existing full 257-byte codepage table.
+It does not use a host command-line parser.
+
+The quoted program-name path has an original discrepancy.
+In count-only mode, a lead byte increases the byte count twice without the extra input advance.
+The copy mode advances past both bytes.
+The recovered source preserves this difference.
+
+Five complete data owners supply 276 bytes of original zero-filled storage.
+They cover the argument count at `1017A994`, vector at `1017A998`, program-name pointer at `1017A9B0`, and command-line pointer at `10194504`.
+The module-name buffer at `1017AA48` has 260 bytes, from the actual `GetModuleFileNameA` size argument.
+These owners do not add an automatic startup initializer.
+
+Private evidence is in `.local/graphics/arguments-startup`.
+`CheckArguments.ps1` checks all 589 original instruction bytes, complete owner extents, original data bytes, native SDK identity, and canonical dependencies.
+It also checks all six original call sites and unique current archive owners.
+The source does not claim byte-identical compiler output.
+Current Debug and Release object and archive checks pass.
+
+The focused Debug fixture checks 20 literal cases in count-only and copy modes.
+It covers empty input, quotes, whitespace, backslashes, multibyte trails, pointer slots, counts, and adjacent bytes.
+The fixture restores the codepage table after the check.
+The native initializer, heap graph, fatal path, original executable, and original DLL remain unrun.
+
 ## Verification and remaining work
 
 `tools/graphics/pixels_check.cpp` covers all 65536 possible RGB565 pixels.
