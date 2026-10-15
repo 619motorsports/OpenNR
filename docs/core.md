@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 676 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 686 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -4005,3 +4005,49 @@ Private and shared Debug and Release builds and static checks pass.
 This batch adds zero storage owners or runtime fixtures.
 The command table, input buffers, counts, scalar records, suffixes, and text literals remain genuine unsized undefined views.
 The game does not run, and native input paths remain unrun.
+
+## Model preparation and damage packet state
+
+Ten complete bodies add 2,300 original instruction bytes and 524 instructions.
+The existing session preparation body at `004FACC0` remains unchanged.
+The new model initializer occupies its own source file.
+
+| Address | Bytes | Recovered behavior |
+| --- | ---: | --- |
+| `00529C70` | 1339 | Prepare the model fields, damage state, weights, and history. |
+| `005A1730` | 11 | Set the model state to eleven. |
+| `00539880` | 7 | Return the existing row address. |
+| `0053A580` | 14 | Read the indexed rank DWORD. |
+| `0053A590` | 84 | Search the 48 native rows with their actual key and index widths. |
+| `0052B4C0` | 86 | Reset eight child records and the trailing flags. |
+| `00547F90` | 14 | Extract the six-bit damage state. |
+| `0052E4E0` | 241 | Capture model damage and dispatch the native packet. |
+| `004F6E10` | 113 | Sample the native random value with the original rejection loop. |
+| `004F74B0` | 391 | Reset the sampled weights and select the native scale. |
+
+The initializer retains the ordered DWORD and BYTE stores, callback boundary, and mutable field reloads.
+Its reciprocal uses the extended accumulator, not the rounded FLOAT history value.
+The weight path also retains its extended delta across three FLOAT stores.
+The native six-entry case table occupies another 24 bytes, outside the counted instruction span.
+The optimized current table retains the same six-way mapping.
+
+The sampler retains all 113 native bytes after relocation to the actual canonical providers and state views.
+Its comparisons retain the original status-word masks, partial-register results, rejection branches, and extended ST0 return.
+No host random function, FLOAT-return adapter, or artificial iteration limit replaces this path.
+
+The damage path captures its event before the session queries and reloads the request after the damage callback.
+It retains the first packed-word write and the later phase update in their native order.
+Four forward DWORD loads copy the damage payload into the actual 24-byte packet.
+The code reuses the canonical random, session, interface, damage, and condition providers.
+
+The private evidence is in `.local/core/model-prepare`.
+The static proof checks raw PE bytes, Ghidra boundaries, complete current code sections, typed definitions, and stack cleanup.
+It also checks all x87 operation widths, ordered optimized model stores, exact sampler bytes, and complete case metadata.
+Private and shared Debug and Release builds and static proofs pass.
+The existing track-update and session-model proof pairs also pass.
+
+This batch adds zero storage owners or runtime fixtures.
+The model, weight, key, scalar, and history views remain unsized undefined declarations.
+Providers `00547FA0`, `0053EED0`, and `004F6E90` remain genuinely unresolved.
+Their complete exports support the call evidence but add no recovered-body count.
+The native model, damage, callback, and random paths remain unrun.
