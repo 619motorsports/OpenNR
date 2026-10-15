@@ -6,7 +6,7 @@
 namespace nr2003::menus {
 
 void __cdecl mem_free_005cfccc(void*);
-void __fastcall sort_registry_resources_006115e0(ViewRegistry*, void*);
+void __fastcall sort_registry_resources_006115e0(ViewRegistry*, void*, void*);
 void __fastcall draw_view_registry_006112a0(ViewRegistry*, void*);
 void __fastcall move_view_registry_00611760(ViewRegistry*, void*, std::int32_t, std::int32_t);
 void __fastcall resize_view_registry_00611820(ViewRegistry*, void*, std::int32_t, std::int32_t);

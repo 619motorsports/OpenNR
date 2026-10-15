@@ -1558,7 +1558,8 @@ The original primary invalidator ignores that receiver and obtains the canonical
 The source retains this distinction and does not invent child-specific invalidation behavior.
 The derived move and resize bodies retain their original child-before-base and base-before-child order.
 
-Registry draw `0x006112A0` and sort `0x006115E0` remain genuine unresolved declarations.
+Registry draw `0x006112A0` remains a genuine unresolved declaration.
+The later registry sort recovery supplies `0x006115E0` and its actual unused stack argument.
 The later registry recovery supplies move `0x00611760` and resize `0x00611820` through their canonical bindings.
 The source supplies no host allocator, synthetic resource, or replacement registry callback.
 Full-span and data comparison supply the focused checks for this batch.
@@ -3774,6 +3775,67 @@ The shared mode checks unique archive bodies and exact bindings from the existin
 Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
 The existing geometry and view-table proofs also pass against both current shared object sets.
 
-The full draw and sort bodies remain unrecovered boundaries. Their fresh exports add no recovered-function count.
+The later tree recovery supplies the sort body. Registry draw remains unrecovered.
 This batch adds no runtime fixture, replacement registry, synthetic callback, or original executable run.
 The unresolved storage owners and application startup remain runtime boundaries.
+
+## Registry resource sort and tree providers
+
+Seven complete bodies add 1,307 original instruction bytes and 468 native instructions. The menu count is now 712.
+These bodies close the existing sort call from the recovered view-resource method.
+The source uses readable C++ and adds no storage owner.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x006115E0` | `sort_registry_resources_006115e0` | 344 |
+| `0x00611990` | `erase_registry_sort_node_00611990` | 139 |
+| `0x00611A20` | `registry_sort_allocator_00611a20` | 41 |
+| `0x00611A50` | `cleanup_registry_sort_allocator_00611a50` | 1 |
+| `0x00611A60` | `find_registry_sort_node_00611a60` | 137 |
+| `0x00611AF0` | `insert_registry_sort_node_00611af0` | 578 |
+| `0x00611D40` | `registry_sort_less_00611d40` | 67 |
+
+The sort body captures the first resource count before the order callbacks.
+It reads each actual resource pointer before virtual slot `4` supplies its order.
+It then increments the native sequence DWORD and forms the three-word key.
+Lookup and insertion retain unsigned order, sequence, and pointer comparisons.
+Insertion retains the original left and right rotations, repeated pointer loads, color changes, and root publication.
+The second traversal retains the live signed count comparison after each resource store and successor step.
+
+The source reuses the canonical node base, allocator, node initializer, minimum-node providers, free function, and exit-registration provider.
+Allocation retains the actual `0x1C` size, count `1`, `Node` argument, and allocator receiver offset `0x1C`.
+The allocator state at `0x00FAE780` remains an undefined, unsized view.
+Its guard at `0x00FAE79D` and the sequence at `0x00F72904` also remain undefined, unsized views.
+The cleanup callback at `0x00611A50` contains only the original return.
+
+Recursive cleanup captures the right child before it clears the left pointer.
+It retains both entry receivers in a contiguous volatile record before recursive calls, exit registration, and the node free.
+It captures the guard before it clears the right pointer.
+It retains both conditional exit registrations before the node free and count decrement.
+The sort body retains both allocator calls before the final root free.
+Its actual unused stack argument retains the original four-byte return cleanup.
+
+Insertion captures the tree receiver before its allocator calls.
+It reloads the incoming key after node initialization and before each comparator call.
+Lookup and insertion capture each result pointer once before the result store and return.
+
+The native allocation-failure behavior remains unchanged.
+The original sort can traverse the sentinel after insertion fails.
+Its resource read at sentinel offset `0x10` then reads the incoming return-address DWORD.
+The native frame places the sentinel at entry stack offset `-0x10` after the prologue.
+
+The bounded source record contains the tree and that adjacent word, without an arbitrary C++ out-of-bounds read.
+The source captures `_ReturnAddress()` before callbacks and selects that word only when traversal reaches the sentinel.
+This mapping retains the invalid resource value instead of a replacement resource or an allocation-failure guard.
+
+Fresh Ghidra exports and data references remain in `.local/menus/registry-sort`.
+The proof `.local/menus/registry-sort-static.ps1` checks all 1,307 original bytes and all 468 instruction boundaries and lengths.
+It checks every current body, exact calling conventions, stack cleanup, canonical references, and all nineteen direct calls.
+It checks the actual virtual slot, allocation arguments, unsigned comparisons, tree updates, callback captures, and bounded failure mapping.
+Both compiled configurations capture the return word from `[EBP+4]` before callbacks and retain the sentinel selection.
+Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
+The existing registry-update and view-table proofs also pass against both current shared object sets.
+
+Registry draw remains an unrecovered boundary. Its export adds no recovered-function count.
+This batch adds no runtime fixture, replacement tree, synthetic resource, or original executable run.
+The undefined storage owners and application startup remain runtime boundaries.
