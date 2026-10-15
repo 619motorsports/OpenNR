@@ -28,7 +28,6 @@ set_source_files_properties(src/physics/rts_profile_tables.asm PROPERTIES COMPIL
 set_source_files_properties(src/graphics/ogl_selector_character.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/physics/rts_profile_seh_safe.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/physics/rts_profile_old_region_data.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
-set_source_files_properties(src/physics/rts_profile_move_bytes.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/core/crt_error_heap_data.asm src/core/crt_error_strings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 
 add_library(nr2003_recovered STATIC
@@ -138,6 +137,9 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_codepage_data.cpp
     src/graphics/ogl_arguments_parse.cpp
     src/graphics/ogl_arguments_initialize.cpp
+    src/graphics/ogl_crt_dispatcher.cpp
+    src/graphics/ogl_crt_initializers.cpp
+    src/graphics/ogl_crt_initializer_data.cpp
     src/graphics/ogl_arguments_data.cpp
     src/graphics/ogl_legacy_resize.cpp
     src/graphics/ogl_legacy_blocks_find_free.cpp
@@ -199,6 +201,7 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_native_decimal_scale.cpp
     src/physics/rts_native_decimal_scale_data.cpp
     src/physics/rts_native_ldtoa.cpp
+    src/physics/rts_native_extended_convert.cpp
     src/physics/rts_native_strgtold.cpp
     src/physics/rts_native_decimal_diagnostics.cpp
     src/physics/rts_native_float_words.cpp
@@ -248,6 +251,10 @@ add_library(nr2003_recovered STATIC
     src/network/discovery_send.cpp
     src/network/discovery_receive.cpp
     src/network/discovery_startup.cpp
+    src/network/discovery_configuration.cpp
+    src/network/discovery_configuration_data.cpp
+    src/network/discovery_hostname.cpp
+    src/network/discovery_port_profile.cpp
     src/network/discovery_startup_data.cpp
     src/network/discovery_add_socket.cpp
     src/network/discovery_socket_create.cpp
@@ -306,7 +313,7 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_profile_allocate_old_slot.cpp
     src/physics/rts_profile_collect_old_pages.cpp
     src/physics/rts_profile_release_old_region.cpp
-    src/physics/rts_profile_move_bytes.asm
+    src/physics/rts_profile_move_bytes.cpp
     src/graphics/startup_video_loop.cpp
     src/graphics/startup_video_frame.cpp
     src/graphics/startup_video_pace.cpp
@@ -340,6 +347,8 @@ add_library(nr2003_recovered STATIC
     src/core/platform_input_calibration_data.cpp
     src/core/platform_input_context_data.cpp
     src/core/platform_input_lifetime.cpp
+    src/core/platform_input_delete.cpp
+    src/core/platform_input_tables.cpp
     src/core/platform_input_context_buttons.cpp
     src/core/platform_input_device_buttons.cpp
     src/core/platform_input_button_query.cpp
@@ -817,6 +826,8 @@ add_library(nr2003_recovered STATIC
     src/menus/audio_buffer_restore.cpp
     src/menus/audio_buffer_process.cpp
     src/menus/audio_buffer_process_data.cpp
+    src/menus/audio_buffer_update.cpp
+    src/menus/audio_buffer_update_data.cpp
     src/menus/audio_listener_transform.cpp
     src/menus/audio_backend_two_tables.cpp
     src/menus/audio_backend_two_pool.cpp
@@ -1241,6 +1252,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/tapi_static_startup_check.cpp
     src/network/discovery_metadata_check.cpp
     src/network/discovery_startup_check.cpp
+    src/network/discovery_configuration_check.cpp
     src/network/tapi_transfer_window_check.cpp
     src/network/session_queue_data_check.cpp
     src/physics/mechanical_drag_check.cpp
@@ -1252,6 +1264,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/physics/rts_native_decimal_words_check.cpp
     src/physics/rts_native_decimal_scale_check.cpp
     src/physics/rts_native_decimal_providers_check.cpp
+    src/physics/rts_native_move_closure_check.cpp
     src/physics/rts_custom_memory_pure_check.cpp
     src/physics/coefficient_table_check.cpp
     src/physics/profile_dependency_check.cpp

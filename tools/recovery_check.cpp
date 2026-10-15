@@ -35,6 +35,7 @@
 #include "network/tapi_static_startup.h"
 #include "network/discovery_ticks.h"
 #include "network/discovery_startup.h"
+#include "network/discovery_configuration.h"
 #include "graphics/ogl_codepage.h"
 #include "graphics/ogl_arguments.h"
 #include "physics/rts_profile_locale_wrappers.h"
@@ -187,6 +188,7 @@ int main() {
     nr2003::network::check_tapi_static_startup();
     nr2003::network::check_discovery_metadata();
     nr2003::network::check_discovery_startup_guards();
+    if (!nr2003::network::check_discovery_configuration()) return 1;
     nr2003::graphics::check_startup_graphics_options();
     nr::graphics::check_ogl_renderer_module_primitives();
     nr::graphics::check_ogl_compiled_state();
@@ -252,6 +254,7 @@ int main() {
     if (!nr::physics::check_rts_native_decimal_words()) return 1;
     if (!nr::physics::check_rts_native_decimal_scale()) return 1;
     if (!nr::physics::check_rts_native_decimal_providers()) return 1;
+    if (!nr::physics::check_rts_native_move_closure()) return 1;
     nr2003::menus::check_backend_two_pool();
     nr2003::menus::check_audio_volume();
     nr2003::menus::check_audio_buffer_pool();
