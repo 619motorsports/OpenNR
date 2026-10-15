@@ -22,6 +22,8 @@ void __cdecl read_context_received_005c2f70(std::uint8_t*, std::int32_t, void*);
 void __cdecl context_receive_head_005c2f90(std::uint8_t*, void**);
 void __cdecl clear_context_received_005c2fb0(std::uint8_t*);
 bool __cdecl read_context_report_005c2fd0(std::uint8_t*, char*, unsigned long);
+float __cdecl context_start_first_005c34d0(SocketObject*, float);
+float __cdecl context_start_second_005c34e0(SocketObject*, SocketObject*);
 void check_session_queue_data();
 
 // Original import-thunk bindings, not replacements for native queues.

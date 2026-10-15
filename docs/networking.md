@@ -3406,3 +3406,22 @@ It also checks every current descriptor read sequence, post-copy reload, retaine
 The final shared Debug and Release archives pass this complete static proof and the existing session-caller byte proof.
 
 Discovery startup, discovery ticks, global queues, profile lifecycle, sockets, hardware operations, and original binaries remain unexecuted.
+
+## Server session parameter dispatch
+
+Two complete dispatch entries add 27 original bytes and eight instructions.
+The networking total is now 350.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `005C34D0` | 13 | Tail-dispatch through socket table slot zero with the caller's live stack arguments. |
+| `005C34E0` | 14 | Tail-dispatch through socket table slot one with the caller's live stack arguments. |
+
+Both bodies retain the native first-argument rewrite and zero-cleanup ABI.
+The real server caller supplies the socket twice for the second entry.
+It then supplies the socket and rounded second result for the first entry.
+The source claims no additional dispatch-table owner or replacement backend.
+The private core `server-context-updates/check.ps1` checks all 27 instruction bytes in both current objects.
+It also checks the typed signatures, unique archive owners, complete native boundaries, and actual server-call bindings.
+Debug and Release static proofs pass.
+The native session and backend dispatch graph remains unrun.

@@ -50,4 +50,20 @@ void __cdecl update_game_server_socket_00547270(std::uint8_t*);
 void __cdecl update_game_server_state_00546860(std::uint8_t*);
 void __cdecl close_game_server_socket_00547250(std::uint8_t*);
 
+bool __cdecl game_server_accepts_model_00509ab0();
+bool __cdecl game_server_accepts_context_00509b00();
+std::int32_t __cdecl game_server_phase_count_00544e90();
+void __cdecl set_game_server_record_state_00544c20(std::uint8_t*, std::uint32_t);
+void __cdecl mark_game_server_view_00625f00(std::int32_t);
+std::int32_t __cdecl write_game_server_report_004fabc0(unsigned long, const char*);
+struct ServerModelStatus { std::uint8_t __thiscall flag_00539850(); };
+
+extern std::uint8_t game_server_record_state_00be11a3[];
+extern std::uint8_t game_server_view_sequence_00f99a6c[];
+extern std::uint8_t game_server_view_records_00f78b84[];
+extern char game_server_channel_number_0074c87c[17];
+extern char game_server_channel_name_0074c890[17];
+extern char game_server_name_format_00722324[3];
+extern char game_server_prefix_format_0072231c[6];
+
 }

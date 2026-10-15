@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 522 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 531 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -3349,3 +3349,52 @@ The selected export for `00547250` follows a tail into an existing provider.
 That discontiguous listing is supporting evidence only and adds no recovered body here.
 Debug and Release proofs pass, and both gated Debug checks pass.
 The complete server callback, phase providers, session state, concurrent behavior, and game runtime remain unrun.
+
+## Server context updates and reports
+
+Nine complete core bodies add 793 original bytes and 259 instructions.
+Two networking dispatch entries add another 27 bytes and eight instructions.
+The core total is now 541, including ten application bodies.
+Four complete writable format strings add 43 original bytes, without alignment padding.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `00546860` | 337 | Read the actual context report, select the channel label, and write the real game queue. |
+| `00547270` | 221 | Apply both acceptance gates, start or close the context, and mark the original view index. |
+| `00509AB0` | 64 | Check the phase, repeated counter reads, and actual model flag. |
+| `00509B00` | 48 | Check the phase and both native counter reads without a model call. |
+| `00539850` | 7 | Read the model byte at offset `127C` through the actual thiscall interface. |
+| `00544E90` | 6 | Read the existing server phase-counter DWORD. |
+| `00544C20` | 37 | Store the context state through the native 1004-byte record stride. |
+| `00625F00` | 38 | Increment the view sequence and store it through the native 796-byte stride. |
+| `004FABC0` | 35 | Call the real imported queue writer only when its actual pointer is nonnull. |
+
+The acceptance gates retain their complete four-target native phase switches.
+The model gate reuses the existing physics owner at `00538AB0`, without a duplicate function or global pointer.
+The method-only model type claims no backing object extent.
+The phase count, record state, view sequence, and view records remain external views with no substitute storage.
+
+The socket update captures the original context index before the first state query.
+It retains both state queries and both short-circuit acceptance sequences.
+Each x87 result reaches an actual binary32 store before the next call.
+The session receives the context, both rounded floats, and the original socket pointer.
+The mode flag reload occurs after the view callback, and the view marker receives the captured index, not the context pointer.
+
+The report path retains all three context-index calls and both record-pointer reads.
+Its unbounded native scan retains the original 32-bit countdown and length condition.
+The zero-prefix case still passes the suffix string, which the initial decompiler output omitted.
+The nonzero prefix receives signed-byte extension.
+The source preserves all four native buffer sizes, the 127-byte copy, and the explicit final zero byte.
+It adds no new length guard or host formatter.
+
+The complete writable strings at `0074C87C`, `0074C890`, `00722324`, and `0072231C` retain their original terminators and exact bytes.
+The real queue boundary remains the imported `messageQueue::write` method.
+The private proof resolves thunk `005CFEB8` through the native PE import directory and checks its exact DLL and decorated symbol.
+That binding is not a recovered RTS method or a simulated queue.
+
+The private `server-context-updates/check.ps1` checks all eleven raw bodies and complete Ghidra/LLVM instruction boundaries.
+It also checks typed ABI, unique archive owners, exact dispatch bytes, current rounding stores, complete format owners, and canonical dependencies.
+Release inlines the report writer and model flag in their callers.
+The proof checks those actual inlined operations and their separate archive owners.
+Debug and Release static proofs pass.
+The server contexts, queue writer, view records, model callbacks, and native runtime graph remain unrun.
