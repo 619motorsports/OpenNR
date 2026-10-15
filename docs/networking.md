@@ -3959,3 +3959,59 @@ They retain all other unresolved-storage exclusions.
 No runtime fixture enters this batch.
 Native formatting, stream faults, Windows conversion, locale changes, and thread interleavings remain unrun.
 The two undefined empty views, the bad-descriptor anchor, and the unsized TAPI storage remain unchanged.
+
+## Native product-version dependencies
+
+Four complete RTS bodies add 380 original instruction bytes and 136 native instructions.
+The networking total is now 395.
+These providers supply the actual version parser and version queries used by packet validation and connection setup.
+The sources are `rts_product_version.cpp` and `rts_product_version_parse.cpp`.
+They define the original exported global names directly, without forwarding wrappers.
+
+| Native address | Bytes | Function |
+| --- | ---: | --- |
+| `10014980` | 64 | Return the version text and retain its actual formatting fallback |
+| `100149C0` | 6 | Return the complete major-version DWORD |
+| `100149D0` | 6 | Return the complete minor-version DWORD |
+| `10014A30` | 304 | Parse the product name and four version numbers |
+
+The Windows-version query at `10014B60` already has a canonical physics provider.
+The global exported name now selects that provider through a symbol alias.
+This binding adds no wrapper body or recovered-function count.
+The five existing Main thunks retain their original identities at `005CFD92`, `005CFF3C`, `005CFF36`, `005CFF42`, and `005CFEB2`.
+The proof checks each complete six-byte thunk, import slot, exported name, and actual RTS entry address.
+
+Three complete writable owners add 95 bytes.
+The version text at `1002BBA8` contains 64 bytes, including the original `"unknown"` text and all zero bytes.
+The four-DWORD array at `10058B30` contains sixteen loader-zero bytes.
+The format literal at `1002BC94` contains all fifteen bytes of `"%s.%d.%d.%d.%d"`, including its terminator.
+The proof checks native and current permissions, exact initial bytes, complete current extents, and unique archive owners.
+
+The complete native producer at `100146D0` supplies 400 evidence bytes and 138 instructions.
+Its destination-end comparison and final terminator store prove the full 64-byte version buffer.
+Its four-byte index step and sixteen-byte limit prove the full version-number array.
+This producer remains evidence only and adds no recovered-body count.
+The product-name view at `1002BBE8` remains undefined and unsized.
+Its bounded copy does not prove a complete enclosing owner.
+
+The text query retains the micro, mini, minor, and major DWORD reads in their actual order.
+Its fallback calls the canonical RTS formatter, not a host formatter.
+The parser captures its input and output pointers before it writes output bytes.
+It reads the first input byte before it clears the product name and the four output DWORDs.
+Each decimal loop reads the next input byte before it stores the updated output DWORD.
+The source preserves signed character comparisons, empty numeric fields, wrapped DWORD arithmetic, partial outputs on failure, and full zero-or-one return words.
+No bounds check or numeric-range clamp changes the native contract.
+
+The private evidence directory is `.local/network/product-version`.
+Both Support exports reach their completion markers and terminate with exit code zero.
+The Support lease is released.
+Private Debug and Release compilations and static checks pass with frame pointers enabled.
+The checks cover complete original and current instruction spans, exact global signatures, return cleanup, branch targets, and alias-sensitive memory order.
+Final shared Debug and Release archive and caller checks pass.
+They require unique actual providers, exact native alias directives, direct caller relocations, and no old imports for these five APIs.
+The existing physics lifetime checks also pass in both configurations with the canonical Windows provider unchanged.
+The complete stream-formatter regression checks pass in both configurations.
+
+No runtime fixture enters this batch.
+The native resource loader, version fallback, Windows query, and network connection paths remain unrun.
+The packed formatter lookup, both empty views, bad-descriptor anchor, and TAPI device storage remain undefined and unsized.

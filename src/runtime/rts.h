@@ -88,12 +88,13 @@ __declspec(dllimport) RtsTaskPredicate __cdecl replaceInServerFct(RtsTaskPredica
 __declspec(dllimport) RtsActionRequest __cdecl replaceBgRequestFGActionFct(RtsActionRequest);
 __declspec(dllimport) void __cdecl PapyExitProcess(unsigned int, bool);
 __declspec(dllimport) double __cdecl secondsPastExpiration();
-__declspec(dllimport) int __cdecl versionGetWindowsVersion();
+int __cdecl versionGetWindowsVersion();
+#pragma comment(linker, "/alternatename:?versionGetWindowsVersion@@YAHXZ=?rts_memory_windows_version_10014b60@physics@nr@@YAIXZ")
 __declspec(dllimport) const char* __cdecl productName();
-__declspec(dllimport) const char* __cdecl productVersionString();
-__declspec(dllimport) success __cdecl productFromVersionString(char*, int*, int*, int*, int*, const char*);
-__declspec(dllimport) int __cdecl productMajorVersion();
-__declspec(dllimport) int __cdecl productMinorVersion();
+const char* __cdecl productVersionString();
+success __cdecl productFromVersionString(char*, int*, int*, int*, int*, const char*);
+int __cdecl productMajorVersion();
+int __cdecl productMinorVersion();
 __declspec(dllimport) const char* __cdecl confidentialityMessage();
 extern "C" {
 __declspec(dllimport) void __cdecl testStackUsageBegin(const char*, unsigned long);
