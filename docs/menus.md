@@ -2864,3 +2864,44 @@ It also checks complete native callers, table relocations, literal bytes, owner 
 Both compiled factory paths preserve the raw scale bits and zero-extended option byte.
 The compiled release path retains the captured receiver and callback-before-clear order.
 The proof does not replace the unresolved empty-name owner or establish startup runtime closure.
+
+## Sound variant profile producer
+
+Four complete bodies add 99 original instruction bytes. The menu count is now 512.
+This graph supplies the actual profile producer and lifetime for the existing sound-variant DWORD input.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x00593A50` | `start_sound_variant_profile_00593a50` | 10 |
+| `0x00593A60` | `initialize_sound_variant_profile_00593a60` | 67 |
+| `0x00593AB0` | `register_sound_variant_profile_exit_00593ab0` | 12 |
+| `0x00593AC0` | `destroy_sound_variant_profile_00593ac0` | 10 |
+
+Three complete owners add 71 bytes.
+The profile at `0x00D8C328` uses the canonical 46-byte `SeriesIntegerProfile` layout and its native zero-storage state.
+The complete base constructor writes through offset `0x21`. The derived producer stores the destination, default DWORD, and current DWORD at offsets `0x22`, `0x26`, and `0x2A`.
+These producers prove the complete object extent, not an inferred gap before the next owner.
+
+The writable key at `0x00750B74` contains nineteen bytes for `interpolationValue`, including its terminator.
+The writable section at `0x00750B88` contains six bytes for `Sound`, including its terminator.
+
+Initialization calls the actual native profile constructor before it reads the existing variant DWORD at `0x00D8C3FC`.
+It captures that DWORD once, then stores the destination pointer and both unchanged value snapshots.
+The canonical thirteen-slot integer-profile table at `0x006EC710` replaces the base table last.
+This graph adds no duplicate table or variant-value owner.
+
+The startup method returns the actual exit-registration status.
+The exit callback calls the actual profile destructor. Its source is not a no-operation replacement.
+The original startup slot at `0x0071DDCC` supplies a reference only, not an automatic initializer or partial table owner.
+The graph adds no fixture or simulated profile registration.
+
+The description target at `0x00D8C401` remains a genuine unsized external declaration without a guessed extent or initializer.
+The empty filename target at `0x00D8C400` remains unchanged and unresolved.
+Profile registration, file access, startup, and the larger bank-resource class graph remain unexecuted.
+
+The script `.local/menus/audio-variant-profile-static.ps1` passes with `-Configuration Debug` and `-Configuration Release` against current primary objects and archives.
+It checks all 99 original bytes and all 22 Ghidra instruction boundaries and lengths against LLVM.
+It also checks complete data bytes, protection, owner extents, address uniqueness, calling conventions, and compiled field-store order.
+The canonical integer-profile table retains all thirteen native targets through static readonly relocations and actual typed linker aliases.
+The supporting native base constructor proves the complete 34-byte base layout and its six stack arguments.
+These static checks do not establish startup runtime closure.
