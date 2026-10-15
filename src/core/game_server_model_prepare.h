@@ -14,10 +14,12 @@ struct ModelPreparation {
     void __thiscall send_damage_0052e4e0(std::uint32_t);
 };
 struct ModelPreparationWeights {
+    void __thiscall bind_004f6e00(void*);
+    void __thiscall set_blend_004f71b0(float);
+    void __thiscall sample_secondary_004f7650();
     void __thiscall reset_004f74b0();
     // The native sample remains extended in ST0.
     void __thiscall sample_004f6e10(std::uint32_t, std::uint32_t);
-    // This native tail provider remains unresolved.
     void __thiscall finalize_004f6e90();
 };
 std::uint32_t __cdecl damage_packet_state_00547f90(const void*);

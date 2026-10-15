@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 697 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 701 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -4056,7 +4056,7 @@ The native model, damage, callback, and random paths remain unrun.
 
 Eleven complete bodies add 1,429 original instruction bytes and 436 instructions.
 They recover the actual damage receiver and event-selection dependencies of the model initializer.
-The weight finalizer at `004F6E90` remains unresolved.
+The weight finalizer at `004F6E90` remains unresolved at this stage.
 
 | Address | Bytes | Recovered behavior |
 | --- | ---: | --- |
@@ -4095,3 +4095,50 @@ The existing model-preparation, session-model, session-provider, packet-value, a
 This batch adds zero storage owners or runtime fixtures.
 The comparison threshold remains an unsized undefined view, and the model storage reuses its existing canonical owner.
 Native packet reception, model callbacks, weighted selection, and random paths remain unrun.
+
+## Extended model-weight response
+
+Four complete bodies add 932 native bytes and 220 instructions.
+They supply the finalizer used by `004F74B0` and three actual binding, blend, and sample callers.
+The finalizer contains 152 x87 operations, including their native FLOAT loads and stores.
+The three callers add seven x87 operations.
+
+| Address | Bytes | Recovered behavior |
+| --- | ---: | --- |
+| `004F6E90` | 799 | Update the extended model-weight response. |
+| `004F6E00` | 14 | Bind the raw model pointer and update the response. |
+| `004F71B0` | 76 | Store the raw blend bits, apply the native bounds, and update the response. |
+| `004F7650` | 43 | Sample three reverse table entries and update the response. |
+
+The source retains extended accumulators across stores to `118`, `130`, and the later response fields.
+Two raw DWORD locals represent the original eight-byte FLOAT scratch area without an extra floating-point conversion.
+The selected-model branch retains its two initial target reads and pointer comparison.
+The first mode value remains a capture before its subsequent floating-point operations.
+The second mode read remains after the first store to `130`.
+The source reuses canonical target, selected-model, scalar, and mode declarations.
+
+Six conditions retain the parity result of the original `TEST AH,5`.
+The C++ condition compares the C0 and C2 bits without a host floating-point comparison.
+It retains the native behavior for unordered values as well as ordinary comparisons.
+The final clamp retains its non-popping comparison and conditional stack replacement.
+No host arithmetic expression, DOUBLE temporary, extra FLOAT store, or new callback replaces the native operation stream.
+
+The blend setter stores the incoming argument bits between its first comparison and its status-word read.
+Its lower and upper bounds retain their different unordered-value behavior.
+The secondary sampler reads exactly `00748550`, `0074854C`, and `00748548` in that order.
+Each sample remains extended until the native stack pop.
+These reads reuse the existing table anchor without a new extent claim.
+
+The private evidence and complete exports are in `.local/core/model-weight-response`.
+The current proof checks every native PE byte, Ghidra boundary, complete compiled code section, typed owner, and stack cleanup.
+It compares all 152 operations and operands, including exact global addresses and mapped scratch slots.
+It also compares their static traces for all 512 combinations of the nine branch decisions.
+The parity predicate check covers all 65,536 status-word values without an original binary execution.
+Private and shared Debug and Release compilations and static proofs pass.
+The model-preparation, damage-reception, and weighted-selection regression pairs also pass.
+
+This batch adds zero storage owners or runtime fixtures.
+Eighteen response-scale views remain unsized undefined declarations.
+These operand accesses do not prove complete object extents.
+The finalizer closes a function dependency, not the remaining model-state ownership gaps.
+Native weight response and complete model preparation remain unrun.
