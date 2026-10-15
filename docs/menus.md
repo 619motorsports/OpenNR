@@ -3196,3 +3196,80 @@ Both current configurations retain all seventy-three x87 operations and all nine
 
 This batch adds no playback fixture, fake callback, scratch allocation, or original executable run.
 The complete method bodies do not establish runtime playback or startup closure while their native storage views remain unresolved.
+
+## Audio tick and channel processing
+
+Twenty-eight complete bodies add 4,437 original instruction bytes. The menu count is now 596.
+The graph connects the native audio tick to backend changes, channel processing, priority lists, and voice updates.
+It reuses the recovered backend factories, buffer methods, root dispatcher, channel records, and reference providers.
+This batch adds no data owners.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004EF3F0` | `update_audio_tick_004ef3f0` | 644 |
+| `0x004EED60` | `process_audio_channels_004eed60` | 1,672 |
+| `0x004EF780` | `update_audio_backend_mode_004ef780` | 176 |
+| `0x004EFD30` | `update_audio_channel_mode_004efd30` | 69 |
+| `0x00483BE0` | `retain_audio_voice_reference_00483be0` | 10 |
+| `0x004F0000` | `assign_audio_voice_reference_004f0000` | 51 |
+| `0x004EFFE0` | `initialize_audio_voice_reference_004effe0` | 18 |
+| `0x004F0080` | `release_audio_root_reference_004f0080` | 22 |
+| `0x004F0120` | `retain_audio_root_reference_004f0120` | 10 |
+| `0x004F3B30` | `store_audio_priority_cursor_004f3b30` | 9 |
+| `0x004F3BE0` | `initialize_audio_priority_reference_004f3be0` | 20 |
+| `0x004EFEA0` | `active_audio_list_begin_004efea0` | 12 |
+| `0x004EFEB0` | `pending_audio_list_begin_004efeb0` | 12 |
+| `0x004EFEC0` | `registered_audio_list_begin_004efec0` | 12 |
+| `0x004EFF30` | `registered_audio_root_begin_004eff30` | 12 |
+| `0x004EFF40` | `initialize_registered_audio_node_004eff40` | 34 |
+| `0x004EFED0` | `insert_registered_audio_voice_004efed0` | 93 |
+| `0x004F3830` | `limit_audio_priority_list_004f3830` | 108 |
+| `0x004F3AB0` | `remove_audio_priority_voice_004f3ab0` | 123 |
+| `0x004F3B40` | `erase_audio_priority_node_004f3b40` | 114 |
+| `0x004F3BC0` | `allocate_audio_priority_node_004f3bc0` | 21 |
+| `0x004F38A0` | `insert_audio_priority_voice_004f38a0` | 527 |
+| `0x004F0810` | `audio_voice_time_active_004f0810` | 38 |
+| `0x004F0840` | `advance_audio_voice_time_004f0840` | 84 |
+| `0x004F08A0` | `apply_audio_voice_root_004f08a0` | 118 |
+| `0x004F0980` | `update_audio_voice_position_004f0980` | 253 |
+| `0x004F0A80` | `audio_voice_special_004f0a80` | 15 |
+| `0x005F6D20` | `transform_audio_voice_vector_005f6d20` | 160 |
+
+The tick retains the native integer division `1 / task_rate` before its double-precision clock store.
+It does not replace this operation with a floating-point reciprocal or suppress its native divide error.
+The code retains selected-root captures, reference changes, callback receiver reloads, and backend call order.
+The three canonical root lists remain the existing 48-byte owner.
+
+Nineteen integer, reference, list, and mode bodies use C++.
+Incoming references survive old-object destruction before the destination store and new-object reference increase.
+Priority removal captures its search value once and retains the native node-link reloads.
+The limit loop retains its unusual repeated captured-node behavior and signed comparisons.
+The pool operations retain their distinct offsets, null results, and queue store order.
+
+Nine bodies retain native instruction blocks for precise x87, callback, or register-result behavior.
+These blocks preserve all 143 x87 operations, extended intermediates, explicit stores, and unordered comparison branches.
+The vector provider retains both alias paths and its original operation order.
+Voice position updates retain the forward 22-DWORD copies and actual transform provider.
+The special-voice query retains its indirect tail and low-byte result without an invented full-register result guarantee.
+
+The clock at `0x00A6C238` remains an unsized undefined view despite its now-recovered producer.
+The separate registration lists at `0x00A6BFB8` do not reuse an unrelated per-channel pool owner.
+The queue anchors at `0x00A6BF80`, `0x00A6BF84`, `0x00A6C1F0`, and `0x00A6C1F4` also remain unsized undefined views.
+Other new state views retain native writable protection without inferred storage bounds or initial values.
+Supporting producers at `0x004EE270`, `0x004EE6E0`, and `0x004EE780` remain unrecovered.
+
+Two readonly scalar views preserve exact native access spans, not complete storage-owner claims.
+The eight-byte access at `0x006ECFD0` has raw bits `0x4024000000000000`.
+The four-byte access at `0x006F3A2C` has raw bits `0xBF800000`.
+The code uses these native views and canonical constants without replacement literals.
+
+The private proof `.local/menus/audio-tick-static.ps1` checks all 4,437 bytes and 1,502 Ghidra instruction boundaries and lengths against LLVM.
+Both private configurations pass with `-Configuration Debug -Private` and `-Configuration Release -Private`.
+Both primary configurations also pass without `-Private`, including unique archive definitions for all twenty-eight bodies.
+The exact instruction checks retain all operands, registers, internal branches, external targets, and relocation addends for the nine native blocks.
+The C++ checks include complete disassembly readback, call conventions, stack cleanup, reference captures, and list store order.
+
+The proof also includes the earlier PCM and playback checks.
+
+This batch adds no runtime fixture, synthetic queue, callback replacement, device provider, or original executable run.
+The complete code graph does not establish startup or playback closure while native state owners and runtime callbacks remain unresolved.
