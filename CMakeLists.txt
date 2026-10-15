@@ -142,6 +142,13 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_fp_control_mapping.cpp
     src/graphics/ogl_fp_control_native.cpp
     src/graphics/ogl_fp_startup_data.cpp
+    src/graphics/ogl_float_callbacks.cpp
+    src/graphics/ogl_float_trim.cpp
+    src/graphics/ogl_float_format.cpp
+    src/graphics/ogl_float_digits.cpp
+    src/graphics/ogl_float_parse.cpp
+    src/graphics/ogl_float_lower.cpp
+    src/graphics/ogl_float_conversion_data.cpp
     src/graphics/ogl_crt_initializers.cpp
     src/graphics/ogl_crt_initializer_data.cpp
     src/graphics/ogl_arguments_data.cpp
@@ -207,6 +214,12 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_native_ldtoa.cpp
     src/physics/rts_native_extended_convert.cpp
     src/physics/rts_native_scan_data.cpp
+    src/physics/rts_native_onexit.cpp
+    src/physics/rts_native_reallocate.cpp
+    src/physics/rts_native_heap_size.cpp
+    src/physics/rts_native_small_heap_resize.cpp
+    src/physics/rts_native_old_small_heap_resize.cpp
+    src/physics/rts_native_heap_resize_data.cpp
     src/physics/rts_native_scan_string.cpp
     src/physics/rts_native_scan_primitives.cpp
     src/physics/rts_native_scan_integer.cpp
@@ -269,6 +282,11 @@ add_library(nr2003_recovered STATIC
     src/network/discovery_port_profile.cpp
     src/network/discovery_timing_profiles.cpp
     src/network/discovery_timing_profiles_data.cpp
+    src/network/discovery_target_profile.cpp
+    src/network/discovery_target_profile_lifetime.cpp
+    src/network/discovery_target_profile_startup.cpp
+    src/network/discovery_target_profile_data.cpp
+    src/network/discovery_target_profile_table.cpp
     src/network/discovery_startup_data.cpp
     src/network/discovery_add_socket.cpp
     src/network/discovery_socket_create.cpp
@@ -414,6 +432,9 @@ add_library(nr2003_recovered STATIC
     src/core/task_state_exchange.cpp
     src/core/task_state_exchange_data.cpp
     src/core/game_foreground.cpp
+    src/core/game_background.cpp
+    src/core/game_background_signals.cpp
+    src/core/game_background_control.cpp
     src/core/task_dispatch.cpp
     src/core/task_feedback.cpp
     src/core/task_feedback_reset.cpp
@@ -817,6 +838,12 @@ add_library(nr2003_recovered STATIC
     src/menus/audio_root_voice.cpp
     src/menus/audio_root_spatial.cpp
     src/menus/audio_root_spatial_data.cpp
+    src/menus/audio_root_dispatch.cpp
+    src/menus/audio_root_reference.cpp
+    src/menus/audio_root_registry.cpp
+    src/menus/audio_root_registry_pool.cpp
+    src/menus/audio_root_registry_startup.cpp
+    src/menus/audio_root_registry_data.cpp
     src/menus/audio_root_startup.cpp
     src/menus/audio_root_lifetime.cpp
     src/menus/audio_root_control.cpp
@@ -1172,7 +1199,9 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/graphics/ogl_codepage_check.cpp
     src/graphics/ogl_arguments_check.cpp
     src/graphics/ogl_fp_control_mapping_check.cpp
+    src/graphics/ogl_float_providers_check.cpp
     src/core/task_state_registration_check.cpp
+    src/core/game_background_signals_check.cpp
     src/core/crt_c_initializer_check.cpp
     src/core/crt_environment_check.cpp
     src/graphics/ogl_text_length_check.cpp
@@ -1226,6 +1255,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/menus/wave_compressed_state_storage_check.cpp
     src/menus/audio_root_pool_check.cpp
     src/menus/audio_root_voice_check.cpp
+    src/menus/audio_root_registry_check.cpp
     src/menus/audio_backend_two_pool_check.cpp
     src/menus/audio_volume_check.cpp
     src/menus/audio_buffer_check.cpp
@@ -1277,6 +1307,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/network/discovery_metadata_check.cpp
     src/network/discovery_startup_check.cpp
     src/network/discovery_configuration_check.cpp
+    src/network/discovery_target_profile_check.cpp
     src/network/tapi_transfer_window_check.cpp
     src/network/session_queue_data_check.cpp
     src/physics/mechanical_drag_check.cpp
