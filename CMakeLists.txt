@@ -203,6 +203,9 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_profile_file_direct.cpp
     src/physics/rts_profile_file_open.cpp
     src/physics/rts_profile_file_open_dispatch.cpp
+    src/physics/rts_concrete_file_construct.cpp
+    src/physics/rts_concrete_file_stream.cpp
+    src/physics/rts_concrete_file_data.cpp
     src/physics/rts_startup_peak_report.cpp
     src/physics/rts_custom_memory_visit.cpp
     src/physics/rts_memory_capacity.cpp
@@ -561,9 +564,13 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_model_damage_adjust.cpp
     src/core/game_server_model_weight_response.cpp
     src/core/game_server_model_weight_controls.cpp
+    src/core/game_server_model_weight_update.cpp
+    src/core/game_server_model_weight_initialize.cpp
+    src/core/game_server_model_weight_configuration.cpp
     src/core/game_server_packet_values.cpp
     src/network/session_transfer_accept.cpp
     src/network/rts_message_queue.cpp
+    src/network/rts_task_callbacks.cpp
     src/network/rts_formatter_output.cpp
     src/network/rts_formatter_descriptor.cpp
     src/network/rts_message_queue_lifetime.cpp
@@ -624,6 +631,8 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_named_cache_keys.cpp
     src/graphics/ogl_named_resource_acquire.cpp
     src/graphics/ogl_named_resource_shape.cpp
+    src/graphics/ogl_named_resource_reference.cpp
+    src/graphics/ogl_named_resource_populate.cpp
     src/menus/sound_resource_load.cpp
     src/menus/sound_resource_data.cpp
     src/menus/sound_resource_strings.cpp
@@ -670,6 +679,9 @@ add_library(nr2003_recovered STATIC
     src/menus/audio_queue_control.cpp
     src/menus/audio_device_end.cpp
     src/menus/sound_dispatch.cpp
+    src/menus/sound_dispatch_profile.cpp
+    src/menus/sound_dispatch_source.cpp
+    src/menus/sound_dispatch_source_imports.cpp
     src/menus/callback_voice_pool.cpp
     src/menus/callback_voice_lifetime.cpp
     src/menus/callback_voice_clone.cpp
