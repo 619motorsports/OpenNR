@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 359 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 366 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -4151,6 +4151,105 @@ The combined final proof process terminates with exit code zero.
 
 No original binary, OpenGL context, proxy call, native virtual method, replacement provider, or runtime fixture ran for this batch.
 The original resource tables, concrete virtual methods, initializer graph, and live renderer state still prevent complete runtime closure.
+
+## Compact-resource population and reference lifetime
+
+Seven complete renderer bodies add 870 native bytes, 276 instructions, and fifteen calls.
+The graphics total is 617 unique bodies: 366 renderer bodies and 251 main-image bodies.
+This batch adds no recovered data owner.
+The sources are `ogl_named_resource_populate.cpp`, `ogl_named_resource_reference.cpp`, and `ogl_named_resource_runtime.h`.
+
+| Native address | Native bytes | Function |
+| --- | ---: | --- |
+| `1002FCE0` | 406 | Populate the actual compact resource |
+| `1002F040` | 385 | Build the original named-resource texture |
+| `1002E8E0` | 33 | Initialize the original five cache words |
+| `10055410` | 8 | Adjust the receiver before retain |
+| `10055420` | 8 | Adjust the receiver before release |
+| `10005F30` | 4 | Increment the actual reference count |
+| `10005F40` | 26 | Decrement the count and conditionally delete |
+
+The original table at `10066D90` identifies the retain, release, and populate methods at offsets zero, four, and `1C` (hexadecimal).
+The proof checks those individual native entries without an invented complete table owner.
+The adjustment methods add four to the receiver before the actual reference operation.
+Retain uses the original single unprefixed memory INC instruction.
+Release decrements the DWORD with wrapping arithmetic, stores it, and compares the complete result as a signed value.
+
+A positive release count returns its upper 24 bits with AL zero.
+A nonpositive count calls virtual offset eight with the adjusted receiver and delete flag one.
+The return retains the callback's upper 24 EAX bits and sets only AL to one.
+The source does not normalize either result to a C++ Boolean.
+It adds no lock, atomic counter, or replacement destructor.
+
+The cache initializer writes the sentinel link first, then clears the count, sentinel word, root, and final native word.
+These five actual stores use the existing unsized cache view.
+The body adds no guessed cache extent, initializer table, or storage owner.
+
+Population captures the input count and description before it stores the count at offset `10C` (hexadecimal).
+It reads the object's alpha BYTE before the description kind and calls the canonical format mapper.
+The original input argument word then becomes the texture-height output word.
+The source reads that same word after the builder, before the texture and height field stores.
+The internal-format word also becomes the actual allocation-output slot, without a fresh zero initialization.
+Allocation failure retains the native mask, null result, and partial object state.
+
+The source retains both native x87 reciprocal calculations and their separate FLOAT stores before the point loop.
+The signed record count load remains between the first FILD and FDIVR operations.
+Each output record contains eight FLOAT stores in the original order.
+The first four signed input WORDs load before the first output store.
+Input WORD eight loads only after output offsets zero and eight. Input WORD ten loads only after output offset four.
+This order preserves the original behavior when the input and output arrays alias.
+
+The private point fragment retains all forty native loop operations, including FILD, FMUL, FSTP, register updates, and the loop branch.
+The proof compares the complete operation sequence after it maps only the temporary stack names.
+It does not compare selected samples or replace the arithmetic with an approximate coordinate model.
+The compiler uses only FLOAT bit transfers outside these x87 operations, without substitute SSE arithmetic.
+
+The texture builder retains ECX as its real thiscall receiver and all ten stack arguments, with RET `28` (hexadecimal).
+It captures the first output pointer and border DWORD before it clears the first output.
+It captures the second output pointer only after that first store.
+Thus an aliased first output can change the second pointer before its capture.
+The padded dimensions retain native DWORD wrapping, the low border BYTE, and the canonical proxy-shape probe.
+
+The builder calls the real texture-generation and error providers.
+An error after generation returns the captured texture identifier, even when that identifier is nonzero.
+The source retains this native result instead of adding cleanup or returning a normalized failure.
+The builder captures the `glTexParameteri` import once and uses that same pointer for all four parameter calls.
+It reloads the dynamic wrap DWORD separately for the S and T calls.
+The filter and float-parameter calls retain their original API order and constants.
+
+Before upload, the builder reloads the internal format and original crop arguments in native order.
+It retains the previously captured external format, border DWORD, and output dimensions.
+The real pixel-upload boundary at `1002F1D0` receives the same receiver and ten stack words.
+Only its complete EAX result one permits both late output-pointer captures and dimension stores.
+Failure calls the real texture-delete import and returns zero.
+Success reloads the current texture word after the output stores.
+
+The dynamic wrap address `10075D75` and diagnostic text address `10072020` remain unsized extern views.
+The x87 fragments use the existing canonical FLOAT-one owner at `100653D0`.
+The source adds no substitute pixel converter, texture, renderer context, virtual table, or resource record.
+The complete 418-byte pixel-upload export remains evidence only, with 149 native instructions and no recovered-body claim.
+
+Private evidence is in `.local/graphics/named-resource-populate`.
+The complete renderer export reaches its completion marker, saves the project, and terminates with exit code zero.
+No analysis lease remains active.
+The original proof checks all complete Ghidra bounds, every PE and LLVM instruction byte and address, and actual OpenGL import names.
+
+Private and final shared Debug and Release compilations and static proofs pass.
+The current proofs cover 594 Debug body instructions and 303 Release body instructions, plus 119 and 109 compiled fragment instructions, respectively.
+They cover complete COFF bytes, branch targets, typed calls, stack cleanup, full EAX results, field widths, and logical argument-slot reuse.
+
+Both configurations retain one captured parameter-import pointer and the same target for all parameter calls.
+Release contains five static call sites because the compiler splits the first S call between exclusive branches.
+The bounded control-flow proof traces both complete paths and requires exactly four setter calls on each path.
+It requires either no wrap reads or one before S and another between S and T.
+The Debug proof checks all four saved-pointer reload and call chains.
+Both archives contain one canonical owner for each of the seven bodies, without invented owners for the new native views or upload boundary.
+
+The prior acquisition, named-cache insertion, texture-cache tree, and image-surface-method regression pairs pass against both final shared archives.
+The tree pair covers eight functions, 840 native bytes, and fourteen relocation targets.
+The combined final shared proof process terminates with exit code zero.
+No original binary, OpenGL call, reference callback, virtual method, replacement provider, or runtime fixture ran for this batch.
+The original resource tables, pixel-conversion backends, remaining virtual methods, and initializer graph still prevent complete runtime closure.
 
 ## Verification and remaining work
 
