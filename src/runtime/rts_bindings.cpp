@@ -6,6 +6,7 @@
 #include "core/task_clock.h"
 #include "core/series_profiles.h"
 #include "network/session_queues.h"
+#include "physics/rts_custom_memory.h"
 
 #include <new>
 
@@ -22,7 +23,7 @@ std::int32_t __cdecl file_find_first_directory_005cfd3e(char* name, const char* 
 std::int32_t __cdecl file_find_next_directory_005cfd38(char* name) { return static_cast<int>(::fileFindNextDir(name)); }
 void __cdecl file_find_done_005cfd32() { ::fileFindDone(); }
 bool __cdecl file_exists_005cfd74(const char* name) { return ::fileExists(name); }
-std::int32_t __cdecl load_profile_005cfd26(std::int32_t id, const char* name) { return static_cast<int>(::ProfileManager::Load(id, name)); }
+std::int32_t __cdecl load_profile_005cfd26(std::int32_t id, const char* name) { return nr::physics::rts_memory_load_profiles_10010b50(id, name); }
 std::int32_t __cdecl save_profile_005cfd44(std::int32_t id, const char* name) { return static_cast<int>(::ProfileManager::Save(id, name)); }
 void __thiscall SeriesProfileValue::initialize_005cfcc6(std::int32_t id, const char* section,
     const char* key, const char* description, std::int32_t option_5, std::int32_t option_6) {

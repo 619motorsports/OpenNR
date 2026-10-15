@@ -4840,6 +4840,92 @@ All three pool anchors remain undefined and unsized.
 No runtime fixture enters this batch.
 Startup, native directories and profiles, Windows APIs, heap cleanup, page reads, timers, and thread interleavings remain unrun.
 
+## Native heap startup providers
+
+Seven complete RTS bodies add 467 code bytes and 176 native instructions.
+The physics total is now 443, including 291 RTS bodies and 152 main-executable bodies.
+The sources are `rts_startup_directory.cpp`, `rts_startup_profile_load.cpp`, and `rts_startup_peak_report.cpp`.
+The canonical helper declarations are in `rts_startup_providers.h`.
+These bodies supply all four direct providers previously missing from the heap startup graph.
+
+| Native address | Code bytes | Function |
+| --- | ---: | --- |
+| `10008040` | 6 | Return the actual startup-directory address |
+| `10007EE0` | 101 | Select the native directory operation |
+| `10010B50` | 98 | Load a profile file and apply native command-line values |
+| `10011380` | 130 | Read a complete file into the native profile buffer |
+| `1000B8C0` | 53 | Write the native peak-memory report |
+| `100172B5` | 19 | Open a stream with the actual sharing value |
+| `10017033` | 60 | Format text through the actual locked stream |
+
+The directory selector has two code ranges, totaling 101 bytes.
+The physical span also contains nine padding bytes, which do not enter the code-byte count.
+Its predicates compare AL with one, not with an arbitrary nonzero value.
+The direct path returns the complete actual directory result.
+The unavailable path calls the canonical provider before it returns zero.
+The callback path retains the actual five-word frame and the pointer to the path argument.
+It leaves the separate result slot uninitialized until the actual dispatch provider writes it.
+
+The outer profile loader restores defaults before it reads the filename argument.
+The filename argument slot then receives the actual open-file pointer.
+The source reloads that slot after the load or default-reset call, before it closes the file.
+It applies the actual command-line provider even when the open operation fails.
+Its return word remains the file-load result, not the command-line result.
+
+The file-buffer loader captures the incoming file pointer before it reuses that argument slot for the allocation output.
+It preserves the zero-length success case and the wrapping size-plus-one request.
+It reads the allocation output only after the actual allocation result permits that read.
+After the file read, it reloads the mode before the identifier.
+It writes the terminator after those argument reads and before the actual parser call.
+The successful and failed read paths both release the real allocated buffer.
+
+Three complete writable report literals add 41 bytes.
+
+| Native address | Bytes | Content |
+| --- | ---: | --- |
+| `1002B5DE` | 2 | `w` and its terminator |
+| `1002B5E0` | 13 | `memstats.txt` and its terminator |
+| `1002B5F0` | 26 | `Max memory allocated: %d`, a newline, and its terminator |
+
+The original `.data` section has flags `C0000040`.
+The new `char` arrays retain write permission and their exact native lengths.
+Adjacent padding does not enter these owners.
+The report reads the canonical peak DWORD only after the actual open operation succeeds.
+It calls the real print provider before the existing canonical `fclose` body.
+The open entry reads the mode before the filename and retains sharing value `0x40`.
+The print entry retains both native stream locks, both temporary-buffer calls, the actual variable arguments, and the complete formatter result.
+It reuses the networking declaration of native formatter `10018459`; no host formatter replaces that provider.
+
+The existing Main bridge at `005CFD26` now calls the actual physics load provider.
+The original six-byte thunk jumps through IAT address `006E96B8`.
+That import names `rts.dll` export `?Load@ProfileManager@@SA?AW4success@@HQBD@Z`, whose original RVA is `10B50`.
+This routing change adds no new recovered Main body or forwarding adapter.
+The other original import bridges remain unchanged.
+
+The private evidence directory is `.local/physics/rts-startup-providers`.
+The original proof covers every code byte, complete Ghidra bounds, 176 LLVM instructions, and 24 native calls.
+Eleven complete supporting providers contribute 2,181 evidence bytes and 751 instructions without another recovered-body count.
+The callback at `10005290` has no current Ghidra owner.
+Its actual operation-one table entry, argument loads, native call, and result store remain bounded evidence only.
+They do not count as a recovered callback or complete callback export.
+The final Support exports reach their completion markers and terminate with exit code zero.
+The earlier exploratory export stops at the unowned callback and does not claim completion.
+The Support lease is released.
+
+Private Debug and Release compilations and static proofs pass.
+The checks cover whole current bodies, typed cdecl signatures, return cleanup, branch targets, complete literal bytes, and unique owners.
+They retain actual argument-slot reuse, callback words, late loads, full return values, and canonical Main import identity.
+Release can inline the file-buffer loader and stream-open entry without a compiler constraint.
+The prior heap-lifecycle proof now requires only the exact four new startup owners instead of undefined symbols.
+Final shared Debug and Release checks and the refreshed heap-lifecycle regression checks pass.
+The current Main bridge has one canonical owner and one actual load-provider relocation.
+Its complete compiled body contains no original Load import or foreign provider.
+
+The larger directory, file, profile-default, command-line, parser, and stream backends remain genuine typed unresolved providers.
+The startup-directory anchor at `1003C608`, report-flag anchor at `10045120`, and all three pool anchors remain undefined and unsized.
+No runtime fixture enters this batch.
+Native directory changes, profiles, file I/O, callbacks, heap startup, and thread interleavings remain unrun.
+
 ## Damage snapshot return contract
 
 The existing snapshot provider at `00567630` now returns its native destination pointer.
