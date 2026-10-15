@@ -21,7 +21,7 @@ void __fastcall create_ogl_texture_name_10034d90(void*, void*, std::uint8_t);
 std::uint32_t __fastcall upload_ogl_texture_level_100352e0(void*, void*, GLint, std::int32_t, std::uint32_t, std::int32_t, GLint, void*);
 std::int32_t __cdecl size_ogl_texture_level_10035cf0(GLuint, GLint);
 
-// These actual conversion and tiling providers remain unresolved.
+// Actual conversion and tiling providers.
 PixelSurface* __fastcall convert_ogl_upload_surface_10001420(PixelSurface*, void*, std::uint32_t);
 void __stdcall tile_ogl_upload_rgba_10035610(PixelSurface*, void*, std::uint32_t, std::int32_t, std::uint32_t);
 void __stdcall tile_ogl_upload_rgb_10035900(PixelSurface*, void*, std::uint32_t, std::int32_t, std::uint32_t);

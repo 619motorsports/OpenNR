@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 320 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 329 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -3772,7 +3772,7 @@ Their native addresses are `10072108`, `10072150`, `10072198`, `100721E0`, `1007
 The readonly float at `100653D0` contains the complete four-byte value `3F800000`.
 Both actual x87 consumers read a DWORD. The distinct float at `100653D4` remains unowned.
 
-The converter at `10001420` and tiling providers at `10035610`, `10035900`, and `10035BF0` remain explicit unresolved dependencies.
+The next section covers the converter at `10001420` and tiling providers at `10035610`, `10035900`, and `10035BF0`.
 The source adds no capability object, filter-state extent, texture-name array, accounting storage, fake context, or driver callback.
 The compressed path retains the genuine eight-argument stdcall driver boundary at capability offset four.
 This batch does not make the native upload graph ready to link or run.
@@ -3784,6 +3784,53 @@ They cover whole text spans, all seven typed ABIs, fourteen x87 instructions, ex
 They also cover ordered field widths, real provider calls, cached SDK calls, and all fifteen generated format-dispatch identities.
 Release folds the conversion call and creates a second controller upload-call site. The checks accept these valid compiler changes.
 No original binary, upload, proxy probe, conversion fixture, fake GL context, or native runtime graph ran for this batch.
+
+## Upload conversion and block decoding
+
+Nine complete renderer bodies add 4,327 native bytes and 1,388 instructions.
+The graphics total is 580 unique bodies: 329 renderer bodies and 251 main-image bodies.
+This batch adds no data owner.
+
+| Source | Native addresses | Bodies | Native bytes |
+| --- | --- | ---: | ---: |
+| `ogl_texture_convert_surface.cpp` | `10001420` | 1 | 188 |
+| `ogl_texture_convert_tiles.cpp` | `10035610`, `10035900`, `10035BF0` | 3 | 1,651 |
+| `ogl_texture_convert_colors.cpp` | `100039D0`, `10003B00`, `10003BA0` | 3 | 168 |
+| `ogl_texture_convert_blocks.cpp` | `10008EA0`, `10009340` | 2 | 2,320 |
+
+The converter reuses the actual `create_surface` provider at `10001250`.
+It retains the dimension reloads, four-pixel coordinate steps, and eight-byte or sixteen-byte source-block steps.
+The four upload conversion and tiling boundaries now have actual providers. They use no main-image redirects or host codec.
+
+The RGBA tiler reloads the format for each pixel. The RGB tiler captures the format for each row.
+Both retain their native width and height reloads, color reads, channel order, and horizontal repetition.
+The alpha tiler captures its dimensions for the full call and retains its per-row source reads.
+All three retain forward DWORD copies followed by residual BYTE copies.
+The alpha repeat also retains DWORD stores followed by residual BYTE stores.
+The source adds no guard for zero or negative row counts.
+
+The actual color constructor writes BGRA bytes and returns its output pointer.
+The color copy retains the first two read/store pairs, then captures both final bytes before their stores.
+The ARGB4444 reader retains one unaligned WORD read and the native channel expansion.
+These three native entry addresses previously had no source owner. Earlier pixel methods inline some of their behavior.
+
+Both block decoders retain the native WORD read order for endpoints and selectors.
+Endpoint expansion shifts the color bits without replication. Interpolation retains the native `0x5556` integer expression.
+The first decoder retains its endpoint comparison, transparent palette entry, selector consumption, and clipped-row advance.
+The alpha decoder reads each row's alpha WORD before its height check. It shifts alpha nibbles left without replication.
+Both retain per-pixel width checks, actual color-copy providers, format dispatch, output widths, and 32-bit address wrap.
+Small private C++ fragments share the identical pixel-write and row-copy code. They do not claim native function addresses.
+
+Private evidence is in `.local/graphics/texture-convert`.
+The original check covers every raw instruction byte, Ghidra and LLVM bounds, all native stack contracts, and 32 actual dispatch targets.
+Algebraic checks cover the complete interpolation domain and all 65,536 ARGB4444 words. They do not execute original instructions.
+Current Debug and Release checks pass for 1,346 and 1,053 body instructions, respectively.
+The three shared C++ fragments contain another 416 Debug instructions and 280 Release instructions.
+The checks cover complete object bytes, addresses, native ABIs, return widths, actual provider relocations, and nine unique archive owners.
+Release inlines the row copies and block writes. The checks cover their REP widths, seven format outcomes, and ordered endpoint reads.
+The existing upload and texture-creation checks also pass in both configurations.
+The renderer, driver, allocator, and storage boundaries retain their existing owners and limits.
+No original binary, decoder fixture, replacement allocator, fake GL context, or native upload graph ran for this batch.
 
 ## Verification and remaining work
 
