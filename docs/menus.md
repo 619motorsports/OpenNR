@@ -2304,3 +2304,42 @@ It also checks all existing complete table targets, compiled spatial slots, sign
 Release instruction readback retains the captured receiver and the release, reopen, dirty-clear, callback, and table-reload sequence.
 Readable C++ uses source and compiled instruction readback, not a byte-equivalence claim.
 Native spatial calls and restore remain unexecuted. No mock interface fixture supplies those paths.
+
+## Audio-buffer playback process
+
+Two complete bodies add 872 original instruction bytes. The menu count is now 409.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x006C4270` | `process_native_audio_buffer` | 857 |
+| `0x004F0A90` | `audio_voice_ready` | 15 |
+
+The process method supplies the actual playback slot in both complete native buffer tables.
+The voice query loads the real source pointer at offset eight. A null source returns byte value one.
+Otherwise, the query dispatches the actual source slot ten. It does not supply a replacement source or callback.
+
+The process method retains the stop request, play and write cursor query, first-cursor alignment, and unsigned wrap arithmetic.
+The unmarked path computes both the minimum lead and the rate-scaled target. The marked path checks the actual voice query again.
+Its ready-voice path uses unsigned division. Its other path uses the original rate-scaled target and clears the mark afterward.
+
+The source retains the original signed comparison of the final aligned request. It adds no clamp or zero-rate guard.
+
+Small x87 sections retain the minimum product and the wrapped DWORD target product.
+The target product enters x87 as a zero-extended 64-bit integer. Both paths store their product as a float before the rate query.
+Each division loads the actual signed rate through x87, then calls the canonical `ftol` body.
+The source retains captured channels across those calls. It uses no host floating-point conversion substitute.
+
+The complete read-only owner at `0x006FFA1C` adds four bytes. Its raw float bits `0x472C4400` represent 44,100.
+
+The method locks the actual native buffer and retains the lost-buffer restore and retry branch.
+It reloads the receiver before restore, retry, and unlock. This method differs from the constructor, which retains a captured lock receiver.
+The two-region loop calls real source slot three unless the voice suppression byte is nonzero or the source is null.
+It retains the captured channel count, mono argument, wrapping remainder arithmetic, zero-fill helper, and cursor update after each real region.
+The method captures one receiver for the final status query and possible play call. It retains the final unsigned cursor remainder.
+The return value reflects the reloaded voice and source pointer, not a substitute playback result.
+
+The script `.local/menus/audio-buffer-process-static.ps1` checks full original raw spans, typed signatures, unique owners, and canonical dependencies.
+It passes against both current primary configurations and archives.
+It also checks the complete constant, the x87 operations, source-reader loop, and native receiver boundaries.
+The readable orchestration uses source and compiled instruction readback, not a byte-equivalence claim.
+Native playback, reader callbacks, and voice dispatch remain unexecuted. No mock provider fixture supplies these paths.

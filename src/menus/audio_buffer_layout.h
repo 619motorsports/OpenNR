@@ -96,6 +96,8 @@ std::uint8_t __fastcall accept_audio_buffer_gain_004f4320(void*, void*, float);
 void __fastcall disable_audio_buffer_spatial_006c41c0(void*);
 void __fastcall enable_audio_buffer_spatial_006c41e0(void*);
 std::uint32_t __fastcall process_native_audio_buffer_006c4270(void*);
+std::uint8_t __fastcall audio_voice_ready_004f0a90(void*);
+extern const std::uint32_t audio_buffer_byte_rate_006ffa1c;
 float __fastcall audio_buffer_relative_rate_004f4330(void*);
 void __fastcall restore_audio_buffer_base_006c4940(void*);
 float __fastcall audio_buffer_base_rate_006c4950(void*);
