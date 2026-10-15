@@ -2264,3 +2264,43 @@ It restores both rate limits and the complete x87 state.
 The shared Debug recovery and pixel checks pass after the original-DLL import checks on October 15, 2026.
 Both primary library builds and all six actual linked SafeSEH entries pass.
 Voice callbacks, native scalar calls, and table dispatch remain unexecuted.
+
+## Audio-buffer spatial methods and restore
+
+Six complete bodies add 420 original instruction bytes. The menu count is now 407.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x006C4080` | `set_audio_buffer_position` | 145 |
+| `0x006C4120` | `set_audio_buffer_velocity` | 103 |
+| `0x006C4190` | `set_audio_buffer_distance` | 34 |
+| `0x006C41C0` | `disable_audio_buffer_spatial` | 18 |
+| `0x006C41E0` | `enable_audio_buffer_spatial` | 18 |
+| `0x006C4200` | `restore_native_audio_buffer` | 102 |
+
+These methods supply six actual slots in the existing complete buffer tables. They add no data owners or substitute interfaces.
+Each spatial method captures the actual receiver once. Position and velocity retain that receiver across the mode and vector calls.
+
+Mode two subtracts the listener position before the position transform. Velocity uses the matrix without that subtraction.
+Position uses the exact-alias path of the canonical vector kernel. Velocity uses a separate output buffer.
+
+The methods pass coordinates as negative Y, Z, X. The other two coordinates retain their raw DWORD values.
+Small x87 sections retain the original subtraction stores, sign change, rounding, and signaling-NaN behavior.
+The methods use actual spatial slots 19 and 20, with deferred application value one.
+
+The distance method uses slot 17. The mode methods use slot 18 with disabled value two or normal value zero.
+The three status methods retain the signed native-status comparison and byte result. A null receiver retains the original success result.
+
+Restore first checks the actual dirty byte. It releases the native buffer, clears that field, then reloads and releases the spatial buffer.
+It reopens the actual buffer with the mono flag from the channel count. It does not release the separate property interface.
+Restore captures volume and the table before it clears the dirty byte and calls volume slot eight.
+If the reloaded mode is not two, restore captures pan and reloads the table before it calls slot ten.
+
+The source keeps these callback and reload boundaries. It adds no failure guard or replacement native provider.
+
+The script `.local/menus/audio-buffer-spatial-static.ps1` passes against both current primary configurations.
+It checks six full original raw spans, unique source/compiled/archive owners, stack cleanup, typed signatures, and canonical dependencies.
+It also checks all existing complete table targets, compiled spatial slots, signed byte results, and the x87 operations.
+Release instruction readback retains the captured receiver and the release, reopen, dirty-clear, callback, and table-reload sequence.
+Readable C++ uses source and compiled instruction readback, not a byte-equivalence claim.
+Native spatial calls and restore remain unexecuted. No mock interface fixture supplies those paths.
