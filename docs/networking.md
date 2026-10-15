@@ -4292,3 +4292,67 @@ The prior runtime-startup checks pass in both configurations with the two new ca
 These bodies close two actual dependencies of runtime startup and shutdown.
 Eleven native startup backends and all five unsized storage views remain unresolved.
 No runtime fixture, native memory call, callback, heap operation, or original binary runs for this change.
+
+## Native file startup and shutdown
+
+The networking total is now 422.
+Eight complete RTS bodies add 283 instruction bytes, 83 native instructions, and nine calls.
+
+| RTS address | Bytes | Function |
+| --- | ---: | --- |
+| `10005B60` | 144 | `fileBegin` |
+| `10005DD0` | 82 | `fileEnd` |
+| `10007A00` | 19 | Clear the open-file pool |
+| `10007A20` | 27 | Read all open-file pool flags |
+| `10007A60` | 1 | Stop the native file log |
+| `10007A70` | 3 | Read the native file-log predicate |
+| `10007A80` | 1 | Write the native file log |
+| `10012EE0` | 6 | `GetMainCommandString` |
+
+Startup rejects a nonzero started flag before it clears the pool.
+It copies the executable-path bytes, including the terminator, into the existing start-directory view.
+The backward character search retains a separator at offsets zero, one, or two.
+Only a larger signed offset causes a terminator store.
+The directory-change result does not determine success. The complete drive-query result must equal one.
+Startup reads the drive BYTE after that query.
+Then it writes the colon, the terminator, the drive letter, and the started flag in native order.
+
+Shutdown requires the started flag to equal one.
+The original log call receives the existing log-name view and the complete closing-message literal.
+Shutdown reloads the handle after the original log and stop-log calls.
+It closes that handle through the existing canonical file provider before it clears the handle.
+Then it scans the pool and clears the started flag.
+The source adds no failure cleanup that the original lacks.
+
+The pool helpers process twenty packed slots, each with one DWORD pointer and one BYTE flag.
+Pool clearing writes each flag before its pointer.
+The release predicate reads all twenty flags, even after it finds a flag equal to one.
+The native log and stop-log bodies each contain only `RET`.
+The native log predicate clears AL and returns.
+These complete native bodies are not placeholder implementations. The private proof covers their complete bytes.
+
+The RTS backward-search body at `100171E0` exactly matches the existing Main body at `006C5B20`.
+All 39 bytes match, including both scans, the late BYTE argument read, direction-flag restoration, and caller cleanup.
+An exact cdecl alias reuses the existing canonical provider without another body or recovered-body count.
+The executable-path getter returns the existing undefined and unsized native buffer.
+
+Three complete writable owners add 22 bytes.
+The loader-zero started BYTE and log-handle DWORD occupy five bytes.
+The terminated `CLOSING_LOG_FILE` literal occupies seventeen bytes.
+Native widths, references, initial bytes, and section permissions support these complete owners.
+The pool, log name, drive prefix, start directory, primary drive, and executable-path views remain undefined and unsized.
+The source creates no host pool object, path buffer, filesystem substitute, or original asset copy.
+
+The evidence directory is `.local/network/file-lifecycle`.
+The fresh Support Ghidra export terminates with exit code zero, a complete marker, and a successful save.
+The Support project lease is released.
+Private Debug and Release compilations and whole-function static checks pass.
+The checks cover exact typed providers, caller cleanup, complete branches, native call order, data widths, and late handle and drive reads.
+They cover both complete pool loops, the actual RET-only log bodies, and the complete shared CRT body.
+Shared Debug and Release archive builds and whole-function static checks pass.
+The existing runtime-startup and profile-file-open regression checks pass in both configurations.
+
+These bodies close the file-startup and file-shutdown dependencies of runtime startup.
+The separate CRT directory change also closes the current-directory dependency.
+Eight native startup backends and all five original startup storage views remain unresolved.
+No runtime fixture, original binary, file operation, callback, or native startup path runs for this change.
