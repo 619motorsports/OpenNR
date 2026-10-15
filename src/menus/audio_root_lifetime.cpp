@@ -3,10 +3,10 @@
 namespace nr2003::menus {
 
 AudioRoot* __fastcall initialize_audio_root_004f3360(AudioRoot* root, void*,
-    std::int32_t mode, std::uint32_t group, float gain, float offset) {
+    const float* listener, std::uint32_t group, float gain, float offset) {
     root->group = group;
     root->references = 0;
-    root->mode = mode;
+    root->listener = listener;
     root->table = const_cast<void**>(audio_root_table_006f3c40);
     set_audio_root_gain_004f33f0(root, nullptr, gain);
     set_audio_root_offset_004f3440(root, nullptr, offset);

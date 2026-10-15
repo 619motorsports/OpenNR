@@ -32,9 +32,10 @@ void check_audio_root_pool() {
     const std::uint32_t nan_bits = 0x7FA12345;
     float nan;
     std::memcpy(&nan, &nan_bits, sizeof(nan));
-    assert(initialize_audio_root_004f3360(root, nullptr, 53, 0xDEADBEEF, -1.0f, nan) == root);
+    float listener[31]{};
+    assert(initialize_audio_root_004f3360(root, nullptr, listener, 0xDEADBEEF, -1.0f, nan) == root);
     assert(root->table == audio_root_table_006f3c40 && root->references == 0);
-    assert(root->mode == 53 && root->group == 0xDEADBEEF);
+    assert(root->listener == listener && root->group == 0xDEADBEEF);
     std::uint32_t gain_bits, offset_bits;
     std::memcpy(&gain_bits, &root->gain, sizeof(gain_bits));
     std::memcpy(&offset_bits, &root->offset, sizeof(offset_bits));

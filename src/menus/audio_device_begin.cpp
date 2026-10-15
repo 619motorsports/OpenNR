@@ -7,7 +7,7 @@ std::uint8_t __cdecl begin_audio_device_004ee810(std::int32_t mode) {
     if (!audio_root_current_00a6bfe8) {
         auto* root = allocate_audio_root_004f33b0(0x18);
         if (root) {
-            root = initialize_audio_root_004f3360(root, nullptr, 0, 0, 1.0f, 0.0f);
+            root = initialize_audio_root_004f3360(root, nullptr, nullptr, 0, 1.0f, 0.0f);
             if (root) ++root->references;
         }
         auto* old = audio_root_current_00a6bfe8;

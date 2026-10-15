@@ -1961,6 +1961,7 @@ These backend factories remain genuine declarations. This batch supplies no subs
 
 The root constructor supplies the actual twenty-four-byte layout and initializes all six fields.
 The field names describe their current source use. The instruction offsets supply the layout evidence.
+Later caller and consumer evidence identifies offset eight as a nullable listener pointer, not an audio mode.
 The gain field at offset `0x0C` retains the original zero-to-one clamp.
 The offset field at `0x10` retains the original lower clamp.
 
@@ -2385,3 +2386,70 @@ It also checks the complete ordered x87 instruction sequence, calling convention
 Compiled scalar arguments and cache copies use bit-preserving moves. They introduce no additional x87 load or store that can quiet signaling NaNs.
 Release instruction readback retains the actual slots, callback results, table reloads, source reloads, floating-return store, and playback-to-mute tail.
 The readable orchestration uses instruction readback, not a whole-body byte-equivalence claim. Native callbacks and the complete update graph remain unexecuted.
+
+## Audio-root voice gain and spatial fields
+
+Two complete bodies add 707 original instruction bytes. The menu count is now 412.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004F34E0` | `update_audio_root_voice` | 66 |
+| `0x004F3530` | `update_audio_root_spatial_voice` | 641 |
+
+Both methods use the existing complete channel-gain owner at `0x00A57330`.
+The scalar method retains the voice gain flag, actual root gain, channel product, unity rate, and zero pan.
+Its seven x87 instructions retain both original float stores and the multiply order.
+
+The spatial method captures the initial listener, base-volume address, and separate position and velocity pointers.
+Each pointer retains the actual override and suppression checks. The source pointer retains its second load after the nonzero check.
+The normalization keeps the extended X and Z differences, rounded Y difference, square-root order, threshold comparison, and original float stores.
+It calls the existing matrix kernel with the actual listener matrix at offset `0x58`.
+The directional path calls the canonical x87 power body, not a host math substitute.
+
+The attenuation remains in x87 while the method reloads the voice handle. The final volume uses the captured initial base-volume address.
+The rate calculation retains both velocity projections and their original division order.
+
+The pan calculation uses the rounded distance and transformed X and Y coordinates.
+The vector output overwrites the original Y-difference slot. The pan path reads that transformed Y value, not the earlier difference.
+The original instructions restore four saved registers before this calculation. The adjusted stack operands retain those output values.
+The readable source retains all 106 floating-point instructions in their original order.
+
+At `0x004F3619`, two prior pushes make `[ESP+0x38]` select the original frame offset `0x30`.
+Vector output Y therefore overwrites offset `0x34`, which held the first Y difference.
+After four pops, reads at `0x004F376A` and `0x004F376E` select output Y and X.
+The compiled check maps pan loads to output offsets four and zero. Opcode order alone does not prove operand identity.
+
+Six complete read-only owners add 36 bytes.
+The float owners at `0x006EA4A4`, `0x006F1624`, and `0x006F3C50` retain bits `0x3C23D70A`, `0x41F00000`, and `0x43AE0000`.
+The double owners at `0x006F3C48`, `0x006F3C58`, and `0x006F3C60` retain their full original eight-byte values.
+The source reuses the canonical physics zero and one, existing distance threshold, and core threshold at `0x006E9824`.
+It adds no substitute provider or automatic initializer. The complete channel producer at `0x00443FC0` remains unrecovered.
+
+New evidence corrects the old root field name at offset eight from `mode` to `listener`.
+The dispatcher at `0x004F3494` checks this pointer before the spatial method.
+The constructor bridge at `0x006C4990` forwards its first argument to the root constructor unchanged.
+The caller at `0x00569354` forms an object address plus `0x0C`, then pushes that address at `0x00569358`.
+
+The default device path passes a null pointer. This chain proves a nullable pointer, not an integer mode or a full pose-object extent.
+
+The field and constructor declaration now use `const float*`. The twenty-four-byte layout and original four-byte argument remain unchanged.
+The existing root fixture now passes a real listener array. It no longer describes integer value 53 as a mode.
+The source does not change the separate audio-buffer mode field.
+
+The script `.local/menus/audio-root-spatial-static.ps1` checks both full raw spans and all 204 Ghidra instruction boundaries and lengths.
+It passes against both current primary configurations and archives, including the corrected output-alias check.
+It also checks the ordered x87 instructions, typed receiver and handle arguments, four-byte cleanup, canonical dependencies, and unique compiled/archive owners.
+The six scalar owners retain exact original bytes, complete extents, and read-only protection.
+Separate complete raw spans support the listener constructor and caller chain. Those supporting bodies do not increase the recovered count.
+
+Four compiler alignment bytes between scalar owners do not increase the recovered data count.
+
+The focused fixture uses only the two actual methods, ordinary guarded buffers, the existing vector kernel, and the canonical power body.
+It checks scalar gain branches, zero and nonzero distance, attenuation, velocity ratio, unity power, direction floor, and untouched voice bytes.
+The rotated-listener case checks that transformed Y produces a finite negative pan instead of zero.
+The fixture makes 24 calls across three x87 precision settings. It restores all channel values and the complete x87 state.
+It returns a failure with a specific stderr message instead of a modal assertion.
+
+Native interfaces, startup, and exceptional math paths remain unchecked. The nonzero pan case checks its sign and finiteness, not exact output bits.
+The shared Debug recovery and pixel checks pass after the original-DLL import gates.
+All six linked SafeSEH entries pass.
