@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 2226 original functions.
+The current build contains source bodies for 2279 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 491 | Native renderer DLL entry and detach, numeric backends, float callbacks, canonical data and locale binding, CRT runtime, shared providers, profiles, textures, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 378 | Native initialized and deferred profile text loaders, tree lookups, tokenizer, exit registration, heap resize, scanner, numeric conversion, descriptor I/O, materials, models, and damage | [Physics](physics.md) |
-| Menus | 459 | Audio option startup, complete channel pools and list lifetime, root registry, creation, dispatch, reference lifetime, buffer processing, backends, views, resources, fonts, and wave decoding | [Menus](menus.md) |
-| Core logic | 542 | All three game callbacks, server context updates and reports, acceptance gates, socket-close caller, task-state exchange, native x87 control, shared providers, profiles, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 356 | Session parameter dispatch, actual socket-release and serial cleanup, native RTS rings, discovery, startup, sockets, protocol ticks, CRC16, TAPI, frame reads, queues, transfers, and packets | [Networking](networking.md) |
+| Graphics | 504 | Actual immediate-mode renderer interface, DLL entry and detach, numeric backends, float callbacks, canonical data and locale, CRT runtime, profiles, textures, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 395 | Native profile-tree lifetime and key cleanup, initialized and deferred text loaders, tokenizer, heap and scanner providers, descriptor I/O, materials, models, and damage | [Physics](physics.md) |
+| Menus | 464 | Actual audio channel allocation and reconciliation, startup, complete pools and list lifetime, root registry, backends, views, resources, fonts, and wave decoding | [Menus](menus.md) |
+| Core logic | 556 | All three game callbacks, server phase orchestration and visitors, sparse session initialization, transfer coordination, context updates, task-state exchange, shared providers, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 360 | Actual transfer queries and close reason, session parameter dispatch, socket release and serial cleanup, RTS rings, discovery, sockets, protocols, TAPI, queues, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -985,7 +985,7 @@ Both shared Debug checks pass after the original-DLL import gates, and all six a
 Native startup, game callbacks, full formatter and profile graphs, thread interleavings, and full-game execution remain unchecked.
 No original executable or DLL ran, and no original assets or private extracts left the workspace.
 
-## Current integration checkpoint
+## Earlier context integration checkpoint
 
 The five recovery areas add 37 complete original bodies and 2882 original instruction bytes.
 Twelve complete data owners add 13176 original bytes, without alignment padding.
@@ -1029,6 +1029,53 @@ All six actual SafeSEH handlers remain present in the linked recovered-source ch
 The new native lifecycle, context, device, tree, profile, and audio graphs remain unrun.
 No original executable or DLL ran, and no original assets or private extracts left the workspace.
 
+## Current integration checkpoint
+
+Five recovery batches add 53 complete original bodies and 4316 original instruction bytes.
+Their native spans contain 1521 complete instructions.
+Eight complete data owners add 36 original bytes, without alignment padding.
+The full game still does not link as an executable.
+
+Core adds all three server-phase orchestration bodies and five actual context visitors.
+The model-mask walk retains its 48-model bound, all original model-provider calls, and the iterator's final pointer.
+Phase two retains both phase/counter gates and the wrapped session-index arithmetic.
+The sparse session initializer clears only the native fields and eight-DWORD span.
+The phase-three packet retains its uninitialized sixteen-byte storage and both availability checks.
+The transfer coordinator preserves the whole native stack words after byte-only query outputs.
+
+Networking supplies all four actual transfer-query and close-reason providers for that coordinator.
+The callback flag retains the captured count's upper bytes, while the original count remains a separate argument.
+Both partial-EAX query results retain their actual upper bytes instead of a substituted Boolean result.
+The output stores retain their original alias-sensitive read order.
+The native import audit binds the queue operations to the existing recovered RTS tail and advance providers.
+No new queue, transfer-record, or context-storage owner enters this batch.
+
+Physics adds the guarded file-tree lifecycle, key destructors, deleting entries, constructors, recursive node erasure, and actual pool getters.
+The complete twenty-byte tree, three guard bytes, and read-only section-table pointer add 27 bytes.
+The existing section guard and file table remain canonical.
+All seventeen bodies use readable C++, including the three proven empty native exit callbacks.
+Their compiled cleanup can inline without proof-only attributes or replacement containers.
+The three pool addresses remain genuine unsized external owners, without invented one-byte or 32-byte storage.
+
+Menus adds actual target distribution, buffer allocation, active-node allocation, excess-buffer trimming, and reconciliation.
+The complete flag and read-ahead scalar add five initialized writable bytes.
+The allocator preserves the complete native callback flag word and the final argument's proven low-byte contract.
+The x87 comparison retains its unordered and negative branches and subsequent raw scalar reload.
+The source retains null-buffer insertion, the native node-exhaustion leak, callback reloads, and allocation-attempt counting.
+No synthetic backend, node pool, device callback, or runtime fixture supplies that graph.
+
+Graphics adds thirteen actual immediate-mode interface providers and one complete read-only four-byte color scale.
+The methods retain native SDK call order, signed counts and indices, packed 24-byte input stride, and wrapped rectangle arithmetic.
+The clear method retains the actual x87 conversions rather than a host SSE rounding model.
+Textured quads capture one index, submit its texture coordinates, then read and submit the matching position.
+The source claims no full renderer-table owner or OpenGL runtime result.
+
+Both final Debug and Release archives pass all five new static proof chains.
+The earlier initialized-profile proof also passes with the new exact canonical lifecycle and section-table owners.
+Both shared Debug checks pass after their original-DLL import gates, and all six actual SafeSEH entries remain present.
+The new native phase, transfer-callback, tree, allocator, audio, and OpenGL graphs remain unrun.
+No original executable or DLL ran, and no original assets or private extracts left the workspace.
+
 ## Static exports
 
 The initial Ghidra analysis recognized 16816 functions in the main executable.
@@ -1065,11 +1112,11 @@ No original game executable ran.
 ## Next recovery work
 
 Recover remaining session, record, view, phase, and storage providers for all three game callbacks.
-Recover the server phase graphs at `00545760`, `00546200`, and `00546720` with their actual context visitors.
+Recover the remaining phase-specific context updates, session advancement, transfer dispatch, and final server-phase service.
 Prove the complete native renderer thread-action owner before the full formatter graph can link or run.
-Recover the guarded RTS file-tree lifecycle, both local-key destructors, and the complete native section table.
+Prove the complete native RTS pool owners and recover the remaining profile-tree insertion and allocation providers.
 Recover the remaining profile, filesystem, allocator, and parser dependencies of the series and car loader.
-Recover actual audio voice allocation and channel reconciliation at `004EFAA0` and `004EFC90`.
+Recover the remaining native audio backend factories and buffer-open dependencies for actual channel allocation.
 Recover the remaining PCM variants, compressed decoding, and the remaining font, view, and resource integration.
 Recover later writes and configuration for the model record arrays.
 Recover native profile parsing, remaining track-segment dependencies, and later coefficient writes.

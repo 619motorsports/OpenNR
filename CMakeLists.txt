@@ -158,6 +158,9 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_numeric_data.cpp
     src/graphics/ogl_dll_entry.cpp
     src/graphics/ogl_dll_entry_data.cpp
+    src/graphics/ogl_immediate_clear.cpp
+    src/graphics/ogl_immediate_lines.cpp
+    src/graphics/ogl_immediate_data.cpp
     src/graphics/ogl_crt_initializers.cpp
     src/graphics/ogl_crt_initializer_data.cpp
     src/graphics/ogl_arguments_data.cpp
@@ -237,6 +240,11 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_initialized_parse.cpp
     src/physics/rts_initialized_assignment.cpp
     src/physics/rts_initialized_loader_data.cpp
+    src/physics/rts_tree_lifecycle.cpp
+    src/physics/rts_tree_lifecycle_data.cpp
+    src/physics/rts_tree_keys.cpp
+    src/physics/rts_tree_erase.cpp
+    src/physics/rts_profile_section_table.asm
     src/physics/rts_native_tokenize.cpp
     src/physics/rts_profile_name_classifiers.cpp
     src/physics/rts_native_scan_string.cpp
@@ -310,6 +318,7 @@ add_library(nr2003_recovered STATIC
     src/network/session_socket_parameters.cpp
     src/network/session_socket_release.cpp
     src/network/session_serial_release.cpp
+    src/network/session_transfer_queries.cpp
     src/network/discovery_startup_data.cpp
     src/network/discovery_add_socket.cpp
     src/network/discovery_socket_create.cpp
@@ -467,6 +476,10 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_report.cpp
     src/core/game_server_record_state.cpp
     src/core/game_server_report_data.cpp
+    src/core/game_server_phases.cpp
+    src/core/game_server_phase_visitors.cpp
+    src/core/game_server_session_state.cpp
+    src/core/game_server_transfer.cpp
     src/core/task_dispatch.cpp
     src/core/task_feedback.cpp
     src/core/task_feedback_reset.cpp
@@ -888,6 +901,11 @@ add_library(nr2003_recovered STATIC
     src/menus/audio_channel_pool_initialize.cpp
     src/menus/audio_channel_lists_startup.cpp
     src/menus/audio_channel_lists_dispose.cpp
+    src/menus/audio_channel_targets.cpp
+    src/menus/audio_channel_buffer_allocate.cpp
+    src/menus/audio_channel_buffer_trim.cpp
+    src/menus/audio_channel_buffer_reconcile.cpp
+    src/menus/audio_channel_reconcile_data.cpp
     src/menus/audio_option_bridges.cpp
     src/menus/audio_option_controls.cpp
     src/menus/audio_backend_two_data.cpp
