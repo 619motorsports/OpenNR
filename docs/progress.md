@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 2507 original functions.
+The current build contains source bodies for 2540 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 564 | Native texture creation and alpha scanning, white-resource lifetime, context initialization, capability probes, renderer, numeric providers, profiles, textures, archive, and surfaces | [Graphics](graphics.md) |
+| Graphics | 571 | Native texture upload, creation, alpha scanning, white-resource lifetime, context initialization, capability probes, renderer, numeric providers, profiles, textures, archive, and surfaces | [Graphics](graphics.md) |
 | Physics | 427 | Native memory-capacity queries, allocation backends, region creation, block splitting, profile trees, text loaders, heap, descriptor I/O, materials, models, and damage | [Physics](physics.md) |
-| Menus | 522 | Native sound-bank pool lifetime, sound profiles, startup resources, three audio backends, property methods, channel allocation, pools, views, fonts, and wave decoding | [Menus](menus.md) |
-| Core logic | 623 | Session defaults and bank cleanup, interface callbacks, session selection, timed updates, model packets, context resets, packet reception, phase orchestration, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 371 | Native message queues, receive acceptance flags, transfer matching, submission, queries, ring operations, discovery, sockets, protocols, TAPI, transfers, and packets | [Networking](networking.md) |
+| Menus | 534 | Native sound-bank construction, lifetime, routing, pools, sound profiles, startup resources, audio backends, channel allocation, views, fonts, and wave decoding | [Menus](menus.md) |
+| Core logic | 631 | Native packet-value providers, session defaults, bank cleanup, interface callbacks, session selection, timed updates, model packets, context resets, phase orchestration, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 377 | Native message-queue lifetime and formatting, receive acceptance, transfer matching, submission, queries, rings, discovery, sockets, protocols, TAPI, transfers, and packets | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -23,7 +23,28 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds thirty complete bodies with 2,813 original instruction bytes and 1,003 instructions.
+The latest batch adds thirty-three complete bodies with 6,035 original instruction bytes and 1,858 instructions.
+Graphics adds seven actual upload, format, proxy, filter, level, and byte-accounting bodies.
+Menus adds twelve bank factory, construction, routing, and lifetime bodies.
+Core adds eight native packed-value providers used by the existing packet initializer.
+Networking adds five queue methods and the actual RTS variable-argument formatter.
+Physics retains its 427 existing bodies while networking extends the shared runtime graph.
+
+Thirteen complete data owners add 549 bytes.
+They contain four readonly float constants, eight writable renderer literals, and the five-byte native message format.
+The renderer and menu code reuses canonical surface, voice, pool, and memory providers.
+The shared bank layout replaces its exact former private copy without another type or body count.
+Unproven bank tables, packet descriptors, renderer state, and deeper native providers remain genuine unresolved boundaries.
+
+The final shared Debug and Release builds pass.
+The focused static checks and affected reader, queue, ring, session, and renderer checks also pass in both configurations.
+The existing Debug checks pass the original-DLL import gates, and all six SafeSEH entries remain present.
+The packet providers retain extended x87 results until their caller's original float store.
+The queue formatter retains its four initialized stream fields and actual variable-argument boundary, without a host CRT substitute.
+No new runtime fixture enters this batch.
+The actual renderer uploads, banks, packet providers, global queues, native formatter, and callbacks remain unrun.
+
+The preceding batch adds thirty complete bodies with 2,813 original instruction bytes and 1,003 instructions.
 Graphics adds the actual texture constructor, population body, and alpha scanner.
 Physics adds five native capacity-query, virtual-memory, and Windows-version bodies.
 Menus adds ten sound-bank pool startup, allocation, and free bodies.
@@ -44,7 +65,7 @@ Its 54 control-table bytes and 25 alignment bytes do not count as code or new gl
 No new runtime fixture enters this batch.
 The actual renderer, audio startup, Windows queries, model banks, callbacks, and session paths remain unrun.
 
-The preceding batch adds fifty-six complete bodies with 3,283 original instruction bytes and 1,048 instructions.
+An earlier batch adds fifty-six complete bodies with 3,283 original instruction bytes and 1,048 instructions.
 Graphics adds twenty-one white-resource lifetime, cache, adapter, and table-method bodies.
 Physics adds eight actual allocation and region-operation backends.
 Menus adds four sound-variant profile construction and lifetime bodies.

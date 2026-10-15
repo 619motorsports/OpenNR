@@ -3779,5 +3779,6 @@ Debug and Release object checks reject extra floating stores, changed conversion
 
 Three complete readonly scalars add twelve bytes at `006F49D0`, `006F5834`, and `006EA4A0`.
 Their bytes match the native one-third, one-sixty-third, and two constants.
+The fresh Ghidra reference audit records 96 direct reads, all through four-byte x87 operands in readonly memory.
 Both configurations pass the complete body, scalar, calling-convention, and unique-owner checks.
 No packet provider, session path, original executable, or original DLL ran for this batch.

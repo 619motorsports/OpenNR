@@ -521,8 +521,11 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_session_bank.cpp
     src/core/game_server_session_defaults.cpp
     src/core/game_server_session_interfaces.cpp
+    src/core/game_server_packet_values.cpp
     src/network/session_transfer_accept.cpp
     src/network/rts_message_queue.cpp
+    src/network/rts_message_queue_lifetime.cpp
+    src/network/rts_message_format.cpp
     src/graphics/ogl_first_context_data.cpp
     src/graphics/ogl_first_context_math.cpp
     src/graphics/ogl_extension_tokens.cpp
@@ -538,6 +541,13 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_texture_construct.cpp
     src/graphics/ogl_texture_alpha.cpp
     src/graphics/ogl_texture_populate.cpp
+    src/graphics/ogl_texture_upload_control.cpp
+    src/graphics/ogl_texture_upload_format.cpp
+    src/graphics/ogl_texture_upload_probe.cpp
+    src/graphics/ogl_texture_upload_names.cpp
+    src/graphics/ogl_texture_upload_level.cpp
+    src/graphics/ogl_texture_upload_accounting.cpp
+    src/graphics/ogl_texture_upload_data.cpp
     src/menus/sound_resource_load.cpp
     src/menus/sound_resource_data.cpp
     src/menus/sound_resource_strings.cpp
@@ -546,6 +556,10 @@ add_library(nr2003_recovered STATIC
     src/menus/sound_bank_pool_startup.cpp
     src/menus/sound_bank_pool_allocators.cpp
     src/menus/sound_bank_pool_data.cpp
+    src/menus/sound_bank_resource_base.cpp
+    src/menus/sound_bank_resource_constructors.cpp
+    src/menus/sound_bank_resource_lifetime.cpp
+    src/menus/sound_bank_resource_scale.cpp
     src/core/task_dispatch.cpp
     src/core/task_feedback.cpp
     src/core/task_feedback_reset.cpp
