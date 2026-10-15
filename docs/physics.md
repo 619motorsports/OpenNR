@@ -3911,6 +3911,61 @@ The scale check compares all 668 original instruction bytes at 229 Ghidra and LL
 It checks all 696 table bytes, writable permissions, complete reachable indices, current calling conventions, canonical dependencies, and exact-once archive owners.
 The current Debug and Release checks pass. The independent Debug buffer check passes after the original-DLL import gate.
 
-The physics total is now 334, including 182 RTS bodies and 152 main-executable bodies.
+This batch raises the physics total to 334, including 182 RTS bodies and 152 main-executable bodies.
 The original unsafe move at `0x1001F3A0` remains unchanged and unexecuted.
+No original executable, DLL, asset, or native startup graph runs.
+
+### Native decimal formatter and parser closure
+
+Two more RTS bodies supply the actual decimal formatter and string parser.
+Their callers now bind to the recovered bodies, not unresolved native providers.
+All shared numeric dependencies retain their existing owners.
+
+| Address | Recovered function | Original bytes |
+| --- | --- | ---: |
+| `0x10022750` | `rts_ldtoa_10022750` | 659 |
+| `0x10022243` | `rts_strgtold12_10022243` | 1185 |
+
+The formatter accepts the actual packed ten-byte extended argument in its twelve-byte stack slot.
+It uses the native integer exponent estimate, decimal scaler, multiplier, shifts, and additions.
+It retains the maximum of 21 requested digits, the original carry through nines, and the trailing-zero removal.
+Negative precision retains the original unchecked buffer access. The focused check does not run that path.
+The byte at offset three now has its actual name, `digit_count`, with no layout change.
+
+Four complete readonly strings add 26 data bytes.
+They occupy `0x1002609C`, `0x100260A4`, `0x100260AC`, and `0x100260B4` in the original DLL.
+The formatter copies `1#QNAN`, `1#INF`, `1#IND`, or `1#SNAN` through the existing canonical string-copy body.
+Its original sign, diagnostic choice, decimal point, digit count, and return status remain separate outputs.
+No host floating converter supplies these results.
+
+The parser retains all twelve native states and their rollback positions.
+It accepts the original four leading whitespace bytes, decimal-point byte, D/E exponent markers, and optional implicit signed exponents.
+The source reloads the actual character-table pointer and multibyte width for each classification.
+The end-pointer store precedes numeric conversion, as in the original body.
+The final output stores retain offsets six, two, ten, and zero with widths four, four, two, and two bytes.
+
+The native digit limit has an unusual rule.
+After 25 stored digits, the parser checks digit 24 against five and increments that same digit.
+It then discards digit 25. It does not round digit 24 from digit 25.
+The source retains this rule, including the value ten that an incremented nine produces.
+
+The output also retains the original wide read across the exponent WORD and two untouched local frame bytes.
+Only the low WORD reaches the output.
+
+The focused check makes 109 calls to actual recovered bodies.
+It covers 43 parser records through both character-width paths, one alternate decimal point, and 22 formatter records.
+Literal expected results cover signed zeros, rollback, default exponents, implicit exponents, exponent limits, digit truncation, rounding, nonfinite values, and binary limits.
+The parser checks input contents and guards. The formatter checks output guards and untouched trailing bytes.
+The check saves and restores the actual decimal-point and character-width globals.
+It does not call the unsafe move or a native startup provider.
+
+The private `check-providers.ps1` compares 1844 original instruction bytes at all 649 Ghidra and LLVM boundaries.
+It checks all twelve original dispatch targets across 48 bytes, all 17 direct calls, and all 26 readonly string bytes.
+The current Debug and Release checks cover the actual calling conventions, canonical dependencies, caller bindings, and exact-once archive owners.
+The Release check also covers the native digit rule, wide local reads, output widths, locale reads, and signed terminator offset.
+Both checks pass. The independent Debug buffer check passes after the original-DLL import gate.
+
+The physics total is now 336, including 184 RTS bodies and 152 main-executable bodies.
+The unsafe move at `0x1001F3A0` remains unchanged and unexecuted.
+The larger formatting graph that reaches this move remains unexecuted.
 No original executable, DLL, asset, or native startup graph runs.
