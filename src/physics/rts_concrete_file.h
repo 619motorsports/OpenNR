@@ -19,5 +19,6 @@ extern char rts_file_mode_1002b2f4[3];
 
 // Genuine native CRT provider. No host stream or replacement read function supplies it.
 std::uint32_t __cdecl rts_read_stream_1001748d(void*, std::uint32_t, std::uint32_t, RtsFile*);
+std::uint32_t __cdecl rts_read_stream_locked_100174bc(void*, std::uint32_t, std::uint32_t, RtsFile*);
 
 }

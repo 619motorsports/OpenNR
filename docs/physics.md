@@ -5346,3 +5346,67 @@ The combined shared proof process terminates with exit code zero.
 The complete directory dispatcher, directory providers, archive-open graph, original tables, and native CRT read backend still need recovery.
 No original binary, file operation, allocator callback, virtual method, host provider, or runtime fixture ran for this batch.
 These native dependencies and live filesystem state still prevent runtime closure.
+
+## Native CRT stream-read backend
+
+Two complete RTS bodies add 279 code bytes, 110 native instructions, and six native calls.
+The physics total is now 472, including 320 RTS bodies and 152 main-executable bodies.
+The source is `src/physics/rts_native_stream_read.cpp`.
+The declarations use the existing `rts_concrete_file.h` header and its canonical read name.
+This batch closes the CRT read boundary that remained undefined at the previous checkpoint.
+It adds no data owner, replacement stream, or host filesystem adapter.
+
+| Native address | Complete range | Code bytes | Function |
+| --- | --- | ---: | --- |
+| `1001748D` | `1001748D` through `100174BB` | 47 | Lock, read, unlock, and return the complete element count |
+| `100174BC` | `100174BC` through `100175A3` | 232 | Copy buffered bytes, read blocks, refill, and report complete elements |
+
+The wrapper captures the stream before the lock call.
+After the call, it reloads the stream, element count, element size, and output pointer in native order.
+It reloads the stream again for the unlock call and preserves the complete read result.
+The existing raw-file read method now reaches this actual canonical provider.
+
+The backend multiplies the size and count with native DWORD wraparound.
+A zero product returns zero without reading the stream.
+The source uses WORD flag tests with mask `10C` (hexadecimal).
+An existing buffer supplies the initial capacity. Otherwise, the initial capacity is 4096.
+The buffer count, remaining count, capacity comparisons, and divisions use unsigned DWORD values.
+
+The buffered path captures the smaller of the remaining count and the current buffer count.
+After the canonical copy call, it reloads the buffer count before subtraction.
+It then reloads the cursor before addition, which retains changes from an overlapping output buffer.
+The source does not cache either stream field across that call.
+
+The direct path rounds the request down to a capacity multiple unless the capacity is zero.
+The zero-capacity path sends the complete remaining request without division.
+A zero read sets the DWORD EOF flag `10`. A negative-one read sets the DWORD error flag `20`.
+Other results update the remaining count and output address with native DWORD arithmetic.
+
+The refill path uses the actual character provider.
+A negative-one character stops the read without another flag change.
+The source stores the character BYTE before it reloads the capacity from the stream.
+That order retains changes when the output aliases the capacity field.
+Complete reads return the late element-count argument. Partial reads divide the completed byte count by the late element-size argument.
+
+The source reuses five existing canonical native providers.
+They are lock `1001A430`, unlock `1001A482`, copy `1001B3F0`, descriptor read `1001B1A6`, and refill `1001B0CA`.
+The existing concrete-file proof now requires one actual CRT read owner from `rts_native_stream_read.obj`.
+It still rejects duplicate owners and invented original table storage.
+
+Private evidence is in `.local/physics/rts-native-stream-read`.
+The fresh Support export reaches its completion marker, saves the project, and terminates with exit code zero.
+The Support lease is released, with no active physics process.
+Private Debug and Release compilations and static proofs pass.
+The proofs cover every native byte and instruction address, complete compiled bodies, branch targets, typed calls, and cdecl returns.
+The Debug and Release objects contain 211 and 262 body instructions, respectively.
+
+The Release compiler also places the complete backend in the wrapper.
+The proof covers that body and its two exclusive unlock call sites without adding a recovered-body count.
+The checks retain WORD flag reads, post-copy stream reloads, post-store capacity reads, unsigned division, and full DWORD results.
+The shared Debug and Release builds and archive proofs pass.
+Both configurations retain one actual owner for each recovered body and each canonical dependency.
+The concrete-file, file-open, file-operation, startup-provider, and command-line regression proofs also pass in both configurations.
+
+The directory dispatcher, directory providers, archive-open graph, and original tables still need recovery.
+No original binary, file operation, lock callback, memory callback, host provider, or runtime fixture ran for this batch.
+The static checks do not establish runtime filesystem closure.
