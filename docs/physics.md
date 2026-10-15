@@ -4026,3 +4026,80 @@ The older heap-helper move check now selects this readable-source proof, not its
 
 The physics total is now 338, including 186 RTS bodies and 152 main-executable bodies.
 The native heap, descriptor startup, fatal-message lookup, and original DLL graphs remain unexecuted.
+
+### Native scanner bodies and genuine descriptor boundary
+
+This batch recovers sixteen complete RTS scanner, input, and shared classification bodies.
+Their original spans contain 4,178 instruction bytes and 1,494 instructions.
+
+| Address | Recovered function | Original bytes |
+| --- | --- | ---: |
+| `0x10016938` | `rts_sscanf_10016938` | 52 |
+| `0x10016A3F` | `rts_profile_isspace_10016a3f` | 40 |
+| `0x100192F8` | `rts_input_100192f8` | 2,597 |
+| `0x10019D1D` | `rts_scan_hex_digit_10019d1d` | 55 |
+| `0x10019D54` | `rts_scan_get_10019d54` | 26 |
+| `0x10019D6E` | `rts_scan_unget_10019d6e` | 23 |
+| `0x10019D85` | `rts_scan_skip_space_10019d85` | 36 |
+| `0x1001B0CA` | `rts_filbuf_1001b0ca` | 220 |
+| `0x1001E9D8` | `rts_ungetc_1001e9d8` | 110 |
+| `0x1001E808` | `rts_mbtowc_1001e808` | 93 |
+| `0x1001E865` | `rts_mbtowc_lk_1001e865` | 201 |
+| `0x1001A340` | `rts_multiply64_1001a340` | 52 |
+| `0x1001E990` | `rts_shift_left_1001e990` | 31 |
+| `0x1001B1A6` | `rts_read_1001b1a6` | 101 |
+| `0x1001B20B` | `rts_read_lk_1001b20b` | 473 |
+| `0x1001CC5B` | `rts_getbuf_1001cc5b` | 68 |
+
+The private evidence directory is `.local/physics/rts-scan`.
+The original check compares every instruction byte and boundary with complete Ghidra and LLVM output.
+It then maps all 125 actual call, data, and import operands to their main-runtime equivalents.
+Every remaining byte matches the corresponding original main-runtime body.
+This complete identity supports the readable scanner algorithm already recovered in `src/core`.
+The RTS implementations retain separate native owners and dependencies.
+The whitespace classifier also supplies the genuine dependency already declared by the profile-name reader.
+
+The complete parser retains integer, floating-point, string, scanset, wide-character, literal, suppression, width, and character-count branches.
+It retains `I64`, `h`, `l`, `L`, `w`, `N`, and `F` modifiers.
+Floating-point assignment uses the actual volatile dispatch slot at `0x1002C850`.
+It does not use a host parser, host converter, replacement callback, or main-runtime function.
+The empty-format stack read, missing-bracket unchecked walk, failed string pushback, and native rollback rules remain unchanged.
+These unchecked input paths are not new safety guarantees.
+
+The multiply retains its original 52 bytes, `EDX:EAX` result, and sixteen-byte callee stack cleanup.
+The shift retains its original 31 bytes and `EDX:EAX` and `CL` register inputs.
+A typed shift bridge supplies those registers and adds no recovered body.
+Other translated bodies retain their actual typed calling conventions, not a claim of identical generated instructions.
+The scanner stores native WORD, DWORD, and low-then-high DWORD integer outputs.
+Its character classifiers retain BYTE table reads and signed native width comparisons.
+
+The input bodies retain descriptor locks, native TLS errors, text translation, control-Z handling, and CR/LF lookahead.
+They preserve the ignored seek result and the failed multibyte conversion fallback.
+Buffer allocation retains the request counter and two-byte stream-local fallback.
+These bodies use actual recovered descriptor, heap, locale, and lock providers.
+Their native file and allocation paths remain unexecuted.
+
+Three complete data owners add twelve bytes.
+The six-byte set at `0x1002C618` and two-byte set at `0x1002C620` retain their original terminators and writable storage.
+The request counter at `0x10058BA0` retains its aligned, loader-zero DWORD storage.
+The batch adds no clipped descriptor object.
+
+The native fallback descriptor base is `0x1002CD08`.
+The refill body reads its flags BYTE at base plus four, or `0x1002CD0C`.
+That field is not a separate one-byte object.
+The raw initialized bytes and current consumers do not prove the complete fallback object's extent.
+The implementation therefore declares the genuine base as an incomplete external byte array and supplies no owner.
+The proven 36-byte layout of allocated descriptor entries does not establish this separate object's extent.
+
+Debug and Release checks pass for all sixteen typed owners and all three data owners.
+They check canonical calls, actual SDK import signatures, exact math bytes, scanner branches, output widths, and the native sentinel's base-plus-four relocation.
+They also check every current object for an invented sentinel owner and confirm exact-once archive ownership.
+The direct canonical call targets each have a distinct current archive owner.
+
+The full scanner runtime remains unexecuted because its genuine sentinel dependency remains unresolved.
+This direct dependency check does not prove complete startup closure for the existing heap, locale, descriptor-lock, or TLS graphs.
+No substitute linker provider, alternate refill body, reduced parser, or scanner fixture bypasses that boundary.
+The earlier closed numeric buffer checks remain separate evidence.
+
+The physics total is now 354, including 202 RTS bodies and 152 main-executable bodies.
+No original executable, DLL, descriptor startup, or native file graph runs.
