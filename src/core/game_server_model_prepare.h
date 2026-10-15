@@ -14,6 +14,13 @@ struct ModelPreparation {
     void __thiscall send_damage_0052e4e0(std::uint32_t);
 };
 struct ModelPreparationWeights {
+    void __thiscall configure_004f7820(void*);
+    void __thiscall set_component_004f7a20(std::uint32_t, std::uint32_t, std::uint32_t);
+    void __thiscall initialize_004f76b0(void*, std::uint32_t, const char*, const char*);
+    void __thiscall update_004f7200();
+    void __thiscall set_mean_004f7680(std::uint32_t);
+    // The native result remains extended in ST0.
+    void __thiscall baseline_004f7690(std::int32_t);
     void __thiscall bind_004f6e00(void*);
     void __thiscall set_blend_004f71b0(float);
     void __thiscall sample_secondary_004f7650();
@@ -21,6 +28,11 @@ struct ModelPreparationWeights {
     // The native sample remains extended in ST0.
     void __thiscall sample_004f6e10(std::uint32_t, std::uint32_t);
     void __thiscall finalize_004f6e90();
+};
+struct ModelWeightConfiguration {
+    // These native getters return extended ST0 without a host FLOAT adapter.
+    void __thiscall mean_004febe0(std::int32_t);
+    void __thiscall spread_004fec30(std::int32_t);
 };
 std::uint32_t __cdecl damage_packet_state_00547f90(const void*);
 void __cdecl adjust_model_damage_packet_00547fa0(void*, std::uint32_t);

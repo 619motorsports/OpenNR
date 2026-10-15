@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 701 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 709 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -4142,3 +4142,92 @@ Eighteen response-scale views remain unsized undefined declarations.
 These operand accesses do not prove complete object extents.
 The finalizer closes a function dependency, not the remaining model-state ownership gaps.
 Native weight response and complete model preparation remain unrun.
+
+## Model-weight construction and timed updates
+
+Four complete bodies add 1,076 native bytes and 244 instructions.
+They supply the original weight constructor, timed random updates, raw mean setter, and baseline getter.
+These four bodies bring the core total to 715, including the ten application bodies.
+
+| Address | Bytes | Recovered behavior |
+| --- | ---: | --- |
+| `004F7200` | 676 | Update five random timers and their filtered weight fields. |
+| `004F7680` | 13 | Store the original mean bits. |
+| `004F7690` | 32 | Return an indexed baseline or zero in extended ST0. |
+| `004F76B0` | 355 | Copy the names and initialize the original weight fields. |
+
+The update retains 95 x87 operations and ten actual random-provider calls.
+The task rate reaches its original signed integer conversion before the FLOAT step store.
+Each timer retains its non-popping FLOAT store before the extended comparison.
+The first filter retains its extended value across the store to `154` before the multiplication by field `19C`.
+The speed path captures the owner before its preceding filter store and reads the speed afterward.
+Its absolute value clears the original sign bit before the FLOAT load.
+
+Five conditions retain the parity result of `TEST AH,41` (hexadecimal).
+The C++ conditions compare C0 and C3 without a host floating-point comparison.
+The speed clamp retains its separate `4100` mask and raw FLOAT-one store.
+The normal and uniform providers reuse their existing recovered bodies.
+The update adds no host random generator, timer limit, or FLOAT-return adapter.
+
+The constructor captures its owner and first text pointer before the first bounded copy.
+It reads the second text pointer after that copy and the identity after the second copy.
+It retains all fifteen ordered triples and thirteen forward baseline DWORD copies.
+The target store precedes the ordered scalar initialization, including the native `124`, `11C`, and `120` order.
+The getter retains all 32 native opcode bytes after its single canonical relocation.
+Its signed bounds reject indices outside zero through twelve, with both exits in extended ST0.
+
+Private evidence and complete exports are in `.local/core/model-weight-update`.
+The static proofs check complete PE bytes, Ghidra boundaries, current code sections, typed owners, and stack cleanup.
+They compare all update operations and operands across all 64 branch combinations, including random calls and owner captures.
+They also compare the timer predicate for all 65,536 status-word values.
+The constructor checks include late incoming-slot reads, canonical bounded copies, and ordered field loops.
+Private Debug and Release compilations and static proofs pass.
+Shared Debug and Release builds and archive proofs pass.
+The existing weight-response, model-preparation, damage-reception, and weighted-selection regression pairs also pass.
+
+This batch adds zero data owners or runtime fixtures.
+The speed scale at `006F3E28` remains an unsized undefined view.
+The constructor does not establish ownership of an entire weight object or its baseline table.
+Native construction, random updates, callbacks, and complete model preparation remain unrun.
+
+## Model-weight configuration
+
+Four more complete bodies add 607 native bytes and 174 instructions.
+They supply the actual configuration caller and its getters, plus the component setter.
+The core total is 719 bodies, including the ten application bodies.
+
+| Address | Bytes | Recovered behavior |
+| --- | ---: | --- |
+| `004F7820` | 500 | Read fifteen mean and spread pairs, store their triples, and update the response. |
+| `004F7A20` | 43 | Store the converted mean, raw mean, and raw spread, then update the response. |
+| `004FEBE0` | 32 | Return the indexed configuration mean or one in extended ST0. |
+| `004FEC30` | 32 | Return the indexed configuration spread or zero in extended ST0. |
+
+The configuration caller captures its source once before the first getter.
+Each mean reaches a non-popping FLOAT store and then the duplicate popping store.
+The spread reaches its middle field only after both mean stores.
+A C++ loop retains all fifteen original pairs and their 12-byte output stride.
+The actual finalizer runs after the last spread store.
+
+Both getters retain all 32 native opcode bytes after their canonical relocations.
+Their signed bounds reject negative indices and indices of fifteen or greater.
+The source retains the unaligned `11D` and `159` offsets without a configuration-object extent claim.
+Both getters return extended ST0 with the original four-byte stack cleanup.
+
+The component setter retains wrapped index multiplication without a new range guard.
+Its first mean store passes through the original x87 load and pop.
+It then reloads the incoming raw mean before the duplicate store and the raw spread before the middle store.
+This distinction retains the native conversion and alias-sensitive argument order.
+
+Private evidence and complete exports are in `.local/core/model-weight-configuration`.
+The proofs check all 607 native bytes, full current code sections, typed owners, and stack cleanup.
+They also check the 64 exact getter bytes and all fifteen original call pairs and 45 FLOAT stores.
+The late incoming-slot loads and wrapped component address retain their original order.
+Private Debug and Release compilations and static proofs pass.
+Shared Debug and Release builds and archive proofs pass.
+The existing weight-response, model-preparation, damage-reception, and weighted-selection regression pairs also pass.
+
+This batch adds zero data owners or runtime fixtures.
+The eight construction, update, and configuration bodies add 1,683 native bytes, 418 instructions, and 148 x87 operations.
+An independent source review of all eight bodies found no fidelity fault.
+Native configuration reads, random updates, object construction, and complete model preparation remain unrun.
