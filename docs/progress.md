@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 2018 original functions.
+The current build contains source bodies for 2063 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 446 | OpenGL CRT dispatcher, argument, codepage, environment and descriptor startup, stream cleanup, error and termination paths, module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, heap size, resize and copying, texture binding, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 338 | Original RTS move and extended-number conversion, decimal formatter and parser, multiplier, complete power tables, descriptor I/O, native stream cleanup, binary float conversion and decimal word helpers, custom memory release, constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
-| Menus | 410 | Audio buffer update, processing, spatial, restore, voice and scalar methods, construction, pool, lifetime, and listener transform, backend dispatch and native creation, view-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM variants, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
-| Core logic | 508 | Input deleting destructors and complete tables, axis calibration and sample update, complete joystick format, input context storage, lifetime, buttons, effects, enumeration and polling, original byte search, power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 316 | Original discovery configuration, startup, sockets, send and receive ticks, frame parser and CRC16, TAPI timing and profile startup, capability production, enumeration, setup and dialing wrappers, identity reception, framed and raw reads, lifecycle, completion polling, teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
+| Graphics | 456 | OpenGL FP startup, processor probe, control words, CRT dispatcher, argument, codepage, environment and descriptor startup, stream cleanup, error and termination paths, module binding and lifetime, startup profiles, native text mapping, exception dispatch and unwind, heap size, resize and copying, texture binding, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 354 | Original RTS scanner and input providers, move and extended-number conversion, decimal formatter and parser, multiplier, complete power tables, descriptor I/O, native stream cleanup, binary float conversion and decimal word helpers, custom memory release, constructors, manager startup, locale wrappers, profile registration, material loading, surface samples, x87 entries, segment links, models, coefficients, and damage | [Physics](physics.md) |
+| Menus | 412 | Audio root voice and spatial updates, proven listener pointer, buffer update, processing, spatial, restore, voice and scalar methods, construction, pool, lifetime, and listener transform, backend dispatch and native creation, view-object disposal and dispatch, registry cleanup, view geometry, child creation, registration, mono PCM variants, compressed-wave callbacks, fonts, and resource trees | [Menus](menus.md) |
+| Core logic | 517 | Foreground game callback and state exchange, input deleting destructors and complete tables, axis calibration and sample update, complete joystick format, input context storage, lifetime, buttons, effects, enumeration and polling, original byte search, power intrinsic, float backends, math startup, control words, argument and multibyte initialization, process entry, heap and descriptor startup, exception support, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 324 | Original discovery timing profiles, configuration, startup, sockets, send and receive ticks, frame parser and CRC16, TAPI timing and profile startup, capability production, enumeration, setup and dialing wrappers, identity reception, framed and raw reads, lifecycle, completion polling, teardown and dispatcher APIs, handle release, handshake receive and poll, socket dispatch, communication ticks, factory, pools, protected values, session startup, discovery, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -829,11 +829,11 @@ This checkpoint left input virtual tables, renderer initializer tables, discover
 At this checkpoint, the move-dependent formatting graph, native input and hardware services, and native playback remained unexecuted.
 Release runtime equivalence and the complete game executable remain unproven.
 
-The latest checkpoint adds sixteen original bodies with 1778 original instruction bytes.
+The previous checkpoint adds sixteen original bodies with 1778 original instruction bytes.
 Twenty-two complete data owners add 555 original bytes.
 Two core deleting destructors bind both complete one-entry input tables to their actual targets.
 The renderer adds its real CRT dispatcher and four initializer and termination bodies.
-Its full initializer tables and FP callback remain explicit unresolved dependencies, not clipped owners or substitute callbacks.
+This checkpoint left its full initializer tables and FP callback unresolved, without clipped owners or substitute callbacks.
 
 Physics replaces the existing move assembly with its own readable implementation, without adding another counted move body.
 The full range proof corrects the earlier unsafe-index classification.
@@ -856,6 +856,38 @@ Ponytail keeps the changes focused on actual dependencies, and simple-English ke
 Native startup, allocation, input, DNS, profile construction, and audio callbacks remain unexecuted.
 Nonstandard direction-flag states, mid-copy faults, invalid pointers, concurrent mutation, and Release runtime equivalence remain unchecked.
 The complete game executable remains unrecovered. No original executable or DLL ran, and no original assets left the workspace.
+
+The latest checkpoint adds 45 original bodies with 6402 original instruction bytes.
+Forty-two complete data owners add 1264 original bytes.
+Core adds the actual foreground callback and state-exchange methods, including the complete 64-record registry and its thirteen-byte stride.
+The other two main game callbacks and the foreground view storage remain unresolved.
+
+Graphics adds ten actual FP startup, probe, callback, control, and mapping bodies.
+The two small x87 kernels retain all 115 original bytes after their actual relocations.
+The formatter targets and both complete initializer tables remain genuine unresolved boundaries.
+The focused mapper check uses integer operations only and does not run a native FP probe or startup callback.
+
+Physics adds the complete RTS scanner and fifteen actual input, locale, character, and integer providers.
+The proof covers all sixteen bodies, 1494 instructions, 125 native address operands, and three complete data owners.
+The fallback descriptor remains an unsized external boundary because its complete extent is unproven.
+The implementation does not define its flags byte as a clipped object or supply a substitute provider.
+The full scanner runtime remains unrun.
+
+Networking adds both actual timing-profile startup and lifetime chains with their original float-class table and complete raw storage.
+Menus adds the actual scalar and spatial voice updates, six exact scalar owners, and an evidence-backed listener-pointer correction.
+The pan calculation uses transformed Y after the matrix output overwrites the earlier stack value.
+The final proof checks those aliased operands, not only the floating-point opcode sequence.
+The rotated-listener case covers the resulting nonzero pan path.
+
+The focused registry check covers 129 actual calls and restores every registry byte.
+The guarded voice check covers 24 calls across three x87 precision settings and restores all changed channel and x87 state.
+Both Debug executables pass the original-DLL import checks, and all six actual SafeSEH entries remain present.
+Debug and Release builds and the current body, data, ABI, dependency, and archive proofs pass across all five areas.
+
+Ponytail keeps the changes within real dependency boundaries. Simple-English keeps the evidence and remaining limits explicit.
+Native startup, probes, hardware interfaces, game callbacks, and the full game remain unexecuted.
+Invalid pointers, arbitrary aliasing, concurrent mutation, exceptional math paths, and Release runtime equivalence remain unchecked.
+No original executable or DLL ran, and no original assets or private extracts left the workspace.
 
 ## Static exports
 

@@ -285,5 +285,3 @@ std::int32_t __cdecl rts_input_100192f8(RtsFile* stream, const char* format_text
 }
 
 }
-
-

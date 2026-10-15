@@ -38,6 +38,8 @@
 #include "network/discovery_configuration.h"
 #include "graphics/ogl_codepage.h"
 #include "graphics/ogl_arguments.h"
+#include "graphics/ogl_fp_startup.h"
+#include "core/task_state_exchange.h"
 #include "physics/rts_profile_locale_wrappers.h"
 #include "network/tapi_modem.h"
 #include "network/comm_frame.h"
@@ -143,6 +145,8 @@
 #include "physics/tire_condition.h"
 
 int main() {
+    if (!nr::graphics::check_ogl_control_word_mapping()) return 1;
+    if (!nr2003::core::check_task_state_registration()) return 1;
     nr::physics::check_track_material_profile();
     nr2003::core::check_crt_c_initializer_primitives();
     nr2003::network::check_socket_lifecycle_primitives();
@@ -240,6 +244,7 @@ int main() {
     nr2003::menus::check_compressed_voice_metrics();
     nr2003::menus::check_compressed_pool_storage();
     nr2003::menus::check_audio_root_pool();
+    if (!nr2003::menus::check_audio_root_voice()) return 1;
     nr2003::core::check_platform_input_devices();
     nr2003::core::check_platform_input_buttons();
     if (!nr2003::core::check_platform_input_samples()) return 1;
