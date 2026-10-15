@@ -4250,3 +4250,75 @@ The native TLS, tokenizer, profile callback, and full loader graphs remain unexe
 The genuine incomplete descriptor sentinel remains unchanged and undefined.
 
 The physics total is now 371, including 219 RTS bodies and 152 main-executable bodies.
+
+### Native initialized-profile text loader
+
+Seven recovered RTS providers add 967 original instruction bytes and 403 instructions.
+They connect the existing deferred parser to the initialized profile-tree path.
+The existing profile registration and unregistration bodies now use the two actual tree lookups.
+The TLS lifecycle providers already exist and receive no additional recovered count.
+
+| Address | Recovered function | Original bytes |
+| --- | --- | ---: |
+| `0x100110F0` | `rts_find_profile_file_100110f0` | 130 |
+| `0x10011180` | `rts_find_profile_section_10011180` | 214 |
+| `0x100112A0` | `rts_find_initialized_value_100112a0` | 106 |
+| `0x10011790` | `rts_parse_profile_text_10011790` | 216 |
+| `0x10011910` | `rts_parse_initialized_section_10011910` | 136 |
+| `0x10011A50` | `rts_parse_initialized_assignment_10011a50` | 153 |
+| `0x10012250` | `RtsProfileOpaque::section_tree_end_10012250` | 12 |
+
+Five bodies use readable C++.
+The dispatcher reads the actual initialization byte and calls the existing deferred parser when that byte is zero.
+The initialized path uses the actual file tree, tokenizer, span helper, section lookup, and profile callbacks.
+The continuation token still uses native TLS state after each callback.
+The source supplies no host tokenizer, callback provider, private cursor, or synthetic tree.
+
+The file lookup retains signed identifier comparisons and both actual tree-provider calls.
+It calls the native local-key destructor before it reads the selected payload.
+The section lookup retains both nullable-name comparisons and the repeated key-name read.
+It captures its selected payload before the native local-key destructor.
+The two local keys retain all three original DWORD fields and their original store order.
+These twelve-byte local producers add no global data owner or inferred class layout.
+
+The section-end helper retains its native member-call convention and four-byte stack cleanup.
+It writes the actual tree pointer plus four into the supplied output pointer.
+The existing opaque ABI tag supplies no replacement C++ tree instance.
+Section trimming still changes the caller's buffer before name validation.
+Its whitespace classification retains the original signed BYTE conversion.
+
+The value lookup and assignment retain two complete native assembly bodies totaling 259 bytes.
+The successful lookup returns the value-slot pointer in ECX and the matched profile pointer in EAX.
+The assignment changes only CL before it passes the complete first mode word to virtual slot `0x0C`.
+The pointer's upper three bytes therefore remain part of the original stack argument.
+An ordinary Boolean conversion does not preserve this native register dependency.
+
+The assignment reloads the actual object table before each member call.
+It passes the DWORD one to slot `0x24` and the original complete mode word to slot `0x28`.
+The literal bodies retain destructive key trimming, validation failures, all three native member calls, and their original stack words.
+Neither body uses a substitute callback or table.
+
+Three complete writable delimiter owners add eleven bytes at `0x1002BB06`, `0x1002BB08`, and `0x1002BB10`.
+Their spans contain two, seven, and two bytes, including their original terminating zeros.
+The first and continuation newline objects remain distinct from each other and from the existing deferred-parser owners.
+
+The existing complete file table at `0x10025420` remains canonical.
+The section table at `0x1002541C` remains an unsized unresolved declaration.
+The two native local-key destructors also remain genuine unresolved boundaries, without replacement bodies or additional recovered counts.
+The existing native file-tree provider also remains unresolved.
+Its guarded tree and exit lifecycle remain separate recovery work without inferred storage in this batch.
+
+The private evidence directory is `.local/physics/rts-initialized-loader`.
+The original check covers every raw byte and Ghidra instruction boundary against LLVM decoding and the native image.
+It checks 25 direct calls, three actual member calls, one deferred tail, and all 32 external call or data operands.
+The current check covers complete calling signatures, actual return cleanup, canonical dependencies, distinct writable storage, and unique archive owners.
+It also checks all 259 literal-body bytes except six fully checked canonical call operands.
+
+The current checks retain the existing registration and unregistration caller bindings.
+They also cover signed tree comparisons, nullable names, cleanup ordering, destructive trimming, and the initialized/deferred dispatcher.
+The final shared Debug and Release archives pass these complete original and current checks.
+The readable C++ bodies do not claim identical generated instruction encodings.
+No native TLS, tokenizer, tree, profile callback, or full loader fixture runs.
+The genuine incomplete descriptor sentinel remains unchanged and undefined.
+
+The physics total is now 378, including 226 RTS bodies and 152 main-executable bodies.

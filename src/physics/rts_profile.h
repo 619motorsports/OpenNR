@@ -48,6 +48,9 @@ struct RtsProfileOpaque {
     void** __thiscall insert_section_10012260(void**, void**);
     void __thiscall remove_node_10012af0(void*);
     RtsProfileOpaque* __thiscall delete_file_10011ef0(std::uint8_t);
+    void __thiscall destroy_file_key_10010270();
+    void __thiscall destroy_section_key_10010190();
+    void __thiscall section_tree_end_10012250(void**);
 };
 
 // Genuine original callees. None is a host CRT or native DLL adapter.
