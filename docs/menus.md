@@ -2444,12 +2444,62 @@ Separate complete raw spans support the listener constructor and caller chain. T
 
 Four compiler alignment bytes between scalar owners do not increase the recovered data count.
 
-The focused fixture uses only the two actual methods, ordinary guarded buffers, the existing vector kernel, and the canonical power body.
+The focused fixture uses the actual dispatcher, both actual methods, ordinary guarded buffers, the existing vector kernel, and the canonical power body.
 It checks scalar gain branches, zero and nonzero distance, attenuation, velocity ratio, unity power, direction floor, and untouched voice bytes.
 The rotated-listener case checks that transformed Y produces a finite negative pan instead of zero.
-The fixture makes 24 calls across three x87 precision settings. It restores all channel values and the complete x87 state.
+The fixture makes 26 dispatcher calls, including 24 math cases across three x87 precision settings, a null voice, and a group mismatch.
+It restores all channel values and the complete x87 state.
 It returns a failure with a specific stderr message instead of a modal assertion.
 
 Native interfaces, startup, and exceptional math paths remain unchecked. The nonzero pan case checks its sign and finiteness, not exact output bits.
 The shared Debug recovery and pixel checks pass after the original-DLL import gates.
 All six linked SafeSEH entries pass.
+
+## Audio-root creation, registration, and lifetime
+
+Twelve complete bodies add 695 original instruction bytes. The menu count is now 424.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004F3470` | `dispatch_audio_root_voice_004f3470` | 112 |
+| `0x004F3C00` | `audio_root_groups_match_004f3c00` | 29 |
+| `0x006C4990` | `create_audio_root_reference_006c4990` | 105 |
+| `0x004EEAC0` | `register_audio_root_004eeac0` | 94 |
+| `0x004EFFA0` | `allocate_audio_root_node_004effa0` | 18 |
+| `0x004F0060` | `initialize_audio_root_reference_004f0060` | 20 |
+| `0x004EE3B0` | `initialize_audio_root_lists_004ee3b0` | 157 |
+| `0x004EE3A0` | `start_audio_root_lists_004ee3a0` | 10 |
+| `0x004EE450` | `register_audio_root_lists_exit_004ee450` | 12 |
+| `0x004EE460` | `dispose_audio_root_lists_004ee460` | 121 |
+| `0x004F00B0` | `finalize_audio_root_nodes_004f00b0` | 1 |
+| `0x004C0E30` | `release_audio_reference_004c0e30` | 16 |
+
+The native finalizer contains only `RET` (`C3`). Its empty source body preserves this proven behavior, not an unresolved operation.
+The Release compiler emits `RET 0` (`C2 00 00`), with the same zero stack cleanup. This difference is not a byte-equivalence claim.
+
+Four complete writable owners add 172 bytes.
+The producer proves three sixteen-byte lists at `0x00A6BF88`, not six lists inferred from adjacent storage.
+The pool at `0x00FA5CC0` contains eight twelve-byte nodes and a sixteen-byte descriptor, for 112 bytes.
+The once byte at `0x00FA5CAC` starts at zero. The eleven-byte label at `0x00740780` retains `List node.` and its terminator.
+
+The startup slot at `0x0071CE04` supplies supporting evidence only. The source adds no partial startup table or automatic initializer.
+
+Creation uses the existing root allocator and constructor, then retains each original reference-count store before registration.
+Registration captures the pool and tail, copies the actual root reference, and links the node in the original order.
+Disposal visits the three lists in reverse order. It retains neighbor reloads and reloads the pool after the actual release callback.
+The dispatcher retains the captured voice, full-width group comparison, listener and override checks, and actual scalar or spatial calls.
+Its mismatch path clears only the two original voice fields. Its null-voice path does not read the root.
+
+The registry fixture uses the exact preinitialized pool state from the recovered native producer.
+Its once flag skips pool initialization and exit registration, but the actual initializer still initializes all three lists.
+It creates seven roots through real providers, checks root-pool exhaustion, disposes the lists, and releases the remaining root references.
+The node pool has eight usable nodes, unlike the existing root pool with seven usable roots.
+The fixture restores all pool, list, root, channel, and x87 state, including failure paths. It uses no substitute allocator or callback.
+
+The script `.local/menus/audio-root-registry-static.ps1` passes with `-Configuration Debug` and `-Configuration Release` against current primary objects and archives.
+It checks all 695 raw bytes and all 257 Ghidra instruction boundaries and lengths against LLVM.
+It also checks typed calling conventions, stack cleanup, canonical providers, unique owners, state order, and all 172 data bytes.
+The shared gated Debug recovery and pixel checks pass with the registry fixture and 26 dispatcher calls. All six linked SafeSEH entries pass.
+
+The native startup and exit-registration branches remain unexecuted. The larger channel initializer at `0x00443FC0` remains a genuine unresolved dependency.
+These results do not establish complete audio startup or native-interface runtime behavior.

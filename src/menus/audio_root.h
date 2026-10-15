@@ -50,6 +50,8 @@ void __fastcall set_audio_root_gain_004f33f0(AudioRoot*, void*, float);
 void __fastcall set_audio_root_offset_004f3440(AudioRoot*, void*, float);
 void __fastcall update_audio_root_voice_004f34e0(AudioRoot*, void*, void**);
 void __fastcall update_audio_root_spatial_voice_004f3530(AudioRoot*, void*, void**);
+void __fastcall dispatch_audio_root_voice_004f3470(AudioRoot*, void*, void**);
+std::uint32_t __cdecl audio_root_groups_match_004f3c00(std::uint32_t, std::uint32_t);
 extern const std::uint32_t audio_percent_scale_006ea4a4;
 extern const std::uint32_t audio_direction_power_006f1624;
 extern const std::uint64_t audio_pan_scale_006f3c48;

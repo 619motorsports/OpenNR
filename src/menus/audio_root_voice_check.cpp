@@ -38,7 +38,7 @@ bool check_audio_root_voice() {
         for (const auto flag : flags) {
             guarded.bytes[0x153] = flag;
             std::memcpy(original, guarded.bytes, sizeof(original));
-            update_audio_root_voice_004f34e0(&root, nullptr, &input);
+            dispatch_audio_root_voice_004f3470(&root, nullptr, &input);
             expect(read(0x3c) == (flag ? 0x3e800000 : 0x3f800000), "Audio root voice gain differs.\n");
             expect(read(0x2c) == (flag ? 0x3dc00000 : 0x3ec00000), "Audio root voice volume differs.\n");
             expect(read(0x40) == 0x3f800000 && read(0x44) == 0, "Audio root voice rate or pan differs.\n");
@@ -75,7 +75,7 @@ bool check_audio_root_voice() {
             pose[3] = item == 2 ? 174.0f : 0.0f;
             source.distance = item == 2 ? 5.0f : 20.0f;
             std::memcpy(original, guarded.bytes, sizeof(original));
-            update_audio_root_spatial_voice_004f3530(&root, nullptr, &input);
+            dispatch_audio_root_voice_004f3470(&root, nullptr, &input);
             expect(read(0x3c) == (item == 4 ? 0x3aa3d70a : 0x3e800000), "Audio root spatial gain differs.\n");
             const std::uint32_t volume = item == 2 ? 0x3cc00000 : (item == 4 ? 0x39f5c28f : 0x3dc00000);
             expect(read(0x2c) == volume, "Audio root spatial volume differs.\n");
@@ -88,6 +88,18 @@ bool check_audio_root_voice() {
                 expect(guarded.bytes[index] == original[index], "Audio root spatial changed another byte.\n");
             }
         }
+    }
+    void* empty = nullptr;
+    dispatch_audio_root_voice_004f3470(nullptr, nullptr, &empty);
+    expect(empty == nullptr, "Audio root null dispatch changed its input.\n");
+    root.group = 1;
+    word(0x48, 2);
+    std::memcpy(original, guarded.bytes, sizeof(original));
+    dispatch_audio_root_voice_004f3470(&root, nullptr, &input);
+    expect(read(0x2c) == 0 && read(0x3c) == 0, "Audio root group rejection did not clear both gains.\n");
+    for (std::uint32_t index = 0; index < sizeof(original); ++index) {
+        if ((index >= 0x2c && index < 0x30) || (index >= 0x3c && index < 0x40)) continue;
+        expect(guarded.bytes[index] == original[index], "Audio root group rejection changed another byte.\n");
     }
     expect(guarded.before == 0x13579bdf && guarded.after == 0x2468ace0, "Audio root voice guard differs.\n");
     std::memcpy(audio_channel_gain_00a57330, saved_channels, sizeof(saved_channels));
