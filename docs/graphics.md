@@ -3189,7 +3189,8 @@ No host CRT initializer replaces these functions.
 The complete initializer intervals contain 190 slots at `1006A000` and four slots at `1006A2FC`.
 The first slot of each interval is null.
 The FP callback at `100724A8` points to the actual native setup function at `100594FC`.
-Both tables and the FP callback remain explicit unresolved boundaries.
+Both initializer tables remain explicit unresolved boundaries.
+The next section supplies the actual FP callback and its startup dependencies.
 The source does not define clipped tables or substitute callbacks.
 
 Private evidence is in `.local/graphics/crt-dispatcher`.
@@ -3198,6 +3199,56 @@ It checks the full original table spans and all 193 executable callback targets.
 Current object and archive checks also cover the original ABI and canonical dependency owners.
 The compiled-order check rejects an exit-guard read before the detach-count store.
 No native startup, shutdown, heap, thread, stream, or FP callback graph ran.
+
+## Native FP startup and control word
+
+Ten original bodies supply the actual FP startup callback, formatter bindings, processor probe, and control-word operations.
+
+| Original entry | Instruction bytes | Recovered operation |
+| --- | ---: | --- |
+| `100594FC` | 23 | FP startup callback |
+| `10059514` | 56 | Six formatter pointer writes |
+| `1005A63D` | 41 | Native processor feature request, with the original divide-probe fallback |
+| `1005A5ED` | 18 | Initial precision selection |
+| `1005A5FF` | 62 | Historical x87 divide probe |
+| `1005F6E9` | 22 | Control-mask filter |
+| `1005F6B4` | 53 | Native control-word update |
+| `1005F6FF` | 146 | Native word to runtime flags |
+| `1005F791` | 137 | Runtime flags to native word |
+| `10060355` | 9 | Actual missing-FP fatal handler |
+
+The startup callback binds the six real formatter pointers before the processor feature request.
+It stores the native return value, selects precision, and clears pending x87 exceptions in that order.
+The native request retains `GetModuleHandleA`, `GetProcAddress`, and the stdcall feature call with argument zero.
+The fallback remains the original FDIV probe, not a host CPU model or a fixed result.
+
+The control-mask filter removes bit `0x80000` before the native control update.
+Its original body has two cdecl arguments, not the decompiler's inferred `this` argument.
+The native kernel retains waiting `FSTCW`, both original conversion helpers, the original mask operation, and `FLDCW` through the argument slot.
+The two conversion helpers use readable integer bitfields.
+They preserve all exception masks, rounding modes, precision encodings, infinity control, and ignored bits.
+Reserved precision encodings retain the original results.
+
+Thirteen data owners supply 91 original bytes.
+They include the startup callback pointer, six formatter pointers, one result DWORD, three exact doubles, and two complete native API strings.
+
+The six formatter pointers initially refer to the actual fatal handler at `10060355`.
+The binder preserves all six writes in native order.
+Five actual formatter targets remain typed unresolved dependencies.
+The source does not replace them with host formatting or dummy functions.
+The complete 190-slot and four-slot initializer tables also remain unresolved.
+
+Private evidence is in `.local/graphics/fp-startup`.
+`CheckFpStartup.ps1` checks all 567 original instruction bytes and all native and direct call targets.
+It checks 115 exact x87 instruction bytes after five canonical relocations.
+Data checks cover full literal bytes, native PE relocations, current COFF relocations, permissions, and unique archive owners.
+The original FP callback now binds to the recovered startup body.
+No automatic host initializer runs this callback.
+
+The focused mapper fixture checks all 65,536 input words and all 2,048 combinations of relevant runtime flags.
+Each case also checks ignored bits.
+The fixture uses integer operations only.
+Native startup, the processor probe, FDIV probe, control-word update, fatal handler, and formatter graph remain unrun.
 
 ## Verification and remaining work
 
