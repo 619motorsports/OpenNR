@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 494 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 514 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -3286,3 +3286,16 @@ It also checks five compiled context references, both object-provider calls, exa
 Debug and Release proofs pass.
 Both gated Debug checks pass, and all six actual SafeSEH entries remain present.
 The complete background worker, concurrent task behavior, and full-game execution remain unchecked.
+
+## Shared resource-release providers
+
+The two existing bodies at `005D3E60` and `005D3E90` now serve their graphics callers without duplicate graphics bodies.
+Each native body spans 27 bytes and retains its distinct entry address.
+Both bodies capture one volatile DWORD read, apply the wrapped decrement, store it once, and branch on the captured signed result.
+The previous Debug source instead read the field again after the store.
+The deleting call still uses virtual slot zero, the original object pointer, and flag one.
+These corrections add no recovered bodies to the core count.
+
+The state-explicit series helpers now use names without binary addresses.
+They remain shared source helpers, not additional recovered entry points.
+The actual series entry names and callers remain unchanged.

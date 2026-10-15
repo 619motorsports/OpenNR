@@ -65,10 +65,11 @@ std::int32_t series_category_0056c120(std::int32_t index);
 bool allows_class_0056c150(std::int32_t car_class, std::int32_t index);
 std::int32_t first_nonzero_class_004233c0();
 
-bool allows_class_0056c150(std::int32_t car_class, std::int32_t index,
+// State-explicit helpers are not additional recovered entry points.
+bool allows_class_with_state(std::int32_t car_class, std::int32_t index,
                          std::int32_t selected, std::int32_t count,
                          const SeriesRecord* records);
-std::int32_t first_nonzero_class_004233c0(std::int32_t selected,
+std::int32_t first_nonzero_class_with_state(std::int32_t selected,
                                         std::int32_t count,
                                         const SeriesRecord* records);
 void check_series_classes();

@@ -65,7 +65,7 @@ std::int32_t series_category_0056c120(std::int32_t index) {
 }
 
 bool allows_class_0056c150(std::int32_t car_class, std::int32_t index) {
-    return allows_class_0056c150(car_class, index, series_state.selected,
+    return allows_class_with_state(car_class, index, series_state.selected,
                                series_state.count, series_state.records);
 }
 
@@ -78,7 +78,7 @@ std::int32_t first_nonzero_class_004233c0() {
     return -1;
 }
 
-bool allows_class_0056c150(std::int32_t car_class, std::int32_t index,
+bool allows_class_with_state(std::int32_t car_class, std::int32_t index,
                          std::int32_t selected, std::int32_t count,
                          const SeriesRecord* records) {
     if (index < 0) {
@@ -90,11 +90,11 @@ bool allows_class_0056c150(std::int32_t car_class, std::int32_t index,
     return (records[index].allowed_classes & (std::uint32_t{1} << car_class)) != 0;
 }
 
-std::int32_t first_nonzero_class_004233c0(std::int32_t selected,
+std::int32_t first_nonzero_class_with_state(std::int32_t selected,
                                         std::int32_t count,
                                         const SeriesRecord* records) {
     for (std::int32_t car_class = 1; car_class < 5; ++car_class) {
-        if (allows_class_0056c150(car_class, -1, selected, count, records)) {
+        if (allows_class_with_state(car_class, -1, selected, count, records)) {
             return car_class;
         }
     }
