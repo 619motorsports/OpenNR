@@ -161,6 +161,10 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_immediate_clear.cpp
     src/graphics/ogl_immediate_lines.cpp
     src/graphics/ogl_immediate_data.cpp
+    src/graphics/ogl_context_refresh.cpp
+    src/graphics/ogl_framebuffer_bindings.cpp
+    src/graphics/ogl_texture_unit_reset.cpp
+    src/graphics/ogl_framebuffer_data.cpp
     src/graphics/ogl_crt_initializers.cpp
     src/graphics/ogl_crt_initializer_data.cpp
     src/graphics/ogl_arguments_data.cpp
@@ -172,6 +176,8 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_profile_strncnt.cpp
     src/physics/rts_profile_locale_wrappers_data.cpp
     src/physics/rts_profile_construct.cpp
+    src/physics/rts_profile_node_allocation.cpp
+    src/physics/rts_profile_insertion.cpp
     src/physics/rts_profile_default_construct.cpp
     src/physics/rts_profile_manager_begin.cpp
     src/physics/rts_profile_construction_check.cpp
@@ -319,6 +325,7 @@ add_library(nr2003_recovered STATIC
     src/network/session_socket_release.cpp
     src/network/session_serial_release.cpp
     src/network/session_transfer_queries.cpp
+    src/network/session_transfer_submit.cpp
     src/network/discovery_startup_data.cpp
     src/network/discovery_add_socket.cpp
     src/network/discovery_socket_create.cpp
@@ -480,6 +487,9 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_phase_visitors.cpp
     src/core/game_server_session_state.cpp
     src/core/game_server_transfer.cpp
+    src/core/game_server_phase_service_state.cpp
+    src/core/game_server_phase_service_poll.cpp
+    src/core/game_server_phase_service_data.cpp
     src/core/task_dispatch.cpp
     src/core/task_feedback.cpp
     src/core/task_feedback_reset.cpp
@@ -909,6 +919,14 @@ add_library(nr2003_recovered STATIC
     src/menus/audio_option_bridges.cpp
     src/menus/audio_option_controls.cpp
     src/menus/audio_backend_two_data.cpp
+    src/menus/audio_backend_one_data.cpp
+    src/menus/audio_backend_one_pool.cpp
+    src/menus/audio_backend_one_startup.cpp
+    src/menus/audio_backend_one_factory.cpp
+    src/menus/audio_backend_one_lifetime.cpp
+    src/menus/audio_backend_one_buffer.cpp
+    src/menus/audio_backend_one_native.cpp
+    src/menus/audio_backend_one_listener.cpp
     src/menus/audio_backend_dispatch_data.cpp
     src/menus/audio_backend_buffer.cpp
     src/menus/audio_backend_listener.cpp
@@ -982,6 +1000,7 @@ add_library(nr2003_recovered STATIC
     src/network/socket_lifecycle_primitives.cpp
     src/network/socket_lifecycle_data.cpp
     src/network/socket_message.cpp
+    src/network/socket_message_data.cpp
     src/network/task_rate.cpp
     src/network/socket_open.cpp
     src/network/socket_context.cpp
