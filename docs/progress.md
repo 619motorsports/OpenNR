@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 2648 original functions.
+The current build contains source bodies for 2717 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 593 | Native texture refresh, image loading, cache lifetime, path and string helpers, eviction, conversion, uploads, renderer, profiles, textures, and surfaces | [Graphics](graphics.md) |
-| Physics | 443 | Native heap-startup providers, profile loading, peak reports, page touching, memory queries, allocation, regions, materials, models, and damage | [Physics](physics.md) |
-| Menus | 568 | Native sound-bank playback, PCM and MMX kernels, weights, transitions, class tables, lifetime, pools, profiles, views, fonts, and wave decoding | [Menus](menus.md) |
-| Core logic | 664 | Native track updates, timers, controller dispatch, model lists, damage events, session steps, packets, interface callbacks, phases, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 380 | Native formatter output, descriptor helpers, message queues, receive acceptance, transfer matching, queries, rings, discovery, sockets, protocols, TAPI, and packets | [Networking](networking.md) |
+| Graphics | 599 | Native image-cache startup and teardown, texture refresh, image loading, paths, eviction, conversion, uploads, renderer, profiles, textures, and surfaces | [Graphics](graphics.md) |
+| Physics | 445 | Native profile defaults, canonical parser routing, heap startup, profile loading, reports, memory queries, allocation, materials, models, and damage | [Physics](physics.md) |
+| Menus | 596 | Native audio ticks, channel processing, voice updates, priority lists, playback, PCM and MMX kernels, profiles, views, fonts, and wave decoding | [Menus](menus.md) |
+| Core logic | 686 | Native session input, track target banks, pending-object release, timers, controllers, model lists, session steps, packets, phases, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 391 | Native stream formatting, wide conversion, integer division, output, descriptors, message queues, transfers, discovery, sockets, protocols, TAPI, and packets | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -23,7 +23,31 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds forty-four complete bodies with 8,797 original instruction bytes and 3,027 instructions.
+The latest batch adds sixty-nine complete bodies with 9,576 original instruction bytes and 3,262 instructions.
+Graphics adds six actual image-cache startup, registration, teardown, recursive cleanup, and allocator-access bodies.
+Physics adds two profile-default and section-traversal bodies.
+Menus adds twenty-eight audio-tick, channel-processing, reference, list, priority, voice, and vector bodies.
+Core adds twenty-two target-bank, configuration, pending-release, input-parser, command-selection, and actual import bodies.
+Networking adds eleven complete stream-formatter, output, argument, wide-conversion, and native division bodies.
+
+Four complete data owners add 29 bytes: two terminated null strings and their two writable pointer slots.
+The formatter lookup, audio clock, registration queues, cache state, track rows, and input buffers remain unsized undefined views.
+The profile loader now calls its existing canonical mutable parser, without a duplicate alias or another recovered-body count.
+The input import retains the actual six-byte `getToken` jump, not a substitute tokenizer.
+
+Both final shared builds and the existing Debug checks pass.
+The final Debug and Release static proofs pass for every new body.
+The Debug checks pass the original-DLL import gates, and all six SafeSEH entries remain present.
+The formatter retains its 584-byte local layout, partial-register results, and original Windows conversion boundary.
+Its two native division bodies match all 221 original bytes in both configurations, including divide faults and stack cleanup.
+The audio graph retains all 143 native x87 operations across nine exact instruction bodies.
+The target, list, reference, and pool paths retain native alias-sensitive captures, callbacks, and pointer reloads.
+
+No original executable, original DLL, or new runtime fixture runs.
+Native input, track updates, profile restoration, cache lifetime, audio playback, formatting, file I/O, and thread interleavings remain unrun.
+The game remains incomplete and does not link as a complete executable.
+
+The preceding batch adds forty-four complete bodies with 8,797 original instruction bytes and 3,027 instructions.
 Graphics adds eleven texture-refresh, image-load, cache, path, lifetime, and native string bodies.
 Physics adds seven actual directory, profile-load, buffer-load, peak-report, and native stream bodies.
 Menus adds thirteen playback, PCM, MMX, and actual import-thunk bodies.
@@ -46,7 +70,7 @@ No new runtime fixture enters this batch.
 Actual texture loads, audio playback, directory changes, profile parsing, file I/O, track rows, and model callbacks remain unrun.
 The game remains incomplete and does not link as a complete executable.
 
-The preceding batch adds seventeen complete bodies with 5,368 original instruction bytes and 1,694 instructions.
+An earlier batch adds seventeen complete bodies with 5,368 original instruction bytes and 1,694 instructions.
 Graphics adds the actual texture-cache pressure processor and mip-eviction provider.
 Menus adds six sound-bank weight, finish, transition, curve, and time bodies.
 Core adds six model-list, bank, packet-write, and damage-event bodies.

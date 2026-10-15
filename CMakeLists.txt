@@ -194,6 +194,7 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_memory_touch.cpp
     src/physics/rts_startup_directory.cpp
     src/physics/rts_startup_profile_load.cpp
+    src/physics/rts_profile_restore_defaults.cpp
     src/physics/rts_startup_peak_report.cpp
     src/physics/rts_custom_memory_visit.cpp
     src/physics/rts_memory_capacity.cpp
@@ -537,6 +538,11 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_track_controls.cpp
     src/core/game_server_track_begin.cpp
     src/core/game_server_track_average.cpp
+    src/core/game_server_track_configuration.cpp
+    src/core/game_server_track_targets.cpp
+    src/core/game_server_track_pending.cpp
+    src/core/game_server_track_input.cpp
+    src/core/game_server_track_input_token.cpp
     src/core/game_server_packet_values.cpp
     src/network/session_transfer_accept.cpp
     src/network/rts_message_queue.cpp
@@ -544,6 +550,12 @@ add_library(nr2003_recovered STATIC
     src/network/rts_formatter_descriptor.cpp
     src/network/rts_message_queue_lifetime.cpp
     src/network/rts_message_format.cpp
+    src/network/rts_stream_formatter.cpp
+    src/network/rts_stream_formatter_arguments.cpp
+    src/network/rts_stream_formatter_output.cpp
+    src/network/rts_stream_formatter_wide.cpp
+    src/network/rts_stream_formatter_divide.cpp
+    src/network/rts_stream_formatter_data.cpp
     src/graphics/ogl_first_context_data.cpp
     src/graphics/ogl_first_context_math.cpp
     src/graphics/ogl_extension_tokens.cpp
@@ -580,6 +592,9 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_image_cache.cpp
     src/graphics/ogl_image_lifetime.cpp
     src/graphics/ogl_image_strings.cpp
+    src/graphics/ogl_image_cache_startup.cpp
+    src/graphics/ogl_image_cache_teardown.cpp
+    src/graphics/ogl_image_cache_allocator.cpp
     src/menus/sound_resource_load.cpp
     src/menus/sound_resource_data.cpp
     src/menus/sound_resource_strings.cpp
@@ -609,6 +624,14 @@ add_library(nr2003_recovered STATIC
     src/menus/sound_bank_pcm_copy.cpp
     src/menus/sound_bank_pcm_add.cpp
     src/menus/sound_bank_mmx_import.cpp
+    src/menus/audio_tick.cpp
+    src/menus/audio_channel_process.cpp
+    src/menus/audio_priority_insert.cpp
+    src/menus/audio_voice_update.cpp
+    src/menus/audio_voice_vector.cpp
+    src/menus/audio_tick_references.cpp
+    src/menus/audio_tick_lists.cpp
+    src/menus/audio_tick_mode.cpp
     src/core/task_dispatch.cpp
     src/core/task_feedback.cpp
     src/core/task_feedback_reset.cpp
