@@ -3833,3 +3833,62 @@ The complete ring and session-queue regression checks also pass in both configur
 No new runtime fixture enters this batch.
 The native global queues and RTS formatter path remain unrun.
 The existing formatter repair, both undefined empty views, and unsized TAPI storage remain unchanged.
+
+## Native formatter character output
+
+Three complete RTS bodies add 422 original bytes and 153 native instructions.
+The networking total is now 380.
+The sources are `rts_formatter_output.cpp` and `rts_formatter_descriptor.cpp`.
+The canonical declarations remain in `rts_message_format.h`.
+These bodies supply the actual final-character path of the recovered message formatter.
+
+| Native address | Bytes | Function |
+| --- | ---: | --- |
+| `10018341` | 280 | Write one character through the actual RTS stream |
+| `1001CC9F` | 41 | Return the native descriptor terminal flag |
+| `1001AFF2` | 101 | Lock, seek, and unlock the actual descriptor |
+
+This batch adds no data owner.
+It reuses the complete 32-byte `RtsFile`, the twenty canonical streams, and the 64 canonical low-level I/O page pointers.
+The two standard-output comparisons retain their actual array offsets, 32 and 64 bytes.
+The bad-descriptor anchor at `1002CD08` remains undefined and unsized.
+Its flag-byte read does not prove a complete enclosing object.
+
+The character writer reads the stream flags before it captures the descriptor.
+It retains both read-and-zero operations on the count DWORD.
+The incoming stream-argument slot also holds the write result, as in the native body.
+The source retains that slot's read-and-zero, result stores, and final comparison.
+It does not replace the slot with an independent initialized result.
+
+The buffer selection reads the actual flag WORD, not a full DWORD.
+The buffered path reads the base before the cursor and writes the new cursor before it reads the buffer size.
+The stream fields and low-level I/O page pointers remain volatile.
+The append path calls the actual seek wrapper without replacing the saved write result.
+After a write or seek, the character writer reloads the base pointer and input character byte.
+The unbuffered path passes the actual character argument address to the existing native writer.
+The success path reads the complete character DWORD before it masks the result to eight bits.
+
+The terminal query returns a complete DWORD: zero or `0x40`.
+It retains the unsigned descriptor-limit comparison, signed page shift, page-pointer read, and actual flag-byte read.
+The seek wrapper checks the native open flag before the actual handle lock.
+After the lock, it reads the origin argument before the distance argument.
+It saves the full seek result across the actual unlock.
+The invalid path stores errno nine before it reads and clears the doserrno DWORD.
+No host stream, host seek, callback substitute, or memory owner enters these paths.
+
+The private evidence directory is `.local/network/formatter-output`.
+The original proof covers every byte, complete Ghidra and LLVM instruction boundaries, and ten actual calls.
+Three complete existing dependencies contribute 284 evidence bytes and 94 instructions without another recovered-body count.
+The Support export reaches its completion marker and terminates with exit code zero.
+The Support project lease is released.
+
+Private Debug and Release compilations and static checks pass.
+The checks cover whole current bodies, exact cdecl signatures, return cleanup, branch targets, and unique archive ownership.
+They also cover native argument-slot reuse, WORD and BYTE reads, full return words, post-call reloads, and error-store order.
+The prior message-queue proof accepts only the exact canonical character-output owner instead of an undefined symbol.
+Final shared Debug and Release archive checks and the refreshed message-queue regression checks pass.
+
+The complete stream formatter at `10018459` remains a genuine typed unresolved provider.
+No runtime fixture enters this batch.
+Native formatting, streams, file handles, and thread interleavings remain unrun.
+Both undefined empty views and the unsized TAPI storage remain unchanged.
