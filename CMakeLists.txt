@@ -165,6 +165,9 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_framebuffer_bindings.cpp
     src/graphics/ogl_texture_unit_reset.cpp
     src/graphics/ogl_framebuffer_data.cpp
+    src/graphics/ogl_drawable_lifetime.cpp
+    src/graphics/ogl_drawable_registry.cpp
+    src/graphics/ogl_drawable_texture_teardown.cpp
     src/graphics/ogl_crt_initializers.cpp
     src/graphics/ogl_crt_initializer_data.cpp
     src/graphics/ogl_arguments_data.cpp
@@ -178,6 +181,10 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_profile_construct.cpp
     src/physics/rts_profile_node_allocation.cpp
     src/physics/rts_profile_insertion.cpp
+    src/physics/rts_custom_memory_allocate.cpp
+    src/physics/rts_custom_memory_allocate_region.cpp
+    src/physics/rts_custom_memory_operation.cpp
+    src/physics/rts_custom_memory_allocate_data.cpp
     src/physics/rts_profile_default_construct.cpp
     src/physics/rts_profile_manager_begin.cpp
     src/physics/rts_profile_construction_check.cpp
@@ -326,6 +333,7 @@ add_library(nr2003_recovered STATIC
     src/network/session_serial_release.cpp
     src/network/session_transfer_queries.cpp
     src/network/session_transfer_submit.cpp
+    src/network/session_transfer_match.cpp
     src/network/discovery_startup_data.cpp
     src/network/discovery_add_socket.cpp
     src/network/discovery_socket_create.cpp
@@ -490,6 +498,9 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_phase_service_state.cpp
     src/core/game_server_phase_service_poll.cpp
     src/core/game_server_phase_service_data.cpp
+    src/core/game_server_status_packet_build.cpp
+    src/core/game_server_status_packet_select.cpp
+    src/core/game_server_status_packet_contexts.cpp
     src/core/task_dispatch.cpp
     src/core/task_feedback.cpp
     src/core/task_feedback_reset.cpp
@@ -927,6 +938,15 @@ add_library(nr2003_recovered STATIC
     src/menus/audio_backend_one_buffer.cpp
     src/menus/audio_backend_one_native.cpp
     src/menus/audio_backend_one_listener.cpp
+    src/menus/audio_backend_three_data.cpp
+    src/menus/audio_backend_three_pool.cpp
+    src/menus/audio_backend_three_startup.cpp
+    src/menus/audio_backend_three_factory.cpp
+    src/menus/audio_backend_three_lifetime.cpp
+    src/menus/audio_backend_three_buffer.cpp
+    src/menus/audio_backend_three_native.cpp
+    src/menus/audio_backend_three_listener.cpp
+    src/menus/audio_backend_three_properties.cpp
     src/menus/audio_backend_dispatch_data.cpp
     src/menus/audio_backend_buffer.cpp
     src/menus/audio_backend_listener.cpp

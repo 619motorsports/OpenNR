@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 2333 original functions.
+The current build contains source bodies for 2385 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 518 | Actual context refresh and framebuffer interface, immediate-mode renderer, numeric and CRT providers, profiles, textures, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 404 | Native profile-tree insertion, rotations, allocation, lifetime and key cleanup, text loaders, tokenizer, heap, descriptor I/O, materials, models, and damage | [Physics](physics.md) |
-| Menus | 484 | Actual mode-one and mode-two audio backends, channel allocation and reconciliation, startup, pools, list lifetime, views, resources, fonts, and wave decoding | [Menus](menus.md) |
-| Core logic | 564 | Actual server response service, game callbacks, phase orchestration, sparse session initialization, transfer coordination, context updates, shared providers, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 363 | Actual transfer submission, tags, queries and close reason, native message formatting, RTS rings, discovery, sockets, protocols, TAPI, queues, transfers, and packets | [Networking](networking.md) |
+| Graphics | 528 | Actual context lifetime and registration, framebuffer interface, immediate-mode renderer, numeric and CRT providers, profiles, textures, archive, and surfaces | [Graphics](graphics.md) |
+| Physics | 409 | Native allocation dispatch and accounting, profile-tree insertion and lifetime, text loaders, tokenizer, heap, descriptor I/O, materials, models, and damage | [Physics](physics.md) |
+| Menus | 506 | All three native audio backend factories, property methods, channel allocation, startup, pools, list lifetime, views, resources, fonts, and wave decoding | [Menus](menus.md) |
+| Core logic | 576 | Actual status packets and model selection, response service, game callbacks, phase orchestration, sparse session initialization, context updates, shared providers, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 366 | Actual transfer matching, submission and queries, tail-relative ring peek, native message formatting, discovery, sockets, protocols, TAPI, queues, transfers, and packets | [Networking](networking.md) |
 
 Five agents handled these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -1076,7 +1076,7 @@ Both shared Debug checks pass after their original-DLL import gates, and all six
 The new native phase, transfer-callback, tree, allocator, audio, and OpenGL graphs remain unrun.
 No original executable or DLL ran, and no original assets or private extracts left the workspace.
 
-The latest batch adds fifty-four complete bodies with 5,133 original instruction bytes.
+The preceding batch adds fifty-four complete bodies with 5,133 original instruction bytes.
 Graphics adds fourteen drawable, context refresh, texture-reset, viewport, and scissor bodies.
 Its three complete writable source-path literals contain 198 bytes.
 The capability object remains an unsized external view because its complete extent is unproven.
@@ -1103,6 +1103,39 @@ The batch adds fifteen complete data owners with 361 bytes.
 Debug and Release builds and static checks pass for the current code.
 Both linked Debug checks pass their original-DLL import gates; all six actual SafeSEH entries remain present.
 The new native callbacks, audio devices, renderer contexts, allocator, transfer, and response-service graphs remain unrun.
+No original executable or DLL ran, and no original assets or private evidence left the workspace.
+
+The latest batch adds fifty-two complete bodies with 6,722 original instruction bytes and 2,280 instructions.
+Graphics adds ten context construction, registration, rebind, removal, and texture-release bodies.
+The actual factory proves its complete forty-byte context allocation.
+The context table and capability object remain genuine unsized views without new global owners.
+
+Physics adds five native allocation, operation-dispatch, and accounting bodies.
+The physical evidence also contains forty control-table bytes and fifty-eight padding bytes outside the instruction count.
+Three complete writable DWORD owners add twelve bytes.
+The code retains all ten callback cases, full result words, and the original counter-read and store order.
+Thirteen deeper providers and the three profile-pool owners remain unresolved.
+
+Menus adds twenty-two mode-three factory, backend, buffer, listener, and property bodies.
+Fifteen complete owners add 232 bytes, including both callback tables and five native GUIDs.
+The code retains the legacy twenty-byte descriptor, exact HRESULT gates, receiver reloads, x87 gain conversion, and native failure behavior.
+It reuses the canonical buffer pool and inherited methods.
+
+Core adds twelve status-packet, model-selection, view-transfer, context-update, and error-code bodies without new global data.
+The packet builders retain partial local writes and separate FLOAT and DOUBLE conversions through x87.
+The selector retains the two different age-rounding paths and the original status-word comparison.
+The clear-receive thunk has separate address evidence without another body count.
+
+Networking adds three transfer-match, queue-predicate, and tail-relative peek bodies without new data.
+Both query results retain their original upper return bytes.
+The three new core call sites consume only AL.
+The peek retains its second tail read and one signed wrap subtraction without an added index guard.
+
+The batch adds eighteen complete global owners with 244 bytes.
+Debug and Release builds and current static checks pass.
+Both linked Debug checks pass their original-DLL import gates, and all six actual SafeSEH entries remain present.
+The four formatter assertions remain unlinked until the two native empty-string owners are proven.
+The new context, device, model, allocator, dispatcher, transfer, and packet paths remain unrun.
 No original executable or DLL ran, and no original assets or private evidence left the workspace.
 
 ## Static exports
@@ -1145,7 +1178,7 @@ Recover the remaining phase-specific context updates, session advancement, trans
 Prove the complete native renderer thread-action owner before the full formatter graph can link or run.
 Prove the complete native RTS pool owners and recover the remaining native allocation providers.
 Recover the remaining profile, filesystem, allocator, and parser dependencies of the series and car loader.
-Recover the remaining native audio backend factories and buffer-open dependencies for actual channel allocation.
+Recover the remaining native audio startup and buffer-open dependencies for actual channel allocation.
 Recover the remaining PCM variants, compressed decoding, and the remaining font, view, and resource integration.
 Recover later writes and configuration for the model record arrays.
 Recover native profile parsing, remaining track-segment dependencies, and later coefficient writes.
