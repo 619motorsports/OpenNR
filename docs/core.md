@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 554 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 566 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -3504,3 +3504,55 @@ No new bound, zero-filled packet, model storage, or callback table replaces nati
 Debug and Release static checks pass for complete raw spans, typed unique bodies, canonical dependencies, and original data bytes.
 Compiled output retains the x87 sequence and actual callback arguments; Release can inline the separately defined broadcaster and close operation.
 The response, callback, and broadcast paths remain unrun because their complete native state dependencies remain unresolved.
+
+## Server status packets
+
+Twelve complete bodies add 2,428 original instruction bytes and 784 instructions.
+The private `core/server-status-packets` exports and `check.ps1` contain the address and byte evidence.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `00544EB0` | 468 | Build and send a server status packet with the actual phase and model fields. |
+| `00545090` | 350 | Build the phase-three packet with separate model-time conversions. |
+| `005451F0` | 146 | Check pending data, elapsed model time, and the actual record state before sending. |
+| `00545290` | 115 | Send the pending packet and clear its original record flag. |
+| `00545310` | 308 | Select an eligible model through the native age comparison and send its existing packet. |
+| `00545470` | 348 | Send view data or native error text and retain the timeout check. |
+| `005455D0` | 317 | Run phase-one context states, received sequence checks, and the original session transfer. |
+| `00545D20` | 320 | Run the phase-two tail with model updates, record counters, and error reporting. |
+| `00544BB0` | 6 | Read the original server-mode DWORD. |
+| `00544BE0` | 6 | Read the original sequence DWORD. |
+| `00546530` | 34 | Clear the pending packet flag through the actual context index. |
+| `0061CDF0` | 10 | Add the original error-code offset with DWORD wrapping. |
+
+The packet builders retain sixteen-byte local packets without zero initialization.
+Only the original BYTE, WORD, DWORD, FLOAT, and DOUBLE fields receive writes.
+Both model-present paths call the actual time provider twice.
+They store the first result as FLOAT and the second as DOUBLE before the context-index call.
+They then reload the DOUBLE through x87 and store it into the original record field.
+The local packet tail remains uninitialized.
+
+The model selector reuses the canonical enabled-model iterator.
+It reads the model context, recipient mask, timestamp, and existing packet at their native offsets.
+The first age rounds its integer difference and quotient to FLOAT.
+The second age rounds only its integer difference before the extended x87 comparison.
+The original status-word mask retains equal and unordered behavior.
+The recipient mask changes only after the actual enqueue call.
+
+The pending sender and selector define a BYTE result for their actual callers, without inventing values for unused upper return bytes.
+The phase-one context keeps both receive-loop queries, repeated sequence reads, and the separate availability check before its final packet.
+Both transfer queries retain their full native return words, while these three call sites consume only AL.
+The phase-two tail keeps wrapped DWORD counter arithmetic and the original order of mode, readiness, and phase queries.
+View-transfer error output remains a native BYTE, not a zero-filled DWORD.
+The view code retains its second pending query after either transfer branch.
+Its formatter uses the existing native formatter graph, including its unresolved empty-string views.
+
+The packet code reuses the canonical record, session, mode, queue, model, and constant-five views.
+The packet-value view at `00BE1010` remains undefined and unsized.
+No complete storage extent, callback table, replacement queue, or new global owner enters this batch.
+The original clear-receive thunk at `00545460` transfers directly to the canonical `005C2FB0` provider.
+That thunk has separate static address evidence and no additional recovered-body count.
+
+Debug and Release static checks pass for complete raw spans, typed unique bodies, dependencies, sparse packets, and x87 widths.
+Release can inline the separately defined selector, pending clear, and error-code addition.
+The native view, model, packet, and transfer paths remain unrun.

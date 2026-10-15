@@ -14,18 +14,19 @@ std::int32_t __cdecl game_server_record_state_00544d20(std::uint8_t*);
 std::uint32_t __cdecl game_server_session_index_00509990();
 std::uint32_t __cdecl game_server_session_count_005099d0();
 
-// Actual providers and storage remain unresolved, without substitute owners.
 void __cdecl update_server_phase_service_005a85c0();
+void __cdecl update_server_phase_one_context_005455d0(std::uint8_t*);
+void __cdecl update_server_phase_two_tail_00545d20(std::uint8_t*);
+void __cdecl prepare_server_phase_three_packet_00545090(std::uint8_t*);
+
+// These remaining providers and storage views have no substitute owners.
 void __cdecl prepare_server_phase_messages_005463b0();
 void __cdecl update_server_race_phase_00509a70();
 bool __cdecl server_race_phase_complete_00546170();
 void __cdecl advance_server_session_00509890();
 void __cdecl select_server_session_00509630(std::uint32_t);
 void __cdecl update_server_phase_two_005462b0();
-void __cdecl update_server_phase_one_context_005455d0(std::uint8_t*);
 void __cdecl update_server_phase_two_context_005458a0(std::uint8_t*);
-void __cdecl update_server_phase_two_tail_00545d20(std::uint8_t*);
-void __cdecl prepare_server_phase_three_packet_00545090(std::uint8_t*);
 void __cdecl update_server_model_context_004fa490(std::uint8_t*);
 void __cdecl release_server_model_004f8c80(std::uintptr_t, std::uint32_t);
 bool __cdecl accept_server_transfer_005a7290(std::uint8_t*, std::uint32_t, std::uint32_t);
