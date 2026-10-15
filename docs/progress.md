@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 2717 original functions.
+The current build contains source bodies for 2750 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 599 | Native image-cache startup and teardown, texture refresh, image loading, paths, eviction, conversion, uploads, renderer, profiles, textures, and surfaces | [Graphics](graphics.md) |
-| Physics | 445 | Native profile defaults, canonical parser routing, heap startup, profile loading, reports, memory queries, allocation, materials, models, and damage | [Physics](physics.md) |
-| Menus | 596 | Native audio ticks, channel processing, voice updates, priority lists, playback, PCM and MMX kernels, profiles, views, fonts, and wave decoding | [Menus](menus.md) |
-| Core logic | 686 | Native session input, track target banks, pending-object release, timers, controllers, model lists, session steps, packets, phases, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 391 | Native stream formatting, wide conversion, integer division, output, descriptors, message queues, transfers, discovery, sockets, protocols, TAPI, and packets | [Networking](networking.md) |
+| Graphics | 601 | Native image acquisition, surface uploads, image-cache lifetime, texture refresh, renderer, profiles, textures, and surfaces | [Graphics](graphics.md) |
+| Physics | 449 | Native command-line profile updates, defaults, canonical parser routing, memory, allocation, materials, models, and damage | [Physics](physics.md) |
+| Menus | 609 | Native audio registration, pool and ring startup, audio ticks, playback, PCM and MMX kernels, profiles, views, fonts, and wave decoding | [Menus](menus.md) |
+| Core logic | 696 | Native model preparation, damage packets, random weights, session input, track targets, timers, controllers, model lists, packets, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 395 | Native product-version exports, stream formatting, integer division, output, descriptors, queues, transfers, discovery, sockets, protocols, TAPI, and packets | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -23,7 +23,32 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds sixty-nine complete bodies with 9,576 original instruction bytes and 3,262 instructions.
+The latest batch adds thirty-three complete bodies with 4,672 original instruction bytes and 1,369 instructions.
+Graphics adds two image-acquisition and borrowed-surface upload bodies.
+Physics adds four command-line profile, assignment, delimiter-search, and locale-comparison bodies.
+Menus adds thirteen registration-list, pool, ring, exit-registration, and teardown bodies.
+Core adds ten model-preparation, damage-packet, row, child-reset, random-sample, and weight bodies.
+Networking adds four actual product-version export bodies.
+
+Twenty-three complete data owners add 13,550 bytes.
+They contain eleven profile literals, nine audio registration and ring owners, and three version-text, format, and number owners.
+The model, renderer, product-name, and remaining audio views retain their unsized undefined declarations.
+The Windows-version export reuses its existing canonical physics owner through a symbol alias, without another body or wrapper.
+The existing session-model preparation function remains unchanged in its original source file.
+
+Both final shared builds and the existing Debug checks pass.
+All new Debug and Release static proofs and affected regression proof pairs pass.
+The Debug checks pass the original-DLL import gates, and all six SafeSEH entries remain present.
+The static proofs check complete native spans, current code sections, typed owners, stack cleanup, callbacks, and alias-sensitive field reloads.
+The model sampler retains all 113 native opcode bytes after relocation to actual dependencies.
+The audio ownership evidence includes complete producers and independent consumers, not inferred adjacent object extents.
+
+No original executable, original DLL, or new runtime fixture runs.
+Native model, random, damage, renderer, audio, command-line, locale, file, and version paths remain unrun.
+Three deeper model-preparation providers remain genuinely unresolved.
+The game remains incomplete and does not link as a complete executable.
+
+The preceding batch adds sixty-nine complete bodies with 9,576 original instruction bytes and 3,262 instructions.
 Graphics adds six actual image-cache startup, registration, teardown, recursive cleanup, and allocator-access bodies.
 Physics adds two profile-default and section-traversal bodies.
 Menus adds twenty-eight audio-tick, channel-processing, reference, list, priority, voice, and vector bodies.

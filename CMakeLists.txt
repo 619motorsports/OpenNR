@@ -195,6 +195,10 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_startup_directory.cpp
     src/physics/rts_startup_profile_load.cpp
     src/physics/rts_profile_restore_defaults.cpp
+    src/physics/rts_profile_command_line.cpp
+    src/physics/rts_profile_command_option.cpp
+    src/physics/rts_profile_command_strings.cpp
+    src/physics/rts_profile_command_data.cpp
     src/physics/rts_startup_peak_report.cpp
     src/physics/rts_custom_memory_visit.cpp
     src/physics/rts_memory_capacity.cpp
@@ -543,6 +547,11 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_track_pending.cpp
     src/core/game_server_track_input.cpp
     src/core/game_server_track_input_token.cpp
+    src/core/game_server_model_initialization.cpp
+    src/core/game_server_model_prepare_state.cpp
+    src/core/game_server_model_prepare_damage.cpp
+    src/core/game_server_model_prepare_sample.cpp
+    src/core/game_server_model_prepare_weights.cpp
     src/core/game_server_packet_values.cpp
     src/network/session_transfer_accept.cpp
     src/network/rts_message_queue.cpp
@@ -556,6 +565,8 @@ add_library(nr2003_recovered STATIC
     src/network/rts_stream_formatter_wide.cpp
     src/network/rts_stream_formatter_divide.cpp
     src/network/rts_stream_formatter_data.cpp
+    src/network/rts_product_version.cpp
+    src/network/rts_product_version_parse.cpp
     src/graphics/ogl_first_context_data.cpp
     src/graphics/ogl_first_context_math.cpp
     src/graphics/ogl_extension_tokens.cpp
@@ -595,6 +606,8 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_image_cache_startup.cpp
     src/graphics/ogl_image_cache_teardown.cpp
     src/graphics/ogl_image_cache_allocator.cpp
+    src/graphics/ogl_image_acquire.cpp
+    src/graphics/ogl_image_surface_upload.cpp
     src/menus/sound_resource_load.cpp
     src/menus/sound_resource_data.cpp
     src/menus/sound_resource_strings.cpp
@@ -632,6 +645,9 @@ add_library(nr2003_recovered STATIC
     src/menus/audio_tick_references.cpp
     src/menus/audio_tick_lists.cpp
     src/menus/audio_tick_mode.cpp
+    src/menus/audio_registration_data.cpp
+    src/menus/audio_registration_lists_startup.cpp
+    src/menus/audio_reference_rings_startup.cpp
     src/core/task_dispatch.cpp
     src/core/task_feedback.cpp
     src/core/task_feedback_reset.cpp
