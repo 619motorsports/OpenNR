@@ -4995,3 +4995,93 @@ The combined final proof process terminates with exit code zero.
 The larger directory, file, command-line, and stream backends remain unresolved dependencies of the startup graph.
 No runtime fixture enters this batch.
 Native profile restoration, tokenizer callbacks, filesystem operations, and thread interleavings remain unrun.
+
+## Native profile command-line path
+
+Four complete RTS bodies add 993 code bytes and 369 native instructions.
+The physics total is now 449, including 297 RTS bodies and 152 main-executable bodies.
+The sources are `rts_profile_command_line.cpp`, `rts_profile_command_option.cpp`, `rts_profile_command_strings.cpp`, and `rts_profile_command_data.cpp`.
+The new declarations are in `rts_profile_command_line.h`.
+The existing startup declaration now names a complete recovered command-line provider.
+
+| Native address | Code bytes | Function |
+| --- | ---: | --- |
+| `10011410` | 352 | Apply the actual command-line profile values |
+| `10011570` | 326 | Convert an inline option to native profile text |
+| `100172D0` | 58 | Find the first byte in the actual delimiter set |
+| `10018240` | 257 | Compare a bounded prefix through the actual locale |
+
+The command-line body calls the actual `GetCommandLineA` import at IAT address `10025060`.
+It rejects a null or empty command line before the first delimiter search.
+It captures the requested identifier only after that search succeeds.
+Each iteration advances past the actual marker and compares the three-byte option prefixes.
+Separate 64-byte format buffers and 1,024-byte text buffers retain the native frame capacities.
+
+Both scan formats come from the canonical formatter at `100166E0`, with the actual width argument 1,023.
+Both scans use the canonical scanner at `10016938` and require exactly two assignments.
+Inline values use the actual parser at `10011570` after their identifier matches.
+File values use the actual open, file-buffer, and close providers.
+The file-buffer call retains mode one and reads the file pointer before the scanned identifier.
+The close call reloads that file slot after the load call.
+
+The inline-option parser uses the canonical tokenizer at `10017B04` for section, key, and value fields.
+It retains the native signed length comparisons and wrapping capacity arithmetic.
+The local output capacity is 1,024 bytes.
+Each append repeats the actual source and destination scans, then copies DWORDs and the remaining bytes.
+The separator remains an actual mutable WORD load and WORD store.
+The final parser call reloads the incoming identifier and retains mode one.
+
+The marker search uses the complete local 256-bit bitmap.
+It retains unsigned byte indexes and returns the actual matching address or zero.
+The bounded comparison returns before any locale read when its count is zero.
+Its ASCII path reads both bytes before the null checks and changes only uppercase ASCII bytes.
+Its locale path retains all three inline locked counter instructions and the signed writer-count comparison with zero.
+It converts the second byte before the first through the canonical lowercase provider.
+
+Each locale result remains a complete DWORD across iterations.
+The next byte load replaces only the low byte, as the original AL and BL writes require.
+The full-DWORD null checks and unsigned ordering remain intact.
+The code retains the actual lock number 19 and its matching unlock or reader-count decrement.
+No host string comparison, argument parser, scanner, formatter, or tokenizer replaces these providers.
+
+Eleven complete writable literals add 62 bytes.
+The original `.data` permission remains writable in the new arrays.
+Equal text at different native addresses remains in separate owners.
+Alignment bytes do not enter these owners.
+
+| Native address | Bytes | Content |
+| --- | ---: | --- |
+| `1002BAB4` | 2 | First minus marker and terminator |
+| `1002BAB8` | 4 | `ko"` and terminator |
+| `1002BABC` | 18 | Inline-option scan-format template and terminator |
+| `1002BAD0` | 4 | `kf"` and terminator |
+| `1002BAD4` | 18 | File-option scan-format template and terminator |
+| `1002BAE6` | 2 | Next minus marker and terminator |
+| `1002BAE8` | 2 | Section colon and terminator |
+| `1002BAEC` | 6 | `[%s]`, newline, and terminator |
+| `1002BAF2` | 2 | Key colon and terminator |
+| `1002BAF4` | 2 | Value newline and terminator |
+| `1002BAF6` | 2 | Assignment equals sign and terminator |
+
+The private evidence directory is `.local/physics/rts-profile-command-line`.
+The original proof checks complete Ghidra bounds, every raw code byte, 369 LLVM instructions, and 22 native calls.
+Two complete existing formatter and scanner bodies add 134 evidence bytes without another recovered-body count.
+It checks all complete literal bytes, write permissions, and the actual Windows import identity.
+The Support export reaches its completion marker, saves the project, and terminates with exit code zero.
+The Support lease is released.
+
+Private Debug and Release compilations and static proofs pass.
+The current proofs cover 674 Debug instructions and 489 Release instructions, including all compiled fragments.
+They check complete COFF bytes, bounded branches, typed cdecl signatures, exact call relocations, and literal owners.
+They retain actual scan widths, assignment counts, late reloads, signed capacities, partial-register behavior, and inline counter operations.
+The shared proof also requires unique canonical formatter, scanner, tokenizer, and profile-parser owners.
+No compiler constraint or runtime fixture enters this batch.
+
+Final shared Debug and Release builds and command-line proofs pass.
+Both archive checks find unique owners for all four new bodies and all eleven literals.
+The actual formatter, scanner, tokenizer, and profile parser each have one canonical owner.
+The startup-provider and default-restoration regression proofs also pass in both configurations.
+The combined proof process terminates with exit code zero.
+
+The larger directory and file backends remain unresolved dependencies of the startup graph.
+Native command-line parsing, file operations, locale interleavings, and nested profile callbacks remain unrun.
