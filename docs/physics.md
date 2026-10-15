@@ -5410,3 +5410,64 @@ The concrete-file, file-open, file-operation, startup-provider, and command-line
 The directory dispatcher, directory providers, archive-open graph, and original tables still need recovery.
 No original binary, file operation, lock callback, memory callback, host provider, or runtime fixture ran for this batch.
 The static checks do not establish runtime filesystem closure.
+
+## Directory and drive state
+
+Ten complete RTS bodies add 668 code bytes, 196 native instructions, and 25 native calls.
+The physics total is now 482, including 330 RTS bodies and 152 main-executable bodies.
+The source files are `src/physics/rts_directory_dispatch.cpp` and `src/physics/rts_directory_state.cpp`.
+The existing file-open graph now reaches actual directory and drive providers.
+This batch adds no host filesystem adapter.
+
+| Native address | Code bytes | Function |
+| --- | ---: | --- |
+| `10005880` | 25 | Get the directory through the native CRT provider |
+| `10005A40` | 18 | Get the zero-based drive |
+| `10005B00` | 20 | Set the zero-based drive |
+| `10006140` | 101 | Dispatch the directory query |
+| `100062C0` | 101 | Dispatch the drive query |
+| `10006980` | 101 | Dispatch the drive change |
+| `10007E60` | 61 | Save the directory at the next stack index |
+| `10007EA0` | 47 | Restore the directory at the current stack index |
+| `10007F50` | 97 | Dispatch the directory save |
+| `10007FC0` | 97 | Dispatch the directory restore |
+
+The five dispatchers compare each native predicate BYTE with one.
+Their direct paths preserve full DWORD return values.
+Their callback paths retain separate result slots and five-word argument frames.
+The directory and drive arguments use addresses of the actual incoming slots.
+The operation values are `F`, `12`, `1B`, `2`, and `3` (hexadecimal), respectively.
+The unavailable path calls the actual provider, then returns zero.
+
+The direct directory query requests `403` bytes (hexadecimal) from the existing canonical CRT provider at `10017F78`.
+The drive query reloads its output pointer after the CRT call, stores the result minus one, and returns one.
+The drive change adds one with DWORD wraparound and converts the complete native result to zero or one.
+
+The directory save uses a signed comparison against seven.
+It stores the next index before the directory call and uses a 513-byte stride with native DWORD arithmetic.
+A failed directory call decrements the live counter with one native read-modify-write instruction.
+The directory restore rejects negative indices, calls the actual directory-change provider, then reloads and decrements the live counter.
+It preserves the complete callback result.
+
+The writable counter at `1002B3C4` has one four-byte owner, initially negative one.
+All six native references use DWORD accesses.
+The directory buffer at `1003CED8` remains an unsized reference because its complete storage extent remains unproven.
+The native CRT drive providers at `10017128` and `1001716B` remain genuine undefined dependencies.
+The CRT directory provider and direct directory-change provider also remain undefined, without substitute implementations.
+
+Private evidence is in `.local/physics/rts-directory-state`.
+The fresh Support export completes, saves the project, and terminates with exit code zero.
+Private Debug and Release compilations and static proofs pass.
+The proofs cover every native instruction byte and address, all complete compiled bodies, branch targets, typed relocations, and cdecl returns.
+They cover all five callback frames, argument-slot addresses, native predicate values, and the counter owner.
+The Debug and Release objects contain 473 and 266 body instructions, respectively.
+Forty-five padding bytes remain outside the recovered bodies.
+Four complete dependency exports supply 899 bytes and 317 instructions of evidence, without another recovered-body count.
+The shared Debug and Release builds and archive proofs pass.
+The file-open proof requires each of the five directory providers to have one actual owner in `rts_directory_dispatch.obj`.
+The file-open, concrete-file, stream-read, startup-provider, and command-line regression proofs also pass in both configurations.
+
+No original binary, filesystem operation, directory callback, host provider, or runtime fixture ran for this batch.
+The remaining directory dispatcher, archive-open graph, original tables, and CRT providers still prevent runtime filesystem closure.
+The main-executable `fileGetDir` declarations in `src/runtime/rts.h` and `src/graphics/main_image.cpp` still use the original DLL import.
+Those callers do not yet bind the actual provider from this batch.
