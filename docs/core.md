@@ -3087,3 +3087,37 @@ It checks each relocation target, zero addend, archive owner, read-only section,
 This data recovery adds no counted function body.
 The two input virtual tables and axis-calibration provider remain unresolved.
 No native input service runs during this check.
+
+## Axis sample update
+
+The complete sample-update body at `005D04D0` contains 444 original instruction bytes.
+It supplies a real dependency of the remaining calibration entry at `005D0A40`.
+The core total is now 505, including ten application bodies.
+The new threshold owner at `006E9824` matches four original read-only bytes.
+
+The source retains mapped-axis reads, captured extrema, signed comparisons, and wrapping integer differences.
+It keeps the separate minimum reloads on the original crossed-zero branches.
+The span comparison uses signed integer x87 operands and the original status-bit predicate.
+The missing-input sentinel still follows that comparison.
+No index clamp, host input provider, or replacement calibration supplies the data.
+
+Small x87 sections retain the polynomial, its temporary float store, and the sample store before the curve-mask read.
+The integer branches remain readable C++.
+The source retains the original wrapped magnitude comparison, optional inversion, unordered predicates, and signed clamp results.
+Shared one, zero, and minus-one constants use their existing canonical owners.
+
+The focused check covers 25 literal cases across sixteen axis slots and three x87 precision settings.
+It checks all eleven arrays and the curve mask after each of the 1200 calls.
+It covers missing input, narrow and crossed-zero spans, signed extremes, coefficient evaluation, input limits, inversion, infinity, and NaN.
+At 24-bit precision, `2/10` rounds to the stored threshold before comparison.
+The higher precision settings retain a result below that float threshold.
+The fixture keeps both native outcomes and restores every changed array, mask, and all 108 x87 state bytes.
+
+The private evidence is in `.local/core/platform-axis`.
+Its `check-sample.ps1` checks all 444 raw bytes at 145 Ghidra and LLVM boundaries.
+It checks the current C-declaration body, unique archive owner, canonical fields, x87 widths, predicates, and polynomial store order.
+Current Debug and Release static checks pass.
+The shared Debug recovery and pixel checks pass after the original-DLL import checks.
+
+The full calibration body, input virtual tables, hardware services, and driver paths remain unresolved or unexecuted.
+No original binary or native input service runs during these checks.
