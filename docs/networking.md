@@ -3060,3 +3060,76 @@ The current primary Debug and Release object and archive proofs pass.
 The shared Debug recovery and pixel checks pass after both original-DLL import gates and the six-handler SafeSEH gate.
 These checks include the metadata fixture and its restored real getter owners.
 Discovery ticks, native queues, hardware operations, and original binaries remain unexecuted.
+
+## Readable discovery startup, socket producers, and cleanup
+
+This batch adds seven actual bodies and 908 original instruction bytes.
+The networking total is 310, including the existing mixed legacy source.
+The three startup producers previously supplied evidence only and received no earlier recovered-body count.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `0x005CC630` | 340 | Apply native startup guards, build both broadcast addresses, and initialize the three actual queues. |
+| `0x005CC7F0` | 125 | Fill an available IPv4 record and create its actual native socket. |
+| `0x005CC870` | 138 | Fill an available IPX record and create its actual native socket. |
+| `0x005CC940` | 213 | Create, configure, and bind the native socket, with the original failure cleanup. |
+| `0x005CC900` | 63 | Close actual sockets in reverse order and reset the count. |
+| `0x005CC790` | 22 | Close enabled discovery and clear its original enabled byte. |
+| `0x005C6B20` | 7 | Return the original service port plus one through its low-word contract. |
+
+Startup calls the genuine configuration producer only when its actual readiness byte is zero.
+It retains the original combined disable condition and both real network-availability calls.
+Success builds the original IPv4 and IPX broadcast addresses through the actual parser and native byte-order functions.
+It resets both counts before the first native queue initializer.
+It then clears the full 256-byte payload, resets its size and countdown, and sets the enabled byte.
+
+The three actual backing buffers occupy 1,088 bytes, 704 bytes, and 3,072 bytes.
+The original initializer passes 32 items of 34 bytes, 32 items of 22 bytes, and 3,072 one-byte items.
+The source reuses the existing complete twenty-byte queue descriptors.
+It calls the genuine native queue initializer and supplies no replacement ring implementation.
+No fixture initializes or services these queues.
+
+Both socket producers retain their original signed eight-record limit.
+They set the selected handle to minus one before they write its native address.
+The IPv4 producer clears all sixteen address bytes.
+The IPX producer clears only fourteen bytes, so the final two bytes remain unchanged.
+Its network and node copies retain the original forward read and write order.
+Both producers increment the current shared count only after the real socket creator returns nonzero.
+
+The native creator selects protocol 17 for IPv4 and protocol 1,000 for every other family.
+IPX skips the first socket option; other families retain the original `0x10` option.
+The creator retains the sixteen-byte bind, native nonblocking request, and final `0x20` option.
+The last option succeeds for every result other than minus one, as in the original branch.
+Failures close the current stored handle and restore its minus-one sentinel.
+The source adds no extra native error report, rollback, callback, or substitute handle.
+
+Cleanup computes the original wrapped count minus one and retains its signed negative branch.
+The active branch walks the real table backward, skips minus-one handles, and ignores native close results.
+It resets the count after the loop.
+The end function clears the enabled byte only after the actual cleanup call.
+The derived port wraps `0xFFFF` to zero.
+The original UI caller explicitly masks that result to sixteen bits before it formats the value.
+
+Eight new complete data owners total 4,901 bytes.
+They contain the three backing buffers, the ten-byte IPX broadcast value, two complete texts, and the original readiness and IPv4 fields.
+The node text at `0x00753CE8` occupies thirteen bytes, including its terminating zero.
+The network text at `0x00753CF8` occupies nine bytes.
+All new mutable owners contain the original zero data before startup.
+
+Configuration at `0x005CCA20` remains a genuine typed unresolved dependency.
+Its supporting export receives no recovered-body count and supplies no replacement configuration.
+The TAPI device-storage declaration remains unsized and unchanged.
+
+The focused guard check covers empty and negative-count cleanup without a native close.
+It also covers the zero-count end paths and sixteen combinations of the three actual service-port owners.
+It restores every changed owner and compares the real socket table with its saved bytes.
+It supplies no fake handle, queue, callback, configuration producer, or network provider.
+
+The complete exports and evidence command are in `.local/network/discovery-startup`.
+The command accepts `-ObjectRoot` for the selected build configuration.
+It checks all 908 raw instruction bytes, thirty direct calls, complete return boundaries, and all original address operands.
+It also checks eight full data owners, unique current archive owners, canonical dependencies, native import identities, and original socket options.
+Native startup, socket creation, queue initialization, hardware operations, and original binaries remain unexecuted.
+The current primary Debug and Release object and archive proofs pass.
+The shared Debug recovery and pixel checks pass after their original-DLL import checks and all six linked SafeSEH entries.
+The guard fixture runs no native close, queue initialization, or socket creation.
