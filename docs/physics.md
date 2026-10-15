@@ -4396,3 +4396,70 @@ The final shared Debug and Release archives pass the lifecycle and updated initi
 No new runtime fixture is necessary for this bounded static batch.
 The native tree, allocator, exit-registration, pool, and profile callback paths remain unrun.
 The incomplete descriptor sentinel remains unchanged and undefined.
+
+## Native profile insertion and node allocation
+
+Nine complete RTS bodies add 1,407 original bytes without new data owners.
+The physics total is now 404, including 252 RTS bodies and 152 main-executable bodies.
+These providers supply the existing profile registration path's node allocation, tree insertion, rotations, and end-node output.
+The native memory backend remains a genuine unresolved boundary.
+
+| Native address | Bytes | Function |
+| --- | ---: | --- |
+| `100027C0` | 43 | Allocate a node and apply the native success result |
+| `100027F0` | 16 | Clear the four base-node words and return the input pointer |
+| `1000AB10` | 29 | Allocate a profile record through the native memory provider |
+| `10011F20` | 57 | Rotate a node to the left |
+| `10011F60` | 57 | Rotate a node to the right |
+| `10012010` | 573 | Insert a value and restore the tree colors and links |
+| `10012260` | 593 | Insert a section with native nullable-name comparisons |
+| `100124C0` | 12 | Write the end-node pointer and return the output pointer |
+| `10012680` | 27 | Clear the base-node words before it reads and stores the value |
+
+All nine functions use readable C++.
+The two insertion bodies contain the same native color and link fixup.
+The source shares that fixup in a private C++ function, without another recovered-body count.
+It reuses the actual rotation methods where the original insertion bodies inline matching operations.
+The compiled code can inline operations without proof-only compiler attributes.
+
+The node allocator clears its local output before it calls `1000C530`.
+It checks the complete native result word, not only AL.
+It returns null on failure and the actual output pointer on success.
+The profile allocator initializes its output word with the requested byte count before the same native memory call.
+Both functions retain their actual stack arguments, including the unused native arguments.
+
+The native node allocator ignores ECX and its final two stack arguments.
+The insertion callers pass the pool pointer plus `0x14` in ECX.
+That address calculation does not prove a pool field or a complete pool size.
+The existing pool anchors at `10058EE0`, `10058F00`, and `10058F20` remain undefined and unsized.
+This batch adds no pool storage, substitute allocator, or inferred sentinel.
+
+Each insertion requests twenty bytes with the original count argument and the existing native node-name owner.
+Allocation failure writes the tree's embedded end-node pointer to the supplied output.
+The successful path initializes the node before it captures the value and searches the actual tree.
+The search caches the requested name, retains repeated candidate-name reads, and sends equal names to the right.
+The section path retains both native null-name tests without an added validation guard.
+
+Volatile DWORD accesses retain the original pointer loads and stores.
+Each rotation reloads the moved child after the preceding child-link store.
+It reloads the parent after the preceding parent-link store.
+The shared fixup retains both mirrored rotation cases, repeated parent reads, and uncle recoloring.
+It clears the actual root color before it increments the tree count.
+Each insertion writes its output after that count store and returns the supplied output pointer.
+
+The source retains the opaque ABI tag without a replacement C++ tree instance.
+The tree and node initialization functions retain their actual ECX input and EAX pointer return.
+The node initializer reads the supplied value only after all four base-word stores.
+This order preserves an input value that aliases those words.
+
+The private evidence directory is `.local/physics/rts-profile-insertion`.
+The original check covers all 1,407 bytes and 500 Ghidra instruction boundaries against LLVM and the native image.
+It checks ten direct calls, all twelve external operands, exact return cleanup, and the identical native fixup instruction sequences.
+The current check covers complete signatures, canonical dependencies, compiled rotations, insertion paths, and registration caller bindings.
+The readable functions do not claim identical generated instruction encodings.
+
+Private Debug and Release compilations and static checks pass.
+The final shared Debug and Release archives pass the complete insertion check.
+No runtime fixture enters this batch.
+The actual heap, tree, pool, locale, and profile callback paths remain unrun.
+The native allocator at `1000C530` and the three unsized pool owners remain unresolved.
