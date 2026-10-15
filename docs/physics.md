@@ -5538,3 +5538,44 @@ The directory-state, file-open, concrete-file, stream-read, startup-provider, an
 
 No original binary, Win32 directory call, allocator callback, host provider, or runtime fixture ran for this batch.
 The remaining directory dispatcher, direct directory-change body, archive-open graph, and original tables still prevent runtime filesystem closure.
+
+## Directory operation and change checkpoint
+
+Four complete RTS bodies add 1739 code bytes, 637 native instructions, and 53 native calls.
+The physics total is now 491, including 339 RTS bodies and 152 main-executable bodies.
+The three source files are `rts_directory_operation.cpp`, `rts_directory_change.cpp`, and `rts_directory_change_crt.cpp` in `src/physics`.
+
+| Native address | Complete range | Code bytes | Function |
+| --- | --- | ---: | --- |
+| `10005290` | `10005290` through `100055B3` | 804 | Dispatch all 33 directory operations |
+| `10007BB0` | `10007BB0` through `10007E55` | 678 | Change the native and alternate directory |
+| `100181B0` | `100181B0` through `10018235` | 134 | Change the CRT directory and environment |
+| `1001CBE0` | `1001CBE0` through `1001CC5A` | 123 | Convert a single-byte or multibyte character to uppercase |
+
+The dispatcher retains every selector, raw DWORD argument, and native result width.
+Case zero writes only a BYTE. Other cases write a DWORD through the late output-pointer read.
+The 132-byte native switch table supplies evidence, without a new source data owner.
+Unrecovered operation providers remain declarations, not replacement bodies.
+
+The directory change retains signed drive-letter tests, alternate-root comparisons, bounded scans, and forward DWORD and BYTE copies.
+It reuses the canonical network drive-prefix declaration and the existing directory and drive providers.
+The alternate-directory paths remain unsized views, without invented buffer extents.
+The only new data owner is the writable six-byte string `chdir` at `1002B3CC`.
+The logging providers at `10007A70` and `10007A80` retain their existing network owners and add no body count.
+
+The CRT backend uses the actual Win32 imports and a 261-byte directory request.
+Its environment name occupies the actual incoming argument word, including under the Release compiler's security-cookie transformation.
+The multibyte backend retains the original character tables, eight-argument conversion call, and mapped-byte order.
+
+Private evidence is in `.local/physics/rts-directory-change`.
+Fresh Support exports complete, save the project, and terminate with exit code zero.
+Private Debug and Release compilations and static proofs pass.
+The proofs cover every native byte and instruction address, complete compiled bodies, four private helpers, branch targets, and typed relocations.
+The compiled objects contain 1089 and 684 instructions, respectively.
+All 33 cases and two unsigned defaults pass symbolic argument, result-width, and late output-pointer checks.
+Shared Debug and Release builds and archive proofs pass.
+Both configurations retain one actual owner for each new body and the six-byte literal.
+The directory-CRT, directory-state, file-open, concrete-file, stream-read, startup-provider, and command-line regression proofs pass in both configurations.
+
+No original binary, Win32 directory operation, allocator callback, or runtime fixture ran.
+The remaining directory-operation providers, archive graph, and original tables still prevent complete filesystem closure.
