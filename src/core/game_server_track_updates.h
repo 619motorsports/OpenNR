@@ -11,6 +11,7 @@ namespace nr2003::core {
 void __cdecl update_session_input_005af840();
 void __cdecl session_track_noop_0050f4f0();
 struct SessionTrackTimer { void __thiscall dispatch_0050f500(); };
+struct SessionTrackFinishChild { void __thiscall finish_00530110(void*); };
 struct SessionTrackModel {
     std::uint32_t __thiscall needs_update_0052be50(std::uint32_t);
     std::uint8_t __thiscall needs_controller_update_00509230(void*, std::uint32_t);

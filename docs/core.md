@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 719 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 720 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -4286,7 +4286,7 @@ Native child updates, virtual methods, distribution clamps, and complete model f
 Nine complete providers add 1,592 native bytes and 456 instructions.
 The core total is 729 bodies, including the ten application bodies.
 These providers supply actual dependencies of the track-finish child at `00530110`.
-That complete 2,880-byte child remains evidence only and adds no recovered-body count.
+At that checkpoint, the complete 2,880-byte child remained evidence only and added no recovered-body count.
 
 | Address | Source name | Native bytes |
 | --- | --- | ---: |
@@ -4338,3 +4338,42 @@ This batch adds zero data owners or runtime fixtures.
 The constants, cache scales, default receiver, and runtime views remain unsized undefined declarations unless an existing canonical owner supplies them.
 The curve, pair distance, braking, coordinate wrap, and default-provider methods remain actual unresolved dependencies.
 Native pit queries, cache refreshes, numerical reactions, child updates, and complete model finishing remain unrun.
+
+## Complete track-finish child
+
+The complete `SessionTrackFinishChild::finish_00530110` body adds 2,880 native bytes and 805 instructions.
+The core total is 730 bodies, including the ten application bodies.
+The source is `src/core/game_server_track_child_finish.cpp`.
+Its original range is `00530110` through `00530C4F` in `NR2003.exe`.
+The selector tables at `00530C50` and `00530C7C` are evidence, not additional bodies or storage owners.
+
+The first selector retains all eleven entries and both projection directions.
+The second selector retains all seven entries, late kind reads, pit conditions, and numerical response calls.
+The shared projection block retains each direction's native x87 operation order.
+The source retains native FLOAT stores, extended values, comparison pops, and unordered comparison results.
+It calls the actual recovered response, cache, pit, and CRT power providers where available.
+
+The child, parent model, projection receiver, and direction flag retain their captured identities across callbacks.
+Six distinct scratch words retain their actual numerical roles without a claim about the original physical frame layout.
+The disabled gates precede the incoming parent capture.
+The final reset retains its raw DWORD store order and final BYTE mask.
+The child stride does not establish a complete object extent.
+
+Fresh Ghidra evidence is in `.local/core/track-child-finish`.
+The complete export matches all native PE bytes and all 805 instruction boundaries.
+Private and shared Debug and Release compilations and complete-body proofs pass.
+The floating-point graph covers all 18 selector entries and all 341 native x87 operations.
+It compares floating-point operands, call order, raw sample stores, and all eight C0/C2/C3 comparison states.
+A negative self-check rejects a changed native parity mask.
+
+Separate guards check unsigned selector bounds, captures, scratch identities, direction branches, parity masks, virtual arguments, power arguments, and reset stores.
+Independent source review checks the integer gates and pointer reads against the complete native body.
+These checks do not claim a complete integer-equivalence proof.
+The optimized parity-mask guard covers all incoming paths to eleven register-mask sites.
+The fifteen virtual sites retain their actual slots, receivers, and complete argument packs.
+
+This batch adds zero storage owners or runtime fixtures.
+Numerical constants, runtime fields, and deeper object views remain unsized undefined declarations unless an existing canonical owner supplies them.
+The forward coordinate wrapper at `00516DAA` remains an actual unresolved dependency.
+Other deeper distance, curve, braking, wrap, and default-provider dependencies also remain unresolved.
+Native child finishing and complete game behavior remain unrun.

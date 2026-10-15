@@ -11,7 +11,6 @@ extern const std::uint8_t track_finish_scale_006f51c8[];
 extern const std::uint8_t track_finish_bias_006efb28[];
 extern const std::uint8_t track_finish_floor_006ed020[];
 extern const std::uint8_t track_finish_limit_006ef678[];
-struct SessionTrackFinishChild { void __thiscall finish_00530110(void*); };
 
 // NR2003.exe 0052B520, 1038 bytes. Keep live extended values across the native FLOAT stores and clamps.
 void __thiscall SessionTrackModel::finish_0052b520() {
