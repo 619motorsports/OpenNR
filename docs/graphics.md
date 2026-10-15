@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 267 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 277 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -3526,6 +3526,50 @@ The static checks cover full native raw, Ghidra, and LLVM spans, SDK and virtual
 Current Debug and Release checks cover complete body disassembly, typed stack contracts, native SDK arguments, canonical dependencies, and archive ownership.
 The capability object and complete native vtables remain explicit unresolved dependencies.
 No native device context, callback, framebuffer method, replacement object, fixture, or original binary ran for this batch.
+
+## Drawable allocation and lifecycle
+
+Ten complete bodies add 1,303 native instruction bytes and 465 instructions to the context lifecycle graph.
+The graphics total is 528 unique bodies: 277 renderer bodies and 251 main-image bodies.
+
+| Source | Native addresses | Bodies | Native bytes |
+| --- | --- | ---: | ---: |
+| `ogl_drawable_lifetime.cpp` | `10006690`, `10006830`, `10006860`, `10006AD0`, `10006B70` | 5 | 773 |
+| `ogl_drawable_registry.cpp` | `100069C0`, `10006C00` | 2 | 430 |
+| `ogl_drawable_texture_teardown.cpp` | `10007030`, `100138A0`, `10013AF0` | 3 | 100 |
+
+The factory at `10006B70` requests exactly 40 bytes from the canonical native allocator.
+This allocation proves the complete storage extent of each drawable, not a new global data owner.
+The constructor retains the two complete 40-byte pixel-format descriptors and the native byte, word, and DWORD accesses.
+The color-field request reads a DWORD at descriptor offset nine, then masks its low byte.
+A three-MOV block preserves this load width. MSVC otherwise narrows the masked volatile C++ read to one byte.
+The flag rejection examines bit `80` of the first flag byte. It does not replace this condition with another pixel-format policy.
+The constructor does not clear the context handle or rectangle on failure.
+The destructor captures the context handle before its table store, then calls the real context deletion and device-context release functions without handle guards.
+
+The actual drawable slot zero at `100656FC` targets the window-rebind method at `10006860`, not a destructor.
+The rebind method releases the old device context before its field updates and retains the native pixel-format reloads.
+Its final success condition requires `SetPixelFormat` to return exactly one.
+The actual table remains a genuine unsized unresolved dependency. No inferred table extent or substitute callback defines it.
+
+Registration retains both virtual bind calls, four actual initialization calls, the shared-context call, and the original vector allocation paths.
+The vector count, capacity, growth, and pointer retain their packed DWORD offsets and native reloads.
+An allocation failure returns without an append. The factory still calls the actual capability probe after registration returns.
+The first-context initializers at `10006F80`, `10013760`, `100138C0`, and `100133B0` remain explicit typed unresolved providers.
+The capability probe at `1000AA40` receives the genuine object base in ECX and no stack arguments.
+Neither this probe nor complete capability storage receives a substitute implementation.
+
+Removal retains the original search behavior, including the missing not-found guard, wrapped pointer arithmetic, element shifts, and count decrement.
+The last-context path releases the white, noise, and alpha textures in that order.
+The white-texture path retains the real resource subobject at offset eight and its virtual release call before `glDeleteTextures`.
+The source does not supply a resource object or fake vtable for that call.
+
+Private evidence is in `.local/graphics/context-lifetime`.
+The original check covers all raw instruction bytes, Ghidra and LLVM bounds, native call operands, SDK import names, and stack cleanup.
+Current Debug and Release checks cover complete function spans, all ten typed ABIs, SDK calls, ordered operands, relocation bases, and unique archive owners.
+Release retains valid destructor inlining and merged failure exits. The source adds no noinline constraint.
+Debug contains 1,338 current instructions. Release contains 480 current instructions, including compiler instrumentation and alignment instructions within function spans.
+No context lifecycle, callback, SDK operation, fixture, or original binary ran for this batch.
 
 ## Verification and remaining work
 
