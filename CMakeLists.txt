@@ -191,6 +191,8 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_custom_memory_large_allocate.cpp
     src/physics/rts_custom_memory_backends.cpp
     src/physics/rts_custom_memory_visit.cpp
+    src/physics/rts_memory_capacity.cpp
+    src/physics/rts_memory_windows_query.cpp
     src/physics/rts_profile_default_construct.cpp
     src/physics/rts_profile_manager_begin.cpp
     src/physics/rts_profile_construction_check.cpp
@@ -516,6 +518,9 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_session_models.cpp
     src/core/game_server_session_select.cpp
     src/core/game_server_session_timing.cpp
+    src/core/game_server_session_bank.cpp
+    src/core/game_server_session_defaults.cpp
+    src/core/game_server_session_interfaces.cpp
     src/network/session_transfer_accept.cpp
     src/network/rts_message_queue.cpp
     src/graphics/ogl_first_context_data.cpp
@@ -530,11 +535,17 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_white_resource_cache.cpp
     src/graphics/ogl_white_resource_lifetime.cpp
     src/graphics/ogl_white_resource_data.cpp
+    src/graphics/ogl_texture_construct.cpp
+    src/graphics/ogl_texture_alpha.cpp
+    src/graphics/ogl_texture_populate.cpp
     src/menus/sound_resource_load.cpp
     src/menus/sound_resource_data.cpp
     src/menus/sound_resource_strings.cpp
     src/menus/sound_variant_profile.cpp
     src/menus/sound_variant_profile_data.cpp
+    src/menus/sound_bank_pool_startup.cpp
+    src/menus/sound_bank_pool_allocators.cpp
+    src/menus/sound_bank_pool_data.cpp
     src/core/task_dispatch.cpp
     src/core/task_feedback.cpp
     src/core/task_feedback_reset.cpp
