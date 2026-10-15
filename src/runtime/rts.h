@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../network/rts_ring.h"
+
 enum success : int;
 __declspec(dllimport) void* __cdecl rtsGetHandle();
 enum eFailedLoadReturnFlags : int;
@@ -113,13 +115,20 @@ public:
     __declspec(dllimport) static success __cdecl Save(int, const char* const);
 };
 
-// Only existing native object addresses pass through this declaration.
+#pragma pack(push, 1)
 class messageQueue {
+    volatile int capacity_;
+    unsigned char* volatile storage_;
+    nr2003::network::RtsRingDescriptor ring_;
 public:
-    __declspec(dllimport) void __thiscall init(int, unsigned char*);
-    __declspec(dllimport) bool __thiscall write(unsigned long, const char*);
-    __declspec(dllimport) bool __thiscall read(unsigned long*, char*, int);
+    __declspec(dllimport) __thiscall messageQueue();
+    __declspec(dllimport) __thiscall messageQueue(int, unsigned char*);
+    void __thiscall init(int, unsigned char*);
+    bool __thiscall write(unsigned long, const char*);
+    bool __thiscall read(unsigned long*, char*, int);
 };
+#pragma pack(pop)
+static_assert(sizeof(messageQueue) == 28);
 
 __declspec(dllimport) const char* __cdecl fileShortName(PapyFile*);
 __declspec(dllimport) success __cdecl fileSetFailedLoadCallback(eFailedLoadReturnFlags (__cdecl*)(int));

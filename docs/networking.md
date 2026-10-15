@@ -3711,3 +3711,63 @@ No new runtime fixture enters this batch.
 The actual receive-state and queue paths remain unrun.
 Both destination storage views remain unsized and undefined.
 The earlier formatter, empty views, and unsized TAPI storage remain unchanged.
+
+## Native message queue initialization, write, and read
+
+This batch adds three complete RTS bodies, 283 original bytes, and 121 native instructions.
+The networking total is now 371.
+Their source is `rts_message_queue.cpp`.
+The existing `runtime/rts.h` declarations bind directly to these actual exported class methods.
+There are no new forwarding bodies or data owners.
+
+| Native address | Bytes | Method |
+| --- | ---: | --- |
+| `1000CDC0` | 32 | `messageQueue::init(int, unsigned char*)` |
+| `1000CE00` | 90 | `messageQueue::write(unsigned long, const char*)` |
+| `1000CEA0` | 161 | `messageQueue::read(unsigned long*, char*, int)` |
+
+The complete initializer proves an eight-byte prefix followed by the existing twenty-byte ring descriptor.
+It writes the capacity at offset zero and storage pointer at offset four before it initializes the ring at offset eight.
+The canonical ring initializer writes all five descriptor DWORD fields.
+The complete context producer at `005C2610` starts the next field at context offset `0xA2`.
+The complete context acquisition caller at `005C2940` passes the message object at offset `0x86`.
+These boundaries support the full 28-byte class layout without a partial replacement class.
+The caller reuses the existing 512-byte context message buffers.
+Both actual constructors remain genuine imports; this batch does not recover or execute their bodies.
+
+The writer reads the storage pointer before it reads the text argument.
+It scans bytes with the native unsigned counter and includes the zero terminator in the payload length.
+It preserves DWORD wrap in the length-plus-four calculation and the signed comparison against available ring space.
+It writes the four-byte type from the actual argument slot before it writes the captured text pointer and length.
+The actual Boolean result uses AL, the low byte of EAX.
+Neither writer return requires a value in the upper three EAX bytes.
+
+The reader first applies the native unsigned used-count comparison against four.
+After it reads the type, it reloads the size argument before it reloads the destination argument.
+This order preserves aliases with the type output.
+Its payload loop tests `ringbufAvail`, not `ringbufUsed`.
+It uses the actual one-byte scratch value, initially `0x61`.
+It retains the native truncation store at destination minus one and the subsequent drain through the zero terminator.
+For a non-null destination, zero and negative sizes also reach that preceding-byte store.
+The source adds no size guard, storage guard, queue replacement, or drain limit.
+Both Boolean methods preserve the native AL-only return contract.
+
+The private evidence directory is `.local/network/message-queue`.
+Its proof compares every original byte with the stock image and checks every Ghidra and LLVM instruction boundary.
+It also checks eleven complete supporting functions: 915 original bytes and 293 instructions, with no recovered-body count.
+Those functions establish the constructors, layout consumers, native import thunks, context producer, and actual report caller.
+The three native import entries resolve to the exact RTS export names and addresses.
+The original methods contain nine calls to the five existing canonical ring providers.
+The written Support and Main exports contain complete bounds and completion markers.
+Both final launchers return exit code one; this record does not claim successful launcher termination.
+
+Private Debug and Release compilations and complete static proofs pass.
+Current checks cover whole compiled bytes, branch targets, full method signatures, and `RET 8`, `RET 8`, and `RET 12` cleanup.
+They check operation order, native comparisons, buffer truncation, drain behavior, and the unchanged full ring descriptor.
+Final shared Debug and Release archive checks pass, including all four canonical caller bindings.
+The complete ring and session-queue regression checks also pass in both configurations.
+Their older table check now verifies the exact 22 static linker aliases and canonical method owners in the shared read-only profile tables.
+It rejects a dynamic table initializer or substitute alias body.
+No new runtime fixture enters this batch.
+The SDK, global message queues, and thread interleavings remain unrun.
+The corrected formatter, both undefined empty views, and unsized `F54300` remain unchanged.
