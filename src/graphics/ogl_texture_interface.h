@@ -77,7 +77,6 @@ bool __cdecl release_ogl_object_100060a0(void*);
 std::uint32_t __fastcall refresh_ogl_texture_10034b90(void*);
 
 // These original anchors remain declarations, without guessed storage extents.
-extern unsigned char ogl_locale_anchor_1017ab94;
 extern std::uint32_t ogl_locale_lcid_1017ab9c;
 extern std::int32_t ogl_locale_readers_1019419c;
 extern std::int32_t ogl_locale_writers_10194198;

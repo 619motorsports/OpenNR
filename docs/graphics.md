@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 220 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 238 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -3306,7 +3306,7 @@ The original invalid-message-pointer branch remains unchanged.
 This change adds 58 new data bytes after subtraction of the earlier eight bytes.
 No two owners represent the same original storage.
 
-Four real numeric backends remain unresolved at `1005FE13`, `10063624`, `100626CA`, and `1005FB4E`.
+The next section supplies the four real numeric backends at `1005FE13`, `10063624`, `100626CA`, and `1005FB4E`.
 They cover binary extension, decimal digit conversion, extended parsing, and binary packing.
 The source does not replace them with host converters.
 Both complete initializer tables also remain unresolved.
@@ -3320,7 +3320,77 @@ The focused fixture checks twelve literal zero-trim cases with complete 48-byte 
 It also checks guard bytes, exponent text, custom decimal bytes, and unchanged decimal storage.
 The fixture restores the decimal DWORD after the check.
 Only the closed trim helper runs with ordinary buffers.
-The formatter, numeric backend, native locale, assignment, and FP graphs remain unrun.
+That checkpoint did not run the full formatter, numeric, locale, assignment, or FP graphs.
+The next section adds the actual numeric providers and an unrun integration fixture.
+
+## Complete native numeric backend graph
+
+Eighteen readable renderer bodies close all four numeric dependencies of the recovered formatter providers.
+The graphics total is 489 unique bodies: 238 renderer bodies and 251 main-image bodies.
+
+| Source | Bodies | Original entries | Instruction bytes |
+| --- | ---: | --- | ---: |
+| `ogl_numeric_binary.cpp` | 2 | `1005FE13`, `1005FB4E` | 546 |
+| `ogl_numeric_words.cpp` | 8 | `1005F954`, `1005F99D`, `1005F9F3`, `1005FA7F`, `1005FA9A`, `1005FAA6`, `1005FAC1`, `10063483` | 539 |
+| `ogl_numeric_decimal_words.cpp` | 4 | `100634A4`, `10063502`, `10063530`, `1006355D` | 384 |
+| `ogl_numeric_scale.cpp` | 2 | `10063D42`, `10063F62` | 668 |
+| `ogl_numeric_digits.cpp` | 1 | `10063624` | 659 |
+| `ogl_numeric_parse.cpp` | 1 | `100626CA` | 1,185 |
+
+The complete native graph contains 3,981 instruction bytes and 1,505 instructions.
+All instructions match the corresponding native RTS bodies after explicit address mapping.
+The source uses those checked readable algorithms with separate renderer bodies, constants, tables, and canonical dependencies.
+No renderer entry redirects to an RTS or main-image numeric provider.
+No host formatter, parser, power function, or binary converter replaces a native operation.
+
+The binary extension retains the original narrow reads, store order, subnormal normalization, and negative-zero collapse.
+Binary packing uses the existing complete renderer conversion descriptors.
+It retains midpoint rules, wrapped shifts, status values, infinity results, and the original high-DWORD-first double store.
+The shared word helpers retain both high-first binary order and low-first decimal order where each original caller requires them.
+
+The decimal parser retains all twelve native states, rollback positions, exponent rules, partial scratch data, and output-store order.
+Its original 48-byte dispatch table contains twelve complete targets, checked separately from the instruction-byte count.
+The C++ switch supplies every state without a clipped handwritten dispatch table.
+The digit converter retains the packed ten-byte input within its twelve-byte argument slot and the complete 28-byte output record.
+Original unchecked precision and zero-normalization helper paths remain unchanged.
+
+The multiplier retains five upper convolution diagonals, carry propagation, sticky bits, rounding, and overflow or underflow stores.
+The scaler retains native factor adjustment at offset two and its signed base-eight exponent steps.
+Its two complete tables contain 29 twelve-byte records each, at `10075340` and `100754A0`.
+Four seven-record groups and the final 4096 record cover every factor selected by actual native callers.
+
+The parser limits its scale argument to the range from -5200 through 5200 before the scaler call.
+The finite digit-conversion estimate ranges from -4932 through 4933.
+Both bounds retain the original expressions and guards.
+Every one of the 29 records is reachable within these caller bounds.
+The source does not add a new direct-call bound or infer a larger table from neighboring bytes.
+
+Six data owners supply 722 original bytes.
+The two power tables supply 696 bytes, with exact native rounded records rather than host powers.
+Four complete diagnostic literals at `10067A10`, `10067A18`, `10067A20`, and `10067A28` supply 26 bytes, including their terminators.
+The existing decimal byte, character table, and conversion descriptors keep their canonical owners.
+No automatic numeric initializer or duplicate descriptor storage appears.
+
+Private evidence is in `.local/graphics/numeric-backends`.
+`CheckOriginal.ps1` checks both native images, all code and data mappings, both caller bounds, and all twelve parser dispatch targets.
+`CheckCurrent.ps1` checks packed and scalar cdecl contracts, complete current data, canonical renderer calls, and unique archive owners.
+Each direct C++ dependency of the new numeric objects has a genuine source owner in the current archive.
+The earlier formatter-provider check now requires all four actual backend owners.
+
+One private integration fixture calls the actual formatter and assignment providers with literal numeric bit patterns and text.
+It covers nine format cases, seven double assignments, and one single assignment, with guarded output storage.
+The fixture preserves the complete x87 state and does not change locale, TLS, callbacks, or the decimal DWORD.
+It uses the existing native character state instead of a replacement provider.
+The fixture did not run. Its transitive TLS graph still needs the complete native exception-action table at `100750B0`.
+The fixture stays in `.local/graphics/numeric-backends` and has no public declaration or build registration.
+The TLS initializer stores this table address. The TLS release body compares this address before it frees a private table.
+These two consumers do not prove the complete table extent. No placeholder table supplies this dependency.
+The native name comparator forms address `1017AB94`, then reads the DWORD at offset eight, which is the canonical `1017AB9C` field.
+MSVC discards negative symbol displacements. Two LEA instructions now form the same address from the canonical DWORD without changes to flags.
+The current comparator adds three instruction bytes. The proof checks this address calculation and every remaining native byte and relocation.
+It needs no separate byte owner at `1017AB94`. The body and data counts do not change.
+Native startup, heap, and locale-service graphs remain unrun.
+Both complete CRT initializer tables and the remaining renderer interfaces still need recovery.
 
 ## Verification and remaining work
 

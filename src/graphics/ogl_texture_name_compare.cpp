@@ -16,7 +16,9 @@ __declspec(naked) int __cdecl compare_ogl_name_100641f0(const char*, const char*
         PUSH EBX
         MOV ESI,dword ptr [EBP + 0ch]
         MOV EDI,dword ptr [EBP + 08h]
-        LEA EAX,[ogl_locale_anchor_1017ab94]
+        // MSVC discards negative symbol displacements. Keep the native address without another owner.
+        LEA EAX,[ogl_locale_lcid_1017ab9c]
+        LEA EAX,[EAX - 08h]
         CMP dword ptr [EAX + 08h],00h
         JNZ loc_10064243
         MOV AL,0ffh
