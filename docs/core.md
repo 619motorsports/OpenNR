@@ -4242,7 +4242,7 @@ The source contains 149 x87 operations and nineteen status-word reads.
 The disabled-model gate precedes all field stores and child calls.
 The initial snapshots retain their actual read and write order.
 Eight child updates use receivers from offset `13C3`, with stride `5D` (hexadecimal).
-The complete 2,880-byte child export at `00530110` remains evidence only and adds no recovered-body count.
+At that checkpoint, the complete 2,880-byte child export at `00530110` remained evidence only and added no recovered-body count.
 Its actual implementation remains an explicit dependency, not a replacement callback.
 
 Six raw DWORD locals represent the original 24-byte scratch area.
@@ -4371,6 +4371,7 @@ Independent source review checks the integer gates and pointer reads against the
 These checks do not claim a complete integer-equivalence proof.
 The optimized parity-mask guard covers all incoming paths to eleven register-mask sites.
 The fifteen virtual sites retain their actual slots, receivers, and complete argument packs.
+The track-finish, track-update, track-provider, prior child-provider, and model-preparation regression pairs pass in Debug and Release.
 
 This batch adds zero storage owners or runtime fixtures.
 Numerical constants, runtime fields, and deeper object views remain unsized undefined declarations unless an existing canonical owner supplies them.

@@ -209,6 +209,8 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_native_stream_read.cpp
     src/physics/rts_directory_dispatch.cpp
     src/physics/rts_directory_state.cpp
+    src/physics/rts_directory_crt.cpp
+    src/physics/rts_directory_crt_path.cpp
     src/physics/rts_startup_peak_report.cpp
     src/physics/rts_custom_memory_visit.cpp
     src/physics/rts_memory_capacity.cpp
@@ -550,6 +552,7 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_bank_refresh.cpp
     src/core/game_server_track_dispatch.cpp
     src/core/game_server_track_finish.cpp
+    src/core/game_server_track_child_finish.cpp
     src/core/game_server_track_cache.cpp
     src/core/game_server_track_pit.cpp
     src/core/game_server_track_responses.cpp
@@ -585,6 +588,9 @@ add_library(nr2003_recovered STATIC
     src/network/rts_runtime_cpu.cpp
     src/network/rts_runtime_startup_data.cpp
     src/network/rts_runtime_memory_lifecycle.cpp
+    src/network/rts_runtime_file_lifecycle.cpp
+    src/network/rts_runtime_file_helpers.cpp
+    src/network/rts_runtime_file_data.cpp
     src/network/rts_formatter_output.cpp
     src/network/rts_formatter_descriptor.cpp
     src/network/rts_message_queue_lifetime.cpp
@@ -652,6 +658,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_named_resource_destroy.cpp
     src/graphics/ogl_named_resource_destroy_textures.cpp
     src/graphics/ogl_named_resource_delete.cpp
+    src/graphics/ogl_named_resource_regions.cpp
     src/menus/sound_resource_load.cpp
     src/menus/sound_resource_data.cpp
     src/menus/sound_resource_strings.cpp
@@ -1223,6 +1230,9 @@ add_library(nr2003_recovered STATIC
     src/menus/view_registry_child_initialize.cpp
     src/menus/view_registry_child_create.cpp
     src/menus/view_registry_geometry_data.cpp
+    src/menus/view_registry_clock.cpp
+    src/menus/view_registry_update.cpp
+    src/menus/view_registry_transform.cpp
     src/network/crc32.cpp
     src/network/socket_packets.cpp
     src/network/socket_state.cpp
