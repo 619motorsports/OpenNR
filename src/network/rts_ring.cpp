@@ -163,3 +163,13 @@ extern "C" void __cdecl ringbufAdvanceTail(void* descriptor, int count) {
         while (tail >= capacity) tail = subtract_word(tail, capacity);
     ring.tail = tail;
 }
+
+// rts.dll 10012D10, 30 bytes. Read the head before the capacity and retain signed repeated subtraction.
+extern "C" void __cdecl ringbufAdvanceHead(void* descriptor, int count) {
+    auto& ring = *static_cast<volatile RtsRingDescriptor*>(descriptor);
+    auto head = add_word(ring.head, count);
+    const auto capacity = ring.capacity;
+    if (capacity > 0)
+        while (head >= capacity) head = subtract_word(head, capacity);
+    ring.head = head;
+}

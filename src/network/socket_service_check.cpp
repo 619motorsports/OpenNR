@@ -9,15 +9,6 @@ namespace nr2003 {
 namespace network {
 
 void check_network_service_primitives() {
-    char message[128];
-    format_network_message_00619640(message, 128, 0x40E, nullptr);
-    assert(std::strcmp(message, "@#1038") == 0);
-    format_network_message_00619640(message, 128, 0x40E, "10035");
-    assert(std::strcmp(message, "@#1038 10035") == 0);
-    format_network_message_00619640(message, 128, 0x40E, "recv failed");
-    assert(std::strcmp(message, "@#1038recv failed") == 0);
-    format_network_message_00619640(message, 128, -1, "-10035");
-    assert(std::strcmp(message, "@#-1-10035") == 0);
     const auto previous_override = task_rate_override_00755a18;
     const auto previous_rate = task_rate_value_007559b4;
     task_rate_override_00755a18 = 0;

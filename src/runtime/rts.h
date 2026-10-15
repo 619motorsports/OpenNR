@@ -19,6 +19,7 @@ extern "C" {
 void __cdecl ringbufInit(void*, int, int, void*);
 int __cdecl ringbufUsed(void*);
 void __cdecl ringbufAdvanceTail(void*, int);
+void __cdecl ringbufAdvanceHead(void*, int);
 void __cdecl ringbufRead(void*, int, void*);
 void* __cdecl ringbufTail(void*);
 void* __cdecl ringbufHead(void*);

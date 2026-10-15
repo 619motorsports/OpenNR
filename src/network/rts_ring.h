@@ -8,6 +8,7 @@ extern "C" {
 void __cdecl ringbufInit(void*, int, int, void*);
 int __cdecl ringbufUsed(void*);
 void __cdecl ringbufAdvanceTail(void*, int);
+void __cdecl ringbufAdvanceHead(void*, int);
 void __cdecl ringbufRead(void* output, int count, void* descriptor);
 void* __cdecl ringbufTail(void*);
 void* __cdecl ringbufHead(void*);
@@ -18,6 +19,7 @@ void __cdecl ringbufWrite(void*, int, const void*);
 static_assert(std::is_same_v<decltype(&ringbufInit), void(__cdecl*)(void*, int, int, void*)>);
 static_assert(std::is_same_v<decltype(&ringbufUsed), int(__cdecl*)(void*)>);
 static_assert(std::is_same_v<decltype(&ringbufAdvanceTail), void(__cdecl*)(void*, int)>);
+static_assert(std::is_same_v<decltype(&ringbufAdvanceHead), void(__cdecl*)(void*, int)>);
 static_assert(std::is_same_v<decltype(&ringbufRead), void(__cdecl*)(void*, int, void*)>);
 static_assert(std::is_same_v<decltype(&ringbufTail), void*(__cdecl*)(void*)>);
 static_assert(std::is_same_v<decltype(&ringbufHead), void*(__cdecl*)(void*)>);

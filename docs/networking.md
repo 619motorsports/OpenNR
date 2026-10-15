@@ -3545,3 +3545,78 @@ The existing import-gated Debug checks and SafeSEH checks also pass with these i
 No new runtime fixture is necessary for this bounded static batch.
 Native queues, callbacks, server integration, sockets, and original binaries remain unrun.
 The TAPI storage at `00F54300` remains unsized and unchanged.
+
+## Transfer submission and native message formatting
+
+Three complete providers add 306 original bytes.
+The networking total is now 363.
+The existing message formatter receives a full native repair without another recovered-body count.
+This batch adds two complete writable literal owners with eleven bytes in total.
+
+| Native address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `005C38B0` | 255 | Reserve a transfer buffer, copy the input, initialize the record, and advance the queue head |
+| `005C4140` | 21 | Increment the transfer tag byte and retain the upper return bytes |
+| `10012D10` | 30 | Advance the actual RTS ring head with native wrap arithmetic |
+| `00619640` | 63 | Format a network message through the actual core formatter (existing count) |
+
+All bodies use readable C++.
+Submission rejects byte counts greater than 256 before it reads a queue entry.
+It uses the existing `ringbufHead` provider and searches exactly five buffer flags with a `0x104` stride.
+It marks the selected buffer before it stores and reloads the record's payload pointer.
+No replacement queue, buffer owner, or callback provider enters this path.
+
+The copy retains the native forward order: complete DWORDs, then the remaining bytes.
+Each read immediately precedes its matching write.
+This behavior is not a host `memcpy` or an overlap-safe `memmove` replacement.
+A zero-byte transfer still reloads the payload pointer and initializes the record without a buffer copy.
+Failure to obtain a queue entry or a required buffer returns zero without queue advancement.
+
+The source retains the payload reload after its preceding store.
+A volatile local address capture prevents MSVC from forwarding that store into the later read.
+This capture adds no synchronization, no host callback, and no assembly island.
+The source also captures the flag byte after the interrupt-count call and before the timestamp store.
+The timestamp, completion byte, and flag byte retain their native store order.
+
+The tag increments as a BYTE and wraps at 256.
+The standalone tag function retains the context pointer's upper three return bytes.
+Submission consumes only the tag's low byte, as the native caller does.
+It reads the pending count before it marks the record active.
+It then updates a nonpositive pending count and calls the actual head-advance export with count one.
+
+The new `ringbufAdvanceHead` body uses the existing complete ring descriptor and arithmetic helpers.
+It reads the head before the capacity and performs signed repeated subtraction only for a positive capacity.
+The original import at `005CFF72` names `rts.dll!ringbufAdvanceHead`, whose actual entry is `10012D10`.
+The public declaration has the ordinary native C ABI without a DLL import or a forwarding wrapper.
+
+The existing formatter no longer calls host `sprintf` or uses pooled substitute strings.
+It calls the canonical core formatter at `006C4F81` with all five original stack arguments.
+Its capacity argument remains unused.
+The digit test reads one signed BYTE before the formatter call.
+Null detail and an empty separator retain their two distinct native addresses.
+
+The space string at `00756654` contains two bytes, and the format string at `00756658` contains nine bytes.
+Both complete strings include their terminating zeros.
+The original PE section flags are `C0000040`, so both source owners remain writable.
+The initial readonly assumption was incorrect and is not part of the final proof.
+
+The empty-string views at `00F7293C` and `00F7293D` remain undefined and unsized.
+The available references prove their addresses, not complete enclosing owners.
+The source adds no one-byte stand-in for either view.
+The four existing formatter assertions remain unchanged in a separate, unlinked source file.
+They remain unrun until the actual empty-string owners close this dependency graph.
+The other service primitive checks remain in the existing linked fixture.
+
+The private evidence directory is `.local/network/transfer-startup`.
+Its original check covers all 306 new bytes and 108 Ghidra instruction boundaries against LLVM and the native images.
+It also checks all 63 existing formatter bytes and 23 instruction boundaries without another recovered count.
+Current checks cover complete signatures, return cleanup, native import identities, unique archive owners, and both literal owners' bytes and permissions.
+The compiled Release checks include the payload reload, flag capture, copy widths, tag update, record stores, and head advancement.
+
+The existing ring proof now covers twelve bodies, 586 original bytes, nine native exports, and nine import identities.
+It retains all earlier descriptor-read, two-span copy, alias, and session-queue checks.
+Private Debug and Release compilation passes, including the unlinked formatter assertion source.
+The final shared Debug and Release archives pass the corrected writable-literal and submission checks.
+The final import-gated Debug checks and all six SafeSEH checks also pass.
+No new runtime fixture enters this batch.
+Native submission, queues, callbacks, formatter empty views, SDK paths, and original binaries remain unrun.
