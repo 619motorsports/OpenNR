@@ -13,6 +13,8 @@ extern char ogl_image_slash_10070d3c[2];
 extern char ogl_image_slash_10070d3e[2];
 
 std::uint32_t __fastcall load_ogl_image_100114e0(void*, void*, const char*, PapyFile*, std::uint8_t, std::uint8_t, std::uint8_t);
+std::uint32_t __fastcall upload_ogl_image_surfaces_100113e0(void*, void*, const char*, std::int32_t, PixelSurface**, std::uint32_t, std::uint8_t);
+std::uint32_t __fastcall acquire_ogl_image_10010d70(void*, void*, PapyFile*, const char*, std::uint32_t);
 std::uint32_t __fastcall read_ogl_image_stream_100115c0(void*, void*, PapyFile*, std::uint8_t);
 char* __cdecl make_ogl_image_name_10010ab0(PapyFile*, const char*, const char*);
 void __fastcall set_ogl_image_paths_10010bc0(void*, void*, PapyFile*, const char*);

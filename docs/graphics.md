@@ -3971,6 +3971,50 @@ The checks establish six unique body owners and three unique existing dependenci
 No original binary, cache lifecycle, callback registration, replacement allocator, or runtime fixture ran for this batch.
 The original initializer tables and live cache state still prevent startup runtime closure.
 
+## Cached-image acquisition and borrowed-surface upload
+
+Two complete renderer bodies add 416 native bytes and 155 instructions.
+The graphics total is 601 unique bodies: 350 renderer bodies and 251 main-image bodies.
+This batch adds no data owner.
+
+| Source | Native address | Native bytes |
+| --- | --- | ---: |
+| `ogl_image_acquire.cpp` | `10010D70` | 166 |
+| `ogl_image_surface_upload.cpp` | `100113E0` | 250 |
+
+Acquisition retains the renderer-presence check, path updates, three-word name call, renderer reload, and callback at slot `F8`.
+The callback receives the image-view pointer, key, and complete flags DWORD through its actual thiscall ABI.
+Success requires the complete EAX value to equal one.
+Failure reloads the current key before release. It releases both path strings before it clears their fields.
+The source retains the native key-allocation failure path and does not release a previous key before its replacement.
+
+Upload copies the name, captures the supplied count, and reads both dimensions from the first supplied surface.
+The fourth caller word uses its low BYTE for both WORD flags. The allocation provider then overwrites that same caller word.
+The name allocation also uses its original caller word as the output slot.
+Both failures retain the native partial state without extra cleanup.
+The pointer-array size retains DWORD multiplication and the native signed-positive copy condition.
+The source retains the original REP DWORD copy, with no overlap-safe replacement.
+
+The renderer callback at slot `F4` receives the image-view pointer, image pointer, and one.
+The callback result retains its complete EAX value.
+The method reloads the pointer-array field after that callback, then clears the borrowed pointers with the original REP DWORD clear.
+It clears the count before the canonical surface-set release. Thus this path releases its pointer array without releasing the caller's surfaces.
+The captured count controls both REP operations, even when the callback changes the image fields.
+
+Private evidence is in `.local/graphics/image-surface-methods`.
+The checks cover every PE, Ghidra, and LLVM instruction byte and address for both complete native bodies.
+Private and final shared Debug and Release checks pass for 394 and 165 body instructions, respectively.
+Existing scan and copy fragments add 40 Debug instructions and 28 Release instructions.
+The current checks cover complete COFF spans, typed ABIs, field widths, reloads, callback arguments, both allocation slots, and actual provider order.
+The real allocation, release, path, name, and surface-set providers remain canonical dependencies.
+The existing texture-refresh and image-cache lifecycle regression checks also pass in both final shared configurations.
+The combined shared proof process terminates with exit code zero.
+
+The adjacent transform methods call original zero-return placeholders at `100013F0`, `10001400`, and `10001410`.
+Those placeholders remain private evidence. This batch adds no conversion replacement or claimed conversion recovery.
+No original binary, renderer callback, replacement file provider, fake table, or runtime fixture ran for this batch.
+The unresolved original tables and live renderer state still prevent complete runtime closure.
+
 ## Verification and remaining work
 
 `tools/graphics/pixels_check.cpp` covers all 65536 possible RGB565 pixels.
