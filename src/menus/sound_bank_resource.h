@@ -91,7 +91,6 @@ float __fastcall sound_bank_one_rate_004ecdb0(SoundBankResource*, void*);
 float __fastcall sound_bank_one_blend_004ecde0(SoundBankResource*, void*);
 float __fastcall sound_bank_parent_metric_004f03d0(void*, void*);
 
-// Genuine native playback providers remain undefined.
 float __fastcall update_sound_bank_weights_004eb260(SoundBankResource*, void*);
 std::uint32_t __fastcall finish_sound_bank_voice_004ebe10(SoundBankResource*, void*, std::uint32_t);
 std::uint32_t __fastcall process_sound_bank_zero_004ec530(SoundBankResource*, void*, void*, std::uint32_t, std::uint32_t);

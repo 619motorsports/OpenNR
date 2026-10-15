@@ -3116,8 +3116,8 @@ The proof checks all four original targets and the complete unsigned case partit
 Child transitions capture each destination table before the source metric callback and its live extended subtraction from one.
 They retain the original receiver captures, bucket-boundary reloads, and absence of added null guards.
 
-The remaining playback methods at `0x004EC530`, `0x004EC640`, and `0x004ECD60` remain genuine unresolved providers.
-The actual PCM mixers, imported MMX capability query, and scratch-storage graph remain separate dependencies.
+This control stage retained the unresolved playback methods at `0x004EC530`, `0x004EC640`, and `0x004ECD60`.
+The next PCM batch supplies those bodies and their actual mixer and import providers.
 This batch adds no guessed scratch owner, approximate mixer, fake clock, replacement callback, or runtime fixture.
 No original executable or DLL runs. Actual playback and startup remain unexecuted.
 
@@ -3129,3 +3129,70 @@ It checks current instruction operands, calling conventions, stack cleanup, capt
 The original graph contains sixty-six x87 operations. Both current configurations contain sixty-five.
 The finish method shares one timestamp-store block across two modes, instead of two exclusive native blocks.
 Every executed path still rounds once to a double, then copies the raw bits without another conversion.
+
+## Sound bank PCM playback graph
+
+Thirteen complete bodies add 3,942 original instruction bytes. The menu count is now 568.
+This graph supplies the three remaining bank playback methods, their shared mixers, six PCM leaves, and the actual capability-import bridge.
+PCM means pulse-code modulation, the native integer sample format. MMX names the processor instructions that handle packed samples.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004EC530` | `process_sound_bank_zero_004ec530` | 221 |
+| `0x004EC640` | `render_sound_bank_zero_004ec640` | 654 |
+| `0x004ECD60` | `process_sound_bank_one_004ecd60` | 74 |
+| `0x004EB4D0` | `mix_sound_bank_primary_004eb4d0` | 1,168 |
+| `0x004EC8D0` | `mix_sound_bank_zero_phase_004ec8d0` | 150 |
+| `0x004EC970` | `mix_sound_bank_one_phase_004ec970` | 505 |
+| `0x004EB960` | `copy_sound_pcm_004eb960` | 172 |
+| `0x004EBA10` | `copy_sound_pcm_stereo_mono_004eba10` | 205 |
+| `0x004EBAE0` | `copy_sound_pcm_mono_stereo_004ebae0` | 74 |
+| `0x004EBB30` | `add_sound_pcm_004ebb30` | 269 |
+| `0x004EBC40` | `add_sound_pcm_stereo_mono_004ebc40` | 370 |
+| `0x004EBDC0` | `add_sound_pcm_mono_stereo_004ebdc0` | 74 |
+| `0x005CFEA6` | `sound_mmx_available_005cfea6` | 6 |
+
+This batch adds zero data owners.
+Five readonly views retain the actual scalar references, without inferred object bounds or replacement literals.
+
+| Native address | Referenced bytes | Raw bits |
+| --- | ---: | --- |
+| `0x006EA504` | 4 | `0x3F19999A` |
+| `0x006F3964` | 4 | `0x40200001` |
+| `0x006F3968` | 4 | `0x46FFFE00` |
+| `0x006F39A8` | 8 | `0x3FEFFF2E48E8A71E` |
+| `0x006EF6D8` | 8 | `0x3F1A36E2EB1C432D` |
+
+These spans establish the referenced bits and native readonly protection, not complete owner extents.
+The scratch anchors at `0x00997C10`, `0x009A3790`, and `0x00A4B7B0` also remain genuine unsized undefined views.
+No inferred 48,000-byte arrays, partial storage owners, or substitute initializers enter the source.
+The clock retains its earlier unsized external view.
+
+Both C++ process wrappers retain the native unsigned 12,000-frame limit and full options DWORD.
+Mode zero reloads the parent after its first mixer call and retains wrapped output-address and remaining-count arithmetic.
+The owned-parent path reloads the parent before it writes the two actual result counters.
+The class-one wrapper returns the requested frame count, not a substitute mixer result.
+
+The shared mixers retain native x87 precision, float-store boundaries, callback receiver captures, and table reloads.
+Their original low-byte tests and full-register argument pushes remain unchanged.
+The code retains raw forward copies and zero stores, rather than host memory helpers with different overlap behavior.
+Every native instruction block retains code after earlier returns, including all late failure paths.
+
+The six PCM leaves retain actual fixed-point conversion, signed shifts, packed products, saturation, and wrapped word additions.
+They reuse the canonical `ftol_006c5018` provider and preserve the native `EMMS` instructions.
+The code also retains the original tail-path register behavior, including MMX register reuse that appears inconsistent with the main loop.
+It does not initialize extra vector registers, repair those paths, or replace them with an approximate scalar algorithm.
+
+The capability bridge retains the actual `rts.dll` import named `mmxOk` at import slot `0x006E953C`.
+Static evidence from the DLL's complete getter at `0x10012F40` proves its low-byte return and caller-owned argument cleanup.
+The bridge adds no host processor query, cached feature flag, or replacement provider.
+The original DLL does not run during this recovery.
+
+The private raw proof `.local/menus/audio-bank-pcm-raw.ps1` checks all 3,942 bytes and all 1,346 Ghidra boundaries and lengths against LLVM.
+The current proof `.local/menus/audio-bank-pcm-static.ps1` passes with `-Configuration Debug` and `-Configuration Release`.
+It includes the earlier bank control, table, factory, pool, layout, and reader checks.
+It checks full native instruction operands, MMX registers, x87 widths, canonical targets, stack cleanup, wrapper captures, and unique archive definitions.
+Both current configurations retain all seventy-three x87 operations and all ninety MMX operations.
+
+This batch adds no playback fixture, fake callback, scratch allocation, or original executable run.
+The complete method bodies do not establish runtime playback or startup closure while their native storage views remain unresolved.
