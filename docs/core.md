@@ -3119,5 +3119,41 @@ It checks the current C-declaration body, unique archive owner, canonical fields
 Current Debug and Release static checks pass.
 The shared Debug recovery and pixel checks pass after the original-DLL import checks.
 
-The full calibration body, input virtual tables, hardware services, and driver paths remain unresolved or unexecuted.
+The calibration body appears in the next recovery section.
+Input virtual tables, hardware services, and driver paths remain unresolved or unexecuted.
 No original binary or native input service runs during these checks.
+
+## Axis calibration entry
+
+The actual entry at `005D0A40` adds one complete 649-byte body.
+The core total is now 506, including ten application bodies.
+The entry uses the existing sixteen-slot input arrays and actual sample-update body at `005D04D0`.
+Its new read-only margin owner at `006F85A0` contains the original eight bytes for `0.02`.
+
+The body retains native x87 operations because live extended values cross the original conversion calls.
+A host double model changes intermediate precision.
+The source retains the actual stack layout, float stores, status-bit predicates, and conversion results.
+Three emitted instruction pairs retain the original alternate encoding for doubling ST0.
+The source adds no replacement input service or host calibration model.
+
+The original integer differences wrap before signed conversion.
+The low and high bounds retain the two-percent margin, added half, and truncating conversion.
+The polynomial retains its original denominator limit and coefficient stores.
+Derivative comparisons either clear the curve bit or select the original linear fallback and adjust one boundary.
+Both return paths call the actual sample-update body.
+No new bounds guard, zero correction, or safer failure path changes those operations.
+
+The focused check covers nine literal records, sixteen axis slots, and three x87 precision settings.
+Its 432 calls cover centered, asymmetric, degenerate, inverted, negative, and missing-input cases.
+It checks both bounds, every coefficient, the sample, the selected curve bit, and all untouched array slots.
+It restores all eleven arrays, the curve mask, and the complete 108-byte x87 state.
+It runs no driver, native input interface, or hardware callback.
+
+The private `check-calibration.ps1` compares all 649 bytes after 47 actual operand relocations.
+It checks all 176 Ghidra and LLVM instruction boundaries, the calling convention, unique archive owner, and actual initializer dependency.
+It also checks the complete margin bytes and both canonical sample-update and conversion call targets.
+Current Debug and Release checks pass.
+The shared Debug recovery and pixel checks pass after their original-DLL import checks, including all six linked SafeSEH entries.
+
+Input virtual tables, native device setup, effects, driver failures, invalid indices, and Release runtime equivalence remain unchecked or unresolved.
+The complete game remains unrecovered. No original executable or DLL ran.
