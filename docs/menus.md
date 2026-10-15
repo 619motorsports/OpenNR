@@ -2683,3 +2683,68 @@ The readable orchestration uses source and compiled instruction evidence, not a 
 
 The complete allocation graph, native callbacks, and device behavior remain unexecuted.
 No fixture supplies synthetic lists, backends, allocators, or replacement callbacks. The other native backend implementations remain separate recovery work.
+
+## Mode-one audio backend
+
+Twenty complete bodies add 1,619 original instruction bytes. The menu count is now 484.
+This graph supplies the actual mode-one backend factory, complete tables, device open and close paths, listener updates, and buffer creation and lifetime.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004F4C00` | `start_backend_one_pool_004f4c00` | 10 |
+| `0x004F4C10` | `initialize_backend_one_pool_004f4c10` | 76 |
+| `0x004F4C60` | `register_backend_one_pool_exit_004f4c60` | 12 |
+| `0x004F4C70` | `finalize_backend_one_pool_004f4c70` | 1 |
+| `0x004F4C80` | `create_audio_backend_004f4c80` | 114 |
+| `0x004F4D00` | `release_backend_one_004f4d00` | 54 |
+| `0x004F4D40` | `dispose_backend_one_004f4d40` | 11 |
+| `0x004F4D50` | `allocate_backend_one_004f4d50` | 27 |
+| `0x004F4D70` | `free_backend_one_004f4d70` | 18 |
+| `0x004F4D90` | `create_backend_one_buffer_004f4d90` | 82 |
+| `0x004F4DF0` | `update_backend_one_listener_004f4df0` | 379 |
+| `0x004F4F70` | `commit_backend_one_listener_004f4f70` | 16 |
+| `0x004F4F80` | `open_backend_one_004f4f80` | 419 |
+| `0x004F5130` | `close_backend_one_004f5130` | 87 |
+| `0x004F5190` | `set_backend_one_format_004f5190` | 151 |
+| `0x004F5230` | `destroy_backend_one_004f5230` | 32 |
+| `0x004F5250` | `initialize_backend_one_buffer_004f5250` | 57 |
+| `0x004F5290` | `allocate_backend_one_buffer_004f5290` | 23 |
+| `0x004F52B0` | `free_backend_one_buffer_004f52b0` | 18 |
+| `0x004F52D0` | `destroy_backend_one_buffer_004f52d0` | 32 |
+
+Nine complete owners add 148 bytes.
+The object pool at `0x00ACC9EC` contains a twenty-byte descriptor and two four-byte entries, for 28 bytes.
+The native producer proves the eight-byte entry span and four-byte stride. Its allocator retains the final entry as a sentinel.
+The sound, primary buffer, listener, current backend, and reference count occupy separate DWORD owners at `0x00ACCA08` through `0x00ACCA18`.
+The applied-volume owner at `0x00748510` retains float bits `0x3F800000`.
+
+The complete backend table at `0x006F3D34` contains five slots in twenty bytes.
+The complete buffer table at `0x006F3D48` contains nineteen slots in 76 bytes.
+The new buffer table supplies its actual deleting method and reuses all eighteen inherited providers.
+Neither table creates additional recovered copies of those providers.
+The native startup slot at `0x0071CE44` supplies a reference only, not a partial table owner or automatic initializer.
+
+Buffer allocation and return use the existing complete pool at `0x00F9DDF0`. This graph adds no second buffer pool or replacement allocator.
+The constructor retains all six raw DWORD arguments, then uses the canonical native constructor and its proven low-byte arguments.
+Buffer creation retains the actual native-pointer DWORD check and deleting callback after native creation failure.
+The backend finalizer preserves its proven one-byte `RET` behavior. It is not an unresolved stub.
+
+Device creation uses the actual canonical provider at `0x0061B830`, not the mode-two factory or a substitute backend.
+Open retains the native signed HRESULT checks, capability flag, cooperative level, primary descriptor, format call, and play call.
+It retains the original publication order, default sample-rate limits, interface query, and unchecked listener call after that query.
+Close captures each receiver, reloads the primary receiver after stop, and retains the original release and clear order.
+
+Listener updates retain the separate mode queries, shared matrix, raw pose copies, axis changes, and native receiver reloads.
+The volume path retains its live x87 comparison, original parity condition, captured table, reloaded receiver, and raw applied-volume copy.
+The graph adds no host math substitute, replacement native interface, or runtime fixture.
+Device startup, native callbacks, and hardware behavior remain unexecuted. The actual mode-three backend remains separate recovery work.
+
+The script `.local/menus/audio-backend-one-static.ps1` passes with `-Configuration Debug` and `-Configuration Release` against current primary objects and archives.
+It checks all 1,619 original bytes and all 538 Ghidra instruction boundaries and lengths against LLVM.
+The proof checks typed calling conventions, stack cleanup, canonical providers, complete tables, owner extents, protection, initial bytes, and unique archive definitions.
+Four zero alignment bytes after the current backend table do not increase its native owner size.
+
+The listener proof maps both exclusive native velocity loads to the current common load from the selected vector's Y component.
+It checks the transformed-output offset, compiled load operands, and remaining ordered x87 operations.
+Manual readback also checks raw argument copies, captured tables, receiver reloads, native SDK paths, and applied-volume stores.
+These checks establish control-flow and operand correspondence, not whole-body instruction equivalence.
