@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 2789 original functions.
+The current build contains source bodies for 2824 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 605 | Native named-resource cache insertion, image acquisition, surface uploads, image-cache lifetime, texture refresh, renderer, profiles, textures, and surfaces | [Graphics](graphics.md) |
-| Physics | 455 | Native profile file operations, command-line updates, defaults, canonical parser routing, memory, allocation, materials, models, and damage | [Physics](physics.md) |
-| Menus | 622 | Native audio device teardown, registration, pruning, queue control, audio ticks, playback, PCM and MMX kernels, profiles, views, and fonts | [Menus](menus.md) |
-| Core logic | 707 | Native damage reception and weighted selection, model preparation, random weights, session input, track targets, timers, controllers, model lists, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 400 | Native version-resource startup, product-version exports, stream formatting, integer division, output, queues, transfers, discovery, sockets, protocols, TAPI, and packets | [Networking](networking.md) |
+| Graphics | 610 | Native named-resource acquisition, proxy probes, cache insertion, image acquisition, surface uploads, renderer, profiles, textures, and surfaces | [Graphics](graphics.md) |
+| Physics | 463 | Native profile file-open retries, archive fallback, file operations, command-line updates, parser routing, memory, materials, models, and damage | [Physics](physics.md) |
+| Menus | 640 | Native sound dispatch, callback voices, audio device teardown, registration, queue control, playback, PCM and MMX kernels, profiles, views, and fonts | [Menus](menus.md) |
+| Core logic | 711 | Native weight finalization, damage reception, weighted selection, model preparation, session input, track targets, timers, controllers, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 400 | Canonical RTS profile bindings, native version-resource startup, stream formatting, output, queues, transfers, discovery, sockets, protocols, TAPI, and packets | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -23,7 +23,29 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds thirty-nine complete bodies with 4,601 original instruction bytes and 1,519 instructions.
+The latest batch adds thirty-five complete bodies with 4,107 original instruction bytes and 1,256 instructions.
+Graphics adds five named-resource acquisition, proxy-probe, format, constructor, and exponent-lookup bodies.
+Physics adds eight file-open, retry, archive-fallback, and callback-dispatch bodies.
+Menus adds eighteen sound-dispatch and callback-voice bodies.
+Core adds four weight-finalizer, model-binding, blend-control, and secondary-sampler bodies.
+Networking binds four profile imports to their existing recovered RTS providers and removes three uncounted forwarding bodies.
+
+This batch adds no data owners.
+The renderer tables, cache, diagnostic strings, exponent lookup, weight views, and audio state remain unsized undefined declarations.
+Actual file constructors, archive methods, directory providers, and deeper dispatch providers remain unresolved.
+Allocation sizes and field accesses do not establish complete object extents.
+
+Both final shared builds and the existing Debug checks pass.
+All new Debug and Release static proofs and affected regression proof pairs pass.
+The Debug checks pass the original-DLL import gates, and all six SafeSEH entries remain present.
+The weight proofs cover 159 x87 operations, all 512 finalizer branch combinations, and all 65,536 status-word values.
+The file and renderer paths retain their late incoming-slot loads, callback results, signed limits, and alias-sensitive captures.
+
+No original executable, original DLL, or new runtime fixture runs.
+Native weight updates, file retries, archive fallback, resource acquisition, OpenGL probes, sound dispatch, and callback voices remain unrun.
+The game remains incomplete and does not link as a complete executable.
+
+The preceding batch adds thirty-nine complete bodies with 4,601 original instruction bytes and 1,519 instructions.
 Graphics adds four named-resource cache insertion, key-copy, comparison, and allocator-access bodies.
 Physics adds six actual file read, size, close, and virtual-dispatch bodies.
 Menus adds thirteen registration, pruning, queue, device-teardown, and current-root lifetime bodies.
@@ -46,7 +68,7 @@ The renderer retains the native sentinel, rotations, recoloring, and complete EA
 
 No original executable, original DLL, or new runtime fixture runs.
 Native damage, random selection, file operations, resource queries, audio teardown, renderer insertion, and callbacks remain unrun.
-The weight finalizer, shared file dispatcher, remaining startup graph, and other deeper providers remain unresolved.
+At that stage, the weight finalizer, shared file dispatcher, remaining startup graph, and other deeper providers remained unresolved.
 The game remains incomplete and does not link as a complete executable.
 
 The preceding batch adds thirty-three complete bodies with 4,672 original instruction bytes and 1,369 instructions.

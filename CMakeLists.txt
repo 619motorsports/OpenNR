@@ -201,6 +201,8 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_profile_command_data.cpp
     src/physics/rts_profile_file_dispatch.cpp
     src/physics/rts_profile_file_direct.cpp
+    src/physics/rts_profile_file_open.cpp
+    src/physics/rts_profile_file_open_dispatch.cpp
     src/physics/rts_startup_peak_report.cpp
     src/physics/rts_custom_memory_visit.cpp
     src/physics/rts_memory_capacity.cpp
@@ -557,6 +559,8 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_model_damage_receive.cpp
     src/core/game_server_model_damage_fields.cpp
     src/core/game_server_model_damage_adjust.cpp
+    src/core/game_server_model_weight_response.cpp
+    src/core/game_server_model_weight_controls.cpp
     src/core/game_server_packet_values.cpp
     src/network/session_transfer_accept.cpp
     src/network/rts_message_queue.cpp
@@ -618,6 +622,8 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_image_surface_upload.cpp
     src/graphics/ogl_named_cache_insert.cpp
     src/graphics/ogl_named_cache_keys.cpp
+    src/graphics/ogl_named_resource_acquire.cpp
+    src/graphics/ogl_named_resource_shape.cpp
     src/menus/sound_resource_load.cpp
     src/menus/sound_resource_data.cpp
     src/menus/sound_resource_strings.cpp
@@ -663,6 +669,11 @@ add_library(nr2003_recovered STATIC
     src/menus/audio_voice_registration.cpp
     src/menus/audio_queue_control.cpp
     src/menus/audio_device_end.cpp
+    src/menus/sound_dispatch.cpp
+    src/menus/callback_voice_pool.cpp
+    src/menus/callback_voice_lifetime.cpp
+    src/menus/callback_voice_clone.cpp
+    src/menus/callback_voice_methods.cpp
     src/core/task_dispatch.cpp
     src/core/task_feedback.cpp
     src/core/task_feedback_reset.cpp
