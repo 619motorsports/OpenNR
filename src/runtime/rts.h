@@ -121,10 +121,13 @@ class messageQueue {
     unsigned char* volatile storage_;
     nr2003::network::RtsRingDescriptor ring_;
 public:
-    __declspec(dllimport) __thiscall messageQueue();
-    __declspec(dllimport) __thiscall messageQueue(int, unsigned char*);
+    __thiscall messageQueue();
+    __thiscall messageQueue(int, unsigned char*);
+    bool __thiscall isEmpty();
+    void __thiscall clear();
     void __thiscall init(int, unsigned char*);
     bool __thiscall write(unsigned long, const char*);
+    bool __thiscall write(unsigned long, unsigned long);
     bool __thiscall read(unsigned long*, char*, int);
 };
 #pragma pack(pop)

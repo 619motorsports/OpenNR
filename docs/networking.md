@@ -3771,3 +3771,65 @@ It rejects a dynamic table initializer or substitute alias body.
 No new runtime fixture enters this batch.
 The SDK, global message queues, and thread interleavings remain unrun.
 The corrected formatter, both undefined empty views, and unsized `F54300` remain unchanged.
+
+## Message queue lifetime and numeric reports
+
+This batch adds six complete RTS bodies, 236 original bytes, and 93 native instructions.
+The networking total is now 377.
+The sources are `rts_message_queue_lifetime.cpp` and `rts_message_format.cpp` with the canonical formatter header.
+The existing `runtime/rts.h` class now declares all eight recovered native class entries without original DLL imports.
+The source reuses the complete 28-byte queue and its canonical ring descriptor.
+
+| Native address | Bytes | Function |
+| --- | ---: | --- |
+| `1000CD70` | 16 | Construct an uninitialized queue with a zero prefix |
+| `1000CD80` | 26 | Construct a queue through the actual initializer |
+| `1000CDA0` | 32 | Check the actual empty-queue result |
+| `1000CDE0` | 27 | Drain queued messages through the actual reader |
+| `1000CE60` | 53 | Format a numeric report and call the text writer |
+| `100166E0` | 82 | Format text through the native RTS stream providers |
+
+The default constructor writes only the capacity and storage fields.
+It leaves the embedded ring untouched, as the original does.
+The other constructor reads storage before capacity, calls the existing initializer, and returns the receiver in EAX.
+The empty query reads the storage DWORD before it calls the actual used-count provider.
+Its exported Boolean signature exposes the result in AL.
+The clear method repeatedly passes a type output, null text, and zero size to the existing reader.
+It retains that reader's actual drain behavior and Boolean loop condition.
+
+The numeric writer retains its 24-byte local buffer.
+It reads the numeric value before the formatter and reloads the type argument after the formatter.
+It then calls the existing text-write method without another result conversion.
+The actual format is `@#%d`, not a bare decimal format.
+Its complete owner at `1002B610` contains five writable bytes, including the zero terminator.
+The original PE section has flags `C0000040`, and the new `char[5]` owner retains write permission.
+The source does not absorb the three subsequent padding bytes into this owner.
+
+The formatter reuses the actual 32-byte `RtsFile` type from the physics runtime code.
+It initializes only four fields: base, cursor, flags, and count, in that native order.
+The other stream fields remain uninitialized.
+It retains the actual variable-argument address and calls the genuine RTS provider at `10018459`.
+It decrements the count with DWORD wrap before its signed branch.
+The nonnegative path reads the cursor byte before it writes zero.
+The negative path calls the genuine RTS character-flush provider at `10018341`.
+Both paths return the complete original formatter result.
+Neither deeper provider has a new body in this batch, and neither is a host CRT substitute.
+
+The private evidence directory is `.local/network/message-queue-lifetime`.
+The proof checks all 236 original bytes, complete Ghidra and LLVM boundaries, seven native calls, and all current body bytes.
+It checks full constructor, method, and variable-argument signatures with their actual stack cleanup.
+It also checks seven complete supporting functions: 5,517 bytes and 1,805 instructions, with no recovered-body count.
+Those exports include both deeper formatter providers and complete Main caller ranges.
+Both Main import thunks retain their exact native RTS export identities.
+One additional clear call at `004CECEC` has no Ghidra function owner.
+The proof checks its five-byte call without a clipped-function claim.
+Both final Ghidra exports complete with their markers and launcher exit code zero.
+
+Private Debug and Release compilations and complete static checks pass.
+The checks also enforce the four stream-field stores, writable literal extent, constructor order, and late type reload.
+The earlier queue proof now requires the exact five new method owners instead of imported constructors.
+Final shared Debug and Release archive checks and the earlier queue proof pass.
+The complete ring and session-queue regression checks also pass in both configurations.
+No new runtime fixture enters this batch.
+The native global queues and RTS formatter path remain unrun.
+The existing formatter repair, both undefined empty views, and unsized TAPI storage remain unchanged.
