@@ -1,0 +1,15 @@
+#include "ogl_texture_upload.h"
+
+namespace nr::graphics {
+// rend_ogl.dll 100653D0, complete readonly float.
+const float ogl_upload_one_100653d0 = 1.0f;
+// Native writable literals, each complete through its terminator.
+char ogl_upload_path_10072108[66] = "C:\\Views\\prgbuild2_nr2003_beta\\psys\\render\\OpenGL\\src\\texture.cpp";
+char ogl_upload_path_10072150[66] = "C:\\Views\\prgbuild2_nr2003_beta\\psys\\render\\OpenGL\\src\\texture.cpp";
+char ogl_upload_path_10072198[66] = "C:\\Views\\prgbuild2_nr2003_beta\\psys\\render\\OpenGL\\src\\texture.cpp";
+char ogl_upload_path_100721e0[66] = "C:\\Views\\prgbuild2_nr2003_beta\\psys\\render\\OpenGL\\src\\texture.cpp";
+char ogl_upload_path_10072228[66] = "C:\\Views\\prgbuild2_nr2003_beta\\psys\\render\\OpenGL\\src\\texture.cpp";
+char ogl_upload_path_10072270[66] = "C:\\Views\\prgbuild2_nr2003_beta\\psys\\render\\OpenGL\\src\\texture.cpp";
+char ogl_upload_path_100722b8[66] = "C:\\Views\\prgbuild2_nr2003_beta\\psys\\render\\OpenGL\\src\\texture.cpp";
+char ogl_upload_path_10072300[66] = "C:\\Views\\prgbuild2_nr2003_beta\\psys\\render\\OpenGL\\src\\texture.cpp";
+}

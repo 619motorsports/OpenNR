@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 313 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 320 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -3724,7 +3724,7 @@ The one-bit alpha path retains the sign-bit result. Its unreachable partial-alph
 
 This batch adds no data owner or imported substitute.
 The source switch uses all actual format outcomes. Its generated dispatch data belongs to the compiler, not a new recovered table.
-The real upload provider at `100347E0` remains an explicit unresolved dependency.
+The next section covers the actual upload provider at `100347E0`.
 The renderer interface, allocator state, and texture-cache storage remain their existing canonical views.
 
 Private evidence is in `.local/graphics/texture-create`.
@@ -3734,6 +3734,56 @@ They cover all current text bytes, typed ABIs, callback and provider order, nati
 Both checks prove all fifteen bounded format outcomes through their actual generated dispatch data.
 The Debug runtime-check metadata and compiler dispatch data are separate from the executable instruction counts.
 No texture allocation, scanner fixture, renderer callback, upload path, GL context, or original binary ran for this batch.
+
+## Texture upload and accounting
+
+Seven complete renderer bodies add 3,691 native bytes and 1,128 instructions.
+The graphics total is 571 unique bodies: 320 renderer bodies and 251 main-image bodies.
+
+| Source | Native addresses | Bodies | Native bytes |
+| --- | --- | ---: | ---: |
+| `ogl_texture_upload_control.cpp` | `100347E0` | 1 | 944 |
+| `ogl_texture_upload_format.cpp` | `10034EF0` | 1 | 367 |
+| `ogl_texture_upload_probe.cpp` | `100350A0`, `10035180` | 2 | 562 |
+| `ogl_texture_upload_names.cpp` | `10034D90` | 1 | 347 |
+| `ogl_texture_upload_level.cpp` | `100352E0` | 1 | 816 |
+| `ogl_texture_upload_accounting.cpp` | `10035CF0` | 1 | 655 |
+
+The controller retains the actual renderer callback, captured flag bytes, unaligned source fields, dimension probes, and mip-level conditions.
+Its x87 kernel retains the native load widths, extended precision, status mask, add-one step, truncator, and rejected-comparison stack cleanup.
+The source retains signed shifts with the native masked count and unsigned wrap for integer arithmetic.
+After texture deletion, the controller reloads the index before it clears the actual texture-name slot.
+
+Format selection retains all fifteen bounded native format cases, capability-byte reads, output stores, and fallback mutations.
+The source switch has compiler-generated dispatch data. This batch claims no original dispatch-table owner.
+Both proxy probes retain their actual SDK arguments, retry conditions, error-report lines, and output-word reloads.
+Name creation retains the native exhausted-index behavior. It adds no guard or replacement texture-name storage.
+Filter setup retains the cached SDK pointers, word-width wrap flags, conditional capability reads, and x87 anisotropy comparison and reload.
+
+Level upload retains the actual conversion calls, allocation failures, tiling calls, compressed driver callback, and cleanup order.
+The native body captures the original surface pixels before conversion. The recovered body retains this pointer instead of silently replacing it.
+The actual `release_surface` provider at `10001F50` releases converted surfaces. This batch adds no second release implementation.
+Byte accounting retains the actual query enums and order, cached query pointer, signed final shift, and 32-bit wrap.
+It captures the returned format before subsequent SDK calls. It reads query outputs after the complete native query sequence.
+
+Nine complete data owners add 532 bytes in `ogl_texture_upload_data.cpp`.
+Eight writable path literals contain 66 bytes each, including their terminators.
+Their native addresses are `10072108`, `10072150`, `10072198`, `100721E0`, `10072228`, `10072270`, `100722B8`, and `10072300`.
+The readonly float at `100653D0` contains the complete four-byte value `3F800000`.
+Both actual x87 consumers read a DWORD. The distinct float at `100653D4` remains unowned.
+
+The converter at `10001420` and tiling providers at `10035610`, `10035900`, and `10035BF0` remain explicit unresolved dependencies.
+The source adds no capability object, filter-state extent, texture-name array, accounting storage, fake context, or driver callback.
+The compressed path retains the genuine eight-argument stdcall driver boundary at capability offset four.
+This batch does not make the native upload graph ready to link or run.
+
+Private evidence is in `.local/graphics/texture-upload`.
+The original check covers every raw instruction byte, Ghidra and LLVM bounds, native stack contracts, and all data bytes and permissions.
+Current Debug and Release checks pass for 2,153 and 1,051 executable instructions, respectively.
+They cover whole text spans, all seven typed ABIs, fourteen x87 instructions, exact canonical addends, and sixteen unique archive owners.
+They also cover ordered field widths, real provider calls, cached SDK calls, and all fifteen generated format-dispatch identities.
+Release folds the conversion call and creates a second controller upload-call site. The checks accept these valid compiler changes.
+No original binary, upload, proxy probe, conversion fixture, fake GL context, or native runtime graph ran for this batch.
 
 ## Verification and remaining work
 
