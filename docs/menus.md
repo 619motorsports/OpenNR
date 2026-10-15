@@ -1558,7 +1558,8 @@ The original primary invalidator ignores that receiver and obtains the canonical
 The source retains this distinction and does not invent child-specific invalidation behavior.
 The derived move and resize bodies retain their original child-before-base and base-before-child order.
 
-Registry draw `0x006112A0`, move `0x00611760`, resize `0x00611820`, and sort `0x006115E0` remain genuine unresolved declarations.
+Registry draw `0x006112A0` and sort `0x006115E0` remain genuine unresolved declarations.
+The later registry recovery supplies move `0x00611760` and resize `0x00611820` through their canonical bindings.
 The source supplies no host allocator, synthetic resource, or replacement registry callback.
 Full-span and data comparison supply the focused checks for this batch.
 Runtime table dispatch, geometry callbacks, resource destruction, and allocation remain unexecuted.
@@ -3708,3 +3709,71 @@ Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
 
 This batch adds no runtime fixture, synthetic wave buffer, replacement callback, host stream, or original executable run.
 The undefined table owner, other unresolved storage owners, and application startup remain runtime boundaries.
+
+## Registry update and geometry providers
+
+Five complete bodies add 846 original instruction bytes and 299 native instructions. The menu count is now 705.
+These bodies supply the actual registry clock, recursive resource updates, movement, and size changes.
+The movement and size methods close two existing boundaries in the recovered view-resource methods.
+This batch adds no storage owner.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x00611090` | `update_registry_clock_00611090` | 76 |
+| `0x006110E0` | `update_registry_secondary_006110e0` | 298 |
+| `0x00611210` | `update_registry_identities_00611210` | 130 |
+| `0x00611760` | `move_view_registry_00611760` | 189 |
+| `0x00611820` | `resize_view_registry_00611820` | 153 |
+
+The source reuses the canonical packed `ViewRegistry` and `ViewRegistryArray` layouts.
+The clock uses the actual interrupt-count provider at `0x005F7CD0`.
+Its first path sets the ready byte before that call, then stores the timestamp and zero delta.
+Its later path captures the previous timestamp after the clock call and retains wrapped DWORD subtraction.
+
+The secondary update retains two separate count captures and two forward passes.
+Each pass reads the canonical task flag at `0x00F728FC` for each resource.
+The query callbacks share one captured probe receiver.
+Before the work callbacks, the method reloads the actual resource slot.
+Each work callback reloads that receiver's table.
+The second pass retains the activity-byte condition and raw low-byte result aggregation.
+
+The secondary update captures elapsed time after the first pass and before the second pass.
+Its first recursive child receives that captured value.
+Later recursive children receive the original argument's value after its native reload.
+The initial argument retains its first BYTE read and later full-DWORD reads before recursive calls.
+The identity update retains its separately captured elapsed value and actual virtual slot `24`.
+Neither method normalizes callback results into Boolean values before byte aggregation.
+
+Both recursive methods capture the child-array pointer before the recursion gate clears.
+They capture the values pointer and end address before the child loop.
+They retain those bounds across child callbacks and restore the gate to `1` after the loop.
+The two gates at `0x0075651D` and `0x0075651E` remain undefined, unsized writable views.
+The task flag reuses its existing core storage owner without a duplicate menu view.
+The source adds no bounds guard or alternate callback collection.
+
+Both geometry methods capture the original rectangle before the first invalidation branch.
+Each branch retains the original two calls to the registry getter.
+The movement method captures its incoming coordinates after the first invalidation.
+It retains the original width and height with wrapped DWORD arithmetic.
+The size method reloads the saved left and top coordinates after that invalidation.
+Its right and bottom coordinates retain the inclusive `-1` adjustment.
+
+Both geometry methods call the canonical rectangle setter at `0x00610A70`.
+Before that call, move updates the saved rectangle in this order: top, left, right, bottom.
+Resize updates the saved right and bottom before that call.
+The second invalidation branch uses the updated saved rectangle.
+The native move stores occur at `0x006117D7`, `0x006117E2`, `0x006117E6`, and `0x006117ED` after the stack adjustment.
+The native resize stores occur at `0x0061187A` and `0x00611885` after the stack adjustment.
+All five bodies use readable C++ without assembly.
+
+The private proof `.local/menus/registry-update-static.ps1` checks every original byte and every Ghidra/LLVM instruction boundary and length.
+It checks all five current bodies, exact calling conventions, stack cleanup, and canonical references.
+It retains evidence for eighteen native direct calls and nine virtual calls.
+It checks all nine callback slots, callback captures, recursion gates, argument timing, saved rectangles, and compiled operands in both configurations.
+The shared mode checks unique archive bodies and exact bindings from the existing view-resource callers.
+Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
+The existing geometry and view-table proofs also pass against both current shared object sets.
+
+The full draw and sort bodies remain unrecovered boundaries. Their fresh exports add no recovered-function count.
+This batch adds no runtime fixture, replacement registry, synthetic callback, or original executable run.
+The unresolved storage owners and application startup remain runtime boundaries.
