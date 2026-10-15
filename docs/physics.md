@@ -5085,3 +5085,79 @@ The combined proof process terminates with exit code zero.
 
 The larger directory and file backends remain unresolved dependencies of the startup graph.
 Native command-line parsing, file operations, locale interleavings, and nested profile callbacks remain unrun.
+
+## Native profile file operations
+
+Six complete RTS bodies add 374 code bytes and 113 native instructions.
+The physics total is now 455, including 303 RTS bodies and 152 main-executable bodies.
+The new sources are `rts_profile_file_dispatch.cpp` and `rts_profile_file_direct.cpp`.
+The direct-provider declarations are in `rts_profile_file_operations.h`.
+The existing startup header retains the canonical public declarations.
+This batch supplies the actual read, size, and close providers for profile loading.
+
+| Native address | Code bytes | Function |
+| --- | ---: | --- |
+| `10005BF0` | 101 | Select the actual file-close operation |
+| `10006680` | 111 | Select the actual exact-read operation |
+| `100069F0` | 101 | Select the actual file-size operation |
+| `10005640` | 32 | Close through the native virtual interface and conditionally delete |
+| `10005AB0` | 20 | Read through the native virtual interface |
+| `10005B20` | 9 | Return the native virtual size result |
+
+Each public selector has two complete code ranges.
+The three nine-byte alignment gaps do not enter the recovered code-byte total.
+The direct and callback predicates compare AL with one, not with arbitrary nonzero values.
+The unavailable path calls the canonical unavailable provider before it returns zero.
+The direct paths retain the actual typed providers and complete DWORD results.
+
+The callback frames retain four argument-pointer words followed by the actual operation DWORD.
+The frame size is 20 bytes, and the operation offset is 16.
+Close uses operation six, exact read uses operation 23, and size uses operation 28.
+Close and size retain three zero pointer words after the file-argument pointer.
+Exact read retains pointers to the incoming file, output, and byte-count slots, followed by one zero pointer word.
+Each operation passes its separate uninitialized result slot to the canonical dispatcher.
+
+The source uses the actual pointer fields instead of an opaque integer array.
+This representation also keeps the incoming argument slots intact under the normal MSVC security configuration.
+The compiled proofs reject pointer reads before the first native predicate completes.
+Both configurations retain the actual incoming-slot addresses in their callback frames.
+After dispatch, each body reads the same result slot that the dispatcher received.
+No guessed physical stack layout or compiler-option exception replaces these checks.
+
+The direct close body captures its file pointer before the actual close callback at virtual offset four.
+Only the complete result one permits deletion through virtual offset zero.
+The source reloads the current virtual table after close and uses the same captured file pointer for deletion.
+The original close result survives the delete callback and remains the function result.
+
+The direct read body captures the byte count, file pointer, and output pointer in native order.
+It uses virtual offset eight with ECX as the file pointer and two stack arguments.
+The size body uses virtual offset `0x24` and retains the complete EAX result.
+Its original body is a complete nine-byte indirect tail entry, not an invented provider.
+Release also emits an indirect tail call without a compiler constraint.
+No host file, stream, handle, or virtual table enters these bodies.
+
+The private evidence directory is `.local/physics/rts-profile-file-operations`.
+The original proof checks complete Ghidra bounds, all 374 raw code bytes, 113 LLVM instructions, and fifteen native calls.
+It checks all 27 excluded padding bytes separately.
+The Support export reaches its completion marker, saves the project, and terminates with exit code zero.
+The Support lease is released.
+
+The callback at `10005290` still has no complete Ghidra owner.
+Its actual operation-six, operation-23, and operation-28 table entries remain bounded evidence only.
+The proof checks each argument dereference, direct-provider call, and shared result-store path in those cases.
+The size case writes its full saved EBP result, while close and read write their full saved ESI results.
+Neither these cases nor the original switch table enter the recovered-function or data-owner count.
+
+Private Debug and Release compilations and static proofs pass.
+The current proofs cover 347 Debug instructions and 183 Release instructions, including the complete private method fragment.
+They check whole COFF bytes, bounded branches, cdecl cleanup, typed call relocations, virtual arguments, frame identities, and callback-result reads.
+No new storage owner, replacement provider, or runtime fixture enters this batch.
+
+Final shared Debug and Release builds and file-operation proofs pass.
+Both archives contain one canonical owner for each of the six recovered bodies.
+The unowned dispatcher remains an unresolved provider, not an invented function body.
+The inherited startup and command-line checks also pass in both shared configurations.
+
+The larger file-open and directory providers remain unresolved.
+The shared callback dispatcher, concrete file-object methods, and original virtual tables still need complete recovery.
+Native file operations, dispatch callbacks, destruction, and thread interleavings remain unrun.
