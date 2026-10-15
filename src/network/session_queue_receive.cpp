@@ -30,12 +30,12 @@ __declspec(naked) void __cdecl read_context_received_005c2f70(std::uint8_t*, std
     }
 }
 
-__declspec(naked) void __cdecl context_receive_tail_005c2f90(std::uint8_t*, void**) {
+__declspec(naked) void __cdecl context_receive_head_005c2f90(std::uint8_t*, void**) {
     __asm {
         mov eax, dword ptr [esp + 0x4]
         add eax, 0x11f9
         push eax
-        call ring_tail_005cff66
+        call ring_head_005cff66
         mov ecx, dword ptr [esp + 0xc]
         add esp, 0x4
         mov dword ptr [ecx], eax

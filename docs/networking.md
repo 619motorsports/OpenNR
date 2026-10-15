@@ -1275,7 +1275,7 @@ This batch adds eleven complete bodies. The networking total is 155 bodies.
 | `0x005C2EC0` | 165 | Enqueue the original packet records through the native queue. |
 | `0x005C2EA0` | 18 | Return the native receive-queue count through the original tail-call path. |
 | `0x005C2F70` | 29 | Read receive cells through the original native argument order. |
-| `0x005C2F90` | 25 | Store the native receive-tail pointer in the supplied output address. |
+| `0x005C2F90` | 25 | Store the native receive-head pointer in the supplied output address. |
 | `0x005C2FB0` | 29 | Clear the used receive cells through the native tail-advance call. |
 | `0x005C2FD0` | 31 | Read the existing native message queue with its original stack overwrite. |
 
@@ -1315,7 +1315,7 @@ The native write results remain ignored as in the original body.
 
 Receive count preserves the stack argument rewrite before the tail jump.
 The read wrapper preserves destination, count, and queue arguments in the original native order.
-The tail wrapper stores the returned pointer without copying a cell.
+The head wrapper stores the returned pointer without copying a cell.
 The clear wrapper uses the current receive count as the native tail-advance amount.
 None of these callers adds a queue-capacity guard or changes native queue semantics.
 
@@ -3325,3 +3325,84 @@ The final shared Debug and Release builds pass this complete static proof.
 The lifecycle methods occupy a separate source file, so the buffer fixture does not link their unresolved native imports.
 The shared Debug checks pass after the original-DLL import check.
 Native profile construction, registration, destruction, allocation, queues, sockets, hardware operations, and original binaries remain unexecuted.
+
+## Readable native ring providers for discovery and session queues
+
+This batch adds eleven actual RTS bodies and 556 original instruction bytes.
+The networking total is 348, including the existing mixed legacy source.
+These bodies supply the native ring operations that discovery startup, discovery ticks, and session queues already call.
+They add no global data owners.
+
+| RTS address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `0x10012BF0` | 39 | Initialize all five fields of the actual descriptor. |
+| `0x10012C20` | 85 | Copy complete input items and advance the head with the original wrap loop. |
+| `0x10012C80` | 89 | Copy complete output items and advance the tail with the original wrap loop. |
+| `0x10012CE0` | 37 | Return the actual head pointer or zero when no space remains. |
+| `0x10012D30` | 36 | Return the actual tail pointer or zero when no items remain. |
+| `0x10012D60` | 32 | Advance the tail with the original signed wrap conditions. |
+| `0x10012DD0` | 24 | Read the descriptor fields and return the actual used count. |
+| `0x10012DF0` | 24 | Calculate the used count from the signed head, tail, and capacity. |
+| `0x10012E10` | 24 | Read the descriptor fields and return the actual available count. |
+| `0x10012E30` | 27 | Calculate the available count with the original reserved slot. |
+| `0x10012E50` | 139 | Copy both wrapped spans with the original forward DWORD and byte order. |
+
+Eight bodies retain their actual native C export names and calling signatures.
+The existing EXE import adapters now bind directly to those actual bodies.
+The source adds no forwarding body and gives these existing adapters no new recovered-body count.
+The two arithmetic functions and wrapped-copy function retain address-based internal names.
+The unused head-advance and peek methods remain outside this batch.
+
+The original EXE thunk at `0x005CFF66` imports `ringbufHead`, not `ringbufTail`.
+The source corrects that existing adapter and the caller name at `0x005C2F90` to retain the actual head behavior.
+This correction adds no recovered-body count.
+
+The descriptor still occupies twenty bytes.
+Its head, tail, capacity, item width, and storage pointer occupy offsets zero, four, eight, twelve, and sixteen.
+The initializer proves all five fields and retains the original store order.
+The source reuses the existing discovery descriptors and backing arrays without replacement owners or inferred capacities.
+The unresolved TAPI device-storage declaration remains unsized and unchanged.
+
+The read function retains its output-first signature: output pointer, item count, then descriptor pointer.
+The write function retains the descriptor-first signature.
+Nonpositive read and write counts return before either function reads a descriptor.
+
+Positive capacities use the original repeated-subtraction wrap loop.
+Nonpositive capacities skip that loop, and negative indices remain negative.
+The source retains the original 32-bit arithmetic wrap without additional range or capacity checks.
+
+Both copy operations reload their index after the copy but retain the original capacity from before the copy.
+The source also retains the original discarded descriptor read before each item-width read.
+
+Used and available read capacity, tail, then head, including capacity when the arithmetic does not need it.
+After the used-count call, tail reloads tail, storage, then item width.
+After the available-count call, head reloads head, item width, then storage.
+Tail advance reads tail before capacity.
+
+Every descriptor access retains its native DWORD width without a new atomic operation or synchronization barrier.
+Runtime thread interleavings remain unchecked.
+
+The copy function selects the next span from the destination boundary, source boundary, and remaining byte count.
+It copies forward DWORDs first, then the remaining bytes.
+It wraps each pointer independently and retains the original overlap behavior.
+It uses neither a host queue nor a replacement `memcpy` or `memmove` algorithm.
+The complete provider graph calls no allocator, native DLL import, callback, socket, or hardware operation.
+
+The ordinary-buffer check initializes a local descriptor with the actual recovered initializer.
+Guarded local storage covers complete fields, the reserved slot, output-first reads, wrapped writes and reads, and exact tail pointers.
+The check also covers repeated wrap, negative indices, zero counts, nonpositive capacity, literal overflow results, and independent span boundaries.
+An overlap case checks the original DWORD-then-byte copy order.
+Two alias cases overwrite descriptor fields during the actual copy and check the index reload and retained capacity.
+
+The check changes no global descriptor, backing array, callback, or native state.
+It returns a Boolean result with a precise diagnostic instead of an assertion dialog.
+
+The complete exports and evidence command are in `.local/network/rts-ring-providers`.
+The command accepts `-ObjectRoot` for the selected build configuration.
+It checks all 556 original raw bytes against the RTS image and every Ghidra instruction boundary.
+It also checks six original calls, all eight native export identities, actual EXE import identities, current signatures, and stack cleanup.
+The current proof checks unique archive owners, direct adapter bindings, forward copy order, and the closed provider graph.
+It also checks every current descriptor read sequence, post-copy reload, retained capacity, and complete initializer store order.
+The final shared Debug and Release archives pass this complete static proof and the existing session-caller byte proof.
+
+Discovery startup, discovery ticks, global queues, profile lifecycle, sockets, hardware operations, and original binaries remain unexecuted.

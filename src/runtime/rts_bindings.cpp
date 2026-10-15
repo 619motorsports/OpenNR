@@ -83,8 +83,8 @@ namespace nr2003::network {
 void __cdecl ring_init_005cff00(void* ring, int count, int size, void* storage) { ::ringbufInit(ring, count, size, storage); }
 int __cdecl ring_used_005cfcde(void* ring) { return ::ringbufUsed(ring); }
 void __cdecl ring_write_005cff2a(void* ring, int count, const void* data) { ::ringbufWrite(ring, count, data); }
-void __cdecl ring_read_005cff60(void* ring, int count, void* data) { ::ringbufRead(ring, count, data); }
-void* __cdecl ring_tail_005cff66(void* ring) { return ::ringbufTail(ring); }
+void __cdecl ring_read_005cff60(void* output, int count, void* ring) { ::ringbufRead(output, count, ring); }
+void* __cdecl ring_head_005cff66(void* ring) { return ::ringbufHead(ring); }
 void __cdecl ring_advance_tail_005cff6c(void* ring, int count) { ::ringbufAdvanceTail(ring, count); }
 bool __fastcall message_read_005cfe2e(::messageQueue* queue, void*, unsigned long* type, char* data, int size) {
     return queue->read(type, data, size);

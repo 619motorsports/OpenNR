@@ -16,13 +16,14 @@ public:
     __declspec(dllimport) success __thiscall transferPointer(void**, unsigned int);
 };
 extern "C" {
-__declspec(dllimport) void __cdecl ringbufInit(void*, int, int, void*);
-__declspec(dllimport) int __cdecl ringbufUsed(void*);
-__declspec(dllimport) void __cdecl ringbufAdvanceTail(void*, int);
-__declspec(dllimport) void __cdecl ringbufRead(void*, int, void*);
-__declspec(dllimport) void* __cdecl ringbufTail(void*);
-__declspec(dllimport) int __cdecl ringbufAvail(void*);
-__declspec(dllimport) void __cdecl ringbufWrite(void*, int, const void*);
+void __cdecl ringbufInit(void*, int, int, void*);
+int __cdecl ringbufUsed(void*);
+void __cdecl ringbufAdvanceTail(void*, int);
+void __cdecl ringbufRead(void*, int, void*);
+void* __cdecl ringbufTail(void*);
+void* __cdecl ringbufHead(void*);
+int __cdecl ringbufAvail(void*);
+void __cdecl ringbufWrite(void*, int, const void*);
 }
 class PDevice {
     void* implementation;
