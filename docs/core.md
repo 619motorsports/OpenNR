@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 720 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 732 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -4336,7 +4336,7 @@ The track-finish, track-update, track-provider, and model-preparation regression
 
 This batch adds zero data owners or runtime fixtures.
 The constants, cache scales, default receiver, and runtime views remain unsized undefined declarations unless an existing canonical owner supplies them.
-The curve, pair distance, braking, coordinate wrap, and default-provider methods remain actual unresolved dependencies.
+At that checkpoint, the curve, pair distance, braking, coordinate wrap, and default-provider methods remained actual unresolved dependencies.
 Native pit queries, cache refreshes, numerical reactions, child updates, and complete model finishing remain unrun.
 
 ## Complete track-finish child
@@ -4375,6 +4375,64 @@ The track-finish, track-update, track-provider, prior child-provider, and model-
 
 This batch adds zero storage owners or runtime fixtures.
 Numerical constants, runtime fields, and deeper object views remain unsized undefined declarations unless an existing canonical owner supplies them.
-The forward coordinate wrapper at `00516DAA` remains an actual unresolved dependency.
-Other deeper distance, curve, braking, wrap, and default-provider dependencies also remain unresolved.
+At that checkpoint, the forward coordinate wrapper at `00516DAA` remained an actual unresolved dependency.
+The distance, curve, braking, wrap, and default-provider dependencies also remained unresolved.
 Native child finishing and complete game behavior remain unrun.
+
+## Track geometry and complete reaction curve
+
+Twelve complete providers add 1,528 native bytes and 417 instructions.
+The core total is 742 bodies, including the ten application bodies.
+They supply the previously unresolved named providers of the recovered track-child reaction graph.
+Their object, constant, and runtime storage dependencies remain incomplete.
+
+| Address | Source name | Native bytes |
+| --- | --- | ---: |
+| `00516D3A` | `track_pair_wrap_00516d3a` | 50 |
+| `00516DAA` | `track_pair_forward_wrap_00516daa` | 41 |
+| `0051700A` | `track_position_wrap_0051700a` | 73 |
+| `0052B070` | `track_pair_distance_0052b070` | 173 |
+| `00401B10` | `track_pair_braking_00401b10` | 120 |
+| `0052ACD0` | `track_pair_curve_0052acd0` | 924 |
+| `00527560` | `TrackPairDefault::limit_00527560` | 23 |
+| `00527970` | `TrackPairDefault::scale_00527970` | 37 |
+| `00415210` | `track_session_rules_00415210` | 6 |
+| `00417FC0` | `TrackSessionRules::mode_00417fc0` | 7 |
+| `00516F1A` | `track_segment_radius_00516f1a` | 48 |
+| `00535490` | `track_model_special_00535490` | 26 |
+
+The wrappers retain their distinct single-correction and repeated-correction behavior.
+The position wrapper retains its inclusive upper endpoint and live extended loop values.
+No host remainder function, approximate wrap, or extra FLOAT conversion replaces the original loops.
+
+The distance provider retains its signed integer multiply, wrapped turn subtraction, two FLOAT stores, and raw sign-bit clear.
+The braking provider retains its exact rules mode, signed rank gate, wrapped subtraction, and actual incoming scratch word.
+Its two trailing caller words remain unused, as in the native body.
+The default providers retain wrapped 28-byte rows and actual extended field results.
+The segment-radius provider retains wrapped 5,456-byte rows, its type-two gate, and canonical zero result.
+
+The complete curve retains all twelve incoming words and their original scratch aliases.
+The parent capture precedes its callbacks, while the other capture follows the optional special-model callback.
+The virtual method at offset `3C` retains its parent receiver, parent argument, and raw other-position argument.
+The source retains the actual wrap, radius, length, special-model, and CRT power providers.
+All overlap, separation, braking, saturation, and final speed-clamp branches retain their original x87 operations and comparison states.
+
+Fresh evidence is in `.local/core/track-coordinate`.
+Both Main exports complete, save the project, and terminate with exit code zero.
+Private Debug and Release compilations and complete-body proofs pass.
+The proofs cover every original byte, instruction boundary, complete current section, typed provider, and stack-cleanup contract.
+The cyclic graph check compares 228 native x87 operations across six numerical bodies and all eight comparison states.
+It includes the wrapping cycles, complete curve, actual calls, and floating-point operands.
+Three field providers add five exact x87 instructions with their actual row and field guards.
+Negative self-checks reject a changed loop-status edge and a changed curve operand.
+
+Separate operand guards check captures, late reads, incoming scratch writes, virtual arguments, row arithmetic, and ignored caller words.
+Independent full source review checks all twelve native bodies and finds no remaining fidelity fault.
+These checks do not claim a complete integer-equivalence proof or runtime equivalence.
+Shared Debug and Release builds and complete-body proof pairs pass.
+The complete child-finish, prior child-provider, model-finish, track-update, track-provider, and model-preparation regression pairs also pass.
+
+This batch adds zero storage owners or runtime fixtures.
+The rules object at `0076B230` and new constant views remain undefined and unsized.
+Existing track-length, segment-table, numerical constant, selected-model, and CRT providers retain their canonical owners.
+Native wrapping, braking, reaction curves, callbacks, and complete game behavior remain unrun.

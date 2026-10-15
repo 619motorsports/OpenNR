@@ -25,7 +25,6 @@ extern const std::uint8_t track_child_power_scale_006f5268[];
 extern const std::uint8_t track_child_blend_limit_006ea488[];
 extern const std::uint8_t track_child_blend_bias_006f5264[];
 extern const std::uint8_t track_child_blend_scale_006f5260[];
-void __cdecl track_pair_forward_wrap_00516daa(std::uint32_t, std::uint32_t);
 
 // NR2003.exe 00530110, 2880 bytes. Raw scratch words retain the original FLOAT stores.
 void __thiscall SessionTrackFinishChild::finish_00530110(void* input_model) {

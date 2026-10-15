@@ -19,6 +19,7 @@ void __cdecl track_pair_curve_0052acd0(void*, void*, std::uint32_t, std::uint32_
 void __cdecl track_pair_distance_0052b070(void*, void*);
 void __cdecl track_pair_braking_00401b10(void*, void*, std::uint32_t);
 void __cdecl track_pair_wrap_00516d3a(std::uint32_t, std::uint32_t);
+void __cdecl track_pair_forward_wrap_00516daa(std::uint32_t, std::uint32_t);
 void __cdecl track_position_wrap_0051700a(std::uint32_t);
 struct TrackPairDefault {
     void __thiscall limit_00527560(void*, std::uint32_t);
