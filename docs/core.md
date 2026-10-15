@@ -3410,6 +3410,7 @@ The readable source calls that actual provider and adds no substitute socket sto
 Ghidra originally combined this caller and the separate dispatcher into one discontiguous function.
 The corrected boundaries retain the 22-byte caller and the complete 56-byte dispatcher as separate functions.
 The original larger listing remains supporting evidence, not an additional source-body count.
+
 The extended `server-context-updates/check.ps1` checks all twelve entries, including both networking parameter dispatchers.
 Its complete original spans total 842 bytes and 273 instructions.
 It also checks the corrected caller boundary, typed arguments, current provider bindings, and unique archive ownership.
