@@ -2905,3 +2905,50 @@ It also checks complete data bytes, protection, owner extents, address uniquenes
 The canonical integer-profile table retains all thirteen native targets through static readonly relocations and actual typed linker aliases.
 The supporting native base constructor proves the complete 34-byte base layout and its six stack arguments.
 These static checks do not establish startup runtime closure.
+
+## Sound bank pool startup and lifetime
+
+Ten complete bodies add 197 original instruction bytes. The menu count is now 522.
+This graph supplies the native pool for both unrecovered bank-construction paths at `0x004EA990`.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004EA770` | `start_sound_bank_pool_004ea770` | 10 |
+| `0x004EA780` | `initialize_sound_bank_pool_004ea780` | 76 |
+| `0x004EA7D0` | `register_sound_bank_pool_exit_004ea7d0` | 12 |
+| `0x004EA7E0` | `finalize_sound_bank_pool_004ea7e0` | 1 |
+| `0x004EA7F0` | `start_sound_bank_pool_binding_004ea7f0` | 5 |
+| `0x004EA800` | `bind_sound_bank_pool_004ea800` | 11 |
+| `0x004ECBC0` | `allocate_sound_bank_zero_004ecbc0` | 23 |
+| `0x004ECBE0` | `free_sound_bank_zero_004ecbe0` | 18 |
+| `0x004ECE40` | `allocate_sound_bank_one_004ece40` | 23 |
+| `0x004ECE60` | `free_sound_bank_one_004ece60` | 18 |
+
+Three complete writable zero-storage owners add 640,160 bytes.
+The five-DWORD descriptor at `0x009AF310` occupies twenty bytes.
+The entries at `0x009AF324` contain 322 complete slots of `0x7C4` bytes, for 640,136 bytes.
+The bound descriptor pointer at `0x00A4B7AC` occupies four bytes.
+The producer's stride and terminal comparison prove the full slot count. Adjacency alone does not define these owners.
+
+Initialization writes every slot's next pointer and makes the final pointer null.
+It retains the native stride reload after each pointer store and the final read of the descriptor's begin pointer.
+Allocation captures the descriptor, first pointer, and last pointer before it compares the two pointers.
+The final slot remains a sentinel, so the initial pool supplies 321 allocations, not 322.
+Free writes the descriptor's last pointer before it links the captured old tail. It does not add a null-pointer store.
+
+Both native allocation callers supply an unused full-DWORD size argument.
+Both native deleting callers supply the entry pointer and a size DWORD, then clear eight argument bytes from the stack.
+The recovered declarations retain these argument contracts and the original caller-owned stack cleanup.
+The startup wrapper returns the actual exit-registration status.
+The empty exit callback preserves the complete native one-byte `RET` body, not a substitute for unknown cleanup.
+
+The original startup slots supply references only. This graph adds no automatic initializer or partial startup-table owner.
+Bank constructors, deleting methods, file access, and actual startup remain unexecuted.
+The graph adds no allocator substitute, synthetic list, device provider, or runtime fixture.
+
+The script `.local/menus/audio-bank-pool-static.ps1` passes with `-Configuration Debug` and `-Configuration Release` against current primary objects and archives.
+It checks all 197 original bytes and all 59 Ghidra instruction boundaries and lengths against LLVM.
+It also checks complete owner extents, native protection, address uniqueness, calling conventions, compiled pointer operations, and archive definitions.
+The full native factory and both deleting callers supply the supporting size-argument evidence.
+Release retains the final slot address in a register, with the same result as the native final-stride subtraction.
+Its callback's `RET 0` preserves the native `RET` stack behavior without an added cleanup action.
