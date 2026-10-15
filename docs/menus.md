@@ -2574,3 +2574,58 @@ The existing gated Debug recovery and pixel checks pass. All six linked SafeSEH 
 The native channel-list producer at `0x004EE4F0` remains supporting static evidence, not a recovered or replacement initializer.
 No fixture supplies synthetic channel lists, devices, allocators, or Windows-version callbacks.
 The actual startup graph and imported Windows-version branch remain unexecuted. These changes do not establish complete game startup or hardware behavior.
+
+## Audio channel-list startup and lifetime
+
+Ten complete bodies add 561 original instruction bytes. The menu count is now 459.
+This graph recovers the previously supporting channel-list initializer, its startup and exit registration, and all disposal providers.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004EE4E0` | `start_audio_channel_lists_004ee4e0` | 10 |
+| `0x004EE4F0` | `initialize_audio_channel_lists_004ee4f0` | 246 |
+| `0x004EE5F0` | `register_audio_channel_lists_exit_004ee5f0` | 12 |
+| `0x004EE600` | `dispose_audio_channel_lists_004ee600` | 199 |
+| `0x004F00A0` | `finalize_audio_channel_nodes_004f00a0` | 1 |
+| `0x004F00D0` | `finalize_audio_channel_queue_004f00d0` | 1 |
+| `0x004F00E0` | `initialize_audio_channel_queue_004f00e0` | 51 |
+| `0x004EFD90` | `previous_audio_channel_node_004efd90` | 4 |
+| `0x004F0040` | `release_audio_channel_reference_004f0040` | 22 |
+| `0x004EFF70` | `return_audio_channel_node_004eff70` | 15 |
+
+Four complete writable, zero-filled owners add 13,118 bytes.
+The owner at `0x00FA2960` contains 64 twelve-byte nodes and a sixteen-byte descriptor, for 784 bytes.
+Its producer stores `0x300` bytes and a twelve-byte stride, then terminates the final node before `0x00FA2C60`.
+The owner at `0x00FA2C80` contains 1,026 twelve-byte nodes and a twenty-byte descriptor, for 12,332 bytes.
+Its producer stores `0x3018` bytes and a twelve-byte stride. Its descriptor starts at `0x00FA5C98` and ends at `0x00FA5CAC`.
+
+The separate once bytes at `0x00FA2959` and `0x00FA2C70` complete the owner total.
+The initializers preserve other flag bits and retain the actual stride captures and reloads.
+They initialize both lists in each of the existing 256 channel records. They leave the other channel fields and payload bytes untouched.
+The native startup slot at `0x0071CE08` supplies a reference only. The source adds no partial startup table or automatic initializer.
+
+The queue initializer retains separate head, tail, begin, byte count, and stride fields.
+The queue return helper captures the old tail, stores the new tail, then links the old tail to the returned node.
+It does not push the node onto a free-list head or clear additional fields.
+Both finalizers preserve their proven one-byte native `RET` behavior. Their empty bodies are not unresolved stubs.
+The compiler can emit an equivalent `RET 0` with zero stack cleanup.
+
+Disposal visits all 256 records in reverse order. It processes each pending list before the active list.
+The pending path captures the previous node, unlinks the current node, and releases its actual nullable payload reference.
+It reloads the pool after that callback, returns the node through the actual queue helper, and decrements the reloaded count.
+The active path retains both neighbor reloads, the captured count, and the original pool-head order.
+It does not release active-node payloads, because the native body does not perform that operation.
+
+Release compilation inlines the small disposal helpers and the queue initializer.
+The private proof maps the compiled operands to the original list, pool, reference-count, and node fields.
+It retains the standalone helper owners and checks the actual callback, subsequent pool reload, and ordered queue-tail stores.
+Instruction order alone does not prove these field relationships.
+
+The script `.local/menus/audio-channel-lifetime-static.ps1` passes with `-Configuration Debug` and `-Configuration Release` against current primary objects and archives.
+It checks all 561 raw bytes and all 191 Ghidra instruction boundaries and lengths against LLVM.
+It also checks calling conventions, stack cleanup, canonical providers, unique owners, complete pool layouts, and zero-filled storage protection and extents.
+The previous startup and audio proofs remain part of this proof chain.
+
+The source retains the native unchecked behavior for corrupt list state and invalid pool descriptors.
+No fixture supplies synthetic lists, pool links, payload callbacks, or exit registration.
+This batch does not recover the actual voice allocation and channel reconciliation graph. Native startup, callbacks, and hardware behavior remain unexecuted.
