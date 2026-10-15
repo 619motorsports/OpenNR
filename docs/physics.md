@@ -4322,3 +4322,77 @@ No native TLS, tokenizer, tree, profile callback, or full loader fixture runs.
 The genuine incomplete descriptor sentinel remains unchanged and undefined.
 
 The physics total is now 378, including 226 RTS bodies and 152 main-executable bodies.
+
+## Native profile tree lifecycle
+
+Seventeen complete RTS bodies add 1,041 original bytes.
+The physics total is now 395, including 243 RTS bodies and 152 main-executable bodies.
+This batch closes the initialized loader's file-tree provider, local-key destructors, and section table.
+It does not define the native pool storage owners.
+
+| Native address | Bytes | Function |
+| --- | ---: | --- |
+| `100024A0` | 19 | Find the leftmost node, with the input in ECX |
+| `10010190` | 209 | Destroy a section key and its owned values and nodes |
+| `10010270` | 206 | Destroy a file key through actual value deletion callbacks |
+| `10010350` | 73 | Initialize and return the guarded file tree |
+| `100103A0` | 13 | Clear the file-tree root and count at exit |
+| `10011EC0` | 34 | Destroy a section key and apply the deletion flag |
+| `10011EF0` | 34 | Destroy a file key and apply the deletion flag |
+| `10011FA0` | 25 | Initialize the three-word section key |
+| `10011FC0` | 24 | Initialize the five-word section tree |
+| `100124D0` | 139 | Delete section-tree nodes recursively |
+| `10012560` | 139 | Delete file-tree nodes recursively |
+| `100126A0` | 41 | Register section-pool exit cleanup and return its native address |
+| `100126D0` | 41 | Register file-pool exit cleanup and return its native address |
+| `10012700` | 41 | Register node-pool exit cleanup and return its native address |
+| `10012730` | 1 | Return from node-pool exit cleanup |
+| `10012740` | 1 | Return from file-pool exit cleanup |
+| `10012750` | 1 | Return from section-pool exit cleanup |
+
+All seventeen functions use readable C++.
+The native pool exit callbacks contain only `RET`. Their C++ bodies are empty.
+The compiler can inline cleanup and traversal operations.
+Each actual native function still has one complete, typed archive definition.
+The generated instruction encodings need not match the original encodings.
+
+The key destructors capture the tree before they restore the native table pointer.
+The section destructor frees each value directly.
+The file destructor calls each value's actual table slot zero with the DWORD deletion flag one.
+Both destructors visit values before they delete the nodes.
+They retain both pool-provider calls before the root free and count decrement.
+
+Volatile field accesses retain native memory widths and ordering.
+Cleanup reads the right-child pointer before it clears the left-child pointer.
+Recursive cleanup reads its guard before it clears the right-child pointer.
+It checks that guard again after exit registration, because registration can change native state.
+The source adds no host atomics, extra locks, null guards, or replacement allocator.
+
+Four complete writable owners add 23 bytes.
+The file tree at `1004CE58` contains five DWORDs, as written by its complete guarded producer.
+Its end-node pointer targets the second word inside that same owner.
+The separate file-tree, file-pool, and node-pool guards occupy `1004CE6C`, `10058F35`, and `10058F37`.
+The existing section guard at `10058F36` remains canonical.
+
+The complete read-only section table at `1002541C` adds four bytes.
+The actual section constructor and key cleanup install this table.
+The actual value-deletion consumer uses slot zero, which points to the native section deleting destructor at `10011EC0`.
+The existing file table at `10025420` still points to the actual file deleting destructor at `10011EF0`.
+No adjacent table or class layout supplies an inferred extent.
+
+The pool addresses `10058EE0`, `10058F00`, and `10058F20` remain undefined, unsized external owners.
+Their getters prove the address identities, not their complete storage sizes.
+The single-byte native exit callbacks do not prove any pool layout.
+This batch adds no one-byte stand-in, guessed 32-byte pool, tree sentinel, or host constructor.
+
+The private evidence directory is `.local/physics/rts-tree-lifecycle`.
+The original check covers all 1,041 raw bytes and 374 instruction boundaries against Ghidra, LLVM, and the native image.
+It covers 33 direct calls, one virtual call, and all 68 external operands.
+Current Debug and Release checks cover complete signatures, return cleanup, table relocations, storage owners, and compiled cleanup ordering.
+The earlier initialized-loader check now requires these exact canonical definitions instead of treating them as unresolved boundaries.
+
+Private Debug and Release compilations and static checks pass.
+The final shared Debug and Release archives pass the lifecycle and updated initialized-loader checks.
+No new runtime fixture is necessary for this bounded static batch.
+The native tree, allocator, exit-registration, pool, and profile callback paths remain unrun.
+The incomplete descriptor sentinel remains unchanged and undefined.
