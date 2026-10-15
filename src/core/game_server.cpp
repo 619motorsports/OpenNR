@@ -1,0 +1,86 @@
+#include "game_server.h"
+#include "../network/communication.h"
+#include "../network/discovery_startup.h"
+#include "../network/session_contexts.h"
+
+namespace nr2003::core {
+
+// NR2003.exe 00546F80, 672 bytes. Preserve repeated phase and context reads.
+void __cdecl task_callback_00546f80() {
+    test_stack_usage_begin_005cfda4(game_server_begin_text_0074c8fc, 0x3C00);
+    reset_game_control_word_00567704(1, 3);
+    set_game_server_phase_00544e70(0);
+    *reinterpret_cast<volatile std::uint32_t*>(game_server_reset_00bebe46) = 0;
+    server_sleep_005f7fa0();
+    while (foreground_running_005f7c80()) {
+        if (!background_running_005f7c90()) break;
+        if (network::acquire_alternative_context_005c2940(const_cast<std::uint8_t**>(&game_server_context_00bef36c))) {
+            bind_game_server_context_004fa760(game_server_context_00bef36c);
+            const auto index = static_cast<std::uint32_t>(network::context_index_005c2e10(game_server_context_00bef36c));
+            const auto record = reinterpret_cast<std::uintptr_t>(game_server_records_00be11a7) + index * 1004u + 0xC8u;
+            if (prepare_game_server_channel_005cf120(reinterpret_cast<void*>(record))) {
+                std::uint32_t options[38];
+                options[0] = 1;
+                copy_game_server_options_00544d50(game_server_context_00bef36c, options);
+                prepare_game_server_004f8d90();
+                if (network::discovery_enabled_005cc7b0()) prepare_game_server_discovery_00547350();
+                reset_game_server_counter_00547240();
+                initialize_game_server_session_0056e680(game_server_session_00bebd38);
+                activate_game_server_00547230();
+                prepare_game_server_models_004f5990();
+                auto* statistics = reinterpret_cast<volatile std::uint32_t*>(game_server_statistics_00bef2ea);
+                for (std::uint32_t i = 0; i != 27; ++i) statistics[i] = 0;
+                bool view_started = false;
+                prepare_game_server_clock_005a81b0();
+                *static_cast<volatile std::uint8_t*>(game_server_end_00bef364) = 0;
+                do {
+                    if (!foreground_running_005f7c80()) break;
+                    if (game_control_word_005676f0() != 0x77F) reset_game_control_word_00567704(1, 3);
+                    visit_server_socket_contexts_00544e20(update_game_server_socket_00547270);
+                    visit_server_state_contexts_00544de0(update_game_server_state_00546860);
+                    update_game_server_views_004fadd0();
+                    const auto state = network::context_state_005c2d40(game_server_context_00bef36c);
+                    if (state == 2) {
+                        update_game_session_0057abc0();
+                        if (!view_started && game_server_view_active_0061f420()) {
+                            begin_game_server_view_00624780();
+                            view_started = true;
+                        }
+                        update_game_background_0055c830();
+                        switch (static_cast<std::uint32_t>(game_server_phase_00544e60())) {
+                        case 0: set_game_server_phase_00544e70(1); break;
+                        case 1: game_server_phase_one_00545760(); break;
+                        case 2: game_server_phase_two_00546200(); break;
+                        case 3: game_server_phase_three_00546720(); break;
+                        }
+                        if ((network::discovery_enabled_005cc7b0() || game_server_view_ready_0061d950()) &&
+                            game_server_phase_00544e60() != 0) update_game_server_discovery_00547360();
+                    } else if (state > 2 && state <= 4) {
+                        *static_cast<volatile std::uint8_t*>(game_server_end_00bef364) = 1;
+                    }
+                    update_game_server_00547750();
+                    server_sleep_005f7fa0();
+                } while (*static_cast<volatile std::uint8_t*>(game_server_end_00bef364) == 0);
+                if (game_server_phase_00544e60() >= 2 && game_server_phase_00544e60() <= 3) close_game_server_models_004f9cd0();
+                if (network::discovery_enabled_005cc7b0()) {
+                    prepare_game_server_discovery_00547350();
+                    network::close_discovery_sockets_005cc900();
+                }
+                set_game_server_phase_00544e70(0);
+                visit_server_state_contexts_00544de0(network::close_alternative_context_005c2a20);
+                std::uint8_t* context;
+                do {
+                    server_sleep_005f7fa0();
+                    context = nullptr;
+                } while (network::next_state_context_005c2db0(&context));
+                if (view_started && game_server_view_active_0061f420()) end_game_server_view_006248e0();
+                close_game_server_004f5a20();
+                visit_server_socket_contexts_00544e20(close_game_server_socket_00547250);
+            }
+            visit_server_socket_contexts_00544e20(network::release_alternative_context_005c29d0);
+        }
+    }
+    test_stack_usage_end_005cfd80(game_server_end_text_0074c900, 0x3C00);
+}
+
+}

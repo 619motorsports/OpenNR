@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 514 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 522 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -3273,7 +3273,7 @@ The signal and wake helpers reuse the complete existing task owners.
 No new storage substitutes for the game context, queue, callback pointer, or stack-usage texts.
 Those symbols remain unresolved external declarations.
 The two method-only types declare native thiscall interfaces without a storage owner or a claimed object extent.
-The server callback at `00546F80` has a complete 672-byte export, but no source body yet.
+The server callback's complete 672-byte export supplies the evidence for its later source recovery.
 
 The two control bodies match all 62 native instruction bytes in both builds.
 The focused check covers five signal patterns, a two-DWORD wake value, and 64 rounding/precision inputs.
@@ -3299,3 +3299,53 @@ These corrections add no recovered bodies to the core count.
 The state-explicit series helpers now use names without binary addresses.
 They remain shared source helpers, not additional recovered entry points.
 The actual series entry names and callers remain unchanged.
+
+## Server game callback and context walks
+
+Eight complete bodies add 884 original bytes and 254 instructions.
+The core total is now 532, including ten application bodies.
+All three original game callbacks now have source bodies.
+Their unresolved game providers and storage still prevent a complete game executable.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `00546F80` | 672 | Run the server session, phase dispatch, context cleanup, and view lifetime. |
+| `00544DE0` | 58 | Visit actual state contexts through the original callback argument. |
+| `00544E20` | 58 | Visit actual active socket contexts through the original callback argument. |
+| `00544D50` | 48 | Copy all 38 DWORD options with the original forward-copy behavior. |
+| `00544E60` | 6 | Read the actual server phase DWORD. |
+| `00544E70` | 20 | Clear the phase counter before the phase store. |
+| `00547230` | 11 | Store one in the native server-active DWORD. |
+| `00547240` | 11 | Clear the actual server counter DWORD. |
+
+The outer loop retains the foreground and background gates.
+The inner loop retains separate context reads, the control-word check, view startup, and conditional discovery updates.
+Its unsigned four-case phase switch preserves the original range gate and all four table targets.
+Cleanup reads the phase twice for its signed range check.
+The state drain resets its local context to null after every server sleep.
+The final active-context walk still runs after a failed channel setup.
+
+The local options block contains 38 DWORDs, but the native caller initializes only its first DWORD to one.
+The source does not zero the remaining native stack contents.
+The actual copy provider uses `__movsd`, not a host copy with different overlap rules.
+Its destination retains wrapped index arithmetic, the 1004-byte stride, and the native offset `30`.
+The channel preparation uses the same stride and native offset `C8`.
+Neither operation invents a record count or a fixed backing array.
+
+The complete 27-DWORD statistics clear remains in the callback.
+Its target, the server records, phase fields, context pointer, session storage, flags, and texts remain genuine external views.
+No new data owner claims their unproven full extents.
+The existing networking providers supply context acquisition, indexing, state queries, enumeration, close, and release.
+The existing background helpers supply the real task and x87 operations.
+
+The focused empty-context check calls both actual visitors with a null callback and no eligible contexts.
+It restores all 215 changed flag and state bytes afterward.
+It supplies no callback, socket, allocator, session, or game provider.
+Nonempty callback walks remain unchecked at runtime.
+
+The private `game-server/check.ps1` checks all raw spans, Ghidra and LLVM boundaries, typed arguments, zero cleanup, canonical dependencies, and unique archive owners.
+It also checks the complete four-target switch, forward options copy, native clear span, partially initialized options, and absent storage substitutes.
+The selected export for `00547250` follows a tail into an existing provider.
+That discontiguous listing is supporting evidence only and adds no recovered body here.
+Debug and Release proofs pass, and both gated Debug checks pass.
+The complete server callback, phase providers, session state, concurrent behavior, and game runtime remain unrun.
