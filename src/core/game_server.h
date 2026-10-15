@@ -33,7 +33,7 @@ void __cdecl prepare_game_server_004f8d90();
 void __cdecl prepare_game_server_discovery_00547350();
 void __cdecl initialize_game_server_session_0056e680(void*);
 void __cdecl prepare_game_server_models_004f5990();
-void __cdecl prepare_game_server_clock_005a81b0();
+void __cdecl initialize_server_phase_service_005a81b0();
 void __cdecl update_game_server_views_004fadd0();
 bool __cdecl game_server_view_active_0061f420();
 void __cdecl begin_game_server_view_00624780();

@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 546 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 554 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -3465,5 +3465,42 @@ The four actual networking query/reason providers have their own source entries 
 The private `server-phases/check.ps1` checks every raw byte, complete Ghidra/LLVM boundary, typed ABI, canonical call, and unique archive owner.
 It also checks the full transfer island, model-loop bounds, repeated reads, packet initialization limits, and sparse session stores.
 Debug and Release static proofs pass.
-The phase-specific update helpers, model release, session advancement, transfer acceptance/dispatch, and final phase service remain genuine unresolved providers.
+The phase-specific update helpers, model release, session advancement, and transfer acceptance/dispatch remain genuine unresolved providers.
 The native phase, session, model, transfer-callback, and packet graphs remain unrun.
+
+## Server response service
+
+Eight complete bodies add 914 original instruction bytes and 308 instructions.
+The evidence is in the private `core/server-phase-service` exports and `check.ps1`.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `005A81B0` | 89 | Clear the native service span and clamp its response percentage. |
+| `005A8420` | 92 | Check model range, context validity, context state, and the native eligibility byte. |
+| `005A8480` | 151 | Record a response, compute the x87 threshold, and call the actual completion method. |
+| `005A8520` | 40 | Report both native error codes before clearing the service pointer. |
+| `005A8550` | 104 | Check response eligibility and preserve the original error-store order. |
+| `005A85C0` | 262 | Poll the actual service method, process timeouts, and send pending model packets. |
+| `005A86D0` | 133 | Build the native text packet and broadcast it to state-two contexts. |
+| `005A8760` | 43 | Format a nonzero error code and broadcast the result. |
+
+The initializer clears 148 DWORDs, not a complete inferred service object.
+The service base `00E0BEF0` and percentage base `00751AC4` remain genuine unsized external views.
+The original initializer call now uses its response-service name instead of the earlier clock label.
+The only new complete data owner is the readonly four-byte margin at `006F3FE8`, with bits `38D1B717`.
+The scale, constant one, and model records reuse their existing canonical owners.
+
+Response arithmetic retains the original x87 widths and counter-store order before signed integer conversion.
+The completion method receives the original response word, with only its low byte replaced by the threshold result.
+The actual virtual slots retain their receiver, stack arguments, and return widths.
+The poll method writes the native local error word; the caller does not initialize that word.
+
+Both model walks retain 48 entries and ten-byte service records.
+The timeout walk reloads the service pointer after every entry.
+The normal walk reloads record flags after callbacks and reads the model context after scanning the packet text.
+The broadcaster retains its 84-byte stack packet, eighty-byte copy, final text terminator, and per-context byte scan.
+No new bound, zero-filled packet, model storage, or callback table replaces native behavior.
+
+Debug and Release static checks pass for complete raw spans, typed unique bodies, canonical dependencies, and original data bytes.
+Compiled output retains the x87 sequence and actual callback arguments; Release can inline the separately defined broadcaster and close operation.
+The response, callback, and broadcast paths remain unrun because their complete native state dependencies remain unresolved.

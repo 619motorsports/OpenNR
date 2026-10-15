@@ -31,7 +31,7 @@ void __cdecl task_callback_00546f80() {
                 auto* statistics = reinterpret_cast<volatile std::uint32_t*>(game_server_statistics_00bef2ea);
                 for (std::uint32_t i = 0; i != 27; ++i) statistics[i] = 0;
                 bool view_started = false;
-                prepare_game_server_clock_005a81b0();
+                initialize_server_phase_service_005a81b0();
                 *static_cast<volatile std::uint8_t*>(game_server_end_00bef364) = 0;
                 do {
                     if (!foreground_running_005f7c80()) break;
