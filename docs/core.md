@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 613 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 621 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -3734,7 +3734,7 @@ The private `.local/core/session-providers` exports and `check.ps1` contain the 
 | `00538D20` | 74 | Call the 26 indexed interfaces, then the four interfaces in reverse order. |
 
 The packet initializer rounds each native provider result to a stored float.
-The eight value providers retain their genuine unresolved addresses and typed x87 return boundaries.
+The following batch recovers the eight value providers and their typed x87 return boundaries.
 The skip decision retains two separate time-field reads and ordered x87 comparisons against the canonical zero constant.
 It retains the raw `4913A800` comparison, signed session limit, and original lap WORD reads.
 
@@ -3748,3 +3748,36 @@ The static checks compare every original instruction with raw bytes and complete
 They also check full current objects, typed signatures, unique archive owners, callbacks, float stores, and list-field order.
 Debug and Release checks pass.
 The actual callbacks, payloads, model banks, and session paths remain unrun.
+
+## Native packet-value providers
+
+Eight complete bodies add 428 original instruction bytes and 120 instructions.
+The private `.local/core/session-providers/check-values.ps1` checks the complete exports, raw bytes, and current objects.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `005486A0` | 154 | Decode the indexed field, return the native sentinel, or divide through the signed DWORD divisor. |
+| `00548C50` | 57 | Decode one two-bit value from the packed byte and scale it through x87. |
+| `00548910` | 32 | Decode the upper two bits of the first packet WORD. |
+| `00548960` | 29 | Decode bits twelve and thirteen of the second packet WORD. |
+| `005487F0` | 33 | Decode the upper two bits of the second packet WORD. |
+| `00548360` | 39 | Decode and scale the six-bit field in the fourth packet DWORD. |
+| `005488B0` | 42 | Decode and scale bits six and seven of that DWORD. |
+| `00548850` | 42 | Decode and scale bits eight and nine of that DWORD. |
+
+The source retains WORD reads, DWORD reads, wrapped index arithmetic, and the processor's five-bit shift-count mask.
+The indexed decoder reads the descriptor flag before the packet word, shift word, and mask word.
+Its numerator converts the unsigned field through a signed 64-bit integer with a zero high DWORD.
+Its divisor retains signed DWORD interpretation, including wrapped decrement and zero-divisor behavior.
+The descriptor table remains an unsized external view because its complete extent remains unproven.
+
+The final x87 instructions leave the result in `ST(0)` without an extra FLOAT or DOUBLE store.
+The MSVC inline-assembly return convention requires no C++ return expression here.
+A local warning directive documents that deliberate convention, not a missing function body.
+The actual caller retains the native float store and its rounding point.
+Debug and Release object checks reject extra floating stores, changed conversion widths, and host floating-point arithmetic.
+
+Three complete readonly scalars add twelve bytes at `006F49D0`, `006F5834`, and `006EA4A0`.
+Their bytes match the native one-third, one-sixty-third, and two constants.
+Both configurations pass the complete body, scalar, calling-convention, and unique-owner checks.
+No packet provider, session path, original executable, or original DLL ran for this batch.

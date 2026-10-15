@@ -37,14 +37,6 @@ void* __cdecl server_named_interface_00538af0(std::uint32_t);
 void __cdecl end_session_interfaces_00538d20();
 void __cdecl begin_session_interfaces_00538cc0();
 std::uint8_t __cdecl skip_server_session_0056e7b0(void*, std::uint32_t);
-
-// Native providers and storage with unproven complete extents stay external.
-struct ServerSessionEngine { void __thiscall begin_session_005a4100(std::uint32_t, std::uint32_t, void*); };
-void __cdecl initialize_session_packets_00551800();
-void __cdecl update_session_track_0050f2e0();
-void __cdecl unlink_session_model_004f60c0(void*);
-void __cdecl copy_session_model_00433cb0(std::uint32_t, void*, void*);
-void __cdecl begin_session_track_0050f1c0();
 float __cdecl session_packet_value_005486a0(void*, std::uint32_t);
 float __cdecl session_packet_value_00548c50(void*, std::uint32_t);
 float __cdecl session_packet_value_00548910(void*);
@@ -53,6 +45,18 @@ float __cdecl session_packet_value_005487f0(void*);
 float __cdecl session_packet_value_00548360(void*);
 float __cdecl session_packet_value_005488b0(void*);
 float __cdecl session_packet_value_00548850(void*);
+extern const float session_packet_third_006f49d0;
+extern const float session_packet_sixty_third_006f5834;
+extern const float session_packet_two_006ea4a0;
+
+// Native providers and storage with unproven complete extents stay external.
+struct ServerSessionEngine { void __thiscall begin_session_005a4100(std::uint32_t, std::uint32_t, void*); };
+void __cdecl initialize_session_packets_00551800();
+void __cdecl update_session_track_0050f2e0();
+void __cdecl unlink_session_model_004f60c0(void*);
+void __cdecl copy_session_model_00433cb0(std::uint32_t, void*, void*);
+void __cdecl begin_session_track_0050f1c0();
+extern std::uint8_t session_packet_fields_006f56b8[];
 extern std::uint8_t server_bank_counter_00d358f4[];
 extern std::uint8_t server_bank_flag_00cb72f8[];
 extern std::uint8_t server_session_interface_00be0e2c[];
