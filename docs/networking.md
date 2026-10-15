@@ -3203,3 +3203,60 @@ It checks all 433 raw instruction bytes against the original image and Ghidra in
 It also checks ten direct calls, two original tails, full current calling signatures, and actual stack cleanup.
 The data proof covers all eleven complete owners, canonical native dependencies, and the exact x87 suffix and operand owners.
 Native profile construction, hostname resolution, queues, sockets, hardware operations, and original binaries remain unexecuted.
+
+## Readable discovery timing-profile startup and lifetime
+
+This batch adds eight actual bodies and 204 original instruction bytes.
+The networking total is 324, including the existing mixed legacy source.
+The two complete lifetime chains now supply the original profiles for the configuration body's timing inputs.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `0x005CC530` | 10 | Initialize the send-frequency profile and return its exit-registration result. |
+| `0x005CC540` | 70 | Construct the actual send-frequency profile and preserve its raw default bits. |
+| `0x005CC590` | 12 | Register the actual send-profile destructor. |
+| `0x005CC5A0` | 10 | Destroy the actual send-frequency profile. |
+| `0x005CC5B0` | 10 | Initialize the request-frequency profile and return its exit-registration result. |
+| `0x005CC5C0` | 70 | Construct the actual request-frequency profile and preserve its raw default bits. |
+| `0x005CC610` | 12 | Register the actual request-profile destructor. |
+| `0x005CC620` | 10 | Destroy the actual request-frequency profile. |
+
+Both initializers reuse the existing native `ProfileValue` constructor boundary at `0x005CFD02`.
+They retain file zero, their original description and key, the original section, and both save arguments of two.
+Each initializer captures the actual input word after the native constructor returns.
+It then writes the destination, default word, current word, and canonical table pointer in that order.
+The source uses raw DWORD copies rather than float assignments for the two value words.
+These copies retain all input representations without an extra floating-point load or NaN conversion.
+
+The send profile retains the actual input at `0x00753B5C`, whose initial representation is `0x40800000`.
+The request profile retains the actual input at `0x00F5BB50`, whose initial representation is zero.
+Both input owners already exist and receive no new data count.
+The two native profile owners occupy `0x00F5A22C` and `0x00F5A3B4`.
+Each complete owner occupies 46 bytes, including the final current-value word.
+
+The source reuses the existing `PhysicsFloatProfile` layout and all thirteen canonical targets at `0x006ED6E8`.
+It does not define a replacement profile class, shortened table, or substitute callback.
+Raw aligned storage retains the original zero bytes without an automatic C++ global constructor.
+Only the actual recovered startup entries construct these native instances.
+The compiler supplies no additional host initializer for either storage owner.
+
+Each registration function passes the corresponding actual destructor to the existing CRT exit-registration function.
+Each startup function returns that original registration result.
+Both destructors call the existing native RTS destructor boundary on the correct instance.
+The native constructor, destructor, and CRT boundaries receive no additional recovered-body count here.
+
+The eight new complete data owners total 220 bytes.
+The two profile owners supply 92 zero bytes, and six complete texts supply 128 bytes.
+The send description, key, and section occupy thirty, sixteen, and fifteen bytes.
+The request description, key, and section occupy twenty-eight, twenty-four, and fifteen bytes.
+These text extents include their terminating zeros.
+The unresolved TAPI device-storage declaration remains unsized and unchanged.
+
+The complete exports and evidence command are in `.local/network/discovery-timing-profiles`.
+The command accepts `-ObjectRoot` for the selected build configuration.
+It checks all 204 raw instruction bytes against the original image and every Ghidra instruction boundary.
+It also checks six original calls, four original tails, full current calling signatures, actual stack cleanup, and unique archive ownership.
+The data proof covers every complete owner and all thirteen original and current float-table targets.
+It also checks that neither the raw storage nor its lifetime functions introduce an automatic host profile constructor.
+The final shared Debug and Release builds pass this complete static proof.
+Native profile construction, registration, destruction, queues, sockets, hardware operations, and original binaries remain unexecuted.
