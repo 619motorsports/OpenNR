@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 2604 original functions.
+The current build contains source bodies for 2648 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,10 +11,10 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 582 | Native texture-cache pressure, eviction, conversion, block decoding, upload, creation, alpha scanning, renderer, profiles, textures, archive, and surfaces | [Graphics](graphics.md) |
-| Physics | 436 | Native heap startup and shutdown, page touching, memory-capacity queries, allocation backends, regions, profiles, materials, models, and damage | [Physics](physics.md) |
-| Menus | 555 | Native sound-bank weights, transitions, control, metrics, class tables, construction, lifetime, pools, sound profiles, audio, views, fonts, and wave decoding | [Menus](menus.md) |
-| Core logic | 651 | Native model-list updates, damage events, session steps, packet values, bank cleanup, interface callbacks, session selection, timed updates, phases, and game entry | [Core logic](core.md), [Application](application.md) |
+| Graphics | 593 | Native texture refresh, image loading, cache lifetime, path and string helpers, eviction, conversion, uploads, renderer, profiles, textures, and surfaces | [Graphics](graphics.md) |
+| Physics | 443 | Native heap-startup providers, profile loading, peak reports, page touching, memory queries, allocation, regions, materials, models, and damage | [Physics](physics.md) |
+| Menus | 568 | Native sound-bank playback, PCM and MMX kernels, weights, transitions, class tables, lifetime, pools, profiles, views, fonts, and wave decoding | [Menus](menus.md) |
+| Core logic | 664 | Native track updates, timers, controller dispatch, model lists, damage events, session steps, packets, interface callbacks, phases, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 380 | Native formatter output, descriptor helpers, message queues, receive acceptance, transfer matching, queries, rings, discovery, sockets, protocols, TAPI, and packets | [Networking](networking.md) |
 
 Recovery work covers these five areas.
@@ -23,7 +23,30 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds seventeen complete bodies with 5,368 original instruction bytes and 1,694 instructions.
+The latest batch adds forty-four complete bodies with 8,797 original instruction bytes and 3,027 instructions.
+Graphics adds eleven texture-refresh, image-load, cache, path, lifetime, and native string bodies.
+Physics adds seven actual directory, profile-load, buffer-load, peak-report, and native stream bodies.
+Menus adds thirteen playback, PCM, MMX, and actual import-thunk bodies.
+Core adds thirteen track-update, timer, input, controller, and target-access bodies.
+Networking retains its 380 bodies while the shared runtime graph expands.
+
+Five complete writable data owners add 45 bytes.
+They contain two separate slash strings and three report literals.
+The five audio scalar views, three audio scratch views, renderer zero and table views, and directory buffer remain unowned.
+Scalar operand widths alone do not establish complete object extents.
+The existing Main profile-load bridge now calls the actual recovered RTS provider, without another body count.
+
+Both shared builds and the existing Debug checks pass.
+The Debug checks pass the original-DLL import gates, and all six SafeSEH entries remain present.
+The focused static checks cover complete native spans, typed owners, branch paths, x87 precision, MMX registers, callbacks, and native imports.
+The track average retains its extended accumulator and original FLOAT stores.
+The playback code retains the actual MMX feature import and native instruction behavior, without a host mixer substitute.
+The existing readonly menu-table declaration still emits C4325, with actual object protection checked independently.
+No new runtime fixture enters this batch.
+Actual texture loads, audio playback, directory changes, profile parsing, file I/O, track rows, and model callbacks remain unrun.
+The game remains incomplete and does not link as a complete executable.
+
+The preceding batch adds seventeen complete bodies with 5,368 original instruction bytes and 1,694 instructions.
 Graphics adds the actual texture-cache pressure processor and mip-eviction provider.
 Menus adds six sound-bank weight, finish, transition, curve, and time bodies.
 Core adds six model-list, bank, packet-write, and damage-event bodies.

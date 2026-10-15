@@ -192,6 +192,9 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_custom_memory_backends.cpp
     src/physics/rts_heap_lifecycle.cpp
     src/physics/rts_memory_touch.cpp
+    src/physics/rts_startup_directory.cpp
+    src/physics/rts_startup_profile_load.cpp
+    src/physics/rts_startup_peak_report.cpp
     src/physics/rts_custom_memory_visit.cpp
     src/physics/rts_memory_capacity.cpp
     src/physics/rts_memory_windows_query.cpp
@@ -530,6 +533,10 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_model_packet_write.cpp
     src/core/game_server_model_damage_events.cpp
     src/core/game_server_bank_refresh.cpp
+    src/core/game_server_track_dispatch.cpp
+    src/core/game_server_track_controls.cpp
+    src/core/game_server_track_begin.cpp
+    src/core/game_server_track_average.cpp
     src/core/game_server_packet_values.cpp
     src/network/session_transfer_accept.cpp
     src/network/rts_message_queue.cpp
@@ -566,6 +573,13 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_texture_pressure.cpp
     src/graphics/ogl_texture_evict.cpp
     src/graphics/ogl_texture_pressure_data.cpp
+    src/graphics/ogl_texture_refresh.cpp
+    src/graphics/ogl_texture_refresh_data.cpp
+    src/graphics/ogl_image_paths.cpp
+    src/graphics/ogl_image_load.cpp
+    src/graphics/ogl_image_cache.cpp
+    src/graphics/ogl_image_lifetime.cpp
+    src/graphics/ogl_image_strings.cpp
     src/menus/sound_resource_load.cpp
     src/menus/sound_resource_data.cpp
     src/menus/sound_resource_strings.cpp
@@ -588,6 +602,13 @@ add_library(nr2003_recovered STATIC
     src/menus/sound_bank_transition_children.cpp
     src/menus/sound_bank_playback_bridge.cpp
     src/menus/sound_bank_weight_data.cpp
+    src/menus/sound_bank_playback_dispatch.cpp
+    src/menus/sound_bank_primary_mix.cpp
+    src/menus/sound_bank_secondary_mix.cpp
+    src/menus/sound_bank_zero_render.cpp
+    src/menus/sound_bank_pcm_copy.cpp
+    src/menus/sound_bank_pcm_add.cpp
+    src/menus/sound_bank_mmx_import.cpp
     src/core/task_dispatch.cpp
     src/core/task_feedback.cpp
     src/core/task_feedback_reset.cpp
