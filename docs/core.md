@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 635 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 641 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -3824,8 +3824,50 @@ No new storage owner, callback substitute, model table, or session engine enters
 The selected packet object uses offset `993C` within the existing bank view, not another global owner.
 
 The source reuses the canonical model record, damage, time, auxiliary initializer, and iteration providers.
-The deeper engine, model creation, track updates, packet writer, and unproven storage extents remain genuinely unresolved.
+The deeper engine, model creation, track updates, and unproven storage extents remain genuinely unresolved.
+The following batch recovers the packet writer and further model providers.
 Both builds pass complete native-byte, Ghidra, current-object, typed-owner, x87, and callback-order checks.
 The current-object check includes helper bodies, cold blocks, and Debug runtime-check metadata.
 The existing session, packet-value, and readonly profile-table checks also pass in both configurations.
 No model path, session callback, original executable, or original DLL ran for this batch.
+
+## Session model updates and damage events
+
+Six complete bodies add 1,693 original instruction bytes and 540 instructions.
+The private `.local/core/session-track` exports and `check-models.ps1` record the evidence.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `004F5FA0` | 273 | Insert the model into the ordered circular list and conditionally activate its bank object. |
+| `00578EC0` | 83 | Link the bank object into its secondary chain, set its flag, and return the native result. |
+| `004FACC0` | 266 | Update one overdue model's timestamp and context mask, then reset the scan delay. |
+| `005490F0` | 409 | Process both sides of each damage event and recycle events in the native phase. |
+| `0054B0D0` | 432 | Store four damage flags and five component values, then refresh the actual bank object. |
+| `00577CB0` | 230 | Calculate extended minima and update the original linked value records. |
+
+List insertion retains the captured forward link, the backward-link reload, and the head reload after stores.
+Its native comparison uses only x87 condition bit C0, so unordered values retain the original branch behavior.
+Activation reloads the bank object before its final flag store.
+Its result is the object address, or the selected-model result when the object is absent.
+
+The model scan retains wrapped DWORD subtraction and signed delay checks.
+It rounds elapsed ticks to FLOAT before dividing through the separately converted task rate.
+The context callbacks retain their actual providers and the model-pointer reloads after calls.
+The scan cursor, delay, threshold, and complete model storage remain unsized external views.
+
+Damage events reuse the canonical model, damage, snapshot, restore, and condition providers.
+The event processor captures each model before callbacks and reloads the second participant afterward.
+Recycling retains the captured free-list head, ordered stores, and the native 32-DWORD clear.
+The larger damage-event provider at `00549290` remains genuinely unresolved.
+
+The packet writer reloads its input flag byte for each component before the corresponding pointer load and output store.
+Five component updates retain the native clamp comparison and the non-popping FLOAT store.
+The refresh body retains both live extended minima, its FLOAT locals, and the original record traversal.
+Its full 77-instruction map includes operands and branch destinations in both configurations.
+The compiler uses three shorter zero-displacement encodings without changing those instructions.
+
+The existing snapshot provider now returns its native destination pointer and uses the original forward 26-DWORD copy.
+This correction adds no function or storage count.
+Its existing check also checks that return value.
+Both shared configurations pass the full native-byte, current-object, typed-owner, list, and x87 checks.
+No actual model list, bank object, damage event, original executable, or original DLL runs for this batch.
