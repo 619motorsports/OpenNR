@@ -3133,3 +3133,73 @@ Native startup, socket creation, queue initialization, hardware operations, and 
 The current primary Debug and Release object and archive proofs pass.
 The shared Debug recovery and pixel checks pass after their original-DLL import checks and all six linked SafeSEH entries.
 The guard fixture runs no native close, queue initialization, or socket creation.
+
+## Readable discovery configuration and native port-profile lifetime
+
+This batch adds six actual bodies and 433 original instruction bytes.
+The networking total is 316, including the existing mixed legacy source.
+Discovery startup now calls the actual configuration body instead of an unresolved declaration.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `0x005CCA20` | 274 | Select the target port and address, retain native fallback, and apply the original timing rules. |
+| `0x005C8120` | 60 | Read the first native hostname result and retain all three null checks. |
+| `0x005CC4B0` | 10 | Initialize the port profile and return its actual exit-registration result. |
+| `0x005CC4C0` | 67 | Construct the actual native integer profile and retain its destination, defaults, and complete table. |
+| `0x005CC510` | 12 | Register the actual profile destructor. |
+| `0x005CC520` | 10 | Destroy the actual native profile through the existing RTS boundary. |
+
+Configuration first writes the derived service port.
+Only a signed override from one through 65,535 replaces that word.
+It captures the first target-text byte before it clears the actual target address word.
+An empty target leaves the native address structure unchanged.
+A nonempty target uses the existing numeric parser before the original hostname fallback.
+Success retains the original address clear, family store, and native port and address conversions.
+
+The hostname fallback retains the native result, address-list pointer, and first-address null checks.
+It copies four native address bytes, calls the canonical byte-order function, and returns one.
+Failure writes zero and returns zero.
+The source adds no new family check, address-length check, resolver, or provider.
+
+The configuration suffix retains 108 exact instruction bytes before the original return.
+Thirteen operand relocations identify the actual float inputs, outputs, readiness byte, and canonical constants.
+The original x87 comparisons, status masks, raw DWORD copies, branch bytes, and store order remain unchanged.
+The compiler supplies the surrounding C++ function entry and return.
+
+The send interval uses four only when its input compares less than four.
+The request interval uses ten only when its input compares greater than zero and less than ten.
+Both rules retain unordered comparisons and original NaN representations.
+They do not use host floating-point comparisons or normalize the input bits.
+The readiness store retains its original position between the request comparison and status read.
+
+The eleven new complete data owners total 262 bytes.
+The target text at `0x00F5BB58` owns 128 bytes, as the original string-profile producer establishes.
+The port profile at `0x00F5A384` owns the complete existing 46-byte `SeriesIntegerProfile` layout.
+The source reuses the actual thirteen-slot table at `0x006EC710` without a substitute or shortened table.
+The three complete profile texts occupy 31, twenty, and fifteen bytes, including their terminating zeros.
+The actual timing inputs, outputs, port fields, and four-valued minimum retain their original representations.
+
+The native profile initializer reuses the existing `ProfileValue` constructor boundary at `0x005CFD02`.
+It retains constructor arguments two and two, then captures the actual port override.
+It writes the destination, default, and current value before it replaces the table pointer.
+The destructor and registration functions reuse the actual RTS destructor and CRT exit-registration boundaries.
+Their native bodies receive no additional count in this batch.
+
+The original string and float profile producers supply supporting evidence only.
+They establish the complete input extents and destinations without additional recovered-body counts.
+The source defines no inferred string or float profile table.
+The TAPI device-storage declaration remains unsized and unchanged.
+
+The focused check calls configuration only with an empty actual target.
+Eleven timing cases cover signed zeros, a subnormal, finite limits, infinities, and both quiet and signaling NaNs.
+Five port cases cover the original signed range and fallback.
+The check compares literal result bits and retains the native address structure.
+It returns a Boolean result with precise diagnostics instead of an assertion dialog.
+It restores every changed owner, the complete x87 state, and the native last error before it returns.
+
+The complete exports and evidence command are in `.local/network/discovery-configuration`.
+The command accepts `-ObjectRoot` for the selected build configuration.
+It checks all 433 raw instruction bytes against the original image and Ghidra instruction boundaries.
+It also checks ten direct calls, two original tails, full current calling signatures, and actual stack cleanup.
+The data proof covers all eleven complete owners, canonical native dependencies, and the exact x87 suffix and operand owners.
+Native profile construction, hostname resolution, queues, sockets, hardware operations, and original binaries remain unexecuted.
