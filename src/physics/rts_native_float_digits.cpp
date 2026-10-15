@@ -2,7 +2,7 @@
 
 namespace nr::physics {
 
-// rts.dll 0x1001a31a, 37 bytes. Keep the original unsafe native move target.
+// rts.dll 0x1001a31a, 37 bytes. Keep the original native move target.
 void __cdecl rts_float_insert_1001a31a(char* text, std::int32_t count) {
     if (count != 0) {
         const auto size = rts_strlen(text) + 1u;

@@ -2578,18 +2578,19 @@ The six inline tables contain thirty original pointer entries.
 The sixteen indexed address operands retain their exact original code-relative offsets.
 The source does not use a host memory-move routine.
 
-Two original narrow-copy index bases remain unsafe.
-The forward operand at `0x1001F3F4` uses `0x1001F4F8`, which contains instruction bytes.
-The adjacent four-entry tail table starts at `0x1001F4E8`.
-The backward operand at `0x1001F562` uses `0x1001F630`, the final entry of an eight-entry table.
-Its later indices reach instruction bytes instead of the four-entry tail table at `0x1001F680`.
-The source preserves both original operands without correction.
+Later range analysis corrects the initial unsafe classification of two index bases.
+The forward operand at `0x1001F3F4` uses the biased base `0x1001F4F8`.
+The preceding subtraction by four and carry branch supply only indices from minus four through minus one.
+Those indices reach the complete four-entry table at `0x1001F4E8`, not the instruction bytes at the biased base.
+The backward operand at `0x1001F562` follows word-count negation.
+Its indices from minus seven through zero select the complete eight-entry table at `0x1001F614` through `0x1001F630`.
 
 The forward indexed operand retains a DIR32 relocation to the native move owner with addend `0x158`.
 The bytes at that interior offset remain `8B 45 08`, the original `MOV EAX,[EBP+8]` instruction.
 The proof checks the original raw PE bytes and the compiled operand separately.
-This evidence does not prove a safe narrow-copy path.
-No runtime fixture calls the native memory-move body or native heap graph.
+The earlier exact-byte check did not include these index ranges.
+The later move-closure section supplies the complete range proof and readable translation.
+At this checkpoint, no runtime fixture called the native memory-move body or native heap graph.
 
 The five C++ bodies contribute 1,000 bytes, 356 instructions, and twenty-eight call/data targets.
 The MASM memory-move proof covers all 821 bytes, 231 instructions, and forty-six DIR32 targets.
@@ -2605,7 +2606,7 @@ The local checks are `check-bodies.ps1`, `check-move.ps1`, and `check-data.ps1` 
 Their default object directory is the shared Debug build, not the private compile directory.
 
 The native selector's four string callees remain unresolved.
-Native heap selection, allocation, free, page collection, and both unsafe narrow-copy paths remain unexecuted.
+This batch does not run native heap selection, allocation, free, page collection, or either narrow-copy path.
 No original executable or DLL runs.
 
 ## Native RTS heap selector and integer parser
@@ -2676,7 +2677,7 @@ The local checks are `check-readable.ps1` and `check-data.ps1` in `.local/physic
 Their default object directory is the shared Debug build.
 
 No runtime fixture calls this native selector, parser, TLS path, or heap graph.
-The original unsafe memory-move index bases remain unchanged and unexecuted.
+At this checkpoint, the native memory-move body remained unchanged and unexecuted.
 No original executable or DLL runs.
 
 ## Native RTS thread allocation and partial initialization
@@ -2732,7 +2733,7 @@ The local checks are `check-original.ps1`, `check-readable.ps1`, and `check-data
 The compiled-object checks default to the shared Debug build.
 The safe own-source check passes in both private and shared Debug builds.
 Native allocation, TLS lookup, heap backends, and exception cleanup remain unexecuted.
-The original unsafe memory-move index bases remain unchanged.
+At this checkpoint, the native memory-move body remained unchanged.
 No original executable or DLL runs.
 
 ## Native RTS locale API wrappers
@@ -2796,7 +2797,7 @@ The local checks are `check-original.ps1`, `check-readable.ps1`, and `check-data
 The compiled-object checks default to the shared Debug build.
 The shared Debug bounded-count check and Release archive build pass.
 No check calls either native locale wrapper or forces stack overflow.
-The original unsafe memory-move index bases remain unchanged.
+At this checkpoint, the native memory-move body remained unchanged.
 No original executable or DLL runs.
 
 ## Native RTS profile constructors and manager startup
@@ -2944,7 +2945,7 @@ The canonical default-constructor check remains compile-only until its genuine t
 The local checks are `check-original.ps1`, `check-readable.ps1`, and `check-data.ps1` in `.local/physics/rts-profile-table-lifecycle`.
 The compiled-object checks default to `build/nr2003_recovered.dir/Debug` and pass against current primary objects.
 These checks do not prove compiled opcode identity or runtime equivalence.
-The original unsafe memory-move index bases remain unchanged.
+At this checkpoint, the native memory-move body remained unchanged.
 No original executable or DLL runs.
 
 ## Native RTS custom memory release
@@ -3028,7 +3029,7 @@ The local checks are `check-original.ps1`, `check-readable.ps1`, and `check-data
 The compiled-object checks default to `build/nr2003_recovered.dir/Debug` and pass against current primary objects.
 These checks do not prove compiled opcode identity or complete runtime graph equivalence.
 The native pretermination callback at `0x1001A41C` and its stream dependencies remain unresolved for the next bounded batch.
-The original unsafe memory-move index bases remain unchanged.
+At this checkpoint, the native memory-move body remained unchanged.
 No original executable or DLL runs.
 
 ## Native RTS pretermination and stream helpers
@@ -3120,7 +3121,7 @@ No runtime check calls the new stream, low-level I/O, or thread-error helpers.
 The local checks are `check-original.ps1`, `check-readable.ps1`, and `check-data.ps1` in `.local/physics/rts-native-stdio`.
 The compiled-object checks default to `build/nr2003_recovered.dir/Debug` and pass against current primary objects.
 The shared Debug archive, both existing focused checks, original-DLL import gates, and six linked SafeSEH entries pass.
-The original unsafe memory-move index bases remain unchanged.
+At this checkpoint, the native memory-move body remained unchanged.
 No original executable or DLL runs.
 
 ## Native RTS lower I/O providers
@@ -3340,7 +3341,7 @@ The compiled-object checks default to `build/nr2003_recovered.dir/Debug`.
 All three checks pass against current primary Debug and Release objects.
 The higher-level DLL graph still needs actual command-line, environment, argument, initializer, and termination closure.
 No TLS, heap, descriptor-startup, stream-startup, or original-module fixture runs.
-The original unsafe native move paths remain unchanged and unexecuted.
+At this checkpoint, the native move paths remained unchanged and unexecuted.
 
 ## Native DLL startup control recovery
 
@@ -3442,7 +3443,7 @@ The local checks are `check-original.ps1`, `check-readable.ps1`, and `check-data
 The compiled-object checks default to `build/nr2003_recovered.dir/Debug`.
 All three checks pass against current primary Debug and Release objects.
 No native startup, environment, argument, heap, or original-DLL fixture runs.
-The original unsafe native move paths remain unchanged and unexecuted.
+At this checkpoint, the native move paths remained unchanged and unexecuted.
 
 ## Native multibyte and onexit startup recovery
 
@@ -3532,7 +3533,7 @@ The compiled-object checks default to `build/nr2003_recovered.dir/Debug`.
 All three checks pass against current primary Debug and Release objects.
 Floating-point setup, native copy, and fifty-four game initializer callbacks remain genuine unresolved providers.
 No native DLL startup, codepage, locale, heap, onexit, or original-module fixture runs.
-The original unsafe native move paths remain unchanged and unexecuted.
+At this checkpoint, the native move paths remained unchanged and unexecuted.
 
 ## Native copy and floating-point startup recovery
 
@@ -3581,7 +3582,7 @@ The forward and short backward paths do not change DF.
 The completed backward path with eight or more words retains an explicit `CLD` instruction.
 The source does not add an entry or unconditional `CLD`.
 Non-ABI entries and faults during the original `STD` and repeated-copy sequence are outside the proven equivalence.
-The older native move body at `0x1001F3A0` remains unchanged and unexecuted.
+At this checkpoint, the older native move body at `0x1001F3A0` remained unchanged and unexecuted.
 
 The own-buffer check covers 66,564 overlap, alignment, length, guard-byte, return-pointer, and DF cases plus null-zero input.
 Lengths range from zero through 128, with four source alignments and displacements from minus sixty-four through sixty-four.
@@ -3716,10 +3717,10 @@ All original bytes and section permissions are proven before the definitions.
 The canonical six-slot conversion vector remains unchanged and binds all five real providers.
 
 String insertion and digit rounding still call the original native move body at `0x1001F3A0`.
-Its previously documented unsafe narrow-index bases remain unchanged.
+Its biased dispatch bases remain original. The later range proof shows that both select complete tables.
 The source does not redirect either call to the newer recovered copy body.
 The real backends at `0x1001F2E3`, `0x10022750`, `0x10022243`, and `0x1001EF76` remain unresolved.
-No formatter, numeric parser, native floating startup, or unsafe move graph runs.
+This batch does not run a formatter, numeric parser, native floating startup, or memory-move graph.
 No fabricated table, callback, or converter closes that graph.
 
 The separate own-source check runs twelve guarded ordinary-string zero-cropping cases.
@@ -3813,7 +3814,7 @@ These integer-only functions do not touch x87 state.
 The isolated own-source check passes after its original-DLL import inspection.
 It calls no original DLL, formatter, numeric string parser, TLS provider, or native startup graph.
 The decimal backends at `0x10022750` and `0x10022243` remain unresolved.
-The original unsafe move at `0x1001F3A0` and both previously documented narrow-index bases remain unchanged and unexecuted.
+At this checkpoint, the move at `0x1001F3A0` and its biased dispatch bases remained unchanged and unexecuted.
 No new caller redirects that move to another provider.
 
 The local proof directory is `.local/physics/rts-native-numeric-backends`.
@@ -3912,7 +3913,7 @@ It checks all 696 table bytes, writable permissions, complete reachable indices,
 The current Debug and Release checks pass. The independent Debug buffer check passes after the original-DLL import gate.
 
 This batch raises the physics total to 334, including 182 RTS bodies and 152 main-executable bodies.
-The original unsafe move at `0x1001F3A0` remains unchanged and unexecuted.
+At this checkpoint, the move at `0x1001F3A0` remained unchanged and unexecuted.
 No original executable, DLL, asset, or native startup graph runs.
 
 ### Native decimal formatter and parser closure
@@ -3957,7 +3958,7 @@ It covers 43 parser records through both character-width paths, one alternate de
 Literal expected results cover signed zeros, rollback, default exponents, implicit exponents, exponent limits, digit truncation, rounding, nonfinite values, and binary limits.
 The parser checks input contents and guards. The formatter checks output guards and untouched trailing bytes.
 The check saves and restores the actual decimal-point and character-width globals.
-It does not call the unsafe move or a native startup provider.
+This buffer check does not call the memory-move body or a native startup provider.
 
 The private `check-providers.ps1` compares 1844 original instruction bytes at all 649 Ghidra and LLVM boundaries.
 It checks all twelve original dispatch targets across 48 bytes, all 17 direct calls, and all 26 readonly string bytes.
@@ -3965,7 +3966,63 @@ The current Debug and Release checks cover the actual calling conventions, canon
 The Release check also covers the native digit rule, wide local reads, output widths, locale reads, and signed terminator offset.
 Both checks pass. The independent Debug buffer check passes after the original-DLL import gate.
 
-The physics total is now 336, including 184 RTS bodies and 152 main-executable bodies.
-The unsafe move at `0x1001F3A0` remains unchanged and unexecuted.
-The larger formatting graph that reaches this move remains unexecuted.
+This batch raises the physics total to 336, including 184 RTS bodies and 152 main-executable bodies.
+This batch leaves the move at `0x1001F3A0` unchanged and unexecuted.
+This batch does not run the larger formatting graph that reaches this move.
 No original executable, DLL, asset, or native startup graph runs.
+
+### Native move range correction and extended conversion
+
+The new range proof corrects the earlier unsafe classification of the move at `0x1001F3A0`.
+The original operands need no correction or redirection.
+All sixteen indexed dispatches reach complete original tables, and all thirty entries target actual instruction boundaries.
+
+The forward short-copy path subtracts four before its carry branch.
+Lengths zero through three therefore supply indices from minus four through minus one.
+The biased base `0x1001F4F8` then selects `0x1001F4E8` through `0x1001F4F4` with 32-bit wrapped indexing.
+The backward small-word path negates word counts zero through seven.
+Its biased base `0x1001F630` therefore selects `0x1001F614` through `0x1001F630`.
+Neither path reads a table pointer from instruction bytes.
+
+The proof covers the complete 821-byte original move span.
+That span contains 664 instruction bytes, 120 inline-table bytes, and 37 padding bytes.
+It checks all 231 Ghidra and LLVM instruction boundaries across 21 separate code intervals.
+The original copy at `0x1001B3F0` has the same 637 nonrelocation bytes and all 46 matching body-relative address operands.
+The two original functions remain distinct recovered bodies.
+
+Readable C++ replaces the earlier MASM move source.
+It retains 32-bit address arithmetic, overlap direction, alignment bytes, DWORD access order, short-copy fallthrough, return pointer, and completed backward-copy `CLD`.
+It does not call the other copy body or a host memory-move provider.
+This translation does not claim the original instruction encoding or retain raw pointer tables as fabricated C++ storage.
+The Windows x86 calling convention requires a clear direction flag at entry.
+Nonstandard entry states and faults during the original repeated-copy sequence remain outside the proven equivalence.
+
+Two new integer conversion bodies add 182 instruction bytes and 72 instructions.
+
+| Address | Recovered function | Original bytes |
+| --- | --- | ---: |
+| `0x1001F10E` | `rts_ld12told_1001f10e` | 122 |
+| `0x10022714` | `rts_strgtold_10022714` | 60 |
+
+The packed conversion reads the original WORD, DWORD, DWORD, and WORD inputs in order.
+It calls the canonical 96-bit rounder with precision 64 and retains its original midpoint rule.
+Its writes retain the high DWORD, exponent WORD, and low DWORD order.
+The parser wrapper retains the actual seven-argument parser call and combines the native statuses with bit two.
+Both distinct archive owners remain present when Release inlines the packed conversion into its wrapper.
+The batch adds no global data owner or native import.
+
+The focused buffer check makes 521 top-level calls.
+It covers 449 move calls, thirteen packed conversions, twenty parser-wrapper calls, and thirty-nine full formatter calls.
+Move cases cover four alignments, seven overlap displacements, sixteen lengths, null-zero input, complete buffer contents, return pointers, and the direction flag.
+The numeric cases use literal expected bits and retain untouched output padding.
+The full formatter cases use three x87 precision modes and save and restore the complete x87 state.
+They now exercise the actual recovered move through the original formatting callers.
+
+The private evidence directory is `.local/physics/rts-move-closure`.
+Its current checks compare complete compiled move code sections, relocation targets, helpers, and compiler tables with the separately proven identical copy algorithm.
+They also check the two new bodies, calling conventions, return instructions, canonical dependencies, packed accesses, status combination, and exact-once archive owners.
+Debug and Release checks pass. The independent Debug buffer check passes after the original-DLL import gate.
+The older heap-helper move check now selects this readable-source proof, not its historical exact-MASM comparison.
+
+The physics total is now 338, including 186 RTS bodies and 152 main-executable bodies.
+The native heap, descriptor startup, fatal-message lookup, and original DLL graphs remain unexecuted.

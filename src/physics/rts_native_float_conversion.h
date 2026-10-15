@@ -61,6 +61,9 @@ std::int32_t __cdecl rts_ldtoa_10022750(RtsExtended10, std::int32_t, std::int32_
 std::int32_t __cdecl rts_strgtold12_10022243(RtsExtended12*, const char**, const char*,
                                           std::int32_t, std::int32_t, std::int32_t, std::int32_t);
 std::int32_t __cdecl rts_ld12cvt_1001ef76(const RtsExtended12*, void*, const RtsFloatDescriptor*);
+std::int32_t __cdecl rts_ld12told_1001f10e(const RtsExtended12*, RtsExtended10*);
+std::uint32_t __cdecl rts_strgtold_10022714(RtsExtended10*, const char**, const char*, std::int32_t);
+bool check_rts_native_move_closure();
 
 inline char* rts_float_offset(char* p, std::int32_t n) {
     return reinterpret_cast<char*>(reinterpret_cast<std::uintptr_t>(p) + static_cast<std::uint32_t>(n));
