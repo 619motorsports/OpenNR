@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 366 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 370 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -4250,6 +4250,91 @@ The tree pair covers eight functions, 840 native bytes, and fourteen relocation 
 The combined final shared proof process terminates with exit code zero.
 No original binary, OpenGL call, reference callback, virtual method, replacement provider, or runtime fixture ran for this batch.
 The original resource tables, pixel-conversion backends, remaining virtual methods, and initializer graph still prevent complete runtime closure.
+
+## Named-resource pixel upload and conversion
+
+Four complete renderer bodies add 2502 code bytes, 866 native instructions, and seventeen native calls.
+The graphics total is now 621, including 370 renderer bodies and 251 main-executable bodies.
+The sources are `ogl_named_resource_pixels.cpp` and `ogl_named_resource_convert.cpp`.
+Their declarations are in `ogl_named_resource_pixels.h`, beside the existing canonical upload declaration.
+This batch closes the pixel-upload boundary from the preceding named-resource builder.
+It adds no native data owner or substitute conversion provider.
+
+| Native address | Complete range | Code bytes | Function |
+| --- | --- | ---: | --- |
+| `1002F1D0` | `1002F1D0` through `1002F371` | 418 | Allocate pixels, convert or fill, upload, free, and return the native error result |
+| `1002F380` | `1002F380` through `1002F6F1` | 882 | Convert a cropped rectangle to RGBA with native zero padding |
+| `1002F720` | `1002F720` through `1002FAAF` | 912 | Convert a cropped rectangle to RGB with native zero padding |
+| `1002FAE0` | `1002FAE0` through `1002FC01` | 290 | Copy a cropped alpha rectangle with native zero padding |
+
+The upload body selects one, three, or four components from the incoming internal format.
+Its supported values are `1906`, `1907`, and `1908` (hexadecimal).
+The source does not select the converter from the unused external-format argument.
+It captures both output dimensions before allocation and retains native DWORD multiplication wraparound.
+The actual allocation output reuses the incoming width word, which initially contains that width.
+Only a nonzero allocation result and a nonnull output permit another operation.
+
+The body stores the allocated pointer in the incoming row word before it captures the source description.
+A null description fills every requested byte with `7F`, through the native DWORD fill and BYTE tail.
+Otherwise, it captures the border, crop height, crop width, source y, and source x in native order.
+It then calls the actual alpha, RGB, or RGBA converter.
+These calls retain nine stack arguments and `RET 24` (hexadecimal).
+The converter bodies do not read an incoming receiver register.
+
+The upload body captures `glPixelStorei` once and uses that same import pointer for two calls.
+It sets unpack alignment and pack alignment to one, in that order.
+After both calls, it reloads the pixel pointer and internal format from their logical incoming words.
+It calls the actual `glTexImage2D` import with the saved dimensions, selected external format, and unsigned-byte type.
+The source frees the captured pixel pointer, then calls the canonical error provider with native line `311` (hexadecimal).
+It returns a complete DWORD zero or one and retains `RET 28` (hexadecimal).
+
+All three converters use the low border BYTE as a zero-or-one predicate.
+The crop endpoints and padding lengths retain native DWORD arithmetic and signed row and column comparisons.
+The converters do not clamp the crop, validate dimensions, or replace an invalid range with another policy.
+Top, left, right, and bottom padding retain DWORD fills followed by BYTE tails.
+RGB uses a three-byte row stride. RGBA uses a four-byte row stride. Alpha uses a one-byte row stride.
+The bottom padding runs only for a positive signed remaining row count.
+
+RGB and RGBA capture the source image pointer once after the leading padding, then retain that pointer throughout conversion.
+RGBA reloads the source format for each pixel. RGB captures the format once for each source row.
+Both retain native RGB565, ARGB1555, ARGB4444, RGB, RGBA, grayscale, alpha, and default-color paths.
+The source reuses the canonical color constructor at `100039D0` and ARGB4444 reader at `10003B00`.
+It does not add duplicate primitive owners.
+RGB source bytes retain their native load and local-color store order.
+Four-byte source pixels load green, blue, red, and alpha in native order.
+
+The converted output captures red, green, and blue before its first BYTE store.
+RGBA reads its local alpha BYTE after that first store, then writes green, blue, and alpha.
+The alpha converter reloads the incoming image pointer only after the left padding of each row.
+It then captures the source stride and pixel pointer.
+It keeps that source row address throughout the inner BYTE-copy loop.
+These capture points retain changes when output bytes overlap the source description.
+
+The native switch tables at `1002F6F4` and `1002FAB0` remain private evidence, not new source storage owners.
+Each table has nine checked targets for source formats three through eleven.
+The source uses only an unsized diagnostic view at `10072068`, without a guessed string extent.
+The allocator, free provider, error provider, and two color primitives each retain one canonical source owner.
+The previous named-resource proof now requires the actual upload owner from `ogl_named_resource_pixels.obj`.
+It still rejects duplicate owners and invented cache, wrap-state, or diagnostic owners.
+
+Private evidence is in `.local/graphics/named-resource-pixels`.
+The complete renderer export reaches its completion marker, saves the project, and terminates with exit code zero.
+The renderer lease is released, with no active process.
+Private Debug and Release compilations and static proofs pass.
+The proofs cover every native instruction byte and address, complete compiled bodies and helpers, branch targets, typed relocations, and stack cleanup.
+They also cover all native switch targets and the actual OpenGL import names.
+
+The Debug object pair contains 714 body instructions and 248 helper instructions.
+The Release object pair contains 547 body instructions and 163 helper instructions.
+The Release proof checks both calls through one captured pixel-store import pointer.
+Its bounded inner-loop check places the RGBA format load inside the pixel cycle and the RGB format load outside that cycle.
+The padding checks retain all four DWORD-fill and BYTE-tail sites in each converter.
+The shared Debug and Release builds and archive proofs pass.
+Both configurations retain one actual owner for each recovered body and each canonical dependency.
+The resource-populate, resource-acquire, cache-insertion, cache-lifecycle, image-method, and texture-conversion regression proofs also pass in both configurations.
+
+No original binary, OpenGL call, allocation callback, color callback, host provider, or runtime fixture ran for this batch.
+The remaining original tables, renderer methods, and initializer graph still prevent complete runtime closure.
 
 ## Verification and remaining work
 
