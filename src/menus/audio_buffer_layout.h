@@ -83,6 +83,10 @@ std::uint8_t __fastcall attach_audio_buffer_voice_006c4650(void*, void*, void**)
 void __fastcall detach_audio_buffer_voice_006c46a0(void*);
 void* __fastcall audio_buffer_voice_slot_004f42f0(void*);
 void __fastcall update_audio_buffer_voice_006c46d0(void*);
+extern float audio_channel_gain_00a57330[64];
+extern std::uint8_t audio_spatial_fade_00748428;
+extern const std::uint32_t audio_fade_threshold_006f3e30;
+extern const std::uint32_t audio_fade_step_006ea4cc;
 void __fastcall mark_audio_buffer_004f4300(void*);
 void __fastcall restore_native_audio_buffer_006c4200(void*);
 std::uint8_t __fastcall audio_buffer_ready_004f4310(void*);

@@ -2343,3 +2343,45 @@ It passes against both current primary configurations and archives.
 It also checks the complete constant, the x87 operations, source-reader loop, and native receiver boundaries.
 The readable orchestration uses source and compiled instruction readback, not a byte-equivalence claim.
 Native playback, reader callbacks, and voice dispatch remain unexecuted. No mock provider fixture supplies these paths.
+
+## Audio-buffer voice update
+
+The complete body at `0x006C46D0` adds 609 original instruction bytes. The menu count is now 410.
+It supplies `update_audio_buffer_voice` in all three existing complete buffer tables.
+The source retains the actual scalar, spatial, and playback callbacks. It adds no replacement voice or callback provider.
+
+The complete channel-gain owner at `0x00A57330` contains 64 floats in 256 bytes of zero-filled storage.
+The native producer at `0x00443FC0` clears exactly 64 DWORDs at `0x00444046`, then sets element zero to one.
+That producer also writes element 63 at `0x00A5742C`. These instructions prove the complete extent, not an adjacent address.
+
+The new data owner retains the original zero-filled state. It does not add an automatic channel initializer.
+The larger native producer remains unrecovered and does not increase the function count.
+
+Three other complete owners add nine bytes. The fade byte at `0x00748428` retains its original value one.
+The profile constructor at `0x00559EE0` binds that actual byte address for the existing configuration system.
+The threshold at `0x006F3E30` retains raw float bits `0x3F7D70A4`. The step at `0x006EA4CC` retains `0x3DCCCCCD`.
+
+The update method reuses the canonical physics zero and one owners. It adds no duplicate owners for those constants.
+
+The source retains the initial channel-product calculation even for modes that discard that result.
+Its volume stays in x87 extended precision through the optional cubic fade and final comparison.
+The rounded scalar argument does not replace that live value. The blend step also retains its original float store before the clamp comparison.
+
+The source retains all 52 floating-point instructions in their original order. Integer status masks retain unequal, unordered, and strict-less branches.
+The callback and state code uses readable C++. Small x87 sections preserve the original arithmetic, stores, comparisons, and floating return.
+
+Scalar callbacks update cached fields only after a nonzero byte result. The rate callback reloads the table before the floating-return callback.
+That floating return stores directly into the actual-rate field. The gain path reloads the voice after earlier callbacks.
+
+The position path retains the override pointer, suppression byte, fallback pointer, and separate table reloads for enable, position, and velocity.
+It reloads the voice and source again before the distance callback. The distance value retains its original x87 load and float store.
+The final path checks the process byte, looping byte, and actual zero comparison before the volume callback and success-only cache clear.
+
+The script `.local/menus/audio-buffer-update-static.ps1` passes against both current primary configurations and archives.
+It checks the full 609-byte original body, the full producer evidence, all four complete data owners, and exact protection and bytes.
+All 216 Ghidra instruction boundaries and lengths match the raw LLVM sequence.
+It also checks the complete ordered x87 instruction sequence, calling convention, unique source/compiled/archive owner, and canonical dependencies.
+
+Compiled scalar arguments and cache copies use bit-preserving moves. They introduce no additional x87 load or store that can quiet signaling NaNs.
+Release instruction readback retains the actual slots, callback results, table reloads, source reloads, floating-return store, and playback-to-mute tail.
+The readable orchestration uses instruction readback, not a whole-body byte-equivalence claim. Native callbacks and the complete update graph remain unexecuted.
