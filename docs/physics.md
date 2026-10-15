@@ -4103,3 +4103,57 @@ The earlier closed numeric buffer checks remain separate evidence.
 
 The physics total is now 354, including 202 RTS bodies and 152 main-executable bodies.
 No original executable, DLL, descriptor startup, or native file graph runs.
+
+### Native exit registration and heap resizing
+
+Six recovered providers add 2,124 original instruction bytes and 748 instructions.
+They close the genuine exit-registration dependency already declared by the profile cleanup path.
+The original startup callbacks also use this native registration entry.
+
+| Address | Recovered function | Original bytes |
+| --- | --- | ---: |
+| `0x1001673B` | `rts_onexit_1001673b` | 126 |
+| `0x100167B9` | `rts_register_exit_100167b9` | 18 |
+| `0x10018DA1` | `rts_reallocate_10018da1` | 815 |
+| `0x100190D0` | `rts_heap_size_100190d0` | 238 |
+| `0x1001D6AD` | `rts_resize_small_block_1001d6ad` | 758 |
+| `0x1001E3E9` | `rts_resize_old_small_block_1001e3e9` | 169 |
+
+Readable C++ implements the two registration bodies.
+The append body retains both heap-size queries, sixteen-byte growth, unsigned capacity comparison, and signed pointer-offset reconstruction.
+It retains the native global reload order and volatile callback store.
+A null callback still consumes an entry before the wrapper reports minus one.
+Allocation failure still unlocks the exit array without an append.
+
+The heap-size and reallocation bodies retain their native structured exception handling (SEH) frames.
+The two metadata resize bodies retain the original carry and signed branches, partial writes, and equality-failure result.
+Typed C++ functions with literal assembly preserve these four complete original bodies.
+The reallocation body calls the actual copy at `0x1001B3F0`, not the separate move at `0x1001F3A0`.
+The native heap, lock, allocation, free, and new-handler providers remain canonical.
+The code uses the actual `HeapAlloc`, `HeapReAlloc`, and `HeapSize` imports only at their original call sites.
+
+Two complete SEH tables add 48 bytes at `0x10025568` and `0x10025580`.
+Each table contains two twelve-byte entries with previous state minus one, a null filter, and an actual handler address.
+The native frame producers select only states zero and one after their initial minus-one state.
+The existing native SEH consumers use the proven twelve-byte stride and terminate the previous-state chain at minus one.
+These producers and consumers prove each complete table's extent without an adjacency assumption.
+
+The reallocation handlers start at `0x10018F24` and `0x10019074`.
+The heap-size handlers start at `0x10019137` and `0x100191B2`.
+Each entry includes its original register-restore prefix before the shared unlock tail.
+The complete prefixes and tails remain within the two parent spans and add no separate recovered count.
+No body, cold handler, or table entry is clipped.
+
+The private evidence directory is `.local/physics/rts-onexit`.
+The original check covers all 748 instruction boundaries against complete Ghidra output, LLVM decoding, and the original bytes.
+It also checks every branch target, all four handler entries, the actual state producers, and both existing SEH consumers.
+The current check compares all 1,980 literal-body bytes except 53 fully checked canonical address operands.
+It checks every table byte, handler offset, calling convention, return instruction, direct dependency, and exact-once archive owner.
+
+Debug and Release checks pass.
+The Release check also covers the readable append body's actual query order, pointer reads, callback store, failure unlock, and wrapper status.
+No heap or registration fixture runs, and no original runtime graph runs.
+The scanner's genuine incomplete descriptor sentinel remains unchanged and undefined.
+The existing profile and startup graphs still contain their other explicit native dependencies.
+
+The physics total is now 360, including 208 RTS bodies and 152 main-executable bodies.
