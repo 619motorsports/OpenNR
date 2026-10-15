@@ -206,6 +206,7 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_concrete_file_construct.cpp
     src/physics/rts_concrete_file_stream.cpp
     src/physics/rts_concrete_file_data.cpp
+    src/physics/rts_native_stream_read.cpp
     src/physics/rts_startup_peak_report.cpp
     src/physics/rts_custom_memory_visit.cpp
     src/physics/rts_memory_capacity.cpp
@@ -546,6 +547,7 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_model_damage_events.cpp
     src/core/game_server_bank_refresh.cpp
     src/core/game_server_track_dispatch.cpp
+    src/core/game_server_track_finish.cpp
     src/core/game_server_track_controls.cpp
     src/core/game_server_track_begin.cpp
     src/core/game_server_track_average.cpp
@@ -571,6 +573,10 @@ add_library(nr2003_recovered STATIC
     src/network/session_transfer_accept.cpp
     src/network/rts_message_queue.cpp
     src/network/rts_task_callbacks.cpp
+    src/network/rts_runtime_startup.cpp
+    src/network/rts_runtime_options.cpp
+    src/network/rts_runtime_cpu.cpp
+    src/network/rts_runtime_startup_data.cpp
     src/network/rts_formatter_output.cpp
     src/network/rts_formatter_descriptor.cpp
     src/network/rts_message_queue_lifetime.cpp
@@ -633,6 +639,8 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_named_resource_shape.cpp
     src/graphics/ogl_named_resource_reference.cpp
     src/graphics/ogl_named_resource_populate.cpp
+    src/graphics/ogl_named_resource_pixels.cpp
+    src/graphics/ogl_named_resource_convert.cpp
     src/menus/sound_resource_load.cpp
     src/menus/sound_resource_data.cpp
     src/menus/sound_resource_strings.cpp
@@ -682,6 +690,13 @@ add_library(nr2003_recovered STATIC
     src/menus/sound_dispatch_profile.cpp
     src/menus/sound_dispatch_source.cpp
     src/menus/sound_dispatch_source_imports.cpp
+    src/menus/rts_streaming_source_pool.cpp
+    src/menus/rts_streaming_source_control.cpp
+    src/menus/rts_streaming_source_lifetime.cpp
+    src/menus/rts_streaming_source_segments.cpp
+    src/menus/rts_streaming_source_seek.cpp
+    src/menus/rts_streaming_source_pump.cpp
+    src/menus/rts_streaming_source_read.cpp
     src/menus/callback_voice_pool.cpp
     src/menus/callback_voice_lifetime.cpp
     src/menus/callback_voice_clone.cpp

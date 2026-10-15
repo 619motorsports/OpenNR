@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 2860 original functions.
+The current build contains source bodies for 2911 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 617 | Native compact-resource population, texture building, cache initialization, acquisition, proxy probes, renderer, profiles, textures, and surfaces | [Graphics](graphics.md) |
-| Physics | 470 | Native raw-file construction, stream opening, buffering, file-open retries, archive fallback, parser routing, memory, materials, models, and damage | [Physics](physics.md) |
-| Menus | 650 | Native streaming-source startup, sound dispatch, callback voices, audio device teardown, queue control, playback, PCM and MMX kernels, profiles, and views | [Menus](menus.md) |
-| Core logic | 719 | Native weight construction, random updates, configuration, finalization, damage reception, model preparation, session input, timers, controllers, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 404 | Native task callback registration, canonical RTS profiles, version startup, stream formatting, output, queues, transfers, discovery, sockets, protocols, TAPI, and packets | [Networking](networking.md) |
+| Graphics | 621 | Native pixel upload, color conversion, compact-resource population, texture building, cache, renderer, profiles, textures, and surfaces | [Graphics](graphics.md) |
+| Physics | 472 | Native CRT stream reading, raw-file construction, stream opening, buffering, file-open retries, archive fallback, parser routing, memory, models, and damage | [Physics](physics.md) |
+| Menus | 688 | Native streaming-source construction, pumping, reading, segments, seeking, lifetime, sound dispatch, callback voices, queue control, playback, profiles, and views | [Menus](menus.md) |
+| Core logic | 720 | Native track finishing, weight construction, random updates, configuration, finalization, damage reception, model preparation, session input, controllers, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 410 | Native RTS startup, options parsing, CPU detection, task callbacks, profiles, output, queues, transfers, discovery, sockets, protocols, TAPI, and packets | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -23,7 +23,32 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds thirty-six complete bodies with 3,619 original instruction bytes and 1,013 instructions.
+The latest batch adds fifty-one complete bodies with 7,210 original instruction bytes and 2,443 instructions.
+Graphics adds four pixel-upload, RGBA, RGB, and alpha-conversion bodies.
+Physics adds the actual CRT stream-read wrapper and backend.
+Menus adds thirty-eight streaming-source constructor, destructor, virtual, pool, segment, seek, pump, and read bodies.
+Core adds the complete model track-finish provider.
+Networking adds six RTS startup, shutdown, handle, CPU, options, and argument-removal bodies.
+
+Ten complete writable owners add 87 bytes, including the runtime handle, CPU flags, and six literals.
+The native parser frame retains its actual size and offsets without a host parser replacement.
+The source tables, renderer state, constant views, startup buffers, and profile views remain unsized undefined declarations.
+The track-finish child and deeper startup and stream providers remain unresolved.
+Existing import entries now bind directly to their actual recovered providers without another body count.
+
+Both final shared builds and the existing Debug checks pass.
+All new static proofs and affected regression pairs pass in Debug and Release.
+The Debug checks pass the original-DLL import gates, and all six SafeSEH entries remain present.
+The new core proof covers 149 x87 operations and all 4,680 status-labelled paths after the child batch.
+It checks all 65,536 status words and the three exact virtual argument sequences.
+The pixel converters retain their actual image captures, format reloads, signed crop limits, and byte-store order.
+The stream reader retains wrapped size products, late state reads, lock boundaries, and complete return values.
+
+No original executable, original DLL, or new runtime fixture runs.
+Native stream pumping, pixel upload, startup, model finishing, and complete game behavior remain unrun.
+The game remains incomplete and does not link as a complete executable.
+
+The preceding batch adds thirty-six complete bodies with 3,619 original instruction bytes and 1,013 instructions.
 Graphics adds seven compact-resource population, texture-builder, cache-initializer, and retain/release bodies.
 Physics adds seven concrete raw-file, stream-open, read, buffer, and archive-constructor bodies.
 Menus adds eight streaming-source and enabled-profile startup bodies plus two actual RTS import jumps.
