@@ -12,6 +12,7 @@ std::uint32_t __cdecl server_simulation_tick_00546840();
 std::uint32_t __cdecl prepare_session_model_type_00433610(std::uint32_t);
 void __cdecl activate_session_model_00434780(std::uint32_t, std::uint8_t);
 struct ServerStepInterface {
+    void __thiscall clear_model_flag_0053b530(std::uint32_t);
     std::uint32_t __thiscall mark_model_0053b550(std::uint32_t);
     void __thiscall set_model_flag_0053b560(std::uint32_t, std::uint8_t);
 };

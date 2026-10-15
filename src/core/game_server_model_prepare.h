@@ -21,10 +21,10 @@ struct ModelPreparationWeights {
     void __thiscall finalize_004f6e90();
 };
 std::uint32_t __cdecl damage_packet_state_00547f90(const void*);
-
-// These native providers and complete storage extents remain unresolved.
 void __cdecl adjust_model_damage_packet_00547fa0(void*, std::uint32_t);
 struct ModelDamageReceiver { void __thiscall receive_0053eed0(const void*); };
+
+// These complete storage extents remain unresolved.
 extern std::uint8_t model_prepare_scalar_00b8f258[];
 extern std::uint8_t model_prepare_scale_0074ab10[];
 extern std::uint8_t model_prepare_sqrt_scale_0074ab28[];

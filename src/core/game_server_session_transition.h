@@ -17,6 +17,7 @@ void* __cdecl server_simulation_interface_00538ad0();
 void __cdecl initialize_server_model_packet_00547ee0(std::uint8_t*, std::uint32_t);
 struct ServerSessionPacket {
     void __thiscall construct_0054b3c0(std::uint32_t);
+    void __thiscall copy_0054b3e0(const void*);
     void __thiscall initialize_fields_0054b410();
 };
 struct ServerRaceFlags {
