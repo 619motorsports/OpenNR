@@ -51,7 +51,7 @@ void check_ogl_compiled_state() {
     ogl_empty_one_word_10005bf0(nullptr, nullptr, 0x12345678);
     ogl_empty_two_words_10005c80(nullptr, nullptr, 1, 2);
     ogl_empty_three_words_10005bd0(nullptr, nullptr, 1, 2, 3);
-    ogl_empty_10057a30();
+    ogl_shared_exit_callback_10057a30();
 }
 
 }

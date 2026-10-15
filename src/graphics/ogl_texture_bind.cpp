@@ -172,7 +172,7 @@ __declspec(naked) std::uint32_t __fastcall bind_ogl_texture_100341e0(void*, void
     loc_100343d5:
         MOV ECX,dword ptr [ESP + 010h]
     loc_100343d9:
-        CALL update_ogl_context_100133b0
+        CALL initialize_ogl_draw_state_100133b0
         LEA ECX,[ESP + 014h]
         CALL dispose_ogl_texture_key_10036aa0
         POP EDI
@@ -190,7 +190,7 @@ __declspec(naked) std::uint32_t __fastcall bind_ogl_texture_100341e0(void*, void
         MOV ECX,dword ptr [ESP + 02ch]
         MOV dword ptr [ECX],00h
         MOV ECX,EDI
-        CALL update_ogl_context_100133b0
+        CALL initialize_ogl_draw_state_100133b0
     loc_10034413:
         LEA ECX,[ESP + 014h]
         CALL dispose_ogl_texture_key_10036aa0

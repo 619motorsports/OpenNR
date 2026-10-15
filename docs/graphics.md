@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 290 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 310 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -2386,9 +2386,9 @@ Native OpenGL binding and renderer execution remain unchecked.
 
 ## Compiled state tables and constructor callbacks
 
-This batch adds 20 complete OpenGL bodies in readable C++.
-The original bodies contain 456 instruction bytes, without alignment padding.
-The graphics source now contains 367 recovered functions.
+This batch adds 19 unique OpenGL bodies in readable C++ after the canonical-owner correction below.
+The original bodies contain 455 instruction bytes, without alignment padding.
+The corrected graphics total at this checkpoint is 366 recovered functions.
 The source does not claim compiled byte equivalence.
 
 | Source group | Original addresses | Bodies | Original bytes |
@@ -2397,7 +2397,7 @@ The source does not claim compiled byte equivalence.
 | Parameter and identity methods | `0x10022FD0`, `0x10022FE0`, `0x10022FF0`, `0x10016C40` | 4 | 29 |
 | Reference methods | `0x100060D0`, `0x10023040`, `0x10023050` | 3 | 25 |
 | Deleting destructors and adjustment | `0x10023000`, `0x10023520`, `0x10015900` | 3 | 100 |
-| Actual default and empty methods | `0x10005B00`, `0x10005A30`, `0x10005BF0`, `0x10005BD0`, `0x10005C80`, `0x10057A30` | 6 | 16 |
+| Actual default and empty methods | `0x10005B00`, `0x10005A30`, `0x10005BF0`, `0x10005BD0`, `0x10005C80` | 5 | 15 |
 | Pure virtual error boundary | `0x1005954C` | 1 | 9 |
 
 The actual class-name getter returns `CompiledStateVariable` from 22 original writable bytes at `0x1007196C`.
@@ -3588,7 +3588,7 @@ The graphics total is 541 unique bodies: 290 renderer bodies and 251 main-image 
 These bodies define the five actual initialization providers from the drawable lifecycle batch.
 They do not make the context graph linkable. Genuine native storage and tables still have unresolved extents.
 The alpha image at `1006A4D0`, texture-name storage at `1016D9D0`, and capability object at `10075D60` remain unsized external views.
-The empty-string view at `10075DE4` and the actual resource tables also remain unowned.
+The empty-string view at `10075DE4` remains unowned. The later white-resource batch supplies four complete resource tables.
 No replacement image, default capability object, clipped table, or fake callback defines these boundaries.
 
 The data source contains 71 complete writable text literals, for 1,756 bytes, and eight complete readonly doubles, for 64 bytes.
@@ -3632,6 +3632,67 @@ All 82 mathematical-kernel instructions receive complete native/current operand,
 The checks cover the full extents, permissions, and bytes of all 79 data owners, for 1,820 bytes.
 The SDK audit corrected the alpha enum to `GL_GEQUAL` and the texture-generation names to `GL_TEXTURE_GEN_S` and `GL_TEXTURE_GEN_T`.
 No initializer, random kernel, extension callback, GL operation, fake context, fixture, or original binary ran for this batch.
+
+## White-resource tables and destruction
+
+Twenty-one complete renderer bodies add 878 native instruction bytes and 264 instructions to the white-resource dependency graph.
+The separate canonical-owner correction removes one repeated body and one repeated native byte.
+The graphics total is 561 unique bodies: 310 renderer bodies and 251 main-image bodies.
+
+| Source | Native addresses | Bodies | Native bytes |
+| --- | --- | ---: | ---: |
+| `ogl_white_resource_values.cpp` | `10015940`, `100159A0`, `10016CE0`, `10015E00`, `10015E10`, `10015E20`, `10015950`, `10015960`, `10015970`, `10015990`, `10005C10`, `10036650`, `10036660`, `10036670`, `10036680` | 15 | 105 |
+| `ogl_white_resource_lifetime.cpp` | `10036450`, `100159B0` | 2 | 531 |
+| `ogl_white_resource_cache.cpp` | `100369F0`, `10037030`, `10011CC0`, `10057DCE` | 4 | 242 |
+
+Four complete readonly tables contain 38 actual targets, for 152 bytes.
+Their native extents are `10065E50..10065E78`, `10065E78..10065E7C`, `10065E88..10065ECC`, and `10065ECC..10065EF4`.
+Each endpoint is an independently installed table base. The final endpoint has an existing canonical destructor-table owner.
+All targets use actual recovered providers, including the original zero-return methods and pure virtual boundary.
+The table at `10065E7C` remains unsized and unowned. Its two known targets and following zero gap do not prove a complete extent.
+The class-name getter uses the complete writable 16-byte `CompiledTexture` literal at `10070F54`.
+No other data owner defines the cache, texture-name storage, or accounting view.
+
+The destructor captures the borrowed-texture flag before its four table stores.
+The borrowed path clears the recorded texture slot, resets the index, and restores the two actual base tables without a GL deletion.
+The owned path retains both native cache searches, key copies, iterator results, node removals, and key disposals.
+It captures the first allocation pointer before the accounting store, then frees the three allocations in native order.
+After `glDeleteTextures`, it reloads the texture index before it clears the actual slot.
+The deleting destructor calls the full destructor before the native flag and null checks.
+
+Cache removal retains the actual successor search and count update before the tree operation.
+It captures the first allocator-guard byte before the three node-link clears and reloads that guard after key disposal.
+Both actual exit-registration paths remain present. The source adds no guard storage, replacement allocator, or host tree.
+The renderer thunk at `10057DCE` imports `RBNodeBase::Remove` with the real thiscall argument contract.
+The export resolves to ordinal 102 at `rts.dll` address `10012AF0`, whose complete 249-byte body already has a canonical provider.
+The renderer uses `nr2003::menus::ResourceNodeBase::remove_005cfe04`, not a copied tree implementation or a new import definition.
+Static assertions retain the shared 16-byte node prefix and its four field offsets.
+This reuse adds no RTS body count.
+
+The four original constant-return methods remove exactly seven or eight uninterpreted stack words.
+The reference adapters retain the native `2C` and eight-byte pointer adjustments.
+The release adapter always clears AL after it calls the canonical object release.
+The byte flag method retains its captured AL result and conditional byte store.
+No method or table target is a replacement stub.
+
+The one-byte body at `10057A30` previously had two source owners.
+The older owner was `ogl_shared_exit_callback_10057a30` in `ogl_texture_allocator_provider.cpp`.
+The later duplicate was `ogl_empty_10057a30` in `ogl_compiled_state_values.cpp`.
+Both had the same native `RET` and cdecl contract. Both previous body totals included this address.
+The source retains the older provider and removes the later body and declaration, without an alias or wrapper.
+The retained body now resides unchanged in `ogl_shared_exit_callback.cpp`, so its callers do not pull the unresolved allocator/TLS graph.
+All actual callers, tables, and private proofs use the one canonical provider.
+The old unresolved texture-binding name for `100133B0` now directly names the actual draw-state provider, without a second function.
+
+Private evidence is in `.local/graphics/white-resource-lifetime`.
+The original check covers all native raw bytes, Ghidra and LLVM extents, table targets and boundaries, literal permissions, and stack contracts.
+It also covers the real RTS export identity and all 249 original bytes, without a second RTS recovery claim.
+Current Debug and Release checks pass for 932 and 303 instructions, respectively.
+They cover complete raw spans, typed ABIs, stack cleanup, provider order, all 38 table relocations, data permissions, and 27 unique archive owners.
+The Debug check covers every ordered field-access width and offset through the actual address helpers.
+The Release check covers the borrowed flag, table stores, allocation reloads, GL arguments, texture-index reload, and both allocator-guard paths.
+The related locale, compiled-state, texture-binding, and first-context checks also pass in both configurations.
+No destructor, cache removal, native callback, GL operation, replacement object, or original binary ran for this batch.
 
 ## Verification and remaining work
 

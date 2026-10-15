@@ -45,7 +45,4 @@ void __fastcall ogl_empty_three_words_10005bd0(void*, void*, std::uint32_t, std:
 // rend_ogl.dll 10005C80,3 bytes, original RET8.
 void __fastcall ogl_empty_two_words_10005c80(void*, void*, std::uint32_t, std::uint32_t) {}
 
-// rend_ogl.dll 10057A30,1 byte, original RET.
-void __cdecl ogl_empty_10057a30() {}
-
 }

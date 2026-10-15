@@ -33,7 +33,6 @@ bool __fastcall ogl_default_true_10005a30(void*);
 void __fastcall ogl_empty_one_word_10005bf0(void*, void*, std::uint32_t);
 void __fastcall ogl_empty_three_words_10005bd0(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
 void __fastcall ogl_empty_two_words_10005c80(void*, void*, std::uint32_t, std::uint32_t);
-void __cdecl ogl_empty_10057a30();
 void __cdecl ogl_purecall_1005954c();
 void __cdecl ogl_amsg_exit_1005a5ba(std::int32_t);
 void check_ogl_compiled_state();

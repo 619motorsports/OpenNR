@@ -6,6 +6,8 @@
 
 namespace nr::graphics {
 
+struct OglRendererStorage;
+
 struct OglTextureKey {
     void** table;
     char* text;
@@ -70,7 +72,7 @@ void* __fastcall initialize_ogl_texture_object_10036cd0(void*);
 std::uint32_t __fastcall populate_ogl_texture_10034610(void*, void*, void*, std::uint32_t);
 std::uint32_t __fastcall update_ogl_texture_100347e0(void*, void*, void*, std::uint32_t);
 void __cdecl process_ogl_textures_10035f80();
-void __fastcall update_ogl_context_100133b0(void*);
+void __fastcall initialize_ogl_draw_state_100133b0(OglRendererStorage*);
 void* __fastcall insert_ogl_texture_cache_10036df0(void*, void*, void*, const void*);
 const char* __cdecl find_ogl_substring_10059d00(const char*, const char*);
 bool __cdecl release_ogl_object_100060a0(void*);

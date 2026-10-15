@@ -27,13 +27,6 @@ __declspec(naked) void* __cdecl get_ogl_cache_allocator_10037200() {
     }
 }
 
-// rend_ogl.dll 0x10057a30. See docs/graphics.md.
-__declspec(naked) void __cdecl ogl_shared_exit_callback_10057a30() {
-    __asm {
-        _emit 0c3h
-    }
-}
-
 // rend_ogl.dll 0x100595d3. See docs/graphics.md.
 __declspec(naked) int __cdecl register_ogl_exit_callback_100595d3(void (__cdecl*)()) {
     __asm {

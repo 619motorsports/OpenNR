@@ -25,7 +25,7 @@ void __fastcall probe_ogl_capabilities_1000aa40(void* capabilities) {
     ogl_frame_field<std::uint8_t>(capabilities, 0x69) = 0;
     ogl_frame_field<std::uint8_t>(capabilities, 0x6A) = 0;
     ogl_frame_field<decltype(&ogl_empty_two_words_10005c80)>(capabilities, 0x6B) = &ogl_empty_two_words_10005c80;
-    ogl_frame_field<decltype(&ogl_empty_10057a30)>(capabilities, 0x6F) = &ogl_empty_10057a30;
+    ogl_frame_field<decltype(&ogl_shared_exit_callback_10057a30)>(capabilities, 0x6F) = &ogl_shared_exit_callback_10057a30;
     ogl_frame_field<std::uint8_t>(capabilities, 0x12) = 0;
     ogl_frame_field<std::uint8_t>(capabilities, 0x13) = 0;
     ogl_frame_field<std::uint8_t>(capabilities, 0x14) = 0;
@@ -80,7 +80,7 @@ void __fastcall probe_ogl_capabilities_1000aa40(void* capabilities) {
         ogl_frame_field<PROC>(capabilities, 0x6F) = unlock;
         if (!current_lock || !unlock) {
             ogl_frame_field<decltype(&ogl_empty_two_words_10005c80)>(capabilities, 0x6B) = &ogl_empty_two_words_10005c80;
-            ogl_frame_field<decltype(&ogl_empty_10057a30)>(capabilities, 0x6F) = &ogl_empty_10057a30;
+            ogl_frame_field<decltype(&ogl_shared_exit_callback_10057a30)>(capabilities, 0x6F) = &ogl_shared_exit_callback_10057a30;
         }
     }
     if (ogl_frame_field<std::int32_t>(capabilities, 0x19) < 2) {
