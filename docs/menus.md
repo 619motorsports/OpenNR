@@ -2201,3 +2201,66 @@ The fixture passes after an import check excludes original game DLLs.
 It includes 63 allocations, tail return paths, two zero-fill paths, and nine vector calls across three x87 precision settings.
 Both primary archives compile successfully.
 Native construction, table dispatch, interface release, and exit registration remain unexecuted.
+
+## Audio-buffer voice and scalar methods
+
+Fourteen complete bodies add 434 original instruction bytes. The menu count is now 401.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x006C4650` | `attach_audio_buffer_voice` | 65 |
+| `0x006C46A0` | `detach_audio_buffer_voice` | 34 |
+| `0x004F42F0` | `audio_buffer_voice_slot` | 4 |
+| `0x004F4300` | `mark_audio_buffer` | 5 |
+| `0x004F4310` | `audio_buffer_ready` | 3 |
+| `0x004F4320` | `accept_audio_buffer_gain` | 5 |
+| `0x006C4940` | `restore_audio_buffer_base` | 1 |
+| `0x006C4950` | `audio_buffer_base_rate` | 4 |
+| `0x006C3FF0` | `set_audio_buffer_volume` | 45 |
+| `0x006C4020` | `set_audio_buffer_rate` | 45 |
+| `0x006C4050` | `set_audio_buffer_pan` | 45 |
+| `0x006C3B30` | `convert_audio_rate` | 57 |
+| `0x006C3BB0` | `convert_audio_pan` | 80 |
+| `0x004F4330` | `audio_buffer_relative_rate` | 41 |
+
+These bodies supply the actual voice and scalar slots in all applicable complete buffer tables.
+They reuse the existing 79-byte layout and canonical table owners.
+The constant-return methods and one-byte no-operation method match actual original bodies, not substitute implementations.
+The voice-slot method returns the address at offset four. The mark method writes only the byte at offset `0x1C`.
+The base-rate method returns the actual field at offset `0x0C` through the x87 floating-return register.
+
+Attach calls the actual detach slot first, then reloads the current voice before it captures the incoming voice.
+It retains the pointer comparison, wrapping reference decrement, real deleting-destructor call, replacement store, and incoming reference increment.
+Detach retains the same reference decrement and deleting-destructor path, then clears the voice field after the callback.
+The source does not supply a voice object or callback substitute.
+
+Each scalar method captures its native receiver and table before the actual converter call.
+It uses that captured table and receiver afterward, including the original `SetVolume`, `SetFrequency`, and `SetPan` slots.
+The methods retain the signed native-status comparison and byte return value. A null native receiver retains the original success result.
+Compiled Debug uses signed branches and byte stores for the result. Release uses the sign-bit shift and exclusive-or equivalent.
+Neither configuration changes production code only to retain the original result instruction.
+
+The rate helper retains its one-value sentinel, x87 multiplication, canonical `ftol` call, and unsigned limits.
+The pan helper retains both x87 comparisons, unordered behavior, signed clamps, and the actual conversion order.
+The relative-rate helper retains signed DWORD interpretation after rate conversion and its x87 floating return without an extra output store.
+The three kernels occupy 178 original bytes and contain twelve genuine relocation fields.
+Their bodies match every other original byte, including the original zero-displacement stack encodings.
+
+Three complete read-only owners add twelve bytes.
+The owner at `0x006FF9C8` contains the raw float bits `0x46AC4400`, the original 22,050 rate scale.
+The owners at `0x006F5214` and `0x006F39F0` contain raw float bits `0x461C4000` and `0x383E37C6`.
+The source reuses the canonical physics owners at `0x006E9808`, `0x006EA4B0`, and `0x006E97D8`.
+It also reuses the canonical rate limits and core `ftol` body. It introduces no host math substitute.
+
+The script `.local/menus/audio-buffer-scalar-static.ps1` passes against both current primary configurations.
+It checks all fourteen full raw spans, unique source/compiled/archive owners, calling conventions, stack cleanup, and genuine dependencies.
+It also checks complete table targets, exact constant bytes and protection, the three exact kernels, and actual native slot signatures.
+Compiled readback retains the native receiver/table across conversion and the voice reload after detach, before incoming capture.
+The readable C++ bodies use source and compiled instruction readback, not a byte-equivalence claim.
+
+The independent fixture uses only real leaves and math helpers, with DWORD guards around the actual buffer layout.
+It checks untouched bytes, raw expected scalar values, signed zero, signaling NaN, infinity, sentinel behavior, and clamp behavior.
+It restores both rate limits and the complete x87 state.
+The shared Debug recovery and pixel checks pass after the original-DLL import checks on October 15, 2026.
+Both primary library builds and all six actual linked SafeSEH entries pass.
+Voice callbacks, native scalar calls, and table dispatch remain unexecuted.

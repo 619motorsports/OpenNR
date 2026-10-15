@@ -101,5 +101,11 @@ void __fastcall restore_audio_buffer_base_006c4940(void*);
 float __fastcall audio_buffer_base_rate_006c4950(void*);
 void check_audio_buffer_pool();
 void check_audio_listener_transform();
+extern const std::uint32_t audio_rate_scale_006ff9c8;
+extern const std::uint32_t audio_pan_scale_006f5214;
+extern const std::uint32_t audio_relative_rate_scale_006f39f0;
+std::uint32_t __cdecl convert_audio_rate_006c3b30(float);
+std::int32_t __cdecl convert_audio_pan_006c3bb0(float);
+void check_audio_buffer_leaf();
 
 }
