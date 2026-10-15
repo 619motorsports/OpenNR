@@ -3488,7 +3488,8 @@ The primary mode adds archive uniqueness and the affected audio startup, device,
 Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
 
 This batch adds no runtime fixture, synthetic source, replacement callback, pool substitute, or original executable run.
-The real source-object constructor, unresolved storage owners, and application startup remain runtime boundaries.
+The later RTS recovery supplies the real source-object constructor.
+The unresolved storage owners and application startup remain runtime boundaries.
 
 ## Streaming source and enabled-profile startup
 
@@ -3518,9 +3519,9 @@ The exit path calls the real imported destructor on that same address.
 
 The two import entries retain the actual `cBufferedMultiStreamingReadFromFile` constructor and virtual-destructor identities from `rts.dll`.
 Their native IAT slots are `0x006E962C` and `0x006E9628`.
-The current entries contain only the corresponding indirect jumps.
-Undefined linker aliases select the existing import-library symbols without local IAT storage, a replacement streaming provider, or a guessed class size.
-The actual RTS implementation bodies remain unrecovered boundaries.
+The original entries contain only the corresponding indirect jumps.
+The later RTS recovery binds these names directly to the actual constructor and destructor.
+The bindings add no local IAT storage, replacement streaming provider, or guessed class size.
 
 Ghidra includes the destructor import tail in a noncontiguous body for `0x00452FB0`.
 The proof retains that complete export and checks its two local instructions and the separate import instruction.
@@ -3541,9 +3542,101 @@ The producer adds no guessed initializer or storage extent.
 
 The private proof `.local/menus/audio-dispatch-source-static.ps1` checks every native byte and Ghidra/LLVM instruction boundary and length.
 It checks typed call conventions, exact import names, IAT slots, real import-library symbols, compiler directives, byte stores, and source publication order.
-It checks the complete six-byte current import jumps and the absence of replacement IAT storage.
+It checks the original six-byte import jumps, current canonical bindings, and absence of replacement IAT storage.
 The primary mode also checks unique archive definitions and the full affected audio proof chain.
 Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
 
 This batch adds no runtime fixture, original executable run, source-object substitute, or RTS implementation model.
-The undefined storage owners, actual streaming providers, and application startup remain runtime boundaries.
+The undefined storage owners and application startup remain runtime boundaries.
+
+## RTS streaming source implementation
+
+Thirty-eight complete bodies add 2,498 original instruction bytes and 907 native instructions. The menu count is now 688.
+These bodies supply the actual streaming source, buffer references, pool operations, segment callbacks, and file-seek dispatch.
+This batch adds no storage owner.
+The two earlier Main import entries retain their existing counts.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x10005AF0` | `seek_stream_file_direct_10005af0` | 15 |
+| `0x10006900` | `seek_stream_file_10006900` | 105 |
+| `0x10013400` | `retain_stream_buffer_ref_10013400` | 4 |
+| `0x10013410` | `release_stream_buffer_ref_10013410` | 43 |
+| `0x10013440` | `query_stream_buffer_ref_10013440` | 21 |
+| `0x10013460` | `mark_stream_buffer_ref_10013460` | 5 |
+| `0x10013B70` | `rts_initializer_10013b70` | 5 |
+| `0x10013B80` | `bind_stream_source_pool_10013b80` | 11 |
+| `0x10013B90` | `construct_stream_source_10013b90` | 143 |
+| `0x10013C20` | `destroy_stream_source_10013c20` | 11 |
+| `0x10013C30` | `stream_source_busy_10013c30` | 14 |
+| `0x10013C40` | `allocate_stream_source_10013c40` | 20 |
+| `0x10013C60` | `free_stream_source_10013c60` | 16 |
+| `0x10013C70` | `advance_stream_segment_10013c70` | 78 |
+| `0x10013CC0` | `prepare_stream_segments_10013cc0` | 150 |
+| `0x10013D60` | `copy_stream_pending_10013d60` | 32 |
+| `0x10013D80` | `set_stream_callback_10013d80` | 13 |
+| `0x10013D90` | `read_stream_segment_10013d90` | 190 |
+| `0x10013E50` | `pump_stream_source_10013e50` | 740 |
+| `0x10014140` | `pump_stream_capacity_10014140` | 10 |
+| `0x10014150` | `read_stream_source_10014150` | 389 |
+| `0x100142E0` | `clone_stream_source_100142e0` | 122 |
+| `0x10014360` | `retain_stream_source_10014360` | 4 |
+| `0x10014370` | `release_stream_source_10014370` | 19 |
+| `0x10014390` | `dispose_stream_source_10014390` | 12 |
+| `0x100143A0` | `reset_stream_source_100143a0` | 8 |
+| `0x100143B0` | `set_stream_file_100143b0` | 10 |
+| `0x100143C0` | `set_stream_offset_100143c0` | 10 |
+| `0x100143D0` | `set_stream_segment_bytes_100143d0` | 10 |
+| `0x100143E0` | `get_stream_offset_100143e0` | 4 |
+| `0x100143F0` | `set_stream_total_100143f0` | 14 |
+| `0x10014400` | `get_stream_segment_bytes_10014400` | 4 |
+| `0x10014410` | `get_stream_total_10014410` | 4 |
+| `0x10014420` | `retain_stream_buffer_10014420` | 25 |
+| `0x10014440` | `set_stream_buffer_10014440` | 79 |
+| `0x10014490` | `close_stream_source_10014490` | 119 |
+| `0x10014510` | `stream_source_prepared_10014510` | 4 |
+| `0x10014540` | `delete_stream_source_10014540` | 35 |
+
+The constructor retains every original BYTE and DWORD store, including unaligned fields and the late table store.
+The clone retains the allocation-failure branch and original callback order.
+The destructor calls the actual close method after its table store.
+The deleting method uses the original low-byte flag and pool-release size `0x9D8`.
+This size comes from the native allocation and deletion calls, not a synthetic class layout.
+
+The retain methods preserve one unprefixed memory `INC` each.
+The release methods retain signed reference-count comparisons after wrapped DWORD subtraction.
+The close method captures the original file, buffer, and reference receivers.
+It reloads the reference table before the second callback and clears the reference only after both callbacks.
+The pool methods retain the actual linked-list loads and publication order.
+
+The segment preparation method retains signed bounds, callback return widths, and live count reloads.
+The segment reader preserves the exact-one comparison on its first path and nonzero comparisons on its split path.
+Its zero fills retain forward DWORD stores before the final BYTE stores.
+The pending-block copy retains 306 forward DWORD copies, without an overlap-changing host copy.
+The seek dispatcher retains operation `0x1A`, addresses of the actual argument slots, and exact-one provider predicates.
+
+Most methods use readable C++ with volatile native-width field access.
+The pump and ring reader retain their complete native register contracts in two necessary assembly bodies.
+Their proofs compare every opcode, register, operand, and branch target.
+The small retain fragments preserve the native memory operation without a lock prefix or split load and store.
+
+The earlier Main constructor and destructor names now select the unique recovered RTS providers through linker aliases.
+The constructor binding preserves the receiver, twelve stack bytes, and original low-byte arguments.
+No forwarding body or additional function count accompanies these bindings.
+The native IAT slots and import identities remain evidence for the original six-byte entries.
+
+The source table at `0x10025498` contains 23 observed virtual targets.
+Every target resolves to an actual recovered body.
+This observation does not establish complete ownership of that table.
+The tables at `0x10025478` and `0x10025488` also remain undefined, unsized views.
+The pool anchor at `0x1004EA50` and pool storage at `0x1004EA58` remain undefined views without invented extents.
+
+The private proof `.local/menus/rts-streaming-source-static.ps1` checks all original bytes and every Ghidra/LLVM instruction boundary and length.
+It checks current body completeness, exact calling conventions, stack cleanup, canonical providers, field widths, callback captures, and compiled operands.
+It checks the two complete register-contract bodies and both single memory increments.
+It checks all 23 observed source-table targets against the original image, Ghidra export, and recovered providers.
+The shared mode also checks unique archive bodies and the affected Main audio startup, device, and tick proof chain.
+Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
+
+This batch adds no runtime fixture, host stream replacement, heap substitute, synthetic callback, or original executable run.
+The undefined storage owners and application startup remain runtime boundaries.

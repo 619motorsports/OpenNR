@@ -1,19 +1,5 @@
 #include "sound_dispatch_source.h"
 
-extern "C" void* sound_dispatch_stream_constructor_iat;
-extern "C" void* sound_dispatch_stream_destructor_iat;
-#pragma comment(linker, "/alternatename:_sound_dispatch_stream_constructor_iat=__imp_??0cBufferedMultiStreamingReadFromFile@@QAE@I_N0@Z")
-#pragma comment(linker, "/alternatename:_sound_dispatch_stream_destructor_iat=__imp_??1cBufferedMultiStreamingReadFromFile@@UAE@XZ")
-
-namespace nr2003::menus {
-
-// These are the actual RTS IAT jumps, not streaming implementations.
-__declspec(naked) void* __fastcall construct_buffered_stream_source_005cfdf8(void*, void*, std::uint32_t, bool, bool) {
-    __asm JMP dword ptr [sound_dispatch_stream_constructor_iat]
-}
-
-__declspec(naked) void __fastcall destroy_buffered_stream_source_005cfdfe(void*) {
-    __asm JMP dword ptr [sound_dispatch_stream_destructor_iat]
-}
-
-}
+// Bind the counted Main IAT entries to their actual RTS implementations.
+#pragma comment(linker, "/alternatename:?construct_buffered_stream_source_005cfdf8@menus@nr2003@@YIPAXPAX0I_N1@Z=?construct_stream_source_10013b90@menus@nr2003@@YIPAXPAX0IEE@Z")
+#pragma comment(linker, "/alternatename:?destroy_buffered_stream_source_005cfdfe@menus@nr2003@@YIXPAX@Z=?destroy_stream_source_10013c20@menus@nr2003@@YIXPAX@Z")
