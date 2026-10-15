@@ -43,6 +43,8 @@
 #include "network/discovery_target_profile.h"
 #include "core/task_state_exchange.h"
 #include "core/game_background.h"
+#include "core/game_server.h"
+#include "network/rts_ring.h"
 #include "menus/audio_root_registry.h"
 #include "physics/rts_profile_locale_wrappers.h"
 #include "network/tapi_modem.h"
@@ -153,6 +155,8 @@ int main() {
     if (!nr::graphics::check_ogl_float_providers()) return 1;
     if (!nr2003::core::check_task_state_registration()) return 1;
     if (!nr2003::core::check_game_background_signals()) return 1;
+    if (!nr2003::core::check_game_server_empty_contexts()) return 1;
+    if (!nr2003::network::check_rts_ring()) return 1;
     nr::physics::check_track_material_profile();
     nr2003::core::check_crt_c_initializer_primitives();
     nr2003::network::check_socket_lifecycle_primitives();
