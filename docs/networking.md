@@ -2985,3 +2985,78 @@ Release uses thirteen direct data relocations to the same actual targets.
 The primary Debug and Release archive builds and complete current-object proofs pass.
 The shared Debug checks pass after the original-DLL import gate, including the restored pool and x87-state fixture.
 Native TAPI calls, profile construction, hardware setup, windows, sockets, workers, and original binaries remain unexecuted.
+
+## Readable native discovery ticks and address decoding
+
+This batch adds six actual bodies and 1,851 original instruction bytes.
+The networking total is 303, including the existing mixed legacy source.
+Both previously unresolved discovery ticks now have actual function definitions.
+Native discovery startup and hardware behavior remain incomplete.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `0x005CCB40` | 910 | Send queued replies, broadcast server data, and process native ping requests. |
+| `0x005CCED0` | 806 | Receive native datagrams and preserve all four discovery packet branches. |
+| `0x005CC7B0` | 6 | Return the original enabled byte without Boolean normalization. |
+| `0x005CC7C0` | 7 | Return the actual mutable interval through the x87 register. |
+| `0x005CC7E0` | 6 | Return the original signed socket count. |
+| `0x005C6C20` | 116 | Decode an IPv4 or IPX address through two separate output pointers. |
+
+The send tick retains both enabled checks and the native request-queue discard branch.
+Its eight-entry reply queue uses the original packed 27-byte records.
+It retains the seven-byte ping reply and the actual server-payload length.
+A successful server reply adds the current shared payload length after the native send returns.
+The queued server branch reads its send length once before the original greater-than-one condition.
+
+After the replies, the tick clears their count and applies the original signed 256-byte threshold.
+Its countdown decreases with DWORD wraparound.
+The broadcast path preserves the target flag, both address families, and the original broadcast-disable byte.
+It retains the actual task-rate call, x87 integer load, interval call, multiply, and native float-to-integer conversion.
+The other path reads actual 34-byte queue records and retains the original source-address matching and seven-byte ping layout.
+
+The receive tick retains nonblocking native polling, the 256-byte receive capacity, and the signed positive-result condition.
+The dispatch reads the original DWORD and masks its low byte.
+The complete original five-target table and 36-byte index table establish `P`, `S`, `p`, `s`, and default branches.
+Both request branches retain the signed eight-entry limit and their different count-store positions.
+The source adds no negative-count guard, payload clamp, or replacement network provider.
+
+Ping reception retains the 10-bit timestamp difference and original intermediate float rounding.
+A small x87 section performs the integer load, float store, integer rate load, reverse divide, and final float store.
+The resulting actual queue item occupies 22 bytes.
+Server reception retains two separate decoded addresses, the payload length, and the native queue-capacity condition.
+Its three native writes retain their original counts: 32 address bytes, four length bytes, and the payload bytes.
+
+The decoder at `0x005C6C20` differs from the existing decoder at `0x005C84B0`.
+It has separate address and port output pointers and no null-input guard.
+IPv4 writes only the type and four address bytes, so the remaining six address bytes retain their previous contents.
+IPX writes all fourteen address bytes.
+An unsupported address family writes neither output.
+The source retains the original native conversion calls and the observed read and write order.
+
+The twenty new data owners contain 1,024 original bytes.
+Nineteen owners contain original zero data, and the writable interval at `0x00753B54` starts with bits `0x40800000`.
+The two socket producers at `0x005CC7F0` and `0x005CC870` prove the complete eight-record, twenty-byte socket table.
+The receive tick proves the complete eight-record reply queue and its 27-byte stride.
+The actual queue initializer at RTS address `0x10012BF0` writes exactly five DWORD fields.
+The producer at `0x005CC630` supplies the three actual descriptors and queue item widths of 34, 22, and one byte.
+
+The source defines the actual descriptors, buffers, flags, counters, and native addresses once.
+It supplies no replacement queue implementation or fabricated initialized queue state.
+The unresolved TAPI device-storage declaration remains unsized and unchanged.
+The nearby timing float supplies no device-storage bound.
+
+The focused metadata check uses ordinary guarded buffers and the three real getter owners.
+It covers raw enabled bytes, a negative socket count, the interval, both address families, and an unsupported family.
+It retains the unused IPv4 output bytes and guard bytes.
+It restores all changed owners, the native last error, and the complete x87 state.
+It runs no tick, native queue, discovery startup, callback, socket, or hardware operation.
+
+The private exports and evidence command are in `.local/network/discovery-ticks`.
+The command accepts `-ObjectRoot` for the selected build configuration.
+It checks all 1,851 raw instruction bytes, 53 direct calls, complete return boundaries, and every original address operand.
+It also checks all twenty complete current owners, original table mappings, real provider identities, canonical dependencies, and x87 operations.
+The three supporting producer exports and native descriptor proof receive no additional recovered-body count.
+The current primary Debug and Release object and archive proofs pass.
+The shared Debug recovery and pixel checks pass after both original-DLL import gates and the six-handler SafeSEH gate.
+These checks include the metadata fixture and its restored real getter owners.
+Discovery ticks, native queues, hardware operations, and original binaries remain unexecuted.
