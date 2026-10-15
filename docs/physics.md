@@ -4550,3 +4550,79 @@ The three pool anchors at `10058EE0`, `10058F00`, and `10058F20` remain undefine
 The node allocator does not read its ECX pool input, so the existing callers cannot prove any pool extent.
 Thirteen deeper backend functions remain typed unresolved boundaries.
 The native heap, Windows calls, operation dispatcher, profile callbacks, and thread interleavings remain unrun.
+
+## Native region allocation and block splitting
+
+Five complete RTS bodies add 957 original bytes without new data owners.
+The physics total is now 414, including 262 RTS bodies and 152 main-executable bodies.
+This graph closes four actual backends of the existing allocation coordinator.
+It also supplies their complete native block-splitting dependency.
+
+| Native address | Bytes | Function |
+| --- | ---: | --- |
+| `1000B2B0` | 318 | Find an unused region, allocate its memory, and initialize the actual producer fields |
+| `1000B560` | 114 | Search matching regions and free blocks with the native byte flag |
+| `1000B930` | 364 | Unlink a free block, split its remainder, and insert the remainder into the native lists |
+| `1000BE10` | 100 | Search a region for the first block that fits the aligned request |
+| `1000BE80` | 61 | Allocate the selected block, write its footer, and increment the block count |
+
+The source files are `rts_custom_region_create.cpp`, `rts_custom_block_allocate.cpp`, and `rts_custom_block_split.cpp`.
+The existing header adds the actual split method to the canonical packed region class.
+The source reuses the complete 256-region owner with its native `0x61` stride.
+It adds no region array, pool storage, inferred field initialization, or host allocation backend.
+
+The region producer rounds the requested size with native DWORD wrap.
+Allocation failure retries with one page less only when the actual mode byte permits that path.
+The source retains the native page limit and the real `1000CB00` Windows backend.
+It writes the overlapping DWORD fields at offsets five and thirteen.
+It does not replace those stores with guessed initialization of other region fields.
+
+Region initialization retains the existing block tag's unrelated bits.
+It writes the next and previous links in their native order.
+It stores the region end before the metadata read and the region begin before the block-tag read.
+The initial tag store precedes the first-free and last-free stores.
+The producer then writes the final tag and region-index byte before it reloads the tag for the footer.
+Each populated class slot receives a fresh first-free pointer read.
+
+The final region flags consume the actual caller flag byte and mode byte.
+The old region flag lies between those two native parameter reads.
+The output-pointer load precedes the final flag store and the optional output store.
+The free search also reads only the caller flag byte.
+It retains the full requested size, class-minus-one address, repeated block-tag reads, and native output behavior.
+
+The complete existing size-class helper at `1000B3F0` preserves EDX.
+The first-block caller retains its aligned request in that register.
+The split caller retains its original block tag and later fragment pointer across separate calls to the same helper.
+The readable source captures those actual values explicitly.
+It does not depend on an unsupported register-preservation assumption about the new compiler output.
+
+Block splitting retains the original tag before any unlink stores can change aliased memory.
+The neighbor unlink caches the next pointer and reloads the previous pointer after the first neighbor store.
+The split limit uses the native wrapped unsigned arithmetic.
+The source writes the first footer before it reloads the block tag for the fragment address.
+It copies the actual region-index byte and reloads the fragment tag before each native footer or size operation.
+
+The fragment insertion retains both ordered-list paths and the class-slot update loop.
+After the preceding pointer stores, it reloads the fragment links and the region's first-free and last-free pointers.
+The selected-block provider clears both links before its tag read.
+Its footer store precedes the block-count read and increment.
+The first-block provider writes its output only after that allocation operation.
+Release can inline the selected-block body without another recovered count or a forced call boundary.
+
+The private evidence directory is `.local/physics/rts-region-allocation`.
+The original proof covers all 957 bytes and 371 complete Ghidra and LLVM instruction boundaries.
+It checks eight actual calls, five external operands, every branch target, and the native member or cdecl return cleanup.
+The additional complete thirty-byte size-class helper remains evidence only, without another recovered count.
+The Support export writes all six complete instruction files and its completion marker.
+Its launcher returns exit code one, which this record does not describe as successful termination.
+
+Private Debug and Release compilations and static checks pass.
+The current proof includes complete compiled bodies and the split function's late insertion block after its return instruction.
+It checks actual pointer widths, footer stores, captured values, alias-sensitive reloads, and exact typed archive owners.
+The previous allocator proof now requires the four complete canonical region providers.
+The final shared Debug and Release archives pass the complete region and prior allocator checks.
+
+Nine deeper allocator or operation backends remain genuine unresolved functions.
+The pool anchors at `10058EE0`, `10058F00`, and `10058F20` remain undefined and unsized.
+No new runtime fixture enters this batch.
+The actual Windows allocation, native heap, profile, callback, and thread paths remain unrun.

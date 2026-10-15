@@ -27,6 +27,7 @@ struct RtsCustomRegion {
     void __thiscall coalesce_block_1000baa0(RtsCustomBlock*);
     std::uint32_t __thiscall allocate_first_block_1000be10(RtsCustomBlock**, std::uint32_t);
     std::uint32_t __thiscall allocate_from_block_1000be80(RtsCustomBlock*, std::uint32_t);
+    void __thiscall split_block_1000b930(RtsCustomBlock*, std::uint32_t);
 };
 #pragma pack(pop)
 static_assert(sizeof(RtsCustomRegion) == 0x61);
