@@ -2629,3 +2629,57 @@ The previous startup and audio proofs remain part of this proof chain.
 The source retains the native unchecked behavior for corrupt list state and invalid pool descriptors.
 No fixture supplies synthetic lists, pool links, payload callbacks, or exit registration.
 This batch does not recover the actual voice allocation and channel reconciliation graph. Native startup, callbacks, and hardware behavior remain unexecuted.
+
+## Audio voice allocation and channel reconciliation
+
+Five complete bodies add 686 original instruction bytes. The menu count is now 464.
+This graph supplies actual target distribution, buffer allocation, excess-buffer removal, and channel reconciliation.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x004EFA10` | `distribute_audio_channel_targets_004efa10` | 134 |
+| `0x004EFAA0` | `allocate_audio_channel_buffer_004efaa0` | 270 |
+| `0x004EFBB0` | `trim_audio_channel_buffers_004efbb0` | 166 |
+| `0x004EFC90` | `reconcile_audio_channel_buffers_004efc90` | 98 |
+| `0x004EFFC0` | `allocate_audio_channel_node_004effc0` | 18 |
+
+Ghidra previously combined the trim helper and reconciliation entry into one noncontiguous body.
+The native helper has its own stack frame and return. The reconciliation entry restores its stack before the tail call at `0x004EFCED`.
+The corrected boundaries separate 166 helper bytes from 98 entry bytes. No recovered byte appears in both bodies.
+
+Two complete writable owners add five bytes.
+The byte at `0x0074842A` starts at one. The float at `0x00748438` retains raw bits `0x40400000`, which represent three.
+The supporting profile constructor at `0x004EF8D0` binds that actual float address.
+The source reuses the complete channel records, node pool, label, backend pointer, capacity, count, special channel, listener mode, and zero owner.
+
+Target distribution retains the captured count and capacity, reverse record order, minimum request, and original signed comparisons.
+All additions, differences, and address calculations retain native 32-bit wrap behavior.
+The final adjustment supplies unused capacity to the first record. The source adds no count clamp or invalid-state correction.
+
+Allocation selects the first channel with fewer active buffers than its target.
+The read-ahead comparison retains the original x87 negative and unordered branches. Its keep branch reloads the raw scalar bits after the comparison.
+The second stack argument retains the upper 24 bits from the buffer-byte field and the actual low flag byte.
+The final argument uses only its proven low byte in a four-byte stack slot. The source makes no claim about its unspecified upper bits.
+
+Complete raw factory, constructor, and buffer-open bodies support that final low-byte contract for all three native backends.
+These supporting bodies do not add recovered functions or replacement backend providers.
+The actual creation call retains its captured receiver and table. The mark call retains the original clear-before-call order.
+After those callbacks, allocation reads the pool before the tail and retains the original node insertion order.
+
+The source retains insertion of a node with a null buffer after native creation failure.
+It also retains the native leak when buffer creation succeeds but the node pool has no free node.
+Neither path adds a replacement buffer, release callback, or synthetic node.
+
+Trimming retains the special-channel condition and captured tail across the actual deleting callback.
+It reloads the count, both neighbors, and pool before the original unlink and free-head stores.
+Reconciliation retains the initial active-count sum, backend-null capacity reset, and signed capacity comparisons.
+The growth loop counts allocation attempts, not successful creations. It reloads capacity after each attempt.
+
+The script `.local/menus/audio-reconcile-static.ps1` passes with `-Configuration Debug` and `-Configuration Release` against current primary objects and archives.
+It checks all 686 raw bytes and all 248 Ghidra instruction boundaries and lengths against LLVM.
+Another 397 supporting instructions cover the profile binding and complete native consumers of the final callback argument.
+The proof also checks complete data bytes, protection, typed calling conventions, stack cleanup, unique owners, x87 order, and compiled operand maps.
+The readable orchestration uses source and compiled instruction evidence, not a whole-body byte-equivalence claim.
+
+The complete allocation graph, native callbacks, and device behavior remain unexecuted.
+No fixture supplies synthetic lists, backends, allocators, or replacement callbacks. The other native backend implementations remain separate recovery work.
