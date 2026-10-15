@@ -4015,3 +4015,68 @@ The complete stream-formatter regression checks pass in both configurations.
 No runtime fixture enters this batch.
 The native resource loader, version fallback, Windows query, and network connection paths remain unrun.
 The packed formatter lookup, both empty views, bad-descriptor anchor, and TAPI device storage remain undefined and unsized.
+
+## Native product startup
+
+Five complete RTS bodies add 665 original instruction bytes and 204 native instructions.
+The networking total is now 400.
+The product-version producer at `100146D0` now has a complete source body, not only evidence.
+The sources are `rts_product_initialize.cpp`, `rts_product_startup.cpp`, and `rts_product_number.cpp`.
+Their canonical declarations are in `rts_product_startup.h`.
+
+| Native address | Bytes | Function |
+| --- | ---: | --- |
+| `100146D0` | 400 | Read the native executable version resource and update the version fields |
+| `10014870` | 10 | Supply the actual startup receiver and call the producer |
+| `10014860` | 5 | Select the actual static startup entry |
+| `10016DB7` | 11 | Call the native decimal converter and return its complete result |
+| `10016D2C` | 139 | Convert the native unsigned character sequence with locale classification |
+
+Three complete writable literals add 79 bytes.
+The query paths at `1002BC28` and `1002BC50` contain 37 and 40 bytes, including their terminators.
+The separator at `1002BC4E` contains the period byte and its zero terminator.
+The producer loads and stores this separator as one WORD.
+The proof covers every literal byte, all exported references, complete current extents, alignment bytes, and native and current permissions.
+
+The producer reuses the canonical 64-byte version text and four-DWORD number array.
+The product-name storage at `1002BBE8` remains undefined and unsized.
+The startup receiver at `10058B2C` also remains undefined and unsized.
+The native body returns that receiver without a field access, so it does not prove an enclosing object size.
+No partial name buffer or receiver object enters the source.
+
+The source retains the actual 272-byte frame: three output DWORDs followed by a 260-byte path.
+Only the final path byte has an explicit initial value.
+The original version APIs receive the actual frame fields, not independent initialized replacements.
+The source retains the source-pointer reload between both bounded copies and after each decimal-conversion call.
+It retains the 63-byte name copy, 62-byte version copy, native byte scans, and WORD separator insertion.
+The normalization loop removes spaces, converts commas to periods, and retains the original destination limit.
+It reads the source byte before it writes the final terminator.
+The numeric loop retains four-byte offsets and its sixteen-byte limit.
+
+The producer calls `GlobalFree` even when `GlobalAlloc` returns null.
+The proof checks the compiled null-allocation branch into that cleanup call.
+The converter retains unsigned input bytes, locale-width reads, byte classification, sign handling, and wrapped DWORD arithmetic.
+It reuses the actual character table and `rts_isctype` provider.
+It does not call a host decimal parser or add a numeric-range clamp.
+
+The actual CRT slot at `1002B0D8` points to `10014860`.
+The source exposes both original startup entries but does not install an automatic host constructor.
+Three complete six-byte VERSION import thunks supply eighteen evidence bytes without another recovered-body count.
+The proof checks their actual import slots and SDK identities.
+The source retains the actual VERSION and KERNEL32 API boundaries.
+The shared target links the SDK `version` import library for the three original version-resource API calls.
+
+The private evidence directory is `.local/network/product-startup`.
+The Support export reaches its completion marker and terminates with exit code zero.
+The Support lease is released.
+The original proof covers all five complete Ghidra and LLVM spans and thirteen actual calls.
+Private Debug and Release compilations and static checks pass with frame pointers enabled.
+The current proof covers whole instruction spans, typed ABI, return cleanup, branch targets, native frame fields, and alias-sensitive reloads.
+It accepts actual compiler inlining without proof-only source restrictions.
+Final shared Debug and Release archive checks pass.
+The earlier product-version and complete stream-formatter regression checks pass in both configurations.
+The physics file-operation, startup-provider, and command-line checks also pass against both shared archives.
+
+No runtime fixture enters this batch.
+Native resource queries, allocation failures, startup dispatch, and network paths remain unrun.
+The earlier undefined formatter, descriptor, and TAPI storage views remain unchanged.
