@@ -4758,3 +4758,84 @@ No new runtime fixture enters this batch.
 Initialization at `1000BF10` and shutdown at `1000BF40` remain genuine unresolved functions.
 The three pool anchors remain undefined and unsized.
 The Windows APIs, native heap, callbacks, and thread interleavings remain unrun.
+
+## Native heap startup, shutdown, and page reads
+
+Nine complete RTS bodies add 831 code bytes and 257 native instructions.
+The physics total is now 436, including 284 RTS bodies and 152 main-executable bodies.
+The sources are `rts_heap_lifecycle.cpp` and `rts_memory_touch.cpp`.
+Their declarations and complete record layouts are in `rts_custom_memory.h`.
+This graph supplies the previously unresolved startup and shutdown entries.
+
+| Native address | Code bytes | Function |
+| --- | ---: | --- |
+| `1000BF10` | 43 | Initialize direct memory operations |
+| `1000BF40` | 36 | Shut down direct memory operations |
+| `1000B1F0` | 159 | Start the custom heap |
+| `1000B290` | 24 | Stop the custom heap |
+| `1000B430` | 35 | Release the canonical regions |
+| `1000B460` | 28 | Release the large-block list |
+| `1000C8F0` | 51 | Initialize page-read state |
+| `1000C930` | 11 | Disable page reads |
+| `1000C940` | 444 | Read pages and update the actual counters |
+
+Six complete writable owners add 4,137 bytes.
+
+| Native address | Bytes | Owner |
+| --- | ---: | --- |
+| `1002B5D4` | 9 | The `core.ini` string, including its terminator |
+| `1003DF58` | 4 | Page-read enable DWORD |
+| `1003DF5C` | 4 | Signed region count |
+| `1003DF60` | 4,096 | 512 complete eight-byte region records |
+| `1003EF64` | 12 | Initial page and timestamp counters |
+| `1003EF70` | 12 | Incremental page and timestamp counters |
+
+The actual region-query caller passes capacity `0x200` and the canonical record and count addresses.
+The complete producer writes both record DWORDs before it increments the count.
+These references prove the full record array, not a partial queue or guessed allocation.
+The four-byte gap at `1003EF60` remains unowned.
+The source retains the native writable permission of the profile string.
+
+Startup preserves the input mode byte without normalization.
+The direct path saves the complete heap-start result and initializes page reads even when that result is zero.
+The custom heap uses the actual directory getter, directory change, and profile loader.
+It scales the reserved-byte DWORD with native wrap, then clears only the two proven pointer fields in each canonical region.
+It retains the native `MEMORYSTATUS` size and initializes only its length before `GlobalMemoryStatus`.
+The region-size read precedes the physical-memory read and store.
+Shutdown preserves the optional report, region-release, and large-list-release order.
+The large-list loop reloads the canonical head after each release.
+
+The page-read body uses the existing timer at `10012F00` in `network/crc32.cpp`.
+All three actual timer calls remain, including the discarded middle result.
+That provider adds no recovered body or duplicate owner.
+The source retains the initial-byte reads before selection and after the final timer call.
+It captures the signed region count after the middle call.
+
+The sixteen-word address cache starts with the first record's base address, not zero.
+Each record reads its byte count before its base address.
+The page count retains signed division by 4,096 and DWORD wrap.
+The loops retain all four static volatile byte-read sites, the cache wrap, and the final sixteen iterations.
+The two counter records retain their separate page maxima and timestamp words.
+The code reads the previous timestamp high word before the elapsed-time subtraction.
+It updates the low word before the high word.
+No host atomics, memory barriers, address guards, or inferred field initialization enter these bodies.
+
+The private evidence directory is `.local/physics/rts-heap-lifecycle`.
+The original proof checks all 831 bytes, complete Ghidra bounds, 257 LLVM instructions, and eighteen native calls.
+Five complete supporting providers add 285 evidence bytes and 96 instructions but no recovered-body count.
+The proof checks the real Windows import, full record capacity, scalar references, writable permissions, and timer identity.
+The Ghidra export reaches its completion marker and terminates with exit code zero.
+The Support project lease is released.
+
+Private and final shared Debug and Release static proofs pass.
+The current proof checks all nine typed cdecl owners, complete compiled bytes, return cleanup, and unique archive ownership.
+It checks all six data sizes, the initializer stores, three canonical timer calls, and four byte-read sites.
+Release can inline startup and shutdown dependencies without a compiler constraint.
+The refreshed allocator, eight-backend, and capacity-query proofs also pass in both configurations.
+They require the actual startup and shutdown providers instead of undefined symbols.
+
+The directory getter, directory change, profile loader, and peak-report writer remain genuine typed unresolved providers.
+The report flag at `10045120` remains an undefined, unsized anchor; its byte read does not prove its enclosing owner.
+All three pool anchors remain undefined and unsized.
+No runtime fixture enters this batch.
+Startup, native directories and profiles, Windows APIs, heap cleanup, page reads, timers, and thread interleavings remain unrun.
