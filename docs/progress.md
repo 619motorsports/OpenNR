@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 2979 original functions.
+The current build contains source bodies for 3005 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 635 | Native region readiness and splitting, resource destruction, pixel upload, texture building, cache, renderer, profiles, textures, and surfaces | [Graphics](graphics.md) |
-| Physics | 487 | Native CRT directory backends, drive dispatch, stream reading, raw files, buffering, archive fallback, parser routing, memory, models, and damage | [Physics](physics.md) |
-| Menus | 705 | Native registry clock, recursive updates, geometry, stereo PCM, streaming sources, sound dispatch, callback voices, queue control, profiles, and views | [Menus](menus.md) |
-| Core logic | 730 | Native complete track-child finishing, reactions, cache refresh, pit getters, weights, damage reception, model preparation, session input, controllers, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 422 | Native file and memory startup and shutdown, RTS startup, options parsing, CPU detection, task callbacks, profiles, transfers, discovery, sockets, and protocols | [Networking](networking.md) |
+| Graphics | 636 | Native empty resources, region readiness and splitting, resource destruction, pixel upload, texture building, cache, renderer, profiles, textures, and surfaces | [Graphics](graphics.md) |
+| Physics | 491 | Native directory operations, alternate paths, CRT backends, drive dispatch, stream reading, raw files, buffering, archive fallback, parser routing, models, and damage | [Physics](physics.md) |
+| Menus | 712 | Native registry sorting, tree operations, recursive updates, geometry, stereo PCM, streaming sources, sound dispatch, callback voices, profiles, and views | [Menus](menus.md) |
+| Core logic | 742 | Native complete reaction curves, coordinate wrapping, braking, track-child finishing, cache refresh, pit getters, weights, model preparation, controllers, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 424 | Native profile shutdown, file and memory startup, RTS startup, options parsing, CPU detection, task callbacks, profiles, transfers, discovery, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -23,7 +23,37 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
-The latest batch adds twenty-two complete bodies with 5,083 original instruction bytes and 1,568 instructions.
+The latest batch adds twenty-six complete bodies with 5,229 original instruction bytes and 1,754 instructions.
+Graphics adds the actual empty-resource provider and its native descriptor calculation.
+Physics adds the complete 33-case directory dispatcher, direct directory change, CRT directory change, and multibyte uppercase provider.
+Menus adds the actual registry sort, red-black insertion, lookup, comparison, cleanup, and allocator providers.
+Core adds twelve actual coordinate, distance, braking, rule, radius, and complete reaction-curve providers.
+Networking adds the actual profile shutdown and recursive node cleanup.
+
+One complete writable `chdir` literal adds six bytes.
+All other new state and constant views remain undefined and unsized.
+Existing allocators, CRT routines, numerical constants, tree helpers, track state, and callback providers retain their canonical owners.
+The remaining named track-reaction providers now have complete bodies, but their state and virtual-method dependencies remain incomplete.
+
+The new core proofs cover 228 native x87 operations, complete wrapping cycles, and all eight comparison states.
+Three field providers add five exact x87 instructions with row and field guards.
+Negative self-checks reject a changed loop-status edge and a changed curve operand.
+Separate operand guards and full source review cover integer gates, late reads, captured pointers, scratch aliases, and callback arguments.
+These checks do not claim complete integer equivalence or runtime equivalence.
+
+The registry sort retains its original allocation-failure behavior without an arbitrary source out-of-bounds read.
+A bounded record maps the native sentinel resource read to the actual incoming return-address word.
+Private object review also found and corrected tree and node reloads after callbacks.
+The complete directory dispatcher retains all 33 real cases, argument counts, and BYTE or DWORD result stores.
+
+Both final shared builds and all new static proof pairs pass.
+All affected regression pairs and existing Debug checks also pass.
+Both Debug checks pass the original-DLL import gates, and all six SafeSEH entries remain present.
+No original executable, original DLL, or new runtime fixture runs.
+Native directory operations, sorting, resource creation, reaction curves, shutdown callbacks, and complete game behavior remain unrun.
+The game remains incomplete and does not link as a complete executable.
+
+The preceding batch adds twenty-two complete bodies with 5,083 original instruction bytes and 1,568 instructions.
 Graphics adds three actual region readiness and split bodies.
 Physics adds five actual CRT directory and drive bodies.
 Menus adds five actual registry clock, recursive update, move, and resize bodies.

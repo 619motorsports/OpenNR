@@ -211,6 +211,9 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_directory_state.cpp
     src/physics/rts_directory_crt.cpp
     src/physics/rts_directory_crt_path.cpp
+    src/physics/rts_directory_operation.cpp
+    src/physics/rts_directory_change.cpp
+    src/physics/rts_directory_change_crt.cpp
     src/physics/rts_startup_peak_report.cpp
     src/physics/rts_custom_memory_visit.cpp
     src/physics/rts_memory_capacity.cpp
@@ -553,6 +556,11 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_track_dispatch.cpp
     src/core/game_server_track_finish.cpp
     src/core/game_server_track_child_finish.cpp
+    src/core/game_server_track_wrap.cpp
+    src/core/game_server_track_geometry_providers.cpp
+    src/core/game_server_track_pair_distance.cpp
+    src/core/game_server_track_pair_braking.cpp
+    src/core/game_server_track_pair_curve.cpp
     src/core/game_server_track_cache.cpp
     src/core/game_server_track_pit.cpp
     src/core/game_server_track_responses.cpp
@@ -591,6 +599,7 @@ add_library(nr2003_recovered STATIC
     src/network/rts_runtime_file_lifecycle.cpp
     src/network/rts_runtime_file_helpers.cpp
     src/network/rts_runtime_file_data.cpp
+    src/network/rts_runtime_profile_shutdown.cpp
     src/network/rts_formatter_output.cpp
     src/network/rts_formatter_descriptor.cpp
     src/network/rts_message_queue_lifetime.cpp
@@ -659,6 +668,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_named_resource_destroy_textures.cpp
     src/graphics/ogl_named_resource_delete.cpp
     src/graphics/ogl_named_resource_regions.cpp
+    src/graphics/ogl_named_resource_empty.cpp
     src/menus/sound_resource_load.cpp
     src/menus/sound_resource_data.cpp
     src/menus/sound_resource_strings.cpp
@@ -1233,6 +1243,10 @@ add_library(nr2003_recovered STATIC
     src/menus/view_registry_clock.cpp
     src/menus/view_registry_update.cpp
     src/menus/view_registry_transform.cpp
+    src/menus/view_registry_sort.cpp
+    src/menus/view_registry_sort_allocator.cpp
+    src/menus/view_registry_sort_lookup.cpp
+    src/menus/view_registry_sort_insert.cpp
     src/network/crc32.cpp
     src/network/socket_packets.cpp
     src/network/socket_state.cpp
