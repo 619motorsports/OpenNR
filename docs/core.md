@@ -3242,3 +3242,47 @@ The Debug and Release proofs pass, including genuine Release inlining and the fi
 The shared Debug checks pass after the original-DLL import checks, including the registry and integer-only renderer mapper checks.
 The complete game-state, view, session, interrupt, and snapshot callback graphs remain unexecuted.
 Invalid indices, arbitrary aliasing, concurrent mutation, and full-game runtime behavior remain unchecked.
+
+## Background game callback and task control
+
+Eight complete bodies add 492 original bytes and 147 LLVM instructions.
+Ghidra combines the waiting prefix and control-word store into one instruction, for 146 Ghidra instructions.
+The core total is now 524, including ten application bodies.
+Two of the three original game callbacks now have source bodies.
+Their unresolved game dependencies still prevent a complete executable.
+
+| Address | Original bytes | Recovered behavior |
+| --- | ---: | --- |
+| `0055CEF0` | 357 | Run background updates with the original task gates, context conditions, call order, and cleanup. |
+| `005F7C80` | 11 | Read the actual foreground-running field. |
+| `005F7C20` | 19 | Query the actual clock-smash signal. |
+| `005F7C40` | 12 | Clear that signal through the existing native initializer. |
+| `005F8F5C` | 19 | Compare the volatile signal with minus one and return zero or one. |
+| `005F7FF0` | 12 | Read the expected wake-cycle low and high DWORDs. |
+| `005676F0` | 20 | Read the x87 control word with the native waiting instruction. |
+| `00567704` | 42 | Reset the x87 state and install the masked rounding and precision fields. |
+
+The callback checks server activity, foreground activity, and the game phase in their original order.
+It resets the x87 state only when the control word differs from `077F`.
+It captures the expected wake time before the update queue and clock-smash service.
+The two context conditions retain all five separate volatile pointer reads.
+The first object provider also runs twice, once before each actual method.
+Cleanup retains the minus-one index, zero phase, and final stack-usage call.
+
+The signal and wake helpers reuse the complete existing task owners.
+No new storage substitutes for the game context, queue, callback pointer, or stack-usage texts.
+Those symbols remain unresolved external declarations.
+The two method-only types declare native thiscall interfaces without a storage owner or a claimed object extent.
+The server callback at `00546F80` has a complete 672-byte export, but no source body yet.
+
+The two control bodies match all 62 native instruction bytes in both builds.
+The focused check covers five signal patterns, a two-DWORD wake value, and 64 rounding/precision inputs.
+The x87 returns reserved control bit six as one, so the expected readback includes that bit.
+The check restores all changed task fields and the complete 108-byte x87 state.
+It calls no game callback, queue, session, or original DLL.
+
+The private `game-workers/check.ps1` checks all eight raw spans, complete boundaries, typed signatures, canonical dependencies, and unique archive owners.
+It also checks five compiled context references, both object-provider calls, exact x87 bytes, and absent definitions for unproven game storage.
+Debug and Release proofs pass.
+Both gated Debug checks pass, and all six actual SafeSEH entries remain present.
+The complete background worker, concurrent task behavior, and full-game execution remain unchecked.
