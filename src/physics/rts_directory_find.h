@@ -39,6 +39,10 @@ inline bool rts_find_equal_bytes(const char* first, const char* second, std::uin
 }
 
 struct RtsFindHandle {
+    RtsFindHandle* __thiscall construct_access_10014d30(void*);
+    RtsFindHandle* __thiscall construct_handle_10014de0(void*);
+    RtsFindHandle* __thiscall construct_10014ca0();
+    void __thiscall destroy_access_10014d60();
     void* __thiscall assign_10014d70(void* const*);
     void* __thiscall get_10014d80();
     bool __thiscall valid_10014d90();
@@ -49,6 +53,8 @@ struct RtsFindHandle {
 };
 
 struct RtsFileFinder {
+    RtsFileFinder* __thiscall construct_1000d060();
+    void __thiscall destroy_1000d0a0();
     bool __thiscall close_1000d0d0();
     bool __thiscall first_1000d0e0(const char*);
     bool __thiscall advance_path_1000d110();

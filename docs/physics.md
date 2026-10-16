@@ -5721,3 +5721,48 @@ Shared Debug and Release archive proofs pass, with one actual owner for every ne
 The dispatcher, file-open, concrete-file, mutation, directory-CRT, directory-state, removal, stream-read, startup-provider, and command-line regression proofs pass in both configurations.
 No original binary, filesystem provider, allocator, formatter, or runtime fixture ran.
 Twelve dispatcher providers, the finder initialization graph, the attribute views, and the archive graph still prevent complete filesystem closure.
+
+## Finder startup and destruction
+
+This batch adds twelve complete RTS bodies, with 237 native bytes, 87 instructions, and 11 calls.
+The physics total is 539 bodies, with 387 RTS bodies and 152 Main bodies.
+It adds no data owner. The canonical finder state remains an unsized view.
+
+| Address | Complete native range | Bytes | Purpose |
+| --- | --- | --- | --- |
+| `10005200` | `10005200` through `10005209` | 10 | Initialize the finder and register its finalizer |
+| `10005210` | `10005210` through `10005219` | 10 | Construct the actual global finder |
+| `10005220` | `10005220` through `1000522B` | 12 | Register the actual finalizer with the CRT |
+| `10005230` | `10005230` through `10005239` | 10 | Destroy the actual global finder |
+| `1000D060` | `1000D060` through `1000D091` | 50 | Allocate and construct the finder state |
+| `1000D0A0` | `1000D0A0` through `1000D0CA` | 43 | Release the data buffer and handle object |
+| `10014CA0` | `10014CA0` through `10014CAD` | 14 | Construct the finder handle |
+| `10014DE0` | `10014DE0` through `10014DF0` | 17 | Construct the handle wrapper |
+| `10014D30` | `10014D30` through `10014D46` | 23 | Initialize the handle and conditional sentinel |
+| `10014D60` | `10014D60` through `10014D60` | 1 | Retain the actual empty access destructor |
+| `10001850` | `10001850` through `1000186C` | 29 | Allocate through the actual incoming size word |
+| `10001830` | `10001830` through `10001841` | 18 | Retain the native null check and release tail |
+
+The native CRT pointer at `1002B00C` names `10005200`.
+The existing compiled initializer table binds that entry to the new body through its exact relocation.
+The allocator, memory release, and exit-registration providers retain their canonical owners.
+The finder constructor retains both allocations and the original partial-failure state.
+The access constructor leaves the sentinel word unchanged for ordinary nonzero handles.
+
+The destructor reads the handle pointer after the data-release callback.
+It frees both allocations without adding a search-close operation or clearing the stored pointers.
+The allocation helper retains the actual incoming size word as its output word.
+The native delete helper retains its argument-word store and direct release tail.
+
+Private evidence is in `.local/physics/rts-finder-lifecycle`.
+The fresh Support export saves the project and terminates with exit code zero.
+Private Debug and Release compilations and whole PE, Ghidra, and COFF proofs pass.
+Debug contains 207 body instructions and 12 helper instructions. Release contains 136 body instructions and 12 helper instructions.
+Twenty-eight native/current instruction traces cover startup, partial allocations, sentinels, late handle changes, deletion, and registration.
+A changed constructor branch fails the comparison in both configurations.
+
+Shared Debug and Release archive proofs pass.
+Every new body and each canonical code provider retain one actual owner. The finder view remains unowned.
+The removal, directory-change, file-create, mutation, directory-state, directory-CRT, CRT-data, and CRT-readable regression proofs pass in both configurations.
+No original binary, filesystem provider, allocator, exit callback, or runtime fixture ran.
+Twelve dispatcher providers, the finder storage view, the attribute views, and the archive graph still prevent complete filesystem closure.
