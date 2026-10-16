@@ -4,7 +4,7 @@
 
 namespace nr::physics {
 
-// Genuine unresolved native boundaries. DWORD results retain all EAX bits, including partial-AL callees.
+// Raw native ABI boundaries. DWORD results retain all EAX bits, including partial-AL callees.
 std::uint32_t __cdecl rts_directory_raw_10005e50(std::uint32_t);
 std::uint32_t __cdecl rts_directory_raw_10006330(std::uint32_t);
 std::uint32_t __cdecl rts_directory_raw_10005660(std::uint32_t, std::uint32_t);

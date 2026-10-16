@@ -5579,3 +5579,38 @@ The directory-CRT, directory-state, file-open, concrete-file, stream-read, start
 
 No original binary, Win32 directory operation, allocator callback, or runtime fixture ran.
 The remaining directory-operation providers, archive graph, and original tables still prevent complete filesystem closure.
+
+## File-mutation provider checkpoint
+
+Six complete RTS bodies add 194 code bytes, 76 native instructions, and 12 native calls.
+The physics total is now 497, including 345 RTS bodies and 152 main-executable bodies.
+The source files are `src/physics/rts_file_mutations.cpp` and `src/physics/rts_file_mutations_crt.cpp`.
+The graph closes three dispatcher operations with their actual CRT and Win32 providers.
+It adds no data owner, host filesystem adapter, or replacement error mapper.
+
+| Native address | Complete range | Code bytes | Function |
+| --- | --- | ---: | --- |
+| `10005670` | `10005670` through `10005687` | 24 | Convert the rename result to native success |
+| `10005690` | `10005690` through `100056A2` | 19 | Convert the delete result to native success |
+| `100058A0` | `100058A0` through `100058B2` | 19 | Convert the directory-create result to native success |
+| `1001706F` | `1001706F` through `1001709C` | 46 | Rename with the actual `MoveFileA` import |
+| `1001709D` | `1001709D` through `100170C6` | 42 | Delete with the actual `DeleteFileA` import |
+| `100170D2` | `100170D2` through `100170FD` | 44 | Create a directory with the actual `CreateDirectoryA` import |
+
+The CRT providers retain the original source, destination, and null security-attribute arguments.
+A failed Win32 call reads `GetLastError` and passes a nonzero error to the canonical DOS error mapper.
+A zero last-error value follows the native success path, even after a failed Win32 call.
+Each dispatcher backend returns a complete DWORD, not a partial BYTE result.
+
+Private evidence is in `.local/physics/rts-file-mutations`.
+Fresh Support exports complete, save the project, and terminate with exit code zero.
+Private Debug and Release compilations and static proofs pass.
+The proofs cover every native byte and address, complete compiled bodies, branch targets, typed relocations, import identities, and argument order.
+The compiled objects contain 182 and 87 instructions, respectively.
+
+Shared Debug and Release builds and archive proofs pass.
+Both configurations retain one actual owner for each new body and the canonical DOS error mapper.
+The directory-change, directory-CRT, directory-state, file-open, concrete-file, stream-read, startup-provider, and command-line regression proofs pass in both configurations.
+
+No original binary, filesystem operation, Win32 provider, or runtime fixture ran.
+Eighteen dispatcher providers, the archive graph, and the original tables remain unresolved.
