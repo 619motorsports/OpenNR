@@ -94,6 +94,8 @@ A corrected static qualifier now passes with exact Main and later Support histor
 It binds all 171 graph rows and 462 bytes while retaining both failed wrappers and zero recovery or function-extent credit.
 A later read-only export records the six recognized clone providers. Independent inspection matches all 72 rows and 162 bytes.
 The native exit is zero, but the strict wrapper fails on timestamp changes. Provider effects and source equivalence remain unproven.
+Root reviewed all six ordered provider contracts, including physical stack packets, failure order, raw registers, and the conditional seven-body RTS source graph.
+The retained-row audit passes. Native/current composition and source adoption remain open, with no additional recovery credit.
 
 ### Allocator register correction
 
