@@ -5394,3 +5394,66 @@ The actual objects, source inputs, build records, and archives have local snapsh
 The graphics total becomes 732 bodies: 478 renderer bodies and 254 Main bodies. The project total becomes 3,864.
 The factory, renderer, and game remain incomplete or unlinked. Runtime equivalence remains unproven.
 No original executable, DLL, provider, or newly compiled fixture runs.
+
+## Resource factory lists
+
+Three complete renderer bodies add 566 native bytes, 191 instructions, and thirteen calls.
+These bodies do not recover the complete factory at `10050270` or its table.
+
+| Native range | Recovered entry | Bytes | Instructions |
+| --- | --- | ---: | ---: |
+| `100525D0..10052788` | `populate_ogl_resource_factory_lists_100525d0` | 441 | 146 |
+| `10042FC0..1004302F` | `insert_ogl_resource_list_10042fc0` | 112 | 41 |
+| `1004AC10..1004AC1C` | `read_ogl_resource_list_flag_1004ac10` | 13 | 4 |
+
+Population retains its actual incoming word as the payload cell for all five insertion sites.
+Its first count is an early capture. Its second count has a conditional scratch reload. Its third count reloads late.
+Insertion retains four distinct epochs: the payload pointer, payload value, position pointer, and position value.
+The payload pointer precedes the node clears. The position pointer precedes the payload store, but its value follows that store.
+The source retains the native failure state without rollback, extra rejection, or additional zero initialization.
+The flag reader defines the complete DWORD result with `AND EAX,1`.
+
+Narrow entry wrappers retain the actual public-word frames. The algorithms use readable C++ helpers.
+The existing reference increment and both resource rebuilds remain composed canonical code, with no additional recovery credit.
+Population accepts each rebuild only when its complete scalar result equals one.
+
+Private evidence remains in `.local/graphics/resource-factory-lists`, with fresh exports, independent decoding, and the unchanged 1,238-file evidence set.
+The accepted shared adapter is `.local/graphics/resource-factory-lists-shared-v2`.
+Its reports bind actual production sources, twenty shared objects, and isolated production-header ABI compiles.
+Whole-object checks cover 6,720 Debug instructions and 2,934 Release instructions across ten source units.
+They retain helper code, padding, physical relocation fields, typed metadata, public frames, packets, and return ownership.
+
+Both configurations pass fifty composed comparisons and four normally returning physical copied-object mutations with different observations.
+Cases visit all 191 selected native instructions and all 34 directions at seventeen conditional sites.
+Separate guard diagnostics retain 25 Debug and 24 Release rejections, plus three normally returning outside-write cases.
+FP checks retain six Debug and nine Release bodies, four literal x87 regions, capture widths, and operation order.
+Flag checks retain the native graph and 47 Debug or 43 Release typed-return continuations.
+These finite cases do not prove every path combination.
+
+The first shared structural run failed because its expected metadata controls did not match the actual Release objects.
+The failed objects and reports remain preserved. A separate physical inventory binds the rebuilt objects to 39 explicit controls.
+Debug rejects 26 malformed metadata or relocation records. Release rejects thirteen.
+Each configuration also rejects one wrong FP width. The namespace check rejects a forced duplicate.
+These rejections receive structural credit only, not normal-return mutation credit.
+
+Separate archive evidence remains in `.local/graphics/resource-factory-list-shared-supplement/root-gate-v5-01`.
+Two actual normal compiler groups bind all twenty source/object records and their ordered options.
+The evidence retains command, read, write, item, recursive-header, compiler-identity, timestamp, and unchanged-input records.
+One exact diagnostic-only option difference remains explicit. No other ordered option leaves the comparison.
+Both archives retain 34 unique providers, including eleven incidental exports with no new execution credit.
+All ten selected object members match their actual files byte for byte.
+
+Six unsized views remain ownerless across both archives.
+The name at `1007196C` instead retains its existing canonical mutable 22-byte owner in `ogl_compiled_state_data.obj`.
+Its complete member, source, header, recorded inputs, and physical native bytes match separately.
+That older data object receives no fresh twenty-object compiler-invocation claim. No new owner or import enters the batch.
+One source entry enters CMake.
+
+Both normal builds, import-gated Debug checks, all six SafeSEH entries, preserved codec inputs, and repository privacy pass.
+The accepted local snapshot contains 325 exact copies and retains 688 unchanged input records, without copying original assets.
+The graphics total becomes 735 bodies: 481 renderer bodies and 254 Main bodies. The project total becomes 3,876.
+
+The proof retains explicit allocator and external-delete boundaries, finite aliases, a clear direction flag, and one saved-register seed.
+FP comparisons require PC64, round-to-nearest-even, masked exceptions, and an empty x87 entry stack.
+Hardware status, TOP, arbitrary private-frame aliases, allocator ownership, faults, threads, unwinding, and runtime equivalence remain unproven.
+The complete factory, renderer, and game remain incomplete or unlinked. No original executable, DLL, or provider runs.

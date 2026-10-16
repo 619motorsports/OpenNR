@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3873 original functions.
+The current build contains source bodies for 3876 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,7 +11,7 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 732 | Native resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Graphics | 735 | Native factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 860 | Native window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
@@ -31,7 +31,7 @@ Both shared configurations pass 414 comparisons, sixteen normally returning deco
 Cases visit all 349 corrected support instructions and all 116 associated conditional directions.
 The actual flag audit finds no internal consumer of the questionable flag results. It retains every compiler padding row.
 Both builds, production-header ABI assertions, compatibility guards, import-gated Debug checks, SafeSEH, and preserved codec inputs pass.
-No body, owner, import, interface, or CMake entry enters this correction. The total remains 3,873.
+No body, owner, import, interface, or CMake entry enters this correction. At that checkpoint, the total remained 3,873.
 The seven menu destruction bodies, deeper backend and archive-close residuals, arbitrary frames, faults, and runtime equivalence remain unproven.
 
 ### Previous raw-register transport correction
@@ -79,6 +79,18 @@ This correction added no body or data owner. At that checkpoint, the total was 3
 Opaque callbacks, general frame aliases, faults, and runtime equivalence remain unproven.
 
 ## Latest batch
+
+Three renderer bodies recover factory-list population, list insertion, and the full-DWORD flag result.
+They contain 566 native bytes, 191 instructions, and thirteen calls. No owner or import enters the batch.
+Both shared configurations pass fifty composed comparisons and four normally returning physical copied-object mutations with different observations.
+Cases visit every new native instruction and both directions at all seventeen conditional sites.
+Whole objects, typed metadata, production-header interfaces, actual compiler inputs, and 34 unique archive providers pass.
+Six views remain ownerless. The existing 22-byte name array retains its canonical owner and exact native bytes.
+Both builds, import-gated Debug checks, all six SafeSEH entries, preserved inputs, local snapshots, and repository privacy pass.
+The total becomes 3,876. The complete factory and game remain incomplete or unlinked.
+Hardware FP status, arbitrary aliases, faults, threads, unwinding, and runtime equivalence remain unproven.
+
+### Previous window-input batch
 
 Nine core bodies recover window input setup, cleanup, keyboard hooks, and key-state changes.
 They contain 1,143 native bytes and 313 instructions. No state owner or custom game import enters the batch.
