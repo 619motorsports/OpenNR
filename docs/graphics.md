@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 395 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 397 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -4658,6 +4658,45 @@ Shared Debug and Release archive proofs pass, with one actual owner for every ne
 The acquire, empty-resource, populate, destruction, split-resource, and named-cache lifecycle regression proofs pass in both configurations.
 No original binary, OpenGL provider, allocator, draw-state provider, filesystem provider, or runtime fixture ran.
 The original tables, storage views, remaining draw methods, and renderer initializer still prevent complete runtime closure.
+
+## Per-region texture construction and drawing
+
+This batch adds two complete renderer bodies, with 1010 native bytes, 319 instructions, and 22 calls.
+The graphics total is 648 bodies, with 397 renderer bodies and 251 Main bodies.
+It adds no data owner. The two native floating-point constants remain declared views without new owners.
+
+| Address | Complete native range | Bytes | Purpose |
+| --- | --- | --- | --- |
+| `10030350` | `10030350` through `10030561` | 530 | Allocate and populate the per-region texture and descriptor arrays |
+| `100300D0` | `100300D0` through `100302AF` | 480 | Draw a region with the original size, coordinate, and filter flags |
+
+The constructor retains both allocations, wrapped request sizes, late count reads, array clearing, and partial-failure state.
+Its six-word scratch record retains adjacent column, row, allocation, format, and captured-description fields.
+The first iteration retains the captured input. Later iterations reload the actual incoming input word.
+Each texture callback precedes the late texture-array, descriptor-array, padding, and signed-WORD reads.
+
+The draw method retains all eleven incoming words and their native floating-point scratch aliases.
+Small x87 helpers retain the native arithmetic and store sequence. Readable C++ retains allocation, iteration, callback, and filter control flow.
+Raw DWORD arguments preserve floating-point bits, including signaling NaN payloads, across coordinate, vertex, and filter calls.
+Small import-capture sections retain each actual OpenGL pointer across callbacks and reload the filter setter at its native restoration point.
+
+The native bodies contain 57 x87 instructions, including alternative flag paths.
+The proof compares every executed x87 opcode across the compiled helpers, with independent arithmetic inputs and output words.
+It covers all sixteen draw-flag combinations, both initial filter states, and late filter changes.
+It also covers allocation failures, loop changes, captured and late input pointers, changed imports, and raw floating-point payloads.
+
+Private evidence is in `.local/graphics/named-region-construct-draw`.
+The fresh Renderer export saves the project and terminates with exit code zero.
+Private Debug and Release compilations and whole PE, Ghidra, and COFF proofs pass.
+Debug contains 683 body instructions and 175 helper instructions. Release contains 386 body instructions and 165 helper instructions.
+Fifty-eight native/current instruction traces pass in both configurations.
+Changed construction gates and floating-point operands fail the comparison in both configurations.
+
+All eight OpenGL imports match the original DLL descriptors, IAT addresses, and symbol names.
+Shared Debug and Release archive proofs pass, with one actual owner for every new body and canonical code provider.
+The compact-draw, resource-populate, destruction, pixel-upload, empty-resource, and unused-resource regression proofs pass in both configurations.
+No original binary, OpenGL provider, allocator, filesystem provider, or runtime fixture ran.
+The original tables, storage views, remaining renderer methods, and initializer still prevent complete runtime closure.
 
 ## Verification and remaining work
 
