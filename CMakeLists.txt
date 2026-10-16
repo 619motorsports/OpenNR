@@ -219,6 +219,7 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_file_mutations_crt.cpp
     src/physics/rts_directory_find_data.cpp
     src/physics/rts_directory_find.cpp
+    src/physics/rts_finder_lifecycle.cpp
     src/physics/rts_directory_find_handle.cpp
     src/physics/rts_directory_find_object.cpp
     src/physics/rts_directory_remove.cpp
@@ -586,6 +587,7 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_track_model_update_values.cpp
     src/core/game_server_track_response_prepare.cpp
     src/core/game_server_track_response_apply.cpp
+    src/core/game_server_track_child_rank.cpp
     src/core/game_server_track_response_values.cpp
     src/core/game_server_track_neighbors.cpp
     src/core/game_server_track_input.cpp
@@ -612,6 +614,13 @@ add_library(nr2003_recovered STATIC
     src/network/rts_runtime_stdio_buffer.cpp
     src/network/rts_error_console.cpp
     src/network/rts_error_console_data.cpp
+    src/network/rts_error_registers.cpp
+    src/network/rts_error_numeric.cpp
+    src/network/rts_error_formatter.cpp
+    src/network/rts_error_output.cpp
+    src/network/rts_error_debugger.cpp
+    src/network/rts_error_startup.cpp
+    src/network/rts_error_startup_data.cpp
     src/network/rts_options_profile.cpp
     src/network/rts_options_profile_data.cpp
     src/network/rts_runtime_options.cpp
@@ -694,6 +703,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_named_resource_draw.cpp
     src/graphics/ogl_named_region_texture.cpp
     src/graphics/ogl_named_resource_split.cpp
+    src/graphics/ogl_named_cache_lifecycle.cpp
     src/menus/sound_resource_load.cpp
     src/menus/sound_resource_data.cpp
     src/menus/sound_resource_strings.cpp
@@ -1272,6 +1282,11 @@ add_library(nr2003_recovered STATIC
     src/menus/view_registry_renderer_text.cpp
     src/menus/view_registry_renderer_fill.cpp
     src/menus/view_registry_finalizers.cpp
+    src/menus/view_manager_pump.cpp
+    src/menus/view_manager_drag.cpp
+    src/menus/view_manager_input.cpp
+    src/menus/view_manager_overlay.cpp
+    src/menus/view_manager_profile.cpp
     src/menus/view_registry_timing.cpp
     src/menus/view_registry_draw.cpp
     src/menus/view_event_hit.cpp

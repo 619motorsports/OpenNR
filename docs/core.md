@@ -4576,6 +4576,7 @@ The numerical graph compares all 50 x87 operations, two raw direction writes, ac
 Compiled operand checks cover captures, selector metadata, callback arguments, byte results, four backedges, signed bounds, and wrapped rank increments.
 Negative checks reject changed numerical operands, comparison edges, and an unsigned rank comparison.
 Independent review covers the complete native body and source body.
+
 Final shared Debug and Release builds and complete-body proof pairs pass.
 The response-application, response-preparation, and model-update regression pairs also pass.
 
