@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3864 original functions.
+The current build contains source bodies for 3873 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -14,7 +14,7 @@ No files from this work went to GitHub.
 | Graphics | 732 | Native resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
-| Core logic | 851 | Native interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, extended decode and receive, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
+| Core logic | 860 | Native window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 612 | Native selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
@@ -68,6 +68,16 @@ This correction added no body or data owner. At that checkpoint, the total was 3
 Opaque callbacks, general frame aliases, faults, and runtime equivalence remain unproven.
 
 ## Latest batch
+
+Nine core bodies recover window input setup, cleanup, keyboard hooks, and key-state changes.
+They contain 1,143 native bytes and 313 instructions. No state owner or custom game import enters the batch.
+Both actual shared configurations pass 1,225 comparisons and four normally returning physical copied-object mutations with different observations.
+Cases visit every new native instruction and both directions at all 28 new conditional sites.
+Whole objects, typed metadata, actual compiler inputs, canonical archive providers, import-gated Debug checks, and SafeSEH entries pass.
+The two published callbacks remain unimplemented and uncounted.
+The total becomes 3,873. Actual Windows behavior, callback execution, arbitrary aliases, faults, threads, and runtime equivalence remain unproven.
+
+### Previous renderer transform batch
 
 Four renderer bodies recover the second partition rebuild, bounds transformation, vector transformation, and the full-DWORD resource filter.
 They contain 1,803 native bytes and 587 instructions. No owner or import enters the batch.

@@ -38,6 +38,9 @@ add_library(nr2003_recovered STATIC
     src/core/random_normal.cpp
     src/core/random_data.cpp
     src/core/game_main.cpp
+    src/core/window_input_lifecycle.cpp
+    src/core/keyboard_input_lifecycle.cpp
+    src/core/input_key_state.cpp
     src/core/interface_publish.cpp
     src/core/interface_model.cpp
     src/core/interface_flags.cpp

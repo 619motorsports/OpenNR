@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 841 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 850 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -5516,3 +5516,54 @@ No build or runtime check was necessary because production code did not change. 
 The OS result, finite integer conversion, other compiler checks, descriptor seeds, and nonempty track rows retain explicit fixture boundaries.
 Race, session, flag, and table operands retain bounded publication prerequisites. They do not prove complete startup or storage ownership.
 Numeric x87 accuracy, general reads, arbitrary private-frame aliases, faults, concurrency, and runtime equivalence remain unproven.
+
+## Window and keyboard input lifecycle
+
+Nine complete bodies retain window input setup, cleanup, keyboard hooks, and key-state changes.
+
+| Address | Bytes | Instructions | Recovered behavior |
+| --- | --- | --- | --- |
+| `0060E2B0` | 78 | 19 | Publish the outer callback and begin keyboard input |
+| `0060E300` | 239 | 69 | Position the cursor and load window resources |
+| `0060E3F0` | 188 | 60 | Restore window hooks and release resources |
+| `005CFF90` | 80 | 20 | Clear input state, initialize the signal and ring, and install the keyboard hook |
+| `005CFFE0` | 12 | 2 | Clear the active byte and restore the keyboard hook |
+| `005D1260` | 126 | 37 | Install the callback and apply initial lock-key state |
+| `005D12E0` | 49 | 19 | Restore the previous keyboard callback |
+| `005D0230` | 234 | 54 | Apply modifier or toggle bits and retain the full key index |
+| `005D0320` | 137 | 33 | Release modifier bits and retain the full key index |
+
+The bodies contain 1,143 native bytes and 313 instructions.
+The cleanup body has two ranges. Six intervening NOP bytes add no instruction or body credit.
+The source retains actual incoming words, late resource reads, the eight-byte POINT, and late cleanup handles.
+Short assembly fragments retain physical call packets. The remaining behavior uses readable C++.
+Existing menu, overlay, and ring views retain their canonical declarations. No state owner enters the batch.
+The published callbacks at `005D1320` and `0060FE10` remain unimplemented and uncounted.
+
+Fresh Ghidra listings, physical PE bytes, bounded caller audits, and the accepted private proof remain in `.local/core/window-input-startup`.
+The private freeze binds 364 inputs and proof artifacts.
+Separate actual-build evidence remains in `.local/core/window-input-startup-shared`.
+An initial inventory failed exact timestamp comparison because JavaScript rounded nanosecond integers.
+The corrected parser retains exact decimal strings. The failed receipt and inventory remain separate historical evidence.
+
+Both actual shared configurations pass 1,225 comparisons and four normally returning physical copied-object mutations with different observations.
+Cases visit all 313 new native instructions and both directions at all 28 new conditional sites.
+Five canonical providers and the genuine Main import tail also enter the comparison without new recovery credit.
+The existing clear loop adds one covered conditional site.
+Every owned return checks its physical continuation, stack position, and saved registers.
+Ordered external writes, call packets, public writes, and final public words enter the observations.
+
+Whole objects retain 52 function or helper streams per configuration.
+Debug binds 372 executable relocations, 14 RTC data fields, and 17 switch data fields.
+Release binds 221 executable relocations and 17 switch data fields.
+Separate typed metadata binds 540 Debug and 12 Release relocations. Compiler data receives no runtime or native instruction credit.
+Three return-owner diagnostics and separate typed-data controls receive rejection credit only.
+Actual MSBuild commands, recursive inputs, source freshness, compiler identities, and unchanged before-and-after inputs pass.
+Both archives retain sixteen unique selected providers, bridges, and callers. Twelve new input views and callback declarations have no owner.
+Eight Windows API names enter the archive's undefined-symbol set. No custom game import enters the batch.
+Both builds, import-gated Debug checks, and six SafeSEH entries pass.
+
+Windows API results remain explicit fixtures. The comparison uses one saved-register seed and does not run the published callbacks.
+POINT and public-word mutations share callback epochs but do not prove arbitrary physical aliases.
+Read multiplicity, general frame aliases, actual Windows behavior, faults, threads, and runtime equivalence remain unproven.
+No original executable or DLL runs. The complete game remains unrecovered and does not link as a game executable.
