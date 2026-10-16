@@ -206,6 +206,7 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_profile_file_open_dispatch.cpp
     src/physics/rts_concrete_file_construct.cpp
     src/physics/rts_file_create.cpp
+    src/physics/rts_file_dispatch_closure.cpp
     src/physics/rts_file_registry.cpp
     src/physics/rts_concrete_file_stream.cpp
     src/physics/rts_concrete_file_operations.cpp

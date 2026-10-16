@@ -5819,3 +5819,41 @@ Shared Debug and Release archive proofs pass, with one owner for each body and c
 The file-create, stream-read, concrete-file, file-mutation, finder, runtime-startup, formatter-output, and startup-provider regression proofs pass in both configurations.
 No original binary, filesystem provider, allocator, formatter, or runtime fixture ran.
 The stream-table view, remaining dispatcher providers, attribute views, and archive graph still prevent complete filesystem closure.
+
+## Remaining non-archive file dispatcher paths
+
+This batch adds six complete RTS bodies, with 345 native bytes, 134 instructions, and 16 calls.
+The physics total is 566 bodies, with 414 RTS bodies and 152 Main bodies.
+It adds no data owner. Three literal views, the callback view, and the file-pool view remain unsized and unowned.
+
+| Address | Complete native range | Bytes | Purpose |
+| --- | --- | --- | --- |
+| `10005A60` | `10005A60` through `10005A64` | 5 | Retain the mode-two creation tail |
+| `10005A80` | `10005A80` through `10005A84` | 5 | Retain the mode-eight creation tail |
+| `10006FF0` | `10006FF0` through `1000707A` | 139 | Construct and register a mode-two stream file |
+| `10007080` | `10007080` through `1000710A` | 139 | Construct and register a mode-eight stream file |
+| `10005E50` | `10005E50` through `10005E79` | 42 | Open and close a file with its native partial-EAX result |
+| `10006330` | `10006330` through `1000633E` | 15 | Set the actual failed-load callback |
+
+Both creation paths retain allocation, construction, open, registry insertion, active-state publication, and optional logging.
+Failure uses the actual virtual deleting-destructor slot.
+The name remains captured after allocation. The output pointer remains a late read after registry callbacks.
+Registry exhaustion does not change native success.
+
+The file-exists path retains all close-result bits except AL, which becomes one.
+Both tail entries and the complete file-exists body match the original bytes after exact canonical relocation binding.
+The setter updates the existing callback view without a new storage owner.
+All code dependencies retain their canonical providers.
+
+Private evidence is in `.local/physics/rts-file-dispatch-closure`.
+The fresh Support export saves the project and terminates with exit code zero.
+Private Debug and Release compilations and whole PE, Ghidra, and COFF proofs pass.
+Debug contains 243 body instructions and 12 helper instructions. Release contains 147 body instructions and 12 helper instructions.
+Forty-four native/current instruction traces cover failure paths, callback changes, argument aliases, full results, logging, and tail composition.
+A changed allocation-success branch fails the comparison in both configurations.
+
+Shared Debug and Release archive proofs pass, with one owner for every new body and canonical code provider.
+The file-create, directory-dispatch, profile-open, and runtime-startup regression proofs pass in both configurations.
+No original binary, filesystem provider, allocator, logger, virtual destructor, or runtime fixture ran.
+Only the three archive-enumeration dispatcher targets remain unresolved. Their complete archive-manager, parser, string, and tree dependencies remain separate work.
+The original tables and storage views still prevent complete filesystem closure.
