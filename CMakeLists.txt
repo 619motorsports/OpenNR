@@ -207,6 +207,7 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_profile_file_open.cpp
     src/physics/rts_profile_file_open_dispatch.cpp
     src/physics/rts_archive_explode.cpp
+    src/physics/rts_implode_data.cpp
     src/physics/rts_archive_cache_pool.cpp
     src/physics/rts_archive_cache_tree.cpp
     src/physics/rts_archive_compressed_read.cpp

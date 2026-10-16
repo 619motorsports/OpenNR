@@ -25,6 +25,18 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
 
+Seven complete native compression tables add 944 writable initialized bytes.
+The exact copy lengths, bounded loops, end comparison, and all-byte references establish their boundaries.
+Both shared configurations pass complete byte, extent, type, section-flag, and unique archive-owner checks.
+No startup code, relocation, padding, neighboring string, or workspace owner enters the batch.
+Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
+
+The data-only batch adds no recovered function. The total remains 3,657 bodies.
+The compression function drafts still require their complete checks before integration.
+Workspace extents and runtime equivalence remain unproven. No original binary, provider, or new runtime fixture runs.
+
+## Previous batches
+
 Six complete core bodies add 526 native bytes and 152 instructions.
 They recover reset descriptor initialization, two scales, and the native acos intrinsic.
 Two five-byte tail jumps remain uncounted glue.
@@ -36,8 +48,6 @@ Both shared builds, complete new-body and data checks, archive-provider checks, 
 The comparisons retain physical FP operands, operation order, raw packets, and incoming-word changes.
 They do not establish numeric transcendental results, arbitrary frame identity, complete provider internals, or runtime equivalence.
 No original binary, provider, or new runtime fixture runs.
-
-## Previous batches
 
 Seven complete renderer bodies add 1,372 native bytes and 425 instructions.
 The pbuffer graph retains allocation, initialization, reference changes, virtual deletion, and native partial-failure behavior.

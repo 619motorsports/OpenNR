@@ -6129,3 +6129,40 @@ These checks do not prove general integer equivalence, arbitrary stack aliases, 
 No original binary, filesystem provider, allocator, callback, or new runtime fixture runs.
 Shared Debug and Release builds and all fifteen body proofs pass, including 109 cases and four compiled-instruction mutation checks per configuration.
 The directory-change, file-dispatch-closure, profile-file-open, and runtime-startup regression pairs also pass against the shared objects.
+
+## Implode table owners
+
+Seven complete writable tables add 944 initialized bytes from `rts.dll`.
+This data-only batch adds no recovered function. The physics total remains 670 bodies.
+
+| Native range | Source owner | Bytes |
+| --- | --- | ---: |
+| `1002BCD0..1002BD0F` | `rts_implode_distance_lengths_1002bcd0` | 64 |
+| `1002BD10..1002BD4F` | `rts_implode_distance_codes_1002bd10` | 64 |
+| `1002BD50..1002BD5F` | `rts_implode_extra_lengths_1002bd50` | 16 |
+| `1002BD60..1002BD6F` | `rts_implode_length_lengths_1002bd60` | 16 |
+| `1002BD70..1002BD7F` | `rts_implode_length_codes_1002bd70` | 16 |
+| `1002BD80..1002BE7F` | `rts_implode_literal_lengths_1002bd80` | 256 |
+| `1002BE80..1002C07F` | `rts_implode_literal_codes_1002be80` | 512 |
+
+The complete native initializer at `10015540..100156DB` proves the consumed table lengths.
+Calls at `100156B1` and `100156C4` each copy exactly 64 bytes from the two distance tables.
+The loop ending at `100156A4` reads sixteen entries from each length table.
+The literal loop reads 256 lengths and 256 WORD codes. Its explicit comparison at `10015626` ends the code span at `1002C080`.
+These observations support data boundaries, not another recovered-body claim.
+
+The all-byte reference audit covers the complete table range and both neighboring regions.
+Only the native initializer references these tables. Their writable section flags remain intact in the source objects.
+The neighboring 193-byte string, preceding padding, and unrelated console fields remain excluded.
+The workspace views at `1002FE08` and `10032F40` remain undefined and unsized because their complete extents remain unproven.
+
+Private evidence remains in `.local/physics/rts-public-compressed`, including `ownership.txt`, the complete initializer export, and `check-data.ps1`.
+The read-only ownership export completes without a project write.
+Both shared configurations match every initialized PE byte, typed array symbol, exact extent, and writable section flag.
+The objects contain no startup code, data relocation, extra owner, or owned padding.
+Each shared archive contains exactly one definition of each table.
+
+Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
+The compression function drafts remain outside this batch until their complete checks pass.
+This batch does not prove complete compression behavior, arbitrary table mutations, workspace ownership, or runtime equivalence.
+No original binary, provider, or new runtime fixture runs.
