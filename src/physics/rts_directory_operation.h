@@ -25,6 +25,6 @@ std::uint32_t __cdecl rts_directory_raw_10005ae0(std::uint32_t, std::uint32_t);
 std::uint32_t __cdecl rts_directory_raw_10005b30(std::uint32_t, std::uint32_t, std::uint32_t);
 std::uint32_t __cdecl rts_directory_raw_10008360(std::uint32_t, std::uint32_t);
 std::uint32_t __cdecl rts_directory_raw_10008420(std::uint32_t);
-void __cdecl rts_directory_raw_10008430();
+std::uint32_t __cdecl rts_directory_raw_10008430();
 
 }

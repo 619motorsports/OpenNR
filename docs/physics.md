@@ -5910,5 +5910,81 @@ These bounded checks do not establish exhaustive runtime equivalence.
 Shared Debug and Release builds and archive checks pass, with one exact definition for each body and canonical code provider.
 The file-create, directory-dispatch, profile-open, and runtime-startup regression pairs also pass.
 No original binary, filesystem provider, allocator, callback, or runtime fixture ran.
-The archive manager, parser, and three archive-enumeration dispatcher bodies remain unrecovered.
+The next section recovers the archive manager, parser, and three archive-enumeration dispatcher bodies.
 The original tables and storage views still prevent complete filesystem closure.
+
+## Archive enumeration and manager lifecycle
+
+This batch adds 25 complete RTS bodies, with 4890 native bytes, 1677 instructions, and 135 calls.
+The physics total is 615 bodies, with 463 RTS bodies and 152 Main bodies.
+Seven source files contain the manager lifecycle, parser, lookup, registration, enumeration, logging, and public file dispatch.
+The batch adds no data owner. Twelve new manager, iterator, pattern, mode, and text views remain unsized and unowned.
+
+| Address | Bytes | Purpose |
+| --- | --- | --- |
+| `10008360` | 38 | Start enumeration and publish its exact-success byte |
+| `10008390` | 129 | Dispatch archive enumeration with directory fallback |
+| `10008420` | 16 | Continue enumeration |
+| `10008430` | 25 | Finish enumeration and return the full value one |
+| `10008740` | 643 | Open or reuse an archive and find its first matching entry |
+| `100089D0` | 245 | Filter and advance the archive iterator |
+| `10009330` | 246 | Build the archive name from the selected directory |
+| `10009950` | 775 | Register a file, normalize names, and parse its entries |
+| `10009C60` | 281 | Release a file, its names, and its entry tree |
+| `10009D80` | 58 | Find an active file record |
+| `10009DC0` | 548 | Find an archive by drive and normalized names |
+| `1000A030` | 1150 | Parse fixed-size and variable-size archive records |
+| `100091F0` | 119 | Format and write a lower-case entry name |
+| `10009270` | 40 | Write measured log text |
+| `1001699A` | 40 | Test the original upper-case character flag |
+| `10006760` | 27 | Read a signed two-byte value with exact-success testing |
+| `100067E0` | 27 | Read a four-byte value with exact-success testing |
+| `10007A50` | 3 | Retain the genuine partial-AL logging result |
+| `10009870` | 63 | Initialize all twenty manager records |
+| `100098B0` | 42 | Release files selected by the global active bytes |
+| `100098E0` | 107 | Destroy the records in reverse order |
+| `10009FF0` | 29 | Reset active flags, references, and record fields |
+| `1000A010` | 27 | Check whether every record is inactive |
+| `100060D0` | 101 | Dispatch the public file-position request |
+| `10006A80` | 111 | Dispatch the public file-write request |
+
+The file-position body has complete ranges `100060D0` through `100060F6` and `10006100` through `1000613D`.
+The file-write body has complete ranges `10006A80` through `10006AA6` and `10006AB0` through `10006AF7`.
+Their narrow entry shells retain the original direct tail frames and their actual incoming words.
+Each first fifteen-byte sequence matches the native bytes after exact canonical relocation binding.
+The appended tails enter readable C++ slow helpers without creating another argument frame. These implementation helpers add no recovered-body count.
+
+Readable C++ retains the 61-byte record stride, reference counts, eviction order, forward copies, wrapped allocation sizes, and recursive teardown.
+The parser retains its overlapping 108-byte scratch frame, signed two-byte counts, metadata widths, and late callback reads.
+Enumeration retains the native failure cleanup, successful drive retention, first-result repetition, and iterator-allocation fault path.
+Explicit incoming-word views prevent compiler security instrumentation from replacing late argument reads with private pointer copies.
+The logging predicate matches its complete three-byte partial-AL body.
+
+Private evidence is in `.local/physics/rts-archive-manager`.
+The fresh Support exports save the project and terminate with exit code zero.
+Private Debug and Release compilation and whole PE, Ghidra, and COFF checks pass.
+Debug contains 3915 body instructions and 1166 helper instructions. Release contains 1819 body instructions and 637 helper instructions.
+All local transitive includes receive object-freshness checks.
+
+The 128 bounded workflow cases pass in both configurations.
+They compare callback tuples, results, complete non-stack memory, and the actual argument words after each top-level invocation.
+Cases cover fixed and variable records, allocation and read failures, late count changes, registration, eviction, lookup, enumeration, and cleanup.
+Registration binds its local key-reference argument to the actual text constructor result plus four before comparing the referenced value.
+The native key-reference location also matches the original entry stack pointer minus four.
+These bounded checks do not establish exhaustive runtime equivalence or every possible stack alias.
+
+Ten supplemental cases statically trace the canonical 39-byte last-character search body in both configurations.
+Its compiled bytes match the complete RTS body. The existing exact linker alias retains the Main provider without another implementation.
+Changed record allocation size, predicate width, and full read-result comparison each fail the bounded checks in both configurations.
+The declaration audit finds one canonical dispatcher caller of `10008430`. It ignores the returned value, as the original caller does.
+Both private configurations recompile that caller with the corrected four-byte result declaration.
+
+The successor declaration at `100024C0` now aliases the existing menu-tree provider after complete ABI and node-layout review.
+This reuses its complete 43-byte native body without adding another implementation or recovered-body count.
+
+Shared Debug and Release builds and complete archive proofs pass, with one exact definition for each body and canonical provider.
+Both configurations pass all 128 workflow cases, six direct canonical-successor cases, and three changed-instruction rejection checks.
+The five affected Debug and Release regression pairs pass for keys, trees, file creation, directory dispatch, profile opening, and runtime startup.
+No original binary, filesystem provider, allocator, callback, or runtime fixture ran.
+Archive-backed file opening and reading remain unrecovered. The original manager, tables, and storage views remain unowned.
+This batch does not establish complete filesystem closure.

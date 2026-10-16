@@ -69,6 +69,7 @@ void* __cdecl rts_profile_file_tree_10010350();
 void* __cdecl rts_profile_node_pool_10012700();
 std::int32_t __cdecl rts_compare_profile_names_100180e0(const char*, const char*);
 void* __fastcall rts_profile_next_node_100024c0(void*);
+#pragma comment(linker, "/alternatename:?rts_profile_next_node_100024c0@physics@nr@@YIPAXPAX@Z=?successor_100024c0@menus@nr2003@@YIPAUResourceNodeBase@12@PAU312@@Z")
 std::int32_t __cdecl rts_register_exit_100167b9(void (__cdecl*)());
 void __cdecl rts_profile_teardown_10012750();
 

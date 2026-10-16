@@ -207,6 +207,13 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_archive_key_compare.cpp
     src/physics/rts_archive_key_storage.cpp
     src/physics/rts_archive_key_tree.cpp
+    src/physics/rts_archive_support.cpp
+    src/physics/rts_archive_file_dispatch.cpp
+    src/physics/rts_archive_manager_lifecycle.cpp
+    src/physics/rts_archive_manager_lookup.cpp
+    src/physics/rts_archive_manager_register.cpp
+    src/physics/rts_archive_parser.cpp
+    src/physics/rts_archive_enumeration.cpp
     src/physics/rts_concrete_file_construct.cpp
     src/physics/rts_file_create.cpp
     src/physics/rts_file_dispatch_closure.cpp
