@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3826 original functions.
+The current build contains source bodies for 3833 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -14,7 +14,7 @@ No files from this work went to GitHub.
 | Graphics | 719 | Native reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 693 | Native compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
-| Core logic | 836 | Native short-model decode and prediction, coordinate conversion, extended decode and receive, reset descriptors, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
+| Core logic | 843 | Native short-model reset targets, decode and prediction, coordinate conversion, extended decode and receive, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 608 | Native protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
@@ -49,6 +49,18 @@ This correction added no body or data owner. At that checkpoint, the total was 3
 Opaque callbacks, general frame aliases, faults, and runtime equivalence remain unproven.
 
 ## Latest batch
+
+Seven core bodies recover the short-model reset targets and their two table-publication loops.
+They contain 201 native bytes and 59 instructions. Two startup jump thunks remain uncounted glue.
+Both shared configurations pass 119 comparisons and eight normally returning decoded mutations with changed observations.
+The cases visit all 88 native instructions and both directions at eight conditional sites across the composed graph.
+Checks bind actual COFF relocation fields, types, symbols, and addends, including helpers and padding.
+Both archives contain sixteen unique graph entries. Three new views remain undefined and unsized; no data owner or import is added.
+Both builds, import-gated Debug checks, SafeSEH, physics structure, preserved inputs, and repository privacy pass.
+The total becomes 3,833. Full startup, table ownership, numeric x87 accuracy, arbitrary aliases, faults, and runtime equivalence remain unproven.
+The earlier decoder comparison still has its separate virtual-reset fixture boundary.
+
+### Previous renderer batch
 
 Nine complete renderer bodies add 1,286 native bytes and 457 instructions. They recover the reader cache, acquisition, insertion, and cleanup lifecycle.
 The source retains actual incoming-word addresses, late callback reads, ordered rotations and writes, guard reloads, and wrapped counts.

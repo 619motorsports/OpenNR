@@ -5369,3 +5369,55 @@ General reads, arbitrary private aliases, faults, nontermination, and runtime eq
 
 All 32 frozen production, header, and earlier-proof inputs retain their hashes before and after the shared checks.
 No production build was necessary for this proof-only update. No original executable, DLL, or provider runs.
+
+## Short-model virtual reset targets
+
+Seven complete bodies recover the real reset targets and their two table-publication loops.
+The native spans contain 201 bytes, 59 instructions, eleven calls, and one x87 instruction.
+
+| Native range | Recovered entry | Bytes |
+| --- | --- | ---: |
+| `004F5950..004F5968` | `publish_server_auxiliary_004f5950` | 25 |
+| `00562E60..00562E78` | `publish_client_auxiliary_00562e60` | 25 |
+| `0059FA80..0059FA8B` | `ServerResetAuxiliary::reset_0059fa80` | 12 |
+| `00566AD0..00566AD2` | `ClientResetAuxiliary::reset_00566ad0` | 3 |
+| `0053D4D0..0053D53A` | `ServerResetRace::reset_model_0053d4d0` | 107 |
+| `0053B6A0..0053B6AD` | `SessionResetAccess::query_0053b6a0` | 14 |
+| `00534A90..00534A9E` | `ModelResetFlags::mark_00534a90` | 15 |
+
+The five-byte jumps at `004F5940` and `00562E50` remain uncounted startup glue.
+Startup cells `0071CE84` and `0071D858` lead to the publication loops.
+Each loop writes 48 table pointers with stride `0x32C` into the existing server or client storage view.
+Table words `006F3DF0` and `006F5E1C` bind the actual reset slots to `0059FA80` and `00566AD0`.
+The client target is a genuine native `RET4`, not an invented reset stub.
+The server target preserves the original argument packet through the race-interface virtual tail.
+The observed race publication binds slot `+0x28` to `0053D4D0`; it does not prove unique global dispatch.
+
+The reset body retains separate phase queries and loads its actual public index after the first query.
+Session query and mark calls retain their pending index words before the session getter runs.
+The query preserves the index's upper 24 bits. The flag writer returns the index captured before its byte store.
+The final timestamp store retains the saved race pointer, saved index, live ST0, and full time-provider EAX.
+Readable C++ holds the loops and branches. Small assembly islands retain physical words, raw results, and true tails.
+
+Private evidence remains in `.local/core/short-model-virtual-reset`.
+Root checked complete native spans, the publication chain, all seven Ghidra completions, and explicit discard of read-only program changes.
+Both shared configurations pass complete PE, selected COFF, helper, padding, typed-interface, cleanup, and branch-target checks.
+Every executable relocation binds its actual field, type, symbol, and encoded addend.
+Selected objects must be newer than their source and recursive quoted headers. Duplicate compiler helpers must match before reuse.
+Sixteen graph entries remain unique in both archives. Three new state views remain undefined and unsized.
+
+Each shared configuration passes 119 composed comparisons and eight normally returning decoded mutations with changed observations.
+Cases visit all 88 native instructions and both directions at eight conditional sites across the sixteen-entry graph.
+Seven existing canonical providers run as decoded code, not function-result fixtures.
+Checks compare full EAX, ESP, preserved registers, public writes, late provider changes, and ordered floating-point operands.
+The direct flag-writer regression aliases its destination with the actual incoming index word.
+The mutations change decoded instructions, not physical object bytes.
+
+No new data owner, import, runtime fixture, or original execution is required.
+Both builds, import-gated Debug checks, all six SafeSEH entries, physics structure, preserved inputs, and repository privacy pass.
+The core total becomes 843 bodies, including ten application bodies. The project total becomes 3,833.
+
+Complete startup, other table slots, and the larger publication bodies remain unresolved.
+The earlier decoder comparison still uses its separate virtual-reset fixture; this batch does not extend that comparison.
+The finite binary64 guide does not prove numeric x87 accuracy, control-word behavior, or exceptions.
+Compiler checks, general reads, arbitrary private-frame aliases, faults, concurrency, and runtime equivalence retain explicit limits.
