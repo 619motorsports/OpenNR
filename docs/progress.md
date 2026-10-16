@@ -76,6 +76,9 @@ All 26 observed inputs remain unchanged. The failed attempt stays intact.
 A separate correction now passes the complete 8,088-record static binding check, with all 337 input fingerprints unchanged.
 Independent comparison matches every bound record to its accepted decoded ledger, including 622 compiled relocation bindings.
 All 135 unresolved relocation bindings retain null addresses. This check adds no recovered bodies or behavior-equivalence credit.
+A reviewed static map now retains exact call, return, frame-transfer, and PHASE candidates across all 8,088 records.
+The remaining native call boundaries comprise 30 calls to four canonical providers and six live indirect calls.
+Those mappings grant no execution authority. Allocator dependencies, compiled provider behavior, and register/frame equivalence remain open.
 
 ### Pending stream-open source
 
