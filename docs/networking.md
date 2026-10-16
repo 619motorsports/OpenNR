@@ -4513,3 +4513,55 @@ The runtime-startup, error-console, profile-shutdown, and canonical profile-bind
 This graph closes two native startup dependencies. Error startup and the native `printf` provider remain unresolved.
 All five original startup storage views remain unresolved.
 No original binary, native file operation, formatter, allocator callback, or startup path runs for this change.
+
+## Native stdout formatter boundary
+
+Three complete RTS bodies add 248 instruction bytes and 96 native instructions.
+The networking total after integration is 442.
+These bodies add no data owner.
+
+| Address | Complete body | Bytes | Native instructions |
+| --- | --- | ---: | ---: |
+| `10017BEE..10017C2E` | Native stdout formatter | 65 | 28 |
+| `1001A87A..1001A906` | Temporary stream buffer setup | 141 | 53 |
+| `1001A907..1001A930` | Temporary stream buffer restore | 42 | 15 |
+
+The function locks stream index one and uses the second record of the canonical native stream array.
+It retains that stream pointer across all five calls.
+It reads the actual incoming format word after the lock and temporary-buffer calls.
+The formatter receives the actual variadic argument block, not a copied argument list.
+The function restores the temporary buffer and unlocks the same stream before it returns the full formatter result.
+Three distinct negative local slots retain the stream, temporary-buffer result, and formatter result.
+No host stream, formatter, lock, or console provider replaces a native call.
+
+Buffer setup retains the stream and buffer-slot pointers across allocator calls.
+It accepts only the canonical stdout and stderr records after the native terminal check.
+It updates the existing request counter before it tests the stream flags.
+It stores the allocator result before it tests that result, then reads the live buffer slot again on success.
+Allocation failure retains the native two-byte fallback inside the stream record.
+Allocation success retains the 4096-byte buffer, field-store order, and WORD flag update.
+
+Buffer restore reads the actual incoming enable word before it reads the stream word.
+It tests the high flag BYTE, calls the canonical flush provider, and clears that BYTE with the original mask.
+It retains the native DWORD reads before it clears buffer size, cursor, and base, in that order.
+The temporary-buffer slot array remains an undefined, unsized view. No invented buffer allocation or array owner supplies it.
+The terminal check, allocator, flush provider, stream array, and request counter remain unique canonical dependencies.
+
+The evidence directory is `.local/network/error-startup`.
+The fresh Support export terminates with exit code zero, a complete marker, and a successful save.
+Private Debug and Release compilations and whole-function static checks pass.
+The checks cover all 248 native bytes, all 96 native instructions, and each complete compiled body.
+They cover 254 Debug instructions and 144 Release instructions.
+Complete straight-line abstract traces bind the five calls and all ten DWORD arguments.
+They also cover the late format read, actual argument-block pointer, captured identities, result retention, and caller cleanup.
+Bounded buffer operand checks bind all three dependency calls, stream indexes, captures, allocation size, flag widths, and field-store order.
+These checks supplement the complete source and native instruction review. They do not claim general integer-control-flow equivalence.
+Negative self-checks reject a changed stream index, argument-block address, and allocation size.
+Shared Debug and Release builds and whole-function static checks pass.
+The shared archive contains one exact definition of each new body and each existing canonical dependency.
+Runtime-startup, options-profile, console, profile-shutdown, canonical profile-binding, and complete stream-formatter regression checks pass in both configurations.
+
+Error startup remains the only unresolved native startup backend.
+Its custom callback and formatter graph remains under inspection and adds no recovered count here.
+All five original startup storage views remain unresolved.
+No original binary, native stream operation, formatter, lock, or startup path runs for this change.
