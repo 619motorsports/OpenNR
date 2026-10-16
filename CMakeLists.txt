@@ -603,6 +603,7 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_track_response_apply.cpp
     src/core/game_server_track_response_deposit.cpp
     src/core/game_server_track_child_rank.cpp
+    src/core/game_server_track_child_update.cpp
     src/core/game_server_track_notify_gates.cpp
     src/core/game_server_track_response_values.cpp
     src/core/game_server_track_neighbors.cpp

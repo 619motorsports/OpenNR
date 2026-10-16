@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 768 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 769 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -4715,7 +4715,7 @@ No native queue, callback, warning, thread interleaving, or original binary runs
 The complete body at `00533EA0` ends at `0053404D`.
 It contains 430 native bytes and 133 instructions, with a twelve-byte callee stack cleanup.
 The first incoming DWORD remains unused. The other two contain raw response and damping FLOAT words.
-The complete child updater at `00530CA0` remains analysis work, not another recovered body.
+The complete child updater at `00530CA0` has a separate recovery section.
 
 The depositor converts the child interval endpoints and center through the canonical index provider at `005337E0`.
 The first index decreases by one. The last index increases by one.
@@ -4740,3 +4740,54 @@ These bounded checks do not prove general integer equivalence or runtime equival
 Shared Debug and Release builds and whole-function checks pass, with one exact body definition in each archive.
 The response preparation, response application, model update, child rank, notification gate, and child finish regression checks pass in both configurations.
 No original binary, response array operation, or new runtime fixture runs for this change.
+
+## Complete child interval and response update
+
+`SessionTrackFinishChild::update_00530ca0` recovers the complete native range `00530CA0..005316B7`.
+The body contains 2,584 bytes and 717 instructions, with sixteen direct calls, twenty-one virtual calls, and four-byte callee cleanup.
+The core total becomes 779 bodies, with 769 dedicated core bodies and ten application bodies.
+The eight selector DWORDs at `005316B8` remain function metadata outside the counted instruction bytes.
+
+The updater retains the initial inactive return, neighbor-state reset, neighbor acceptance, wrapped distance, blending, and interval preparation.
+The original model pointer loads only after the first two validity gates.
+The reset captures byte `48h` before ten ordered DWORD clears, then writes the masked byte last.
+The source does not add a null-neighbor guard that the original lacks.
+
+Both interval paths retain their separate table queries, cache refreshes, row calculations, callback packets, and child-bound stores.
+The initial child index fields receive the converted index, not zero.
+The eight selector cases retain their individual paths and unsigned bound after subtraction of three.
+Kind six reads the alternate selector field. The other kinds read the primary field.
+The response tail retains the pit flags, speed damping, interval expansion, and original raw FLOAT words.
+
+Six contiguous scratch DWORDs preserve the original output, width, position, auxiliary, value, and other-word aliases.
+Both projection callbacks receive the actual incoming model argument word as an output address.
+A separate negative capture retains the model identity after a callback replaces that word.
+Each table or receiver vtable pointer loads before its associated scratch overwrite.
+The primary distance paths also capture their full neighbor argument before that overwrite.
+The function-slot load remains after the scratch store.
+
+The final ABI island stages four words before the canonical three-argument response call.
+Its x87 store replaces the third staged word. An eight-byte stack adjustment removes only the first two words.
+The remaining response and damping words become the depositor arguments after the model push.
+The source calls the actual canonical depositor without a proxy or a new copied argument frame.
+
+The seven new constant views remain undefined and unsized.
+Their addresses are `006F527C`, `006F5274`, `006EFE48`, `006F5278`, `006F4988`, `006EA61C`, and `006ED740`.
+Existing constants, response arrays, model providers, and pit providers retain their canonical declarations.
+The batch adds no data owner or replacement callback.
+
+Private evidence and proof scripts remain in `.local/core/track-child-update` and `.local/core/track-child-rank`.
+Private Debug and Release compilation and complete PE, Ghidra, and COFF checks pass.
+The numerical graph covers every x87 operation, all eight comparison states, real calls, scratch aliases, and complete selector metadata.
+Each ordered selector case also receives its own numerical-graph comparison.
+The optimized status-mask check proves the required `BX` value on every actual control-flow path to its uses.
+
+Separate bounded checks cover all twenty-one full virtual packets, receiver captures, early zero edges, reset order, and selector gates.
+They also cover six complete row-stride calculations, four index writes, six vtable capture epochs, and the final reused stack packet.
+Changed numerical operands, comparison edges, compiled argument sources, and stride registers fail their respective checks.
+Complete source and native instruction review supplements these bounded checks.
+They do not prove general integer-control-flow equivalence, arbitrary stack aliases, or runtime equivalence.
+
+Shared Debug and Release builds and whole-function archive checks pass, with one exact canonical body definition.
+The response preparation, response application, model update, child rank, notification gate, child finish, and depositor regression pairs pass.
+No original binary, model callback, response operation, or new runtime fixture runs for this change.
