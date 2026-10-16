@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 743 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 749 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -4476,7 +4476,52 @@ These checks do not prove complete integer equivalence or runtime equivalence.
 Shared Debug and Release builds and complete-body proof pairs pass.
 The prior child-finish, child-provider, coordinate, model-finish, track-update, track-provider, and model-preparation regression pairs also pass.
 
-The response preparer, response applier, child updater, child ranker, and remaining neighbor predicates remain genuine unresolved dependencies.
+The response applier, child updater, child ranker, and remaining neighbor predicates remain genuine unresolved dependencies.
 This batch adds no storage owners or runtime fixtures.
 New state and constant views remain undefined and unsized.
 Native updates, virtual callbacks, response calculations, and complete game behavior remain unrun.
+
+## Complete response preparation
+
+Four complete bodies add 1,726 original instruction bytes and 474 native instructions.
+
+| Address | Bytes | Instructions | Recovered behavior |
+| --- | --- | --- | --- |
+| `00533830` | 1636 | 445 | Prepare the complete response arrays, limits, directional increments, and power terms. |
+| `005337E0` | 46 | 13 | Convert the original FLOAT word to an index and apply the live signed bounds. |
+| `00533810` | 11 | 3 | Convert the signed index to its original x87 position value. |
+| `00535410` | 33 | 13 | Read the actual model state and accept kinds two or four. |
+
+Fresh evidence remains in `.local/core/track-response`.
+The Main export completes, saves the project, and terminates with exit code zero.
+The preparer retains ten contiguous scratch words and repeatedly overwrites its actual incoming model word.
+A separate captured pointer retains the model identity across all callbacks.
+
+The native x87 stack remains live across the array loops and integer branches.
+The source does not replace extended values with host FLOAT or double arithmetic.
+All array loops retain their signed bounds, wrapped index changes, pointer reloads, and store order.
+The final loop clears each mark before it reads the limit-array pointer and stores the native FLOAT limit.
+
+Private Debug and Release compilations and complete-body checks pass.
+The numerical graph compares all 206 native x87 operations, nine raw writes, actual calls, and all eight comparison states.
+The two numerical converters add five exact x87 operations and the canonical integer-conversion call.
+The position converter retains the live general-purpose registers that its actual caller uses.
+
+Negative self-checks reject a changed operand, scratch write, and comparison-state edge.
+Independent review covers all four complete native bodies and source bodies.
+Compiled checks cover immutable captures, eleven virtual targets, complete callback arguments, nine signed loop gates, backedges, and live limit reloads.
+Final shared Debug and Release builds and complete-body checks pass.
+The prior model-update, child-finish, child-provider, coordinate, model-finish, track-update, track-provider, and model-preparation regression pairs also pass.
+
+The batch adds no storage owners or runtime fixtures.
+The response tables, bounds, derived globals, and new constant views remain undefined and unsized.
+Existing constants, position wrapping, integer conversion, and x87 power providers retain their canonical owners.
+The response applier and child update and rank providers remain unresolved.
+Native preparation, virtual callbacks, array changes, and complete game behavior remain unrun.
+
+Two canonical core dependencies also support the recovered menu draw graph.
+The ceiling provider at `006C510E` contains 207 bytes and 94 instructions.
+The foreground-mode getter at `005F8A20` contains six bytes and two instructions.
+Their complete native evidence and callback checks appear in the [menu recovery notes](menus.md).
+They reuse the existing CRT math providers and foreground-state owner.
+These two bodies add no storage owners.
