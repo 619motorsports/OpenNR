@@ -36,6 +36,7 @@ extern std::uint32_t game_view_deadline_00f99a7c;
 extern std::uint32_t game_view_interrupt_007566f4;
 extern std::uint8_t game_view_pending_00f9cd7d;
 void __cdecl set_game_background_request_0055a5b0(std::int32_t);
+std::int32_t __cdecl game_background_request_0055a5c0();
 void __cdecl begin_game_view_phase_00624730();
 void __cdecl end_game_view_phase_00624750();
 }

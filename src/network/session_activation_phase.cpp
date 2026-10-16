@@ -23,6 +23,11 @@ __declspec(naked) void __cdecl set_game_background_request_0055a5b0(std::int32_t
     }
 }
 
+// NR2003.exe 0055A5C0..0055A5C5.
+std::int32_t __cdecl game_background_request_0055a5c0() {
+    return *static_cast<volatile std::int32_t*>(&game_background_request_00c067d4);
+}
+
 // NR2003.exe 00624730, 28 bytes.
 __declspec(noinline) void __cdecl begin_game_view_phase_00624730() {
     *static_cast<volatile std::uint32_t*>(&game_view_deadline_00f99a7c) = 0x7FFFFFFF;

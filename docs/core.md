@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 850 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 851 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -17,6 +17,24 @@ The feedback batch adds nine bodies for communication feedback, foreground reque
 The series access methods and class query share `series_state`, which represents the original global state.
 The class query also retains its explicit-state form for local checks.
 It does not contain the series loader or a complete game loop.
+
+## Background-request getter
+
+`game_background_request_0055a5c0` recovers the complete six-byte body at `0055A5C0..0055A5C5`.
+Its two native instructions read the DWORD at `00C067D4` into EAX and return without argument cleanup.
+The C++ body uses one volatile read through the existing canonical state declaration.
+It adds no assembly, data owner, import, source unit, or CMake entry.
+The core total becomes 861 bodies, including ten application bodies. The project total becomes 3,877.
+
+Both shared library builds pass.
+Static qualification binds the original six bytes, exact compiled instructions, canonical data relocation, and one provider in each archive.
+Debug adds only a balanced EBP frame. Release retains a load and return.
+Both forms preserve the other registers and flags. Neither calls a helper.
+No behavioral test or original code runs for this branch-free getter.
+Private evidence remains in `.local/network/session-events/request-getter-v1` and the earlier event exports.
+
+The activation callback remains unrecovered, including its saved-word aliases, recording, scene, and input dependencies.
+Protected private-stack aliases, arbitrary faults, concurrency, complete state ownership, and drop-in compatibility remain unproven.
 
 ## Interface startup and shutdown
 
