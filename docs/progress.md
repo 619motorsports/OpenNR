@@ -44,6 +44,10 @@ Four buffer providers add 807 captured bytes and 264 rows, with exact static che
 The graph contains allocator recursion and a reused callback argument packet. Full provider behavior and compiled equivalence remain unproven.
 Three registry writers and the dispatcher lookup add 218 captured bytes and 50 rows. They identify the actual cleanup callback columns.
 Their late argument reads and store order remain part of the unresolved native/source contract.
+Registry startup, a publication forwarder, and two more callback scans add 910 captured bytes and 265 rows.
+All 57 control fields and nine input fingerprints pass independent static checks.
+The startup loop installs defaults at indices zero through 254 after a direction-flag-dependent table clear.
+Eight descriptor calls reuse an existing recovered provider. Callback bodies, packet aliases, ownership, and compiled equivalence remain open.
 
 ### Background-index setter
 
