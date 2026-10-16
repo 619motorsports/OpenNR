@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3592 original functions.
+The current build contains source bodies for 3595 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -14,16 +14,31 @@ No files from this work went to GitHub.
 | Graphics | 667 | Native screenshot requests and export, named resources, region drawing, textures, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 670 | Native archive existence, cache lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 896 | Native text-sprite callbacks, layout controls, profile activation, events, input, audio, and views | [Menus](menus.md) |
-| Core logic | 791 | Native track pose, velocity, history reset, initialization, frame updates, ranking, models, and game entry | [Core logic](core.md), [Application](application.md) |
+| Core logic | 794 | Native track reset coordinates, pose, velocity, history, initialization, frame updates, models, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 568 | Native client activation, Internet selection, serial and loopback transports, transfers, discovery, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
-The shared MSVC Win32 Debug build passed on October 15, 2026.
+The shared MSVC Win32 Debug build passed on October 16, 2026.
 The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
+
+This batch adds three complete core bodies with 362 original instruction bytes and 132 instructions.
+The coordinate writer and two vector helpers serve the native model reset at `0052D910`.
+That reset body remains unrecovered. No new data owner enters the count.
+Shared Debug and Release checks each pass 636 bounded instruction comparisons.
+The comparisons cover x87 instruction order, memory operands, incoming-word aliases, complete pending call packets, pointer results, and stack cleanup.
+Three changed compiled instructions fail the comparisons in each configuration.
+Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
+
+The checks use symbolic floating-point stores and modeled external providers. They do not calculate floating-point results or prove runtime equivalence.
+Unseeded symbolic addresses contain zero. The alias traces do not prove that every resulting pointer names valid runtime storage.
+No original executable, DLL, provider, or new runtime fixture runs.
+The full game remains unrecovered and does not link as a game executable.
+
+## Previous batches
 
 This batch adds fifty-four complete bodies with 3,964 original instruction bytes and 1,326 instructions.
 Core adds six pose-preparation, position, velocity, and history-reset bodies.
@@ -50,8 +65,6 @@ The checks model external providers. They do not prove general integer or floati
 Overlapping text-copy cases use sixteen-write prefixes. The source retains the native nontermination behavior.
 No original binary, original DLL, graphics provider, filesystem provider, device, or new runtime fixture runs.
 The complete game remains unrecovered and does not link as a game executable.
-
-## Previous batches
 
 The preceding batch adds seventy-three complete bodies with 12,951 original instruction bytes and 4,212 instructions.
 Core adds track initialization at `0052C120` and the protected reader at `0040E980`.

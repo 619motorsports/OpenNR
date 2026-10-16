@@ -4934,3 +4934,32 @@ Fifty bounded instruction comparisons cover overlapping vectors, incoming-word a
 The floating-point checks compare instruction order, physical operands, and memory reads. They do not calculate numeric results.
 No original binary, coordinate converter, model callback, or new runtime fixture runs.
 Shared Debug and Release builds and all six body proofs pass. Both initializer regression pairs also pass.
+
+## Track reset coordinate outputs
+
+Three complete bodies add 362 native bytes and 132 instructions. The core total becomes 794 bodies, including ten application bodies.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `0051E1C0..0051E29C` | `write_track_reset_coordinates_0051e1c0` | 221 |
+| `005F5CE0..005F5D5A` | `build_track_reset_axes_005f5ce0` | 123 |
+| `005F74A0..005F74B1` | `write_track_reset_angle_005f74a0` | 18 |
+
+The native reset at `0052D910` calls the coordinate writer, which calls both vector helpers.
+The reset body remains unrecovered. This batch does not close its controller, smoothing, state-selection, or packet-builder dependencies.
+The writer retains early frame and axis captures, late output-pointer reads, and the actual incoming scalar word.
+Its axis, wrap, and angle calls retain their complete pending argument packets.
+The axis helper retains the native x87 status gate, canonical normalization call, cross-product order, and fallback that leaves the second axis unchanged.
+All three bodies retain their full pointer results. No new data owner enters the count.
+
+Private evidence remains in `.local/core/track-reset`.
+Whole PE, Ghidra, COFF, typed-interface, and complete source review cover all three bodies.
+Shared Debug and Release instruction checks each pass 636 bounded comparisons.
+The comparisons cover ordered x87 operations, physical memory addresses, raw input words, output stores, four status classes, and overlapping outputs.
+They also cover actual incoming-word aliases, linked call packets, modeled provider changes, full pointer results, and stack cleanup.
+Changed compiled status-gate, angle-read, and packet instructions each fail the comparison.
+
+These checks do not calculate floating-point results or prove general equivalence, arbitrary physical stack aliases, operating-system faults, or runtime equivalence.
+The symbolic memory model supplies zero for unseeded addresses. Alias traces do not prove that all resulting pointers name valid runtime storage.
+Shared Debug and Release builds and both existing import-gated Debug checks pass. All six SafeSEH entries also pass.
+No original binary, original DLL, model callback, or new runtime fixture runs.

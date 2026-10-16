@@ -11,6 +11,10 @@ struct TrackInitialModel { void __thiscall reset_0052d910(std::uint32_t); };
 struct TrackInitialController { void __thiscall initialize_0051a020(std::uint32_t); };
 struct TrackInitialHistory { void* __thiscall reset_00541600(); };
 struct TrackInitialGeometry { std::uint32_t __thiscall bank_0056ed60(std::uint32_t); };
+void* __cdecl build_track_reset_axes_005f5ce0(void*, void*, const void*);
+void* __cdecl write_track_reset_angle_005f74a0(void*, const void*);
+void* __cdecl write_track_reset_coordinates_0051e1c0(
+    void*, std::uint32_t, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*);
 void __cdecl prepare_track_pose_0052c540(void*);
 void __cdecl write_track_position_005f58d0(void*, const void*);
 // ABI-only coordinate converter. The final two outputs reuse the caller's argument words.
