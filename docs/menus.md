@@ -4234,3 +4234,98 @@ The session proof and first six regression scripts use `-Configuration Debug` an
 The view-table script uses `-ObjectRoot build/nr2003_recovered.dir/Debug` and the corresponding Release directory.
 The section-aware BFF proof retains the earlier Release parser limitation. No result claims that the legacy parser passes.
 No original executable or new activation, renderer-mode, input, session, or gameplay path ran.
+
+## Application-profile prepare, session, and resource cache
+
+Twenty-seven complete menu bodies add 2,472 original bytes and 900 native instructions. The menu count is now 805.
+Their native graph contains eighty-seven direct calls and ten indirect calls, plus the original tail transfers.
+The source adds no storage owner.
+
+| Complete native bounds | Source name | Bytes |
+| --- | --- | ---: |
+| `005FAE60..005FAE6A` | `dispose_application_profile_005fae60` | 11 |
+| `005FAE70..005FAE8D` | `unload_application_profile_005fae70` | 30 |
+| `005FAE90..005FAEB4` | `load_application_profile_005fae90` | 37 |
+| `005FAEC0..005FAF12` | `prepare_application_profile_005faec0` | 83 |
+| `005FAF20..005FAF4E` | `finish_application_profile_005faf20` | 47 |
+| `005FAF50..005FAF9B` | `run_application_profile_005faf50` | 76 |
+| `005FB380..005FB39C` | `initialize_application_profile_005fb380` | 29 |
+| `005FB750..005FB771` | `destroy_application_profile_005fb750` | 34 |
+| `005FC5A0..005FC711` | `load_profile_cache_005fc5a0` | 370 |
+| `005FC720..005FC764` | `unload_profile_cache_005fc720` | 69 |
+| `00619CF0..00619D4F` | `create_profile_session_00619cf0` | 96 |
+| `00619D50..00619D7D` | `run_profile_session_00619d50` | 46 |
+| `00619D80..00619DB9` | `initialize_profile_session_00619d80` | 58 |
+| `005FB780..005FB825` | `initialize_cached_view_005fb780` | 166 |
+| `0060EB00..0060EB21` | `register_profile_session_0060eb00` | 34 |
+| `0060E8B0..0060E8C2` | `enter_profile_session_0060e8b0` | 19 |
+| `0060E8D0..0060E8E2` | `leave_profile_session_0060e8d0` | 19 |
+| `005D0050..005D0059` | `clear_profile_input_005d0050` | 10 |
+| `005D0030..005D0048` | `drain_profile_input_005d0030` | 25 |
+| `005CFFF0..005D0020` | `clear_profile_input_state_005cfff0` | 49 |
+| `0061A8C0..0061A8CB` | `bitmap_width_0061a8c0` | 12 |
+| `0061A8D0..0061A8DB` | `bitmap_height_0061a8d0` | 12 |
+| `0061AA20..0061AA2F` | `store_profile_bitmap_0061aa20` | 16 |
+| `0061AA50..0061AA50` | `release_profile_bitmap_0061aa50` | 1 |
+| `00611F50..00612036` | `load_bitmap_name_00611f50` | 231 |
+| `006146A0..00614741` | `load_profile_image_006146a0` | 162 |
+| `00614750..00614A29` | `initialize_nine_image_view_00614750` | 730 |
+
+The profile lifecycle retains cache loading, readiness flags, resource activation, modal sessions, and cleanup after callbacks.
+The session constructors retain the original field stores and both allocation-failure paths.
+The cached-view constructor reloads its actual incoming cache word only after successful outer allocation and the second allocator callback.
+The deleting destructor reads its incoming flags byte after the destructor callback.
+The registration wrapper captures its resource between two manager callbacks.
+
+The cache loader writes the file-open result into its actual incoming cache argument word.
+A separate negative-frame capture retains the original cache pointer. Later file operations reload the actual incoming file word.
+The loader retains the exact 140-byte read, terminator store, mode branches, and resource constructors.
+Unsupported modes return failure but retain the loaded header. Constructor allocation failure can still return success with a null resource.
+A failed read frees the header, clears the cache after that callback, and closes the file.
+The unload path retains the bitmap release, deleting callback, header release, and final cache clear.
+
+The complete nine-image constructor loads every suffix from zero through eight before its readiness gate.
+Two result bytes replace only the low bytes of the actual incoming words. Their upper bytes remain unchanged.
+Later scratch stores replace the first incoming word with a resource pointer and the second with six height results.
+The source reloads those actual words after callbacks. It retains all eighteen height calls, captured raw pointers, and comparison order.
+A failed comparison clears the readiness byte but does not skip later comparisons.
+The one-byte body at `0061AA50` is the complete native return instruction, not a replacement stub.
+
+The single-name bitmap loader retains its 256-byte local buffer and the original unchecked writes.
+It converts each unsigned input byte with the canonical lowercase provider and rescans the live input length after each callback.
+It retains the last-period rule, five-byte extension copy, type gate, and release of a resource with the wrong type.
+The image helper retains its signed suffix byte, unchecked 32-byte format buffer, late raw-output read, and six-word bitmap packet.
+The source does not repair the native buffer-overflow behavior.
+
+The input helper retains the two masks and the exact 256-word key range.
+The queue wrapper reuses the canonical RTS providers. The session wrappers reuse the canonical view manager and pump.
+All allocator, file, formatting, lowercase, resource-manager, base-constructor, and resource-order calls use existing canonical providers.
+The five method tables remain undefined, unsized views. This batch does not claim a table owner or count its unrecovered entries.
+The larger gameplay graph at `0061D820` remains evidence only. This batch adds no gameplay proxy or partial gameplay body.
+
+Fresh complete exports remain in `.local/menus/application-profile`.
+The compile script is `.local/menus/application-profile-compile.cmd`.
+The proof `.local/menus/application-profile-static.ps1` uses `-Configuration Debug -Private` and the corresponding Release configuration.
+Both final private proof runs reached terminal success with matching `/Oy-` flags.
+The proof checks every native byte, instruction boundary, current body, calling convention, cleanup, and canonical provider.
+It checks each ordered direct or tail graph except the cache loader, whose compiler layout needs a provider multiset and branch maps.
+The fidelity proof checks the cache branches, negative captures, late incoming reads, and each intended positive-word write.
+Its native control-flow analysis includes pending cdecl arguments when it computes incoming-word aliases.
+The static provenance proof compares all nine image packets and all eighteen height arguments with their native callback read epochs.
+It also checks the original manager capture across lowercase, load, and release callbacks.
+The shared profile proofs reached terminal success in Debug and Release against the final objects and archives.
+All eight affected regression pairs also reached terminal success:
+
+- `.local/menus/application-view-session-static.ps1`
+- `.local/menus/view-manager-pump-static.ps1`
+- `.local/menus/view-event-static.ps1`
+- `.local/menus/registry-finalizers-static.ps1`
+- `.local/menus/registry-renderer-static.ps1`
+- `.local/menus/registry-renderer-regressions.ps1`
+- `.local/menus/registry-update-static.ps1`
+- `.local/menus/view-tables-static.ps1`
+
+The profile proof and first seven regression scripts use `-Configuration Debug` and `-Configuration Release` without `-Private`.
+The view-table script uses `-ObjectRoot build/nr2003_recovered.dir/Debug` and the corresponding Release directory.
+The section-aware BFF proof retains the earlier Release parser limitation. No result claims that the legacy parser passes.
+No original executable or new profile, cache, session, input, or gameplay path ran.
