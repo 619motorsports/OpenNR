@@ -67,6 +67,8 @@ The separate ownership correction passes source review and seven new no-mutation
 Actual ledger integration, graph composition, provider behavior, and native/source equivalence remain unproven.
 The proposed full graph driver passes source review and invented controls for continuations, frame transfers, PHASE capture, and observation order/width/masks.
 Actual row binding, graph runs, provider closure, and semantic credit remain absent.
+The first full binding attempt stops before replay because a held routing digest contains 66 hexadecimal characters instead of 64.
+All 26 observed inputs remain unchanged. The failed attempt stays intact, and a separate exact-digest correction is required.
 
 ### Pending stream-open source
 
