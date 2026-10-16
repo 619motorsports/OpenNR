@@ -6337,3 +6337,46 @@ The existing forty-body archive and fourteen-body codec graphs retain their comp
 Every preserved codec input retains its snapshot hash after the build.
 Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
 No original executable, DLL, codec, IO provider, or new runtime fixture runs.
+
+## Remaining scalar writers
+
+Six complete RTS bodies add 162 native bytes, 72 instructions, and six calls.
+The physics total becomes 699 bodies, with 547 RTS bodies and 152 Main bodies.
+No owner, import, source unit, or CMake entry enters this batch.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `10006BF0..10006C0A` | `rts_file_write_double_10006bf0` | 27 |
+| `10006C10..10006C2A` | `rts_file_write_float_10006c10` | 27 |
+| `10006C30..10006C4A` | `rts_file_write_int8_10006c30` | 27 |
+| `10006C50..10006C6A` | `rts_file_write_int16_10006c50` | 27 |
+| `10006C90..10006CAA` | `rts_file_write_uint8_10006c90` | 27 |
+| `10006CB0..10006CCA` | `rts_file_write_uint16_10006cb0` | 27 |
+
+Each writer passes the actual incoming value address to the existing canonical file writer.
+The transfer uses one, two, four, or eight raw bytes without a floating-point conversion.
+The return requires exact full-DWORD equality with one. The file pointer remains the original capture across callbacks.
+The two existing DWORD writers retain their exact source prefix and interfaces.
+
+Private evidence remains in `.local/physics/rts-scalar-write-plan` and `.local/physics/rts-scalar-write-shared`.
+The native audit binds complete PE bytes, Ghidra instruction addresses, exports, and all 36 renderer scalar call sites.
+The renderer's physical imports resolve stale Ghidra names. Its existing screenshot source already uses the correct interfaces.
+
+Both actual shared configurations pass 3,488 decoded-body comparisons and four normally returning physical copied-object mutations.
+Cases visit every native and compiled scalar instruction, including both existing DWORD writers.
+The composed graph visits 171 native sites, 434 Debug sites, and 255 Release sites.
+The actual file writer, raw dispatcher, slow helpers, and operation case 29 remain composed bodies.
+Deeper query, task, and virtual file methods remain explicit bounded proof boundaries.
+
+Cases cover raw floating bits, narrow-slot upper bytes, callback changes, full result words, and two saved-register seed sets.
+Actual popped return continuations, stack cleanup, RTC equality, and GS cookies receive separate checks.
+Physical mutations change double width, the incoming address, full-DWORD equality, and float width.
+All four return normally with different observations. Separate structural rejections receive no semantic credit.
+Complete object checks distinguish executable code, alignment, two typed RTC regions, and the complete 33-entry operation table.
+Typed CodeView and RTC relocation checks also cover every non-executable relocation in the actual shared objects.
+
+All eight scalar providers remain unique in their canonical archive member in both configurations.
+The earlier write, seek, archive, and codec checks retain their separate scope and limits.
+Both builds, import-gated Debug checks, all six SafeSEH entries, preserved codec inputs, and repository privacy pass.
+No original executable, DLL, codec, IO provider, or new runtime fixture runs.
+Arbitrary private-frame aliases, general read traces, faults, threads, unwinding, deeper provider behavior, and runtime equivalence remain unproven.

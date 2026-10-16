@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3842 original functions.
+The current build contains source bodies for 3848 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -12,7 +12,7 @@ No files from this work went to GitHub.
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
 | Graphics | 724 | Native resource hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
-| Physics | 693 | Native compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
+| Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 843 | Native short-model reset targets, decode and prediction, coordinate conversion, extended decode and receive, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 612 | Native selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
@@ -57,6 +57,18 @@ This correction added no body or data owner. At that checkpoint, the total was 3
 Opaque callbacks, general frame aliases, faults, and runtime equivalence remain unproven.
 
 ## Latest batch
+
+Six RTS bodies recover the remaining scalar writers for double, float, signed byte, signed WORD, unsigned byte, and unsigned WORD.
+They contain 162 native bytes and 72 instructions. No owner, import, source unit, or CMake entry enters this batch.
+Both actual shared configurations pass 3,488 comparisons and four normally returning physical copied-object mutations with different observations.
+Cases visit every native and compiled scalar instruction, including the two existing DWORD writers.
+Actual incoming addresses, raw floating bits, late callback changes, saved registers, return continuations, and RTC/GS checks pass.
+Complete code, helpers, physical relocations, typed metadata, exact interfaces, and eight unique scalar archive providers also pass.
+The earlier 78-case write comparisons, eight seek comparisons, complete 38-body streaming checks, archive checks, and codec checks pass.
+Both builds, import-gated Debug checks, SafeSEH, preserved codec inputs, and repository privacy pass.
+The total becomes 3,848. Deeper providers, arbitrary frame aliases, general faults, threads, unwinding, and runtime equivalence remain unproven.
+
+### Previous networking batch
 
 Four networking bodies recover the selected session mode index, setter, record lookup, and signed kind query.
 They contain 51 native bytes and sixteen instructions. No owner, import, state view, source unit, or CMake entry is added.
