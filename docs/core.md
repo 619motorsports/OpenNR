@@ -36,6 +36,14 @@ Private evidence remains in `.local/network/session-events/request-getter-v1` an
 The activation callback remains unrecovered, including its saved-word aliases, recording, scene, and input dependencies.
 Protected private-stack aliases, arbitrary faults, concurrency, complete state ownership, and drop-in compatibility remain unproven.
 
+### Background-flag getter remains unrecovered
+
+The six-byte body at `00551880..00551885` reads `00BF6E04` into AL without clearing upper EAX.
+An ordinary C++ byte-return draft matches this behavior in Release, but Debug clears upper EAX.
+Both library builds pass, but this difference prevents acceptance of the draft.
+The draft and compiled objects remain private in `.local/network/session-events/pending-getter-probe-v1`.
+Production retains no getter from this attempt. The recovery count does not change.
+
 ## Interface startup and shutdown
 
 Eight complete bodies add 582 native bytes and 146 instructions across three source units.
