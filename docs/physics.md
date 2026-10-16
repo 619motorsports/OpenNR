@@ -5857,3 +5857,58 @@ The file-create, directory-dispatch, profile-open, and runtime-startup regressio
 No original binary, filesystem provider, allocator, logger, virtual destructor, or runtime fixture ran.
 Only the three archive-enumeration dispatcher targets remain unresolved. Their complete archive-manager, parser, string, and tree dependencies remain separate work.
 The original tables and storage views still prevent complete filesystem closure.
+
+## Archive key storage and ordered-tree prerequisite
+
+This batch adds 24 complete RTS bodies, with 2206 native bytes, 877 instructions, and 32 calls.
+The physics total is 590 bodies, with 438 RTS bodies and 152 Main bodies.
+The batch adds no data owner. Four allocator, guard, and literal views remain unsized and unowned.
+
+| Address | Complete native range | Bytes | Purpose |
+| --- | --- | --- | --- |
+| `1000A9A0` | `1000A9A0` through `1000A9D8` | 57 | Copy the key record |
+| `1000A9E0` | `1000A9E0` through `1000A9F8` | 25 | Copy the shared key |
+| `1000AA00` | `1000AA00` through `1000AB0D` | 270 | Construct text storage |
+| `1000AB30` | `1000AB30` through `1000AB58` | 41 | Clear the key |
+| `1000AB60` | `1000AB60` through `1000AB73` | 20 | Return terminated text |
+| `1000AB80` | `1000AB80` through `1000ABDF` | 96 | Compare key equality |
+| `1000AC30` | `1000AC30` through `1000AC42` | 19 | Copy a buffer reference |
+| `1000AC50` | `1000AC50` through `1000AC7E` | 47 | Assign a buffer reference |
+| `1000AC80` | `1000AC80` through `1000ACA0` | 33 | Clear a buffer reference |
+| `1000ACB0` | `1000ACB0` through `1000ACC8` | 25 | Release shared storage |
+| `1000ACD0` | `1000ACD0` through `1000ACD0` | 1 | Retain the genuine empty buffer hook |
+| `1000ACE0` | `1000ACE0` through `1000ACF8` | 25 | Measure text |
+| `1000AD00` | `1000AD00` through `1000AD22` | 35 | Copy forward in DWORD and BYTE units |
+| `1000AD30` | `1000AD30` through `1000ADE9` | 186 | Allocate and copy text |
+| `1000ADF0` | `1000ADF0` through `1000AE9D` | 174 | Order signed key bytes |
+| `1000AEA0` | `1000AEA0` through `1000AEB0` | 17 | Retain shared storage |
+| `1000AEC0` | `1000AEC0` through `1000AEFA` | 59 | Initialize and fill storage |
+| `1000A580` | `1000A580` through `1000A5AD` | 46 | Find the first tree node |
+| `1000A5B0` | `1000A5B0` through `1000A5BB` | 12 | Return the tree sentinel |
+| `1000A5C0` | `1000A5C0` through `1000A6AB` | 236 | Find a key by lower bound |
+| `1000A6B0` | `1000A6B0` through `1000A8EB` | 572 | Allocate, insert, and rebalance a tree node |
+| `1000A8F0` | `1000A8F0` through `1000A997` | 168 | Recursively clear tree nodes |
+| `1000ABE0` | `1000ABE0` through `1000AC08` | 41 | Acquire the guarded allocator view |
+| `1000AC10` | `1000AC10` through `1000AC10` | 1 | Retain the genuine empty exit callback |
+
+Readable C++ retains reference-count changes, forward copies, signed ordering, wrapped allocation sizes, tree rotations, and recursive teardown.
+The comparison results retain the native pointer-derived upper EAX bytes.
+The constructor and copy allocator retain their actual incoming fill and reference words.
+A narrow parameter-lifetime guard prevents Release from reusing readonly incoming key words for local pointer storage.
+The two empty callbacks match their complete native one-byte RET bodies.
+All allocator, node initializer, free, registration, and node-name dependencies retain their canonical providers.
+
+Private evidence is in `.local/physics/rts-archive-key-tree`.
+The fresh Support export saves the project and terminates with exit code zero.
+Private Debug and Release compilation and whole PE, Ghidra, and COFF checks pass.
+Debug contains 2536 body instructions and 400 helper instructions. Release contains 1016 body instructions and 200 helper instructions.
+The 110 bounded native/current instruction traces compare provider tuples, complete non-stack memory, results, and actual incoming words.
+The cases cover failures, signed bytes, partial EAX results, forward-copy overlap, callback changes, insertion rotations, lookup, and reentrant teardown.
+Changed allocation size, signed comparison, and root-color instructions each fail the comparison.
+These bounded checks do not establish exhaustive runtime equivalence.
+
+Shared Debug and Release builds and archive checks pass, with one exact definition for each body and canonical code provider.
+The file-create, directory-dispatch, profile-open, and runtime-startup regression pairs also pass.
+No original binary, filesystem provider, allocator, callback, or runtime fixture ran.
+The archive manager, parser, and three archive-enumeration dispatcher bodies remain unrecovered.
+The original tables and storage views still prevent complete filesystem closure.
