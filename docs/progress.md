@@ -53,6 +53,8 @@ It retains 769 separate padding rows and leaves external provider addresses unre
 The three proposed point-partition bodies remain private and uncounted. The project total remains 3,883.
 Root review found that a pending step adapter accepts three stale-owner control transfers in invented cases.
 The frozen adapter remains unapproved. A separate correction must reject those transfers before state changes.
+The separate ownership correction passes source review and seven new no-mutation rejection controls, including same-owner ticket replay.
+Actual ledger integration, graph composition, provider behavior, and native/source equivalence remain unproven.
 
 ### Pending stream-open source
 
