@@ -51,6 +51,11 @@ The missing low-I/O mode setter at `10023D61` now has a separate private readabl
 Both normal configurations compile it. Complete static object decodes retain the canonical inline descriptor helper and genuine external references.
 The draft remains unadopted and uncounted; native/source equivalence remains unproven.
 
+A later read-only query produced exports for five existing lower descriptor functions.
+Independent inspection matches all 525 instruction rows and 1524 bytes to the original RTS image.
+The export wrapper remains failed, with an uncaptured native exit and timestamp changes.
+These outputs add no implementation, owner, or recovery credit.
+
 ### Pending menu destruction targets
 
 A separate static check qualifies retained ownership-query output for `004F24F0`, `004F2780`, and `004F2E70`.
