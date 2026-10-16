@@ -90,6 +90,8 @@ Review of new private lower drafts found two late DWORD flag reads where native 
 The separate correction now passes exact source-text checks for both native byte reads. All other source bytes remain unchanged.
 All five lower draft bodies now compile in normal Debug and Release configurations through eight private compiler calls.
 The drafts remain unadopted and uncounted. Compiled access widths, the resize stack-probe/frame ABI, and full function equivalence remain unproven.
+The first object-inspection attempt fails because LLVM omits a 20-byte zero interval. The strict coverage check rejects the incomplete listing.
+The failed receipt remains unchanged. A separate capture correction must request explicit zero-byte rows before the full inspection can proceed.
 
 ### Pending menu destruction targets
 
