@@ -5290,3 +5290,56 @@ Unwritten failure outputs remain ambient, not equal private bytes across compile
 The typed ABI assumes a clear direction flag and the FP comparison starts with an empty x87 stack.
 Signaling NaNs, unmasked FP exceptions, general status preservation, private-frame aliases, faults, threads, and unwinding remain unproven.
 The complete resource factory, renderer, and game remain unresolved or unlinked. No original executable, DLL, provider, or new runtime fixture runs.
+
+## Resource partition
+
+Four complete renderer bodies add 1,588 native bytes, 557 instructions, and 21 calls.
+They recover partition construction, recursive building, paired-array partitioning, and deletion.
+
+| Native range | Recovered entry | Bytes |
+| --- | --- | ---: |
+| `10055A60..10055AA2` | `construct_ogl_resource_partition_10055a60` | 67 |
+| `10055AB0..10055EF6` | `build_ogl_resource_partition_10055ab0` | 1095 |
+| `10056DD0..10056E2D` | `delete_ogl_resource_partition_10056dd0` | 94 |
+| `10057310..1005745B` | `partition_ogl_resource_pairs_10057310` | 332 |
+
+The recursive builder retains both pending allocation packets and their single sixteen-byte cleanup.
+It captures raw output words before cleanup and applies the full nonzero-status masks.
+Child allocations reuse the actual incoming bounds and count words. Later reads retain their native callback epochs.
+The builder selects the depth's low bit. The standalone partition instead uses the selector's nonzero low byte.
+Their pivot searches and two ordered passes remain separate native algorithms.
+
+The constructor retains nineteen ordered stores and leaves its gaps untouched.
+Leaf copies retain seven forward DWORD reads and writes, including overlapping copies and padding.
+Deletion captures each ownership byte at its native epoch and reads the actual deletion flag after both child callbacks.
+Failed child allocation retains the native temporary-array leak. Recursive failure instead frees both temporary arrays.
+No additional argument rejection, fallback allocation, or zero initialization enters the source.
+
+Private evidence remains in `.local/graphics/resource-partition` and `.local/graphics/resource-partition-shared`.
+The accepted fresh exports bind complete native bytes, instruction addresses, references, and the distinct table-publication word.
+The paired proof reads the actual shared objects and production sources, with no private-object fallback.
+Actual MSBuild command, read, write, and item records bind every source, object, and recorded compiler input.
+Recursive quoted-header checks, exact hashes, timestamps, and unchanged inputs pass before and after the proof.
+An isolated ABI fixture uses the production header instead of its private sibling.
+
+Both shared configurations pass 92 composed comparisons and four normally returning physical copied-object mutations with different observations.
+Cases visit all 557 selected native instructions. This does not prove every path combination.
+They cover both axis contracts, full statuses, failure cleanup, null outputs, public aliases, overlapping copies, and late deletion callbacks.
+Actual CALL and tail ownership checks retain the expected return PC, physical stack position, packet words, ECX/EDX, and typed cleanup.
+Two relocation negatives and ten corrupt or lost packet/return diagnostics per configuration receive structural credit only.
+Whole-object checks retain code, helpers, padding, exact interfaces, physical relocation fields, and typed RTC/CodeView metadata.
+
+A separate null-object check corrects an unused proof cleanup entry for the existing cdecl release primitive.
+It requires plain RET and the defined AL result, not an ambient full-EAX result. This adds no recovered body.
+The actual initializer, bounds merge, and memory bridges remain composed canonical code.
+RTS allocation/free and external child deletion remain explicit typed proof boundaries.
+
+Both archives retain ten unique canonical providers. The new table view at `100673AC` remains undefined and unsized.
+No owner or import enters this batch. One source entry enters CMake.
+Both builds, the earlier hierarchy and scalar comparisons, import-gated Debug checks, SafeSEH, codec structure, preserved inputs, and privacy checks pass.
+The graphics total becomes 728 bodies: 474 renderer bodies and 254 Main bodies. The project total becomes 3,852.
+
+The proof uses one saved-register seed, a clear direction flag, an empty x87 stack, and masked floating-point exceptions.
+Signaling NaNs, arbitrary status preservation, general private-frame aliases, faults, threads, unwinding, and runtime equivalence remain unproven.
+The complete resource factory, second rebuild consumer, transform branch, renderer, and game remain incomplete.
+No original executable, DLL, provider, or newly compiled fixture runs.

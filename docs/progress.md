@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3848 original functions.
+The current build contains source bodies for 3852 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,7 +11,7 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 724 | Native resource hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Graphics | 728 | Native resource partitioning, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 843 | Native short-model reset targets, decode and prediction, coordinate conversion, extended decode and receive, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
@@ -57,6 +57,17 @@ This correction added no body or data owner. At that checkpoint, the total was 3
 Opaque callbacks, general frame aliases, faults, and runtime equivalence remain unproven.
 
 ## Latest batch
+
+Four renderer bodies recover partition construction, recursive building, paired-array partitioning, and deletion.
+They contain 1,588 native bytes and 557 instructions. No owner or import enters this batch.
+Both actual shared configurations pass 92 comparisons and four normally returning physical copied-object mutations with different observations.
+Cases visit all 557 selected native instructions and retain actual owned return continuations, physical packets, and typed cleanup.
+Complete code, helpers, physical relocations, typed metadata, production-header ABI assertions, and actual MSBuild input provenance pass.
+Both archives retain ten unique graph providers. The new table view remains undefined and unsized.
+Both builds, earlier hierarchy and scalar comparisons, import-gated Debug checks, SafeSEH, codec structure, preserved inputs, and privacy checks pass.
+The total becomes 3,852. The full factory, general aliases, faults, threads, unwinding, and runtime equivalence remain unproven.
+
+### Previous scalar-write batch
 
 Six RTS bodies recover the remaining scalar writers for double, float, signed byte, signed WORD, unsigned byte, and unsigned WORD.
 They contain 162 native bytes and 72 instructions. No owner, import, source unit, or CMake entry enters this batch.
