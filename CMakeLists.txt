@@ -1344,6 +1344,12 @@ add_library(nr2003_recovered STATIC
     src/menus/profile_layout_events.cpp
     src/menus/profile_layout_position.cpp
     src/menus/profile_layout_factory.cpp
+    src/menus/layout_control_base.cpp
+    src/menus/layout_control_button.cpp
+    src/menus/layout_control_create.cpp
+    src/menus/layout_sprite_create.cpp
+    src/menus/layout_text_services.cpp
+    src/menus/layout_text_sprite.cpp
     src/menus/profile_child_register.cpp
     src/menus/profile_child_remove.cpp
     src/menus/profile_input.cpp

@@ -4464,3 +4464,69 @@ Existing resource tables, catalog, and directory views remain undefined and unsi
 These bounded static checks do not prove general integer or runtime equivalence. No original executable or new layout path runs.
 Shared Debug and Release builds and whole-function proofs pass, with one exact archive definition for each recovered body.
 The ten scoped workflow, profile, activation, registry, renderer, and view-table regression pairs pass in both configurations.
+
+### Layout controls, sprites, and text services
+
+This batch adds 21 complete bodies. The menu total becomes 877.
+The native bodies contain 3,436 bytes and 1,137 instructions.
+They contain 71 direct calls and 11 indirect calls. This batch adds no native data owners.
+
+| Address | Bytes | Function |
+|---|---:|---|
+| `0x00609880` | 615 | Common layout base |
+| `0x0061ABF0` | 39 | Button base |
+| `0x0060AC10` | 143 | Button list |
+| `0x0060B460` | 469 | Button control |
+| `0x00613BB0` | 163 | Text control |
+| `0x00613E10` | 143 | Rectangle control |
+| `0x00613F50` | 293 | Bitmap control |
+| `0x006143C0` | 105 | Empty control |
+| `0x00613D00` | 50 | Text color |
+| `0x00609C90` | 23 | Identity enable |
+| `0x00615260` | 160 | Text sprite |
+| `0x00615640` | 74 | Rectangle sprite |
+| `0x00615880` | 186 | Bitmap sprite |
+| `0x00615940` | 180 | Scaled bitmap sprite |
+| `0x00613980` | 60 | Empty sprite |
+| `0x00612040` | 150 | Font load |
+| `0x005F9730` | 225 | Text translation |
+| `0x005FA970` | 83 | Color parse |
+| `0x00486B00` | 32 | Rectangle initialization |
+| `0x006153B0` | 68 | Text identifier |
+| `0x00615520` | 175 | Text automatic size |
+
+The source uses six new translation units and `layout_controls.h`.
+The existing factory uses the canonical declarations from this header. Its body does not change.
+Factory selectors 0, 5, 6, 9, 11, and 25 reach these complete control and sprite constructors.
+The source reuses the canonical resource manager, bitmap dimensions, BFF width, string copy, scanner, and application-instance providers.
+The new table and string references remain unsized external declarations. This batch does not define their storage.
+
+The source retains the actual incoming cursor, source, and X-word aliases.
+It retains the native argument words across singleton, bitmap-dimension, and application-instance callbacks.
+The rectangle stores retain their original input-read order. The color parser retains the original result after a failed scan.
+The button retains its original allocation and resource-failure behavior.
+The text constructor retains its late argument reads and four byte stores into the incoming X word.
+
+The automatic-size entry retains the original EAX upper 24 bits. Its worker replaces only AL before the full DWORD argument reaches BFF width.
+The identity-enable body retains the complete 23-byte virtual tail jump.
+The source retains both ordered x87 streams and the original signed half-width calculation.
+The text translator retains its 0x1100-byte scratch buffer and original fallback behavior.
+
+The private evidence is in `.local/menus/layout-controls`.
+The complete button stream is also in `.local/core/track-frame/0060b460.asm`.
+The proof covers every native byte and instruction boundary against the original PE image and complete Ghidra streams.
+The COFF checks cover exact function names, calling conventions, return cleanup, canonical references, and current object timestamps.
+The checks include the complete readable worker behind the automatic-size entry shell. This worker does not add another recovered-body count.
+The checks cover nine virtual-call packets, two Win32 imports, stack depths, negative captures, and actual incoming-word writes.
+The static paths cover 35 count/mode gates and 150 width/mode/pointer combinations.
+These bounded checks do not prove general integer or runtime equivalence.
+
+The final private Debug and Release compiles returned exit code zero.
+Both private proof runs returned exit code zero with all 21 bodies present.
+The proof commands are `.local/menus/layout-controls-static.ps1 -Configuration Debug -Private` and the corresponding Release command.
+Shared Debug and Release builds and all 21 complete-body proofs pass, with one exact archive definition for each body.
+The profile-layout, application-profile, and section-aware BFF and color-copy regression pairs also pass.
+
+No original executable or new UI path ran.
+Other factory constructors and text service `0x005FCF60` remain unresolved.
+This batch does not claim a complete startup or gameplay workflow.

@@ -1,17 +1,12 @@
-#include "profile_layout.h"
+#include "layout_controls.h"
 
 namespace nr2003::menus {
 using pump_detail::field;
 
 // Actual constructor boundaries. Their bodies and storage remain unresolved here.
-void* __fastcall initialize_layout_control_0060b460(void*, void*, LayoutCursor*);
 void* __fastcall initialize_layout_control_0060bb60(void*, void*, LayoutCursor*);
 void* __fastcall initialize_layout_control_0060bfd0(void*, void*, LayoutCursor*);
 void* __fastcall initialize_layout_control_0060c6e0(void*, void*, LayoutCursor*);
-void* __fastcall initialize_layout_control_00613bb0(void*, void*, LayoutCursor*);
-void* __fastcall initialize_layout_control_00613e10(void*, void*, LayoutCursor*);
-void* __fastcall initialize_layout_control_00613f50(void*, void*, LayoutCursor*, std::uint32_t);
-void* __fastcall initialize_layout_control_006143c0(void*, void*, LayoutCursor*);
 void* __fastcall initialize_layout_control_005fe3f0(void*, void*, LayoutCursor*);
 void* __fastcall initialize_layout_control_005fed90(void*, void*, LayoutCursor*);
 void* __fastcall initialize_layout_control_005ff710(void*, void*, LayoutCursor*);
@@ -26,9 +21,6 @@ void* __fastcall initialize_layout_control_00601bf0(void*, void*, LayoutCursor*)
 void* __fastcall initialize_layout_control_006189a0(void*, void*, LayoutCursor*);
 void* __fastcall initialize_layout_control_00600170(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
 void* __fastcall initialize_layout_control_005fcac0(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
-void* __cdecl parse_layout_color_005fa970(void*, const char*);
-void* __fastcall initialize_layout_rectangle_00486b00(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
-std::uint32_t __fastcall translate_layout_text_005f9730(void*, void*, std::uint32_t, std::uint16_t*, std::uint32_t);
 void __fastcall set_layout_text_005fcf60(void*, void*, const std::uint16_t*);
 
 // NR2003.exe 0060D680..0060DC79. The native selector has 27 entries, including five failure cases.
