@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3852 original functions.
+The current build contains source bodies for 3860 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -14,7 +14,7 @@ No files from this work went to GitHub.
 | Graphics | 728 | Native resource partitioning, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
-| Core logic | 843 | Native short-model reset targets, decode and prediction, coordinate conversion, extended decode and receive, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
+| Core logic | 851 | Native interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, extended decode and receive, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 612 | Native selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
@@ -30,7 +30,7 @@ Both Main free bridges retain their genuine import tail. The selected archive de
 Both shared configurations pass 291 composed comparisons and sixteen normally returning decoded mutations with different observations.
 Cases cover all selected non-NOP native instructions and all 46 conditional directions.
 Whole objects, typed metadata, production-header ABI assertions, actual compiler inputs, and eighteen unique archive entries pass.
-This correction adds no body, owner, or import. The total remains 3,852.
+This correction added no body, owner, or import. At that checkpoint, the total remained 3,852.
 The seven proposed menu destruction bodies remain unimplemented and uncounted.
 Other caller inputs, actual close residuals, DLL packaging, arbitrary frames, faults, and runtime equivalence remain unproven.
 
@@ -68,6 +68,15 @@ This correction added no body or data owner. At that checkpoint, the total was 3
 Opaque callbacks, general frame aliases, faults, and runtime equivalence remain unproven.
 
 ## Latest batch
+
+Eight core bodies recover interface publication, model-field initialization, flag-table binding, and their actual startup and shutdown entries.
+They contain 582 native bytes and 146 instructions. No owner or import enters the batch.
+Both actual shared configurations pass 104 composed comparisons and four normally returning physical copied-object mutations with changed observations.
+Cases visit every native instruction and both directions at all eight conditional sites.
+Whole objects, typed metadata, exact interfaces, actual MSBuild inputs, eight unique providers, and existing game-entry and shutdown-jump bindings pass.
+The total becomes 3,860. Complete startup, hardware FP equivalence, arbitrary private frames, faults, and runtime equivalence remain unproven.
+
+### Previous renderer partition batch
 
 Four renderer bodies recover partition construction, recursive building, paired-array partitioning, and deletion.
 They contain 1,588 native bytes and 557 instructions. No owner or import enters this batch.

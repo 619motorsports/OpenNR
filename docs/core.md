@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 817 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 841 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -17,6 +17,55 @@ The feedback batch adds nine bodies for communication feedback, foreground reque
 The series access methods and class query share `series_state`, which represents the original global state.
 The class query also retains its explicit-state form for local checks.
 It does not contain the series loader or a complete game loop.
+
+## Interface startup and shutdown
+
+Eight complete bodies add 582 native bytes and 146 instructions across three source units.
+The core total becomes 851 bodies, including ten application bodies. The project total becomes 3,860.
+This batch adds no storage owner or import.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `00415220..004152D6` | `begin_00415220` | 183 |
+| `005389D0..00538A9E` | `publish_interfaces_005389d0` | 207 |
+| `0053A460..0053A488` | `StartupModelFields::initialize_0053a460` | 41 |
+| `00538AA0` | `end_00538aa0` | 1 |
+| `0041C0E0..0041C0F5` | `begin_0041c0e0` | 22 |
+| `0041C100..0041C115` | `end_0041c100` | 22 |
+| `00534950..005349B0` | `StartupFlagFields::bind_00534950` | 97 |
+| `005349C0..005349C8` | `StartupFlagFields::clear_005349c0` | 9 |
+
+The actual game entry calls both startup functions before season startup.
+The existing five-byte shutdown jump now reaches its genuine one-byte return target. The jump adds no recovery credit.
+These bodies publish real interface pointers and initialize selected fields. They do not construct every pointed object or complete game startup.
+
+The fifteen-word publisher retains interleaved reads from actual incoming words and stores to canonical slots.
+It captures its first argument late, then passes that captured pointer to the model initializer.
+The initializer writes 48 DWORDs of `7FFFFFFE`, then 100 DWORDs of `7F`, at the native offsets.
+Literal x87 comparison and status instructions retain the two scalar clamps and the final status-word overwrite of `AX`.
+
+The flag binder retains four ordered clear blocks, its late table-pointer read, and every count-field store.
+Its null path clears only two fields. The clear method writes offset eight before offset four.
+The table remains an undefined unsized view. Its observed 21 entries do not establish storage ownership.
+The existing model and race slots and half constant retain their canonical owners. All 31 new views remain undefined and unsized.
+
+Private evidence remains in `.local/core/interface-startup` and the separate `.local/core/interface-startup-shared` directory.
+The fresh read-only export and independent PE comparison cover all eight complete native bodies.
+Both actual shared configurations pass 104 composed comparisons and four normally returning physical copied-object mutations with changed observations.
+Cases visit every native instruction and both directions at all eight conditional sites.
+Nine separate native-only decoded controls receive no compiled-mutation credit.
+
+Every internal call uses its actual continuation. Every return requires its owned stack position.
+Six separate rejection probes receive no semantic credit.
+Whole-object checks retain executable bytes, helpers, padding, exact interfaces, relocations, and typed non-executable metadata.
+
+Actual MSBuild records bind the approved sources, production header, compiler inputs, objects, and normal build flags.
+All 233 frozen private inputs retain their hashes. Both archives retain eight unique providers and the actual game-entry and shutdown-jump bindings.
+These existing callers do not enter the paired comparison.
+The earlier 39-body short-model comparison, archive and codec structure, preserved inputs, import-gated Debug checks, and SafeSEH checks also pass.
+
+The comparisons assume clear DF, bounded operand memory, masked x87 comparison behavior, and the compiler stack-equality boundary.
+They do not establish hardware FP equivalence, arbitrary private-frame aliases, complete constructors, faults, threads, unwinding, or runtime equivalence.
 
 ## Shared series state
 

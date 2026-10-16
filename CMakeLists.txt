@@ -38,6 +38,9 @@ add_library(nr2003_recovered STATIC
     src/core/random_normal.cpp
     src/core/random_data.cpp
     src/core/game_main.cpp
+    src/core/interface_publish.cpp
+    src/core/interface_model.cpp
+    src/core/interface_flags.cpp
     src/core/filter_begin.cpp
     src/core/filter_end.cpp
     src/core/filter_load.cpp
