@@ -4487,6 +4487,40 @@ The exported draw method at `10030570` remains evidence only, without a recovere
 Its native 44-byte argument cleanup needs a separate ABI recovery.
 No original binary, allocator, renderer callback, or runtime fixture ran.
 
+## Compact-resource draw checkpoint
+
+One complete renderer body adds 257 code bytes, 92 native instructions, and 12 native calls.
+The graphics total is now 637, including 386 OpenGL-renderer bodies and 251 main-executable bodies.
+`src/graphics/ogl_named_resource_draw.cpp` recovers `10030570` through `10030670`.
+The method retains eleven stack arguments and the native 44-byte return cleanup.
+Five interface arguments remain unused, without invented behavior.
+The graph adds no data owner or replacement OpenGL provider.
+
+The draw method captures the region pointer, index, and color before the native coordinate calculations.
+It retains the four x87 calculations and their single-precision stores into the actual incoming argument words.
+Two later additions retain their native store points and captured vertex coordinates.
+The texture-coordinate and vertex imports each have one capture, followed by four indirect calls.
+Other OpenGL calls retain their direct import references.
+
+Private evidence is in `.local/graphics/named-resource-draw`.
+The complete Ghidra export is `.local/graphics/named-resource-empty/10030570.asm`, from the preceding successful Renderer export.
+Private Debug and Release compilations and static proofs pass.
+The proofs cover every native byte and address, complete compiled bodies and helpers, typed relocations, and all eleven argument slots.
+The compiled objects contain 341 and 208 instructions, respectively.
+
+The symbolic trace compares all six x87 stores and all 12 OpenGL argument tuples.
+It covers unchanged inputs and changed incoming values after each opaque OpenGL call.
+Separate memory values retain the late region reads and captured callback arguments.
+Independent multiplication and late vertex-operand mutations fail the comparison in both configurations.
+Debug checks execute the compiled helper instructions symbolically. Release checks include the actual provider's inlined calculations.
+
+Shared Debug and Release builds and archive proofs pass.
+Both configurations retain one actual owner for the new draw body and no new data owner.
+The empty-resource, region, destruction, pixel-upload, resource-populate, resource-acquire, cache-insertion, cache-lifecycle, and texture-conversion regression proofs pass in both configurations.
+
+No original binary, OpenGL provider, renderer callback, or runtime fixture ran.
+The remaining resource-creation graphs, draw methods, original tables, and renderer initializer still prevent complete runtime closure.
+
 ## Verification and remaining work
 
 `tools/graphics/pixels_check.cpp` covers all 65536 possible RGB565 pixels.
