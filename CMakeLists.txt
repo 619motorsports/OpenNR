@@ -1406,6 +1406,9 @@ add_library(nr2003_recovered STATIC
     src/network/session_activation.cpp
     src/network/session_activation_initialize.cpp
     src/network/session_activation_phase.cpp
+    src/network/server_adapter_queries.cpp
+    src/network/server_transport_attach.cpp
+    src/network/session_discovery_events.cpp
     src/network/socket_context.cpp
     src/network/socket_report_queue.cpp
     src/network/icmp_report.cpp

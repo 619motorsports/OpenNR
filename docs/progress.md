@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3595 original functions.
+The current build contains source bodies for 3605 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -15,7 +15,7 @@ No files from this work went to GitHub.
 | Physics | 670 | Native archive existence, cache lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 896 | Native text-sprite callbacks, layout controls, profile activation, events, input, audio, and views | [Menus](menus.md) |
 | Core logic | 794 | Native track reset coordinates, pose, velocity, history, initialization, frame updates, models, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 568 | Native client activation, Internet selection, serial and loopback transports, transfers, discovery, sockets, and protocols | [Networking](networking.md) |
+| Networking | 578 | Native server attachment, client activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 16, 2026.
@@ -24,6 +24,19 @@ That archive does not prove Release runtime equivalence or produce the game exec
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
+
+This batch adds ten complete networking bodies with 700 original instruction bytes and 246 instructions.
+The bodies cover server transport attachment, adapter queries, discovery activation, and lifecycle callbacks.
+Each shared configuration passes 700 bounded instruction comparisons and nine changed-instruction checks.
+The checks retain actual incoming-word aliases, late reads, linked call packets, signed adapter bounds, and typed results.
+Both shared builds and complete new-body proofs pass. No new data owner enters the count.
+The larger server-start event remains unrecovered.
+
+The checks model external providers. They do not prove general integer equivalence, arbitrary physical frame identity, or runtime equivalence.
+No original executable, DLL, provider, device, or new runtime fixture runs.
+The complete game remains unrecovered and does not link as a game executable.
+
+## Previous batches
 
 This batch adds three complete core bodies with 362 original instruction bytes and 132 instructions.
 The coordinate writer and two vector helpers serve the native model reset at `0052D910`.
@@ -37,8 +50,6 @@ The checks use symbolic floating-point stores and modeled external providers. Th
 Unseeded symbolic addresses contain zero. The alias traces do not prove that every resulting pointer names valid runtime storage.
 No original executable, DLL, provider, or new runtime fixture runs.
 The full game remains unrecovered and does not link as a game executable.
-
-## Previous batches
 
 This batch adds fifty-four complete bodies with 3,964 original instruction bytes and 1,326 instructions.
 Core adds six pose-preparation, position, velocity, and history-reset bodies.

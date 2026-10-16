@@ -4952,3 +4952,44 @@ These checks do not prove general integer or floating-point equivalence, arbitra
 No original binary, socket provider, device, or new runtime fixture runs.
 Shared Debug and Release builds and complete activation proofs pass, with one exact canonical body and dependency provider per archive.
 The Internet, serial, loopback, socket-release, and discovery-startup regression pairs also pass.
+
+### Server transport attachment and discovery activation
+
+Ten complete bodies add 700 native bytes and 246 instructions. The networking total becomes 578 bodies.
+
+| Native range | Function | Bytes |
+| --- | --- | ---: |
+| `004FA790..004FA88A` | Attach server transports | 251 |
+| `004FA760..004FA78B` | Reset the server context record | 44 |
+| `005BAEA0..005BAF10` | Activate discovery adapters | 113 |
+| `005C7D80..005C7D9A` | Read the IPv4 adapter count | 27 |
+| `005C7E20..005C7E63` | Copy an IPv4 adapter address | 68 |
+| `005C7EA0..005C7EBA` | Read the IPX adapter count | 27 |
+| `005C7F80..005C7FE7` | Copy an IPX adapter address | 104 |
+| `005BAE70..005BAE8B` | Submit a client activation packet | 28 |
+| `005BAE90..005BAE9D` | Close the client activation context | 14 |
+| `005BAF20..005BAF37` | Stop activation discovery | 24 |
+
+Message kind five reaches attachment through the native dispatcher at `005A74F0`, with the call at `005A75FF`.
+Native event rows 57 through 60 select the four lifecycle and discovery callbacks.
+The dispatcher and larger server-start event remain evidence only, not recovered bodies in this batch.
+The source reuses canonical context, selector, option-copy, transfer, discovery, and adapter providers.
+One unsized read-only address view at `006F7958` remains undefined. No new data owner enters the count.
+
+Attachment retains acquisition through the actual incoming context word and reads the config word after the mode callback.
+Its index call leaves the config pointer pending for the server selector.
+Discovery getters leave both arguments pending for the subsequent address-add calls.
+Adapter copies retain signed bounds, wrapped address arithmetic, ordered overlapping DWORD and WORD copies, and the native fallback record.
+Lifecycle bodies retain the actual-word close tail, complete submit packet, and raw or partial return paths.
+The context reset requires the standard clear direction flag.
+
+Private evidence remains in `.local/network/server-activation`.
+Complete source review and whole PE, Ghidra, COFF, and typed-interface checks pass in both configurations.
+Each shared configuration passes 700 bounded native/current instruction comparisons and nine changed-instruction checks.
+The comparisons cover observed call packets, memory accesses, access widths, incoming words, typed results, stack cleanup, and preserved registers.
+Separate guards cover negative captures, late reads, linked packets, event rows, actual caller sites, and unwanted argument-word stores.
+The native caller audit limits unspecified void results to paths that discard those results.
+
+The checks model external providers. They do not prove general integer equivalence, arbitrary physical frame identity, operating-system faults, or runtime equivalence.
+No original binary, socket provider, device, or new runtime fixture runs.
+Shared Debug and Release builds and complete new-body proofs pass, with unique canonical body and dependency providers.
