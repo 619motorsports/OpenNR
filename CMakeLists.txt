@@ -646,6 +646,9 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_track_reset_quantize.cpp
     src/core/game_server_track_reset_receive.cpp
     src/core/game_server_track_reset_predicate.cpp
+    src/core/game_server_track_reset_startup.cpp
+    src/core/game_server_track_reset_descriptor.cpp
+    src/core/game_server_track_reset_startup_data.cpp
     src/core/game_server_track_frame_damage.cpp
     src/core/game_server_track_notify_gates.cpp
     src/core/game_server_track_response_values.cpp
@@ -1040,6 +1043,8 @@ add_library(nr2003_recovered STATIC
     src/core/crt_integer_parse.cpp
     src/core/crt_x87_classifier.cpp
     src/core/crt_x87_engines.cpp
+    src/core/crt_x87_acos.cpp
+    src/core/crt_x87_acos_data.cpp
     src/core/crt_x87_support.cpp
     src/core/crt_x87_error_frame.cpp
     src/core/crt_x87_data.cpp

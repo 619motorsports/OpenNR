@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 801 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 807 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -5093,4 +5093,55 @@ Each shared configuration passes 336 decoded comparisons and five changed-instru
 The existing reset retains every machine-code byte and relocation site. Only the two callee return-type symbol names change.
 Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
 These bounded checks do not establish numeric equivalence, arbitrary physical frame identity, or runtime equivalence.
+No original binary, provider, or new runtime fixture runs.
+
+## Reset descriptor startup
+
+Six complete bodies add 526 native bytes and 152 instructions.
+The core total becomes 817 bodies, including ten application bodies.
+Two five-byte tail jumps add ten glue bytes without another body count.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `005A1D30..005A1DDF` | `initialize_track_reset_descriptors_005a1d30` | 176 |
+| `005BEA40..005BEAB5` | `initialize_track_reset_descriptor_005bea40` | 118 |
+| `005A1A70..005A1A82` | `initialize_track_reset_linear_scale_005a1a70` | 19 |
+| `005A1AD0..005A1AE2` | `initialize_track_reset_angular_scale_005a1ad0` | 19 |
+| `006C72B0..006C72C3` | `crt_x87_acos_006c72b0` | 20 |
+| `006C72CD..006C737A` | `crt_x87_acos_kernel_006c72cd` | 174 |
+
+The actual initializer call at `0055D1A1` reaches the seven-descriptor setup.
+CRT slots `0071DFC0` and `0071DFC8` target the scale glue at `005A1A60` and `005A1AC0`.
+These observations add no initializer-array owner.
+The complete setter audit covers seventeen calls in three callers.
+No observed caller consumes the residual setter or startup EAX, so their C++ interfaces use void returns.
+These interfaces do not promise residual native EAX to new callers.
+
+C++ retains the initialization packets, unsigned shift wrap, low-byte sign gate, and ordered descriptor stores.
+The setter overwrites its actual fifth incoming word before the later FILD reads that same word.
+It reads the descriptor pointer and span at their native late points.
+The intrinsic retains its original register, flags, x87, and existing-frame interface through exact instruction fragments.
+It uses canonical classifier, control, and error providers, not host math or an approximate formula.
+
+Ten complete mutable owners add 181 bytes.
+Seven 24-byte descriptors begin at `00E0B640`, `00E0B65C`, `00E0B68C`, `00E0B6A4`, `00E0B6C0`, `00E0B6DC`, and `00E0B704`.
+Two four-byte scales begin at `00E0B6BC` and `00E0B6F4`.
+These 176 bytes occupy native zero-initialized writable storage. Separate neighbor writes and all-byte references establish their boundaries.
+The mutable name at `0075CC80` owns only five bytes, including the terminator. The following eleven zero bytes remain unowned.
+Range views at `006F6EDC` and `006F6EE0` remain undefined and unsized.
+
+Private evidence remains in `.local/core/track-reset-startup`, including the caller, ownership, and name-reference audits.
+Complete PE, Ghidra, COFF, typed-interface, dependency, data, and canonical archive-provider checks pass.
+Both configurations retain all 194 intrinsic bytes and thirteen relocated targets, including the waiting FSTCW bytes.
+Each shared configuration passes 140 composed instruction comparisons and rejects five decoded mutations.
+The existing thirteen-body reset regression passes 336 comparisons and five mutations in each shared configuration.
+
+The comparisons retain physical FP operands, operation order, raw packets, incoming-word changes, and all descriptor fields.
+They compose the actual compiled classifier and control helpers.
+They compare symbolic expressions and do not calculate transcendental results numerically.
+Exceptional paths use bounded status inputs, while exact bytes cover all intrinsic paths.
+The checks do not establish arbitrary frame identity, all floating-point exceptions, complete provider internals, or runtime equivalence.
+
+Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
+The complete reset graph still requires unresolved model, frame, and runtime providers before it can link.
 No original binary, provider, or new runtime fixture runs.

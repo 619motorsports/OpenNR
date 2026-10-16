@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3651 original functions.
+The current build contains source bodies for 3657 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -14,7 +14,7 @@ No files from this work went to GitHub.
 | Graphics | 679 | Native pbuffer lifecycle, capability startup, bitmap-font drawing, screenshots, named resources, textures, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 670 | Native archive existence, cache lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 913 | Native multiline controls, text-sprite callbacks, layout factories, profile activation, events, input, audio, and views | [Menus](menus.md) |
-| Core logic | 811 | Native reset modes, packet builders, receivers, smoothing, coordinates, pose, initialization, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
+| Core logic | 817 | Native reset descriptors, scales, modes, packet builders, receivers, coordinates, initialization, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 578 | Native server attachment, client activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
@@ -24,6 +24,20 @@ That archive does not prove Release runtime equivalence or produce the game exec
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
+
+Six complete core bodies add 526 native bytes and 152 instructions.
+They recover reset descriptor initialization, two scales, and the native acos intrinsic.
+Two five-byte tail jumps remain uncounted glue.
+Ten complete data owners add 181 bytes, without adjacent padding or guessed range owners.
+Each shared configuration passes 140 composed instruction comparisons and rejects five decoded mutations.
+The existing thirteen-body reset regression passes 336 comparisons and five mutations in each shared configuration.
+
+Both shared builds, complete new-body and data checks, archive-provider checks, existing import-gated Debug checks, and all six SafeSEH entries pass.
+The comparisons retain physical FP operands, operation order, raw packets, and incoming-word changes.
+They do not establish numeric transcendental results, arbitrary frame identity, complete provider internals, or runtime equivalence.
+No original binary, provider, or new runtime fixture runs.
+
+## Previous batches
 
 Seven complete renderer bodies add 1,372 native bytes and 425 instructions.
 The pbuffer graph retains allocation, initialization, reference changes, virtual deletion, and native partial-failure behavior.
@@ -35,8 +49,6 @@ No new data owner enters the count.
 The format array remains uninitialized. The comparisons consume only provider-defined format output.
 Provider internals, unwritten scratch bytes, arbitrary frame identity, faults, concurrency, and unmasked x87 exceptions remain outside the proof.
 These checks do not establish runtime equivalence. No original binary, provider, or new runtime fixture runs.
-
-## Previous batches
 
 This correction preserves full DWORD results from two existing core packet builders.
 Fresh caller evidence shows that the extended receiver and its virtual caller propagate these results.
