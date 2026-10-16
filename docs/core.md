@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 752 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 767 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -4476,7 +4476,7 @@ These checks do not prove complete integer equivalence or runtime equivalence.
 Shared Debug and Release builds and complete-body proof pairs pass.
 The prior child-finish, child-provider, coordinate, model-finish, track-update, track-provider, and model-preparation regression pairs also pass.
 
-The child updater and remaining neighbor predicates remain genuine unresolved dependencies.
+The child updater remains a genuine unresolved dependency.
 This batch adds no storage owners or runtime fixtures.
 New state and constant views remain undefined and unsized.
 Native updates, virtual callbacks, response calculations, and complete game behavior remain unrun.
@@ -4588,3 +4588,124 @@ Native ranking, virtual callbacks, and complete game behavior remain unrun.
 The menu pump also uses the complete foreground-mode setter at `005F8A30` through `005F8A39`.
 Its ten bytes and three instructions write the existing canonical foreground-state owner.
 Its evidence and checks appear in the [menu recovery notes](menus.md).
+
+## Complete neighbor notification gates
+
+Five complete bodies add 780 original instruction bytes and 246 native instructions.
+
+| Address | Bytes | Recovered behavior |
+| --- | --- | --- |
+| `0052A6E0` | 377 | Compare rounded limits at two wrapped positions and apply the three notification gates. |
+| `0052A860` | 207 | Query the pair and compare its scaled limit against the other model speed. |
+| `0052AB30` | 87 | Compare the raw absolute lateral value and the model speed ratio. |
+| `0052AB90` | 36 | Dispatch the virtual query or jump into the default predicate. |
+| `00401A00` | 73 | Select the mode-dependent limit or read its wrapped 28-byte row. |
+
+Complete evidence remains in `.local/core/track-child-rank`.
+The prior fresh Main export saves the project and terminates with exit code zero.
+The new private checks remain in `.local/core/track-notify-gates`.
+Existing neighbor notification now has complete native body providers for all five dependencies.
+The large child updater remains unresolved.
+
+Both pair gates capture their model identities before the first callback.
+Their actual incoming argument words retain the native FLOAT, integer-index, and scaled-limit aliases.
+The virtual receiver reloads remain after their original callbacks.
+The forward-distance division retains its original numerator and denominator.
+All arithmetic uses the native x87 stack and rounding points.
+
+The 36-byte dispatcher retains its exact native instructions and canonical fallback jump.
+That jump shares the caller argument word with the default predicate.
+A normal C++ call introduces a separate word and does not preserve this contract.
+The small dispatch shell retains the original stack frame without a replacement predicate.
+
+Private Debug and Release whole-body checks pass.
+The numerical graphs cover all 74 x87 operations, actual calls, and all eight comparison states.
+Separate compiled checks cover negative captures, actual argument writes, virtual arguments, default receivers, and pending-argument stack locations.
+The dispatcher matches all 36 native bytes after its single canonical relocation.
+Negative checks reject changed numerical operands, comparison edges, and row arguments.
+Shared Debug and Release builds and complete-body proof pairs pass.
+The model-update and child-rank regression pairs also pass.
+
+The batch adds no storage owners or runtime fixtures.
+Four new state and constant views remain undefined and unsized.
+These checks do not prove complete integer equivalence or runtime equivalence.
+Native notification, virtual callbacks, and complete game behavior remain unrun.
+
+## Native task-update queue and background drain
+
+This batch adds ten complete Main bodies, 452 instruction bytes, 151 native instructions, and fifteen native calls.
+These bodies count toward core recovery, not networking recovery.
+
+| Native range | Complete body | Bytes |
+| --- | --- | ---: |
+| `005F8D10..005F8D33` | Clamp the signed task-state wait limit | 36 |
+| `005F8D40..005F8D60` | Set the callback and initialize the update queue | 33 |
+| `005F8D70..005F8D79` | Set the update callback | 10 |
+| `005F8D80..005F8D97` | Query the queue and detach the callback | 24 |
+| `005F8DA0..005F8DE9` | Check queue space and request completion | 74 |
+| `005F8DF0..005F8E13` | Initialize the request fields and cookies | 36 |
+| `005F8E20..005F8E70` | Submit the actual incoming request word | 81 |
+| `005F8E80..005F8EBA` | Check cookies and read the live pending byte | 59 |
+| `005F8EC0..005F8EF8` | Drain the initial queue count | 57 |
+| `005F8F00..005F8F29` | Dispatch the captured callback and clear pending | 42 |
+
+The background worker at `0055CF68` now reaches the complete drain provider.
+Initialization updates the callback before it initializes the canonical ring descriptor.
+The descriptor retains thirty-three four-byte slots, including the reserved ring slot.
+The detach body retains its original used-count query. It does not clear or drain the queue.
+The wait-limit setter reuses the existing scalar owner and retains both signed comparisons.
+
+Submission checks the real background-running byte and signed queue space before it reads the actual incoming pointer word.
+It writes the pending BYTE before it gives the address of that same incoming word to the canonical ring writer.
+The request can alias its own incoming word. No copied pointer slot changes this behavior.
+
+Request initialization reads all three full incoming DWORDs before its first object store.
+The raw field offsets and access widths remain unchanged. No complete caller-owned request extent is inferred.
+
+The completion predicate captures the request before its first cookie read.
+It checks the two DWORD cookies in native short-circuit order and retains the actual warning call.
+The final pending-BYTE read remains after that call, through the captured request pointer.
+The availability predicate retains its late input read, captured pointer, signed space test, and AL-only Boolean interface.
+
+The drain reads the initial used count once. Its loop retains every unsigned DWORD bit pattern, including negative signed counts.
+Each iteration reads one ring entry, reads the actual scratch word, dispatches that request, and decreases the original count.
+A small shell retains the actual native `PUSH ECX` scratch and final `POP ECX`.
+This shell also retains the original scratch contents if a malformed descriptor causes a zero-byte ring read.
+No fresh uninitialized C++ word replaces that native stack word.
+
+Dispatch reads the callback before it reads the request pointer.
+It reads request field nine before field four, then passes the two full DWORDs in their original argument order.
+The callback and request use distinct negative capture slots in both configurations.
+The pending BYTE clears through the same captured request after the callback, or immediately when the callback is null.
+No callback reload or incoming-pointer reload changes that identity.
+
+Seven complete owners add 295 bytes.
+They contain the 132-byte slot array at `00F726B0`, the canonical 20-byte descriptor at `00F72734`, and the callback DWORD at `00F72748`.
+Four complete native strings add 139 bytes at `00755CE4`, `00755D18`, `00755D34`, and `00755D68`.
+The existing task-state wait-limit owner remains unique.
+
+The queue uses the existing canonical ring initializer, used-count query, space query, writer, and reader.
+The two failure branches retain the genuine RTS `warn_General` import through native thunk `006C3956`.
+That warning provider adds no recovered body count here. No host warning or queue replacement supplies it.
+
+The evidence directory is `.local/core/task-update-drain`.
+The fresh Main export contains seventeen complete entries, terminates with exit code zero, and saves the project.
+The Main project lease is released.
+Private Debug and Release compilations and whole-function static checks pass.
+The checks cover all 452 native bytes and each complete compiled body, including the readable drain and field helpers.
+They cover 401 Debug instructions and 210 Release instructions.
+
+Separate operand checks cover full argument words, negative captures, warning arguments, actual incoming-word aliases, and callback field order.
+The data checks compare complete native and current owners and all four terminated strings.
+They also bind six actual Main thunks to their original RTS import identities.
+A negative check rejects a changed queue capacity of thirty-two slots.
+
+These bounded checks supplement the complete source and native instruction review. They do not claim general integer-control-flow equivalence.
+Shared Debug and Release builds and whole-function static checks pass.
+Each new body and complete owner retains one exact archive definition.
+The reused ring providers, background-running provider, and wait-limit scalar also remain unique.
+
+Complete ring-provider and session-queue regression checks pass in both configurations.
+The task-state, foreground, and background-worker static regression checks also pass in both configurations.
+
+No native queue, callback, warning, thread interleaving, or original binary runs for this change.
