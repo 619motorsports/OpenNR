@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3734 original functions.
+The current build contains source bodies for 3745 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -15,7 +15,7 @@ No files from this work went to GitHub.
 | Physics | 670 | Native archive existence, cache lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 936 | Native multiline interaction, geometry, drawing and disposal, layout controls, profile activation, events, input, audio, and views | [Menus](menus.md) |
 | Core logic | 827 | Native coordinate conversion, extended decode and receive, reset descriptors, scales, packet builders, initialization, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 591 | Native client text and control callbacks, server attachment, client activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
+| Networking | 602 | Native session transitions, client text and control callbacks, server attachment, client activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 16, 2026.
@@ -24,6 +24,18 @@ That archive does not prove Release runtime equivalence or produce the game exec
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
+
+Eleven complete networking bodies add 1,271 native bytes and 376 instructions. They recover session transitions, snapshots, reference holders, and scalar dependencies.
+The source retains actual argument cells, callback changes, raw duration words, repeated rate reads, full results, and native cleanup.
+Each shared configuration passes 374 composed comparisons and rejects eighteen decoded-instruction mutations.
+The comparisons include four actual canonical reference, rate, and integer-conversion providers from the selected shared objects.
+Both shared builds, fifteen unique function providers, the existing FLOAT-one owner, import-gated Debug checks, and all six SafeSEH entries pass.
+
+No owner, global view, or import enters the count. The larger event callbacks remain unrecovered.
+Virtual destruction remains an explicit callback boundary. General x87 arithmetic, arbitrary frames, all state combinations, faults, and runtime equivalence remain unproven.
+No original binary, provider, or new runtime fixture runs.
+
+## Previous batches
 
 Nine complete renderer bodies add 2,365 native bytes and 807 instructions. They recover the formatter engine, variadic wrapper, readers, wide conversion, and unsigned arithmetic.
 The source retains actual argument words, scratch layouts, callback reads, pending packets, and native cleanup.
@@ -34,8 +46,6 @@ Both shared builds, thirty canonical archive providers, import-gated Debug check
 No data owner enters the count. Three new views, two backend views, and the null-string pointees remain unresolved.
 Float and Windows conversion remain supplied-provider boundaries. Ambient bytes, arbitrary aliases, overflows, faults, and runtime equivalence remain unproven.
 No original binary, provider, or new runtime fixture runs.
-
-## Previous batches
 
 Three complete core bodies add 5,965 native bytes and 1,802 instructions. They recover the genuine coordinate converter, linked-surface selection, and segment search.
 The source retains actual argument words, conditional captures, late output aliases, full results, and the pending surface/wrap packet.

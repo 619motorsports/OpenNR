@@ -1,0 +1,21 @@
+#pragma once
+#include <cstdint>
+
+namespace nr2003::network {
+
+struct SessionTransition {
+    std::uint32_t __thiscall set_00568e20(std::uint32_t, std::uint32_t, float, void*);
+    std::uint32_t __thiscall set_linked_00568d10(std::uint32_t, std::uint32_t, float);
+};
+
+std::uint32_t __stdcall reset_session_snapshot_00568c60(void*);
+std::uint32_t __fastcall clear_session_audio_holder_006c4980(void**);
+std::uint32_t __fastcall clear_session_object_holder_004ed0c0(void**);
+std::uint32_t __fastcall release_session_audio_holder_006c4a00(void**);
+std::uint32_t __fastcall release_session_object_holder_004ed160(void**);
+float __cdecl session_square_complement_00569210(float);
+float __cdecl session_root_complement_00569230(float);
+float __cdecl session_square_00569250(float);
+float __cdecl session_root_00569260(float);
+
+}

@@ -1,5 +1,7 @@
 # Networking
 
+The networking source contains 602 complete function bodies from `NR2003.exe`.
+
 The source recovers the checksum function, packet writer, and packet reader in `NR2003.exe`.
 A checksum is a number that detects changes in packet bytes.
 This function uses CRC-32, a cyclic redundancy check, with polynomial `0xEDB88320`.
@@ -5075,3 +5077,55 @@ Synthetic 32-byte scratch writes do not prove actual formatter output. Compiler 
 The checks do not establish arbitrary frames, all integer states, faults, or runtime equivalence.
 Both shared builds, import-gated Debug checks, and all six SafeSEH entries pass.
 No original binary, provider, or new runtime fixture runs.
+
+## Session state transitions
+
+Eleven complete bodies add 1,271 native bytes and 376 instructions.
+The networking total becomes 602 bodies. No new storage owner, global view, import, or substitute provider enters this batch.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `00568E20..005691E0` | `SessionTransition::set_00568e20` | 961 |
+| `00568C60..00568D04` | `reset_session_snapshot_00568c60` | 165 |
+| `00568D10..00568D2A` | `SessionTransition::set_linked_00568d10` | 27 |
+| `004ED0C0..004ED0C8` | `clear_session_object_holder_004ed0c0` | 9 |
+| `004ED160..004ED175` | `release_session_object_holder_004ed160` | 22 |
+| `006C4980..006C4988` | `clear_session_audio_holder_006c4980` | 9 |
+| `006C4A00..006C4A15` | `release_session_audio_holder_006c4a00` | 22 |
+| `00569210..00569224` | `session_square_complement_00569210` | 21 |
+| `00569230..00569242` | `session_root_complement_00569230` | 19 |
+| `00569250..00569258` | `session_square_00569250` | 9 |
+| `00569260..00569266` | `session_root_00569260` | 7 |
+
+The actual activation callback calls the transition at `005BB2B9`. The deactivation callback calls the linked wrapper at `005BB323`.
+Those event callbacks remain unrecovered and uncounted. The transition does not replace them with a model.
+C++ retains record copies, reference handling, branches, state changes, and late actual-word reads.
+The copies require the standard clear direction flag. The source adds no new CLD or bounds guard.
+
+Constructors clear and return the actual holder cell. The snapshot reuses its actual input word for both temporary references.
+The release leaves retain incoming EAX on null paths and the actual result on every other path.
+The snapshot's final null release returns its holder address, not an invented zero.
+The duration wrapper copies raw bits without numeric conversion. The four scalar leaves retain their exact live-ST0 instruction streams.
+The transition retains callback changes, repeated rate reads, actual duration words, full EAX, and native return cleanup.
+
+Private evidence remains in `.local/network/session-events/transition`, with the native plan and exports in its parent directory.
+Both shared configurations pass complete native/public/helper code, relocation, branch, typed-interface, cleanup, and native switch-data checks.
+Compiler runtime sections and final padding remain excluded. The switch bytes remain in native readable, executable, non-writable storage.
+Each configuration passes 374 composed comparisons and rejects eighteen decoded-instruction mutations.
+Fourteen mutations change native decoded instructions. Four change decoded COFF instructions, not physical object bytes.
+
+The comparisons compose the actual new bodies and canonical retain, release, task-rate, and integer-conversion bodies from the selected shared directory.
+Fifteen function providers and the existing readonly FLOAT-one owner remain unique in both shared archives.
+The trace retains ordered public accesses, access widths, argument cells, call packets, full EAX, and the x87 stack.
+Only public reads of the exact immutable native switch bytes receive a read exclusion.
+Returned stack-cell addresses use logical names, without an arbitrary physical-frame identity claim.
+
+The virtual destructor remains an explicit callback boundary. Its supplied writes and raw return do not recover its implementation.
+Task-rate cases use zero override and external changes between getter calls, not concurrent changes within a call.
+FP cases use exact binary values and bounded integer conversion, not general x87 arithmetic, exceptions, NaNs, or rounding behavior.
+Mutation rejection includes explicit stack, saved-register, or step-limit failures. Unknown-instruction errors do not count as rejection.
+Arbitrary frames, all state combinations, general termination, faults, and runtime equivalence remain unproven.
+
+Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
+The codec objects and scripts retain their saved hashes after this build.
+The complete game remains unlinked. No original binary, provider, or new runtime fixture runs.
