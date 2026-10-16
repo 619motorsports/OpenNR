@@ -1307,6 +1307,11 @@ add_library(nr2003_recovered STATIC
     src/menus/application_view_session.cpp
     src/menus/application_profile.cpp
     src/menus/profile_session.cpp
+    src/menus/profile_session_dispatch.cpp
+    src/menus/profile_session_tooltip.cpp
+    src/menus/profile_session_focus.cpp
+    src/menus/profile_child_register.cpp
+    src/menus/profile_child_remove.cpp
     src/menus/profile_input.cpp
     src/menus/profile_bitmap_access.cpp
     src/menus/profile_bitmap_load.cpp

@@ -4329,3 +4329,86 @@ The profile proof and first seven regression scripts use `-Configuration Debug` 
 The view-table script uses `-ObjectRoot build/nr2003_recovered.dir/Debug` and the corresponding Release directory.
 The section-aware BFF proof retains the earlier Release parser limitation. No result claims that the legacy parser passes.
 No original executable or new profile, cache, session, input, or gameplay path ran.
+
+## Profile-session events, tooltip processing, and child traversal
+
+Twenty-nine complete menu bodies add 2,264 original bytes and 942 native instructions. The menu count is now 834.
+Their native graph contains thirty-three direct calls and thirty-eight indirect calls, plus the original tail transfers.
+The source adds no storage owner.
+
+| Complete native bounds | Source name | Bytes |
+| --- | --- | ---: |
+| `00619F20..0061A0F6` | `dispatch_profile_session_00619f20` | 471 |
+| `0061A100..0061A2BB` | `preprocess_profile_session_0061a100` | 444 |
+| `0061A2C0..0061A326` | `hit_profile_tooltip_0061a2c0` | 103 |
+| `0061A390..0061A3D6` | `previous_profile_focus_0061a390` | 71 |
+| `0061A3E0..0061A414` | `first_profile_focus_0061a3e0` | 53 |
+| `0061A420..0061A487` | `next_profile_focus_0061a420` | 104 |
+| `0061A490..0061A4C0` | `last_profile_focus_0061a490` | 49 |
+| `0061A4D0..0061A506` | `hit_profile_child_0061a4d0` | 55 |
+| `006137C0..006137E5` | `hit_view_child_006137c0` | 38 |
+| `0060E9A0..0060E9B7` | `profile_event_flag_0060e9a0` | 24 |
+| `00619E90..00619EBC` | `set_profile_hover_00619e90` | 45 |
+| `00619EC0..00619EED` | `set_profile_focus_00619ec0` | 46 |
+| `00619EF0..00619F19` | `update_profile_hover_00619ef0` | 42 |
+| `0061A330..0061A357` | `select_profile_point_0061a330` | 40 |
+| `00619DD0..00619DE4` | `enter_profile_focus_00619dd0` | 21 |
+| `00619DF0..00619E11` | `leave_profile_focus_00619df0` | 34 |
+| `005FB890..005FB894` | `enable_cached_view_005fb890` | 5 |
+| `005FB8A0..005FB8A4` | `disable_cached_view_005fb8a0` | 5 |
+| `00619E20..00619E5F` | `register_profile_child_00619e20` | 64 |
+| `005FBAD0..005FBBC6` | `add_cached_view_child_005fbad0` | 247 |
+| `00613780..00613787` | `bind_view_identity_00613780` | 8 |
+| `00619E60..00619E8C` | `remove_profile_child_00619e60` | 45 |
+| `005FBC00..005FBC7E` | `remove_cached_view_child_005fbc00` | 127 |
+| `00613790..00613797` | `unbind_view_identity_00613790` | 8 |
+| `006137A0..006137A4` | `unbind_view_identity_bridge_006137a0` | 5 |
+| `00609D20..00609D34` | `clear_view_parent_00609d20` | 21 |
+| `005FC530..005FC540` | `notify_cached_child_removed_005fc530` | 17 |
+| `0060EAE0..0060EAFF` | `remove_profile_allocation_0060eae0` | 32 |
+| `005FBBD0..005FBBF7` | `delete_cached_view_child_005fbbd0` | 40 |
+
+The dispatch body retains handler interception, tooltip processing, readiness gates, keyboard routing, pointer routing, and child-event forwarding.
+It captures the original event pointer before callbacks and uses its actual incoming argument word for the child-list end.
+The child loop reloads that end after callbacks. Pointer branches retain wrapped coordinate subtraction, live event flags, and late focus reads.
+The hover and focus methods retain their original notification order and captured incoming child values.
+
+Tooltip processing retains the delayed counter, wrapped task-rate comparison, pointer snapshots, and the original show and hide callbacks.
+Its event argument word later stores the pointer-event flags. Both later flag branches read that actual word after callbacks.
+The show packet preserves the actual post-callback `ECX` upper bytes and replaces only `CL` with the live flag byte.
+It passes all four full argument words. The source does not replace this raw word with a normalized Boolean value.
+The reverse hit search captures X before callbacks and reads the actual incoming Y only after the rectangle callback and left gate.
+A successful hit returns a fresh list-cell read, not the earlier child capture.
+
+The child registration method retains duplicate detection, notifications, registry binding, list growth, copying, and append order.
+The allocator writes its result into the actual incoming child argument word. A separate negative capture retains the original child.
+The copy loop and post-free buffer store reload that incoming allocation word. Allocation failure still returns success without appending a child.
+The removal method retains registry unbinding, parent clearing, list shifting, and the original incoming-child reload after a shift.
+The session-removal wrapper restores the original frame and jumps directly to the canonical removal body.
+An ordinary call with a new argument copy cannot preserve that alias.
+
+Ghidra combines the removal body and wrapper into one discontiguous function. The proof counts their separate 127-byte and 45-byte ranges once.
+The small ABI shell saves and restores `EBX`, `ESI`, `EDI`, and `EBP`, and restores the original receiver before its tail jump.
+The pointer wrapper stages Y on the actual outgoing stack before the X callback in both configurations.
+The allocation-event wrapper stages both arguments before its second manager callback.
+
+The focus search starts at the matching cell, not its successor. The previous-focus loop can therefore repeat a child without progress.
+The source retains this native behavior. It does not add an advance, bounds repair, or termination substitute.
+The source reuses canonical registry, manager, pointer, task-rate, allocator, and release providers.
+View activation and layout parsing remain unresolved workflow boundaries. This batch does not claim a complete startup or gameplay path.
+No new table extent, data owner, replacement callback, or partial body enters the count.
+
+Fresh complete evidence remains in `.local/menus/profile-workflow`.
+The compile script is `.local/menus/profile-workflow-compile.cmd`.
+The proof `.local/menus/profile-workflow-static.ps1` uses `-Configuration Debug -Private` and the corresponding Release configuration.
+Both final private proof runs reached terminal success with matching `/Oy-` flags.
+The proof checks every original byte, instruction boundary, complete current body, calling convention, cleanup, and canonical provider.
+It checks ordered direct-provider graphs, with branch maps for the two dispatch bodies whose compiled block order differs.
+The focused checks cover all thirty-eight native virtual slots and argument counts, with complete native and compiled stack control-flow graphs.
+Release combines two equivalent pointer-event callbacks into one block. The proof records that one-site merge explicitly.
+Frame checks cover negative captures, actual incoming words, partial-byte packet construction, staged arguments, and the shared tail frame.
+Readable branch maps retain callback capture and reload order, including late rectangle coordinates and current list-cell reads.
+Shared workflow proofs and all nine affected regression pairs reached terminal success in Debug and Release against the final menu-only archives.
+The regression pairs cover application-profile, activation/session, pump, event, finalizers, renderer, section-aware BFF, registry update, and view-table owners.
+The legacy Release BFF parser limitation remains unchanged. These bounded static checks do not prove general integer or runtime equivalence.
+No original executable or new session, input, tooltip, activation, layout, or gameplay path ran.
