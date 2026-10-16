@@ -127,6 +127,9 @@ The seven native windows now pass complete static operand, control, cleanup, and
 This does not prove function ownership, instruction execution effects, or native/source equivalence.
 The six current Debug/Release objects now have complete retained copies and 14 successful static LLVM captures under an unchanged 141-input source epoch.
 Typed metadata, exact public spans, helper reachability, and native/current register and frame contracts remain unproven.
+The first retained-copy audit stops at unreviewed CodeView record `0x1124` in the first Debug object.
+All 246 recorded input fingerprints remain unchanged. The failed report and first whole-object inventory remain intact, with zero qualified objects.
+The record requires a separate schema review. Listing-derived helper edges also require raw branch-field checks before exact control-flow credit.
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
 A corrected static qualifier now passes with exact Main and later Support histories and complete current project membership.
