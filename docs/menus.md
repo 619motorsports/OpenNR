@@ -4612,6 +4612,58 @@ The preceding twenty-one-body regression pair also passes, including 180 compose
 These checks do not prove general integer equivalence, arbitrary physical stack aliases, or runtime equivalence.
 No original binary, UI provider, model callback, or new runtime fixture runs.
 
+## Group construction and recursive registration
+
+Five complete bodies add 425 native bytes, 135 instructions, and seven calls.
+The menu total becomes 970 bodies. No data owner or imported provider enters the count.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `0060A010..0060A045` | `initialize_layout_group_0060a010` | 54 |
+| `0060A050..0060A0A0` | `initialize_layout_group_values_0060a050` | 81 |
+| `005FDCB0..005FDCF9` | `initialize_multiline_group_005fdcb0` | 74 |
+| `005FDD00..005FDD47` | `initialize_multiline_group_values_005fdd00` | 72 |
+| `0060A480..0060A50F` | `initialize_layout_control_0060a480` | 144 |
+
+The actual factory retains its existing constructor name and typed interface for selector 22.
+All five entries return the captured object pointer in full EAX.
+The two base group constructors clear exactly 256 DWORDs at `1AD..5AC`, then the child count and focus count.
+They leave the focus array untouched. The value-based multiline constructor also leaves the `9B5` word untouched.
+The record-based multiline constructor retains its ordered reads around the first derived store, including record/output aliases.
+
+The recursive constructor captures the cursor separately from its actual incoming argument word.
+Native `0060A49F` replaces that word with signed parent depth. Each later depth comparison rereads the actual word.
+After factory success, registration receives the captured child's `46D` word, not a substituted current cursor record.
+After registration, the constructor reloads the cursor before the next candidate.
+The native byte reads precede the wrapped-pointer null tests. The source adds no depth limit, cycle guard, or bounds fallback.
+The base constructors, factory, and child registration remain canonical and unchanged.
+
+The tables at `006F9AA8`, `006F90A0`, and `006F9B28` remain undefined, unsized views.
+Selected native words connect these constructed objects to the existing focus and multiline methods.
+Those words do not establish full table extents, destruction, or a complete UI lifecycle.
+
+Private evidence remains in `.local/menus/group-lifecycle`, including full native and caller exports, `evidence.md`, root review, and shared commands.
+The pre-copy native audit checks all five bodies, six complete callers, both base constructors, normalized mnemonics, direct targets, and actual table words.
+Both shared configurations pass all five typed interfaces, complete code/helper sections, control-flow stack joins, and every return cleanup.
+Nine graph providers remain unique in their canonical archive members. No view gains a substitute owner.
+
+Each shared configuration passes 146 composed comparisons and fifteen normally returning decoded mutations with different observations.
+The actual base constructors, recursive selector-22 factory, and registration compose from the selected shared objects.
+Cases include sentinel fields, changed records, changed packets, late public depth, recursive children, allocation failures, and two distinct register-seed sets.
+Every native conditional branch has both outcomes. This does not claim all paths in the larger canonical providers.
+The mutations alter decoded instructions, not physical PE or COFF bytes. Exceptions and interpreter limits do not count as detected mutations.
+
+Two wrap cases supply synthetic null/high pages to reach the native gates. They do not prove runtime page readability.
+Unspecified fixture bytes inside supplied windows read as zero. Dictionary writes do not establish write-fault equivalence.
+Name copy, allocation, an unrelated selector-6 constructor, focus query, sound failure, compiler checks, and stack allocation retain explicit bounded provider contracts.
+Successful audio, other selectors, arbitrary recursion, cyclic records, private-frame overlap, OS stack guards, faults, concurrency, and runtime equivalence remain unproven.
+
+The prior event graph retains 612 comparisons and seventeen normally returning mutations in each shared configuration.
+The prior interaction graph retains its complete section checks, 494 comparisons, and eight detected mutations in each configuration.
+Their 31-provider and 28-provider archive checks pass. Both codec structural gates and the unchanged-input snapshot also pass after the build.
+Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
+No original executable, DLL, UI provider, or new runtime fixture runs.
+
 ## Multiline selection, focus, and events
 
 Twenty-nine complete Main bodies add 956 native bytes, 354 instructions, and nineteen CALL instructions.

@@ -1441,6 +1441,7 @@ add_library(nr2003_recovered STATIC
     src/menus/layout_multiline_notify.cpp
     src/menus/layout_multiline_geometry.cpp
     src/menus/layout_multiline_group.cpp
+    src/menus/layout_group_create.cpp
     src/menus/layout_multiline_focus.cpp
     src/menus/layout_multiline_state.cpp
     src/menus/layout_multiline_insert.cpp

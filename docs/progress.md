@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3806 original functions.
+The current build contains source bodies for 3811 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -13,7 +13,7 @@ No files from this work went to GitHub.
 | --- | --- | --- | --- |
 | Graphics | 710 | Native formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 693 | Native compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
-| Menus | 965 | Native multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
+| Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 836 | Native short-model decode and prediction, coordinate conversion, extended decode and receive, reset descriptors, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 602 | Native session transitions, client text and control callbacks, server attachment, client activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
@@ -33,6 +33,19 @@ Opaque callbacks, general frame aliases, faults, and runtime equivalence remain 
 
 ## Latest batch
 
+Five complete menu bodies add 425 native bytes and 135 instructions. They recover group construction and recursive record-driven child registration.
+The source retains the exact child-array clear, untouched focus fields, actual public depth word, alias-sensitive reads, and late cursor reloads.
+Each shared configuration passes 146 comparisons and fifteen normally returning decoded mutations with different observations.
+The cases cover both outcomes of every native conditional branch. Two wrap cases use explicit synthetic null/high-page mappings.
+Both shared builds, nine unique group providers, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
+The earlier event and interaction graphs also pass their complete shared regressions.
+
+No owner or import enters the count. Three actual table views remain undefined and unsized.
+Other constructors, successful audio, arbitrary recursion, write faults, private-frame aliases, and runtime equivalence remain unproven.
+No original executable, DLL, UI provider, or new runtime fixture runs. The complete game remains unlinked.
+
+## Previous batches
+
 Nine complete physics bodies add 574 native bytes and 226 instructions. They recover compressed writes, scalar writes, and PIFF chunk construction.
 The source retains actual value-word addresses, adjacent scratch fields, pending packets, late callback reads, wrapped sizes, and full DWORD results.
 Each shared configuration passes 78 comparisons and detects five decoded mutations. The cases cover all 226 native instruction sites.
@@ -43,8 +56,6 @@ The full 38-body streaming checks and eight selected-seek comparisons also pass 
 No data owner or import enters the count. The native workspace views remain undefined and unsized.
 Mutation detection permits an interpreter rejection. General reads, arbitrary frame aliases, varied saved-register seeds, faults, concurrency, and runtime equivalence remain unproven.
 No original binary, codec, IO provider, or new runtime fixture runs. The complete game still cannot link as an executable.
-
-## Previous batches
 
 Fourteen complete physics bodies add 3,142 native bytes and 1,060 instructions. They recover implode compression, compressed size, compressed reads, and their callbacks.
 The source retains actual incoming-word reads, adjacent callback scratch fields, forward copies, late carry reads, signed WORD links, and unsigned pointer bounds.
