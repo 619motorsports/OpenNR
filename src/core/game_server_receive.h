@@ -15,7 +15,7 @@ struct ServerModelDecoder {
     void __thiscall decode_short_005a0590(std::uint8_t*, std::uint32_t rate_bits);
 };
 struct ServerModelReceiver {
-    void __thiscall receive_extended_005a1740(std::uint8_t*);
+    std::uint32_t __thiscall receive_extended_005a1740(std::uint8_t*);
     std::uint32_t __thiscall receive_short_005a1810(std::uint8_t*);
 };
 extern std::uint8_t server_phase_pending_00b8f1f0[];

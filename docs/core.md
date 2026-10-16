@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 807 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 810 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -5144,4 +5144,56 @@ The checks do not establish arbitrary frame identity, all floating-point excepti
 
 Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
 The complete reset graph still requires unresolved model, frame, and runtime providers before it can link.
+No original binary, provider, or new runtime fixture runs.
+
+## Extended model receive graph
+
+Three complete bodies add 853 native bytes and 289 instructions.
+The core total becomes 820 bodies, including ten application bodies. No new data owner enters the count.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `005A1740..005A1800` | `ServerModelReceiver::receive_extended_005a1740` | 193 |
+| `005A2530..005A2718` | `build_track_reset_extended_005a2530` | 489 |
+| `005F74C0..005F756A` | `extract_track_frame_angles_005f74c0` | 171 |
+
+The existing receive dispatcher calls the receiver at `0054588C`.
+Fresh references also show calls at `0055C495` and `004F6284`.
+The complete virtual method at `004F6200` propagates EAX after that last call.
+The receiver declaration now exposes the complete DWORD result. Its calling convention and receiver layout remain unchanged.
+
+The receiver captures its input before the first state store and copies sixteen DWORDs forward.
+It reads the header after the copy, then reloads the mode after the count store.
+Each builder branch returns its complete result. The remaining branch returns the current mode word without an enum restriction.
+
+C++ retains the packet fields, bit operations, branches, and native read and store order.
+Narrow instruction fragments retain raw call words and ordered x87 operations.
+The builder reads its input after the count call and its actual model word after the packet stores.
+The angle outputs overwrite its actual first incoming word and two adjacent scratch words.
+The final distance store overwrites its actual second incoming word.
+
+The extractor captures its frame and first two output pointers before the first FP store.
+It reads the third pointer late on each branch and retains both conditional stores to the third output.
+The regular return preserves the second pointer's upper bits and the complete AX status.
+The other return preserves the full masked status result.
+The source retains the native parity condition instead of a guessed numeric threshold branch.
+
+The graph reuses canonical count, pack, quantize, coordinate-builder, and integer-conversion providers.
+It reuses the existing threshold, one, zero, and multiplier owners.
+The angle view at `006F4A4C` remains undefined and unsized.
+The virtual frame provider remains a genuine slot `1C` call, without a substitute model.
+
+Private evidence remains in `.local/core/extended-receive`, including complete exports and `evidence.md`.
+Complete PE, Ghidra, COFF, typed-interface, dependency, source-timestamp, and canonical archive-provider checks pass in both shared configurations.
+Each configuration passes 409 composed instruction comparisons and rejects five decoded mutations.
+The comparisons cover modes, overlapping packets, incoming-word aliases, late model reads, axis branches, raw packets, physical FP operands, and full EAX.
+They compose six actual canonical count and builder bodies.
+
+The existing fourteen-body receive-dispatch check also passes in both shared configurations with the corrected exact receiver type.
+The native builder retains 52 bytes of pending arguments, while the source cleans each call packet separately.
+The proof covers known callee operands and bounded aliases, not arbitrary access to accumulated arguments or private compiler locals.
+Symbolic frame and integer-conversion boundaries do not establish numeric transcendental results or runtime equivalence.
+
+Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
+The complete game still requires unresolved model, frame, state, and runtime providers.
 No original binary, provider, or new runtime fixture runs.

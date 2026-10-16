@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3657 original functions.
+The current build contains source bodies for 3660 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -14,7 +14,7 @@ No files from this work went to GitHub.
 | Graphics | 679 | Native pbuffer lifecycle, capability startup, bitmap-font drawing, screenshots, named resources, textures, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 670 | Native archive existence, cache lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 913 | Native multiline controls, text-sprite callbacks, layout factories, profile activation, events, input, audio, and views | [Menus](menus.md) |
-| Core logic | 817 | Native reset descriptors, scales, modes, packet builders, receivers, coordinates, initialization, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
+| Core logic | 820 | Native extended receive, reset descriptors, scales, packet builders, coordinates, initialization, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 578 | Native server attachment, client activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
@@ -24,6 +24,19 @@ That archive does not prove Release runtime equivalence or produce the game exec
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
+
+Three complete core bodies add 853 native bytes and 289 instructions.
+The extended receive graph retains mode branches, packet fields, frame-angle extraction, and complete builder results.
+Each shared configuration passes 409 composed instruction comparisons and rejects five decoded mutations.
+The existing fourteen-body receive-dispatch checks pass with the corrected exact receiver return type.
+Both shared builds, complete new-body checks, canonical archive-provider checks, existing import-gated Debug checks, and all six SafeSEH entries pass.
+No new data owner enters the count.
+
+The comparisons retain raw packets, physical FP operands, late reads, actual incoming-word aliases, and full EAX.
+They do not establish arbitrary accumulated-stack access, numeric transcendental results, complete provider internals, or runtime equivalence.
+No original binary, provider, or new runtime fixture runs.
+
+## Previous batches
 
 Eight complete native decoder tables add 976 writable initialized bytes.
 Exact copy counts, lookup counts, a reverse WORD walk, and all-byte references establish their boundaries.
@@ -35,8 +48,6 @@ This data-only batch adds no recovered function. The total remains 3,657 bodies.
 No existing function or declaration changes. Neighboring strings, padding, and workspaces remain excluded.
 The earlier 244-case comparisons already use these exact PE bytes and do not run again for this batch.
 Runtime equivalence remains unproven. No original binary, provider, or new runtime fixture runs.
-
-## Previous batches
 
 Seven complete native compression tables add 944 writable initialized bytes.
 The exact copy lengths, bounded loops, end comparison, and all-byte references establish their boundaries.
