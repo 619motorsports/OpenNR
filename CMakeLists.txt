@@ -58,6 +58,7 @@ add_library(nr2003_recovered STATIC
     src/core/season_event_methods.cpp
     src/core/season_lifetime_data.cpp
     src/core/crt_modf.cpp
+    src/core/crt_ceil.cpp
     src/core/crt_curve_math_primitives.cpp
     src/core/crt_curve_math_errors.cpp
     src/core/crt_curve_math_data.cpp
@@ -214,6 +215,11 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_directory_operation.cpp
     src/physics/rts_file_mutations.cpp
     src/physics/rts_file_mutations_crt.cpp
+    src/physics/rts_directory_find_data.cpp
+    src/physics/rts_directory_find.cpp
+    src/physics/rts_directory_find_handle.cpp
+    src/physics/rts_directory_find_object.cpp
+    src/physics/rts_directory_remove.cpp
     src/physics/rts_directory_change.cpp
     src/physics/rts_directory_change_crt.cpp
     src/physics/rts_startup_peak_report.cpp
@@ -576,6 +582,8 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_track_pending.cpp
     src/core/game_server_track_model_update.cpp
     src/core/game_server_track_model_update_values.cpp
+    src/core/game_server_track_response_prepare.cpp
+    src/core/game_server_track_response_values.cpp
     src/core/game_server_track_neighbors.cpp
     src/core/game_server_track_input.cpp
     src/core/game_server_track_input_token.cpp
@@ -599,6 +607,8 @@ add_library(nr2003_recovered STATIC
     src/network/rts_runtime_startup.cpp
     src/network/rts_error_console.cpp
     src/network/rts_error_console_data.cpp
+    src/network/rts_options_profile.cpp
+    src/network/rts_options_profile_data.cpp
     src/network/rts_runtime_options.cpp
     src/network/rts_runtime_cpu.cpp
     src/network/rts_runtime_startup_data.cpp
@@ -677,6 +687,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_named_resource_regions.cpp
     src/graphics/ogl_named_resource_empty.cpp
     src/graphics/ogl_named_resource_draw.cpp
+    src/graphics/ogl_named_region_texture.cpp
     src/menus/sound_resource_load.cpp
     src/menus/sound_resource_data.cpp
     src/menus/sound_resource_strings.cpp
@@ -739,6 +750,7 @@ add_library(nr2003_recovered STATIC
     src/menus/callback_voice_methods.cpp
     src/core/task_dispatch.cpp
     src/core/task_feedback.cpp
+    src/core/task_feedback_mode.cpp
     src/core/task_feedback_reset.cpp
     src/core/task_foreground.cpp
     src/core/task_rate_adjust.cpp
@@ -1252,6 +1264,10 @@ add_library(nr2003_recovered STATIC
     src/menus/view_registry_update.cpp
     src/menus/view_registry_renderer.cpp
     src/menus/view_registry_renderer_text.cpp
+    src/menus/view_registry_renderer_fill.cpp
+    src/menus/view_registry_finalizers.cpp
+    src/menus/view_registry_timing.cpp
+    src/menus/view_registry_draw.cpp
     src/menus/view_registry_transform.cpp
     src/menus/view_registry_sort.cpp
     src/menus/view_registry_sort_allocator.cpp

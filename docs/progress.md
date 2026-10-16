@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3037 original functions.
+The current build contains source bodies for 3081 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 637 | Native compact drawing, resources, regions, textures, surfaces, cache, and renderer providers | [Graphics](graphics.md) |
-| Physics | 497 | Native file mutations, directory operations, CRT backends, buffering, archives, models, and damage | [Physics](physics.md) |
-| Menus | 718 | Native renderer bridges, registry sorting, tree operations, geometry, audio, profiles, and views | [Menus](menus.md) |
-| Core logic | 753 | Native model updates, neighbor gates, reaction curves, coordinates, track finishing, preparation, controllers, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 432 | Native error-console providers, startup, shutdown, profiles, transfers, discovery, sockets, and protocols | [Networking](networking.md) |
+| Graphics | 638 | Native region textures, compact drawing, resources, regions, surfaces, cache, and renderer providers | [Graphics](graphics.md) |
+| Physics | 519 | Native recursive directory removal, file search, file mutations, CRT backends, archives, models, and damage | [Physics](physics.md) |
+| Menus | 726 | Native complete registry drawing, finalizers, timing, renderer bridges, sorting, geometry, audio, and views | [Menus](menus.md) |
+| Core logic | 759 | Native response preparation, ceiling, model updates, neighbor gates, track finishing, controllers, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 439 | Native options profiles, error-console providers, startup, shutdown, transfers, discovery, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -25,7 +25,45 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
 
-The latest batch adds thirty-two complete bodies with 2,957 original instruction bytes and 968 instructions.
+The latest batch adds forty-four complete bodies with 6,706 original instruction bytes and 2,248 instructions.
+Graphics adds the complete region-texture provider and its actual probe and texture-builder calls.
+Physics adds the complete recursive directory-removal workflow, file search, path traversal, and native handle providers.
+Menus adds the complete 817-byte registry draw, finalizers, timing, fill, query, and overlay providers.
+Core adds the complete 1,636-byte response preparer, two numerical converters, model-kind predicate, canonical ceiling, and foreground-mode getter.
+Networking adds the actual options load, save, parse, release, entry, line-read, and CRT line-buffer providers.
+
+Ten complete writable owners add thirty bytes.
+They comprise seven physics search-state and literal owners and three options-profile literals.
+All other new state and constant views remain undefined and unsized.
+Existing allocators, file streams, CRT math, renderer providers, constants, and foreground state retain their canonical owners.
+
+The response graph covers 206 native x87 operations, nine raw writes, actual calls, and all eight comparison states.
+Two numerical converters add five exact x87 operations and the canonical integer-conversion call.
+Separate operand checks cover immutable captures, complete callback arguments, nine signed loops, backedges, and live bound reloads.
+Negative self-checks reject changed numerical operands, scratch writes, and comparison-state edges.
+These checks do not prove complete integer equivalence or runtime equivalence.
+
+The menu draw retains its partial-byte scratch initialization and later full-word capture.
+Its console callback retains the actual ECX receiver and no stack arguments.
+The fill and finalizer packets retain their native contiguous fields and post-callback reloads.
+The region-texture provider retains actual incoming cursor and coordinate scratch words.
+Compiled review found and corrected these callback and scratch-word contracts before the final shared builds.
+
+Static recursive-removal traces cover ten success and failure scenarios without filesystem operations.
+The options reader retains its mutable incoming count and late EOF comparison against the actual original buffer word.
+Its parser retains the original allocation-failure paths and adjacent scratch fields.
+The new filesystem backends add no validation or cleanup that changes native failure behavior.
+
+Both final shared builds and the existing Debug checks pass.
+The original-DLL import gates and all six SafeSEH entries also pass.
+All new shared static proof pairs and scoped affected regression pairs pass.
+The menu regression chain uses the section-aware replacement for the known legacy Release BFF parser limitation.
+No original executable, original DLL, new filesystem operation, renderer callback, or new runtime fixture runs.
+The game remains incomplete and does not link as a complete executable.
+
+## Previous batches
+
+The preceding batch adds thirty-two complete bodies with 2,957 original instruction bytes and 968 instructions.
 Graphics adds the complete compact-resource draw with its twelve actual OpenGL calls.
 Physics adds three actual file-mutation wrappers and their three CRT backends.
 Menus adds five renderer bridges and the actual color constructor.
@@ -56,7 +94,7 @@ No original executable, original DLL, or new runtime fixture runs.
 Native filesystem changes, console writes, renderer calls, model updates, and complete game behavior remain unrun.
 The game remains incomplete and does not link as a complete executable.
 
-## Previous batches
+### Earlier checkpoints
 
 The previous batch adds twenty-six complete bodies with 5,229 original instruction bytes and 1,754 instructions.
 Graphics adds the actual empty-resource provider and its native descriptor calculation.
