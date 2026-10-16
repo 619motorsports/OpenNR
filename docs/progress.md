@@ -23,6 +23,14 @@ The optimized Win32 Release library build also passed.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
+## Latest correction
+
+The two existing RTS seek bodies now retain actual incoming-word addresses, the 24-byte dispatch record, and the original virtual callback packet.
+Both shared configurations pass eight composed comparisons and the complete 38-body streaming regression.
+Both builds, canonical archive providers, import-gated Debug checks, and SafeSEH checks pass.
+This correction adds no body or data owner. The total remains 3774.
+Opaque callbacks, general frame aliases, faults, and runtime equivalence remain unproven.
+
 ## Latest batch
 
 Twenty-nine complete menu bodies add 956 native bytes and 354 instructions. They recover multiline selection, focus, registration, state, and event dispatch.

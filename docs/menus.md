@@ -3551,6 +3551,31 @@ Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
 This batch adds no runtime fixture, original executable run, source-object substitute, or RTS implementation model.
 The undefined storage owners and application startup remain runtime boundaries.
 
+## RTS seek argument repair
+
+The existing bodies at `10006900` and `10005AF0` now retain their actual public argument frames.
+This correction adds no recovered function or data owner. The menu total remains 965 bodies.
+
+The native dispatcher uses one 24-byte record: a result DWORD followed by five argument DWORDs.
+The previous source used separate variables. Its Release object placed the arguments eight bytes after the result, instead of four.
+Its file address also pointed to a compiler shadow, not the actual incoming word.
+The corrected record has explicit size and offset assertions. The readable slow helper passes both actual incoming-word addresses.
+
+A twenty-byte entry capsule retains the public packet across the direct predicate and both tail paths.
+The direct virtual-call body retains all fifteen native bytes, including the original callback packet and full EAX result.
+The slow path retains operation `1A`, low-byte predicate comparisons, the unavailable callback, and the volatile result reload.
+Declarations, callers, and canonical providers remain unchanged.
+
+Private evidence remains in `.local/physics/rts-public-write-audit`, including the complete native bodies, mismatch report, freeze, and routed regression checker.
+Both shared configurations pass eight decoded comparisons with actual predicate mutations, incoming-word aliases, packet adjacency, and raw DWORD results.
+The routed streaming regression retains all 38 native bodies, 2,498 bytes, and 907 instructions, with the actual shared objects and archive.
+It replaces only the old inline seek-shape guard with exact entry bytes, typed targets, complete helper checks, and the eight comparisons.
+The original checker and its helper files remain unchanged.
+
+Both shared builds, two unique canonical archive providers, import-gated Debug checks, all six SafeSEH entries, and the privacy check pass.
+Opaque dispatch and file methods remain bounded callback fixtures. General frame aliases, faults, and runtime equivalence remain unproven.
+No original executable, DLL, or provider runs.
+
 ## RTS streaming source implementation
 
 Thirty-eight complete bodies add 2,498 original instruction bytes and 907 native instructions. The menu count is now 688.
