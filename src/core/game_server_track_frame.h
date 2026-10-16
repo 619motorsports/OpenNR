@@ -54,6 +54,8 @@ extern std::uint8_t track_frame_gain_0074b788[];
 extern const std::uint8_t track_frame_height_bias_006f5134[];
 extern const std::uint8_t track_frame_speed_scale_006f51d4[];
 extern const std::uint8_t track_frame_angle_scale_006f51d8[];
+extern const std::uint8_t track_frame_damage_limit_006f5878[];
+extern const std::uint8_t track_frame_damage_scale_006f587c[];
 extern const std::uint8_t track_child_update_speed_bias_006efe48[];
 extern const std::uint8_t track_finish_limit_006ef678[];
 }

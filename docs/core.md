@@ -4798,7 +4798,7 @@ No original binary, model callback, response operation, or new runtime fixture r
 The body has 2,538 native bytes, 674 instructions, forty-two direct calls, and four virtual calls.
 The core total becomes 780 bodies, including ten application bodies.
 This closes the frame-update boundary used by `update_session_track_0050f010`.
-Its initialization, controller solver, segment providers, and damage providers remain genuine unresolved dependencies.
+Its initialization, controller solver, and segment providers remain genuine unresolved dependencies.
 Their declarations do not add recovered bodies or substitute behavior.
 
 The frame retains adaptive target control, active-model enumeration, controller updates, protected-value decoding, damage accumulation, segment changes, and circular spacing.
@@ -4823,3 +4823,27 @@ The optimized mask check traces every incoming path to the actual `SI` mask prod
 Separate checks retain direct-call counts, all four virtual packets, reused stack words, and the live radius return.
 These checks do not prove pointer identity, general integer-control-flow equivalence, arbitrary stack aliases, or runtime equivalence.
 No original binary, controller, damage operation, or new runtime fixture runs.
+The ten scoped caller, input, response, model, rank, gate, finish, child-update, and depositor regression pairs pass in both configurations.
+
+## Track-frame damage providers
+
+Three complete providers close the frame's accumulator, accumulator-copy, and total-damage boundaries.
+They add 218 native bytes and 66 instructions. The core total becomes 783 bodies, including ten application bodies.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `0054B4F0..0054B548` | `TrackFrameDamage::accumulate_0054b4f0` | 89 |
+| `0054B550..0054B565` | `TrackFrameDamage::copy_accumulator_0054b550` | 22 |
+| `0054BA90..0054BAFA` | `TrackFrameDamage::total_0054ba90` | 107 |
+
+The accumulator captures the original flags before updating the FLOAT at offset `64h`.
+It retains negative-input selection, threshold comparison, reset order, partial-byte result, and four-byte cleanup.
+The copy body loads its actual incoming source word only after the active-flag gate.
+The total retains eleven ordered component loads, both weighted fields, the packed-field mask, four field tests, and its extended `ST0` return.
+
+The views at `006F5878` and `006F587C` remain undefined and unsized. No new data owner enters the count.
+Evidence remains in `.local/core/track-frame`.
+Complete source and native instruction review passes, with exact private Debug and Release floating-point streams and both eight-state comparison decoders.
+The checks also cover every native byte, instruction boundary, complete COFF body, loop limit, field mask, incoming word, calling convention, and cleanup.
+These bounded checks do not prove general integer or runtime equivalence. No original binary or new damage path runs.
+Shared Debug and Release builds, damage proofs, and complete frame regressions pass, with one canonical archive definition for each body.
