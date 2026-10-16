@@ -31,5 +31,5 @@ void __cdecl bind_layout_event_0060e0b0(void*, void*);
 void* __cdecl insert_layout_event_0060e1f0(void*, void*);
 void* __cdecl find_layout_event_0060e250(void*, std::int32_t);
 void __fastcall invoke_layout_handler_005fadc0(void*, void*, void*, std::uint32_t, void*, std::uint32_t, std::uint32_t*);
-void __fastcall move_layout_resource_00609fb0(void*, void*, const std::uint32_t*);
+std::uint32_t __fastcall move_layout_resource_00609fb0(void*, void*, const std::uint32_t*);
 }

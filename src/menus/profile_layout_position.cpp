@@ -5,15 +5,26 @@ using pump_detail::field;
 using profile_detail::invoke;
 
 // NR2003.exe 00609FB0..00609FDC.
-__declspec(noinline) void __fastcall move_layout_resource_00609fb0(void* resource, void*, const std::uint32_t* point) {
+__declspec(noinline) std::uint32_t __fastcall move_layout_resource_00609fb0(void* resource, void*, const std::uint32_t* point) {
+    struct Capture { void* identity; void* table; std::uint32_t x, y, result; }; volatile Capture saved;
     field<std::uint32_t>(resource, 0x1A1) = field<std::uint32_t>(const_cast<std::uint32_t*>(point), 0);
     field<std::uint32_t>(resource, 0x1A5) = field<std::uint32_t>(const_cast<std::uint32_t*>(point), 4);
-    auto* identity = field<void*>(resource, 0x12);
-    if (identity) {
-        auto y = field<std::uint32_t>(const_cast<std::uint32_t*>(point), 4);
-        auto x = field<std::uint32_t>(const_cast<std::uint32_t*>(point), 0);
-        invoke<void>(identity, 0x20, x, y);
+    saved.identity = field<void*>(resource, 0x12);
+    if (saved.identity) {
+        saved.table = field<void*>(saved.identity, 0);
+        saved.y = field<std::uint32_t>(const_cast<std::uint32_t*>(point), 4);
+        saved.x = field<std::uint32_t>(const_cast<std::uint32_t*>(point), 0);
+        __asm {
+            mov ecx, saved.identity
+            mov edx, saved.table
+            push saved.y
+            push saved.x
+            call dword ptr [edx+20h]
+            mov saved.result, eax
+        }
+        return saved.result;
     }
+    return reinterpret_cast<std::uint32_t>(point);
 }
 
 // NR2003.exe 0060D4D0..0060D66D.

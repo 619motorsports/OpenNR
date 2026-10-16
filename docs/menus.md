@@ -4587,6 +4587,61 @@ The preceding twenty-one-body regression pair also passes, including 180 compose
 These checks do not prove general integer equivalence, arbitrary physical stack aliases, or runtime equivalence.
 No original binary, UI provider, model callback, or new runtime fixture runs.
 
+## Multiline interaction and geometry
+
+Twenty complete bodies add 1,598 native bytes, 602 instructions, and 34 calls.
+The menu total becomes 936 bodies. No new data owner or import enters the count.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `005FCBB0..005FCC94` | `handle_multiline_key_005fcbb0` | 229 |
+| `005FCCE0..005FCCEF` | `multiline_max_scroll_005fcce0` | 16 |
+| `005FCCF0..005FCD22` | `set_multiline_scroll_005fccf0` | 51 |
+| `005FCD30..005FCD83` | `scroll_multiline_backward_005fcd30` | 84 |
+| `005FCD90..005FCDD5` | `scroll_multiline_forward_005fcd90` | 70 |
+| `005FD600..005FD67C` | `multiline_content_rectangle_005fd600` | 125 |
+| `005FD6A0..005FD6BD` | `draw_multiline_child_005fd6a0` | 30 |
+| `005FD6C0..005FD80D` | `measure_multiline_text_005fd6c0` | 334 |
+| `005FD810..005FD82F` | `set_multiline_child_scroll_005fd810` | 32 |
+| `005FD830..005FD870` | `offset_multiline_child_scroll_005fd830` | 65 |
+| `005FD890..005FD89C` | `multiline_child_selection_005fd890` | 13 |
+| `005FD8A0..005FD8BE` | `multiline_scroll_range_005fd8a0` | 31 |
+| `005FD8C0..005FD8DC` | `compare_multiline_row_005fd8c0` | 29 |
+| `005FD8E0..005FD920` | `notify_multiline_scroll_005fd8e0` | 65 |
+| `005FDA00..005FDA0D` | `multiline_state_005fda00` | 14 |
+| `005FDA40..005FDAA2` | `offset_multiline_control_005fda40` | 99 |
+| `005FDC00..005FDC19` | `notify_multiline_selection_005fdc00` | 26 |
+| `005FDC20..005FDC43` | `notify_multiline_range_005fdc20` | 36 |
+| `005FDE70..005FDEF1` | `propagate_multiline_selection_005fde70` | 130 |
+| `00609EB0..00609F26` | `layout_control_rectangle_00609eb0` | 119 |
+
+The constructor at `005FCAC0` publishes the actual control table at `006F8F78`.
+Its slots connect the key handler, state query, geometry, scrolling, selection, and range functions.
+Slot `54` is the state query, not the separate sprite draw interface. These observations define no table owner or extent.
+
+C++ retains signed clamps, wrapped updates, late incoming counts, captured children, partial-AL results, and callback order.
+The measurement loop retains the captured font, row list, pitch, and fixed row difference across width callbacks.
+The content and offset functions retain their 32-byte and 24-byte adjacent scratch records.
+Parent propagation rereads the actual sender word for each child and reads the final event value after the fixup callback.
+
+The existing 45-byte move body at `00609FB0..00609FDC` now exposes full EAX, without another recovered-function count.
+Its null-identity path returns the actual point address. Its other path returns the complete virtual callback result.
+It captures the virtual table before its late point reads. The existing layout caller still ignores that result.
+The new offset function propagates it instead of assuming that every slot-`6C` caller ignores EAX.
+
+Private evidence remains in `.local/menus/multiline-interaction`, including complete exports, `audit.py`, and `evidence.md`.
+Both shared configurations pass complete native and current-section byte checks, exact interfaces, cleanup, dependencies, and zero-owner checks.
+Each configuration passes 494 composed comparisons. Eight decoded mutations return normally with different observations.
+The affected 22-body layout checks pass all 3,940 native bytes, source-order checks, callback packets, switches, and stack joins.
+Both archives retain exactly one definition for each of 28 checked canonical providers.
+
+Font width and indirect callbacks retain explicit bounded provider assumptions. The draw adapter keeps its established void-return caller scope.
+Null offset returns normalize only after the checker proves that EAX equals the actual scratch point.
+Scratch checks establish adjacency and zero values at call boundaries, not every internal zero-store observation.
+Every read order, arbitrary compiler-frame alias, fault timing, and runtime equivalence remain unproven.
+Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
+No original binary, provider, or new runtime fixture runs.
+
 ## Multiline drawing and disposal
 
 Three complete Main bodies add 508 native bytes, 178 instructions, and sixteen calls.
