@@ -6377,6 +6377,45 @@ The archive close boundary supplies equal post-call registers. Its actual residu
 The deleting wrapper at `1000A4E0` and other caller-input obligations remain outside this repair.
 Arbitrary callback frames, flags, aliases, faults, threads, unwinding, DLL packaging, and runtime equivalence remain unproven.
 
+## Raw allocator support correction
+
+This correction extends raw-register transport through four existing RTS bodies.
+It adds no recovered function, data owner, import, interface, or CMake entry.
+
+| Native address | Complete bytes | Instructions | Existing behavior |
+| --- | ---: | ---: | --- |
+| `1000B860` | 35 | 12 | Find the block's region and retain the rejected lookup registers |
+| `1000BD50` | 182 | 74 | Release the block and retain the coalescing result before the late count read |
+| `1000BAA0` | 677 | 252 | Coalesce neighbors and retain the captured end, cursor, and successor |
+| `1000B3F0` | 30 | 11 | Find the size class, clear ECX, and retain incoming EDX |
+
+The branches, loops, and aliased memory accesses remain readable C++.
+Narrow entry and return shells retain the actual `EAX`, `ECX`, and `EDX` values.
+The small-free entry at `1000B710` now composes those providers and retains its actual counter and scan results.
+Operation case five at `1000C110` captures the real free backend's registers before the late output-pointer read.
+The actual Main caller at `00609BD0` and genuine import tail at `005CFCCC` remain in the composed proof.
+
+Evidence remains in `.local/menus/group-destruction/register-closure`.
+The separate version 3 receipt binds actual MSBuild inputs, all eleven source units, both archives, and production-header ABI assertions.
+Both shared configurations pass 414 comparisons, sixteen normally returning decoded controls, and five normally returning physical copied-object controls.
+Each control produces a different observation. Both recursive controls change the next callback input.
+Cases visit all 349 corrected support instructions and all 116 associated conditional directions.
+The other selected native bodies visit 270 of 276 instructions and all 48 conditional directions. Only six NOPs remain unvisited.
+
+Whole-object checks bind 4,100 Debug instruction rows and 1,784 Release instruction rows.
+The separate physical padding check retains all 684 Debug trap rows in 82 unowned alignment gaps.
+It does not treat a trap as a harmless instruction or a flag definition.
+The unchanged flag walk still rejects a reached trap.
+The actual audit finds no internal consumer for ten native, 97 Debug, and sixteen Release questionable producer-flag pairs.
+The three consumed defined-shift results use only ZF. This is not a general EFLAGS contract.
+
+Both builds, import-gated Debug checks, six SafeSEH entries, eighteen unique canonical archive entries, and compatibility guards pass.
+Writable owners and Windows SDK import names remain unchanged. All preserved codec inputs retain their hashes.
+`actual-build-snapshot-v3` preserves 107 actual source, header, object, tlog, and archive copies, plus 178 proof artifact hashes.
+The total remains 3,873. The seven menu destruction bodies remain unimplemented and uncounted.
+Nine deeper operation backends and archive close still use explicit bounded register boundaries.
+Arbitrary callback flags, private frames, aliases, faults, threads, unwinding, DLL packaging, and runtime equivalence remain unproven.
+
 ## Remaining scalar writers
 
 Six complete RTS bodies add 162 native bytes, 72 instructions, and six calls.

@@ -70,6 +70,32 @@ __declspec(noinline) void release_region(State* state, RtsCustomRegion* region) 
     }
 }
 
+__declspec(noinline) void find_region(State* state, RtsCustomBlock* block) {
+    __asm {
+        mov esi, state
+        push block
+        mov eax, [esi]
+        mov ecx, [esi+4]
+        mov edx, [esi+8]
+        call rts_custom_find_region_1000b860
+        add esp, 4
+        mov [esi], eax
+        mov [esi+4], ecx
+        mov [esi+8], edx
+    }
+}
+
+__declspec(noinline) Word lookup_body(State* state, volatile Word* packet) {
+    const auto block = packet[1];
+    const auto index = reinterpret_cast<volatile std::uint8_t*>(block)[3];
+    auto* region = rts_custom_regions_1003f010 + index;
+    state->ecx = block;
+    state->edx = static_cast<Word>(index) * 96;
+    state->eax = reinterpret_cast<Word>(region);
+    if (block < reinterpret_cast<Word>(region->begin) || block >= reinterpret_cast<Word>(region->end)) state->eax = 0;
+    return 0;
+}
+
 __declspec(noinline) Word free_body(State* state, volatile Word* packet) {
     query(state, &rts_memory_direct_enabled_1002bb9c);
     if (static_cast<std::uint8_t>(state->eax)) return 1;
@@ -200,13 +226,25 @@ __declspec(noinline) Word small_body(State* state, volatile Word* packet) {
     const auto address = memory - 4u;
     if (address == 0) return 0;
     auto* block = reinterpret_cast<RtsCustomBlock*>(address);
-    auto* region = rts_custom_find_region_1000b860(block);
-    state->eax = reinterpret_cast<Word>(region);
+    find_region(state, block);
+    auto* region = reinterpret_cast<RtsCustomRegion*>(state->eax);
     if (region == nullptr) return 0;
     const auto tag = block->tag;
     const auto allocated = *reinterpret_cast<volatile Word*>(&rts_custom_allocated_bytes_10045124);
-    *reinterpret_cast<volatile Word*>(&rts_custom_allocated_bytes_10045124) = allocated - (tag & 0xfffffeu) * 2u;
-    region->release_block_1000bd50(block);
+    __asm push block
+    state->edx = allocated - (tag & 0xfffffeu) * 2u;
+    state->ecx = reinterpret_cast<Word>(region);
+    *reinterpret_cast<volatile Word*>(&rts_custom_allocated_bytes_10045124) = state->edx;
+    __asm {
+        mov esi, state
+        mov eax, [esi]
+        mov ecx, [esi+4]
+        mov edx, [esi+8]
+        call RtsCustomRegion::release_block_1000bd50
+        mov [esi], eax
+        mov [esi+4], ecx
+        mov [esi+8], edx
+    }
     state->eax = region->allocated_blocks;
     if (state->eax != 0) return 0;
     if ((region->flags & 1) == 0) {
@@ -218,6 +256,8 @@ __declspec(noinline) Word small_body(State* state, volatile Word* packet) {
             if (begin != 0 && *fields == 0) ++empty;
         }
         state->eax = cursor;
+        state->ecx = 0;
+        state->edx = empty;
         if (empty <= *reinterpret_cast<volatile Word*>(&rts_custom_empty_region_limit_1002b4a0)) return 0;
     }
     release_region(state, region);
@@ -262,12 +302,12 @@ RTS_RAW_RETURN_ENTRY(rts_custom_free_large_1000b500, (Word*), large_body)
 RTS_RAW_RETURN_ENTRY(rts_custom_release_region_1000b410, (RtsCustomRegion*), region_body)
 RTS_RAW_RETURN_ENTRY(rts_custom_free_small_1000b710, (void*), small_body)
 
-// rts.dll 1000B860..1000B882. Existing typed support is unchanged.
-RtsCustomRegion* __cdecl rts_custom_find_region_1000b860(RtsCustomBlock* block) {
-    auto* region = rts_custom_regions_1003f010 + reinterpret_cast<std::uint8_t*>(block)[3];
-    const auto address = reinterpret_cast<std::uintptr_t>(block);
-    if (address < reinterpret_cast<std::uintptr_t>(region->begin) ||
-        address >= reinterpret_cast<std::uintptr_t>(region->end)) return nullptr;
-    return region;
+// rts.dll 1000B860..1000B882. The rejected lookup retains block and index*96.
+__declspec(naked) RtsCustomRegion* __cdecl rts_custom_find_region_1000b860(RtsCustomBlock*) {
+    RTS_RAW_SAVE_PACKET
+    __asm call lookup_body
+    __asm lea esp, [esp+8]
+    RTS_RAW_RESTORE_PACKET
+    __asm ret
 }
 }

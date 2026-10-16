@@ -25,6 +25,17 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest correction
 
+The existing RTS allocator now retains raw registers through its region lookup, size-class lookup, release, and coalescing bodies.
+The small-free path and operation case five compose those actual providers instead of register fixtures.
+Both shared configurations pass 414 comparisons, sixteen normally returning decoded controls, and five normally returning physical controls with different observations.
+Cases visit all 349 corrected support instructions and all 116 associated conditional directions.
+The actual flag audit finds no internal consumer of the questionable flag results. It retains every compiler padding row.
+Both builds, production-header ABI assertions, compatibility guards, import-gated Debug checks, SafeSEH, and preserved codec inputs pass.
+No body, owner, import, interface, or CMake entry enters this correction. The total remains 3,873.
+The seven menu destruction bodies, deeper backend and archive-close residuals, arbitrary frames, faults, and runtime equivalence remain unproven.
+
+### Previous raw-register transport correction
+
 The existing RTS allocator route now preserves the native callback registers and actual incoming words.
 Both Main free bridges retain their genuine import tail. The selected archive destructor retains its post-close register capture.
 Both shared configurations pass 291 composed comparisons and sixteen normally returning decoded mutations with different observations.
