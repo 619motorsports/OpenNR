@@ -1,0 +1,53 @@
+# Component replacement status
+
+The final target covers all original game components, not only the recovered static library.
+No component currently qualifies as a source-built drop-in replacement.
+
+## Local component inventory
+
+The static inventory contains 27 bundled EXE/DLL candidates with 1,314 export records.
+All candidates use the 32-bit x86 PE format.
+The inventory contains 3,621 ordinary imports and seven delay imports.
+These counts describe the local files. They do not prove that every candidate belongs to the original release.
+
+| Candidate files | Export records |
+| --- | ---: |
+| `NR2003.exe`, `server.exe` | 287 each |
+| `config.exe` | 18 |
+| `rts.dll` | 333 |
+| `rend_ogl.dll`, `rend_dxg.dll` | 41 each |
+| `rendserv.dll` | 50 |
+| `binkw32.dll` | 81 |
+| `ogg.dll`, `vorbis.dll`, `vorbisfile.dll` | 43, 29, 25 |
+| `SierraPt.dll` | 32 |
+| `psapi.dll` | 19 |
+| `dxcompiler.dll`, `dxil.dll` | 2 each |
+| Eight `paintkit` DLLs | 3 each |
+| `PapyRes.dll`, `oggenc.exe`, `SierraUp.exe`, `validate.exe` | 0 |
+
+The eight paintkit files are `convert.dll`, `filetool.dll`, `play50.dll`, `script.dll`, `soundext.dll`, `spriteeng.dll`, `sprstuff.dll`, and `vectorgfx.dll`.
+Zero exports do not remove a component from the replacement target.
+Resources, entry points, dynamic loading, and other behavior still require evidence.
+Third-party names do not establish provenance or authorize an exclusion.
+
+The static boundary inventory matches 579 imports to bundled export records without a missing export.
+This match proves name or ordinal availability only, not the Windows loader's actual module selection or compatible behavior.
+Another 116 external import descriptors remain unqualified.
+
+## Current build and remaining requirements
+
+`CMakeLists.txt` defines `nr2003_recovered` as a static library, plus two focused check executables.
+It does not define replacement targets for the original EXE/DLL files.
+The library still exposes the original RTS import library as a link dependency.
+Recovered function counts therefore do not measure component replacement readiness.
+
+Each component needs evidence for its complete code, state, initialization, shutdown, and dependency paths.
+Its exports must retain the required names, ordinals, calling conventions, and data layouts.
+Its behavior must retain the existing asset formats, configuration, file formats, and network protocols that it uses.
+The complete game also needs evidence across component boundaries.
+No static inventory or focused check establishes runtime compatibility.
+
+The private inventory remains in `.local/drop-in-components`.
+The current interface report SHA-256 is `68a99e1453cf17c4ded729b799b82e298fed6d6965aa69e5c5c6320fb9f0953e`.
+The boundary report SHA-256 is `2531285f7396afa7e6187b10d3002ab8e68c3d5a30f0fe00e34ea226b888a9a0`.
+Original binaries, assets, and extracted payloads remain local and untracked.

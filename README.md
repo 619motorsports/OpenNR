@@ -12,6 +12,7 @@ Original game files and assets remain local and unchanged during recovery.
 
 Recovered libraries, focused checks, and bindings to original DLLs do not satisfy this target.
 Compatibility needs evidence for each component and for the complete game.
+The [component status](docs/components.md) records the current inventory and remaining replacement requirements.
 The current static-only workflow does not establish runtime compatibility.
 Do not run original game executables or load original game DLLs during recovery.
 
