@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3811 original functions.
+The current build contains source bodies for 3817 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -15,7 +15,7 @@ No files from this work went to GitHub.
 | Physics | 693 | Native compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 836 | Native short-model decode and prediction, coordinate conversion, extended decode and receive, reset descriptors, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 602 | Native session transitions, client text and control callbacks, server attachment, client activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
+| Networking | 608 | Native protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 16, 2026.
@@ -33,6 +33,19 @@ Opaque callbacks, general frame aliases, faults, and runtime equivalence remain 
 
 ## Latest batch
 
+Six complete networking bodies add 1,427 native bytes and 461 instructions. They recover protected-double initialization, relocation, cycle filling, and selected-state access.
+The source retains actual incoming-word changes, atomic operations, live pool reads, physical FLOAT-to-DOUBLE stores, ordered XOR reads, and the pending unlock packet.
+Each shared configuration passes 180 comparisons and eleven normally returning decoded mutations with different observations.
+Five proven writable zero-initialized owners add 6,169 bytes. Two unbounded state views remain undefined and unsized.
+Both shared builds, twelve canonical function providers, typed owner checks, import-gated Debug checks, all six SafeSEH entries, and repository privacy pass.
+The previous transition graph retains 374 comparisons and eighteen detected mutations per configuration.
+
+No import enters this batch. The larger activation and event lifecycle remains incomplete.
+Locks and cycle values retain explicit proof boundaries. General concurrency, negative-length completion, FP flags, NaNs, arbitrary frames, and runtime equivalence remain unproven.
+No original executable, DLL, provider, or new runtime fixture runs. The complete game remains unlinked.
+
+## Previous batches
+
 Five complete menu bodies add 425 native bytes and 135 instructions. They recover group construction and recursive record-driven child registration.
 The source retains the exact child-array clear, untouched focus fields, actual public depth word, alias-sensitive reads, and late cursor reloads.
 Each shared configuration passes 146 comparisons and fifteen normally returning decoded mutations with different observations.
@@ -43,8 +56,6 @@ The earlier event and interaction graphs also pass their complete shared regress
 No owner or import enters the count. Three actual table views remain undefined and unsized.
 Other constructors, successful audio, arbitrary recursion, write faults, private-frame aliases, and runtime equivalence remain unproven.
 No original executable, DLL, UI provider, or new runtime fixture runs. The complete game remains unlinked.
-
-## Previous batches
 
 Nine complete physics bodies add 574 native bytes and 226 instructions. They recover compressed writes, scalar writes, and PIFF chunk construction.
 The source retains actual value-word addresses, adjacent scratch fields, pending packets, late callback reads, wrapped sizes, and full DWORD results.

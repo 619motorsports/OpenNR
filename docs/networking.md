@@ -5129,3 +5129,76 @@ Arbitrary frames, all state combinations, general termination, faults, and runti
 Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
 The codec objects and scripts retain their saved hashes after this build.
 The complete game remains unlinked. No original binary, provider, or new runtime fixture runs.
+
+## Protected-double initialization and relocation
+
+Six complete bodies add 1,427 native bytes, 461 instructions, and 37 direct calls.
+The networking total becomes 608 bodies. The larger activation, recording, scene, input, and deactivation graphs remain incomplete.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `00550C60..00550F04` | `initialize_selected_double_00550c60` | 677 |
+| `0051C850..0051CAD5` | `relocate_double_cell_0051c850` | 646 |
+| `0040C050..0040C08D` | `fill_double_cycles_0040c050` | 62 |
+| `0051A000..0051A011` | `selected_double_controller_0051a000` | 18 |
+| `0055A690..0055A69D` | `selected_double_mode_0055a690` | 14 |
+| `00557D60..00557D69` | `ProtectedDoubleConfiguration::field_00557d60` | 10 |
+
+The real activation path calls `00550930`, which calls the new initializer at `00550951`.
+Both initializer branches retain six physical scratch words, separate read orders, and actual FLOAT loads followed by DOUBLE stores.
+The graph retains full two-word integrity checks, fault-counter updates, key refresh, XOR operations, and all three cell-relocation decisions.
+The controller-word reload precedes cleanup of the pending unlock argument.
+The final low-zero and high-minus-one stores remain ordered.
+
+The pool reuses the canonical twelve-byte pool and bucket types without cloning the existing four-byte-cell pool.
+It writes the actual incoming pointer word before each atomic operation and retains failed acquisition releases, live pool-base reads, and signed retry division.
+Its replacement high-word store precedes the low-word store.
+Native null replacement can fault after the preceding list insertion. The source adds no successful null fallback.
+The cycle filler retains incoming EDX:EAX on zero length through a narrow entry capsule and readable loop worker.
+Negative lengths retain the native signed branch and unsigned byte-loop count, not an invented early return or instruction cap.
+
+Five writable zero-initialized owners add 6,169 bytes:
+
+| Native range | Owner | Bytes |
+| --- | --- | ---: |
+| `00F6F108..00F6F113` | `protected_double_pool_00f6f108` | 12 |
+| `00F6F118..00F70917` | `protected_double_storage_00f6f118` | 6144 |
+| `00F72120..00F72127` | `protected_double_mask_00f72120` | 8 |
+| `00F7212B` | `protected_double_ready_00f7212b` | 1 |
+| `00C067D8..00C067DB` | `protected_double_selector_00c067d8` | 4 |
+
+The complete caller at `0040BDE0` supplies three exact constructor packets with the storage base and `1800h` length.
+The native pool constructor at `0040C1F0..0040C27C` writes receiver fields only at offsets zero, four, and eight.
+The complete writer at `0055A6C0` supplies the actual selector DWORD store.
+These support bodies add no recovered-function count.
+The pool gap, unused cell tail, native neighboring owners, and COFF alignment padding do not enlarge another owner.
+Views at `00C06995` and `00C055C0` remain undefined and unsized. The existing fault-counter owner remains canonical.
+
+Private evidence remains in `.local/network/session-events/double-proposal`, including the plan, full native exports, `audit.md`, and shared commands.
+The native audit checks complete PE bytes, Ghidra boundaries, normalized mnemonics, and direct targets, not every Ghidra operand spelling.
+Both shared configurations pass complete public/worker/address-helper code, typed interfaces, cleanup, relocations, and reachable-flow checks.
+All 461 native instructions and 1,134 Debug instructions are statically reachable.
+Release reaches 660 of 661 byte-checked instructions. The remaining alignment NOP is not excluded from the byte check.
+Separate compiler runtime sections and final padding remain outside this code claim.
+
+Each shared configuration passes 180 native/current comparisons across the six new and three actual canonical bodies.
+The canonical model getters and XOR body add 123 checked native bytes without new counts.
+Observations retain ordered public reads and writes, widths, call packets, required results, actual incoming words, and all six scratch words.
+Every interpreted return checks four distinct nonvolatile-register values against that invocation's incoming values.
+The raw cycle capsule and four physical x87 conversion instructions retain exact structural guards.
+
+Cases cover both branches, word mismatches, zero-then-nonzero fault counters, all relocations, callback changes, five buckets, contention, retries, and full lazy initialization.
+Three cases compare the specified null-replacement write fault after earlier list changes. All other pairs must return normally.
+Finite float cases include signed zero and the smallest positive single-precision subnormal.
+Eleven decoded mutations all return normally and change observations. Nine change native rows and two change COFF rows, not physical images.
+
+Locks and cycle values remain controlled proof boundaries, not production replacements.
+The atomic schedules cover selected interference points, not arbitrary concurrency or memory-model equivalence.
+FP flags, NaN payloads, general extended precision, arbitrary private-frame aliases, negative-length completion, and general termination remain unproven.
+The comparisons require the normal clear-direction-flag ABI boundary.
+
+Twelve native function providers and all five exact typed zero owners remain unique in both shared archives.
+The prior transition graph retains 374 comparisons, eighteen mutations, fifteen canonical providers, and its existing readonly FLOAT-one owner per configuration.
+Both codec structural checks and the unchanged-input snapshot pass after the build.
+Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
+No original executable, DLL, provider, or new runtime fixture runs. The complete game remains unlinked.

@@ -1575,6 +1575,11 @@ add_library(nr2003_recovered STATIC
     src/network/context_protected_exit.cpp
     src/network/context_protected_xor.cpp
     src/network/context_protected_lock_lifetime.cpp
+    src/network/session_protected_double.cpp
+    src/network/session_protected_double_pool.cpp
+    src/network/session_protected_double_cycles.cpp
+    src/network/session_protected_double_select.cpp
+    src/network/session_protected_double_data.cpp
     src/network/session_start.cpp
     src/network/session_start_wrappers.cpp
     src/network/session_queue_primitives.cpp
