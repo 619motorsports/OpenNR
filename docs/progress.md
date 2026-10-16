@@ -83,6 +83,8 @@ Root review rejected a pending graph qualifier because its specification rounds 
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
 A corrected static qualifier now passes with exact Main and later Support histories and complete current project membership.
 It binds all 171 graph rows and 462 bytes while retaining both failed wrappers and zero recovery or function-extent credit.
+A later read-only export records the six recognized clone providers. Independent inspection matches all 72 rows and 162 bytes.
+The native exit is zero, but the strict wrapper fails on timestamp changes. Provider effects and source equivalence remain unproven.
 
 ### Allocator register correction
 
