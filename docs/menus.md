@@ -4147,3 +4147,90 @@ The pump proof and first five regression scripts use `-Configuration Debug` and 
 The view-table script uses `-ObjectRoot build/nr2003_recovered.dir/Debug` and the corresponding Release directory.
 The section-aware BFF proof retains the earlier Release parser limitation. No result claims that the legacy parser passes.
 No original executable or new pump, wait, input, profile, or gameplay path ran.
+
+## Application-view activation and renderer-mode selection
+
+Twenty complete menu bodies add 1,514 original bytes and 518 native instructions. The menu count is now 778.
+Their native graph contains thirty-one direct calls and twenty-four indirect calls, plus the original tail transfers.
+The source adds no storage owner.
+
+| Complete native bounds | Source name | Bytes |
+| --- | --- | ---: |
+| `005FB070..005FB272` | `activate_application_view_005fb070` | 515 |
+| `005FB280..005FB2B0` | `deactivate_application_view_005fb280` | 49 |
+| `005D35A0..005D35EA` | `query_renderer_modes_005d35a0` | 75 |
+| `005D3600..005D36B9` | `select_renderer_mode_005d3600` | 186 |
+| `0060EDD0..0060EEC5` | `select_view_mode_0060edd0` | 248 |
+| `00619A30..00619A53` | `set_foreground_rectangle_00619a30` | 36 |
+| `005D10B0..005D10F3` | `set_input_rectangle_005d10b0` | 68 |
+| `005FAFA0..005FAFC3` | `push_application_view_005fafa0` | 36 |
+| `005FAFD0..005FAFFA` | `replace_application_view_005fafd0` | 43 |
+| `005FB000..005FB016` | `pop_application_view_005fb000` | 23 |
+| `005FB020..005FB038` | `clear_application_view_005fb020` | 25 |
+| `005FB050..005FB05D` | `set_previous_application_view_005fb050` | 14 |
+| `0060E930..0060E945` | `request_view_exit_0060e930` | 22 |
+| `0060E910..0060E925` | `run_view_manager_0060e910` | 22 |
+| `005FB6A0..005FB6DA` | `run_application_views_005fb6a0` | 59 |
+| `005FB6E0..005FB6F4` | `route_application_event_005fb6e0` | 21 |
+| `005FBA00..005FBA15` | `clear_application_registry_flag_005fba00` | 22 |
+| `0060E850..0060E865` | `set_view_resource_hook_0060e850` | 22 |
+| `0060E890..0060E8A5` | `set_view_event_hook_0060e890` | 22 |
+| `0060E2A0..0060E2A5` | `application_fullscreen_0060e2a0` | 6 |
+
+The activation body retains the application-mode gate, readiness callback, resource backlink, viewport query, and optional renderer-mode change.
+Its five output pointers refer to the original fields of one contiguous 32-byte packet.
+The source retains all callback changes to that packet and stages three mode arguments before the manager callback.
+It reloads the renderer surface after a mode change and retains unsigned dimension conversion through signed 64-bit `FILD` inputs.
+The aspect branch retains the x87 comparison status, both conversion calls, wrapped difference, and signed half calculation.
+The original height remains in `ST0` at the branch join. Both paths retain the original scale and reciprocal stores.
+
+The mode query retains the cached auxiliary object, low-byte refresh flag, release callback, global clear, and renderer query.
+It reads its actual incoming output pointer after callbacks. A failed renderer query does not replace that output.
+The mode search captures its width and format only after the first count callback.
+It reloads its actual incoming height after each candidate-height callback.
+Its count comparison remains unsigned, and each iteration reloads the callback-mutable mode-list pointer and count.
+The successful path retains the current-surface shortcut, mode selection, foreground rectangle, and registry refresh.
+
+Renderer selection retains the context gates, incoming-mode capture, selection callback, height query, and width query.
+The store at `005D364E` replaces the actual incoming mode word with the queried width.
+The subsequent `FILD` reads that same positive frame word. The floating-point status remains in a separate negative frame word.
+The source retains wrapped multiplication by four, signed division by three, signed half calculation, and the native hardware `IDIV`.
+Divide-by-zero and signed-overflow faults remain possible. The source does not replace them with an error return.
+The context store remains after that division.
+
+The foreground rectangle retains a separate argument frame for the input setter.
+The input setter reads its vertical incoming words only after the horizontal stores.
+It retains both signed-extent branches, wrapped endpoint arithmetic, and the original store order.
+Application push, replace, pop, and clear operations retain previous-view routing, mode writes, and the canonical exit request.
+The session loop retains the callback result comparison against one and the application-view reload after each callback.
+The event and hook wrappers retain their actual incoming-word timing.
+
+The new bodies reuse the canonical renderer objects, surface getter, registry methods, task-state view, and float constants.
+Only three new addresses remain undefined, unsized views: `00F727B4`, `00F72871`, and `006F85D0`.
+The source creates no duplicate renderer owner, guessed table extent, gameplay body, or replacement callback.
+The unrelated eleven-byte destructor export remains evidence only and does not enter this count.
+
+Fresh complete exports remain in `.local/menus/application-view-session`.
+The compile script is `.local/menus/application-view-session-compile.cmd`.
+The proof `.local/menus/application-view-session-static.ps1` uses `-Configuration Debug -Private` and the corresponding Release configuration.
+Both private runs reached terminal success with matching `/Oy-` flags.
+The proof checks every original byte, instruction boundary, current body, calling convention, stack cleanup, and ordered direct or tail provider.
+It checks the packet addresses, staged arguments, native incoming-word alias, negative captures, live count, and late height read.
+It compares the complete x87 instruction stream and each instruction's stack depth across all reachable branches.
+The branch joins retain their original depths, and every return has a balanced x87 stack.
+The integer proof uses bounded algebra for all signed 32-bit thirds and halves. It also checks 100,522 boundary and sample words.
+The shared session proofs reached terminal success in Debug and Release against the final objects and archives.
+All seven affected regression pairs also reached terminal success:
+
+- `.local/menus/view-manager-pump-static.ps1`
+- `.local/menus/view-event-static.ps1`
+- `.local/menus/registry-finalizers-static.ps1`
+- `.local/menus/registry-renderer-static.ps1`
+- `.local/menus/registry-renderer-regressions.ps1`
+- `.local/menus/registry-update-static.ps1`
+- `.local/menus/view-tables-static.ps1`
+
+The session proof and first six regression scripts use `-Configuration Debug` and `-Configuration Release` without `-Private`.
+The view-table script uses `-ObjectRoot build/nr2003_recovered.dir/Debug` and the corresponding Release directory.
+The section-aware BFF proof retains the earlier Release parser limitation. No result claims that the legacy parser passes.
+No original executable or new activation, renderer-mode, input, session, or gameplay path ran.
