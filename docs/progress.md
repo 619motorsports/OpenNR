@@ -40,6 +40,8 @@ Five related provider windows now have complete static byte captures: 327 bytes 
 The predicate retains a partial-register exit, and cleanup reaches a mutable callback scan. The provider graph remains open and uncounted.
 Four deeper providers now have complete static captures: 425 bytes and 132 instruction rows.
 The listings expose a cursor store that the decompiler mislabels. Direct providers, virtual calls, and callback publications remain open.
+Four buffer providers add 807 captured bytes and 264 rows, with exact static checks for 64 control transfers and returns.
+The graph contains allocator recursion and a reused callback argument packet. Full provider behavior and compiled equivalence remain unproven.
 
 ### Background-index setter
 
