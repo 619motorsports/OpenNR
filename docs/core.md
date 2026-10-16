@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 749 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 750 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -4525,3 +4525,34 @@ The foreground-mode getter at `005F8A20` contains six bytes and two instructions
 Their complete native evidence and callback checks appear in the [menu recovery notes](menus.md).
 They reuse the existing CRT math providers and foreground-state owner.
 These two bodies add no storage owners.
+
+## Complete response application
+
+`apply_track_response_00534050` recovers the complete 1,498-byte body at `00534050` through `00534629`.
+Its 449 instructions search response samples, scan both boundaries, convert outputs, clamp the selected index, and derive the final limit.
+The actual caller at `0052BB7A` passes five DWORD arguments.
+Fresh evidence remains in `.local/core/track-response-apply`.
+The Main export completes, saves the project, and terminates with exit code zero.
+
+The source retains ten contiguous scratch words and four mutable incoming argument words.
+Boundary flags replace individual bytes without changing the other bytes in each word.
+The original model word remains unchanged.
+The sample pointer retains its native reload points after model-flag writes.
+The final limit walk excludes the target sample and retains its original signed direction.
+
+Private Debug and Release compilations and complete-body checks pass.
+The graph compares all 143 native x87 operations, actual calls, and 21 raw or partial-byte writes.
+The compiled graph has 141 x87 operations because two duplicate output-store paths share their complete bodies.
+The graph retains all eight comparison states and the delayed comparison decision across the final x87 pop.
+Separate operand checks cover virtual arguments, conversion captures, incoming-word aliases, seven cursor loops, and the unchanged model argument.
+Negative checks reject changed numerical operands, step bits, partial flags, comparison-state edges, and an unsigned loop mutation.
+
+Final shared Debug and Release builds and complete-body proof pairs pass.
+The response-preparation and track-model-update regression pairs also pass.
+Independent review finds no difference across the complete source, native body, integer paths, and compiled incoming-word aliases.
+
+These checks do not prove complete integer equivalence or runtime equivalence.
+The body adds no storage owners or runtime fixtures.
+Four new state and constant views remain undefined and unsized.
+The child update and rank providers remain unresolved.
+Native response application, virtual callbacks, and complete game behavior remain unrun.
