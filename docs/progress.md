@@ -41,7 +41,20 @@ The three proposed point-partition bodies remain private and uncounted. The proj
 Three private RTS stream-open drafts cover 617 native bytes and 218 instructions.
 Their complete native instruction comparisons pass. Both Debug and Release compile the two source units and the ABI assertions.
 The drafts reuse canonical locks, stream records, tables, and allocation providers. The lower descriptor-open function remains unresolved.
+Static inspection now binds all six compiled objects and four complete code decodes to their physical bytes.
+The inspection separates compiler switch tables and padding from function instructions and checks executable relocation fields.
+The private report remains in `.local/physics/rts-stream-open-preparation-20261016/coff-proposal-v1/root-llvm-02`.
 Compiled-code equivalence and provider behavior remain unproven. These drafts add no recovery credit or storage owner.
+
+### Pending menu destruction targets
+
+A separate static check qualifies retained ownership-query output for `004F24F0`, `004F2780`, and `004F2E70`.
+Each target has an existing instruction but no assigned function at or around it.
+The three table words and entry bytes match the original image. Complete function paths and extents remain unknown.
+Both earlier query wrappers remain failed because recorded file timestamps changed, despite unchanged content.
+The separate check does not erase those failures or establish an unchanged-filesystem lifecycle.
+The private report remains in `.local/menus/group-destruction/wave-ownership-qualifier-v1/runs/root-01`.
+The seven destruction drafts remain private and uncounted.
 
 ### Allocator register correction
 
