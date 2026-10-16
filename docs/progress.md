@@ -36,6 +36,13 @@ The private evidence remains in `.local/graphics/allocator-frontier-v1` and `.lo
 This evidence does not establish compiled equivalence or complete allocator behavior.
 The three proposed point-partition bodies remain private and uncounted. The project total remains 3,878.
 
+### Pending stream-open source
+
+Three private RTS stream-open drafts cover 617 native bytes and 218 instructions.
+Their complete native instruction comparisons pass. Both Debug and Release compile the two source units and the ABI assertions.
+The drafts reuse canonical locks, stream records, tables, and allocation providers. The lower descriptor-open function remains unresolved.
+Compiled-code equivalence and provider behavior remain unproven. These drafts add no recovery credit or storage owner.
+
 ### Allocator register correction
 
 The existing RTS allocator now retains raw registers through its region lookup, size-class lookup, release, and coalescing bodies.
