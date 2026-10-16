@@ -25,6 +25,17 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest correction
 
+The existing RTS allocator route now preserves the native callback registers and actual incoming words.
+Both Main free bridges retain their genuine import tail. The selected archive destructor retains its post-close register capture.
+Both shared configurations pass 291 composed comparisons and sixteen normally returning decoded mutations with different observations.
+Cases cover all selected non-NOP native instructions and all 46 conditional directions.
+Whole objects, typed metadata, production-header ABI assertions, actual compiler inputs, and eighteen unique archive entries pass.
+This correction adds no body, owner, or import. The total remains 3,852.
+The seven proposed menu destruction bodies remain unimplemented and uncounted.
+Other caller inputs, actual close residuals, DLL packaging, arbitrary frames, faults, and runtime equivalence remain unproven.
+
+### Previous short-model correction
+
 The new short-model comparison now composes the actual reset targets and their table-publication loops instead of a virtual-reset fixture.
 Both shared configurations pass 400 comparisons and eleven normally returning decoded mutations with changed observations.
 Cases visit all 86 native instructions and both directions at eight conditional sites in fourteen added, already recovered entries.

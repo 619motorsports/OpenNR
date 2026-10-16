@@ -6338,6 +6338,45 @@ Every preserved codec input retains its snapshot hash after the build.
 Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
 No original executable, DLL, codec, IO provider, or new runtime fixture runs.
 
+## Raw-register transport correction
+
+This correction changes existing allocator bodies. It adds no recovered function, data owner, import, or CMake entry.
+The public function types remain unchanged.
+
+The six free entries retain their native `EAX`, `ECX`, and `EDX` transitions across the configured callbacks.
+Their native addresses are `1000C5B0`, `1000C200`, `1000CB10`, `1000B500`, `1000B710`, and `1000B410`.
+The four default leaves at `10014650`, `10014660`, `10014670`, and `10014680` retain their exact partial-register effects.
+The ten-case operation entry at `1000C110` retains its late output-pointer read.
+
+Readable helpers retain the branches and loops. Small assembly shells transport the three registers and preserve the actual incoming words.
+Each shell reserves the native 28-byte dispatch record before it saves the registers.
+The free dispatch retains the three native tail transfers and one level of callback reentry in the comparison.
+The existing allocator state retains all 24,870 bytes and its four default-pointer relocations.
+
+The archive destructor at `10008630` captures `ECX` and `EDX` immediately after its canonical close call.
+Its marker path restores those values and the actual marker in `EAX` before the free call.
+Both Main bridges at `005CFCCC` retain their genuine six-byte import tail.
+
+Private evidence remains in `.local/menus/group-destruction/raw-free-route`.
+The separate `shared/actual-pair-20261016` receipt binds the actual sources, headers, compiler inputs, objects, and archives.
+The original private freezes remain unchanged. Only the five exact source replacements receive new canonical hashes.
+Both shared configurations pass 291 composed comparisons and sixteen normally returning decoded mutations with different observations.
+These mutations change decoded instructions, not physical COFF bytes.
+Cases visit 252 of 258 selected native instructions and all 46 conditional directions. Only six native NOPs remain unvisited.
+Other composed helpers retain explicit coverage gaps.
+
+Whole-object checks cover 3,549 Debug instructions and 1,547 Release instructions.
+Typed metadata supplies exact Debug function ranges. Separate COMDAT sections supply the Release ranges.
+All eighteen selected entries retain unique canonical archive members. Separate ABI assertions use production headers only.
+The earlier allocator checks retain all ten cases, thirteen backend bindings, accounting order, and the actual profile caller.
+The Release checks retain every coalescing anchor and its unchanged complete snapshot.
+Both builds, import-gated Debug checks, SafeSEH, archive and codec structure, preserved codec inputs, and repository privacy pass.
+
+The proof supplies equal results at the Win32 and nine deeper operation boundaries. It never runs their original providers.
+The archive close boundary supplies equal post-call registers. Its actual residual-register behavior remains unproven.
+The deleting wrapper at `1000A4E0` and other caller-input obligations remain outside this repair.
+Arbitrary callback frames, flags, aliases, faults, threads, unwinding, DLL packaging, and runtime equivalence remain unproven.
+
 ## Remaining scalar writers
 
 Six complete RTS bodies add 162 native bytes, 72 instructions, and six calls.

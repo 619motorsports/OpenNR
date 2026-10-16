@@ -1,9 +1,14 @@
 #include "rts_custom_memory.h"
+#include "rts_memory_raw_transport.h"
 
 namespace nr::physics {
 
-// rts.dll 0x1000c110, 187 bytes. Native dispatch has ten cases.
-void __cdecl rts_memory_operation_1000c110(std::int32_t* output, std::uint32_t* operation) {
+namespace {
+using raw_memory_detail::State;
+using raw_memory_detail::Word;
+
+__declspec(noinline) Word operation_body(State* state, volatile Word* packet) {
+    auto* operation = reinterpret_cast<Word*>(packet[2]);
     auto* words = reinterpret_cast<volatile std::uint32_t*>(operation);
     std::int32_t result = 0;
     switch (words[0]) {
@@ -40,8 +45,14 @@ void __cdecl rts_memory_operation_1000c110(std::int32_t* output, std::uint32_t* 
     }
     case 9: rts_memory_release_direct_1000c2f0(reinterpret_cast<void*>(words[1])); break;
     }
-    auto* target = *reinterpret_cast<std::int32_t** volatile>(&output);
+    auto* target = reinterpret_cast<std::int32_t*>(packet[1]);
     if (target != nullptr) *reinterpret_cast<volatile std::int32_t*>(target) = result;
+    state->eax = reinterpret_cast<Word>(target);
+    return 0;
 }
+}
+
+// rts.dll 1000C110..1000C1CA. Backend residuals die at the late output-word reload.
+RTS_RAW_RETURN_ENTRY(rts_memory_operation_1000c110, (std::int32_t*, Word*), operation_body)
 
 }

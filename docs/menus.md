@@ -1,5 +1,13 @@
 # Core game menus
 
+## Shared memory-provider correction
+
+The existing menu free bridge at `005CFCCC` now retains its genuine import tail.
+The allocator correction preserves the raw callback registers that later destruction paths consume.
+The paired proof covers the selected archive caller, not every menu caller.
+Seven proposed group-destruction bodies remain unimplemented and uncounted.
+The menu total remains 970 bodies. [Physics](physics.md#raw-register-transport-correction) records the evidence and remaining limits.
+
 ## Recovered function
 
 `src/menus/menu_flag.cpp` recovers the behavior of the function at `NR2003.exe` address `0x00489120`.

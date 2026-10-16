@@ -12,7 +12,7 @@
 
 namespace nr2003::core {
 
-void __cdecl memory_free_005cfccc(void* memory) { ::_memFree(memory); }
+__declspec(naked) void __cdecl memory_free_005cfccc(void*) { __asm jmp dword ptr [_memFree] }
 char* __cdecl file_home_directory_005cfd1a() { return const_cast<char*>(::fileGetHomeDir()); }
 std::int32_t __cdecl file_change_directory_005cfd14(const char* name) { return static_cast<int>(::fileChDir(name)); }
 std::int32_t __cdecl file_open_read_005cfd0e(PapyFile** file, const char* name) {
@@ -56,7 +56,7 @@ namespace nr2003::menus {
 
 struct PapyFile;
 std::int32_t __cdecl mem_allocate_005cfce4(void** output, std::uint32_t size) { return static_cast<int>(::_memAlloc(output, size)); }
-void __cdecl mem_free_005cfccc(void* allocation) { ::_memFree(allocation); }
+__declspec(naked) void __cdecl mem_free_005cfccc(void*) { __asm jmp dword ptr [_memFree] }
 const char* __cdecl file_home_005cfd1a() { return ::fileGetHomeDir(); }
 std::int32_t __cdecl file_chdir_005cfd14(const char* name) { return static_cast<int>(::fileChDir(name)); }
 std::int32_t __cdecl file_open_read_005cfd0e(PapyFile** file, const char* name) {
