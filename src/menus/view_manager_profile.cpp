@@ -1,0 +1,69 @@
+#include "view_manager_pump.h"
+#include "../core/task_state_exchange.h"
+#include "../core/game_server.h"
+
+namespace nr2003::menus {
+using pump_detail::field;
+
+// NR2003.exe 005FB040..005FB045.
+__declspec(noinline) void* __cdecl get_application_view_005fb040() {
+    return *application_view_00f727b0;
+}
+
+// NR2003.exe 005FB5B0..005FB62D.
+__declspec(noinline) void __cdecl acquire_view_profile_005fb5b0() {
+    if (*acquired_view_profile_00f727a0) release_view_profile_005fb650();
+    auto* profile = *active_view_profile_00f7279c;
+    if (!profile) return;
+    auto* requests = field<core::TaskStateRequest*>(profile, 0x28);
+    *acquired_view_profile_00f727a0 = profile;
+    if (!requests) return;
+    auto count = field<std::uint32_t>(profile, 0x2C);
+    core::TaskStateCycles elapsed;
+    core::acquire_task_states_005f8bb0(count, requests, &elapsed);
+    profile = *active_view_profile_00f7279c;
+    auto high = static_cast<std::int32_t>(elapsed.high);
+    auto maximum_high = field<std::int32_t>(profile, 0x14);
+    if (high > maximum_high || (high == maximum_high && elapsed.low > field<std::uint32_t>(profile, 0x10))) {
+        field<std::uint32_t>(profile, 0x10) = elapsed.low;
+        field<std::uint32_t>(profile, 0x14) = elapsed.high;
+    }
+    __asm {
+        mov eax, profile
+        fild qword ptr elapsed
+        fadd qword ptr [eax+4]
+        fstp qword ptr [eax+4]
+        inc dword ptr [eax+0Ch]
+        fld qword ptr [eax+18h]
+        fmul qword ptr view_profile_decay_006f8e38
+        fild qword ptr elapsed
+        faddp st(1), st(0)
+        fstp qword ptr [eax+18h]
+    }
+}
+
+// NR2003.exe 005FB630..005FB647.
+__declspec(noinline) void __cdecl update_acquired_view_005fb630() {
+    auto* profile = *active_view_profile_00f7279c;
+    if (profile && profile == *acquired_view_profile_00f727a0) pump_detail::invoke(profile, 0x3C);
+}
+
+// NR2003.exe 005FB650..005FB678.
+__declspec(noinline) void __cdecl release_view_profile_005fb650() {
+    auto* profile = *acquired_view_profile_00f727a0;
+    if (!profile) return;
+    auto* requests = field<core::TaskStateRequest*>(profile, 0x28);
+    if (requests) core::release_task_states_005f8cb0(field<std::uint32_t>(profile, 0x2C), requests);
+    *acquired_view_profile_00f727a0 = nullptr;
+}
+
+// NR2003.exe 005FB680..005FB69F. Gameplay remains a genuine external dependency.
+__declspec(noinline) void __cdecl advance_active_view_005fb680() {
+    auto* profile = *active_view_profile_00f7279c;
+    if (!profile) return;
+    pump_detail::invoke(profile, 0x34);
+    profile = *active_view_profile_00f7279c;
+    pump_detail::invoke(profile, 0x38);
+    core::advance_game_server_view_0061d820();
+}
+}

@@ -4058,3 +4058,92 @@ The event proof and first five regression scripts use `-Configuration Debug` and
 The view-table script uses `-ObjectRoot build/nr2003_recovered.dir/Debug` and the corresponding Release directory.
 The section-aware BFF regression proof retains the preceding legacy Release parser caveat.
 No original executable or new event, resource, draw, or wait path ran during these checks.
+
+## View-manager pump, input, and task-state profile
+
+Twenty-three complete menu bodies add 1,779 original bytes and 614 native instructions. The menu count is now 758.
+The canonical task-mode setter adds one core body, ten bytes, and three instructions.
+The combined native graph contains eighty direct calls and ten indirect calls. One indirect call uses the `SendMessageA` import.
+The source adds no storage owner.
+
+| Complete native bounds | Source name | Bytes |
+| --- | --- | ---: |
+| `0060EFC0..0060F17E` | `pump_view_manager_0060efc0` | 447 |
+| `0060F180..0060F21E` | `preprocess_view_event_0060f180` | 159 |
+| `0060F220..0060F287` | `wait_view_close_0060f220` | 104 |
+| `0060F290..0060F374` | `drag_view_object_0060f290` | 229 |
+| `00613800..0061381D` | `query_view_drag_00613800` | 30 |
+| `00613820..0061383D` | `query_view_close_00613820` | 30 |
+| `0060EA60..0060EA7F` | `move_view_object_0060ea60` | 32 |
+| `0060FC60..0060FC70` | `move_view_object_bridge_0060fc60` | 17 |
+| `00619AB0..00619AE9` | `scaled_pointer_x_00619ab0` | 58 |
+| `00619AF0..00619B1D` | `scaled_pointer_y_00619af0` | 46 |
+| `0061A750..0061A7A7` | `poll_view_event_0061a750` | 88 |
+| `0061A6D0..0061A74E` | `emit_view_ticks_0061a6d0` | 127 |
+| `005D0FE0..005D0FE3` | `input_pointer_x_005d0fe0` | 4 |
+| `005D0FF0..005D0FF3` | `input_pointer_y_005d0ff0` | 4 |
+| `005FB040..005FB045` | `get_application_view_005fb040` | 6 |
+| `005FB5B0..005FB62D` | `acquire_view_profile_005fb5b0` | 126 |
+| `005FB630..005FB647` | `update_acquired_view_005fb630` | 24 |
+| `005FB650..005FB678` | `release_view_profile_005fb650` | 41 |
+| `005FB680..005FB69F` | `advance_active_view_005fb680` | 32 |
+| `00610550..0061059A` | `select_view_overlay_00610550` | 75 |
+| `006105A0..006105A9` | `defer_view_overlay_006105a0` | 10 |
+| `006199A0..006199D2` | `enter_foreground_view_006199a0` | 51 |
+| `006199E0..00619A06` | `leave_foreground_view_006199e0` | 39 |
+| `005F8A30..005F8A39` | `core::set_foreground_request_mode_005f8a30` | 10 |
+
+The complete pump retains event polling, press preprocessing, event dispatch, profile exchange, draw steps, foreground service, and the final audio drain.
+It captures the dirty byte twice. Each snapshot survives all intervening callbacks before its original gate.
+The selector uses wrapped register arithmetic followed by a store. It does not use a memory increment or decrement.
+The final audio gate uses only the low byte from each audio result.
+The pump retains the original resource and application-view reloads. It also retains the pending-selector clear after the overlay callback.
+
+The press path retains the hit route, modal-resource gate, close query, and drag query.
+Both wait loops retain their original event flags and draw order.
+The drag path reads its incoming resource only after both initial coordinate calls.
+It calls each coordinate provider twice during a move and retains the original wrapped differences.
+The native reload at `0060F343` occurs before the caller removes both movement arguments.
+Its effective stack location contains the saved original manager, not the second point word.
+The source retains that captured manager across the movement callback.
+
+The movement wrapper reads both incoming words after its first manager callback and captures them before its second manager callback.
+The event poll reloads its actual incoming output word after each ring callback.
+The tick emitter retains signed count gates, the limit of thirty-two, and the sequence increment before the availability call.
+Only the first three words of its five-word packet receive defined values.
+Inline assembly retains the final two words as raw compiled-frame bytes. Debug instrumentation can fill these bytes with its normal stack pattern.
+No zero-filled packet replaces the native partial initialization.
+
+The profile exchange reuses the canonical task-state providers.
+The source reloads the active profile after acquisition and retains signed-high and unsigned-low maximum comparisons.
+Its x87 block retains signed 64-bit input, both double accumulators, the decay multiplication, and the single memory `INC`.
+The pointer-coordinate bodies retain raw float captures, signed integer `FILD`, single-precision multiplication, and the canonical x87 conversion provider.
+The overlay selector retains the early guard, staged message argument, late guard, and canonical window and registry providers.
+The foreground wrappers retain the captured depth across callbacks and the original flag/depth store order.
+
+The gameplay call at `0061D820` remains an actual unresolved dependency in `core/game_server.h`.
+Its complete 285-byte export is evidence only. This batch does not count or replace that gameplay body.
+The task-mode setter reuses the existing owner at `00755A1C`.
+Eleven other addresses remain undefined, unsized views in `view_manager_pump.h`. No guessed object or ring extent becomes storage.
+
+Fresh complete exports remain in `.local/menus/view-manager-pump`.
+The private compile script is `.local/menus/view-manager-pump-compile.cmd`.
+The proof is `.local/menus/view-manager-pump-static.ps1 -Configuration Debug -Private`, with the corresponding Release configuration.
+Both private proof runs reached terminal success.
+The proof checks every original byte, every instruction boundary, complete current bodies, canonical references, calling conventions, and stack cleanup.
+It checks each ordered direct or tail provider and each complete x87 stream.
+Its frame checks cover negative captures, actual incoming arguments, dirty snapshots, the raw packet tail, and the pending-argument stack depth.
+The shared pump proofs also reached terminal success in Debug and Release against the final objects and archives.
+All six affected regression pairs reached terminal success:
+
+- `.local/menus/view-event-static.ps1`
+- `.local/menus/registry-finalizers-static.ps1`
+- `.local/menus/registry-renderer-static.ps1`
+- `.local/menus/registry-renderer-regressions.ps1`
+- `.local/menus/registry-update-static.ps1`
+- `.local/menus/view-tables-static.ps1`
+
+The pump proof and first five regression scripts use `-Configuration Debug` and `-Configuration Release` without `-Private`.
+The view-table script uses `-ObjectRoot build/nr2003_recovered.dir/Debug` and the corresponding Release directory.
+The section-aware BFF proof retains the earlier Release parser limitation. No result claims that the legacy parser passes.
+No original executable or new pump, wait, input, profile, or gameplay path ran.
