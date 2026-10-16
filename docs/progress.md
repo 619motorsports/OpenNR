@@ -34,6 +34,8 @@ Five existing RTS allocator bodies now have complete static instruction comparis
 The comparisons bind complete operands, control targets, the operation table, and selected import identities.
 The private evidence remains in `.local/graphics/allocator-frontier-v1` and `.local/graphics/allocator-leaf-frontier-v1`.
 This evidence does not establish compiled equivalence or complete allocator behavior.
+The point-partition decoder now accepts all 8,088 selected native and compiled rows, with four complete indexed object ledgers.
+It retains 769 separate padding rows and leaves external provider addresses unresolved. Instruction effects and source equivalence remain unproven.
 The three proposed point-partition bodies remain private and uncounted. The project total remains 3,881.
 
 ### Pending stream-open source
