@@ -7,7 +7,11 @@
 
 namespace nr2003::core {
 // ABI-only receivers for genuine native callees.
-struct TrackInitialModel { void __thiscall reset_0052d910(std::uint32_t); };
+struct TrackInitialModel {
+    std::uint32_t __thiscall reset_0052d910(std::uint32_t);
+    void __thiscall smooth_0052dbb0();
+};
+struct TrackResetChannels { std::uint32_t __thiscall read_0051bde0(void*, void*); };
 struct TrackInitialController { void __thiscall initialize_0051a020(std::uint32_t); };
 struct TrackInitialHistory { void* __thiscall reset_00541600(); };
 struct TrackInitialGeometry { std::uint32_t __thiscall bank_0056ed60(std::uint32_t); };

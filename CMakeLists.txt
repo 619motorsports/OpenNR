@@ -637,6 +637,8 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_track_pose.cpp
     src/core/game_server_track_velocity.cpp
     src/core/game_server_track_reset_coordinates.cpp
+    src/core/game_server_track_reset.cpp
+    src/core/game_server_track_reset_smooth.cpp
     src/core/game_server_track_frame_damage.cpp
     src/core/game_server_track_notify_gates.cpp
     src/core/game_server_track_response_values.cpp

@@ -4963,3 +4963,42 @@ These checks do not calculate floating-point results or prove general equivalenc
 The symbolic memory model supplies zero for unseeded addresses. Alias traces do not prove that all resulting pointers name valid runtime storage.
 Shared Debug and Release builds and both existing import-gated Debug checks pass. All six SafeSEH entries also pass.
 No original binary, original DLL, model callback, or new runtime fixture runs.
+
+## Model reset and channel smoothing
+
+Three complete bodies add 877 native bytes and 263 instructions. The core total becomes 797 bodies, including ten application bodies.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `0052D910..0052DBA1` | `TrackInitialModel::reset_0052d910` | 658 |
+| `0052DBB0..0052DC6F` | `TrackInitialModel::smooth_0052dbb0` | 192 |
+| `0051BDE0..0051BDFA` | `TrackResetChannels::read_0051bde0` | 27 |
+
+The track initializer calls the reset. The native vtable function at `004F6200` and wrapper at `0052D210` also call it.
+Those two callers propagate its raw EAX result. The source retains that result through every reset exit.
+The existing eleven-byte state setter at `005A1730` now preserves incoming EAX, without another body count.
+Its original instruction body contains only the state write and return.
+
+The reset retains the forward 152-byte backup copy and continues with the original backup pointer.
+Its virtual callback receives the model. Its coordinate call uses the existing twelve-word writer packet.
+The first flag read uses the incoming low byte. A later low-byte read follows the coordinate call.
+The actual incoming word then becomes floating-point scratch and remains an output address for the two quantized packet builders.
+The source retains the ordered x87 projections, the non-popping store, both angle branches, and the late model-state read.
+
+All three packet modes retain their native output pointers, tick calls, receiver arguments, and complete receiver results.
+Unknown modes retain the original state-setting path and raw EAX arithmetic.
+The smoothing body retains three channel streams and the fourth filtered stream, including adjacent output words and the native x87 gate.
+The channel reader retains its late second output-pointer read, ordered overlapping writes, and full final-word return.
+Three new constant views remain undefined and unsized. No new data owner enters the count.
+
+The mode query, packet builders, and receivers remain genuine ABI-only dependencies. This batch does not make the full reset graph linkable.
+Private evidence remains in `.local/core/track-reset`.
+Whole PE, Ghidra, COFF, typed-interface, and complete source checks cover the three new bodies and the existing state setter.
+Each shared configuration passes 387 bounded instruction comparisons and three changed-instruction checks.
+The comparisons cover all reset modes, four x87 status classes, overlapping frame copies, flag changes, incoming-word writes, packets, returns, and stack cleanup.
+Separate comparisons cover channel-output aliases and the existing setter's incoming EAX values.
+
+The checks compare ordered x87 operations, physical memory operands, raw reads, and symbolic stores. They do not calculate floating-point results.
+External providers use bounded models. Unseeded symbolic addresses contain zero.
+These checks do not prove general equivalence, valid storage for every alias, arbitrary physical frame identity, floating-point exceptions, or runtime equivalence.
+Shared Debug and Release builds and all new-body proofs pass. No original binary, original DLL, model callback, or new runtime fixture runs.

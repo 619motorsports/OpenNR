@@ -1,9 +1,12 @@
 #include "game_server_model_prepare.h"
 
 namespace nr2003::core {
-// NR2003.exe 005A1730, 11 bytes.
-void __thiscall ModelPreparation::set_state_005a1730() {
-    server_packet_field<std::uint32_t>(reinterpret_cast<std::uint8_t*>(this), 0x5B6) = 11;
+// NR2003.exe 005A1730, 11 bytes. The reset caller retains incoming EAX.
+__declspec(naked) void __thiscall ModelPreparation::set_state_005a1730() {
+    __asm {
+        mov dword ptr [ecx + 05b6h], 0bh
+        ret
+    }
 }
 
 // NR2003.exe 00539880, 7 bytes.
