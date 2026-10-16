@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 854 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 855 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -17,6 +17,20 @@ The feedback batch adds nine bodies for communication feedback, foreground reque
 The series access methods and class query share `series_state`, which represents the original global state.
 The class query also retains its explicit-state form for local checks.
 It does not contain the series loader or a complete game loop.
+
+## Background-index setter
+
+`set_game_background_index_0055ab30` recovers the ten-byte body at `0055AB30..0055AB39`.
+Its three native instructions load the public input, store that DWORD at `00C06926`, and retain the input in EAX.
+The readable definition reuses the existing canonical unsized state view. Its declaration now exposes the native DWORD return.
+The existing background caller ignores that return. No owner, assembly, import, source unit, or CMake entry was added.
+The core total becomes 865 bodies, including ten application bodies. The project total becomes 3,882.
+
+Both library builds pass. Static checks bind native bytes, exact compiled bodies, canonical relocations, and unique archive definitions.
+Both compiled bodies preserve other registers and flags with balanced EBP frames and no helpers.
+Debug reloads the public argument after the store. The proof requires a stable normal call stack disjoint from image state.
+Private evidence remains in `.local/core/background-index-setter-v1`.
+No behavioral test or original code runs. Arbitrary aliases, faults, concurrency, complete state ownership, and full callback behavior remain unproven.
 
 ## Background-object getters
 

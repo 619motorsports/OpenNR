@@ -36,7 +36,7 @@ BackgroundSecondObject* __cdecl background_second_object_00538b10();
 void __cdecl publish_game_background_0055d390();
 void __cdecl update_game_states_0059b650();
 void __cdecl close_game_background_0055d430();
-void __cdecl set_game_background_index_0055ab30(std::int32_t);
+std::int32_t __cdecl set_game_background_index_0055ab30(std::int32_t);
 void __cdecl set_game_background_phase_0055a4f0(std::int32_t);
 
 }

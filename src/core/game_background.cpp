@@ -1,8 +1,15 @@
 #include "game_background.h"
 #include "interface_startup.h"
+#include "game_server_session_transition.h"
 #include "../network/communication.h"
 
 namespace nr2003::core {
+
+// NR2003.exe 0055AB30..0055AB39. EAX retains the input word.
+std::int32_t __cdecl set_game_background_index_0055ab30(std::int32_t index) {
+    *reinterpret_cast<volatile std::int32_t*>(server_selected_model_00c06926) = index;
+    return index;
+}
 
 // NR2003.exe 00538B00..00538B05.
 BackgroundFirstObject* __cdecl background_first_object_00538b00() {
