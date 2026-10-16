@@ -5265,3 +5265,63 @@ Numerical geometry, FP exceptions, general read traces, fault order, and runtime
 Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
 The live codec comparison retains its unchanged object and script hashes after the build.
 The complete game still requires unresolved model, state, and runtime providers. No original binary, provider, or new runtime fixture runs.
+
+## Short-model decoder and prediction
+
+Nine complete bodies add 2,786 native bytes, 808 instructions, 388 x87 instructions, and 26 calls.
+The core total becomes 836 bodies, including ten application bodies. No new data owner enters the count.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `005A0590..005A0759` | `ServerModelDecoder::decode_short_005a0590` | 458 |
+| `005A2CC0..005A2D6A` | `unpack_short_frame_005a2cc0` | 171 |
+| `0059FAD0..005A002D` | `ShortModelPrediction::predict_0059fad0` | 1374 |
+| `005F5A90..005F5ABE` | `write_track_angles_005f5a90` | 47 |
+| `005F5D60..005F5E46` | `track_direction_angles_005f5d60` | 231 |
+| `005F7200..005F72DE` | `build_track_quaternion_005f7200` | 223 |
+| `005F7050..005F714B` | `multiply_track_quaternions_005f7050` | 252 |
+| `00516E0A..00516E14` | `unpack_track_position_00516e0a` | 11 |
+| `005BEAF0..005BEB02` | `unpack_track_descriptor_005beaf0` | 19 |
+
+The actual receive loop calls the decoder at `00545B61`. The other complete caller calls it at `0055B332`.
+Both callers ignore residual EAX, which supports the existing void declaration for this decoder only.
+Helper results retain their full native contracts. The two small math entries return through live ST0.
+
+The unpacker replaces its actual seventh incoming word before FILD and retains 36 pending bytes until its final output store.
+It captures the third and fourth output pointers before the third store. Later pointer and packet reads remain ordered.
+The decoder retains its 152-byte frame without zeroing unwritten fields.
+Its two four-word packets remain pending until the packet-sign read and original 32-byte cleanup.
+
+Prediction retains its divided-rate store and actual incoming-word outputs from the direction helper.
+At native `0059FE7B` and `0059FF0F`, the rate word becomes the actual temporary-vector pointer before the corresponding FLOAT stores.
+Both stores were missing from the first private draft. The final source and two separate mutations cover them.
+Quaternion construction retains all three FSINCOS operations and its two pending product packets.
+The product retains its incoming-word rewrites, partial-vector pointer reloads, and late output reads.
+The angle writer retains 24 pending argument bytes and its private 16-byte quaternion, not a synthetic 40-byte argument packet.
+
+Private evidence remains in `.local/core/short-model-decode`, including full native exports, `evidence.md`, the root review, and shared check commands.
+Both shared configurations pass complete native/current code, helper, typed-interface, cleanup, relocation, and zero-owner checks.
+Twelve actual canonical providers add 861 checked native bytes and 297 instructions without adding recovery counts.
+All 21 graph providers remain unique in both shared archives.
+The two live-ST0 leaves retain all 30 native bytes and the one canonical target relocation.
+
+Each configuration passes 216 composed comparisons and ten normally returning decoded mutations with different observations.
+The cases cover all 808 native instruction sites and both directions of every native conditional branch.
+The checks compare actual incoming words, visible stores, packets, helper results, preserved registers, ESP, and ordered FP operations.
+Cases include callback changes, frame/model overlap, output/packet overlap, and bounded actual-argument aliases.
+Private scratch listings must match every selected shared instruction byte before their layout metadata enters the comparison.
+
+The coordinate writer, background query, reset callback, finite integer conversion, and compiler checks remain explicit proof fixtures.
+Descriptor setup uses native inputs and PE literals with binary64 calculations. It is not a numeric x87 initializer proof.
+The uninitialized private-byte fixture uses 0xCC. Production source does not initialize those fields.
+Three literal views at `006F6F20`, `006F6EA0`, and `006F6EA4` remain undefined and unsized.
+
+The binary64 branch guide does not prove 80-bit results, rounding modes, FP exceptions, NaN payloads, or transcendental range flags.
+General reads, arbitrary private-frame aliases, fault order, and runtime equivalence remain unproven.
+An output alias to the product's second incoming word can reinterpret private pointer bits as FLOAT and remains outside the proof.
+The mutations change decoded rows, not physical COFF bytes.
+
+Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
+The earlier decoder retains 206 comparisons and seven mutations. The coordinate graph retains 55 comparisons and eleven normally returning mutations.
+Both physics structural gates and the preserved codec-input hashes pass after the shared build.
+The long codec comparison remains live and uncounted. No original binary, provider, or new runtime fixture runs.

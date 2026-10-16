@@ -670,6 +670,12 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_receive_extended.cpp
     src/core/game_server_decode_extended.cpp
     src/core/game_server_frame_decode.cpp
+    src/core/short_model_decode.cpp
+    src/core/short_model_unpack.cpp
+    src/core/short_model_unpack_math.cpp
+    src/core/short_model_prediction.cpp
+    src/core/short_model_angles.cpp
+    src/core/short_model_quaternion.cpp
     src/core/game_server_frame_quaternion.cpp
     src/core/game_server_track_extended_packet.cpp
     src/core/track_frame_angles.cpp

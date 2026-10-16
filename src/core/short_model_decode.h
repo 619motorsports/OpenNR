@@ -1,0 +1,24 @@
+#pragma once
+#include "core/game_server_frame_decode.h"
+#include "core/game_server_track_extended.h"
+#include "core/game_server_session_transition.h"
+#include "core/task_scheduler.h"
+#include "physics/model_damage_totals.h"
+#include "physics/track_surface_population.h"
+
+namespace nr2003::core {
+struct ShortModelPrediction {
+    std::uint32_t __thiscall predict_0059fad0(std::int32_t, void*, std::uint32_t, std::uint32_t);
+};
+std::uint32_t __cdecl unpack_short_frame_005a2cc0(void*, void*, void*, void*, void*, void*, const void*);
+std::uint32_t __cdecl write_track_angles_005f5a90(void*, std::uint32_t, std::uint32_t, std::uint32_t);
+std::uint32_t __cdecl track_direction_angles_005f5d60(void*, void*, void*, void*, const void*);
+std::uint32_t __cdecl build_track_quaternion_005f7200(void*, std::uint32_t, std::uint32_t, std::uint32_t);
+std::uint32_t __cdecl multiply_track_quaternions_005f7050(void*, const void*, const void*);
+// These two original cdecl entries return in ST0.
+void __cdecl unpack_track_position_00516e0a(std::int32_t);
+void __cdecl unpack_track_descriptor_005beaf0(const void*, std::int32_t);
+extern const std::uint8_t short_model_literal_006f6f20[];
+extern const std::uint8_t short_model_literal_006f6ea0[];
+extern const std::uint8_t short_model_literal_006f6ea4[];
+}

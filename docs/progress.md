@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3774 original functions.
+The current build contains source bodies for 3783 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -14,7 +14,7 @@ No files from this work went to GitHub.
 | Graphics | 710 | Native formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 670 | Native archive existence, cache lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 965 | Native multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
-| Core logic | 827 | Native coordinate conversion, extended decode and receive, reset descriptors, scales, packet builders, initialization, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
+| Core logic | 836 | Native short-model decode and prediction, coordinate conversion, extended decode and receive, reset descriptors, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 602 | Native session transitions, client text and control callbacks, server attachment, client activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
@@ -28,10 +28,23 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 The two existing RTS seek bodies now retain actual incoming-word addresses, the 24-byte dispatch record, and the original virtual callback packet.
 Both shared configurations pass eight composed comparisons and the complete 38-body streaming regression.
 Both builds, canonical archive providers, import-gated Debug checks, and SafeSEH checks pass.
-This correction adds no body or data owner. The total remains 3774.
+This correction added no body or data owner. At that checkpoint, the total was 3774.
 Opaque callbacks, general frame aliases, faults, and runtime equivalence remain unproven.
 
 ## Latest batch
+
+Nine complete core bodies add 2,786 native bytes and 808 instructions. They recover short-model decode, unpacking, prediction, direction angles, and quaternion operations.
+The source retains actual incoming-word stores, late pointer reads, ordered x87 operations, uninitialized frame fields, and pending call packets.
+Each shared configuration passes 216 composed comparisons and ten normally returning decoded mutations with different observations.
+The cases cover every native instruction and both directions of every native conditional branch.
+Both shared builds, 21 unique canonical graph providers, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
+The prior decoder and coordinate graphs also pass their complete shared regressions.
+
+No data owner or import enters the count. Three literal views remain undefined and unsized.
+The binary64 branch guide does not prove numeric x87 accuracy. General reads, arbitrary private-frame aliases, faults, and runtime equivalence remain unproven.
+The long codec comparison retains its unchanged inputs and remains uncounted. No original binary, provider, or new runtime fixture runs.
+
+## Previous batches
 
 Twenty-nine complete menu bodies add 956 native bytes and 354 instructions. They recover multiline selection, focus, registration, state, and event dispatch.
 The source retains actual incoming words, callback changes, range-record adjacency, full partial-AL results, five native leaves, and three true tails.
@@ -42,8 +55,6 @@ Both shared builds, 31 unique canonical providers, import-gated Debug checks, al
 No data owner or imported provider enters the count. Other control classes and normalization remain explicit callback boundaries.
 Invalid pointers, arbitrary cycles, all callback code, arbitrary compiler-frame aliases, and runtime equivalence remain unproven.
 No original executable, DLL, provider, or new runtime fixture runs.
-
-## Previous batches
 
 Eleven complete networking bodies add 1,271 native bytes and 376 instructions. They recover session transitions, snapshots, reference holders, and scalar dependencies.
 The source retains actual argument cells, callback changes, raw duration words, repeated rate reads, full results, and native cleanup.
