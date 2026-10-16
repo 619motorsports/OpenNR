@@ -6207,3 +6207,71 @@ The earlier 244-case comparisons used these exact PE table bytes. This data-only
 Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
 Workspace ownership, arbitrary table mutations, complete provider behavior, and runtime equivalence remain unproven.
 No original binary, provider, or new runtime fixture runs.
+
+## Implode compression and public compressed reads
+
+Fourteen complete bodies add 3,142 native bytes, 1,060 instructions, and 29 calls.
+The physics total becomes 684 bodies, with 532 RTS bodies and 152 Main bodies.
+No data owner enters this batch.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `100030D0..1000312F` | `rts_file_compressed_size_100030d0` | 96 |
+| `10003130..1000317E` | `rts_public_implode_input_10003130` | 79 |
+| `10003180..10003192` | `rts_public_implode_count_10003180` | 19 |
+| `10003250..100032AF` | `rts_file_read_compressed_10003250` | 96 |
+| `100032B0..100032F2` | `rts_public_explode_input_100032b0` | 67 |
+| `10003300..1000333F` | `rts_public_explode_output_10003300` | 64 |
+| `10015540..100156DB` | `rts_implode_10015540` | 412 |
+| `100156E0..10015A53` | `rts_implode_encode_100156e0` | 884 |
+| `10015A60..10015D92` | `rts_implode_match_10015a60` | 819 |
+| `10015DA0..10015E2A` | `rts_implode_bits_10015da0` | 139 |
+| `10015E30..10015E66` | `rts_implode_copy_10015e30` | 55 |
+| `10015E70..10015EDD` | `rts_implode_fill_10015e70` | 110 |
+| `10015EE0..10015F5A` | `rts_implode_flush_10015ee0` | 123 |
+| `10015F60..10016012` | `rts_implode_index_10015f60` | 179 |
+
+The encoder retains its native modes, dictionary sizes, match search, prefix links, lazy selection, bit output, and window moves.
+Readable C++ carries the control flow. Narrow incoming-word reads retain the actual public packet where aliases make it observable.
+The initializer reads its actual data word after the dictionary-size store at work offset 0x18.
+The index builder clears hash counts before it captures its input range, then retains the native late lower-bound read.
+The match routine retains signed WORD prefix links and wrapping offsets.
+
+The compressed-size wrapper retains its 28-byte scratch layout, with dictionary, mode, context, and count at the native relative positions.
+The encoder refill count remains adjacent to its live phase and end words.
+The flush callback can change its count, neighboring carry byte, work cursor, bit count, and carry-buffer bytes before their native reloads.
+The public read wrapper checks its late expected-output word after actual decoder callbacks.
+Its output callback stores the cursor between the DWORD copies and trailing byte copies.
+Copies remain forward operations, not overlap-safe host replacements. The count callback reads a full DWORD without reading its buffer.
+
+The seven writable encoder tables and eight writable decoder tables remain the existing canonical owners.
+The workspace views at `1002FE08` and `10032F40` remain undefined and unsized.
+The complete ownership limits in the preceding sections still apply.
+
+Private evidence remains in `.local/physics/rts-public-compressed`, including all fourteen complete native exports and `shared.md`.
+Both shared configurations pass complete native PE/Ghidra-address, current code, helper, return-cleanup, dependency, and zero-owner checks.
+The fourteen exact decorated interfaces and their canonical archive definitions pass in both configurations.
+The existing forty-body archive graph also passes its complete structural checks.
+
+The original Debug comparison process finishes with exit code zero after all 119 cases and three detected mutations.
+Release also finishes with exit code zero for the same complete selection.
+Both comparisons use actual decoded codec bodies and their helpers, including the existing decoder for roundtrips.
+Every new native and compiled body has positive instruction coverage. This is not exhaustive instruction, branch, or input coverage.
+Cases cover both encoding modes, three dictionary sizes, invalid settings, long matches, 4,098-byte windows, callback changes, and bounded packet aliases.
+They compare ESP, actual inputs, callback traces, selected bytes, and the defined integer results.
+
+The native encoder emits `00 04 01 FF` for empty input.
+The native decoder rejects input lengths of four bytes or less and returns its error, which the public wrapper maps to zero.
+The checks retain this native failure instead of imposing a successful empty roundtrip.
+Nonempty bounded roundtrips check decoded bytes directly.
+
+Three decoded-row mutations alter the late data capture, full count load, and forward-copy guard.
+Detection accepts a changed observation or an interpreter rejection. It does not prove normal return for every mutation.
+The mutations do not change physical COFF bytes. No original machine code executes.
+The proof does not independently vary and assert saved-register seeds.
+General read traces, arbitrary private-frame aliases, invalid pointers, operating-system faults, arbitrary table mutations, and runtime equivalence remain unproven.
+
+An input snapshot preserves the exact comparison objects, archives, PE-backed scripts, and table objects before unrelated shared builds.
+Every current bank object and script retains its snapshot hash after those builds. Both current shared structural gates pass again.
+Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
+No original executable, DLL, codec, IO provider, or new runtime fixture runs.
