@@ -4589,3 +4589,52 @@ No original binary, UI provider, model callback, or new runtime fixture runs.
 Shared Debug and Release builds and all nineteen body proofs pass, with the corrected automatic-size provider from each actual shared object.
 The overlapping copy cases compare sixteen-write prefixes, not complete terminating copies. The source retains the native nontermination behavior.
 The layout-control, profile-layout, application-profile, and section-aware BFF and color-copy regression pairs also pass.
+
+## Multiline layout controls
+
+Seventeen complete bodies add 1,858 native bytes and 669 instructions. The menu total becomes 913 bodies.
+
+| Native range | Function | Bytes |
+| --- | --- | ---: |
+| `005FC9B0..005FCA64` | Construct the multiline sprite | 181 |
+| `005FCAC0..005FCB4F` | Construct the multiline control | 144 |
+| `005FCCA0..005FCCBF` | Normalize the scroll position | 32 |
+| `005FCCC0..005FCCC3` | Read the row count | 4 |
+| `005FCCD0..005FCCD3` | Read the selected scroll row | 4 |
+| `005FCDE0..005FCE50` | Split a wide-text row | 113 |
+| `005FCE60..005FCE7D` | Restore a row delimiter | 30 |
+| `005FCEE0..005FCF56` | Clear the row list | 119 |
+| `005FCF60..005FCFEC` | Set the control text | 141 |
+| `005FD1F0..005FD212` | Append multiline text | 35 |
+| `005FD220..005FD46B` | Insert and wrap multiline text | 588 |
+| `005FDB60..005FDBA8` | Construct the multiline base | 73 |
+| `005FDC50..005FDC70` | Classify multiline controls | 33 |
+| `005FDC90..005FDCAC` | Select a multiline child | 29 |
+| `005FDD50..005FDDB4` | Select and propagate a row | 101 |
+| `00609AF0..00609BCF` | Initialize base layout values | 224 |
+| `00609E80..00609E86` | Read the control kind | 7 |
+
+The existing factory at `0060D680` constructs this control for case eight. Its later text assignment enters the insertion and wrapping graph.
+The factory body remains unchanged and adds no body count.
+The constructor allocates through its actual tenth incoming word. The child receives the original by-value rectangle and late color and mode words.
+Font failure leaves the visible-row field unchanged. Signed division retains the original fault cases.
+The classifier retains its complete selector mapping and partial-byte return behavior.
+
+Insertion retains the actual incoming text update, pending allocation arguments, late color and mode reads, forward copies, and row-counter updates.
+A failed allocation can leave text truncated after a split. Failed growth retains the native leaks and logical-counter changes.
+The setter compares the old scroll state, then reloads the child after callbacks.
+Selection retains the original child traversal and callback packets. Clear retains ordered frees, shifting copies, and late count and list reloads.
+All new table views remain undefined and unsized. No new data owner enters the count.
+
+Private evidence remains in `.local/menus/layout-multiline` and the adjacent `layout-multiline-static.ps1` checker.
+Complete source and native instruction review passes for all seventeen bodies.
+Shared Debug and Release checks cover whole PE, Ghidra, COFF, typed interfaces, provider bindings, stack joins, returns, and six callback packets.
+Each configuration passes 178 bounded decoded instruction comparisons and three changed-instruction checks.
+The comparisons include complete insertion, append, wrapping, failure, recursion, clear, selection, constructors, and setter composition.
+Separate guards cover unwanted incoming-word writes, actual allocator output words, by-value rectangles, pending packets, and signed division.
+
+These checks use bounded provider contracts and finite memory states. They do not prove general integer equivalence, arbitrary physical frame identity, or runtime equivalence.
+The pending name-copy words are dead after the canonical copy returns. Their earlier cleanup makes no arbitrary-frame claim.
+Shared Debug and Release builds and complete new-body proofs pass.
+The profile-layout, text-sprite, layout-control, and section-aware registry-renderer regression pairs also pass.
+No original binary, UI provider, model callback, or new runtime fixture runs.

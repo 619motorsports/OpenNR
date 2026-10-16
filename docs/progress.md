@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3608 original functions.
+The current build contains source bodies for 3625 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -13,7 +13,7 @@ No files from this work went to GitHub.
 | --- | --- | --- | --- |
 | Graphics | 667 | Native screenshot requests and export, named resources, region drawing, textures, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 670 | Native archive existence, cache lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
-| Menus | 896 | Native text-sprite callbacks, layout controls, profile activation, events, input, audio, and views | [Menus](menus.md) |
+| Menus | 913 | Native multiline controls, text-sprite callbacks, layout factories, profile activation, events, input, audio, and views | [Menus](menus.md) |
 | Core logic | 797 | Native model reset, channel smoothing, coordinates, pose, history, initialization, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 578 | Native server attachment, client activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
@@ -25,6 +25,18 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
 
+This batch adds seventeen complete menu bodies with 1,858 original instruction bytes and 669 instructions.
+The multiline control graph includes construction, text insertion, wrapping, scroll state, row selection, and cleanup.
+The existing factory uses these bodies without another body count. No new data owner enters the count.
+Each shared configuration passes 178 bounded instruction comparisons and three changed-instruction checks.
+Both shared builds, complete new-body proofs, and four scoped menu regression pairs pass.
+
+The source retains native allocation failures, truncation, leaks, counter changes, and signed division faults.
+The checks do not prove general integer equivalence, arbitrary physical frame identity, or runtime equivalence.
+No original executable, DLL, provider, or new runtime fixture runs.
+
+## Previous batches
+
 This batch adds three complete core bodies with 877 original instruction bytes and 263 instructions.
 The model reset, smoothing function, and channel reader retain the native coordinate and packet paths.
 The existing state setter also preserves incoming EAX, without another body count.
@@ -34,8 +46,6 @@ Both shared builds and complete new-body proofs pass. No new data owner enters t
 Mode queries, packet builders, receivers, and state owners still prevent the full game from linking.
 The floating-point checks compare ordered instructions and symbolic stores, not numeric results or runtime equivalence.
 No original executable, DLL, provider, or new runtime fixture runs.
-
-## Previous batches
 
 This batch adds ten complete networking bodies with 700 original instruction bytes and 246 instructions.
 The bodies cover server transport attachment, adapter queries, discovery activation, and lifecycle callbacks.

@@ -1,4 +1,4 @@
-#include "layout_controls.h"
+#include "layout_multiline.h"
 
 namespace nr2003::menus {
 using pump_detail::field;
@@ -20,8 +20,6 @@ void* __fastcall initialize_layout_control_0060a480(void*, void*, LayoutCursor*)
 void* __fastcall initialize_layout_control_00601bf0(void*, void*, LayoutCursor*);
 void* __fastcall initialize_layout_control_006189a0(void*, void*, LayoutCursor*);
 void* __fastcall initialize_layout_control_00600170(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
-void* __fastcall initialize_layout_control_005fcac0(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
-void __fastcall set_layout_text_005fcf60(void*, void*, const std::uint16_t*);
 
 // NR2003.exe 0060D680..0060DC79. The native selector has 27 entries, including five failure cases.
 __declspec(noinline) std::uint8_t __cdecl create_layout_resource_0060d680(LayoutCursor* cursor) {
