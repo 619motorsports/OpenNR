@@ -4399,3 +4399,59 @@ The runtime-startup, canonical tree-lifecycle, and profile-binding regression ch
 This graph closes the profile-shutdown dependency of runtime startup.
 Seven native startup backends and all five original startup storage views remain unresolved.
 No original binary, virtual destructor, callback, memory-free operation, or native shutdown path runs for this change.
+
+## Native error-console primitives
+
+The networking total is now 432.
+Eight complete RTS bodies add 235 instruction bytes and 94 native instructions. None contains a native call.
+
+| RTS address | Bytes | Function |
+| --- | ---: | --- |
+| `10004CB0` | 1 | End the error subsystem |
+| `10004CC0` | 10 | Set the error-device BYTE |
+| `10014FE5` | 44 | Set and clear debug memory |
+| `10015011` | 6 | Read the debug-memory address |
+| `100153BA` | 32 | Write attributes at a byte offset |
+| `100153DA` | 46 | Write attributes at a cell coordinate |
+| `10015408` | 45 | Write characters at a cell coordinate |
+| `10015435` | 51 | Write characters and attributes at a cell coordinate |
+
+Error shutdown is the actual one-byte `RET` body, not a placeholder implementation.
+The device setter reads only the low BYTE of its complete incoming DWORD argument.
+Its larger device-string view remains undefined and unsized.
+
+The debug-memory setter writes the base, writes the end, and adds 4,000 to the end in native order.
+It then writes 2,000 words with the native `0720h` cell value.
+The entry direction flag selects a positive or negative two-byte step.
+The getter returns the complete base DWORD.
+Two complete writable DWORD owners retain the original `000B0000h` and `000B0FA0h` initial values.
+These owners add eight bytes. The source creates no console buffer or host console substitute.
+
+The coordinate writers retain the wrapped byte address `base + 160*y + 2*x`.
+The attribute-only coordinate writer adds one byte.
+The raw-offset writer uses its byte offset without that increment.
+Character and attribute arguments consume only the original low BYTEs of complete caller words.
+The combined writer packs the character and attribute into one WORD store.
+Each writer stores before it decrements the full DWORD count. A zero count retains the original unsigned underflow path.
+
+Five native bodies preserve every general-purpose register with `PUSHAD` and `POPAD`.
+Minimal assembly shells retain that contract around readable C++ operations.
+Each shell passes the actual incoming-word address and saved direction flag to its helper.
+It clears the direction flag before the C++ call and restores the original direction flag afterward.
+The other four writers retain their forward `MOV` store direction for both entry flag values.
+The shells do not promise preservation or native equivalence of arithmetic flags.
+The private proof covers both direction values, all shell instructions, complete caller cleanup, and exact helper targets.
+
+The evidence directory is `.local/network/error-console`.
+The fresh Support Ghidra export terminates with exit code zero, a complete marker, and a successful save.
+The Support project lease is released.
+Private Debug and Release compilations and whole-function static checks pass.
+The checks cover the complete composed bodies, actual argument widths and read order, wrapped addresses, store widths, and loop backedges.
+They cover the complete scalar initial values and permissions. The device view remains undefined and unsized.
+Shared Debug and Release archive builds and whole-function static checks pass.
+The runtime-startup regression checks pass in both configurations.
+
+The actual error-startup callback assignments identify the four recovered cell writers and the debug-memory setter and getter.
+The error-startup body remains unresolved. No host formatter or callback table supplies that boundary.
+Four native startup backends and all five original startup storage views remain unresolved.
+No original binary, console write, native callback, or startup path runs for this change.
