@@ -4728,3 +4728,100 @@ Shared Debug and Release builds and whole-function checks pass.
 Each new body and each canonical dependency retains one exact archive definition.
 Ring, session-queue, transfer-submission, transfer-matcher, discovery-startup, and discovery-tick regression checks pass in both configurations.
 No original executable, native queue operation, transfer, discovery path, or recovered function runs for this change.
+
+## Native loopback transport
+
+This batch adds 29 complete Main bodies, 1,960 instruction bytes, and 502 native instructions.
+The networking total becomes 513 after integration.
+The complete native dispatch table has 21 slots and occupies 84 bytes.
+Its final name slot follows the existing 80-byte common prefix.
+No other transport table changes its type or extent.
+
+| Native entry or ranges | Complete body | Bytes |
+| --- | --- | ---: |
+| `005CEEB0` | Parameter validation and startup flags | 148 |
+| `005CEF50` | Stop flag | 8 |
+| `005CEF60` | Client construction | 422 |
+| `005CF110` | Client release | 15 |
+| `005CF120` | Canonical core server-channel construction | 405 |
+| `005CF2C0` | Server release | 15 |
+| `005CF2D0` | Name getter | 6 |
+| `005CF2E0` | First floating parameter | 7 |
+| `005CF2F0` | Second floating parameter | 7 |
+| `005CF300` | Progress predicate | 28 |
+| `005CF320` | State getter | 10 |
+| `005CF330` | Send capacity | 19 |
+| `005CF350` | Receive size | 17 |
+| `005CF370` | Send interval | 17 |
+| `005CF390` | Receive interval | 22 |
+| `005CF3B0` | Header writer | 40 |
+| `005CF3E0` | Header reader | 144 |
+| `005CF470` | Send-buffer getter | 24 |
+| `005CF490` | Receive-buffer getter | 24 |
+| `005CF4B0` | Begin state | 14 |
+| `005CF4C0` | Close state | 14 |
+| `005CF4D0` | Forced close state | 14 |
+| `005CF4E0` | Readiness predicate | 87 |
+| `005CF540` | Send submission | 27 |
+| `005CF560` | Receive transfer | 153 |
+| `005CF600..005CF615`, `005CF620..005CF6C8` | First tick | 191 |
+| `005CF6D0` | Genuine return-only second tick | 1 |
+| `005CF6E0` | Alternative-context search | 61 |
+| `005CF720` | Primary-context filter | 20 |
+
+The first tick has two code ranges, not one contiguous 191-byte range.
+Ten native NOP bytes at `005CF616..005CF61F` remain excluded from its code count.
+The checks bind every selected instruction boundary and every internal branch target.
+The existing core declaration and actual callback bind directly to `005CF120`.
+No alias, proxy, or second server constructor supplies that dependency.
+
+Nine complete data owners occupy 129 bytes.
+Both socket objects use the existing 12-byte native object layout and complete three-word constructor writes.
+The four parameter cells retain their actual typed producers and references.
+The checks compare complete native and compiled initial images, writable storage, owner extents, and dispatch relocations.
+
+| Native owner range | Storage | Bytes |
+| --- | --- | ---: |
+| `00F5C234..00F5C23F` | Server socket object | 12 |
+| `00F5C240..00F5C24B` | Client socket object | 12 |
+| `00753E38..00753E8B` | Complete dispatch table | 84 |
+| `00753E8C..00753E8F` | Signed server frequency | 4 |
+| `00753E90..00753E93` | Server packet size | 4 |
+| `00753E94..00753E97` | Signed client frequency | 4 |
+| `00753E98..00753E9B` | Client packet size | 4 |
+| `00F5C94A` | Started BYTE | 1 |
+| `00753FBC..00753FBF` | Complete terminated `MEM` string | 4 |
+
+The backing records at `00F5BC00` and `00F5C288` remain undefined, unsized views.
+Observed accesses establish only a `0x633`-byte lower bound for each record.
+They do not establish complete allocation extents, array strides, or new owners.
+The nineteen prior undefined networking views remain unchanged.
+
+The receive path captures both buffers before the actual peer-state virtual call.
+It reloads the pending record after that call and copies forward DWORDs, then bytes.
+It reads the actual incoming output-pointer word between these two copy stages.
+It reloads the live length before it clears the pending BYTE and stores the output length.
+The public cdecl copy entry requires a clear direction flag, as the native entry does.
+
+The readiness predicate keeps signed division, including zero-divisor and signed-overflow faults.
+The first tick retains its actual incoming-word rewrite and independent receiver identity.
+Its server and client branches preserve their different descriptor reload positions around the peer-flag clear.
+Both constructors retain late output-word reads and repeated live descriptor loads.
+The header reader retains complete DWORD reads before its 16-bit masks.
+
+The evidence directory is `.local/network/loopback`.
+The fresh Main export completes with exit code zero and a successful save.
+Private Debug and Release compilation and complete native/compiled static checks pass.
+Bounded instruction traces compare 652 native and compiled scenario pairs in each configuration.
+Four receive scenarios overwrite the actual incoming output-pointer word during the DWORD copy.
+The checks also compare actual incoming words, ordered memory events, exact call arguments, and AL or DWORD results.
+
+Negative checks reject a changed field byte, copy operation, and branch direction.
+These checks supplement the complete source and native instruction review.
+They do not claim general integer-control-flow equivalence or arbitrary direction-flag inputs.
+
+Shared Debug and Release builds and complete static checks pass.
+Every new body, complete owner, and canonical dependency retains one exact archive definition.
+Five affected regression pairs pass for session APIs, transfer startup, transfer matching, discovery startup, and ring providers.
+The discovery chain also checks its tick providers.
+No original executable, loopback transfer, callback, or recovered runtime path runs for this change.

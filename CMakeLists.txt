@@ -386,6 +386,10 @@ add_library(nr2003_recovered STATIC
     src/network/session_transfer_queries.cpp
     src/network/session_transfer_submit.cpp
     src/network/session_transfer_external.cpp
+    src/network/loopback_startup.cpp
+    src/network/loopback_dispatch.cpp
+    src/network/loopback_exchange.cpp
+    src/network/loopback_data.cpp
     src/network/discovery_api.cpp
     src/network/session_transfer_match.cpp
     src/network/discovery_startup_data.cpp
