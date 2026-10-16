@@ -98,6 +98,8 @@ Read-only metadata preflight also finds the existing inline descriptor helper in
 The unrun capture proposal must bind that exact helper without adding recovery credit or accepting arbitrary extra definitions.
 The next capture fixes omitted zeroes but exposes a one-byte overlap when LLVM restarts at a local label. The strict partition check fails.
 All raw bytes remain present. A separate physical-row correction must preserve the overlap without assigning instruction credit.
+The corrected eight-object physical inspection now passes for 5,402 executable-section bytes and 1,657 unclassified rows, with the overlap retained.
+Typed spans, code/data separation, helper reachability, width-site association, and complete equivalence remain unproven. The earlier failed attempts remain unchanged.
 
 ### Pending menu destruction targets
 
