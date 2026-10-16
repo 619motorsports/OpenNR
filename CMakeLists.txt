@@ -709,6 +709,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_first_context_data.cpp
     src/graphics/ogl_first_context_math.cpp
     src/graphics/ogl_bitmap_font.cpp
+    src/graphics/ogl_capability_startup.cpp
     src/graphics/ogl_extension_tokens.cpp
     src/graphics/ogl_first_context_textures.cpp
     src/graphics/ogl_first_context_state.cpp

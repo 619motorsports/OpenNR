@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3640 original functions.
+The current build contains source bodies for 3644 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,7 +11,7 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 668 | Native bitmap-font drawing, screenshot requests and export, named resources, textures, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Graphics | 672 | Native capability startup, bitmap-font drawing, screenshots, named resources, textures, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 670 | Native archive existence, cache lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 913 | Native multiline controls, text-sprite callbacks, layout factories, profile activation, events, input, audio, and views | [Menus](menus.md) |
 | Core logic | 811 | Native reset modes, packet builders, receivers, smoothing, coordinates, pose, initialization, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
@@ -25,6 +25,19 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
 
+This batch adds four complete renderer bodies with 268 original instruction bytes and 51 instructions.
+The actual CRT initializer slot reaches capability reset, registration, and cleanup.
+Each shared configuration passes 72 bounded comparisons, three changed-instruction checks, and one physically changed object check.
+The comparisons retain all 39 stores, their widths and order, untouched gaps, registration results, cleanup, and nonvolatile registers.
+Both shared builds, complete new-body checks, canonical archive-provider checks, import-gated Debug checks, and SafeSEH checks pass.
+No new data owner enters the count.
+
+The capability object, table, and initializer array remain undefined views without guessed extents.
+The exit-list append remains a bounded proof boundary. These checks do not establish the complete CRT startup or runtime equivalence.
+No original executable, DLL, provider, or new runtime fixture runs.
+
+## Previous batches
+
 This batch adds thirteen complete core bodies with 1,209 original instruction bytes and 362 instructions.
 The reset graph gains mode queries, quantized packet builders, signed clamps, flags, and two receivers.
 Each shared configuration passes 336 bounded decoded comparisons and three changed-instruction checks.
@@ -35,8 +48,6 @@ No new data owner enters the count.
 Descriptor initialization and scale writers still prevent the complete reset graph from linking.
 The checks do not prove general numeric equivalence, arbitrary accumulated-stack inspection, floating-point exceptions, or runtime equivalence.
 No original executable, DLL, provider, or new runtime fixture runs.
-
-## Previous batches
 
 This batch adds one complete core body with 99 original instruction bytes and 27 instructions.
 The short-packet receiver retains forward copies, overlapping input behavior, the late header read, and its complete count result.

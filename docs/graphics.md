@@ -4891,3 +4891,45 @@ The arithmetic checks cover finite power-of-two glyph operations and supplied vi
 They do not prove arbitrary extended precision, unmasked floating-point exceptions, every stack alias, or runtime equivalence.
 The pending GL-begin word during the second FILD remains outside the no-fault comparison scope.
 No original binary, OpenGL provider, GLU provider, or new runtime fixture runs.
+
+## Capability startup
+
+Four complete renderer bodies add 268 native bytes and 51 instructions.
+The graphics total becomes 672 bodies, with 418 renderer bodies and 254 Main bodies.
+No new data owner enters the count.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `1000A920..1000A929` | `initialize_ogl_capabilities_1000a920` | 10 |
+| `1000A930..1000AA1A` | `reset_ogl_capabilities_1000a930` | 235 |
+| `1000AA20..1000AA2B` | `register_ogl_capabilities_exit_1000aa20` | 12 |
+| `1000AA30..1000AA3A` | `destroy_ogl_capabilities_1000aa30` | 11 |
+
+The actual initializer slot at `1006A088` targets the entry body.
+It lies inside the existing CRT walk from `1005992B` through `10059A40`.
+The entry calls the reset, then jumps to registration.
+Registration passes the actual cleanup callback to the canonical provider at `100595D3`.
+These observations define no initializer-array owner.
+
+The reset retains 39 ordered stores: 27 DWORD stores and twelve BYTE stores.
+They change 120 distinct bytes and leave gaps untouched.
+The source reuses both existing function-address declarations and returns the native `FFFFFFFF` value.
+The entry and registration retain the complete registration result.
+The eleven-byte cleanup restores the table pointer and preserves incoming EAX.
+
+The capability view at `10075D60` and table view at `100657D8` remain undefined and unsized.
+Neighbor references and the deleting destructor do not prove the complete object or table extent.
+No guessed state, table, or allocator owner enters the source.
+
+Private evidence remains in `.local/graphics/capability-startup` and `.local/graphics/capability-ownership`.
+Complete source, PE, Ghidra, COFF, typed-interface, relocation, and include-timestamp checks pass.
+Both shared archives contain unique providers for all four bodies and the canonical registration function.
+The actual compiled registration wrapper matches all eighteen native bytes after its call relocation.
+Each shared configuration passes 72 bounded comparisons across sentinel patterns, incoming EAX values, and append results.
+They compare every store, width, order, pointer, gap, return value, stack cleanup, and nonvolatile register.
+
+Three changed decoded instructions and one physically changed COFF object fail the comparisons in each configuration.
+Whole COFF checks cover 273 Debug instructions and 79 Release instructions, including helpers and padding.
+Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
+The exit-list append uses bounded success and failure results. These checks do not establish the complete CRT startup or runtime equivalence.
+No original binary, allocator, operating-system provider, OpenGL provider, or new runtime fixture runs.
