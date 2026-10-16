@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 767 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 768 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -4709,3 +4709,34 @@ Complete ring-provider and session-queue regression checks pass in both configur
 The task-state, foreground, and background-worker static regression checks also pass in both configurations.
 
 No native queue, callback, warning, thread interleaving, or original binary runs for this change.
+
+## Child response deposit
+
+The complete body at `00533EA0` ends at `0053404D`.
+It contains 430 native bytes and 133 instructions, with a twelve-byte callee stack cleanup.
+The first incoming DWORD remains unused. The other two contain raw response and damping FLOAT words.
+The complete child updater at `00530CA0` remains analysis work, not another recovered body.
+
+The depositor converts the child interval endpoints and center through the canonical index provider at `005337E0`.
+The first index decreases by one. The last index increases by one.
+Both operations retain DWORD wrapping before the signed, inclusive interval loop.
+Both reciprocal calculations occur before the empty-interval return.
+
+Six contiguous scratch DWORDs retain the native additive response, counters, center, and rounded reciprocal values.
+The code retains the triangular response blend, damping, original x87 stores, and comparison-status decisions.
+Sample, mark, and limit pointers retain their separate native read epochs.
+The lower-sample path always writes its child mark. The alternate path writes that mark only when the existing mark is zero.
+The three arrays and the new constant view at `006F52DC` remain undefined and unsized, without new owners.
+
+The evidence directory is `.local/core/track-child-update`.
+Fresh native evidence for the depositor is in `.local/network/session-frontier`.
+Private Debug and Release compilations and whole PE, Ghidra, and COFF checks pass.
+The numerical graph covers all 52 x87 operations, all eight comparison states, actual index calls, and the cyclic loop.
+Separate bounded operand checks cover signed indices, counter steps, heap access chains, mark writes, and pointer-read epochs.
+Changed numerical operands, status edges, and signed loop branches fail the negative checks.
+
+Independent source and native instruction review passes.
+These bounded checks do not prove general integer equivalence or runtime equivalence.
+Shared Debug and Release builds and whole-function checks pass, with one exact body definition in each archive.
+The response preparation, response application, model update, child rank, notification gate, and child finish regression checks pass in both configurations.
+No original binary, response array operation, or new runtime fixture runs for this change.

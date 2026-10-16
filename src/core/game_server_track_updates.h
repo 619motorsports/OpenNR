@@ -16,6 +16,7 @@ struct SessionTrackFinishChild {
     void __thiscall update_00530ca0(void*);
     void __thiscall dispatch_00533540(void*);
     void __thiscall rank_00533560(void*);
+    void __thiscall deposit_response_00533ea0(void*, std::uint32_t, std::uint32_t);
 };
 struct SessionTrackModel {
     std::uint32_t __thiscall needs_update_0052be50(std::uint32_t);
