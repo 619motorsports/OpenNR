@@ -4521,6 +4521,41 @@ The empty-resource, region, destruction, pixel-upload, resource-populate, resour
 No original binary, OpenGL provider, renderer callback, or runtime fixture ran.
 The remaining resource-creation graphs, draw methods, original tables, and renderer initializer still prevent complete runtime closure.
 
+## Region-texture provider checkpoint
+
+One complete renderer body adds 461 code bytes, 163 native instructions, and two native calls.
+The graphics total is now 638, including 387 OpenGL-renderer bodies and 251 main-executable bodies.
+`src/graphics/ogl_named_region_texture.cpp` recovers `10030B90` through `10030D5C`.
+The body connects the canonical texture probe and builder with the existing split-region nodes.
+It adds no data owner or replacement texture provider.
+
+The provider retains the signed 64-slot limit, including the native failure after a texture allocation.
+It reloads the texture count after the table store and captures the region count before the increment store.
+The region roots have a 28-byte stride. Each linked node retains its native 40-byte field layout.
+Containment comparisons retain signed DWORD wraparound and the native conditional rectangle-pointer reload.
+
+The incoming description word becomes the region cursor and retains both native writes and late reads.
+The incoming format words retain their native cached-coordinate and scratch uses.
+The coordinate helper retains both x87 reciprocals, extended intermediate precision, and the `16`, `24`, `20`, `28` store order.
+It also retains the texture store at offset `32` and the interleaved scratch-word updates.
+
+Private evidence is in `.local/graphics/named-region-texture`.
+The fresh Renderer export completes, saves the project, and terminates with exit code zero.
+Private Debug and Release compilations and static proofs pass.
+The proofs cover every native byte and address, complete compiled bodies and helpers, branch targets, typed relocations, and 16-byte return cleanup.
+The compiled objects contain 400 and 214 instructions, respectively.
+
+The coordinate proof interprets the actual native integer and x87 instructions and the complete compiled helper.
+It compares separate column and row operands, signed and wrapped coordinate cases, texture writes, scratch updates, and all floating-point stores.
+An independent x87 multiplier mutation fails the comparison in both configurations.
+The compiled caller checks retain all ten helper arguments, the actual incoming cursor word, and the late rectangle-pointer read.
+Shared Debug and Release builds and archive proofs pass.
+Both configurations retain one actual owner for the new provider and each canonical dependency.
+The compact-draw, empty-resource, region, destruction, pixel-upload, resource-populate, resource-acquire, cache-insertion, cache-lifecycle, and texture-conversion regression proofs pass in both configurations.
+
+No original binary, OpenGL provider, allocator, or runtime fixture ran.
+The remaining split-resource constructor, draw methods, original tables, and renderer initializer still prevent complete runtime closure.
+
 ## Verification and remaining work
 
 `tools/graphics/pixels_check.cpp` covers all 65536 possible RGB565 pixels.
