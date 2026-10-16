@@ -4412,3 +4412,54 @@ Shared workflow proofs and all nine affected regression pairs reached terminal s
 The regression pairs cover application-profile, activation/session, pump, event, finalizers, renderer, section-aware BFF, registry update, and view-table owners.
 The legacy Release BFF parser limitation remains unchanged. These bounded static checks do not prove general integer or runtime equivalence.
 No original executable or new session, input, tooltip, activation, layout, or gameplay path ran.
+
+## Cached-view activation and binary layouts
+
+This batch adds twenty-two complete bodies, with 3,940 native bytes and 1,328 instructions.
+They contain 107 direct calls and sixteen indirect calls. The menu total becomes 856 bodies.
+
+| Native start | Source body | Bytes |
+| --- | --- | ---: |
+| `005FB830` | `dispose_cached_view_005fb830` | 83 |
+| `005FB8E0` | `activate_cached_view_005fb8e0` | 273 |
+| `005FBA20` | `deactivate_cached_view_005fba20` | 176 |
+| `005FC7A0` | `destroy_cached_view_005fc7a0` | 34 |
+| `00619DC0` | `dispose_profile_session_00619dc0` | 11 |
+| `0061A5A0` | `destroy_profile_session_0061a5a0` | 34 |
+| `00613770` | `bind_cached_view_00613770` | 15 |
+| `006137F0` | `cached_view_rectangle_006137f0` | 7 |
+| `0060DCF0` | `instantiate_layout_0060dcf0` | 277 |
+| `0060DE10` | `load_view_layout_0060de10` | 325 |
+| `0060DF60` | `release_layout_resources_0060df60` | 87 |
+| `0060DFC0` | `free_view_layout_0060dfc0` | 34 |
+| `0060DFF0` | `dispatch_layout_event_0060dff0` | 116 |
+| `0060E070` | `find_layout_record_0060e070` | 61 |
+| `0060E1C0` | `bind_layout_events_0060e1c0` | 42 |
+| `0060D4D0` | `position_layout_0060d4d0` | 414 |
+| `00609FB0` | `move_layout_resource_00609fb0` | 45 |
+| `0060E0B0` | `bind_layout_event_0060e0b0` | 135 |
+| `0060E1F0` | `insert_layout_event_0060e1f0` | 81 |
+| `0060E250` | `find_layout_event_0060e250` | 35 |
+| `005FADC0` | `invoke_layout_handler_005fadc0` | 125 |
+| `0060D680` | `create_layout_resource_0060d680` | 1530 |
+
+Activation retains identity binding, cached-resource loading, callbacks, event binding, registry updates, and foreground transitions.
+The binary loader checks the sixteen-byte header, version eight, and 1,137-byte records.
+Its file output replaces the actual incoming filename word. Binding allocation likewise replaces its actual incoming argument word.
+Event callbacks receive the original incoming event-word address, not a copied local.
+The source retains native early leaks, dangling failed-read output, failed-load activation flags, equal-key tree replacement, and reverse resource teardown.
+
+The factory retains all twenty-seven selector entries, including five failure cases, allocation sizes, constructor targets, and result stores.
+Case four keeps four raw color DWORDs pending across later parser calls.
+Case eight keeps its raw color, sixteen-byte rectangle, and text packets.
+The rectangle and text buffers are separate after accounting for four pending arguments at `0060DB51`.
+Their effective addresses are entry `ESP` minus `2010h` and `2000h`, respectively.
+The actual constructors, color parser, rectangle adapter, and text services remain audited unresolved dependencies, without replacement implementations or body counts.
+
+Evidence remains in `.local/menus/profile-layout` and `.local/core/track-frame`.
+Complete source and native instruction review passes. Private Debug and Release compilation and whole-function checks pass.
+The checks cover every native byte, instruction boundary, complete COFF body, calling convention, cleanup, and provider.
+They cover all twenty-seven compiled selector paths, exact color packets, sixteen callback slots and arities, complete stack control-flow graphs, and incoming-word aliases.
+Existing resource tables, catalog, and directory views remain undefined and unsized. No new data owner enters the count.
+These bounded static checks do not prove general integer or runtime equivalence. No original executable or new layout path runs.
+Shared Debug and Release builds and whole-function proofs pass, with one exact archive definition for each recovered body.

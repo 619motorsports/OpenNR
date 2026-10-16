@@ -1320,6 +1320,11 @@ add_library(nr2003_recovered STATIC
     src/menus/profile_session_dispatch.cpp
     src/menus/profile_session_tooltip.cpp
     src/menus/profile_session_focus.cpp
+    src/menus/profile_layout_lifetime.cpp
+    src/menus/profile_layout_load.cpp
+    src/menus/profile_layout_events.cpp
+    src/menus/profile_layout_position.cpp
+    src/menus/profile_layout_factory.cpp
     src/menus/profile_child_register.cpp
     src/menus/profile_child_remove.cpp
     src/menus/profile_input.cpp
