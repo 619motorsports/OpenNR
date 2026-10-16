@@ -25,6 +25,18 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
 
+This correction preserves full DWORD results from two existing core packet builders.
+Fresh caller evidence shows that the extended receiver and its virtual caller propagate these results.
+Each shared configuration passes 336 decoded comparisons and five changed-instruction checks.
+The reset's machine-code bytes and relocation sites remain unchanged. Only the two callee return-type symbol names change.
+Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
+
+The correction adds no recovered body or data owner. The total remains 3,644 bodies.
+The checks do not establish numeric equivalence, arbitrary physical frame identity, or runtime equivalence.
+No original executable, DLL, provider, or new runtime fixture runs.
+
+## Previous batches
+
 This batch adds four complete renderer bodies with 268 original instruction bytes and 51 instructions.
 The actual CRT initializer slot reaches capability reset, registration, and cleanup.
 Each shared configuration passes 72 bounded comparisons, three changed-instruction checks, and one physically changed object check.
@@ -35,8 +47,6 @@ No new data owner enters the count.
 The capability object, table, and initializer array remain undefined views without guessed extents.
 The exit-list append remains a bounded proof boundary. These checks do not establish the complete CRT startup or runtime equivalence.
 No original executable, DLL, provider, or new runtime fixture runs.
-
-## Previous batches
 
 This batch adds thirteen complete core bodies with 1,209 original instruction bytes and 362 instructions.
 The reset graph gains mode queries, quantized packet builders, signed clamps, flags, and two receivers.

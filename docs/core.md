@@ -5081,3 +5081,16 @@ Seven descriptor views and two scale views remain undefined and unsized. No new 
 Their native initialization remains unrecovered, so the complete reset graph still cannot link.
 Shared Debug and Release builds, all new-body checks, and both existing import-gated Debug checks pass.
 All six SafeSEH entries remain present. No original binary, provider, or new runtime fixture runs.
+
+## Packet-builder result correction
+
+The complete native virtual method at `004F6200` calls the extended receiver at `004F6284`, then propagates its raw EAX result.
+That receiver propagates results from the existing builders at `005A2BC0` and `005A2C10`.
+Both source builders now return their final conversion word as a full DWORD.
+This correction adds no recovered body or data owner. The total remains 811 core bodies.
+
+Each shared configuration passes 336 decoded comparisons and five changed-instruction checks, including both builder results with high return bits.
+The existing reset retains every machine-code byte and relocation site. Only the two callee return-type symbol names change.
+Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
+These bounded checks do not establish numeric equivalence, arbitrary physical frame identity, or runtime equivalence.
+No original binary, provider, or new runtime fixture runs.

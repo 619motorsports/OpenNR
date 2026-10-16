@@ -2,7 +2,7 @@
 
 namespace nr2003::core {
 // NR2003.exe 005A2BC0, 77 bytes. The original virtual receiver supplies the frame.
-__declspec(noinline) void __cdecl build_track_reset_three_005a2bc0(void*, volatile std::uint32_t*, void*, void* model) {
+__declspec(noinline) std::uint32_t __cdecl build_track_reset_three_005a2bc0(void*, volatile std::uint32_t*, void*, void* model) {
     void* frame;
     volatile std::uint32_t* incoming;
     __asm {
@@ -34,10 +34,11 @@ __declspec(noinline) void __cdecl build_track_reset_three_005a2bc0(void*, volati
         mov output, eax
     }
     track_reset_field<std::uint32_t>(reinterpret_cast<void*>(incoming[2]), 0) = output;
+    return output;
 }
 
 // NR2003.exe 005A2C10, 52 bytes. The original virtual receiver supplies the frame.
-__declspec(noinline) void __cdecl build_track_reset_two_005a2c10(void*, volatile std::uint32_t*, void* model) {
+__declspec(noinline) std::uint32_t __cdecl build_track_reset_two_005a2c10(void*, volatile std::uint32_t*, void* model) {
     void* frame;
     volatile std::uint32_t* incoming;
     __asm {
@@ -59,6 +60,7 @@ __declspec(noinline) void __cdecl build_track_reset_two_005a2c10(void*, volatile
         mov output, eax
     }
     *reinterpret_cast<volatile std::uint32_t*>(incoming[1]) = output;
+    return output;
 }
 
 }

@@ -7,8 +7,8 @@ namespace nr2003::core {
 // Native mode and packet interfaces.
 std::uint32_t __cdecl track_reset_mode_005a1f80(void*);
 void __cdecl build_track_reset_packet_005a2980(void*, void*);
-void __cdecl build_track_reset_three_005a2bc0(void*, volatile std::uint32_t*, void*, void*);
-void __cdecl build_track_reset_two_005a2c10(void*, volatile std::uint32_t*, void*);
+std::uint32_t __cdecl build_track_reset_three_005a2bc0(void*, volatile std::uint32_t*, void*, void*);
+std::uint32_t __cdecl build_track_reset_two_005a2c10(void*, volatile std::uint32_t*, void*);
 struct TrackResetReceiver {
     std::uint32_t __thiscall receive_three_005a1880(std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
     std::uint32_t __thiscall receive_two_005a18d0(std::uint32_t, std::uint32_t, std::uint32_t);
