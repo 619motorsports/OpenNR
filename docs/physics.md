@@ -5614,3 +5614,72 @@ The directory-change, directory-CRT, directory-state, file-open, concrete-file, 
 
 No original binary, filesystem operation, Win32 provider, or runtime fixture ran.
 Eighteen dispatcher providers, the archive graph, and the original tables remain unresolved.
+
+## Directory search and recursive-removal checkpoint
+
+Twenty-two complete RTS bodies add 1580 code bytes, 577 native instructions, and 52 native calls.
+The physics total is now 519, including 367 RTS bodies and 152 main-executable bodies.
+The sources are the four `rts_directory_find` translation units and `src/physics/rts_directory_remove.cpp`.
+The graph connects directory filtering, path-list searches, recursive removal, and the actual Win32 providers.
+
+| Native address | Complete range | Code bytes | Function |
+| --- | --- | ---: | --- |
+| `100056B0` | `100056B0` through `100056DA` | 43 | Start a file search |
+| `10005800` | `10005800` through `1000582F` | 48 | Start a directory search |
+| `10005830` | `10005830` through `1000584D` | 30 | Continue a file search |
+| `10005850` | `10005850` through `1000586D` | 30 | Continue a directory search |
+| `100056E0` | `100056E0` through `100057FF` | 288 | Filter native search results |
+| `10005E30` | `10005E30` through `10005E43` | 20 | Reset the search mode and close the finder |
+| `100058C0` | `100058C0` through `10005A36` | 375 | Remove files and subdirectories recursively |
+| `1000D0D0` | `1000D0D0` through `1000D0DC` | 13 | Close the finder handle |
+| `1000D0E0` | `1000D0E0` through `1000D10D` | 46 | Start a single-pattern search |
+| `1000D110` | `1000D110` through `1000D1AB` | 156 | Advance a semicolon-separated search path |
+| `1000D1B0` | `1000D1B0` through `1000D266` | 183 | Start a multi-path search |
+| `1000D270` | `1000D270` through `1000D2FD` | 142 | Continue the complete single-path or multi-path search |
+| `1000D300` | `1000D300` through `1000D30E` | 15 | Read the attributes, with the native default |
+| `1000D310` | `1000D310` through `1000D316` | 7 | Read the filename pointer |
+| `10014CB0` | `10014CB0` through `10014CCD` | 30 | Close and invalidate the Win32 search handle |
+| `10014CD0` | `10014CD0` through `10014D02` | 51 | Call the actual `FindFirstFileA` import |
+| `10014D10` | `10014D10` through `10014D23` | 20 | Call the actual `FindNextFileA` import |
+| `10014D70` | `10014D70` through `10014D7D` | 14 | Assign the native handle field |
+| `10014D80` | `10014D80` through `10014D83` | 4 | Read the native handle field |
+| `10014D90` | `10014D90` through `10014DA0` | 17 | Compare the handle with its invalid value |
+| `10014DD0` | `10014DD0` through `10014DD5` | 6 | Set the invalid handle value |
+| `100170FE` | `100170FE` through `10017127` | 42 | Call the actual `RemoveDirectoryA` import |
+
+The search mode has one complete four-byte owner at `1003BDE8`.
+Six distinct writable literals add 16 bytes at `1002B278`, `1002B27C`, `1002B280`, `1002B284`, `1002B286`, and `1002B288`.
+The finder object at `1003BD78` remains an unsized view.
+The four attribute DWORDs remain unsized read-only views, without invented scalar or table owners.
+
+The search backend overwrites its actual incoming pattern word with the initial result.
+Its cleanup condition reads that word again after later finder calls.
+It captures the mode after the first finder call and reads the output pointer after the filename call.
+Directory filtering retains the separate native comparisons for dot and parent entries.
+The path-list backend reloads its cursor after the canonical bounded copy and retains forward BYTE copies.
+The Win32 backend overwrites the actual incoming data-pointer word and invalidates the handle after a failed close.
+
+Recursive removal captures its input only after the directory query.
+It closes each search before deletion or recursion, then restarts the search.
+The native failure paths restore the saved directory where required.
+The final directory removal retains the CRT zero-last-error success behavior.
+The existing directory-change, delete, string-search, bounded-copy, and DOS error providers retain their canonical owners.
+
+Private evidence is in `.local/physics/rts-directory-remove`.
+Fresh Support exports complete, save the project, and terminate with exit code zero.
+Private Debug and Release compilations and static proofs pass.
+They cover every native byte and address, all complete compiled bodies and helpers, branch targets, typed relocations, and native return cleanup.
+Debug contains 1108 body instructions and 182 helper instructions. Release contains 678 body instructions and 136 helper instructions.
+
+Ten symbolic native/current traces cover early failures, search restarts, dot filtering, recursion, directory restoration, and final removal results.
+The traces change the incoming path after the directory query to check the native late read.
+A changed failure branch fails the workflow comparison.
+No newly compiled filesystem function or opaque provider runs during these checks.
+
+Shared Debug and Release builds and archive proofs pass.
+Both configurations retain one actual owner for each new body and each of the seven data objects.
+The finder and attribute views remain unowned.
+The file-mutation, directory-change, directory-CRT, directory-state, file-open, concrete-file, stream-read, startup-provider, and command-line regression proofs pass in both configurations.
+
+No original binary, Win32 filesystem operation, search callback, or runtime fixture ran.
+Thirteen dispatcher providers, the finder initialization graph, the four attribute views, and the archive graph still prevent complete filesystem closure.
