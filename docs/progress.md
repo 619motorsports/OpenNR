@@ -57,6 +57,7 @@ A later read-only query produced exports for five existing lower descriptor func
 Independent inspection matches all 525 instruction rows and 1524 bytes to the original RTS image.
 The export wrapper remains failed, with an uncaptured native exit and timestamp changes.
 These outputs add no implementation, owner, or recovery credit.
+Separate benign batch controls demonstrate a scope-sensitive exit-capture failure. They do not reconstruct the original native exit.
 
 ### Pending menu destruction targets
 
