@@ -11,7 +11,12 @@ namespace nr2003::core {
 void __cdecl update_session_input_005af840();
 void __cdecl session_track_noop_0050f4f0();
 struct SessionTrackTimer { void __thiscall dispatch_0050f500(); };
-struct SessionTrackFinishChild { void __thiscall finish_00530110(void*); };
+struct SessionTrackFinishChild {
+    void __thiscall finish_00530110(void*);
+    void __thiscall update_00530ca0(void*);
+    void __thiscall dispatch_00533540(void*);
+    void __thiscall rank_00533560(void*);
+};
 struct SessionTrackModel {
     std::uint32_t __thiscall needs_update_0052be50(std::uint32_t);
     std::uint8_t __thiscall needs_controller_update_00509230(void*, std::uint32_t);
@@ -20,6 +25,8 @@ struct SessionTrackModel {
     void __thiscall finish_0052b520();
     void __thiscall refresh_primary_0052bf80(void*);
     void __thiscall refresh_secondary_0052c010(void*);
+    void __thiscall notify_neighbors_0052b420();
+    std::uint8_t __thiscall accept_neighbor_0052bee0(void*);
 };
 void __cdecl reset_track_controllers_004018d0();
 void __cdecl release_track_pending_0050d710();

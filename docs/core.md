@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 732 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 743 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -4436,3 +4436,47 @@ This batch adds zero storage owners or runtime fixtures.
 The rules object at `0076B230` and new constant views remain undefined and unsized.
 Existing track-length, segment-table, numerical constant, selected-model, and CRT providers retain their canonical owners.
 Native wrapping, braking, reaction curves, callbacks, and complete game behavior remain unrun.
+
+## Complete track-model update and neighbor providers
+
+This batch adds eleven complete bodies with 1,961 original bytes and 606 instructions.
+
+| Address | Bytes | Recovered behavior |
+| --- | --- | --- |
+| `0052B930` | 1278 | Update neighbors, response values, eight children, counters, limits, and completion flags. |
+| `0052B420` | 156 | Notify eligible neighbors through live links and actual virtual methods. |
+| `0052BEE0` | 155 | Apply the actual kind mask and four floating-point acceptance gates. |
+| `0052A360` | 54 | Compare the forward distance against the native threshold. |
+| `0052A3A0` | 97 | Derive the speed threshold and compare the actual forward distance. |
+| `0052ABC0` | 139 | Apply flag, kind, virtual-query, lateral-distance, and native predicate gates. |
+| `00533820` | 15 | Clear the original response field. |
+| `00534640` | 7 | Load the original response limit into the x87 stack. |
+| `00534650` | 7 | Load the original response value into the x87 stack. |
+| `00534660` | 25 | Capture both output pointers and store the two original response values. |
+| `00533540` | 28 | Dispatch through the actual child table with the native tail-jump contract. |
+
+Fresh evidence remains in `.local/core/track-model-update`.
+The Main export completes, saves the project, and terminates with exit code zero.
+The parent retains its four scratch words, late reads, live link reloads, and actual virtual arguments.
+The five-word response packet retains the upper register bits from the last child callback.
+The speed predicate overwrites its actual incoming threshold word after it captures the second pointer.
+The notification predicate retains its late second-pointer capture and incoming absolute-value scratch words.
+The child dispatcher matches all 28 native bytes after normalization of its one table relocation.
+Its small assembly body retains the actual incoming argument, receiver, tail jump, and `RET 4` path.
+
+The numerical graph covers 81 native x87 operations across the parent and four predicates.
+It includes all eight comparison states, actual calls, Boolean results, and four conditional raw response writes.
+Six further x87 instructions match the three complete value-provider streams.
+Debug loop-entry normalization uses exact counter, bound, stride, branch, and backedge checks.
+It does not bypass the loop guards on backedges.
+Negative self-checks reject a changed parent operand and a changed Boolean result.
+Separate operand checks cover captures, selector metadata, callback arguments, scratch aliases, and remaining integer gates.
+Independent review covers all eleven complete native bodies and source bodies.
+These checks do not prove complete integer equivalence or runtime equivalence.
+Shared Debug and Release builds and complete-body proof pairs pass.
+The prior child-finish, child-provider, coordinate, model-finish, track-update, track-provider, and model-preparation regression pairs also pass.
+
+The response preparer, response applier, child updater, child ranker, and remaining neighbor predicates remain genuine unresolved dependencies.
+This batch adds no storage owners or runtime fixtures.
+New state and constant views remain undefined and unsized.
+Native updates, virtual callbacks, response calculations, and complete game behavior remain unrun.
