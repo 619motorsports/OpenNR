@@ -25,6 +25,15 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest correction
 
+The short-model comparison now composes the existing coordinate writer and background query instead of their function fixtures.
+Both shared configurations pass 280 comparisons and sixteen normally returning decoded mutations with changed observations.
+The cases cover all 1,221 instructions and both conditional directions in the nine short-model bodies and two newly composed providers.
+Sixteen canonical providers, actual surface tables, literal-byte checks, and unique archive roots also pass.
+This proof-only update adds no recovered body or data owner. The total remains 3,826.
+OS results, virtual reset, integer conversion, compiler checks, x87 accuracy, general reads, arbitrary aliases, faults, and runtime equivalence retain explicit limits.
+
+## Earlier correction
+
 The two existing RTS seek bodies now retain actual incoming-word addresses, the 24-byte dispatch record, and the original virtual callback packet.
 Both shared configurations pass eight composed comparisons and the complete 38-body streaming regression.
 Both builds, canonical archive providers, import-gated Debug checks, and SafeSEH checks pass.

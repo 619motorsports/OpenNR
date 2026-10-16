@@ -5324,4 +5324,48 @@ The mutations change decoded rows, not physical COFF bytes.
 Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
 The earlier decoder retains 206 comparisons and seven mutations. The coordinate graph retains 55 comparisons and eleven normally returning mutations.
 Both physics structural gates and the preserved codec-input hashes pass after the shared build.
-The long codec comparison remains live and uncounted. No original binary, provider, or new runtime fixture runs.
+At that checkpoint, the long codec comparison remained live and uncounted. Both configurations later passed all 119 cases and three mutations.
+No original binary, provider, or new runtime fixture runs.
+
+## Short-model provider composition
+
+This proof update adds no function, source implementation, data owner, import, or runtime fixture.
+The recovery total remains 3,826 bodies. Both selected providers already have canonical source.
+The new comparison replaces the coordinate-function and background-function fixtures with their actual native and compiled bodies.
+
+| Existing provider | Native range | Bytes | Instructions |
+| --- | --- | ---: | ---: |
+| `calculate_track_coordinates_005150fa` | `005150FA..005155B7` | 1214 | 404 |
+| `in_background_005f8870` | `005F8870..005F8887` | 24 | 9 |
+
+The actual coordinate path also composes boundary query `005195D0` and surface dispatcher `00513EAA`, including its two internal case blocks.
+Sixteen existing providers contribute 2,804 native bytes and 931 instructions. The nine short-model bodies retain their 2,786-byte, 808-instruction inventory.
+Twenty-five graph roots remain unique in both shared archives. The two internal surface entries remain local to their canonical object.
+
+The coordinate writer retains fourteen public words, eleven output pointers, the packed EAX result, and late pointer reads.
+Its incoming words become raw coordinate and fraction scratch at their native epochs.
+The seven-word surface packet remains pending through the post-call loads until the original 28-byte cleanup.
+The trace checks the physical station-word address before it assigns that word a pending-packet identity.
+The background query captures the full thread identifier before the OS call. Only AL enters the decoder's actual boolean contract.
+The PE import descriptors bind native IAT `006E924C` to `kernel32.dll!GetCurrentThreadId`.
+
+Private evidence remains in `.local/core/short-model-provider-closure`, including `evidence.md`, `inventory.js`, `check-streams.js`, and the root shared review.
+Both shared configurations pass native-span, compiled-byte, helper, typed-interface, stack-cleanup, target, and surface-table checks.
+Literal checks cover 1,920 bytes and 31 canonical target relocations.
+The separate 29-byte surface dispatcher check permits its actual near-to-short JA change to a local RET.
+It checks the condition, RET target, remaining instruction bytes, and both table relocations. It does not claim complete byte identity for that dispatcher.
+
+Each shared configuration passes 280 composed comparisons and sixteen normally returning decoded mutations with different observations.
+Before mutations, cases visit all 808 short-model instructions and all 413 instructions in the two newly composed providers.
+They cover both directions of every conditional branch in those eleven bodies, not every canonical-helper path.
+Cases include linear and curved rows, wraps, cache reset, strip and boundary walks, output aliases, incoming-word aliases, and callback changes.
+Private listing instructions must match the selected shared object bytes before their scratch offsets enter the trace.
+
+The nonempty track records are private operand fixtures, not original assets, a replacement loader, or proof of track startup.
+The OS result, finite integer conversion, model virtual-reset callback, and compiler checks retain explicit fixture boundaries.
+The actual track state and surface tables retain their existing owners. No storage extent is inferred from the fixtures.
+The binary64 guide selects bounded branches and memory values. It does not prove x87 numeric accuracy, rounding modes, exceptions, NaN payloads, or range flags.
+General reads, arbitrary private aliases, faults, nontermination, and runtime equivalence remain unproven. The earlier explicit 0xCC fixture limit also remains.
+
+All 32 frozen production, header, and earlier-proof inputs retain their hashes before and after the shared checks.
+No production build was necessary for this proof-only update. No original executable, DLL, or provider runs.
