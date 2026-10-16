@@ -54,7 +54,9 @@ The draft remains unadopted and uncounted; native/source equivalence remains unp
 
 A separate static check qualifies retained ownership-query output for `004F24F0`, `004F2780`, and `004F2E70`.
 Each target has an existing instruction but no assigned function at or around it.
-The three table words and entry bytes match the original image. Complete function paths and extents remain unknown.
+The three table words and entry bytes match the original image.
+A later bounded query records 57 instruction rows and 154 bytes per target, with two returns and no recorded stop.
+All 171 queried rows match the original image. Providers, function extents, and source equivalence remain unproven.
 Both earlier query wrappers remain failed because recorded file timestamps changed, despite unchanged content.
 The separate check does not erase those failures or establish an unchanged-filesystem lifecycle.
 The private report remains in `.local/menus/group-destruction/wave-ownership-qualifier-v1/runs/root-01`.
