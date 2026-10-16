@@ -711,6 +711,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_named_resource_destroy_textures.cpp
     src/graphics/ogl_named_resource_delete.cpp
     src/graphics/ogl_named_resource_regions.cpp
+    src/graphics/ogl_named_resource_virtuals.cpp
     src/graphics/ogl_named_region_construct_draw.cpp
     src/graphics/ogl_named_resource_empty.cpp
     src/graphics/ogl_named_resource_draw.cpp

@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 397 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 410 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -4721,3 +4721,50 @@ Static analysis and full function exports for `rend_dxg.dll` and `rendserv.dll` 
 Their exports remain in `.local/graphics/full`, with the full OpenGL export.
 Their renderer source remains unrecovered.
 No original executable or renderer DLL ran during this work.
+
+## Remaining named-resource virtual workflow
+
+This batch adds 13 complete renderer bodies, with 861 native bytes, 275 instructions, and 24 calls.
+The graphics total is 661 bodies, with 410 renderer bodies and 251 Main bodies.
+The batch adds no data owner. The BGRA capability byte and all existing resource tables remain unsized and unowned.
+
+| Address | Complete native range | Bytes | Purpose |
+| --- | --- | --- | --- |
+| `10030FC0` | `10030FC0` through `100310FE` | 319 | Draw the linked split regions |
+| `1002FF80` | `1002FF80` through `100300C7` | 328 | Update compact texture pixels |
+| `100302B0` | `100302B0` through `100302C8` | 25 | Return a compact region width |
+| `100302D0` | `100302D0` through `100302E8` | 25 | Return a compact region height |
+| `10030680` | `10030680` through `10030698` | 25 | Return a tiled region width |
+| `100306A0` | `100306A0` through `100306B8` | 25 | Return a tiled region height |
+| `10031100` | `10031100` through `10031119` | 26 | Return a split region width |
+| `10031120` | `10031120` through `10031139` | 26 | Return a split region height |
+| `1002EEF0` | `1002EEF0` through `1002EEF6` | 7 | Read the region count |
+| `10031280` | `10031280` through `10031284` | 5 | Retain the actual zero-result update entry |
+| `100317B0` | `100317B0` through `100317B7` | 8 | Retain through the secondary-reference tail |
+| `10057D00` | `10057D00` through `10057D07` | 8 | Release through the secondary-reference tail |
+| `10006110` | `10006110` through `10006131` | 34 | Destroy and optionally free the base reference |
+
+Readable C++ retains the split-region walk, pixel channel swaps, upload, cleanup, dimension queries, and reference adjustments.
+Split drawing retains all eleven incoming words, packed-color DWORD reads, raw FLOAT arguments, and late linked-region reads.
+Pixel updates retain the actual height countdown, pitch-byte flag, pixel-word scratch, signed stride, and late width and pixel reads.
+The GL coordinate, vertex, and pixel-store pointers remain captured across callbacks.
+Four dimension wrappers preserve the canonical truncation provider's complete EDX:EAX return pair.
+A final volatile index read prevents Release from reusing the native input word as local storage.
+The two secondary-reference tails match all eight native bytes after one exact canonical relocation each.
+The unsupported-update entry is the complete native five-byte zero-result body with RET 24, not a substitute implementation.
+
+Private evidence is in `.local/graphics/named-resource-virtuals`.
+The fresh Renderer export saves the project and terminates with exit code zero.
+Private Debug and Release compilation and whole PE, Ghidra, and COFF checks pass.
+Debug contains 825 body instructions and 197 helper instructions. Release contains 403 body instructions and 142 helper instructions.
+The 64 bounded native/current instruction traces compare non-stack memory, incoming words, GL tuples, results, and composed floating-point operations.
+The cases cover signed and wrapped indices, NaN conversion, empty lists, pixel aliases, negative dimensions, signed pitch, and callback changes.
+The canonical 39-byte truncation provider matches the original bytes and participates in the instruction traces.
+The proof checks all eight native GL import identities and all local transitive include timestamps.
+Changed pixel eligibility and floating-point scale instructions each fail the comparison.
+These bounded checks do not establish exhaustive runtime equivalence or every possible stack alias.
+
+Shared Debug and Release archive checks pass, with one owner for every new body and canonical code provider.
+The region-construction, split-resource, compact-draw, destruction, pixel-upload, and resource-population regression checks pass in both configurations.
+No original binary, OpenGL provider, destructor, allocator, or runtime fixture ran.
+The original resource tables remain unowned. This batch does not establish complete renderer or resource-storage closure.
