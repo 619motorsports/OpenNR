@@ -4768,3 +4768,54 @@ Shared Debug and Release archive checks pass, with one owner for every new body 
 The region-construction, split-resource, compact-draw, destruction, pixel-upload, and resource-population regression checks pass in both configurations.
 No original binary, OpenGL provider, destructor, allocator, or runtime fixture ran.
 The original resource tables remain unowned. This batch does not establish complete renderer or resource-storage closure.
+
+## Screenshot export
+
+This batch recovers three complete renderer bodies, with 722 native bytes, 217 instructions, and 21 calls.
+It adds no global storage owner.
+
+| Address | Complete native range | Bytes | Purpose |
+| --- | --- | --- | --- |
+| `1001443A` | `1001443A` through `100146D7` | 670 | Save the back buffer as a TGA image |
+| `10015AF0` | `10015AF0` through `10015B1F` | 48 | Refresh the client rectangle and expand zero dimensions |
+| `1000A750` | `1000A750` through `1000A753` | 4 | Return the stored client rectangle |
+
+TGA is an image file format. The screenshot function writes a packed 18-byte header with 24-bit color and a top-left origin.
+It reads the back buffer one row at a time, from the last row to the first row.
+Each row changes from RGB byte order to BGR byte order before the file write.
+The width and height retain the original wrapped absolute differences and 16-bit header truncation.
+The header write results remain unused. A failed row write stops the loop, and the function then closes the file.
+The return value uses the final row index after the close callback.
+
+The published renderer table at `100659F8` contains this entry at offset `150`, at `10065B48`.
+The constructor at `100126E0` publishes that table at `10012818`.
+The table remains an unsized external view. This batch does not define its storage.
+
+The main function uses readable C++ for the header, file calls, row loop, and channel swaps.
+A ten-instruction entry shell retains the canonical stack probe and the original `3034`-byte scratch frame.
+The scratch frame includes the `3000`-byte row buffer, saved receiver, packed header, saved file, rectangle pointer, and dimensions.
+Compile-time checks retain all field offsets. The original input path remains at scratch offset `303C`.
+Volatile field reads retain callback changes and aliases between the row buffer and adjacent scratch fields.
+Four small import helpers retain a fresh import-pointer read for each repeated native call.
+
+The original imports are `fileCreate`, `fileWriteUint8`, `fileWriteUint16`, `fileWrite`, `fileClose`, `GetClientRect`, `glReadBuffer`, and `glReadPixels`.
+The source uses the existing canonical stack probe at `10059D80`.
+The 47-byte compiled probe matches the complete original body. The Release rectangle-view helper also matches all four original bytes.
+
+Private evidence is in `.local/graphics/screenshot`.
+The fresh Renderer export saves the project and terminates with exit code zero.
+The independent PE decode agrees with every Ghidra instruction boundary and byte in all three bodies.
+Private Debug and Release compilation succeeds without warnings.
+The checks read the actual COFF code bytes, relocations, import names, and local transitive input timestamps.
+The checks find one owner for each recovered body and no new global owner.
+
+The 23 bounded native/current instruction comparisons pass in each configuration.
+They compare typed header writes, file results, GL arguments, row bytes, all scratch bytes, the original path word, external memory, and saved registers.
+The cases include file failures, zero and reversed rectangles, wrapped dimensions, null access, callback changes, scratch aliases, and import-pointer changes.
+A changed compiled GL format instruction fails the comparison.
+The checks interpret instructions and model external calls. No original binary, OpenGL provider, USER32 provider, file provider, or runtime fixture ran.
+These bounded checks do not establish exhaustive runtime equivalence or all possible stack aliases.
+The original row buffer has no width check. The recovered function retains that behavior.
+The graphics total becomes 664 bodies, with 413 renderer bodies and 251 Main bodies.
+Shared Debug and Release builds and all 23 screenshot instruction comparisons pass in each configuration.
+The framebuffer and context regression pair also passes, including canonical archive ownership.

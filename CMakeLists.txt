@@ -164,6 +164,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_immediate_data.cpp
     src/graphics/ogl_context_refresh.cpp
     src/graphics/ogl_framebuffer_bindings.cpp
+    src/graphics/ogl_screenshot.cpp
     src/graphics/ogl_texture_unit_reset.cpp
     src/graphics/ogl_framebuffer_data.cpp
     src/graphics/ogl_drawable_lifetime.cpp
@@ -620,6 +621,8 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_track_child_rank.cpp
     src/core/game_server_track_child_update.cpp
     src/core/game_server_track_frame.cpp
+    src/core/game_server_track_initialize.cpp
+    src/core/game_server_track_protected_read.cpp
     src/core/game_server_track_frame_damage.cpp
     src/core/game_server_track_notify_gates.cpp
     src/core/game_server_track_response_values.cpp

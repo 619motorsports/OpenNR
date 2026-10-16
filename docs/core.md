@@ -4847,3 +4847,36 @@ Complete source and native instruction review passes, with exact private Debug a
 The checks also cover every native byte, instruction boundary, complete COFF body, loop limit, field mask, incoming word, calling convention, and cleanup.
 These bounded checks do not prove general integer or runtime equivalence. No original binary or new damage path runs.
 Shared Debug and Release builds, damage proofs, and complete frame regressions pass, with one canonical archive definition for each body.
+
+## Track-frame initialization and protected read
+
+Two complete bodies add 1,143 native bytes and 292 instructions. The core total becomes 785 bodies, including ten application bodies.
+The initializer at `0052C120..0052C53E` contains 1,055 bytes, 250 instructions, and twenty-five direct calls.
+The protected reader at `0040E980..0040E9D7` contains 88 bytes and forty-two instructions.
+The recovered frame updater calls the initializer. The initializer uses the protected reader for its decoded height value.
+
+The initializer retains mode-dependent scale changes, active-model selection, pose setup, controller initialization, weight resets, protected-height decoding, and bank-derived values.
+Its 36-byte scratch region preserves the model cursor, two-DWORD integer, decoded DOUBLE, and shared zero vector.
+Eight pending cdecl words span pose preparation and velocity setup before one 32-byte cleanup.
+The pending controller model word becomes the raw FLOAT argument after the signed remainder-by-nine store.
+Genuine unresolved pose, controller, model-reset, history, and bank providers remain declarations. These declarations add no recovered-body count.
+
+The protected reader retains forward DWORD and BYTE XOR copies, overlap behavior, full EAX pointer return, and sixteen-byte cleanup.
+Explicit stack-word reads prevent compiler reuse of its original count argument as a local remainder.
+Negative lengths retain the native byte-loop wrap. The source adds no repair or bounds rejection.
+All new scalar, row, bank, and constant views remain undefined and unsized. No new data owner enters the count.
+
+Private evidence remains in `.local/core/track-frame`.
+Complete source and native instruction review passes. Private Debug and Release compilation and whole PE, Ghidra, COFF, and ABI checks pass.
+All fifty-six floating-point operations match in physical order, including global addresses, scratch offsets, object offsets, and register-stack operands.
+The seven-call pose and controller packet comparison retains argument sources, shared words, vector aliases, receiver epochs, and the phase remainder.
+A changed compiled vector-pointer producer fails the comparison.
+
+The protected reader passes 113 bounded native/current instruction traces in each configuration.
+These traces compare ordered DWORD and BYTE memory events, overlap, incoming-word output aliases, the pointer result, and stack cleanup.
+Three negative lengths receive twelve-write prefix comparisons, not complete wraparound runs.
+Changed compiled DWORD and BYTE XOR instructions each fail the comparison.
+These checks do not prove general integer-control-flow equivalence, arbitrary stack aliases, operating-system faults, or runtime equivalence.
+No original binary, controller, model callback, or new runtime fixture runs.
+Shared Debug and Release builds and complete initializer proofs pass, with one exact archive definition for each body.
+The track-frame and damage regression pairs also pass in both configurations.
