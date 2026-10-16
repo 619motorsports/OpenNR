@@ -3895,3 +3895,90 @@ Its remaining boundaries include the original ceiling provider and three complet
 Its initial raw argument word and later frame aliases also need exact recovery.
 The fresh exports for these boundaries supply evidence only.
 This batch adds no partial draw body, synthetic renderer, replacement callback, or original executable run.
+
+## Complete registry draw and finalizers
+
+Eight complete menu bodies add 1,799 original bytes and 587 native instructions. The menu count is now 726.
+Two canonical core dependencies add 213 bytes and 96 instructions.
+Together, these ten bodies cover 2,012 bytes, 683 instructions, 47 direct calls, and ten virtual calls.
+The source adds no storage owner.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x006112A0` | `draw_view_registry_006112a0` | 817 |
+| `0x00610480` | `registry_overlay_disabled_00610480` | 14 |
+| `0x00610780` | `registry_view_offset_00610780` | 4 |
+| `0x006105B0` | `finish_registry_overlay_006105b0` | 143 |
+| `0x00610640` | `finish_registry_load_00610640` | 316 |
+| `0x0060FCB0` | `advance_registry_timing_0060fcb0` | 234 |
+| `0x005D4180` | `fill_registry_renderer_005d4180` | 254 |
+| `0x005D4410` | `query_registry_renderer_005d4410` | 17 |
+| `0x006C510E` | `core::crt_ceil_006c510e` | 207 |
+| `0x005F8A20` | `core::foreground_request_mode_005f8a20` | 6 |
+
+The draw body retains both update passes, the dirty-byte gate, child invalidation, resource traversal, and the complete primary-view tail.
+It captures the original rectangle, two scales, offset, and screen rectangle before renderer callbacks.
+Both compiled configurations retain these negative frame values across callbacks.
+The resource receiver reload occurs after the viewport callback. Its draw callback receives the original left and top values.
+
+The first update argument retains the native scratch-word behavior.
+An assembly block initializes only its low byte. A later block captures the full word before the secondary update.
+This retains the actual upper frame bytes without an uninitialized C++ read or a normalized replacement word.
+The four numeric stages retain signed integer loads, wrapped dimensions, original scale operands, and x87 conversions.
+The height and width stages call the canonical ceiling provider before the canonical ST0-to-integer provider.
+The vertical and horizontal stages call the integer provider directly, without a double spill.
+
+The console path reads one byte from each two-byte cell.
+Its query retains the original implicit receiver in ECX and passes no stack argument.
+It retains 80 columns, 25 rows, an 81-byte text buffer, the non-space gate, and nine-pixel row increments.
+Its color and final argument occupy a contiguous two-word packet.
+The primary-view tail retains both finalizers, four presentation-color byte stores, presentation, timing, and the final dirty-byte store.
+
+The fill bridge retains its two-word query record and the four saved rectangle words.
+The output callback receives pointers in the original horizontal, vertical, width, and height order.
+The restore callback reloads these same words after the fill callback.
+The source reads the incoming color word from `[EBP+18h]` at its late native point.
+This small assembly block prevents MSVC from copying that word before the query callbacks.
+All private and shared builds must retain `/Oy-` for this frame access.
+
+The overlay finalizer captures its callback table before the color constructor and reloads its receiver afterward.
+The offset getter reads only manager field `0x26`. The staged height float is not its formal argument.
+The load finalizer retains a contiguous five-word record: color, vertical scale, horizontal scale, vertical position, and horizontal position.
+The fill callback receives the color address. Later reads use the adjacent words after that callback.
+Both compiled configurations retain these frame aliases and the later scale and position reloads.
+
+The timing body retains signed 64-bit integer loads and wrapped timestamp subtraction.
+Its elapsed sample rounds to float before the CPU-rate call.
+The later ratio stays in an x87 register until the sum and ring-element stores.
+It retains both status-word masks, the original thresholds, twelve-sample rollover, and the `1000.0f` fallback.
+The source adds no ring-index clamp, timing substitute, or SSE arithmetic.
+
+The ceiling provider retains the original x87 control word and input-bit classification.
+It reuses the canonical classifier, rounding provider, error handlers, control helper, and `1.0` owner.
+Its comparison retains the C3 unordered path and the original precision-mask gate.
+The task-mode getter reuses the canonical volatile owner at `0x00755A1C`.
+Sixteen new references remain undefined, unsized views. No synthetic table, timing-state extent, or replacement constant owns these addresses.
+
+Fresh complete exports remain in `.local/menus/registry-finalizers`.
+The proof `.local/menus/registry-finalizers-static.ps1` checks every original byte and every instruction boundary and length.
+It checks all current bodies, calling conventions, return cleanup, canonical providers, direct calls, and virtual-call counts.
+It checks exact x87 streams for the draw and both overlay finalizers.
+Its timing checks retain every x87 operation and the live-ratio sequence.
+It also checks partial-byte scratch initialization, full-word capture, negative frame captures, callback arguments, and post-callback reloads.
+Private Debug and Release proofs pass with matching `/Oy-` flags.
+
+The final shared Debug and Release proofs pass against the current objects and archives.
+All six proof pairs reach terminal success:
+
+- `.local/menus/registry-finalizers-static.ps1`
+- `.local/menus/registry-renderer-static.ps1`
+- `.local/menus/registry-renderer-regressions.ps1`
+- `.local/menus/registry-sort-static.ps1`
+- `.local/menus/registry-update-static.ps1`
+- `.local/menus/view-tables-static.ps1`
+
+The first five scripts use `-Configuration Debug` and `-Configuration Release`.
+The view-table script uses `-ObjectRoot build/nr2003_recovered.dir/Debug` and the corresponding Release directory.
+The section-aware renderer regression proof covers the legacy Release BFF checker limitation described in the preceding section.
+No result claims that the older section-offset parser passes in Release.
+The original game executable was not run. Undefined data owners, the console provider, and application startup remain runtime boundaries.

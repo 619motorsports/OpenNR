@@ -5,11 +5,13 @@
 namespace nr2003::core {
 
 extern std::uint32_t crt_modf_control_0075cc30;
+extern std::uint32_t crt_ceil_control_0075cbb4[];
 extern double crt_modf_nan_0075d568;
 struct CrtMathName { std::int32_t operation; const char* name; };
 extern CrtMathName crt_math_names_0075d488[27];
 
 double __cdecl crt_modf_006c6a24(double, double*);
+double __cdecl crt_ceil_006c510e(double);
 double __cdecl crt_round_x87_006cd58b(double);
 std::int32_t __cdecl crt_special_type_006cd62a(double);
 double __cdecl crt_copy_sign_006c75e6(double, double);
