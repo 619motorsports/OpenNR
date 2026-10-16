@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 456 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 465 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -5152,3 +5152,59 @@ Ambient bytes, arbitrary aliases, general floating-point conversion, overflows, 
 Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
 The saved codec objects and scripts retain their exact hashes after this build.
 The renderer still cannot link as a complete replacement. No original binary, provider, or new runtime fixture runs.
+
+## Resource-reader cache
+
+Nine complete renderer bodies add 1,286 native bytes, 457 instructions, and 23 calls.
+They recover reader acquisition, unsigned-key lookup, insertion, node cleanup, and cache initialization and finalization.
+The graphics total becomes 719 bodies. This batch adds no data owner or import.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `10005F70..1000608B` | `acquire_ogl_resource_reader_10005f70` | 284 |
+| `10006150..10006192` | `find_ogl_resource_reader_10006150` | 67 |
+| `100061A0..100063D3` | `insert_ogl_resource_reader_100061a0` | 564 |
+| `10006090..10006095` | `get_ogl_resource_reader_registry_10006090` | 6 |
+| `10006420..100064AA` | `clear_ogl_resource_reader_subtree_10006420` | 139 |
+| `100064B0..100064D8` | `get_ogl_resource_reader_allocator_100064b0` | 41 |
+| `10005E60..10005E80` | `initialize_ogl_resource_reader_cache_10005e60` | 33 |
+| `10005E90..10005E9B` | `register_ogl_resource_reader_cleanup_10005e90` | 12 |
+| `10005EA0..10005F2B` | `destroy_ogl_resource_reader_cache_10005ea0` | 140 |
+
+The source retains actual incoming-word addresses, late callback reads, ordered tree writes, mirrored rotations, and wrapped counts.
+Acquisition captures the reader before its name callback. Lookup and insertion overwrite its actual first argument word.
+Insertion reads the pair after allocation and node initialization. It captures the root before the count and output stores.
+Cleanup reads the right child after left recursion. It retains callback-sensitive guard reloads and frees nodes before decrementing the live count.
+The finalizer preserves its one-time guard and does not release node payloads.
+
+The factory at `10050270` calls acquisition at `100502FB` and subtree cleanup at `10050322` and `10050337`.
+Its actual renderer-table cell at `10065B14` has a relocation. Publications at `10012818` and `100128D5` identify that table.
+The factory remains unrecovered. The startup entry at `10005E50` remains uncounted caller evidence.
+The finalizer has complete reachable decoded bytes and explicit callback registration, despite its missing Ghidra function record.
+
+Private evidence remains in `.local/graphics/resource-cache`, including `audit.py`, `return-use.md`, `freeze.md`, and `check.py`.
+The native audit checks every byte, direct target, function boundary, and all fourteen subtree-cleanup call sites.
+Those typed callers do not consume residual EAX. Only subtree cleanup and the exit finalizer omit residual-EAX equivalence.
+That decision does not promise ambient-register identity to arbitrary callees.
+
+Both shared configurations pass full executable-byte, relocation, helper, branch, interface, cleanup, and recursive-header checks.
+Each configuration passes 1,236 bounded comparisons with three distinct saved-register seeds.
+An independent tree check validates ordering, parents, counts, payloads, root color, and equal black heights after each insertion.
+Four physical copied-object mutations per configuration return normally with changed observations. Faults or interpreter exceptions do not count as detection.
+Twenty-one function providers remain unique in both archives. The existing five-byte `Node` label retains its canonical owner.
+
+Cases visit 454 of 457 new native instructions.
+The unvisited instructions at `1000629C`, `10006347`, and `1000634A` belong to alternate inner-rotation parent arms outside the valid-tree cases.
+Static checks include those instructions. This is not complete branch coverage or malformed-tree equivalence.
+The comparisons retain ordered external writes, actual public-word accesses, provider packets, results, saved registers, and stack cleanup.
+They normalize only the explicitly passed eight-byte pair window, without imposing the original private scratch offset on C++.
+
+Views at `10075C44`, `10075C58`, `10075C5C`, `10194120`, and `10194139` remain undefined and unsized.
+No empty registry, cache storage, or allocator extent is invented.
+Virtual name, creation, deletion, memory imports, ordinary exit-list append, resize, locale internals, and compiler checks retain explicit proof boundaries.
+Selected cases compose the actual exit-list append and lock wrappers. The Debug field-copy boundary covers exactly four valid bytes.
+General reads, private-frame aliases, arbitrary providers, fault delivery, concurrency, and runtime equivalence remain unproven.
+
+Both shared builds, import-gated Debug checks, all six SafeSEH entries, and repository privacy pass.
+The codec structure checks and preserved input hashes also pass after the build.
+The complete renderer and game remain unlinked. No original binary, provider, or new runtime fixture runs.

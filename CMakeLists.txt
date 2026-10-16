@@ -1180,6 +1180,9 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_native_memory.cpp
     src/graphics/ogl_texture_cache_search.cpp
     src/graphics/ogl_texture_cache_insert.cpp
+    src/graphics/ogl_resource_reader_cache.cpp
+    src/graphics/ogl_resource_reader_insert.cpp
+    src/graphics/ogl_resource_reader_lifecycle.cpp
     src/graphics/ogl_texture_name_compare.cpp
     src/graphics/ogl_texture_allocator_provider.cpp
     src/graphics/ogl_texture_locale_locks.cpp

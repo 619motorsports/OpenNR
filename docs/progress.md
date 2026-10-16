@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3817 original functions.
+The current build contains source bodies for 3826 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,7 +11,7 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 710 | Native formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Graphics | 719 | Native reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 693 | Native compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 836 | Native short-model decode and prediction, coordinate conversion, extended decode and receive, reset descriptors, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
@@ -33,6 +33,20 @@ Opaque callbacks, general frame aliases, faults, and runtime equivalence remain 
 
 ## Latest batch
 
+Nine complete renderer bodies add 1,286 native bytes and 457 instructions. They recover the reader cache, acquisition, insertion, and cleanup lifecycle.
+The source retains actual incoming-word addresses, late callback reads, ordered rotations and writes, guard reloads, and wrapped counts.
+Each shared configuration passes 1,236 bounded comparisons and four normally returning physical copied-object mutations with changed observations.
+Cases visit 454 of 457 native instructions. Static checks include the three unvisited alternate rotation instructions.
+Both shared builds, twenty-one unique archive providers, import-gated Debug checks, all six SafeSEH entries, and repository privacy pass.
+Existing cache and locale byte comparisons, codec structure checks, and preserved codec input hashes also pass.
+
+No data owner or import enters the count. Five native state views remain undefined and unsized.
+Typed caller evidence permits void cleanup results, not arbitrary residual-register equivalence.
+Malformed trees, general reads, private-frame aliases, arbitrary providers, faults, concurrency, and runtime equivalence remain unproven.
+No original executable, DLL, provider, or new runtime fixture runs. The complete renderer and game remain unlinked.
+
+## Previous batches
+
 Six complete networking bodies add 1,427 native bytes and 461 instructions. They recover protected-double initialization, relocation, cycle filling, and selected-state access.
 The source retains actual incoming-word changes, atomic operations, live pool reads, physical FLOAT-to-DOUBLE stores, ordered XOR reads, and the pending unlock packet.
 Each shared configuration passes 180 comparisons and eleven normally returning decoded mutations with different observations.
@@ -43,8 +57,6 @@ The previous transition graph retains 374 comparisons and eighteen detected muta
 No import enters this batch. The larger activation and event lifecycle remains incomplete.
 Locks and cycle values retain explicit proof boundaries. General concurrency, negative-length completion, FP flags, NaNs, arbitrary frames, and runtime equivalence remain unproven.
 No original executable, DLL, provider, or new runtime fixture runs. The complete game remains unlinked.
-
-## Previous batches
 
 Five complete menu bodies add 425 native bytes and 135 instructions. They recover group construction and recursive record-driven child registration.
 The source retains the exact child-array clear, untouched focus fields, actual public depth word, alias-sensitive reads, and late cursor reloads.
