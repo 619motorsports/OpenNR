@@ -4993,3 +4993,46 @@ The native caller audit limits unspecified void results to paths that discard th
 The checks model external providers. They do not prove general integer equivalence, arbitrary physical frame identity, operating-system faults, or runtime equivalence.
 No original binary, socket provider, device, or new runtime fixture runs.
 Shared Debug and Release builds and complete new-body proofs pass, with unique canonical body and dependency providers.
+
+## Client control submission
+
+Five complete callback bodies add 159 native bytes and 59 instructions.
+The networking total becomes 583 bodies. No new data owner or import enters the count.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `005BB1C0..005BB1DB` | `submit_client_report_005bb1c0` | 28 |
+| `005BB1E0..005BB21B` | `submit_client_external_005bb1e0` | 60 |
+| `005BB220..005BB238` | `submit_client_phase_step_005bb220` | 25 |
+| `005BB240..005BB258` | `submit_client_phase_select_005bb240` | 25 |
+| `005BB260..005BB274` | `submit_client_close_request_005bb260` | 21 |
+
+Native event rows 88 through 92 select these callbacks.
+Their mask fields at `00752630..00752650` contain `200h`, `200h`, `1000h`, `1000h`, and `9000h`.
+The dispatcher at `005BAD80` reads each mask at `005BAD94` and calls the matching target at `005BADA2`.
+These observations add no event-table owner or dispatcher body count.
+
+The report, phase, and close callbacks call the canonical transfer provider at `005C38B0`.
+The external callback calls the canonical external-transfer provider at `005C3760`.
+All five retain complete DWORD results and the native C calling convention.
+The source adds no substitute transport.
+
+The external callback reads the input length, adds eight with unsigned wrap, and captures the context before any payload store.
+Separate forward DWORD and BYTE loops retain native overlapping-copy behavior and access widths.
+The final packet uses the captured context, both zero fields, complete wrapped length, and actual destination address.
+The standard calling convention requires a clear direction flag.
+The destination view at `00EBBDC8` remains undefined and unsized, without a guessed capacity or extra bounds check.
+
+Private evidence remains in `.local/network/session-control` and the fresh exports in `.local/menus/multiline-draw`.
+Complete native PE and Ghidra spans, public-body COFF instructions, code relocations, typed interfaces, branches, and dependency checks pass.
+The checks retain exactly four undefined canonical function and address dependencies and reject incoming-word stores.
+Each shared configuration passes 1,920 bounded instruction comparisons and rejects four changed instructions.
+The cases cover overlap, context aliases, wrapped lengths zero through seven, ordered accesses, call packets, full results, saved registers, and cleanup.
+
+The two canonical providers rewrite their first outgoing argument word before their plain RET.
+The bounded provider models retain that write. Neither callback exposes it through its own incoming word.
+Provider internals and results remain explicit assumptions, not recovered callback substitutes.
+The checks do not establish all integer states, arbitrary frame identity, operating-system faults, or runtime equivalence.
+
+Both shared builds, unique archive-provider checks, existing import-gated Debug checks, and all six SafeSEH entries pass.
+No original binary, socket provider, device, or new runtime fixture runs.
