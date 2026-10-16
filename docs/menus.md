@@ -3839,3 +3839,59 @@ The existing registry-update and view-table proofs also pass against both curren
 Registry draw remains an unrecovered boundary. Its export adds no recovered-function count.
 This batch adds no runtime fixture, replacement tree, synthetic resource, or original executable run.
 The undefined storage owners and application startup remain runtime boundaries.
+
+## Registry renderer and color providers
+
+Six complete bodies add 310 original instruction bytes and 100 native instructions. The menu count is now 718.
+These bodies supply five renderer bridges and the color constructor from the full registry-draw dependency graph.
+The source uses readable C++ and adds no storage owner.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x005D4430` | `begin_registry_renderer_005d4430` | 22 |
+| `0x005D43C0` | `set_registry_renderer_bounds_005d43c0` | 77 |
+| `0x005D4380` | `set_registry_renderer_viewport_005d4380` | 32 |
+| `0x005D4340` | `draw_registry_renderer_text_005d4340` | 55 |
+| `0x005D4100` | `present_registry_renderer_005d4100` | 95 |
+| `0x0047AA90` | `construct_registry_color_0047aa90` | 29 |
+
+The renderer bridges reuse the canonical renderer pointer at `0x00F5E874` without a duplicate owner.
+Their actual callback offsets are `0x14`, `0x0C`, `0x50`, `0x8C`, and `0x48`.
+Each bridge retains its native argument-read order and callback receiver.
+The bounds bridge captures its incoming left coordinate and width before the callback.
+It retains both values in a contiguous volatile record for the later signed comparisons and wrapped right-bound addition.
+
+The text bridge captures the callback table before the canonical color copy at `0x00446E70`.
+It supplies the original incoming color word as the copy source.
+Its destination is a negative two-word packet, distinct from the incoming color and final argument words.
+The second packet word retains the original final argument.
+After the copy, the bridge captures text, vertical position, and horizontal position, then reloads the canonical renderer pointer.
+The callback uses the captured table and the reloaded receiver with all five original argument words.
+
+The present bridge retains the bounds product, wrapped addition, and signed containment comparisons.
+Its conditional flag store changes only the low incoming byte and retains the upper twenty-four bits.
+It resets both bounds before the late argument reads and actual presentation callback.
+The color constructor captures the destination, blue byte, and green byte before the first output store.
+It then captures the red byte and retains the four ordered byte stores and original destination return.
+The source adds no color clamp or normalized Boolean flag.
+
+Six native bounds fields remain undefined, unsized views at their actual addresses.
+These addresses are `0x00F5E860`, `0x00F5E864`, `0x00F5E86C`, `0x00F5E870`, `0x00754638`, and `0x0075463C`.
+The source assigns no replacement extent or storage owner to these views.
+
+Fresh Ghidra exports remain in `.local/menus/registry-draw`.
+The proof `.local/menus/registry-renderer-static.ps1` checks all 310 original bytes and all 100 instruction boundaries and lengths.
+It checks six complete current bodies, exact calling conventions, return cleanup, canonical references, and writable native views.
+It checks the color-copy call, all five virtual targets, full callback arguments, capture order, byte stores, and negative packet locations.
+Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
+
+The private section-aware proof `.local/menus/registry-renderer-regressions.ps1` checks 474 existing instruction bytes and ten canonical calls.
+It checks both BFF draw bodies and the canonical color-copy body against current shared Debug and Release objects.
+The older BFF script combines separate Release code sections, so its Release result does not supply this evidence.
+The existing registry-sort, registry-update, and view-table proofs also pass against both current shared object sets.
+
+The full registry draw at `0x006112A0` remains unrecovered and adds no function count in this batch.
+Its remaining boundaries include the original ceiling provider and three complete view-finalization or timing graphs.
+Its initial raw argument word and later frame aliases also need exact recovery.
+The fresh exports for these boundaries supply evidence only.
+This batch adds no partial draw body, synthetic renderer, replacement callback, or original executable run.
