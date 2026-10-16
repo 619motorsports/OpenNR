@@ -25,6 +25,19 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
 
+Eight complete native decoder tables add 976 writable initialized bytes.
+Exact copy counts, lookup counts, a reverse WORD walk, and all-byte references establish their boundaries.
+Both shared configurations pass complete byte, extent, type, section-flag, and unique archive-owner checks.
+The preceding forty-body static and dependency checks also pass in both shared configurations.
+Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
+
+This data-only batch adds no recovered function. The total remains 3,657 bodies.
+No existing function or declaration changes. Neighboring strings, padding, and workspaces remain excluded.
+The earlier 244-case comparisons already use these exact PE bytes and do not run again for this batch.
+Runtime equivalence remains unproven. No original binary, provider, or new runtime fixture runs.
+
+## Previous batches
+
 Seven complete native compression tables add 944 writable initialized bytes.
 The exact copy lengths, bounded loops, end comparison, and all-byte references establish their boundaries.
 Both shared configurations pass complete byte, extent, type, section-flag, and unique archive-owner checks.
@@ -34,8 +47,6 @@ Both shared builds, existing import-gated Debug checks, and all six SafeSEH entr
 The data-only batch adds no recovered function. The total remains 3,657 bodies.
 The compression function drafts still require their complete checks before integration.
 Workspace extents and runtime equivalence remain unproven. No original binary, provider, or new runtime fixture runs.
-
-## Previous batches
 
 Six complete core bodies add 526 native bytes and 152 instructions.
 They recover reset descriptor initialization, two scales, and the native acos intrinsic.

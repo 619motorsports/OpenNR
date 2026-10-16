@@ -6166,3 +6166,44 @@ Both shared builds, existing import-gated Debug checks, and all six SafeSEH entr
 The compression function drafts remain outside this batch until their complete checks pass.
 This batch does not prove complete compression behavior, arbitrary table mutations, workspace ownership, or runtime equivalence.
 No original binary, provider, or new runtime fixture runs.
+
+## Explode table owners
+
+Eight complete writable tables add 976 initialized bytes from `rts.dll`.
+This data-only batch adds no recovered function. The physics total remains 670 bodies.
+
+| Native range | Source owner | Bytes |
+| --- | --- | ---: |
+| `1002C148..1002C187` | `rts_explode_distance_lengths_1002c148` | 64 |
+| `1002C188..1002C1C7` | `rts_explode_distance_codes_1002c188` | 64 |
+| `1002C1C8..1002C1D7` | `rts_explode_extra_lengths_1002c1c8` | 16 |
+| `1002C1D8..1002C1F7` | `rts_explode_length_bases_1002c1d8` | 32 |
+| `1002C1F8..1002C207` | `rts_explode_length_lengths_1002c1f8` | 16 |
+| `1002C208..1002C217` | `rts_explode_length_codes_1002c208` | 16 |
+| `1002C218..1002C317` | `rts_explode_literal_lengths_1002c218` | 256 |
+| `1002C318..1002C517` | `rts_explode_literal_codes_1002c318` | 512 |
+
+The existing decoder at `10016020..10016194` supplies exact copy counts of 256, 64, 32, and sixteen bytes.
+Its lookup calls supply counts of 64 and sixteen for the matching code tables.
+The existing literal builder at `100165A0..10016693` reads WORDs from `1002C516` through `1002C318`, inclusive.
+That reverse walk proves the complete 512-byte literal-code span.
+These observations add no body count and do not infer array sizes from nearby labels alone.
+
+The all-byte reference audit covers `1002C140..1002C53F`.
+Only the decoder and literal builder reference the eight tables.
+The preceding string and padding, following 196-byte string, and all workspace views remain excluded.
+The source retains distinct writable owners even when encoder and decoder values match.
+It reuses the declarations in `rts_archive_file.h` without another alias or header.
+
+Private evidence remains in `.local/physics/rts-public-compressed/decoder-ownership.txt` and the complete `.local/physics/rts-archive-file` exports.
+The read-only ownership export completes without a project write.
+Both shared configurations match all 976 PE bytes, exact extents, typed array symbols, and writable section flags.
+The new object contains no startup code, relocation, extra owner, or owned padding.
+Each shared archive contains one definition of each table.
+
+The preceding forty-body PE, Ghidra, COFF, interface, dependency, and canonical-provider checks pass in both shared configurations.
+No decoder function or existing declaration changes in this batch.
+The earlier 244-case comparisons used these exact PE table bytes. This data-only batch does not repeat those comparisons.
+Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
+Workspace ownership, arbitrary table mutations, complete provider behavior, and runtime equivalence remain unproven.
+No original binary, provider, or new runtime fixture runs.
