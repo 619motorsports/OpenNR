@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3538 original functions.
+The current build contains source bodies for 3592 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 664 | Native screenshot export, named resources, region drawing, split textures, surfaces, and renderer providers | [Graphics](graphics.md) |
-| Physics | 655 | Native archive-backed reads, decompression, cache trees, manager, parser, streams, models, and damage | [Physics](physics.md) |
-| Menus | 877 | Native layout controls, sprites, text services, profile activation, events, manager pump, input, audio, and views | [Menus](menus.md) |
-| Core logic | 785 | Native track initialization, protected reads, frame updates, damage totals, tasks, ranking, models, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 557 | Native Internet client construction and selection, serial and loopback transports, transfers, discovery, profiles, sockets, and protocols | [Networking](networking.md) |
+| Graphics | 667 | Native screenshot requests and export, named resources, region drawing, textures, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Physics | 670 | Native archive existence, cache lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
+| Menus | 896 | Native text-sprite callbacks, layout controls, profile activation, events, input, audio, and views | [Menus](menus.md) |
+| Core logic | 791 | Native track pose, velocity, history reset, initialization, frame updates, ranking, models, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 568 | Native client activation, Internet selection, serial and loopback transports, transfers, discovery, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -25,7 +25,35 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
 
-This batch adds seventy-three complete bodies with 12,951 original instruction bytes and 4,212 instructions.
+This batch adds fifty-four complete bodies with 3,964 original instruction bytes and 1,326 instructions.
+Core adds six pose-preparation, position, velocity, and history-reset bodies.
+Networking adds eleven client activation, record initialization, and view-phase bodies.
+Physics adds fifteen archive existence, configuration, startup, shutdown, and cache-cleanup bodies.
+Menus adds nineteen text-sprite lifecycle, draw, font, fit, origin, and wide-text bodies.
+Graphics adds three Main screenshot event, filename, and renderer-dispatch bodies.
+
+The existing archive destructor and menu automatic-size body receive full-return corrections, without added body counts.
+All new data views remain undefined and unsized. No new storage owner enters the count.
+No stub, partial body, or approximate model enters the count.
+
+Core checks cover all forty-nine pose and velocity floating-point instructions and fifty bounded instruction comparisons per configuration.
+Networking passes 253 bounded comparisons per configuration, including 121 view-phase cases and the pending session-start packet.
+Physics passes 109 bounded comparisons per configuration, including complete return values, scratch aliases, late reloads, and recursive cleanup.
+Menus passes 389 bounded comparisons per configuration across text replacement, automatic sizing, callbacks, equality, copy overlap, fonts, and fit predicates.
+Graphics passes fifty-five comparisons per configuration, including both pending argument packets, signed counter wrap, renderer reloads, and full results.
+
+Changed compiled instructions fail each area's comparisons. Complete source and native instruction review supplements these bounded checks.
+Shared Debug and Release builds, all new whole-body proofs, and all scoped regression pairs pass.
+Both existing Debug checks, their original-DLL import gates, and all six SafeSEH entries pass after integration.
+
+The checks model external providers. They do not prove general integer or floating-point equivalence, arbitrary physical stack aliases, or runtime equivalence.
+Overlapping text-copy cases use sixteen-write prefixes. The source retains the native nontermination behavior.
+No original binary, original DLL, graphics provider, filesystem provider, device, or new runtime fixture runs.
+The complete game remains unrecovered and does not link as a game executable.
+
+## Previous batches
+
+The preceding batch adds seventy-three complete bodies with 12,951 original instruction bytes and 4,212 instructions.
 Core adds track initialization at `0052C120` and the protected reader at `0040E980`.
 Graphics adds three screenshot and client-rectangle bodies, including screenshot export at `1001443A`.
 Menus adds twenty-one layout control, sprite, color, font, and text bodies.
@@ -54,9 +82,7 @@ The checks model external providers. They do not prove general integer equivalen
 No original binary, original DLL, graphics provider, filesystem provider, device, or new runtime fixture runs.
 The complete game remains unrecovered and does not link as a game executable.
 
-## Previous batches
-
-The preceding batch adds eighty-eight complete bodies with 15,145 original instruction bytes and 4,909 instructions.
+An earlier batch adds eighty-eight complete bodies with 15,145 original instruction bytes and 4,909 instructions.
 Core adds the complete track-frame updater at `0052C640` and three damage accumulation, copy, and total bodies.
 Menus adds twenty-two cached-view activation and binary-layout bodies.
 Networking adds thirty-seven serial transport and server-selection bodies.

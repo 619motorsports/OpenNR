@@ -6079,8 +6079,6 @@ The native archive-log predicate returns zero, so the report-writing branch is n
 
 These bounded static checks do not establish general integer equivalence, arbitrary stack aliases, operating-system faults, or runtime equivalence.
 No original binary, filesystem provider, allocator, callback, or new runtime fixture runs.
-Shared Debug and Release builds and all fifteen body proofs pass, including 109 cases and four compiled-instruction mutation checks per configuration.
-The directory-change, file-dispatch-closure, profile-file-open, and runtime-startup regression pairs also pass against the shared objects.
 The public existence path and decode-cache startup remain separate unresolved dependencies. This batch does not establish complete filesystem closure.
 
 ## Archive existence and cache lifecycle
@@ -6129,3 +6127,5 @@ Four changed compiled instructions fail the same checks. They affect return widt
 The preceding forty-body, 244-case regression pair also passes after the destructor correction.
 These checks do not prove general integer equivalence, arbitrary stack aliases, operating-system faults, or complete runtime filesystem behavior.
 No original binary, filesystem provider, allocator, callback, or new runtime fixture runs.
+Shared Debug and Release builds and all fifteen body proofs pass, including 109 cases and four compiled-instruction mutation checks per configuration.
+The directory-change, file-dispatch-closure, profile-file-open, and runtime-startup regression pairs also pass against the shared objects.

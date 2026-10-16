@@ -4587,3 +4587,5 @@ The preceding twenty-one-body regression pair also passes, including 180 compose
 These checks do not prove general integer equivalence, arbitrary physical stack aliases, or runtime equivalence.
 No original binary, UI provider, model callback, or new runtime fixture runs.
 Shared Debug and Release builds and all nineteen body proofs pass, with the corrected automatic-size provider from each actual shared object.
+The overlapping copy cases compare sixteen-write prefixes, not complete terminating copies. The source retains the native nontermination behavior.
+The layout-control, profile-layout, application-profile, and section-aware BFF and color-copy regression pairs also pass.

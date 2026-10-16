@@ -4951,3 +4951,4 @@ Public cdecl copy entries require the standard clear direction flag.
 These checks do not prove general integer or floating-point equivalence, arbitrary physical frame identity, or unspecified returns from void functions.
 No original binary, socket provider, device, or new runtime fixture runs.
 Shared Debug and Release builds and complete activation proofs pass, with one exact canonical body and dependency provider per archive.
+The Internet, serial, loopback, socket-release, and discovery-startup regression pairs also pass.
