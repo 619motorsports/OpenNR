@@ -36,6 +36,8 @@ The related setter draft failed static review and remains unresolved and uncount
 The total becomes 3,883. Atomic snapshots, arbitrary aliases, faults, concurrency, complete ownership, and full background behavior remain unproven.
 A fresh static capture covers the complete 119-byte background clock reset and identifies reusable canonical model and rate providers.
 Its two exits have different physical stack and register contracts. The predicate, tail provider, source, and compiled equivalence remain open.
+Five related provider windows now have complete static byte captures: 327 bytes and 104 instruction rows.
+The predicate retains a partial-register exit, and cleanup reaches a mutable callback scan. The provider graph remains open and uncounted.
 
 ### Background-index setter
 
