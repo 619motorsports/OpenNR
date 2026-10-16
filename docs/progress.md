@@ -113,6 +113,10 @@ The corrected eight-object physical inspection now passes for 5,402 executable-s
 Typed spans, code/data separation, helper reachability, width-site association, and complete equivalence remain unproven. The earlier failed attempts remain unchanged.
 Four raw byte-load/mask pairs now match the actual open objects: two Debug MOVZX/AND pairs and two Release MOV AL/TEST AL pairs.
 Their source-site, frame, and CFG associations remain unproven. The full structural and operand checker is still pending.
+The first twelve-function structural run stops at a metadata label-name assertion in the Debug open object.
+Physical metadata names `finished` while its indexed COFF target names `$finished$65`; another retained object uses `$finished$19`.
+All 275 selected input fingerprints remain unchanged. The failure stays intact; exact label relationships require a separate correction.
+Full operand decoding, provider effects, and native/source equivalence remain unproven.
 
 ### Pending menu destruction targets
 
