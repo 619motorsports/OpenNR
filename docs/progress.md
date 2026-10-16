@@ -66,9 +66,12 @@ The frozen adapter remains unapproved. A separate correction must reject those t
 The separate ownership correction passes source review and seven new no-mutation rejection controls, including same-owner ticket replay.
 Actual ledger integration, graph composition, provider behavior, and native/source equivalence remain unproven.
 The proposed full graph driver passes source review and invented controls for continuations, frame transfers, PHASE capture, and observation order/width/masks.
-Actual row binding, graph runs, provider closure, and semantic credit remain absent.
+Graph runs, provider closure, and semantic credit remain absent.
 The first full binding attempt stops before replay because a held routing digest contains 66 hexadecimal characters instead of 64.
-All 26 observed inputs remain unchanged. The failed attempt stays intact, and a separate exact-digest correction is required.
+All 26 observed inputs remain unchanged. The failed attempt stays intact.
+A separate correction now passes the complete 8,088-record static binding check, with all 337 input fingerprints unchanged.
+Independent comparison matches every bound record to its accepted decoded ledger, including 622 compiled relocation bindings.
+All 135 unresolved relocation bindings retain null addresses. This check adds no recovered bodies or behavior-equivalence credit.
 
 ### Pending stream-open source
 
