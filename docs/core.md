@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 788 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 801 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -4969,6 +4969,7 @@ No original binary, original DLL, model callback, or new runtime fixture runs.
 One complete body adds 99 native bytes and 27 instructions. The core total becomes 798 bodies, including ten application bodies.
 The native range is `005A1810..005A1870`, named `ServerModelReceiver::receive_short_005a1810`.
 The reset calls it at `0052DB21`. The existing receive dispatcher also calls it for short packets.
+
 Native caller `0055B344` propagates its complete EAX result through the following register restores and return.
 The public declaration now retains that result. No new data owner enters the count.
 
@@ -5031,3 +5032,52 @@ These checks do not prove general equivalence, valid storage for every alias, ar
 Shared Debug and Release builds and all new-body proofs pass.
 
 No original binary, original DLL, model callback, or new runtime fixture runs.
+
+## Reset modes and packet builders
+
+Thirteen complete bodies add 1,209 native bytes and 362 instructions. The core total becomes 811 bodies, including ten application bodies.
+
+| Native entry | Source body | Bytes |
+| --- | --- | ---: |
+| `005A1F80` | `track_reset_mode_005a1f80` | 73 |
+| `005A1FD0` | `track_reset_supported_005a1fd0` | 3 |
+| `005A1FE0` | `track_reset_ratio_valid_005a1fe0` | 82 |
+| `005A1F00` | `track_reset_frame_mode_005a1f00` | 52 |
+| `005A1F40` | `track_reset_frame_aligned_005a1f40` | 50 |
+| `005A2980` | `build_track_reset_packet_005a2980` | 575 |
+| `005A2BC0` | `build_track_reset_three_005a2bc0` | 77 |
+| `005A2C10` | `build_track_reset_two_005a2c10` | 52 |
+| `00516DFA` | `quantize_track_reset_position_00516dfa` | 15 |
+| `005BEAC0` | `pack_track_reset_value_005beac0` | 45 |
+| `005A1880` | `TrackResetReceiver::receive_three_005a1880` | 67 |
+| `005A18D0` | `TrackResetReceiver::receive_two_005a18d0` | 53 |
+| `0052E210` | `TrackResetModelPredicate::flags_0052e210` | 65 |
+
+The recovered reset at `0052D910` calls the mode query, packet builders, and receivers.
+The three-byte provider at `005A1FD0` really sets AL to one. It is not a substitute implementation.
+C++ contains the control flow, volatile field access, bit packing, and signed clamps.
+Narrow instruction fragments retain ordered x87 operations and native call packets.
+The fifteen-byte quantizer retains its complete intrinsic tail to the canonical conversion provider.
+
+The packet builder retains both writes to its actual first incoming word.
+It captures the model pointer only after the count call, tick call, and previous packet-word read.
+The output pointer remains separate from the writable incoming word.
+The smaller builders reload actual output-pointer words after their calls.
+Both receivers retain interleaved incoming reads and field stores, with complete second-word EAX results.
+The mode helpers retain native status masks, parity branches, and pending x87 values.
+
+Private evidence remains in `.local/core/track-reset-next`, including `static-evidence.txt`, complete exports, and the two check scripts.
+Complete source, PE, Ghidra, COFF, typed-interface, dependency, and canonical archive-provider checks pass.
+Each shared configuration passes 336 bounded decoded comparisons and three changed-instruction checks.
+The cases include independent status combinations, count and tick changes, output-pointer changes, signed bounds, and raw signaling-NaN words.
+The comparisons retain physical FP operands, operation order, symbolic stores, incoming-word changes, packets, complete receiver results, and cleanup.
+
+Readonly literals use actual PE bytes. Descriptor fixtures use decoded initializer inputs and exact integer bounds.
+Their finite reference arithmetic does not prove native numeric initialization or general floating-point equivalence.
+Only actual callee FLOAT words and the established pending-angle slot receive address normalization.
+The checks do not prove arbitrary accumulated-stack inspection, floating-point exceptions, all integer states, or runtime equivalence.
+
+Seven descriptor views and two scale views remain undefined and unsized. No new data owner enters the count.
+Their native initialization remains unrecovered, so the complete reset graph still cannot link.
+Shared Debug and Release builds, all new-body checks, and both existing import-gated Debug checks pass.
+All six SafeSEH entries remain present. No original binary, provider, or new runtime fixture runs.

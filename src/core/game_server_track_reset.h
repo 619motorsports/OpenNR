@@ -4,7 +4,7 @@
 #include "game_server_session_step.h"
 
 namespace nr2003::core {
-// ABI-only native mode and packet providers.
+// Native mode and packet interfaces.
 std::uint32_t __cdecl track_reset_mode_005a1f80(void*);
 void __cdecl build_track_reset_packet_005a2980(void*, void*);
 void __cdecl build_track_reset_three_005a2bc0(void*, volatile std::uint32_t*, void*, void*);
