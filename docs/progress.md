@@ -118,6 +118,8 @@ Seven related RTS provider windows now match the original DLL: 348 bytes and 119
 Three windows lack catalog-owned function extents. Operand effects, current compiled behavior, and full provider equivalence remain unproven.
 The seven native windows now pass complete static operand, control, cleanup, and relocation-field checks, including five actual table words.
 This does not prove function ownership, instruction execution effects, or native/source equivalence.
+The six current Debug/Release objects now have complete retained copies and 14 successful static LLVM captures under an unchanged 141-input source epoch.
+Typed metadata, exact public spans, helper reachability, and native/current register and frame contracts remain unproven.
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
 A corrected static qualifier now passes with exact Main and later Support histories and complete current project membership.
