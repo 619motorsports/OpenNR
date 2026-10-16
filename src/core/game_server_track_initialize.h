@@ -19,7 +19,8 @@ std::uint32_t __cdecl convert_track_position_0051370a(
     volatile std::uint32_t*, volatile std::uint32_t*, std::uint32_t, std::uint32_t,
     std::uint32_t, std::uint32_t);
 void __cdecl set_track_pose_005f5a40(std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
-void __cdecl set_track_velocity_005f5ac0(std::uint32_t, const void*, const void*);
+void* __cdecl write_track_velocity_005f59f0(void*, const void*);
+std::uint32_t __cdecl set_track_velocity_005f5ac0(std::uint32_t, const void*, const void*);
 void __cdecl configure_track_controller_00401b90(void*);
 void* __stdcall read_protected_words_0040e980(void*, const void*, const void*, std::uint32_t);
 

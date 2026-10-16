@@ -4909,3 +4909,45 @@ These checks do not prove arbitrary stack aliases, general integer equivalence, 
 No original executable, socket provider, device, or recovered runtime path runs.
 Shared Debug and Release builds and complete primary proofs pass, including unique canonical archive providers.
 The serial, loopback, release, discovery, lifecycle, factory, address, handshake, and pool regression pairs also pass.
+
+### Client session activation
+
+Eleven complete bodies add 746 native bytes and 228 instructions. The networking total becomes 568 bodies.
+
+| Address | Function | Bytes |
+| --- | --- | ---: |
+| `005BADB0` | Activate a client session | 208 |
+| `0055AAD0` | Copy the client config | 23 |
+| `00574000` | Reset the client view | 29 |
+| `00563100` | Initialize client records | 188 |
+| `005AA340` | Initialize remote client records | 31 |
+| `0055AC30` | Reset client transitions | 17 |
+| `0055A5B0` | Set the background request | 10 |
+| `0055A4F0` | Set the background phase | 167 |
+| `0061F420` | Read the active-view state | 15 |
+| `00624730` | Start a view phase | 28 |
+| `00624750` | End a view phase | 30 |
+
+The activation body includes both `005BADB0..005BAE6E` and `006262D0..006262E0`. The gap adds no code bytes.
+Native event row 56 at `00752530` contains mask one and the activation callback.
+The registered dispatcher at `005BAD80` reads this indexed mask and callback. The dispatcher remains evidence only, not another recovered body.
+
+The activation body retains transport selection, context acquisition, failure cleanup, record initialization, task startup, phase changes, and revision updates.
+Its actual incoming config word becomes the transport pointer. A separate capture retains the original config pointer.
+The two task getters share a five-word pending argument packet with session startup and the phase setter.
+The packet retains both FLOAT output overwrites and late input and context reads.
+The phase setter captures its actual input word only after the first view callback.
+
+Client initialization retains all forty-eight sparse records and the existing canonical auxiliary initializer at `0059FA90`.
+It retains all five floating-point instructions for the task rate and reciprocal step.
+Eighteen new address views remain undefined. No new data owner enters the count.
+
+Private evidence remains in `.local/network/session-activation`.
+Complete source and native instruction review passes. Private Debug and Release PE, Ghidra, COFF, and typed-interface checks pass.
+Each configuration passes 253 bounded native/current instruction comparisons, including 121 phase cases, full record writes, input aliases, and callback changes.
+Seven changed compiled instructions fail the same comparisons. They affect a late read, input word, FLOAT slot, stride, result, branch, and request word.
+Numeric initializer comparisons use only exact reciprocal rates one and minus one. Separate checks retain the complete floating-point instruction stream and operands.
+Public cdecl copy entries require the standard clear direction flag.
+These checks do not prove general integer or floating-point equivalence, arbitrary physical frame identity, or unspecified returns from void functions.
+No original binary, socket provider, device, or new runtime fixture runs.
+Shared Debug and Release builds and complete activation proofs pass, with one exact canonical body and dependency provider per archive.

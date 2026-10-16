@@ -631,6 +631,7 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_track_initialize.cpp
     src/core/game_server_track_protected_read.cpp
     src/core/game_server_track_pose.cpp
+    src/core/game_server_track_velocity.cpp
     src/core/game_server_track_frame_damage.cpp
     src/core/game_server_track_notify_gates.cpp
     src/core/game_server_track_response_values.cpp
@@ -1393,6 +1394,9 @@ add_library(nr2003_recovered STATIC
     src/network/internet_client.cpp
     src/network/internet_client_state.cpp
     src/network/transport_client.cpp
+    src/network/session_activation.cpp
+    src/network/session_activation_initialize.cpp
+    src/network/session_activation_phase.cpp
     src/network/socket_context.cpp
     src/network/socket_report_queue.cpp
     src/network/icmp_report.cpp

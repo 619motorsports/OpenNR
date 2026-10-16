@@ -4910,3 +4910,27 @@ The comparisons retain ordered floating-point memory reads. They do not calculat
 Changed compiled history-stride and incoming-angle instructions each fail the comparison.
 No original binary, model callback, coordinate converter, or new runtime fixture runs.
 Shared Debug and Release builds and all three body proofs pass. Both initializer regression pairs also pass.
+
+## Track pose and velocity setters
+
+Three complete bodies add 140 native bytes and forty-four instructions. The core total becomes 791 bodies, including ten application bodies.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `005F5A40..005F5A5C` | `set_track_pose_005f5a40` | 29 |
+| `005F59F0..005F5A2B` | `write_track_velocity_005f59f0` | 60 |
+| `005F5AC0..005F5AF2` | `set_track_velocity_005f5ac0` | 51 |
+
+The initializer calls both setters. The pose setter retains its argument-word writes and the canonical track-frame tail.
+The velocity writer retains ordered overlapping vector copies and twelve native floating-point instructions.
+Separate negative stack captures retain both pointer values before the first copy. The native destination pointer remains the full return value.
+The velocity setter reads its second vector pointer from the actual incoming word after the first writer returns.
+It retains ordered DWORD copies and the final copied word as the full return value. No new data owner enters the count.
+
+Private evidence remains in `.local/core/track-frame`.
+Complete source, PE, Ghidra, COFF, and typed-interface checks cover all three bodies in both configurations.
+The combined six-body proof covers 586 native bytes, 201 instructions, thirty-seven pose floating-point instructions, and twelve velocity floating-point instructions.
+Fifty bounded instruction comparisons cover overlapping vectors, incoming-word aliases, composed velocity calls, exact tail packets, and the earlier pose and history cases.
+The floating-point checks compare instruction order, physical operands, and memory reads. They do not calculate numeric results.
+No original binary, coordinate converter, model callback, or new runtime fixture runs.
+Shared Debug and Release builds and all six body proofs pass. Both initializer regression pairs also pass.
