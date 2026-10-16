@@ -46,6 +46,10 @@ The inspection separates compiler switch tables and padding from function instru
 The private report remains in `.local/physics/rts-stream-open-preparation-20261016/coff-proposal-v1/root-llvm-02`.
 Compiled-code equivalence and provider behavior remain unproven. These drafts add no recovery credit or storage owner.
 
+The missing low-I/O mode setter at `10023D61` now has a separate private readable draft for its 97-byte native span.
+Both normal configurations compile it. Complete static object decodes retain the canonical inline descriptor helper and genuine external references.
+The draft remains unadopted and uncounted; native/source equivalence remains unproven.
+
 ### Pending menu destruction targets
 
 A separate static check qualifies retained ownership-query output for `004F24F0`, `004F2780`, and `004F2E70`.
