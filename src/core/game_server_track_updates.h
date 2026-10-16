@@ -46,8 +46,8 @@ std::uint32_t __cdecl session_input_active_0057af40(std::uint32_t);
 void __cdecl reset_session_input_005aee00();
 void __cdecl clear_session_input_005af0d0(const char*);
 
-// These native providers and complete storage extents remain unresolved.
 void __cdecl update_track_models_0052c640();
+// Complete storage extents remain unresolved.
 extern std::uint8_t track_input_mode_00751fe0[];
 extern std::uint8_t track_input_callbacks_00751ea0[];
 extern std::uint8_t track_timer_tick_00b93298[];

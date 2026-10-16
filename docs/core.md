@@ -4791,3 +4791,35 @@ They do not prove general integer-control-flow equivalence, arbitrary stack alia
 Shared Debug and Release builds and whole-function archive checks pass, with one exact canonical body definition.
 The response preparation, response application, model update, child rank, notification gate, child finish, and depositor regression pairs pass.
 No original binary, model callback, response operation, or new runtime fixture runs for this change.
+
+## Complete track-frame update
+
+`update_track_models_0052c640` recovers the complete range `0052C640..0052D029`.
+The body has 2,538 native bytes, 674 instructions, forty-two direct calls, and four virtual calls.
+The core total becomes 780 bodies, including ten application bodies.
+This closes the frame-update boundary used by `update_session_track_0050f010`.
+Its initialization, controller solver, segment providers, and damage providers remain genuine unresolved dependencies.
+Their declarations do not add recovered bodies or substitute behavior.
+
+The frame retains adaptive target control, active-model enumeration, controller updates, protected-value decoding, damage accumulation, segment changes, and circular spacing.
+Fourteen contiguous scratch DWORDs preserve the native flag, cursor, query-output, decoded-double, and coordinate aliases.
+The target fields use the existing state view at `00BDAA2C`, with offsets zero, four, and eight.
+All new state and constant views remain undefined and unsized.
+
+Two virtual getters leave their selected index words pending for the canonical lap reader's four-byte cleanup.
+The race getter also retains the pending flag-output and model-index packet.
+The unlock argument remains pending through the damage snapshot call, then becomes the accumulator's raw FLOAT argument.
+The damage-copy pointer likewise remains pending across its getter.
+The radius result stays extended in `ST0` through its FLOAT capture and comparison.
+
+Evidence and private proof scripts remain in `.local/core/track-frame`.
+Complete source and native instruction review passes.
+Private and shared Debug and Release compilation and whole PE, Ghidra, and COFF checks pass.
+Each archive has one exact canonical body and no new storage owner.
+
+The bounded checks compare all 209 floating-point operations in physical order, global addresses, scratch offsets, object offsets, and register-stack operands.
+They compare all fifteen status decoders for eight `C0/C2/C3` combinations through the next visible operation or external gate.
+The optimized mask check traces every incoming path to the actual `SI` mask producer.
+Separate checks retain direct-call counts, all four virtual packets, reused stack words, and the live radius return.
+These checks do not prove pointer identity, general integer-control-flow equivalence, arbitrary stack aliases, or runtime equivalence.
+No original binary, controller, damage operation, or new runtime fixture runs.
