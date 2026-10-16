@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 384 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 388 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -4555,6 +4555,41 @@ The compact-draw, empty-resource, region, destruction, pixel-upload, resource-po
 
 No original binary, OpenGL provider, allocator, or runtime fixture ran.
 The remaining split-resource constructor, draw methods, original tables, and renderer initializer still prevent complete runtime closure.
+
+## Split-resource construction
+
+The complete constructor at `10030760` ends at `10030B89`.
+It adds 1066 native bytes, 321 instructions, and 12 calls.
+The graphics total is 639 bodies, with 388 renderer bodies and 251 Main bodies.
+The source adds no data owner. The worklist table at `10066E50` remains an unsized view.
+
+The constructor retains the native format mapper, allocator, region-texture builder, split providers, exponent lookup, and readiness provider.
+It allocates 28-byte region records, 40-byte nodes, and the native texture table.
+It retains wrapped allocation sizes, partial initialization, and the original failure paths without extra cleanup.
+The actual input word reload follows both outer allocation callbacks.
+The node initialization retains signed WORD conversions and late input reads after allocation.
+
+The stack worklist contains its table word, 64 rectangles, and the adjacent pending-count word.
+Source assertions fix their complete 1032-byte layout and offsets.
+The constructor retains the four separate signed capacity checks and the native last-in, first-out split order.
+Rectangle reads follow the actual split callbacks.
+The final table replacement retains the late texture count, forward DWORD and BYTE copies, release, pointer replacement, and full readiness result.
+
+Private evidence is in `.local/graphics/named-resource-split`.
+The fresh Renderer export saves the project and terminates with exit code zero.
+Private Debug and Release compilations and whole PE, Ghidra, and COFF proofs pass.
+Debug contains 838 compiled instructions. Release contains 413 compiled instructions, including the inlined conversion and copy code.
+
+Twenty-six native/current instruction traces cover allocation failures, signed coordinates, aliased inputs, callback changes, both split directions, all capacity checks, and table replacement.
+The capacity traces change the adjacent pending word through the real rectangle pointer.
+Independent format-branch and signed-WORD operand changes fail the comparisons.
+The Release operand change targets the actual inlined code, not the detached helper.
+Shared Debug and Release archive proofs pass, with one actual owner for the constructor and every canonical code provider.
+The worklist table remains unowned.
+The compact-draw, empty-resource, region, region-texture, destruction, pixel-upload, resource-populate, resource-acquire, cache-insertion, cache-lifecycle, and texture-conversion regression proofs pass in both configurations.
+
+No original binary, OpenGL provider, allocator, filesystem provider, or runtime fixture ran.
+The remaining draw methods, original tables, and renderer initializer still prevent complete runtime closure.
 
 ## Verification and remaining work
 
