@@ -5197,3 +5197,33 @@ Symbolic frame and integer-conversion boundaries do not establish numeric transc
 Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
 The complete game still requires unresolved model, frame, state, and runtime providers.
 No original binary, provider, or new runtime fixture runs.
+
+## Extended frame decoder
+
+Four complete bodies add 810 native bytes and 233 instructions.
+The core total becomes 824 bodies, including ten application bodies. No new data owner enters the count.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `005A0390..005A0581` | `ServerModelDecoder::decode_extended_005a0390` | 498 |
+| `005A2D70..005A2DA7` | `decode_extended_frame_005a2d70` | 56 |
+| `005F5A60..005F5A8E` | `write_track_quaternion_005f5a60` | 47 |
+| `005F6E40..005F6F10` | `write_track_quaternion_matrix_005f6e40` | 209 |
+
+The position jump at `005F5A30..005F5A34` remains uncounted glue into the existing canonical position writer.
+The decoder retains its full DWORD result, signed difference gates, late rate reads, forward frame copy, and history updates.
+The frame composer retains all seven pending argument words until its final 28-byte cleanup.
+The quaternion entry retains its actual incoming-word rewrite and enters the matrix body without another call frame.
+The matrix body retains ordered x87 operations and actual rounded argument-word storage.
+
+Private evidence remains in `.local/core/extended-decode`, including complete native exports and `evidence.md`.
+Both shared configurations pass complete native and current-code checks, typed interfaces, canonical dependencies, and zero-owner checks.
+The shell and glue retain all 52 native bytes and both canonical relocation targets.
+Each shared configuration passes 206 composed comparisons. Seven decoded mutations terminate with different observed results.
+The comparisons compose seven existing canonical bodies and require all 152 frame bytes before the forward copy.
+
+Stack assertions retain the position, quaternion, and velocity packet epochs, plus the shared quaternion and matrix entry frame.
+FP values remain symbolic. Numerical geometry, FP exceptions, general read traces, arbitrary frame aliases, and runtime equivalence remain outside the proof.
+The genuine coordinate converter remains unresolved, not replaced with a geometry model.
+Both shared builds, canonical archive checks, import-gated Debug checks, and all six SafeSEH entries pass.
+No original binary, provider, or new runtime fixture runs.

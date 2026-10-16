@@ -11,7 +11,7 @@ std::uint8_t __cdecl take_server_phase_messages_00625cf0(std::uint8_t**);
 // These native providers and storage views still have no substitute owners.
 void __cdecl prepare_server_model_session_004f99b0();
 struct ServerModelDecoder {
-    void __thiscall decode_extended_005a0390(std::uint8_t*, std::uint32_t rate_bits);
+    std::uint32_t __thiscall decode_extended_005a0390(std::uint8_t*, std::uint32_t rate_bits);
     void __thiscall decode_short_005a0590(std::uint8_t*, std::uint32_t rate_bits);
 };
 struct ServerModelReceiver {

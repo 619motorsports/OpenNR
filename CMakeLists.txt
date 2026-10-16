@@ -653,6 +653,9 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_track_reset_descriptor.cpp
     src/core/game_server_track_reset_startup_data.cpp
     src/core/game_server_receive_extended.cpp
+    src/core/game_server_decode_extended.cpp
+    src/core/game_server_frame_decode.cpp
+    src/core/game_server_frame_quaternion.cpp
     src/core/game_server_track_extended_packet.cpp
     src/core/track_frame_angles.cpp
     src/core/game_server_track_frame_damage.cpp
