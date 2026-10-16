@@ -28,6 +28,16 @@ The latest branch-free getters use static qualification without another behavior
 
 ## Latest correction
 
+### Pending point-partition proof
+
+Five existing RTS allocator bodies now have complete static instruction comparisons: 766 bytes and 259 instructions.
+The comparisons bind complete operands, control targets, the operation table, and selected import identities.
+The private evidence remains in `.local/graphics/allocator-frontier-v1` and `.local/graphics/allocator-leaf-frontier-v1`.
+This evidence does not establish compiled equivalence or complete allocator behavior.
+The three proposed point-partition bodies remain private and uncounted. The project total remains 3,878.
+
+### Allocator register correction
+
 The existing RTS allocator now retains raw registers through its region lookup, size-class lookup, release, and coalescing bodies.
 The small-free path and operation case five compose those actual providers instead of register fixtures.
 Both shared configurations pass 414 comparisons, sixteen normally returning decoded controls, and five normally returning physical controls with different observations.
