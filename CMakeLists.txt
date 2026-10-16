@@ -390,6 +390,14 @@ add_library(nr2003_recovered STATIC
     src/network/loopback_dispatch.cpp
     src/network/loopback_exchange.cpp
     src/network/loopback_data.cpp
+    src/network/serial_dispatch.cpp
+    src/network/serial_create.cpp
+    src/network/serial_open.cpp
+    src/network/serial_probe.cpp
+    src/network/serial_startup.cpp
+    src/network/serial_exchange.cpp
+    src/network/serial_selector.cpp
+    src/network/serial_data.cpp
     src/network/discovery_api.cpp
     src/network/session_transfer_match.cpp
     src/network/discovery_startup_data.cpp

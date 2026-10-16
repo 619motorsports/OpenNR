@@ -4825,3 +4825,52 @@ Every new body, complete owner, and canonical dependency retains one exact archi
 Five affected regression pairs pass for session APIs, transfer startup, transfer matching, discovery startup, and ring providers.
 The discovery chain also checks its tick providers.
 No original executable, loopback transfer, callback, or recovered runtime path runs for this change.
+
+## Serial transport and server selection
+
+This batch adds thirty-seven complete bodies, with 3,559 native code bytes, 1,164 instructions, and sixty-four calls.
+The networking total becomes 550 bodies.
+Each source body records its original address. Complete native boundaries and instruction evidence remain in `.local/network/serial-frontier`.
+
+| Source unit | Bodies | Native bytes |
+| --- | ---: | ---: |
+| `serial_selector.cpp` | 1 | 72 |
+| `serial_dispatch.cpp` | 17 | 487 |
+| `serial_startup.cpp` | 2 | 353 |
+| `serial_create.cpp` | 3 | 541 |
+| `serial_open.cpp` | 2 | 715 |
+| `serial_exchange.cpp` | 11 | 941 |
+| `serial_probe.cpp` | 1 | 450 |
+
+The server selector at `005C35A0` retains its four native branches and actual incoming configuration-word replacement before each tail jump.
+The serial path retains device probing, configuration, pool acquisition, event creation, opening, connection phases, identity exchange, header updates, and dispatch.
+Configuration failures retain their partial structure writes, timeout restoration, and handle cleanup.
+The source adds no bounds repair, cleanup substitute, or replacement transport behavior.
+
+The probe replaces its actual first incoming word with the handle, then reloads that word after output stores.
+Opening reloads its actual receiver and configuration words after the corresponding callbacks.
+Creation reads its actual output word between the DWORD copy and final byte copy.
+The receive tick preserves a separate receiver capture while its actual incoming word becomes the receive-length output.
+Explicit slot access prevents optimized stack protection from redirecting these operations into hidden parameter copies.
+
+The second tick contains `005CB9D0..005CB9E5` and `005CB9F0..005CBB13`.
+Ten intervening NOP bytes remain excluded from its 314 code bytes.
+The completion forwarder retains its native tail frame and actual argument-word replacement.
+Both parameter getters retain their full x87 returns.
+Their separate native literals at `006F797C` and `006F7980` reuse the canonical `5.0f` owner only after read-only, byte, and reference checks.
+Each original literal has one read reference and no exposed address identity.
+
+Sixteen complete logical owners add 401 bytes.
+They include four twelve-byte objects at `00F575B4`, four forty-nine-byte device records at `00F5A120`, and the twenty-one-slot table at `00753A50`.
+The remaining owners are the started byte, disabled and count DWORDs, eight terminated COM names, identity text, and format text.
+Complete images, writable permissions, producer bounds, references, and all twenty-one callback identities pass their private checks.
+The backing view at `00F575E8` and name-cache view at `00F5A1EC` remain undefined and unsized.
+No backing allocation follows merely from the observed record stride.
+
+Complete source and native instruction review passes. Private Debug and Release compilation and whole PE, Ghidra, COFF, and ABI checks pass.
+Each configuration passes 560 bounded native/compiled trace pairs and four real compiled-row mutation checks.
+The traces cover incoming words, copy-driven aliases, callback arguments, field widths, branches, configuration failures, and cleanup order.
+The mutation checks reject a changed buffer byte, callback slot, disabled branch, and window argument.
+These checks do not prove general integer equivalence, arbitrary direction-flag inputs, or runtime success.
+No original executable, serial device, callback, or recovered runtime path runs.
+Shared Debug and Release builds and complete serial proofs pass, with one exact body, owner, and canonical dependency definition per archive.
