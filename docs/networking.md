@@ -4565,3 +4565,99 @@ Error startup remains the only unresolved native startup backend.
 Its custom callback and formatter graph remains under inspection and adds no recovered count here.
 All five original startup storage views remain unresolved.
 No original binary, native stream operation, formatter, lock, or startup path runs for this change.
+
+## Native error-startup closure
+
+This graph adds 37 complete RTS bodies, 1,786 instruction bytes, and 604 native instructions.
+The networking total after integration is 479.
+Fourteen bodies are genuine one-byte RET callbacks. No approximate callback supplies a recovered count.
+
+| Native range | Complete body | Bytes |
+| --- | --- | ---: |
+| `10004CD0..10004E84` | Error startup | 437 |
+| `10014E90..10014FE4` | Custom register formatter | 341 |
+| `10015018..1001503A` | Console formatter front | 35 |
+| `1001503B..10015055` | Offset formatter front | 27 |
+| `10015056..1001507F` | Coordinate formatter front | 42 |
+| `10015080..100150BA` | Coordinate and attribute formatter front | 59 |
+| `100150BB..100150D5` | Buffer formatter front | 27 |
+| `10015345..10015376` | Window setup | 50 |
+| `10015377..100153B9` | Window clear | 67 |
+| `10015325..10015344` | Cursor and legacy register setup | 32 |
+| `10004ED0..10004F0C` | Debugger formatter | 61 |
+| `10016E7C..10016ECC` | Argument-block buffer formatter | 81 |
+| `100150D6..1001510B` | Console output handler | 54 |
+| `1001510C..10015126` | Offset output handler | 27 |
+| `10015127..10015142` | Attribute output handler | 28 |
+| `10015143..10015148` | Raw output handler | 6 |
+| `10015149..10015162` | Uppercase hexadecimal converter | 26 |
+| `10015163..1001517E` | Lowercase hexadecimal converter | 28 |
+| `1001517F..100151AC` | Unsigned decimal converter | 46 |
+| `100151AD..100151E6` | Signed decimal converter | 58 |
+| `100151E7..10015240` | Signed wide decimal converter | 90 |
+| `10015241..10015288` | Unsigned wide decimal converter | 72 |
+| `10015289..100152D6` | Character and line output | 78 |
+
+The fourteen RET addresses are `10015017`, `10004F10`, `10004F20`, `10004F30`, `10004F40`, `10004F50`, and `10004F60`.
+They also include `10004F70`, `10004F80`, `10004F90`, `10004FA0`, `10004FB0`, `10004FC0`, and `10004FD0`.
+Each current body retains the exact single `C3` byte.
+
+Startup writes the sixteen real callback slots in native order.
+It retains the unbounded device copy into the actual four-byte stack scratch and the final ECX pop.
+The `A`, `C`, `F`, and `N` selectors retain modes one, three, two, and zero, including lowercase forms.
+The full physical envelope contains 437 code bytes, 66 selector bytes, and nine padding bytes.
+The canonical Windows-version provider and the late callback getter control the original fourteen debugger substitutions.
+
+This public startup path uses the normal x86 cdecl requirement that the direction flag (DF) is clear.
+The native caller at `10012F80` already uses `REPNE SCASB` without `CLD` before its error-startup call at `100130B9`.
+The recovery does not claim arbitrary DF-set behavior for that normal cdecl entry or its canonical version dependency.
+
+The custom formatter retains its actual 192-byte buffer and adjacent four-byte argument cursor in the native `0xC4` frame.
+Unbounded output can overwrite that cursor. No added bound or copied argument list changes this behavior.
+Each argument path retains the cursor update before the argument read.
+The handler and context words remain late reads after the output length check.
+The wide converters retain the native high-word and low-word order through the indirect argument pointer.
+
+Register-save shells connect readable C++ operations to the actual custom register interfaces.
+The bridge retains the real formatter EBP, all specified general-register outputs, and each supported DF transition.
+Its callback domain contains the actual numeric, character, cursor, and four output handlers. Those handlers have no native stack arguments.
+The saved ESP word is bookkeeping. `POPAD` does not restore it.
+No arbitrary callback-stack, arithmetic-FLAGS, or SIMD-register equivalence is claimed.
+The uppercase converter retains the actual `DAA`, `ADD`, and `ADC` instructions and partial EAX writes.
+The raw output handler retains the complete six-byte `CLD` and `REP MOVSB` body.
+
+Window setup reads all three incoming low BYTEs before its first global store.
+Window clear retains the eight-bit row-count wrap and its original zero-count case.
+It clears DF on entry and exit, then reloads the start row before the cursor call.
+Character output retains LF, CR, unsigned column bounds, row wrap, and the reverse order of the eighty WORD clears.
+The cursor body retains its legacy partial-register setup. The native body contains no `OUT` instruction.
+
+Debugger output retains the actual 256-byte native stack buffer and actual variadic argument-block address.
+It captures the actual Windows import once after formatting and uses that same pointer for both output calls.
+The argument-block formatter initializes only four fields of the canonical 32-byte stream.
+It retains the BYTE read before the terminating zero and the original flush fallback.
+A negative local slot retains its full result across that fallback call.
+No host formatter, host console, or replacement callback supplies this graph.
+
+Seventeen complete DWORD scalars and one two-byte line ending add eighteen owners and seventy bytes.
+The callback hole at `1003BD54` remains outside this ownership scope.
+The window fields, hexadecimal lookup, and suppression flag remain undefined, unsized views.
+The five original startup storage views also remain unresolved.
+
+The evidence directory is `.local/network/error-startup`.
+The fresh Support exports terminate with exit code zero, complete markers, and successful saves.
+The Support project lease is released.
+Private Debug and Release compilations and whole-function static checks pass.
+The checks cover every native byte and instruction boundary and each complete compiled body, including composed helper bodies.
+They cover 1,762 Debug instructions and 1,200 Release instructions.
+Exact operand checks cover the register bridge, native arithmetic islands, variadic fronts, thirty callback stores, and full selector tables.
+Bounded helper checks cover argument words, captures, cursor adjacency, decimal modes, field widths, and result retention.
+These checks supplement the complete source and native instruction review. They do not claim general integer-control-flow equivalence.
+A negative self-check rejects a changed bridge offset after the extra flag save.
+Shared Debug and Release builds and whole-function static checks pass.
+The shared archive retains one exact definition of each new body, each scalar owner, and each canonical dependency.
+The previous stdout formatter and both temporary-buffer checks pass in both configurations.
+Runtime-startup, console, options-profile, product-version, profile-shutdown, and complete stream-formatter regression checks also pass in both configurations.
+
+This graph closes the last unresolved native startup body backend. Unresolved storage does not gain a fabricated owner.
+No original binary, native output, callback, formatter, or startup path runs for this change.
