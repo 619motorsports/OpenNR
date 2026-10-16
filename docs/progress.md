@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3281 original functions.
+The current build contains source bodies for 3377 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 648 | Native region texture construction and drawing, named-cache cleanup, split textures, surfaces, and renderer providers | [Graphics](graphics.md) |
-| Physics | 566 | Native non-archive file dispatch, stream operations, finder lifecycle, CRT backends, archives, models, and damage | [Physics](physics.md) |
-| Menus | 805 | Native application profiles, resource caches, nine-image views, session workflow, manager pump, input, audio, and views | [Menus](menus.md) |
-| Core logic | 778 | Native child response deposit, notification gates, foreground tasks, ranking, model updates, controllers, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 484 | Native external transfers, discovery APIs, error startup, custom formatting, options profiles, sockets, and protocols | [Networking](networking.md) |
+| Graphics | 661 | Native named-resource virtual methods, region construction and drawing, split textures, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Physics | 590 | Native archive keys and ordered trees, file dispatch, stream operations, CRT backends, models, and damage | [Physics](physics.md) |
+| Menus | 834 | Native profile events, tooltip processing, child traversal, application profiles, manager pump, input, audio, and views | [Menus](menus.md) |
+| Core logic | 779 | Native child interval update and response deposit, notification gates, tasks, ranking, models, controllers, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 513 | Native loopback transport, external transfers, discovery APIs, error startup, formatting, profiles, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -25,11 +25,46 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
 
+This batch adds ninety-six complete bodies with 9,875 original instruction bytes and 3,313 instructions.
+Graphics adds thirteen bodies for split-region drawing, compact pixel updates, dimension queries, and remaining named-resource virtual methods.
+Physics adds twenty-four archive-key, shared-storage, ordered-tree insertion, lookup, and recursive teardown bodies.
+Menus adds twenty-nine profile-session event, tooltip, focus, and child-registration bodies.
+Core adds the complete 2,584-byte child interval and response updater at `00530CA0`.
+Networking adds twenty-nine bodies for the native loopback transport and its complete twenty-one-entry dispatch table.
+
+Nine complete loopback owners add 129 bytes, including two socket objects, the dispatch table, four parameters, one flag, and the terminated name.
+The two backing records remain undefined and unsized. All other new views and resource tables remain unowned.
+No stub or approximate model enters the count.
+
+Two genuine one-byte RTS callbacks and the native return-only loopback callback retain their complete original bodies.
+The unsupported renderer update retains its genuine five-byte zero-result body.
+Ten padding bytes remain excluded from the discontiguous loopback tick body.
+
+The core numerical graph covers all x87 operations, all eight comparison states, and each ordered selector case.
+Separate operand checks cover all twenty-one virtual packets, scratch aliases, row strides, vtable capture epochs, and the reused final stack packet.
+Physics compares 110 bounded instruction traces, including complete non-stack memory, incoming words, callbacks, tree rotations, and teardown.
+Graphics compares sixty-four traces, including raw GL packets, pixel aliases, and the complete EDX:EAX truncation return.
+Menu checks cover thirty-eight virtual slots and argument counts, incoming-word aliases, raw partial-register packets, and the shared removal tail frame.
+Networking compares 652 instruction traces, including full-width reads, signed division faults, callback packets, and copy-driven incoming-word overwrites.
+
+Complete source and native instruction review supplements these bounded checks.
+Changed numerical operands, comparison edges, argument sources, stride registers, allocation sizes, field bytes, copies, and branches fail their respective checks.
+Shared Debug and Release builds and all new whole-body proof pairs pass.
+All scoped affected regression pairs pass, including the child updater's six surrounding graphs and its canonical depositor.
+
+Both existing Debug checks, their original-DLL import gates, and all six SafeSEH entries pass after final integration.
+The earlier Release BFF parser limitation remains documented. Its section-aware replacement passes.
+No original executable, original DLL, GL provider, filesystem provider, loopback transfer, or new runtime fixture runs.
+These checks do not prove general integer equivalence, arbitrary stack aliases, or runtime equivalence.
+The game remains incomplete and does not link as a complete executable.
+
+## Previous batches
+
 This batch adds forty-one complete bodies with 4,768 original instruction bytes and 1,664 instructions.
 Graphics adds the complete region texture constructor and flag-aware draw body.
 Physics adds six bodies for the remaining non-archive file dispatcher paths.
 Menus adds twenty-seven application-profile, cache, image, input, and session bodies.
-Core adds the complete child response depositor. Its larger caller at `00530CA0` remains analysis-only.
+Core adds the complete child response depositor. Its larger caller at `00530CA0` remained analysis-only at that point.
 Networking adds five external-transfer and discovery APIs.
 
 The batch adds no global data owner. New tables, state arrays, strings, and scalar views remain unowned.
@@ -50,8 +85,6 @@ Both existing Debug checks, their original-DLL import gates, and all six SafeSEH
 No original executable, original DLL, new filesystem operation, GL callback, or new runtime fixture runs.
 These checks do not prove complete integer equivalence or runtime equivalence.
 The game remains incomplete and does not link as a complete executable.
-
-## Previous batches
 
 This batch adds fifty-nine complete bodies with 4,669 original instruction bytes and 1,623 instructions.
 Graphics adds blank-resource creation and two public resource interfaces.
