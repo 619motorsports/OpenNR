@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 410 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 456 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -5081,7 +5081,7 @@ No new data owner enters the count.
 
 The native formatter engine calls the three output helpers. Its wrapper calls the flush at `10059E74`.
 The buffer allocator also has callers at `100623E1` and `100624B0`. The terminal reader has another caller at `1005B864`.
-The engine and wrapper remain unresolved, not replaced with host formatting.
+At that checkpoint, the engine and wrapper remained unresolved, without host formatting replacements.
 
 C++ retains stream flags, signed count gates, partial writes, buffer failures, actual incoming-word accesses, and complete EAX results.
 The unbuffered flush passes its actual incoming character word to the descriptor writer.
@@ -5102,3 +5102,53 @@ The comparisons retain actual public packet accesses and defined external writes
 Arbitrary physical frames, uninitialized ambient bytes, fault behavior, and runtime equivalence remain unproven.
 Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
 No original binary, provider, or new runtime fixture runs.
+
+## Native formatter engine
+
+Nine complete renderer bodies add 2,365 native bytes, 807 instructions, and 38 calls.
+The graphics total becomes 710 bodies: 456 renderer bodies and 254 main-executable bodies. No new data owner enters the count.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `10059E2E..10059E7F` | `format_ogl_effect_name_10059e2e` | 82 |
+| `1005B913..1005C033` | `ogl_format_stream_1005b913` | 1825 |
+| `1005C0F2..1005C0FE` | `ogl_format_argument_1005c0f2` | 13 |
+| `1005C0FF..1005C10E` | `ogl_format_argument64_1005c0ff` | 16 |
+| `1005C10F..1005C11C` | `ogl_format_argument16_1005c10f` | 14 |
+| `10061D0B..10061D63` | `ogl_format_wide_character_10061d0b` | 89 |
+| `10061D64..10061DCC` | `ogl_convert_wide_character_10061d64` | 105 |
+| `1005A3A0..1005A407` | `ogl_format_unsigned_divide_1005a3a0` | 104 |
+| `10061DD0..10061E44` | `ogl_format_unsigned_remainder_10061dd0` | 117 |
+
+The effects loader now calls the genuine variadic formatter. No host printf or Main CRT alias replaces it.
+C++ retains the parser, conversions, padding, loops, and unsigned word algorithms.
+Narrow instruction fragments retain actual incoming words, pending arguments, ambient reads, and hardware DIV and MUL operations.
+The engine retains its 584-byte scratch record. The wrapper retains its separate 32-byte stream with only four initialized words.
+The argument readers retain cursor updates, read order, and the WORD result's upper address bits.
+
+The locale wrapper captures its decrement provider after increment and retains that provider across subsequent calls.
+The converter uses its actual output-pointer word as Windows used-default scratch and its actual character word as WCHAR input.
+The wrapper stores its result into the actual second argument word before its final callback, then reloads that word.
+Float callback slots retain their existing trap owners and startup publications. The engine does not assume completed startup.
+
+Private evidence remains in `.local/graphics/formatter-engine`, including `freeze.md`, `abi.cpp`, and `check.py`.
+Both shared configurations pass complete new-object byte, relocation, helper, branch, scratch-layout, interface, cleanup, and recursive-header checks.
+Each configuration passes 460 bounded comparisons and rejects four physical copied-COFF mutations.
+The comparisons compose all sixteen formatter bodies, plus existing strlen, float dispatch, trim, and decimal insertion bodies.
+The unchanged backend also passes its separate 132 comparisons and three physical mutations in both configurations.
+Thirty providers remain unique in both shared archives. Fourteen existing state owners retain their native initial bytes and relocations.
+
+Cases reach 806 of 807 new native instructions. A finite table check excludes the remaining jump under parser states zero through seven.
+Complete byte and branch checks still include that jump at `1005BC10`.
+An independent integer oracle checks the bounded quotient and remainder cases.
+The proof retains actual packets, defined scratch writes, public-word accesses, callback changes, results, saved registers, and cleanup.
+Mutation rejection includes assertion or interpreter exceptions, not only normally returned differences.
+
+Three new views at `100674F0`, `10072960`, and `10072964` remain undefined and unsized.
+The two backend views and null-string pointees also remain unresolved. No classification-table or literal owner enters this batch.
+Float conversion, Windows conversion, heap, TLS, locks, and low-I/O internals remain explicit supplied-provider boundaries.
+Ambient bytes, arbitrary aliases, general floating-point conversion, overflows, fault delivery, and runtime equivalence remain unproven.
+
+Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
+The saved codec objects and scripts retain their exact hashes after this build.
+The renderer still cannot link as a complete replacement. No original binary, provider, or new runtime fixture runs.

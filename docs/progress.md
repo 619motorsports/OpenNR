@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3725 original functions.
+The current build contains source bodies for 3734 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,7 +11,7 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 701 | Native formatter output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Graphics | 710 | Native formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 670 | Native archive existence, cache lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 936 | Native multiline interaction, geometry, drawing and disposal, layout controls, profile activation, events, input, audio, and views | [Menus](menus.md) |
 | Core logic | 827 | Native coordinate conversion, extended decode and receive, reset descriptors, scales, packet builders, initialization, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
@@ -25,6 +25,18 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
 
+Nine complete renderer bodies add 2,365 native bytes and 807 instructions. They recover the formatter engine, variadic wrapper, readers, wide conversion, and unsigned arithmetic.
+The source retains actual argument words, scratch layouts, callback reads, pending packets, and native cleanup.
+Each shared configuration passes 460 bounded comparisons and rejects four physical copied-COFF mutations.
+The unchanged backend also passes 132 comparisons and three physical mutations per configuration.
+Both shared builds, thirty canonical archive providers, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
+
+No data owner enters the count. Three new views, two backend views, and the null-string pointees remain unresolved.
+Float and Windows conversion remain supplied-provider boundaries. Ambient bytes, arbitrary aliases, overflows, faults, and runtime equivalence remain unproven.
+No original binary, provider, or new runtime fixture runs.
+
+## Previous batches
+
 Three complete core bodies add 5,965 native bytes and 1,802 instructions. They recover the genuine coordinate converter, linked-surface selection, and segment search.
 The source retains actual argument words, conditional captures, late output aliases, full results, and the pending surface/wrap packet.
 Each shared configuration passes 55 composed comparisons and rejects eleven decoded mutations with different normally returned observations.
@@ -34,8 +46,6 @@ Both shared builds, nineteen canonical archive providers, import-gated Debug che
 No data owner or import enters the count. The binary64 branch guide does not establish numeric x87 geometry.
 General reads, arbitrary private-frame aliases, FP exceptions, faults, and runtime equivalence remain outside the proof.
 No original binary, provider, or new runtime fixture runs.
-
-## Previous batches
 
 Seven complete renderer bodies add 648 native bytes and 246 instructions. They recover character output, buffer allocation, descriptor flags, and seek behavior.
 The source retains full results, actual packet words, partial updates, read widths, and pending lock/seek/unlock arguments.

@@ -114,6 +114,10 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_crt_lowio_write.cpp
     src/graphics/ogl_crt_output.cpp
     src/graphics/ogl_crt_character_flush.cpp
+    src/graphics/ogl_crt_format.cpp
+    src/graphics/ogl_crt_format_arguments.cpp
+    src/graphics/ogl_crt_format_wide.cpp
+    src/graphics/ogl_crt_format_arithmetic.cpp
     src/graphics/ogl_crt_tls.cpp
     src/graphics/ogl_crt_tls_data.cpp
     src/graphics/ogl_crt_calloc.cpp
