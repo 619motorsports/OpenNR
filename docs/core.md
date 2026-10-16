@@ -4880,3 +4880,33 @@ These checks do not prove general integer-control-flow equivalence, arbitrary st
 No original binary, controller, model callback, or new runtime fixture runs.
 Shared Debug and Release builds and complete initializer proofs pass, with one exact archive definition for each body.
 The track-frame and damage regression pairs also pass in both configurations.
+
+## Track pose preparation and history reset
+
+Three complete bodies add 446 native bytes and 157 instructions. The core total becomes 788 bodies, including ten application bodies.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `0052C540..0052C63A` | `prepare_track_pose_0052c540` | 251 |
+| `005F58D0..005F5952` | `write_track_position_005f58d0` | 131 |
+| `00541600..0054163F` | `TrackInitialHistory::reset_00541600` | 64 |
+
+The initializer calls pose preparation and all three history resets. Pose preparation calls the position writer and the existing canonical track-frame calculator.
+Its virtual callback writes the angle through the actual incoming model word. A separate local retains the original model pointer.
+The 32-byte scratch region retains adjacent coordinate outputs, the cosine and frame-pointer alias, vector pointers, and the three-word vector.
+The floating-point sequence retains the extended sine, selected offsets, three loads before the vector stores, and the final position packet.
+
+The position writer retains ordered overlapping copies and the seventeen-word coordinate-converter packet.
+The converter writes through both actual incoming argument words. The writer then converts those FLOAT outputs through the existing native integer converter.
+The coordinate converter at `0051370A` remains an ABI-only declaration, not a recovered body.
+The history reset writes six records with a 25-byte stride. It leaves each nine-byte tail unchanged and returns the native end cursor.
+No new storage owner enters the count.
+
+Private evidence remains in `.local/core/track-frame`.
+Whole PE, Ghidra, COFF, typed-interface, and complete source review cover all three bodies.
+The floating-point comparison covers all thirty-seven instructions in physical order, with exact object, register, scratch, and incoming-angle operands.
+Each configuration passes thirty-two bounded instruction comparisons for history writes, overlapping copies, actual argument-word outputs, callback packets, and offset-selection paths.
+The comparisons retain ordered floating-point memory reads. They do not calculate floating-point results or prove numeric equivalence.
+Changed compiled history-stride and incoming-angle instructions each fail the comparison.
+No original binary, model callback, coordinate converter, or new runtime fixture runs.
+Shared Debug and Release builds and all three body proofs pass. Both initializer regression pairs also pass.

@@ -9,9 +9,15 @@ namespace nr2003::core {
 // ABI-only receivers for genuine native callees.
 struct TrackInitialModel { void __thiscall reset_0052d910(std::uint32_t); };
 struct TrackInitialController { void __thiscall initialize_0051a020(std::uint32_t); };
-struct TrackInitialHistory { void __thiscall reset_00541600(); };
+struct TrackInitialHistory { void* __thiscall reset_00541600(); };
 struct TrackInitialGeometry { std::uint32_t __thiscall bank_0056ed60(std::uint32_t); };
 void __cdecl prepare_track_pose_0052c540(void*);
+void __cdecl write_track_position_005f58d0(void*, const void*);
+// ABI-only coordinate converter. The final two outputs reuse the caller's argument words.
+std::uint32_t __cdecl convert_track_position_0051370a(
+    void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*,
+    volatile std::uint32_t*, volatile std::uint32_t*, std::uint32_t, std::uint32_t,
+    std::uint32_t, std::uint32_t);
 void __cdecl set_track_pose_005f5a40(std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
 void __cdecl set_track_velocity_005f5ac0(std::uint32_t, const void*, const void*);
 void __cdecl configure_track_controller_00401b90(void*);
