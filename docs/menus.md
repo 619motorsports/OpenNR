@@ -4586,6 +4586,50 @@ Three changed decoded compiled instructions fail these comparisons.
 The preceding twenty-one-body regression pair also passes, including 180 composed setter and constructor cases and three mutation checks.
 These checks do not prove general integer equivalence, arbitrary physical stack aliases, or runtime equivalence.
 No original binary, UI provider, model callback, or new runtime fixture runs.
+
+## Multiline drawing and disposal
+
+Three complete Main bodies add 508 native bytes, 178 instructions, and sixteen calls.
+The menu total becomes 916 bodies. No data owner or imported provider enters this batch.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `005FD470..005FD5FA` | `draw_multiline_text_005fd470` | 395 |
+| `005FCA70..005FCABE` | `dispose_multiline_sprite_005fca70` | 79 |
+| `005FD930..005FD951` | `destroy_multiline_sprite_005fd930` | 34 |
+
+The actual sprite table at `006F8F10` publishes draw slot `54` at `006F8F64` and delete slot `4` at `006F8F14`.
+Drawing retains the captured row list, initial font metrics, signed alignment, four color conversions, and late end-row reload.
+A single 24-byte scratch record retains the adjacent color bytes and conversion word.
+The conversion word later holds the first origin pointer.
+The complete text and by-value color packet remain pending across the second origin call.
+The font reload precedes color copying. Actual incoming x and y reads remain late.
+
+Disposal stores the derived table before row clearing and reads the font after row clearing.
+The buffer read follows font release. Three buffer fields clear only after a nonzero buffer reaches the free provider.
+The deleting destructor reads the actual low flag byte after disposal and returns the captured receiver.
+Existing row, color, origin, font, resource, and base providers remain canonical.
+Table views remain undefined and unsized.
+
+The draw dispatcher at `006114A8` overwrites EAX at `006114BF` before use.
+The child wrapper at `005FD6A0` propagates EAX through caller `004C21D0`.
+Its sole direct caller at `00446BED` jumps through `00446BF2` to `00446CEB` and overwrites EAX at `00446CEE` before use.
+Disposal's sole direct caller at `005FD933` ignores EAX and later replaces it with the receiver at `005FD94C`.
+Thus the established graph accepts the two void interfaces. These interfaces do not promise residual EAX to new callers.
+
+Private evidence remains in `.local/menus/multiline-draw`, including the fresh read-only caller export and return-value audit.
+Complete native PE, Ghidra, public COFF-section, typed-interface, dependency, cleanup, and source-timestamp checks pass.
+Each shared configuration passes 379 bounded comparisons and rejects six decoded instruction mutations.
+The comparisons compose the canonical origin, color copy, and row-clear bodies.
+Both archives contain fourteen unique providers in their expected member objects.
+The preceding seventeen-body multiline graph also passes 178 comparisons and three mutation checks in each shared configuration.
+Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
+
+The comparisons retain physical FP operands, conversion order, raw draw packets, callback changes, ordered stores, incoming words, saved registers, and cleanup.
+They do not trace every memory read or prove numerical FP conversion, arbitrary frame identity, all integer states, or runtime equivalence.
+Font, conversion, resource, allocator, base, and actual scroll callback `006150B0` internals remain explicit proof boundaries.
+Compiler runtime sections remain outside the public-section comparison.
+No original binary, provider, or new runtime fixture runs.
 Shared Debug and Release builds and all nineteen body proofs pass, with the corrected automatic-size provider from each actual shared object.
 The overlapping copy cases compare sixteen-write prefixes, not complete terminating copies. The source retains the native nontermination behavior.
 The layout-control, profile-layout, application-profile, and section-aware BFF and color-copy regression pairs also pass.

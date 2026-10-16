@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3676 original functions.
+The current build contains source bodies for 3679 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -13,7 +13,7 @@ No files from this work went to GitHub.
 | --- | --- | --- | --- |
 | Graphics | 690 | Native resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, textures, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 670 | Native archive existence, cache lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
-| Menus | 913 | Native multiline controls, text-sprite callbacks, layout factories, profile activation, events, input, audio, and views | [Menus](menus.md) |
+| Menus | 916 | Native multiline drawing and disposal, layout controls, profile activation, events, input, audio, and views | [Menus](menus.md) |
 | Core logic | 820 | Native extended receive, reset descriptors, scales, packet builders, coordinates, initialization, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 583 | Native client submission callbacks, server attachment, client activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
@@ -24,6 +24,19 @@ That archive does not prove Release runtime equivalence or produce the game exec
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
+
+Three complete menu bodies add 508 native bytes and 178 instructions.
+They retain multiline drawing, ordered disposal, late deletion flags, and the complete receiver return.
+Fresh caller evidence supports the draw and disposal void interfaces. New callers cannot assume residual EAX from these interfaces.
+Each shared configuration passes 379 bounded comparisons and rejects six decoded instruction mutations.
+The existing seventeen-body multiline graph also passes its 178 comparisons and three mutations in each shared configuration.
+Both shared builds, fourteen unique archive providers, existing import-gated Debug checks, and all six SafeSEH entries pass.
+
+No data owner or imported provider enters the count. Table views remain undefined and unsized.
+FP values remain symbolic. Numerical conversion, general memory-read traces, arbitrary frames, provider internals, and runtime equivalence remain outside the proof.
+No original binary, provider, or new runtime fixture runs.
+
+## Previous batches
 
 Eleven complete renderer bodies add 1,806 native bytes and 486 instructions.
 Actual renderer table slots connect the resource constructor, pbuffer acquisition, and view provider.
@@ -36,8 +49,6 @@ No new data owner or imported provider enters the count. Twelve new views remain
 Numerical matrix cases cover signed zero only. The largest signed-gate case covers two callback entries.
 Provider internals, arbitrary frames, faults, concurrency, and runtime equivalence remain outside the proof.
 No original binary, provider, or new runtime fixture runs.
-
-## Previous batches
 
 Five complete networking callbacks add 159 native bytes and 59 instructions.
 Actual event rows connect them to canonical session transfer providers.

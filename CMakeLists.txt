@@ -1398,6 +1398,8 @@ add_library(nr2003_recovered STATIC
     src/menus/layout_multiline_base.cpp
     src/menus/layout_multiline_create.cpp
     src/menus/layout_multiline_rows.cpp
+    src/menus/layout_multiline_draw.cpp
+    src/menus/layout_multiline_lifetime.cpp
     src/menus/layout_multiline_wrap.cpp
     src/menus/layout_multiline_control.cpp
     src/menus/layout_multiline_insert.cpp
