@@ -4820,3 +4820,37 @@ The original row buffer has no width check. The recovered function retains that 
 The graphics total becomes 664 bodies, with 413 renderer bodies and 251 Main bodies.
 Shared Debug and Release builds and all 23 screenshot instruction comparisons pass in each configuration.
 The framebuffer and context regression pair also passes, including canonical archive ownership.
+
+## Main screenshot requests
+
+Three complete Main bodies add 134 native bytes and forty instructions. The graphics total becomes 667 bodies, with 413 renderer and 254 Main bodies.
+
+| Native range | Function | Bytes |
+| --- | --- | ---: |
+| `005FB300..005FB31C` | Screenshot event handler | 29 |
+| `005FB320..005FB374` | Filename and screenshot request | 85 |
+| `005D44D0..005D44E3` | Renderer screenshot call | 20 |
+
+Caller `004C1960` calls the event handler at `004C19A9`. The table entry at `006F8DF8` also targets that handler.
+The renderer slot at `10065B48` targets the existing screenshot body at `1001443A`. Its constructor publishes the table at `10012818`.
+These observations add no table owner. The counter and format views remain undefined and unsized.
+
+The handler retains both event gates, the original pointer return on mismatch, and the complete screenshot return on a match.
+The request increments and stores the DWORD counter before the signed comparison against 999. A larger result causes a second store of zero.
+The filename uses the native product name, captured index, and `%sss%03d.tga` format.
+Its local array retains the original 64-byte size and lacks a length check. The compiler retains its security-cookie protection.
+
+A narrow call sequence retains the pending index across the product-name call.
+It also retains all four formatter arguments across the home-directory and directory-change calls, followed by the original twenty-byte cleanup.
+Every nonzero directory result permits the renderer call. The wrapper reloads the existing renderer pointer and calls slot `150h` with the filename.
+All remaining event, counter, result, and renderer logic uses readable C++.
+
+Private evidence remains in `.local/graphics/main-screenshot`.
+Complete source and native instruction review passes. Private Debug and Release compilation passes without warnings.
+PE, Ghidra, and COFF checks retain complete code spans, typed interfaces, relocations, exact RTS import names, export ordinals, entry addresses, and caller evidence.
+Each configuration passes fifty-five bounded instruction comparisons for events, counter wrap, pending packets, callback changes, renderer reloads, results, and cleanup.
+A changed compiled event comparison fails the same check. No new data owner enters the count.
+These checks do not prove unbounded filename safety, arbitrary physical stack identity, or runtime equivalence.
+No original binary, renderer provider, filesystem provider, or new runtime fixture runs.
+Shared Debug and Release builds and all fifty-five comparisons pass, with exact canonical archive providers and no new storage owner.
+The preceding screenshot, framebuffer-interface, and context-lifetime regression pairs also pass.

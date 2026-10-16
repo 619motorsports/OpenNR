@@ -26,12 +26,12 @@ __declspec(noinline) std::uint32_t __fastcall set_layout_text_id_006153b0(void* 
 }
 
 // Readable body for 00615520. The entry shell retains the actual incoming EAX packet bits.
-__declspec(noinline) static void __cdecl auto_size_layout_text_body(void* sprite, std::uint32_t incoming_eax) {
-    struct Capture { void* sprite; BffResource* font; std::int32_t width, half; std::uint32_t raw, mode, y; const std::uint16_t* text; }; volatile Capture saved;
+__declspec(noinline) static std::uint32_t __cdecl auto_size_layout_text_body(void* sprite, std::uint32_t incoming_eax) {
+    struct Capture { void* sprite; BffResource* font; std::int32_t width, half; std::uint32_t raw, mode, x, y, result; const std::uint16_t* text; const volatile std::uintptr_t* table; }; volatile Capture saved;
     saved.sprite = sprite;
     saved.raw = incoming_eax;
     saved.font = field<BffResource*>(saved.sprite, 0x4F);
-    if (!saved.font) return;
+    if (!saved.font) return saved.raw;
     saved.width = field<std::int32_t>(saved.sprite, 0x67);
     bool measure = !saved.width;
     if (!measure && field<std::uint32_t>(saved.sprite, 0x5F) == 2) {
@@ -59,19 +59,45 @@ __declspec(noinline) static void __cdecl auto_size_layout_text_body(void* sprite
     auto height = field<std::int32_t>(saved.sprite, 0x63);
     auto required = static_cast<std::int32_t>(bottom + top + 1u);
     if (required > height) field<std::int32_t>(saved.sprite, 0x63) = required;
-    auto live_height = field<std::uint32_t>(saved.sprite, 0x63);
-    invoke<void>(saved.sprite, 0x24, saved.width, live_height);
+    saved.result = field<std::uint32_t>(saved.sprite, 0x63);
+    saved.table = field<const volatile std::uintptr_t*>(saved.sprite, 0);
+    __asm {
+        mov eax, saved.result
+        mov edx, saved.table
+        push eax
+        push saved.width
+        mov ecx, saved.sprite
+        call dword ptr [edx+24h]
+    }
     auto mode = field<std::uint32_t>(saved.sprite, 0x5F);
     if (mode == 0) {
-        auto y = field<std::uint32_t>(saved.sprite, 0x5B);
-        auto x = field<std::uint32_t>(saved.sprite, 0x57);
-        invoke<void>(saved.sprite, 0x1C, x, y);
+        saved.y = field<std::uint32_t>(saved.sprite, 0x5B);
+        saved.x = field<std::uint32_t>(saved.sprite, 0x57);
+        saved.table = field<const volatile std::uintptr_t*>(saved.sprite, 0);
+        __asm {
+            mov eax, saved.table
+            push saved.y
+            mov ecx, saved.sprite
+            push saved.x
+            call dword ptr [eax+1Ch]
+            mov saved.result, eax
+        }
     } else if (mode == 1) {
-        auto x = field<std::uint32_t>(saved.sprite, 0x57);
-        auto y = field<std::uint32_t>(saved.sprite, 0x5B);
-        invoke<void>(saved.sprite, 0x1C, x - static_cast<std::uint32_t>(saved.width) + 1u, y);
+        saved.x = field<std::uint32_t>(saved.sprite, 0x57);
+        saved.y = field<std::uint32_t>(saved.sprite, 0x5B);
+        saved.table = field<const volatile std::uintptr_t*>(saved.sprite, 0);
+        saved.x = saved.x - static_cast<std::uint32_t>(saved.width) + 1u;
+        __asm {
+            mov eax, saved.table
+            push saved.y
+            mov ecx, saved.sprite
+            push saved.x
+            call dword ptr [eax+1Ch]
+            mov saved.result, eax
+        }
     } else if (mode == 2) {
         saved.y = field<std::uint32_t>(saved.sprite, 0x5B);
+        saved.table = field<const volatile std::uintptr_t*>(saved.sprite, 0);
         __asm {
             mov eax, saved.width
             cdq
@@ -79,13 +105,23 @@ __declspec(noinline) static void __cdecl auto_size_layout_text_body(void* sprite
             sar eax, 1
             mov saved.half, eax
         }
-        auto x = field<std::uint32_t>(saved.sprite, 0x57);
-        invoke<void>(saved.sprite, 0x1C, x - static_cast<std::uint32_t>(saved.half), saved.y);
-    }
+        saved.x = field<std::uint32_t>(saved.sprite, 0x57) - static_cast<std::uint32_t>(saved.half);
+        __asm {
+            mov eax, saved.half
+            mov edi, saved.table
+            push saved.y
+            mov edx, saved.x
+            mov ecx, saved.sprite
+            push edx
+            call dword ptr [edi+1Ch]
+            mov saved.result, eax
+        }
+    } else return mode - 2u;
+    return saved.result;
 }
 
 // NR2003.exe 00615520..006155CE.
-__declspec(naked) void __fastcall auto_size_layout_text_00615520(void*, void*) {
+__declspec(naked) std::uint32_t __fastcall auto_size_layout_text_00615520(void*, void*) {
     __asm {
         push eax
         push ecx

@@ -165,6 +165,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_context_refresh.cpp
     src/graphics/ogl_framebuffer_bindings.cpp
     src/graphics/ogl_screenshot.cpp
+    src/graphics/main_screenshot.cpp
     src/graphics/ogl_texture_unit_reset.cpp
     src/graphics/ogl_framebuffer_data.cpp
     src/graphics/ogl_drawable_lifetime.cpp
@@ -1362,6 +1363,10 @@ add_library(nr2003_recovered STATIC
     src/menus/layout_sprite_create.cpp
     src/menus/layout_text_services.cpp
     src/menus/layout_text_sprite.cpp
+    src/menus/layout_text_strings.cpp
+    src/menus/layout_text_lifetime.cpp
+    src/menus/layout_text_draw.cpp
+    src/menus/layout_text_methods.cpp
     src/menus/profile_child_register.cpp
     src/menus/profile_child_remove.cpp
     src/menus/profile_input.cpp

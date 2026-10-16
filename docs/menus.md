@@ -4536,3 +4536,54 @@ The profile-layout, application-profile, and section-aware BFF and color-copy re
 No original executable or new UI path ran.
 Other factory constructors and text service `0x005FCF60` remain unresolved.
 This batch does not claim a complete startup or gameplay workflow.
+
+## Text-sprite lifecycle and callbacks
+
+Nineteen complete bodies add 824 native bytes and 324 instructions. The menus total becomes 896 bodies.
+The native streams contain twenty-one direct calls and twelve indirect calls.
+
+| Address | Function | Bytes |
+| --- | --- | ---: |
+| `005FA9D0` | Wide-text length | 22 |
+| `005FA9F0` | Wide-text copy | 40 |
+| `005FAA90` | Wide-text equality | 80 |
+| `005FDB50` | Draw origin | 4 |
+| `006029C0` | Font top | 4 |
+| `006029F0` | Read text origin | 21 |
+| `00602A10` | Set text origin | 17 |
+| `00602A30` | Move text origin | 42 |
+| `00602A60` | Set text width | 10 |
+| `00602A70` | Text-ready predicate | 11 |
+| `00615300` | Dispose text sprite | 53 |
+| `00615340` | Draw text sprite | 107 |
+| `00615400` | Set byte text | 67 |
+| `00615450` | Replace wide text | 154 |
+| `006154F0` | Set font | 43 |
+| `006155D0` | Wide-text fit predicate | 36 |
+| `00615600` | Formatted integer fit | 57 |
+| `00616F60` | Set text color | 22 |
+| `00616F80` | Deleting text destructor | 34 |
+
+These bodies close the genuine text-sprite callbacks used by the preceding setter and constructor.
+The original dispatch entries and direct calls establish each provider. No partial table view becomes a storage owner.
+Text replacement retains the original text pointer while allocation writes through its actual incoming word.
+Its native failure mask, callback order, table reloads, pending length argument, and complete EAX results remain intact.
+The wide-text comparison retains upper return bits on early paths. The copy retains ordered reads, forward overlap, and its end-pointer result.
+Negative stack captures prevent compiler cursor and temporary reuse of the original incoming words.
+
+Drawing retains pending text and color words across origin and font calls, late coordinate reads, and the final BFF packet.
+Font, color, origin, fit, and deletion methods retain callback changes and their native cleanup widths.
+The existing 175-byte automatic-size body at `00615520` receives an outgoing EAX correction, without another body count.
+Its no-font path returns incoming EAX. Other paths return the final move callback result or the wrapped mode difference.
+The wide formatter at `006C5990` remains an ABI-only declaration, not a recovered body.
+All new format and table views remain undefined and unsized. No new data owner enters the count.
+
+Private evidence remains in `.local/menus/text-sprite-methods`.
+Complete source and native instruction review passes. Private Debug and Release PE, Ghidra, COFF, typed-interface, provider, and branch checks pass.
+The checks cover all nineteen incoming-word contracts, twelve indirect packets, and pending aliases.
+Each configuration passes 389 bounded comparisons across replacement, automatic sizing, move callbacks, equality, overlapping copies, font changes, and fit predicates.
+Three changed decoded compiled instructions fail these comparisons.
+The preceding twenty-one-body regression pair also passes, including 180 composed setter and constructor cases and three mutation checks.
+These checks do not prove general integer equivalence, arbitrary physical stack aliases, or runtime equivalence.
+No original binary, UI provider, model callback, or new runtime fixture runs.
+Shared Debug and Release builds and all nineteen body proofs pass, with the corrected automatic-size provider from each actual shared object.
