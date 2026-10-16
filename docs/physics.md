@@ -5683,3 +5683,41 @@ The file-mutation, directory-change, directory-CRT, directory-state, file-open, 
 
 No original binary, Win32 filesystem operation, search callback, or runtime fixture ran.
 Thirteen dispatcher providers, the finder initialization graph, the four attribute views, and the archive graph still prevent complete filesystem closure.
+
+## Raw-file creation and cleanup
+
+This batch adds eight complete RTS bodies, with 549 native bytes, 193 instructions, and 18 calls.
+The physics total is 527 bodies, with 375 RTS bodies and 152 Main bodies.
+
+| Address | Complete native range | Bytes | Purpose |
+| --- | --- | --- | --- |
+| `10005660` | `10005660` through `10005664` | 5 | Tail-jump to the creator |
+| `10006DF0` | `10006DF0` through `10006E7A` | 139 | Create and register a stream object |
+| `10007940` | `10007940` through `100079C4` | 133 | Insert into the native file pool |
+| `100079D0` | `100079D0` through `100079F5` | 38 | Remove all matching active entries |
+| `10006D40` | `10006D40` through `10006D5F` | 32 | Close and destroy the stream base |
+| `10006D60` | `10006D60` through `10006DE7` | 136 | Close the native stream and remove its entry |
+| `10007B20` | `10007B20` through `10007B3F` | 32 | Delete the base object |
+| `10007B40` | `10007B40` through `10007B61` | 34 | Destroy and delete the stream object |
+
+Four writable literals at `1002B2CC`, `1002B2D4`, `1002B338`, and `1002B380` have complete owners, with 148 bytes.
+The file pool and virtual tables retain their canonical unsized views.
+The allocator, constructor, opener, formatter, logger, stream close, and memory release retain their canonical providers.
+
+The creator retains late reads of the actual filename and output words.
+Its dispatcher entry retains the native tail-jump, without an extra argument copy.
+Pool exhaustion does not change successful file creation.
+A failed stream close clears the stream pointer but retains the active flag and registry entry.
+Destruction retains both virtual-table transitions and the late deletion-flags BYTE read.
+
+Private evidence is in `.local/physics/rts-file-create`.
+The fresh Support export saves the project and terminates with exit code zero.
+Private Debug and Release compilations and whole PE, Ghidra, and COFF proofs pass.
+Debug contains 424 body instructions and 35 helper instructions. Release contains 282 body instructions and 32 helper instructions.
+Twenty-one native/current instruction traces cover creation, cleanup, registry exhaustion, duplicate entries, callback changes, and failure paths.
+A changed allocation branch fails the comparison in both configurations.
+
+Shared Debug and Release archive proofs pass, with one actual owner for every new body and data object.
+The dispatcher, file-open, concrete-file, mutation, directory-CRT, directory-state, removal, stream-read, startup-provider, and command-line regression proofs pass in both configurations.
+No original binary, filesystem provider, allocator, formatter, or runtime fixture ran.
+Twelve dispatcher providers, the finder initialization graph, the attribute views, and the archive graph still prevent complete filesystem closure.

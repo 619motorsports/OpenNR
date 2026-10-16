@@ -6,6 +6,8 @@
 namespace nr2003::network {
 
 struct RtsOpenFilePool {
+    std::uint32_t __thiscall add_10007940(void*, const char*);
+    void __thiscall remove_100079d0(void*);
     void __thiscall clear_10007a00();
     std::uint32_t __thiscall released_10007a20();
 };
