@@ -4661,3 +4661,70 @@ Runtime-startup, console, options-profile, product-version, profile-shutdown, an
 
 This graph closes the last unresolved native startup body backend. Unresolved storage does not gain a fabricated owner.
 No original binary, native output, callback, formatter, or startup path runs for this change.
+
+## Native external transfers and discovery APIs
+
+Five complete Main bodies add 511 instruction bytes and 178 native instructions.
+The networking total after integration is 484.
+These bodies add no data owner.
+All nineteen undefined networking views retain their unsized declarations.
+
+| Native range | Complete body | Bytes | Native instructions |
+| --- | --- | ---: | ---: |
+| `005C3760..005C37EE` | External-payload transfer submission | 143 | 52 |
+| `005C3870..005C38A3` | Transfer-tag availability query | 52 | 22 |
+| `005CD240..005CD281` | Discovery payload setter | 66 | 25 |
+| `005CD2C0..005CD33E` | Discovery request producer | 127 | 38 |
+| `005CD370..005CD3EA` | Discovery response reader | 123 | 41 |
+
+The transfer submitter captures the original context before its first call.
+It replaces the actual incoming context word with the descriptor pointer before the head call.
+Its final head advance reloads that actual word after the counter and tag calls.
+The record pointer remains a separate captured identity.
+The function reads all three payload words before its first record store.
+It reads the flag BYTE after the counter call and retains the native field-store order.
+
+The availability query retains its captured context across the head call.
+A small assembly call preserves the complete incoming identifier DWORD for the canonical BYTE consumer.
+The query requires a nonnull head and the absence of a matching tag.
+It does not dequeue a transfer.
+The query and response reader return only AL. They make no additional upper-EAX promise.
+
+The payload setter rejects unsigned counts of 255 or more.
+It copies forward DWORDs, then bytes, before it stores the discriminator and payload size.
+Its public cdecl entry requires a clear direction flag, as the native copy does.
+The request producer retains a 36-byte scratch frame around the 34-byte ring element.
+It reads both input records after the availability call and stores the final port as a WORD.
+No copied argument block or host queue replaces the native storage.
+
+The response reader requires more than 36 queued bytes under the original signed comparison.
+It reads two 16-byte address records, then captures the live length pointer for the four-byte read.
+It reads the length through that captured pointer after the third call.
+The maximum count remains a late incoming DWORD read.
+An accepted length selects the late payload pointer and the final read.
+An excessive length advances the native tail instead, without an added bounds rule.
+
+The canonical ring providers, context tag provider, transfer matcher, and interrupt counter remain the actual dependencies.
+Existing complete context records, discovery descriptors, request storage, and payload storage supply all data.
+No duplicate provider, host transport, or inferred owner supplies this graph.
+
+The evidence directory is `.local/network/session-frontier`.
+The fresh Main export terminates with exit code zero, a complete marker, and a successful save.
+The Main project lease is released.
+Private Debug and Release compilations and whole-function static checks pass.
+The checks cover all 511 native bytes, all 178 instruction boundaries, and each complete compiled body.
+They retain 431 Debug instructions and 257 Release instructions, including four address helpers.
+
+Bounded native and compiled instruction traces bind the real call arguments, memory reads, stores, captures, and return values.
+Five scenarios per body include empty queues, accepted and excessive lengths, zero copies, rejected counts, and signed-negative inputs.
+Seven actual Main import thunks retain their RTS export identities.
+Negative checks reject a stale descriptor capture, a changed copy mask, and a changed response span.
+These checks supplement the complete source and native instruction review. They do not claim general integer-control-flow equivalence.
+
+All nine actual callers retain the complete DWORD argument cleanup and consume only AL.
+The private checks bind those call targets and the following native `TEST AL,AL` instructions.
+
+Shared Debug and Release builds and whole-function checks pass.
+Each new body and each canonical dependency retains one exact archive definition.
+Ring, session-queue, transfer-submission, transfer-matcher, discovery-startup, and discovery-tick regression checks pass in both configurations.
+No original executable, native queue operation, transfer, discovery path, or recovered function runs for this change.
