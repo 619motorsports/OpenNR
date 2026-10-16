@@ -8,6 +8,9 @@ struct SessionTransition {
     std::uint32_t __thiscall set_linked_00568d10(std::uint32_t, std::uint32_t, float);
 };
 
+extern std::uint8_t default_session_transition_00c069d7[];
+SessionTransition* __cdecl default_session_transition_0055a610();
+
 std::uint32_t __stdcall reset_session_snapshot_00568c60(void*);
 std::uint32_t __fastcall clear_session_audio_holder_006c4980(void**);
 std::uint32_t __fastcall clear_session_object_holder_004ed0c0(void**);

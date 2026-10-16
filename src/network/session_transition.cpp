@@ -10,6 +10,11 @@ namespace nr2003::network {
 using nr::physics::track_one_006e97d8;
 using nr2003::core::ftol_006c5018;
 
+// NR2003.exe 0055A610..0055A615. The address view has no known storage extent.
+SessionTransition* __cdecl default_session_transition_0055a610() {
+    return reinterpret_cast<SessionTransition*>(default_session_transition_00c069d7);
+}
+
 // NR2003.exe 00568D10..00568D2A. The fourth word comes from the current link.
 std::uint32_t __thiscall SessionTransition::set_linked_00568d10(
     std::uint32_t state, std::uint32_t kind, float duration) {

@@ -1,6 +1,6 @@
 # Networking
 
-The networking source contains 602 complete function bodies from `NR2003.exe`.
+The networking source contains 613 complete function bodies from `NR2003.exe`.
 
 The source recovers the checksum function, packet writer, and packet reader in `NR2003.exe`.
 A checksum is a number that detects changes in packet bytes.
@@ -5258,3 +5258,23 @@ Both builds, import-gated Debug checks, six SafeSEH entries, codec structure, pr
 The read fault is an interpreted observation, not execution of an operating-system fault or original machine code.
 Controlled selector changes do not prove arbitrary concurrency. Unspecified fixture memory contains zero, not a general memory guarantee.
 Private-frame aliases, general faults, all integer states, the larger model-reset pair, full activation, and runtime equivalence remain unproven.
+
+## Default transition address
+
+`default_session_transition_0055a610` recovers the complete body at `0055A610..0055A615`.
+Its two native instructions return address `00C069D7` in EAX, then return without argument cleanup.
+It does not read a pointer from that address.
+The C++ body returns the address of an undefined unsized byte view as a `SessionTransition*`.
+That view establishes no storage owner, initialization, or object extent.
+The networking total becomes 613 bodies. The project total becomes 3,878.
+
+Both shared library builds pass.
+Static qualification binds all six original bytes, both exact compiled bodies, and their canonical address relocations.
+Both archives retain one new provider and one preceding background-request getter provider.
+Debug adds a balanced EBP frame. Release retains the immediate-address load and RET.
+Neither form changes flags or other registers. No assembly, import, source unit, or CMake entry enters this body.
+Private evidence remains in `.local/network/session-events/transition-address-v1` and the existing event exports.
+
+Activation and deactivation retain their real pending packets across this no-argument getter.
+Those callbacks remain unrecovered. Transition behavior, complete state ownership, protected frame aliases, faults, and runtime compatibility remain unproven.
+No behavioral test or original code runs for this address-only body.
