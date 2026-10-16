@@ -1425,6 +1425,9 @@ add_library(nr2003_recovered STATIC
     src/menus/layout_multiline_scroll.cpp
     src/menus/layout_multiline_notify.cpp
     src/menus/layout_multiline_geometry.cpp
+    src/menus/layout_multiline_group.cpp
+    src/menus/layout_multiline_focus.cpp
+    src/menus/layout_multiline_state.cpp
     src/menus/layout_multiline_insert.cpp
     src/menus/profile_child_register.cpp
     src/menus/profile_child_remove.cpp

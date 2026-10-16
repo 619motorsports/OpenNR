@@ -4587,6 +4587,76 @@ The preceding twenty-one-body regression pair also passes, including 180 compose
 These checks do not prove general integer equivalence, arbitrary physical stack aliases, or runtime equivalence.
 No original binary, UI provider, model callback, or new runtime fixture runs.
 
+## Multiline selection, focus, and events
+
+Twenty-nine complete Main bodies add 956 native bytes, 354 instructions, and nineteen CALL instructions.
+The menu total becomes 965 bodies. This batch defines no data owner or imported provider.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `005FDDC0..005FDE60` | `bind_multiline_group_child_005fddc0` | 161 |
+| `005FDF00..005FDF66` | `propagate_multiline_range_005fdf00` | 103 |
+| `005FF950..005FF954` | `forward_multiline_group_selection_005ff950` | 5 |
+| `005FF960..005FF96E` | `read_multiline_group_selection_005ff960` | 15 |
+| `005FF970..005FF976` | `multiline_group_selection_005ff970` | 7 |
+| `005FF980..005FF9AC` | `clamp_multiline_group_selection_005ff980` | 45 |
+| `005FF9B0..005FF9D2` | `compare_multiline_group_selection_005ff9b0` | 35 |
+| `00609CB0..00609CD1` | `acquire_layout_focus_00609cb0` | 34 |
+| `00609CE0..00609D09` | `release_layout_focus_00609ce0` | 42 |
+| `00609D10..00609D19` | `bind_layout_event_view_00609d10` | 10 |
+| `00609E20..00609E3D` | `clear_layout_control_state_00609e20` | 30 |
+| `00609E40..00609E5D` | `set_layout_control_state_00609e40` | 30 |
+| `0060A140..0060A168` | `clear_layout_group_state_0060a140` | 41 |
+| `0060A170..0060A198` | `set_layout_group_state_0060a170` | 41 |
+| `0060A1A0..0060A1C8` | `enable_layout_group_0060a1a0` | 41 |
+| `0060A1D0..0060A1F8` | `disable_layout_group_0060a1d0` | 41 |
+| `0060A390..0060A3BE` | `layout_group_views_bound_0060a390` | 47 |
+| `0060A3C0..0060A40E` | `append_layout_group_child_0060a3c0` | 79 |
+| `0060A410..0060A42C` | `layout_parent_chain_contains_0060a410` | 29 |
+| `0060A430..0060A43D` | `layout_group_has_focus_children_0060a430` | 14 |
+| `0060A440..0060A470` | `dispatch_layout_group_focus_0060a440` | 49 |
+| `005FDAC0..005FDAC4` | `forward_multiline_selection_005fdac0` | 5 |
+| `005FDAD0..005FDAE0` | `read_multiline_selection_005fdad0` | 17 |
+| `005FDAF0..005FDAF7` | `fix_multiline_selection_005fdaf0` | 8 |
+| `005FD880..005FD882` | `ignore_multiline_range_005fd880` | 3 |
+| `005FD9E0..005FD9E7` | `enable_multiline_control_005fd9e0` | 8 |
+| `005FD9F0..005FD9F7` | `disable_multiline_control_005fd9f0` | 8 |
+| `005FDA20..005FDA22` | `multiline_has_focus_children_005fda20` | 3 |
+| `005FDA30..005FDA34` | `multiline_focus_event_005fda30` | 5 |
+
+The control and selection-group tables connect these bodies to the existing multiline notification and interaction graph.
+The two tables use different interfaces at slots `80` and `84`. Their selected words establish no owner or table extent.
+Canonical child classification and row selection remain in `layout_multiline_control.cpp`.
+
+C++ retains captured counts, signed range updates, parent links, callback changes, and late reads of actual incoming words.
+Child registration reloads counts after array stores. The focus dispatcher visits every captured child and combines the low-byte results.
+Its full result retains the final callback's upper EAX bits. Empty dispatch retains incoming upper EAX and clears AL.
+The child binder retains the same physical eight-byte range record across both possible queries.
+
+Nine narrow entry capsules preserve incoming EAX and original argument addresses for readable C++ helpers.
+Five exact native leaves and three true tails retain the complete original instruction behavior.
+The three-byte `005FD880` body is the actual native `RET 8`, not a placeholder.
+The five-byte `005FDA30` leaf clears AL, preserves upper EAX, and consumes its event word.
+The actual table word at `006F8FD8` connects it to dispatcher call `0060A45E`.
+
+Private evidence remains in `.local/menus/multiline-events`, including complete exports, caller audits, and `evidence.md`.
+Native PE, Ghidra, and LLVM checks cover all body bytes and instruction boundaries.
+Both shared configurations pass all typed interfaces, complete public/helper code sections, relocations, entry capsules, tails, and control-flow stack joins.
+Each configuration passes 612 composed comparisons. Seventeen changed decoded instructions return normally with different observations.
+These mutations do not rewrite physical COFF bytes.
+
+The comparisons compose actual canonical classification, selection, and established interaction bodies where each concrete target applies.
+They retain full EAX, saved registers, final ESP, callback packets, visible stores, and actual public argument words.
+A composed dispatch case reaches the real `005FDA30` leaf after a callback changes the late event word.
+Both archives contain one definition for each of 31 checked providers in its canonical member object.
+The preceding interaction graph also passes its complete section checks, 494 comparisons, and eight mutations in each configuration.
+
+Other control classes and normalization provider `006150B0` remain explicit bounded callback boundaries.
+The native loops retain their lack of bounds and parent-cycle guards.
+Invalid pointers, arbitrary cycles, all callback code, arbitrary compiler-frame aliases, and runtime equivalence remain unproven.
+Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
+No original executable, DLL, provider, or new runtime fixture runs.
+
 ## Multiline interaction and geometry
 
 Twenty complete bodies add 1,598 native bytes, 602 instructions, and 34 calls.
