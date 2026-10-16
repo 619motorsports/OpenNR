@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3860 original functions.
+The current build contains source bodies for 3864 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,7 +11,7 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 728 | Native resource partitioning, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Graphics | 732 | Native resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 851 | Native interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, extended decode and receive, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
@@ -68,6 +68,15 @@ This correction added no body or data owner. At that checkpoint, the total was 3
 Opaque callbacks, general frame aliases, faults, and runtime equivalence remain unproven.
 
 ## Latest batch
+
+Four renderer bodies recover the second partition rebuild, bounds transformation, vector transformation, and the full-DWORD resource filter.
+They contain 1,803 native bytes and 587 instructions. No owner or import enters the batch.
+Both actual shared configurations pass 118 finite comparisons and four normally returning physical mutations with different observations.
+Cases visit all selected native instructions and 89 feasible conditional directions. One direction has a separate byte-bound infeasibility proof.
+Whole objects, typed metadata, production-header interfaces, actual MSBuild inputs, and fifteen unique archive providers pass.
+The total becomes 3,864. The factory and game remain incomplete. Hardware FP status, arbitrary frames, faults, and runtime equivalence remain unproven.
+
+### Previous interface startup batch
 
 Eight core bodies recover interface publication, model-field initialization, flag-table binding, and their actual startup and shutdown entries.
 They contain 582 native bytes and 146 instructions. No owner or import enters the batch.

@@ -5343,3 +5343,54 @@ The proof uses one saved-register seed, a clear direction flag, an empty x87 sta
 Signaling NaNs, arbitrary status preservation, general private-frame aliases, faults, threads, unwinding, and runtime equivalence remain unproven.
 The complete resource factory, second rebuild consumer, transform branch, renderer, and game remain incomplete.
 No original executable, DLL, provider, or newly compiled fixture runs.
+
+## Resource partition rebuild and transforms
+
+Four complete renderer bodies add 1,803 native bytes, 587 instructions, and 39 calls.
+The rebuild is a second partition consumer, not the complete resource factory.
+
+| Native range | Recovered entry | Bytes |
+| --- | --- | ---: |
+| `100531E0..10053670` | `rebuild_ogl_resource_partition_100531e0` | 1169 |
+| `10021980..10021B55` | `transform_ogl_resource_bounds_10021980` | 470 |
+| `10058100..1005819F` | `transform_ogl_vector_10058100` | 160 |
+| `1001E490..1001E493` | `read_ogl_resource_filter_1001e490` | 4 |
+
+The rebuild retains the native allocation packets, late pointer reads, full status masks, and partial-failure cleanup.
+Its filter reads the complete DWORD at resource offset `0x38`, not a Boolean byte.
+The bounds transform captures all eight corners before it clears the active byte.
+It retains the native matrix operation order, translation order, comparison epochs, and ordered result stores.
+The vector transform keeps separate in-place and out-of-place paths. Its full EAX result is the captured input pointer.
+Small x87 helpers retain extended intermediate values until each native DWORD store.
+The void bounds interface follows the actual caller's unused result; it does not promise ambient raw EAX.
+
+Private evidence remains in `.local/graphics/resource-partition-rebuild` and `.local/graphics/resource-partition-rebuild-shared`.
+Fresh exports and independent PE decoding bind all four complete native ranges.
+The accepted 417-file private proof remains unchanged.
+The separate paired adapter reads actual shared objects and production sources, with no private-object fallback.
+Actual MSBuild records bind source files, objects, compiler commands, headers, and unchanged inputs before and after the proof.
+An isolated compile checks the production header and supplies no executable code.
+
+Both configurations pass 118 exact finite comparisons and four normally returning physical copied-object mutations with different observations.
+Cases visit all 587 native instructions and 89 feasible directions at 45 conditional sites.
+The remaining signed direction is infeasible under the byte-bound positive-count and preserved-register argument. It receives no execution credit.
+CALL, tail, and return checks retain physical packets, return PCs, stack positions, cleanup, and saved registers.
+Twelve deliberately corrupt packet or return cases per configuration receive rejection credit only.
+Whole-object checks retain helper code, padding, physical relocation fields, interfaces, and separate typed metadata.
+Debug has three metadata or relocation controls. Release has two. The actual object hashes bind these different inventories.
+Both configurations also reject a wrong physical FP capture width. These controls do not receive normal-return credit.
+
+The comparison composes the existing partition builder, deletion body, bounds merge, allocation wrapper, initializer, and memory bridges.
+RTS allocator internals and the old root's external delete remain explicit typed boundaries.
+The finite arithmetic requires PC64, round-to-nearest-even, masked exceptions, and an empty x87 entry stack.
+Its exact intermediate values require at most 64 significand bits. This is not a general hardware floating-point proof.
+The cases retain one saved-register seed and explicit ambient records for zero-sized sorted arrays.
+They do not establish arbitrary aliases, real allocator ownership, private-frame access, hardware status, TOP, exceptions, faults, threads, or unwinding.
+
+Both archives retain fifteen unique canonical graph providers.
+The new literal views at `1007247C` and `10072484` remain undefined and unsized. No owner or import enters the batch.
+Both builds, import-gated Debug checks, six SafeSEH entries, preserved codec inputs, and repository privacy pass.
+The actual objects, source inputs, build records, and archives have local snapshot copies.
+The graphics total becomes 732 bodies: 478 renderer bodies and 254 Main bodies. The project total becomes 3,864.
+The factory, renderer, and game remain incomplete or unlinked. Runtime equivalence remains unproven.
+No original executable, DLL, provider, or newly compiled fixture runs.
