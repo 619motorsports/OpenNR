@@ -4933,3 +4933,47 @@ Whole COFF checks cover 273 Debug instructions and 79 Release instructions, incl
 Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
 The exit-list append uses bounded success and failure results. These checks do not establish the complete CRT startup or runtime equivalence.
 No original binary, allocator, operating-system provider, OpenGL provider, or new runtime fixture runs.
+
+## Pbuffer lifecycle
+
+Seven complete renderer bodies add 1,372 native bytes, 425 instructions, and 47 calls.
+The graphics total becomes 679 bodies, with 425 renderer bodies and 254 Main bodies.
+No new data owner enters the count.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `10012040..1001244A` | `initialize_ogl_pbuffer_10012040` | 1,035 |
+| `10014BFE..10014C6B` | `acquire_ogl_renderer_pbuffer_10014bfe` | 110 |
+| `10015BB0..10015BD2` | `construct_ogl_pbuffer_10015bb0` | 35 |
+| `10014C7F..10014CAA` | `retain_ogl_renderer_pbuffer_10014c7f` | 44 |
+| `10012020..10012035` | `destroy_ogl_pbuffer_10012020` | 22 |
+| `10012450..100124AB` | `release_ogl_pbuffer_10012450` | 92 |
+| `10015700..10015721` | `delete_ogl_pbuffer_10015700` | 34 |
+
+The actual resource constructor calls acquisition at `10050821`.
+Acquisition allocates 28 bytes, constructs the child, publishes renderer field `6C1`, initializes the child, and retains it.
+The child table at `100659E4` targets the deleting destructor.
+The existing renderer release body at `10014CAB` calls that method on the final reference.
+These supporting bodies and tables add no recovery count or guessed owner.
+
+C++ retains native control flow, provider calls, store order, failure paths, and unsigned reference wrap.
+Narrow instruction fragments retain five ordered x87 operations and the raw FLOAT packet.
+The 5,136-byte scratch record retains its adjacent fields and provider windows. Its format array remains uninitialized.
+The destructor reads the actual incoming flag byte after destruction.
+Context restoration and list sharing use the same late-captured previous context.
+
+Private evidence remains in `.local/graphics/pbuffer-closure` and `.local/graphics/capability-ownership`.
+Complete PE, Ghidra, COFF, typed-interface, import, relocation, and source-timestamp checks pass.
+Whole new-object checks cover 1,330 Debug instructions and 516 Release instructions, including compiler helpers and scratch metadata.
+Both shared archives contain unique providers for all seven bodies and six canonical dependencies.
+Each shared configuration passes 416 bounded instruction comparisons and rejects four compiled mutations.
+
+The comparisons retain provider packets, defined scratch windows, ordered field writes, sentinel bytes, return bits, cleanup, and saved registers.
+They include actual compiled allocation, free, stack-probe, and existing virtual-release bodies.
+Provider fixtures cover failures, pointer changes, late child reads, flag changes, and context changes before and after capture.
+An explicit guard rejects reads of format words without provider-defined output.
+
+Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
+OpenGL, extension, allocator, and compiler-runtime internals remain bounded proof boundaries.
+The checks exclude unwritten format bytes, arbitrary frame identity, faults, concurrency, unmasked x87 exceptions, and runtime equivalence.
+No original binary, provider, or new runtime fixture runs.
