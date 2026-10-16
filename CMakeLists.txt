@@ -217,6 +217,9 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_explode_data.cpp
     src/physics/rts_public_compressed_read.cpp
     src/physics/rts_public_compressed_size.cpp
+    src/physics/rts_public_compressed_write.cpp
+    src/physics/rts_public_scalar_write.cpp
+    src/physics/rts_piff_write.cpp
     src/physics/rts_implode_initialize.cpp
     src/physics/rts_implode_encode.cpp
     src/physics/rts_implode_match.cpp

@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3797 original functions.
+The current build contains source bodies for 3806 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -12,7 +12,7 @@ No files from this work went to GitHub.
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
 | Graphics | 710 | Native formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
-| Physics | 684 | Native compression and compressed reads, archive existence, cache lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
+| Physics | 693 | Native compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 965 | Native multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 836 | Native short-model decode and prediction, coordinate conversion, extended decode and receive, reset descriptors, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 602 | Native session transitions, client text and control callbacks, server attachment, client activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
@@ -33,6 +33,19 @@ Opaque callbacks, general frame aliases, faults, and runtime equivalence remain 
 
 ## Latest batch
 
+Nine complete physics bodies add 574 native bytes and 226 instructions. They recover compressed writes, scalar writes, and PIFF chunk construction.
+The source retains actual value-word addresses, adjacent scratch fields, pending packets, late callback reads, wrapped sizes, and full DWORD results.
+Each shared configuration passes 78 comparisons and detects five decoded mutations. The cases cover all 226 native instruction sites.
+Two cases compose the actual codec. Thirteen others use an explicit codec boundary for packet and result checks.
+Both shared builds, thirteen unique write/dispatch providers, complete structural checks, import-gated Debug checks, and all six SafeSEH entries pass.
+The full 38-body streaming checks and eight selected-seek comparisons also pass in both configurations.
+
+No data owner or import enters the count. The native workspace views remain undefined and unsized.
+Mutation detection permits an interpreter rejection. General reads, arbitrary frame aliases, varied saved-register seeds, faults, concurrency, and runtime equivalence remain unproven.
+No original binary, codec, IO provider, or new runtime fixture runs. The complete game still cannot link as an executable.
+
+## Previous batches
+
 Fourteen complete physics bodies add 3,142 native bytes and 1,060 instructions. They recover implode compression, compressed size, compressed reads, and their callbacks.
 The source retains actual incoming-word reads, adjacent callback scratch fields, forward copies, late carry reads, signed WORD links, and unsigned pointer bounds.
 The original long Debug process and the Release process both finish successfully, with 119 composed comparisons and three detected decoded mutations each.
@@ -43,8 +56,6 @@ No data owner enters this batch. The encoder and decoder reuse their existing ex
 The native empty stream remains four bytes, which the native decoder rejects. The source does not replace this behavior with a successful empty roundtrip.
 Mutation detection permits an interpreter rejection. General reads, arbitrary aliases, varied saved-register seeds, faults, and runtime equivalence remain unproven.
 No original binary, codec, IO provider, or new runtime fixture runs. The complete game still cannot link as an executable.
-
-## Previous batches
 
 Nine complete core bodies add 2,786 native bytes and 808 instructions. They recover short-model decode, unpacking, prediction, direction angles, and quaternion operations.
 The source retains actual incoming-word stores, late pointer reads, ordered x87 operations, uninitialized frame fields, and pending call packets.

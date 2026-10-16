@@ -6275,3 +6275,65 @@ An input snapshot preserves the exact comparison objects, archives, PE-backed sc
 Every current bank object and script retains its snapshot hash after those builds. Both current shared structural gates pass again.
 Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
 No original executable, DLL, codec, IO provider, or new runtime fixture runs.
+
+## Compressed writes and PIFF chunks
+
+Nine complete bodies add 574 native bytes, 226 instructions, and nineteen calls.
+The physics total becomes 693 bodies, with 541 RTS bodies and 152 Main bodies.
+No data owner or imported provider enters this batch.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `100031A0..10003214` | `rts_file_write_compressed_100031a0` | 117 |
+| `10003220..1000324B` | `rts_public_implode_write_10003220` | 44 |
+| `10006C70..10006C8A` | `rts_file_write_int32_10006c70` | 27 |
+| `10006CD0..10006CEA` | `rts_file_write_uint32_10006cd0` | 27 |
+| `1000D330..1000D36C` | `rts_piff_pad_1000d330` | 61 |
+| `1000D370..1000D3BA` | `rts_piff_header_1000d370` | 75 |
+| `1000D3C0..1000D3E7` | `rts_piff_start_1000d3c0` | 40 |
+| `1000D3F0..1000D453` | `rts_piff_end_1000d3f0` | 100 |
+| `1000D460..1000D4B2` | `rts_piff_write_1000d460` | 83 |
+
+The compressed writer retains one physical 28-byte scratch record and six pending arguments.
+Three readable helpers perform the initial captures, ordered field stores, and late output-count store.
+A fixed entry shell retains the callback-visible frame and original 52-byte cleanup.
+The callback returns the count-pointer value on zero length without reading the buffer or context words.
+For nonzero length, it returns the full file-write result. Only exact DWORD one advances the produced count.
+Both scalar writers pass the address of the actual incoming value word to the canonical file dispatcher.
+
+The PIFF header reloads each later value after the preceding write callback.
+The start function retains the position argument below its later header packet.
+At native `1000D3D3` and `1000D3D5`, zero and version enter the pending packet before the bookmark store at `1000D3D6`.
+The actual identifier read follows that store at `1000D3D8`.
+The first private draft reversed these epochs. The corrected source and focused alias case retain the native order.
+
+The end function retains the pending position word until its first seek and original twelve-byte cleanup.
+Bookmark-plus-eight and end-minus-start-minus-twelve retain 32-bit wrapping.
+The end function returns the raw padding result. The whole-chunk function instead requires exact DWORD one.
+The payload pointer reload follows the complete header call, while the captured payload size remains unchanged.
+Existing file, position, seek, memory-dispatch, encoder, and table providers remain canonical.
+The public workspaces remain undefined and unsized.
+
+Private evidence remains in `.local/physics/rts-public-write-audit`, including complete native exports, root reviews, `freeze.txt`, and `shared.md`.
+The native audit checks all nine full bodies, four complete Main callers, eight exports, and six exact typed Main import thunks.
+Those evidence callers and thunks add no new recovery count.
+Both shared configurations pass complete current code/helper, reachable-flow, return-cleanup, relocation, exact-interface, and zero-owner checks.
+Thirteen write/dispatch providers remain unique in their canonical archive members.
+The compressed entry retains its exact shell bytes and eight typed relocation targets.
+
+Each shared configuration passes 78 composed comparisons and detects five changed compiled-instruction rows.
+The cases cover every native instruction site and every checked public-body instruction in both configurations.
+Two cases compose the genuine encoder for empty input and byte 65. Thirteen cases use an explicit codec boundary.
+File methods and memory-dispatch callbacks remain bounded proof providers, not production replacement bodies.
+The comparisons cover EAX, final ESP, actual incoming words, callback traces, and selected bytes.
+
+The five mutations cover full-DWORD equality, the actual scalar address, scratch position, the late header read, and the late output-pointer read.
+They change decoded rows, not physical COFF bytes. Detection accepts a different observation or an interpreter rejection.
+The proof does not independently assert preserved registers with varied initial seeds.
+General read traces, arbitrary compiler-frame aliases, fault order, concurrency, and runtime equivalence remain unproven.
+
+Both full 38-body streaming checks pass with shared selection, alongside eight comparisons of the actual shared seek object per configuration.
+The existing forty-body archive and fourteen-body codec graphs retain their complete shared structural checks and exact codec interfaces.
+Every preserved codec input retains its snapshot hash after the build.
+Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
+No original executable, DLL, codec, IO provider, or new runtime fixture runs.
