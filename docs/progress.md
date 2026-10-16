@@ -65,6 +65,8 @@ Root review found that a pending step adapter accepts three stale-owner control 
 The frozen adapter remains unapproved. A separate correction must reject those transfers before state changes.
 The separate ownership correction passes source review and seven new no-mutation rejection controls, including same-owner ticket replay.
 Actual ledger integration, graph composition, provider behavior, and native/source equivalence remain unproven.
+The proposed full graph driver passes source review and invented controls for continuations, frame transfers, PHASE capture, and observation order/width/masks.
+Actual row binding, graph runs, provider closure, and semantic credit remain absent.
 
 ### Pending stream-open source
 
@@ -114,6 +116,8 @@ The private report remains in `.local/menus/group-destruction/wave-ownership-qua
 The seven destruction drafts remain private and uncounted.
 Seven related RTS provider windows now match the original DLL: 348 bytes and 119 instruction rows.
 Three windows lack catalog-owned function extents. Operand effects, current compiled behavior, and full provider equivalence remain unproven.
+The seven native windows now pass complete static operand, control, cleanup, and relocation-field checks, including five actual table words.
+This does not prove function ownership, instruction execution effects, or native/source equivalence.
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
 A corrected static qualifier now passes with exact Main and later Support histories and complete current project membership.
