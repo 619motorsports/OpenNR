@@ -42,6 +42,8 @@ Four deeper providers now have complete static captures: 425 bytes and 132 instr
 The listings expose a cursor store that the decompiler mislabels. Direct providers, virtual calls, and callback publications remain open.
 Four buffer providers add 807 captured bytes and 264 rows, with exact static checks for 64 control transfers and returns.
 The graph contains allocator recursion and a reused callback argument packet. Full provider behavior and compiled equivalence remain unproven.
+Three registry writers and the dispatcher lookup add 218 captured bytes and 50 rows. They identify the actual cleanup callback columns.
+Their late argument reads and store order remain part of the unresolved native/source contract.
 
 ### Background-index setter
 
@@ -94,6 +96,8 @@ The first object-inspection attempt fails because LLVM omits a 20-byte zero inte
 The failed receipt remains unchanged. A separate capture correction must request explicit zero-byte rows before the full inspection can proceed.
 Read-only metadata preflight also finds the existing inline descriptor helper in both mode objects, beyond the five selected native bodies.
 The unrun capture proposal must bind that exact helper without adding recovery credit or accepting arbitrary extra definitions.
+The next capture fixes omitted zeroes but exposes a one-byte overlap when LLVM restarts at a local label. The strict partition check fails.
+All raw bytes remain present. A separate physical-row correction must preserve the overlap without assigning instruction credit.
 
 ### Pending menu destruction targets
 
