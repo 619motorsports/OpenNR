@@ -69,6 +69,8 @@ Both earlier query wrappers remain failed because recorded file timestamps chang
 The separate check does not erase those failures or establish an unchanged-filesystem lifecycle.
 The private report remains in `.local/menus/group-destruction/wave-ownership-qualifier-v1/runs/root-01`.
 The seven destruction drafts remain private and uncounted.
+Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
+Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
 
 ### Allocator register correction
 
