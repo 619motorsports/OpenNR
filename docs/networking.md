@@ -4876,3 +4876,36 @@ No original executable, serial device, callback, or recovered runtime path runs.
 Shared Debug and Release builds and complete serial proofs pass, with one exact body, owner, and canonical dependency definition per archive.
 Nine affected Debug and Release regression pairs pass, including the loopback, session, transfer, discovery, ring, and TAPI paths.
 The existing Debug communications-frame identity and phase guards also pass.
+
+### Internet client construction and transport selection
+
+Seven complete bodies add 1,257 native bytes and 371 instructions. The networking total becomes 557 bodies.
+
+| Address | Function | Bytes |
+| --- | --- | ---: |
+| `005C4CE0` | Internet client construction | 1098 |
+| `005C7D20` | Internet started-byte view | 6 |
+| `005C51E0` | Internet client release | 15 |
+| `005C34F0` | Client transport selector | 72 |
+| `005C3550` | Client release selector | 56 |
+| `005CA9F0` | Serial release tail | 5 |
+| `005C88F0` | TAPI release tail | 5 |
+
+The constructor retains both socket families, configuration copies, RAS fields, option packets, failure paths, and cleanup order.
+The selectors retain all four transport routes and reuse existing canonical providers.
+New tables, configuration records, and state views remain undefined and unsized. No new data owner enters the count.
+
+Two existing bodies also receive evidence-backed corrections, without added body counts.
+The 105-byte address builder at `005C6BB0` retains native overlapping reads, stores, and late port capture.
+The 226-byte socket opener at `005C6DD0` retains option `10h`, late output capture, and its overwritten incoming address word.
+Both functions retain separate frames when optimized. Their actual incoming words remain available through explicit stack views.
+
+Private evidence remains in `.local/network/internet-frontier`.
+Complete source and native instruction review passes. Private Debug and Release PE, Ghidra, COFF, provider, and calling-convention checks pass.
+Each configuration passes 576 bounded native/current instruction comparisons and six changed-instruction rejection checks.
+Seven existing WinSock fronts retain their original import ordinals and argument cleanup.
+Port comparisons cover the consumed low sixteen bits. Unspecified local socket-address padding is excluded, but initialized bytes remain checked.
+These checks do not prove arbitrary stack aliases, general integer equivalence, or runtime success.
+No original executable, socket provider, device, or recovered runtime path runs.
+Shared Debug and Release builds and complete primary proofs pass, including unique canonical archive providers.
+The serial, loopback, release, discovery, lifecycle, factory, address, handshake, and pool regression pairs also pass.

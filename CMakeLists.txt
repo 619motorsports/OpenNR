@@ -1382,6 +1382,9 @@ add_library(nr2003_recovered STATIC
     src/network/socket_message_data.cpp
     src/network/task_rate.cpp
     src/network/socket_open.cpp
+    src/network/internet_client.cpp
+    src/network/internet_client_state.cpp
+    src/network/transport_client.cpp
     src/network/socket_context.cpp
     src/network/socket_report_queue.cpp
     src/network/icmp_report.cpp
