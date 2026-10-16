@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3838 original functions.
+The current build contains source bodies for 3842 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -15,7 +15,7 @@ No files from this work went to GitHub.
 | Physics | 693 | Native compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 843 | Native short-model reset targets, decode and prediction, coordinate conversion, extended decode and receive, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 608 | Native protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
+| Networking | 612 | Native selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 16, 2026.
@@ -57,6 +57,18 @@ This correction added no body or data owner. At that checkpoint, the total was 3
 Opaque callbacks, general frame aliases, faults, and runtime equivalence remain unproven.
 
 ## Latest batch
+
+Four networking bodies recover the selected session mode index, setter, record lookup, and signed kind query.
+They contain 51 native bytes and sixteen instructions. No owner, import, state view, source unit, or CMake entry is added.
+Both shared configurations pass 676 normal comparisons and twelve specified null-read fault comparisons across nine actual bodies.
+Cases visit all 39 native instructions. Eight decoded mutations per configuration return normally and change observations.
+Debug also passes one normal-return captured-input mutation. Structural, physical relocation, typed-interface, and source-freshness checks pass.
+The earlier protected-double regression retains 180 comparisons and eleven mutations per configuration.
+Both archives retain four unique new providers, twelve earlier providers, five typed owners, and both ownerless views.
+Both builds, import-gated Debug checks, SafeSEH, codec structure, preserved inputs, and repository privacy pass.
+The total becomes 3,842. Full activation, arbitrary concurrency, private-frame aliases, general faults, and runtime equivalence remain unproven.
+
+### Previous renderer hierarchy batch
 
 Five renderer bodies recover resource hierarchy construction, recursive building, bounds merging, deletion, and partial-failure cleanup.
 They contain 1,683 native bytes and 595 instructions. The existing initializer also retains its seven native store widths and order.

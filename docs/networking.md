@@ -5202,3 +5202,59 @@ The prior transition graph retains 374 comparisons, eighteen mutations, fifteen 
 Both codec structural checks and the unchanged-input snapshot pass after the build.
 Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
 No original executable, DLL, provider, or new runtime fixture runs. The complete game remains unlinked.
+
+## Selected session mode
+
+Four complete bodies add 51 native bytes, sixteen instructions, and three direct calls.
+The networking total becomes 612 bodies. The project total becomes 3,842.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `0055A6A0..0055A6A5` | `selected_session_mode_index_0055a6a0` | 6 |
+| `0055A6C0..0055A6C9` | `set_selected_session_mode_index_0055a6c0` | 10 |
+| `0055A700..0055A719` | `selected_session_mode_record_0055a700` | 26 |
+| `00567280..00567288` | `selected_session_kind_00567280` | 9 |
+
+The source extends the existing selected-double unit and header. It adds no assembly, source unit, CMake entry, owner, import, or state view.
+The selector retains its existing writable DWORD owner at `00C067D8`.
+The mode table at `00C06995` remains an undefined unsized view.
+
+The record getter checks the first selector read for `FFFFFFFFh`, then performs a separate second read.
+The second index retains wrapped 32-bit multiplication by eight, including a second value of `FFFFFFFFh`.
+The kind getter performs a signed WORD read. Its null path retains the native read fault, not a successful zero result.
+The setter returns the input captured before its store, including partial overlap with its actual incoming word.
+The earlier partial-EAX mode getter remains a separate, unchanged body.
+
+The fresh PE audit binds all four complete streams to existing Ghidra address lists and physical bytes.
+It records 41, two, 25, and three direct incoming edges for kind, record, index, and setter, respectively.
+The actual jump at `005396C0` takes precedence over the older Ghidra call classification.
+Activation event row 106 points to callback `005BB280`, which calls the kind getter at `005BB2C3` and `005BB2CD`.
+That callback remains unrecovered. The two jump thunks do not enter this batch's count.
+
+Both shared configurations pass 676 normal comparisons and twelve specified null WORD-read fault comparisons.
+The nine-body graph includes the four new bodies, three unchanged selected-double bodies, and two actual canonical model getters.
+Cases visit all 39 native instructions before mutations.
+They retain ordered public reads and writes, access widths, full EAX, selector-read epochs, public memory, and per-call stack cleanup.
+Forty setter cases cover exact and one-, two-, and three-byte overlap with five inputs and two preserved-register seed sets.
+
+Eight native-row mutations return normally and change observations in each configuration.
+Debug also passes one normal-return COFF-row mutation for a late input reload after an overlapping store.
+These change decoded rows, not physical images. A separate corrupt-return assertion receives no normal-return credit.
+Each return checks its actual continuation word and four distinct preserved registers.
+Local instruction offsets can overlap. These checks do not establish general unique-token return provenance or arbitrary frame identity.
+
+The full selected source unit retains complete COFF instruction, helper, compiler-code, padding, ABI, and physical relocation-field checks.
+Debug covers 358 code bytes. Release covers 152.
+Only the two required canonical bodies enter this code claim, with 48 Debug bytes and 23 Release bytes.
+Recursive source freshness and exact selected source/header hashes also pass. No private canonical fallback supplies shared code.
+The earlier six-body regression retains 180 comparisons and eleven normal-return mutations per configuration.
+Its separate adapter permits only the two new canonical call names. The original proof scripts remain unchanged.
+
+Private evidence remains in `.local/network/session-events/selected-mode-plan` and the separate `selected-mode-shared` review directory.
+Before integration, all 75 frozen files retain their hashes. Afterwards, only the two planned production inputs differ and match the frozen drafts.
+Both archives retain four unique new providers, the twelve earlier providers, five exact typed owners, and both ownerless views.
+Both builds, import-gated Debug checks, six SafeSEH entries, codec structure, preserved codec inputs, and repository privacy pass.
+
+The read fault is an interpreted observation, not execution of an operating-system fault or original machine code.
+Controlled selector changes do not prove arbitrary concurrency. Unspecified fixture memory contains zero, not a general memory guarantee.
+Private-frame aliases, general faults, all integer states, the larger model-reset pair, full activation, and runtime equivalence remain unproven.

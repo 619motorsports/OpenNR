@@ -20,4 +20,8 @@ std::uint32_t __cdecl selected_double_mode_0055a690();
 struct ProtectedDoubleConfiguration {
     std::uint32_t* __thiscall field_00557d60(std::uint32_t);
 };
+std::uint32_t __cdecl selected_session_mode_index_0055a6a0();
+std::uint32_t __cdecl set_selected_session_mode_index_0055a6c0(std::uint32_t);
+std::uint8_t* __cdecl selected_session_mode_record_0055a700();
+std::int32_t __cdecl selected_session_kind_00567280();
 }
