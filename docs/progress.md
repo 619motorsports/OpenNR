@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3683 original functions.
+The current build contains source bodies for 3691 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -15,7 +15,7 @@ No files from this work went to GitHub.
 | Physics | 670 | Native archive existence, cache lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 916 | Native multiline drawing and disposal, layout controls, profile activation, events, input, audio, and views | [Menus](menus.md) |
 | Core logic | 824 | Native extended decode and receive, reset descriptors, scales, packet builders, coordinates, initialization, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 583 | Native client submission callbacks, server attachment, client activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
+| Networking | 591 | Native client text and control callbacks, server attachment, client activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 16, 2026.
@@ -25,6 +25,18 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
 
+Eight complete networking bodies add 594 native bytes and 197 instructions. Native event rows connect the five submission callbacks.
+The source retains complete results, late reads, wrapped indices, signed capacity gates, and the overlapping timestamp prefix.
+Each shared configuration passes 384 bounded decoded comparisons and rejects nine changed instructions.
+Both shared builds, native and public-body checks, canonical archive checks, import-gated Debug checks, and all six SafeSEH entries pass.
+No new data owner enters the count. Seven new views remain undefined and unsized.
+
+Formatter, context, transfer, and queue internals remain provider boundaries. Four disjoint internal pointer reads remain outside the trace.
+Compiler runtime sections, arbitrary frames, all integer states, faults, and runtime equivalence remain outside the proof.
+No original binary, provider, or new runtime fixture runs.
+
+## Previous batches
+
 Four complete core bodies add 810 native bytes and 233 instructions. A separate five-byte position jump remains uncounted glue.
 The decoder retains full results, late rate reads, the 152-byte frame copy, and the seven-word pending frame packet.
 Both shared configurations pass complete new-code checks, exact 52-byte shell/glue checks, and canonical archive checks.
@@ -33,8 +45,6 @@ Both shared builds, import-gated Debug checks, and all six SafeSEH entries pass.
 
 FP values remain symbolic. Numerical geometry, general read traces, arbitrary frame aliases, and runtime equivalence remain outside the proof.
 The real coordinate converter remains unresolved. No original binary, provider, or new runtime fixture runs.
-
-## Previous batches
 
 Three complete menu bodies add 508 native bytes and 178 instructions.
 They retain multiline drawing, ordered disposal, late deletion flags, and the complete receiver return.

@@ -408,6 +408,8 @@ add_library(nr2003_recovered STATIC
     src/network/session_transfer_submit.cpp
     src/network/session_transfer_external.cpp
     src/network/session_control_submit.cpp
+    src/network/session_chat_format.cpp
+    src/network/session_chat_submit.cpp
     src/network/loopback_startup.cpp
     src/network/loopback_dispatch.cpp
     src/network/loopback_exchange.cpp

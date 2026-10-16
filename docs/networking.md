@@ -5036,3 +5036,42 @@ The checks do not establish all integer states, arbitrary frame identity, operat
 
 Both shared builds, unique archive-provider checks, existing import-gated Debug checks, and all six SafeSEH entries pass.
 No original binary, socket provider, device, or new runtime fixture runs.
+
+## Client text submission
+
+Eight complete bodies add 594 native bytes, 197 instructions, and fourteen calls.
+The networking total becomes 591 bodies. No new data owner or import enters the count.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `005BB380..005BB398` | `submit_client_kind_0d_005bb380` | 25 |
+| `005BB3A0..005BB3B8` | `submit_client_kind_02_005bb3a0` | 25 |
+| `005BB3C0..005BB3DB` | `submit_client_kind_05_005bb3c0` | 28 |
+| `005BB420..005BB52D` | `submit_client_timed_text_005bb420` | 270 |
+| `005BB530..005BB580` | `submit_client_local_text_005bb530` | 81 |
+| `005B5FC0..005B602C` | `format_client_text_005b5fc0` | 109 |
+| `00574370..005743A1` | `client_model_record_00574370` | 50 |
+| `0055C800..0055C805` | `client_local_queue_0055c800` | 6 |
+
+Native event rows 99, 100, 101, 104, and 105 select the five submission callbacks.
+Their masks are `200h`, `200h`, `1200h`, `9200h`, and `9200h` at `00752688`, `00752690`, `00752698`, `007526B0`, and `007526B8`.
+The dispatcher and imported queue thunk remain supporting evidence, not additional recovered bodies.
+The local-text packet calls the canonical RTS string queue writer through its exact member-function interface.
+
+The source retains complete results, late input reads, wrapped model indices, conditional flag reads, and signed capacity gates.
+The timestamp prefix shares its native 280-byte scratch record with the timestamp and output buffer.
+The formatter can write across that prefix into the timestamp bytes. The recovery retains this overlap.
+The text helper trims spaces only and reads its remaining actual arguments after the first formatter call.
+Seven format, model, and queue views remain undefined and unsized.
+
+Private evidence remains in `.local/network/session-chat`, including complete exports, `audit.py`, and `review-audit.md`.
+Both shared configurations pass complete native and public-body checks, typed interfaces, late-read guards, and canonical archive-provider checks.
+Each shared configuration passes 384 bounded decoded comparisons and rejects nine changed instructions.
+The comparisons retain ordered physical writes, external accesses, raw call words, complete results, saved registers, and cleanup.
+
+Four disjoint format-pointer reads are excluded from the internal read trace. Their words cannot overlap the bounded prefix writes.
+The formatter, context, transfer, and queue internals remain explicit provider boundaries.
+Synthetic 32-byte scratch writes do not prove actual formatter output. Compiler runtime sections and final padding remain outside the public-body audit.
+The checks do not establish arbitrary frames, all integer states, faults, or runtime equivalence.
+Both shared builds, import-gated Debug checks, and all six SafeSEH entries pass.
+No original binary, provider, or new runtime fixture runs.
