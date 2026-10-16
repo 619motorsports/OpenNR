@@ -44,6 +44,8 @@ This evidence does not establish compiled equivalence or complete allocator beha
 The point-partition decoder now accepts all 8,088 selected native and compiled rows, with four complete indexed object ledgers.
 It retains 769 separate padding rows and leaves external provider addresses unresolved. Instruction effects and source equivalence remain unproven.
 The three proposed point-partition bodies remain private and uncounted. The project total remains 3,882.
+Root review found that a pending step adapter accepts three stale-owner control transfers in invented cases.
+The frozen adapter remains unapproved. A separate correction must reject those transfers before state changes.
 
 ### Pending stream-open source
 
