@@ -40,6 +40,7 @@ bool __fastcall copy_texture_data_005deba0(void*, void*, void*, void*);
 std::uint32_t __fastcall load_texture_descriptor_005e2b30(void*, void*, std::uint32_t, std::uint32_t);
 
 // These declarations preserve the original register and stack arguments.
+struct PapyFile;
 char* __cdecl read_texture_header_005e9740(PapyFile*, const char*, std::uint32_t);
 std::uint32_t __fastcall read_texture_image_005e9a00(void*, void*, PapyFile*, const char*, std::uint32_t);
 std::uint32_t __fastcall load_texture_image_005ea190(void*, void*, const char*, PapyFile*, std::uint32_t, std::uint32_t, std::uint32_t);

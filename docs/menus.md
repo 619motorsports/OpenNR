@@ -3982,3 +3982,79 @@ The view-table script uses `-ObjectRoot build/nr2003_recovered.dir/Debug` and th
 The section-aware renderer regression proof covers the legacy Release BFF checker limitation described in the preceding section.
 No result claims that the older section-offset parser passes in Release.
 The original game executable was not run. Undefined data owners, the console provider, and application startup remain runtime boundaries.
+
+## View event, resource registration, and draw step
+
+Nine complete bodies add 1,418 original bytes and 562 native instructions. The menu count is now 735.
+Their native graph contains 30 direct calls, twelve callbacks, and one `Sleep` import call.
+The source adds no storage owner.
+
+| Address | Source name | Original bytes |
+| --- | --- | ---: |
+| `0x0060F380` | `dispatch_view_event_0060f380` | 421 |
+| `0x0060F540` | `add_view_allocation_event_0060f540` | 91 |
+| `0x0060F5A0` | `remove_view_allocation_event_0060f5a0` | 193 |
+| `0x0060F670` | `advance_view_resources_0060f670` | 75 |
+| `0x0060F6C0` | `advance_view_draw_0060f6c0` | 107 |
+| `0x0060F910` | `register_view_resource_0060f910` | 409 |
+| `0x00611740` | `hit_registry_object_00611740` | 30 |
+| `0x006118C0` | `hit_registry_resource_006118c0` | 91 |
+| `0x00613700` | `finish_view_callback_00613700` | 1 |
+
+The event dispatcher retains all four native switch cases and the default return.
+The four original target words at `0x0060F528..0x0060F537` are switch metadata, not additional recovered instruction bytes or a new data owner.
+The dispatcher retains the live resource and allocation cursors after callbacks.
+It retains the `0xF00D` stop gate, `0xF00E` fallback gate, callback modes, event-word changes, and current-resource routing.
+Negative frame records retain the receiver, event pointer, resource, and original event code across callbacks.
+The source captures the mode byte before the event-word clear and reloads the current resource afterward.
+The shared hit route supplies each original route without duplicate source bodies.
+
+The hit traversal captures its count and vertical argument before callbacks.
+Each iteration reloads the actual incoming horizontal word from `[EBP+8]`.
+The selected resource and all callback arguments stay in negative frame words, distinct from both incoming arguments.
+The traversal retains the last resource whose callback returns a nonzero low byte.
+The object bridge reads its pointer from the original unaligned resource field at offset `0x43`.
+The hit traversal remains outside its caller, so an inline expansion cannot change the physical argument frame.
+
+The allocation-event constructor retains both eight-byte allocations and their original output locations.
+Its second output replaces the actual incoming resource word at `[EBP+8]`.
+If that allocation fails, the first allocation remains leaked, as in the original body.
+The removal and registration paths retain head removal, interior removal, live cursor updates, and allocation-record disposal.
+Registration captures its incoming resource only after the allocator call.
+It retains attachment, selection, the readiness callback, failure notification, current-resource reset, and fallback selection.
+The original repeated test of the same register includes an unreachable null-selection branch. Its removal changes no reachable native path.
+
+The resource-advance body retains the optional hook, resource callback, and live cursor reload.
+The callback-exit body is the complete original single `RET`, not a replacement stub.
+Its source occupies a separate translation unit from its callers, so both configurations retain the original direct calls.
+The draw step retains two enabled-byte reads, active-byte writes, the signed countdown gate, and the special count of ten.
+It reloads the countdown after callbacks and performs the original register decrement before the global store.
+It then calls the canonical full draw body. The disabled path retains the twenty-millisecond `Sleep` argument.
+Three state addresses remain undefined, unsized views: `0x00F72869`, `0x00F7286A`, and `0x00F7286C`.
+
+Three texture references had different opaque `PapyFile` type names from their existing providers.
+An explicit `menus::PapyFile` forward declaration in `renderer_texture_descriptor.h` gives all three references their canonical type.
+The existing target bodies remain at `0x005E9740`, `0x005E9A00`, and `0x005EA190`.
+The fix retains the original pointer, register, and stack arguments. It adds no linker alias, function body, or recovered-function count.
+The private proof checks the actual caller relocations and one existing owner for each canonical target.
+
+Fresh complete exports remain in `.local/menus/view-event-graph`.
+The proof `.local/menus/view-event-static.ps1` checks every original byte and every instruction address and length.
+It checks nine complete current bodies, calling conventions, stack cleanup, canonical providers, and the exact native graph counts.
+It checks the original switch targets and each compiled switch target before it separates code, switch metadata, and compiler stack descriptors.
+It checks source order, frame captures, incoming-word aliases, callback arguments, failure behavior, and canonical texture binding names.
+Private Debug and Release proofs pass with matching `/Oy-` flags.
+The shared event proofs pass in Debug and Release against the final objects and archives.
+All six affected regression pairs also reach terminal success:
+
+- `.local/menus/registry-finalizers-static.ps1`
+- `.local/menus/registry-renderer-static.ps1`
+- `.local/menus/registry-renderer-regressions.ps1`
+- `.local/menus/registry-sort-static.ps1`
+- `.local/menus/registry-update-static.ps1`
+- `.local/menus/view-tables-static.ps1`
+
+The event proof and first five regression scripts use `-Configuration Debug` and `-Configuration Release`.
+The view-table script uses `-ObjectRoot build/nr2003_recovered.dir/Debug` and the corresponding Release directory.
+The section-aware BFF regression proof retains the preceding legacy Release parser caveat.
+No original executable or new event, resource, draw, or wait path ran during these checks.
