@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3377 original functions.
+The current build contains source bodies for 3465 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -12,10 +12,10 @@ No files from this work went to GitHub.
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
 | Graphics | 661 | Native named-resource virtual methods, region construction and drawing, split textures, surfaces, and renderer providers | [Graphics](graphics.md) |
-| Physics | 590 | Native archive keys and ordered trees, file dispatch, stream operations, CRT backends, models, and damage | [Physics](physics.md) |
-| Menus | 834 | Native profile events, tooltip processing, child traversal, application profiles, manager pump, input, audio, and views | [Menus](menus.md) |
-| Core logic | 779 | Native child interval update and response deposit, notification gates, tasks, ranking, models, controllers, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 513 | Native loopback transport, external transfers, discovery APIs, error startup, formatting, profiles, sockets, and protocols | [Networking](networking.md) |
+| Physics | 615 | Native archive manager, parser, enumeration, keys and ordered trees, file dispatch, streams, models, and damage | [Physics](physics.md) |
+| Menus | 856 | Native profile layout and cached-view activation, profile events, application profiles, manager pump, input, audio, and views | [Menus](menus.md) |
+| Core logic | 783 | Native track-frame update and damage totals, child updates, notification gates, tasks, ranking, models, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 550 | Native serial and loopback transports, server selection, external transfers, discovery, profiles, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -24,6 +24,35 @@ That archive does not prove Release runtime equivalence or produce the game exec
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
+
+This batch adds eighty-eight complete bodies with 15,145 original instruction bytes and 4,909 instructions.
+Core adds the complete track-frame updater at `0052C640` and three damage accumulation, copy, and total bodies.
+Menus adds twenty-two cached-view activation and binary-layout bodies.
+Networking adds thirty-seven serial transport and server-selection bodies.
+Physics adds twenty-five archive manager, parser, enumeration, and supporting file-dispatch bodies.
+The graphics count remains unchanged.
+
+Sixteen complete serial owners add 401 bytes, including the complete twenty-one-slot dispatch table and eight separate terminated COM names.
+All other new storage views remain undefined and unsized.
+No stub, partial body, or approximate model enters the count.
+
+Core checks cover every x87 operation, comparison state, virtual packet, and pending argument window in the track-frame updater.
+Separate checks cover damage loops, field masks, raw input words, and ordered numerical operands.
+Menu checks retain selector branches, constructor sizes, callback arguments, stack packets, and separate rectangle and text buffers.
+Serial checks compare 560 bounded trace pairs per configuration and reject four independently changed compiled instructions.
+Archive checks cover parser formats, overlapping scratch records, cache eviction, failures, cleanup, incoming-word changes, and direct tail frames.
+Complete source and native instruction review supplements these bounded checks.
+
+Shared Debug and Release builds and all new whole-body proof pairs pass.
+All scoped affected regression pairs pass, including five surrounding archive dependency checks in both configurations.
+Both existing Debug checks, their original-DLL import gates, and all six SafeSEH entries pass after final integration.
+The earlier Release BFF parser limitation remains documented. Its section-aware replacement passes.
+No original executable, original DLL, serial device, filesystem provider, or new runtime fixture runs.
+
+These checks do not prove general integer equivalence, arbitrary stack aliases, or runtime equivalence.
+The game remains incomplete and does not link as a complete executable.
+
+## Previous batches
 
 This batch adds ninety-six complete bodies with 9,875 original instruction bytes and 3,313 instructions.
 Graphics adds thirteen bodies for split-region drawing, compact pixel updates, dimension queries, and remaining named-resource virtual methods.
@@ -57,8 +86,6 @@ The earlier Release BFF parser limitation remains documented. Its section-aware 
 No original executable, original DLL, GL provider, filesystem provider, loopback transfer, or new runtime fixture runs.
 These checks do not prove general integer equivalence, arbitrary stack aliases, or runtime equivalence.
 The game remains incomplete and does not link as a complete executable.
-
-## Previous batches
 
 This batch adds forty-one complete bodies with 4,768 original instruction bytes and 1,664 instructions.
 Graphics adds the complete region texture constructor and flag-aware draw body.

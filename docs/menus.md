@@ -4463,3 +4463,4 @@ They cover all twenty-seven compiled selector paths, exact color packets, sixtee
 Existing resource tables, catalog, and directory views remain undefined and unsized. No new data owner enters the count.
 These bounded static checks do not prove general integer or runtime equivalence. No original executable or new layout path runs.
 Shared Debug and Release builds and whole-function proofs pass, with one exact archive definition for each recovered body.
+The ten scoped workflow, profile, activation, registry, renderer, and view-table regression pairs pass in both configurations.

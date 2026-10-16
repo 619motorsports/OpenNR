@@ -4874,3 +4874,5 @@ The mutation checks reject a changed buffer byte, callback slot, disabled branch
 These checks do not prove general integer equivalence, arbitrary direction-flag inputs, or runtime success.
 No original executable, serial device, callback, or recovered runtime path runs.
 Shared Debug and Release builds and complete serial proofs pass, with one exact body, owner, and canonical dependency definition per archive.
+Nine affected Debug and Release regression pairs pass, including the loopback, session, transfer, discovery, ring, and TAPI paths.
+The existing Debug communications-frame identity and phase guards also pass.
