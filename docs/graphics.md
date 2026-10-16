@@ -4784,6 +4784,7 @@ TGA is an image file format. The screenshot function writes a packed 18-byte hea
 It reads the back buffer one row at a time, from the last row to the first row.
 Each row changes from RGB byte order to BGR byte order before the file write.
 The width and height retain the original wrapped absolute differences and 16-bit header truncation.
+
 The header write results remain unused. A failed row write stops the loop, and the function then closes the file.
 The return value uses the final row index after the close callback.
 

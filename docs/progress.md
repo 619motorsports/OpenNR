@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3465 original functions.
+The current build contains source bodies for 3538 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,11 +11,11 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 661 | Native named-resource virtual methods, region construction and drawing, split textures, surfaces, and renderer providers | [Graphics](graphics.md) |
-| Physics | 615 | Native archive manager, parser, enumeration, keys and ordered trees, file dispatch, streams, models, and damage | [Physics](physics.md) |
-| Menus | 856 | Native profile layout and cached-view activation, profile events, application profiles, manager pump, input, audio, and views | [Menus](menus.md) |
-| Core logic | 783 | Native track-frame update and damage totals, child updates, notification gates, tasks, ranking, models, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 550 | Native serial and loopback transports, server selection, external transfers, discovery, profiles, sockets, and protocols | [Networking](networking.md) |
+| Graphics | 664 | Native screenshot export, named resources, region drawing, split textures, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Physics | 655 | Native archive-backed reads, decompression, cache trees, manager, parser, streams, models, and damage | [Physics](physics.md) |
+| Menus | 877 | Native layout controls, sprites, text services, profile activation, events, manager pump, input, audio, and views | [Menus](menus.md) |
+| Core logic | 785 | Native track initialization, protected reads, frame updates, damage totals, tasks, ranking, models, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 557 | Native Internet client construction and selection, serial and loopback transports, transfers, discovery, profiles, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 15, 2026.
@@ -25,7 +25,38 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
 
-This batch adds eighty-eight complete bodies with 15,145 original instruction bytes and 4,909 instructions.
+This batch adds seventy-three complete bodies with 12,951 original instruction bytes and 4,212 instructions.
+Core adds track initialization at `0052C120` and the protected reader at `0040E980`.
+Graphics adds three screenshot and client-rectangle bodies, including screenshot export at `1001443A`.
+Menus adds twenty-one layout control, sprite, color, font, and text bodies.
+Networking adds seven Internet client and transport-selection bodies.
+Physics adds forty archive-backed file, cache, and native decompression bodies.
+
+Two existing socket bodies and two existing file dispatchers receive evidence-backed corrections without added body counts.
+The menu setter and constructor also retain their composed raw EAX handoff, without another body count.
+All new data views remain undefined and unsized. No new storage owner enters the count.
+No stub, partial body, or approximate model enters the count.
+
+Core checks cover all fifty-six initializer floating-point operations and the seven-call pending argument packet.
+The protected reader passes 113 bounded instruction comparisons per configuration, including overlap and incoming-word aliases.
+Graphics passes twenty-three screenshot comparisons per configuration, including row bytes, complete scratch state, and callback changes.
+Menu checks include 180 composed setter, constructor, and sizing comparisons per configuration.
+Networking passes 576 bounded comparisons per configuration, including both corrected socket bodies.
+Physics passes 244 bounded comparisons per configuration, with exact native decoder tables and successful literal-output oracles.
+
+Changed compiled instructions fail the core, graphics, menu, networking, and physics checks.
+Two additional changed native-instruction cases check late input reloads and unwritten allocation outputs.
+Complete source and native instruction review supplements these bounded checks.
+Shared Debug and Release builds, all new whole-body proofs, and all scoped regression pairs pass.
+Both existing Debug checks, their original-DLL import gates, and all six SafeSEH entries pass after integration.
+
+The checks model external providers. They do not prove general integer equivalence, arbitrary stack aliases, or runtime equivalence.
+No original binary, original DLL, graphics provider, filesystem provider, device, or new runtime fixture runs.
+The complete game remains unrecovered and does not link as a game executable.
+
+## Previous batches
+
+The preceding batch adds eighty-eight complete bodies with 15,145 original instruction bytes and 4,909 instructions.
 Core adds the complete track-frame updater at `0052C640` and three damage accumulation, copy, and total bodies.
 Menus adds twenty-two cached-view activation and binary-layout bodies.
 Networking adds thirty-seven serial transport and server-selection bodies.
@@ -51,8 +82,6 @@ No original executable, original DLL, serial device, filesystem provider, or new
 
 These checks do not prove general integer equivalence, arbitrary stack aliases, or runtime equivalence.
 The game remains incomplete and does not link as a complete executable.
-
-## Previous batches
 
 This batch adds ninety-six complete bodies with 9,875 original instruction bytes and 3,313 instructions.
 Graphics adds thirteen bodies for split-region drawing, compact pixel updates, dimension queries, and remaining named-resource virtual methods.
