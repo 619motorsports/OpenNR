@@ -65,6 +65,8 @@ Independent inspection matches all 525 instruction rows and 1524 bytes to the or
 The export wrapper remains failed, with an uncaptured native exit and timestamp changes.
 These outputs add no implementation, owner, or recovery credit.
 Separate benign batch controls demonstrate a scope-sensitive exit-capture failure. They do not reconstruct the original native exit.
+A separate static qualifier now binds all five retained bodies, including 47 call targets and 96 raw branch targets.
+It preserves the unknown native exit and failed lifecycle. Operand effects, provider behavior, and source equivalence remain unproven.
 
 ### Pending menu destruction targets
 
