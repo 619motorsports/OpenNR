@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3181 original functions.
+The current build contains source bodies for 3240 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,10 +11,10 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 643 | Native named-cache cleanup, split textures, region textures, drawing, resources, surfaces, and renderer providers | [Graphics](graphics.md) |
-| Physics | 539 | Native finder lifecycle, file creation, registry cleanup, directory removal, search, CRT backends, archives, models, and damage | [Physics](physics.md) |
-| Menus | 758 | Native manager pump, drag and close waits, profiles, input, overlays, event dispatch, drawing, audio, and views | [Menus](menus.md) |
-| Core logic | 762 | Native child ranking, response application and preparation, model updates, track finishing, controllers, and game entry | [Core logic](core.md), [Application](application.md) |
+| Graphics | 646 | Native blank-resource creation, named-cache cleanup, split textures, drawing, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Physics | 560 | Native stream positioning and writes, finder lifecycle, filesystem operations, CRT backends, archives, models, and damage | [Physics](physics.md) |
+| Menus | 778 | Native application-view activation, mode selection, session workflow, manager pump, input, drawing, audio, and views | [Menus](menus.md) |
+| Core logic | 777 | Native notification gates, foreground task updates, child ranking, response processing, model updates, controllers, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 479 | Native error startup, custom formatting, debugger output, printf, options profiles, transfers, discovery, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
@@ -24,6 +24,36 @@ That archive does not prove Release runtime equivalence or produce the game exec
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
+
+This batch adds fifty-nine complete bodies with 4,669 original instruction bytes and 1,623 instructions.
+Graphics adds blank-resource creation and two public resource interfaces.
+Physics adds the complete stream-positioning and write graph, ten stream methods, and five dispatcher bodies.
+Menus adds complete application-view activation, renderer-mode selection, input rectangles, and the session workflow.
+Core adds five neighbor-notification providers and ten foreground task-update providers.
+The network audit also identifies the next complete session and discovery dependencies without adding speculative storage.
+
+Seven complete task-update owners add 295 bytes.
+They contain thirty-three queue slots, the canonical ring descriptor, one callback, and four complete native strings.
+All other new state and constant views remain undefined and unsized.
+The native warning import remains an actual external dependency, not a replacement warning function.
+
+The notification graphs cover all 74 x87 operations and all eight comparison states.
+The 36-byte fallback dispatcher retains its original jump and shared caller argument word.
+The activation proof checks every x87 input depth, branch join, and return.
+Static instruction traces cover stream failures, mutable incoming words, locking, allocation failures, and late callback changes.
+The original code and source receive complete-body review before the shared checks.
+
+Compiled review preserves the incoming renderer-mode scratch word and the native argument frames across rectangle and locked-stream calls.
+The stream-table and renderer-table views remain unowned.
+No complete game executable results from the archive.
+Final shared Debug and Release builds and all new whole-body proof pairs pass.
+All scoped affected regression pairs also pass.
+
+Both existing Debug checks, their original-DLL import gates, and all six SafeSEH entries pass.
+No original executable, original DLL, new filesystem operation, renderer callback, or new runtime fixture runs.
+These checks do not prove complete integer equivalence or runtime equivalence.
+
+## Previous batches
 
 This batch adds seventy-eight complete bodies with 4,726 original instruction bytes and 1,578 instructions.
 Graphics adds guarded named-cache cleanup, recursive erasure, initialization, and exit registration.
@@ -51,7 +81,7 @@ These checks do not prove complete integer equivalence or runtime equivalence.
 No original executable, original DLL, new filesystem operation, renderer callback, or new runtime fixture runs.
 The game remains incomplete and does not link as a complete executable.
 
-## Previous batches
+### Earlier checkpoints
 
 This batch adds twenty-two complete bodies with 4,779 original instruction bytes and 1,621 instructions.
 Graphics adds complete split-texture construction, allocation failures, bounded rectangle splitting, and texture-table replacement.
@@ -79,8 +109,6 @@ The existing Debug checks, original-DLL import gates, and all six SafeSEH entrie
 Affected core, physics, menu, graphics, and networking regression pairs also pass.
 No original executable, original DLL, new filesystem operation, renderer callback, or new runtime fixture runs.
 The game remains incomplete and does not link as a complete executable.
-
-### Earlier checkpoints
 
 The preceding batch adds forty-four complete bodies with 6,706 original instruction bytes and 2,248 instructions.
 Graphics adds the complete region-texture provider and its actual probe and texture-builder calls.

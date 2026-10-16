@@ -208,6 +208,10 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_file_create.cpp
     src/physics/rts_file_registry.cpp
     src/physics/rts_concrete_file_stream.cpp
+    src/physics/rts_concrete_file_operations.cpp
+    src/physics/rts_native_stream_position.cpp
+    src/physics/rts_native_stream_write.cpp
+    src/physics/rts_file_operation_dispatch.cpp
     src/physics/rts_concrete_file_data.cpp
     src/physics/rts_native_stream_read.cpp
     src/physics/rts_directory_dispatch.cpp
@@ -588,6 +592,7 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_track_response_prepare.cpp
     src/core/game_server_track_response_apply.cpp
     src/core/game_server_track_child_rank.cpp
+    src/core/game_server_track_notify_gates.cpp
     src/core/game_server_track_response_values.cpp
     src/core/game_server_track_neighbors.cpp
     src/core/game_server_track_input.cpp
@@ -704,6 +709,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_named_region_texture.cpp
     src/graphics/ogl_named_resource_split.cpp
     src/graphics/ogl_named_cache_lifecycle.cpp
+    src/graphics/ogl_unused_resource_create.cpp
     src/menus/sound_resource_load.cpp
     src/menus/sound_resource_data.cpp
     src/menus/sound_resource_strings.cpp
@@ -765,6 +771,8 @@ add_library(nr2003_recovered STATIC
     src/menus/callback_voice_clone.cpp
     src/menus/callback_voice_methods.cpp
     src/core/task_dispatch.cpp
+    src/core/task_update_drain.cpp
+    src/core/task_update_drain_data.cpp
     src/core/task_feedback.cpp
     src/core/task_feedback_mode.cpp
     src/core/task_feedback_reset.cpp
@@ -1287,6 +1295,11 @@ add_library(nr2003_recovered STATIC
     src/menus/view_manager_input.cpp
     src/menus/view_manager_overlay.cpp
     src/menus/view_manager_profile.cpp
+    src/menus/application_view_activate.cpp
+    src/menus/application_view_surface.cpp
+    src/menus/application_view_input.cpp
+    src/menus/application_view_routes.cpp
+    src/menus/application_view_session.cpp
     src/menus/view_registry_timing.cpp
     src/menus/view_registry_draw.cpp
     src/menus/view_event_hit.cpp
