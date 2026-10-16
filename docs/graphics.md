@@ -5062,3 +5062,43 @@ Two damaged-provider alias cases cover prefixes only and stop at the next affect
 The source retains the native unbounded filename buffer. Arbitrary overflowing names, private-frame aliases, faults, and runtime equivalence remain unproven.
 Both shared builds, import-gated Debug checks, and all six SafeSEH entries pass.
 No original binary, provider, or new runtime fixture runs.
+
+## Formatter output backend
+
+Seven complete renderer bodies add 648 native bytes, 246 instructions, and fourteen calls.
+The graphics total becomes 701 bodies: 447 renderer bodies and 254 main-executable bodies.
+No new data owner enters the count.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `1005C054..1005C088` | `ogl_output_character_1005c054` | 53 |
+| `1005C089..1005C0B9` | `ogl_repeat_character_1005c089` | 49 |
+| `1005C0BA..1005C0F1` | `ogl_output_span_1005c0ba` | 56 |
+| `1005C6FC..1005C813` | `ogl_flush_character_1005c6fc` | 280 |
+| `10061CE2..10061D0A` | `ogl_descriptor_terminal_10061ce2` | 41 |
+| `1006221D..10062260` | `ogl_allocate_stream_buffer_1006221d` | 68 |
+| `10062145..100621A9` | `ogl_seek_descriptor_10062145` | 101 |
+
+The native formatter engine calls the three output helpers. Its wrapper calls the flush at `10059E74`.
+The buffer allocator also has callers at `100623E1` and `100624B0`. The terminal reader has another caller at `1005B864`.
+The engine and wrapper remain unresolved, not replaced with host formatting.
+
+C++ retains stream flags, signed count gates, partial writes, buffer failures, actual incoming-word accesses, and complete EAX results.
+The unbuffered flush passes its actual incoming character word to the descriptor writer.
+Its actual second argument becomes the write-count scratch word.
+The seek retains all five outgoing words through unlock and reads distance and origin after lock.
+Character reads retain their native byte widths. The final flush result reads the complete DWORD before its byte mask.
+
+Private evidence remains in `.local/graphics/formatter-backend`, including `freeze.md`, `abi.cpp`, and `check.py`.
+Both shared configurations pass complete new-object executable-byte, relocation, branch, cleanup, source-timestamp, and incoming-word checks.
+Exact private ABI probes cover all seven entries and their canonical direct providers.
+Each shared configuration passes 132 bounded comparisons and rejects three physical copied-COFF mutations.
+Seven comparisons additionally compose five existing canonical bodies, totaling 217 native bytes.
+Both archives retain fifteen unique canonical providers. The two new state views and native formatter remain undefined.
+
+The bad-descriptor flag and buffer-request views claim no storage extent or new owner.
+Heap retry, TLS production, locking, descriptor write, OS-error mapping, and Win32 internals remain explicit provider boundaries.
+The comparisons retain actual public packet accesses and defined external writes, not every private compiler read or possible alias.
+Arbitrary physical frames, uninitialized ambient bytes, fault behavior, and runtime equivalence remain unproven.
+Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
+No original binary, provider, or new runtime fixture runs.
