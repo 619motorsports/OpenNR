@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3665 original functions.
+The current build contains source bodies for 3676 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,7 +11,7 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 679 | Native pbuffer lifecycle, capability startup, bitmap-font drawing, screenshots, named resources, textures, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Graphics | 690 | Native resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, textures, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 670 | Native archive existence, cache lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 913 | Native multiline controls, text-sprite callbacks, layout factories, profile activation, events, input, audio, and views | [Menus](menus.md) |
 | Core logic | 820 | Native extended receive, reset descriptors, scales, packet builders, coordinates, initialization, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
@@ -25,6 +25,20 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
 
+Eleven complete renderer bodies add 1,806 native bytes and 486 instructions.
+Actual renderer table slots connect the resource constructor, pbuffer acquisition, and view provider.
+Ten bodies use readable C++. The matrix body retains all 195 native bytes and 54 x87 instructions.
+Each shared configuration passes 41 bounded comparisons and rejects four changed compiled instructions.
+Whole-object checks cover code, relocations, helpers, scratch metadata, interfaces, cleanup, and include timestamps.
+Both shared builds, 28 unique archive providers, existing import-gated Debug checks, and all six SafeSEH entries pass.
+
+No new data owner or imported provider enters the count. Twelve new views remain undefined and unsized.
+Numerical matrix cases cover signed zero only. The largest signed-gate case covers two callback entries.
+Provider internals, arbitrary frames, faults, concurrency, and runtime equivalence remain outside the proof.
+No original binary, provider, or new runtime fixture runs.
+
+## Previous batches
+
 Five complete networking callbacks add 159 native bytes and 59 instructions.
 Actual event rows connect them to canonical session transfer providers.
 The source retains full results, unsigned length wrap, context capture, and overlapping forward copies.
@@ -35,8 +49,6 @@ No new data owner or import enters the count.
 The packet destination remains an undefined unsized view. Native caller storage and the standard clear direction flag remain required.
 Provider internals, arbitrary physical frames, faults, all integer states, and runtime equivalence remain outside the proof.
 No original binary, provider, or new runtime fixture runs.
-
-## Previous batches
 
 Three complete core bodies add 853 native bytes and 289 instructions.
 The extended receive graph retains mode branches, packet fields, frame-angle extraction, and complete builder results.

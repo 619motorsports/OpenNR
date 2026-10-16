@@ -4977,3 +4977,56 @@ Both shared builds, existing import-gated Debug checks, and all six SafeSEH entr
 OpenGL, extension, allocator, and compiler-runtime internals remain bounded proof boundaries.
 The checks exclude unwritten format bytes, arbitrary frame identity, faults, concurrency, unmasked x87 exceptions, and runtime equivalence.
 No original binary, provider, or new runtime fixture runs.
+
+## Resource constructor and view
+
+Eleven complete renderer bodies add 1,806 native bytes, 486 instructions, and 31 calls.
+The graphics total becomes 690 bodies, with 436 renderer bodies and 254 Main bodies.
+No new data owner or imported provider enters the batch.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `10050410..1005083F` | `construct_ogl_resource_10050410` | 1,072 |
+| `100059B0..100059D9` | `construct_ogl_resource_array_100059b0` | 42 |
+| `10055310..1005531F` | `construct_ogl_resource_pair_10055310` | 16 |
+| `10055330..1005534F` | `construct_ogl_resource_color_10055330` | 32 |
+| `10055350..10055367` | `construct_ogl_resource_chain_10055350` | 24 |
+| `10055370..10055394` | `construct_ogl_resource_slot_10055370` | 37 |
+| `100553A0..10055404` | `initialize_ogl_resource_slot_pool_100553a0` | 101 |
+| `10057960..10057988` | `get_ogl_resource_shared_state_10057960` | 41 |
+| `10005690..10005758` | `create_ogl_resource_view_10005690` | 201 |
+| `10005950..1000597C` | `set_ogl_resource_view_parameters_10005950` | 45 |
+| `10058300..100583C2` | `set_ogl_resource_rotation_10058300` | 195 |
+
+The published renderer table at `100659F8`, slot `11C`, contains factory `10050270` at `10065B14`.
+That factory allocates exactly `2C081` bytes and calls the resource constructor at `100502CA`.
+The constructor acquires the canonical pbuffer and then calls renderer slot `214`.
+The actual slot word at `10065C0C` contains view provider `10005690`.
+The factory remains caller evidence, not a recovered body in this batch.
+
+Ten bodies use readable C++ with native-width accesses and ordered stores.
+The array iterator captures its callback, stride, count, and output before callbacks can change incoming words.
+Its signed gate uses the wrapped count minus one. Raw count `80000000` enters the loop.
+The constructor retains allocation failures, repeated guard reads, early renderer capture, late renderer reload, and gaps.
+The view provider reads its actual output argument after construction.
+
+The 195-byte matrix body retains the exact native instruction stream, including 54 x87 instructions and three FSINCOS instructions.
+Two actual incoming angle words also serve as scratch. No host trigonometric approximation replaces these instructions.
+Six table views, three guard views, and three shared-state views remain undefined and unsized.
+Existing named-resource tables, allocation, registration, node construction, and pbuffer providers remain canonical.
+
+Private evidence remains in `.local/graphics/resource-constructor`.
+The native audit compares every body byte against PE, Ghidra, and LLVM output and checks both published table edges.
+Whole-object checks cover every new code byte, relocation, compiler helper, scratch descriptor, interface, cleanup size, and local include timestamp.
+The matrix body matches all 195 native bytes in both configurations.
+Each shared configuration passes 41 bounded comparisons and rejects four changed compiled instructions.
+Three negative checks change physical copies of COFF objects and retain their relocations.
+Both shared archives contain exactly one definition for each of 28 new and canonical providers.
+All twelve new table and state views remain undefined in both archives.
+Both shared builds, existing import-gated Debug checks, and all six SafeSEH entries pass.
+
+Numerical matrix cases cover signed-zero angles only, not general FSINCOS results or extended precision.
+The `80000000` count case covers two callback entries, not the complete loop.
+Allocator, exit-list, OpenGL, and compiler-runtime internals remain explicit proof boundaries.
+Arbitrary physical frames, faults, concurrency, and runtime equivalence remain unproven.
+No original binary, provider, or new runtime fixture runs.

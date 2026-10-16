@@ -720,6 +720,10 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_bitmap_font.cpp
     src/graphics/ogl_capability_startup.cpp
     src/graphics/ogl_pbuffer.cpp
+    src/graphics/ogl_resource_constructor.cpp
+    src/graphics/ogl_resource_records.cpp
+    src/graphics/ogl_resource_view.cpp
+    src/graphics/ogl_resource_matrix.cpp
     src/graphics/ogl_extension_tokens.cpp
     src/graphics/ogl_first_context_textures.cpp
     src/graphics/ogl_first_context_state.cpp
