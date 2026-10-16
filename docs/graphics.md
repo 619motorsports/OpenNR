@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 388 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 392 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -4590,6 +4590,40 @@ The compact-draw, empty-resource, region, region-texture, destruction, pixel-upl
 
 No original binary, OpenGL provider, allocator, filesystem provider, or runtime fixture ran.
 The remaining draw methods, original tables, and renderer initializer still prevent complete runtime closure.
+
+## Named-resource cache startup and teardown
+
+This batch adds four complete renderer bodies, with 301 native bytes, 99 instructions, and 12 calls.
+The graphics total is 643 bodies, with 392 renderer bodies and 251 Main bodies.
+The source adds no data owner. The cache, shutdown guard, and allocator guard remain canonical unsized views.
+
+| Address | Complete native range | Bytes | Purpose |
+| --- | --- | --- | --- |
+| `1002E8D0` | `1002E8D0` through `1002E8D9` | 10 | Run the actual initializer and registration tail |
+| `1002E910` | `1002E910` through `1002E91B` | 12 | Register the actual guarded finalizer |
+| `1002E920` | `1002E920` through `1002E9AB` | 140 | Destroy the complete named-resource cache |
+| `10031690` | `10031690` through `1003171A` | 139 | Clear a complete subtree recursively |
+
+The native CRT pointer at `1006A210` names `1002E8D0`.
+The five-word initializer, allocator getter, shared exit callback, exit registration, and memory release retain their canonical providers.
+The finalizer captures the root before it sets the shutdown guard.
+Recursive cleanup retains child order, late right-child reads, and count reads after memory release.
+The source retains both allocator-guard checks and the reload after registration.
+It adds no payload-release operation or substitute cleanup path.
+
+Private evidence is in `.local/graphics/named-resource-lifecycle`.
+The fresh Renderer export saves the project and terminates with exit code zero.
+Private Debug and Release compilations and whole PE, Ghidra, and COFF proofs pass.
+Debug contains 256 body instructions and 18 helper instructions. Release contains 96 body instructions and 18 helper instructions.
+
+Twenty-two native/current instruction traces cover initialization, registration, recursion, callback changes, wrapped counts, guard reloads, and reentrant teardown.
+A changed shutdown branch fails the comparison in both configurations.
+Shared Debug and Release archive proofs pass, with one actual owner for every new body and canonical code provider.
+The cache and guard views remain unowned.
+The split-resource, resource-acquire, resource-populate, destruction, cache-insertion, cache-lifecycle, region, and region-texture regression proofs pass in both configurations.
+
+No original binary, OpenGL provider, allocator, exit callback, filesystem provider, or runtime fixture ran.
+The original tables, storage views, remaining draw methods, and renderer initializer still prevent complete runtime closure.
 
 ## Verification and remaining work
 
