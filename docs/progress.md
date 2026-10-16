@@ -81,6 +81,8 @@ The private report remains in `.local/menus/group-destruction/wave-ownership-qua
 The seven destruction drafts remain private and uncounted.
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
+A corrected static qualifier now passes with exact Main and later Support histories and complete current project membership.
+It binds all 171 graph rows and 462 bytes while retaining both failed wrappers and zero recovery or function-extent credit.
 
 ### Allocator register correction
 
