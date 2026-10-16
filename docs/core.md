@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 855 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 856 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -17,6 +17,20 @@ The feedback batch adds nine bodies for communication feedback, foreground reque
 The series access methods and class query share `series_state`, which represents the original global state.
 The class query also retains its explicit-state form for local checks.
 It does not contain the series loader or a complete game loop.
+
+## Background-wake getter
+
+`game_wake_0055a640` recovers the twelve-byte body at `0055A640..0055A64B`.
+The native body reads `00C06D32` into EAX, then `00C06D36` into EDX, and returns.
+The readable source uses one undefined unsized state view. It adds no storage owner, assembly, import, or source unit.
+The core total becomes 866 bodies, including ten application bodies. The project total becomes 3,883.
+
+Both normal library builds pass. Static checks bind both compiled bodies, ordered DWORD reads, physical relocation addends, and unique archive definitions.
+Debug adds only a balanced EBP frame. Both configurations preserve the other registers and flags without helpers.
+Private evidence remains in `.local/core/background-wake-getter-v1`.
+The related wake setter draft failed static review and remains unresolved and uncounted.
+Its Debug shift and stack-check helpers do not preserve the native register effects. The rejected draft remains in `.local/core/background-wake-setter-rejected-v1`.
+No behavioral test or original code runs. Arbitrary aliases, faults, concurrency, atomic snapshots, complete state ownership, and full background behavior remain unproven.
 
 ## Background-index setter
 

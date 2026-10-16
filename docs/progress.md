@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3882 original functions.
+The current build contains source bodies for 3883 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -16,7 +16,7 @@ No files from this work went to GitHub.
 | Graphics | 735 | Native factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
-| Core logic | 865 | Native background index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
+| Core logic | 866 | Native background wake queries, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 613 | Native default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
@@ -27,6 +27,13 @@ Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpo
 The latest branch-free getters and index setter use static qualification without another behavioral test run.
 
 ## Latest correction
+
+### Background-wake getter
+
+The twelve-byte getter at `0055A640..0055A64B` now has readable source and exact Debug/Release static checks.
+Both normal library builds pass. The ordered low/high DWORD reads preserve the native EAX/EDX result without helper calls.
+The related setter draft failed static review and remains unresolved and uncounted. Its rejected source and Debug object remain private.
+The total becomes 3,883. Atomic snapshots, arbitrary aliases, faults, concurrency, complete ownership, and full background behavior remain unproven.
 
 ### Background-index setter
 
@@ -43,7 +50,7 @@ The private evidence remains in `.local/graphics/allocator-frontier-v1` and `.lo
 This evidence does not establish compiled equivalence or complete allocator behavior.
 The point-partition decoder now accepts all 8,088 selected native and compiled rows, with four complete indexed object ledgers.
 It retains 769 separate padding rows and leaves external provider addresses unresolved. Instruction effects and source equivalence remain unproven.
-The three proposed point-partition bodies remain private and uncounted. The project total remains 3,882.
+The three proposed point-partition bodies remain private and uncounted. The project total remains 3,883.
 Root review found that a pending step adapter accepts three stale-owner control transfers in invented cases.
 The frozen adapter remains unapproved. A separate correction must reject those transfers before state changes.
 

@@ -5,6 +5,11 @@
 
 namespace nr2003::core {
 
+// NR2003.exe 0055A640..0055A64B.
+std::uint64_t __cdecl game_wake_0055a640() {
+    return *reinterpret_cast<volatile std::uint64_t*>(game_background_wake_00c06d32);
+}
+
 // NR2003.exe 0055AB30..0055AB39. EAX retains the input word.
 std::int32_t __cdecl set_game_background_index_0055ab30(std::int32_t index) {
     *reinterpret_cast<volatile std::int32_t*>(server_selected_model_00c06926) = index;
