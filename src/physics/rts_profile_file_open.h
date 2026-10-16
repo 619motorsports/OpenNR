@@ -70,7 +70,7 @@ struct RtsArchiveFileOpaque {
     std::uint32_t __thiscall size_10008dd0();
     std::uint32_t __thiscall synchronize_10009810();
     std::uint32_t __thiscall close_10008690();
-    void __thiscall destroy_10008630();
+    std::uint32_t __thiscall destroy_10008630();
     void* __thiscall delete_1000a4e0(std::uint32_t);
 };
 

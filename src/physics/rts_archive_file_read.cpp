@@ -157,12 +157,22 @@ std::uint32_t __thiscall RtsArchiveFileOpaque::close_10008690() {
 }
 
 // rts.dll 10008630, 41 bytes. Both original table transitions surround complete cleanup.
-void __thiscall RtsArchiveFileOpaque::destroy_10008630() {
+std::uint32_t __thiscall RtsArchiveFileOpaque::destroy_10008630() {
     field<void*>(this) = rts_file_archive_table_100252ec;
     close_10008690();
     auto* marker = field<void*>(this, 0x11c);
-    if (marker) rts_memory_free_1000c5b0(marker);
+    std::uint32_t result = 0;
+    if (marker) {
+        // The new exists caller consumes the native destructor's full EAX.
+        __asm {
+            push marker
+            call rts_memory_free_1000c5b0
+            add esp, 4
+            mov result, eax
+        }
+    }
     field<void*>(this) = rts_file_base_table_100252b8;
+    return result;
 }
 
 // rts.dll 1000A4E0, 34 bytes. The deleting flag reload follows destruction.

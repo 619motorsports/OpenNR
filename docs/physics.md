@@ -6079,4 +6079,53 @@ The native archive-log predicate returns zero, so the report-writing branch is n
 
 These bounded static checks do not establish general integer equivalence, arbitrary stack aliases, operating-system faults, or runtime equivalence.
 No original binary, filesystem provider, allocator, callback, or new runtime fixture runs.
+Shared Debug and Release builds and all fifteen body proofs pass, including 109 cases and four compiled-instruction mutation checks per configuration.
+The directory-change, file-dispatch-closure, profile-file-open, and runtime-startup regression pairs also pass against the shared objects.
 The public existence path and decode-cache startup remain separate unresolved dependencies. This batch does not establish complete filesystem closure.
+
+## Archive existence and cache lifecycle
+
+Fifteen complete bodies add 1,674 native bytes, 533 instructions, and sixty-five calls. The physics total becomes 670 bodies.
+
+| Address | Function | Bytes |
+| --- | --- | ---: |
+| `10008350` | Public archive existence tail | 5 |
+| `10008730` | Archive existence bridge | 5 |
+| `100096F0` | Archive existence search | 283 |
+| `10005E80` | Physical file existence dispatch | 97 |
+| `10005B50` | File initialization getter | 6 |
+| `10006B00` | Public cache flush tail | 5 |
+| `10008110` | Archive startup | 89 |
+| `10008170` | Archive configuration | 367 |
+| `100082E0` | Archive shutdown | 94 |
+| `10003890` | Decode-cache startup | 172 |
+| `10003940` | Decode-cache flush | 20 |
+| `10003960` | Buffer-chain cleanup | 108 |
+| `100039D0` | Decode-cache shutdown | 93 |
+| `10003650` | Cache entry and tree cleanup | 191 |
+| `100041C0` | Recursive cache-tree deletion | 139 |
+
+The public existence path now reaches physical and archive-backed searches through genuine native tails.
+The search retains the original incoming name word, drive selection, alternate-drive gates, 304-byte scratch region, cleanup, and partial-byte result.
+The physical dispatcher retains its actual incoming pointer and adjacent BYTE-result packet.
+The initialization getter changes only AL and retains the upper return bits.
+
+Archive startup calls decode-cache startup before configuration. Archive shutdown calls cache cleanup and the existing canonical file and manager providers.
+The cache retains both allocation attempts, publication order, LRU and tree cleanup, late guard reload, and late buffer-head reload.
+The shutdown path retains the native dangling cache word. The source adds no repair or extra lifetime policy.
+Configuration parsing retains the contiguous character, file-handle, and count scratch region.
+The canonical string, character, home-directory, and directory-change providers read none of the unused pending argument words.
+The bounded read-footprint audit supports their normal calls without a physical-frame identity claim.
+
+The existing 41-byte destructor at `10008630` also receives a full-return correction, without another body count.
+The new existence caller consumes its upper EAX bits. A narrow capture retains the actual free result before the final table store.
+All new state, cache, and string views remain undefined and unsized. No new data owner enters the count.
+
+Private evidence remains in `.local/physics/rts-archive-exists` and `.local/physics/rts-archive-file`.
+Complete source and native instruction review passes. Private Debug and Release PE, Ghidra, COFF, typed-interface, tail, and provider checks pass.
+Each configuration passes 109 bounded comparisons with composed native and compiled bodies.
+Constant oracles cover complete getter, existence, and destructor returns, repeated exit registration, and both buffer chains after callback changes.
+Four changed compiled instructions fail the same checks. They affect return width, result adjacency, character adjacency, and the destructor return capture.
+The preceding forty-body, 244-case regression pair also passes after the destructor correction.
+These checks do not prove general integer equivalence, arbitrary stack aliases, operating-system faults, or complete runtime filesystem behavior.
+No original binary, filesystem provider, allocator, callback, or new runtime fixture runs.
