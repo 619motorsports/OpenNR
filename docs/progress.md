@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3626 original functions.
+The current build contains source bodies for 3627 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -14,7 +14,7 @@ No files from this work went to GitHub.
 | Graphics | 668 | Native bitmap-font drawing, screenshot requests and export, named resources, textures, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 670 | Native archive existence, cache lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 913 | Native multiline controls, text-sprite callbacks, layout factories, profile activation, events, input, audio, and views | [Menus](menus.md) |
-| Core logic | 797 | Native model reset, channel smoothing, coordinates, pose, history, initialization, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
+| Core logic | 798 | Native short-packet reception, model reset, channel smoothing, coordinates, pose, initialization, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 578 | Native server attachment, client activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
@@ -25,6 +25,18 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
 
+This batch adds one complete core body with 99 original instruction bytes and 27 instructions.
+The short-packet receiver retains forward copies, overlapping input behavior, the late header read, and its complete count result.
+Each shared configuration passes 156 bounded instruction comparisons and three changed-instruction checks.
+Four additional comparisons per configuration compose the reset with the actual receiver and canonical count body.
+Both shared builds, reset regressions, receive-dispatch regressions, import-gated Debug checks, and SafeSEH checks pass.
+No new data owner enters the count.
+
+These checks do not prove all integer states, arbitrary physical frame identity, faults, or runtime equivalence.
+No original executable, DLL, provider, or new runtime fixture runs.
+
+## Previous batches
+
 This batch adds one complete renderer body with 474 original instruction bytes and 149 instructions.
 The bitmap-font function retains native glyph coordinates, incoming-word scratch, color packets, matrix stacks, and import-pointer read order.
 Each shared configuration passes twenty-four bounded instruction comparisons and four changed-instruction checks.
@@ -33,8 +45,6 @@ Both shared builds and canonical archive-provider checks pass. No new data owner
 The arithmetic checks cover finite power-of-two glyph operations and the supplied viewport and truncation cases.
 They do not prove arbitrary extended precision, unmasked floating-point exceptions, every stack alias, or runtime equivalence.
 No original executable, DLL, OpenGL provider, GLU provider, or new runtime fixture runs.
-
-## Previous batches
 
 This batch adds seventeen complete menu bodies with 1,858 original instruction bytes and 669 instructions.
 The multiline control graph includes construction, text insertion, wrapping, scroll state, row selection, and cleanup.

@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 769 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 788 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -4963,6 +4963,31 @@ These checks do not calculate floating-point results or prove general equivalenc
 The symbolic memory model supplies zero for unseeded addresses. Alias traces do not prove that all resulting pointers name valid runtime storage.
 Shared Debug and Release builds and both existing import-gated Debug checks pass. All six SafeSEH entries also pass.
 No original binary, original DLL, model callback, or new runtime fixture runs.
+
+## Short model-packet receiver
+
+One complete body adds 99 native bytes and 27 instructions. The core total becomes 798 bodies, including ten application bodies.
+The native range is `005A1810..005A1870`, named `ServerModelReceiver::receive_short_005a1810`.
+The reset calls it at `0052DB21`. The existing receive dispatcher also calls it for short packets.
+Native caller `0055B344` propagates its complete EAX result through the following register restores and return.
+The public declaration now retains that result. No new data owner enters the count.
+
+The receiver captures the packet pointer before both state stores.
+It copies four DWORDs forward, with each read immediately before its store.
+The header WORD read follows all four copies, including overlaps.
+The existing count provider at `005CEBB0` receives the original ten-bit count.
+The final count store precedes the byte clear. The complete count remains the return value.
+
+Private evidence remains in `.local/core/track-reset`, including `short-audit.md` and the short-receiver check scripts.
+Complete source, PE, Ghidra, COFF, typed-interface, and canonical archive-provider checks pass.
+Each shared configuration passes 156 bounded instruction comparisons and three changed-instruction checks.
+The comparisons cover copy overlaps, state-field aliases, the actual incoming pointer word, ordered reads and stores, memory, returns, and cleanup.
+Four additional comparisons per configuration compose the reset with the actual short receiver and canonical count body.
+The original binaries and compiled runtime fixtures remain unrun.
+
+Shared Debug and Release builds pass, along with both existing import-gated Debug checks and all six SafeSEH entries.
+Both reset regression pairs and both receive-dispatch regression pairs also pass.
+These bounded checks do not prove all integer states, arbitrary physical frame identity, faults, or runtime equivalence.
 
 ## Model reset and channel smoothing
 

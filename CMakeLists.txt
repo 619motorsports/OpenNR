@@ -589,6 +589,7 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_session_queries.cpp
     src/core/game_server_receive_state.cpp
     src/core/game_server_receive_packets.cpp
+    src/core/game_server_receive_short.cpp
     src/core/game_server_receive_messages.cpp
     src/core/game_server_transfer_accept.cpp
     src/core/game_server_session_contexts.cpp
