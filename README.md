@@ -3,6 +3,18 @@
 This project reconstructs NASCAR Racing 2003 Season from static binary analysis.
 The complete game does not compile yet.
 
+## Final compatibility target
+
+The final target is source-built, drop-in replacements for all original game components, including the executable and DLLs.
+Each replacement must preserve the filenames, exports, calling conventions, data layouts, and behavior required at its component boundaries.
+The replacements must work with the existing game assets, configuration, file formats, and network protocols.
+Original game files and assets remain local and unchanged during recovery.
+
+Recovered libraries, focused checks, and bindings to original DLLs do not satisfy this target.
+Compatibility needs evidence for each component and for the complete game.
+The current static-only workflow does not establish runtime compatibility.
+Do not run original game executables or load original game DLLs during recovery.
+
 ## Build recovered source
 
 Use the 32-bit MSVC compiler from Visual Studio 2026.

@@ -1,6 +1,8 @@
 # Recovery status
 
 The complete game remains unrecovered.
+The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
+The current recovered library does not meet that target.
 The current build contains source bodies for 3876 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
