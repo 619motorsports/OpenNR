@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3691 original functions.
+The current build contains source bodies for 3695 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -11,7 +11,7 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 690 | Native resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, textures, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Graphics | 694 | Native effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 670 | Native archive existence, cache lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 916 | Native multiline drawing and disposal, layout controls, profile activation, events, input, audio, and views | [Menus](menus.md) |
 | Core logic | 824 | Native extended decode and receive, reset descriptors, scales, packet builders, coordinates, initialization, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
@@ -25,6 +25,18 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
 
+Four complete renderer bodies add 1,123 native bytes and 387 instructions. Actual factory calls connect the effects and skidmark loaders.
+The source retains incoming-word aliases, pending formatter/file packets, partial failures, cleanup gaps, and late deletion reads.
+Each shared configuration passes 111 bounded comparisons and rejects four changed compiled instructions.
+Both shared builds, complete new-object checks, nine canonical archive providers, import-gated Debug checks, and all six SafeSEH entries pass.
+No new data owner enters the count. Ten literal views and the native formatter remain undefined.
+
+Formatter and image/texture internals remain explicit provider boundaries. Two damaged-provider alias cases cover prefixes only.
+Arbitrary overflowing names, private-frame aliases, faults, and runtime equivalence remain unproven.
+No original binary, provider, or new runtime fixture runs.
+
+## Previous batches
+
 Eight complete networking bodies add 594 native bytes and 197 instructions. Native event rows connect the five submission callbacks.
 The source retains complete results, late reads, wrapped indices, signed capacity gates, and the overlapping timestamp prefix.
 Each shared configuration passes 384 bounded decoded comparisons and rejects nine changed instructions.
@@ -34,8 +46,6 @@ No new data owner enters the count. Seven new views remain undefined and unsized
 Formatter, context, transfer, and queue internals remain provider boundaries. Four disjoint internal pointer reads remain outside the trace.
 Compiler runtime sections, arbitrary frames, all integer states, faults, and runtime equivalence remain outside the proof.
 No original binary, provider, or new runtime fixture runs.
-
-## Previous batches
 
 Four complete core bodies add 810 native bytes and 233 instructions. A separate five-byte position jump remains uncounted glue.
 The decoder retains full results, late rate reads, the 152-byte frame copy, and the seven-word pending frame packet.

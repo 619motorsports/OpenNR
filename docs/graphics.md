@@ -5030,3 +5030,35 @@ The `80000000` count case covers two callback entries, not the complete loop.
 Allocator, exit-list, OpenGL, and compiler-runtime internals remain explicit proof boundaries.
 Arbitrary physical frames, faults, concurrency, and runtime equivalence remain unproven.
 No original binary, provider, or new runtime fixture runs.
+
+## Effects texture lifecycle
+
+Four complete renderer bodies add 1,123 native bytes, 387 instructions, and 35 calls.
+The graphics total becomes 694 bodies: 440 renderer bodies and 254 main-executable bodies.
+No new data owner enters the count.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `1000C9A0..1000CA46` | `load_ogl_effect_textures_1000c9a0` | 167 |
+| `1000CA50..1000CC0A` | `load_ogl_effect_sequence_1000ca50` | 443 |
+| `1000CC10..1000CCB1` | `release_ogl_effect_textures_1000cc10` | 162 |
+| `1000DF80..1000E0DE` | `load_ogl_skidmark_texture_1000df80` | 351 |
+
+The actual resource factory calls the effects and skidmark loaders at `100503A5` and `100503B0`.
+The factory remains unrecovered and uncounted. The renderer bind stays indirect through its actual slot `F4`.
+The source retains the actual incoming output word, ordered image stores, and pending formatter and file-open arguments.
+It retains 66-byte image allocations, per-call file import reads, partial failures, cleanup gaps, and late deletion reads.
+The sequence and skidmark loaders use exact 52-byte and 16-byte scratch records.
+
+Private evidence remains in `.local/graphics/resource-factory`, including complete exports, `proposal.md`, and `freeze.md`.
+Both shared configurations pass complete new-object code, relocation, helper, scratch-metadata, typed-interface, and source-timestamp checks.
+The decoder joins genuine internal compiler labels while retaining RTC-data boundaries and complete branch checks.
+Each shared configuration passes 111 bounded comparisons and rejects four changed compiled instructions.
+Three mutations change physical COFF copies. Nine new and canonical providers remain unique in both archives.
+
+Ten literal views and the native variadic formatter remain undefined. No host formatter or Main CRT alias replaces them.
+Formatter fixtures cover supplied decimal indices less than 100 only. Image, bind, destruction, and release internals remain provider boundaries.
+Two damaged-provider alias cases cover prefixes only and stop at the next affected provider entry.
+The source retains the native unbounded filename buffer. Arbitrary overflowing names, private-frame aliases, faults, and runtime equivalence remain unproven.
+Both shared builds, import-gated Debug checks, and all six SafeSEH entries pass.
+No original binary, provider, or new runtime fixture runs.
