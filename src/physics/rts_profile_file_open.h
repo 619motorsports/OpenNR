@@ -59,6 +59,19 @@ struct RtsArchiveFileOpaque {
     RtsArchiveFileOpaque* __thiscall construct_100085b0(const char*, std::uint32_t);
     std::uint32_t __thiscall open_100092a0(std::uint32_t, const char*);
     void __thiscall allocate_buffer_10008660();
+    std::uint32_t __thiscall open_entry_10008df0(std::uint32_t, const char*, const char*, const char*);
+    std::uint32_t __thiscall read_at_most_10008ad0(std::uint32_t*, void*, std::uint32_t);
+    std::uint32_t __thiscall read_exact_10008bc0(void*, std::uint32_t);
+    std::uint32_t __thiscall seek_current_10008d20(std::uint32_t);
+    std::uint32_t __thiscall seek_end_10008d60(std::uint32_t);
+    std::uint32_t __thiscall seek_start_10008d90(std::uint32_t);
+    std::uint32_t __thiscall reject_write_10008dc0(const void*, std::uint32_t);
+    std::uint32_t __thiscall position_10008700();
+    std::uint32_t __thiscall size_10008dd0();
+    std::uint32_t __thiscall synchronize_10009810();
+    std::uint32_t __thiscall close_10008690();
+    void __thiscall destroy_10008630();
+    void* __thiscall delete_1000a4e0(std::uint32_t);
 };
 
 }

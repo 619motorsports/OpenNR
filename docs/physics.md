@@ -5988,3 +5988,95 @@ The five affected Debug and Release regression pairs pass for keys, trees, file 
 No original binary, filesystem provider, allocator, callback, or runtime fixture ran.
 Archive-backed file opening and reading remain unrecovered. The original manager, tables, and storage views remain unowned.
 This batch does not establish complete filesystem closure.
+
+## Archive-backed file reads and native decompression
+
+Forty complete bodies add 6,393 native bytes, 2,195 instructions, and 136 calls.
+The physics total becomes 655 bodies, with 503 RTS bodies and 152 Main bodies.
+
+| Address | Bytes | Function |
+| --- | ---: | --- |
+| `100092A0` | 138 | `open_100092a0` |
+| `10008DF0` | 1021 | `open_entry_10008df0` |
+| `10008AD0` | 239 | `read_at_most_10008ad0` |
+| `10009810` | 93 | `synchronize_10009810` |
+| `10008690` | 108 | `close_10008690` |
+| `10008630` | 41 | `destroy_10008630` |
+| `1000A4E0` | 34 | `delete_1000a4e0` |
+| `10008BC0` | 338 | `read_exact_10008bc0` |
+| `10008DC0` | 5 | `reject_write_10008dc0` |
+| `10008D90` | 46 | `seek_start_10008d90` |
+| `10008D60` | 48 | `seek_end_10008d60` |
+| `10008D20` | 58 | `seek_current_10008d20` |
+| `10008700` | 19 | `position_10008700` |
+| `10008DD0` | 19 | `size_10008dd0` |
+| `10006600` | 111 | `rts_archive_read_at_most_10006600` |
+| `10003340` | 77 | `construct_10003340` |
+| `10003390` | 234 | `rts_archive_buffer_acquire_10003390` |
+| `10003480` | 39 | `destroy_10003480` |
+| `100034B0` | 130 | `rts_archive_buffer_release_100034b0` |
+| `10003540` | 260 | `remove_10003540` |
+| `10003710` | 78 | `reserve_10003710` |
+| `10003760` | 282 | `activate_10003760` |
+| `10003880` | 16 | `rts_archive_cached_bytes_10003880` |
+| `10003A30` | 18 | `rts_archive_release_compressed_10003a30` |
+| `10003A50` | 247 | `rts_archive_read_compressed_10003a50` |
+| `10003B50` | 67 | `rts_archive_decode_input_10003b50` |
+| `10003BA0` | 52 | `rts_archive_decode_output_10003ba0` |
+| `10003BE0` | 220 | `rts_archive_read_compressed_exact_10003be0` |
+| `10003F70` | 532 | `insert_10003f70` |
+| `10004250` | 41 | `rts_archive_cache_allocator_10004250` |
+| `10004280` | 1 | `rts_archive_cache_exit_10004280` |
+| `10016020` | 373 | `rts_explode_10016020` |
+| `100161A0` | 250 | `rts_explode_expand_100161a0` |
+| `100162A0` | 426 | `rts_explode_token_100162a0` |
+| `10016450` | 126 | `rts_explode_distance_10016450` |
+| `100164D0` | 144 | `rts_explode_bits_100164d0` |
+| `10016560` | 58 | `rts_explode_lookup_10016560` |
+| `100165A0` | 244 | `rts_explode_literals_100165a0` |
+| `100166A0` | 55 | `rts_explode_copy_100166a0` |
+| `10005C60` | 105 | `rts_archive_create_report_10005c60` |
+
+The source retains cached and new archive opens, name normalization, log creation, entry lookup, reads, seeks, and release.
+Exact reads retain the original partial-read success rule for oversized requests. Negative seek values retain the native signed comparisons.
+The cache retains allocation failures, ordered-tree changes, eviction, reference counts, and low-byte results.
+The sixteen-byte cached-buffer function preserves the caller's live EDX as the returned high word.
+
+The eight decompression bodies implement the original PKWARE decoding path, including lookup tables, bit refill, token expansion, copies, and error results.
+They do not call a replacement decompression library.
+The compressed-read scratch region retains its sixteen-byte callback packet beside the 12,596-byte decoder work area.
+The output callback publishes progress between the DWORD copy and BYTE tail.
+The initializer captures all four original input words before the first work-field store.
+Explicit incoming-word views keep their own frames in optimized code. Allocation failure does not read an unwritten output slot.
+
+Two existing dispatchers at `10005BF0` and `10006680` also retain their original incoming words and adjacent result packet.
+These corrections add no body count. The size dispatcher at `100069F0` remains unchanged.
+
+The new create dispatcher at `10005C60` reuses the canonical raw creator.
+The six-byte Main import at `005CFE04` resolves through import slot `006E9624` to the 249-byte RTS removal body at `10012AF0`.
+An exact linker alias reuses the existing menu-tree implementation and its 638-byte fixup. Neither receives another body count.
+
+Evidence remains in `.local/physics/rts-archive-file`.
+Independent source and native instruction review covers all forty bodies and the affected canonical dispatch and tree providers.
+The checks compare original PE bytes, complete Ghidra streams, compiled COFF bodies, calling conventions, cleanup, and provider identities.
+All new archive state, strings, decoder tables, and cache storage remain undefined and unsized. No new data owner enters the count.
+
+Private Debug and Release builds and complete-body checks pass, including forty-nine existing canonical manager and key dependencies.
+Each configuration passes 244 bounded native/current instruction comparisons.
+They cover decoder modes, table construction, refill, dispatch, allocation failures, cache trees, file modes, reads, seeks, opens, and cleanup.
+The decompression cases load the exact eight native table spans. Earlier comparisons with missing table data are excluded.
+
+Two changed compiled instructions reject lost EDX packing and an incorrect low-byte dispatch comparison.
+Two changed native-instruction cases reject a late input reload and a read from an unwritten allocation output.
+
+Shared Debug and Release builds and all 244-case proofs pass, including unique archive owners for new and reused dependencies.
+Six scoped regression pairs pass for archive management, file creation, directory dispatch, profile operations, profile opening, and runtime startup.
+File-operation checks retain six native bodies, three direct providers, both corrected raw tails, and all thirty-six interface routes.
+Successful composed decode cases also verify literal A and a produced count of one.
+
+Read-only string and decoder-table reads reject missing fixture bytes.
+The native archive-log predicate returns zero, so the report-writing branch is not traversed by the open cases.
+
+These bounded static checks do not establish general integer equivalence, arbitrary stack aliases, operating-system faults, or runtime equivalence.
+No original binary, filesystem provider, allocator, callback, or new runtime fixture runs.
+The public existence path and decode-cache startup remain separate unresolved dependencies. This batch does not establish complete filesystem closure.
