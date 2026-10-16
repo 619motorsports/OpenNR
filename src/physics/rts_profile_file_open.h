@@ -35,6 +35,16 @@ void __cdecl rts_file_log_10007a80(const char*, ...);
 
 // ABI-only tags. The source does not construct host instances or infer complete object extents.
 struct RtsRawFileOpaque {
+    std::uint32_t __thiscall position_10006fc0();
+    std::uint32_t __thiscall read_exact_10007180(void*, std::uint32_t);
+    std::uint32_t __thiscall seek_current_100071d0(std::uint32_t);
+    std::uint32_t __thiscall seek_end_10007210(std::uint32_t);
+    std::uint32_t __thiscall seek_start_10007250(std::uint32_t);
+    std::uint32_t __thiscall size_10007290();
+    std::uint32_t __thiscall write_exact_10007300(const void*, std::uint32_t);
+    const char* __thiscall name_10007aa0();
+    void __thiscall set_name_10007ab0(const char*, std::uint32_t);
+    const char* __thiscall suffix_10007ae0();
     void __thiscall destroy_10006d40();
     std::uint32_t __thiscall close_10006d60();
     RtsRawFileOpaque* __thiscall delete_base_10007b20(std::uint32_t);

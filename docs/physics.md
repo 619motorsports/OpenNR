@@ -5766,3 +5766,56 @@ Every new body and each canonical code provider retain one actual owner. The fin
 The removal, directory-change, file-create, mutation, directory-state, directory-CRT, CRT-data, and CRT-readable regression proofs pass in both configurations.
 No original binary, filesystem provider, allocator, exit callback, or runtime fixture ran.
 Twelve dispatcher providers, the finder storage view, the attribute views, and the archive graph still prevent complete filesystem closure.
+
+## Native stream positioning and writes
+
+This batch adds 21 complete RTS bodies, with 1494 native bytes, 576 instructions, and 36 calls.
+The physics total is 560 bodies, with 408 RTS bodies and 152 Main bodies.
+It adds no data owner. The canonical stream virtual table remains an unsized view.
+
+| Address | Complete native range | Bytes | Provider |
+| --- | --- | --- | --- |
+| `1001730A` | `1001730A` through `1001732B` | 34 | `rts_tell_stream_1001730a` |
+| `1001732C` | `1001732C` through `1001748C` | 353 | `rts_tell_stream_locked_1001732c` |
+| `100175A4` | `100175A4` through `100175CF` | 44 | `rts_seek_stream_100175a4` |
+| `100175D0` | `100175D0` through `1001765C` | 141 | `rts_seek_stream_locked_100175d0` |
+| `1001765D` | `1001765D` through `1001768B` | 47 | `rts_write_stream_1001765d` |
+| `1001768C` | `1001768C` through `10017795` | 266 | `rts_write_stream_locked_1001768c` |
+| `10006FC0` | `10006FC0` through `10006FEF` | 48 | `position_10006fc0` |
+| `10007180` | `10007180` through `100071C8` | 73 | `read_exact_10007180` |
+| `100071D0` | `100071D0` through `10007206` | 55 | `seek_current_100071d0` |
+| `10007210` | `10007210` through `10007248` | 57 | `seek_end_10007210` |
+| `10007250` | `10007250` through `10007286` | 55 | `seek_start_10007250` |
+| `10007290` | `10007290` through `100072FD` | 110 | `size_10007290` |
+| `10007300` | `10007300` through `10007348` | 73 | `write_exact_10007300` |
+| `10007AA0` | `10007AA0` through `10007AA3` | 4 | `name_10007aa0` |
+| `10007AB0` | `10007AB0` through `10007AD6` | 39 | `set_name_10007ab0` |
+| `10007AE0` | `10007AE0` through `10007AEA` | 11 | `suffix_10007ae0` |
+| `10005870` | `10005870` through `10005878` | 9 | `rts_directory_raw_10005870` |
+| `10005A90` | `10005A90` through `10005AA8` | 25 | `rts_directory_raw_10005a90` |
+| `10005AD0` | `10005AD0` through `10005ADE` | 15 | `rts_directory_raw_10005ad0` |
+| `10005AE0` | `10005AE0` through `10005AEE` | 15 | `rts_directory_raw_10005ae0` |
+| `10005B30` | `10005B30` through `10005B43` | 20 | `rts_directory_raw_10005b30` |
+
+The graph recovers CRT tell, seek, and write operations, ten concrete-file methods, and five directory virtual dispatchers.
+The wrappers preserve captured or late argument reads across lock callbacks.
+Tell retains its actual incoming scratch word, fixed newline-scan limit, and late low-level page reload.
+Seek retains the actual distance-word update after tell and its late read after flush.
+Write retains the initial WORD flag read, later DWORD reads, signed character input, and late buffer changes.
+
+The two locked providers retain separate native call boundaries to prevent compiler inlining from merging incoming argument words.
+The concrete-file methods retain every failure gate and the captured stream across size queries.
+All five dispatchers match their complete native bytes, including the position tail jump and full result values.
+Existing lock, low-level seek, write, character, copy, and read providers retain their canonical owners.
+
+Private evidence is in `.local/physics/rts-stream-operations`.
+The fresh Support export saves the project and terminates with exit code zero.
+Private Debug and Release compilations and whole PE, Ghidra, and COFF proofs pass.
+Debug contains 1120 body instructions and 28 helper instructions. Release contains 707 body instructions and 24 helper instructions.
+Sixty-four native/current instruction traces cover failures, callback changes, actual incoming scratch words, locking, and virtual-call composition.
+A changed negative-result branch fails the comparison in both configurations.
+
+Shared Debug and Release archive proofs pass, with one owner for each body and canonical code provider.
+The file-create, stream-read, concrete-file, file-mutation, finder, runtime-startup, formatter-output, and startup-provider regression proofs pass in both configurations.
+No original binary, filesystem provider, allocator, formatter, or runtime fixture ran.
+The stream-table view, remaining dispatcher providers, attribute views, and archive graph still prevent complete filesystem closure.
