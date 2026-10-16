@@ -138,6 +138,9 @@ Typed metadata, exact public spans, helper reachability, and native/current regi
 The first retained-copy audit stops at unreviewed CodeView record `0x1124` in the first Debug object.
 All 246 recorded input fingerprints remain unchanged. The failed report and first whole-object inventory remain intact, with zero qualified objects.
 The record requires a separate schema review. Listing-derived helper edges also require raw branch-field checks before exact control-flow credit.
+A separate correction binds those metadata records and raw relative controls, then stops at an inherited checksum-size assertion.
+All six retained checksum payloads contain eight bytes per physical section, not the asserted 28-byte stride.
+All 267 recorded inputs remain unchanged. Both failed audits stay intact, with zero qualified objects or new recovery credit.
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
 A corrected static qualifier now passes with exact Main and later Support histories and complete current project membership.
