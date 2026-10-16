@@ -4455,3 +4455,61 @@ The actual error-startup callback assignments identify the four recovered cell w
 The error-startup body remains unresolved. No host formatter or callback table supplies that boundary.
 Four native startup backends and all five original startup storage views remain unresolved.
 No original binary, console write, native callback, or startup path runs for this change.
+
+## Native startup option-profile storage
+
+This batch adds seven complete RTS bodies, 927 instruction bytes, and 351 native instructions.
+The networking total is now 439.
+
+| RTS address | Bytes | Function |
+| --- | ---: | --- |
+| `1000D850` | 36 | Construct an option entry |
+| `1000D930` | 38 | Load an option profile |
+| `1000D960` | 182 | Save an option profile |
+| `1000DDE0` | 323 | Read entries into the profile list |
+| `1000DF30` | 195 | Release the profile list |
+| `1000E170` | 55 | Read a line and remove its first LF |
+| `10017AA2` | 98 | Read a bounded line from a native stream |
+
+Load retains the captured profile pointer and reads the actual incoming filename word after release.
+The filename copy retains its native unbounded BYTE loop.
+The entry constructor captures its source before it clears the first BYTE and the flag at offset `65h`.
+It copies at most 100 bytes without an added terminator.
+
+The parser retains the native 112-byte scratch layout.
+Its entry pointer, link pointer, success word, and 100-byte line buffer remain adjacent in native order.
+Each entry allocation requests 102 bytes. Each link allocation requests eight bytes.
+The parser appends each new entry through the original linked-list rotation.
+The original link-allocation failure path remains unchanged, including its possible null-head access.
+No added cleanup, bounds guard, or host profile model changes that path.
+
+Save reloads the list head after it opens the native stream.
+It reloads the live cursor after each formatter call and clears the dirty BYTE only after close.
+Release retains the captured entry while it frees the link and then the entry.
+It reloads the profile head after those allocator calls.
+The canonical native allocator, string functions, formatter, stream providers, locks, and refill provider remain unique.
+
+The line reader removes only the first LF. It does not remove CR bytes.
+The native stream reader changes the actual incoming count word after lock and on each loop.
+Its EOF path compares the output cursor with a late read of the actual incoming buffer word.
+The terminating zero retains the original BYTE read before the zero store.
+Explicit call boundaries and negative local captures prevent compiler reuse of observable incoming words.
+
+Three complete writable strings retain `wt`, `%s\n`, and `rt`, including their terminating zero bytes.
+These owners add ten bytes. The program-profile view remains undefined and unsized.
+No complete profile object extent or new stream buffer supplies this graph.
+
+The evidence directory is `.local/network/options-profile`.
+Both fresh Support exports terminate with exit code zero, complete markers, and successful saves.
+The Support project lease is released.
+Private Debug and Release compilations and whole-function static checks pass.
+The checks cover full native bytes, full compiled bodies, branch targets, typed calls, argument words, captures, and scratch adjacency.
+Bounded operand checks supplement the complete source and native instruction review. They do not claim general integer-control-flow equivalence.
+Negative self-checks reject a changed copy count and a changed receiver identity.
+Shared Debug and Release builds and whole-function static checks pass.
+The shared checks retain 809 Debug instructions and 466 Release instructions across the nine composed functions.
+The runtime-startup, error-console, profile-shutdown, and canonical profile-binding regression checks pass in both configurations.
+
+This graph closes two native startup dependencies. Error startup and the native `printf` provider remain unresolved.
+All five original startup storage views remain unresolved.
+No original binary, native file operation, formatter, allocator callback, or startup path runs for this change.
