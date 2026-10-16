@@ -34,6 +34,8 @@ The twelve-byte getter at `0055A640..0055A64B` now has readable source and exact
 Both normal library builds pass. The ordered low/high DWORD reads preserve the native EAX/EDX result without helper calls.
 The related setter draft failed static review and remains unresolved and uncounted. Its rejected source and Debug object remain private.
 The total becomes 3,883. Atomic snapshots, arbitrary aliases, faults, concurrency, complete ownership, and full background behavior remain unproven.
+A fresh static capture covers the complete 119-byte background clock reset and identifies reusable canonical model and rate providers.
+Its two exits have different physical stack and register contracts. The predicate, tail provider, source, and compiled equivalence remain open.
 
 ### Background-index setter
 
