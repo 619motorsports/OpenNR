@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 392 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
+The graphics source contains 395 complete functions from `rend_ogl.dll` and 251 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -4623,6 +4623,40 @@ The cache and guard views remain unowned.
 The split-resource, resource-acquire, resource-populate, destruction, cache-insertion, cache-lifecycle, region, and region-texture regression proofs pass in both configurations.
 
 No original binary, OpenGL provider, allocator, exit callback, filesystem provider, or runtime fixture ran.
+The original tables, storage views, remaining draw methods, and renderer initializer still prevent complete runtime closure.
+
+## Blank-resource construction and public interfaces
+
+This batch adds three complete renderer bodies, with 429 native bytes, 132 instructions, and ten calls.
+The graphics total is 646 bodies, with 395 renderer bodies and 251 Main bodies.
+It adds no data owner. The unused-name literal and five canonical table views remain unsized and unowned.
+
+| Address | Complete native range | Bytes | Purpose |
+| --- | --- | --- | --- |
+| `1002E9B0` | `1002E9B0` through `1002E9DD` | 46 | Acquire a resource, update draw state, and read the captured output |
+| `1002E9E0` | `1002E9E0` through `1002E9FE` | 31 | Forward the four public construction arguments |
+| `1002EA00` | `1002EA00` through `1002EB5F` | 352 | Construct a complete blank named resource |
+
+The constructor retains the native adjacent format, shape, allocation, and name scratch fields in a complete `0x114`-byte local frame.
+It clears the output before reading the option, including when those words share storage.
+It captures dimensions before the shape callback and reads the option after the second name copy.
+The format helper forwards the complete option word. The format selector uses only its low BYTE.
+
+The constructor retains both base-table transitions, the reference count, packed descriptor stores, and the canonical empty-region builder.
+Success reads the output pointer after the builder. Failure calls the actual late virtual release slot.
+The acquire interface captures the renderer, reads the output pointer after acquisition, and retains that pointer across draw-state initialization.
+Its result uses the output value after that callback.
+
+Private evidence is in `.local/graphics/unused-resource-create`.
+The fresh Renderer export saves the project and terminates with exit code zero.
+Private Debug and Release compilations and whole PE, Ghidra, and COFF proofs pass.
+Debug contains 296 body instructions and 25 helper instructions. Release contains 153 body instructions and 25 helper instructions.
+Twenty-six native/current instruction traces cover failures, callback changes, adjacent scratch words, table transitions, argument aliases, and interface composition.
+A changed exact-success branch fails the comparison in both configurations.
+
+Shared Debug and Release archive proofs pass, with one actual owner for every new body and canonical code provider.
+The acquire, empty-resource, populate, destruction, split-resource, and named-cache lifecycle regression proofs pass in both configurations.
+No original binary, OpenGL provider, allocator, draw-state provider, filesystem provider, or runtime fixture ran.
 The original tables, storage views, remaining draw methods, and renderer initializer still prevent complete runtime closure.
 
 ## Verification and remaining work
