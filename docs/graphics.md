@@ -5208,3 +5208,27 @@ General reads, private-frame aliases, arbitrary providers, fault delivery, concu
 Both shared builds, import-gated Debug checks, all six SafeSEH entries, and repository privacy pass.
 The codec structure checks and preserved input hashes also pass after the build.
 The complete renderer and game remain unlinked. No original binary, provider, or new runtime fixture runs.
+
+## Renderer allocation packet correction
+
+The existing wrapper at `10001000..1000101C` retains its 29 native bytes, eleven instructions, and one call.
+This correction adds no recovered body, data owner, or import. Its public variadic cdecl interface stays unchanged.
+The source now passes the actual incoming size-word address to the canonical allocation bridge.
+It reloads that word before it removes the two provider arguments, then applies the original nonzero-status mask.
+Trailing caller words retain their actual positions. The source does not add a fallback allocation or initialize an unwritten output.
+
+The earlier Debug object passed a local copy and left the actual size word unchanged.
+Release reused the argument word, but loaded it after cleanup. That optimizer behavior did not establish a stable native packet contract.
+The correction retains a normal compiler frame around the small argument-and-result instruction sequence.
+
+Private evidence remains in `.local/graphics/renderer-allocation-packet`, including `freeze.md`, `audit.py`, and `check.py`.
+The fresh whole-DLL scan finds fourteen direct callers, matching the exported references.
+Both shared configurations pass complete selected-object byte, relocation, interface, frame, cleanup, and recursive-header checks.
+Each passes 256 comparisons and two physical copied-object mutations that return normally with changed observations.
+The separate old Debug fixture rejects its local output pointer at the provider boundary. It receives no normal-return mutation credit.
+
+Cases cover one-word, five-word, and ten-word supplied packets, full status patterns, output writes, callback aliases, and two saved-register seeds.
+The ten-word fixture represents retained adjacent packets, not execution of their complete native caller.
+Allocator internals, general private frames, faults, threads, unwinding, and runtime equivalence remain unproven.
+Both builds, three unique archive providers, import-gated Debug checks, all six SafeSEH entries, and repository privacy pass.
+Both codec structure checks and preserved input hashes also pass. No original executable, DLL, or provider runs.

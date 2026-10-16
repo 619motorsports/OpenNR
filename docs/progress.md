@@ -25,14 +25,22 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest correction
 
+The existing renderer allocation wrapper now passes its actual incoming size word to the canonical provider.
+It retains the native reload before stack cleanup and the complete nonzero-status mask.
+Both shared configurations pass 256 comparisons and two normally returning physical copied-object mutations with changed observations.
+The old Debug local-output fixture is rejected separately. All fourteen native direct callers match the fresh reference inventory.
+Both builds, archive providers, import-gated Debug checks, SafeSEH, codec structure, preserved inputs, and repository privacy pass.
+No body, owner, import, or interface enters the count. The total remains 3,826.
+Allocator internals, complete caller execution, private frames, faults, threads, unwinding, and runtime equivalence remain unproven.
+
+## Earlier corrections
+
 The short-model comparison now composes the existing coordinate writer and background query instead of their function fixtures.
 Both shared configurations pass 280 comparisons and sixteen normally returning decoded mutations with changed observations.
 The cases cover all 1,221 instructions and both conditional directions in the nine short-model bodies and two newly composed providers.
 Sixteen canonical providers, actual surface tables, literal-byte checks, and unique archive roots also pass.
 This proof-only update adds no recovered body or data owner. The total remains 3,826.
 OS results, virtual reset, integer conversion, compiler checks, x87 accuracy, general reads, arbitrary aliases, faults, and runtime equivalence retain explicit limits.
-
-## Earlier correction
 
 The two existing RTS seek bodies now retain actual incoming-word addresses, the 24-byte dispatch record, and the original virtual callback packet.
 Both shared configurations pass eight composed comparisons and the complete 38-body streaming regression.
