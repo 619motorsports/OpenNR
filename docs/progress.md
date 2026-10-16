@@ -25,6 +25,16 @@ Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest correction
 
+The new short-model comparison now composes the actual reset targets and their table-publication loops instead of a virtual-reset fixture.
+Both shared configurations pass 400 comparisons and eleven normally returning decoded mutations with changed observations.
+Cases visit all 86 native instructions and both directions at eight conditional sites in fourteen added, already recovered entries.
+All 39 graph roots remain unique in both archives. Actual call and tail return continuations require exact checks.
+Executable relocations, separate typed RTC metadata, source freshness, frozen inputs, and both earlier comparison regressions pass.
+This proof-only update adds no body, owner, import, or production code. The total remains 3,838.
+Complete startup, other fixture boundaries, numeric x87 accuracy, arbitrary aliases, faults, and runtime equivalence remain unproven.
+
+## Earlier corrections
+
 The existing renderer allocation wrapper now passes its actual incoming size word to the canonical provider.
 It retains the native reload before stack cleanup and the complete nonzero-status mask.
 Both shared configurations pass 256 comparisons and two normally returning physical copied-object mutations with changed observations.
@@ -32,8 +42,6 @@ The old Debug local-output fixture is rejected separately. All fourteen native d
 Both builds, archive providers, import-gated Debug checks, SafeSEH, codec structure, preserved inputs, and repository privacy pass.
 No body, owner, import, or interface enters the count. The total remains 3,826.
 Allocator internals, complete caller execution, private frames, faults, threads, unwinding, and runtime equivalence remain unproven.
-
-## Earlier corrections
 
 The short-model comparison now composes the existing coordinate writer and background query instead of their function fixtures.
 Both shared configurations pass 280 comparisons and sixteen normally returning decoded mutations with changed observations.

@@ -5421,3 +5421,49 @@ Complete startup, other table slots, and the larger publication bodies remain un
 The earlier decoder comparison still uses its separate virtual-reset fixture; this batch does not extend that comparison.
 The finite binary64 guide does not prove numeric x87 accuracy, control-word behavior, or exceptions.
 Compiler checks, general reads, arbitrary private-frame aliases, faults, concurrency, and runtime equivalence retain explicit limits.
+
+## Short-model reset composition
+
+This proof-only update adds no recovered body, source implementation, storage owner, import, or runtime fixture.
+The project total remains 3,838. The core total remains 843, including ten application bodies.
+The new comparison replaces its virtual-reset fixture with the actual published targets.
+The earlier comparisons remain unchanged regression inputs with their original limits.
+
+The selected graph contains 39 existing bodies, with 5,889 native bytes and 1,825 instructions across 28 source units.
+It adds fourteen existing entries to the earlier comparison: 299 native bytes and 86 instructions.
+These include the seven reset/publication bodies listed above and seven canonical providers.
+The providers are phase `00544E60`, count `00544E90`, session `00538AC0`, mark `0053B550`, time `00509A20`, race `00538AE0`, and rate `005F7C50`.
+
+Each case runs an actual 48-record publication loop before the decoder.
+Actual PE table words select server target `0059FA80` or client target `00566AD0`.
+The server path reaches `0053D4D0` through the canonical race getter and the observed race table slot.
+The client path retains its genuine `RET4` and full incoming EAX.
+No invented reset callback writes remain in this comparison.
+
+Both shared configurations pass 400 comparisons and eleven normally returning decoded mutations with changed observations.
+Cases visit all 86 instructions and both directions at eight conditional sites in the fourteen added entries.
+They do not cover every path across all 39 bodies.
+Cases use indices 0, 23, and 47, both array publications, and independent background-query outcomes.
+They retain actual packets, raw intermediate EAX, timestamp addresses, ordered FP operands, ESP, and distinct preserved registers.
+
+Every actual or fixture call has a unique active return token tied to its actual next instruction.
+True tails inherit that token. Each return must consume the correct token once, including publication and final root returns.
+The Debug stack-pointer check requires actual equality.
+A wrong-cleanup probe and a lost-return-word probe receive no semantic mutation credit.
+The eleven credited mutations all reach valid root continuations and change observations. They change decoded instructions, not object bytes.
+
+Both configurations pass complete selected PE, executable COFF, helper, padding, typed-interface, physical-relocation, and recursive source-freshness checks.
+Debug checks 577 executable relocations. Release checks 316.
+Twelve Debug RTC metadata regions retain separate typed checks for 533 data bytes and 35 data relocations. Release has none.
+Four copied-buffer metadata negatives receive structural rejection credit only. False instruction decodes in metadata receive no executable coverage credit.
+Both archives retain 39 unique graph roots. Three unresolved reset views remain undefined and unsized.
+
+The unchanged provider regression passes 280 cases and sixteen mutations in each shared configuration.
+The unchanged reset regression passes 119 cases and eight mutations in each shared configuration.
+All 152 frozen source, header, proof, and listing inputs retain their hashes. The earlier 32-input and 50-input checks also pass.
+Private evidence remains in `.local/core/short-model-reset-closure`; the separate root shared review remains local.
+No build or runtime check was necessary because production code did not change. No original executable, DLL, or provider runs.
+
+The OS result, finite integer conversion, other compiler checks, descriptor seeds, and nonempty track rows retain explicit fixture boundaries.
+Race, session, flag, and table operands retain bounded publication prerequisites. They do not prove complete startup or storage ownership.
+Numeric x87 accuracy, general reads, arbitrary private-frame aliases, faults, concurrency, and runtime equivalence remain unproven.
