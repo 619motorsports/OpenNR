@@ -86,7 +86,8 @@ A separate static qualifier now binds all five retained bodies, including 47 cal
 It preserves the unknown native exit and failed lifecycle. Operand effects, provider behavior, and source equivalence remain unproven.
 Review of new private lower drafts found two late DWORD flag reads where native instructions read one byte.
 The separate correction now passes exact source-text checks for both native byte reads. All other source bytes remain unchanged.
-The drafts remain uncompiled and uncounted. Compiled access widths, ABI behavior, and full function equivalence remain unproven.
+All five lower draft bodies now compile in normal Debug and Release configurations through eight private compiler calls.
+The drafts remain unadopted and uncounted. Compiled access widths, the resize stack-probe/frame ABI, and full function equivalence remain unproven.
 
 ### Pending menu destruction targets
 
