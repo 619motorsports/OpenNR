@@ -38,7 +38,7 @@ __declspec(noinline) void* __fastcall initialize_layout_rectangle_sprite_0061564
 
 // NR2003.exe 00615260..006152FF.
 __declspec(noinline) void* __fastcall initialize_layout_text_sprite_00615260(void* sprite, void*, std::uint32_t x, std::uint32_t y, std::uint32_t width, std::uint32_t height, std::uint32_t, std::uint32_t, const char*) {
-    struct Capture { void* sprite; std::uint32_t y, width, x, mode, text, height; const char* font; void* font_resource; }; volatile Capture saved;
+    struct Capture { void* sprite; std::uint32_t y, width, x, mode, text, height, text_result; const char* font; void* font_resource; }; volatile Capture saved;
     saved.y = y;
     saved.width = width;
     saved.sprite = sprite;
@@ -79,7 +79,7 @@ __declspec(noinline) void* __fastcall initialize_layout_text_sprite_00615260(voi
     }
     field<std::uint32_t>(saved.sprite, 0x63) = 0;
     field<std::uint32_t>(saved.sprite, 0x53) = saved.x;
-    set_layout_text_id_006153b0(saved.sprite, nullptr, saved.text);
+    saved.text_result = set_layout_text_id_006153b0(saved.sprite, nullptr, saved.text);
     bool resize = !saved.width;
     if (!resize) {
         __asm {
@@ -88,7 +88,13 @@ __declspec(noinline) void* __fastcall initialize_layout_text_sprite_00615260(voi
         }
         resize = !saved.height;
     }
-    if (resize) auto_size_layout_text_00615520(saved.sprite, nullptr);
+    if (resize) {
+        __asm {
+            mov ecx, saved.sprite
+            mov eax, saved.text_result
+            call auto_size_layout_text_00615520
+        }
+    }
     field<const char*>(saved.sprite, 4) = layout_text_sprite_name_0075660c;
     return saved.sprite;
 }

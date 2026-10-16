@@ -4508,6 +4508,9 @@ The button retains its original allocation and resource-failure behavior.
 The text constructor retains its late argument reads and four byte stores into the incoming X word.
 
 The automatic-size entry retains the original EAX upper 24 bits. Its worker replaces only AL before the full DWORD argument reaches BFF width.
+The setter returns the full EAX word from translation or its virtual callback.
+The constructor saves this result across both resize gates, then restores it before automatic sizing.
+
 The identity-enable body retains the complete 23-byte virtual tail jump.
 The source retains both ordered x87 streams and the original signed half-width calculation.
 The text translator retains its 0x1100-byte scratch buffer and original fallback behavior.
@@ -4518,7 +4521,10 @@ The proof covers every native byte and instruction boundary against the original
 The COFF checks cover exact function names, calling conventions, return cleanup, canonical references, and current object timestamps.
 The checks include the complete readable worker behind the automatic-size entry shell. This worker does not add another recovered-body count.
 The checks cover nine virtual-call packets, two Win32 imports, stack depths, negative captures, and actual incoming-word writes.
+
 The static paths cover 35 count/mode gates and 150 width/mode/pointer combinations.
+An additional 180 instruction comparisons cover the composed setter return, callback packet, constructor gates, and raw EAX restoration.
+Three changed compiled capture, callback, and restoration instructions fail these comparisons in both configurations.
 These bounded checks do not prove general integer or runtime equivalence.
 
 The final private Debug and Release compiles returned exit code zero.

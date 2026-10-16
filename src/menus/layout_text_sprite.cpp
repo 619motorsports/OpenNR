@@ -6,11 +6,23 @@ using pump_detail::field;
 using profile_detail::invoke;
 
 // NR2003.exe 006153B0..006153F3.
-__declspec(noinline) void __fastcall set_layout_text_id_006153b0(void* sprite, void*, std::uint32_t identifier) {
-    struct Capture { void* sprite; }; volatile Capture saved;
+__declspec(noinline) std::uint32_t __fastcall set_layout_text_id_006153b0(void* sprite, void*, std::uint32_t identifier) {
+    struct Capture { void* sprite; std::uint32_t result; }; volatile Capture saved;
     std::uint16_t text[4096];
     saved.sprite = sprite;
-    if (translate_layout_text_005f9730(layout_text_catalog_00f72794, nullptr, identifier, text, 0xFFF) == 1) invoke<void>(saved.sprite, 0x68, text);
+    saved.result = translate_layout_text_005f9730(layout_text_catalog_00f72794, nullptr, identifier, text, 0xFFF);
+    if (saved.result == 1) {
+        // The callback receives the text pointer in EAX and supplies the raw return word.
+        __asm {
+            lea eax, text
+            push eax
+            mov ecx, saved.sprite
+            mov edx, dword ptr [ecx]
+            call dword ptr [edx+68h]
+            mov saved.result, eax
+        }
+    }
+    return saved.result;
 }
 
 // Readable body for 00615520. The entry shell retains the actual incoming EAX packet bits.

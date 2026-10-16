@@ -45,7 +45,7 @@ void* __fastcall initialize_layout_bitmap_sprite_00615880(void*, void*, std::uin
 void* __fastcall initialize_layout_scaled_bitmap_sprite_00615940(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, void*, std::uint32_t, std::uint32_t);
 void* __fastcall initialize_layout_empty_sprite_00613980(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
 void* __fastcall load_layout_font_00612040(ResourceManager*, void*, const char*);
-void __fastcall set_layout_text_id_006153b0(void*, void*, std::uint32_t);
+std::uint32_t __fastcall set_layout_text_id_006153b0(void*, void*, std::uint32_t);
 void __fastcall auto_size_layout_text_00615520(void*, void*);
 void* __cdecl parse_layout_color_005fa970(void*, const char*);
 void* __fastcall initialize_layout_rectangle_00486b00(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
