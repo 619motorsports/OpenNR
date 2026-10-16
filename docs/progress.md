@@ -119,6 +119,8 @@ Their source-site, frame, and CFG associations remain unproven. The full structu
 The first twelve-function structural run stops at a metadata label-name assertion in the Debug open object.
 Physical metadata names `finished` while its indexed COFF target names `$finished$65`; another retained object uses `$finished$19`.
 All 275 selected input fingerprints remain unchanged. The failure stays intact; exact label relationships require a separate correction.
+A separate label correction remains unrun because root source review found invalid JSON suffixes in its receipt emitter.
+An isolated source-bound check reproduces that defect. All 288 frozen inputs remain unchanged; a minimal emitter correction is required.
 Full operand decoding, provider effects, and native/source equivalence remain unproven.
 
 ### Pending menu destruction targets
