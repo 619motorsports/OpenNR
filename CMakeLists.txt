@@ -205,6 +205,8 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_profile_file_open.cpp
     src/physics/rts_profile_file_open_dispatch.cpp
     src/physics/rts_concrete_file_construct.cpp
+    src/physics/rts_file_create.cpp
+    src/physics/rts_file_registry.cpp
     src/physics/rts_concrete_file_stream.cpp
     src/physics/rts_concrete_file_data.cpp
     src/physics/rts_native_stream_read.cpp
@@ -583,6 +585,7 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_track_model_update.cpp
     src/core/game_server_track_model_update_values.cpp
     src/core/game_server_track_response_prepare.cpp
+    src/core/game_server_track_response_apply.cpp
     src/core/game_server_track_response_values.cpp
     src/core/game_server_track_neighbors.cpp
     src/core/game_server_track_input.cpp
@@ -605,6 +608,8 @@ add_library(nr2003_recovered STATIC
     src/network/rts_message_queue.cpp
     src/network/rts_task_callbacks.cpp
     src/network/rts_runtime_startup.cpp
+    src/network/rts_runtime_printf.cpp
+    src/network/rts_runtime_stdio_buffer.cpp
     src/network/rts_error_console.cpp
     src/network/rts_error_console_data.cpp
     src/network/rts_options_profile.cpp
@@ -688,6 +693,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_named_resource_empty.cpp
     src/graphics/ogl_named_resource_draw.cpp
     src/graphics/ogl_named_region_texture.cpp
+    src/graphics/ogl_named_resource_split.cpp
     src/menus/sound_resource_load.cpp
     src/menus/sound_resource_data.cpp
     src/menus/sound_resource_strings.cpp
@@ -1268,6 +1274,11 @@ add_library(nr2003_recovered STATIC
     src/menus/view_registry_finalizers.cpp
     src/menus/view_registry_timing.cpp
     src/menus/view_registry_draw.cpp
+    src/menus/view_event_hit.cpp
+    src/menus/view_event_advance.cpp
+    src/menus/view_event_dispatch.cpp
+    src/menus/view_event_allocations.cpp
+    src/menus/view_event_register.cpp
     src/menus/view_registry_transform.cpp
     src/menus/view_registry_sort.cpp
     src/menus/view_registry_sort_allocator.cpp
