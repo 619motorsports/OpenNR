@@ -4983,6 +4983,7 @@ The reset retains the forward 152-byte backup copy and continues with the origin
 Its virtual callback receives the model. Its coordinate call uses the existing twelve-word writer packet.
 The first flag read uses the incoming low byte. A later low-byte read follows the coordinate call.
 The actual incoming word then becomes floating-point scratch and remains an output address for the two quantized packet builders.
+
 The source retains the ordered x87 projections, the non-popping store, both angle branches, and the late model-state read.
 
 All three packet modes retain their native output pointers, tick calls, receiver arguments, and complete receiver results.
@@ -4996,9 +4997,12 @@ Private evidence remains in `.local/core/track-reset`.
 Whole PE, Ghidra, COFF, typed-interface, and complete source checks cover the three new bodies and the existing state setter.
 Each shared configuration passes 387 bounded instruction comparisons and three changed-instruction checks.
 The comparisons cover all reset modes, four x87 status classes, overlapping frame copies, flag changes, incoming-word writes, packets, returns, and stack cleanup.
+
 Separate comparisons cover channel-output aliases and the existing setter's incoming EAX values.
 
 The checks compare ordered x87 operations, physical memory operands, raw reads, and symbolic stores. They do not calculate floating-point results.
 External providers use bounded models. Unseeded symbolic addresses contain zero.
 These checks do not prove general equivalence, valid storage for every alias, arbitrary physical frame identity, floating-point exceptions, or runtime equivalence.
-Shared Debug and Release builds and all new-body proofs pass. No original binary, original DLL, model callback, or new runtime fixture runs.
+Shared Debug and Release builds and all new-body proofs pass.
+
+No original binary, original DLL, model callback, or new runtime fixture runs.

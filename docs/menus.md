@@ -4617,6 +4617,7 @@ Seventeen complete bodies add 1,858 native bytes and 669 instructions. The menu 
 The existing factory at `0060D680` constructs this control for case eight. Its later text assignment enters the insertion and wrapping graph.
 The factory body remains unchanged and adds no body count.
 The constructor allocates through its actual tenth incoming word. The child receives the original by-value rectangle and late color and mode words.
+
 Font failure leaves the visible-row field unchanged. Signed division retains the original fault cases.
 The classifier retains its complete selector mapping and partial-byte return behavior.
 
@@ -4624,6 +4625,7 @@ Insertion retains the actual incoming text update, pending allocation arguments,
 A failed allocation can leave text truncated after a split. Failed growth retains the native leaks and logical-counter changes.
 The setter compares the old scroll state, then reloads the child after callbacks.
 Selection retains the original child traversal and callback packets. Clear retains ordered frees, shifting copies, and late count and list reloads.
+
 All new table views remain undefined and unsized. No new data owner enters the count.
 
 Private evidence remains in `.local/menus/layout-multiline` and the adjacent `layout-multiline-static.ps1` checker.
@@ -4637,4 +4639,5 @@ These checks use bounded provider contracts and finite memory states. They do no
 The pending name-copy words are dead after the canonical copy returns. Their earlier cleanup makes no arbitrary-frame claim.
 Shared Debug and Release builds and complete new-body proofs pass.
 The profile-layout, text-sprite, layout-control, and section-aware registry-renderer regression pairs also pass.
+
 No original binary, UI provider, model callback, or new runtime fixture runs.

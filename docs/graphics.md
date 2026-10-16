@@ -4854,3 +4854,40 @@ These checks do not prove unbounded filename safety, arbitrary physical stack id
 No original binary, renderer provider, filesystem provider, or new runtime fixture runs.
 Shared Debug and Release builds and all fifty-five comparisons pass, with exact canonical archive providers and no new storage owner.
 The preceding screenshot, framebuffer-interface, and context-lifetime regression pairs also pass.
+
+## Bitmap-font drawing
+
+One complete renderer body adds 474 native bytes and 149 instructions.
+The graphics total becomes 668 bodies, with 414 renderer bodies and 254 Main bodies.
+The native range is `10006DA0..10006F79`, named `draw_ogl_bitmap_text_10006da0`.
+No new data owner enters the count.
+
+The renderer table at `100659F8` targets this body through slot `8C`, at `10065A84`.
+The constructor publishes that table at `10012818`.
+The existing Main wrapper at `005D4340` calls slot `8C`. The recovered registry path calls that wrapper at `00611564`.
+These observations add no table owner.
+
+The source retains the twenty-byte scratch structure, viewport query, both matrix stacks, texture field, and unaligned four-word color packet.
+It retains import-pointer capture points, both identity-pointer reloads, and the distinct null and empty text paths.
+The actual incoming text word stores each integer glyph coordinate before its FILD, then receives the column FLOAT.
+The incoming y and color words retain the row and corner FLOAT stores.
+The loop retains eight-pixel advances, wrapped coordinates, late x reads, and text-pointer reloads.
+
+Readable C++ contains control flow and GL calls. Narrow instruction fragments retain ordered x87 and color-packet behavior.
+
+Private evidence remains in `.local/graphics/bitmap-font`.
+Complete source, PE, Ghidra, COFF, typed-interface, import, relocation, and include-timestamp checks pass.
+The existing orthographic and truncation providers remain canonical and unique in both shared archives.
+The thirty-nine-byte truncation body retains its complete original bytes, including the WAIT prefix.
+The font-cell view at `10065718` remains undefined and unsized.
+
+Each shared configuration passes twenty-four bounded instruction comparisons, including all 255 nonzero glyphs, viewport conversions, pointer changes, and coordinate wrap.
+They compare raw GL packets, seventeen ordered x87 operations, all scratch bytes, incoming-word writes, FILD slots, saved registers, and cleanup.
+Four changed compiled instructions fail these comparisons: the text gate, glyph mask, FPU operation, and FILD slot.
+Whole COFF checks cover 379 Debug instructions and 235 Release instructions, including helpers and padding.
+Shared Debug and Release builds and all new-body checks pass.
+
+The arithmetic checks cover finite power-of-two glyph operations and supplied viewport and truncation cases.
+They do not prove arbitrary extended precision, unmasked floating-point exceptions, every stack alias, or runtime equivalence.
+The pending GL-begin word during the second FILD remains outside the no-fault comparison scope.
+No original binary, OpenGL provider, GLU provider, or new runtime fixture runs.
