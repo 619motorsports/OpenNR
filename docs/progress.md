@@ -1,7 +1,7 @@
 # Recovery status
 
 The complete game remains unrecovered.
-The current build contains source bodies for 3722 original functions.
+The current build contains source bodies for 3725 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -14,7 +14,7 @@ No files from this work went to GitHub.
 | Graphics | 701 | Native formatter output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 670 | Native archive existence, cache lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 936 | Native multiline interaction, geometry, drawing and disposal, layout controls, profile activation, events, input, audio, and views | [Menus](menus.md) |
-| Core logic | 824 | Native extended decode and receive, reset descriptors, scales, packet builders, coordinates, initialization, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
+| Core logic | 827 | Native coordinate conversion, extended decode and receive, reset descriptors, scales, packet builders, initialization, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 591 | Native client text and control callbacks, server attachment, client activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
@@ -24,6 +24,18 @@ That archive does not prove Release runtime equivalence or produce the game exec
 Both `pixels_check.exe` and `recovery_check.exe` passed.
 
 ## Latest batch
+
+Three complete core bodies add 5,965 native bytes and 1,802 instructions. They recover the genuine coordinate converter, linked-surface selection, and segment search.
+The source retains actual argument words, conditional captures, late output aliases, full results, and the pending surface/wrap packet.
+Each shared configuration passes 55 composed comparisons and rejects eleven decoded mutations with different normally returned observations.
+The prior decoder graph also passes 206 comparisons, seven mutations, and exact shell/glue checks in both configurations.
+Both shared builds, nineteen canonical archive providers, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
+
+No data owner or import enters the count. The binary64 branch guide does not establish numeric x87 geometry.
+General reads, arbitrary private-frame aliases, FP exceptions, faults, and runtime equivalence remain outside the proof.
+No original binary, provider, or new runtime fixture runs.
+
+## Previous batches
 
 Seven complete renderer bodies add 648 native bytes and 246 instructions. They recover character output, buffer allocation, descriptor flags, and seek behavior.
 The source retains full results, actual packet words, partial updates, read widths, and pending lock/seek/unlock arguments.
@@ -35,8 +47,6 @@ No data owner enters the count. Two new views and the native formatter remain un
 Heap, TLS, lock, write, error-map, and Win32 internals remain explicit provider boundaries.
 Arbitrary frames, every private read, uninitialized ambient bytes, faults, and runtime equivalence remain unproven.
 No original binary, provider, or new runtime fixture runs.
-
-## Previous batches
 
 Twenty complete menu bodies add 1,598 native bytes and 602 instructions. Actual table slots connect interaction, scrolling, selection, and geometry.
 The existing move helper now exposes full EAX. That correction adds no body count and preserves the old caller's behavior.

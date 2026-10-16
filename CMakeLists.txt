@@ -641,6 +641,9 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_track_child_update.cpp
     src/core/game_server_track_frame.cpp
     src/core/game_server_track_initialize.cpp
+    src/core/game_server_track_convert.cpp
+    src/core/game_server_track_convert_linked.cpp
+    src/core/game_server_track_convert_search.cpp
     src/core/game_server_track_protected_read.cpp
     src/core/game_server_track_pose.cpp
     src/core/game_server_track_velocity.cpp

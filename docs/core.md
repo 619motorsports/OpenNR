@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 810 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 817 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -5224,6 +5224,44 @@ The comparisons compose seven existing canonical bodies and require all 152 fram
 
 Stack assertions retain the position, quaternion, and velocity packet epochs, plus the shared quaternion and matrix entry frame.
 FP values remain symbolic. Numerical geometry, FP exceptions, general read traces, arbitrary frame aliases, and runtime equivalence remain outside the proof.
-The genuine coordinate converter remains unresolved, not replaced with a geometry model.
+At that checkpoint, the genuine coordinate converter remained unresolved, without a substitute geometry model.
 Both shared builds, canonical archive checks, import-gated Debug checks, and all six SafeSEH entries pass.
 No original binary, provider, or new runtime fixture runs.
+
+## Native coordinate converter
+
+Three complete bodies add 5,965 native bytes and 1,802 instructions.
+The core total becomes 827 bodies, including ten application bodies. No new data owner enters the count.
+
+| Native range | Source body | Bytes |
+| --- | --- | ---: |
+| `0051370A..00513E9F` | `convert_track_position_0051370a` | 1942 |
+| `0051413A..005144F9` | `select_linked_track_surface_0051413a` | 959 |
+| `005144FA..005150F1` | `search_track_position_005144fa` | 3064 |
+
+The existing position writer now calls the genuine converter, not a geometry model.
+C++ retains the branches and loops. Instruction fragments retain ordered x87 operations, raw packets, and actual incoming-word storage.
+The public and linked entries receive seventeen words. The search entry receives twenty-two words.
+The public and search entries return full EAX. Both actual linked-entry callers ignore its residual EAX.
+
+The no-link search path retains its captured boundary index and strip pointer across the height stores.
+Only the actual linked-call path reloads these incoming words at native instructions `00514A46` and `00514A51`.
+Two regression cases retain output-pointer aliases that exposed incorrect unconditional reloads during review.
+The linked traversal reads its next node after all fourteen accepted output stores.
+The surface and wrap calls retain their complete pending packet until the original 32-byte cleanup.
+
+Private evidence remains in `.local/core/coordinate-converter`, including complete exports, `evidence.md`, and the root review.
+Both shared configurations pass complete native/current code, helper, relocation, typed-interface, existing-table, and zero-owner checks.
+Each configuration passes 55 composed comparisons and rejects eleven decoded mutations through different normally returned observations.
+The prior decoder graph also passes its 206 comparisons, seven mutations, and exact 52-byte shell/glue checks in both configurations.
+Nineteen providers remain unique in both shared archives. No new import or data owner enters this batch.
+
+The FP trace compares operation order, physical operands, widths, raw bits, and packets.
+Its binary64 branch guide is not an x87 numeric reference. Six position-writer cases retain an explicit finite integer-conversion boundary.
+Private listings must match the selected shared COFF bytes before their scratch-slot identities enter the comparison.
+The fallback-distance normalization covers its typed pending packet, not arbitrary private-frame aliases.
+Numerical geometry, FP exceptions, general read traces, fault order, and runtime equivalence remain unproven.
+
+Both shared builds, import-gated Debug checks, all six SafeSEH entries, and the repository privacy check pass.
+The live codec comparison retains its unchanged object and script hashes after the build.
+The complete game still requires unresolved model, state, and runtime providers. No original binary, provider, or new runtime fixture runs.
