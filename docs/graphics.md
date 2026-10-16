@@ -5232,3 +5232,61 @@ The ten-word fixture represents retained adjacent packets, not execution of thei
 Allocator internals, general private frames, faults, threads, unwinding, and runtime equivalence remain unproven.
 Both builds, three unique archive providers, import-gated Debug checks, all six SafeSEH entries, and repository privacy pass.
 Both codec structure checks and preserved input hashes also pass. No original executable, DLL, or provider runs.
+
+## Resource hierarchy
+
+Five complete bodies recover resource hierarchy construction, recursive building, bounds merging, deletion, and partial-failure cleanup.
+The native spans contain 1,683 bytes, 595 instructions, and 32 calls.
+
+| Native range | Recovered entry | Bytes |
+| --- | --- | ---: |
+| `10053680..10053987` | `rebuild_ogl_resource_hierarchy_10053680` | 776 |
+| `10055F50..10056175` | `build_ogl_resource_hierarchy_10055f50` | 550 |
+| `10055F00..10055F42` | `construct_ogl_resource_hierarchy_10055f00` | 67 |
+| `10056E30..10056E8D` | `delete_ogl_resource_hierarchy_10056e30` | 94 |
+| `100218B0..10021973` | `merge_ogl_resource_bounds_100218b0` | 196 |
+
+The rebuild body retains a contiguous 28-byte scratch record and its two pending allocation packets.
+It captures both raw output words before cleanup, including ambient failure outputs, then applies the native nonzero masks.
+The two packets remain pending until their single sixteen-byte cleanup.
+The five-word allocation wrappers retain their real incoming size word and the ordered ownership-flag stores.
+The recursive builder can overwrite its actual incoming count word through the second allocation.
+It retains the earlier split, remaining count, late pointer reads, and partial-failure state.
+
+The constructor leaves its native gaps untouched. Leaf copies perform seven forward DWORD reads and writes, including padding.
+Deletion captures ownership bytes at their native epochs and reloads the actual public flag byte after child callbacks.
+Bounds merging retains six x87 load, compare, and status epochs, including unordered comparisons.
+Its initial-copy path captures both final source words before either destination store.
+The void result is bounded by the audited 38 typed callers, not an arbitrary residual-register guarantee.
+
+The existing initializer at `10015920..10015938` also receives a zero-count correction.
+Its memset previously emitted an external call in Debug and widened SIMD stores in Release.
+It now performs six ordered volatile DWORD stores and one volatile byte store, matching the native write sequence.
+The other two primitive bodies and the public void interface remain unchanged.
+All eighteen direct initializer calls match the fresh reference inventory, with no direct tail jump.
+Their bounded EAX windows end at complete replacement or an audited typed call.
+This evidence does not preserve arbitrary ambient EAX through later providers.
+
+Private evidence remains in `.local/graphics/resource-hierarchy`, including `freeze.md`, both caller audits, and the root shared record.
+Both shared configurations pass complete selected-code, helper, padding, interface, cleanup, branch, and recursive-header checks.
+Relocations bind actual COFF fields, kinds, symbols, and encoded addends to LLVM records.
+Separate bounded checks retain RTC and CodeView metadata without treating those bytes as executed game instructions.
+Each configuration passes 107 composed comparisons and five physical object mutations that return normally with changed observations.
+Cases visit all 595 instructions in the five new native bodies. This is not every path combination.
+Two relocation negatives and three debug-metadata negatives receive structural rejection credit only.
+
+Cases compare ordered external reads and writes, full non-void results, incoming words, pending packets, and preserved registers.
+They include failures, null outputs, high-bit nonzero statuses, overlapping leaf copies, count-word aliases, late roots, and child-callback changes.
+Actual canonical allocation, initialization, and memory bridges remain composed code.
+RTS allocation, free imports, and supplied external child deletes remain opaque typed boundaries.
+The hierarchy table fixture binds its actual destructor slot without creating a production table owner.
+
+Three table and literal views remain undefined and unsized. No owner or import enters the count.
+Both builds, eleven unique archive providers, import-gated Debug checks, all six SafeSEH entries, and repository privacy pass.
+Physics structure and preserved input hashes also pass.
+The graphics total becomes 724 bodies: 470 renderer bodies and 254 Main bodies. The project total becomes 3,838.
+
+Unwritten failure outputs remain ambient, not equal private bytes across compiler frames.
+The typed ABI assumes a clear direction flag and the FP comparison starts with an empty x87 stack.
+Signaling NaNs, unmasked FP exceptions, general status preservation, private-frame aliases, faults, threads, and unwinding remain unproven.
+The complete resource factory, renderer, and game remain unresolved or unlinked. No original executable, DLL, provider, or new runtime fixture runs.

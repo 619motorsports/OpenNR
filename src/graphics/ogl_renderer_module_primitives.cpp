@@ -4,7 +4,14 @@ namespace nr::graphics {
 
 // rend_ogl.dll 10015920..10015938.
 void __fastcall initialize_ogl_pool_state_10015920(OglPoolInitialState* state) {
-    std::memset(state, 0, sizeof(*state));
+    auto* words = reinterpret_cast<volatile std::uint32_t*>(state);
+    words[0] = 0;
+    words[1] = 0;
+    words[2] = 0;
+    words[3] = 0;
+    words[4] = 0;
+    words[5] = 0;
+    *reinterpret_cast<volatile std::uint8_t*>(reinterpret_cast<std::uint8_t*>(state) + 24) = 0;
 }
 
 // rend_ogl.dll 10015B20..10015B36.

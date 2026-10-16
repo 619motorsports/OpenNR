@@ -89,6 +89,9 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_renderer_module_lifetime.cpp
     src/graphics/ogl_renderer_module_pools.cpp
     src/graphics/ogl_renderer_module_primitives.cpp
+    src/graphics/ogl_resource_hierarchy.cpp
+    src/graphics/ogl_resource_hierarchy_node.cpp
+    src/graphics/ogl_resource_bounds.cpp
     src/graphics/ogl_renderer_module_seed.cpp
     src/graphics/ogl_renderer_defaults.cpp
     src/graphics/ogl_compiled_state_values.cpp
