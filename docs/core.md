@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 852 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 854 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -17,6 +17,22 @@ The feedback batch adds nine bodies for communication feedback, foreground reque
 The series access methods and class query share `series_state`, which represents the original global state.
 The class query also retains its explicit-state form for local checks.
 It does not contain the series loader or a complete game loop.
+
+## Background-object getters
+
+Two complete six-byte getters expose the interface pointers that the recovered startup code publishes.
+`background_first_object_00538b00` reads `00BE0E38` at `00538B00..00538B05`.
+`background_second_object_00538b10` reads `00BE0E3C` at `00538B10..00538B15`.
+Each native body loads the full DWORD into EAX and returns without argument cleanup.
+The readable definitions reuse the canonical unsized address views and existing function declarations.
+They add no assembly, storage owner, import, source unit, or CMake entry.
+The core total becomes 864 bodies, including ten application bodies. The project total becomes 3,881.
+
+Both library builds pass. Exact static checks bind both native bodies, four compiled bodies, canonical relocations, and unique archive providers.
+Debug adds balanced EBP frames. Both configurations preserve the other registers and flags without helper calls.
+Private evidence remains in `.local/core/background-object-getters-v1`.
+No behavioral test or original code runs for these branch-free getters.
+Private-stack aliases, arbitrary faults, concurrency, complete storage ownership, and the complete background callback remain unproven.
 
 ## Background-phase getter
 

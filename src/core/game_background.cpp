@@ -1,7 +1,18 @@
 #include "game_background.h"
+#include "interface_startup.h"
 #include "../network/communication.h"
 
 namespace nr2003::core {
+
+// NR2003.exe 00538B00..00538B05.
+BackgroundFirstObject* __cdecl background_first_object_00538b00() {
+    return *reinterpret_cast<BackgroundFirstObject* volatile*>(startup_interface_slot_00be0e38);
+}
+
+// NR2003.exe 00538B10..00538B15.
+BackgroundSecondObject* __cdecl background_second_object_00538b10() {
+    return *reinterpret_cast<BackgroundSecondObject* volatile*>(startup_interface_slot_00be0e3c);
+}
 
 // NR2003.exe 0055CEF0, 357 bytes. Reload the context after every native call.
 void __cdecl task_callback_0055cef0() {

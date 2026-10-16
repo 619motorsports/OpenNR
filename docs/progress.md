@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3879 original functions.
+The current build contains source bodies for 3881 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -16,7 +16,7 @@ No files from this work went to GitHub.
 | Graphics | 735 | Native factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
-| Core logic | 862 | Native background phase and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
+| Core logic | 864 | Native background interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 613 | Native default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
@@ -34,7 +34,7 @@ Five existing RTS allocator bodies now have complete static instruction comparis
 The comparisons bind complete operands, control targets, the operation table, and selected import identities.
 The private evidence remains in `.local/graphics/allocator-frontier-v1` and `.local/graphics/allocator-leaf-frontier-v1`.
 This evidence does not establish compiled equivalence or complete allocator behavior.
-The three proposed point-partition bodies remain private and uncounted. The project total remains 3,879.
+The three proposed point-partition bodies remain private and uncounted. The project total remains 3,881.
 
 ### Pending stream-open source
 
@@ -119,6 +119,12 @@ This correction added no body or data owner. At that checkpoint, the total was 3
 Opaque callbacks, general frame aliases, faults, and runtime equivalence remain unproven.
 
 ## Latest batch
+
+Two background-object getters add twelve native bytes without new storage or assembly.
+Both library builds and exact static instruction, relocation, and unique archive-provider checks pass.
+The total becomes 3,881. The complete background callback and drop-in compatibility remain unproven.
+
+### Previous background-phase getter
 
 The background-phase getter adds one complete six-byte body without new storage or assembly.
 Both library builds and exact static instruction, relocation, and unique archive-provider checks pass.
