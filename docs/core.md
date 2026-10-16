@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 851 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 852 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -17,6 +17,21 @@ The feedback batch adds nine bodies for communication feedback, foreground reque
 The series access methods and class query share `series_state`, which represents the original global state.
 The class query also retains its explicit-state form for local checks.
 It does not contain the series loader or a complete game loop.
+
+## Background-phase getter
+
+`game_background_phase_0055a5a0` recovers the complete six-byte body at `0055A5A0..0055A5A5`.
+Its two native instructions read the DWORD at `00C067D0` into EAX and return without argument cleanup.
+The readable body uses one volatile read through the existing canonical declaration.
+It adds no assembly, data owner, import, source unit, declaration, or CMake entry.
+The core total becomes 862 bodies, including ten application bodies. The project total becomes 3,879.
+
+Both shared library builds pass. Static checks bind the original bytes, exact compiled instructions, canonical relocation, and unique archive providers.
+Debug adds only a balanced EBP frame. Release retains a load and return.
+Both forms preserve the other registers and flags. Neither calls a helper.
+The private evidence remains in `.local/network/session-events/phase-getter-v1` and `.local/core/game-workers`.
+No behavioral test or original code runs for this branch-free getter.
+Private-stack aliases, arbitrary faults, concurrency, complete state ownership, and complete game startup remain unproven.
 
 ## Background-request getter
 
