@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 750 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 752 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -4476,7 +4476,7 @@ These checks do not prove complete integer equivalence or runtime equivalence.
 Shared Debug and Release builds and complete-body proof pairs pass.
 The prior child-finish, child-provider, coordinate, model-finish, track-update, track-provider, and model-preparation regression pairs also pass.
 
-The response applier, child updater, child ranker, and remaining neighbor predicates remain genuine unresolved dependencies.
+The child updater and remaining neighbor predicates remain genuine unresolved dependencies.
 This batch adds no storage owners or runtime fixtures.
 New state and constant views remain undefined and unsized.
 Native updates, virtual callbacks, response calculations, and complete game behavior remain unrun.
@@ -4516,7 +4516,7 @@ The prior model-update, child-finish, child-provider, coordinate, model-finish, 
 The batch adds no storage owners or runtime fixtures.
 The response tables, bounds, derived globals, and new constant views remain undefined and unsized.
 Existing constants, position wrapping, integer conversion, and x87 power providers retain their canonical owners.
-The response applier and child update and rank providers remain unresolved.
+The child update provider remains unresolved.
 Native preparation, virtual callbacks, array changes, and complete game behavior remain unrun.
 
 Two canonical core dependencies also support the recovered menu draw graph.
@@ -4554,5 +4554,36 @@ Independent review finds no difference across the complete source, native body, 
 These checks do not prove complete integer equivalence or runtime equivalence.
 The body adds no storage owners or runtime fixtures.
 Four new state and constant views remain undefined and unsized.
-The child update and rank providers remain unresolved.
+The child update provider remains unresolved.
 Native response application, virtual callbacks, and complete game behavior remain unrun.
+
+## Complete child ranking
+
+`SessionTrackFinishChild::rank_00533560` recovers the complete 613-byte body at `00533560` through `005337C4`.
+Its 171 instructions build neighbor intervals and repeatedly raise overlapping ranks until a pass changes nothing.
+The actual caller at `0052BD05` passes the model pointer.
+Fresh evidence remains in `.local/core/track-child-rank`.
+The Main export completes, saves the project, and terminates with exit code zero.
+
+The source retains 124 contiguous scratch bytes, eight enabled bytes, and three eight-word arrays.
+The selector retains the native four-entry table and its default return.
+The actual model word is read only after the selector accepts the child kind.
+Neighbor rows are captured before the virtual callback.
+The returned table pointer remains captured across both comparisons.
+
+Private Debug and Release compilations and complete-body checks pass.
+The numerical graph compares all 50 x87 operations, two raw direction writes, actual calls, and all eight comparison states.
+Compiled operand checks cover captures, selector metadata, callback arguments, byte results, four backedges, signed bounds, and wrapped rank increments.
+Negative checks reject changed numerical operands, comparison edges, and an unsigned rank comparison.
+Independent review covers the complete native body and source body.
+Final shared Debug and Release builds and complete-body proof pairs pass.
+The response-application, response-preparation, and model-update regression pairs also pass.
+
+These checks do not prove complete integer equivalence or runtime equivalence.
+The body adds no storage owners or runtime fixtures.
+Three new constant views remain undefined and unsized.
+Native ranking, virtual callbacks, and complete game behavior remain unrun.
+
+The menu pump also uses the complete foreground-mode setter at `005F8A30` through `005F8A39`.
+Its ten bytes and three instructions write the existing canonical foreground-state owner.
+Its evidence and checks appear in the [menu recovery notes](menus.md).

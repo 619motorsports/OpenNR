@@ -9,6 +9,7 @@ extern float feedback_rate_00f72140;
 extern float feedback_previous_00f72150;
 extern volatile LONG foreground_request_mode_00755a1c;
 LONG __cdecl foreground_request_mode_005f8a20();
+void __cdecl set_foreground_request_mode_005f8a30(LONG);
 
 void __cdecl advance_background_signal_005f78f0();
 void __cdecl advance_server_signal_005f7940();
