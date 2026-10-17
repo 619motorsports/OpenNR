@@ -4673,6 +4673,44 @@ The native positive control passes. Changed-opcode, changed-provider, and extra-
 Complete metadata semantics, storage ownership, full callers, provider behavior, and drop-in compatibility remain unqualified.
 No recovery credit, original execution, or recovered execution follows from this private check.
 
+## Service owner and embedded worker
+
+The queue scheduler's real owner slot is Main DWORD `00F9CF4C`, not a new menu-specific singleton.
+Initializer `0065E4E0` publishes its receiver at `0065E587` before the final interface and flag stores.
+Activation sets receiver BYTE `+A0` before its setup providers. Shutdown clears that byte before its actual stop and drain graph.
+
+Destructor `0065E810` clears the global at `0065E85F`, after interface release and socket cleanup but before the remaining member destruction.
+The observed clear has no current-owner identity guard.
+An independent Boolean owner or a guarded clear does not preserve this ordering.
+
+Core construction calls `0065E5C0`, which reaches that publisher, then stores the returned object into distinct slot `00F9CD58`.
+The slots refer to the same object on this successful path, not through a permanent storage alias.
+A fallback allocation reaches the same publisher through `0065EDE0` and `0065E760`.
+The slot lies beyond the PE section's bytes stored in the file.
+These observations do not establish a complete source owner or object lifetime.
+
+Complete ledgers cover selector `0065EBA0` and its five catalog consumers, including scheduler `0065ED40`.
+The selector replaces only AL with receiver BYTE `+A0` on a nonnull owner path. It retains the pointer's upper EAX bits.
+The consumers perform separate later owner reads. They do not share an interchangeable cached-pointer or normalized-Boolean contract.
+
+The original table prefix at `006FCC00` links owner member `+C4` to uncataloged loop `0065F000` through slot `10h`.
+That complete 31-byte loop caches the global owner once, separately from its incoming member receiver.
+It calls the real service with duration twenty and second argument zero, then rereads the member's stop byte at `+04`.
+The stop helper writes that same byte, at owner offset `C8h`, before its virtual stop call.
+
+The loop retains the service's upper EAX bits and replaces only AL with the terminating stop byte.
+Its final flags come from TEST AL. A generic fresh-owner loop or zero-duration-only service model changes this consumer.
+
+Evidence remains in `.local/menus/service-owner-00f9cf4c-v1`.
+The base capture SHA-256 is `42b124210fce8b7cb6f3bf797715a246bd58b149c0dbc1fbd8e326ff7e2e2a69`.
+The worker capture SHA-256 is `b98c3733a7aa03e2d370e0f212593796f4244f2406585b2342449baf7c364eda`.
+Independent inspection matches 33 base inputs and eighteen worker inputs across 42 distinct paths.
+
+It also matches all 251 ledger bytes, 86 instruction rows, 25 supporting raw spans, store landmarks, transfer operands, and table prefixes.
+The larger lifecycle and worker bodies retain raw evidence without complete instruction qualification.
+The literal scan does not exclude computed-address references. Seven table words do not establish a complete table extent.
+No compiler, source owner, recovery credit, original component, or recovered runtime follows from this trace.
+
 ## Queue-service provider instruction coverage
 
 The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.
