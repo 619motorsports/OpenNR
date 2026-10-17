@@ -37,6 +37,8 @@ All sixteen previous compiled bodies per configuration in the three rebuilt unit
 The archive inventories retain every previous non-section definition and add only this initializer.
 The final snapshot preserves 3,522 complete files. The total becomes 3,885 without a new storage owner, import, target, or assembly.
 Private-frame aliases, faults, asynchronous effects, ownership, startup composition, and pool lifecycle remain unproven. No behavioral test or original code runs.
+A later static check maps the two scene entries into the CRT initializer range and checks three complete dispatch listings, totaling 83 bytes.
+The native walker rereads its end argument on every iteration. Earlier callbacks, mutable argument storage, and full startup composition remain unproven.
 
 ### Background-wake setter
 
@@ -137,6 +139,8 @@ Its fixed inventory and before-copy snapshot both pass. Independent inspection m
 No shared output changes. Generation, restore, build context, final preservation, and complete external-write coverage remain open.
 A retained-data join later matches 85 source snapshots, 25 rule/tracking copies, four projects, and eight literal generation-command records.
 Independent inspection checks every retained byte copy and command/read/write join. Effective metadata, task selection, native dispatch, and restore exclusion remain unproven.
+Two later fixed CLI replays expose retained diagnostic events without a new build. Both native exits are zero, and all twelve inputs remain exact.
+Complete decoding, current metadata, generation safety, restore exclusion, and host isolation remain unproven.
 
 ### Event provider frontier
 
@@ -173,6 +177,8 @@ Independent inspection matches 615 current inputs, four complete predecessor set
 Provider returns remain conditional. Producer values, compiled frames, aliases, faults, and whole-open equivalence remain unproven.
 A separate preservation bridge passes 43 invented component controls, including 36 required rejections, after complete source review.
 Its actual entry point remains disabled. No constructed fact or status label receives producer authority, and no native value receives new qualification.
+A separate finite producer component passes 99 invented controls, including 98 required rejections, after complete source review.
+It retains both constant-fact witnesses and individual write exclusions. Actual native binding and producer registration remain unavailable.
 
 Three private RTS stream-open drafts cover 617 native bytes and 218 instructions.
 Their complete native instruction comparisons pass. Both Debug and Release compile the two source units and the ABI assertions.
@@ -342,6 +348,8 @@ Its actual eighteen-instance adapter remains unrun. Helper-frame bounds, EBP pre
 The later actual check passes all eighteen instances across four retained objects, including 144 input-capture stores.
 All 636 current inputs and 1,346 postflight comparisons remain unchanged. Every historical occurrence array and all four RTC outputs remain exact.
 This result closes literal prefix/restore relations and conditional helper joins only. Frame bounds, EBP, packed flags, complete fresh capture, and native equivalence remain unproven.
+A separate frame/EBP certificate passes twelve invented controls, including eight required rejections, after complete source review.
+The complete positive event records remain retained. Actual numeric frame bounds and saved-slot chains remain unqualified.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
