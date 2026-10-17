@@ -27,6 +27,12 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Recording initialization route
+
+The [record-bank initializer review](networking.md#record-bank-initializer-native-route-and-rejected-candidates) now establishes the complete native body and its conditional CRT wrapper route.
+Two readable candidates fail the native register and fault-stage checks. Neither enters the shared source or recovery count.
+The project total stays 3,926. Storage ownership, startup composition, and component replacement remain unqualified.
+
 ### Renderer loading-head boundary
 
 The opt-in `nr2003_ogl_loading_head_boundary` target now supplies the renderer import jump at `10057D14` in readable C++.

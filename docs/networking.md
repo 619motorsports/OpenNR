@@ -5647,3 +5647,35 @@ These bounded checks do not establish complete metadata semantics, archive index
 The networking total becomes 623 bodies. The project total becomes 3,926.
 Final export publication and drop-in compatibility remain unqualified. No original component or recovered runtime runs.
 Original files and private evidence remain local and untracked.
+
+## Record-bank initializer: native route and rejected candidates
+
+The original initializer at `00415050..00415070` supplies the missing nonzero free-byte setup before record insertion.
+Its complete 33-byte body clears EAX before four ordered DWORD stores.
+It writes `8000h` to `007A67B1`, zero to `0079CFA9` and `0079CFAD`, then table address `006ECE00` to `0079C5B8`.
+The stores preserve the XOR flags and the other registers. Each store can fault after the preceding instructions complete.
+The existing `startup_background_0079c5b8[]` declaration remains an unresolved address view, not a bank allocation or complete owner.
+
+CRT cell `0071B364`, index 217 in the retained table, contains wrapper address `00415040`, not the initializer address.
+That wrapper calls the initializer, then tail-jumps to `00415080` for exit registration.
+Independent original-byte reads match the initializer, table cell, and wrapper transfers.
+This conditional route does not prove successful earlier callbacks, runtime traversal, or complete CRT lifetime.
+
+Two isolated readable candidates compile in both configurations but fail complete native-body checks.
+The first uses a void callback view. Its 41-byte output never clears EAX or changes the incoming arithmetic flags.
+The second uses the observed DWORD return value and adds `return 0`, without another store or compiler-control change.
+
+Its 43-byte output clears EAX only after the first store. At a first-store fault, its EAX and flags can differ from native state.
+Both candidates use immediate zero stores instead of the two native stores from EAX.
+Matching source objects require DIR32 fields at offsets 4, 13, 18, 24, and 28 with the five original address bindings.
+
+Both full-object inspections retain raw bytes, sections, metadata, physical regions, symbols, auxiliary records, strings, and relocations.
+Each object has nine contiguous physical regions, without a state definition, helper, frame, padding, or runtime instrumentation.
+
+The first inspection retains 72 unchanged input identities. Its receipt SHA-256 is `a5a0c5ceb80b45c14a21e86c212f9719c10bfe4be9c8854a9e19274653872a4c`.
+The second retains 102 unchanged input identities. Its receipt SHA-256 is `299a941a0687819e787d11a127f82ce53ce55d00ca8c7b985d9af79a1174744e`.
+The receipts remain in `.local/network/record-bank-initializer-00415050-v1/inspection-v1` and the corresponding `v2` directory.
+
+Both candidates remain private and rejected. No further variant, new owner, shared source, or recovered-function credit follows from these results.
+Complete metadata semantics, unaligned typed access, source lifetime, final mapping, and component behavior remain unqualified.
+The project total stays 3,926. No original component or recovered runtime runs.
