@@ -291,6 +291,7 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_memory_capacity.cpp
     src/physics/mem_total_physical.cpp
     src/physics/mem_current_allocated.cpp
+    src/physics/rts_cpu_capability_exports.cpp
     src/physics/rts_memory_windows_query.cpp
     src/physics/rts_profile_default_construct.cpp
     src/physics/rts_profile_manager_begin.cpp

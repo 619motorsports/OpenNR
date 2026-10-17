@@ -173,3 +173,11 @@ Main's positively consumed slot `038` still targets missing method `100147F4`, w
 Its [four-byte window-cell dependency](graphics.md#renderer-window-cell-owner) now has one zero-initialized source owner in both normal archives.
 This data addition does not qualify the method, all consumers, state lifetime, or final renderer mapping.
 The failed receipt and census remain in `.local/graphics/renderer-final-table-closure-v1` without a retry or expectation refresh.
+
+## CPU capability exports
+
+The [RTS capability getters](physics.md#cpu-capability-exports) now supply exact source bodies for `mmxOk`, `sseOk`, and `sse2Ok`.
+Their original export ordinals are 310, 330, and 329. Each reuses its existing volatile-byte owner.
+The Main MMX import bridge remains unchanged and still requires its actual import binding.
+The source providers do not publish these exports in a replacement DLL.
+Complete CPU initialization, state placement, loader behavior, and component compatibility remain unqualified.

@@ -6863,3 +6863,54 @@ This bounded evidence does not establish complete metadata semantics, archive in
 The physics total becomes 702 bodies: 550 RTS bodies and 152 Main bodies. The project total becomes 3,917.
 Final scalar placement, aliases, lifecycle, concurrency, DLL publication, and drop-in compatibility remain unqualified.
 No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
+
+## CPU capability exports
+
+`rts_cpu_capability_exports.cpp` supplies three original global C identities, each with a complete six-byte RTS body.
+
+| Export | Ordinal | Native range | Byte address |
+| --- | ---: | --- | --- |
+| `mmxOk` | 310 | `10012F40..10012F45` | `1004D294` |
+| `sseOk` | 330 | `10012F50..10012F55` | `1004D295` |
+| `sse2Ok` | 329 | `10012F60..10012F65` | `1004EA40` |
+
+Each function reads one byte into AL and returns without Boolean normalization.
+The body preserves EAX's upper 24 bits, the other registers, and all flags.
+The byte read precedes the return-slot read. No helper, frame, scratch write, or hardware query occurs.
+Original PE checks match each export name, ordinal, body, and HIGHLOW operand relocation.
+All three flags occupy loader-zero bytes in the original writable data section.
+
+The functions reuse the separate volatile-byte owners in `network/rts_runtime_startup_data.cpp`.
+That member remains their sole provider. Its existing CPU-producer references and complete payload remain unchanged.
+The new header repeats the existing declarations without an array, storage definition, `dllimport`, or linker alias.
+The existing CPU producer remains unchanged and outside this getter qualification.
+
+Main already imports `rts.dll!mmxOk` through slot `006E953C`. Server imports the same name through `006E853C`.
+The original Main bridge at `005CFEA6` and all five listed original CALL encodings pass raw PE checks.
+The shared bridge, PCM-copy, and PCM-add members retain their complete old payloads.
+The bridge still references undefined `__imp__mmxOk`. No new Main thunk or replacement import binding enters this change.
+These edges do not qualify complete audio callers or CPU initialization.
+
+The private unit compiles once per configuration. Both normal library builds also pass without warnings or errors.
+All four complete physical objects retain the three native bodies, with one executable DIR32 binding per body.
+Debug allocates 38 code bytes, including two ten-byte CC padding gaps. Release uses three separate six-byte COMDAT sections.
+The objects add only the three C providers and three undefined scalar references.
+Private-to-normal differences stay within recorded debug/checksum metadata and associated section auxiliary fields.
+The complete physical checks cover ten regions per Debug object and eighteen per Release object.
+
+Each normal archive grows from 1,710 to 1,711 members and contains one provider per new function.
+All 1,699 old non-MASM payloads remain byte-identical and retain their names and order.
+Eleven named MASM members differ only in their four-byte timestamps.
+The old scalar-symbol and relocation maps remain exact. Only the new query member adds scalar references.
+
+The combined receipt is `.local/physics/rts-cpu-capability-exports-combined-gate-v1/qualification-01.json`.
+Its SHA-256 is `290c5f9fc86e63dde0782fcad65841946b68ea887cf75ed5e17e87a6387d4f35`.
+Independent inspection matches all 92 current input identities, including 55 distinct compile inputs and fourteen compiler outputs.
+Separate changed-instruction and changed-owner checks reject both mutations in each configuration.
+
+The pre-edit snapshot retains 3,965 build files. Independent inspection matches all 7,930 source/copy byte identities before the edit.
+Its receipt SHA-256 is `4c907c4c2ec6639eba177b9193a410a66f7d74935b7c62e39103982e00dc334b`.
+These bounded checks do not establish complete metadata semantics, archive indexes, or external-write coverage.
+The physics total becomes 705 bodies: 553 RTS bodies and 152 Main bodies. The project total becomes 3,924.
+Final export publication, scalar placement, initialization, owner lifecycle, and drop-in compatibility remain unqualified.
+No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
