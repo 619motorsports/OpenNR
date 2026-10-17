@@ -143,6 +143,10 @@ A separate read-only export locates the free-cell initializer jump and eleven-by
 Independent PE inspection checks its code bytes, table reference, and two loader-zero state locations.
 A private readable candidate compiles in Debug and Release. Its complete executable spans and two address relocations match the bounded store sequence.
 Typed function ownership, startup composition, private-frame aliases, metadata, and full lifecycle remain open. No function receives recovery credit.
+A further read-only capture checks the complete 69-byte pool provider and its 64-node initialization layout.
+Its startup thunk also registers the real RET callback. That registration cannot disappear merely because the callback does no work.
+The private Release pool draft matches the complete native instruction stream after eight address substitutions and one alignment NOP.
+Debug changes native-preserved EDX. A separate pragma variant retains that mismatch. Both drafts remain unadopted and uncounted.
 
 ### Pending stream-open source
 
@@ -319,6 +323,8 @@ The later actual object check passes all nine helpers in both configurations wit
 It checks twelve Debug sites and 24 path witnesses. Release has no RTC site.
 Independent inspection matches all 615 current inputs and the actual provider bytes. All 1,284 postflight comparisons pass.
 The five historical arrays remain exact. Candidate selection, cold effects, fresh PHASE capture, packed flags, and native equivalence remain open.
+A separate finite prefix/restore certificate passes 35 invented controls, including 33 required rejections, after complete source review.
+Its actual eighteen-instance adapter remains unrun. Helper-frame bounds, EBP preservation, packed flags, complete fresh capture, and native equivalence remain unproven.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
