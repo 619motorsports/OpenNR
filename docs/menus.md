@@ -4917,6 +4917,35 @@ Independent reconstruction matches all ten physical regions in each object.
 Main has no base-relocation directory. Native preferred-address bytes and the candidate's COFF relocation remain distinct checks.
 No canonical adoption or recovery credit follows. Normal integration, complete metadata semantics, storage lifetime, and final component mapping remain unqualified.
 
+### Diagnostic configuration getter normal adoption
+
+The canonical source now supplies `diagnostic_configuration_00656fa0` for the complete six-byte native body.
+It returns the address of the undefined view at `00F9CEB8`, without a pointer load or storage definition.
+The source changes only its quoted header name from the private candidate. The header remains byte-identical.
+
+Both fixed normal library builds pass without warnings or errors.
+Both complete bodies match all native bytes after DIR32 binding at offset one, with a zero addend.
+Each object contains the sole public getter and one undefined configuration view, without a helper or state owner.
+The complete Debug and Release objects contain 1,658 and 877 bytes.
+Independent reconstruction matches all ten physical regions of each object.
+The unchanged house policy permits only debug and checksum metadata differences from the private objects.
+
+The normal receipt is `.local/menus/diagnostic-configuration-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `f3ee7fe160ed728a70a6b464d8cbbd7238f5f7c87777a01cae4dbfdd5b44f063`.
+Independent inspection matches all 256 current evidence inputs.
+Each archive grows from 1,718 to 1,719 members, with exactly one getter provider and no configuration-view definition.
+All 1,707 old non-MASM payloads retain their bytes, names, and order.
+Eleven named MASM members differ only in their four-byte COFF timestamps.
+The generated project pair changes only through the new source item.
+
+The protected checks retain 119 historical files and four explicit Main output-root counts.
+The fresh `root-16` snapshot retains 3,987 files. Root independently matches all 7,974 source/copy identities before the edit.
+Its receipt SHA-256 is `c2ed07f2c293c339506210ebe251d5b3eb0f3c405b5f2823d4471d7ec2028b75`.
+The menu total becomes 975 bodies. The project total becomes 3,934.
+
+Complete metadata semantics, external-write coverage, archive-index semantics, configuration ownership, final component mapping, and drop-in compatibility remain unqualified.
+No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
+
 ## Queue-service provider instruction coverage
 
 The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.

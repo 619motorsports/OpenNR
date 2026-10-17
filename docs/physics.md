@@ -7267,3 +7267,26 @@ The wrapper dereferences its holder in ECX. A null target returns with `RET 4` w
 A nonnull target reads and rewrites that public word, then tail-jumps to actual provider `004F0790`.
 The self-write retains a distinct possible fault stage. The complete target behavior remains unqualified.
 No source implementation, normal build, runtime execution, or recovery credit follows from these reads.
+
+### Actual environment-volume provider
+
+The wrapper's nonnull route reaches complete provider `004F0790..004F07D1`, with 66 bytes and seventeen instructions.
+One static read captures the body. A separate path-spelling correction precedes that read, without another decoder invocation.
+The original command packet remains unchanged.
+
+Two x87 comparisons read fresh public float words and the original zero and one globals.
+FNSTSW writes AX after each comparison. The first branch tests AH parity, while the second masks EAX with `4100h`.
+The lower route stores positive zero and retains incoming EAX's upper half with the first status word in AX.
+The upper route stores one and returns EAX zero.
+The raw route reads the public word a third time and stores that exact word.
+All three routes return with `RET 4`, which also establishes the nonnull wrapper's cleanup.
+
+With stable input and normally completed masked comparisons, the raw route preserves negative zero and the original NaN payload.
+These cases do not establish a general host clamp or SSE substitute.
+FNSTSW is nonwaiting. Pending state and unmasked exceptions do not imply that every later integer store or return is prevented.
+
+The independent contract receipt is `.local/physics/environment-volume-provider-frontier-v1/contract-01.json`.
+Its SHA-256 is `338f2f03588c867d025504bc3c12ea463e6e3a816566c523ee9215bc13837bd5`.
+All 33 current inputs match. The audit checks every instruction, seventeen rejected mutations, and four bounded status-bit cases.
+No source implementation, compiler run, normal build, runtime execution, or recovery credit follows.
+Complete floating-point environment behavior, constructor behavior, state ownership, and final component mapping remain unqualified.

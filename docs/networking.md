@@ -5905,3 +5905,24 @@ These routes establish neither the complete outer layout nor its owner.
 
 An uncompiled private C++ proposal uses the existing packed view without another owner, helper, or assembly block.
 Its generated registers, flags, and fault stages remain unchecked. No canonical implementation or recovery credit follows.
+
+### Private suffix-removal compile check
+
+One fixed Debug and Release pair compiles the unchanged `00540E30` proposal through the canonical packed bank view.
+Both complete bodies contain 77 bytes rather than native 57 bytes. Neither body qualifies.
+The emitted entry compares count in memory and returns early without loading EAX or saving registers.
+The native nonpositive route instead retains count in EAX after its register saves and TEST.
+This difference does not establish a public scalar return contract.
+
+The emitted decrement precedes the free-space read. A read fault therefore exposes decrement flags instead of native priority-comparison flags.
+The emitted free-space and count writes retain ADD flags. Native code applies TEST to decremented count before either write.
+Both bodies still write free space before count.
+The five-byte alignment NOP occurs once. The backward branch targets the later size read, not the NOP.
+
+The complete-object receipt is `.local/network/record-bank-trim-00540e30-compile-v1/inspection-01.json`.
+Its SHA-256 is `104421723e1a419fd1f3eb75d3748768ffe1dab9cc2b2a143bb986b9e12d5f15`.
+Independent inspection matches all 91 input identities and both complete physical objects, with 4,615 and 906 bytes.
+Each object contains nine contiguous physical regions, one public body, no undefined external symbol, and no code relocation.
+The native positive control passes. Eleven changed-input controls fail the unchanged native check.
+No source variant, compiler retry, normal build, canonical adoption, runtime execution, or recovery credit follows.
+Complete metadata semantics and final component mapping remain unqualified.

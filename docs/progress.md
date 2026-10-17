@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3933 original functions.
+The current build contains source bodies for 3934 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -15,7 +15,7 @@ No files from this work went to GitHub.
 | --- | --- | --- | --- |
 | Graphics | 754 | Native window-reset callback, whitespace classifier, byte getter and setter, profile export leaves and setters, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 705 | CPU-flag, current-allocation, and physical-memory exports, shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
-| Menus | 974 | Native worker stop-event and join methods, child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
+| Menus | 975 | Native diagnostic configuration address, worker stop-event and join methods, child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 877 | Native background shutdown tail and release, game-main value leaves, raw game-server byte queries, native BGCar registration and wrapper, background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 623 | Native version queries and recording backlink, static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
@@ -27,6 +27,16 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Diagnostic configuration getter
+
+The [configuration getter](menus.md#diagnostic-configuration-getter-normal-adoption) now matches its complete native body and address binding in both normal builds.
+Both archives add one unique getter without a configuration owner. All 1,707 old non-MASM payloads remain unchanged.
+The menu total becomes 975 bodies. The project total becomes 3,934.
+Configuration lifetime, complete diagnostics, final component mapping, and drop-in compatibility remain unqualified.
+
+The [bank suffix proposal](networking.md#private-suffix-removal-compile-check) compiles privately but fails its complete native-body check.
+The [actual volume provider](physics.md#actual-environment-volume-provider) now has a byte-bound x87 contract without a recovered implementation.
+
 ### Background shutdown tail
 
 The [shutdown tail](core.md#background-shutdown-tail) now matches all five native bytes and its actual target binding in both normal builds.
@@ -35,7 +45,7 @@ The core total becomes 877 bodies. The project total becomes 3,933.
 Complete shutdown behavior, final component mapping, and drop-in compatibility remain unqualified.
 
 The [reset-message route](graphics.md#actual-reset-message-callback-route) now identifies the actual LPARAM callback and its return boundary.
-The [menu getter](menus.md#private-diagnostic-configuration-getter-check) passes its private native-body check but has no normal integration.
+The [menu getter](menus.md#diagnostic-configuration-getter-normal-adoption) also passes its later normal integration check.
 The [volume consumers](physics.md#environment-volume-consumers) and [bank suffix removal](networking.md#record-bank-suffix-removal-contract) have native contracts without recovered implementations.
 
 ### Packed record-bank view
