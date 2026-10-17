@@ -1228,7 +1228,8 @@ The segment teardown walks the original eight-byte linked nodes at record offset
 It clears the shared array pointer afterward but does not change the segment count or track length.
 The original caller at `0x0050F7C0` calls surface teardown before segment teardown at `0x0050F7C5`.
 
-Allocation and free calls reuse the existing exact native bindings for `0x005CFCE4` and `0x005CFCCC`.
+Allocation and free calls reuse the existing native bindings for `0x005CFCE4` and `0x005CFCCC`.
+The later [allocator boundary repair](runtime.md#main-allocator-import-boundary-repair) supplies the exact six-byte allocator jump in both build configurations.
 These bindings call the original imported `_memAlloc` and `_memFree` functions.
 The source does not substitute host `malloc`, host `free`, a container, or synthesized storage.
 The allocation and teardown paths remain unexecuted because they require the original native runtime.

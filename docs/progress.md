@@ -27,6 +27,14 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Main allocator import boundary
+
+The existing Main allocator boundary at `005CFCE4` now matches its original six-byte import jump in Debug and Release.
+Both normal builds pass. The other 44 code streams in the source unit remain exact.
+The [runtime evidence](runtime.md#main-allocator-import-boundary-repair) records complete object and archive checks, reader corrections, and metadata limits.
+This repair adds no recovered-body credit and does not qualify final component behavior.
+The total remains 3,911. No original component or recovered runtime runs.
+
 ### Main loading-head boundary target
 
 The opt-in `nr2003_main_loading_head_boundary` target now builds the readable Main import boundary at `005CFCEA`.

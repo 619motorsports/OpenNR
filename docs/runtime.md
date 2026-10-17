@@ -5,6 +5,46 @@
 The original executable import thunks and DLL export table supply the evidence.
 These bindings do not count as new recovered function bodies.
 
+## Main allocator import boundary repair
+
+Main `005CFCE4..005CFCE9` contains `FF25E4966E00`, a six-byte jump through import slot `006E96E4`.
+The named RTS import is `?_memAlloc@@YA?AW4success@@PAPAXK@Z`, with hint 150.
+Its RTS export has ordinal 151 and address `1000C530`. It is not a forwarder.
+The boundary retains two argument words and the complete 32-bit status result.
+
+Four scoped pragmas now make the existing C++ definition emit that jump in both normal library builds.
+The previous Debug body contained 40 code bytes and eight padding bytes, including two runtime-check calls.
+The previous Release body contained ten bytes, including an EBP frame before the jump.
+The repaired bodies contain six bytes, with ten separate padding bytes in Debug.
+Native slot binding reproduces all six original bytes. The source signature, import name, callers, and target membership remain unchanged.
+
+Both normal builds pass with zero warnings and errors.
+Each complete object retains 44 other code streams with identical bytes, padding, flags, and relocation targets.
+Each archive retains one allocator provider, 1,690 exact other member payloads, and eleven exact assembler payloads.
+The checker permits only timestamp differences in those eleven members. This build changes none of their timestamps.
+Other functions retain their runtime-check data. This repair does not qualify those functions or their callers.
+
+The checker retains every metadata difference. Debug changes `.debug$S`, `.debug$T`, and `.chks64`.
+Release changes `.chks64` and adds one 16-byte `.debug$F` record for the allocator.
+The SDK `FPO_DATA` layout decodes that record as start zero, length six, zero local words, two argument words, and zero flags.
+Other non-code sections remain exact after relocation-identity comparison.
+This bounded metadata review does not prove complete CodeView or original metadata semantics.
+
+The first checker stops on path casing. Its successor stops on an incorrect zero-argument frame-record expectation.
+The corrected reader retains both failed checks and changes neither compiled code nor input file identities.
+No compiler or build retry follows these reader corrections.
+The final static receipt is `.local/core/main-allocator-shared-v1/whole-unit-comparison-03.json`.
+Its SHA-256 is `aeac41057f31e7127cdbdebb5c714ebb70a480b17c31dec77462b707fdc3a860`.
+All 196 fixed inputs match before and after the check.
+
+The post-build snapshot retains 3,754 files and 186,298,743 bytes. All 7,508 source/copy byte identities match.
+Its receipt SHA-256 is `22df4604f12ac4901bc004c103bcca2e40346384dd6cd98284419598045cbbc3`.
+This snapshot does not prove complete external-write coverage.
+Final import binding, allocator composition with BGCar, and drop-in compatibility remain unqualified.
+The total stays 3,911 bodies. No original component or recovered runtime runs.
+
+## Existing runtime import bindings
+
 `tools/make-rts-import-library.ps1` reads named exports with LLVM and creates a Win32 import library.
 The generated files stay in `.local/runtime`.
 No original DLL loads during this command.

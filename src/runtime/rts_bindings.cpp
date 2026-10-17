@@ -55,7 +55,11 @@ const char* __cdecl confidentiality_message_005cfd8c() { return ::confidentialit
 namespace nr2003::menus {
 
 struct PapyFile;
+#pragma runtime_checks("", off)
+#pragma optimize("gty", on)
 std::int32_t __cdecl mem_allocate_005cfce4(void** output, std::uint32_t size) { return static_cast<int>(::_memAlloc(output, size)); }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 __declspec(naked) void __cdecl mem_free_005cfccc(void*) { __asm jmp dword ptr [_memFree] }
 const char* __cdecl file_home_005cfd1a() { return ::fileGetHomeDir(); }
 std::int32_t __cdecl file_chdir_005cfd14(const char* name) { return static_cast<int>(::fileChDir(name)); }
