@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 484 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 494 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -5600,3 +5600,54 @@ Independent inspection matches 84 selected inputs, 22 retained artifacts, and bo
 
 The earlier failed census remains failed. Complete table extent, data ownership, final callback address mapping, and renderer replacement remain unproved.
 No original executable, provider, or recovered runtime runs.
+
+## Profile export leaves
+
+`ogl_profile_export_leaves.cpp` adds ten complete native bodies to both normal library builds.
+Each body contains four bytes. Twelve original export records select these ten addresses.
+
+| Original method | Native address | Export ordinals | Native action |
+| --- | --- | --- | --- |
+| `FileID`, `getClassName` | `1000A810` | 11, 31 | Read DWORD at receiver +4. |
+| `SectionName`, `getConstructor` | `1000A820` | 22, 32 | Read DWORD at receiver +8. |
+| `GetFileName` | `1000B340` | 14 | Return receiver +4 without a field read. |
+| `Comment` | `10015580` | 8 | Read DWORD at receiver +10h. |
+| `ValueOption` | `10015590` | 28 | Read DWORD at receiver +14h. |
+| `DefaultOption` | `100155A0` | 9 | Read DWORD at receiver +18h. |
+| `FoundInFile` | `100155B0` | 12 | Read raw AL at receiver +1Ch. |
+| `FoundOnCommandLine` | `100155C0` | 13 | Read raw AL at receiver +1Dh. |
+| `NextValue` | `100155D0` | 17 | Read an unaligned DWORD at receiver +1Eh. |
+| `KeyName` | `10022900` | 16 | Read DWORD at receiver +0Ch. |
+
+The byte-return bodies retain the upper EAX bits. They do not normalize the field to a Boolean.
+The other leaves preserve their native registers, flags, field-access widths, and return sequence.
+The source uses ordinary C++ with scoped compiler pragmas, not new assembly or class definitions.
+These claims concern the inspected Win32 compiler outputs, not arbitrary future compiler behavior.
+
+Both normal library builds pass with zero warnings and errors.
+Each archive contains one new member and one provider for each distinct body.
+The new objects contain no code relocations, undefined external providers, writable state, or hidden code helpers.
+Debug retains 108 INT3 padding bytes between the ten bodies. Release contains forty code bytes without gaps.
+All 1,688 unchanged old member payloads remain exact in each archive.
+Eleven existing assembler members differ only in COFF timestamp bytes. Every other byte remains exact.
+
+The configure preflight first stops on a transcribed hash error before any native command.
+A retained one-literal correction permits the single configure command.
+The generated project delta adds only this source and its existing Source Files filter.
+The Debug native build succeeds, but its wrapper rejects a generate.stamp timestamp change.
+Root retains that failed receipt and accepts the observed unchanged stamp bytes separately.
+The Release-only derivative permits only that fixed stamp timestamp difference.
+Neither correction retries the Debug build or changes compiler flags.
+
+Private qualification remains in `.local/graphics/renderer-export-leaves-shared-v1/qualification-01.json`.
+Its SHA-256 is `f87745707596ee84e87debb2ba279b7494dce272755b5b306fb6fbd0e3974c21`.
+Root independently matches fourteen selected inputs and all twenty emitted body spans.
+The extended final capture preserves 3,746 build files without an excluded top-level directory.
+Independent inspection matches all 7,492 current source/copy byte identities.
+This capture does not establish complete external-write coverage or transient behavior between observations.
+The graphics total becomes 748 bodies, including 494 renderer bodies and 254 Main bodies.
+The project total becomes 3,906. The two alias pairs do not receive duplicate body credit.
+
+The source does not publish the original decorated export names or ordinals in a replacement DLL.
+Class ownership, constructor composition, complete metadata semantics, archive-index semantics, and final address mapping remain unqualified.
+No original component or recovered runtime runs. Original binaries and extracted evidence remain local and untracked.

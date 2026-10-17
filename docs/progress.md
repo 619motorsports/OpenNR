@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3896 original functions.
+The current build contains source bodies for 3906 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -13,7 +13,7 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 738 | Native configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Graphics | 748 | Native profile export leaves, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 972 | Native child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 867 | Native background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
@@ -23,9 +23,23 @@ Recovery work covers these five areas.
 The latest shared MSVC Win32 Debug and optimized Release library builds pass.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpoint.
-The latest getter, callback, and queue-reference changes use static checks without another behavioral test run.
+The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
+
+### Renderer profile export leaves
+
+Ten complete four-byte renderer bodies now enter the normal library builds.
+They cover twelve original export records because two pairs share native addresses.
+Both builds pass with zero warnings and errors. All forty native instruction bytes match.
+Each archive adds one member with ten unique providers, no code relocations, undefined providers, or writable state.
+Each archive retains 1,688 byte-identical old member payloads. Eleven existing assembler members differ only in their COFF timestamps.
+The code/data report SHA-256 is `f87745707596ee84e87debb2ba279b7494dce272755b5b306fb6fbd0e3974c21`.
+The configure preflight typo and Debug timestamp-gate failure remain retained, with separate corrections and reviews.
+The final capture preserves 3,746 build files. Independent inspection matches all 7,492 current source/copy byte identities.
+The total becomes 3,906 bodies, including 748 graphics bodies.
+Original export publication, metadata semantics, final mapping, and renderer replacement remain unqualified.
+No original component or recovered runtime runs.
 
 ### Layout child invalidation relay
 

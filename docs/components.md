@@ -75,8 +75,9 @@ No compiler, linker, original component, or recovered runtime runs for this audi
 ## OpenGL renderer gaps
 
 A bounded source review maps all 41 renderer exports to 39 distinct native addresses.
-Eight export records have adopted source bodies. Two have exact Debug and Release leaf qualification with unique archive providers.
-One export has an unqualified private draft. The remaining 32 lack adopted renderer definitions in this review.
+Twenty export records now have adopted source bodies.
+Fourteen records map to twelve exact Debug and Release leaf bodies with unique archive providers.
+One export has an unqualified private draft. The remaining twenty lack adopted renderer definitions in this review.
 All 41 lack publication in a replacement DLL. The two shared native targets still require all four original export names and ordinals.
 
 The next dispatch dependency is the undefined renderer interface table at `100659F8`.
@@ -86,6 +87,8 @@ Initializer arrays, TLS actions, other table owners, dependencies, resources, an
 
 The private map remains in `.local/graphics/renderer-drop-in-gap-report-v1/exports.tsv`.
 Its SHA-256 is `70301c584d05501fe868fc3d3473d3fbd7f0530dfdd04f24ec755dc85b05bb87`.
+That historical map predates the ten profile leaf additions.
+Their current qualification SHA-256 is `f87745707596ee84e87debb2ba279b7494dce272755b5b306fb6fbd0e3974c21`.
 
 A later read-only Ghidra census completes the fixed 600-byte window, but its wrapper fails the exact unchanged-identity gate.
 Four project index timestamps and the saved Java-home timestamp change. All observed file memberships, sizes, and hashes remain equal.
