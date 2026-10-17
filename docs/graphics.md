@@ -5523,3 +5523,20 @@ The shared qualification SHA-256 is `416236f99a24f3a6398f96fd65c8ada901fabaeb8b1
 The graphics total becomes 737 bodies: 483 renderer bodies and 254 Main bodies. The project total becomes 3,888.
 No new behavioral fixture, original executable, provider, or recovered runtime runs.
 The namespace symbol does not publish the historical DLL export. Caller coverage, receiver lifetime, component boundaries, and complete renderer replacement remain unproved.
+
+## Private slot 038 configuration probe
+
+Four isolated compiler calls succeed for the method at `100147F4` and callback at `1001486F`.
+The method emits 254 Debug bytes and 99 Release bytes, versus 102 native bytes.
+Both configurations preserve the required late full-DWORD mode read. Each method object also contains an eleven-byte field helper.
+The Debug callback matches all five native bytes. Release omits its native frame and emits three bytes.
+
+Independent inspection matches all 52 current input identities and reads every executable section directly from the COFF objects.
+Debug helper calls, runtime checks, and receiver captures differ. Release registers, callback inputs, and argument-relative read order differ.
+Both complete method gates fail. The candidates remain private and uncounted.
+
+Evidence remains in `.local/graphics/renderer-slot038-private-compile-v1/inspection-01`.
+The detailed report SHA-256 is `3b950739b4859c907c4b9c6cfe9e39d4dbb1defc1afb653a70d3e09c3afa0fc5`.
+
+Window ownership, complete table extent, metadata, provider behavior, and drop-in compatibility remain unproved.
+The earlier census retains its failed identity gate. No original runtime runs.

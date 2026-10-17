@@ -53,7 +53,10 @@ The read-only Ghidra inspector completes 600 byte addresses, 150 DWORDs, seven i
 Its native launcher exits zero, but the wrapper fails on five timestamp-only identity changes.
 Independent inspection retains equal membership, sizes, and hashes across fourteen project files, 216 tool files, and twelve inputs.
 The failed gate remains failed. Separate pointer items do not prove the complete renderer table extent.
-The next provider target is the actual eight-word dispatch through slot `038`, at native method `100147F4`.
+
+The private slot `038` probe now compiles the actual eight-word method at `100147F4` and its callback.
+Both configurations retain the required full-DWORD mode read, but neither complete method qualifies.
+The callback matches its five native bytes only in Debug. Stack, register, call-state, ownership, and component gaps remain open.
 
 ### Native byte proof controls
 
