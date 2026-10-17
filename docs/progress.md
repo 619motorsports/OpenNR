@@ -122,6 +122,9 @@ A proposed fixed-input audit fails review after an optional-file error: a failed
 The reproduction uses invented objects only. The rejected packet remains unchanged.
 The corrected derivative passes focused controls and a fixed-path audit of 134 unchanged inputs, including three optional absences.
 Independent inspection checks all snapshot pairs. No native command runs, and complete build context and safe output preservation remain unproven.
+A later bounded preservation tool passes invented filesystem controls after complete source review.
+Its fixed inventory and before-copy snapshot both pass. Independent inspection matches 3,522 complete source/copy pairs, totaling 173,055,115 bytes.
+No shared output changes. Generation, restore, build context, final preservation, and complete external-write coverage remain open.
 
 ### Event provider frontier
 
@@ -134,11 +137,16 @@ Two private readable candidates compile in Debug and Release. Static inspection 
 The second draft fixes that read schedule. Residual registers, flags, caller coverage, and compiled equivalence still prevent adoption.
 A fresh read-only Ghidra export adds a checked pop-caller body. Independent inspection matches 406 bytes and 141 rows across four bodies.
 Its reference list still omits a separately captured recycle call. The fresh export does not establish complete caller coverage.
+A raw executable-section scan finds three relative-call candidates for the two free-list entries, including that omitted call at `005AE453`.
+This scan proves no instruction boundary or indirect-call coverage. Complete caller coverage remains open.
 
 ### Pending stream-open source
 
 A native-only stack-footprint checker passes twelve focused component controls after complete source review.
 Its retained-evidence adapter remains pending. Provider effects, live-value integration, compiled frames, and whole-open equivalence remain unproven.
+The adapter's input freeze later passes with 614 checked records, including all 530 original expectations.
+Root then supplies the wrong physical manifest hash after line-ending normalization. The binding attempt stops before full manifest load or native-row checks.
+The failed attempt remains intact. It adds no qualification or recovery credit.
 
 Three private RTS stream-open drafts cover 617 native bytes and 218 instructions.
 Their complete native instruction comparisons pass. Both Debug and Release compile the two source units and the ABI assertions.
@@ -299,6 +307,10 @@ All 595 inputs and 1,225 postflight comparisons remain unchanged. Independent in
 The manifest preserves all four historical input arrays exactly. RTC composition, fresh PHASE capture, packed flags, and native equivalence remain unproven.
 A separate finite RTC certificate passes 114 focused controls, including 99 required rejections, after source review.
 Actual object composition remains pending. Candidate selection, cold failure effects, frame aliases, faults, and native equivalence remain open.
+The later actual object check passes all nine helpers in both configurations with the real retained RTC candidate.
+It checks twelve Debug sites and 24 path witnesses. Release has no RTC site.
+Independent inspection matches all 615 current inputs and the actual provider bytes. All 1,284 postflight comparisons pass.
+The five historical arrays remain exact. Candidate selection, cold effects, fresh PHASE capture, packed flags, and native equivalence remain open.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
