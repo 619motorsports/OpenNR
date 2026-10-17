@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 482 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 483 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -5488,3 +5488,38 @@ The graphics total becomes 736 bodies: 482 renderer bodies and 254 Main bodies. 
 The compiled namespace symbol does not publish the historical DLL export.
 Complete receiver lifetime, caller coverage, linked export mapping, renderer replacement, and whole-game compatibility remain unproven.
 No behavioral fixture, original code, or recovered runtime runs for this getter.
+
+## Archive mip-flag setter
+
+`set_ogl_archive_mip_flag_10001240` recovers the complete ten-byte `Archive::setMustLoadMips` body at `10001240..10001249`.
+The original export has ordinal 39 and target RVA `1240`.
+It reads the raw public argument byte once, stores that byte at receiver offset `0A`, and returns with four-byte argument cleanup.
+AL retains the captured byte. Upper EAX bits, the other registers, and all flags remain unchanged.
+The source return type describes this raw AL effect, not the historical void method declaration.
+
+The readable source adds one function and declaration to the existing getter unit, without assembly, helpers, storage, or CMake changes.
+A setter-only frame-omission pragma removes the extra saved-EBP accesses. The existing trailing pragmas restore command settings.
+The first private draft remains rejected: an aliased receiver store can overwrite saved EBP before its restore.
+The native body has no such saved slot. The correction retains the native byte accesses without a disjoint-receiver assumption.
+
+Both normal library builds pass with zero warnings and errors.
+Both complete setter bodies match `8A44240488410AC20400`. Both getter bodies retain `8A410AC3`.
+Static checks cover all executable bytes, the twelve Debug padding bytes, symbols, relocations, and exact typed metadata instances.
+Neither object contains a helper, undefined symbol, code relocation, or RTC section.
+External PDB type graphs and frame-program evaluation remain outside these fixed checks.
+
+The first shared audit stops because the old reader requires file bytes for large uninitialized `.bss` sections in unrelated members.
+A separate audit uses the pinned LLVM symbol reader for the archive census and leaves the old COFF reader unchanged.
+Each archive contains 1,699 members and one physical provider for each leaf in the exact current object.
+All 1,698 other member payloads per archive remain byte-identical. No timestamp-only exception is necessary at this checkpoint.
+The failed audit and the earlier build-wrapper preflight failure remain intact.
+
+The final snapshot preserves all 3,524 selected build files.
+Independent inspection matches all 7,048 current source/copy lengths, timestamps, and hashes, plus 54 qualification inputs.
+All six excluded top-directory identities remain unchanged. This bounded scope does not establish complete external-write coverage.
+Private evidence remains in `.local/graphics/archive-mip-flag-setter-shared-v2` and the earlier private setter packets.
+The shared qualification SHA-256 is `416236f99a24f3a6398f96fd65c8ada901fabaeb8b18955ae4b444088c3fef95`.
+
+The graphics total becomes 737 bodies: 483 renderer bodies and 254 Main bodies. The project total becomes 3,888.
+No new behavioral fixture, original executable, provider, or recovered runtime runs.
+The namespace symbol does not publish the historical DLL export. Caller coverage, receiver lifetime, component boundaries, and complete renderer replacement remain unproved.

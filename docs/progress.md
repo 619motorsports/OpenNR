@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3887 original functions.
+The current build contains source bodies for 3888 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -13,7 +13,7 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 736 | Native archive mip-flag query, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Graphics | 737 | Native archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 867 | Native background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
@@ -43,8 +43,14 @@ Both final setters match the complete ten-byte native body. Both getters retain 
 A fixed static audit also passes for both objects, complete executable padding, symbols, relocations, and exact typed Debug records.
 All 88 observed identities remain unchanged. The original parser exclusions remain explicit rather than receive a general waiver.
 
-The PDB type graph, frame-program evaluation, archive providers, historical exports, and component compatibility remain pending.
-The corrected setter remains private and uncounted.
+At the private checkpoint, the PDB type graph, frame-program evaluation, archive providers, historical exports, and component compatibility remained pending.
+The corrected setter remained private and uncounted at that checkpoint.
+
+The later shared adoption passes both normal library builds and exact code and typed metadata checks.
+Each archive contains one getter provider and one setter provider. All 1,698 other member payloads per configuration remain byte-identical.
+The final snapshot preserves all 3,524 selected files. Independent inspection matches 7,048 source/copy records and 54 qualification inputs.
+
+The total becomes 3,888 bodies, including 737 graphics bodies. Historical DLL export mapping and whole-component compatibility remain unproved.
 
 ### Conditional evidence checks
 
@@ -74,6 +80,10 @@ Independent inspection checks 762 current input identities, with the one histori
 It binds stores at `1001FCAD`, `1001FCA4`, and `1001FC9B`, plus the byte OR at `1001FD92`.
 The report SHA-256 is `8b359278c82e2c880288266debb87252e3d627bd9bcc07b2bd13e298d98c4317`.
 Current compiler context, full-DWORD arrival values, the old byte's zero value, and whole-function equivalence remain unproved. Recovery credit remains zero.
+
+A separate finite arrival component passes 39 invented controls: two positive cases and 37 required rejections.
+It derives three old-byte-zero facts and six guarded DWORD states only for invented instruction fixtures.
+Actual-input binding remains pending. Outside-write exclusions remain explicit hypotheses, and these controls add no recovered function.
 
 ### Archive mip-flag getter
 
