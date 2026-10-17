@@ -186,6 +186,9 @@ A per-path postflight correction remains required before the private compilation
 The separate correction now passes all 17 lifecycle controls, and the complete private menu draft compiles in normal Debug and Release.
 All sixteen compiler calls return zero. Independent inspection checks eight final objects, exact recursive inputs and tools, and 265 current file identities.
 No linking or execution occurs. Emitted transport, frame aliases, provider effects, and native/source equivalence remain unproven.
+Complete static capture now retains all eight private objects through 26 successful reader commands and 281 unchanged inputs.
+Four small native control streams match both compiled configurations exactly: eight entries and 126 bytes, without overlapping relocations.
+Metadata, the larger transport, complete behavior, and production adoption remain unproven. No recovered-body count changes.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
