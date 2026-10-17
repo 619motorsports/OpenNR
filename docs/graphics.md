@@ -5866,7 +5866,7 @@ Complete metadata semantics and archive-index semantics remain unqualified.
 
 The combined qualification is `.local/graphics/renderer-space-bridge-native-abi-v1/combined-qualification-01.json`.
 Its SHA-256 is `603e5043302e5eecd1a506d4ec95138209c04bf1ec64c8e9f37bf613f53b1b15`.
-Independent inspection matches all 67 selected input identities afterward, including the 36 compile inputs and fourteen captured outputs.
+Independent inspection matched all 67 selected input identities at that checkpoint, including the 36 compile inputs and fourteen captured outputs.
 The pre-build snapshot retains 3,955 files. Independent inspection matches all 7,910 source/copy identities before the shared edit.
 Its receipt SHA-256 is `ce65fec0e9213934d52acf2e9b120ce673554f6f2165f87954396602050cc7c1`.
 This bounded snapshot does not establish complete external-write coverage or transient behavior.

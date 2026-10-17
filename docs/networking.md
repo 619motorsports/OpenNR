@@ -1,6 +1,6 @@
 # Networking
 
-The networking source contains 620 complete function bodies from `NR2003.exe`.
+The networking source contains 621 complete function bodies from `NR2003.exe`.
 
 The source recovers the checksum function, packet writer, and packet reader in `NR2003.exe`.
 A checksum is a number that detects changes in packet bytes.
@@ -5527,3 +5527,50 @@ The source remains private and unqualified, without recovery credit.
 The inspection receipt is `.local/network/double-pool-initializer-readable-v1/inspection-01/result.json`.
 Its SHA-256 is `ee6d74edeba3586fe93ff75361a3f8e48afd592a32744838a2a0c8c828bed969`.
 Independent inspection matches all 49 current inputs. No original component or recovered runtime runs.
+
+## Recording backlink leaf
+
+`previous_record_00501ee0` supplies Main `00501EE0..00501F11`, fifty bytes and eighteen instructions.
+The source name describes the observed operation, not an original symbol name.
+The leaf returns zero for a null address or zero WORD at address plus two.
+Otherwise, it subtracts that unsigned WORD before it reads the base at `00B70DB0`.
+An unsigned result below the base receives the wrap adjustment from `00B70DB8` minus the captured base.
+The source retains raw DWORD arithmetic, conditional reads, register state, flags, and native fault stages without extra memory writes.
+
+The first readable C++ candidate compiles to forty-eight bytes in both configurations.
+It changes EDX, moves the base read before the subtraction, and changes register state at fault boundaries.
+That candidate remains private and rejected despite its matching numeric expression.
+The adopted body uses the existing MSVC x86 native-ABI mechanism only for this leaf.
+It adds no helper, state definition, initializer, or absolute-address fallback.
+
+The base reuses `nr::physics::default_model_word_00b70db0` in unchanged `model_select.obj`.
+The end-address declaration remains undefined. Numerical proximity does not establish a shared C++ allocation.
+Native stores at `00501D6E` and `00501DB2` establish mutable DWORD state at `00B70DB8`.
+Those stores establish neither complete storage ownership nor initialization and shutdown guarantees.
+
+Eight original CALL sites reach this leaf: `00501637`, `00501F4F`, `00502225`, `005026E1`, `00502934`, `0050350C`, `00504E0F`, and `0050728C`.
+The retained deactivation route reaches it through `005BB2F0`, `005024A0`, and `00502690`.
+These edges establish real consumers, not recovery of the complete callers.
+
+Both private configurations compile once, and both normal library builds pass.
+All four native-ABI objects match the complete original body after two exact DIR32 bindings at offsets 28 and 38.
+The original Main image strips relocations and has no base-relocation directory. This check claims no original HIGHLOW records.
+The combined check retains all six complete physical objects, including the failed readable pair.
+Their linker directives contain only the expected CRT and OLDNAMES defaults.
+
+Each normal archive contains 1,707 members and one new leaf provider.
+All 1,695 old non-MASM payloads remain byte-identical, in their prior order.
+Eleven named MASM members differ only in their four-byte COFF timestamps.
+The base retains one provider at BSS offset twelve. The end-address symbol has no provider and one undefined reference.
+Private-to-normal differences affect only the recorded debug/checksum metadata and associated section auxiliary records.
+
+The combined receipt is `.local/network/record-backlink-combined-gate-v1/qualification-01.json`.
+Its SHA-256 is `5a82ec7db0a6a25a4b646ccad636b836e7554527d76de11c1e12cb02a652c42c`.
+Independent inspection matched all 96 input identities after the check.
+The pre-build snapshot retained 3,957 files. Independent inspection matched all 7,914 source/copy identities before the shared edit.
+The snapshot receipt SHA-256 is `1a83b7e818a4b3cbb3fbc6d8bca193a1b5a87d10943d44b10c37ecab6d4bf43c`.
+This bounded evidence does not establish complete metadata semantics, archive indexes, or external-write coverage.
+
+The networking total becomes 621 bodies. The project total becomes 3,916.
+End-address storage, recording lifecycle, complete callers, final linking, and drop-in compatibility remain unqualified.
+No original component or recovered runtime runs. Original files and private evidence remain local and untracked.

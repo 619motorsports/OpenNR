@@ -48,6 +48,12 @@ Its behavior must retain the existing asset formats, configuration, file formats
 The complete game also needs evidence across component boundaries.
 No static inventory or focused check establishes runtime compatibility.
 
+The [recording backlink leaf](networking.md#recording-backlink-leaf) now matches its complete native body and two data bindings in both normal builds.
+Its real consumers include the deactivation route through `005BB2F0`, `005024A0`, and `00502690`.
+The base reuses its existing source owner, but end-address storage remains undefined.
+Complete recording callers, storage initialization, shutdown, and final component links remain unqualified.
+This leaf does not qualify Main or another component as a drop-in replacement.
+
 The private inventory remains in `.local/drop-in-components`.
 The current interface report SHA-256 is `68a99e1453cf17c4ded729b799b82e298fed6d6965aa69e5c5c6320fb9f0953e`.
 The boundary report SHA-256 is `2531285f7396afa7e6187b10d3002ab8e68c3d5a30f0fe00e34ea226b888a9a0`.
