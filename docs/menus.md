@@ -3691,6 +3691,20 @@ The whole-object audit stops at the unrecognized metadata record `0x1111`.
 A versioned three-guard correction preserves the historical streaming checks, but its actual run stops at the existing `seek_stream_file_slow` provider.
 Neither failure grants full integration credit. Constructor, clone, pool, complete metadata, and full provider behavior still require proof.
 
+The later composed check first stops because its inherited seek check selects a stale private codec object.
+A separate shared-selection correction now passes Debug and Release through all 38 streaming bodies and the complete Main audio proof chain.
+Each configuration checks 2,498 native bytes, 907 instructions, and eight seek comparisons against its normal shared objects.
+Independent inspection checks both terminal receipts, 33 source bindings per configuration, and the unchanged canonical build snapshot.
+The retained reports are in `run-01/composed-02` under the same evidence directory. Earlier failures remain intact.
+
+Separate private-object evidence remains in `.local/menus/group-destruction/rts-seven-object-structure-v2/runs/root-01`.
+Its eight-object structural audit passes after a narrow correction binds the pool stub's exact RET 0 bytes.
+Independent inspection checks 533 unchanged inputs, 8,820 code-section bytes, 3,235 rows, 154 spans, and 273 padding rows.
+It also checks 304 edges, 239 executable relocation fields, seventeen register-relative metadata records, and 38 transport bodies.
+This result covers the private draft objects, not canonical whole-object metadata or native/source behavior equivalence.
+Helper continuations, fresh register capture, physical frame aliases, constructor order, clone callbacks, and complete provider behavior remain open.
+The remaining constructor, clone, and pool corrections stay private. No recovered-body count changes and no original binary runs.
+
 ## Stereo PCM voice at 22,050 Hz
 
 Twelve complete bodies add 851 original instruction bytes and 325 native instructions. The menu count is now 700.

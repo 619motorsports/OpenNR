@@ -92,6 +92,8 @@ A proposed twenty-two-object capture now retains the complete allocator scope an
 Inspection finds no allocator compiler invocations in the retained graphics build logs. A separate bounded normal-build proposal remains required.
 Read-only MSBuild preprocessing now captures both normal project configurations, with exact native exits and unchanged project inputs.
 The expanded files retain resolved import boundaries. Complete import coverage and the proposed allocator rebuild remain unqualified.
+A read-only Evaluation API attempt fails before project evaluation because its PowerShell host cannot resolve the requested Immutable assembly version.
+The failure remains intact. Installed assembly metadata and MSBuild binding policy identify the mismatch. No allocator rebuild follows.
 
 ### Pending stream-open source
 
@@ -157,6 +159,9 @@ A further static check retains all 17 scopes and 2,085 instruction identities wh
 It checks 37 direct public accesses, seven Debug indirect BYTE accesses, six argument packets, and three caller-cleanup sites.
 Independent inspection checks 466 unchanged inputs. Two historical command logs bind to exact retained copies. The other 431 inherited expectations stay unchanged.
 The failed first freeze remains intact. Copy timestamps remain distinct from original timestamps. No new compilation or behavior-equivalence credit follows.
+A later conditional stack-check proof stops because six retained compiler jump rows are unreachable from their body entries.
+The failed run preserves all 493 input fingerprints. A separate correction must retain those rows and prove the reachable-path distinction.
+All eighteen Debug stack-check sites remain in scope. Actual callee effects, valid return memory, and full function equivalence remain unproven.
 
 ### Pending menu destruction targets
 
@@ -201,6 +206,17 @@ Whole-object metadata inspection stops at record `0x1111`. The broader streaming
 Both failures remain intact. Complete integration and the larger seven-body graph remain unproven. The recovered-body count stays unchanged.
 The composed streaming regression also stops before its menu stage because its inherited seek check selects a stale private codec object.
 The separate existing Debug shared write/codec structural check passes. A versioned shared-selection correction remains required before another composed attempt.
+
+The separate shared-selection correction now passes both normal configurations through the complete streaming and Main audio proof chain.
+Each configuration checks 38 native bodies, 2,498 bytes, 907 instructions, and eight seek comparisons against the selected shared objects.
+Independent inspection checks both terminal receipts, all 33 source bindings per configuration, and the unchanged canonical build snapshot.
+The earlier stale-private-object failure remains intact. These results add no recovered bodies or general behavior-equivalence credit.
+
+The separate eight-object private audit first rejects a pool stub because its exact bytes are RET 0, not plain RET.
+A narrow correction binds those exact bytes and passes all eight objects, with 533 unchanged input fingerprints.
+Independent inspection covers 8,820 code-section bytes, 3,235 rows, 154 spans, 304 edges, and 239 executable relocation fields.
+It retains 273 padding rows and checks seventeen register-relative metadata records and 38 transport bodies.
+This private structural result does not close canonical whole-object metadata, helper continuations, frame aliases, or the remaining seven-body behavior proof.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
