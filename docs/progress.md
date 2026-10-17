@@ -162,6 +162,12 @@ Its mutable registry route retains another register boundary. This evidence supp
 A conditional constructor trace narrows that route's zero result to object word `FFFFFFFC`, after the wrapper adds four modulo 2^32.
 No allocator bound or mapping contract excludes that value. The dispatcher path and register obligations remain open.
 
+### Formatted queue getter probe
+
+A private readable getter now covers the complete six-byte body at `0055C810..0055C815`, with direct original-PE byte checks.
+Both isolated compiler probes pass. Release retains the address-load/return sequence, while Debug adds a balanced frame and RTC lifecycle metadata.
+Normal shared-build, archive-provider, storage-owner, and lifecycle qualification remain open. The candidate remains private and uncounted.
+
 ### Event provider frontier
 
 Four complete recording and scene dependency bodies now have static captures: 225 bytes and 69 instruction rows.
@@ -215,6 +221,8 @@ The later Access32 memory-effect mismatch remains unchanged. Producer authority,
 A separate BYTE-view candidate now compiles privately in Debug and Release, with all 682 current inputs unchanged.
 Its guarded BYTE accesses remove the old unconditional DWORD modify/restore sequence, but still use separate load and store instructions.
 Release also rereads a public flag byte. The candidate remains unadopted, and whole-open equivalence remains unproven.
+A later private-capture qualifier removes Release's extra public read. Both configurations compile, with all 710 current inputs unchanged.
+It adds private memory reads and retains the split BYTE update and instruction-order differences. Whole-open equivalence remains unproven.
 
 Three private RTS stream-open drafts cover 617 native bytes and 218 instructions.
 Their complete native instruction comparisons pass. Both Debug and Release compile the two source units and the ABI assertions.
@@ -393,6 +401,8 @@ Actual input binding, flag-value rules, provider transport, and whole-body equiv
 A later actual check binds 126 conditional fresh input fields across all eighteen phases and 28 helper paths.
 Independent inspection maps every physical prefix, CALL relocation, and indexed helper target. All 677 current inputs and 1,453 postflight comparisons remain exact.
 Flag values, full eight-field capture, provider transport, and whole-body equivalence remain unproven.
+A separate conditional flag component passes 24 invented controls, including twelve required rejections, with all 31 pinned inputs unchanged.
+It preserves per-path AF definedness. Actual flag binding, process settings, full eight-field capture, and native equivalence remain unproven.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
