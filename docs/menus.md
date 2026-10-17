@@ -4666,6 +4666,16 @@ Its SHA-256 is `63223d85d5e989ee04ccabe6e1946a8ba200faa3e1461c5d0a1cf6f59aa0e4f2
 Independent inspection matches all 76 selected inputs and both complete executable sections.
 No original component or recovered runtime runs. Table ownership, helper composition, and replacement compatibility remain unqualified.
 
+The next consumed provider at `00616B20..00616BA5` contains 134 bytes and 51 instructions, without padding.
+Both exits use `RET 14` hexadecimal, which consumes five stack words.
+The native font-name word stays pending across the no-argument resource-manager getter, then reaches the font loader.
+The width call pushes a full DWORD after `SETE AL`, preserving the mode's upper 24 bits.
+The canonical width declaration accepts a byte, and the font-loader declaration requires an explicit EDX argument.
+Those interface boundaries require review before a readable body can preserve the observed packets without an invented adapter.
+The private contract is `.local/menus/layout-state-00616b20-contract-v1/CONTRACT.md`.
+Its SHA-256 is `e246437dc6eba30d49aa84473c63eedf8cdcd063c4db8a6f04cb71c4d786e3c5`.
+Independent inspection matches all 36 contract inputs and artifacts. This evidence adds no recovered body or storage owner.
+
 ## Private select-group state dependencies
 
 The constructor chain at `0060A520` reaches the state setter at `0060B1D0` and identifier getter at `00609EA0`.

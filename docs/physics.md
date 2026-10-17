@@ -6766,3 +6766,12 @@ Evidence remains in `.local/physics/rts-allocator-entry-plain-slot-compile-prep-
 Its SHA-256 is `cf34d7651e3d821efa1b833a363ca4cbdfa456db173c34a24e4cf86e81bf54d7`.
 Independent inspection matches all 175 selected inputs and both complete object representations.
 No original component or recovered runtime runs.
+
+The next private variant changes only `gty` to `gsy`. Both configurations compile once and retain the complete 32-byte routing entry.
+The helper shrinks from 87 to 66 bytes. XOR and four register stores now precede every argument push.
+However, an added EBP frame moves the packet four bytes and changes cleanup to `ADD ESP,0Ch` followed by `LEAVE`.
+EDX still lacks the native packet address, and operation 4 still enters its word before the native push stage.
+The smaller body therefore remains unqualified and private, without recovery credit.
+The inspection receipt is `.local/physics/rts-allocator-entry-size-control-compile-prep-v1/inspection-01/result.json`.
+Its SHA-256 is `6d7d390698d5cf0d05b2b5af5da935fe7edd094ee05f5bc6919cc2d1db51d855`.
+Independent inspection matches all 195 selected inputs and 21 final artifacts. No original component or recovered runtime runs.
