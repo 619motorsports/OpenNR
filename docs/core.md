@@ -5858,3 +5858,11 @@ Its retained report is `.local/core/bgcar-factory-readable-v1/REPORT.md`.
 The complete inspection receipt SHA-256 is `deba473b0b834f07c3c5c427220969d42b2da8d4113b3e5a7a6d310f17d362ce`.
 All 41 inspection inputs remain unchanged. No compiler retry, normal build, link, or runtime follows.
 No factory or pool helper receives recovery credit. The project total stays 3,911.
+
+A later private factory variant replaces seven field-template expressions with one volatile DWORD view.
+Both configurations compile once and emit the same 182-byte body, without the field helper or its Debug calls.
+The post-allocator cleanup, loop carry flags, register-save timing, and final reference-count operation still differ from native.
+The inspection receipt is `.local/core/bgcar-factory-readable-v3/inspection-01/result.json`.
+Its SHA-256 is `b12af85265e14fcd03638e87a1fe19997ac1553d58833f3fdb1d2ccf5daf6956`.
+Independent inspection matches all 41 current inputs and both complete executable sections.
+The helper removal does not qualify the factory, its dependencies, or complete metadata semantics. No recovered-body count changes.

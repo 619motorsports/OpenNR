@@ -5767,3 +5767,17 @@ The retained strict failure is `.local/graphics/renderer-shutdown-frame-readable
 Its SHA-256 is `66025fd8507b6ccd45884909f91f697f9cdb03aa6b1c435c99c881badb6dd190`.
 The source change adds four pragma lines without a new body, dependency, table owner, or recovery credit.
 Complete lifetime behavior, metadata semantics, final mapping, and drop-in compatibility remain unqualified. No original component or recovered runtime runs.
+
+## Private filename-export check
+
+The missing export `ProgramProfile::SetFileName`, ordinal 23, spans `1000B350..1000B368` with 25 native bytes.
+A private C++ draft compiles once in each configuration but emits 24 bytes and a different call-relocation offset.
+It pushes the copy count before the public argument read and uses LEA instead of the native receiver ADD.
+The copy helper therefore receives different EAX, ECX, and flags. The native fault-stage relation also remains unproved.
+Each object contains only the intended wrapper and correct undefined copy helper, without RTC, imports, or an allocated data owner.
+
+The first static checker omits Release FPO metadata and stops. The corrected checker retains that metadata and still rejects both native-body gates.
+The complete physical inspection is `.local/graphics/renderer-set-filename-export-readable-v1/inspection-02.json`.
+Its SHA-256 is `eef061e2faa18eca5e7ed7b46a324e60961222d15da536dae2a2848528242efb`.
+Independent inspection matches all 42 current inputs, including the 23 compile inputs and fourteen recorded outputs.
+No source adoption, export publication, or recovery credit follows. No original component or recovered runtime runs.
