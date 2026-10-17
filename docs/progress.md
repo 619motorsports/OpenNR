@@ -112,6 +112,12 @@ Release omits the native flag-setting XOR. Debug also adds a frame, stack compar
 An exact static check includes both shared providers and establishes a concrete carry-flag mismatch for Release.
 The draft remains private and uncounted. Flags, provider composition, queue ownership, startup, and drop-in compatibility remain unproven.
 
+A separate size-optimized C++ draft now matches the complete 72-byte initializer at `00559DC0..00559E07` in both private configurations.
+Static checks map all fourteen relocations per object and reject two changed-XOR objects. Fourteen current input identities remain unchanged.
+This corrects the earlier draft's carry-flag mismatch and added frame without assembly or a shared source change.
+The report SHA-256 is `69e7289e8711f2fb831937959d839b86318b63a733b78267dd2b3113e27248f1`.
+Metadata, shared builds, provider composition, storage ownership, and startup lifecycle remain unqualified. The draft remains private and uncounted.
+
 ### Formatted queue getter
 
 The six-byte getter at `0055C810..0055C815` now has readable source in the existing client-text unit.
