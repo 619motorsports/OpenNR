@@ -53,6 +53,8 @@ Four buffer providers add 807 captured bytes and 264 rows, with exact static che
 The graph contains allocator recursion and a reused callback argument packet. Full provider behavior and compiled equivalence remain unproven.
 Three registry writers and the dispatcher lookup add 218 captured bytes and 50 rows. They identify the actual cleanup callback columns.
 Their late argument reads and store order remain part of the unresolved native/source contract.
+A separate static operand check passes for all four registry bodies: 218 bytes and 50 rows.
+It binds every explicit operand and retains the interleaved argument reads and stores. Compiled equivalence and source adoption remain open.
 Registry startup, a publication forwarder, and two more callback scans add 910 captured bytes and 265 rows.
 All 57 control fields and nine input fingerprints pass independent static checks.
 The startup loop installs defaults at indices zero through 254 after a direction-flag-dependent table clear.
@@ -277,6 +279,9 @@ Its complete eleven-byte word accessor neither reads nor writes ECX. Any correct
 The exact-callee correction passes 79 focused controls, including 67 required rejections, after complete source review.
 It analyzes the six actual accessor instructions and retains the tag, argument words, return ownership, and caller reload requirement.
 These invented controls do not qualify the retained objects or prove native equivalence. The actual object check remains pending.
+The later actual object check passes all nine helpers in each configuration, across four retained Debug/Release objects.
+All 595 inputs and 1,225 postflight comparisons remain unchanged. Independent inspection matches every current physical fingerprint.
+The manifest preserves all four historical input arrays exactly. RTC composition, fresh PHASE capture, packed flags, and native equivalence remain unproven.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
