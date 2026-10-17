@@ -6008,3 +6008,44 @@ These bounded checks do not establish complete external-write coverage or archiv
 The core total becomes 873 bodies, including ten application bodies. The project total becomes 3,921.
 Complete gameplay providers, state ownership, initialization, final linking, and component replacement remain unqualified.
 No original component or recovered runtime runs. All original files and private evidence remain local and untracked.
+
+## Game-main value leaves
+
+Two readable functions now supply missing dependencies of the existing game-main source.
+The setter at `005007D0..005007D9` stores the public signed DWORD at `00B8F160` and returns with EAX equal to that argument.
+The getter at `005007F0..005007F5` loads the signed DWORD at `00B8F164` into EAX.
+These are distinct addresses, not one shared value. Both cdecl bodies preserve the other registers and arithmetic flags.
+The complete 31-byte caller span at `0043E647..0043E665` tests the getter, then conditionally calls the setter with `200h`.
+This span does not qualify the complete caller.
+
+The new narrow header declares two undefined, unsized DWORD views.
+It establishes no storage owner, extent, adjacency contract, initializer, or final address mapping.
+The existing broad game-main header and caller source remain unchanged.
+The first private proposals remain uncompiled. Before the first compile pair, V2 enables frame-pointer omission to retain the native frameless setter.
+
+The single private compile pair and both normal library builds pass without warnings or errors.
+Each complete object retains the exact ten-byte setter and six-byte getter after two executable DIR32 bindings.
+Debug also contains six CC padding bytes. Release places the functions in separate executable sections.
+Neither object adds a helper, stack frame, writable state, or state owner.
+Private-to-normal differences remain within the house policy for debug and checksum metadata.
+Complete metadata semantics remain unqualified.
+
+The private receipt is `.local/core/game-main-values-readable-v2/qualification-01.json`.
+Its SHA-256 is `684c6db1152416c8d1460a20d591bfe6b2287cade2d9a7a7838dacd7e5f87011`.
+It binds 48 distinct inputs, including 26 compile inputs and fourteen compiler outputs.
+The normal receipt is `.local/core/game-main-values-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `07a986d5ca47352ecc95b9bca6bda2a1911d210b67a03d934960c6b45d5c8d16`.
+Independent inspection matches all 169 current input identities afterward.
+
+Each normal archive grows from 1,712 to 1,713 members, with one provider per new function and no owner for either state view.
+All 1,701 old non-MASM payloads remain byte-identical, with unchanged member names and order.
+Eleven named MASM members differ only in their four-byte COFF timestamps.
+The existing game-main member remains byte-identical and retains both function references.
+The protected checks retain 78 historically pinned files and four explicit Main output-root counts, not a complete renderer-directory inventory.
+
+The pre-edit snapshot retains 3,973 files. Independent inspection matches all 7,946 source/copy identities before the shared edit.
+Its receipt SHA-256 is `2890788e6838c17bb31789e492d65c07481fed51af5db70f84694161101ba4d1`.
+These bounded checks do not establish archive-index semantics or complete external-write coverage.
+The core total becomes 875 bodies, including ten application bodies. The project total becomes 3,928.
+Complete state ownership, initialization, final linking, and drop-in compatibility remain unqualified.
+No original component or recovered runtime runs. All original files and private evidence remain local and untracked.

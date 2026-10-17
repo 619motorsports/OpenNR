@@ -38,6 +38,7 @@ add_library(nr2003_recovered STATIC
     src/core/random_normal.cpp
     src/core/random_data.cpp
     src/core/game_main.cpp
+    src/core/game_main_values.cpp
     src/core/bgcar_loading_init.cpp
     src/core/window_input_lifecycle.cpp
     src/core/keyboard_input_lifecycle.cpp
