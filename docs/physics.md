@@ -6939,3 +6939,30 @@ It checks 64 distinct input identities, including 43 compile inputs and fourteen
 
 Inspection success describes evidence capture only. Both exact-native body checks fail without a relaxed expectation or another variant.
 The candidate remains private. No shared source, recovered-function count, runtime fixture, or component claim changes.
+
+## RTS stream default-flags boundary
+
+The parser at `1001ABAA` reads the complete DWORD at `10058D5C` before its first mode-byte read.
+It retains that sample across descriptor open and writes the complete result to stream offset `0Ch` on success.
+Mode processing changes only bits in mask `4083h`. All other sampled bits survive, including high bits.
+The initial loader-zero bytes do not prove that the word remains constant or has an independent scalar owner.
+Its exact address operand has an original HIGHLOW entry at `1001ABB3`.
+
+The original 368-byte RTS parser matches Main parser `006D3B74` outside exactly three four-byte operand fields.
+Those fields bind separate default flags, descriptor-open calls, and request counters.
+The original 200-byte RTS selector matches Main selector `006D3CE4` outside fifteen original operand fields.
+Ten fields bind absolute addresses and five bind direct calls. Independent original-byte comparisons cover both complete bodies.
+This correspondence establishes shared native algorithms, not shared state or emitted C++ equivalence.
+
+The current Main sources provide readable algorithm references, not qualified machine templates.
+Their actual Debug objects contain frames, scratch reservations, and runtime-check references absent from the original bodies.
+The Release parser loads flags into a different register and uses separate counter reads and writes instead of the native memory INC.
+The Release selector saves different registers before its first lock call.
+The private inspection retains four complete COFF records and one exact archive provider for each inspected function in each configuration.
+
+Evidence remains in `.local/physics/rts-stream-default-flags-contract-v1`.
+The report SHA-256 is `fe6378c6944e0d7131b34d07081865ce9984bc1081de10854741984115a431b7`.
+Independent inspection matches all 35 input identities. This check does not claim complete metadata semantics or whole-provider equivalence.
+Main's existing `crt_default_stream_flags_00f9f568` owner cannot replace the separate RTS address.
+RTS ownership, aliases, lifetime, lower descriptor providers, and complete component behavior remain unqualified.
+No owner, source candidate, compiler attempt, recovery credit, or runtime execution follows from this boundary review.
