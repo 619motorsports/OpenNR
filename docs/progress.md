@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3891 original functions.
+The current build contains source bodies for 3894 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -17,7 +17,7 @@ No files from this work went to GitHub.
 | Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 867 | Native background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 617 | Native static queue initialization, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
+| Networking | 620 | Native static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The latest shared MSVC Win32 Debug and optimized Release library builds pass.
@@ -26,6 +26,18 @@ Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpo
 The latest callback and queue-reference changes use static checks without another behavioral test run.
 
 ## Latest correction
+
+### Static queue lifetime wrappers
+
+Three bodies now cover the CRT entry, exit registration, and holder-release callback at `00559DB0`, `00559E10`, and `00559E20`.
+Both normal builds match all 62 native bytes and twelve relocation fields under the recorded address map.
+Each archive contains one provider for each new body, seventeen unchanged previous bodies, and 1,696 unchanged other member payloads.
+Both builds pass with zero warnings and errors.
+The shared code/data report SHA-256 is `9d8046ada4e8f6882d27155066dabd76c9ed032648eb2916126284fb2f54a404`.
+Independent inspection matches 47 qualification inputs and 7,048 final source/copy byte identities.
+The total becomes 3,894 bodies, including 620 networking bodies. No assembly, storage, import, export, or CMake entry enters this change.
+The original CRT slot and callback pointer establish selected entry paths, not successful registration or complete startup and shutdown.
+Metadata, provider composition, ownership, final mapping, and drop-in compatibility remain unproved. No game or recovered runtime runs.
 
 ### Third static queue getter
 

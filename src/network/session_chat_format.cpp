@@ -1,6 +1,7 @@
 #include "session_chat.h"
 #include "session_transition.h"
 #include "core/crt_formatted_output.h"
+#include "core/crt_startup.h"
 
 namespace nr2003::network {
 // NR2003.exe 005B5FC0..005B602C. Preserve late reads after the first formatter call.
@@ -64,7 +65,7 @@ messageQueue* __cdecl client_formatted_queue_0055c810() {
 #pragma optimize("gsy", on)
 namespace nr2003::network {
 // NR2003.exe 00559DC0..00559E07, including the final tail jump.
-std::uint32_t __cdecl initialize_static_queues_00559dc0() {
+__declspec(noinline) std::uint32_t __cdecl initialize_static_queues_00559dc0() {
     *reinterpret_cast<volatile std::uint32_t*>(client_message_queue_00c067ec) = 0;
     *reinterpret_cast<volatile std::uint32_t*>(client_message_queue_00c067ec + 4) = 0;
     *reinterpret_cast<volatile std::uint32_t*>(formatted_message_queue_00c06808) = 0;
@@ -80,6 +81,25 @@ std::uint32_t __cdecl initialize_static_queues_00559dc0() {
 // NR2003.exe 0055C820..0055C825.
 messageQueue* __cdecl message_queue_0055c820() {
     return reinterpret_cast<messageQueue*>(message_queue_00c06824);
+}
+
+// NR2003.exe 00559E20..00559E47.
+__declspec(noinline) void __cdecl release_static_queue_holders_00559e20() {
+    release_session_object_holder_004ed160(reinterpret_cast<void**>(default_session_transition_00c069d7 + 0x324));
+    release_session_audio_holder_006c4a00(reinterpret_cast<void**>(default_session_transition_00c069d7 + 0x19a));
+    release_session_object_holder_004ed160(reinterpret_cast<void**>(default_session_transition_00c069d7 + 0x192));
+    release_session_audio_holder_006c4a00(reinterpret_cast<void**>(default_session_transition_00c069d7 + 8));
+}
+
+// NR2003.exe 00559E10..00559E1B.
+__declspec(noinline) std::int32_t __cdecl register_static_queue_exit_00559e10() {
+    return core::register_exit_006c4f40(release_static_queue_holders_00559e20);
+}
+
+// CRT slot 0071D780 enters NR2003.exe 00559DB0..00559DB9.
+__declspec(noinline) std::int32_t __cdecl initialize_static_queue_lifetime_00559db0() {
+    initialize_static_queues_00559dc0();
+    return register_static_queue_exit_00559e10();
 }
 }
 #pragma optimize("", on)

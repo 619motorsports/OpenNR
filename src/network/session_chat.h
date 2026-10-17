@@ -25,4 +25,7 @@ messageQueue* __cdecl client_local_queue_0055c800();
 messageQueue* __cdecl client_formatted_queue_0055c810();
 messageQueue* __cdecl message_queue_0055c820();
 std::uint32_t __cdecl initialize_static_queues_00559dc0();
+void __cdecl release_static_queue_holders_00559e20();
+std::int32_t __cdecl register_static_queue_exit_00559e10();
+std::int32_t __cdecl initialize_static_queue_lifetime_00559db0();
 }

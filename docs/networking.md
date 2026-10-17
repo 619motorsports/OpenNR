@@ -1,6 +1,6 @@
 # Networking
 
-The networking source contains 617 complete function bodies from `NR2003.exe`.
+The networking source contains 620 complete function bodies from `NR2003.exe`.
 
 The source recovers the checksum function, packet writer, and packet reader in `NR2003.exe`.
 A checksum is a number that detects changes in packet bytes.
@@ -5461,3 +5461,41 @@ The final snapshot preserves 3,524 selected files. All six excluded directory id
 Metadata semantics, archive indexes, storage ownership, final address mapping, and whole-component compatibility remain unqualified.
 No behavioral fixture, original executable, DLL, provider, or recovered runtime runs.
 The networking total becomes 617 bodies. The project total becomes 3,891.
+
+### Static queue lifetime entry and exit
+
+Three complete bodies now surround the existing static queue initializer in the client-text unit.
+Their descriptive source names are not original symbol names.
+
+| Native range | Bytes | Source function |
+| --- | ---: | --- |
+| `00559DB0..00559DB9` | 10 | `initialize_static_queue_lifetime_00559db0` |
+| `00559E10..00559E1B` | 12 | `register_static_queue_exit_00559e10` |
+| `00559E20..00559E47` | 40 | `release_static_queue_holders_00559e20` |
+
+The original CRT slot at `0071D780` contains `00559DB0`. The wrapper calls initialization, then tail-jumps to exit registration.
+Registration supplies callback `00559E20` to the existing native CRT registration interface.
+The callback releases four existing holders in reverse initialization order, with the native final tail jump.
+The typed catalog lacks separate wrapper and callback entries. The actual slot and callback pointer establish their selected entry paths.
+
+Both normal builds pass with zero warnings and errors.
+All 62 body bytes match the original file after twelve exact relocation fields receive their recorded native addresses.
+Each archive contains one external definition for each new function.
+The existing initializer has an explicit noinline attribute to retain its native call edge. Its 72-byte body remains unchanged.
+All seventeen previous bodies in the three changed members retain their bytes and code relocations per configuration.
+Complete executable checks also retain the old gaps and account for twenty new Debug alignment bytes.
+Runtime data, directives, and significant symbols retain their expected values, apart from the three required provider references.
+All 1,696 other member payloads remain byte-identical in each archive.
+
+Source review corrects a tuple/list comparison before the qualifier runs. The frozen earlier version remains unrun, not failed.
+One in-memory wrapper opcode change fails the exact body check without a file mutation or broad test claim.
+The shared report SHA-256 is `9d8046ada4e8f6882d27155066dabd76c9ed032648eb2916126284fb2f54a404`.
+Independent inspection matches all 47 current qualification inputs and 7,048 final source/copy byte identities.
+The final snapshot preserves 3,524 selected files, with all six excluded directory identities unchanged.
+Private evidence remains in `.local/network/queue-static-lifetime-v1` and `.local/network/queue-static-lifetime-shared-v1`.
+
+The change adds no assembly, storage, import, export, source unit, or CMake entry.
+It adds no CRT table definition and does not prove successful registration or complete startup and shutdown.
+Metadata semantics, archive indexes, holder composition, ownership, final mapping, and component compatibility remain unqualified.
+No original executable, DLL, provider, behavioral fixture, or recovered runtime runs.
+The networking total becomes 620 bodies. The project total becomes 3,894.
