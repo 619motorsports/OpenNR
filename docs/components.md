@@ -52,6 +52,26 @@ The current interface report SHA-256 is `68a99e1453cf17c4ded729b799b82e298fed6d6
 The boundary report SHA-256 is `2531285f7396afa7e6187b10d3002ab8e68c3d5a30f0fe00e34ea226b888a9a0`.
 Original binaries, assets, and extracted payloads remain local and untracked.
 
+## Timestamp component boundary
+
+The record writer calls Main address `005CFCFC`, which jumps through import slot `006E96D4` to `rts.dll!rdtsc`.
+The RTS export uses ordinal 316 and native address `10012F00`.
+The two current counter helpers instead contain intrinsic bodies: seven Debug bytes and three Release bytes, without that import dependency.
+Neither helper supplies the complete Main boundary or 27-byte RTS provider.
+Changing only a source callee name does not repair the component mapping.
+
+The generated import library supplies the required symbols, but the current focused checks deliberately exclude original game DLL imports.
+Actual protected-value and timing consumers reference the core counter. The CRC fixture also references the network counter.
+A global import-tail replacement can therefore change those check dependencies.
+The eventual Main binding needs a component-specific target and compatible check links, not an unproved fallback.
+No current target, counter body, or recovery count changes from this audit.
+
+Evidence remains in `.local/network/record-bank-timestamp-boundary-v1`.
+The report SHA-256 is `09dd238dcae88040507b5642c00b12f664e2ac83d54f8b438fa5d37bc7c7747c`.
+Independent inspection matched 62 retained artifacts and the captures' 28 and 22 input identities before this note.
+This note changes the captured status document only. Historical expectations remain unchanged.
+No compiler, linker, original component, or recovered runtime runs for this audit.
+
 ## OpenGL renderer gaps
 
 A bounded source review maps all 41 renderer exports to 39 distinct native addresses.
