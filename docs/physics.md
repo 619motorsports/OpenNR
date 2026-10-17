@@ -7176,3 +7176,22 @@ The unchanged native check rejects both objects. No variant, compiler retry, sou
 The physics recovery count remains unchanged. Complete metadata semantics and drop-in component compatibility remain unqualified.
 
 No original component or recovered runtime runs. No provider body, storage owner, shared implementation, or recovery credit enters the project.
+
+### Track-environment reached dependencies
+
+Three further static reads cover helper `005933D0`, exit callback `00593450`, and immediate provider `005F58D0`.
+Independent inspection matches all 276 bytes, all 98 instruction rows, and 36 current input identities.
+The helper accepts signed negative counts, rereads count after the provider, and writes three record fields before the incremented count.
+The callback destroys sixty profiles in reverse order through actual thunk `005CFCD2`, not uninitialization thunk `005CFCC0`.
+The original import binds `rts.dll!??1ProfileValue@@UAE@XZ` through IAT `006E96F0`.
+
+The frozen pre-read plan incorrectly names the callback callee. The original plan and capture receipt remain unchanged.
+The versioned contract supersedes that callee interpretation and checks every direct transfer against original bytes.
+It also checks the immediate provider's seventeen-word packet, including pointers to both mutable public argument words.
+Two late FLD instructions sample those words around packet cleanup before calls to actual conversion helper `006C5018`.
+The larger `0051370A` provider, floating-point dependencies, complete record layout, and storage ownership remain unproved.
+
+The corrected contract receipt is `.local/physics/track-environment-dependencies-v1/contract-v2-01.json`.
+Its SHA-256 is `74494d675cdaf7caff0cadede084861ec2edd00ee4d45692510047defab4646c`.
+The native capture receipt has SHA-256 `7160b3d26bdefb9a24d38b734c79132648bd2e90a41b91928ba82c01015907b2`.
+No additional decoder read, compiler run, source proposal, source adoption, or recovery credit follows.
