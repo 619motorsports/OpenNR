@@ -38,6 +38,7 @@ Another 116 external import descriptors remain unqualified.
 
 `CMakeLists.txt` defines `nr2003_recovered` as a static library, plus two focused check executables.
 It also defines opt-in Main timestamp and loading-head boundaries as separate object targets, without consumer links.
+The renderer now has its own [loading-head object target](graphics.md#renderer-loading-head-object-target), also without consumer links.
 It does not define replacement targets for the original EXE/DLL files.
 The library still exposes the original RTS import library as a link dependency.
 Recovered function counts therefore do not measure component replacement readiness.
@@ -127,6 +128,10 @@ The [Main-only loading-head target](runtime.md#main-only-loading-head-object-tar
 Its six native-bound bytes and exact import-slot alias pass both normal object checks.
 Isolated no-entry link probes also select the correct named RTS import and account for the additional library jump.
 Final Main composition, its complete import map, actual loader selection, and shared-state ownership remain separate gates.
+
+The separate renderer target supplies thunk `10057D14..10057D19`, not its calling constructor or a replacement DLL.
+Its normal objects retain the exact import-slot alias without a state owner or a direct RTS source call.
+Final renderer composition, alias selection, constructor binding, and shared-state ownership remain unqualified.
 
 ## Physical-memory component boundary
 

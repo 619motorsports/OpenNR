@@ -1765,6 +1765,11 @@ target_include_directories(nr2003_main_loading_head_boundary PRIVATE src)
 target_compile_features(nr2003_main_loading_head_boundary PRIVATE cxx_std_17)
 target_compile_definitions(nr2003_main_loading_head_boundary PRIVATE WIN32=1 WIN32_LEAN_AND_MEAN)
 
+add_library(nr2003_ogl_loading_head_boundary OBJECT EXCLUDE_FROM_ALL src/graphics/ogl_loading_head.cpp)
+target_include_directories(nr2003_ogl_loading_head_boundary PRIVATE src)
+target_compile_features(nr2003_ogl_loading_head_boundary PRIVATE cxx_std_17)
+target_compile_definitions(nr2003_ogl_loading_head_boundary PRIVATE WIN32=1 WIN32_LEAN_AND_MEAN)
+
 add_executable(pixels_check EXCLUDE_FROM_ALL tools/graphics/pixels_check.cpp)
 target_link_libraries(pixels_check PRIVATE nr2003_recovered)
 

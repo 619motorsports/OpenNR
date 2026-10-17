@@ -27,6 +27,13 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Renderer loading-head boundary
+
+The opt-in `nr2003_ogl_loading_head_boundary` target now supplies the renderer import jump at `10057D14` in readable C++.
+Both normal object builds and the [static isolation check](graphics.md#renderer-loading-head-object-target) pass.
+The combined archives and 62 protected Main output files remain unchanged.
+The project total stays 3,926. This isolated target does not supply the constructor, shared-state owner, or replacement renderer DLL.
+
 ### RTS version queries
 
 The networking source now supplies exact readable bodies for `productMiniVersion` and `productMicroVersion`.

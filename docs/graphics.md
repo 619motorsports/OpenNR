@@ -5916,3 +5916,38 @@ Its SHA-256 is `c2740dae94ebbc996eef0c9d55256d045622b3e6d60bb53ea6110766c72e2fc4
 Independent inspection matched all 23 inspection inputs and four assessment inputs.
 The assessment SHA-256 is `9268ac2d850842f4d5f0d6c5988d0cf50aba7dd4128b2c5606d34794c30e4809`.
 The copy-provider graph and renderer `ParseString` remain unqualified. No original component or recovered runtime runs.
+
+## Renderer loading-head object target
+
+`src/graphics/ogl_loading_head.cpp` now supplies renderer thunk `10057D14..10057D19` through opt-in target `nr2003_ogl_loading_head_boundary`.
+The target uses readable C++ and a narrow header. It stays outside the default build, recovered archive, and focused checks.
+No other target compiles this source or references this object target. Its only project dependency is `ZERO_CHECK`.
+
+The original six bytes are `FF25A8530610`, a jump through renderer import slot `100653A8`.
+That slot names `rts.dll!?getHead@PersistentLoadingInfo@@KAPAPAV1@XZ`.
+The constructor at `10001070..10001091` calls the thunk at `10001081`, with bytes `E88E6C0500`.
+These original bytes do not establish a generated constructor binding.
+
+Both normal Win32 builds pass without warnings or errors. Each compiles the new source once.
+Both complete objects contain exactly one six-byte executable section, `FF2500000000`.
+Its sole code relocation is DIR32 at offset two, to undefined slot `__imp__ogl_loading_head_import`.
+The exact linker alias maps that neutral slot to `__imp_?getHead@PersistentLoadingInfo@@KAPAPAV1@XZ`.
+No helper, state definition, frame, return instruction, or extra executable section enters either object.
+The `void**` declaration describes the machine return shape, not the complete original C++ type or state lifetime.
+
+The static check retains full object bytes, physical regions, sections, symbols, auxiliary records, strings, directives, and relocations.
+Private-to-normal differences stay within the existing debug/checksum metadata policy. Complete metadata semantics remain unqualified.
+Each target archive contains one exact object payload. Both combined archives remain byte-identical to the fresh baseline copies.
+All prior project source and reference bindings remain unchanged. The 62 protected Main output files retain their prior identities.
+The root Main boundary directories remain empty. These bounded observations do not establish complete external-write or transient coverage.
+
+The pre-build snapshot contains 3,969 files. Independent inspection matched all 7,938 source/copy identities before the source edit.
+Its receipt SHA-256 is `b2ef1937626533a56ba7263677a3f86a55484df8e81c6b777f3d095ce884b621`.
+The normal qualification is `.local/graphics/renderer-loading-head-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `d6a6c9a584339bf266ba07f2d8e6cbb27cc0a3f42e8a86c47a0af74ef6e38dfb`.
+The check retains 153 distinct input identities. Wrong-opcode and wrong-slot mutations fail the body check in both configurations.
+
+The project total stays 3,926 because this isolated boundary remains outside the recovered library.
+Weak-alias provider selection, final import mapping, constructor binding, export publication, and shared-state ownership remain separate requirements.
+This target does not produce a replacement renderer DLL or establish drop-in compatibility.
+No original component or recovered runtime runs. Original binaries and private evidence remain local and untracked.
