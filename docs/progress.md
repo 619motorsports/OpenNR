@@ -81,7 +81,10 @@ The remaining native call boundaries comprise 30 calls to four canonical provide
 Those mappings grant no execution authority. Allocator dependencies, compiled provider behavior, and register/frame equivalence remain open.
 Five further allocator providers now pass complete static instruction comparisons: 709 bytes, 277 rows, and seven exact call sites.
 Independent inspection checks 47 unchanged inputs, 26 raw branch targets, ten returns, and seven listed incoming calls.
-The size-class and block-split support bodies still require qualification. Current compiled behavior and complete allocator closure remain unproven.
+The complete size-class and block-split support bodies now pass native instruction comparisons: 394 bytes and 148 rows.
+Independent inspection checks 22 unchanged inputs, two calls, 22 branch targets, two returns, and twelve listed incoming calls.
+Their physical stack words, late reads, and residual registers remain required contracts for compiled review.
+Current compiled behavior and complete allocator closure remain unproven. The recovered-body count does not change.
 
 ### Pending stream-open source
 
