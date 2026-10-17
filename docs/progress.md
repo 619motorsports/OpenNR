@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3930 original functions.
+The current build contains source bodies for 3931 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -13,7 +13,7 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 753 | Native whitespace classifier, byte getter and setter, profile export leaves and setters, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Graphics | 754 | Native window-reset callback, whitespace classifier, byte getter and setter, profile export leaves and setters, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 705 | CPU-flag, current-allocation, and physical-memory exports, shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 974 | Native worker stop-event and join methods, child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 875 | Native game-main value leaves, raw game-server byte queries, native BGCar registration and wrapper, background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
@@ -26,6 +26,14 @@ Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpo
 The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
+
+### Renderer window-reset callback
+
+The [window-reset callback](graphics.md#renderer-window-reset-callback) now matches its complete native tail transfer and both bindings in both normal builds.
+It reuses the existing singleton owner without a duplicate definition.
+Both archives add one callback provider and retain all 1,704 old non-MASM payloads unchanged.
+The graphics total becomes 754 bodies. The project total becomes 3,931.
+The larger reset methods, state lifetime, final component mapping, and drop-in compatibility remain unqualified.
 
 ### Worker stop-event boundary
 

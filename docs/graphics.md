@@ -6134,3 +6134,43 @@ Both complete physical objects retain their headers, sections, relocations, symb
 The native positive control passes, and opcode, target, type, and offset mutations fail.
 
 No decoder, original component, or recovered runtime runs for this check. Original export publication and complete renderer compatibility remain unqualified.
+
+## Renderer window-reset callback
+
+The source now supplies renderer callback `1000A1D0..1000A1DA`, with eleven native bytes and two instructions.
+It reads the existing singleton `10079E64` into ECX, then tail-jumps to actual receiver method `10009DB0`.
+The read is fresh, not a forwarded or cached receiver.
+The callback adds no frame, return word, helper, table, storage owner, or synthetic EDX argument.
+It retains the incoming EAX, EDX, nonvolatile registers, arithmetic flags, and original return word at the provider boundary.
+
+Main wrapper `005D36C0` reaches missing reset method `1000A180` through original table slot `10065A3C`, offset `044`.
+That 80-byte method either calls the callback directly or passes its address to the real SendMessageA import.
+Its earlier virtual slot-160 call still targets missing provider `10014AD5`.
+The callback's 220-byte receiver method also remains unimplemented.
+This recovery does not supply a replacement reset model or complete renderer shutdown.
+
+Both private and normal Debug and Release objects match the complete callback bytes and both actual bindings.
+DIR32 at offset two names the existing singleton. REL32 at offset seven names the genuine thiscall method.
+The native positive control and seven changed-input controls pass.
+Before the first inspection run, a versioned wrapper corrects the opcode mutation to retain the original input length.
+The original unrun inspector, native bytes, candidate, and compiler pins remain unchanged.
+
+The private receipt is `.local/graphics/renderer-reset-window-frontier-v1/inspection-01.json`.
+Its SHA-256 is `a558ed5b72ebc68df78691c665a98945012834c3641c848d890e028b2b1e49f8`.
+It retains 49 evidence identities and nine inspector rows, including explicit duplicate rows.
+The normal receipt is `.local/graphics/renderer-reset-window-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `880c6bceb55f2dd1fa557b282698dd4c71c70ac1b3b7f8a1a36e72e3554254be`.
+It retains 217 unchanged input identities and both complete physical objects, including metadata, symbols, auxiliary records, strings, and relocations.
+
+Each archive grows from 1,715 to 1,716 members, with one callback provider and no definition of the receiver method.
+The singleton retains one provider in the unchanged `ogl_renderer_module_data.obj` member.
+All 1,704 old non-MASM payloads retain their bytes, names, and order.
+Eleven named MASM members differ only in their four-byte COFF timestamps.
+The protected checks retain 113 historical files and four explicit Main output-root counts.
+The generated project and filter change only through the new source entry.
+
+The pre-edit snapshot retains 3,981 files. Independent inspection matches all 7,962 source and copy identities before the edit.
+The renderer total becomes 500 bodies, and the graphics total becomes 754. The project total becomes 3,931.
+
+Complete metadata semantics, archive-index semantics, state lifetime, final component mapping, and drop-in compatibility remain unqualified.
+No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
