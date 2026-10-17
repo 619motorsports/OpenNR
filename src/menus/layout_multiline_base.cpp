@@ -87,3 +87,14 @@ __declspec(noinline) std::uint32_t __fastcall layout_control_kind_00609e80(void*
     return field<std::uint32_t>(control, 0x191);
 }
 }
+
+#pragma runtime_checks("", off)
+#pragma optimize("gsy", on)
+namespace nr2003::menus {
+// NR2003.exe 00609EA0..00609EA6.
+std::uint32_t __fastcall layout_control_identifier_00609ea0(void* child, void*) {
+    return *reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uint8_t*>(child) + 0x199);
+}
+}
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)

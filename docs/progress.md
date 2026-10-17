@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3894 original functions.
+The current build contains source bodies for 3895 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -15,7 +15,7 @@ No files from this work went to GitHub.
 | --- | --- | --- | --- |
 | Graphics | 738 | Native configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
-| Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
+| Menus | 971 | Native control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 867 | Native background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 620 | Native static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
@@ -23,9 +23,24 @@ Recovery work covers these five areas.
 The latest shared MSVC Win32 Debug and optimized Release library builds pass.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpoint.
-The latest callback and queue-reference changes use static checks without another behavioral test run.
+The latest getter, callback, and queue-reference changes use static checks without another behavioral test run.
 
 ## Latest correction
+
+### Layout control identifier
+
+The getter at `00609EA0..00609EA6` now reads the actual DWORD at receiver offset `199h`.
+Both normal builds match all seven native bytes, with no code relocation, helper call, frame, or extra memory access.
+The getter preserves ECX, EDX, arithmetic flags, and native return cleanup.
+Both builds pass with zero warnings and errors. Each archive contains one getter provider.
+All 134 prior function/helper bodies across sixteen changed members remain exact.
+Each archive also retains 1,683 byte-identical other member payloads.
+The code/data report SHA-256 is `049e8cba8671f549b9b44bad7743ecbf1ddfa5c8abbe852ac4650c57af0409d7`.
+Independent inspection matches 97 qualification inputs and all 7,048 final source/copy byte identities.
+The total becomes 3,895 bodies, including 971 menu bodies.
+No assembly, storage, import, export, source unit, or CMake entry enters this change.
+The related state setter, complete constructor chain, metadata semantics, final mapping, and component compatibility remain unqualified.
+No original component or recovered runtime runs.
 
 ### Static queue lifetime wrappers
 

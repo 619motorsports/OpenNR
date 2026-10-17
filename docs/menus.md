@@ -4670,6 +4670,32 @@ Independent inspection matches 40 current input identities, all 46 evidence pins
 The extra spans include the emitted field helpers. No executable payload receives a metadata waiver.
 No original component or recovered runtime runs.
 
+### Recovered control identifier
+
+The direct-access variant repairs the getter at `00609EA0..00609EA6` in both configurations.
+The shared body resides beside the existing kind getter in `layout_multiline_base.cpp`, with its declaration in `layout_multiline.h`.
+It reads the actual DWORD at receiver offset `199h` and returns that value in EAX.
+Both normal builds emit exactly `8B8199010000C3`, without a helper, frame, code relocation, or extra memory access.
+ECX, EDX, arithmetic flags, and return cleanup match the complete native body.
+
+Both builds pass with zero warnings and errors. Each archive contains one getter provider.
+All 134 prior function/helper bodies across sixteen changed members retain their exact bytes and relocation bindings.
+All 1,683 other member payloads remain byte-identical per archive.
+Debug adds five CC padding bytes before the new seven-byte body.
+Release inserts the getter before the existing kind getter. Its explicit section mapping preserves the old runtime sections and symbols.
+Complete old/current sections, symbols, metadata diagnostics, and bounded checksum positions remain in the private report.
+Those observations do not qualify metadata semantics or final component mapping.
+
+The menu total becomes 971 bodies. No assembly, storage, import, export, source unit, or CMake entry enters this change.
+The state setter remains private and uncounted. Its 44-byte bodies still use a new CALL packet instead of the native tail transfer.
+The complete select-group constructor chain remains unqualified.
+
+Evidence remains in `.local/menus/layout-identifier-shared-v1`.
+The qualification SHA-256 is `049e8cba8671f549b9b44bad7743ecbf1ddfa5c8abbe852ac4650c57af0409d7`.
+Independent inspection matches 97 qualification inputs and all 7,048 final source/copy byte identities.
+One changed getter opcode in an in-memory object copy receives rejection. No file changes or broad test claim follow from that check.
+No original component or recovered runtime runs.
+
 ## Private clone-byte joins
 
 The actual static binding run retains eighteen conditional entry images, 28 paths, and four clone-byte paths.
