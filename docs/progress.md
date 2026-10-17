@@ -79,6 +79,9 @@ All 135 unresolved relocation bindings retain null addresses. This check adds no
 A reviewed static map now retains exact call, return, frame-transfer, and PHASE candidates across all 8,088 records.
 The remaining native call boundaries comprise 30 calls to four canonical providers and six live indirect calls.
 Those mappings grant no execution authority. Allocator dependencies, compiled provider behavior, and register/frame equivalence remain open.
+Five further allocator providers now pass complete static instruction comparisons: 709 bytes, 277 rows, and seven exact call sites.
+Independent inspection checks 47 unchanged inputs, 26 raw branch targets, ten returns, and seven listed incoming calls.
+The size-class and block-split support bodies still require qualification. Current compiled behavior and complete allocator closure remain unproven.
 
 ### Pending stream-open source
 
