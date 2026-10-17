@@ -28,6 +28,13 @@ The latest branch-free getters and index setter use static qualification without
 
 ## Latest correction
 
+### Archive mip-flag probe
+
+The complete native `Archive::isMustLoadMips` body at `10001230..10001233` reads one raw byte and returns.
+Both private compiler stages pass. Exact COFF checks match the four-byte Release leaf. Separate PE checks bind the original export at ordinal 33.
+Debug clears upper EAX bits before an unresolved runtime-check call. Its helper, stack cleanup, and comparison also change flags.
+Independent inspection checks all 172 input/output identities. The draft remains private and uncounted, with DLL export mapping and full compatibility unproven.
+
 ### Queue initializer probe
 
 A complete static capture binds `00559DC0..00559E07`, its six queue-field stores, and two nine-byte holder-clear providers.
@@ -239,6 +246,9 @@ Its guarded BYTE accesses remove the old unconditional DWORD modify/restore sequ
 Release also rereads a public flag byte. The candidate remains unadopted, and whole-open equivalence remains unproven.
 A later private-capture qualifier removes Release's extra public read. Both configurations compile, with all 710 current inputs unchanged.
 It adds private memory reads and retains the split BYTE update and instruction-order differences. Whole-open equivalence remains unproven.
+A separate Access32 component passes 39 invented controls, including 38 required rejections.
+All 710 current inputs and eighteen inspection records remain unchanged. The component retains three immediate DWORD stores and a symbolic old-BYTE update.
+Actual input binding, full-DWORD arrival values, producer authority, and whole-open equivalence remain unproven. No function count changes.
 
 Three private RTS stream-open drafts cover 617 native bytes and 218 instructions.
 Their complete native instruction comparisons pass. Both Debug and Release compile the two source units and the ABI assertions.
