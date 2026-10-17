@@ -40,6 +40,11 @@ A subsequent one-qualifier probe compiles but reintroduces a public flags BYTE r
 Both 818-byte code sections match. Native `1001FDA9` uses the earlier register capture instead of another public read.
 This probe fails the captured-value requirement and remains private. The earlier local update-order result keeps its separate scope.
 
+A subsequent compiler-barrier probe emits identical code and retains that unwanted public read.
+Independent inspection matches all 855 preservation identities and every instruction/code-relocation row against the failed parent.
+The report SHA-256 is `b6fe47b8435e74c4b3744cf02ccb9df134cc5455451af8cdf56546c192355b16`.
+The initial wrapper failure remains separate and unchanged. No function or adoption credit follows.
+
 ### Private queue lifetime paths
 
 Three private C++ candidates reproduce 62 selected native bytes across the CRT entry, exit registration, and holder-release callback.

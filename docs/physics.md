@@ -6482,3 +6482,10 @@ The local Access32 update order remains intact. The candidate remains private an
 Evidence remains in `.local/physics/rts-stream-open-preparation-20261016/lower-options-register-proposal-v1`, including `root-rejection.md`.
 The separate inspection report SHA-256 is `57fc291216f103fa282dd671030016f7bddcaea37f1f4e0aa1dc525f8730ae02`.
 All twelve inspection artifacts and all 824 current preservation identities match during independent inspection.
+
+A separate compiler-barrier probe emits the same 818 code bytes and 24 code relocations in both configurations.
+It does not remove the public flags BYTE reread at `+1B2`. The captured-value requirement still fails.
+Independent inspection matches all 855 preservation identities and all 289 instruction/relocation rows per configuration against the failed parent.
+The report SHA-256 is `b6fe47b8435e74c4b3744cf02ccb9df134cc5455451af8cdf56546c192355b16`.
+
+The first wrapper attempt fails before compilation. Its failed receipt remains separate from the corrected wrapper's two successful compiler calls.
