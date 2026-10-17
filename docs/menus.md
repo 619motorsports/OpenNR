@@ -4824,6 +4824,35 @@ Exception paths, thread-HANDLE lifetime, final mapping, and drop-in compatibilit
 This evidence adds no source candidate or recovered-function credit.
 No additional decoder, compiler, Ghidra process, original component, or recovered runtime runs during this review.
 
+## Worker callback and CRT range correction
+
+The original four reads and three supplemental reads now match 447 native bytes and 168 decoded instructions.
+The supplement adds forty-nine bytes and twenty-two instructions without changing the earlier receipt or pre-supplement contract.
+The combined contiguous partitions contain 134 callback bytes, 107 creation bytes, 156 trampoline bytes, and fifty exit bytes.
+These partitions do not establish complete disjoint function-body unions or every incoming entry.
+
+The catalog's 118-byte callback extent stops before its ordinary epilogue.
+The sixteen-byte continuation restores FS, saved registers, and the frame before RET four at `00659273`.
+The trampoline's 125-byte extent excludes exception entries `006CA9C6` and `006CA9DA`.
+Their thirty-one captured bytes call actual CRT filter `006D0598` and exit provider `006C7AD0`.
+Both original exception tables now point to captured instruction starts, not to qualified exception-dispatch semantics.
+
+The exit range reaches actual `kernel32.dll!ExitThread` through IAT `006E9114`.
+The following POP ESI and RET at `006CAA15..006CAA16` describe physical continuation only if that genuine nonreturning provider returns.
+They do not authorize a returning replacement or prove that the normal path reaches RET.
+The actual exit code is reread from its public stack word after callbacks and CRT context cleanup.
+
+Independent checks match all twenty original input identities, forty-five supplemental input identities, raw outputs, and every decoded byte against the original PE.
+The combined receipt retains 62 unchanged distinct inputs, both exception tables, and five genuine kernel32 import bindings.
+It is `.local/menus/worker-callback-crt-frontier-v1/combined-review-01.json`.
+Its SHA-256 is `c61515a593c9bcdce524dab5f878b76e1b5cd1348729869fb192b933a7c579ac`.
+The supplemental receipt SHA-256 is `a8abfdabf514e2f092962ba4d26d840b1aeb23c35eec3f404ca41bf796715510`.
+
+Worker filter `00656FD0`, handler `006CA5D0`, CRT filter `006D0598`, and exit `006C7AD0` remain genuine provider boundaries.
+CRT context helpers, TLS and callback-slot ownership, exception behavior, thread-HANDLE lifetime, and final mapping remain unqualified.
+This evidence adds no source candidate or recovered-function credit.
+No additional decoder, compiler, original component, or recovered runtime runs during this review.
+
 ## Queue-service provider instruction coverage
 
 The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.
