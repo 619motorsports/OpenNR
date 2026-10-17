@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 497 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 498 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -5781,3 +5781,33 @@ The complete physical inspection is `.local/graphics/renderer-set-filename-expor
 Its SHA-256 is `eef061e2faa18eca5e7ed7b46a324e60961222d15da536dae2a2848528242efb`.
 Independent inspection matches all 42 current inputs, including the 23 compile inputs and fourteen recorded outputs.
 No source adoption, export publication, or recovery credit follows. No original component or recovered runtime runs.
+
+## Renderer byte setter
+
+`ogl_byte_store_10015890.cpp` supplies the complete body at `10015890..1001589C`.
+Its thirteen native instruction bytes are `8A4424048881D1060000C20400`.
+The method reads the stack byte, writes that raw value to receiver offset `6D1`, and returns with four-byte argument cleanup.
+It preserves upper EAX, ECX, EDX, and flags. It does not normalize a Boolean value.
+The following three NOP bytes are separate padding.
+
+The relocated DWORD at `10065BB4` points to this function, at offset `1BC` hexadecimal from anchor `100659F8`.
+Independent PE inspection finds one HIGHLOW relocation at that cell and the exact body bytes.
+The native constructor at `100127BD` initializes the byte to one. The existing recovered constructor retains that write.
+This source adds no data owner, initializer, table definition, or assembly.
+The reference does not establish a complete table extent or an original class name.
+
+Both normal Debug and Release library builds pass.
+Each new object contains only the exact native body, without code relocations, undefined dependencies, helpers, or writable data.
+Each archive contains one provider and 1,704 members. Removal of the new member restores the previous member names and order.
+Each archive retains 1,692 byte-identical old payloads. Eleven named assembler payloads differ only in their four-byte COFF timestamps.
+Private-to-normal section-content changes affect only recorded debug/checksum metadata. Symbol changes affect only associated section auxiliary records.
+The static check retains complete object bytes, headers, sections, symbols, auxiliary records, strings, and physical coverage.
+
+The static qualification is `.local/graphics/renderer-byte6d1-store-compile-prep-v1/normal-qualification-01.json`.
+Its SHA-256 is `73efca2c452bd1c92a7d458f8377647fee7bfee4775f94730f265ea7446cccdc`.
+Independent inspection matches all 61 selected input identities after qualification.
+Complete metadata semantics and archive-index semantics remain unqualified.
+
+The graphics total becomes 752 bodies: 498 renderer bodies and 254 Main bodies. The project total becomes 3,913.
+Complete table ownership, indirect-call integration, final placement, and renderer replacement remain unqualified.
+No original component or recovered runtime runs. Original binaries and private evidence remain local and untracked.
