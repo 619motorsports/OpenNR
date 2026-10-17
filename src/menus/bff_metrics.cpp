@@ -41,7 +41,7 @@ std::int32_t __fastcall byte_advance_005fa4c0(BffResource* object, void*, std::i
 }
 
 __declspec(naked) std::int32_t __fastcall text_width_005fa4d0(BffResource*, void*,
-    const std::uint16_t*, std::int32_t, std::uint8_t) {
+    const std::uint16_t*, std::int32_t, std::uint32_t) {
     __asm {
         sub esp, 064h
         push ebx
@@ -310,7 +310,7 @@ std::int32_t __fastcall byte_text_position_005fa760(BffResource* object, void*, 
 }
 
 std::int32_t __fastcall byte_text_width_005fa7b0(BffResource* object, void*, const char* text,
-    std::int32_t limit, std::uint8_t bitmap_extent) {
+    std::int32_t limit, std::uint32_t bitmap_extent) {
     std::uint16_t wide[4096];
     if (text == nullptr) return 0;
     widen_font_bytes_005faa60(wide, reinterpret_cast<const std::uint8_t*>(text));

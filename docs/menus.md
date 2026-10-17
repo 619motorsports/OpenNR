@@ -4670,11 +4670,11 @@ The next consumed provider at `00616B20..00616BA5` contains 134 bytes and 51 ins
 Both exits use `RET 14` hexadecimal, which consumes five stack words.
 The native font-name word stays pending across the no-argument resource-manager getter, then reaches the font loader.
 The width call pushes a full DWORD after `SETE AL`, preserving the mode's upper 24 bits.
-The canonical width declaration accepts a byte, and the font-loader declaration requires an explicit EDX argument.
+At that review, the canonical width declaration accepted a byte. The font-loader declaration still requires an explicit EDX argument.
 Those interface boundaries require review before a readable body can preserve the observed packets without an invented adapter.
 The private contract is `.local/menus/layout-state-00616b20-contract-v1/CONTRACT.md`.
 Its SHA-256 is `e246437dc6eba30d49aa84473c63eedf8cdcd063c4db8a6f04cb71c4d786e3c5`.
-Independent inspection matches all 36 contract inputs and artifacts. This evidence adds no recovered body or storage owner.
+Independent inspection matched all 36 contract inputs and artifacts at capture time. This evidence adds no recovered body or storage owner.
 
 Further native reads establish the complete 58-byte singleton and 323-byte width provider.
 The singleton seeds its allocator output with incoming ECX and forwards incoming EDX on its cold path.
@@ -4684,23 +4684,26 @@ This counterexample does not assert a normal stock-menu input. It prevents a gen
 Font-loader instructions close bounded ordinary EDX and arithmetic-flag uses, not direction-flag, stack, or fault-state obligations.
 The private conclusions are `.local/menus/layout-callee-unused-state-contract-v1/CONCLUSIONS.md`.
 Their SHA-256 is `375efe4ac6d86c1685d1d37113ce6dc925400bd900c38a5083cfdbbe3f671314f`.
-Independent inspection matches all 43 input and artifact identities. Canonical call declarations remain unchanged.
+Independent inspection matched all 43 identities before the interface correction. Those reads did not change the canonical call declarations.
 
 ### Private BFF call-interface check
 
 A private declaration probe widens the final `005FA4D0` parameter from a byte to a DWORD. Both isolated configurations compile.
 After six exact address bindings, all 323 width bytes match the retained native body in both configurations.
+
 All seven Debug allocations retain their bytes and call bindings, apart from the exact width-symbol rename.
 Six Release allocations also match. The byte wrapper at `005FA7B0` instead grows from 125 to 127 bytes.
 Its old Release object pushes the complete incoming mode word. The candidate reads one byte, zero-extends it, and then pushes it.
 The candidate also stores the wide-text terminator before its mode and limit reads, unlike the old object.
+
 These changes prevent an unchanged-wrapper claim. The old wrapper's native fidelity remains a separate question.
-Shared declarations remain unchanged. No body count or storage owner changes.
+This probe did not change shared declarations. No body count or storage owner changes.
 
 The complete private comparison is `.local/menus/bff-width-dword-view-inspection-prep-v1/inspection-02/result.json`.
 Its SHA-256 is `0d89dcc9b023dd2141eca5eddbbac1a516c18542ed1c4bba1a6045a0a4a4da6d`.
-Independent inspection matches all 111 inputs. The retained first observer failure concerns overlapping decode rows in Debug runtime data.
+Independent inspection matched all 111 inputs before the interface correction. The retained first observer failure concerns overlapping decode rows in Debug runtime data.
 The corrected observer retains those rows and covers every raw section byte. It does not classify inline data as instructions.
+
 No original component or recovered runtime runs.
 
 A separate native read establishes all 88 bytes and 27 instructions at `005FA7B0..005FA807`, without padding or outside branches.
@@ -4708,9 +4711,26 @@ At `005FA7D3`, the wrapper reads the complete mode DWORD after the widening call
 At `005FA7DA`, it then reads the limit DWORD before cleanup of the pending widening arguments.
 The width call at `005FA7ED` receives the complete mode word and retains the limit in EDX, not zero.
 Both exits use `RET 0C`. These instructions support physical DWORD views for both width interfaces, not an original C++ type claim.
-The current wrapper's frame, register, and read-order differences still require review before source adoption.
+
+The wrapper's frame, register, and read-order differences still prevent complete native-body qualification.
 The native evidence is `.local/menus/bff-byte-width-native-capture-prep-v1/capture-01/result.json`.
 Its SHA-256 is `b59d1d429fe33dee5f64b802f37331e88080a55ff653832532dd894a5edca8ef`.
+
+### BFF physical-word interfaces
+
+The shared declarations and definitions at `005FA4D0` and `005FA7B0` now use `uint32_t` for the final stack word.
+These are physical parameter views, not proven original C++ types. The change adds no assembly, adapter, owner, or recovered body.
+Debug now loads and forwards all four mode bytes. Release retains all seven function allocations and call bindings, apart from two exact symbol renames.
+
+Normal Debug and Release library builds pass. Both check executables also link, without execution.
+All fourteen header consumers rebuild. Each archive retains 1,703 members in the same order, with two unique DWORD-view providers and no byte-view symbol.
+Other code, data, and FPO bytes remain unchanged after the two symbol renames. The documented Debug mode-load correction is the only instruction change.
+
+The gate records seventeen exact `.chks64` payload pairs with linker-remove flags. It accepts no new checksum differences.
+
+Complete metadata semantics and the wrapper's native frame, EDX, security, and read-order contracts remain unqualified.
+The final evidence is `.local/menus/bff-width-pair-normal-gate-v3/qualification-01/result.json`.
+Its SHA-256 is `5158470bd1498f7941503c86a6a25c5a919df7acb31be16d6cbbf3ef6ef654a0`.
 
 ## Private select-group state dependencies
 
