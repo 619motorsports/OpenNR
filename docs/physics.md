@@ -6618,3 +6618,23 @@ The complete lower-open function remains unqualified.
 Evidence remains in `.local/physics/rts-stream-open-preparation-20261016/lower-provider-entry-composition-design-v1`.
 The memo SHA-256 is `a91306470845b6ede012ad7f7b7c1364e235fddeeea3c074a1901b989d502e07`.
 Independent inspection matches all fifteen selected input identities. No compiler or runtime runs for this analysis.
+
+### Actual lower-open providers
+
+A later audit inspects the current library providers rather than transferring the original native prefix proof by symbol name.
+Neither archive contains the required allocator symbol as a definition or reference. Its implementation remains private and outside CMake.
+Both archives contain one `read_lk` definition, and each archive member matches its standalone object.
+The original body contains 473 bytes. Current Debug contains 943 bytes. Release contains 574 bytes.
+Both current prefixes overwrite incoming ZF, but neither reproduces the complete native prefix.
+
+The Debug body adds a DF-dependent stack fill and RTC calls.
+Both configurations change frame layout and skip the native output-argument read on selected early returns.
+Release also uses the high byte of its public count word for a temporary BYTE.
+These differences require separate provider, frame, alias, and fault relations.
+The allocator's direct project dependencies exist, but that fact does not provide the missing allocator implementation.
+No source, recovery count, or component qualification changes from this audit.
+
+Evidence remains in `.local/physics/rts-stream-open-preparation-20261016/lower-current-provider-inspection-v1`.
+The report SHA-256 is `dbe1acdcc9555e9d5111e24105becbca2be8050b377a613c087502e42a90a9fd`.
+Independent inspection matches 26 retained artifacts and fifteen selected input identities.
+No compiler, linker, original component, or recovered runtime runs for this audit.

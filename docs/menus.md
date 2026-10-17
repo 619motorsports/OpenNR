@@ -4696,6 +4696,17 @@ Independent inspection matches 97 qualification inputs and all 7,048 final sourc
 One changed getter opcode in an in-memory object copy receives rejection. No file changes or broad test claim follow from that check.
 No original component or recovered runtime runs.
 
+### Private state member probe
+
+A later private variant uses a true `__thiscall` member instead of the free fastcall entry.
+Both isolated compiler calls pass, but both bodies retain the same 44 bytes and fifteen instructions.
+The convention change alone does not repair the native tail transfer.
+The public-word rewrite remains present. The extra argument copy, return word, and provider-register differences remain failures.
+No additional function or recovery count follows.
+Evidence remains in `.local/menus/group-select-state-member-compile-prep-v1/inspection-v1`.
+The report SHA-256 is `b47d00acfdfff508fbba54056ed2492839b49cf2703e933f4c9a94cee5343481`.
+Independent inspection matches 59 evidence pins, 53 selected input sizes and hashes, and both complete physical bodies.
+
 ## Private clone-byte joins
 
 The actual static binding run retains eighteen conditional entry images, 28 paths, and four clone-byte paths.
