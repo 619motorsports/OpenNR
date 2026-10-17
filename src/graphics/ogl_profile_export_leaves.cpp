@@ -53,6 +53,24 @@ std::uint32_t __fastcall ogl_profile_NextValue_100155d0(void* object) {
 std::uint32_t __fastcall ogl_profile_KeyName_10022900(void* object) {
     return *reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uint8_t*>(object) + 0x0c);
 }
+
+#pragma optimize("y", on)
+// rend_ogl.dll 10015560..10015569. ProfileValue::SetFoundInFile.
+std::uint8_t __fastcall ogl_profile_SetFoundInFile_10015560(
+    void* object, void*, std::uint8_t volatile value) {
+    const auto captured = value;
+    *reinterpret_cast<volatile std::uint8_t*>(static_cast<std::uint8_t*>(object) + 0x1c) = captured;
+    return captured;
+}
+
+// rend_ogl.dll 10015570..10015579. ProfileValue::SetFoundOnCommandLine.
+std::uint8_t __fastcall ogl_profile_SetFoundOnCommandLine_10015570(
+    void* object, void*, std::uint8_t volatile value) {
+    const auto captured = value;
+    *reinterpret_cast<volatile std::uint8_t*>(static_cast<std::uint8_t*>(object) + 0x1d) = captured;
+    return captured;
+}
+
 }
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)

@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 494 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 496 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -5651,3 +5651,26 @@ The project total becomes 3,906. The two alias pairs do not receive duplicate bo
 The source does not publish the original decorated export names or ordinals in a replacement DLL.
 Class ownership, constructor composition, complete metadata semantics, archive-index semantics, and final address mapping remain unqualified.
 No original component or recovered runtime runs. Original binaries and extracted evidence remain local and untracked.
+
+## Profile flag setters
+
+`ogl_profile_export_leaves.cpp` now also contains two complete native setter bodies.
+`SetFoundInFile` spans `10015560..10015569`. `SetFoundOnCommandLine` spans `10015570..10015579`.
+Their complete bytes are `8A44240488411CC20400` and `8A44240488411DC20400`.
+Each body reads the public BYTE argument before the field write, retains upper EAX, and returns with four-byte stack cleanup.
+The source retains arbitrary BYTE values rather than Boolean normalization.
+It adds no class, storage owner, import, assembly, or export publication.
+
+Both normal builds pass. All twelve leaf bodies match their original instructions, without code relocations, undefined providers, or writable state.
+Debug contains sixty body bytes and 126 INT3 padding bytes. Release contains sixty body bytes without gaps.
+Each archive retains one provider per leaf. The joint batch also adds the separate RTS loading-head getter.
+Each archive retains 1,688 exact other payloads and eleven named assembler payloads with only COFF timestamp differences.
+
+The qualification remains in `.local/core/loading-head-shared-v1/qualification-01.json`.
+Its SHA-256 is `64057d9803c1682df2fb6662e88a255280af035651c1b83dd7c375c4b2b23945`.
+All 22 recorded inputs match independently before and after the check.
+The graphics total becomes 750 bodies: 496 renderer bodies and 254 Main bodies.
+
+Private `addRef` and `isReading` candidates remain unqualified because their register states differ from native.
+Original export publication, component mapping, state ownership, and complete renderer compatibility remain open.
+No original component or recovered runtime runs.

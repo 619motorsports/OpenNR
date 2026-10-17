@@ -90,19 +90,23 @@ That addition checks only a signed upper bound. Further negative indices can rea
 This is conditional native-state reasoning, not an executed test or proof of a normal startup path.
 
 An independent head allocation or invented 72-byte aggregate does not preserve the unqualified shared mapping.
-A private C++ address-return proposal instead declares an undefined, unsized anchor without allocating storage.
-Its code, ownership, export binding, and complete state lifetime remain unqualified.
+A C++ address-return body instead declares an undefined, unsized anchor without allocating storage.
+Both normal library builds now match its complete six native instruction bytes after binding the single address relocation.
+The body has one archive provider, no helper, no private frame, and no additional executable bytes.
+Its storage ownership, export binding, final address mapping, and complete state lifetime remain unqualified.
 The ownership report remains in `.local/core/persistent-loading-head-owner-v1`.
 Its SHA-256 is `a9364450cbcf9dc54e3d0b9257e498e1dbd0c2ec628d6578fc166b2e7645b2ba`.
 Root matched 84 artifacts and 24 inputs, then independently derived the physical 72-byte window from the original PE headers.
-No shared state owner, recovered body, or replacement component enters this audit.
+The later body qualification remains in `.local/core/loading-head-shared-v1/qualification-01.json`.
+Its SHA-256 is `64057d9803c1682df2fb6662e88a255280af035651c1b83dd7c375c4b2b23945`.
+No shared state owner or replacement component enters the build.
 
 ## OpenGL renderer gaps
 
 A bounded source review maps all 41 renderer exports to 39 distinct native addresses.
-Twenty export records now have adopted source bodies.
-Fourteen records map to twelve exact Debug and Release leaf bodies with unique archive providers.
-One export has an unqualified private draft. The remaining twenty lack adopted renderer definitions in this review.
+Twenty-two export records now have adopted source bodies.
+Sixteen records map to fourteen exact Debug and Release leaf bodies with unique archive providers.
+One export has an unqualified private draft. The remaining eighteen lack adopted renderer definitions in this review.
 All 41 lack publication in a replacement DLL. The two shared native targets still require all four original export names and ordinals.
 
 The next dispatch dependency is the undefined renderer interface table at `100659F8`.

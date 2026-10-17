@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3906 original functions.
+The current build contains source bodies for 3909 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -13,8 +13,8 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 748 | Native profile export leaves, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
-| Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
+| Graphics | 750 | Native profile export leaves and setters, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Physics | 700 | Shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 972 | Native child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 867 | Native background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 620 | Native static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
@@ -26,6 +26,24 @@ Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpo
 The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
+
+### Shared loading-head getter and renderer profile setters
+
+Three complete bodies now enter both normal Win32 library builds.
+RTS getter `10001AC0..10001AC5` returns the shared state address without a memory read or storage definition.
+Renderer setters `10015560..10015569` and `10015570..10015579` preserve the raw BYTE argument, AL result, and native stack cleanup.
+Both builds pass. All 26 new native instruction bytes match after binding the getter's single address relocation.
+
+The ten existing renderer leaf bodies remain exact. Each selected symbol has one physical archive provider.
+Each archive retains 1,688 byte-identical other member payloads. Eleven named assembler objects differ only in COFF timestamp bytes.
+The qualification SHA-256 is `64057d9803c1682df2fb6662e88a255280af035651c1b83dd7c375c4b2b23945`.
+Independent inspection matches all 22 qualification inputs before and after the check.
+
+The final bounded capture preserves 3,748 build files. Independent inspection matches all 7,496 source/copy byte identities.
+This capture does not establish complete external-write coverage or transient behavior between observations.
+The total becomes 3,909 bodies: 750 graphics, 700 physics, 972 menus, 867 core logic, and 620 networking.
+Shared storage ownership, original export publication, metadata semantics, final mapping, and complete component replacement remain unqualified.
+No original component or recovered runtime runs.
 
 ### Renderer profile export leaves
 

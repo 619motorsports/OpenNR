@@ -6,6 +6,28 @@ Its SHA-256 is `ABE08CA80B2EB94E571A2E5228A5F16CF226C140A5FBCA0E9A893E6A2D43A6F2
 The image base is `0x00400000`.
 Addresses in this document are virtual addresses in that image.
 
+## Shared loading-head address
+
+`rts_loading_head.cpp` supplies RTS export body `10001AC0..10001AC5`, not a Main-image function.
+The recovered name is `PersistentLoadingInfo::getHead`, ordinal 224.
+It returns address `1002FD8C`, not the stored head value.
+
+Both normal library builds contain exactly `B800000000C3`, with one DIR32 relocation at offset one.
+Binding that relocation to the original address reproduces all six native bytes, `B88CFD0210C3`.
+There is no memory read, private frame, helper, runtime-check call, or storage definition.
+Each archive contains one body provider and leaves the unsized shared-state anchor undefined.
+
+The callback count can become negative under the recorded native removal condition.
+Therefore, an independent head allocation or invented fixed-size aggregate does not establish compatible shared storage.
+The [component boundary](components.md#shared-loading-head-state) records the ownership gap.
+Original export publication, metadata semantics, final mapping, and complete state lifetime remain unqualified.
+
+The joint qualification remains in `.local/core/loading-head-shared-v1/qualification-01.json`.
+Its SHA-256 is `64057d9803c1682df2fb6662e88a255280af035651c1b83dd7c375c4b2b23945`.
+Both library builds pass. Independent inspection matches all 22 recorded inputs before and after the check.
+The physics total becomes 700 bodies: 548 RTS bodies and 152 Main bodies.
+No original component or recovered runtime runs.
+
 ## Mechanical drag
 
 The routine at `0x0052F0A0` ends at `0x0052F1A4`.

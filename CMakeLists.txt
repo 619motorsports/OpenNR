@@ -355,6 +355,7 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_initialized_parse.cpp
     src/physics/rts_initialized_assignment.cpp
     src/physics/rts_initialized_loader_data.cpp
+    src/physics/rts_loading_head.cpp
     src/physics/rts_tree_lifecycle.cpp
     src/physics/rts_tree_lifecycle_data.cpp
     src/physics/rts_tree_keys.cpp
