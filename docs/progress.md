@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3909 original functions.
+The current build contains source bodies for 3911 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -16,7 +16,7 @@ No files from this work went to GitHub.
 | Graphics | 750 | Native profile export leaves and setters, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 700 | Shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 972 | Native child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
-| Core logic | 867 | Native background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
+| Core logic | 869 | Native BGCar registration and wrapper, background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 620 | Native static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
@@ -26,6 +26,16 @@ Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpo
 The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
+
+### BGCar registration library adoption
+
+The initializer at `005BEEC0` and jump wrapper at `005BEEB0` now enter both normal library builds.
+Debug and Release pass with zero warnings and errors. All 45 native instruction bytes match after address binding.
+Each archive has two unique new function providers in one added member.
+Each retains 1,690 exact old member payloads and eleven assembler members with only COFF timestamp changes.
+The [core evidence](core.md#normal-library-adoption) records object coverage, the log-reader correction, preservation scope, and unresolved dependencies.
+The total becomes 3,911 bodies, including 869 core bodies. No storage owner or replacement component follows.
+No original component or recovered runtime runs.
 
 ### BGCar registration startup evidence
 

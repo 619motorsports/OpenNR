@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 857 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 859 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -5792,3 +5792,37 @@ Evidence remains in `.local/core/bgcar-loading-initializer-compile-prep-v1/inspe
 The report SHA-256 is `bb01931f85ceacfe818b879d542f1a455b1f3d48607b4bf109bf60a23ff2c307`.
 Normal-build adoption, source alias rules, alignment, extent, lifetime, dependency providers, and final linked mapping remain open.
 This private result changes no production source or recovery count. No original component or recovered runtime runs.
+
+### Normal library adoption
+
+[bgcar_loading_init.cpp](../src/core/bgcar_loading_init.cpp) now supplies the initializer at `005BEEC0` and wrapper at `005BEEB0` in both normal library builds.
+The header retains four undefined dependencies: receiver storage, name storage, factory, and the distinct Main getter thunk.
+It defines no complete registry class, storage owner, copied name, factory, import slot, or CRT table entry.
+
+Debug and Release builds pass with zero warnings and errors.
+Both actual objects match the private executable sections, physical relocation fields, and public symbol positions.
+The complete 40-byte initializer and five-byte wrapper therefore retain their native bytes after address binding.
+All physical object bytes receive coverage. Debug metadata retains eighteen relocations, and Release metadata retains two.
+Metadata shape and directives pass separate checks without a whole-debug-record byte-equality claim across source paths.
+
+Each archive contains one new member and one provider for each new function.
+The member payload equals its standalone object. None of the four undefined dependencies receives an archive owner.
+All 1,690 other old member payloads remain byte-identical in each archive.
+Eleven named assembler members differ only in their four-byte COFF timestamp fields.
+The generated recovered project and filter change only by the new source entry.
+The existing opt-in Main timestamp target stays unbuilt, and its generated directory contains no files.
+
+The first normal-object checker stops because it reads PowerShell's UTF-16 logs with the default encoding.
+A separate reader corrects that decoding and keeps the first source unchanged. No build or compiler retry occurs.
+The corrected check passes, and independent inspection matches all 29 fixed input identities afterward.
+The result remains in `.local/core/bgcar-loading-shared-v1/qualification-02.json`.
+Its SHA-256 is `ebc483520d8ef5635fa8b474c9a7450f2b3ba79f05b523963a60a8944a40f6a5`.
+
+Separate pre-build and post-build captures preserve 3,748 and 3,752 selected build files.
+Independent inspection matches all 7,496 pre-build and 7,504 post-build source/copy byte identities.
+The post-build capture uses a fresh baseline, not the preservation helper's final-ledger mode.
+These bounded observations do not establish complete external-write coverage or transient behavior.
+
+The core total becomes 869 bodies, including ten application bodies. The project total becomes 3,911.
+Source alias rules, alignment, extent, lifetime, actual dependency providers, CRT execution, and final component mapping remain unqualified.
+No original component, recovered runtime, or behavioral test runs.

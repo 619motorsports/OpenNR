@@ -111,6 +111,8 @@ No shared state owner or replacement component enters the build.
 The [BGCar startup-route evidence](core.md#bgcar-loading-registration-startup-route) connects one Main registration cell to its original entry path.
 That inline registration links the old head before publication, unlike the six retained generic constructors.
 Earlier callbacks can change the table or prevent traversal. The static route does not qualify startup, storage ownership, or component replacement.
+The initializer and jump wrapper now enter both normal recovered archives with exact native-bound function bytes and unique providers.
+Their four dependency views remain undefined. No new Main import binding, CRT table owner, or replacement image follows from that adoption.
 
 ## OpenGL renderer gaps
 
