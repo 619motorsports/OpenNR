@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3913 original functions.
+The current build contains source bodies for 3914 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -14,7 +14,7 @@ No files from this work went to GitHub.
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
 | Graphics | 752 | Native byte getter and setter, profile export leaves and setters, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
-| Physics | 700 | Shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
+| Physics | 701 | Physical-memory export, shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 972 | Native child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 869 | Native BGCar registration and wrapper, background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 620 | Native static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
@@ -26,6 +26,13 @@ Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpo
 The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
+
+### Physical-memory export
+
+The runtime source now supplies the original `memTotalPhysical` body at `1000C510..1000C515`.
+Both normal builds retain its exact load-and-return instructions through the existing scalar owner.
+The [physics evidence](physics.md#physical-memory-export) records original export ordinal 245 and Main's named-import slot.
+The project total becomes 3,914. Replacement DLL publication and complete component compatibility remain unqualified.
 
 ### Renderer byte setter
 

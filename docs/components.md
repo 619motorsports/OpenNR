@@ -118,6 +118,14 @@ Its six native-bound bytes and exact import-slot alias pass both normal object c
 Isolated no-entry link probes also select the correct named RTS import and account for the additional library jump.
 Final Main composition, its complete import map, actual loader selection, and shared-state ownership remain separate gates.
 
+## Physical-memory component boundary
+
+Main thunk `005CFD6E` jumps through import slot `006E9688` to `rts.dll!?memTotalPhysical@@YAKXZ`.
+The original RTS export uses ordinal 245 and native address `1000C510`.
+The [recovered provider](physics.md#physical-memory-export) retains the exact six-byte load-and-return body through its existing scalar owner in both normal archives.
+The new body does not supply a recovered Main thunk or publish the export in a replacement DLL.
+Final state placement, initialization, import resolution, and complete RTS replacement remain unqualified.
+
 ## OpenGL renderer gaps
 
 A bounded source review maps all 41 renderer exports to 39 distinct native addresses.

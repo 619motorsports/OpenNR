@@ -289,6 +289,7 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_startup_peak_report.cpp
     src/physics/rts_custom_memory_visit.cpp
     src/physics/rts_memory_capacity.cpp
+    src/physics/mem_total_physical.cpp
     src/physics/rts_memory_windows_query.cpp
     src/physics/rts_profile_default_construct.cpp
     src/physics/rts_profile_manager_begin.cpp

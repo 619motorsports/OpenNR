@@ -6775,3 +6775,51 @@ The smaller body therefore remains unqualified and private, without recovery cre
 The inspection receipt is `.local/physics/rts-allocator-entry-size-control-compile-prep-v1/inspection-01/result.json`.
 Its SHA-256 is `6d7d390698d5cf0d05b2b5af5da935fe7edd094ee05f5bc6919cc2d1db51d855`.
 Independent inspection matches all 195 selected inputs and 21 final artifacts. No original component or recovered runtime runs.
+
+## Physical-memory export
+
+`mem_total_physical.cpp` supplies RTS body `1000C510..1000C515`, six bytes and two instructions.
+The original global C++ name is `unsigned long __cdecl memTotalPhysical()`.
+The native bytes `A118510410C3` load the stored DWORD at `10045118` into EAX, then return.
+The body preserves flags and all other registers. Its scalar read precedes the return-slot read, without a frame or stack write.
+It returns all stored bits without a system query, heap predicate, clamp, or initialization precondition.
+
+Raw PE inspection finds the exact decorated export `?memTotalPhysical@@YAKXZ`, ordinal 245, at RVA `C510`, without a forwarder.
+One native HIGHLOW relocation targets its address operand at `1000C511`.
+Main thunk `005CFD6E` contains `FF2588966E00` and jumps through slot `006E9688`.
+The original ordinary import descriptor binds that slot to the exact named RTS export.
+These observations establish native identities, not publication in a replacement DLL.
+
+The existing `rts_memory_capacity.cpp` owns `rts_custom_physical_bytes_10045118`.
+Native initializer `1000B1F0` writes the physical-memory result to that field at `1000B26D`.
+The recovered initializer already targets the same owner. Its complete lifecycle remains a separate qualification requirement.
+The new narrow header repeats the identical extern declaration without the broader header's unrelated aliases.
+This change adds no owner, initializer, adapter, assembly, or recovered Main thunk.
+
+The private pair compiles once in each configuration. Both normal Debug and Release library builds also pass.
+Each actual object contains only `A100000000C3`, with one DIR32 relocation at offset one to the existing scalar.
+Applying the native scalar address to that operand reproduces all six original bytes.
+Each object retains the original public symbol and only that scalar as an undefined dependency.
+The complete physical inspection finds no helper, instrumentation, writable data, or additional function.
+
+Each normal archive contains 1,705 members and one getter provider. Removal of the new member restores all previous member names and order.
+All 1,693 old non-MASM payloads remain byte-identical. Eleven named assembler payloads differ only in their four-byte COFF timestamps.
+The scalar retains one unchanged owner in `rts_memory_capacity.obj`, at BSS offset four within that object.
+The generated project adds only the new C++ source and retains every previous source selection in order.
+Private-to-normal section-content changes affect only recorded debug/checksum metadata. Symbol changes affect only associated section auxiliary records.
+The result retains complete object bytes, physical coverage, headers, sections, relocations, symbols, auxiliary records, and strings.
+
+The private qualification is `.local/physics/rts-total-physical-inspection-v1/inspection-01/result.json`.
+Its SHA-256 is `42021820789a49e9f1889f804afb4af9576fa671c312fd8bf46aac24e217f062`.
+Independent inspection matches all 72 private input identities afterward.
+The normal qualification is `.local/physics/rts-total-physical-normal-prep-v1/normal-qualification-01.json`.
+Its SHA-256 is `9287015ee89b519df9b43a3fdbf6125beb08c9fcacb385fab98d21e9677599a2`.
+Independent inspection matches all 91 normal input identities afterward.
+
+The pre-build snapshot retains 3,953 files. Independent inspection matches all 7,906 source/copy identities before the shared edit.
+Its receipt SHA-256 is `5129985ac6736ec82a2d38a10b996dd7cf961d10562b1cad07dd9d6f214f4011`.
+This bounded snapshot does not establish complete external-write coverage or transient behavior.
+
+The physics total becomes 701 bodies: 549 RTS bodies and 152 Main bodies. The project total becomes 3,914.
+Final scalar placement, lifecycle, replacement import binding, DLL publication, and complete metadata semantics remain unqualified.
+No original component or recovered runtime runs. Original binaries and private evidence remain local and untracked.
