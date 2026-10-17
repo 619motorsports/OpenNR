@@ -4708,6 +4708,34 @@ The candidate remains private and rejected. No source adoption, normal build, st
 The menu total stays 972 bodies. The project total stays 3,926.
 No original component or recovered runtime runs.
 
+## Private queue-node removal check
+
+The next queue dependency at `0065A250..0065A28D` contains 62 bytes and 26 instructions, without branches.
+It unlinks the node, calls reference release `0062BF00`, then calls the existing delete provider `00401CF0`.
+Only afterward does it read and decrement the receiver count, sample the public output word, and write the saved next pointer.
+Its actual EAX result is the sampled output-slot pointer, despite the retained decompiler's void prototype.
+Three original direct-call encodings match in queue destruction, drain, and service. This bounded evidence is not a complete caller inventory.
+
+One readable C++ candidate compiles once per configuration. Both bodies contain 62 bytes and the correct REL32 bindings at offsets 30 and 36.
+The objects retain separate link reads, post-store link reloads, the late count read, and the actual late public output-word read.
+They also retain the mixed return flags: CF from stack cleanup and the other arithmetic flags from the count decrement.
+
+However, the candidate forms the reference-slot address in ECX before its first next-field read.
+The native body retains the receiver in ECX until that read completes, so the changed schedule exposes different fault state.
+The candidate also writes the output before all three register pops.
+Its output-store fault uses ESP twelve bytes beneath entry, instead of the native four-byte depth after two pops.
+Matching size, provider offsets, logical values, and final flags do not discharge those failures.
+
+The complete-object receipt remains in `.local/menus/queue-node-erase-0065a250-v1/compile-inspection-01.json`.
+Its SHA-256 is `15995593121a7003ea60e594b0710dd776e77db254f5e444e766945ed73f8856`.
+Independent inspection matches seventeen inspection inputs, 29 compile-input rows across 28 paths, and fourteen retained outputs.
+The unchanged native gate rejects both candidates and rejects opcode and provider-binding mutations of its native reference.
+Both complete physical objects remain available. Complete metadata semantics, source alias assumptions, and provider behavior remain unqualified.
+
+The candidate remains private and rejected. No source adoption, normal build, recovery credit, or runtime execution follows.
+The genuine 35-byte release provider at `0062BF00..0062BF22` remains unresolved.
+The project total stays 3,926.
+
 ## Missing gameplay-advance provider
 
 The menu updater still references missing `core::advance_game_server_view_0061d820` after two profile callbacks.

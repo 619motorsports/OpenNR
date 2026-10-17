@@ -5661,6 +5661,13 @@ That wrapper calls the initializer, then tail-jumps to `00415080` for exit regis
 Independent original-byte reads match the initializer, table cell, and wrapper transfers.
 This conditional route does not prove successful earlier callbacks, runtime traversal, or complete CRT lifetime.
 
+A later complete byte check resolves the exit callback at `00415090`: its entire body is one near `RET` instruction.
+It performs no bank cleanup. It reads the return word and advances ESP by four, without changing arithmetic flags or non-stack general registers.
+The twelve-byte registrar at `00415080` pushes this callback, calls `006C4F40`, pops ECX, then returns.
+This exit registration supplies no additional bank owner or resource lifetime evidence.
+The capture remains in `.local/network/record-bank-exit-contract-v1/evidence-01.json`, with SHA-256 `3c56765bbc2a11a964b70c46ddc6c160d61de99416fd5800eba2cd3f3a4e7967`.
+Its five input pins match. The accompanying assessment explicitly excludes ESP and EIP from the non-stack register count.
+
 Two isolated readable candidates compile in both configurations but fail complete native-body checks.
 The first uses a void callback view. Its 41-byte output never clears EAX or changes the incoming arithmetic flags.
 The second uses the observed DWORD return value and adds `return 0`, without another store or compiler-control change.
