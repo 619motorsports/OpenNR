@@ -5681,3 +5681,22 @@ No original executable or DLL runs. The complete game remains unrecovered and do
 The duplicate core declaration is gone. No storage owner or recovered body enters this correction.
 Both library builds and the bounded code/data checks pass. Metadata, ownership, and complete component compatibility remain unqualified.
 The [network evidence](networking.md#canonical-client-queue-reference) records the native operand, changed relocation, archive coverage, and retained reader failure.
+
+## Profile constructor provider limits
+
+Static inspection captures the actual constructor providers before the next queue-getter build.
+The target is the RTS constructor at `10012760..100127AC`.
+Each archive contains one provider, and its payload matches the standalone object.
+Debug spills incoming `EDX` at entry stack offset `-0C` and adds runtime-check code.
+Release preserves incoming `EDX` through registration and combines two native BYTE stores into one WORD store.
+Neither provider matches the complete native instruction sequence.
+
+The registration, deferred-registration, and name-validation bodies match all 941, 191, and 163 native bytes after relocation binding.
+Those matches explain selected early register effects, not complete caller or provider equivalence.
+The pending Main constructor at `00559EE0` remains private and uncounted.
+No storage owner, interface adapter, or source correction follows from this inspection.
+
+Private evidence remains in `.local/core/audio-bool-profile-current-provider-v1`.
+The capture SHA-256 is `83403442639a8f3d049e4d35863688915626e119cfbc8ca0fd5be67c828564d1`.
+The dependency comparison SHA-256 is `16d424c8ecfd0ff64600865081ee6231eff1276a5e6671e932bf7dfece9474bf`.
+These receipts describe their captured build state. No original code or recovered runtime runs.

@@ -6522,3 +6522,24 @@ Independent inspection matches all 924 preservation identities, twelve output pi
 Evidence remains in `.local/physics/rts-stream-open-preparation-20261016/lower-access-capture-inspection-v1`.
 Its report SHA-256 is `be7286ffa4b6b2e5a48d84d099223f9e1ac2713f745f2934e4dafd792dc2a317`.
 No original executable, provider, or recovered runtime runs.
+
+### File-flags entry memory
+
+The native false arm at `1001FC61` reads and clears one BYTE before the Security BOOL store at `1001FC65`.
+The true arm stores the BOOL at `1001FC58` before its first carrier write at `1001FC5B`.
+A volatile BYTE declaration alone does not preserve both sequences.
+
+Two inspected callers leave the future carrier byte without a prior local write.
+At call `1001ACE9`, that byte is caller `EBP-2D` (hexadecimal).
+The readable mode string `r\0` reaches the false arm without another call or a store to that byte.
+The thin wrapper at `1001FC24` also supplies no initializer for its future carrier at entry `ESP-19`.
+These are selected caller observations, not an exhaustive caller inventory.
+
+Native entry memory does not establish a defined C++ local initializer or object lifetime.
+An uninitialized C++17 `&= 0` is not a valid source correction.
+The machine-to-source relation, full frame, faults, aliases, and provider effects remain unresolved.
+No implementation or recovery count follows from this design.
+
+Private evidence remains in `.local/physics/rts-stream-open-preparation-20261016/lower-file-flags-entry-slot-design-v1`.
+The design SHA-256 is `086761074cafaa80ce2f16e1531c76c573f0d311c0fbaeea33d64d7bf0a73b59`.
+All ten selected evidence identities match before and after preparation. Earlier captures remain unchanged.
