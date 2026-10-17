@@ -5883,7 +5883,7 @@ The export still lacks its own body and publication.
 Its existing copy provider, `ogl_strncpy_10059c00`, also needs a complete emitted-state comparison before the export graph can qualify.
 The retained checker checks that provider's ABI and decodes the original 254 bytes, not its complete emitted instruction stream.
 The existing fixture checks buffers, return pointers, alignments, and canaries, not complete register, stack, flag, or fault state.
-This is an evidence gap, not an observed current-object mismatch.
+At that checkpoint, this was an evidence gap, not an observed current-object mismatch.
 
 The native export preserves incoming scratch registers on null exits and inherits the copy provider's EDX on some later paths.
 Its inline `REPNE SCASB` uses the live direction flag and ES segment without a `CLD` instruction.
@@ -5892,4 +5892,27 @@ No new source candidate, compiler run, or recovery credit follows from this revi
 
 The supplemental note remains in `.local/graphics/renderer-parsestring-feasibility-v1/supplement.md`.
 Its SHA-256 is `3b398453acbabcb7fe0ec59f1efc0daa4396c2d79c3d6d2aa3ae74ade37fcae0`.
-Independent inspection matched all eighteen input identities. The proposed full-object comparison remains unrun.
+Independent inspection matched all eighteen input identities. The proposed full-object comparison remained unrun at that checkpoint.
+
+## Observed copy-provider mismatch
+
+The later complete-object inspection establishes a native-state mismatch in both normal `ogl_strncpy_10059c00` objects.
+The original first instruction reads count from entry ESP plus twelve into ECX before any stack write.
+Both emitted entries instead start with `PUSH EBP`, which writes the stack before that native count-read stage.
+A fault at this new write therefore has no corresponding native first instruction.
+
+Release also reads destination and source before count, with different fault-time registers.
+Debug reserves 44 bytes and emits `REP STOSD` before its count check.
+These observed differences reject complete native-state qualification independently of copied-buffer results.
+The existing compiler controls do not establish a complete readable repair. This is not a claim that readable C++ is impossible.
+
+The retained Debug symbol span has 480 bytes. The Release span has 410 bytes, compared with 254 native body bytes.
+Both spans retain unknown suffix bytes and padding, so these are not decoded instruction lengths.
+Raw opcode candidates do not prove instruction boundaries or a complete helper-call census.
+No source repair, compiler retry, or body-count change follows from this inspection.
+
+The receipt is `.local/graphics/renderer-copy-provider-inspection-v1/inspection-01.json`.
+Its SHA-256 is `c2740dae94ebbc996eef0c9d55256d045622b3e6d60bb53ea6110766c72e2fc4`.
+Independent inspection matched all 23 inspection inputs and four assessment inputs.
+The assessment SHA-256 is `9268ac2d850842f4d5f0d6c5988d0cf50aba7dd4128b2c5606d34794c30e4809`.
+The copy-provider graph and renderer `ParseString` remain unqualified. No original component or recovered runtime runs.
