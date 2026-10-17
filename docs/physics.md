@@ -7338,3 +7338,21 @@ Its SHA-256 is `b7e884364c8327173238e0fa2c670a05fb0326fbe98721b503884330376ef64a
 It retains 83 current input identities and both complete physical objects, with ten regions per object.
 The native positive fixture passes, and twelve mutation controls fail per object.
 No source variant, compiler retry, canonical implementation, normal build, runtime execution, or recovery credit follows.
+
+### Getter IA32 context and return-type limit
+
+A separate fixed compiler pair uses the unchanged getter source with only `/arch:IA32` added to its compiler flags.
+The first SSE-default rejection and its complete objects remain unchanged.
+Both IA32 compiles pass, but each body contains 32 bytes instead of seventeen.
+IA32 removes SSE instructions, but retains the initial stack write and FSTP/FLD scratch sequence before each return.
+The global relocation moves to offset twenty. The unchanged native-body check rejects both objects.
+
+The IA32 receipt is `.local/physics/environment-volume-getter-ia32-compile-v1/inspection-01.json`.
+Its SHA-256 is `8c38167fbede899a7643fab5c593e19f68f2d8eacea86566cbe4f97d779c0fa2`.
+It retains 114 input identities, both complete objects, all first-attempt evidence, and twelve rejected mutation controls per object.
+No global project option, source variant, canonical implementation, normal build, runtime execution, or recovery credit follows.
+
+The retained getter decompile declares `float10`, and caller `00563BD0` uses a `float10` local before multiplication and comparison.
+Those decompiler observations do not establish the original C++ return type or the caller's native instruction sequence.
+The current source's C++ `float` return remains an unproved representation of the direct-FLD/ST0 boundary.
+A native caller-boundary read remains necessary before a wider return representation or another source proposal.

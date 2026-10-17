@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3937 original functions.
+The current build contains source bodies for 3938 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -17,7 +17,7 @@ No files from this work went to GitHub.
 | Physics | 705 | CPU-flag, current-allocation, and physical-memory exports, shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 975 | Native diagnostic configuration address, worker stop-event and join methods, child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 877 | Native background shutdown tail and release, game-main value leaves, raw game-server byte queries, native BGCar registration and wrapper, background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 625 | Native record-bank callers, version queries and recording backlink, static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
+| Networking | 626 | Native record-bank callers, version queries and recording backlink, static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The latest shared MSVC Win32 Debug and optimized Release library builds pass.
@@ -26,6 +26,16 @@ Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpo
 The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
+
+### Priority-four record-bank caller
+
+The [priority-four caller](networking.md#priority-four-caller-normal-adoption) now matches its complete native body and actual trim binding in both normal builds.
+Both archives add one unique caller and retain all 1,711 old non-MASM payloads unchanged.
+The networking total becomes 626 bodies. The project total becomes 3,938.
+The trim implementation, final component mapping, and drop-in compatibility remain unqualified.
+
+The [getter IA32 check](physics.md#getter-ia32-context-and-return-type-limit) removes SSE instructions but still emits scratch stores absent from the native body.
+The C++ float return remains unproved. Native caller evidence remains necessary before another return representation.
 
 ### Display-restoration callback
 
@@ -37,7 +47,8 @@ The actual target implementation, final component mapping, and drop-in compatibi
 The [native core callbacks](core.md#native-container-exit-callbacks) compile as RET immediate zero instead of native one-byte RET.
 The [volume getter](physics.md#environment-volume-getter-contract-and-private-check) compiles through an added SSE and stack-scratch path instead of direct FLD.
 Those private proposals fail the strict native-body checks and remain excluded.
-The [next bank callers](networking.md#further-record-bank-caller-contracts) now have native contracts without new implementations.
+The [next bank callers](networking.md#further-record-bank-caller-contracts) now have native contracts. Both tail targets remain unimplemented.
+The [private priority-four candidate](networking.md#private-priority-four-caller-check) matches its complete native body and later passes normal adoption.
 
 ### Diagnostic exit dependency
 

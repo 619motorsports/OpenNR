@@ -1,6 +1,6 @@
 # Networking
 
-The networking source contains 621 complete function bodies from `NR2003.exe`.
+The networking source contains 626 complete function bodies from `NR2003.exe`.
 
 The source recovers the checksum function, packet writer, and packet reader in `NR2003.exe`.
 A checksum is a number that detects changes in packet bytes.
@@ -5986,3 +5986,46 @@ Its SHA-256 is `331bc530e505781a2de025d04d1577ab8ea904c11130d4b3dad5fb317847a6af
 The Main image has no base relocation directory. These address bindings use its preferred base.
 Target implementations, complete caller reachability, receiver ownership, and drop-in behavior remain unqualified.
 No decoder, compiler, recovered implementation, runtime execution, or function credit follows from this capture.
+
+### Private priority-four caller check
+
+The first ordinary C++ proposal for `00540870` reuses the existing bank view and actual trim declaration.
+Its fastcall carrier forwards incoming EDX without another native stack argument.
+Both fixed private compiles pass. Both complete objects match all fourteen native bytes and the sole REL32 binding at offset nine.
+The output retains PUSH four before ADD ECX, then the genuine call and plain RET.
+No provider, state owner, helper, or extra executable body enters either object.
+
+The complete-object receipt is `.local/network/record-bank-priority-four-compile-v1/inspection-01.json`.
+Its SHA-256 is `a2ace672e5707a748832d6ee7df1b925454baaf1d815c5d31e6955967f868846`.
+Independent checks match all 67 current identities and both complete objects, with ten physical regions per object.
+The Debug object contains 3,893 bytes. The Release object contains 940 bytes.
+
+Twenty-five mutation controls fail per object, including the reversed PUSH and ADD sequence.
+No source adoption, normal archive qualification, runtime execution, or recovery credit follows from the private result.
+
+### Priority-four caller normal adoption
+
+The canonical source now supplies complete caller `00540870..0054087D` through the existing trim declaration.
+Only the private source's first include changes for its canonical filename. The existing bank headers remain unchanged.
+Both fixed normal library builds pass without warnings or errors.
+The normal objects match all fourteen native bytes, including PUSH four before ADD ECX and the actual REL32 target at offset nine.
+The trim implementation remains undefined and adds no bank provider.
+
+The normal receipt is `.local/network/record-bank-priority-four-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `c6893be9099b45fa65028214c9f40993fb9501bd87d0b29ffda000b8ce8fc3bb`.
+The gate retains 258 current input identities and both complete normal objects, with ten physical regions per object.
+The Debug object contains 3,765 bytes. The Release object contains 916 bytes.
+Private-to-normal differences remain within the unchanged house rule for debug and checksum metadata.
+
+Each archive grows from 1,722 to 1,723 members, with one unique priority-four caller provider.
+All 1,711 old non-MASM payloads retain their bytes, names, and order.
+Eleven named MASM members differ only in their four-byte COFF timestamps.
+The generated project pair changes only through the new source item.
+The protected checks retain 127 historical files, ten source proofs, twelve accumulated proof identities, and four explicit output-root counts.
+
+The fresh `root-22` snapshot retains 3,995 files. Independent inspection matches all 7,990 source/copy byte and timestamp identities before adoption.
+Its receipt SHA-256 is `2e50f07f6f52674495d3edbbe2769d1107a4e83a4c701e952c572072d9ec53f4`.
+
+The networking total becomes 626 bodies. The project total becomes 3,938.
+The bank implementation, complete metadata semantics, archive-index semantics, external-write coverage, state lifetime, and final component mapping remain unqualified.
+No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
