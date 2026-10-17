@@ -7139,7 +7139,7 @@ The actual startup caller reaches missing initializer `00593150` at `00573065`, 
 The initializer spans `00593150..0059317A`, with 43 bytes and nine instructions.
 It calls the actual profile provider, clears EAX, writes three DWORDs and two bytes in order, and returns full EAX one.
 Every store retains EAX zero and the defined XOR-zero arithmetic flags. The final MOV-one does not change those flags.
-The private proposal preserves the source-level write widths and order, but no compiler check establishes its machine-state obligations yet.
+The private proposal preserves the source-level write widths and order, but the complete object check rejects its machine-state differences.
 
 The provider spans `00593180..005933C1`, with 578 bytes and 186 instructions.
 The catalog splits its initial six-byte CL read from the remaining 572 bytes. This entry is not a six-byte thunk.
@@ -7156,5 +7156,23 @@ The private contract checks local branch targets, stack merges, return depths, f
 The contract receipt is `.local/physics/track-environment-00593150-v1/contract-03.json`.
 Its SHA-256 is `d6e893f191df2bb8d827bd9bd9041279ea69063d026122b8f939eb4a1ef878b4`.
 Its literal-address audit checks 2,336 source files without an environment-state owner match. Computed aliases and complete state ownership remain unproved.
+
+### Private initializer compile check
+
+One fixed private compile pair succeeds. Both objects contain 55 bytes and eight instructions, not the native 43 bytes and nine instructions.
+The native XOR is absent. At the first store fault, EAX and arithmetic flags retain the actual provider's residue.
+
+The compiler then sets EAX to one before the four remaining zero stores.
+At those later store faults, EAX is one instead of native zero. The return retains provider flags instead of the native XOR-zero state.
+
+The full-object receipt is `.local/physics/track-environment-00593150-compile-v1/inspection-01.json`.
+Its SHA-256 is `c21c95583f67acbad073e81e842c5bd07654519a71cf2dc9f51643c709191374`.
+Independent inspection matches all 86 inputs, including 65 compile inputs and fourteen outputs.
+Each complete object has ten physical regions, one canonical public body, six unresolved providers or views, and no helper body or storage owner.
+The receipt retains all metadata, symbols, auxiliary records, strings, bindings, and native positive and negative controls.
+
+The unchanged native check rejects both objects. No variant, compiler retry, source adoption, or normal build follows.
+
+The physics recovery count remains unchanged. Complete metadata semantics and drop-in component compatibility remain unqualified.
 
 No original component or recovered runtime runs. No provider body, storage owner, shared implementation, or recovery credit enters the project.

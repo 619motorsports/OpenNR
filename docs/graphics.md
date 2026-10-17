@@ -6174,3 +6174,27 @@ The renderer total becomes 500 bodies, and the graphics total becomes 754. The p
 
 Complete metadata semantics, archive-index semantics, state lifetime, final component mapping, and drop-in compatibility remain unqualified.
 No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
+
+## Reached gamma query and restoration
+
+The reset path reaches `10014AD5` through table offset `160`, before either window-reset callback route.
+That 71-byte provider calls offset `15C`, whose actual table target is the 89-byte query at `100148DB`.
+The pure capture checks all 160 bytes and 51 instruction rows against the original renderer.
+It also retains three genuine import bindings and eight native HIGHLOW relocations.
+
+The query calls GetDC and GetDeviceGammaRamp with the native private output area.
+It converts the full API result to one only for exact DWORD one, not for every nonzero result.
+It stores one local byte, then reads a DWORD that also includes three bytes of saved EBP before masking.
+It reads receiver byte `7C` after both providers and returns a bitwise AND, not a general Boolean conjunction.
+
+The restoration method tests the virtual provider's low byte before a fresh HWND sample and another GetDC call.
+Its SetDeviceGammaRamp packet supplies the HDC and actual receiver address plus `BF`.
+The zero route returns zero. The API route retains the full SetDeviceGammaRamp result and scratch-register and flag residue.
+Neither body checks a null HDC or calls ReleaseDC.
+The existing HWND owner remains unchanged, and the complete renderer layout and ramp lifetime remain unproved.
+
+The receipt is `.local/graphics/renderer-gamma-reset-frontier-v1/capture-01.json`.
+Its SHA-256 is `814bc251dc95225fa59a50b15bdf9d088bfd608cb756beb89e686e4f7ab60717`.
+All eleven input identities remain unchanged before and after the pure capture.
+No new decoder, compiler, source implementation, normal build, or recovery credit follows from this evidence.
+No original component or recovered runtime runs. Final renderer mapping and drop-in compatibility remain unqualified.
