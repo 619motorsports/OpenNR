@@ -6,6 +6,7 @@ class messageQueue;
 namespace nr2003::network {
 extern std::uint8_t client_model_records_00c72730[];
 extern std::uint8_t client_message_queue_00c067ec[];
+extern std::uint8_t formatted_message_queue_00c06808[];
 extern char client_text_format_007522fc[];
 extern char client_timestamp_format_00723544[];
 extern char client_timestamp_format_0072353c[];
@@ -20,4 +21,5 @@ std::uint32_t __cdecl submit_client_local_text_005bb530(const void*);
 std::uint32_t __cdecl format_client_text_005b5fc0(char*, std::int32_t, const char*, std::uint32_t, const char*);
 std::uint8_t* __cdecl client_model_record_00574370(std::uint32_t);
 messageQueue* __cdecl client_local_queue_0055c800();
+messageQueue* __cdecl client_formatted_queue_0055c810();
 }

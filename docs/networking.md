@@ -1,6 +1,6 @@
 # Networking
 
-The networking source contains 613 complete function bodies from `NR2003.exe`.
+The networking source contains 615 complete function bodies from `NR2003.exe`.
 
 The source recovers the checksum function, packet writer, and packet reader in `NR2003.exe`.
 A checksum is a number that detects changes in packet bytes.
@@ -5310,3 +5310,26 @@ Private evidence remains in `.local/network/session-events/free-cell-adoption-v1
 The larger pool provider, startup registration chain, allocation/recycle bodies, and complete event behavior remain unrecovered.
 Private-frame aliases, faults, asynchronous effects, complete ownership, and runtime compatibility remain unproven.
 No behavioral fixture or original code runs.
+
+## Formatted queue getter
+
+`client_formatted_queue_0055c810` recovers the complete six-byte body at `0055C810..0055C815`.
+It loads address `00C06808` into EAX and returns, without a data read or a change to other registers or flags.
+Direct PE byte checks establish that operand and boundary. The original executable has stripped relocations.
+Retained callers connect this queue with formatted client text writes and menu text reads.
+The source name describes that role. It is not an original symbol name.
+
+The readable source reuses the existing client-text unit and messageQueue declaration.
+Its new unsized external view defines no storage, object size, initializer, or data owner.
+No assembly, import, source unit, or CMake entry changes.
+The networking total becomes 615 bodies. The project total becomes 3,886.
+
+Both normal library builds pass without warnings or errors.
+The complete compiled bodies contain ten Debug bytes and six Release bytes, with one exact address relocation each.
+Debug adds only a balanced EBP frame. Neither executable body calls a helper.
+Static checks bind unique physical archive providers and preserve all eight earlier bodies per configuration in both rebuilt units.
+Private evidence remains in `.local/network/formatted-queue-getter-v1`.
+
+The final snapshot preserves all 3,522 selected build files, with unchanged excluded-directory identities.
+The queue owner, startup composition, RTC lifecycle, arbitrary aliases, faults, and complete component compatibility remain unproven.
+No behavioral fixture, original code, or recovered runtime runs for this getter.

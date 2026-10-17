@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3885 original functions.
+The current build contains source bodies for 3886 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -17,7 +17,7 @@ No files from this work went to GitHub.
 | Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 867 | Native background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 614 | Native scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
+| Networking | 615 | Native formatted-queue address, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 16, 2026.
@@ -27,6 +27,13 @@ Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpo
 The latest branch-free getters and index setter use static qualification without another behavioral test run.
 
 ## Latest correction
+
+### Formatted queue getter
+
+The six-byte getter at `0055C810..0055C815` now has readable source in the existing client-text unit.
+Both normal library builds pass without warnings or errors. Static checks bind both complete bodies, address relocations, and unique archive providers.
+All eight previous bodies per configuration in the two rebuilt units remain unchanged. No storage owner or build target was added.
+The final snapshot preserves 3,522 complete files. The total becomes 3,886, with queue ownership, lifecycle, and full compatibility still unproven.
 
 ### Scene free-cell initializer
 
@@ -162,11 +169,11 @@ Its mutable registry route retains another register boundary. This evidence supp
 A conditional constructor trace narrows that route's zero result to object word `FFFFFFFC`, after the wrapper adds four modulo 2^32.
 No allocator bound or mapping contract excludes that value. The dispatcher path and register obligations remain open.
 
-### Formatted queue getter probe
+### Formatted queue getter evidence
 
 A private readable getter now covers the complete six-byte body at `0055C810..0055C815`, with direct original-PE byte checks.
 Both isolated compiler probes pass. Release retains the address-load/return sequence, while Debug adds a balanced frame and RTC lifecycle metadata.
-Normal shared-build, archive-provider, storage-owner, and lifecycle qualification remain open. The candidate remains private and uncounted.
+Later normal builds and archive checks support the new shared getter. Storage ownership, private-stack aliases, faults, and complete lifecycle remain open.
 
 ### Event provider frontier
 

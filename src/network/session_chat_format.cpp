@@ -51,4 +51,9 @@ std::uint8_t* __cdecl client_model_record_00574370(std::uint32_t index) {
 messageQueue* __cdecl client_local_queue_0055c800() {
     return reinterpret_cast<messageQueue*>(client_message_queue_00c067ec);
 }
+
+// NR2003.exe 0055C810..0055C815.
+messageQueue* __cdecl client_formatted_queue_0055c810() {
+    return reinterpret_cast<messageQueue*>(formatted_message_queue_00c06808);
+}
 }
