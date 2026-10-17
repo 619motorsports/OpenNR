@@ -51,3 +51,18 @@ The private inventory remains in `.local/drop-in-components`.
 The current interface report SHA-256 is `68a99e1453cf17c4ded729b799b82e298fed6d6965aa69e5c5c6320fb9f0953e`.
 The boundary report SHA-256 is `2531285f7396afa7e6187b10d3002ab8e68c3d5a30f0fe00e34ea226b888a9a0`.
 Original binaries, assets, and extracted payloads remain local and untracked.
+
+## OpenGL renderer gaps
+
+A bounded source review maps all 41 renderer exports to 39 distinct native addresses.
+Eight export records have adopted source bodies. Two have exact Debug and Release leaf qualification with unique archive providers.
+One export has an unqualified private draft. The remaining 32 lack adopted renderer definitions in this review.
+All 41 lack publication in a replacement DLL. The two shared native targets still require all four original export names and ordinals.
+
+The next dispatch dependency is the undefined renderer interface table at `100659F8`.
+Its constructor publishes that anchor, and actual game callers dispatch through the interface.
+Table bounds, every target, and target interfaces require evidence before a source definition enters the build.
+Initializer arrays, TLS actions, other table owners, dependencies, resources, and complete loader behavior also remain open.
+
+The private map remains in `.local/graphics/renderer-drop-in-gap-report-v1/exports.tsv`.
+Its SHA-256 is `70301c584d05501fe868fc3d3473d3fbd7f0530dfdd04f24ec755dc85b05bb87`.

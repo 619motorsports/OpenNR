@@ -85,6 +85,12 @@ A separate finite arrival component passes 39 invented controls: two positive ca
 It derives three old-byte-zero facts and six guarded DWORD states only for invented instruction fixtures.
 Actual-input binding remains pending. Outside-write exclusions remain explicit hypotheses, and these controls add no recovered function.
 
+The later actual binding derives three conditional old-byte-zero facts at `1001FD92` and six guarded DWORD states before `1001FD96`.
+Independent inspection matches 783 current input identities and the complete prior Access32 result, native rows, context, and graph.
+The result retains all 101 frame-register observations and 26 memory writes. The one historical project mismatch remains explicit.
+The report SHA-256 is `884c05474ecd33f42c8dd9fc4e247897413ee3d7a6ff9e9124f4f0b2d37b36d0`.
+Outside-write exclusions remain hypotheses. Current compiler context, provider behavior, source equivalence, and whole-function equivalence remain unproved. Recovery credit remains zero.
+
 ### Archive mip-flag getter
 
 The complete native `Archive::isMustLoadMips` body at `10001230..10001233` reads one raw byte and returns.
