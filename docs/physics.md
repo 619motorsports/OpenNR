@@ -7132,3 +7132,29 @@ The receipt retains all metadata, symbols, auxiliary records, strings, bindings,
 The existing header aliases and standard-library directives remain metadata, not new provider bodies.
 
 No variant, source adoption, normal build, recovery credit, or runtime execution follows.
+
+## Track-environment startup boundary
+
+The actual startup caller reaches missing initializer `00593150` at `00573065`, before models, camera, view, and scene loading.
+The initializer spans `00593150..0059317A`, with 43 bytes and nine instructions.
+It calls the actual profile provider, clears EAX, writes three DWORDs and two bytes in order, and returns full EAX one.
+Every store retains EAX zero and the defined XOR-zero arithmetic flags. The final MOV-one does not change those flags.
+The private proposal preserves the source-level write widths and order, but no compiler check establishes its machine-state obligations yet.
+
+The provider spans `00593180..005933C1`, with 578 bytes and 186 instructions.
+The catalog splits its initial six-byte CL read from the remaining 572 bytes. This entry is not a six-byte thunk.
+It constructs sixty profile prefixes once, registers an actual exit callback, and loads the original `CrowdSound` profile through genuine RTS imports.
+A signed check after the first load selects an early destructor route for counts outside zero through fifty-nine.
+
+The second load precedes later count reads without another bound. Uninitialization and parse loops reread count after actual provider calls.
+
+Two static LLVM reads succeed. Independent inspection matches all eighteen capture inputs, all 621 bytes, and all 195 instruction rows.
+The native capture is `.local/physics/track-environment-00593150-v1/capture-01/evidence.json`.
+Its SHA-256 is `924c5a58a568d5a5360f741cabdb017a47ba41886d0dab5b03b8817ff81c26f1`.
+The private contract checks local branch targets, stack merges, return depths, five original RTS import bindings, and complete startup caller evidence.
+
+The contract receipt is `.local/physics/track-environment-00593150-v1/contract-03.json`.
+Its SHA-256 is `d6e893f191df2bb8d827bd9bd9041279ea69063d026122b8f939eb4a1ef878b4`.
+Its literal-address audit checks 2,336 source files without an environment-state owner match. Computed aliases and complete state ownership remain unproved.
+
+No original component or recovered runtime runs. No provider body, storage owner, shared implementation, or recovery credit enters the project.

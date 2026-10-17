@@ -4790,6 +4790,40 @@ The menu total becomes 974 bodies. The project total becomes 3,930.
 Final code mapping, absolute return addresses, complete owner and event lifetime, and drop-in compatibility remain unqualified.
 No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
 
+## Worker start and priority instruction evidence
+
+Two bounded static reads match 167 original bytes and 66 decoded instructions.
+They cover `00659280..006592C5` and `00659300..00659360`.
+The separate manual ledger also covers the twenty-byte start dispatcher, totaling 187 bytes and 74 instructions.
+Original table slots `006FCC00` and `006FCC0C` establish the inspected start and priority entries.
+Both owner-constructor member and table-store landmarks also match.
+
+Start stores the creation result without a null-HANDLE guard.
+Its captured priority selects whether priority and resume calls follow, not whether creation succeeds.
+The virtual priority call receives the table in EDX, the creation result in EAX, and the receiver in ECX.
+The later ResumeThread call uses a fresh HANDLE-field read after that callback.
+Final POP ECX reads the mutable private thread-ID output word, not a guaranteed restored receiver.
+
+The original twenty-byte priority jump table maps selectors zero through four to priorities two, one, zero, minus one, and minus two.
+The unsigned default branch enters PUSH EAX at `00659355` after skipping the final case's MOV of minus two.
+It therefore calls the actual SetThreadPriority provider with zero, including for negative signed selectors.
+The imported provider and route-specific arithmetic flags remain actual boundaries.
+
+All inspected conditional branches and priority-table targets land on captured instruction starts.
+This establishes the named instruction ranges and their own computed branch targets, not a complete function-body union or catalog extent.
+It does not prove every incoming entry, indirect caller, callback, or external callee.
+Alignment and jump-table data remain separate from decoded instructions.
+
+The receipt is `.local/menus/worker-start-priority-frontier-v1/llvm-01/result.json`.
+Its SHA-256 is `1e516939b2636a04ee02c5761de081377a48cba3bbf57aff5b2ea34408d0a01f`.
+Independent checks match all 26 current input identities, ten output identities, decoded rows, manual rows, and original table bytes.
+The original private report and manual capture remain unchanged.
+
+Complete callback `006591F0`, CRT creation `006CA8DE`, trampoline `006CA949`, and exit `006CA9E5` instruction contracts remain open.
+Exception paths, thread-HANDLE lifetime, final mapping, and drop-in compatibility remain unqualified.
+This evidence adds no source candidate or recovered-function credit.
+No additional decoder, compiler, Ghidra process, original component, or recovered runtime runs during this review.
+
 ## Queue-service provider instruction coverage
 
 The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.
