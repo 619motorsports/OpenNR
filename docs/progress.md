@@ -135,6 +135,9 @@ The second draft fixes that read schedule. Residual registers, flags, caller cov
 
 ### Pending stream-open source
 
+A native-only stack-footprint checker passes twelve focused component controls after complete source review.
+Its retained-evidence adapter remains pending. Provider effects, live-value integration, compiled frames, and whole-open equivalence remain unproven.
+
 Three private RTS stream-open drafts cover 617 native bytes and 218 instructions.
 Their complete native instruction comparisons pass. Both Debug and Release compile the two source units and the ABI assertions.
 The drafts reuse canonical locks, stream records, tables, and allocation providers. The lower descriptor-open function remains unresolved.
