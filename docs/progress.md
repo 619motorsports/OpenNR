@@ -116,8 +116,10 @@ Both fresh native preprocessing commands return zero and retain the same candida
 The 1,396 original comments contain no boundary markers. Response files, conditional inputs, and normal-build context equivalence remain open.
 Read-only inspection also binds the library's three child projects without a build. Their commands include CMake stamp checks and import-library generation.
 These possible commands extend the normal build context beyond the single-project preprocessing inventory and its five-tool rebuild proposal.
-A proposed fixed-input audit remains unrun after review reproduces an optional-file error: a failed snapshot can incorrectly become an accepted absence.
-The reproduction uses invented objects only. A separate correction must distinguish a missing input from a failed copy before any active audit.
+A proposed fixed-input audit fails review after an optional-file error: a failed snapshot can incorrectly become an accepted absence.
+The reproduction uses invented objects only. The rejected packet remains unchanged.
+The corrected derivative passes focused controls and a fixed-path audit of 134 unchanged inputs, including three optional absences.
+Independent inspection checks all snapshot pairs. No native command runs, and complete build context and safe output preservation remain unproven.
 
 ### Pending stream-open source
 
