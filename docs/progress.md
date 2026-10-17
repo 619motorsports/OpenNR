@@ -48,6 +48,9 @@ Registry startup, a publication forwarder, and two more callback scans add 910 c
 All 57 control fields and nine input fingerprints pass independent static checks.
 The startup loop installs defaults at indices zero through 254 after a direction-flag-dependent table clear.
 Eight descriptor calls reuse an existing recovered provider. Callback bodies, packet aliases, ownership, and compiled equivalence remain open.
+A complete 24-byte registry query now has an eight-row static capture and independent physical-byte checks.
+Its raw result retains index-derived upper EAX bits, while ECX returns zero or one and EDX retains the captured target.
+The published default target contains a plain RET byte, but its function ownership remains unproven. Neither observation adds recovery credit.
 
 ### Background-index setter
 
