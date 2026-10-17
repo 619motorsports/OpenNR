@@ -262,6 +262,11 @@ Only the new byte is consumed before a full ECX reload. A correction must retain
 A separate damaged-pointer correction passes eleven invented positive controls and 45 rejection controls after complete source review.
 It retains aliases and spills, permits only the written low byte, and rejects damaged full values across addresses, copies, calls, and returns.
 Its actual object check remains unrun. Both earlier failures and all native-equivalence limits remain unchanged.
+The next actual object check stops when a damaged register reaches a call boundary, before any unit qualifies.
+All 581 inputs and 1,195 postflight comparisons remain unchanged. Independent inspection checks every current fingerprint.
+The new manifest retains all 533 structural, 553 failed-v1, and 567 failed-v2 input occurrences exactly. All three failed attempts remain intact.
+Physical inspection locates that call at Debug `initialize_source`, section 3 offset `0xBFD`.
+Its complete eleven-byte word accessor neither reads nor writes ECX. Any correction must preserve the damaged tag through that exact callee, not weaken general boundaries.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
