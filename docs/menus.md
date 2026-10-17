@@ -4677,6 +4677,37 @@ The independent assessment SHA-256 is `d633bae069c142eea16c5355f233777362fde6682
 This export supplies instruction evidence, not recovered source or a complete queue model.
 No source, provider, storage owner, or recovery count changes. No original executable or recovered runtime runs.
 
+## Private counted-reference assignment check
+
+The queue's dependency at `00640EF0..00640F40` contains 81 bytes, 39 instructions, and five local branches.
+It releases the captured old reference before it acquires the next reference and stores the next pointer.
+The actual imports are `InterlockedDecrement` at `006E91F4` and `InterlockedIncrement` at `006E91F0`.
+A signed-nonpositive decrement result reaches virtual slot zero with argument one after another old-pointer test.
+
+One readable C++ candidate compiles once per configuration. Both objects contain the same 67-byte body and the correct imported atomics.
+The candidate preserves release-before-acquire order, but reads the next argument before the old slot.
+The native body reads the old slot first. Both old-slot reads occur twelve bytes beneath entry ESP.
+
+The native nonnull route restores EDI before the final field store. Its store occurs eight bytes beneath entry ESP.
+The candidate merges both epilogues and stores twelve bytes beneath entry ESP, including the nonnull route.
+It also omits the repeated old-pointer test before the virtual call.
+For a zero decrement result, this omission changes callback-entry ZF from zero to one.
+These input, fault, and callback differences reject the candidate.
+
+The ordinary null-route final flags do not supply another mismatch.
+The native zero XOR and candidate zero TEST have the same defined arithmetic flags. Both leave AF undefined.
+
+The complete-object receipt remains in `.local/menus/reference-provider-00640ef0-v1/compile-inspection-01.json`.
+Its SHA-256 is `ea612f755b633a9df4b02c83220c8c9ade580dff95f9fccb0cd03f4b1d62cad6`.
+Independent inspection matches its seventeen inputs, sixteen compile-input rows across fifteen paths, and fourteen retained outputs.
+Fresh original-byte reads match all 39 instruction rows and five branch targets.
+The unchanged native gate rejects both objects. It also rejects opcode and import-binding mutations of its native reference.
+Both complete physical objects remain available. Complete metadata semantics and the compiler's complete include closure remain unqualified.
+
+The candidate remains private and rejected. No source adoption, normal build, state owner, or recovery credit follows.
+The menu total stays 972 bodies. The project total stays 3,926.
+No original component or recovered runtime runs.
+
 ## Missing gameplay-advance provider
 
 The menu updater still references missing `core::advance_game_server_view_0061d820` after two profile callbacks.

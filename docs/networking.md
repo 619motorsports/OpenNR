@@ -5679,3 +5679,24 @@ The receipts remain in `.local/network/record-bank-initializer-00415050-v1/inspe
 Both candidates remain private and rejected. No further variant, new owner, shared source, or recovered-function credit follows from these results.
 Complete metadata semantics, unaligned typed access, source lifetime, final mapping, and component behavior remain unqualified.
 The project total stays 3,926. No original component or recovered runtime runs.
+
+## Private record-interface wrapper check
+
+The native wrapper at `00540B80..00540B92` contains nineteen bytes and four instructions.
+It reads the fourth public DWORD, adds `9F1h` to ECX, rewrites that DWORD, then jumps to `00540BD0`.
+The target receives the original return word and four arguments. Its `RET 10h` owns the cleanup.
+
+One readable C++ candidate uses two non-owning `__thiscall` views and preserves the complete fourth DWORD.
+Both fixed compiler commands succeed. Both objects contain nineteen bytes and one REL32 binding to the actual insertion dependency.
+However, both objects rewrite the public DWORD before the receiver adjustment.
+At a store fault, ECX and arithmetic flags therefore differ from the native state.
+Equal body size and the correct tail target do not qualify this changed order.
+
+The complete-object receipt remains in `.local/network/record-interface-wrapper-readable-v1/inspection-01.json`.
+Its SHA-256 is `540a58fc8ce2e6a4569291c452ae6d573bc27b5105b450a2c5359b39758aa42a`.
+Independent inspection matches all 47 current input identities and the original nineteen-byte span.
+The receipt retains both complete physical objects, symbols, auxiliary records, metadata, and relocation bindings.
+Complete metadata semantics and the compiler's complete include closure remain unqualified.
+
+The candidate remains private and rejected. No new source, state owner, normal build, or recovery credit follows.
+The project total stays 3,926. No original component or recovered runtime runs.
