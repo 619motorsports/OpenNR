@@ -6082,3 +6082,30 @@ Each caller has one physical provider. Neither query target has a provider.
 The networking total becomes 628 bodies. The project total becomes 3,940.
 Complete query behavior, metadata semantics, archive-index semantics, and final component mapping remain unqualified.
 No original executable or recovered runtime runs. All original files and private evidence remain local.
+
+### Private record-validator check
+
+The first readable proposal for `00540F30..00540F9F` uses the existing packed record view and genuine CRC declaration.
+One fixed Debug and Release compiler pair passes. Both emitted bodies contain 138 bytes rather than the native 112 bytes.
+The native CRC relocation starts at offset `55h`. Both objects place it at `5Dh` instead.
+
+The emitted word loop advances its destination cursor before the source-word read.
+The native body reads both words before either cursor advances.
+Both bodies retain destination-before-source word reads and source-before-destination byte reads.
+Those matching read orders do not repair their different register assignments and fault states.
+
+Before the CRC call, the emitted body reads the fresh destination before either argument push.
+The native body pushes seed and size before that fresh read.
+Both bodies read stored CRC before cleanup of the twelve argument bytes.
+The emitted early return uses a full-width AND instead of the native XOR AL clear.
+The emitted equality return ends with OR flags instead of the native comparison flags.
+
+The receipt is `.local/network/record-validator-00540f30-compile-v1/inspection-01.json`.
+Its SHA-256 is `2ba371337d209bda1458ecdbe205a31fefa3319c56cf867963a2e68321a82e19`.
+It retains 88 input identities and both complete objects, with ten physical regions each.
+The objects contain 5,814 bytes in Debug and 1,037 bytes in Release.
+The native positive fixture passes, and seven changed-input controls fail per configuration.
+Each object declares only its public validator and actual undefined CRC dependency as external symbols.
+
+No source variant, compiler retry, canonical validator, normal build, runtime execution, or recovery credit follows.
+The source-body count remains 3,940. Both record-bank query implementations also remain undefined.

@@ -6327,3 +6327,26 @@ Its receipt is `.local/core/background-service-archive-layout-check-v1/check-01/
 Its SHA-256 is `19d9f8cc0e3cdc258e965933abd709b5437d38797926ee98c5cef82da70a9456`.
 All 83 input identities remain unchanged. The syntax check produces no object, PDB, library, or executable in its private output tree.
 The header remains private. No callable body, storage owner, full Archive type, normal build, runtime execution, or function credit follows.
+
+### Native Archive table release
+
+The missing RTS `freeTable` provider at `100022F0..10002325` contains 54 bytes and 25 instructions.
+The renderer import wrapper does not implement that provider.
+The pure audit matches the original bytes, retained complete ledger, export binding, and genuine canonical free declaration.
+Its receipt is `.local/core/background-archive-free-table-100022f0-frontier-v1/audit-01.json`.
+Its SHA-256 is `9f3a026d2e27b0a988e0ae40d8fc1a4cb45076ca0523f54cd30fe7c90cd950bc`.
+All 26 input identities match, and seven changed-byte controls fail.
+
+The function visits 4,096 buckets in order and completes each chain before the next bucket read.
+It reads each node's next pointer at offset eight before the genuine free call to `1000C5B0`.
+The provider enters with ESP twenty bytes less than entry ESP. The caller does not reload ECX between provider calls.
+The buckets remain unchanged throughout traversal. A provider failure can prevent the final clear.
+
+After traversal, REP STOSD writes 4,096 zero DWORDs. No CLD occurs in this body.
+DF zero produces the forward table clear. DF one produces descending writes instead.
+Any provider change to DF remains effective at that clear.
+The final XOR supplies the defined return flags. Plain RET preserves the native stack-argument boundary.
+
+The first private source proposal uses volatile pointer reads, the genuine free function, and the existing house `__stosd` intrinsic.
+It remains uncompiled. Its emitted registers, stack, flags, and direction-dependent writes remain unproved.
+No storage owner, complete Archive size, canonical implementation, normal build, runtime execution, or function credit follows.

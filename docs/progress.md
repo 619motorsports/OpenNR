@@ -27,6 +27,18 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Private record-validator rejection
+
+The [first record-validator proposal](networking.md#private-record-validator-check) compiles but differs in cursor timing, CRC argument timing, register assignments, and return flags.
+Both emitted bodies contain 138 bytes instead of the native 112 bytes.
+The proposal remains private. No normal build or function credit follows.
+
+The [getter marker read](physics.md#getter-compiler-marker-provider) identifies actual installed CRT providers and 79 existing undefined references per normal archive.
+The marker is an explicit compiler dependency, not an invented owner. The getter's normal adoption and final-link resolution remain unproved.
+
+The [native table-release contract](core.md#native-archive-table-release) identifies the genuine free dependency and late direction-dependent clear.
+Its first readable source proposal remains private and uncompiled.
+
 ### Record-bank query callers
 
 The [two query callers](networking.md#query-callers-normal-adoption) match their complete native bodies and target bindings in both normal builds.

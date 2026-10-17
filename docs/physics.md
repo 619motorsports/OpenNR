@@ -7406,3 +7406,23 @@ Both actual objects retain the undefined `__fltused` marker alongside the genuin
 The observer separates the instruction match from that unresolved dependency. It does not change the earlier native acceptance rule.
 No marker owner, whole-object qualification, canonical getter, normal build, runtime execution, or function credit follows.
 These ordinary reads do not establish immutable memory, a concurrency contract, or the original C++ declaration.
+
+### Getter compiler-marker provider
+
+The installed x86 `msvcrtd.lib` and `msvcrt.lib` each contain an actual `fltused.obj` provider for `__fltused`.
+Both decoded providers define four data bytes, `75 98 00 00`, with no executable section or other external symbol.
+The installed `crt/src/vcruntime/fltused.cpp` defines the matching value `0x9875`.
+The private getter objects already request those CRT libraries through their actual directives. Neither object has a relocation to the marker.
+
+Both current normal archives contain 79 undefined, value-zero marker entries and no marker definition or relocation.
+All 1,725 regular COFF members in each normal archive receive symbol inspection.
+The installed libraries also contain unsupported member formats, so their raw-string checks do not prove exhaustive symbol coverage.
+
+The receipt is `.local/physics/getter-float-marker-frontier-v1/evidence-01.json`.
+Its SHA-256 is `357009aea02c5f43b1772e97582fa49c6b1012b70046bd05b94bc4083edbf248`.
+All ten input identities match before and after the read. Both normal archive hashes remain unchanged.
+Independent reads also match the complete installed provider objects and their data definitions.
+
+This evidence establishes an available provider and an existing archive pattern, not a completed link or original-game marker identity.
+The next adoption check can retain this explicit compiler dependency without a new owner or symbol suppression.
+No getter adoption, normal build, runtime execution, or function credit follows from the marker read.
