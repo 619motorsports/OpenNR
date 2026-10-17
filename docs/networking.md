@@ -5830,3 +5830,25 @@ Its SHA-256 is `a12b10f4d10875c0cc0d216207dc1419bcd6d6c078c58c979479125ba4de18df
 Independent inspection matches 27 evidence inputs and two capture inputs, ten complete spans (1,613 bytes and 497 instructions), and the 1,024-byte CRC table.
 It also checks the initializer route, timestamp import and export, and three rejected mutation controls.
 This contract adds no implementation or recovered-function credit. No compiler, decoder, original component, or recovered runtime runs.
+
+## Private record-writer compile check
+
+One fixed Debug and Release pair checks the first readable proposal for `00540E70..00540EF0`.
+It calls the genuine Main timestamp boundary and CRC provider, without new implementations or storage owners.
+Both compiles succeed. Both emitted bodies contain 138 bytes, not the native 129 bytes.
+Their REL32 fields occur at offsets six and 122, not native offsets five and 114.
+
+The candidate unconditionally saves EBX before the timestamp call, in addition to ESI and EDI.
+The provider's return word therefore occupies `S-16`, not native `S-12`, where `S` is the writer's entry ESP.
+The candidate also stores the nonce before its TEST, while the native body tests EAX before that store.
+Thus, a nonce-store fault retains different arithmetic flags. These differences already prevent qualification.
+
+The full-object receipt is `.local/network/record-write-00540e70-readable-v1/inspection-01.json`.
+Its SHA-256 is `6907db98800983ba9baf51e08025614c9a2eaea67fac89b6501430e129c4a4f1`.
+Independent checks match all 76 input rows and reconstruct both complete objects from ten contiguous physical regions.
+The objects contain 6,104 and 1,087 bytes, respectively, with one public body and two genuine undefined provider bindings.
+The receipt retains metadata, symbols, auxiliary records, strings, relocations, a native positive control, and three rejected mutation controls.
+
+The unchanged native check rejects both bodies. No source variant, compiler retry, canonical adoption, normal build, or recovery credit follows.
+Complete metadata semantics, source-language edge cases, final component linkage, and drop-in compatibility remain unqualified.
+No original component or recovered runtime runs.

@@ -7195,3 +7195,29 @@ The corrected contract receipt is `.local/physics/track-environment-dependencies
 Its SHA-256 is `74494d675cdaf7caff0cadede084861ec2edd00ee4d45692510047defab4646c`.
 The native capture receipt has SHA-256 `7160b3d26bdefb9a24d38b734c79132648bd2e90a41b91928ba82c01015907b2`.
 No additional decoder read, compiler run, source proposal, source adoption, or recovery credit follows.
+
+### Private track-environment exit compile check
+
+One fixed Debug and Release pair checks callback `00593450..0059346E` through the existing genuine profile-destructor declaration.
+Both compiles succeed, but both emitted bodies contain 37 bytes instead of native 31 bytes.
+The undefined region operand correctly retains its `26E8h` addend. The destructor call operand moves from offset 21 to offset 25.
+
+The candidate adds a four-byte NOP before the first cursor subtraction.
+Its backward branch targets the subtraction after that NOP. The NOP occurs once, not once per profile.
+The candidate uses `SUB EDI,1` instead of native `DEC EDI`.
+The final SUB clears CF, while native DEC retains CF from the final destructor.
+The matching reverse receiver sequence does not remove this return-state difference.
+
+The full-object receipt is `.local/physics/track-environment-profile-exit-compile-v1/inspection-01.json`.
+Its SHA-256 is `07a2c440824332eb0b622663440ad24fb401e46f673eee731431c2ccfa46945b`.
+Independent checks match all 89 input identities and both complete objects, including ten contiguous physical regions per object.
+The receipt retains metadata, symbols, auxiliary records, strings, relocations, a native positive control, and eleven rejected mutation controls per object.
+
+The original receipt incorrectly states that the NOP repeats. The original evidence remains unchanged.
+The separate correction checks the actual backward-branch displacement and preserves the valid CF rejection.
+Its receipt is `.local/physics/track-environment-profile-exit-compile-v1/correction-01.json`.
+Its SHA-256 is `3ae9c7d8915cfe09b12d747369db81c8882d49c28c4fd0646493711d3b6fbcc2`.
+All 92 correction inputs remain unchanged. No inspector rerun or source variant follows.
+
+Neither body qualifies for source adoption. No normal build, recovery credit, original component, or recovered runtime follows.
+Complete metadata semantics, storage lifetime, and final component mapping remain unqualified.

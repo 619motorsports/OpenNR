@@ -6009,6 +6009,32 @@ The core total becomes 873 bodies, including ten application bodies. The project
 Complete gameplay providers, state ownership, initialization, final linking, and component replacement remain unqualified.
 No original component or recovered runtime runs. All original files and private evidence remain local and untracked.
 
+### Background lifecycle dependencies
+
+Two further static reads cover content release `0059B6D0..0059B796` and shutdown `0055D430..0055D521`.
+They retain 441 bytes, 144 instructions, and 35 direct call or jump operands.
+The content-release body handles the packed container at receiver `+23h` before the container at `+0Fh`.
+Each second-child sample precedes the first-child zero store. Each fresh count sample follows free but precedes stack cleanup.
+The native code stores a decremented count before its unconditional final zero stores.
+
+Two calls to `0059D480` and one call to `0059D450` have no fresh ECX assignment.
+They cannot become guessed typed destructor calls without actual callee evidence.
+The second-container route samples a guard byte through CL and publishes bit zero before the actual exit-registration call.
+Its partial-register writes preserve provider upper bits.
+
+Shutdown rereads the context after providers and retains earlier argument words across several calls before combined stack cleanup.
+Its context wait tests full EAX. Its separate server wait tests only AL.
+Both loops lack a timeout. The final transfer is a tail jump to `0056FAD0`, not a local return.
+
+The capture receipt is `.local/core/background-state-lifecycle-frontier-v1/capture-01/result.json`.
+Its SHA-256 is `1971a1d015b71f228fa418c9f0b6aae7309ddddd52a10795e9b5b36dccf041cb`.
+The independent review is `.local/core/background-state-lifecycle-frontier-v1/review-01.json`.
+Its SHA-256 is `2193346f0071ad1d0c039d9a9921fd82b28c66c3418c7b83963af7cbf5f78ea1`.
+Checks match all 29 review inputs, original bytes, instruction rows, local branch starts, 44 instruction anchors, and four rejected mutation controls.
+
+These are native contracts, not recovered source functions. Callee behavior, complete layouts, ownership, and final component mapping remain unqualified.
+No compiler, source adoption, normal build, runtime execution, or recovery credit follows.
+
 ## Game-main value leaves
 
 Two readable functions now supply missing dependencies of the existing game-main source.

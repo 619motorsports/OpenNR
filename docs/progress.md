@@ -27,6 +27,13 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Lifecycle evidence and rejected private candidates
+
+The [background lifecycle review](core.md#background-lifecycle-dependencies) records both missing native bodies, with 441 bytes and 144 instructions.
+The [record writer](networking.md#private-record-writer-compile-check) and [environment exit callback](physics.md#private-track-environment-exit-compile-check) compile privately but fail their unchanged native checks.
+Neither candidate enters the shared source or recovery count. The project total remains 3,932.
+Both normal archives remain unchanged. No original component or recovered runtime runs.
+
 ### Background release
 
 The [background release body](core.md#background-release-normal-adoption) now matches all 39 native bytes and four bindings in both normal builds.
