@@ -15,7 +15,6 @@ bool check_game_background_signals();
 // These native game providers and storage owners remain unresolved.
 extern char game_background_begin_text_0074deb8[];
 extern char game_background_end_text_0074debc[];
-extern std::uint8_t game_background_queue_00c067ec[];
 extern std::uint8_t game_background_wake_00c06d32[];
 extern std::uint8_t* volatile game_background_context_00c08194;
 extern void (__cdecl* volatile game_background_bind_queue_0074daf8)(std::uint32_t, void*);

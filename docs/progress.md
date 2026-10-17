@@ -20,13 +20,25 @@ No files from this work went to GitHub.
 | Networking | 616 | Native static queue initialization, formatted-queue address, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
-The shared MSVC Win32 Debug build passed on October 16, 2026.
-The optimized Win32 Release library build also passed.
+The latest shared MSVC Win32 Debug and optimized Release library builds pass.
 That archive does not prove Release runtime equivalence or produce the game executable.
 Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpoint.
-The latest branch-free getters and index setter use static qualification without another behavioral test run.
+The latest callback and queue-reference changes use static checks without another behavioral test run.
 
 ## Latest correction
+
+### One canonical queue reference
+
+The background callback now uses the existing client queue declaration for native address `00C067EC`.
+The duplicate core declaration is gone. This change adds no storage owner or recovered body.
+Both normal library builds pass with zero warnings and errors.
+Each archive retains 1,560 byte-identical member payloads. All 139 changed members pass code/data checks across 713 function byte sequences.
+Only one code relocation per configuration changes, from the duplicate name to the existing queue symbol.
+
+The code/data report SHA-256 is `e44b281bed1d00f7aa83ee56dcdafa43901db196f6b6b7412cfbdf286df12e1c`.
+Independent inspection matches all 581 qualification inputs and 7,048 final source/copy identities.
+The stopped reader result remains retained. A bounded reader represents the reviewed uninitialized section as an absent payload, without synthetic bytes.
+Metadata semantics, archive indexes, storage ownership, final mapping, and drop-in compatibility remain unproved. The recovered-body total stays 3,890.
 
 ### Shared renderer configuration callback
 

@@ -2,6 +2,7 @@
 #include "interface_startup.h"
 #include "game_server_session_transition.h"
 #include "../network/communication.h"
+#include "../network/session_chat.h"
 
 namespace nr2003::core {
 
@@ -36,7 +37,7 @@ void __cdecl task_callback_0055cef0() {
     test_stack_usage_begin_005cfda4(game_background_begin_text_0074deb8, 0x3C00);
     initialize_game_background_0055d0e0();
     background_sleep_005f7f90();
-    game_background_bind_queue_0074daf8(0, game_background_queue_00c067ec);
+    game_background_bind_queue_0074daf8(0, network::client_message_queue_00c067ec);
     while (server_running_005f7ca0()) {
         if (!foreground_running_005f7c80() || game_background_phase_0055a5a0() == 7) break;
         if (game_control_word_005676f0() != 0x77F) reset_game_control_word_00567704(1, 3);

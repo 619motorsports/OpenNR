@@ -5674,3 +5674,10 @@ Windows API results remain explicit fixtures. The comparison uses one saved-regi
 POINT and public-word mutations share callback epochs but do not prove arbitrary physical aliases.
 Read multiplicity, general frame aliases, actual Windows behavior, faults, threads, and runtime equivalence remain unproven.
 No original executable or DLL runs. The complete game remains unrecovered and does not link as a game executable.
+
+## Background queue identity
+
+`task_callback_0055cef0` now uses the existing network queue declaration for native address `00C067EC`.
+The duplicate core declaration is gone. No storage owner or recovered body enters this correction.
+Both library builds and the bounded code/data checks pass. Metadata, ownership, and complete component compatibility remain unqualified.
+The [network evidence](networking.md#canonical-client-queue-reference) records the native operand, changed relocation, archive coverage, and retained reader failure.

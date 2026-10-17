@@ -5401,3 +5401,34 @@ Private evidence remains in `.local/network/queue-static-lifetime-v1`, with repo
 The typed catalog lacks separate owners for the wrapper and callback. Their entry evidence comes from the CRT slot and callback pointer.
 Shared builds, archive providers, provider composition, complete ownership, and full startup/exit behavior remain unqualified.
 The candidates remain private and uncounted. No original code or recovered runtime runs.
+
+### Canonical client queue reference
+
+The native background callback pushes `00C067EC` at `0055CF09`, then calls through `0074DAF8`.
+The queue getter at `0055C800` and initializer at `00559DC0` also use `00C067EC`.
+Shared source previously gave this one native address two unresolved linker names in the core and network namespaces.
+The background callback now uses `network::client_message_queue_00c067ec`, and the duplicate core declaration is gone.
+This two-file correction adds no array, pointer owner, import, export, adapter, CMake entry, or recovered body.
+
+The preceding static census retains nine native byte ranges and twenty unchanged selected inputs.
+Its report SHA-256 is `e80bbc32109b6b4c5c51a7253f329fa01cce78a4398931bdd37b27153e00495f`.
+That source census describes the state before the intentional correction. Its historical expectations remain unchanged.
+
+Both normal library builds pass with zero warnings and errors. Each archive contains 1,699 members.
+All 1,560 unaffected member payloads remain byte-identical in each configuration.
+The 139 rebuilt members retain all 713 function byte sequences, executable padding, runtime data, directives, and RTC data.
+Only the background callback's queue relocation changes, at Debug offset `33` and Release offset `1F` (hexadecimal).
+Both new relocations select the same unresolved queue symbol already used by the getter and initializer.
+There is no new queue definition or common allocation.
+
+The first code/data audit stops on an uninitialized section with no raw payload. Its failed receipt remains unchanged.
+A separate bounded reader accepts only four pinned before/current objects with the same 176-byte section and nine existing symbol extents.
+It records the payload as absent, not as file-header bytes or synthetic zeros. All other unsupported forms still fail.
+The checksum metadata retains every byte and changed offset, without a claim about its algorithm or meaning.
+The final code/data report SHA-256 is `e44b281bed1d00f7aa83ee56dcdafa43901db196f6b6b7412cfbdf286df12e1c`.
+This result does not accept whole objects or complete metadata semantics.
+
+Independent inspection matches all 581 current qualification inputs and all 7,048 final source/copy identities.
+The final snapshot preserves 3,524 selected files. All six excluded top-directory identities remain unchanged.
+Private evidence remains in `.local/network/queue-alias-shared-v1`. No original executable, provider, or recovered runtime runs.
+Storage ownership, archive-index semantics, final address mapping, and drop-in compatibility remain unproved. The project total remains 3,890.
