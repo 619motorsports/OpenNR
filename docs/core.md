@@ -5719,3 +5719,21 @@ Evidence remains in `.local/core/rts-profile-constructor-native-candidate-v2/ins
 The report SHA-256 is `235f3b0e8c7af03fd81d89d8962f8cc6b14da68f2d50a3e1d53caa29b021f150`.
 Independent inspection matches 59 selected input sizes and hashes, 22 retained artifacts, and both complete disassemblies.
 No original component or recovered runtime runs.
+
+### Constructor-language negative result
+
+A private derived type adds a genuine C++ constructor without fields, virtual functions, or shared header changes.
+Both isolated compilations pass their size, alignment, trivial-base-construction, and non-polymorphic assertions.
+Both emitted bodies still equal the previous 77-byte, 32-instruction variant, including its two relocation bindings.
+Native-address binding also leaves those streams equal to the previous variant, not the native constructor.
+Genuine constructor syntax alone does not repair the frame, registration packet, registers, or flags.
+This hypothesis family stops without a shared implementation or recovery-count change.
+
+The current TAPI source caller supplies value option `2` and default option `0`.
+Those unequal values expose the candidate's wrong EDX value at registration. No new native TAPI caller comparison follows.
+The private type does not establish a valid derived-object lifetime over existing canonical storage.
+
+Evidence remains in `.local/core/rts-profile-constructor-language-compile-prep-v1/inspection-v1`.
+The report SHA-256 is `85637791635c3ce2631c560c914beeb854c01cf94a7024b7c3a3b588c4d1773a`.
+Independent inspection matches 26 artifacts, 163 selected input sizes and hashes, and both complete physical code streams and relocation records.
+No original component or recovered runtime runs.
