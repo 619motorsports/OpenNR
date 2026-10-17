@@ -7021,3 +7021,32 @@ Evidence remains in `.local/physics/rts-stream-dependency-selection-v1/evidence.
 Its SHA-256 is `c3772ca690afe5a8dda0bdb0fddc6f18951782b141a03fe02950afe8b8b6d38b`.
 Independent inspection matches all 23 current input pins and finds no residual byte differences outside the recorded fields.
 No compiler, source adoption, recovery credit, or runtime execution follows from these comparisons.
+
+## Private model-mask setter check
+
+The missing Main setter at `0052BEA0..0052BEB5` contains 22 bytes and six instructions.
+It reads the complete public DWORD, shifts one by its low five bits, and performs one unlocked memory OR at receiver offset `16BAh`.
+EAX retains the receiver, ECX retains the complete index, and EDX retains the shifted mask.
+The final OR supplies the defined arithmetic flags. Both memory accesses occur without a stack frame or saved register.
+
+The existing `core::SessionTrackModel` view declares the adjacent mask consumer at `0052BEE0`.
+The private proposal reuses that view without a data owner or new object extent.
+Its native capture also covers the clearer, two complete 146-byte caller bodies, and a separate damage-scale setter.
+Independent original-byte checks match all five complete instruction spans and all 24 capture inputs.
+The retained catalog lists twelve distinct callers, not a complete indirect-call inventory.
+
+One fixed compile pair succeeds, but both objects contain the same 27-byte body.
+The compiler replaces the native memory OR with a field load, register BTS, and separate store.
+It reads the public argument before the receiver capture, rather than afterward.
+At the field-read fault, EDX still holds its incoming value instead of the native shifted mask.
+On completion, ECX holds the receiver instead of the index, and EDX holds the updated field instead of the mask.
+These concrete access and register differences reject both candidates. No additional BTS-flag claim is necessary.
+
+The full-object receipt is `.local/physics/model-mask-set-0052bea0-compile-v1/inspection-01.json`.
+Its SHA-256 is `7cb6b192bb9473dda3d1d6692bbe74f55cfb2e75f9aee4cc2614f82e6baffb4a`.
+It retains 68 unchanged inputs, including 52 compile inputs and fourteen outputs, plus both complete physical objects.
+Each object has nine contiguous physical regions. Complete metadata semantics remain unqualified.
+The native positive control passes. Changed opcode, relocation, and extra-code controls fail, as do both actual objects under the unchanged gate.
+The independent review receipt retains 71 unchanged identities and has SHA-256 `43db9040ed2ddfd7d629ed04fcde5b844018a7dcb290fd2160e1cffde0e659da`.
+
+The candidate remains private and rejected. No variant, source adoption, state owner, normal build, recovery credit, or runtime execution follows.

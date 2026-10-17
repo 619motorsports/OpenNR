@@ -6032,3 +6032,28 @@ Private-to-normal differences stay within the existing bounded metadata policy. 
 The project total stays 3,926 because this isolated boundary remains outside the recovered library.
 Linker alias selection, the generated destructor edge, original export publication, final placement, and complete renderer behavior remain unqualified.
 This target does not produce a replacement renderer DLL. No original component or recovered runtime runs.
+
+### Link-only Archive close import selection
+
+Both normal objects pass separate no-entry link probes with the actual generated RTS import library.
+Each map selects the source-built boundary at `00401000` and the library's named import jump at `00401006`.
+Both six-byte jumps address the sole IAT cell at `00402000`.
+That cell names `rts.dll!?CloseArchive@Archive@@QAE?AW4success@@XZ`.
+The neutral and decorated slot labels select the same cell. Import hint zero does not mean export ordinal zero.
+The original named RTS export remains ordinal 41 at `10001CB0`.
+
+The check accounts for all twelve executable bytes and HIGHLOW operands at RVAs `1002` and `1008`.
+Each 2,560-byte file contains 1,024 header bytes and three contiguous 512-byte sections, without gaps or overlay.
+The section contents occupy twelve code bytes, 348 read-only bytes, and twelve relocation bytes.
+Their separate zero raw tails contain 500, 164, and 500 bytes. These raw tails do not establish their loader mapping.
+The check rereads the selected complete 70-byte short-import member and its actual archive offsets, without reusing the loading-head member's bounds.
+
+Both links and four static LLVM reads return zero. No probe DLL or original provider loads or runs.
+The qualification is `.local/graphics/renderer-archive-close-link-v1/qualification.json`.
+Its SHA-256 is `f572f4febd175930421023457c5f247f87be0ea1b2e387f28de8f3614ee8fea9`.
+Independent inspection matches all 37 current input and artifact identities.
+The combined libraries and function count remain unchanged.
+
+This result proves named-import selection for these isolated probes only.
+It does not recover RTS CloseArchive, build the Archive destructor, or prove the generated destructor edge.
+No original export, final renderer mapping, complete state owner, lifecycle, or drop-in component qualifies from this result.
