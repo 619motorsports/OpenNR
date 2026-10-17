@@ -140,6 +140,9 @@ The first full raw-operand check covers a proposed 2,085 rows: 1,560 compiled ro
 It stops at a native relocation gate for `CMP EBP,0x10059360` at `1001F94E`.
 The decoder identifies its four-byte immediate, but the gate does not accept that field role.
 All 397 input fingerprints remain unchanged. The failed run stays intact, without a successful result or additional recovery credit.
+A separate narrow correction now passes all 2,085 raw-operand comparisons, including the native CMP immediate field.
+Independent inspection checks all 412 unchanged inputs, complete physical bytes and field boundaries, raw control targets, and 166 executable relocation bindings.
+Both the earlier operand failure and the original failed export remain intact. Source/frame relationships and behavior equivalence remain unproven.
 
 ### Pending menu destruction targets
 
