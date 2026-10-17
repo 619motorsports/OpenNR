@@ -6000,3 +6000,35 @@ Complete metadata semantics, source alias assumptions, and original export publi
 
 No source adoption, normal build, variant, recovery credit, or runtime execution follows.
 The project total stays 3,926. The recovered archives retain their prior hashes.
+
+## Isolated renderer Archive close boundary
+
+`src/graphics/ogl_archive_close.cpp` supplies the original import jump at `10057D20..10057D25` through an opt-in object target.
+The original six-byte body jumps through IAT cell `100653A0` to `rts.dll!?CloseArchive@Archive@@QAE?AW4success@@XZ`.
+The named RTS export has ordinal 41 and address `10001CB0`. This source does not implement that RTS body.
+Renderer destructor export 6 reaches the jump through CALL `1000113D` before its separate free-table operation.
+Independent original-byte checks cover the complete 226-byte destructor, six-byte jump, named import, and RTS export identity.
+
+The C++ boundary transports the actual receiver in ECX and the actual four-byte success result in EAX.
+It adds no dummy EDX argument, public stack word, Boolean conversion, frame, call-and-return adapter, or state owner.
+Both private objects and both normal objects retain `FF2500000000`, with one DIR32 field at offset two.
+That field names `__imp_@ogl_archive_close_import@4`. The weak alias names the original decorated RTS import.
+The native positive control passes, while changed opcode, import slot, relocation type, and relocation offset controls fail.
+
+The target is `nr2003_ogl_archive_close_boundary`, with `OBJECT EXCLUDE_FROM_ALL`.
+It remains outside the combined library, ALL_BUILD, and Main boundary checks. Only ZERO_CHECK appears in its generated project references.
+Every existing generated project retains its source and reference lists.
+Configure and both explicit target builds pass. Both target archives contain one exact object member.
+The two combined libraries remain byte-identical to the pre-edit copies.
+All 62 protected Main files retain their original identities, and the four Main output roots retain their membership and empty-directory observations.
+
+The pre-edit snapshot contains 3,971 files. Independent inspection matched all 7,942 source/copy identities before the edit.
+Its receipt SHA-256 is `e23b2390fd7e5fa49eeaa00f855b38146b4b06fcc6203823c8d4601a5d9eded3`.
+The private receipt is `.local/graphics/renderer-archive-close-import-inspection-v1/inspection-01.json`, with SHA-256 `7f0546d5debba509869d38ed910cbabfa4f8dda6207e68dc554d54837f09f61d`.
+The normal receipt is `.local/graphics/renderer-archive-close-normal-gate-v1/qualification-01.json`, with SHA-256 `5af34343bd5ebe1a8e37d2f76566645f1c4fd07728c1cb57904d7688c33bf5f2`.
+Independent inspection matches all 169 current normal-gate inputs. Both receipts retain complete objects, including physical regions, symbols, auxiliary records, strings, directives, and metadata.
+Private-to-normal differences stay within the existing bounded metadata policy. Complete metadata semantics remain unqualified.
+
+The project total stays 3,926 because this isolated boundary remains outside the recovered library.
+Linker alias selection, the generated destructor edge, original export publication, final placement, and complete renderer behavior remain unqualified.
+This target does not produce a replacement renderer DLL. No original component or recovered runtime runs.
