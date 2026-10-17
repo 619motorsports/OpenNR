@@ -34,7 +34,12 @@ The complete native setter at `10001240..10001249` reads one public byte, stores
 Both private compiler configurations succeed, but each adds a saved-EBP frame around the thirteen-byte candidate.
 An aliased receiver store can overwrite saved EBP before its restore. The native ten-byte leaf preserves EBP in that case.
 Both getters remain exact. Independent inspection checks 45 unique capture input/output lengths, timestamps, and hashes without a mismatch.
-The setter remains private and uncounted. The second capture stage and shared adoption remain withheld.
+That draft remains private and uncounted. Review withheld its second capture stage and shared adoption.
+
+A separate one-line source correction requests frame omission for the setter only.
+Both private compile stages pass in Debug and Release, with ten source/header inputs per configuration.
+Both final setters match the complete ten-byte native body. Both getters retain their exact four-byte bodies.
+Full object metadata, unique archive providers, historical exports, and component compatibility remain pending. The corrected setter remains private and uncounted.
 
 ### Conditional evidence checks
 
@@ -50,7 +55,19 @@ Its SHA-256 is `5767ab858701079491c3e563ad3d9c795305799c2a941c13a18cd2f0b6ed3cb4
 The physics Access32 input freeze fails on one changed project file among 745 records.
 The getter build changed the active project. The retained pre-build snapshot still contains the exact historical project bytes.
 A reviewed historical-evidence design keeps the raw match result false and grants no current compiler-context qualification.
-Its implementation and actual native binding remain pending. The failed receipts and original expectations remain unchanged.
+At that checkpoint, implementation and actual native binding remained pending. The failed receipts and original expectations remain unchanged.
+
+The corrected menu occurrence controls now pass thirty cases: seven positive cases and 23 required rejections.
+The later actual binding run covers 18 invocations, 28 paths, 24 writes, twenty TEST reads, and four XOR writes.
+Independent inspection checks 703 current input/output identities and all twenty explicit TEST anchors. All earlier occurrence arrays remain unchanged.
+The report SHA-256 is `4450f2817091d2d7943ff780c1446b9e6fedbc62e7eda37f99c01bd5a89bbfd1`.
+This conditional result does not prove numeric values, actual process settings, provider behavior, or native equivalence.
+
+The physics historical route now passes 49 invented controls and completes its actual partial binding.
+Independent inspection checks 762 current input identities, with the one historical project mismatch retained.
+It binds stores at `1001FCAD`, `1001FCA4`, and `1001FC9B`, plus the byte OR at `1001FD92`.
+The report SHA-256 is `8b359278c82e2c880288266debb87252e3d627bd9bcc07b2bd13e298d98c4317`.
+Current compiler context, full-DWORD arrival values, the old byte's zero value, and whole-function equivalence remain unproved. Recovery credit remains zero.
 
 ### Archive mip-flag getter
 
