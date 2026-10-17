@@ -96,6 +96,9 @@ A read-only Evaluation API attempt fails before project evaluation because its P
 The failure remains intact. Installed assembly metadata and MSBuild binding policy identify the mismatch. No allocator rebuild follows.
 A separate exact-binding attempt terminates with a stack overflow before its final receipt or import inventory.
 The native exit, stderr, and twenty unchanged input identities remain private. The failure location and delegate cleanup remain unknown.
+A separately compiled inventory callback resolves the exact Immutable dependency and records normal cleanup, without another fatal termination.
+The inventory still fails on an unrecognized dependency before project evaluation. All 25 outer inputs and 81 journal identities remain unchanged.
+This private tool result adds no recovered game source, import-coverage claim, or allocator rebuild credit.
 
 ### Pending stream-open source
 
@@ -169,6 +172,11 @@ Independent inspection checks all 510 unchanged inputs, the actual 37-byte compi
 The five bodies retain 906 physical rows, including six unreachable jumps. All eighteen helper calls remain reachable.
 The proof requires normal callee cleanup, preserved frame memory, and valid return words. It retains the helper's unresolved failure edge.
 Final linker selection, unconditional provider behavior, and complete native/source equivalence remain unproven. The recovered-body count does not change.
+A complete conditional mode theorem now binds `10023D61..10023DC1`, both compiled mode bodies, and both descriptor-helper intervals: 137 instruction rows.
+Independent inspection checks all 530 unchanged inputs, eleven complete mode paths, and full DWORD results for every possible flag BYTE.
+Descriptor-address reasoning uses an all-DWORD algebraic identity. Defined C++ indexing still requires the canonical page index in zero through 63.
+The theorem retains real errno effects, late mode reads, Debug spill aliases, and the existing conditional stack-check requirements.
+It does not prove unconditional native/source equivalence or close the other four lower bodies. All drafts remain private and uncounted.
 
 ### Pending menu destruction targets
 
@@ -224,6 +232,8 @@ A narrow correction binds those exact bytes and passes all eight objects, with 5
 Independent inspection covers 8,820 code-section bytes, 3,235 rows, 154 spans, 304 edges, and 239 executable relocation fields.
 It retains 273 padding rows and checks seventeen register-relative metadata records and 38 transport bodies.
 This private structural result does not close canonical whole-object metadata, helper continuations, frame aliases, or the remaining seven-body behavior proof.
+A separate helper-effect checker now passes seven invented positive controls and 23 rejection controls after complete source review.
+Its actual object check remains unrun. These controls add no helper-continuation, packed-flag, or native/source equivalence credit.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
