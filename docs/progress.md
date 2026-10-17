@@ -139,6 +139,10 @@ A fresh read-only Ghidra export adds a checked pop-caller body. Independent insp
 Its reference list still omits a separately captured recycle call. The fresh export does not establish complete caller coverage.
 A raw executable-section scan finds three relative-call candidates for the two free-list entries, including that omitted call at `005AE453`.
 This scan proves no instruction boundary or indirect-call coverage. Complete caller coverage remains open.
+A separate read-only export locates the free-cell initializer jump and eleven-byte store/return sequence at `005AE3C0`.
+Independent PE inspection checks its code bytes, table reference, and two loader-zero state locations.
+A private readable candidate compiles in Debug and Release. Its complete executable spans and two address relocations match the bounded store sequence.
+Typed function ownership, startup composition, private-frame aliases, metadata, and full lifecycle remain open. No function receives recovery credit.
 
 ### Pending stream-open source
 
@@ -147,6 +151,10 @@ Its retained-evidence adapter remains pending. Provider effects, live-value inte
 The adapter's input freeze later passes with 614 checked records, including all 530 original expectations.
 Root then supplies the wrong physical manifest hash after line-ending normalization. The binding attempt stops before full manifest load or native-row checks.
 The failed attempt remains intact. It adds no qualification or recovery credit.
+A separate review checks the installed manifest and all unchanged inputs before a fresh binding attempt.
+That attempt passes for all 241 selected native rows and four caller stack footprints, with the full 2,085-row context intact.
+Independent inspection matches 615 current inputs, four complete predecessor sets, and 106 explicit stack-write separation facts.
+Provider returns remain conditional. Producer values, compiled frames, aliases, faults, and whole-open equivalence remain unproven.
 
 Three private RTS stream-open drafts cover 617 native bytes and 218 instructions.
 Their complete native instruction comparisons pass. Both Debug and Release compile the two source units and the ABI assertions.
