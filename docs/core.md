@@ -5004,6 +5004,25 @@ The checks also cover every native byte, instruction boundary, complete COFF bod
 These bounded checks do not prove general integer or runtime equivalence. No original binary or new damage path runs.
 Shared Debug and Release builds, damage proofs, and complete frame regressions pass, with one canonical archive definition for each body.
 
+### Missing bit-28 setter
+
+The separate body at `0054B610..0054B632` remains missing from shared source.
+Its complete 35-byte span contains thirteen instructions. Original direct calls at `0051AF2B` and `0051AF8B` reach it from controller `0051AAC0`.
+The controller itself remains an unresolved source dependency.
+
+The setter reads the DWORD at receiver offset `0Ch` before it saves EBX or reads the public argument byte.
+It normalizes only that byte, replaces bit 28, restores EBX before the final arithmetic, and stores the resulting DWORD once.
+It returns the original DWORD in EAX and leaves the stored result in EDX. ECX retains the receiver.
+The final XOR defines the arithmetic flags, except undefined AF. `RET 4` removes the public argument slot.
+The first read, argument sample, and final store use different stack depths that remain part of the native contract.
+
+The private proposal reuses the existing `TrackFrameDamage` ABI tag without a storage owner or replacement caller.
+It remains uncompiled and unqualified. Source statement order does not prove register allocation, flags, or saved-stack behavior.
+Evidence remains in `.local/core/track-bit28-setter-proposal-v1/native-01.json`.
+Its SHA-256 is `16b9c0163f8aabc5c9212ff33553d5dbbbfdd898e495634d036c0d82131c101f`.
+Independent inspection matches all fourteen current input pins. The static capture binds every instruction and both original direct-call targets.
+No source adoption, compiler attempt, runtime execution, or recovery credit follows. The project total stays 3,926.
+
 ## Track-frame initialization and protected read
 
 Two complete bodies add 1,143 native bytes and 292 instructions. The core total becomes 785 bodies, including ten application bodies.

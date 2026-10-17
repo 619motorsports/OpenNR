@@ -6999,3 +6999,25 @@ The frozen evidence remains unchanged. `CORRECTION.md` records the corrected fou
 
 No source adoption, compiler attempt, state owner, or recovery credit follows from this comparison.
 The project total stays 3,926. No original component or recovered runtime runs.
+
+### Complete lower-dependency comparisons
+
+Four further complete RTS bodies match their Main counterparts outside the original binding fields.
+Independent checks cover every instruction row, both raw spans, and the original CALL and HIGHLOW fields.
+
+| Dependency | RTS entry | Main entry | Bytes / instructions | CALL / HIGHLOW fields |
+| --- | --- | --- | --- | --- |
+| Descriptor allocator | `1001F89C` | `006D7A21` | 291 / 103 | 6 / 7 |
+| Handle setter | `1001F9BF` | `006D7B44` | 124 / 47 | 2 / 4 |
+| Locked resize | `10022A3C` | `006D90B4` | 293 / 103 | 14 / 2 |
+| Locked mode | `10023D61` | `006D9BED` | 97 / 31 | 1 / 1 |
+
+These native matches do not qualify existing source templates or permit shared data owners between images.
+The smallest direct dependency, the handle setter, already has a rejected readable candidate.
+The locked-mode helper also has an existing private compile attempt, so this comparison supplies no reason to repeat that source route.
+Allocator lock ownership, genuine memory read-modify-write operations, caller scratch bytes, and resize stack probing remain native obligations.
+
+Evidence remains in `.local/physics/rts-stream-dependency-selection-v1/evidence.json`.
+Its SHA-256 is `c3772ca690afe5a8dda0bdb0fddc6f18951782b141a03fe02950afe8b8b6d38b`.
+Independent inspection matches all 23 current input pins and finds no residual byte differences outside the recorded fields.
+No compiler, source adoption, recovery credit, or runtime execution follows from these comparisons.
