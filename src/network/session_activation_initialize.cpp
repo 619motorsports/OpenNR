@@ -5,6 +5,12 @@
 
 namespace nr2003::network {
 
+// NR2003.exe 005AE3C0..005AE3CA.
+void __cdecl initialize_scene_free_cell_005ae3c0() {
+    *reinterpret_cast<volatile std::uintptr_t*>(scene_free_cell_00e7d0b0) =
+        reinterpret_cast<std::uintptr_t>(scene_free_head_00e7b688);
+}
+
 template<class T> static volatile T& activation_field(void* base, std::uint32_t offset) {
     return *reinterpret_cast<volatile T*>(static_cast<std::uint8_t*>(base) + offset);
 }

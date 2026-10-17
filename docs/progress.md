@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3884 original functions.
+The current build contains source bodies for 3885 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -17,7 +17,7 @@ No files from this work went to GitHub.
 | Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 867 | Native background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 613 | Native default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
+| Networking | 614 | Native scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The shared MSVC Win32 Debug build passed on October 16, 2026.
@@ -27,6 +27,16 @@ Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpo
 The latest branch-free getters and index setter use static qualification without another behavioral test run.
 
 ## Latest correction
+
+### Scene free-cell initializer
+
+The eleven-byte leaf at `005AE3C0..005AE3CA` now uses one readable volatile address assignment.
+The original table pointer, direct jump, complete store/RET path, and padding establish its boundary despite the absent typed Ghidra owner.
+Both normal library builds pass with zero warnings or errors. Static checks bind both complete bodies, two address relocations, and unique physical archive providers.
+All sixteen previous compiled bodies per configuration in the three rebuilt units remain unchanged.
+The archive inventories retain every previous non-section definition and add only this initializer.
+The final snapshot preserves 3,522 complete files. The total becomes 3,885 without a new storage owner, import, target, or assembly.
+Private-frame aliases, faults, asynchronous effects, ownership, startup composition, and pool lifecycle remain unproven. No behavioral test or original code runs.
 
 ### Background-wake setter
 

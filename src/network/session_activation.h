@@ -18,12 +18,15 @@ extern float client_task_step_00c087a0;
 extern float client_task_rate_00c087a4;
 extern std::uint32_t client_view_revision_00f78618;
 extern std::uint32_t client_pending_revision_00f78170;
+extern std::uint8_t scene_free_cell_00e7d0b0[];
+extern std::uint8_t scene_free_head_00e7b688[];
 
 void __cdecl copy_client_config_0055aad0(const void*);
 void __cdecl reset_client_view_00574000();
 void __cdecl initialize_client_models_00563100();
 void __cdecl initialize_remote_client_models_005aa340();
 void __cdecl reset_client_transitions_0055ac30();
+void __cdecl initialize_scene_free_cell_005ae3c0();
 void __cdecl activate_client_session_005badb0(void*);
 
 }

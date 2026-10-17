@@ -5288,3 +5288,25 @@ The recycle helper reads one pointer argument and performs two ordered stores. I
 Recording paths retain the actual mode reads, real allocation providers, direction-flag-dependent fills, and callback-scan tail.
 Private addresses, evidence, and limits remain in `.local/network/session-events/event-provider-frontier-v1/PLAN.md`.
 These bodies remain unrecovered. Compiled equivalence, ownership, provider effects, and full event behavior remain open.
+
+## Scene free-cell initializer
+
+`initialize_scene_free_cell_005ae3c0` recovers the complete eleven-byte leaf at `005AE3C0..005AE3CA`.
+It stores address `00E7B688` in word `00E7D0B0`, then returns without changing registers or flags.
+It does not read that address's contents or initialize the pool nodes.
+The original table slot at `0071E1DC` names `005AE3B0`, whose direct jump reaches this complete store/RET path.
+Five following padding bytes precede the next known entry. Ghidra has no typed function owner for this leaf.
+The boundary comes from that explicit entry/path evidence, not a guessed window or a new function annotation.
+
+The readable body uses one volatile uintptr_t assignment and two undefined, unsized byte views.
+It defines no storage owner. The networking total becomes 614 bodies and the project total becomes 3,885.
+Both normal library builds pass without warnings or errors.
+Static qualification checks the complete fifteen-byte Debug body, eleven-byte Release body, both indexed address fields, and unique archive providers.
+Debug adds only a balanced EBP frame under normal valid, disjoint private-stack conditions.
+All sixteen previous compiled bodies per configuration in the three rebuilt units retain their bytes and relocation contracts.
+Both complete archive symbol inventories retain every previous non-section definition and add only this initializer.
+Private evidence remains in `.local/network/session-events/free-cell-adoption-v1` and the preceding initializer frontier captures.
+
+The larger pool provider, startup registration chain, allocation/recycle bodies, and complete event behavior remain unrecovered.
+Private-frame aliases, faults, asynchronous effects, complete ownership, and runtime compatibility remain unproven.
+No behavioral fixture or original code runs.
