@@ -4649,6 +4649,34 @@ The preceding twenty-one-body regression pair also passes, including 180 compose
 These checks do not prove general integer equivalence, arbitrary physical stack aliases, or runtime equivalence.
 No original binary, UI provider, model callback, or new runtime fixture runs.
 
+## Queue-service provider instruction coverage
+
+The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.
+Both routes in service `0065EBC0` reach this 425-byte body. Zero duration skips waiting and duration checks, not dispatch or reference cleanup.
+Independent checks match all 145 instruction rows against the original PE bytes.
+They also resolve all 21 local branch displacements and four direct CALL targets.
+The native span SHA-256 is `2d92fd311a5a4acab370947dacdcef4a1dc48ab9e96cb3a738f283873c74bfe5`.
+
+The second public stack word is mutable state, not an immutable copied budget.
+The body replaces a negative value with the queue count and later decrements positive values in that same word.
+It rereads the duration after callbacks and waiting. Callback order, reference reloads, lock depth, and the exception frame remain native obligations.
+
+The final arithmetic flags come from `ADD ESP,1Ch` at `0064CEB3`, before `RET 8`.
+The four direct providers remain `00640EF0`, `0065A250`, `0064C690`, and `0064C570`. Exception handler `006DE948` also remains outside this body.
+
+The actual Ghidra child returns zero under read-only processing without analysis.
+Its script requires exact project-memory bytes, an existing complete function boundary, and unchanged program state before export.
+The separate strict project-identity check fails because four index timestamps change.
+All nine project files and the separate `.gpr` retain identical names, sizes, and contents.
+The launcher also changes the Java-preference timestamp without changing its contents. No timestamp restoration or capture retry follows this successful export.
+
+Two earlier launches fail in Windows shell and launcher path handling. Their logs remain separate from the successful capture and its strict observer failure.
+
+Evidence remains in `.local/menus/gameplay-queue-provider-frontier-v1/ghidra-byte-01`.
+The independent assessment SHA-256 is `d633bae069c142eea16c5355f233777362fde668290f93e54ae212307bbd8afa`.
+This export supplies instruction evidence, not recovered source or a complete queue model.
+No source, provider, storage owner, or recovery count changes. No original executable or recovered runtime runs.
+
 ## Missing gameplay-advance provider
 
 The menu updater still references missing `core::advance_game_server_view_0061d820` after two profile callbacks.
