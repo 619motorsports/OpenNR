@@ -6570,3 +6570,22 @@ The report SHA-256 is `8cb47e7a0ed59d2c6b81bd4316bc34ce88abeb0ed87c4135c2b40b0d6
 Independent inspection matches 119 selected input identities, seventeen retained artifacts, and both complete physical code hashes.
 The prior 924-record capture remains unchanged, without a new full-array audit.
 No compiler retry, original executable, provider, behavioral fixture, or recovered runtime runs.
+
+### Private persistent-frame probe
+
+The next private variant explicitly retains EBP and reserves the native 28 local bytes.
+Both compiler calls pass. Both complete bodies contain 745 identical bytes, 250 instructions, and 22 code relocations.
+The Security fields, initial sharing slot, BYTE carrier slot, and final restore/LEAVE sequence match their native positions.
+The earlier BOOL order, BYTE memory ORs, and guarded access observations remain present.
+
+The complete frame still differs. Access32 and disposition occupy swapped slots.
+Later owner-index and offset spills replace native register values and seek-result storage.
+The post-setter carrier read still precedes pending argument cleanup.
+The first-carrier read, scratch RMW, allocator flags, read-provider flags, and argument-push differences remain unresolved.
+This partial frame match does not qualify the function or change the recovery count.
+
+Evidence remains in `.local/physics/rts-stream-open-preparation-20261016/lower-full-frame-inspection-v1`.
+The report SHA-256 is `76a8894d0b615af5bf8478bcff75ab711a07a9773849818f34480f6fefbc2694`.
+Independent inspection matches 154 current input identities, all retained artifact sizes and hashes, and both physical 745-byte code spans.
+The historical 924-record capture remains unchanged, without a new full-array audit.
+No original component or recovered runtime runs.

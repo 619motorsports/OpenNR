@@ -5700,3 +5700,22 @@ Private evidence remains in `.local/core/audio-bool-profile-current-provider-v1`
 The capture SHA-256 is `83403442639a8f3d049e4d35863688915626e119cfbc8ca0fd5be67c828564d1`.
 The dependency comparison SHA-256 is `16d424c8ecfd0ff64600865081ee6231eff1276a5e6671e932bf7dfece9474bf`.
 These receipts describe their captured build state. No original code or recovered runtime runs.
+
+### Private constructor emission probes
+
+Two private source variants target the complete RTS constructor at `10012760..100127AC`.
+Both variants compile in Debug and Release. All four bodies contain the same 77 executable bytes and 32 instructions.
+The native body also contains 77 bytes, but only 25 instructions. After relocation binding, 69 byte positions differ.
+Explicit volatile parameter views produce no executable change from the first variant.
+
+The candidates save four registers instead of one and push the registration argument after the field stores.
+The registration packet occupies entry `ESP-14h`, rather than native `ESP-8`.
+Registration receives the value option in EDX instead of the default option.
+The candidates also retain the receiver in ECX, move the zero XOR, and replace native stack cleanup with POP ECX.
+Separate BYTE clears match their intended widths, but do not repair these frame, register, and flag differences.
+Neither variant qualifies as a recovered function. Shared source and recovery counts remain unchanged.
+
+Evidence remains in `.local/core/rts-profile-constructor-native-candidate-v2/inspection-v1`.
+The report SHA-256 is `235f3b0e8c7af03fd81d89d8962f8cc6b14da68f2d50a3e1d53caa29b021f150`.
+Independent inspection matches 59 selected input sizes and hashes, 22 retained artifacts, and both complete disassemblies.
+No original component or recovered runtime runs.
