@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 860 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 867 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -6008,6 +6008,39 @@ These bounded checks do not establish complete external-write coverage or archiv
 The core total becomes 873 bodies, including ten application bodies. The project total becomes 3,921.
 Complete gameplay providers, state ownership, initialization, final linking, and component replacement remain unqualified.
 No original component or recovered runtime runs. All original files and private evidence remain local and untracked.
+
+### Background shutdown tail
+
+The canonical source supplies `detach_background_task_updates_0056fad0` for Main `0056FAD0..0056FAD4`.
+The complete native body tail-jumps to existing callback-detachment provider `005F8D80`.
+It adds no return word, stack frame, argument, state owner, or helper body.
+The provider still queries used queue space before it clears the callback. This boundary does not substitute a queue clear.
+
+Both private and normal Debug and Release objects match all five native bytes after the single REL32 binding at offset one.
+Each object has one public body and one undefined actual provider. The canonical source and header equal the private files.
+The private receipt is `.local/core/background-shutdown-tail-0056fad0-compile-v1/inspection-01.json`.
+Its SHA-256 is `da0466560d195aaf370447e8a467d336fb0f14d3630e527997383e101e9897a9`.
+It retains 55 input identities and thirteen rejected mutation controls per configuration.
+
+Both fixed normal library builds pass without warnings or errors.
+The original qualifier stops on a script path error before the object comparisons. A separate path-only correction passes without another build.
+The original driver, frozen manifests, and reported failure note remain unchanged.
+The normal receipt is `.local/core/background-shutdown-tail-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `a4a6267bf77aa5aec176154209e1cf1e27740490eccc2c109b086ef040935f88`.
+Independent inspection matches all 231 current input identities and both complete physical objects, with 1,590 and 885 bytes.
+
+Each archive grows from 1,717 to 1,718 members. All 1,706 old non-MASM payloads retain their bytes, names, and order.
+Eleven named MASM members differ only in their four-byte COFF timestamps.
+The actual target retains one provider in unchanged `task_update_drain.obj`. The generated project pair changes only through the new source item.
+The unchanged house policy permits only debug and checksum metadata differences from the private objects.
+
+The protected checks retain 117 historical files and four explicit Main output-root counts.
+The fresh `root-14` snapshot retains 3,985 files. Root independently matches all 7,970 source/copy identities before the edit.
+Its receipt SHA-256 is `a8cbc02e6fe5fdfa855c93359b73da4a5fbb77e48879f9848e70bc170a151616`.
+The core total becomes 877 bodies, including ten application bodies. The project total becomes 3,933.
+
+This check does not requalify the target body or establish complete metadata semantics, external-write coverage, archive-index semantics, or final component mapping.
+Complete shutdown behavior and drop-in compatibility remain unqualified. No original component or recovered runtime runs.
 
 ### Background lifecycle dependencies
 

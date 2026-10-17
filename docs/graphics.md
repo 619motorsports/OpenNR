@@ -6216,3 +6216,24 @@ The private report is `.local/graphics/renderer-reset-window-lifetime-v1/report.
 Its SHA-256 is `ba81a0f208727c135100f3d93bf834d284df5db5b4b4358d50d2a567bd969123`.
 Root checks the retained Main routes and all five original state-byte operands.
 No new owner, compiler run, decoder read, source adoption, or recovery credit follows.
+
+### Actual reset-message callback route
+
+Two static reads identify the selected `D88` path through installed outer window procedure `0060FE10`.
+The first captures 164 prefix bytes. The second captures the eighteen-byte block at `00610348..00610359`.
+The selected path uses 39 prefix bytes and that complete return block, not the complete outer procedure.
+
+Renderer `1000A1A6` reads its HWND cell and sends `SendMessageA(HWND, D88, 0, 1000A1D0)`.
+The callback occupies LPARAM, not WPARAM. A new supplement corrects ambiguous wording in the unchanged first capture plan.
+The actual `D88` branch precedes the input-start byte read, so that byte does not gate this path.
+
+With entry ESP S, `CALL [ESP+38h]` at `00610348` reads the public LPARAM at S plus sixteen.
+The callback receives no explicit arguments and enters at S minus forty-four.
+After a normal callback return, the procedure restores saved registers, sets EAX to one, and returns with `RET 10h`.
+It does not return the callback's EAX or check a null callback.
+
+The pure audit checks both captured ledgers, the original renderer message packet, its genuine import, and twelve rejected byte-contract mutations.
+Its receipt is `.local/graphics/main-window-d88-contract-v1/audit-01.json`.
+Its SHA-256 is `b6679d1d390b3e76d244e5a9cc3a2c5d7f078af6dc0a9ebc2c574230dfa97c96`.
+This evidence proves the selected handler boundary, not message delivery, a live window, complete subclass lifetime, or a successful rectangle write.
+No source implementation, compiler run, normal build, runtime execution, or recovery credit follows from these reads.

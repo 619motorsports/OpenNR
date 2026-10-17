@@ -5884,3 +5884,24 @@ Its receipt is `.local/network/record-bank-layout-compile-v1/check-01/result.jso
 Its SHA-256 is `395ccd990dee97960c23426df61da56c2d2a74480b8e3e8bd42ea4709f2b0dc5`, with 67 unchanged input identities.
 No normal build, storage owner, recovered function, runtime execution, or recovery-count change follows.
 Complete outer-object layout, initialization, lifetime, aliasing, and component replacement remain unqualified.
+
+### Record-bank suffix-removal contract
+
+Three static reads cover bank method `00540E30..00540E68`, bridge `00540BC0..00540BCA`, and dispatch target `00540740..00540758`.
+An independent audit checks all 93 bytes, 33 instructions, and 41 evidence inputs.
+Its receipt is `.local/network/record-bank-trim-frontier-v1/audit-01.json`.
+Its SHA-256 is `1533866e436ab1eae37d0cb2c7e883bce1cf5c30f14dad19db072be402e1bb84`.
+All 33 changed-instruction controls fail the unchanged native check.
+
+The bank method reads count before its register saves. A nonpositive signed count skips the public priority read and every write.
+The positive route captures priority once, then reads count again at each loop entry.
+It stops at a lower signed entry priority. Otherwise, it adds entry size to free space and decrements count with DWORD wraparound.
+The final TEST precedes the free-space write and the later count write. No payload clear, compaction, count clamp, or pointer repair occurs.
+
+The bridge adds `9F1h` to its receiver before the tail jump.
+Original table cell `006ECE04` points to the captured dispatch target, which calls the method with priority one.
+That target clears outer byte `43Eh` only after the bank call.
+These routes establish neither the complete outer layout nor its owner.
+
+An uncompiled private C++ proposal uses the existing packed view without another owner, helper, or assembly block.
+Its generated registers, flags, and fault stages remain unchecked. No canonical implementation or recovery credit follows.

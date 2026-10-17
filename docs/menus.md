@@ -4899,6 +4899,24 @@ Its receipt is `.local/menus/worker-diagnostic-00656fe0-v1/audit-01.json`, SHA-2
 Ordinary branch closure does not prove complete exception execution, callback behavior, storage ownership, or drop-in compatibility.
 No source candidate, compiler, normal build, runtime execution, or recovery credit follows.
 
+### Private diagnostic configuration getter check
+
+The diagnostic calls getter `00656FA0..00656FA5` at `00657014`.
+Its six native bytes move address `00F9CEB8` into EAX, then return without a data load.
+The subsequent diagnostic reads use offsets eight and four from that returned address.
+Those reads do not establish the complete configuration layout or its owner.
+
+One fixed private Debug and Release pair succeeds. Both complete bodies match the six native bytes after address binding.
+DIR32 at offset one names the undefined, unsized byte-array view with a zero addend.
+Each object contains one public getter, one undefined view, and no extra helper or storage owner.
+
+The complete-object receipt is `.local/menus/diagnostic-configuration-00656fa0-v1/inspection-01.json`.
+Its SHA-256 is `d1bd563ff24e0b307dd5368081049a6fa2b6a2210baa30721c9470f608ed3531`.
+It retains 77 evidence inputs, a positive control, 21 rejected mutations, and both complete physical objects.
+Independent reconstruction matches all ten physical regions in each object.
+Main has no base-relocation directory. Native preferred-address bytes and the candidate's COFF relocation remain distinct checks.
+No canonical adoption or recovery credit follows. Normal integration, complete metadata semantics, storage lifetime, and final component mapping remain unqualified.
+
 ## Queue-service provider instruction coverage
 
 The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.

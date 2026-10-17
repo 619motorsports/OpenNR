@@ -7246,3 +7246,24 @@ The native check requires all 114 bytes and nine bindings, including each actual
 
 The unchanged native check rejects both emitted bodies. No source adoption, normal build, recovery credit, or runtime execution follows.
 Complete metadata semantics, pointer domains, arbitrary stack aliases, and final component mapping remain unqualified.
+
+### Environment-volume consumers
+
+Three static reads cover consumer `00593990..005939F4`, query `00593A00..00593A18`, and wrapper `004ED190..004ED1A5`.
+The capture contains 148 bytes and 51 instructions. An independent audit checks all 39 current evidence inputs.
+Its receipt is `.local/physics/environment-volume-consumer-frontier-v1/contract-01.json`.
+Its SHA-256 is `0c4cef065daf4d80a1a837e60b34aee8f928a761d8113690fd0f7cc4b8630258`.
+
+The consumer uses signed counts without a sixty-entry clamp. It reads count again after each actual provider call.
+Zero mode multiplies a fresh scale by the public float through x87, then stores the rounded outgoing float.
+Nonzero mode passes a fresh raw word from `00D8C314` without a float conversion.
+
+The query loads original constant `3F800000`, subtracts `00D8C314`, multiplies by `00D8C318`, then adds a second fresh `00D8C314` sample.
+It returns the extended result in ST0 without an intermediate single-precision store.
+The current build settings and checked readable source patterns do not establish equivalent assembly-free x87 behavior.
+No approximate SSE expression enters the project.
+
+The wrapper dereferences its holder in ECX. A null target returns with `RET 4` without a public-word read.
+A nonnull target reads and rewrites that public word, then tail-jumps to actual provider `004F0790`.
+The self-write retains a distinct possible fault stage. The complete target behavior remains unqualified.
+No source implementation, normal build, runtime execution, or recovery credit follows from these reads.
