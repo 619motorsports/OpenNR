@@ -148,6 +148,9 @@ Both the earlier operand failure and the original failed export remain intact. S
 Separate static inspection locates the actual installed compiler runtime-check providers and retains their complete object member.
 The indexed ESP-check body matches all 37 bytes. Its short return path requires entry ZF, while stack-variable checks can change volatile registers.
 Actual linker selection, caller conditions, and full helper effects remain unproven. This toolchain evidence adds no recovered game bodies.
+A static association check now binds all four open-flags reads in each native, Debug, and Release body.
+It retains all 2,085 instruction identities, six late mask chains, nine guard records, and 433 unchanged inputs.
+The pass covers source sites and structural stack/branch facts only. Cross-call epochs, frame aliases, predicate values, and behavior equivalence remain unproven.
 
 ### Pending menu destruction targets
 
