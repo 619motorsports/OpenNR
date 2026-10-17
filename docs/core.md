@@ -6095,3 +6095,22 @@ Its SHA-256 is `741088e112a10b4dc6720b39911d03763bb1a09b1606dea878efa9bc288ce6b1
 Independent inspection matches all 77 current input identities, including 31 compile inputs and fourteen outputs.
 The receipt retains complete physical objects, symbols, auxiliary records, strings, metadata, and positive and negative controls.
 Complete metadata semantics remain unqualified. No variant, shared source, normal build, owner, or recovery credit follows.
+
+### Private background context-gate check
+
+One fixed compile pair checks the readable proposal for `0059B650..0059B68B`.
+Both complete objects contain 59 instruction bytes rather than the native 60 bytes.
+The AL-only predicate test remains present, but the unchanged whole-body check rejects both objects.
+
+The second context load uses EAX and PUSH EAX instead of native ECX and PUSH ECX.
+Native EAX retains the predicate provider's complete result, while ECX holds the fresh context pointer.
+The candidate instead puts the pointer in EAX and retains the predicate provider's ECX residue.
+Those registers differ at the argument-push fault and mode-provider entry.
+Before the context load completes, a load fault retains the prior general-register values in both bodies.
+
+The receipt is `.local/core/background-context-gate-readable-proposal-v1/inspection-01.json`.
+Its SHA-256 is `71550ddef17af6cb8470c37152c275a8b0f18704c2a9c011b574d8fb7f328209`.
+Independent inspection matches all 57 input identities, including thirty compile inputs and fourteen outputs.
+Independent reconstruction matches all ten physical regions of each complete object.
+The receipt retains positive and negative controls, metadata, relocations, symbols, auxiliary records, and strings without a complete metadata-semantics claim.
+No source variant, shared implementation, normal build, state owner, or recovery credit follows.

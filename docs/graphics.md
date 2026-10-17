@@ -6112,3 +6112,25 @@ Its SHA-256 is `893e5468e14632a8e69134274e10c9fe308f74216c85c149891a825b98000d76
 Independent inspection matches all 44 current input identities.
 The combined libraries, isolated target archives, and function count remain unchanged.
 The result proves named-import selection for these probes only, not RTS source recovery, the generated destructor edge, or final renderer compatibility.
+
+## Private ProfileValue default-constructor check
+
+Renderer export 5, `??0ProfileValue@@QAE@XZ`, occupies `10015540..1001555C`, with 29 native bytes and ten instructions.
+Native captures the ECX receiver in EAX, then clears ECX through XOR before seven ordered stores.
+The final store publishes table address `100659A4`. The table's extent and owner remain unproved.
+
+Both fixed private compiles succeed, but both objects contain 45 bytes and nine instructions.
+Their first store occurs before the EAX receiver capture, so a fault retains incoming EAX instead of the native receiver value.
+ECX remains the receiver rather than zero. Arithmetic flags retain their incoming values instead of the native XOR result.
+The field-store widths, store order, and final table publication remain intact, but those matches do not repair the register and flag differences.
+The sole table-address relocation occurs at offset 40 rather than the native offset 24.
+
+Both candidates fail the unchanged complete-body gate. No source variant, retry, normal build, adoption, or recovery credit follows.
+
+The receipt is `.local/graphics/renderer-profile-default-constructor-frontier-v1/inspection-01.json`.
+Its SHA-256 is `05840a1745bae21d3f880afe56228f8ddb37fef6c814acc31ebb1ddce01b7d66`.
+Independent inspection matches all 45 evidence identities and two inspector identities, including 24 compile inputs and fourteen outputs.
+Both complete physical objects retain their headers, sections, relocations, symbols, auxiliary records, strings, and metadata.
+The native positive control passes, and opcode, target, type, and offset mutations fail.
+
+No decoder, original component, or recovered runtime runs for this check. Original export publication and complete renderer compatibility remain unqualified.
