@@ -133,6 +133,10 @@ The corrected twelve-function structural audit now passes across all eight objec
 It binds 5,202 code bytes, 1,560 rows, all 324 relocation fields, required metadata, and two five-target switches.
 Earlier failures remain intact, including the unsupported MOV-immediate field. The receipt correction remains separate from instruction proof.
 Full operands, provider effects, source-site/frame correspondence, and native/source equivalence remain open. No recovered-body count changes.
+The first full raw-operand check covers a proposed 2,085 rows: 1,560 compiled rows and 525 native rows.
+It stops at a native relocation gate for `CMP EBP,0x10059360` at `1001F94E`.
+The decoder identifies its four-byte immediate, but the gate does not accept that field role.
+All 397 input fingerprints remain unchanged. The failed run stays intact, without a successful result or additional recovery credit.
 
 ### Pending menu destruction targets
 
