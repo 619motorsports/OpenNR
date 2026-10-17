@@ -4707,6 +4707,28 @@ Evidence remains in `.local/menus/group-select-state-member-compile-prep-v1/insp
 The report SHA-256 is `b47d00acfdfff508fbba54056ed2492839b49cf2703e933f4c9a94cee5343481`.
 Independent inspection matches 59 evidence pins, 53 selected input sizes and hashes, and both complete physical bodies.
 
+### State provider dependency boundary
+
+An ordinary slot-read variant still emits 44 bytes and fifteen instructions in each configuration.
+It moves the private argument PUSH before the public-word rewrite, which adds a fault-stage difference.
+It does not repair the native tail transfer. The variant remains private and uncounted.
+Evidence remains in `.local/menus/group-select-state-slot-const-compile-prep-v1/inspection-v1`.
+The report SHA-256 is `466892f33f9bac6372c8c1353b75914fb8e40b0dc9e54b7fac7ad22dd4d661dc`.
+Independent inspection matches 63 evidence pins, 57 selected input identities, and both complete physical bodies.
+
+The actual state provider at `0060B8F0..0060B981` contains 146 bytes and 54 instructions.
+Its construction route reaches the existing sprite invalidation, resize, and bitmap dimension providers.
+Its final child slot `70h` reaches the missing relay at `00609E70..00609E77` through table word `006F9DF0`.
+The eight-byte relay reads the current child pointer at offset `12h`, then tail-jumps through that receiver's actual table slot `08h`.
+It does not reuse the provider's earlier sprite pointer at child offset `202h`.
+Callbacks and aliases can change these pointers and tables. The construction route does not fix all dynamic targets.
+The final target supplies raw EAX and flags. No constant or Boolean return replaces those effects.
+
+Evidence remains in `.local/menus/group-select-provider-brief-v1/dependency-closure-v1.md`.
+The report SHA-256 is `8728cc53cda3a311a1f5a78fc3fb009da3ee8fee47e304839a14f8c506aa337c`.
+Independent inspection matches eleven selected inputs and nine original physical spans, including the complete provider and relay.
+No shared source, recovery count, original runtime, or recovered runtime changes in this analysis.
+
 ## Private clone-byte joins
 
 The actual static binding run retains eighteen conditional entry images, 28 paths, and four clone-byte paths.
