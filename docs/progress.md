@@ -116,6 +116,8 @@ Both fresh native preprocessing commands return zero and retain the same candida
 The 1,396 original comments contain no boundary markers. Response files, conditional inputs, and normal-build context equivalence remain open.
 Read-only inspection also binds the library's three child projects without a build. Their commands include CMake stamp checks and import-library generation.
 These possible commands extend the normal build context beyond the single-project preprocessing inventory and its five-tool rebuild proposal.
+A proposed fixed-input audit remains unrun after review reproduces an optional-file error: a failed snapshot can incorrectly become an accepted absence.
+The reproduction uses invented objects only. A separate correction must distinguish a missing input from a failed copy before any active audit.
 
 ### Pending stream-open source
 
@@ -194,6 +196,9 @@ Independent inspection checks all 530 unchanged inputs, eleven complete mode pat
 Descriptor-address reasoning uses an all-DWORD algebraic identity. Defined C++ indexing still requires the canonical page index in zero through 63.
 The theorem retains real errno effects, late mode reads, Debug spill aliases, and the existing conditional stack-check requirements.
 It does not prove unconditional native/source equivalence or close the other four lower bodies. All drafts remain private and uncounted.
+A pending open-region certificate retains 941 rows and 3,100 bytes across the native, Debug, and Release bodies.
+Complete source review finds that its joins compare destination labels without checking the next region's required saved-value and argument facts.
+Its input freezer and actual qualifier remain unrun. The corrected design must bind those facts without a general machine-state engine.
 
 ### Pending menu destruction targets
 
