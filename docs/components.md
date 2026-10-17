@@ -72,6 +72,31 @@ Independent inspection matched 62 retained artifacts and the captures' 28 and 22
 This note changes the captured status document only. Historical expectations remain unchanged.
 No compiler, linker, original component, or recovered runtime runs for this audit.
 
+Later private timestamp-object evidence appears in [Runtime](runtime.md) and [Physics](physics.md#private-rts-timestamp-boundary).
+The Main jump matches after slot binding, but its Debug object adds RTC lifecycle entries.
+The RTS candidate retains ten mapped operations with a shorter load encoding, without byte identity or final export qualification.
+Neither private result changes the current shared providers or component status.
+
+## Shared loading-head state
+
+Six components import RTS getter `10001AC0`, ordinal 224, which returns address `1002FD8C` rather than its stored value.
+They are config.exe, NR2003.exe, rend_dxg.dll, rend_ogl.dll, rendserv.dll, and server.exe.
+Their registration constructors publish each receiver through that common head before linking the old head into the receiver.
+
+The head, sixteen normal callback slots, and callback count occupy an observed 72-byte zeroed image window.
+Abort removal at `10002CE0` has no index guard. At count zero, it compares its argument with the head.
+A match decrements count to -1. The next abort addition at `10002CC0` can write its callback through the head address.
+That addition checks only a signed upper bound. Further negative indices can reach bytes before the observed window.
+This is conditional native-state reasoning, not an executed test or proof of a normal startup path.
+
+An independent head allocation or invented 72-byte aggregate does not preserve the unqualified shared mapping.
+A private C++ address-return proposal instead declares an undefined, unsized anchor without allocating storage.
+Its code, ownership, export binding, and complete state lifetime remain unqualified.
+The ownership report remains in `.local/core/persistent-loading-head-owner-v1`.
+Its SHA-256 is `a9364450cbcf9dc54e3d0b9257e498e1dbd0c2ec628d6578fc166b2e7645b2ba`.
+Root matched 84 artifacts and 24 inputs, then independently derived the physical 72-byte window from the original PE headers.
+No shared state owner, recovered body, or replacement component enters this audit.
+
 ## OpenGL renderer gaps
 
 A bounded source review maps all 41 renderer exports to 39 distinct native addresses.

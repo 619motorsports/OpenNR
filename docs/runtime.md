@@ -83,10 +83,19 @@ The byte and target comparison is `.local/core/application-startup/check-import-
 The existing CPU-counter binding now resides in `src/runtime/cpu_counter.cpp`.
 This separation prevents a counter call from pulling unrelated original DLL imports into a focused check.
 The binding retains its existing `__rdtsc()` implementation and 64-bit return value.
+It is not the recovered Main import jump or the complete RTS provider.
 The original game bridge at `0x005CFCFC` jumps through import entry `0x006E96D4`.
 The original RTS export at `0x10012F00` contains 27 bytes and one `RDTSC` instruction.
 It returns the timestamp in EDX:EAX without serialization or a context switch.
 The separation and caller updates add no recovered-body count.
+
+A later isolated Main-boundary probe emits the native six-byte import jump in both configurations after slot binding.
+Its Debug object also adds RTC initialization and shutdown entries with two undefined runtime-check providers.
+Release has no RTC contribution. The complete objects therefore remain private, without a metadata waiver or shared provider switch.
+The inspection report SHA-256 is `2fc7f0fe46ca484bb9d7605bba397478a2579420afcf2186a5c311177ac5d645`.
+Root matched 22 retained artifacts, 77 selected inputs, and both physical code spans before this note.
+The linker-stub selection option, final import mapping, and focused-check compatibility remain separate work.
+No original component or recovered runtime runs.
 
 The socket datagram bridge at `0x006C37A0` retains the original six-byte import jump through `0x006E9428`.
 The original `wsock32.dll` import uses ordinal twenty, which the installed 32-bit provider forwards to `WS2_32.sendto`.

@@ -4755,6 +4755,22 @@ The menu total becomes 972 bodies. The state setter and complete constructor/pro
 Table ownership, dynamic provider compatibility, final component mapping, and portable native-storage assumptions remain separate limits.
 No original component or recovered runtime runs.
 
+### Private image-selection provider
+
+A later ordinary C++ candidate targets the actual slot80 provider at `0060B8F0..0060B981`.
+Both isolated configurations compile. Each emits 155 bytes and 57 instructions, versus 146 native bytes and 54 instructions.
+Selection precedence, callback order, canonical dimension bindings, and the late public-mode read match the inspected dataflow.
+Complete operation equivalence still fails its proof gates, not merely a byte-count comparison.
+The candidate keeps height in ESI across width, while native leaves height pending on the stack.
+Its saved words, extra bitmap spill, callback-entry states, mode-read fault stage, and final ECX transport differ.
+Neither the void return type nor equal final image fields waive those differences.
+The candidate remains private and uncounted, with no compiler retry or source variant.
+
+Evidence remains in `.local/menus/group-select-image-provider-candidate-v1/inspection-v1`.
+The report SHA-256 is `9892fac6365492a0fe6984483579d95138352413c55d9c08dc98160f8646881a`.
+Root matched 25 artifacts, 51 inputs, all ten object sections, and both complete physical code spans.
+No normal build, original component, or recovered runtime runs for this probe.
+
 ## Private clone-byte joins
 
 The actual static binding run retains eighteen conditional entry images, 28 paths, and four clone-byte paths.

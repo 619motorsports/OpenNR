@@ -6638,3 +6638,24 @@ Evidence remains in `.local/physics/rts-stream-open-preparation-20261016/lower-c
 The report SHA-256 is `dbe1acdcc9555e9d5111e24105becbca2be8050b377a613c087502e42a90a9fd`.
 Independent inspection matches 26 retained artifacts and fifteen selected input identities.
 No compiler, linker, original component, or recovered runtime runs for this audit.
+
+### Private RTS timestamp boundary
+
+The native RTS export `rdtsc`, ordinal 316, spans `10012F00..10012F1A` with 27 bytes and ten instructions.
+A private hardware-boundary candidate retains all ten operations in both configurations.
+It saves incoming EDX at entry ESP minus twelve and stores the timestamp halves at entry ESP minus eight and minus four.
+It restores EDX transiently, reloads both timestamp halves, and retains the final stack-ADD arithmetic flags.
+Ordinary intrinsic-only bodies do not supply that physical trace.
+
+Both actual objects contain 26 code bytes without helpers, code relocations, undefined providers, writable state, or RTC contributions.
+The low-word load uses a shorter encoding without the redundant zero displacement.
+The original 27 bytes remain unchanged and separately recorded. Byte identity is false.
+An explicit instruction mapping matches data-memory accesses, stack positions, registers, and flags at corresponding operations.
+That relation couples timestamp results and external interference at corresponding stages.
+It does not establish instruction-fetch boundaries, absolute exception addresses, debugging traps, code-byte observers, or final layout.
+
+The report remains in `.local/physics/rts-timestamp-readable-candidate-v2/inspection-v1`.
+Its SHA-256 is `afb85fe92578897bf769e8982aee8b4a947f033cb2e79cc50299cde62e318387`.
+Root independently matched eleven artifacts, 69 selected inputs, all nine object sections, and both complete code spans.
+The original hardware boundary still needs export publication and component composition.
+No shared provider, caller, build target, or recovered-body count changes. No original component or recovered runtime runs.
