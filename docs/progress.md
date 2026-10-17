@@ -27,6 +27,14 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Renderer shutdown fidelity
+
+Four scoped compiler controls restore the native five-byte shutdown frame in Release.
+Both Release callers also regain the shutdown call and native allocation-read order.
+The [graphics evidence](graphics.md#renderer-shutdown-frame) records the retained initial rejection and bounded correction.
+Both normal builds pass. The project total stays 3,912, and complete component lifetime remains unqualified.
+The [private allocator check](physics.md#private-allocator-plain-slot-check) improves callback call forms without qualifying its remaining packet state.
+
 ### Private constructor and allocator checks
 
 The [menu constructor candidate](menus.md#private-layout-constructor-check) fails native register and memory-read timing checks.

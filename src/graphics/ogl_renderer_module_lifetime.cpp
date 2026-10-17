@@ -45,7 +45,11 @@ void __fastcall release_ogl_renderer_child_10014cab(OglRendererStorage* renderer
     ogl_module_store(renderer, 0x6C1, static_cast<void*>(nullptr));
 }
 
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
 // rend_ogl.dll 10014874..10014878; the original body is empty.
 void __cdecl end_ogl_renderer_10014874() {}
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 
 }

@@ -6750,3 +6750,19 @@ Its SHA-256 is `0bc7b652b3cc848e76ac541602a2da26a2535b69f0b339fd237cedc4a4ccda69
 Independent inspection matches all 163 selected inputs and both complete object representations.
 The capture retains full physical coverage, symbols, auxiliary records, and strings, without complete metadata-semantic qualification.
 No original component or recovered runtime runs. Native providers, state ownership, and component composition remain separate obligations.
+
+### Private allocator plain-slot check
+
+A later variant changes only the three slot-call expressions to the existing plain global-pointer syntax.
+Both configurations compile once and now use memory-indirect `FF15` for both predicates and the dispatcher.
+No preceding slot load replaces EAX. The 32-byte routing body still preserves tail transfers and original argument slots.
+The 87-byte packet body retains the original status address, full DWORD reload, and single final stack cleanup.
+
+Packet zeroing still uses immediate stores rather than native XOR. Callback flags and the EDX packet-address value therefore remain different.
+Pushes also interleave packet stores differently. These concrete gaps reject the complete provider, despite the improved call forms.
+The variant remains private and adds no recovery credit. Removing volatile access requirements does not establish thread safety or native read timing.
+
+Evidence remains in `.local/physics/rts-allocator-entry-plain-slot-compile-prep-v1/inspection-01/result.json`.
+Its SHA-256 is `cf34d7651e3d821efa1b833a363ca4cbdfa456db173c34a24e4cf86e81bf54d7`.
+Independent inspection matches all 175 selected inputs and both complete object representations.
+No original component or recovered runtime runs.

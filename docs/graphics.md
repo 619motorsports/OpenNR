@@ -5737,3 +5737,33 @@ These bounded snapshots do not establish complete external-write coverage or tra
 The graphics total becomes 751 bodies: 497 renderer bodies and 254 Main bodies. The project total becomes 3,912.
 Table ownership, original class identity, caller integration, final placement, and complete renderer replacement remain unqualified.
 No original component or recovered runtime runs. Original binaries and private evidence remain local and untracked.
+
+## Renderer shutdown frame
+
+The existing shutdown body at `10014874..10014878` now uses scoped compiler controls.
+Both normal configurations emit the complete native bytes `558BEC5DC3`, including the saved-EBP memory accesses.
+The former Release body contained only `C20000`. Debug already matched the native body.
+The separate configuration callback at `1001486F` remains a distinct function.
+
+The first private preservation check rejects two changed Release callers. That failure remains retained without a compiler retry.
+The destructor and its inlined copy in the deletion wrapper each regain one shutdown call.
+Each also moves the allocation-pointer read after the two module clears and shutdown call, matching native order.
+Native `10012907` and `1001290A` clear the modules, `1001290D` calls shutdown, and `10012912` reads the allocation pointer.
+Independent inspection establishes exact 20-byte to 25-byte rewrites in both callers, with all surrounding bytes and relocation bindings unchanged.
+This bounded correction does not qualify the complete destructor or deletion wrapper.
+
+Both normal library builds pass. All executable bytes and relocation bindings in the changed unit match the private candidate.
+Each archive retains the same 1,703 member names and order. All 1,702 other member payloads remain byte-identical.
+Each changed function retains one archive provider. No undefined dependency changes.
+The normal qualification is `.local/graphics/renderer-shutdown-frame-readable-v1/normal-qualification-01.json`.
+Its SHA-256 is `5e593cf703b342777db6572c579635dde15459ed63459fd53ecb40918aaeef0b`.
+Independent inspection matches all 28 current inputs. The capture retains complete physical objects, headers, symbols, auxiliary records, and strings.
+Private-to-normal section-content changes affect only recorded debug/checksum metadata. Symbol changes affect only associated section auxiliary records.
+The post-build snapshot retains 3,756 files. Independent inspection matches all 7,512 source/copy byte identities.
+Its receipt SHA-256 is `d92709fc27127bbf90e20bb232949b2369b3a62f8496fde702b9baa7ad094835`.
+These bounded snapshots do not establish complete external-write coverage or transient behavior.
+
+The retained strict failure is `.local/graphics/renderer-shutdown-frame-readable-v1/inspection-01/whole-unit-comparison.json`.
+Its SHA-256 is `66025fd8507b6ccd45884909f91f697f9cdb03aa6b1c435c99c881badb6dd190`.
+The source change adds four pragma lines without a new body, dependency, table owner, or recovery credit.
+Complete lifetime behavior, metadata semantics, final mapping, and drop-in compatibility remain unqualified. No original component or recovered runtime runs.
