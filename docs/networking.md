@@ -5499,3 +5499,20 @@ It adds no CRT table definition and does not prove successful registration or co
 Metadata semantics, archive indexes, holder composition, ownership, final mapping, and component compatibility remain unqualified.
 No original executable, DLL, provider, behavioral fixture, or recovered runtime runs.
 The networking total becomes 620 bodies. The project total becomes 3,894.
+
+## Record move provider boundary
+
+The private record move at `00540F00..00540F20` remains uncompiled and uncounted.
+It calls the existing Main move provider at `006C5390`, not host `memmove` or a timestamp helper.
+Its source retains the provider's actual returned EAX before the destination-field update.
+
+Both captured CRT objects match the complete native interval `006C5390..006C56C4` after 46 DIR32 fields receive their native bindings.
+That interval contains 821 bytes, including inline tables and padding. The 664-byte function-index entry alone does not cover it.
+Both captured archives contain one move provider, with member payload identical to its standalone object.
+The later menu relay build leaves those member payloads unchanged.
+These checks qualify neither the private caller's emitted state nor object metadata or component compatibility.
+
+Evidence remains in `.local/network/record-move-current-provider-v1/REVIEW.md` and `build-boundary.md`.
+The review SHA-256 is `ec11d7f93f2b5047ab1536522b132329e20a4ad8fbfc8488bccf939ec2c2bfea`.
+Preservation `root-50` retains the captured inputs without changes to historical expectations.
+No new recovered body, original runtime, or recovered runtime follows from this audit.
