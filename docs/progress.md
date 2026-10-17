@@ -88,6 +88,8 @@ The complete size-class and block-split support bodies now pass native instructi
 Independent inspection checks 22 unchanged inputs, two calls, 22 branch targets, two returns, and twelve listed incoming calls.
 Their physical stack words, late reads, and residual registers remain required contracts for compiled review.
 Current compiled behavior and complete allocator closure remain unproven. The recovered-body count does not change.
+A proposed twenty-two-object capture now retains the complete allocator scope and strict compiler-provenance gates.
+Inspection finds no allocator compiler invocations in the retained graphics build logs. A separate bounded normal-build proposal remains required.
 
 ### Pending stream-open source
 
