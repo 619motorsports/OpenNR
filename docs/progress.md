@@ -94,6 +94,8 @@ Read-only MSBuild preprocessing now captures both normal project configurations,
 The expanded files retain resolved import boundaries. Complete import coverage and the proposed allocator rebuild remain unqualified.
 A read-only Evaluation API attempt fails before project evaluation because its PowerShell host cannot resolve the requested Immutable assembly version.
 The failure remains intact. Installed assembly metadata and MSBuild binding policy identify the mismatch. No allocator rebuild follows.
+A separate exact-binding attempt terminates with a stack overflow before its final receipt or import inventory.
+The native exit, stderr, and twenty unchanged input identities remain private. The failure location and delegate cleanup remain unknown.
 
 ### Pending stream-open source
 
@@ -162,6 +164,11 @@ The failed first freeze remains intact. Copy timestamps remain distinct from ori
 A later conditional stack-check proof stops because six retained compiler jump rows are unreachable from their body entries.
 The failed run preserves all 493 input fingerprints. A separate correction must retain those rows and prove the reachable-path distinction.
 All eighteen Debug stack-check sites remain in scope. Actual callee effects, valid return memory, and full function equivalence remain unproven.
+A separate reachability correction now passes the conditional stack-check proof at all eighteen Debug sites.
+Independent inspection checks all 510 unchanged inputs, the actual 37-byte compiler helper, and all five entry-reachable graphs.
+The five bodies retain 906 physical rows, including six unreachable jumps. All eighteen helper calls remain reachable.
+The proof requires normal callee cleanup, preserved frame memory, and valid return words. It retains the helper's unresolved failure edge.
+Final linker selection, unconditional provider behavior, and complete native/source equivalence remain unproven. The recovered-body count does not change.
 
 ### Pending menu destruction targets
 
