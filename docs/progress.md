@@ -27,6 +27,13 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Renderer window-cell owner
+
+The renderer module now supplies the native four-byte window cell at `10079E8C`.
+Both normal library builds pass. Complete executable sections remain unchanged, and each archive has one zero-initialized cell owner.
+The [graphics evidence](graphics.md#renderer-window-cell-owner) records data, symbol, metadata, timestamp, and preservation checks.
+The configuration method and complete renderer replacement remain unqualified. The total stays 3,911.
+
 ### BGCar dependency evidence
 
 The [core frontier](core.md#bgcar-factory-and-double-pool-frontier) now includes complete native evidence for both missing double-pool helpers.

@@ -5674,3 +5674,35 @@ The graphics total becomes 750 bodies: 496 renderer bodies and 254 Main bodies.
 Private `addRef` and `isReading` candidates remain unqualified because their register states differ from native.
 Original export publication, component mapping, state ownership, and complete renderer compatibility remain open.
 No original component or recovered runtime runs.
+
+## Renderer window-cell owner
+
+The module data unit now defines the four-byte window-handle cell at native address `10079E8C`.
+Its declaration reuses `HWND` and requires a four-byte width. The definition initializes it to null without a runtime initializer.
+The original cell lies in the zero-filled virtual tail of the renderer's `.data` section, not in raw file bytes.
+The complete retained listing contains one DWORD store at `10014819` and eleven DWORD reads for Windows operations.
+The private owner evidence remains in `.local/graphics/window-cell-owner-frontier-v1/report.md`.
+Its SHA-256 is `2e126509fc79f3c97e20c908ba3400dd60e0621a42cd8453d593045a5ec71cb9`.
+
+Both normal library builds pass without reported warnings or errors.
+Each archive has one owner in `ogl_renderer_module_data.obj`. Its BSS section grows from 64 to 68 bytes.
+The new symbol occupies offset 60. The existing interface symbol moves from offset 60 to 64 within that object.
+All other existing external symbol values remain unchanged. These object offsets are not final native addresses.
+All executable sections remain exact, with no new helper, initializer, or undefined dependency.
+Each archive retains 1,600 byte-identical member payloads. The other 102 members retain their exact code, data, and symbol shapes except this owner addition.
+Debug changes only recorded debug/checksum metadata outside that addition. Release retains all other section contents.
+Both configurations update 102 four-byte COFF timestamps. All eleven assembler member payloads remain exact.
+
+The first checker rejects those C++ timestamp updates under an overly narrow policy.
+The corrected checker retains that failure and permits only the 204 exact timestamp pairs from the fixed archives.
+All other expectations remain unchanged. No build retry occurs.
+The final receipt is `.local/graphics/window-cell-shared-v1/qualification-02.json`.
+Its SHA-256 is `d8a33f9186a6a0c8dda58b487e4c8fc62b534975e5b9809995bd5aa556a187fa`.
+Independent inspection matches all 22 selected input and checker identities afterward.
+Complete metadata semantics remain unqualified.
+
+Pre-build and post-build snapshots each retain 3,754 files. All 7,508 source/copy byte identities match in each snapshot.
+The post-build receipt SHA-256 is `c4b2f2b791a882fa26df62cfb8cbde8c709d0a0cfc54f246e1ed69ffed82a521`.
+These fresh-baseline captures do not establish complete external-write coverage or transient behavior.
+The slot `038` method remains unadopted. Shared consumers, complete lifetime, final placement, and renderer replacement remain unqualified.
+This data owner adds no recovered function. The project total stays 3,911. No original component or recovered runtime runs.

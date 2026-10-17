@@ -141,4 +141,6 @@ Four project index timestamps and the saved Java-home timestamp change. All obse
 The census retains separate four-byte pointer items, not an original table type or length. The table extent remains unproved.
 
 Main's positively consumed slot `038` still targets missing method `100147F4`, with eight stack words and native `RET 20`.
+Its [four-byte window-cell dependency](graphics.md#renderer-window-cell-owner) now has one zero-initialized source owner in both normal archives.
+This data addition does not qualify the method, all consumers, state lifetime, or final renderer mapping.
 The failed receipt and census remain in `.local/graphics/renderer-final-table-closure-v1` without a retry or expectation refresh.

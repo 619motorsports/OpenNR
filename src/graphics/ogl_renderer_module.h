@@ -17,6 +17,7 @@ static_assert(sizeof(OglRendererStorage) == 0x6F7);
 static_assert(sizeof(OglPoolStorage) == 0x40);
 static_assert(sizeof(OglPoolInitialState) == 25);
 static_assert(sizeof(CRITICAL_SECTION) == 24);
+static_assert(sizeof(HWND) == 4);
 
 // Only individual field accesses and the actual allocations prove these records.
 template<class T> T ogl_module_field(const void* object, std::size_t offset) {
@@ -43,6 +44,7 @@ extern char ogl_glu_module_10070d50[10];
 extern char ogl_gl_module_10070d5c[13];
 extern char ogl_source_path_10070f00[66];
 extern char ogl_allocation_name_10070f44[16];
+extern HWND volatile ogl_configuration_window_10079e8c;
 
 // Actual native tables and code labels remain unresolved, without guessed extents or prototypes.
 extern void* ogl_renderer_table_10065c18[];

@@ -18,5 +18,6 @@ char ogl_glu_module_10070d50[10] = "glu32.dll";
 char ogl_gl_module_10070d5c[13] = "opengl32.dll";
 char ogl_source_path_10070f00[66] = "C:\\Views\\prgbuild2_nr2003_beta\\psys\\render\\OpenGL\\src\\oglrend.cpp";
 char ogl_allocation_name_10070f44[16] = "OpenGL renderer";
+HWND volatile ogl_configuration_window_10079e8c = nullptr;
 
 }
