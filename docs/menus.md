@@ -5032,6 +5032,29 @@ The first DWORD remains untouched. Physical EAX returns zero, with the final XOR
 The native body does not establish a receiver owner, complete caller set, or full exception-handler protocol.
 No source implementation, decoder read, compiler run, normal build, runtime execution, or function credit follows.
 
+### Private diagnostic scratch cleanup check
+
+The first readable proposal compiles once in Debug and Release through the unchanged genuine delete declaration.
+Both bodies contain 40 bytes rather than the native 28 bytes.
+The initial save, receiver read, argument, real delete binding, provider stack depth, and incoming flags match.
+All three late zero values and their field order also match.
+
+The native XOR clears EAX before all three stores.
+The emitted body uses immediate zeros for the first two stores, then clears EAX before the third store.
+A fault at either earlier store therefore retains provider EAX and ADD ESP,4 flags instead of native zero and XOR flags.
+The final EAX zero and defined XOR flags match. Those matches do not repair the earlier fault states or longer instruction body.
+
+The receipt is `.local/menus/diagnostic-scratch-cleanup-006598a0-compile-v1/inspection-01.json`.
+Its SHA-256 is `d1baf7c9bad0d7b10992c44999473dc4d39e9fcc29437756c117f666f1fc357b`.
+It retains 256 input identities and both complete objects, with ten physical regions each.
+Of these identities, 255 remain current. The old CMake identity remains in the later getter-adoption baseline without a pin refresh.
+The Debug object contains 30,976 bytes. The Release object contains 1,023 bytes.
+Eighteen body controls and eight physical-object controls reject changes per configuration.
+No source variant, compiler retry, canonical cleanup, normal build, runtime execution, or function credit follows.
+
+The separate [volume getter](physics.md#volume-getter-normal-adoption) passes both normal object and archive gates.
+That audio body changes the menu total to 976. It does not qualify this rejected cleanup or complete diagnostic lifetime.
+
 ## Queue-service provider instruction coverage
 
 The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.

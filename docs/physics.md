@@ -7414,7 +7414,7 @@ Both decoded providers define four data bytes, `75 98 00 00`, with no executable
 The installed `crt/src/vcruntime/fltused.cpp` defines the matching value `0x9875`.
 The private getter objects already request those CRT libraries through their actual directives. Neither object has a relocation to the marker.
 
-Both current normal archives contain 79 undefined, value-zero marker entries and no marker definition or relocation.
+Both inspected normal archives contain 79 undefined, value-zero marker entries and no marker definition or relocation.
 All 1,725 regular COFF members in each normal archive receive symbol inspection.
 The installed libraries also contain unsupported member formats, so their raw-string checks do not prove exhaustive symbol coverage.
 
@@ -7426,3 +7426,39 @@ Independent reads also match the complete installed provider objects and their d
 This evidence establishes an available provider and an existing archive pattern, not a completed link or original-game marker identity.
 The next adoption check can retain this explicit compiler dependency without a new owner or symbol suppression.
 No getter adoption, normal build, runtime execution, or function credit follows from the marker read.
+
+### Volume getter normal adoption
+
+The canonical source now supplies `environment_volume_004ed1b0` for Main `004ED1B0..004ED1C0`.
+Both normal objects match all seventeen native bytes after the genuine zero-global binding at `006EA454`.
+The direct FLD paths retain the captured target, TEST flags, untouched ECX and EDX, and plain returns.
+The double return remains a source ABI view, not an original C++ declaration.
+The header defines accessed fields, not their owners or full object lifetimes.
+
+Only this source receives `/arch:IA32`. Actual Debug and Release compiler traces show the option, with every old command group unchanged.
+Both library builds pass without warnings or errors. No behavioral test or recovered runtime runs.
+The normal Debug object contains 3,820 bytes. The Release object contains 919 bytes.
+All ten physical regions match each complete object.
+Private-to-normal differences remain within the unchanged house debug and checksum metadata rule.
+
+The normal receipt is `.local/physics/environment-volume-getter-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `3549620621f2eaca2406e4ca5aac063e694d74a524c3991bf50f7a5ed87a6b9b`.
+All 412 current input identities match. Eighteen changed-input controls fail per configuration.
+The generated projects differ only through the new source item and its source-specific metadata.
+The protected checks retain 133 files, ten source proofs, sixteen added proofs, and four existing output-root counts.
+
+Each archive grows from 1,725 to 1,726 members, with one getter provider and the unchanged existing zero-global provider.
+All 1,714 old non-MASM payloads retain their exact bytes, names, and order.
+Eleven named MASM members differ only in their four-byte timestamps.
+The compiler marker stays undefined and unrelocated. Its reference count changes from 79 to 80 through the new getter alone.
+No marker owner enters the archive. Its matching installed CRT providers remain explicit dependencies, not a completed final-link result.
+
+The earlier marker survey retains its ten original identities without a refresh.
+Eight inputs remain current. Fresh baseline copies retain the two historical archive byte identities.
+Each source and copy timestamp matches its own receipt. Only bytes and hashes must agree across source and copy.
+The fresh `root-26` snapshot contains 4,001 copies. Root checks all 8,002 source/copy identities before adoption.
+Its receipt SHA-256 is `9a69686fcadb6119408dc83122cd25a27abd784c7924cd2ca6e6377c58b2cb24`.
+
+This audio getter adds one menu body, not a physics body. The menu total becomes 976, and the project total becomes 3,941.
+Final-link resolution, complete metadata semantics, archive-index semantics, state lifetime, and drop-in component compatibility remain unqualified.
+All original files and private evidence remain local and untracked.

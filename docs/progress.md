@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3940 original functions.
+The current build contains source bodies for 3941 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -15,7 +15,7 @@ No files from this work went to GitHub.
 | --- | --- | --- | --- |
 | Graphics | 755 | Native display-restoration and window-reset callbacks, whitespace classifier, byte getter and setter, profile export leaves and setters, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 705 | CPU-flag, current-allocation, and physical-memory exports, shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
-| Menus | 975 | Native diagnostic configuration address, worker stop-event and join methods, child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
+| Menus | 976 | Native audio volume getter, diagnostic configuration address, worker stop-event and join methods, child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 877 | Native background shutdown tail and release, game-main value leaves, raw game-server byte queries, native BGCar registration and wrapper, background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 628 | Native record-bank callers, version queries and recording backlink, static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
@@ -26,6 +26,17 @@ Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpo
 The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
+
+### Native volume getter
+
+The [volume getter](physics.md#volume-getter-normal-adoption) now matches its complete native body and binding in both normal builds.
+Its IA32 option applies to this source only. Both archives retain all 1,714 old non-MASM payloads unchanged.
+The actual compiler marker remains explicit, with concrete installed CRT providers and no new project owner.
+The menu total becomes 976. The project total becomes 3,941, while physics remains at 705.
+Final-link resolution and complete drop-in components remain unqualified.
+
+The [private diagnostic cleanup](menus.md#private-diagnostic-scratch-cleanup-check) compiles but fails its instruction-body and earlier store-fault checks.
+Its matching provider packet and final EAX result remain explicit. No rejected implementation enters the library.
 
 ### Further native provider contracts
 
@@ -40,7 +51,7 @@ Both emitted bodies contain 138 bytes instead of the native 112 bytes.
 The proposal remains private. No normal build or function credit follows.
 
 The [getter marker read](physics.md#getter-compiler-marker-provider) identifies actual installed CRT providers and 79 existing undefined references per normal archive.
-The marker is an explicit compiler dependency, not an invented owner. The getter's normal adoption and final-link resolution remain unproved.
+The marker is an explicit compiler dependency, not an invented owner. That read alone proves neither getter adoption nor final-link resolution.
 
 The [native table-release contract](core.md#native-archive-table-release) identifies the genuine free dependency and late direction-dependent clear.
 Its first readable source proposal remains private and uncompiled.
@@ -63,7 +74,7 @@ The [diagnostic exit proposal](menus.md#private-diagnostic-exit-check) compiles 
 Its matching access order and defined flags remain explicit. No rejected implementation enters the normal library.
 
 The [ordinary-read getter](physics.md#private-ordinary-read-getter-check) matches the native instruction body and binding in both private builds.
-The undefined compiler marker remains unresolved. The getter stays private and adds no function credit.
+That private check adds no function credit. The later normal adoption retains the explicit compiler dependency.
 The [Archive prefix](core.md#background-service-archive-prefix) passes its layout assertions but establishes no complete object size or callable implementation.
 
 ### Priority-four record-bank caller

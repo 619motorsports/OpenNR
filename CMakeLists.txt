@@ -29,6 +29,7 @@ set_source_files_properties(src/graphics/ogl_selector_character.asm PROPERTIES C
 set_source_files_properties(src/physics/rts_profile_seh_safe.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/physics/rts_profile_old_region_data.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/core/crt_error_heap_data.asm src/core/crt_error_strings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/menus/environment_volume.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32")
 
 add_library(nr2003_recovered STATIC
     src/core/application.cpp
@@ -862,6 +863,7 @@ add_library(nr2003_recovered STATIC
     src/menus/sound_resource_strings.cpp
     src/menus/sound_variant_profile.cpp
     src/menus/sound_variant_profile_data.cpp
+    src/menus/environment_volume.cpp
     src/menus/sound_bank_pool_startup.cpp
     src/menus/sound_bank_pool_allocators.cpp
     src/menus/sound_bank_pool_data.cpp
