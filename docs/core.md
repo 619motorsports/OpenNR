@@ -5826,3 +5826,35 @@ These bounded observations do not establish complete external-write coverage or 
 The core total becomes 869 bodies, including ten application bodies. The project total becomes 3,911.
 Source alias rules, alignment, extent, lifetime, actual dependency providers, CRT execution, and final component mapping remain unqualified.
 No original component, recovered runtime, or behavioral test runs.
+
+### BGCar factory and double-pool frontier
+
+The complete factory at `005BEDE0..005BEEA1` contains 194 instruction bytes, followed by fourteen NOP padding bytes.
+Its embedded constructor at `005C0770..005C09DF` contains 624 instruction bytes, including an out-of-line success block after its first return.
+That constructor requires the missing double-pool allocator at `0040C090` and initializer at `0040C1F0`.
+Fresh bounded reads establish their complete 140-byte and 141-byte bodies, with no padding or external branches.
+The two commands return zero, and all 21 selected inputs remain unchanged.
+Independent inspection also matches fourteen retained output artifacts.
+
+These helpers reuse the existing pool views and owners, but the four-byte helpers are not substitutes.
+The double allocator caches its successful descriptor and retains distinct first and second head loads.
+The double initializer caches its bucket base and uses fixed eight-byte cell arithmetic.
+The native contracts remain in `.local/core/bgcar-double-pool-frontier-v1/REPORT.md`.
+Its SHA-256 is `54e43e4404881672a12462894bdc4d4c9731c6091f0062b50c2dfa7122cf4b85`.
+
+The private pool candidates compile in a separate Win32-context probe but fail native comparison.
+Their frame layout, atomic instructions, and incoming-argument scratch writes differ. Debug also retains runtime-check contributions.
+An earlier probe stops in an SDK header because it lacks the normal Win32 definitions. Both output directories remain intact.
+The inspection receipt is `.local/network/double-pool-readable-v1/inspection-01/result.json`.
+Its SHA-256 is `cb35c49ff6439256ed075efd34a9d8d9e12f392922a5d1400c9456350c99a9f5`.
+All 291 inspection inputs match before and after the check. Complete metadata semantics and physical partition proof remain unqualified.
+
+A first private readable factory candidate compiles in both configurations but fails native comparison.
+It reproduces the incoming-ECX output word through PUSH ECX and restores ECX from that actual word on return.
+This result does not prove all source-language or callback alias behavior.
+Debug adds field-helper calls. Both configurations differ in saved-register stages, loop instructions, and carry-flag effects.
+The candidate therefore stays outside the recovered library.
+Its retained report is `.local/core/bgcar-factory-readable-v1/REPORT.md`.
+The complete inspection receipt SHA-256 is `deba473b0b834f07c3c5c427220969d42b2da8d4113b3e5a7a6d310f17d362ce`.
+All 41 inspection inputs remain unchanged. No compiler retry, normal build, link, or runtime follows.
+No factory or pool helper receives recovery credit. The project total stays 3,911.

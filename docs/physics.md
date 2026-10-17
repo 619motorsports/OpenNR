@@ -4574,11 +4574,11 @@ The operation callback retains all ten cases and the full result word.
 Case zero preserves the operation pointer's upper 24 bits in its actual mode argument.
 Case eight reads offsets sixteen, twelve, eight, and four in that order.
 
-The allocation entry produces the actual seven-DWORD operation buffer.
-It passes the address of its first parameter word to the dispatcher.
-After dispatch, it returns that word without Boolean normalization.
+The allocation entry produces a seven-DWORD operation buffer and returns the status word without Boolean normalization.
+The native entry passes its actual first argument word to the dispatcher.
+The current Release object instead passes a local copy. The later audit records this gap.
 The existing default dispatcher does not change that word.
-The direct path can inline without a requirement for an artificial call boundary.
+The native direct route uses a tail jump. Current inlining does not prove its stack or fault-state equivalence.
 
 The private evidence directory is `.local/physics/rts-memory-allocation`.
 The original proof covers all 766 instruction bytes and 259 complete Ghidra and LLVM instruction boundaries.
@@ -4588,7 +4588,7 @@ The two additional producer-export commands end with exit code one after the scr
 Their complete written Ghidra instruction bounds and independent native-byte checks remain the evidence, not a claim of launcher success.
 
 Private Debug and Release compilations pass.
-The final shared Debug and Release archives pass the complete allocator proof.
+The shared Debug and Release archives pass the earlier static allocator checks.
 The current proof checks full typed signatures, return cleanup, all current instruction bytes, and unique archive owners.
 It checks each compiled switch-table entry against its actual case provider.
 It retains the accounting, callback, field-width, and reload checks in both configurations.
@@ -4598,6 +4598,26 @@ The three pool anchors at `10058EE0`, `10058F00`, and `10058F20` remain undefine
 The node allocator does not read its ECX pool input, so the existing callers cannot prove any pool extent.
 Thirteen deeper backend functions remain typed unresolved boundaries.
 The native heap, Windows calls, operation dispatcher, profile callbacks, and thread interleavings remain unrun.
+
+### Later built-provider audit
+
+The Main import repair does not qualify its RTS allocator dependency at `1000C530`.
+Both current archives uniquely select the expected objects, but their physical entry and dispatch states differ from native code.
+Debug fills its scratch area before the first predicate call, which changes incoming ECX to zero.
+Native code calls that live predicate immediately, without this overwrite.
+Release copies the output argument before the predicates and passes local word `[EBP-24h]` as the dispatch status address.
+Native code passes its original entry-stack argument word instead. A callback can distinguish these addresses and read times.
+Both configurations retain the full DWORD result. This gap is not a Boolean-width error.
+
+The separate direct provider at `1000C050` also differs at the output-store fault stage.
+Release normalizes EAX before the store and retains the allocation pointer in EDX, unlike the native register state.
+Its prefixed route also inlines the original `1000CB00` helper call.
+These differences leave exact provider composition unqualified, despite the retained high-level allocation effects.
+
+Evidence remains in `.local/physics/rts-allocator-provider-gap-v1/REPORT.md` and its complete current-body and archive records.
+The report SHA-256 is `4fe6552049254deb245860033eb79133b695682a7e69555cbda5dcc79fc7c352`.
+Independent inspection matches all twenty current input and artifact identities. This is not a before/after capture claim.
+No compiler, new native extraction, linker, or runtime runs for this audit. The recovery count does not change.
 
 ## Native region allocation and block splitting
 

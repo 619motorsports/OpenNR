@@ -27,6 +27,13 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### BGCar dependency evidence
+
+The [core frontier](core.md#bgcar-factory-and-double-pool-frontier) now includes complete native evidence for both missing double-pool helpers.
+The first readable factory candidate compiles but fails native comparison and stays private.
+A [built RTS allocator audit](physics.md#later-built-provider-audit) also identifies concrete stack and register gaps beyond the repaired Main import.
+No source adoption or count change follows. The total stays 3,911.
+
 ### Main allocator import boundary
 
 The existing Main allocator boundary at `005CFCE4` now matches its original six-byte import jump in Debug and Release.
