@@ -4711,6 +4711,44 @@ The larger lifecycle and worker bodies retain raw evidence without complete inst
 The literal scan does not exclude computed-address references. Seven table words do not establish a complete table extent.
 No compiler, source owner, recovery credit, original component, or recovered runtime follows from this trace.
 
+## Worker join boundary
+
+The source now supplies Main `006592D0..006592DC`, the complete thirteen-byte worker join method.
+Both private and normal Debug and Release objects match all five native instructions and the genuine import binding.
+The sole DIR32 operand at offset eight names `__imp__WaitForSingleObject@8`.
+Original IAT `006E92A0` names `kernel32.dll!WaitForSingleObject`.
+The complete twenty-nine-byte dispatcher `006562F0..0065630C` reaches this method through original table slot `006FCC04`.
+
+The method loads the actual handle at receiver `+14` before either argument push.
+It passes that handle and `FFFFFFFF` to the real wait provider, then returns its full DWORD result.
+The native sequence retains relative stack writes, provider-entry registers, arithmetic flags, imported CALL, and plain RET.
+The partial handle view defines no worker owner, table, event model, or replacement wait provider.
+Actual wait behavior, provider faults, and possible nonreturn remain genuine provider boundaries.
+
+The private receipt is `.local/menus/worker-join-006592d0-v1/inspection-01.json`.
+Its SHA-256 is `fb1c271cb35d79b77203e9b5322c22d4ee95674674d21b80a24e236f05e59db4`.
+It retains 68 unchanged input identities, both complete physical objects, and positive and negative controls.
+The normal receipt is `.local/menus/worker-join-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `8bf826bc760c113b444b6a8e0fe9c840011675d4e5f86c0c265291b2df2695c1`.
+It retains 221 unchanged input identities and both complete normal objects, including symbols, auxiliary records, strings, and metadata.
+
+Each archive grows from 1,713 to 1,714 members, with one method provider and no wait-slot owner.
+All 1,702 old non-MASM payloads retain their bytes, names, and order.
+Eleven named MASM members differ only in their four-byte COFF timestamps.
+The generated project and filter change only through the new source entry.
+The protected checks retain 109 historical files and four explicit Main output-root counts.
+
+The existing normal build defines `WIN32_LEAN_AND_MEAN`, which excludes the private headers' two UUID library directives.
+The check retains that exact directive difference and its auxiliary length and checksum fields separately.
+The normal object contains only the configured CRT and OLDNAMES defaults.
+Complete metadata semantics, archive-index semantics, and complete external-write coverage remain unqualified.
+
+The pre-edit snapshot retains 3,977 files. Independent inspection matches all 7,954 source and copy identities before the edit.
+The menu total becomes 973 bodies. The project total becomes 3,929.
+
+Final code mapping, absolute return addresses, complete worker lifetime, and drop-in compatibility remain unqualified.
+No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
+
 ## Queue-service provider instruction coverage
 
 The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.
