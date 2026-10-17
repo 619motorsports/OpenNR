@@ -28,6 +28,14 @@ The latest branch-free getters and index setter use static qualification without
 
 ## Latest correction
 
+### Archive mip-flag setter probe
+
+The complete native setter at `10001240..10001249` reads one public byte, stores it, and returns with four-byte argument cleanup.
+Both private compiler configurations succeed, but each adds a saved-EBP frame around the thirteen-byte candidate.
+An aliased receiver store can overwrite saved EBP before its restore. The native ten-byte leaf preserves EBP in that case.
+Both getters remain exact. Independent inspection checks 45 unique capture input/output lengths, timestamps, and hashes without a mismatch.
+The setter remains private and uncounted. The second capture stage and shared adoption remain withheld.
+
 ### Conditional evidence checks
 
 Twenty invented menu controls pass: six positive cases and fourteen required rejections.
