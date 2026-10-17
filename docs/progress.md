@@ -99,6 +99,9 @@ The native exit, stderr, and twenty unchanged input identities remain private. T
 A separately compiled inventory callback resolves the exact Immutable dependency and records normal cleanup, without another fatal termination.
 The inventory still fails on an unrecognized dependency before project evaluation. All 25 outer inputs and 81 journal identities remain unchanged.
 This private tool result adds no recovered game source, import-coverage claim, or allocator rebuild credit.
+A separate offline check now extracts 82 candidate input paths from each retained native preprocessing capture.
+Independent inspection matches all 1,680 physical comment ranges per configuration and all 54 input observations.
+Original-source marker exclusion, fresh file identities, and evaluation context still require proof. The replay reads no active input file and runs no build.
 
 ### Pending stream-open source
 
@@ -234,6 +237,8 @@ It retains 273 padding rows and checks seventeen register-relative metadata reco
 This private structural result does not close canonical whole-object metadata, helper continuations, frame aliases, or the remaining seven-body behavior proof.
 A separate helper-effect checker now passes seven invented positive controls and 23 rejection controls after complete source review.
 Its actual object check remains unrun. These controls add no helper-continuation, packed-flag, or native/source equivalence credit.
+The first actual object check stops at `XOR EDX,EDX` in the compiled flag helper, with all 553 inputs unchanged.
+It qualifies no unit. A separate full-register overwrite correction passes eight invented positives and 29 rejection controls, without an actual object run.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
