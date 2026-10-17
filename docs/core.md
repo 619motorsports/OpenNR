@@ -6078,3 +6078,20 @@ Independent inspection matches all 31 current pins and the nineteen original cap
 It also matches all 1,102 original bytes, 318 instruction rows, and direct transfer operands across eight complete bodies.
 The corrected parser reuses five retained LLVM outputs and reads only the three remaining spans.
 The failed parser output remains unchanged. No compiler, recovered body, state owner, or recovery count follows from this evidence.
+
+### Private packed-initializer check
+
+One fixed private compile pair checks the readable proposal for `0059B690..0059B6CD`.
+Both complete objects contain 117 bytes rather than the native 62 bytes.
+The eighteen volatile stores retain their widths and order, but immediate zero stores replace the native zero-register stores.
+The first store occurs before the receiver capture and link-address setup.
+At that fault stage, EAX remains incoming and ECX holds the receiver. Native EAX holds the receiver, and native ECX equals zero.
+The candidate never changes EDX. Native EDX holds the first link address before that store and the second link address at return.
+The candidate also preserves incoming arithmetic flags instead of the native XOR flags.
+
+The unchanged native-body check rejects both objects. Neither object adds a helper, frame, data owner, or undefined external.
+The receipt is `.local/core/background-state-service-initializer-readable-v1/inspection-01.json`.
+Its SHA-256 is `741088e112a10b4dc6720b39911d03763bb1a09b1606dea878efa9bc288ce6b1`.
+Independent inspection matches all 77 current input identities, including 31 compile inputs and fourteen outputs.
+The receipt retains complete physical objects, symbols, auxiliary records, strings, metadata, and positive and negative controls.
+Complete metadata semantics remain unqualified. No variant, shared source, normal build, owner, or recovery credit follows.

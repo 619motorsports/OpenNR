@@ -5687,6 +5687,29 @@ Both candidates remain private and rejected. No further variant, new owner, shar
 Complete metadata semantics, unaligned typed access, source lifetime, final mapping, and component behavior remain unqualified.
 The project total stays 3,926. No original component or recovered runtime runs.
 
+## Private session callback-scan check
+
+Main `005AB3C0..005AB3E3` and `005AB3F0..005AB413` each contain 36 bytes and seventeen instructions.
+The real recording tails at `00501B28` and `00501B72` reach these scans with their original return packets.
+Each scan reads a fresh target from its callback column, passes one cdecl index argument, and advances by 36 bytes.
+The native signed address comparison covers 256 slots under the ordinary callback convention.
+The source declares four undefined address views, not an owned registry or immutable callback snapshot.
+
+One fixed private compile pair succeeds. Each emitted function contains 43 bytes rather than 36.
+The compiler moves the initial slot-address load before the index clear and inserts a seven-byte NOP before the loop.
+The complete callback-loop suffix matches the native bytes after address binding.
+Under recognized NOP behavior, the first target read has the same registers, arithmetic flags, saved words, and stack depth.
+The changed initialization order alone does not establish a register or target-read fault mismatch.
+Instruction-fetch behavior, CPU support, asynchronous observations, address mapping, and final PE placement remain unproved.
+
+The unchanged byte gate fails for both functions in both configurations. The source remains private and unqualified.
+Debug also contains five CC padding bytes between its two functions. Release uses two separate executable sections.
+The full-object receipt is `.local/network/session-events/callback-scans-compile-v1/inspection-01.json`.
+Its SHA-256 is `ca80e55ba0a2b0cdd53c5bf45c162e9a117eb560ddf8172f1d61677eed924edf`.
+Independent inspection matches all 56 inputs, including 39 compile inputs and fourteen outputs.
+Complete physical objects, metadata, symbols, auxiliary records, strings, bindings, and mutation controls remain retained.
+No variant, state owner, normal build, recovery credit, or runtime execution follows from this check.
+
 ## Empty recording exit: byte check and instruction semantics
 
 The actual callback at `00415090` contains only `C3`, a near RET. It is not a missing-cleanup placeholder.
