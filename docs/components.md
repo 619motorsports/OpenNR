@@ -66,3 +66,10 @@ Initializer arrays, TLS actions, other table owners, dependencies, resources, an
 
 The private map remains in `.local/graphics/renderer-drop-in-gap-report-v1/exports.tsv`.
 Its SHA-256 is `70301c584d05501fe868fc3d3473d3fbd7f0530dfdd04f24ec755dc85b05bb87`.
+
+A later read-only Ghidra census completes the fixed 600-byte window, but its wrapper fails the exact unchanged-identity gate.
+Four project index timestamps and the saved Java-home timestamp change. All observed file memberships, sizes, and hashes remain equal.
+The census retains separate four-byte pointer items, not an original table type or length. The table extent remains unproved.
+
+Main's positively consumed slot `038` still targets missing method `100147F4`, with eight stack words and native `RET 20`.
+The failed receipt and census remain in `.local/graphics/renderer-final-table-closure-v1` without a retry or expectation refresh.

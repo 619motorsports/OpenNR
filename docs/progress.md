@@ -28,6 +28,22 @@ The latest branch-free getters and index setter use static qualification without
 
 ## Latest correction
 
+### Renderer boundary census
+
+The read-only Ghidra inspector completes 600 byte addresses, 150 DWORDs, seven incoming references, and 149 outgoing references.
+Its native launcher exits zero, but the wrapper fails on five timestamp-only identity changes.
+Independent inspection retains equal membership, sizes, and hashes across fourteen project files, 216 tool files, and twelve inputs.
+The failed gate remains failed. Separate pointer items do not prove the complete renderer table extent.
+The next provider target is the actual eight-word dispatch through slot `038`, at native method `100147F4`.
+
+### Native byte proof controls
+
+The private menu byte module passes 44 invented controls: thirteen positive cases and 31 required rejections.
+Independent inspection matches all 119 current input identities and reconstructs the three new files from their exact diff.
+The controls retain arbitrary entry flags, explicit read compatibility, the State.edi alias counterexample, and independent undefined AF choices.
+The report SHA-256 is `0b69888a4f5d5ab88b2a72393d14b6d42f7aea8f7e701141478fc4e68ab10e97`.
+The complete actual binding route remains unrun. These controls establish no native equivalence or recovered function.
+
 ### Shared static queue initializer
 
 The normal Debug and Release library builds now retain the complete 72-byte initializer at `00559DC0..00559E07`.

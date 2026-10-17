@@ -5379,3 +5379,14 @@ The earlier CRT table and wrapper observations establish selected startup links,
 The holder providers still need separate fault and intermediate-state composition evidence.
 Queue ownership, complete startup and shutdown, arbitrary aliases, faults, asynchronous events, and component compatibility remain unproved.
 No behavioral fixture, original executable, DLL, provider, or recovered runtime runs for this change.
+
+### Queue storage frontier
+
+Static inspection binds three actual calls at `0055D174`, `0055D188`, and `0055D19C` to the real messageQueue initialization import.
+Their receivers are `00C067EC`, `00C06808`, and `00C06824`. Each call passes capacity 512 and its distinct native buffer address.
+All three reach import tail `005CFCD8` and IAT cell `006E96EC`, which names `rts.dll:?init@messageQueue@@QAEXHPAE@Z`.
+
+The selected queue and buffer windows lie entirely in the virtual-only part of `.data`, without file-backed payloads.
+These observations do not prove logical storage extents, earlier callback effects, ownership, or complete initialization of the containing 647-byte function.
+Private evidence remains in `.local/network/queue-storage-frontier-v1`, with report SHA-256 `a61a36ecc3cde957adaf8d89663e8b5eede9eaa00167b886aa732e5559168c58`.
+No storage definition or recovery count enters this packet.
