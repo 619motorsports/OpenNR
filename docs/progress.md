@@ -132,6 +132,8 @@ Provider effects, compiled equivalence, source adoption, and complete activation
 Four related free-list and cleanup captures add 204 checked bytes and 79 rows, including one repeated sixteen-byte body.
 Two private readable candidates compile in Debug and Release. Static inspection rejects the first recycle draft's repeated argument read.
 The second draft fixes that read schedule. Residual registers, flags, caller coverage, and compiled equivalence still prevent adoption.
+A fresh read-only Ghidra export adds a checked pop-caller body. Independent inspection matches 406 bytes and 141 rows across four bodies.
+Its reference list still omits a separately captured recycle call. The fresh export does not establish complete caller coverage.
 
 ### Pending stream-open source
 
@@ -295,6 +297,8 @@ These invented controls do not qualify the retained objects or prove native equi
 The later actual object check passes all nine helpers in each configuration, across four retained Debug/Release objects.
 All 595 inputs and 1,225 postflight comparisons remain unchanged. Independent inspection matches every current physical fingerprint.
 The manifest preserves all four historical input arrays exactly. RTC composition, fresh PHASE capture, packed flags, and native equivalence remain unproven.
+A separate finite RTC certificate passes 114 focused controls, including 99 required rejections, after source review.
+Actual object composition remains pending. Candidate selection, cold failure effects, frame aliases, faults, and native equivalence remain open.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
