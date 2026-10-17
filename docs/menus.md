@@ -4649,6 +4649,30 @@ The preceding twenty-one-body regression pair also passes, including 180 compose
 These checks do not prove general integer equivalence, arbitrary physical stack aliases, or runtime equivalence.
 No original binary, UI provider, model callback, or new runtime fixture runs.
 
+## Private queue-item dispatch check
+
+Main `0064C690..0064C6C6` contains 55 bytes and 22 instructions.
+Known direct calls reach it from `0064C7A0` and `0064CDF1` within the queue-service graph.
+The body calls virtual slot one before it samples state at receiver offset `34h`.
+Only state `100000` reaches the later schedule read at offset `2Ch`.
+Zero calls the real setter at `0064C420`. Other values except `FFFFFFFF` call the real cdecl scheduler at `0065ED40`.
+These providers remain unrecovered, not synthetic callbacks or lock models.
+
+One ordinary C++ candidate compiles once in Debug and Release. Both complete objects contain the same 62-byte instruction stream.
+The native virtual call receives EAX equal to the table address.
+The candidate instead loads the callback address into EAX before the call. This changes the actual callback input.
+On the `FFFFFFFF` return route, the candidate adds `OR EAX,-1` after the equality comparison.
+The native comparison leaves ZF set and SF clear. The candidate's OR leaves ZF clear and SF set.
+The unchanged native-body check rejects both objects. No source variant or shared-build change follows.
+
+The native capture remains in `.local/menus/queue-item-dispatch-0064c690-v1/capture-01.json`.
+Its SHA-256 is `1f4d2fb2db3b8de2f126ccf61adcf57e7412cffbb3972ee977572ef1e32f4fee`.
+The full-object receipt is the adjacent `inspection-01.json`, with SHA-256 `e22696d709d042bec34cc6a3d21ff3e9434740be552754d947d5672f34c7fb36`.
+It retains 55 unchanged input identities, fourteen compiler outputs, both complete physical objects, symbols, auxiliary records, strings, and metadata.
+The native positive control passes. Changed-opcode, changed-provider, and extra-code controls fail.
+Complete metadata semantics, storage ownership, full callers, provider behavior, and drop-in compatibility remain unqualified.
+No recovery credit, original execution, or recovered execution follows from this private check.
+
 ## Queue-service provider instruction coverage
 
 The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.
