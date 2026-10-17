@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3911 original functions.
+The current build contains source bodies for 3912 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -13,7 +13,7 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 750 | Native profile export leaves and setters, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Graphics | 751 | Native byte getter, profile export leaves and setters, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 700 | Shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 972 | Native child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 869 | Native BGCar registration and wrapper, background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
@@ -26,6 +26,13 @@ Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpo
 The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
+
+### Renderer byte getter
+
+The renderer source now supplies the table-referenced raw-byte getter at `10015790..10015796`.
+Both normal builds emit its exact seven native instruction bytes and retain one archive provider.
+The [graphics evidence](graphics.md#renderer-byte-getter) records complete object, archive, and preservation checks.
+The project total becomes 3,912. Complete renderer tables and drop-in replacement compatibility remain unqualified.
 
 ### Renderer window-cell owner
 

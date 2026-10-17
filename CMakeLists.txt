@@ -98,6 +98,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_renderer_module_lifetime.cpp
     src/graphics/ogl_renderer_module_pools.cpp
     src/graphics/ogl_renderer_module_primitives.cpp
+    src/graphics/ogl_byte_10015790.cpp
     src/graphics/ogl_resource_factory_lists.cpp
     src/graphics/ogl_resource_hierarchy.cpp
     src/graphics/ogl_resource_hierarchy_node.cpp

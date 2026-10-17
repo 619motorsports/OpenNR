@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 496 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 497 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -5706,3 +5706,34 @@ The post-build receipt SHA-256 is `c4b2f2b791a882fa26df62cfb8cbde8c709d0a0cfc54f
 These fresh-baseline captures do not establish complete external-write coverage or transient behavior.
 The slot `038` method remains unadopted. Shared consumers, complete lifetime, final placement, and renderer replacement remain unqualified.
 This data owner adds no recovered function. The project total stays 3,911. No original component or recovered runtime runs.
+
+## Renderer byte getter
+
+`ogl_byte_10015790.cpp` supplies the complete body at `10015790..10015796`.
+The native instructions are `8A81BF060000C3`: read the raw byte at receiver offset `6BF` into AL, then return.
+The method preserves upper EAX and flags. It does not normalize a Boolean value.
+The following nine NOP bytes are padding, not part of this body.
+
+The relocated DWORD at `10065C10` points to this function. Its offset from the published anchor `100659F8` is `218` hexadecimal.
+This reference establishes a required target, not the complete table extent or an original field name.
+The private native report is `.local/graphics/renderer-table-rtti-frontier-v1/report.md`.
+Its SHA-256 is `8590537615339e4a4984339d19b86ed1d6c09048ae460721eeade623e6af89c9`.
+
+Both normal library builds pass without reported warnings or errors.
+Each new object contains the exact seven native instruction bytes without code relocations, undefined dependencies, helpers, or writable data.
+Each archive contains one provider and 1,703 members. After removal of the new member, the old member order remains exact.
+Each archive retains 1,691 exact old payloads. Eleven named assembler payloads differ only in their four-byte COFF timestamps.
+Private-to-normal section-content differences affect only recorded debug/checksum metadata. Symbol differences affect only associated section auxiliary records.
+The checker retains complete object bytes, headers, sections, symbols, auxiliary records, strings, and physical coverage.
+This retention does not establish complete metadata semantics or archive-index semantics.
+
+The static qualification is `.local/graphics/renderer-byte6bf-readable-v1/normal-qualification-01.json`.
+Its SHA-256 is `c895d4b20b9d75bf3abfde897f968f4583ab291201dede3acb75fef6ab2190a1`.
+Independent inspection matches all 54 selected input identities after qualification.
+The post-build snapshot retains 3,756 files. All 7,512 source/copy byte identities match independently.
+Its receipt SHA-256 is `ae744d1053d1204619cf00c7182423002ef68f8cda2e6fb48eccefab33e02d30`.
+These bounded snapshots do not establish complete external-write coverage or transient behavior.
+
+The graphics total becomes 751 bodies: 497 renderer bodies and 254 Main bodies. The project total becomes 3,912.
+Table ownership, original class identity, caller integration, final placement, and complete renderer replacement remain unqualified.
+No original component or recovered runtime runs. Original binaries and private evidence remain local and untracked.
