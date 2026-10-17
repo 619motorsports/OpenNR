@@ -6091,3 +6091,24 @@ The target stays outside ALL_BUILD, the recovered library, and the focused check
 The protected checks retain 78 historical file identities and four explicit Main root memberships, not complete external-write coverage.
 Weak-alias selection, the generated destructor edge, final imports, state lifetime, and drop-in renderer compatibility remain unqualified.
 This target does not produce a replacement DLL.
+
+### Link-only free-table import selection
+
+Both normal free-table objects pass isolated no-entry link probes against the actual RTS import library.
+Each map selects the source-built jump at `00401000` and the named library jump at `00401006`.
+Both jumps use the sole IAT cell at `00402000`, for `rts.dll!?freeTable@ArchiveHashTable@@QAEXXZ`.
+The neutral alias selects that same cell. Import hint zero does not mean original export ordinal zero.
+The original export remains ordinal 221 at `100022F0`.
+
+The check rereads the actual 64-byte short-import member at payload offset 93,784, with its header at 93,724.
+It accounts for all twelve executable bytes and both HIGHLOW fixups, at RVAs `1002` and `1008`.
+Each 2,560-byte probe has 1,024 header bytes and three contiguous 512-byte sections, without gaps or overlay.
+The section contents occupy twelve code bytes, 342 read-only bytes, and twelve relocation bytes.
+Their zero raw tails occupy 500, 170, and 500 bytes. These tails do not establish their loader mapping.
+
+Both links and four static LLVM reads return zero. No probe DLL, original provider, or recovered body loads or runs.
+The receipt is `.local/graphics/renderer-archive-free-table-link-v1/qualification.json`.
+Its SHA-256 is `893e5468e14632a8e69134274e10c9fe308f74216c85c149891a825b98000d76`.
+Independent inspection matches all 44 current input identities.
+The combined libraries, isolated target archives, and function count remain unchanged.
+The result proves named-import selection for these probes only, not RTS source recovery, the generated destructor edge, or final renderer compatibility.
