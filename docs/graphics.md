@@ -5975,3 +5975,28 @@ The recovered archives and function count remain unchanged.
 This result establishes named-import selection for these isolated probes only.
 The no-entry and suppressed-default-library policy does not establish final renderer initialization or runtime policy.
 Constructor binding, original exports, final mapping, actual loader selection, shared-state ownership, and complete component behavior remain unqualified.
+
+## Private renderer default-reset check
+
+Renderer export ordinal 20 names `?ResetDefaultValue@?$ProfileSingleValue@_NUBOOL_FORMAT@ProfileValue@@@@UAEXXZ` at `10015CB0..10015CC8`.
+Independent original-byte and export checks match all 25 bytes and twelve instructions.
+The body copies the bound byte through the pointer at receiver offset `22h` into receiver offset `26h`, without Boolean normalization.
+Its full EAX result retains the first receiver word's upper bytes and replaces only AL with that byte.
+ECX retains the bound pointer, EDX retains the second receiver read, and every native instruction preserves arithmetic flags.
+
+One readable candidate uses an ECX receiver and a four-byte union, without a dummy argument or new storage owner.
+Both fixed compiler commands succeed, but both objects contain 36 executable bytes rather than 25.
+They reserve eight private bytes through SUB instead of four bytes through PUSH ECX.
+They also add union stores and a reload, change the pointer registers, and leave EDX unchanged.
+The subtraction changes arithmetic flags before later faults and supplies the final flags instead of the native incoming flags.
+These frame, access, register, and flag differences reject both candidates.
+
+The complete-object receipt remains in `.local/graphics/renderer-reset-default-readable-inspection-v1/inspection-01.json`.
+Its SHA-256 is `c44486ddb5b2473b98c88373560fc98b0fa3c14da828f10dc5f449d8b366b04c`.
+Independent inspection matches 41 evidence inputs, two inspector inputs, and four final artifact pins.
+The receipt retains both complete physical objects and checks all 23 compile inputs, fourteen outputs, exact commands, and terminal results.
+The native positive control passes. Opcode and relocation mutations fail, as do both actual candidates under the unchanged native gate.
+Complete metadata semantics, source alias assumptions, and original export publication remain unqualified.
+
+No source adoption, normal build, variant, recovery credit, or runtime execution follows.
+The project total stays 3,926. The recovered archives retain their prior hashes.
