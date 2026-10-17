@@ -7355,4 +7355,54 @@ No global project option, source variant, canonical implementation, normal build
 The retained getter decompile declares `float10`, and caller `00563BD0` uses a `float10` local before multiplication and comparison.
 Those decompiler observations do not establish the original C++ return type or the caller's native instruction sequence.
 The current source's C++ `float` return remains an unproved representation of the direct-FLD/ST0 boundary.
-A native caller-boundary read remains necessary before a wider return representation or another source proposal.
+The later caller read checks that native boundary. It does not establish an original C++ return declaration.
+
+### Native volume-getter caller boundary
+
+One decoder read covers caller `00563BD0..00564A73`, with 3,748 bytes and 1,187 instruction rows.
+Its complete entry-based partition identifies the genuine getter call at `0056460C`, not a guessed E8 byte occurrence.
+The pure audit checks all bytes, direct transfers, internal branch starts, and the selected forty-byte boundary.
+Its receipt is `.local/physics/environment-volume-caller-frontier-v1/contract-01.json`.
+Its SHA-256 is `aa4525d6999c9d729cb041f618842b00e6d7f7047ec1961af49ef191db65171d`.
+All 54 current inputs match, and 21 mutation controls fail.
+
+The caller tests the holder's target, then passes the holder address in ECX without a public argument push.
+The getter still reads the holder freshly. Its plain RET restores the caller's pre-call ESP.
+FMUL DWORD `0074E914` immediately consumes ST0 at `00564611`.
+FCOMP DWORD `[ESP+14h]` follows at `00564617`, without an intervening store, conversion, or stack adjustment.
+No intermediate binary32 store occurs between the call and comparison. FMUL uses the current x87 control state.
+
+FNSTSW AX, TEST AH,05h, and JP distinguish completed ordered less-than from the other completed comparison outcomes.
+The audit does not assume universal exception masking or delivery timing.
+The selected boundary does not prove all caller paths, providers, storage lifetime, or an original C++ return declaration.
+No compiler, source implementation, runtime execution, or function credit follows from the caller read.
+
+### Private wider-return check
+
+The private double-return view retains the IA32 context and both volatile float reads.
+Both compiler runs pass, but each emits the same 32-byte scratch-store path as the earlier float-return view.
+The native getter contains 17 bytes and no scratch store. The return declaration alone does not explain the difference.
+
+The first observer stops before output because its external-symbol assertion omits the actual undefined `__fltused` marker.
+A separate observer records that marker without changing the native acceptance rule.
+Its receipt is `.local/physics/environment-volume-getter-wide-return-v1/inspection-v2-01.json`.
+Its SHA-256 is `0918fb599e19f2f1cfbd2fc1a94df5fa6dd75703265bba2844def72bd0688d7b`.
+All 170 input identities match. Both complete objects remain native rejections.
+No marker owner, canonical getter, normal build, runtime execution, or function credit follows.
+
+### Private ordinary-read getter check
+
+The next proposal changes only the selected float field and zero-global access from volatile reads to ordinary reads.
+It retains the double-return ABI view, volatile holder-pointer capture, IA32 context, and all existing pragmas.
+Both fixed compiler runs pass. Their complete instruction bodies match the native seventeen bytes after the genuine zero-global binding.
+The objects contain 4,000 bytes in Debug and 959 bytes in Release, with ten physical regions each.
+
+The separate observer retains all object bytes, metadata, symbols, auxiliary records, strings, and relocation records.
+Its receipt is `.local/physics/environment-volume-getter-ordinary-read-v1/observation-01.json`.
+Its SHA-256 is `580963b3d826033503883e33b0edfffb82f71a4c55ef126dce7cb8f87d3d4536`.
+All 202 current input identities match. Fourteen changed-input controls fail per object.
+
+Both actual objects retain the undefined `__fltused` marker alongside the genuine zero global.
+The observer separates the instruction match from that unresolved dependency. It does not change the earlier native acceptance rule.
+No marker owner, whole-object qualification, canonical getter, normal build, runtime execution, or function credit follows.
+These ordinary reads do not establish immutable memory, a concurrency contract, or the original C++ declaration.

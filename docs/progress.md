@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3938 original functions.
+The current build contains source bodies for 3940 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -17,7 +17,7 @@ No files from this work went to GitHub.
 | Physics | 705 | CPU-flag, current-allocation, and physical-memory exports, shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 975 | Native diagnostic configuration address, worker stop-event and join methods, child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 877 | Native background shutdown tail and release, game-main value leaves, raw game-server byte queries, native BGCar registration and wrapper, background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 626 | Native record-bank callers, version queries and recording backlink, static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
+| Networking | 628 | Native record-bank callers, version queries and recording backlink, static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The latest shared MSVC Win32 Debug and optimized Release library builds pass.
@@ -27,6 +27,27 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Record-bank query callers
+
+The [two query callers](networking.md#query-callers-normal-adoption) match their complete native bodies and target bindings in both normal builds.
+Both archives add two unique callers and retain all 1,712 old non-MASM payloads unchanged.
+The networking total becomes 628 bodies. The project total becomes 3,940.
+Both query implementations remain undefined. No complete replacement component follows.
+
+### Reached provider contracts
+
+The [native bank queries](networking.md#native-bank-queries-and-record-check) require two public stack words and partial-AL results, unlike their retained C declarations.
+The [volume caller](physics.md#native-volume-getter-caller-boundary) consumes ST0 directly through multiplication and comparison, without a narrowing store.
+The [display target](graphics.md#display-restoration-target-contract) retains unchecked rectangle reads and distinct fresh dimension samples.
+These contracts add no implementation or function count.
+
+The [diagnostic exit proposal](menus.md#private-diagnostic-exit-check) compiles privately but fails its register-residue and complete-body checks.
+Its matching access order and defined flags remain explicit. No rejected implementation enters the normal library.
+
+The [ordinary-read getter](physics.md#private-ordinary-read-getter-check) matches the native instruction body and binding in both private builds.
+The undefined compiler marker remains unresolved. The getter stays private and adds no function credit.
+The [Archive prefix](core.md#background-service-archive-prefix) passes its layout assertions but establishes no complete object size or callable implementation.
+
 ### Priority-four record-bank caller
 
 The [priority-four caller](networking.md#priority-four-caller-normal-adoption) now matches its complete native body and actual trim binding in both normal builds.
@@ -35,7 +56,7 @@ The networking total becomes 626 bodies. The project total becomes 3,938.
 The trim implementation, final component mapping, and drop-in compatibility remain unqualified.
 
 The [getter IA32 check](physics.md#getter-ia32-context-and-return-type-limit) removes SSE instructions but still emits scratch stores absent from the native body.
-The C++ float return remains unproved. Native caller evidence remains necessary before another return representation.
+The C++ return declaration remains unproved. The later caller read and wider-return rejection retain that limit.
 
 ### Display-restoration callback
 

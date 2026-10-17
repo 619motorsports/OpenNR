@@ -6268,7 +6268,8 @@ It supplies no new return word or public argument. The singleton read can fault 
 The callback preserves incoming flags and the other registers until the actual target runs.
 Two selected caller windows retain the callback operands and genuine transfer sites.
 
-The native capture also retains the complete 311-byte target, with 103 instructions and seven actual imports.
+The native capture also retains the complete 311-byte target, with 103 instructions.
+The selected packet binds seven imports across the target and callers.
 That target remains unimplemented. Its unchecked rectangle path does not become a successful-call assumption.
 The capture receipt is `.local/graphics/renderer-display-callback-frontier-v1/capture-01.json`.
 Its SHA-256 is `29c0becd7473ffc10520f63b296c6a2459a3fa9e8ba432f1c2ebbccaf16bedb08`.
@@ -6305,3 +6306,27 @@ Its receipt SHA-256 is `e5527dc6f6510fd857c57d2ca6a5be7eb59c746f381cf16ef5591437
 The renderer total becomes 501 bodies, and the graphics total becomes 755. The project total becomes 3,937.
 The actual target, complete metadata semantics, archive-index semantics, external-write coverage, state lifetime, and final component mapping remain unqualified.
 No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
+
+### Display-restoration target contract
+
+The pure audit checks all 311 bytes and 103 instructions at `10009E90..10009FC6` against the original renderer and retained listing.
+It checks six local branches, six actual imports, 22 HIGHLOW operands, and ten provider stack positions.
+All 103 instruction mutations fail. Six bounded arithmetic checks retain distinct global samples and 32-bit wraparound.
+The receipt is `.local/graphics/renderer-display-restore-contract-v1/audit-01.json`.
+Its SHA-256 is `47a02fa10ff327bec9e0994d5a855a8b129e3317256c356e39950bcc9d187ef0`.
+The receipt retains 24 current input identities, including the selected manifest.
+
+The target rereads the singleton instead of using the callback's incoming receiver.
+It captures mode byte `7Ch` before the first API call and does not refresh that mode afterward.
+The sixteen-byte rectangle receives no native initialization. Both rectangle APIs receive its same stack address.
+GetWindowRect failure skips the first rectangle read, but GetClientRect failure does not skip the later four DWORD reads.
+Untouched bytes can therefore come from the earlier API or the incoming stack.
+
+The second window width and height each use two distinct fresh global reads, not a cached value multiplied by two.
+Both window calls reuse the captured SetWindowPos pointer, flags, and insertion order.
+Four RegFlushKey calls then use the actual ordered handles and one captured import pointer.
+The final state-byte store precedes EBX restoration. The return retains the last API result and final ADD ESP,16 flags.
+
+No source proposal initializes the rectangle or assumes a successful provider result.
+A supported source representation for the untouched stack bytes remains necessary before implementation.
+The contract adds no provider, owner, compiler run, decoder read, runtime execution, or function credit.

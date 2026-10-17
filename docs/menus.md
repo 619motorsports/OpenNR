@@ -4989,6 +4989,29 @@ Its SHA-256 is `10afd0ae28842ef046159510edd02b06dd502eb91221dc27c90bb2a8a3ea678d
 The selected span does not establish a catalog extent, startup reachability, complete configuration type, or storage owner.
 No recovered implementation or function credit follows.
 
+### Private diagnostic exit check
+
+The first actual compiler pair uses the unchanged source and existing Win32 definitions in the context checked at capture.
+The earlier unrun packet retains its historical CMake identity. Exact baseline bytes prove the single networking-source addition for that transition.
+Both compiles pass, but each body contains 64 bytes instead of native 63 bytes.
+The native body uses EAX for the pointer and CL for the preceding byte. The actual body uses ECX and AL instead.
+
+The native null route returns EAX zero and incoming ECX. The candidate returns incoming EAX and ECX zero.
+The byte-update route and delete-provider entry also expose different pointer and byte registers.
+The ordinary defined null-route and byte-update flags match. Matching flags do not repair the register and byte differences.
+
+Both bodies retain the preceding-byte read before pointer decrement, the real delete argument, and the three late immediate zero stores.
+Both leave the first flag and its padding untouched.
+
+The complete-object receipt is `.local/menus/diagnostic-configuration-exit-context-v2/inspection-01.json`.
+Its SHA-256 is `37f8b92be4f84162188e0fe2e1175411c3110984e448059033effd641cb01a1d`.
+It retains 271 input identities and both complete objects, with ten physical regions per object.
+Of these identities, 270 still match. The CMake identity is historical after two later networking-source additions.
+The native positive fixture passes. Eighteen mutation controls fail per configuration.
+Metadata remains intact, including existing UUID library directives, without a new metadata exception.
+
+No source variant, compiler retry, canonical implementation, normal build, runtime execution, or recovery credit follows.
+
 ## Queue-service provider instruction coverage
 
 The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.

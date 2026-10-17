@@ -6298,3 +6298,32 @@ The native positive control passes, and sixteen changed-input controls fail per 
 
 No source variant, compiler retry, canonical adoption, normal build, runtime execution, or recovery credit follows.
 Complete metadata semantics, callback implementation, state ownership, and component compatibility remain unqualified.
+
+### Background service Archive prefix
+
+The native audit checks service `0059B830..0059BA1A` and exported RTS constructor `10001930`, ordinal six.
+The service contains 491 bytes and 133 instructions. The constructor contains 103 bytes.
+Its receipt is `.local/core/background-service-archive-layout-v1/audit-01.json`.
+Its SHA-256 is `fbde32f75fe9303a686e61f142dc7be70553f62ddbfab3027e8523cc08c199c8`.
+All 55 input identities match.
+
+Let S denote entry ESP. After the stack allocation and three register saves, B equals S minus `4048h`.
+The transfer output occupies B+`0C`, and the Archive receiver starts at B+`10`.
+Both routes initialize six leading fields at offsets `00`, `04`, `05`, `09`, `0A`, and `0B`.
+Their widths are DWORD, byte, DWORD, byte, byte, and DWORD. Their initial values are zero, zero, zero, zero, one, and one.
+The resulting fifteen-byte prefix does not establish the full Archive size.
+
+The table starts at Archive+`0F`. With DF zero, REP STOSD clears `4000h` bytes.
+No CLD occurs here. With DF one, the stores descend and can overwrite earlier locals and saved registers.
+The two container receivers start at Archive+`400F` and Archive+`4023`. Their spacing does not prove their complete types or sizes.
+
+The constructor uses the same prefix offsets but a different store order.
+All 24 direct service call sites and 148 RTS imports exclude a direct call to that constructor.
+This check does not follow the local helper bodies or exclude transitive constructor behavior.
+The service's inline stores cannot become a constructor call without another native-boundary check.
+
+The private prefix header passes seven assertions through one fixed x86 MSVC `/Zs` command.
+Its receipt is `.local/core/background-service-archive-layout-check-v1/check-01/result.json`.
+Its SHA-256 is `19d9f8cc0e3cdc258e965933abd709b5437d38797926ee98c5cef82da70a9456`.
+All 83 input identities remain unchanged. The syntax check produces no object, PDB, library, or executable in its private output tree.
+The header remains private. No callable body, storage owner, full Archive type, normal build, runtime execution, or function credit follows.
