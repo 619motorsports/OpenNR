@@ -385,6 +385,8 @@ add_library(nr2003_recovered STATIC
     src/network/record_bank_trim_bridge.cpp
     src/network/record_bank_trim_dispatch.cpp
     src/network/record_bank_priority_four.cpp
+    src/network/record_bank_query_validate.cpp
+    src/network/record_bank_query_exists.cpp
     src/network/tapi_dispatch_apis.cpp
     src/network/tapi_release_apis.cpp
     src/network/tapi_release.cpp

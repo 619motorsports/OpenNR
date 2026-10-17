@@ -6029,3 +6029,56 @@ Its receipt SHA-256 is `2e50f07f6f52674495d3edbbe2769d1107a4e83a4c701e952c572072
 The networking total becomes 626 bodies. The project total becomes 3,938.
 The bank implementation, complete metadata semantics, archive-index semantics, external-write coverage, state lifetime, and final component mapping remain unqualified.
 No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
+
+### Native bank queries and record check
+
+Three bounded reads capture `00540DA0..00540DE1`, `00540DF0..00540E24`, and `00540F30..00540F9F`.
+The complete spans contain 231 bytes and 117 instructions.
+The pure manual audit checks all instructions, branches, calls, six return sites, and 133 rejected mutations.
+Its receipt is `.local/network/record-bank-query-targets-frontier-v1/audit-01.json`.
+Its SHA-256 is `5c20616a57c04fda3bfca3b5facae91d28e2c8acec7f97e88915443775a66136`.
+All 34 current input identities match.
+
+Both queries use RET 8, although the retained C declarations show one public word.
+The second word receives no explicit read here, but its meaning remains unknown.
+Each query captures count once and reads nonce before encoded source in every iteration.
+Their AL results retain native high EAX bits rather than a normalized full-EAX Boolean.
+The first query calls actual validator `00540F30` for a matching descriptor. The second query calls no provider.
+
+The validator reads destination DWORDs before source DWORDs and XORs each destination word with the captured nonce.
+Both word cursors advance before the comparison. Tail-byte reads use source before destination, without nonce XOR.
+A negative size skips those comparisons but does not prevent the later CRC call.
+The CRC packet uses fresh size and destination fields with seed `FFFFFFFF`.
+The stored CRC receives another fresh read before cleanup of the three argument words.
+
+The CRC equality result changes only AL and retains the provider's high EAX bits and comparison flags.
+Early mismatches clear only AL. Native signed counts, unchecked pointers, field reads, and fault stages remain explicit obligations.
+The existing CRC implementation remains a dependency, not a new provider qualification.
+No source implementation, owner, compiler run, runtime execution, or recovery credit follows from these contracts.
+
+### Query callers normal adoption
+
+Readable C++ now supplies callers `00540BA0..00540BAA` and `00540BB0..00540BBA`.
+Each complete eleven-byte body adds `9F1h` to ECX and jumps to its actual query target.
+Both callers retain EDX, EAX, and the two public stack words.
+The DWORD return views retain native EAX rather than a normalized Boolean.
+The real targets remain undefined at `00540DA0` and `00540DF0`.
+
+The private complete-object check passes for both callers in Debug and Release.
+Its receipt is `.local/network/record-bank-query-callers-compile-v1/inspection-01.json`.
+Its SHA-256 is `1dae383b423c6511fe5a3821ab588d3d8381dddc6d4a1b3fd2c4d8cd1f1a1816`.
+The normal Debug and Release library builds also pass.
+Their complete-object and archive receipt is `.local/network/record-bank-query-callers-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `9d4b0c1ef39c033256f8d1b554a8b7e017376223467aafb75123c98c60a73b2e`.
+All 296 current input identities match.
+
+Each new Debug object contains 3,847 bytes. Each Release object contains 910 bytes.
+All four objects retain ten physical regions and the exact native body after relocation binding.
+Only the established compiler-metadata differences occur between private and normal objects.
+Both archives grow from 1,723 to 1,725 members and retain all 1,712 old non-MASM payloads unchanged.
+Eleven existing MASM members differ only in their four-byte timestamps.
+Each caller has one physical provider. Neither query target has a provider.
+
+The networking total becomes 628 bodies. The project total becomes 3,940.
+Complete query behavior, metadata semantics, archive-index semantics, and final component mapping remain unqualified.
+No original executable or recovered runtime runs. All original files and private evidence remain local.
