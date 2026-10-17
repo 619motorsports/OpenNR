@@ -27,6 +27,13 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Private constructor and allocator checks
+
+The [menu constructor candidate](menus.md#private-layout-constructor-check) fails native register and memory-read timing checks.
+The [physics split-tail candidate](physics.md#private-allocator-split-tail-check) preserves the original dispatcher status slot without an extra call frame.
+Other instruction and state differences still reject complete allocator qualification.
+Both candidates remain private. Shared source bodies and the 3,912 total remain unchanged.
+
 ### Renderer byte getter
 
 The renderer source now supplies the table-referenced raw-byte getter at `10015790..10015796`.

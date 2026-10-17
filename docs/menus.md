@@ -4649,6 +4649,23 @@ The preceding twenty-one-body regression pair also passes, including 180 compose
 These checks do not prove general integer equivalence, arbitrary physical stack aliases, or runtime equivalence.
 No original binary, UI provider, model callback, or new runtime fixture runs.
 
+## Private layout constructor check
+
+The next constructor spans `0060BB60..0060BBDF` and contains 128 native instruction bytes.
+It calls base `0060AC10`, publishes table `006F9E08`, and calls helper `0060BBE0` with thirteen stack words.
+The private C++ candidate compiles once in each configuration. Both objects contain the same 130-byte body and three code relocations.
+Each retains `RET 4`, two call dependencies, and the undefined table view, without extra helper bodies.
+
+The candidate saves an additional EBX word and changes both call-entry stack positions.
+It reads text, y, and x after one, two, and three pushes instead of native nine, ten, and ten.
+Its helper receives EAX equal to the record address plus `305` hexadecimal, not native x.
+These register, alias, and fault-stage differences reject the candidate. No source adoption or body-count change follows.
+
+Evidence remains in `.local/menus/layout-constructor-0060bb60-compile-prep-v1/inspection-01/result.json`.
+Its SHA-256 is `63223d85d5e989ee04ccabe6e1946a8ba200faa3e1461c5d0a1cf6f59aa0e4f2`.
+Independent inspection matches all 76 selected inputs and both complete executable sections.
+No original component or recovered runtime runs. Table ownership, helper composition, and replacement compatibility remain unqualified.
+
 ## Private select-group state dependencies
 
 The constructor chain at `0060A520` reaches the state setter at `0060B1D0` and identifier getter at `00609EA0`.

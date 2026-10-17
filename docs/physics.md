@@ -6727,3 +6727,26 @@ Its SHA-256 is `afb85fe92578897bf769e8982aee8b4a947f033cb2e79cc50299cde62e318387
 Root independently matched eleven artifacts, 69 selected inputs, all nine object sections, and both complete code spans.
 The original hardware boundary still needs export publication and component composition.
 No shared provider, caller, build target, or recovered-body count changes. No original component or recovered runtime runs.
+
+## Private allocator split-tail check
+
+The allocator at `1000C530..1000C550` routes dispatch to the secondary range `1000C560..1000C5A9`.
+A private C++ variant moves only the packet block into an internal, non-inline source function.
+Both configurations compile once. Each emits a 34-byte routing body and an 87-byte packet body.
+Debug adds fourteen INT3 padding bytes. Release places the bodies in separate code sections.
+
+The routing body reserves no local space and reads no public argument before either predicate.
+Its direct route uses a conditional tail jump. Its dispatch route uses an unconditional tail jump without argument copies or another return word.
+This result establishes the intended stack transition, not the original unconditional direct-jump instruction shape.
+The dispatcher status address remains original entry ESP plus four. The return reloads all 32 bits from that word.
+The packet body now uses one final `ADD ESP,28` hexadecimal, without the earlier split-cleanup difference.
+
+The candidate still loads predicate slots into EAX before calls, unlike the native memory-indirect calls.
+Packet zero writes, register use, and store/push order also differ. The complete allocator remains unqualified and private.
+The source split adds no recovered function, shared provider, or recovery credit.
+
+Evidence remains in `.local/physics/rts-allocator-entry-split-tail-compile-prep-v1/inspection-01/result.json`.
+Its SHA-256 is `0bc7b652b3cc848e76ac541602a2da26a2535b69f0b339fd237cedc4a4ccda69`.
+Independent inspection matches all 163 selected inputs and both complete object representations.
+The capture retains full physical coverage, symbols, auxiliary records, and strings, without complete metadata-semantic qualification.
+No original component or recovered runtime runs. Native providers, state ownership, and component composition remain separate obligations.
