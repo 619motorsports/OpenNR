@@ -28,6 +28,14 @@ The latest branch-free getters and index setter use static qualification without
 
 ## Latest correction
 
+### Queue initializer probe
+
+A complete static capture binds `00559DC0..00559E07`, its six queue-field stores, and two nine-byte holder-clear providers.
+The 72-byte body makes three calls and one tail jump. The decompiler hides the final tail jump.
+Both private C++ probes compile, but neither passes complete static qualification.
+Release omits the native flag-setting XOR. Debug also adds a frame, stack comparison, and RTC call.
+The draft remains private and uncounted. Flags, provider composition, queue ownership, startup, and drop-in compatibility remain unproven.
+
 ### Formatted queue getter
 
 The six-byte getter at `0055C810..0055C815` now has readable source in the existing client-text unit.
@@ -410,6 +418,9 @@ Independent inspection maps every physical prefix, CALL relocation, and indexed 
 Flag values, full eight-field capture, provider transport, and whole-body equivalence remain unproven.
 A separate conditional flag component passes 24 invented controls, including twelve required rejections, with all 31 pinned inputs unchanged.
 It preserves per-path AF definedness. Actual flag binding, process settings, full eight-field capture, and native equivalence remain unproven.
+A separate finite provenance component passes 28 invented controls, including sixteen required rejections, with all sixteen direct pinned inputs unchanged.
+It preserves bit positions and separate value/definedness origins. Caller-created records do not prove physical transport or derivability.
+Actual operand binding, process settings, full eight-field capture, and native equivalence remain unproven. The recovery count does not change.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.

@@ -5333,3 +5333,18 @@ Private evidence remains in `.local/network/formatted-queue-getter-v1`.
 The final snapshot preserves all 3,522 selected build files, with unchanged excluded-directory identities.
 The queue owner, startup composition, RTC lifecycle, arbitrary aliases, faults, and complete component compatibility remain unproven.
 No behavioral fixture, original code, or recovered runtime runs for this getter.
+
+## Pending static queue initializer
+
+The complete native body at `00559DC0..00559E07` contains 72 bytes.
+Six ordered DWORD stores clear capacity and storage fields for queues at `00C067EC`, `00C06808`, and `00C06824`.
+The body does not clear their ring descriptors.
+Three direct calls precede a tail jump, which the decompiler hides.
+Both nine-byte native holder-clear providers preserve the flags from the initial XOR.
+
+Two isolated private C++ probes compile. Complete instruction and relocation inspection rejects both as fully recovered bodies.
+Release retains the call/tail-jump sequence but omits the flag-setting XOR.
+Debug adds a frame, stack comparison, and RTC call, and replaces the tail jump with a call/return sequence.
+Private evidence remains in `.local/network/queue-static-initializer-v1`.
+The source draft remains private and uncounted. No queue owner or complete startup contract is established.
+No link, original code, or recovered runtime runs.
