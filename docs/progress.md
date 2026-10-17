@@ -39,16 +39,22 @@ That draft remains private and uncounted. Review withheld its second capture sta
 A separate one-line source correction requests frame omission for the setter only.
 Both private compile stages pass in Debug and Release, with ten source/header inputs per configuration.
 Both final setters match the complete ten-byte native body. Both getters retain their exact four-byte bodies.
-Full object metadata, unique archive providers, historical exports, and component compatibility remain pending. The corrected setter remains private and uncounted.
+
+A fixed static audit also passes for both objects, complete executable padding, symbols, relocations, and exact typed Debug records.
+All 88 observed identities remain unchanged. The original parser exclusions remain explicit rather than receive a general waiver.
+
+The PDB type graph, frame-program evaluation, archive providers, historical exports, and component compatibility remain pending.
+The corrected setter remains private and uncounted.
 
 ### Conditional evidence checks
 
 Twenty invented menu controls pass: six positive cases and fourteen required rejections.
 They cover the XOR dependency marker, fixed instruction windows, and conditional four-byte cell links.
-Five input identities remain unchanged. The actual binding runner remains unrun, so these controls establish no native equivalence or recovered bodies.
+Five input identities remain unchanged. At that checkpoint, the actual binding runner remained unrun.
+Those controls establish no native equivalence or recovered bodies.
 
-All 677 retained menu inputs still match. Review finds that a TEST writer uses its preceding load's ledger index as an occurrence label.
-The physical instruction bytes remain bound, but the occurrence label needs correction before the actual binding run.
+All 677 retained menu inputs still match. Initial review found that a TEST writer used its preceding load's ledger index as an occurrence label.
+The physical instruction bytes remained bound, but the occurrence label needed correction before the actual binding run.
 The private receipt is `rts-seven-cell-link-runner-prep-v1/root-pure-controls-01.json` under `.local/menus/group-destruction`.
 Its SHA-256 is `5767ab858701079491c3e563ad3d9c795305799c2a941c13a18cd2f0b6ed3cb4`.
 
