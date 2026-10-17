@@ -158,6 +158,58 @@ Independent inspection matches all ten original and sixteen additional input ide
 This qualifies only the isolated static import probe, not final Main linking, loader selection, original metadata semantics, or complete RTS behavior.
 The existing recovered archives remain byte-identical, and the recovery count stays unchanged.
 
+## Main-only loading-head object target
+
+`src/runtime/main_loading_head.cpp` now supplies Main boundary `005CFCEA..005CFCEF` through opt-in target `nr2003_main_loading_head_boundary`.
+Both actual Debug and Release target builds pass with zero warnings and errors.
+Each object contains only the six-byte jump `FF2500000000`, with one DIR32 relocation at offset two.
+The relocation targets the neutral import slot `__imp__root_loading_head_import`.
+One exact alternate-name directive maps that slot to `__imp_?getHead@PersistentLoadingInfo@@KAPAPAV1@XZ`.
+Binding the operand to original Main IAT address `006E96E0` reproduces `FF25E0966E00`.
+
+The jump adds no return slot, frame, helper, executable padding, writable owner, or RTC contribution.
+It preserves registers, flags, and the stack before provider entry.
+Debug retains seven CodeView relocations, and Release retains one associative debug relocation.
+Complete physical-object coverage, exact code and directives, and bounded metadata-shape checks pass.
+Debug paths, section lengths, and relocation offsets remain distinct from the private prototype's records.
+No whole-debug-record or original metadata-semantics claim follows.
+
+Generated project checks retain one boundary source and exclude the target from all other generated dependency graphs.
+Each Visual Studio object-target archive contains one member equal to the actual standalone object.
+The existing recovered archives remain byte-identical. Their unresolved Main reference and focused-check links do not change.
+The source allocates no import slot or shared head storage and bypasses no DLL boundary.
+Its `void**` machine return shape does not prove the original `PersistentLoadingInfo**` C++ type identity or lifetime.
+
+Evidence remains in `.local/main-loading-head-target-v1/qualification-01.json`.
+Its SHA-256 is `d8b3f7a65b1a3652aeae8e3cfacbfe2c3468cd41e0817c94e2ca37d0b591d376`.
+Independent inspection matches all 64 fixed inputs before and after the check.
+Final import selection, Main source-set composition, original mapping, RTS export publication, and complete component behavior remain unqualified.
+The recovery total stays 3,911 bodies. No original component or recovered runtime runs.
+
+### Link-only loading-head import probe
+
+Both normal target objects link with the generated RTS import library in separate private, no-entry DLL probes.
+Each map selects the canonical boundary from `main_loading_head.obj` at `00401000`.
+The library adds a second six-byte jump at `00401006`.
+Both jumps address IAT cell `00402000` for the sole named import `rts.dll!?getHead@PersistentLoadingInfo@@KAPAPAV1@XZ`.
+The neutral and decorated import-slot labels share that cell. They do not define separate storage.
+Import hint zero remains distinct from the static RTS export ordinal 224 at `10001AC0`.
+
+All twelve executable-content bytes and both HIGHLOW fixups at RVAs `1002` and `1008` pass static checks.
+Each 2,560-byte PE contains 1,024 header bytes and three contiguous 512-byte raw sections, without gaps or overlay.
+Declared section contents contain twelve code bytes, 350 read-only bytes, and twelve relocation bytes.
+Separate zero raw tails contain 500, 162, and 500 bytes. These lengths do not prove loader mapping of those tails.
+The checks retain import descriptors, lookup tables, name records, maps, and complete metadata hashes.
+Original metadata semantics remain unqualified.
+
+Both links and four static LLVM commands return zero. No probe or original provider loads or runs.
+The no-entry and suppressed-default-library probe does not establish final Main initialization or runtime policy.
+Evidence remains in `.local/main-loading-head-link-v1/qualification.json`.
+Its SHA-256 is `d758eed8e262aaa0e15e2411fb621885f7ed4115372722474ed0aaae4cccca05`.
+Independent inspection matches all 32 current probe input and artifact identities.
+This isolated import result does not qualify final Main composition, actual loader selection, shared-state ownership, or complete RTS behavior.
+The recovered archives and function count remain unchanged.
+
 ## Socket datagram bridge
 
 The socket datagram bridge at `0x006C37A0` retains the original six-byte import jump through `0x006E9428`.

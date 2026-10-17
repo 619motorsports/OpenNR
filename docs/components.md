@@ -37,7 +37,7 @@ Another 116 external import descriptors remain unqualified.
 ## Current build and remaining requirements
 
 `CMakeLists.txt` defines `nr2003_recovered` as a static library, plus two focused check executables.
-It also defines the opt-in Main timestamp boundary as a separate object target, without a consumer link.
+It also defines opt-in Main timestamp and loading-head boundaries as separate object targets, without consumer links.
 It does not define replacement targets for the original EXE/DLL files.
 The library still exposes the original RTS import library as a link dependency.
 Recovered function counts therefore do not measure component replacement readiness.
@@ -113,6 +113,10 @@ That inline registration links the old head before publication, unlike the six r
 Earlier callbacks can change the table or prevent traversal. The static route does not qualify startup, storage ownership, or component replacement.
 The initializer and jump wrapper now enter both normal recovered archives with exact native-bound function bytes and unique providers.
 Their four dependency views remain undefined. No new Main import binding, CRT table owner, or replacement image follows from that adoption.
+The [Main-only loading-head target](runtime.md#main-only-loading-head-object-target) now supplies the separate import boundary outside the archive and focused checks.
+Its six native-bound bytes and exact import-slot alias pass both normal object checks.
+Isolated no-entry link probes also select the correct named RTS import and account for the additional library jump.
+Final Main composition, its complete import map, actual loader selection, and shared-state ownership remain separate gates.
 
 ## OpenGL renderer gaps
 

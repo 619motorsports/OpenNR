@@ -27,6 +27,18 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Main loading-head boundary target
+
+The opt-in `nr2003_main_loading_head_boundary` target now builds the readable Main import boundary at `005CFCEA`.
+Debug and Release pass with zero warnings and errors. Both complete six-byte jumps match after native slot binding.
+The exact decorated import-slot alias, full object coverage, metadata shape, and generated target isolation pass static checks.
+Both recovered archives remain byte-identical, and their provider selection does not change.
+The [runtime evidence](runtime.md#main-only-loading-head-object-target) records the original import relation and remaining component requirements.
+Private no-entry link probes also select the correct named RTS getter and account for both jumps and their relocation fields.
+Both links and four static LLVM reads return zero. The probes do not establish Main startup or final loader selection.
+This import boundary adds no recovered-body credit. The total remains 3,911.
+No original component or recovered runtime runs.
+
 ### BGCar registration library adoption
 
 The initializer at `005BEEC0` and jump wrapper at `005BEEB0` now enter both normal library builds.
