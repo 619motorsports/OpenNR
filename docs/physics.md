@@ -6966,3 +6966,36 @@ Independent inspection matches all 35 input identities. This check does not clai
 Main's existing `crt_default_stream_flags_00f9f568` owner cannot replace the separate RTS address.
 RTS ownership, aliases, lifetime, lower descriptor providers, and complete component behavior remain unqualified.
 No owner, source candidate, compiler attempt, recovery credit, or runtime execution follows from this boundary review.
+
+## Native descriptor-open correspondence
+
+The complete RTS descriptor opener at `1001FC3B..1001FF09` contains 719 bytes and 241 instructions.
+Main `006D7752..006D7A20` matches all 635 bytes outside exactly 21 four-byte address fields.
+Independent original-byte checks cover every instruction row and both complete spans.
+The fields comprise fourteen direct-call operands and seven original RTS HIGHLOW operands.
+The HIGHLOW operands bind three data addresses and four imported calls.
+
+The data bindings remain separate between components.
+Default mode uses RTS `10058DE8`, not Main `00F9F58C`.
+The permission mask uses RTS `10058B5C`, not Main `00F9F1FC`.
+Descriptor pages use RTS `10059260`, not Main `00FAEB80`.
+
+The Main source in `src/core/crt_descriptor_open.cpp` remains an algorithm reference, not a qualified RTS replacement.
+Its local scratch byte replaces a byte in the original filename argument.
+Its cached file kind also replaces a later native scratch-byte read after provider calls.
+RTS allocator `1001F89C`, handle setter `1001F9BF`, and resize `10022A3C` still require qualified providers.
+The allocator must return a reserved descriptor with its actual lock held.
+
+The wider default-flags scan still proves no complete owner for `10058D5C`.
+It scans every raw DWORD position and finds only one direct reference to that exact address, at `1001ABB3`.
+This result does not exclude computed pointers, indirect writes, or overlapping objects.
+The 54-entry native game-initializer sequence matches the existing source, but that match does not prove complete initialization behavior.
+
+Evidence remains in `.local/physics/rts-stream-owner-lifecycle-v1/evidence-v2.json`.
+Its SHA-256 is `0e2e44198aa79b12904db269a02ea25b9f786936b060fa7d9e373783fd0a57c1`.
+Independent inspection matches all 23 input pins and derives the 21 fields from original instructions and relocation records.
+The earlier report miscounts these fields as thirteen direct calls and eight HIGHLOW operands.
+The frozen evidence remains unchanged. `CORRECTION.md` records the corrected fourteen/seven split.
+
+No source adoption, compiler attempt, state owner, or recovery credit follows from this comparison.
+The project total stays 3,926. No original component or recovered runtime runs.
