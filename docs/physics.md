@@ -28,6 +28,34 @@ Both library builds pass. Independent inspection matches all 22 recorded inputs 
 The physics total becomes 700 bodies: 548 RTS bodies and 152 Main bodies.
 No original component or recovered runtime runs.
 
+## Private track failed-load callback check
+
+The existing startup body publishes callback `00572FD0` through the real failed-load setter at `00573046`.
+The complete callback spans `00572FD0..00573003`, with 52 bytes and eighteen retained instruction rows.
+
+For reason zero, it tries the original `shared` directory through genuine dependency `00572760`.
+Any nonzero directory result selects enum bits two. Other paths return enum bits zero.
+After shared-directory failure, it samples the existing track-name global once and conditionally calls the same directory dependency.
+That sample must remain after the failed provider call. The fallback result remains ignored.
+
+The source proposal reuses the actual enum callback signature and existing track-name owner.
+The shared-directory string remains an undefined address view, not a new literal or data owner.
+The original callback supplies two additional directory-call sites absent from the earlier call catalog.
+Original-byte checks also match the complete startup caller and a second publisher's two fragments, without a complete second-publisher claim.
+
+One fixed private compile pair succeeds. Both complete objects contain 51 bytes rather than 52.
+The compiler replaces the initial EAX load and TEST with `CMP DWORD [ESP+4],0`.
+
+At the first directory call, EAX remains incoming instead of native zero.
+The remaining instruction suffix matches outside its four address fields, which occur one byte earlier.
+The unchanged native-body check rejects both objects. A complete semantic comparison against the real providers remains unproved.
+
+The full-object receipt is `.local/physics/track-failed-load-00572fd0-compile-v1/inspection-01.json`.
+Its SHA-256 is `8c9b6a645e773909aa14d2692d5c60c8bcdbc1e0b6e3e16b1c24a362aa1d281e`.
+Independent inspection matches all 61 inputs, including 45 compile inputs and fourteen outputs.
+The receipt retains complete physical objects, metadata, symbols, auxiliary records, strings, bindings, and mutation controls.
+No variant, shared source, new owner, normal build, recovery credit, or runtime execution follows from this check.
+
 ### Private constructor and abort-list candidates
 
 The loading constructor at RTS `100018C0..100018E1` contains 34 native bytes and thirteen instructions.
