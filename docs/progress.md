@@ -185,6 +185,11 @@ A separate finite producer component passes 99 invented controls, including 98 r
 It retains both constant-fact witnesses and individual write exclusions. Actual native binding and producer registration remain unavailable.
 A later corrected adapter binds both constant Security fields to retained native bytes with all 241 rows and the full 2,085-row context intact.
 Independent inspection matches all 634 current inputs. Producer registration stays disabled, and the two remaining field producers remain unproved.
+A later Inherit32 component passes 38 invented controls, including 37 required rejections.
+Its reviewed adapter binds the two guarded native stores at `1001FC58` and `1001FC65` to separate epochs.
+Independent inspection matches all 649 current inputs and preserves the complete earlier Security result.
+The full native rows and context remain intact. Flags8, provider effects, and compiled-frame equivalence remain unproven.
+Producer registration and the bridge stay disabled. This result adds no recovered function or whole-open equivalence claim.
 
 Three private RTS stream-open drafts cover 617 native bytes and 218 instructions.
 Their complete native instruction comparisons pass. Both Debug and Release compile the two source units and the ABI assertions.
