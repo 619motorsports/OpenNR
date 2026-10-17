@@ -5852,3 +5852,35 @@ The receipt retains metadata, symbols, auxiliary records, strings, relocations, 
 The unchanged native check rejects both bodies. No source variant, compiler retry, canonical adoption, normal build, or recovery credit follows.
 Complete metadata semantics, source-language edge cases, final component linkage, and drop-in compatibility remain unqualified.
 No original component or recovered runtime runs.
+
+## Packed record-bank layout views
+
+`src/network/record_bank.h` now supplies non-owning descriptor and bank layouts, without storage definitions or functions.
+The descriptor has six DWORD fields and a 24-byte stride.
+The bank has count at zero, `field_04` at four, and 256 descriptors at offset eight.
+Its `8000h`-byte payload starts at `1808h`. The free-byte DWORD occupies `9808h`, and the complete view occupies `980Ch` bytes.
+The header retains `field_04` because its meaning remains unproved.
+
+Insertion body `00540BD0` supplies the slot limit, descriptor stride, payload start, and free-word accesses.
+Constructor `005BFDD0..005BFED0` supplies a second embedded instance, not another reference to the static bank.
+Its three initialization stores match the bank offsets relative to embedded interface `+ACA92h`.
+The subsequent call can overwrite those initial values.
+
+Body `005BFEE0..005C0262` calls actual getter `00538B20` and retains its returned source interface.
+At `005C018C..005C019D`, it forms both bank addresses at interface `+9F1h` and copies `2603h` DWORDs with REP MOVSD.
+With DF clear, that count covers all `980Ch` bytes. No local CLD establishes that condition.
+With DF set, the instruction visits descending addresses outside the positive-offset view.
+The raw copy does not rebase descriptor pointers or encoded source words.
+The new header does not implement this copy or claim its general behavior.
+
+The native capture is `.local/network/record-bank-storage-frontier-v1/capture-01/result.json`.
+Its SHA-256 is `018692d8d6600918c57868e928d4ec317ddc9d4c8ca9b45d8351a2cd72d6fbe3`.
+The pure layout audit checks 23 input identities and 23 rejected instruction mutations.
+Its receipt SHA-256 is `65a24ebc7e34a0530ae6d8cde7cbd6836d709d97dbaae9797e18610f46142915`.
+The canonical header matches the private proposal byte for byte.
+
+One Win32 syntax-only compile passes all sixteen size, offset, and alignment assertions without warnings or an object file.
+Its receipt is `.local/network/record-bank-layout-compile-v1/check-01/result.json`.
+Its SHA-256 is `395ccd990dee97960c23426df61da56c2d2a74480b8e3e8bd42ea4709f2b0dc5`, with 67 unchanged input identities.
+No normal build, storage owner, recovered function, runtime execution, or recovery-count change follows.
+Complete outer-object layout, initialization, lifetime, aliasing, and component replacement remain unqualified.

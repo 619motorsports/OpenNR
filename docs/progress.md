@@ -27,6 +27,13 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Packed record-bank view
+
+The [record-bank header](networking.md#packed-record-bank-layout-views) now describes the native descriptor and bank layouts without a storage owner or function implementation.
+New native evidence confirms a second embedded bank and the `980Ch` copy count.
+One Win32 syntax-only check passes all sixteen layout assertions. No normal archive changes or runtime checks follow.
+The project total remains 3,932. Complete bank behavior, storage lifetime, and component replacement remain unqualified.
+
 ### Lifecycle evidence and rejected private candidates
 
 The [background lifecycle review](core.md#background-lifecycle-dependencies) records both missing native bodies, with 441 bytes and 144 instructions.
