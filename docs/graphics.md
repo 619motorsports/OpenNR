@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 483 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 484 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -5540,3 +5540,37 @@ The detailed report SHA-256 is `3b950739b4859c907c4b9c6cfe9e39d4dbb1defc1afb653a
 
 Window ownership, complete table extent, metadata, provider behavior, and drop-in compatibility remain unproved.
 The earlier census retains its failed identity gate. No original runtime runs.
+
+## Configuration callback
+
+`ogl_configuration_callback_1001486f` recovers the complete native empty body at `1001486F..10014873`.
+Its five bytes are `558BEC5DC3`, with SHA-256 `7178bc05f1e5707e6c3dae3e068488f3df05d53b0e5eb728edd1abc56533f087`.
+The retained Ghidra catalog identifies this separate five-byte function. The native configuration method calls it directly and passes its address to `SendMessageA`.
+This function is distinct from the shutdown entry at `10014874`. Its descriptive source name does not establish the original callback name or external contract.
+
+The source adds one declaration and an empty C++ body to an existing source unit.
+Scoped compiler pragmas retain the native saved-EBP frame in both configurations and restore the command settings after the function.
+The body preserves the original stack access and register/flag effects. Its empty behavior is native evidence, not a stub or approximate model.
+There is no new assembly, helper, storage owner, import, CMake entry, or runtime fixture.
+
+Both normal library builds pass with zero warnings and errors. Both callback bodies match all five native bytes without code relocations.
+The existing one-byte exit callback remains exact. Complete executable coverage includes fifteen Debug `CC` padding bytes and no Release padding.
+Each archive contains 1,699 members, one physical callback provider, and 1,698 byte-identical other member payloads.
+The selected archive member equals its complete current object.
+
+The Debug object's existing RTC sections and two unresolved RTC symbols remain unchanged. Release has no undefined symbols.
+The Debug procedure and frame records describe five code bytes, no local variables or parameters, and a three-byte prologue.
+These fixed observations do not qualify external PDB type graphs, frame-program evaluation, or complete metadata semantics.
+The final snapshot preserves all 3,524 selected files. Independent inspection matches all 7,048 source/copy identities and 28 qualification inputs.
+All six excluded top-directory identities remain unchanged. This bounded capture does not establish complete external-write coverage.
+
+Private shared evidence remains in `.local/graphics/configuration-callback-shared-v1`.
+The qualification SHA-256 is `785afe096d24020d85f5f8a84b04545b66d124064013299e2f2df15b316d24fe`.
+Native bytes and the typed catalog remain separate from the source-built objects. No original assets enter the repository.
+The graphics total becomes 738 bodies: 484 renderer bodies and 254 Main bodies. The project total becomes 3,890.
+
+The related direct-access method probe emits 92 identical code bytes in both configurations, versus 102 native bytes.
+Its receiver capture and public-read order improve, but residual registers, flags, callback/API entry states, and the alternate epilogue still fail.
+That method remains private and uncounted. Its review SHA-256 is `cd4939bf294f4a2b47169ff6639f8353bfecffe690c563a99524b8f4d99281bc`.
+The earlier failed census remains failed. Complete table extent, data ownership, final callback address mapping, and renderer replacement remain unproved.
+No original executable, provider, or recovered runtime runs.

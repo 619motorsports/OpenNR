@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3889 original functions.
+The current build contains source bodies for 3890 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -13,7 +13,7 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 737 | Native archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Graphics | 738 | Native configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 867 | Native background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
@@ -27,6 +27,18 @@ Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpo
 The latest branch-free getters and index setter use static qualification without another behavioral test run.
 
 ## Latest correction
+
+### Shared renderer configuration callback
+
+Both normal library builds retain the complete five-byte callback at native `1001486F..10014873`.
+The empty C++ body matches `558BEC5DC3`. The original function is empty, not a replacement stub.
+The existing one-byte exit callback remains exact. Each archive contains one new callback provider and 1,698 unchanged other member payloads.
+Both builds pass with zero warnings and errors. Independent inspection matches all 7,048 final source/copy identities and 28 qualification inputs.
+The total becomes 3,890 bodies, including 738 graphics bodies. No new assembly, storage, import, source unit, or CMake entry enters this change.
+
+The shared qualification SHA-256 is `785afe096d24020d85f5f8a84b04545b66d124064013299e2f2df15b316d24fe`.
+The larger configuration method remains private and fails its register, flag, call-state, and epilogue gates.
+Final callback mapping, metadata semantics, provider composition, and whole-component compatibility remain unproved. No game or recovered runtime runs.
 
 ### Private descriptor-open update order
 
