@@ -105,6 +105,8 @@ Original-source marker exclusion, fresh file identities, and evaluation context 
 A later selected-source audit now excludes authored boundary markers in all 82 original inputs, with exact before/after identities and byte snapshots.
 Both fresh native preprocessing commands return zero and retain the same candidate paths. Independent inspection checks all 528 read observations.
 The 1,396 original comments contain no boundary markers. Response files, conditional inputs, and normal-build context equivalence remain open.
+Read-only inspection also binds the library's three child projects without a build. Their commands include CMake stamp checks and import-library generation.
+These possible commands extend the normal build context beyond the single-project preprocessing inventory and its five-tool rebuild proposal.
 
 ### Pending stream-open source
 
@@ -248,6 +250,9 @@ The versioned manifest retains all 533 structural occurrences and all 553 failed
 Both failed attempts remain intact. The partial-register effect requires further analysis before another correction.
 Retained physical bytes locate the failure at Debug `initialize_source`, section 3 offset `0xAC9`: `MOV CL,[EBP-35h]`.
 Only the new byte is consumed before a full ECX reload. A correction must retain the damaged pointer's provenance until that reload.
+A separate damaged-pointer correction passes eleven invented positive controls and 45 rejection controls after complete source review.
+It retains aliases and spills, permits only the written low byte, and rejects damaged full values across addresses, copies, calls, and returns.
+Its actual object check remains unrun. Both earlier failures and all native-equivalence limits remain unchanged.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
