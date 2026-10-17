@@ -4663,11 +4663,11 @@ The other targets remain real dependencies, not replacement callbacks.
 State requirements include late mode and countdown reads, callback mutations, a final receiver, and an unaligned DWORD at `00F997AD`.
 The existing mode declaration does not establish its complete storage owner.
 
-Fresh scans of both normal archives find no provider for `?advance_game_server_view_0061d820@core@nr2003@@YAXXZ`.
+Fresh scans of the two inspected normal archives found no provider for `?advance_game_server_view_0061d820@core@nr2003@@YAXXZ`.
 Each archive contains one undefined reference in `view_manager_profile.obj`.
 The frozen dependency proposal is `.local/menus/gameplay-advance-provider-frontier-v1/PROPOSAL.md`.
 Its SHA-256 is `addd080d5bd33bea46d4420d417356e713bfe6c79761519ff2265ff680e1b192`.
-Independent inspection matches all 21 proposal input identities.
+Independent inspection matched all 21 proposal input identities at that checkpoint.
 
 The separate `root-addendum.md` records the raw tail-jump read and exact inspected archive identities without changing the frozen proposal.
 Its SHA-256 is `0a1cbc31a96531d473fff4414ab9ea961072e982b676d093bce67d5e48620c0a`.

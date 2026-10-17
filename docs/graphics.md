@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 498 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 499 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -5740,7 +5740,7 @@ No original component or recovered runtime runs. Original binaries and private e
 
 ## Private whitespace-classifier check
 
-Renderer `ParseString`, ordinal 18 at `10015660`, still needs classifier bridge `10059EDB..10059F02`.
+Renderer `ParseString`, ordinal 18 at `10015660`, required missing classifier bridge `10059EDB..10059F02` at this checkpoint.
 The native bridge contains forty bytes. It uses the existing width, table pointer, and character-classifier providers.
 Independent raw PE inspection matches the complete body and both HIGHLOW data operands.
 The relative call resolves to existing classifier `1005D34B`.
@@ -5759,9 +5759,9 @@ The receipt is `.local/graphics/renderer-space-bridge-readable-v1/inspection-01.
 Its SHA-256 is `951b12c38c59b41d8b9bad1874f2d839f3c5e6bcfe3201df596495b85fc50c5b`.
 Independent inspection matches all 49 selected input identities afterward.
 
-No retry, shared source adoption, normal build, or recovery credit follows.
-The graphics total stays 752, and the project total stays 3,914.
-The bridge, renderer export, component composition, and drop-in compatibility remain unqualified. No original component or recovered runtime runs.
+The failed C++ candidate remains private without a compiler retry or recovery credit.
+At that checkpoint, the graphics total stayed 752, and the project total stayed 3,914.
+The bridge and renderer export remained unqualified. The later native ABI implementation has separate evidence below.
 
 ## Renderer shutdown frame
 
@@ -5835,4 +5835,43 @@ Complete metadata semantics and archive-index semantics remain unqualified.
 
 The graphics total becomes 752 bodies: 498 renderer bodies and 254 Main bodies. The project total becomes 3,913.
 Complete table ownership, indirect-call integration, final placement, and renderer replacement remain unqualified.
+No original component or recovered runtime runs. Original binaries and private evidence remain local and untracked.
+
+## Native whitespace-classifier bridge
+
+`ogl_space_bridge_10059edb.cpp` supplies the complete body at `10059EDB..10059F02`, forty bytes and thirteen instructions.
+The source name describes the observed operation. It is not an original export name.
+The failed readable-C++ candidate remains unchanged and private.
+The new body uses the renderer's existing MSVC x86 naked-entry mechanism for this narrow register, stack, and flag boundary.
+It adds no semantic helper, adapter, state owner, byte emitter, or host classifier.
+
+The bridge first reads the live signed width. Values greater than one call the existing classifier with the original character and mask eight.
+Two `POP ECX` instructions remove those arguments without changing the callee's flags and leave ECX equal to eight.
+The other path reads the character into EAX, then the live table pointer into ECX.
+It reads one BYTE into AL at the raw doubled-character index and applies `AND EAX,8`.
+This preserves the native register roles, access widths, read order, and fault stages without a range clamp or Boolean normalization.
+
+Both private configurations compile once, and both normal library builds pass.
+All four objects contain the exact native instruction bytes after normalization of the three relocation fields.
+DIR32 fields at offsets two and 29 bind the existing width and table pointer. REL32 at offset sixteen binds classifier `1005D34B`.
+The objects contain one intended function and exactly those three undefined dependencies, without instrumentation or writable data.
+The checker retains complete private and normal object bytes, physical coverage, headers, sections, relocations, symbols, auxiliary records, strings, and metadata.
+
+Each normal archive contains 1,706 members and one bridge provider.
+The three dependency providers remain unique and unchanged in `ogl_integer_state.obj` and `ogl_texture_character_classify.obj`.
+Removal of the new member restores every previous member name and its order.
+All 1,694 old non-MASM payloads remain byte-identical. Eleven named assembler payloads differ only in their four-byte COFF timestamps.
+Private-to-normal section-content differences affect only recorded debug/checksum metadata. Symbol differences affect only associated section auxiliary records.
+Complete metadata semantics and archive-index semantics remain unqualified.
+
+The combined qualification is `.local/graphics/renderer-space-bridge-native-abi-v1/combined-qualification-01.json`.
+Its SHA-256 is `603e5043302e5eecd1a506d4ec95138209c04bf1ec64c8e9f37bf613f53b1b15`.
+Independent inspection matches all 67 selected input identities afterward, including the 36 compile inputs and fourteen captured outputs.
+The pre-build snapshot retains 3,955 files. Independent inspection matches all 7,910 source/copy identities before the shared edit.
+Its receipt SHA-256 is `ce65fec0e9213934d52acf2e9b120ce673554f6f2165f87954396602050cc7c1`.
+This bounded snapshot does not establish complete external-write coverage or transient behavior.
+
+The graphics total becomes 753 bodies: 499 renderer bodies and 254 Main bodies. The project total becomes 3,915.
+Renderer `ParseString` still lacks its own body and export publication. This bridge does not qualify its other callers or complete locale composition.
+Final state placement, component linking, loader behavior, and drop-in compatibility remain unqualified.
 No original component or recovered runtime runs. Original binaries and private evidence remain local and untracked.

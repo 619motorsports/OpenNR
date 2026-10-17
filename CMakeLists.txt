@@ -1208,6 +1208,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_texture_allocator_provider.cpp
     src/graphics/ogl_texture_locale_locks.cpp
     src/graphics/ogl_texture_character_classify.cpp
+    src/graphics/ogl_space_bridge_10059edb.cpp
     src/graphics/ogl_text_classify.cpp
     src/graphics/ogl_text_mapping.cpp
     src/graphics/ogl_text_state.cpp

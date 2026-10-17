@@ -141,6 +141,10 @@ Sixteen records map to fourteen exact Debug and Release leaf bodies with unique 
 One export has an unqualified private draft. The remaining eighteen lack adopted renderer definitions in this review.
 All 41 lack publication in a replacement DLL. The two shared native targets still require all four original export names and ordinals.
 
+Renderer `ParseString`, ordinal 18, still lacks its own adopted body.
+Its [forty-byte classifier dependency](graphics.md#native-whitespace-classifier-bridge) now has an exact native ABI implementation and one provider in each normal archive.
+This internal dependency adds no published export or complete renderer qualification.
+
 The next dispatch dependency is the undefined renderer interface table at `100659F8`.
 Its constructor publishes that anchor, and actual game callers dispatch through the interface.
 Table bounds, every target, and target interfaces require evidence before a source definition enters the build.
