@@ -6035,6 +6035,36 @@ Checks match all 29 review inputs, original bytes, instruction rows, local branc
 These are native contracts, not recovered source functions. Callee behavior, complete layouts, ownership, and final component mapping remain unqualified.
 No compiler, source adoption, normal build, runtime execution, or recovery credit follows.
 
+### Background container helper contracts
+
+Four further static reads cover `0059D450`, `0059D480`, `0059D4D0`, and `0059D560`.
+They retain 360 bytes, 116 instructions, and twelve direct call operands.
+The first pair sample a guard byte, conditionally register an actual exit callback, and return a region address.
+They are not destructors. Each callback push precedes guard publication and the genuine registration call.
+
+The recursive pair sample the second child before the first-child zero store.
+They reread the guard after the first registration call, before stack cleanup.
+If the provider clears its bit, that sample can select a second registration call.
+They free the captured node before the fresh count read, then store the decremented count.
+Callback behavior, complete node layouts, and storage ownership remain unqualified.
+
+The capture receipt is `.local/core/background-container-dependencies-v1/capture-01/result.json`.
+Its SHA-256 is `730a6aa93b1ff7bb2636b18ab00ec09c3cd67a39b131a1f57ca392ffa6c6ee0c`.
+The pure review checks 38 current inputs and eight rejected mutation controls.
+Its receipt SHA-256 is `5f4a2c8e8410e77181dec4960aa4a68ee05e99031013fddec904323e2860ad47`.
+
+One private readable candidate for `0059D450..0059D478` compiles in both configurations.
+Each emitted body contains 35 bytes, not the native 41 bytes.
+The candidate loads AL instead of CL and performs OR before the callback push, unlike the native sequence.
+Partial-register states and fault stages differ. The set-bit route retains the same defined TEST flags.
+The ordinary guard update and returned address do not remove those differences.
+
+The complete-object receipt is `.local/core/background-container-address-0059d450-compile-v1/inspection-01.json`.
+Its SHA-256 is `9a78327d07dc54ae45f7ecb5d5753c71f1dff74259ee000ee39e08d61145a234`.
+Independent checks match all 92 input identities and both complete objects, including ten contiguous physical regions in each object.
+The native positive control passes, and thirteen mutation controls fail.
+The unchanged native check rejects both bodies. No source adoption, normal build, runtime execution, or recovery credit follows.
+
 ## Game-main value leaves
 
 Two readable functions now supply missing dependencies of the existing game-main source.

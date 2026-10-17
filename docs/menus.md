@@ -4894,6 +4894,8 @@ Complete metadata semantics and those provider bodies remain unqualified.
 The capture receipt is `.local/menus/worker-diagnostic-00656fe0-v1/llvm-01/result.json`.
 Its SHA-256 is `9b73941bcfa2a0ffeba249ad2c9d6faca119f82a50a69e81c63e5dc870dd4717`.
 Independent checks match all eighteen input identities, 1,042 original bytes, and 303 instruction rows across the four reads.
+The later pure audit also checks all eighteen output identities, the ordinary graph, metadata bytes, and five actual Windows import bindings.
+Its receipt is `.local/menus/worker-diagnostic-00656fe0-v1/audit-01.json`, SHA-256 `6ed713904d8ffc496626a8b20a53717170fcc6de57469bd5aa86bfd2e0e38506`.
 Ordinary branch closure does not prove complete exception execution, callback behavior, storage ownership, or drop-in compatibility.
 No source candidate, compiler, normal build, runtime execution, or recovery credit follows.
 

@@ -6198,3 +6198,21 @@ Its SHA-256 is `814bc251dc95225fa59a50b15bdf9d088bfd608cb756beb89e686e4f7ab60717
 All eleven input identities remain unchanged before and after the pure capture.
 No new decoder, compiler, source implementation, normal build, or recovery credit follows from this evidence.
 No original component or recovered runtime runs. Final renderer mapping and drop-in compatibility remain unqualified.
+
+## Reset-window lifetime limits
+
+Main selects a nonzero HWND before the configuration call at `005D3249`. That selection does not prove window validity or later lifetime.
+Shutdown can reach reset at `005D3411` with a zero renderer context.
+The receiver method samples the HWND three times across actual providers and ignores the GetClientRect result.
+The subsequent rectangle reads therefore cannot assume a successful call from the earlier nonzero selection.
+Initializing the rectangle or adding a success check changes the native failure path.
+
+The existing HWND owner remains unchanged. The retained renderer listing has one literal store and eleven literal reads of its address.
+This bounded evidence contains no literal cell clear. Computed aliases and broad writes remain possible.
+State byte `10075D45` starts at raw-backed zero and has five literal byte stores, without a literal reader.
+Those stores do not establish its complete lifetime, meaning, or source owner.
+
+The private report is `.local/graphics/renderer-reset-window-lifetime-v1/report.md`.
+Its SHA-256 is `ba81a0f208727c135100f3d93bf834d284df5db5b4b4358d50d2a567bd969123`.
+Root checks the retained Main routes and all five original state-byte operands.
+No new owner, compiler run, decoder read, source adoption, or recovery credit follows.

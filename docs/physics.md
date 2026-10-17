@@ -7221,3 +7221,28 @@ All 92 correction inputs remain unchanged. No inspector rerun or source variant 
 
 Neither body qualifies for source adoption. No normal build, recovery credit, original component, or recovered runtime follows.
 Complete metadata semantics, storage lifetime, and final component mapping remain unqualified.
+
+### Private environment-append compile check
+
+The first readable proposal for `005933D0..00593441` calls existing canonical provider `write_track_position_005f58d0`.
+It adds no duplicate provider or state owner and retains raw coordinate words, signed-negative counts, and unsigned offset wraparound.
+
+The first isolated Debug compile fails because its header context includes Winsock before Winsock2.
+It emits no object, and Release does not start. This failure does not establish a native-body mismatch.
+The failed receipt, diagnostics, partial PDB, source, and original packet remain unchanged.
+
+A separate reviewed pair adds only the normal CMake definitions `WIN32=1` and `WIN32_LEAN_AND_MEAN`.
+It uses the unchanged source. Both compiles succeed, but each emitted body contains 164 bytes instead of native 114 bytes.
+The compiler adds a security-cookie read and two security-check call sites.
+It also allocates the stack before the first count read and stores local Z before the argument pushes, unlike native code.
+The fresh count read still precedes provider-packet cleanup. That matching order is not a rejection reason.
+
+The failed-attempt audit is `.local/physics/track-environment-append-normal-context-v1/failed-audit-01.json`.
+Its SHA-256 is `88a182f155038aa5cac3e746e3669be90be2cb118eb21c06c93f19f62793800b`.
+The complete-object receipt is `.local/physics/track-environment-append-normal-context-v1/inspection-01.json`.
+Its SHA-256 is `fc064be6b5f78ff0d49165d34d236d94ffc13c2754097a4a905e732b40729a36`.
+It retains 376 input identities, both complete objects, the native positive control, and fourteen rejected mutation controls per object.
+The native check requires all 114 bytes and nine bindings, including each actual region addend.
+
+The unchanged native check rejects both emitted bodies. No source adoption, normal build, recovery credit, or runtime execution follows.
+Complete metadata semantics, pointer domains, arbitrary stack aliases, and final component mapping remain unqualified.
