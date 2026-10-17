@@ -4729,6 +4729,32 @@ The report SHA-256 is `8728cc53cda3a311a1f5a78fc3fb009da3ee8fee47e304839a14f8c50
 Independent inspection matches eleven selected inputs and nine original physical spans, including the complete provider and relay.
 No shared source, recovery count, original runtime, or recovered runtime changes in this analysis.
 
+### Recovered child invalidation relay
+
+The shared relay at `00609E70..00609E77` resides beside the control identifier in `layout_multiline_base.cpp`.
+Its adjacent header adds one void fastcall declaration. No assembly, new source unit, storage, import, export, or CMake entry enters this change.
+Both normal builds emit exactly `8B49128B01FF6008`.
+The body reads the current child pointer at offset `12h`, captures its actual table, and tail-jumps through slot `08h`.
+It preserves incoming EDX, flags, nonvolatile registers, and the original stack packet.
+The target receives the captured table in EAX and the current receiver in ECX.
+The eventual target supplies raw return registers and flags despite the relay's void declaration.
+
+Both library builds pass with zero warnings and errors. Each archive contains one relay provider.
+All 135 prior function/helper bodies across sixteen changed members retain their bytes and relocation bindings.
+All 1,683 other member payloads remain byte-identical per archive.
+Debug adds nine CC bytes before the new body at code offset `1264`.
+Release inserts code/frame sections `9/10` and maps the old identifier and kind sections to `11/12` and `13/14`.
+The complete runtime-section, symbol, relocation, and bounded checksum comparisons retain the existing code and data.
+Metadata semantics and checksum algorithms remain unqualified.
+
+Evidence remains in `.local/menus/layout-child-relay-shared-v1`.
+The qualification SHA-256 is `2a66144105468dbca5253da8b55359360a61720830de63d9c442ecd1b2a21cae`.
+Independent inspection matches 97 qualification inputs and all 7,048 final source/copy byte identities.
+One in-memory opcode change receives rejection without a file mutation or broad test claim.
+The menu total becomes 972 bodies. The state setter and complete constructor/provider chain remain unqualified.
+Table ownership, dynamic provider compatibility, final component mapping, and portable native-storage assumptions remain separate limits.
+No original component or recovered runtime runs.
+
 ## Private clone-byte joins
 
 The actual static binding run retains eighteen conditional entry images, 28 paths, and four clone-byte paths.

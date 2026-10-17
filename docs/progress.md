@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3895 original functions.
+The current build contains source bodies for 3896 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -15,7 +15,7 @@ No files from this work went to GitHub.
 | --- | --- | --- | --- |
 | Graphics | 738 | Native configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
-| Menus | 971 | Native control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
+| Menus | 972 | Native child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 867 | Native background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 620 | Native static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
@@ -26,6 +26,20 @@ Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpo
 The latest getter, callback, and queue-reference changes use static checks without another behavioral test run.
 
 ## Latest correction
+
+### Layout child invalidation relay
+
+The relay at `00609E70..00609E77` reads the current child pointer and tail-jumps through its actual table slot `08h`.
+Both normal builds match all eight native bytes, with no helper, frame, code relocation, extra access, or assembly.
+The target receives the captured table in EAX, the current receiver in ECX, and unchanged incoming EDX and flags.
+Both builds pass with zero warnings and errors. Each archive contains one relay provider.
+All 135 prior bodies across sixteen changed members remain exact, with 1,683 other payloads byte-identical per archive.
+The code/data report SHA-256 is `2a66144105468dbca5253da8b55359360a61720830de63d9c442ecd1b2a21cae`.
+Independent inspection matches 97 qualification inputs and all 7,048 final source/copy byte identities.
+One in-memory opcode change receives rejection without a file mutation or broad test claim.
+The total becomes 3,896 bodies, including 972 menu bodies.
+The complete group chain, table ownership, metadata semantics, final mapping, and component compatibility remain unqualified.
+No original component or recovered runtime runs.
 
 ### Layout control identifier
 

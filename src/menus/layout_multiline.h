@@ -24,6 +24,7 @@ void* __cdecl multiline_child_005fdc90(void*);
 std::uint32_t __fastcall select_multiline_row_005fdd50(void*, void*, std::uint32_t);
 std::uint32_t __fastcall layout_control_kind_00609e80(void*, void*);
 std::uint32_t __fastcall layout_control_identifier_00609ea0(void*, void*);
+void __fastcall invalidate_layout_child_00609e70(void*, void*);
 void __fastcall draw_multiline_text_005fd470(void*, void*, std::uint32_t, std::uint32_t);
 void __fastcall dispose_multiline_sprite_005fca70(void*, void*);
 void* __fastcall destroy_multiline_sprite_005fd930(void*, void*, std::uint32_t);

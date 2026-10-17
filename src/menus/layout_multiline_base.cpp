@@ -95,6 +95,14 @@ namespace nr2003::menus {
 std::uint32_t __fastcall layout_control_identifier_00609ea0(void* child, void*) {
     return *reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uint8_t*>(child) + 0x199);
 }
+
+// NR2003.exe 00609E70..00609E77.
+void __fastcall invalidate_layout_child_00609e70(void* control, void* incoming_edx) {
+    void* const receiver = *reinterpret_cast<void* volatile*>(static_cast<std::uint8_t*>(control) + 0x12);
+    auto* const table = *static_cast<const std::uintptr_t* volatile*>(receiver);
+    using Invalidate = void (__fastcall*)(void*, void*);
+    return reinterpret_cast<Invalidate>(table[0x08 / 4])(receiver, incoming_edx);
+}
 }
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)
