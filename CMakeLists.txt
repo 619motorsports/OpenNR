@@ -88,6 +88,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/bool_profile_input.cpp
     src/graphics/bool_profile_set_value.cpp
     src/graphics/bool_profile_values.cpp
+    src/graphics/ogl_archive_mip_flag.cpp
     src/graphics/ogl_renderer_module.cpp
     src/graphics/ogl_renderer_module_allocate.cpp
     src/graphics/ogl_renderer_module_construct.cpp

@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 465 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 482 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -5457,3 +5457,34 @@ The proof retains explicit allocator and external-delete boundaries, finite alia
 FP comparisons require PC64, round-to-nearest-even, masked exceptions, and an empty x87 entry stack.
 Hardware status, TOP, arbitrary private-frame aliases, allocator ownership, faults, threads, unwinding, and runtime equivalence remain unproven.
 The complete factory, renderer, and game remain incomplete or unlinked. No original executable, DLL, or provider runs.
+
+## Archive mip-flag getter
+
+`read_ogl_archive_mip_flag_10001230` recovers the complete four-byte `Archive::isMustLoadMips` body at `10001230..10001233`.
+The original export has ordinal 33 and target RVA `1230`.
+It reads one byte at receiver offset `0A`, places that raw value in AL, and returns with plain RET.
+It preserves the upper EAX bits, all other registers, and flags. It does not normalize the byte to zero or one.
+The historical Boolean export name does not establish a Boolean field invariant.
+
+The readable source uses one volatile byte expression, without assembly, a helper, a class replica, or a new storage owner.
+Scoped MSVC pragmas retain the native leaf contract in Debug and restore command settings after the function.
+The first helper-based draft remains private because its Debug code changes upper EAX bits and flags and calls an unresolved runtime checker.
+The direct-read draft passes separate private compiler stages before shared adoption.
+
+Both normal library builds pass with zero warnings and errors.
+Each complete shared executable section matches the original four bytes, without calls, relocations, frames, or undefined symbols.
+The Debug register-range record binds ECX over getter offsets zero through four, with exact indexed section-relative and section relocations.
+That fixed metadata check supplies no general acceptance of unknown records.
+Each archive contains one unique physical getter provider that matches its complete object.
+
+The first archive check stops on changed MASM object payloads. Its failed evidence remains intact.
+A separate complete comparison finds eleven objects per configuration with changes only in their COFF timestamp fields.
+Every other byte in those objects matches. All 1,687 other previous member payloads per archive remain exact.
+The final snapshot preserves 3,524 selected build files, and independent reads match all 7,048 current source/copy identities.
+Excluded top-directory identities remain unchanged. This bounded snapshot does not prove complete external-write coverage.
+
+Private evidence remains in `.local/graphics/archive-mip-flag-shared-v1` and the separate private candidate and metadata packets.
+The graphics total becomes 736 bodies: 482 renderer bodies and 254 Main bodies. The project total becomes 3,887.
+The compiled namespace symbol does not publish the historical DLL export.
+Complete receiver lifetime, caller coverage, linked export mapping, renderer replacement, and whole-game compatibility remain unproven.
+No behavioral fixture, original code, or recovered runtime runs for this getter.

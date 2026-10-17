@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3886 original functions.
+The current build contains source bodies for 3887 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -13,7 +13,7 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 735 | Native factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Graphics | 736 | Native archive mip-flag query, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 867 | Native background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
@@ -28,12 +28,17 @@ The latest branch-free getters and index setter use static qualification without
 
 ## Latest correction
 
-### Archive mip-flag probe
+### Archive mip-flag getter
 
 The complete native `Archive::isMustLoadMips` body at `10001230..10001233` reads one raw byte and returns.
-Both private compiler stages pass. Exact COFF checks match the four-byte Release leaf. Separate PE checks bind the original export at ordinal 33.
+The first private draft passes both compiler stages. Exact COFF checks match its four-byte Release leaf. Separate PE checks bind the original export at ordinal 33.
 Debug clears upper EAX bits before an unresolved runtime-check call. Its helper, stack cleanup, and comparison also change flags.
-Independent inspection checks all 172 input/output identities. The draft remains private and uncounted, with DLL export mapping and full compatibility unproven.
+Independent inspection checks all 172 input/output identities. The first draft remains private and uncounted, with DLL export mapping and full compatibility unproven.
+
+A later direct-read source preserves the complete four-byte body in both normal library builds, without a helper, frame, or runtime-check call.
+Static checks bind both unique archive providers and the typed Debug register-range record. All 1,687 earlier payloads per archive remain exact.
+Eleven MASM objects per archive change only their COFF timestamps. The final snapshot preserves all 3,524 selected build files.
+The total becomes 3,887, including 736 graphics bodies, but complete renderer replacement and historical DLL export mapping remain unproven.
 
 ### Queue initializer probe
 
