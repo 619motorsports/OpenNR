@@ -102,6 +102,9 @@ This private tool result adds no recovered game source, import-coverage claim, o
 A separate offline check now extracts 82 candidate input paths from each retained native preprocessing capture.
 Independent inspection matches all 1,680 physical comment ranges per configuration and all 54 input observations.
 Original-source marker exclusion, fresh file identities, and evaluation context still require proof. The replay reads no active input file and runs no build.
+A later selected-source audit now excludes authored boundary markers in all 82 original inputs, with exact before/after identities and byte snapshots.
+Both fresh native preprocessing commands return zero and retain the same candidate paths. Independent inspection checks all 528 read observations.
+The 1,396 original comments contain no boundary markers. Response files, conditional inputs, and normal-build context equivalence remain open.
 
 ### Pending stream-open source
 
@@ -243,6 +246,8 @@ The corrected actual object check now stops at `Partial private pointer destruct
 All 567 selected inputs and 1,165 postflight comparisons remain unchanged. Independent inspection checks every current input fingerprint.
 The versioned manifest retains all 533 structural occurrences and all 553 failed-run expectations exactly.
 Both failed attempts remain intact. The partial-register effect requires further analysis before another correction.
+Retained physical bytes locate the failure at Debug `initialize_source`, section 3 offset `0xAC9`: `MOV CL,[EBP-35h]`.
+Only the new byte is consumed before a full ECX reload. A correction must retain the damaged pointer's provenance until that reload.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
