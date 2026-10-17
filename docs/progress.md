@@ -27,6 +27,13 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Classifier and gameplay dependency checks
+
+The [private renderer classifier](graphics.md#private-whitespace-classifier-check) compiles but fails native register, cleanup, and flag requirements.
+It remains private without recovery credit.
+The [menu dependency review](menus.md#missing-gameplay-advance-provider) identifies a consumed gameplay provider and its actual tail-jump boundary.
+Neither check adds a shared source body. The project total stays 3,914, and complete component replacement remains unqualified.
+
 ### Physical-memory export
 
 The runtime source now supplies the original `memTotalPhysical` body at `1000C510..1000C515`.

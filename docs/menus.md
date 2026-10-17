@@ -4649,6 +4649,31 @@ The preceding twenty-one-body regression pair also passes, including 180 compose
 These checks do not prove general integer equivalence, arbitrary physical stack aliases, or runtime equivalence.
 No original binary, UI provider, model callback, or new runtime fixture runs.
 
+## Missing gameplay-advance provider
+
+The menu updater still references missing `core::advance_game_server_view_0061d820` after two profile callbacks.
+The original instruction at `005FB69A` is a tail jump, not a call, despite the retained call index's label.
+Independent raw PE inspection reads `E981210200`, which resolves to `0061D820`.
+The native provider therefore receives the original return word and the second callback's residual registers and flags.
+Complete tail-transfer composition remains unqualified.
+
+The retained index gives span `0061D820..0061D93C`, 285 bytes. The instruction listing contains 83 addressed rows and sixteen outgoing call stages.
+Only target `0061F420` has an adopted source body in the proposal's search.
+The other targets remain real dependencies, not replacement callbacks.
+State requirements include late mode and countdown reads, callback mutations, a final receiver, and an unaligned DWORD at `00F997AD`.
+The existing mode declaration does not establish its complete storage owner.
+
+Fresh scans of both normal archives find no provider for `?advance_game_server_view_0061d820@core@nr2003@@YAXXZ`.
+Each archive contains one undefined reference in `view_manager_profile.obj`.
+The frozen dependency proposal is `.local/menus/gameplay-advance-provider-frontier-v1/PROPOSAL.md`.
+Its SHA-256 is `addd080d5bd33bea46d4420d417356e713bfe6c79761519ff2265ff680e1b192`.
+Independent inspection matches all 21 proposal input identities.
+
+The separate `root-addendum.md` records the raw tail-jump read and exact inspected archive identities without changing the frozen proposal.
+Its SHA-256 is `0a1cbc31a96531d473fff4414ab9ea961072e982b676d093bce67d5e48620c0a`.
+No complete raw-byte capture or provider qualification follows from this dependency review.
+No source candidate, storage definition, stub, or recovery credit follows. No original component or recovered runtime runs.
+
 ## Private layout constructor check
 
 The next constructor spans `0060BB60..0060BBDF` and contains 128 native instruction bytes.

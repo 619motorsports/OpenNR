@@ -126,6 +126,13 @@ The [recovered provider](physics.md#physical-memory-export) retains the exact si
 The new body does not supply a recovered Main thunk or publish the export in a replacement DLL.
 Final state placement, initialization, import resolution, and complete RTS replacement remain unqualified.
 
+## Menu-to-gameplay boundary
+
+The menu updater's native tail jump at `005FB69A` reaches missing provider `0061D820`.
+Both inspected normal archives contain the unresolved reference, without a source provider.
+The [dependency evidence](menus.md#missing-gameplay-advance-provider) records sixteen call stages, missing state ownership, and native return-stack requirements.
+An ordinary replacement callback does not close this boundary. Complete Main composition remains unqualified.
+
 ## OpenGL renderer gaps
 
 A bounded source review maps all 41 renderer exports to 39 distinct native addresses.

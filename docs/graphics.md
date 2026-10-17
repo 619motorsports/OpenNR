@@ -5738,6 +5738,31 @@ The graphics total becomes 751 bodies: 497 renderer bodies and 254 Main bodies. 
 Table ownership, original class identity, caller integration, final placement, and complete renderer replacement remain unqualified.
 No original component or recovered runtime runs. Original binaries and private evidence remain local and untracked.
 
+## Private whitespace-classifier check
+
+Renderer `ParseString`, ordinal 18 at `10015660`, still needs classifier bridge `10059EDB..10059F02`.
+The native bridge contains forty bytes. It uses the existing width, table pointer, and character-classifier providers.
+Independent raw PE inspection matches the complete body and both HIGHLOW data operands.
+The relative call resolves to existing classifier `1005D34B`.
+
+One private C++ candidate compiles once in each configuration. Both objects emit the same 37 instruction bytes.
+They bind the correct three dependencies but move the argument read before the branch and outgoing pushes.
+The direct path uses EAX for the table pointer and ECX for the character, opposite the native registers.
+The multibyte path uses `ADD ESP,8` instead of two `POP ECX` instructions.
+That cleanup changes arithmetic flags and does not leave the native value eight in ECX.
+The numeric expression alone does not qualify the changed register, flag, and fault stages.
+
+The static inspection retains both complete physical objects, headers, sections, symbols, auxiliary records, relocations, strings, and metadata.
+Each object has one intended function and exactly the three expected undefined dependencies, without another helper or state owner.
+The result separates completed inspection from the failed native-body gate.
+The receipt is `.local/graphics/renderer-space-bridge-readable-v1/inspection-01.json`.
+Its SHA-256 is `951b12c38c59b41d8b9bad1874f2d839f3c5e6bcfe3201df596495b85fc50c5b`.
+Independent inspection matches all 49 selected input identities afterward.
+
+No retry, shared source adoption, normal build, or recovery credit follows.
+The graphics total stays 752, and the project total stays 3,914.
+The bridge, renderer export, component composition, and drop-in compatibility remain unqualified. No original component or recovered runtime runs.
+
 ## Renderer shutdown frame
 
 The existing shutdown body at `10014874..10014878` now uses scoped compiler controls.
