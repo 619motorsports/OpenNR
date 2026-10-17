@@ -129,6 +129,9 @@ Four complete recording and scene dependency bodies now have static captures: 22
 Independent inspection checks every physical byte, four terminal tool results, and eight unchanged input fingerprints.
 The scene hook retains a virtual tail jump. The recycle helper reads one argument, not the pending size-like word.
 Provider effects, compiled equivalence, source adoption, and complete activation/deactivation remain open. No body receives recovery credit.
+Four related free-list and cleanup captures add 204 checked bytes and 79 rows, including one repeated sixteen-byte body.
+Two private readable candidates compile in Debug and Release. Static inspection rejects the first recycle draft's repeated argument read.
+The second draft fixes that read schedule. Residual registers, flags, caller coverage, and compiled equivalence still prevent adoption.
 
 ### Pending stream-open source
 
