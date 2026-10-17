@@ -34,6 +34,7 @@ A complete static capture binds `00559DC0..00559E07`, its six queue-field stores
 The 72-byte body makes three calls and one tail jump. The decompiler hides the final tail jump.
 Both private C++ probes compile, but neither passes complete static qualification.
 Release omits the native flag-setting XOR. Debug also adds a frame, stack comparison, and RTC call.
+An exact static check includes both shared providers and establishes a concrete carry-flag mismatch for Release.
 The draft remains private and uncounted. Flags, provider composition, queue ownership, startup, and drop-in compatibility remain unproven.
 
 ### Formatted queue getter

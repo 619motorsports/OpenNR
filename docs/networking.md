@@ -5344,6 +5344,8 @@ Both nine-byte native holder-clear providers preserve the flags from the initial
 
 Two isolated private C++ probes compile. Complete instruction and relocation inspection rejects both as fully recovered bodies.
 Release retains the call/tail-jump sequence but omits the flag-setting XOR.
+A later exact COFF check binds all 100 Release bytes, fourteen relocation fields, and both nine-byte shared providers.
+With incoming carry equal to one, those compiled bodies preserve one while the original returns zero under normal completed accesses.
 Debug adds a frame, stack comparison, and RTC call, and replaces the tail jump with a call/return sequence.
 Private evidence remains in `.local/network/queue-static-initializer-v1`.
 The source draft remains private and uncounted. No queue owner or complete startup contract is established.
