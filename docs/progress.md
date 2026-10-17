@@ -27,6 +27,20 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Main timestamp boundary source selection
+
+The opt-in `nr2003_main_timestamp_boundary` object target now builds one ordinary C++ import boundary in Debug and Release.
+Both complete emitted bodies match Main `005CFCFC..005CFD01` after binding the original timestamp import slot.
+The narrow header removes unrelated linker aliases without changing the archive's existing intrinsic source or focused-check dependencies.
+Generated target and one-member archive checks pass. Both existing recovered archives remain byte-identical.
+
+The total remains 3,909 bodies. This import boundary adds no recovered-body credit or replacement executable.
+
+The object report SHA-256 is `04513ee428682b6181a1d75af8162b92752c047729fcd6eb9e8d608d697f55ec`.
+Before this note, independent inspection matched all 71 object-check inputs. Four static LLVM reads returned zero.
+Final Main source-set composition, symbol selection, import mapping, metadata semantics, and the complete RTS provider remain unqualified.
+No original component or recovered runtime runs.
+
 ### Shared loading-head getter and renderer profile setters
 
 Three complete bodies now enter both normal Win32 library builds.

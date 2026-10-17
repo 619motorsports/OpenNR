@@ -111,6 +111,35 @@ The next source boundary needs narrow import declarations and explicit component
 Final linking, original metadata semantics, import mapping, and the complete RTS provider remain unqualified.
 No original component or recovered runtime runs.
 
+## Main-only timestamp object target
+
+`src/runtime/main_cpu_counter.cpp` now supplies the Main boundary through opt-in object target `nr2003_main_timestamp_boundary`.
+Its narrow import header declares only the existing C function. It adds no storage, linker alias, fallback, or assembly.
+Both actual CMake target builds pass in a fresh private build directory.
+Each complete object contains six code bytes, `FF2500000000`, and one DIR32 relocation at offset two to `__imp__rdtsc`.
+Binding that operand to original slot `006E96D4` reproduces Main `005CFCFC..005CFD01`, `FF25D4966E00`.
+
+Neither object contains a private frame, helper, executable padding, writable state, or RTC contribution.
+Their directives contain only the selected MSVC runtime and OLDNAMES libraries. Both unrelated runtime-header aliases are absent.
+The emitted jump preserves the native register, flag, stack, and import-slot access sequence before provider entry.
+Metadata semantics, actual slot contents, final import mapping, and the complete RTS provider remain unqualified.
+
+Generated project checks retain one boundary source and exclude the target from the default, recovered-archive, and focused-check dependency graphs.
+The Visual Studio object-target archives each contain one member equal to the inspected standalone object.
+Both existing recovered archives remain byte-identical. Their intrinsic provider selection does not change.
+The future Main source set must select this boundary instead of that intrinsic, without relying on archive extraction order.
+This change does not provide a replacement executable or add recovered-body credit.
+
+Evidence remains in `.local/main-timestamp-target-v1`.
+The object inspection SHA-256 is `04513ee428682b6181a1d75af8162b92752c047729fcd6eb9e8d608d697f55ec`.
+The selection and archive inspection SHA-256 is `bb2852602e2cbcfe9d685c4b078d9422272cd16776b687a7f3718ec55979bce3`.
+Before this note, independent inspection matched all 71 object-check inputs. Four individual static LLVM reads returned zero.
+
+The first XML reader failure remains retained, followed by a reference-item correction without a build retry.
+No original component or recovered runtime runs.
+
+## Socket datagram bridge
+
 The socket datagram bridge at `0x006C37A0` retains the original six-byte import jump through `0x006E9428`.
 The original `wsock32.dll` import uses ordinal twenty, which the installed 32-bit provider forwards to `WS2_32.sendto`.
 The source retains the six arguments and original `__stdcall` convention through the native `sendto` import.

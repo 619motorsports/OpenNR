@@ -35,6 +35,11 @@ The physics source uses x87 instructions to retain the original arithmetic preci
 The tire wear calculation calls the recovered original power intrinsic.
 The focused checks do not prove complete runtime equivalence.
 
+Run `cmake --build build --config Debug --target nr2003_main_timestamp_boundary` to build the opt-in Main timestamp boundary.
+Use `--config Release` for its optimized build.
+This object target stays outside the recovered archive and focused checks. It does not produce a replacement executable.
+The eventual Main link must select it instead of the intrinsic counter, not combine both providers.
+
 For checks of recovered behavior, run `cmake --build build --config Debug --target pixels_check recovery_check`.
 Run `build\Debug\pixels_check.exe`.
 Run `build\Debug\recovery_check.exe`.

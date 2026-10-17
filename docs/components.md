@@ -37,6 +37,7 @@ Another 116 external import descriptors remain unqualified.
 ## Current build and remaining requirements
 
 `CMakeLists.txt` defines `nr2003_recovered` as a static library, plus two focused check executables.
+It also defines the opt-in Main timestamp boundary as a separate object target, without a consumer link.
 It does not define replacement targets for the original EXE/DLL files.
 The library still exposes the original RTS import library as a link dependency.
 Recovered function counts therefore do not measure component replacement readiness.
@@ -56,7 +57,7 @@ Original binaries, assets, and extracted payloads remain local and untracked.
 
 The record writer calls Main address `005CFCFC`, which jumps through import slot `006E96D4` to `rts.dll!rdtsc`.
 The RTS export uses ordinal 316 and native address `10012F00`.
-The two current counter helpers instead contain intrinsic bodies: seven Debug bytes and three Release bytes, without that import dependency.
+The two counter helpers in the recovered archive instead contain intrinsic bodies: seven Debug bytes and three Release bytes, without that import dependency.
 Neither helper supplies the complete Main boundary or 27-byte RTS provider.
 Changing only a source callee name does not repair the component mapping.
 
@@ -77,9 +78,11 @@ The Main jump matches after slot binding, but its Debug object adds RTC lifecycl
 The RTS candidate retains ten mapped operations with a shorter load encoding, without byte identity or final export qualification.
 Neither private result changes the current shared providers or component status.
 
-A later ordinary C++ Main candidate matches the jump without RTC contributions.
-Its broad header adds unrelated linker aliases, so narrow import declarations and component-specific selection remain necessary.
-The [runtime note](runtime.md) records that private evidence without a shared provider change.
+A later ordinary C++ Main candidate matches the jump without RTC contributions, but its broad header adds unrelated linker aliases.
+The new `nr2003_main_timestamp_boundary` object target uses a narrow import header and removes those unrelated aliases.
+Its actual Debug and Release objects match the complete native jump after slot binding.
+It stays outside the default build, recovered archive, and focused-check links. The archive's intrinsic providers remain unchanged.
+The [runtime note](runtime.md#main-only-timestamp-object-target) records the target evidence and remaining final-link requirements.
 
 ## Shared loading-head state
 

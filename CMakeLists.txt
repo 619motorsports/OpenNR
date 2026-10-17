@@ -1743,6 +1743,12 @@ target_link_libraries(nr2003_recovered PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/.loca
 target_link_options(nr2003_recovered INTERFACE "/INCLUDE:_crt_seh_safe_handlers" "/INCLUDE:_ogl_seh_safe_handlers" "/INCLUDE:_rts_profile_seh_safe_handlers" "/INCREMENTAL:NO" "/OPT:NOICF")
 target_link_options(nr2003_recovered INTERFACE "/alternatename:__imp__DirectInputCreateA@16=__imp__DirectInputCreateA")
 
+# Keep the Main import boundary separate from the focused-check intrinsic.
+add_library(nr2003_main_timestamp_boundary OBJECT EXCLUDE_FROM_ALL src/runtime/main_cpu_counter.cpp)
+target_include_directories(nr2003_main_timestamp_boundary PRIVATE src)
+target_compile_features(nr2003_main_timestamp_boundary PRIVATE cxx_std_17)
+target_compile_definitions(nr2003_main_timestamp_boundary PRIVATE WIN32=1 WIN32_LEAN_AND_MEAN)
+
 add_executable(pixels_check EXCLUDE_FROM_ALL tools/graphics/pixels_check.cpp)
 target_link_libraries(pixels_check PRIVATE nr2003_recovered)
 
