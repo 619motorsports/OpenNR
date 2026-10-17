@@ -6109,3 +6109,29 @@ Each object declares only its public validator and actual undefined CRC dependen
 
 No source variant, compiler retry, canonical validator, normal build, runtime execution, or recovery credit follows.
 The source-body count remains 3,940. Both record-bank query implementations also remain undefined.
+
+### Private validating bank-query check
+
+The first readable proposal for `00540DA0..00540DE1` uses the canonical query declaration and the private validator declaration only.
+It does not compile or substitute the rejected validator body.
+Both fixed compiler runs pass, but each emitted body contains 82 bytes instead of native 66 bytes.
+The genuine validator relocation moves from native offset 55 to emitted offset 71.
+
+The native count read occurs at ESP S-12 before XOR EAX,EAX.
+The emitted count read occurs at ESP S-16 after XOR EAX,EAX.
+The changed save and zeroing order changes fault states even when the captured count agrees.
+The emitted no-match return uses AND EAX,FFFFFF00 instead of native XOR AL,AL.
+Their defined flags can match for small counts, but do not match universally.
+
+Both bodies retain nonce-before-source reads, the matching record address, the encoded-field address in EDX, and two-word RET 8 exits.
+The provider stack depth also remains S-20.
+However, the emitted match path uses ADD ECX,EBP before the validator call.
+The native two-LEA sequence retains the equality-comparison flags instead.
+Matching argument values do not repair those provider-entry differences.
+
+The receipt is `.local/network/record-bank-query-validate-compile-v1/rejection-01.json`.
+Its SHA-256 is `7960e10c3fa997d164b993b0d953022a42d6b8304f4972fa08514f465248ede9`.
+All 88 input identities match. Both complete objects retain ten physical regions and all metadata without normalization.
+The objects contain 5,191 bytes in Debug and 1,018 bytes in Release.
+Seven native-body controls and eleven object controls reject changes, with a positive native-body control.
+No source variant, compiler retry, canonical query, normal build, runtime execution, or function credit follows.

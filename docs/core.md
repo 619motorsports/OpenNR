@@ -6350,3 +6350,28 @@ The final XOR supplies the defined return flags. Plain RET preserves the native 
 The first private source proposal uses volatile pointer reads, the genuine free function, and the existing house `__stosd` intrinsic.
 It remains uncompiled. Its emitted registers, stack, flags, and direction-dependent writes remain unproved.
 No storage owner, complete Archive size, canonical implementation, normal build, runtime execution, or function credit follows.
+
+### Private Archive table-release check
+
+The first fixed Debug and Release compiler pair passes, but both emitted bodies contain 58 bytes instead of native 54 bytes.
+The private source differs from its earlier uncompiled proposal only through four standard house pragma lines.
+The original proposal and native audit remain unchanged.
+
+The emitted body pushes the current node before it reads the next pointer. Native code reads next before that push.
+A fault at the next read therefore uses ESP S-16 instead of native S-12.
+An alias with the pending argument word can also change the sampled next pointer.
+The emitted body uses different nonvolatile register roles and does not capture the current node in EAX before the provider.
+
+The genuine free argument and provider stack depth S-20 match.
+Both bodies finish traversal before REP STOSD and retain the current DF without CLD.
+However, the emitted body restores ESI before REP. A clear fault therefore uses ESP S-8 instead of native S-12.
+The native body restores all three saved registers after REP.
+Ordinary intact returns retain matching EAX zero, ECX zero, and defined XOR flags.
+Those matches do not repair the earlier register, alias, stack, and fault differences.
+
+The receipt is `.local/core/background-archive-free-table-100022f0-compile-v1/inspection-01.json`.
+Its SHA-256 is `9aaafe0a502288d9ada51098b1b72a0e9eb5898bef9beaea77cfa6620fc48d9d`.
+All 103 input identities match. The complete objects contain 7,669 bytes in Debug and 1,896 bytes in Release.
+Each object retains ten physical regions, all metadata, one public method, and its sole genuine free dependency.
+Twenty-one body controls and eight physical controls reject changes per configuration.
+No source variant, compiler retry, canonical table release, normal build, runtime execution, or function credit follows.

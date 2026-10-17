@@ -27,6 +27,13 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Private provider checks
+
+The [Archive table-release proposal](core.md#private-archive-table-release-check) compiles but changes next-read and clear-fault stack states.
+The [validating bank-query proposal](networking.md#private-validating-bank-query-check) compiles but changes count-read and provider-entry states.
+Both complete-object checks reject the proposals. Their genuine dependencies and matching behavior remain explicit.
+Neither proposal enters the normal library. Its archives remain byte-identical to the 3,941-body checkpoint.
+
 ### Native volume getter
 
 The [volume getter](physics.md#volume-getter-normal-adoption) now matches its complete native body and binding in both normal builds.
