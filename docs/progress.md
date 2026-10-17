@@ -145,6 +145,9 @@ All 397 input fingerprints remain unchanged. The failed run stays intact, withou
 A separate narrow correction now passes all 2,085 raw-operand comparisons, including the native CMP immediate field.
 Independent inspection checks all 412 unchanged inputs, complete physical bytes and field boundaries, raw control targets, and 166 executable relocation bindings.
 Both the earlier operand failure and the original failed export remain intact. Source/frame relationships and behavior equivalence remain unproven.
+Separate static inspection locates the actual installed compiler runtime-check providers and retains their complete object member.
+The indexed ESP-check body matches all 37 bytes. Its short return path requires entry ZF, while stack-variable checks can change volatile registers.
+Actual linker selection, caller conditions, and full helper effects remain unproven. This toolchain evidence adds no recovered game bodies.
 
 ### Pending menu destruction targets
 
