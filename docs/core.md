@@ -5737,3 +5737,58 @@ Evidence remains in `.local/core/rts-profile-constructor-language-compile-prep-v
 The report SHA-256 is `85637791635c3ce2631c560c914beeb854c01cf94a7024b7c3a3b588c4d1773a`.
 Independent inspection matches 26 artifacts, 163 selected input sizes and hashes, and both complete physical code streams and relocation records.
 No original component or recovered runtime runs.
+
+## BGCar loading-registration startup route
+
+Static evidence connects the Main entry path to the original BGCar registration table cell.
+PE entry `006C6600` contains a call at `006C66A5` to initializer runner `006C7A92`.
+The complete 45-byte runner passes `0071B000..0071E7B0` to the complete 26-byte walker at `006C7BB6`.
+The retained 301-byte entry slice and both helper spans match the original image bytes.
+
+The passed range contains 3,564 DWORD cells.
+Cell `0071E464`, at zero-based index 3,353, initially contains wrapper address `005BEEB0`.
+Its five-byte direct jump reaches the complete 40-byte registration at `005BEEC0`.
+That registration stores name address `00752F24` and factory address `005BEDE0` in receiver fields at `00EE1058`.
+The name bytes contain `BGCarDescriptor` and a null terminator.
+The registration links the old head before it publishes the receiver, unlike the retained generic constructor.
+
+Main thunk `005CFCEA` uses IAT cell `006E96E0` for the named RTS import `?getHead@PersistentLoadingInfo@@KAPAPAV1@XZ`.
+The static export matches ordinal 224 and address `10001AC0`.
+The getter returns head-slot address `1002FD8C`, not the stored head.
+The observed receiver fields `00EE1058..00EE1063` occupy writable virtual-zero image storage.
+This twelve-byte window does not establish complete class size or lifetime.
+The passed initializer range does not establish a source table owner.
+
+The route remains conditional on earlier startup calls and callbacks.
+Those operations can fail, not return, or change the table and the walker end argument.
+A physical cell index does not prove runtime traversal, registration order after mutation, or final loader selection.
+Four retained LLVM commands returned zero. Independent inspection matches all eleven current checker input identities.
+No original component or recovered runtime runs. This evidence adds no recovered body or replacement component.
+
+Private evidence remains in `.local/core/bgcar-loading-startup-route-v1/route.json`.
+Its SHA-256 is `e881b33a896b6aabac1056014e7585ad9c3c992542928d2cd1c9191af610823c`.
+
+### Private registration emission result
+
+One readable C++ translation unit emits the initializer and its tail-jump wrapper in both isolated configurations.
+After native address binding, both complete bodies match all 45 original instruction bytes.
+The initializer retains six DIR32 fields and one REL32 call to the distinct Main getter thunk.
+The wrapper retains one REL32 jump to the defined initializer, without another return slot.
+Registers, flags, memory-access order, and fault stages match under the stated placement and provider bindings.
+No frame, saved register, helper, RTC contribution, or state owner enters either object.
+
+Debug contains eight explicit CC padding bytes between its two bodies.
+Release contains separate five-byte and forty-byte COMDAT code sections without padding.
+Neither object establishes the original wrapper-before-initializer image layout.
+All physical headers, sections, relocations, symbol records, and string bytes receive coverage.
+Discardable debug records remain metadata, not recovered instructions or runtime state.
+
+The first inspection reader fails because its byte-column parser skips full-width instructions.
+The corrected reader reuses both retained Debug logs and runs only the two remaining Release LLVM commands.
+All four actual LLVM commands return zero. No compiler retry occurs.
+Independent inspection matches all 173 selected inputs and 23 retained artifacts.
+
+Evidence remains in `.local/core/bgcar-loading-initializer-compile-prep-v1/inspection-v2`.
+The report SHA-256 is `bb01931f85ceacfe818b879d542f1a455b1f3d48607b4bf109bf60a23ff2c307`.
+Normal-build adoption, source alias rules, alignment, extent, lifetime, dependency providers, and final linked mapping remain open.
+This private result changes no production source or recovery count. No original component or recovered runtime runs.

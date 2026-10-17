@@ -108,6 +108,10 @@ The later body qualification remains in `.local/core/loading-head-shared-v1/qual
 Its SHA-256 is `64057d9803c1682df2fb6662e88a255280af035651c1b83dd7c375c4b2b23945`.
 No shared state owner or replacement component enters the build.
 
+The [BGCar startup-route evidence](core.md#bgcar-loading-registration-startup-route) connects one Main registration cell to its original entry path.
+That inline registration links the old head before publication, unlike the six retained generic constructors.
+Earlier callbacks can change the table or prevent traversal. The static route does not qualify startup, storage ownership, or component replacement.
+
 ## OpenGL renderer gaps
 
 A bounded source review maps all 41 renderer exports to 39 distinct native addresses.

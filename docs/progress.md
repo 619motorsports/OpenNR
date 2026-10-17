@@ -27,6 +27,15 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### BGCar registration startup evidence
+
+Static inspection connects Main's entry path, initializer runner, and walker to the original BGCar registration cell.
+The [core evidence](core.md#bgcar-loading-registration-startup-route) records the exact spans, getter import, and conditional traversal limits.
+An isolated C++ candidate also matches the complete 40-byte initializer and five-byte jump wrapper in Debug and Release after native binding.
+Complete object inspection passes. Normal-build adoption, source ownership, dependency providers, and final image placement remain open.
+No table owner, class definition, recovered body, or replacement component follows from this evidence.
+The total remains 3,909 bodies. The existing Debug and Release recovered archives remain byte-identical.
+
 ### Main timestamp boundary source selection
 
 The opt-in `nr2003_main_timestamp_boundary` object target now builds one ordinary C++ import boundary in Debug and Release.
