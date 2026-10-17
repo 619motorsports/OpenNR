@@ -135,6 +135,8 @@ Independent inspection checks all snapshot pairs. No native command runs, and co
 A later bounded preservation tool passes invented filesystem controls after complete source review.
 Its fixed inventory and before-copy snapshot both pass. Independent inspection matches 3,522 complete source/copy pairs, totaling 173,055,115 bytes.
 No shared output changes. Generation, restore, build context, final preservation, and complete external-write coverage remain open.
+A retained-data join later matches 85 source snapshots, 25 rule/tracking copies, four projects, and eight literal generation-command records.
+Independent inspection checks every retained byte copy and command/read/write join. Effective metadata, task selection, native dispatch, and restore exclusion remain unproven.
 
 ### Event provider frontier
 
@@ -169,6 +171,8 @@ A separate review checks the installed manifest and all unchanged inputs before 
 That attempt passes for all 241 selected native rows and four caller stack footprints, with the full 2,085-row context intact.
 Independent inspection matches 615 current inputs, four complete predecessor sets, and 106 explicit stack-write separation facts.
 Provider returns remain conditional. Producer values, compiled frames, aliases, faults, and whole-open equivalence remain unproven.
+A separate preservation bridge passes 43 invented component controls, including 36 required rejections, after complete source review.
+Its actual entry point remains disabled. No constructed fact or status label receives producer authority, and no native value receives new qualification.
 
 Three private RTS stream-open drafts cover 617 native bytes and 218 instructions.
 Their complete native instruction comparisons pass. Both Debug and Release compile the two source units and the ABI assertions.
@@ -335,6 +339,9 @@ Independent inspection matches all 615 current inputs and the actual provider by
 The five historical arrays remain exact. Candidate selection, cold effects, fresh PHASE capture, packed flags, and native equivalence remain open.
 A separate finite prefix/restore certificate passes 35 invented controls, including 33 required rejections, after complete source review.
 Its actual eighteen-instance adapter remains unrun. Helper-frame bounds, EBP preservation, packed flags, complete fresh capture, and native equivalence remain unproven.
+The later actual check passes all eighteen instances across four retained objects, including 144 input-capture stores.
+All 636 current inputs and 1,346 postflight comparisons remain unchanged. Every historical occurrence array and all four RTC outputs remain exact.
+This result closes literal prefix/restore relations and conditional helper joins only. Frame bounds, EBP, packed flags, complete fresh capture, and native equivalence remain unproven.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
