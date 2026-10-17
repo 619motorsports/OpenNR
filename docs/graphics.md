@@ -6057,3 +6057,37 @@ The combined libraries and function count remain unchanged.
 This result proves named-import selection for these isolated probes only.
 It does not recover RTS CloseArchive, build the Archive destructor, or prove the generated destructor edge.
 No original export, final renderer mapping, complete state owner, lifecycle, or drop-in component qualifies from this result.
+
+## Archive free-table object target
+
+The new opt-in target `nr2003_ogl_archive_free_table_boundary` supplies renderer thunk `10057D1A..10057D1F` from ordinary C++.
+The native jump uses IAT word `100653A4` for `rts.dll!?freeTable@ArchiveHashTable@@QAEXXZ`.
+The actual Archive destructor calls it at `10001145`, with ECX equal to its receiver plus fifteen.
+The original RTS export has ordinal 221 and address `100022F0`. Its complete 54-byte body remains unrecovered.
+
+The source retains one real ECX argument, no dummy EDX argument, no public stack words, and a void declaration.
+The narrow header supplies the neutral import and its exact decorated weak alias.
+Both private objects and both normal objects contain only the native six-byte jump after the sole DIR32 binding at offset two.
+They add no helper, frame, spill, runtime instrumentation, writable state, or state owner.
+The normal target archives each contain exactly one member with the complete normal object payload.
+Private-to-normal differences stay within the house policy for debug and checksum metadata. Complete metadata semantics remain unqualified.
+
+The complete native capture covers the thunk, 226-byte destructor, and 54-byte RTS provider.
+A retained capture assertion uses an incorrect call-site literal. A separate pure inspection corrects it without another LLVM read.
+The private body receipt is `.local/graphics/renderer-archive-free-table-frontier-v1/qualification-01.json`.
+Its SHA-256 is `1bef0eb3fa5b61d5bf88fe91f884c0eff3fcce15f9087aa93aa8e98239f51f93`.
+It retains 64 evidence identities and two inspector identities, including 42 compile inputs and fourteen outputs.
+
+The normal receipt is `.local/graphics/renderer-archive-free-table-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `617a2020cd5f256d7b5222d1d22e4e36e6dac7369100f9d97b72546289e4ffdb`.
+Independent inspection matches all 234 current input identities afterward.
+The first driver stops at a path-type preflight error before any child process. The corrected wrapper preserves that driver and its failure receipt.
+Configure and both target builds then pass. No original component or recovered runtime runs.
+
+The pre-edit snapshot retains 3,975 files. Independent inspection matches all 7,950 source/copy identities before the shared edit.
+Its receipt SHA-256 is `9ce2e68425af777a783935708c6361d2f96b83dbcb33d95ccdecbc6ec85e833c`.
+Both combined libraries remain byte-identical. Every old project's source and reference lists remain unchanged.
+The target stays outside ALL_BUILD, the recovered library, and the focused checks. The project total stays 3,928 bodies.
+The protected checks retain 78 historical file identities and four explicit Main root memberships, not complete external-write coverage.
+Weak-alias selection, the generated destructor edge, final imports, state lifetime, and drop-in renderer compatibility remain unqualified.
+This target does not produce a replacement DLL.

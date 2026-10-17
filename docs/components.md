@@ -39,7 +39,9 @@ Another 116 external import descriptors remain unqualified.
 `CMakeLists.txt` defines `nr2003_recovered` as a static library, plus two focused check executables.
 It also defines opt-in Main timestamp and loading-head boundaries as separate object targets, without consumer links.
 The renderer now has its own [loading-head object target](graphics.md#renderer-loading-head-object-target), also without consumer links.
-It does not define replacement targets for the original EXE/DLL files.
+Separate renderer targets also supply the [Archive close and free-table import jumps](graphics.md#archive-free-table-object-target).
+These targets do not recover their RTS providers or produce a replacement renderer DLL.
+The build does not define replacement targets for the original EXE/DLL files.
 The library still exposes the original RTS import library as a link dependency.
 Recovered function counts therefore do not measure component replacement readiness.
 
