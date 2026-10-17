@@ -154,6 +154,9 @@ A reviewed derivative preserves physical file identities and passes private Debu
 Independent inspection matches all 124 final input observations and output payloads. Both configurations retain the output-pointer result and stack cleanup.
 Release changes the native ECX/EDX results. Debug also adds helpers, flag changes, and a runtime check.
 The candidate remains unadopted and uncounted. Caller composition, aliases, faults, and full equivalence remain open.
+A bounded caller check shows that ECX and EDX reach one caller's return boundary without an overwrite.
+A separate arithmetic-packet candidate restores EDX but changes flags. A representation-copy candidate preserves Release EAX, EDX, and flags, but not ECX.
+Both private captures pass in Debug and Release. Their Debug helpers, frames, flags, and provider effects remain unqualified.
 
 ### Event provider frontier
 
@@ -201,6 +204,10 @@ Its reviewed adapter binds the two guarded native stores at `1001FC58` and `1001
 Independent inspection matches all 649 current inputs and preserves the complete earlier Security result.
 The full native rows and context remain intact. Flags8, provider effects, and compiled-frame equivalence remain unproven.
 Producer registration and the bridge stay disabled. This result adds no recovered function or whole-open equivalence claim.
+A later Flags8 component passes 41 invented controls, including forty required rejections.
+Its reviewed adapter binds eight guarded native BYTE-value facts, with all 241 rows and the full context intact.
+Independent inspection matches all 664 current inputs and the complete earlier Inherit result. Conditional reads and overlapping RMW effects retain separate epochs.
+The later Access32 memory-effect mismatch remains unchanged. Producer authority, the bridge, and whole-open equivalence remain unavailable.
 
 Three private RTS stream-open drafts cover 617 native bytes and 218 instructions.
 Their complete native instruction comparisons pass. Both Debug and Release compile the two source units and the ABI assertions.
@@ -376,6 +383,9 @@ A later actual check passes all eighteen instances and 28 helper paths. Independ
 All 657 current inputs and 1,401 postflight comparisons remain exact. These bounds and chains retain explicit alias, DF, and RTC conditions, not unconditional equivalence.
 A separate seven-field input lemma passes eighteen invented controls, including fifteen required rejections, after complete source review.
 Actual input binding, flag-value rules, provider transport, and whole-body equivalence remain unproven.
+A later actual check binds 126 conditional fresh input fields across all eighteen phases and 28 helper paths.
+Independent inspection maps every physical prefix, CALL relocation, and indexed helper target. All 677 current inputs and 1,453 postflight comparisons remain exact.
+Flag values, full eight-field capture, provider transport, and whole-body equivalence remain unproven.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
