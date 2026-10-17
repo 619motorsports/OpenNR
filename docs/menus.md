@@ -4749,6 +4749,47 @@ The menu total becomes 973 bodies. The project total becomes 3,929.
 Final code mapping, absolute return addresses, complete worker lifetime, and drop-in compatibility remain unqualified.
 No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
 
+## Worker stop-event boundary
+
+The source now supplies Main `006562D0..006562DA`, the complete eleven-byte event method at table slot `006FCC18`.
+Both private and normal Debug and Release objects match all four native instructions and the real import binding.
+The sole DIR32 operand at offset six names `__imp__SetEvent@4`.
+Original IAT `006E91E4` names `kernel32.dll!SetEvent`.
+The partial event view defines no handle owner, event model, or replacement import.
+
+The method reads receiver HANDLE `+0C` before any argument push and returns the provider's full BOOL integer.
+Its sequence retains provider-entry EAX, ECX, EDX, arithmetic flags, relative stack writes, imported CALL, and plain RET.
+The actual event effects, faults, and possible nonreturn remain genuine provider boundaries.
+
+The complete 38-byte dispatcher `006562A0..006562C5` writes stop BYTE `+04` before its virtual slot-18 call.
+It reads its public argument only after that call, then optionally joins the worker.
+The complete 118-byte shutdown caller clears owner BYTE `+A0` before three distinct stop calls.
+Only its owner-`+C4` receiver has the established `006FCC00` table on the inspected paths.
+The other receiver paths remain separate, not inferred aliases.
+
+The private receipt is `.local/menus/worker-stop-event-006562d0-v1/inspection-01.json`.
+Its SHA-256 is `7adc9cec0c887671b29d2acf18ac721657d7993344be263803b48bfef7234626`.
+It retains 65 unchanged inputs, complete objects, native caller ledgers, constructor landmarks, and positive and negative controls.
+The normal receipt is `.local/menus/worker-stop-event-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `f82733f6ac483bf7bf86c8cb51347fb76945dacf271e30cde8d0ba9350442e2c`.
+It retains 224 unchanged input identities and complete physical objects, symbols, auxiliary records, strings, metadata, and bindings.
+
+Each archive grows from 1,714 to 1,715 members, with one event-method provider and no event-slot owner.
+All 1,703 old non-MASM payloads retain their bytes, names, and order.
+Eleven named MASM members differ only in their four-byte COFF timestamps.
+The protected checks retain 111 historical files, including both worker-join objects, and four explicit Main output-root counts.
+The project and filter change only through the new source entry.
+
+The existing lean-header definition excludes the private headers' two UUID directives, as in the preceding worker-join check.
+Only that exact directive difference and its auxiliary length and checksum fields receive separate treatment.
+Complete metadata semantics, archive-index semantics, and complete external-write coverage remain unqualified.
+
+The pre-edit snapshot retains 3,979 files. Independent inspection matches all 7,958 source and copy identities before the edit.
+The menu total becomes 974 bodies. The project total becomes 3,930.
+
+Final code mapping, absolute return addresses, complete owner and event lifetime, and drop-in compatibility remain unqualified.
+No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
+
 ## Queue-service provider instruction coverage
 
 The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.

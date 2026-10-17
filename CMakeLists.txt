@@ -506,6 +506,7 @@ add_library(nr2003_recovered STATIC
     src/network/tapi_get_call_info.cpp
     src/network/tapi_modem_data.cpp
     src/menus/worker_join.cpp
+    src/menus/worker_stop_event.cpp
     src/menus/startup_audio.cpp
     src/menus/startup_audio_flags.cpp
     src/menus/startup_audio_banks.cpp
