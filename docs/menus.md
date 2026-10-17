@@ -4853,6 +4853,29 @@ CRT context helpers, TLS and callback-slot ownership, exception behavior, thread
 This evidence adds no source candidate or recovered-function credit.
 No additional decoder, compiler, original component, or recovered runtime runs during this review.
 
+## Worker filter and existing canonical handler
+
+Handler `006CA5D0..006CA68C` already has canonical source in `src/core/crt_seh_handler.cpp` and SafeSEH registration.
+It is not a new missing menu stub or a replacement SEH model.
+Its retained listing covers all 189 bytes and 73 instructions.
+Both current handler objects match that native code with four exact call bindings to the existing unwind and notification providers.
+This static check adds no handler recovery credit or new build result.
+
+The worker filter `00656FD0..00656FDF` now has sixteen decoded bytes and six instructions.
+It pushes its actual public pointer and calls `00656FE0` before caller cleanup and XOR EAX,EAX.
+Its zero result does not replace that genuine callee, its side effects, faults, or possible nonreturn.
+The handler's actual frame writes connect the worker's `[EBP-14h]` read to its record-and-context pointer pair.
+For an intact frame and table with ordinary diagnostic return, the canonical handler follows the zero-filter and previous-minus-one route to result one.
+This is conditional continue-search evidence, not complete OS exception-dispatch qualification.
+
+The decoder receipt SHA-256 is `ee358468a1483427fe274eb540ceeb138ef6b10b08721f3c1cbb415e2a2929d3`.
+Independent checks match all 28 input identities, six output identities, filter instructions, handler listing, both current objects, and scope-frame linkage.
+The review is `.local/menus/worker-filter-handler-frontier-v1/review-01.json`.
+Its SHA-256 is `9209410d8ae8cabfbde34e18fbde9fc4e74a3c63afcfe7454a744b0fd5eca40b`.
+
+The complete `00656FE0` body, diagnostic exception behavior, final mapping, and worker lifetime remain unqualified.
+No source candidate, generic thread or SEH fixture, decoder rerun, compiler, recovered runtime, or commit belongs to this review.
+
 ## Queue-service provider instruction coverage
 
 The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.

@@ -5808,3 +5808,25 @@ Independent inspection matches all 82 evidence inputs and two inspector inputs.
 Both complete objects reconstruct from ten contiguous physical regions, with metadata, symbols, auxiliary records, strings, and relocations retained.
 The receipt includes fifteen rejected mutation controls and no source-adoption or recovered-function credit.
 Complete metadata semantics, include closure, final mapping, and drop-in compatibility remain unqualified. No original component or recovered runtime runs.
+
+## Record writer: complete native contract
+
+The unrecovered writer at `00540E70..00540EF0` contains 129 bytes and 56 instructions.
+The complete insertion body reaches it at `00540C51` and `00540CF2`.
+Initializer `00415050` supplies the bank's nonzero free-byte state. Its conditional startup route does not prove complete storage ownership or lifetime.
+
+The writer tests each timestamp before its nonce store and repeats until the low timestamp DWORD is nonzero.
+It samples priority, source, and length before the priority store, then samples output after that store.
+Its DWORD loop rereads nonce for each source word and advances the source register before the output store.
+Signed-negative lengths bypass that loop but retain their full nonzero count for the byte loop.
+After copying, it rereads descriptor length and destination for CRC, then preserves full CRC EAX across the final descriptor store.
+
+The actual timestamp call reaches Main boundary `005CFCFC`, import slot `006E96D4`, and `rts.dll!rdtsc` at `10012F00`, ordinal 316.
+The old private writer instead calls the network intrinsic counter. That source binding remains unqualified.
+The existing Main-only timestamp object target supplies the separate import boundary, not a complete replacement Main or RTS component.
+
+The native receipt is `.local/network/record-writer-00540e70-contract-v1/evidence-01.json`.
+Its SHA-256 is `a12b10f4d10875c0cc0d216207dc1419bcd6d6c078c58c979479125ba4de18df`.
+Independent inspection matches 27 evidence inputs and two capture inputs, ten complete spans (1,613 bytes and 497 instructions), and the 1,024-byte CRC table.
+It also checks the initializer route, timestamp import and export, and three rejected mutation controls.
+This contract adds no implementation or recovered-function credit. No compiler, decoder, original component, or recovered runtime runs.
