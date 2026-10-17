@@ -7290,3 +7290,23 @@ Its SHA-256 is `338f2f03588c867d025504bc3c12ea463e6e3a816566c523ee9215bc13837bd5
 All 33 current inputs match. The audit checks every instruction, seventeen rejected mutations, and four bounded status-bit cases.
 No source implementation, compiler run, normal build, runtime execution, or recovery credit follows.
 Complete floating-point environment behavior, constructor behavior, state ownership, and final component mapping remain unqualified.
+
+### Environment-volume constructor contract
+
+The complete constructor `004F05F0..004F06E0` contains 241 bytes and 77 instructions.
+Both return routes use `RET 28h`, which removes ten public DWORDs.
+The fifth word supplies the actual volume-provider argument. The constructor pushes it before many later initialization stores.
+The provider, not a direct constructor store, writes receiver field `20h`.
+
+The seventh public word supplies an initial byte at receiver `153h`.
+After three optional virtual calls, the constructor overwrites that public DWORD with the final provider result before its conversion branch.
+The numeric route uses FILD from that scratch word, a fresh global multiply, and FSTP at receiver `18h`.
+The minus-one route restores EDI before its floating-point store, then restores ESI and EBX afterward.
+The first public word is a fresh optional-interface read after the volume call, not an entry-time cached value.
+
+The independent contract checks all original bytes, 28 current evidence inputs, ten public-word equations, and 77 rejected instruction mutations.
+Its receipt is `.local/physics/environment-volume-constructor-frontier-v1/contract-01.json`.
+Its SHA-256 is `d09f0b28db3bf3410e647ac8fe72fa18f35243048f20dda0cf83a2ac14709880`.
+The native table publication and ordered stores do not establish a complete allocation owner or a bulk-zero initialization model.
+Actual virtual targets, caller behavior, complete floating-point exception behavior, and final component mapping remain unqualified.
+No source implementation, compiler run, normal build, runtime execution, or recovery credit follows from this capture.

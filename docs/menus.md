@@ -4946,6 +4946,26 @@ The menu total becomes 975 bodies. The project total becomes 3,934.
 Complete metadata semantics, external-write coverage, archive-index semantics, configuration ownership, final component mapping, and drop-in compatibility remain unqualified.
 No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
 
+### Diagnostic configuration initializer contract
+
+The original initializer `00656DB0..00656DCC` contains 29 bytes and nine instructions.
+It saves ECX, copies its high byte through `[ESP+3]`, and stores that byte at `00F9CEB8` before clearing EAX.
+Three ordered DWORD stores then clear `00F9CEBC`, `00F9CEC0`, and `00F9CEC4`.
+Bytes `00F9CEB9..00F9CEBB` remain untouched. The initializer restores ECX and returns EAX zero with the XOR flags.
+These stores do not establish a zero-initialized configuration owner.
+
+The twelve-byte wrapper `00656DD0..00656DDB` pushes callback `00656DE0` and calls genuine registration provider `006C4F40`.
+Its `POP ECX` removes the callback argument and leaves that callback address in ECX.
+It preserves the provider's EAX result and flags. The callback starts with opcode `A1`, not an empty RET.
+Only that first callback byte enters this packet. Its complete body remains unqualified.
+
+The pure manual ledger checks all 41 original bytes, thirteen instructions, eleven current inputs, and seventeen rejected mutations.
+Its receipt is `.local/menus/diagnostic-configuration-init-frontier-v1/capture-01.json`.
+Its SHA-256 is `7a542022136bc2ec6368946f4e6db21d4aa5a3b1e0a35acdda1575adeb9176ac`.
+The retained catalog has no direct incoming caller for either entry, and the original file has no raw DWORD entry-address literal.
+Those bounded checks do not prove a complete reference set, startup reachability, CRT reachability, or storage ownership.
+No compiler, decoder, source implementation, runtime execution, or recovery credit follows.
+
 ## Queue-service provider instruction coverage
 
 The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.

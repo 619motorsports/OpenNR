@@ -381,6 +381,8 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_native_strgtold.cpp
     src/physics/rts_native_decimal_diagnostics.cpp
     src/physics/rts_native_float_words.cpp
+    src/network/record_bank_trim_bridge.cpp
+    src/network/record_bank_trim_dispatch.cpp
     src/network/tapi_dispatch_apis.cpp
     src/network/tapi_release_apis.cpp
     src/network/tapi_release.cpp

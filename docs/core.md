@@ -6251,3 +6251,27 @@ These bounded checks do not establish complete external-write coverage or archiv
 The core total becomes 876 bodies: 866 Main bodies and ten application bodies. The project total becomes 3,932.
 The missing content-release implementation, singleton ownership, initialization, final component mapping, and drop-in compatibility remain unqualified.
 No original component or recovered runtime runs. All original files and private evidence remain local and untracked.
+
+### Private background node-release check
+
+One fixed Debug and Release pair compiles the readable proposal for `0059D4D0..0059D55A` through existing free and exit-registration declarations.
+Both bodies contain 131 bytes rather than native 139 bytes.
+The emitted body reads its public argument after one register save, while native code saves two registers first.
+A fault at that read therefore exposes a different stack depth and saved stack words, not inherently different pre-read general registers.
+
+The emitted receiver occupies EDI instead of EBX. Both recursive calls still use the genuine self target and the same two-save stack depth.
+Both registration blocks apply OR to AL before the callback push.
+Native code copies AL to DL, pushes the callback, then applies OR to DL.
+The changed sequence exposes different registers and flags at the push fault and actual provider entry.
+
+Both bodies retain the second-child read before the first-child clear, the fresh guard read before cleanup, and the fresh count read before cleanup.
+Their final ADD, DEC, and count-store operations match given the same provider results. Those matches do not repair the whole-body mismatch.
+
+The full-object receipt is `.local/core/background-node-release-0059d4d0-compile-v1/inspection-01.json`.
+Its SHA-256 is `1aa29263df6f6def7009bf69e726cf5c3cc85e54ba8423378e18916e60a7c5b8`.
+Independent inspection matches 285 input identities and both complete objects, with 17,721 and 1,388 bytes and ten physical regions each.
+Each object has one public body, four genuine undefined dependencies, and eleven code bindings.
+The native positive control passes, and sixteen changed-input controls fail per configuration.
+
+No source variant, compiler retry, canonical adoption, normal build, runtime execution, or recovery credit follows.
+Complete metadata semantics, callback implementation, state ownership, and component compatibility remain unqualified.

@@ -6237,3 +6237,25 @@ Its receipt is `.local/graphics/main-window-d88-contract-v1/audit-01.json`.
 Its SHA-256 is `b6679d1d390b3e76d244e5a9cc3a2c5d7f078af6dc0a9ebc2c574230dfa97c96`.
 This evidence proves the selected handler boundary, not message delivery, a live window, complete subclass lifetime, or a successful rectangle write.
 No source implementation, compiler run, normal build, runtime execution, or recovery credit follows from these reads.
+
+### Private gamma-restoration compile check
+
+One fixed Debug and Release pair compiles the complete `10014AD5..10014B1B` proposal through genuine HWND and Windows API declarations.
+Both bodies contain 49 bytes instead of native 71 bytes.
+The first virtual provider enters at S minus eight instead of S minus sixteen, where S denotes method-entry ESP.
+Its EAX contains the function pointer instead of the receiver. Its EDX retains incoming EDX instead of the sampled table.
+
+The final API provider receives flags retained through LEA, rather than native ADD flags.
+Its EDX retains the GetDC residue rather than the native HDC word.
+The zero-return routes have the same defined arithmetic flags, with AF undefined. That matching route does not repair the other boundary differences.
+
+The full-object receipt is `.local/graphics/renderer-gamma-restore-compile-v1/inspection-01.json`.
+Its SHA-256 is `649ba3573041edc909a0b821b580dc22f338b821b85b40171b85c56a99d9e074`.
+Independent inspection matches 260 evidence inputs and the frozen manifest.
+Both complete objects retain ten physical regions, with 19,875 and 1,262 bytes, respectively.
+
+Each contains one public body and three genuine undefined bindings, with no state owner or helper.
+The native positive control passes. Thirteen native mutations and seven object mutations per configuration fail their respective checks.
+
+No source variant, compiler retry, canonical header change, normal build, runtime execution, or recovery credit follows.
+Complete metadata semantics, provider implementations, window lifetime, and renderer compatibility remain unqualified.

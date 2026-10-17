@@ -5926,3 +5926,44 @@ Each object contains nine contiguous physical regions, one public body, no undef
 The native positive control passes. Eleven changed-input controls fail the unchanged native check.
 No source variant, compiler retry, normal build, canonical adoption, runtime execution, or recovery credit follows.
 Complete metadata semantics and final component mapping remain unqualified.
+
+### Record-bank caller adoption
+
+The canonical source supplies bridge `00540BC0..00540BCA` and caller `00540740..00540758`, with eleven and 25 native bytes.
+The bridge adds `9F1h` to ECX and tail-jumps to actual bank method `00540E30` with the original priority word.
+The caller captures its outer receiver, passes priority one, and clears outer byte `43Eh` only after that bank call.
+Both retain incoming EDX at the bank boundary. This carrier does not represent another native stack argument.
+The bank method remains declaration-only. Its rejected private implementation does not enter either archive.
+
+All four private objects match both complete native bodies and their actual REL32 bindings.
+The bridge emits the native ADD, not the possible LEA noted before compilation.
+The private receipt is `.local/network/record-bank-trim-callers-compile-v1/inspection-01.json`.
+Its SHA-256 is `c515d181368a5492a4dc92390b45a0975c33468b57af35e06a2c639e07120213`.
+It retains 108 input identities and complete physical objects. Eleven bridge mutations and seventeen caller mutations fail per configuration.
+
+Both fixed normal library builds pass without warnings or errors.
+The normal objects match all eleven bridge bytes and 25 caller bytes after binding their single REL32 fields at offsets seven and twelve.
+The Debug objects contain 3,731 and 3,820 bytes. The Release objects contain 906 and 927 bytes.
+Independent reconstruction matches all ten physical regions in each object.
+The unchanged house policy permits only debug and checksum metadata differences from the private objects.
+
+The normal receipt is `.local/network/record-bank-trim-callers-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `c1c27ea83d5b579682b8973b32d40661a7aa1da0e24ab35f4ed8ba474fe8a304`.
+Independent inspection matches all 290 current input identities.
+Each archive grows from 1,719 to 1,721 members, with one provider for each caller and no bank-method provider.
+
+All 1,708 old non-MASM payloads retain their bytes, names, and order.
+Eleven named MASM members differ only in their four-byte COFF timestamps.
+The generated project pair changes only through the two source items.
+
+The original CMake identity remains historical in the unchanged private manifest.
+A separate frozen baseline preserves its bytes. Removing exactly the two new source lines must reproduce that baseline.
+The normal gate pins the new CMake identity separately, without a metadata exception or refreshed private pin.
+
+The protected checks retain 121 historical files and four explicit Main output-root counts.
+The fresh `root-18` snapshot retains 3,989 files. Root independently matches all 7,978 source/copy identities before the edit.
+Its receipt SHA-256 is `0198a6196ac25c6444c64ef45688a4ba61965ab9e1f1283bcde7a75d40c039aa`.
+
+The networking total becomes 625 bodies. The project total becomes 3,936.
+Complete bank behavior, metadata semantics, external-write coverage, archive-index semantics, state lifetime, and final component mapping remain unqualified.
+No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
