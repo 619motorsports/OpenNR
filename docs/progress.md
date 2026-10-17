@@ -174,6 +174,9 @@ The corrected seven-entry structural audit now passes for all six objects and fo
 Independent inspection checks 336 unchanged inputs, 2,069 whole-object rows, 94 spans, 258 control edges, and 183 executable relocation fields.
 It preserves 135 separate padding rows and all earlier failures, including the missing SETG spelling. Operand semantics receive no text-inventory credit.
 Callback triples, public-word capture order, physical frames, and native/source equivalence still require corrections and complete proof.
+Pre-run review of a private correction compiler wrapper finds incomplete failure observations.
+An actual-helper control shows that an unreadable first input prevents the later input observation. No compiler runs.
+A per-path postflight correction remains required before the private compilation can start. No recovery credit follows from this preparation.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
