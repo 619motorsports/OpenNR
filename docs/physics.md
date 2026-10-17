@@ -6489,3 +6489,21 @@ Independent inspection matches all 855 preservation identities and all 289 instr
 The report SHA-256 is `b6fe47b8435e74c4b3744cf02ccb9df134cc5455451af8cdf56546c192355b16`.
 
 The first wrapper attempt fails before compilation. Its failed receipt remains separate from the corrected wrapper's two successful compiler calls.
+
+A later volatile-parameter probe also emits the same 818 code bytes and retains the unwanted public read.
+Independent inspection matches all 867 preservation identities, twelve output pins, and both physical code hashes.
+Its report SHA-256 is `1c129697904f1103876b6c8bd9f2a27721dd871ca33e4caa8c1ddb3725432835`.
+The parameter qualifier does not repair this capture mismatch.
+
+The next one-line probe maps captured O10 to its attribute bit, while O20 retains precedence.
+Both isolated compiler calls succeed. Both complete code sections contain 796 identical bytes, 258 instructions, and 22 code relocations.
+The O10 mapping now uses captured EBX, without another public flags read or a private O carrier.
+Guarded M/P reads and the attribute-before-single-BYTE-OR order remain intact.
+
+The source change also alters machine effects. The final attribute OR changes allocator-entry flags even on the zero-bit route.
+The Access32 base store follows the sharing read, and a conditional DWORD reload precedes allocation instead of following it.
+Private file-flags spills and the complete frame also differ. The candidate remains private and uncounted.
+Independent inspection matches all 896 current preservation identities, twelve output pins, and 280 instruction/relocation rows across configurations.
+Evidence remains in `.local/physics/rts-stream-open-preparation-20261016/lower-options-bitmapping-inspection-v1`.
+Its report SHA-256 is `29dd261ff970c21edc01d780cb8d098c98816c939efe6dd3425d33163450f0a4`.
+No original code, provider, behavioral fixture, or recovered runtime runs.

@@ -57,6 +57,12 @@ Independent inspection matches all 855 preservation identities and every instruc
 The report SHA-256 is `b6fe47b8435e74c4b3744cf02ccb9df134cc5455451af8cdf56546c192355b16`.
 The initial wrapper failure remains separate and unchanged. No function or adoption credit follows.
 
+The next volatile-parameter probe also retains the same unwanted read. Independent inspection matches 867 preservation identities and twelve output pins.
+A subsequent one-line bit-mapping probe removes that read in both isolated objects and retains the local BYTE RMW order.
+Both complete code sections contain 796 identical bytes and 22 code relocations. All 896 preservation identities and twelve output pins match.
+Allocator-entry flags, Access32 store/read timing, private spills, and frame behavior still differ. The candidate remains private and uncounted.
+The new report SHA-256 is `29dd261ff970c21edc01d780cb8d098c98816c939efe6dd3425d33163450f0a4`.
+
 ### Private queue lifetime paths
 
 Three private C++ candidates reproduce 62 selected native bytes across the CRT entry, exit registration, and holder-release callback.
