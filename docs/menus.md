@@ -4678,6 +4678,10 @@ The later [core pending-byte getter](core.md#game-view-pending-byte-getter) supp
 It reuses the existing unresolved byte binding without a state owner. The complete `0061D820` provider and its other dependencies remain unqualified.
 That body enters the core count, not the menu count.
 
+The later [three-query batch](core.md#game-server-byte-queries) supplies direct callees `0061D940`, `0061D950`, and `00625DB0`.
+Their raw-byte returns retain the native instruction streams without new state owners.
+These bodies enter the core count. The gameplay-advance provider and complete tail-transfer composition remain unqualified.
+
 ## Private layout constructor check
 
 The next constructor spans `0060BB60..0060BBDF` and contains 128 native instruction bytes.

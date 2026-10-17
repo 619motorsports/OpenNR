@@ -41,7 +41,7 @@ void __cdecl end_game_server_view_006248e0();
 void __cdecl game_server_phase_one_00545760();
 void __cdecl game_server_phase_two_00546200();
 void __cdecl game_server_phase_three_00546720();
-bool __cdecl game_server_view_ready_0061d950();
+std::uint8_t __cdecl game_server_view_ready_0061d950();
 void __cdecl advance_game_server_view_0061d820();
 void __cdecl update_game_server_discovery_00547360();
 void __cdecl update_game_server_00547750();

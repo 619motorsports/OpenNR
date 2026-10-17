@@ -5909,3 +5909,68 @@ This bounded evidence does not establish complete metadata semantics, archive in
 The core total becomes 870 bodies, including ten application bodies. The project total becomes 3,918.
 Complete gameplay callers, state ownership, initialization, final linking, and drop-in compatibility remain unqualified.
 No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
+
+## Game-server byte queries
+
+Three readable queries supply six-byte Main bodies. Their source names describe the queries, not original C++ symbol names.
+
+| Function | Native range | Byte address |
+| --- | --- | --- |
+| `game_server_view_guard_0061d940` | `0061D940..0061D945` | `00F9CD51` |
+| `game_server_view_ready_0061d950` | `0061D950..0061D955` | `00F9CD52` |
+| `game_server_messages_enabled_00625db0` | `00625DB0..00625DB5` | `00F9CD85` |
+
+Each body loads AL from its byte address and returns without Boolean normalization.
+The load preserves EAX's upper 24 bits, the other registers, and the flags. RET removes the return word.
+No helper, frame, scratch write, or extra state read occurs.
+Independent raw PE checks match all three bodies and twelve listed CALL sites.
+These edges do not qualify their complete caller bodies.
+
+The canonical ready-query declaration changes from `bool` to `std::uint8_t`.
+Its existing caller source remains unchanged. Both normal caller objects retain all executable bytes and prior call packets.
+Their sole changed executable binding is the ready-query name, from `YA_NXZ` to `YAEXZ`.
+The REL32 offsets remain Debug 626 and Release 457, with symbol index 39.
+The private before callers also match the original normal caller instruction bytes and bindings.
+
+The messages query reuses the existing unsized `server_messages_enabled_00f9cd85` declaration.
+The two other byte declarations remain undefined scalar views. No new storage, adjacent-address assumption, alias, or adapter occurs.
+Each normal archive has one provider per query and zero owners for the three state bindings.
+The existing messages receiver retains its byte reference. Only the new query member adds another reference.
+
+Six private compile-only commands and both normal library builds pass.
+The four complete query objects retain the exact native bodies after their executable DIR32 bindings.
+Debug contains two ten-byte CC padding gaps. Release contains three separate six-byte COMDAT sections.
+The normal body receipt is `.local/core/game-server-three-queries-normal-body-v1/qualification-01.json`.
+Its SHA-256 is `23dccd4d797c6d5dcd64542738576a278aaefcfd5cdcda4773a0bfd9dbaf9828`.
+
+Each archive grows from 1,709 to 1,710 members and retains the old member names and order.
+Each preserves 1,562 old payloads byte-for-byte and eleven named MASM payloads except their four-byte timestamps.
+Each also retains 136 checked old C++ members with unchanged executable, data, and FPO bytes after the exact relocation-name map.
+Release changes 135 of those C++ payloads only in their timestamps. Its remaining member changes only the approved linkage name.
+Both build transcripts record 137 compiled source units. The tlogs bind 136 actual header consumers to their source and object paths.
+
+The separate metadata check covers all 136 changed Debug members.
+The changed CodeView subsections contain 136 header-checksum replacements, 82 frame records, and sixteen reordered string tables.
+All 701 frame records resolve to the same expressions and retain their other fields, including unchanged records.
+Every checksum record retains its filename binding.
+Type-server records change only their age fields. Checksum entries remain unchanged for unchanged section payloads.
+All old C++ section headers and auxiliary payloads remain byte-identical. Their COFF headers change only in timestamp bytes.
+No complete checksum-algorithm or metadata-semantics claim follows.
+
+The metadata receipt is `.local/core/game-server-three-queries-header-metadata-v1/review-01.json`.
+Its SHA-256 is `952d179dead5d1c7c05f89a3e2191ad09fe347638fbbd04cad701bc525161d81`.
+The complete archive observation is `.local/core/game-server-three-queries-integration-observer-v3/observation-01.json`.
+Its SHA-256 is `d5183cccffa59161e22753f76056a405c365572a3410b9c5d35c21a0f28671c3`.
+The root cross-check matches all 3,581 distinct current input identities across these three receipts.
+
+The first archive observer rejects duplicate source stems before its archive loop.
+The second handles explicit object paths and records existing MASM file gaps, but its report writer rejects tuple keys.
+Both failed outputs remain unchanged. The third changes only the report serialization and its observation bindings.
+No source edit, compiler retry, or normal build follows these observer corrections.
+
+The pre-edit snapshot retains 3,963 build files. Independent inspection matches all 7,926 source/copy byte identities before the edit.
+Its receipt SHA-256 is `95df396c80ab6222748a22b4d907bc98641abaf2236d0dd26e25a28d1c79c9dd`.
+These bounded checks do not establish complete external-write coverage or archive-index semantics.
+The core total becomes 873 bodies, including ten application bodies. The project total becomes 3,921.
+Complete gameplay providers, state ownership, initialization, final linking, and component replacement remain unqualified.
+No original component or recovered runtime runs. All original files and private evidence remain local and untracked.
