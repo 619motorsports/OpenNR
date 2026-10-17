@@ -3671,10 +3671,25 @@ It checks current body completeness, exact calling conventions, stack cleanup, c
 It checks the two complete register-contract bodies and both single memory increments.
 It checks all 23 observed source-table targets against the original image, Ghidra export, and recovered providers.
 The shared mode also checks unique archive bodies and the affected Main audio startup, device, and tick proof chain.
-Private and shared Debug and Release proofs pass with matching `/Oy-` flags.
+At the initial checkpoint, private and shared Debug and Release proofs passed with matching `/Oy-` flags.
 
 This batch adds no runtime fixture, host stream replacement, heap substitute, synthetic callback, or original executable run.
 The undefined storage owners and application startup remain runtime boundaries.
+
+### Four control-body corrections, October 16, 2026
+
+The canonical source now corrects `10014360`, `10013D60`, `10013D80`, and `100143F0` without changing declarations or adding owners.
+Both normal library builds pass without warnings or errors. Eight emitted entries match the original 4/32/13/14-byte streams exactly.
+Each full symbol has one physical provider in its canonical archive. The existing type assertions bind the unchanged production header.
+The retain body preserves EAX and the native INC flags. The pending copy preserves saved registers, DF behavior, and REP access order.
+Both setters capture the public word before receiver-relative stores. Small assembly bodies preserve these observable details without compiler-generated prologues.
+All unrelated control functions remain source-identical. These corrections add no recovered bodies.
+
+The evidence remains in `.local/menus/group-destruction/root-control-adoption-v1/run-01`.
+Its retained source, objects, archives, project, build records, and exact-byte report identify this checkpoint.
+The whole-object audit stops at the unrecognized metadata record `0x1111`.
+A versioned three-guard correction preserves the historical streaming checks, but its actual run stops at the existing `seek_stream_file_slow` provider.
+Neither failure grants full integration credit. Constructor, clone, pool, complete metadata, and full provider behavior still require proof.
 
 ## Stereo PCM voice at 22,050 Hz
 

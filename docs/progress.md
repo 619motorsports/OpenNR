@@ -189,6 +189,10 @@ No linking or execution occurs. Emitted transport, frame aliases, provider effec
 Complete static capture now retains all eight private objects through 26 successful reader commands and 281 unchanged inputs.
 Four small native control streams match both compiled configurations exactly: eight entries and 126 bytes, without overlapping relocations.
 Metadata, the larger transport, complete behavior, and production adoption remain unproven. No recovered-body count changes.
+Four canonical control bodies now match the original streams in both normal library builds: 126 bytes across eight entries.
+The source retains native register effects, public-word capture order, and REP copy behavior. Each symbol has one physical archive provider.
+Whole-object metadata inspection stops at record `0x1111`. The broader streaming guard stops at the existing `seek_stream_file_slow` provider.
+Both failures remain intact. Complete integration and the larger seven-body graph remain unproven. The recovered-body count stays unchanged.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.

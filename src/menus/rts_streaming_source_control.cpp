@@ -9,11 +9,9 @@ void __fastcall pump_stream_capacity_10014140(void* object) {
     auto bytes = stream_field<std::uint32_t>(object, 8);
     stream_method<void (__thiscall*)(void*, std::uint32_t)>(object, 6)(object, bytes);
 }
-void __fastcall retain_stream_source_10014360(void* object) {
-    __asm {
-        MOV EAX,object
-        INC dword ptr [EAX + 4]
-    }
+__declspec(naked) void __fastcall retain_stream_source_10014360(void*) {
+    __asm inc dword ptr [ecx+4]
+    __asm ret
 }
 void __fastcall release_stream_source_10014370(void* object) {
     auto references = stream_field<std::uint32_t>(object, 4) - 1;
@@ -42,10 +40,11 @@ std::uint32_t __fastcall set_stream_segment_bytes_100143d0(void* object, void*, 
 std::uint32_t __fastcall get_stream_offset_100143e0(void* object) {
     return stream_field<std::uint32_t>(object, 0x20);
 }
-std::uint32_t __fastcall set_stream_total_100143f0(void* object, void*, std::uint32_t total) {
-    stream_field<std::uint8_t>(object, 0x2c) = 1;
-    stream_field<std::uint32_t>(object, 0x2d) = total;
-    return total;
+__declspec(naked) std::uint32_t __fastcall set_stream_total_100143f0(void*, void*, std::uint32_t) {
+    __asm mov eax, [esp+4]
+    __asm mov byte ptr [ecx+2ch], 1
+    __asm mov [ecx+2dh], eax
+    __asm ret 4
 }
 std::uint32_t __fastcall get_stream_segment_bytes_10014400(void* object) {
     return stream_field<std::uint32_t>(object, 0x18);
@@ -53,15 +52,27 @@ std::uint32_t __fastcall get_stream_segment_bytes_10014400(void* object) {
 std::uint32_t __fastcall get_stream_total_10014410(void* object) {
     return stream_field<std::uint32_t>(object, 0x2d);
 }
-void __fastcall copy_stream_pending_10013d60(void* object, void*, const void* input) {
-    if (!input) return;
-    stream_field<std::uint8_t>(object, 0x2c) = 0;
-    for (std::uint32_t index = 0; index != 306; ++index)
-        stream_field<std::uint32_t>(object, 0x4f9 + index * 4) =
-            stream_field<std::uint32_t>(const_cast<void*>(input), index * 4);
+__declspec(naked) void __fastcall copy_stream_pending_10013d60(void*, void*, const void*) {
+    __asm {
+        push esi
+        mov esi, [esp+8]
+        test esi, esi
+        jz pending_done
+        push edi
+        mov byte ptr [ecx+2ch], 0
+        lea edi, [ecx+4f9h]
+        mov ecx, 132h
+        rep movsd
+        pop edi
+    pending_done:
+        pop esi
+        ret 4
+    }
 }
-void __fastcall set_stream_callback_10013d80(void* object, void*, void* callback) {
-    stream_field<void*>(object, 0x9c1) = callback;
+__declspec(naked) void __fastcall set_stream_callback_10013d80(void*, void*, void*) {
+    __asm mov eax, [esp+4]
+    __asm mov [ecx+9c1h], eax
+    __asm ret 4
 }
 std::uint8_t __fastcall stream_source_prepared_10014510(void* object) {
     return stream_field<std::uint8_t>(object, 0x2c);
