@@ -27,6 +27,13 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Recording-selector and renderer dependency checks
+
+The [private recording selector](networking.md#private-recording-selector-check) compiles but changes native registers and fault-stage state.
+It remains private and unqualified, without a syntax sweep or assembly fallback.
+The [renderer composition review](graphics.md#parsestring-composition-check) identifies an unproved copy-provider contract after the classifier bridge recovery.
+Neither check adds a shared body. The project total stays 3,916, and complete component replacement remains unqualified.
+
 ### Recording backlink
 
 The networking source now supplies the exact fifty-byte leaf at `00501EE0..00501F11`.

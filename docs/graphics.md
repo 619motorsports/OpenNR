@@ -5875,3 +5875,21 @@ The graphics total becomes 753 bodies: 499 renderer bodies and 254 Main bodies. 
 Renderer `ParseString` still lacks its own body and export publication. This bridge does not qualify its other callers or complete locale composition.
 Final state placement, component linking, loader behavior, and drop-in compatibility remain unqualified.
 No original component or recovered runtime runs. Original binaries and private evidence remain local and untracked.
+
+## ParseString composition check
+
+The classifier bridge now closes the missing direct symbol for renderer `ParseString` at `10015660..100156D0`.
+The export still lacks its own body and publication.
+Its existing copy provider, `ogl_strncpy_10059c00`, also needs a complete emitted-state comparison before the export graph can qualify.
+The retained checker checks that provider's ABI and decodes the original 254 bytes, not its complete emitted instruction stream.
+The existing fixture checks buffers, return pointers, alignments, and canaries, not complete register, stack, flag, or fault state.
+This is an evidence gap, not an observed current-object mismatch.
+
+The native export preserves incoming scratch registers on null exits and inherits the copy provider's EDX on some later paths.
+Its inline `REPNE SCASB` uses the live direction flag and ES segment without a `CLD` instruction.
+A text-only comparison cannot establish those contracts.
+No new source candidate, compiler run, or recovery credit follows from this review.
+
+The supplemental note remains in `.local/graphics/renderer-parsestring-feasibility-v1/supplement.md`.
+Its SHA-256 is `3b398453acbabcb7fe0ec59f1efc0daa4396c2d79c3d6d2aa3ae74ade37fcae0`.
+Independent inspection matched all eighteen input identities. The proposed full-object comparison remains unrun.

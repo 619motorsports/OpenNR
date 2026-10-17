@@ -5574,3 +5574,32 @@ This bounded evidence does not establish complete metadata semantics, archive in
 The networking total becomes 621 bodies. The project total becomes 3,916.
 End-address storage, recording lifecycle, complete callers, final linking, and drop-in compatibility remain unqualified.
 No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
+
+## Private recording-selector check
+
+The next recording dependency is `00501F20..00501F5D`, a complete 62-byte selector with one call to the recovered backlink.
+Independent inspection reads all seventeen direct CALL instructions from the original file and resolves each target to this selector.
+Its deactivation caller sometimes leaves two pending traversal arguments on the stack before this no-argument call.
+The native selector preserves that packet and creates only its own backlink argument below it.
+
+One readable C++ candidate compiles once per configuration. Both objects contain the same 63-byte body.
+The candidate retains the volatile DWORD read order, signed phase comparison, incoming EDX, and lack of private scratch writes.
+Its boundary/base comparison also produces the same comparison flags.
+
+However, it puts the boundary in ECX and the base in EAX, opposite the native register roles.
+A base-read fault therefore retains zero in EAX instead of the boundary address.
+The later phase load replaces ECX, which must retain the base on direct returns and at the backlink call.
+These state differences reject the candidate, not the one-byte size difference alone.
+
+The candidate remains private. The four new state declarations remain undefined and add no shared storage.
+The existing backlink's end-address dependency also remains unresolved.
+The source already sequences the reads, so equivalent expression rewrites do not supply the missing physical-register constraints.
+No syntax sweep or assembly fallback follows from this check.
+
+The complete-object receipt is `.local/network/record-selector-readable-inspection-v1/inspection-01.json`.
+Its SHA-256 is `f90e4202ff87fbde4e3c4d15eaf1d056e89e553f3c6fa23a124a8c21f836a3df`.
+Independent inspection matched all 69 input identities afterward, including the compile receipt's 47 rows across 45 distinct paths.
+The receipt retains fourteen compiler outputs, both full physical objects, seven exact relocation bindings, and the seventeen original caller instructions.
+
+The networking total stays 621 bodies. The project total stays 3,916.
+No normal build, original component, or recovered runtime runs for this private check.
