@@ -6114,3 +6114,20 @@ Independent inspection matches all 57 input identities, including thirty compile
 Independent reconstruction matches all ten physical regions of each complete object.
 The receipt retains positive and negative controls, metadata, relocations, symbols, auxiliary records, and strings without a complete metadata-semantics claim.
 No source variant, shared implementation, normal build, state owner, or recovery credit follows.
+
+### Private background release check
+
+One fixed compile pair checks the readable proposal for `0059B7E0..0059B806`.
+Both complete objects match all 39 native bytes after four exact relocation bindings.
+The body saves ESI before the singleton read, retains the captured pointer across both calls, and clears the actual slot afterward.
+The content-release call reaches `0059B6D0`. The free call reaches canonical `memory_free_005cfccc` at `005CFCCC`.
+That free thunk uses the original `rts.dll` import `?_memFree@@YAXPAX@Z` through IAT cell `006E96F4`.
+Each object has one public body and three undefined dependencies. Neither object owns the singleton slot or adds a helper.
+
+The private receipt is `.local/core/background-state-release-0059b7e0-v1/inspection-01.json`.
+Its SHA-256 is `20d386f4ed34922720fe0e016c8500d0654b669477c389dd19b7386139e27e0c`.
+Independent inspection matches all 73 current input identities and the frozen manifest.
+It reconstructs all ten physical regions of each complete object, including sections, relocations, symbols, auxiliary records, strings, and metadata.
+The receipt retains a positive control and eleven rejection controls. Complete metadata semantics remain unqualified.
+No canonical adoption, normal build, archive check, final mapping, runtime execution, or recovery credit follows.
+The core and project recovery counts remain unchanged.

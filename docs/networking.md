@@ -5502,7 +5502,7 @@ The networking total becomes 620 bodies. The project total becomes 3,894.
 
 ## Record move provider boundary
 
-The private record move at `00540F00..00540F20` remains uncompiled and uncounted.
+The private record move at `00540F00..00540F20` remains unqualified and uncounted.
 It calls the existing Main move provider at `006C5390`, not host `memmove` or a timestamp helper.
 Its source retains the provider's actual returned EAX before the destination-field update.
 
@@ -5785,3 +5785,26 @@ The earlier receipt remains superseded after a report-wording correction. The or
 
 This manual path contract is not a symbolic proof, executable model, source adoption, or recovered-function credit.
 No compiler, decoder, original component, or recovered runtime runs.
+
+## Private record destination-move check
+
+The complete native method at `00540F00..00540F20` contains 33 bytes and fifteen instructions.
+One fixed readable candidate compiles in both configurations. Each object also contains 33 bytes and one REL32 field at offset `12h`.
+Both call the genuine CRT move provider at `006C5390`, with the captured output, old destination, and length as ordinary arguments.
+
+However, the candidate samples the public output word after only the first register push, rather than after both native pushes.
+At that read fault, its stack depth and register state differ. The distinct ordinary stack words do not overlap.
+The candidate keeps the output in ESI and the receiver in EDI, opposite the native assignments.
+At provider entry, native ECX contains the old destination and native EDX retains its incoming value.
+The candidate instead retains the receiver in ECX and loads the old destination into EDX.
+
+Both bodies add twelve to ESP before the late destination write and preserve the provider's full EAX through the ordinary return.
+Those matching effects and arguments do not remove the earlier register and fault-state differences.
+The strict native-body check fails in both configurations. The candidate remains private, without a source variant or normal build.
+
+The full-object receipt is `.local/network/record-move-00540f00-readable-v1/inspection-01.json`.
+Its SHA-256 is `3b488fd55ef9aabc2ce157d5f1f7b04c995cc48ee973e6cd5f3d438e87f651d3`.
+Independent inspection matches all 82 evidence inputs and two inspector inputs.
+Both complete objects reconstruct from ten contiguous physical regions, with metadata, symbols, auxiliary records, strings, and relocations retained.
+The receipt includes fifteen rejected mutation controls and no source-adoption or recovered-function credit.
+Complete metadata semantics, include closure, final mapping, and drop-in compatibility remain unqualified. No original component or recovered runtime runs.
