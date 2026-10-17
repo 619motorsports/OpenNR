@@ -5951,3 +5951,27 @@ The project total stays 3,926 because this isolated boundary remains outside the
 Weak-alias provider selection, final import mapping, constructor binding, export publication, and shared-state ownership remain separate requirements.
 This target does not produce a replacement renderer DLL or establish drop-in compatibility.
 No original component or recovered runtime runs. Original binaries and private evidence remain local and untracked.
+
+### Link-only renderer import selection
+
+Both normal renderer objects now pass separate private, no-entry link probes with the generated RTS import library.
+Each map selects `ogl_loading_head.obj` at `00401000`. The library adds its named import jump at `00401006`.
+Both six-byte jumps address the single IAT cell at `00402000`.
+That cell names `rts.dll!?getHead@PersistentLoadingInfo@@KAPAPAV1@XZ`, without an ordinal import or a private state owner.
+The neutral and decorated import-slot labels share that cell. Import hint zero is not RTS export ordinal 224.
+
+The static check accounts for all twelve executable-content bytes and HIGHLOW fixups at RVAs `1002` and `1008`.
+Each 2,560-byte file contains 1,024 header bytes and three contiguous 512-byte raw sections, without gaps or overlay.
+The sections contain twelve code bytes, 350 read-only bytes, and twelve relocation bytes.
+Their separate zero raw tails contain 500, 162, and 500 bytes. Those sizes do not establish loader mapping of the tails.
+The check retains complete maps, import records, metadata hashes, and a fresh comparison of the selected 72-byte library member.
+
+Both links and four static LLVM reads return zero. No probe or original provider loads or runs.
+The qualification is `.local/graphics/renderer-loading-head-link-v1/qualification.json`.
+Its SHA-256 is `6703db1376c7328712f4d2ae8177838354b3d6a0d6478d69f6623f396d15dadf`.
+Independent inspection matches all 36 current input and artifact identities.
+The recovered archives and function count remain unchanged.
+
+This result establishes named-import selection for these isolated probes only.
+The no-entry and suppressed-default-library policy does not establish final renderer initialization or runtime policy.
+Constructor binding, original exports, final mapping, actual loader selection, shared-state ownership, and complete component behavior remain unqualified.

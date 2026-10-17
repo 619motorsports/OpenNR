@@ -132,6 +132,8 @@ Final Main composition, its complete import map, actual loader selection, and sh
 The separate renderer target supplies thunk `10057D14..10057D19`, not its calling constructor or a replacement DLL.
 Its normal objects retain the exact import-slot alias without a state owner or a direct RTS source call.
 Final renderer composition, alias selection, constructor binding, and shared-state ownership remain unqualified.
+Later [link-only renderer probes](graphics.md#link-only-renderer-import-selection) select the exact named RTS import through the neutral alias.
+That isolated result does not qualify final renderer composition, constructor binding, actual loader selection, or shared-state ownership.
 
 ## Physical-memory component boundary
 

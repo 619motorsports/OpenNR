@@ -33,6 +33,8 @@ The opt-in `nr2003_ogl_loading_head_boundary` target now supplies the renderer i
 Both normal object builds and the [static isolation check](graphics.md#renderer-loading-head-object-target) pass.
 The combined archives and 62 protected Main output files remain unchanged.
 The project total stays 3,926. This isolated target does not supply the constructor, shared-state owner, or replacement renderer DLL.
+Later [link-only probes](graphics.md#link-only-renderer-import-selection) select the exact named RTS import and account for both generated jumps.
+The probes do not load or run. Final renderer composition and shared-state ownership remain unqualified.
 
 ### RTS version queries
 
