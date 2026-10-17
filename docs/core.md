@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 859 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 860 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -5866,3 +5866,46 @@ The inspection receipt is `.local/core/bgcar-factory-readable-v3/inspection-01/r
 Its SHA-256 is `b12af85265e14fcd03638e87a1fe19997ac1553d58833f3fdb1d2ccf5daf6956`.
 Independent inspection matches all 41 current inputs and both complete executable sections.
 The helper removal does not qualify the factory, its dependencies, or complete metadata semantics. No recovered-body count changes.
+
+## Game-view pending-byte getter
+
+`game_server_view_pending_00624770` supplies Main `00624770..00624775`, six bytes and two instructions.
+The source name describes the byte query, not an original C++ symbol name.
+The readable function returns the raw BYTE at `00F9CD7D` in AL without Boolean normalization.
+The load preserves EAX's upper 24 bits and the flags. Plain RET then removes the return word.
+The body has no helper, frame, scratch write, or additional state read.
+
+The original CALL at `0061D861` reaches this getter within the still-missing gameplay provider at `0061D820`.
+The caller tests AL immediately afterward. This edge does not qualify the complete caller or menu tail-transfer graph.
+
+The getter reuses the existing `core::game_view_pending_00f9cd7d` declaration from `network/session_activation.h`.
+The existing begin/end phase functions write that same byte. Its complete storage owner remains unresolved.
+The new narrow header and source define no storage, initializer, or replacement fixture.
+
+The private pair compiles once per configuration. Both normal library builds also pass.
+All four complete physical objects contain the exact six-byte body after one executable DIR32 binding at offset one.
+Each defines only the new function and leaves only the canonical byte symbol undefined.
+The directives contain only the expected CRT and OLDNAMES defaults.
+Private-to-normal differences affect only recorded debug/checksum metadata and associated section auxiliary records.
+
+Each normal archive contains 1,709 members and one getter provider.
+All 1,697 old non-MASM payloads remain byte-identical and retain their prior names and order.
+Eleven named assembler members differ only in their four-byte COFF timestamps.
+The existing phase member's flag symbols, relocations, and payload remain unchanged.
+Both archives contain zero definitions for the flag. The getter adds its only new reference member.
+
+The first combined check incorrectly requires one flag reference across every section, including Debug metadata.
+Its failed receipt remains unchanged. A separate corrected check requires the exact metadata references and one executable binding.
+The correction leaves all source, objects, archives, and frozen V1 inputs unchanged.
+
+The passing receipt is `.local/core/game-view-pending-combined-gate-v2/qualification-01.json`.
+Its SHA-256 is `a79007c3a3b593de1513b17d88909033df146889e535a0202bb9cda3d6443af0`.
+Independent inspection matched all 87 input identities afterward, including 41 compile-input rows across 39 distinct paths and fourteen compiler outputs.
+
+The pre-build snapshot retained 3,961 files. Independent inspection matched all 7,922 source/copy identities before the shared edit.
+Its receipt SHA-256 is `63440ea9a2bebc0ffbc3a871e9ce0f9e9bd1481c8deff38277e2d51b1787f8c7`.
+This bounded evidence does not establish complete metadata semantics, archive indexes, or external-write coverage.
+
+The core total becomes 870 bodies, including ten application bodies. The project total becomes 3,918.
+Complete gameplay callers, state ownership, initialization, final linking, and drop-in compatibility remain unqualified.
+No original component or recovered runtime runs. Original files and private evidence remain local and untracked.

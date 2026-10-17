@@ -4658,7 +4658,7 @@ The native provider therefore receives the original return word and the second c
 Complete tail-transfer composition remains unqualified.
 
 The retained index gives span `0061D820..0061D93C`, 285 bytes. The instruction listing contains 83 addressed rows and sixteen outgoing call stages.
-Only target `0061F420` has an adopted source body in the proposal's search.
+At the proposal checkpoint, only target `0061F420` had an adopted source body in that search.
 The other targets remain real dependencies, not replacement callbacks.
 State requirements include late mode and countdown reads, callback mutations, a final receiver, and an unaligned DWORD at `00F997AD`.
 The existing mode declaration does not establish its complete storage owner.
@@ -4673,6 +4673,10 @@ The separate `root-addendum.md` records the raw tail-jump read and exact inspect
 Its SHA-256 is `0a1cbc31a96531d473fff4414ab9ea961072e982b676d093bce67d5e48620c0a`.
 No complete raw-byte capture or provider qualification follows from this dependency review.
 No source candidate, storage definition, stub, or recovery credit follows. No original component or recovered runtime runs.
+
+The later [core pending-byte getter](core.md#game-view-pending-byte-getter) supplies direct callee `00624770` in readable C++.
+It reuses the existing unresolved byte binding without a state owner. The complete `0061D820` provider and its other dependencies remain unqualified.
+That body enters the core count, not the menu count.
 
 ## Private layout constructor check
 
