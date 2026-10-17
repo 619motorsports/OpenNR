@@ -4876,6 +4876,27 @@ Its SHA-256 is `9209410d8ae8cabfbde34e18fbde9fc4e74a3c63afcfe7454a744b0fd5eca40b
 The complete `00656FE0` body, diagnostic exception behavior, final mapping, and worker lifetime remain unqualified.
 No source candidate, generic thread or SEH fixture, decoder rerun, compiler, recovered runtime, or commit belongs to this review.
 
+### Actual worker diagnostic instruction coverage
+
+Four further static reads retain diagnostic entry `00656FE0..006573D1`, two exception-cleanup entries, and its installed handler thunk.
+The main span contains 1,010 bytes and 297 instructions. All 26 ordinary branch targets match captured instruction starts.
+All main instruction starts are reachable in the ordinary graph, with calls treated as returning.
+Thirty direct calls reach fourteen distinct targets. Ten indirect calls remain genuine provider boundaries.
+The sole ordinary RET occurs at `006573D1`, before fourteen NOP bytes.
+This boundary comes from the actual epilogue, not the next catalog entry.
+
+The installed thunk is `006DF196..006DF19F`, not the worker caller's canonical handler `006CA5D0`.
+It loads `007091DC` into EAX and tail-jumps to actual language-handler boundary `006C7DC8`.
+The retained metadata points to cleanup entries `006DF180..006DF18A` and `006DF18B..006DF195`.
+They form receivers from the original exception frame and tail-jump to `006577E0` and `006598A0`, respectively.
+Complete metadata semantics and those provider bodies remain unqualified.
+
+The capture receipt is `.local/menus/worker-diagnostic-00656fe0-v1/llvm-01/result.json`.
+Its SHA-256 is `9b73941bcfa2a0ffeba249ad2c9d6faca119f82a50a69e81c63e5dc870dd4717`.
+Independent checks match all eighteen input identities, 1,042 original bytes, and 303 instruction rows across the four reads.
+Ordinary branch closure does not prove complete exception execution, callback behavior, storage ownership, or drop-in compatibility.
+No source candidate, compiler, normal build, runtime execution, or recovery credit follows.
+
 ## Queue-service provider instruction coverage
 
 The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.
