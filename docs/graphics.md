@@ -5572,5 +5572,18 @@ The graphics total becomes 738 bodies: 484 renderer bodies and 254 Main bodies. 
 The related direct-access method probe emits 92 identical code bytes in both configurations, versus 102 native bytes.
 Its receiver capture and public-read order improve, but residual registers, flags, callback/API entry states, and the alternate epilogue still fail.
 That method remains private and uncounted. Its review SHA-256 is `cd4939bf294f4a2b47169ff6639f8353bfecffe690c563a99524b8f4d99281bc`.
+
+A later speed-preference probe emits 99 identical code bytes in both configurations.
+Both exits now use the native `MOV ESP,EBP`, `POP EBP`, and `RET 20` sequence.
+The full method still fails. Its late window read now precedes three argument pushes, unlike the native read at `10014843`.
+This changes the stack state at that read and its order relative to push faults.
+Register, flag, callback-entry, and API-entry differences also remain.
+The separate callback retains its five native bytes. Neither method object receives recovery credit.
+
+Private evidence remains in `.local/graphics/renderer-slot038-speed-epilogue-candidate-v1/inspection-v2`.
+The report SHA-256 is `896aac7502637c5d83582c09edfff6084a366a1d0b523e0af4ded8368b0ac946`.
+Independent inspection matches 88 input identities and 37 output identities.
+The earlier duplicate-path failure remains separate. No compiler retry, normal adoption, or runtime run follows.
+
 The earlier failed census remains failed. Complete table extent, data ownership, final callback address mapping, and renderer replacement remain unproved.
 No original executable, provider, or recovered runtime runs.

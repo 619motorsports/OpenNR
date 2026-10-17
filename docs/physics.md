@@ -6543,3 +6543,30 @@ No implementation or recovery count follows from this design.
 Private evidence remains in `.local/physics/rts-stream-open-preparation-20261016/lower-file-flags-entry-slot-design-v1`.
 The design SHA-256 is `086761074cafaa80ce2f16e1531c76c573f0d311c0fbaeea33d64d7bf0a73b59`.
 All ten selected evidence identities match before and after preparation. Earlier captures remain unchanged.
+
+### Private BYTE-carrier arm update
+
+A defined volatile BYTE carrier and exhaustive branch assignments replace the earlier adjacent BOOL and carrier statements.
+Both isolated compiler calls pass. Both complete code sections contain 765 identical bytes, 252 instructions, and 24 code relocations.
+The true arm stores BOOL0 before BYTE10. The false arm stores BYTE0 before BOOL1.
+All three conditional carrier ORs remain single BYTE memory instructions.
+The final carrier read now follows the handle setter, without a DWORD carrier spill or reload.
+Access32 capture order, guarded attribute/BYTE updates, and captured-options consumption retain their preceding bounded results.
+
+These are local properties, not a native-byte match or recovered function.
+The native false arm still performs an old-BYTE AND-zero operation instead of a zero MOV.
+A separate page/value memo identifies a conditional composition route. Its frame, observer, and fault obligations remain unproved.
+The post-setter read also precedes pending argument cleanup, unlike the native read.
+
+The sharing scratch path has another concrete difference before the read provider.
+Native `1001FEA4` performs one AND-zero RMW before its argument pushes, with ZF=1 at call `1001FEAF`.
+The candidate uses a separate BYTE read and zero MOV. Its successful-position path retains ZF=0 at that call.
+Its first push also precedes the zero store, so partial-fault stack states differ.
+The allocator-call flags, native EBP frame, private aliases, and provider composition remain unresolved.
+No recovery count changes.
+
+Private evidence remains in `.local/physics/rts-stream-open-preparation-20261016/lower-file-flags-arm-inspection-v1`.
+The report SHA-256 is `8cb47e7a0ed59d2c6b81bd4316bc34ce88abeb0ed87c4135c2b40b0d613d3646`.
+Independent inspection matches 119 selected input identities, seventeen retained artifacts, and both complete physical code hashes.
+The prior 924-record capture remains unchanged, without a new full-array audit.
+No compiler retry, original executable, provider, behavioral fixture, or recovered runtime runs.
