@@ -4649,6 +4649,19 @@ The preceding twenty-one-body regression pair also passes, including 180 compose
 These checks do not prove general integer equivalence, arbitrary physical stack aliases, or runtime equivalence.
 No original binary, UI provider, model callback, or new runtime fixture runs.
 
+## Private clone-byte joins
+
+The actual static binding run retains eighteen conditional entry images, 28 paths, and four clone-byte paths.
+It binds the five current native-prefix rows at `100142E0..100142EA` to the retained source-object paths.
+Independent inspection matches all 806 current inputs, six outputs, and 114 physical producer-row occurrences in the COFF sections.
+Private evidence remains in `.local/menus/group-destruction/rts-seven-native-byte-runner-prep-v1`.
+The report SHA-256 is `46d77ea65f177a308ed49dfb4e38564359ea69dc12d19c8e5e05d73bb9dbe140`.
+
+All four paired TEST relations retain only defined status mask `8C5` under an unproved read-compatibility condition.
+The State.edi alias counterexample retains native BYTE `00` and source BYTE `B9`.
+Undefined AF choices remain independent. Complete flags, domain assumptions, providers, and native equivalence remain unproved.
+The candidates remain private and uncounted. No original runtime runs.
+
 ## Group construction and recursive registration
 
 Five complete bodies add 425 native bytes, 135 instructions, and seven calls.

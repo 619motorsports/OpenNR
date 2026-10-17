@@ -61,7 +61,11 @@ The private menu byte module passes 44 invented controls: thirteen positive case
 Independent inspection matches all 119 current input identities and reconstructs the three new files from their exact diff.
 The controls retain arbitrary entry flags, explicit read compatibility, the State.edi alias counterexample, and independent undefined AF choices.
 The report SHA-256 is `0b69888a4f5d5ab88b2a72393d14b6d42f7aea8f7e701141478fc4e68ab10e97`.
-The complete actual binding route remains unrun. These controls establish no native equivalence or recovered function.
+
+The subsequent actual static binding run retains eighteen conditional entry images, 28 paths, and four clone-byte paths.
+Independent inspection matches all 806 inputs, six outputs, and 114 physical producer-row occurrences in the actual COFF sections.
+Its report SHA-256 is `46d77ea65f177a308ed49dfb4e38564359ea69dc12d19c8e5e05d73bb9dbe140`.
+Read compatibility, domain assumptions, complete flags, providers, and native equivalence remain unproved. No recovery count changes.
 
 ### Shared static queue initializer
 
