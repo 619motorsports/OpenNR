@@ -616,6 +616,7 @@ add_library(nr2003_recovered STATIC
     src/core/game_background.cpp
     src/core/game_background_signals.cpp
     src/core/game_background_control.cpp
+    src/core/background_state_release.cpp
     src/core/game_server.cpp
     src/core/game_view_pending.cpp
     src/core/game_server_view_queries.cpp

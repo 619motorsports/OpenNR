@@ -6131,3 +6131,34 @@ It reconstructs all ten physical regions of each complete object, including sect
 The receipt retains a positive control and eleven rejection controls. Complete metadata semantics remain unqualified.
 No canonical adoption, normal build, archive check, final mapping, runtime execution, or recovery credit follows.
 The core and project recovery counts remain unchanged.
+
+### Background release normal adoption
+
+The canonical source now supplies `release_background_state_service_0059b7e0` for Main `0059B7E0..0059B806`.
+Both normal builds retain all 39 native bytes after four exact relocation bindings.
+The header matches the private header. The source changes only the quoted header name.
+The singleton view remains an undefined unsized array over an incomplete type, with no storage owner or extent claim.
+
+The fixed Debug and Release library builds pass without warnings or errors.
+The complete objects contain 2,161 and 1,132 bytes, respectively. Independent reconstruction matches all ten physical regions in each object.
+The unchanged house policy permits only debug and checksum metadata differences from the private objects.
+There is no directive or file-symbol exception. Complete metadata semantics remain unqualified.
+
+The normal receipt is `.local/core/background-state-release-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `7821689d75e6e387fef3ce0f1f1956a223456c13c571637a96fa28ace322e517`.
+Independent inspection matches all 243 current input identities.
+
+Each archive grows from 1,716 to 1,717 members, with one unique provider for the new public body.
+All 1,705 old non-MASM payloads remain byte-identical, with unchanged member names and order.
+Eleven named MASM members differ only in their four-byte COFF timestamps.
+Neither archive defines the singleton slot or content-release member. The existing free provider remains unique in unchanged `rts_bindings.obj`.
+The generated project pair differs only by the new source item.
+
+The protected checks retain 115 historical files, ten source proofs, two added proof identities, and Main output-root counts `31/0/31/0`.
+The fresh `root-12` snapshot retains 3,983 copies. Root independently matches all 7,966 source/copy identities before the canonical edit.
+Its receipt SHA-256 is `a92bb077f5b9ac2fe2ee1a562455ccb3d1be184d9d4e9e5396584818a3f4a419`.
+These bounded checks do not establish complete external-write coverage or archive-index semantics.
+
+The core total becomes 876 bodies: 866 Main bodies and ten application bodies. The project total becomes 3,932.
+The missing content-release implementation, singleton ownership, initialization, final component mapping, and drop-in compatibility remain unqualified.
+No original component or recovered runtime runs. All original files and private evidence remain local and untracked.
