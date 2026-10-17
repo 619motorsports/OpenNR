@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3890 original functions.
+The current build contains source bodies for 3891 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -17,7 +17,7 @@ No files from this work went to GitHub.
 | Physics | 699 | Native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 970 | Native group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 867 | Native background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 616 | Native static queue initialization, formatted-queue address, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
+| Networking | 617 | Native static queue initialization, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
 Recovery work covers these five areas.
 The latest shared MSVC Win32 Debug and optimized Release library builds pass.
@@ -26,6 +26,18 @@ Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpo
 The latest callback and queue-reference changes use static checks without another behavioral test run.
 
 ## Latest correction
+
+### Third static queue getter
+
+The existing client-text unit now contains the complete six-byte getter at `0055C820..0055C825`.
+Both normal configurations match every native byte after one queue-symbol relocation receives its recorded native address.
+Both library builds pass with zero warnings and errors. Each archive contains one getter definition.
+All sixteen previous bodies in the three changed members remain exact. All 1,696 other member payloads remain byte-identical per archive.
+The code/data report SHA-256 is `1f3a81ac415c17fd760d938e79c2e0e56ab564a257e72cf6788b747b01bef0d9`.
+Independent inspection matches 38 qualification inputs and 7,048 final source/copy byte identities.
+The total becomes 3,891 bodies, including 617 networking bodies.
+No storage, assembly, import, export, source unit, or CMake entry enters this change.
+Metadata, queue ownership, final mapping, and drop-in compatibility remain unproved. No game or recovered runtime runs.
 
 ### One canonical queue reference
 

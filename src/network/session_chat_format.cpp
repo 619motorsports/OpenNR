@@ -76,6 +76,11 @@ std::uint32_t __cdecl initialize_static_queues_00559dc0() {
     clear_session_audio_holder_006c4980(reinterpret_cast<void**>(default_session_transition_00c069d7 + 0x19a));
     return clear_session_object_holder_004ed0c0(reinterpret_cast<void**>(default_session_transition_00c069d7 + 0x324));
 }
+
+// NR2003.exe 0055C820..0055C825.
+messageQueue* __cdecl message_queue_0055c820() {
+    return reinterpret_cast<messageQueue*>(message_queue_00c06824);
+}
 }
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)

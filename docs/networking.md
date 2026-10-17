@@ -1,6 +1,6 @@
 # Networking
 
-The networking source contains 616 complete function bodies from `NR2003.exe`.
+The networking source contains 617 complete function bodies from `NR2003.exe`.
 
 The source recovers the checksum function, packet writer, and packet reader in `NR2003.exe`.
 A checksum is a number that detects changes in packet bytes.
@@ -5432,3 +5432,32 @@ Independent inspection matches all 581 current qualification inputs and all 7,04
 The final snapshot preserves 3,524 selected files. All six excluded top-directory identities remain unchanged.
 Private evidence remains in `.local/network/queue-alias-shared-v1`. No original executable, provider, or recovered runtime runs.
 Storage ownership, archive-index semantics, final address mapping, and drop-in compatibility remain unproved. The project total remains 3,890.
+
+### Third static queue getter
+
+`message_queue_0055c820` recovers the complete six-byte body at `0055C820..0055C825`.
+The descriptive source name is not an original symbol name.
+The body returns address `00C06824` without a queue-content read or a flag change.
+It uses the existing unsized queue declaration and the existing frame-free source block.
+The change adds one declaration and one return, without assembly, storage, imports, exports, or a CMake entry.
+
+Both isolated objects and both normal library objects contain `B8 00 00 00 00 C3`.
+Their single `DIR32` relocation starts at byte one and targets `message_queue_00c06824`, with width four and addend zero.
+Assigning that symbol its recorded native address reproduces all six original bytes, `B8 24 68 C0 00 C3`.
+This comparison does not prove an original PE relocation record or a final replacement address map.
+
+Both normal builds pass with zero warnings and errors. Each archive contains one external getter definition.
+The three changed members retain all sixteen previous bodies and their code relocations in each configuration.
+Full executable sections retain the old gaps. Debug adds ten alignment bytes and shifts only the existing initializer.
+Runtime data and directives retain their previous bytes and relocations.
+All 1,696 other member payloads remain byte-identical in each archive.
+One copied-object opcode change fails the exact getter check. It changes no file and supplies no broad test coverage.
+
+Private evidence remains in `.local/network/third-message-queue-getter-v1` and `.local/network/third-message-queue-getter-shared-v1`.
+The shared report SHA-256 is `1f3a81ac415c17fd760d938e79c2e0e56ab564a257e72cf6788b747b01bef0d9`.
+Independent inspection matches all 38 current qualification inputs and 7,048 final source/copy byte identities.
+The final snapshot preserves 3,524 selected files. All six excluded directory identities remain unchanged.
+
+Metadata semantics, archive indexes, storage ownership, final address mapping, and whole-component compatibility remain unqualified.
+No behavioral fixture, original executable, DLL, provider, or recovered runtime runs.
+The networking total becomes 617 bodies. The project total becomes 3,891.

@@ -23,5 +23,6 @@ std::uint32_t __cdecl format_client_text_005b5fc0(char*, std::int32_t, const cha
 std::uint8_t* __cdecl client_model_record_00574370(std::uint32_t);
 messageQueue* __cdecl client_local_queue_0055c800();
 messageQueue* __cdecl client_formatted_queue_0055c810();
+messageQueue* __cdecl message_queue_0055c820();
 std::uint32_t __cdecl initialize_static_queues_00559dc0();
 }
