@@ -5278,3 +5278,13 @@ Private evidence remains in `.local/network/session-events/transition-address-v1
 Activation and deactivation retain their real pending packets across this no-argument getter.
 Those callbacks remain unrecovered. Transition behavior, complete state ownership, protected frame aliases, faults, and runtime compatibility remain unproven.
 No behavioral test or original code runs for this address-only body.
+
+## Event dependency frontier
+
+Static captures cover four complete bodies at `00504F30`, `00501A40`, `00501B00`, and `005AE3F0`.
+They contain 225 bytes and 69 instruction rows. Independent inspection checks every byte and eight unchanged input fingerprints.
+The scene hook tail-jumps through virtual slot eight with its original return packet.
+The recycle helper reads one pointer argument and performs two ordered stores. It does not read the caller's pending `0x68` word.
+Recording paths retain the actual mode reads, real allocation providers, direction-flag-dependent fills, and callback-scan tail.
+Private addresses, evidence, and limits remain in `.local/network/session-events/event-provider-frontier-v1/PLAN.md`.
+These bodies remain unrecovered. Compiled equivalence, ownership, provider effects, and full event behavior remain open.

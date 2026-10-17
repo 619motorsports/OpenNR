@@ -123,6 +123,13 @@ The reproduction uses invented objects only. The rejected packet remains unchang
 The corrected derivative passes focused controls and a fixed-path audit of 134 unchanged inputs, including three optional absences.
 Independent inspection checks all snapshot pairs. No native command runs, and complete build context and safe output preservation remain unproven.
 
+### Event provider frontier
+
+Four complete recording and scene dependency bodies now have static captures: 225 bytes and 69 instruction rows.
+Independent inspection checks every physical byte, four terminal tool results, and eight unchanged input fingerprints.
+The scene hook retains a virtual tail jump. The recycle helper reads one argument, not the pending size-like word.
+Provider effects, compiled equivalence, source adoption, and complete activation/deactivation remain open. No body receives recovery credit.
+
 ### Pending stream-open source
 
 Three private RTS stream-open drafts cover 617 native bytes and 218 instructions.
