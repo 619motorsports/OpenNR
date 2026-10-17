@@ -28,6 +28,22 @@ The latest branch-free getters and index setter use static qualification without
 
 ## Latest correction
 
+### Conditional evidence checks
+
+Twenty invented menu controls pass: six positive cases and fourteen required rejections.
+They cover the XOR dependency marker, fixed instruction windows, and conditional four-byte cell links.
+Five input identities remain unchanged. The actual binding runner remains unrun, so these controls establish no native equivalence or recovered bodies.
+
+All 677 retained menu inputs still match. Review finds that a TEST writer uses its preceding load's ledger index as an occurrence label.
+The physical instruction bytes remain bound, but the occurrence label needs correction before the actual binding run.
+The private receipt is `rts-seven-cell-link-runner-prep-v1/root-pure-controls-01.json` under `.local/menus/group-destruction`.
+Its SHA-256 is `5767ab858701079491c3e563ad3d9c795305799c2a941c13a18cd2f0b6ed3cb4`.
+
+The physics Access32 input freeze fails on one changed project file among 745 records.
+The getter build changed the active project. The retained pre-build snapshot still contains the exact historical project bytes.
+A reviewed historical-evidence design keeps the raw match result false and grants no current compiler-context qualification.
+Its implementation and actual native binding remain pending. The failed receipts and original expectations remain unchanged.
+
 ### Archive mip-flag getter
 
 The complete native `Archive::isMustLoadMips` body at `10001230..10001233` reads one raw byte and returns.
