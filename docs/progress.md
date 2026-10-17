@@ -239,6 +239,10 @@ A separate helper-effect checker now passes seven invented positive controls and
 Its actual object check remains unrun. These controls add no helper-continuation, packed-flag, or native/source equivalence credit.
 The first actual object check stops at `XOR EDX,EDX` in the compiled flag helper, with all 553 inputs unchanged.
 It qualifies no unit. A separate full-register overwrite correction passes eight invented positives and 29 rejection controls, without an actual object run.
+The corrected actual object check now stops at `Partial private pointer destruction`, before any unit qualifies.
+All 567 selected inputs and 1,165 postflight comparisons remain unchanged. Independent inspection checks every current input fingerprint.
+The versioned manifest retains all 533 structural occurrences and all 553 failed-run expectations exactly.
+Both failed attempts remain intact. The partial-register effect requires further analysis before another correction.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
