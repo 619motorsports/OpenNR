@@ -6914,3 +6914,28 @@ These bounded checks do not establish complete metadata semantics, archive index
 The physics total becomes 705 bodies: 553 RTS bodies and 152 Main bodies. The project total becomes 3,924.
 Final export publication, scalar placement, initialization, owner lifecycle, and drop-in compatibility remain unqualified.
 No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
+
+## Shared stream-open wrapper: rejected readable candidate
+
+The missing wrapper `10017284..100172B4` connects current file, existence, report, and option paths to the real stream selector and parser.
+The complete native body contains 49 bytes and three direct calls. Independent original-byte reads match that body and its nineteen-byte caller at `100172B5`.
+The native calls target selector `1001AD1A`, parser `1001ABAA`, and unlock `1001A482`.
+The selector and parser remain missing source providers. This candidate supplies neither body nor a state owner.
+
+One isolated readable candidate removes the old frame, scratch initialization, and runtime-check calls through existing compiler controls.
+It also replaces three captured argument values with direct volatile argument expressions.
+Both fixed compiler commands return zero, with unchanged inputs. That compile result does not qualify the source.
+
+Both objects contain the same 52 executable bytes, not the native 49 bytes.
+They retain the selected pointer in EDI and the parser result in ESI, opposite to the native registers.
+They also preload the share argument into EAX before the native save-and-push stages.
+The parser and unlock relocation fields occur at offsets 32 and 40, not native offsets 29 and 37.
+These differences change provider-entry and fault state. They reject complete native qualification despite the intended logical arguments.
+
+The full-object inspection is `.local/physics/rts-stream-open-wrapper-inspection-v1/inspection-01.json`.
+Its SHA-256 is `333a214162a9c915846863ea64943dd390a9bb3122734274d06ab3ab9d483d01`.
+The inspection retains both complete objects, metadata, physical regions, relocations, rejected obligations, and unnormalized byte differences.
+It checks 64 distinct input identities, including 43 compile inputs and fourteen compiler outputs.
+
+Inspection success describes evidence capture only. Both exact-native body checks fail without a relaxed expectation or another variant.
+The candidate remains private. No shared source, recovered-function count, runtime fixture, or component claim changes.
