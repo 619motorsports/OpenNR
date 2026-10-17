@@ -39,7 +39,8 @@ The final snapshot preserves 3,522 complete files. The total becomes 3,885 witho
 Private-frame aliases, faults, asynchronous effects, ownership, startup composition, and pool lifecycle remain unproven. No behavioral test or original code runs.
 A later static check maps the two scene entries into the CRT initializer range and checks three complete dispatch listings, totaling 83 bytes.
 The native walker rereads its end argument on every iteration. Earlier callbacks, mutable argument storage, and full startup composition remain unproven.
-The current optimized walker object instead captures that argument once. A private readable correction restores the reload but remains unadopted pending complete qualification.
+The shared walker now reloads that argument after each callback. Both normal library builds pass, and both compiled bodies retain the reload.
+This fixes the earlier optimized bound capture. It does not prove complete native equivalence or increase the recovery count.
 
 ### Background-wake setter
 

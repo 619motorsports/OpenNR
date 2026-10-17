@@ -1511,6 +1511,9 @@ The three exit flags occupy original zero-initialized virtual data.
 
 The focused walker check uses synthetic callback input, not replacement original termination tables.
 It checks ordered calls, null entries, the exclusive endpoint, and empty or reversed ranges.
+The walker at `006C7BB6..006C7BCF` captures its start once and reloads its end argument on every comparison.
+The readable source now retains that reload in both normal Debug and Release objects without changing its interface.
+Static disassembly confirms the reload. Extra frames, Debug runtime checks, private-stack aliases, flags, and callback composition remain unqualified.
 The integrated MSVC Win32 build and both focused checks pass without original game DLL imports.
 The finalizer, original callbacks, and process-exit paths remain unexecuted.
 
