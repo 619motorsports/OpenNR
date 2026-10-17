@@ -4686,6 +4686,32 @@ The private conclusions are `.local/menus/layout-callee-unused-state-contract-v1
 Their SHA-256 is `375efe4ac6d86c1685d1d37113ce6dc925400bd900c38a5083cfdbbe3f671314f`.
 Independent inspection matches all 43 input and artifact identities. Canonical call declarations remain unchanged.
 
+### Private BFF call-interface check
+
+A private declaration probe widens the final `005FA4D0` parameter from a byte to a DWORD. Both isolated configurations compile.
+After six exact address bindings, all 323 width bytes match the retained native body in both configurations.
+All seven Debug allocations retain their bytes and call bindings, apart from the exact width-symbol rename.
+Six Release allocations also match. The byte wrapper at `005FA7B0` instead grows from 125 to 127 bytes.
+Its old Release object pushes the complete incoming mode word. The candidate reads one byte, zero-extends it, and then pushes it.
+The candidate also stores the wide-text terminator before its mode and limit reads, unlike the old object.
+These changes prevent an unchanged-wrapper claim. The old wrapper's native fidelity remains a separate question.
+Shared declarations remain unchanged. No body count or storage owner changes.
+
+The complete private comparison is `.local/menus/bff-width-dword-view-inspection-prep-v1/inspection-02/result.json`.
+Its SHA-256 is `0d89dcc9b023dd2141eca5eddbbac1a516c18542ed1c4bba1a6045a0a4a4da6d`.
+Independent inspection matches all 111 inputs. The retained first observer failure concerns overlapping decode rows in Debug runtime data.
+The corrected observer retains those rows and covers every raw section byte. It does not classify inline data as instructions.
+No original component or recovered runtime runs.
+
+A separate native read establishes all 88 bytes and 27 instructions at `005FA7B0..005FA807`, without padding or outside branches.
+At `005FA7D3`, the wrapper reads the complete mode DWORD after the widening call returns.
+At `005FA7DA`, it then reads the limit DWORD before cleanup of the pending widening arguments.
+The width call at `005FA7ED` receives the complete mode word and retains the limit in EDX, not zero.
+Both exits use `RET 0C`. These instructions support physical DWORD views for both width interfaces, not an original C++ type claim.
+The current wrapper's frame, register, and read-order differences still require review before source adoption.
+The native evidence is `.local/menus/bff-byte-width-native-capture-prep-v1/capture-01/result.json`.
+Its SHA-256 is `b59d1d429fe33dee5f64b802f37331e88080a55ff653832532dd894a5edca8ef`.
+
 ## Private select-group state dependencies
 
 The constructor chain at `0060A520` reaches the state setter at `0060B1D0` and identifier getter at `00609EA0`.
