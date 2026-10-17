@@ -5967,3 +5967,22 @@ Its receipt SHA-256 is `0198a6196ac25c6444c64ef45688a4ba61965ab9e1f1283bcde7a75d
 The networking total becomes 625 bodies. The project total becomes 3,936.
 Complete bank behavior, metadata semantics, external-write coverage, archive-index semantics, state lifetime, and final component mapping remain unqualified.
 No original component or recovered runtime runs. Original files and private evidence remain local and untracked.
+
+### Further record-bank caller contracts
+
+Three more complete callers have a manual byte ledger, with 36 bytes and eight instructions.
+Caller `00540870..0054087D` pushes priority four before adjusting ECX by `9F1h` and calling actual trim target `00540E30`.
+The target receives incoming EAX and EDX, the ADD flags, and the priority at entry ESP plus four.
+The native target's RET 4 removes that priority before the caller's plain RET.
+
+Callers `00540BA0..00540BAA` and `00540BB0..00540BBA` adjust ECX by the same offset.
+They tail-jump to distinct actual targets `00540DA0` and `00540DF0` without another stack operation.
+The targets receive the original return word, public words, and direction state, with the ADD arithmetic flags.
+No caller loads a bank pointer, checks an object size, or supplies a success result.
+
+The pure capture checks fifteen current inputs, all three relative targets, and eleven rejected mutation controls.
+Its receipt is `.local/network/record-bank-next-callers-frontier-v1/capture-01.json`.
+Its SHA-256 is `331bc530e505781a2de025d04d1577ab8ea904c11130d4b3dad5fb317847a6af`.
+The Main image has no base relocation directory. These address bindings use its preferred base.
+Target implementations, complete caller reachability, receiver ownership, and drop-in behavior remain unqualified.
+No decoder, compiler, recovered implementation, runtime execution, or function credit follows from this capture.

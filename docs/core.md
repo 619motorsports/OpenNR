@@ -6098,6 +6098,29 @@ Independent checks match all 92 input identities and both complete objects, incl
 The native positive control passes, and thirteen mutation controls fail.
 The unchanged native check rejects both bodies. No source adoption, normal build, runtime execution, or recovery credit follows.
 
+### Native container exit callbacks
+
+The actual callbacks at `0059D4B0` and `0059D4C0` each contain one `C3` instruction.
+Six native registration operands identify these addresses. The following alignment bytes remain outside the selected bodies.
+Neither callback performs cleanup or calls a provider. An empty source body therefore proposes the actual behavior, not invented cleanup.
+
+Plain RET preserves incoming registers, flags, direction state, and x87 state, apart from its return transfer and stack increment.
+Its stack read and instruction fetch remain native fault boundaries.
+
+The native capture receipt is `.local/core/background-container-exit-callbacks-v1/capture-01/result.json`.
+Its SHA-256 is `51bba9ff7381dd8f55c6ab7e538de56ca0eefdde15519b800212e6b7f89a32cb`.
+Two ordinary C++ translation units compile once each in Debug and Release.
+All four actual bodies contain three-byte `C2 00 00`, not the native one-byte RET.
+RET immediate zero adds no argument cleanup. Its ordinary stack increment and register, flag, and x87 preservation match plain RET.
+The encoding and instruction-fetch extent differ, so the strict native-byte check rejects these proposals.
+
+The complete-object receipt is `.local/core/background-container-exit-callbacks-readable-v1/inspection-01.json`.
+Its SHA-256 is `8699594169f0039bdfedd0cade532d191a369a18cb7a915d533b378a8bf9f6c5`.
+The check retains seventy input identities and all four complete objects, with nine physical regions per object.
+Each object contains one public body, no undefined dependency, and no executable relocation.
+The native positive fixture passes. Nineteen mutation controls fail for each object.
+No source variant, compiler retry, canonical implementation, normal build, runtime execution, or recovery credit follows.
+
 ## Game-main value leaves
 
 Two readable functions now supply missing dependencies of the existing game-main source.

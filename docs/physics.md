@@ -7310,3 +7310,31 @@ Its SHA-256 is `d09f0b28db3bf3410e647ac8fe72fa18f35243048f20dda0cf83a2ac14709880
 The native table publication and ordered stores do not establish a complete allocation owner or a bulk-zero initialization model.
 Actual virtual targets, caller behavior, complete floating-point exception behavior, and final component mapping remain unqualified.
 No source implementation, compiler run, normal build, runtime execution, or recovery credit follows from this capture.
+
+### Environment-volume getter contract and private check
+
+The complete getter `004ED1B0..004ED1C0` contains seventeen bytes and seven instructions.
+It captures the holder's first DWORD once into EAX, then tests that target.
+A nonnull target causes FLD from target plus `20h`. A null target causes FLD from actual global `006EA454`.
+That global matches existing canonical `nr::physics::track_zero_006ea454`, not a new constant owner.
+
+Both routes return through ST0 with plain RET and preserve the TEST flags, ECX, EDX, and nonvolatile registers.
+Neither route performs arithmetic or an intermediate float store. Native x87 state and exception behavior remain applicable.
+The holder itself has no null check.
+
+The native contract receipt is `.local/physics/environment-volume-getter-frontier-v1/contract-01.json`.
+Its SHA-256 is `a7a43dbc104ae23941b71566cf9b1dbf9c0e9f88e05c524e2458d2c10f39aa08`.
+The pure audit checks 31 current inputs and seven rejected instruction mutations.
+The partial source views establish only the accessed fields, not allocation size, ownership, or lifetime.
+
+The first readable C++ proposal compiles once in Debug and Release, but each actual body contains forty bytes.
+It pushes ECX before the holder read, then copies the float through MOVSS, a stack store, and FLD.
+The native body directly loads the float with FLD and performs no initial stack write.
+The added scratch accesses and earlier stack write change the access sequence and possible fault boundaries.
+Ordinary float results do not remove those differences. Both proposals fail the complete native-body check.
+
+The complete-object receipt is `.local/physics/environment-volume-getter-frontier-v1/inspection-01.json`.
+Its SHA-256 is `b7e884364c8327173238e0fa2c670a05fb0326fbe98721b503884330376ef64a`.
+It retains 83 current input identities and both complete physical objects, with ten regions per object.
+The native positive fixture passes, and twelve mutation controls fail per object.
+No source variant, compiler retry, canonical implementation, normal build, runtime execution, or recovery credit follows.

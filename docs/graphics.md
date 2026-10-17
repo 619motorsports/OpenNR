@@ -1,6 +1,6 @@
 # Graphics recovery
 
-The graphics source contains 499 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 501 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
 
@@ -6259,3 +6259,49 @@ The native positive control passes. Thirteen native mutations and seven object m
 
 No source variant, compiler retry, canonical header change, normal build, runtime execution, or recovery credit follows.
 Complete metadata semantics, provider implementations, window lifetime, and renderer compatibility remain unqualified.
+
+### Display-restoration callback
+
+The complete callback `1000A170..1000A17A` contains eleven bytes and two instructions.
+It reads singleton `10079E64` into ECX, then tail-jumps to actual thiscall target `10009E90`.
+It supplies no new return word or public argument. The singleton read can fault before the transfer.
+The callback preserves incoming flags and the other registers until the actual target runs.
+Two selected caller windows retain the callback operands and genuine transfer sites.
+
+The native capture also retains the complete 311-byte target, with 103 instructions and seven actual imports.
+That target remains unimplemented. Its unchecked rectangle path does not become a successful-call assumption.
+The capture receipt is `.local/graphics/renderer-display-callback-frontier-v1/capture-01.json`.
+Its SHA-256 is `29c0becd7473ffc10520f63b296c6a2459a3fa9e8ba432f1c2ebbccaf16bedb08`.
+
+The first ordinary C++ proposal reuses the unchanged singleton declaration and adds only a separate, fieldless partial method view.
+Both private objects match the complete callback bytes, DIR32 singleton binding at offset two, and REL32 target binding at offset seven.
+Each object contains one public callback and two genuine undefined bindings, without a new provider or storage owner.
+The complete-object receipt is `.local/graphics/renderer-display-callback-compile-v1/inspection-01.json`.
+Its SHA-256 is `6df0d9e0bf6644c8f436594b56e5731b866b97919152531fe1793606ec61833e`.
+Independent checks match all 52 current identities and reconstruct both complete physical objects.
+Eight native mutations and nine object mutations per configuration fail their respective checks.
+Private compilation alone does not supply normal-build qualification or function credit.
+
+Both fixed normal library builds now pass without warnings or errors.
+The normal objects retain the complete eleven-byte callback and both genuine bindings, with ten physical regions per object.
+The Debug object contains 1,860 bytes. The Release object contains 963 bytes.
+Private-to-normal differences remain within the unchanged house rule for debug and checksum metadata.
+Complete metadata semantics remain unqualified.
+
+The normal receipt is `.local/graphics/renderer-display-callback-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `0d83126a836770d42600496cc09a39657c00b1eafd42ee49930e332e936ad1e3`.
+The gate checks 239 current input identities and both complete archives.
+Each archive grows from 1,721 to 1,722 members, with one callback provider and no target-method provider.
+The singleton retains its sole, unchanged `ogl_renderer_module_data.obj` owner.
+
+All 1,710 old non-MASM payloads retain their bytes, names, and order.
+Eleven named MASM members differ only in their four-byte COFF timestamps.
+The generated project pair changes only through the new source item.
+The protected checks retain 125 historical files, ten source proofs, ten accumulated proof identities, and four explicit output-root counts.
+
+The fresh `root-20` snapshot retains 3,993 files. Independent inspection matches all 7,986 source/copy byte and timestamp identities before adoption.
+Its receipt SHA-256 is `e5527dc6f6510fd857c57d2ca6a5be7eb59c746f381cf16ef55914372cd46f87`.
+
+The renderer total becomes 501 bodies, and the graphics total becomes 755. The project total becomes 3,937.
+The actual target, complete metadata semantics, archive-index semantics, external-write coverage, state lifetime, and final component mapping remain unqualified.
+No original component or recovered runtime runs. Original files and private evidence remain local and untracked.

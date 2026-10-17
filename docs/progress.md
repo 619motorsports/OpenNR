@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3936 original functions.
+The current build contains source bodies for 3937 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -13,7 +13,7 @@ No files from this work went to GitHub.
 
 | Area | Original bodies | Recovered behavior | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 754 | Native window-reset callback, whitespace classifier, byte getter and setter, profile export leaves and setters, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Graphics | 755 | Native display-restoration and window-reset callbacks, whitespace classifier, byte getter and setter, profile export leaves and setters, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 705 | CPU-flag, current-allocation, and physical-memory exports, shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
 | Menus | 975 | Native diagnostic configuration address, worker stop-event and join methods, child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 877 | Native background shutdown tail and release, game-main value leaves, raw game-server byte queries, native BGCar registration and wrapper, background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
@@ -26,6 +26,24 @@ Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpo
 The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
+
+### Display-restoration callback
+
+The [display callback](graphics.md#display-restoration-callback) now matches its complete native body and genuine bindings in both normal builds.
+Both archives add one unique callback and retain all 1,710 old non-MASM payloads unchanged.
+The graphics total becomes 755 bodies. The project total becomes 3,937.
+The actual target implementation, final component mapping, and drop-in compatibility remain unqualified.
+
+The [native core callbacks](core.md#native-container-exit-callbacks) compile as RET immediate zero instead of native one-byte RET.
+The [volume getter](physics.md#environment-volume-getter-contract-and-private-check) compiles through an added SSE and stack-scratch path instead of direct FLD.
+Those private proposals fail the strict native-body checks and remain excluded.
+The [next bank callers](networking.md#further-record-bank-caller-contracts) now have native contracts without new implementations.
+
+### Diagnostic exit dependency
+
+The [diagnostic exit callback](menus.md#diagnostic-configuration-exit-contract) now has a complete selected native contract.
+Its actual delete target matches an existing canonical provider. Ordered byte updates and late configuration clears remain explicit obligations.
+This evidence adds no implementation or function count. Complete lifetime and drop-in compatibility remain unqualified.
 
 ### Record-bank callers
 

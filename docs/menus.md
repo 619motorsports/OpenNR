@@ -4966,6 +4966,29 @@ The retained catalog has no direct incoming caller for either entry, and the ori
 Those bounded checks do not prove a complete reference set, startup reachability, CRT reachability, or storage ownership.
 No compiler, decoder, source implementation, runtime execution, or recovery credit follows.
 
+### Diagnostic configuration exit contract
+
+The selected callback `00656DE0..00656E1E` contains 63 bytes and seventeen instructions.
+The actual registration operand identifies its entry. All local branches remain inside the selected entry-to-RET span.
+The callback captures DWORD `00F9CEBC` once and skips release when that value is zero.
+Otherwise, it reads the preceding byte and selects that byte's address.
+
+A nonzero byte causes a decrement and byte write. A zero byte calls actual cdecl provider `00401CF0` with that address.
+The existing provider name is `delete_no_track_object_00401cf0`. This contract does not requalify its allocator dependency.
+
+Three late, ordered DWORD stores clear `00F9CEBC`, `00F9CEC0`, and `00F9CEC4` after the optional release.
+The first flag and its padding remain untouched. Plain RET removes only the incoming return word.
+The null route retains the TEST flags. The byte-update route retains DEC CL flags with CF zero.
+The delete route retains provider register results and the final ADD ESP,4 flags.
+Native instruction order retains the memory and stack fault boundaries.
+
+The pure manual ledger matches sixteen current inputs, all original bytes, three local branches, and the genuine delete target.
+All seventeen instruction mutations fail. No decoder, compiler, or runtime runs.
+The receipt is `.local/menus/diagnostic-configuration-exit-frontier-v1/capture-01.json`.
+Its SHA-256 is `10afd0ae28842ef046159510edd02b06dd502eb91221dc27c90bb2a8a3ea678d`.
+The selected span does not establish a catalog extent, startup reachability, complete configuration type, or storage owner.
+No recovered implementation or function credit follows.
+
 ## Queue-service provider instruction coverage
 
 The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.

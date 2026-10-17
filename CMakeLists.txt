@@ -93,6 +93,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_archive_mip_flag.cpp
     src/graphics/ogl_profile_export_leaves.cpp
     src/graphics/ogl_reset_window.cpp
+    src/graphics/ogl_restore_display.cpp
     src/graphics/ogl_renderer_module.cpp
     src/graphics/ogl_renderer_module_allocate.cpp
     src/graphics/ogl_renderer_module_construct.cpp
