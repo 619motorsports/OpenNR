@@ -6472,3 +6472,13 @@ Private evidence remains in `.local/physics/rts-stream-open-preparation-20261016
 The report SHA-256 is `1165f8a074f1686dae6b63fd7a4648df60b5f579d3cd6211dbac6bb35c08b313`.
 The changed frame, private options accesses, aliases, faults, providers, and complete function behavior remain unproved.
 The candidate remains private and uncounted. No original runtime runs.
+
+The next private probe removes only the volatile qualifier from the local options value.
+Both isolated compiler calls succeed, and both objects emit the same 818-byte code section.
+However, object offset `+1B2` reads the public flags BYTE again after the DWORD capture at `+156`.
+Native `1001FDA9` uses the captured register instead. This probe fails the required captured-value access pattern.
+
+The local Access32 update order remains intact. The candidate remains private and uncounted.
+Evidence remains in `.local/physics/rts-stream-open-preparation-20261016/lower-options-register-proposal-v1`, including `root-rejection.md`.
+The separate inspection report SHA-256 is `57fc291216f103fa282dd671030016f7bddcaea37f1f4e0aa1dc525f8730ae02`.
+All twelve inspection artifacts and all 824 current preservation identities match during independent inspection.

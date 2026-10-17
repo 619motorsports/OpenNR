@@ -36,6 +36,10 @@ Independent inspection accepts only this local property at native `1001FD8C` and
 Fourteen packet identities and all 813 current preservation records match.
 The changed frame, private memory accesses, providers, and complete function behavior remain unproved. No recovery count changes.
 
+A subsequent one-qualifier probe compiles but reintroduces a public flags BYTE read at object offset `+1B2`.
+Both 818-byte code sections match. Native `1001FDA9` uses the earlier register capture instead of another public read.
+This probe fails the captured-value requirement and remains private. The earlier local update-order result keeps its separate scope.
+
 ### Private queue lifetime paths
 
 Three private C++ candidates reproduce 62 selected native bytes across the CRT entry, exit registration, and holder-release callback.
