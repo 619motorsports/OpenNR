@@ -90,6 +90,8 @@ Their physical stack words, late reads, and residual registers remain required c
 Current compiled behavior and complete allocator closure remain unproven. The recovered-body count does not change.
 A proposed twenty-two-object capture now retains the complete allocator scope and strict compiler-provenance gates.
 Inspection finds no allocator compiler invocations in the retained graphics build logs. A separate bounded normal-build proposal remains required.
+Read-only MSBuild preprocessing now captures both normal project configurations, with exact native exits and unchanged project inputs.
+The expanded files retain resolved import boundaries. Complete import coverage and the proposed allocator rebuild remain unqualified.
 
 ### Pending stream-open source
 
@@ -151,6 +153,10 @@ Actual linker selection, caller conditions, and full helper effects remain unpro
 A static association check now binds all four open-flags reads in each native, Debug, and Release body.
 It retains all 2,085 instruction identities, six late mask chains, nine guard records, and 433 unchanged inputs.
 The pass covers source sites and structural stack/branch facts only. Cross-call epochs, frame aliases, predicate values, and behavior equivalence remain unproven.
+A further static check retains all 17 scopes and 2,085 instruction identities while binding public slots and scratch-byte routes.
+It checks 37 direct public accesses, seven Debug indirect BYTE accesses, six argument packets, and three caller-cleanup sites.
+Independent inspection checks 466 unchanged inputs. Two historical command logs bind to exact retained copies. The other 431 inherited expectations stay unchanged.
+The failed first freeze remains intact. Copy timestamps remain distinct from original timestamps. No new compilation or behavior-equivalence credit follows.
 
 ### Pending menu destruction targets
 
@@ -193,6 +199,8 @@ Four canonical control bodies now match the original streams in both normal libr
 The source retains native register effects, public-word capture order, and REP copy behavior. Each symbol has one physical archive provider.
 Whole-object metadata inspection stops at record `0x1111`. The broader streaming guard stops at the existing `seek_stream_file_slow` provider.
 Both failures remain intact. Complete integration and the larger seven-body graph remain unproven. The recovered-body count stays unchanged.
+The composed streaming regression also stops before its menu stage because its inherited seek check selects a stale private codec object.
+The separate existing Debug shared write/codec structural check passes. A versioned shared-selection correction remains required before another composed attempt.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
