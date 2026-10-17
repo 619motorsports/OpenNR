@@ -7050,3 +7050,32 @@ The native positive control passes. Changed opcode, relocation, and extra-code c
 The independent review receipt retains 71 unchanged identities and has SHA-256 `43db9040ed2ddfd7d629ed04fcde5b844018a7dcb290fd2160e1cffde0e659da`.
 
 The candidate remains private and rejected. No variant, source adoption, state owner, normal build, recovery credit, or runtime execution follows.
+
+## Private track-directory dependency check
+
+The recovered startup caller at `0057304C` calls missing provider `change_track_directory_00572760` before section loading.
+The complete provider spans `00572760..0057279C`, with 61 bytes and 21 instructions.
+It changes directories through the real home-directory result, original string `tracks`, and a late read of its public name argument.
+Each directory call receives one pointer. Its immediate cdecl cleanup precedes the full-EAX success check.
+Every nonzero provider result counts as success. The native adds no null check, retry, or directory restoration.
+
+The private C++ candidate reuses the existing Main home and directory thunks.
+It leaves string address `0074F4EC` as an undefined, unsized character view, without a literal or storage owner.
+Six complete native spans cover the provider, three callers, and both import thunks.
+Independent inspection matches all 581 instruction rows and the original string bytes.
+The capture is `.local/physics/track-change-directory-00572760-v1/capture-01/evidence.json`.
+Its SHA-256 is `02c6bc3df24d870c1e0e9eec9489edef8f2420abf8bc9ee25f9560d744af8a25`.
+
+One fixed private compile pair succeeds, but both complete objects contain 58 bytes.
+The five intended call and string bindings retain their native field offsets.
+The calls, public-argument read, and stack-cleanup instructions remain unchanged. Two earlier branch displacements shrink with the shorter epilogue.
+The native final TEST, conditional branch, and MOV-one sequence becomes NEG, SBB, and NEG.
+On successful return, the candidate's final NEG sets CF. The native final TEST clears CF.
+This concrete flag difference rejects both candidates under the unchanged native-body check.
+
+The full-object receipt is `.local/physics/track-change-directory-00572760-compile-v1/inspection-01.json`.
+Its SHA-256 is `463233b9c8c96c5ec714afec9bf51c00f13eed32651be78841a400c3cbe74122`.
+Independent inspection matches all 63 input identities, including 47 compile inputs and fourteen outputs.
+The receipt retains complete physical objects, symbols, auxiliary records, strings, metadata, and native positive and negative controls.
+Complete metadata semantics remain unqualified. No variant, source adoption, new owner, normal build, or recovery credit follows.
+No original component or recovered runtime runs.

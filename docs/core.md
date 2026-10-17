@@ -6049,3 +6049,32 @@ These bounded checks do not establish archive-index semantics or complete extern
 The core total becomes 875 bodies, including ten application bodies. The project total becomes 3,928.
 Complete state ownership, initialization, final linking, and drop-in compatibility remain unqualified.
 No original component or recovered runtime runs. All original files and private evidence remain local and untracked.
+
+## Missing background state service
+
+The canonical background loop calls missing provider `update_game_states_0059b650` at native site `0055D018`.
+Its complete 60-byte body calls the lazy singleton query and two context predicates before a conditional tail transfer.
+The two predicate calls read the canonical context slot `00C08194` separately. Neither pointer can remain cached across the first callback.
+The final route calls the singleton query again, then transfers its actual result to thiscall dispatcher `0059BA20`.
+That 29-byte dispatcher reaches the 491-byte service at `0059B830` only for phase five.
+Its other paths retain adjusted EAX values and arithmetic flags, not a normalized Boolean result.
+
+The complete 58-byte singleton query at `0059B7A0` requests `3Fh` bytes through the real allocation thunk at `005CFCE4`.
+Its output word initially contains incoming ECX, not zero. Allocation failure does not permit an invented output read or initialized local.
+Initializer `0059B690` writes only the first `37h` bytes in eighteen ordered stores.
+Its two self-links and its ECX, EDX, flag, and store-fault states remain requirements for the uncompiled readable candidate.
+Neither a complete allocated type nor a singleton storage owner follows from this prefix view.
+
+The service has no public stack arguments. The decompiler's apparent arguments are local Archive fields after the stack-probe call.
+Its packed Archive and transfer output occupy a real `403Ch` stack allocation.
+Its read and write routes require exactly one from the real Archive providers, not any nonzero success value.
+The read route publishes its completion byte before the explicit close. Later context callbacks read the context slot again.
+The common cleanup can close the Archive again, then frees its hash table and destroys the local containers.
+The current empty imported Archive declaration cannot supply that local storage layout.
+
+Evidence remains in `.local/core/background-state-service-frontier-v1/capture-02/result.json`.
+Its SHA-256 is `fa88197c6d7aa4adafd77c876e86428ac9304c0b604c921c6e861368b2345d36`.
+Independent inspection matches all 31 current pins and the nineteen original capture pins.
+It also matches all 1,102 original bytes, 318 instruction rows, and direct transfer operands across eight complete bodies.
+The corrected parser reuses five retained LLVM outputs and reads only the three remaining spans.
+The failed parser output remains unchanged. No compiler, recovered body, state owner, or recovery count follows from this evidence.
