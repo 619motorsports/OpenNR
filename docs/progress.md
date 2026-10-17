@@ -35,6 +35,8 @@ The narrow header removes unrelated linker aliases without changing the archive'
 Generated target and one-member archive checks pass. Both existing recovered archives remain byte-identical.
 
 The total remains 3,909 bodies. This import boundary adds no recovered-body credit or replacement executable.
+Later private link-only probes select the intended named RTS import and account for both linked jumps.
+The [runtime evidence](runtime.md#link-only-timestamp-import-probe) records the complete static link scope and remaining component requirements.
 
 The object report SHA-256 is `04513ee428682b6181a1d75af8162b92752c047729fcd6eb9e8d608d697f55ec`.
 Before this note, independent inspection matched all 71 object-check inputs. Four static LLVM reads returned zero.

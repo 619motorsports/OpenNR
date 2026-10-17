@@ -88,7 +88,7 @@ The [runtime note](runtime.md#main-only-timestamp-object-target) records the tar
 
 Six components import RTS getter `10001AC0`, ordinal 224, which returns address `1002FD8C` rather than its stored value.
 They are config.exe, NR2003.exe, rend_dxg.dll, rend_ogl.dll, rendserv.dll, and server.exe.
-Their registration constructors publish each receiver through that common head before linking the old head into the receiver.
+The six retained 34-byte constructor bodies publish each receiver through that head before they link the old head into the receiver.
 
 The head, sixteen normal callback slots, and callback count occupy an observed 72-byte zeroed image window.
 Abort removal at `10002CE0` has no index guard. At count zero, it compares its argument with the head.

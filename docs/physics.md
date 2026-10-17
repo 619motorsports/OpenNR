@@ -28,6 +28,31 @@ Both library builds pass. Independent inspection matches all 22 recorded inputs 
 The physics total becomes 700 bodies: 548 RTS bodies and 152 Main bodies.
 No original component or recovered runtime runs.
 
+### Private constructor and abort-list candidates
+
+The loading constructor at RTS `100018C0..100018E1` contains 34 native bytes and thirteen instructions.
+Both private C++ objects instead contain 36 bytes and sixteen instructions.
+They retain head-read, publication, and link order, but change the frame, saved-register slots, call-stage registers, and one fault-stage register.
+A conditional mapped-stack alias changes receiver memory and restored registers even on ordinary completion.
+The constructor therefore remains private and unqualified.
+
+Abort addition at `10002CC0..10002CDB` contains 28 native bytes. Both candidate bodies contain 34 bytes.
+They preserve the signed guard but use LEA instead of INC, which loses the native increment flags.
+For count -1, native sets ZF while the candidate leaves it clear.
+
+Abort removal at `10002CE0..10002CFA` contains 27 native bytes. Both candidates contain 35 bytes.
+They replace the native memory decrement with a load, register decrement, and store, and change EAX on the matching route.
+Both abort candidates also add frames and new fault stages. Neither qualifies for adoption.
+
+The constructor report remains in `.local/core/persistent-loading-constructor-compile-prep-v1/inspection-v1`.
+Its SHA-256 is `a0aa5b3327afcf584f74c4bbffc16e0fdfa3defc2cc24a0bd60ad3e84393f3f7`.
+The abort report remains in `.local/physics/rts-abort-operations-compile-prep-v1/inspection-v1`.
+Its SHA-256 is `2f7798ead272058dd9355c102311a343a9ba091d2c288c3c31fe1a8c7c718b74`.
+
+Independent inspection matches 23 constructor artifacts and 165 inputs, plus nine abort artifacts and fifty inputs.
+All four isolated compiler commands and eight static LLVM reads returned zero. No compiler retry occurred.
+No shared implementation, storage owner, export, or recovery count changes. No original component or recovered runtime runs.
+
 ## Mechanical drag
 
 The routine at `0x0052F0A0` ends at `0x0052F1A4`.

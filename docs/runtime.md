@@ -138,6 +138,26 @@ Before this note, independent inspection matched all 71 object-check inputs. Fou
 The first XML reader failure remains retained, followed by a reference-item correction without a build retry.
 No original component or recovered runtime runs.
 
+### Link-only timestamp import probe
+
+Both target objects also link with the generated RTS import library in separate private, no-entry DLL probes.
+No recovered archive or intrinsic object enters either link.
+Each map selects the canonical boundary at `00401000` from its explicit object and a library import thunk at `00401006`.
+Both six-byte jumps address IAT cell `00402000`, whose sole named import is `rts.dll!rdtsc`.
+The static original export relation matches RTS name `rdtsc`, ordinal 316, and address `10012F00`.
+The probes therefore contain twelve declared executable-content bytes, not only the boundary's first six bytes.
+
+Each probe records both absolute operands as HIGHLOW relocations, at RVAs `1002` and `1008`.
+Static checks cover both complete PE files, raw padding, maps, descriptors, lookup tables, import-address tables, and name records.
+Both links and four LLVM reads return zero. Neither DLL loads or runs.
+The probe's absent entry point and suppressed default runtime libraries do not establish a final Main startup policy.
+
+Evidence remains in `.local/main-timestamp-link-v1/qualification.json`.
+Its SHA-256 is `71d7de4d8d7ad26cd81038ef910f766ca404f064d583c96aeb18863bdc8ec5c1`.
+Independent inspection matches all ten original and sixteen additional input identities.
+This qualifies only the isolated static import probe, not final Main linking, loader selection, original metadata semantics, or complete RTS behavior.
+The existing recovered archives remain byte-identical, and the recovery count stays unchanged.
+
 ## Socket datagram bridge
 
 The socket datagram bridge at `0x006C37A0` retains the original six-byte import jump through `0x006E9428`.
