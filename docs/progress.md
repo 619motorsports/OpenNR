@@ -159,6 +159,8 @@ A separate arithmetic-packet candidate restores EDX but changes flags. A represe
 Both private captures pass in Debug and Release. Their Debug helpers, frames, flags, and provider effects remain unqualified.
 A retained publication connects `PointLightDescriptor` to wrapper entry `10010150`, whose direct call is absent from the function and call catalogs.
 Its mutable registry route retains another register boundary. This evidence supplies no typed wrapper extent, complete caller census, or register waiver.
+A conditional constructor trace narrows that route's zero result to object word `FFFFFFFC`, after the wrapper adds four modulo 2^32.
+No allocator bound or mapping contract excludes that value. The dispatcher path and register obligations remain open.
 
 ### Event provider frontier
 
@@ -210,6 +212,9 @@ A later Flags8 component passes 41 invented controls, including forty required r
 Its reviewed adapter binds eight guarded native BYTE-value facts, with all 241 rows and the full context intact.
 Independent inspection matches all 664 current inputs and the complete earlier Inherit result. Conditional reads and overlapping RMW effects retain separate epochs.
 The later Access32 memory-effect mismatch remains unchanged. Producer authority, the bridge, and whole-open equivalence remain unavailable.
+A separate BYTE-view candidate now compiles privately in Debug and Release, with all 682 current inputs unchanged.
+Its guarded BYTE accesses remove the old unconditional DWORD modify/restore sequence, but still use separate load and store instructions.
+Release also rereads a public flag byte. The candidate remains unadopted, and whole-open equivalence remains unproven.
 
 Three private RTS stream-open drafts cover 617 native bytes and 218 instructions.
 Their complete native instruction comparisons pass. Both Debug and Release compile the two source units and the ABI assertions.
