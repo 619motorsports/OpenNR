@@ -77,6 +77,10 @@ The Main jump matches after slot binding, but its Debug object adds RTC lifecycl
 The RTS candidate retains ten mapped operations with a shorter load encoding, without byte identity or final export qualification.
 Neither private result changes the current shared providers or component status.
 
+A later ordinary C++ Main candidate matches the jump without RTC contributions.
+Its broad header adds unrelated linker aliases, so narrow import declarations and component-specific selection remain necessary.
+The [runtime note](runtime.md) records that private evidence without a shared provider change.
+
 ## Shared loading-head state
 
 Six components import RTS getter `10001AC0`, ordinal 224, which returns address `1002FD8C` rather than its stored value.

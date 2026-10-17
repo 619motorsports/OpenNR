@@ -97,6 +97,20 @@ Root matched 22 retained artifacts, 77 selected inputs, and both physical code s
 The linker-stub selection option, final import mapping, and focused-check compatibility remain separate work.
 No original component or recovered runtime runs.
 
+A later ordinary C++ forwarding candidate matches the complete six-byte Main boundary in both isolated configurations.
+It removes the earlier Debug RTC lifecycle contributions without assembly or changed command flags.
+Both complete objects contain one import-slot relocation and no frame, helper, executable padding, or private storage.
+The broad runtime header still contributes two unrelated linker aliases for directory and Windows-version helpers.
+The candidate therefore remains private, without a shared provider switch or recovered-body count.
+
+Its complete inspection remains in `.local/network/main-timestamp-readable-v1/inspection.json`.
+The SHA-256 is `316a40effae99b3ee85b1beace1b5e393239717e10f960f050610864d6a2695f`.
+Before this note, independent inspection matched all 68 recorded inputs. Four individual static LLVM reads return zero.
+The next source boundary needs narrow import declarations and explicit component-specific selection, without changing focused-check import policy.
+
+Final linking, original metadata semantics, import mapping, and the complete RTS provider remain unqualified.
+No original component or recovered runtime runs.
+
 The socket datagram bridge at `0x006C37A0` retains the original six-byte import jump through `0x006E9428`.
 The original `wsock32.dll` import uses ordinal twenty, which the installed 32-bit provider forwards to `WS2_32.sendto`.
 The source retains the six arguments and original `__stdcall` convention through the native `sendto` import.
