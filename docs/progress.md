@@ -274,6 +274,9 @@ All 581 inputs and 1,195 postflight comparisons remain unchanged. Independent in
 The new manifest retains all 533 structural, 553 failed-v1, and 567 failed-v2 input occurrences exactly. All three failed attempts remain intact.
 Physical inspection locates that call at Debug `initialize_source`, section 3 offset `0xBFD`.
 Its complete eleven-byte word accessor neither reads nor writes ECX. Any correction must preserve the damaged tag through that exact callee, not weaken general boundaries.
+The exact-callee correction passes 79 focused controls, including 67 required rejections, after complete source review.
+It analyzes the six actual accessor instructions and retains the tag, argument words, return ownership, and caller reload requirement.
+These invented controls do not qualify the retained objects or prove native equivalence. The actual object check remains pending.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
