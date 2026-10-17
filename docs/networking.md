@@ -1,6 +1,6 @@
 # Networking
 
-The networking source contains 615 complete function bodies from `NR2003.exe`.
+The networking source contains 616 complete function bodies from `NR2003.exe`.
 
 The source recovers the checksum function, packet writer, and packet reader in `NR2003.exe`.
 A checksum is a number that detects changes in packet bytes.
@@ -5334,7 +5334,7 @@ The final snapshot preserves all 3,522 selected build files, with unchanged excl
 The queue owner, startup composition, RTC lifecycle, arbitrary aliases, faults, and complete component compatibility remain unproven.
 No behavioral fixture, original code, or recovered runtime runs for this getter.
 
-## Pending static queue initializer
+## Earlier static queue initializer probe
 
 The complete native body at `00559DC0..00559E07` contains 72 bytes.
 Six ordered DWORD stores clear capacity and storage fields for queues at `00C067EC`, `00C06808`, and `00C06824`.
@@ -5350,3 +5350,32 @@ Debug adds a frame, stack comparison, and RTC call, and replaces the tail jump w
 Private evidence remains in `.local/network/queue-static-initializer-v1`.
 The source draft remains private and uncounted. No queue owner or complete startup contract is established.
 No link, original code, or recovered runtime runs.
+
+## Static queue initializer
+
+`initialize_static_queues_00559dc0` now recovers the complete 72-byte body at `00559DC0..00559E07`.
+The descriptive source name is not an original symbol name.
+Scoped compiler controls retain the initial XOR, six ordered DWORD stores, three calls, and final tail jump in readable C++.
+Both normal library configurations match every native byte after the fourteen exact symbol relocations receive their recorded native addresses.
+Neither body adds a frame, runtime-check call, or extra executable instruction.
+
+The existing client-text unit contains the body. Its header adds the function declaration and one unsized queue view.
+No storage, inferred object extent, assembly, import, source unit, or CMake entry enters this change.
+The networking total becomes 616 bodies. The project total becomes 3,889.
+
+Both normal library builds pass with zero warnings and errors.
+Static checks retain all nine previous bodies and their relocations across the two rebuilt units per configuration.
+Each archive contains one physical initializer provider. All 1,697 other member payloads per archive remain byte-identical.
+Independent inspection covers every executable byte, including 24 and 35 Debug alignment bytes in the two units.
+The CodeView inventory reports no unreviewed record. Complete metadata semantics and external PDB graphs remain outside this gate.
+
+The first archive check fails on LLVM's member-name delimiter after its Debug code and payload checks pass.
+The failed source and receipt remain unchanged. A separate correction accepts the observed `archive[member]:` format and uses fresh output paths.
+The later report SHA-256 is `abbe43bdb5e3b0c29418fe35be4556a5b4dae2f875bdf95919b8ba01405729ee`.
+Private evidence remains in `.local/network/queue-static-initializer-shared-v1` and the preceding size-optimized probe.
+
+The final snapshot preserves all 3,524 selected build files. Independent inspection matches 7,048 source/copy identities and 24 qualification inputs.
+The earlier CRT table and wrapper observations establish selected startup links, not complete startup execution or registration success.
+The holder providers still need separate fault and intermediate-state composition evidence.
+Queue ownership, complete startup and shutdown, arbitrary aliases, faults, asynchronous events, and component compatibility remain unproved.
+No behavioral fixture, original executable, DLL, provider, or recovered runtime runs for this change.

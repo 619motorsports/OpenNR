@@ -1,4 +1,5 @@
 #include "session_chat.h"
+#include "session_transition.h"
 #include "core/crt_formatted_output.h"
 
 namespace nr2003::network {
@@ -57,3 +58,24 @@ messageQueue* __cdecl client_formatted_queue_0055c810() {
     return reinterpret_cast<messageQueue*>(formatted_message_queue_00c06808);
 }
 }
+
+// Keep the native zero-register flags and frame-free call sequence.
+#pragma runtime_checks("", off)
+#pragma optimize("gsy", on)
+namespace nr2003::network {
+// NR2003.exe 00559DC0..00559E07, including the final tail jump.
+std::uint32_t __cdecl initialize_static_queues_00559dc0() {
+    *reinterpret_cast<volatile std::uint32_t*>(client_message_queue_00c067ec) = 0;
+    *reinterpret_cast<volatile std::uint32_t*>(client_message_queue_00c067ec + 4) = 0;
+    *reinterpret_cast<volatile std::uint32_t*>(formatted_message_queue_00c06808) = 0;
+    *reinterpret_cast<volatile std::uint32_t*>(formatted_message_queue_00c06808 + 4) = 0;
+    *reinterpret_cast<volatile std::uint32_t*>(message_queue_00c06824) = 0;
+    *reinterpret_cast<volatile std::uint32_t*>(message_queue_00c06824 + 4) = 0;
+    clear_session_audio_holder_006c4980(reinterpret_cast<void**>(default_session_transition_00c069d7 + 8));
+    clear_session_object_holder_004ed0c0(reinterpret_cast<void**>(default_session_transition_00c069d7 + 0x192));
+    clear_session_audio_holder_006c4980(reinterpret_cast<void**>(default_session_transition_00c069d7 + 0x19a));
+    return clear_session_object_holder_004ed0c0(reinterpret_cast<void**>(default_session_transition_00c069d7 + 0x324));
+}
+}
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)

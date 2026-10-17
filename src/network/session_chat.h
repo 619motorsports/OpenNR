@@ -7,6 +7,7 @@ namespace nr2003::network {
 extern std::uint8_t client_model_records_00c72730[];
 extern std::uint8_t client_message_queue_00c067ec[];
 extern std::uint8_t formatted_message_queue_00c06808[];
+extern std::uint8_t message_queue_00c06824[];
 extern char client_text_format_007522fc[];
 extern char client_timestamp_format_00723544[];
 extern char client_timestamp_format_0072353c[];
@@ -22,4 +23,5 @@ std::uint32_t __cdecl format_client_text_005b5fc0(char*, std::int32_t, const cha
 std::uint8_t* __cdecl client_model_record_00574370(std::uint32_t);
 messageQueue* __cdecl client_local_queue_0055c800();
 messageQueue* __cdecl client_formatted_queue_0055c810();
+std::uint32_t __cdecl initialize_static_queues_00559dc0();
 }
