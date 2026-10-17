@@ -5516,3 +5516,14 @@ Evidence remains in `.local/network/record-move-current-provider-v1/REVIEW.md` a
 The review SHA-256 is `ec11d7f93f2b5047ab1536522b132329e20a4ad8fbfc8488bccf939ec2c2bfea`.
 Preservation `root-50` retains the captured inputs without changes to historical expectations.
 No new recovered body, original runtime, or recovered runtime follows from this audit.
+
+## Private double-pool initializer check
+
+The initializer at `0040C1F0..0040C27C` has a new private candidate with narrow dependencies and direct volatile field accesses.
+Both configurations compile once and emit the same 235-byte body, compared with 141 native bytes.
+Top-level volatile parameters do not prevent scratch reuse: the code privately overwrites the actual storage, byte-budget, and count argument words.
+Its early byte-budget/count reads and late storage read retain their original slots, but that fact does not repair the later writes.
+The source remains private and unqualified, without recovery credit.
+The inspection receipt is `.local/network/double-pool-initializer-readable-v1/inspection-01/result.json`.
+Its SHA-256 is `ee6d74edeba3586fe93ff75361a3f8e48afd592a32744838a2a0c8c828bed969`.
+Independent inspection matches all 49 current inputs. No original component or recovered runtime runs.

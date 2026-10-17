@@ -4676,6 +4676,16 @@ The private contract is `.local/menus/layout-state-00616b20-contract-v1/CONTRACT
 Its SHA-256 is `e246437dc6eba30d49aa84473c63eedf8cdcd063c4db8a6f04cb71c4d786e3c5`.
 Independent inspection matches all 36 contract inputs and artifacts. This evidence adds no recovered body or storage owner.
 
+Further native reads establish the complete 58-byte singleton and 323-byte width provider.
+The singleton seeds its allocator output with incoming ECX and forwards incoming EDX on its cold path.
+The width provider directly reads only the mode's low byte, but a concrete mapped-frame alias still exposes its upper bytes.
+With text equal to width-entry ESP plus twelve, packet `00000100` supplies character `0100`. A narrowed zero packet supplies the terminator.
+This counterexample does not assert a normal stock-menu input. It prevents a general upper-byte exclusion without an alias restriction.
+Font-loader instructions close bounded ordinary EDX and arithmetic-flag uses, not direction-flag, stack, or fault-state obligations.
+The private conclusions are `.local/menus/layout-callee-unused-state-contract-v1/CONCLUSIONS.md`.
+Their SHA-256 is `375efe4ac6d86c1685d1d37113ce6dc925400bd900c38a5083cfdbbe3f671314f`.
+Independent inspection matches all 43 input and artifact identities. Canonical call declarations remain unchanged.
+
 ## Private select-group state dependencies
 
 The constructor chain at `0060A520` reaches the state setter at `0060B1D0` and identifier getter at `00609EA0`.
