@@ -6458,3 +6458,17 @@ The earlier write, seek, archive, and codec checks retain their separate scope a
 Both builds, import-gated Debug checks, all six SafeSEH entries, preserved codec inputs, and repository privacy pass.
 No original executable, DLL, codec, IO provider, or new runtime fixture runs.
 Arbitrary private-frame aliases, general read traces, faults, threads, unwinding, deeper provider behavior, and runtime equivalence remain unproven.
+
+## Private descriptor-open code-generation probe
+
+Both isolated configurations compile the private candidate for `1001FC3B` without errors.
+Their complete 825-byte code sections match, with 261 instructions and 22 code relocations.
+At object offset `+175`, the attribute OR precedes one unlocked BYTE memory OR at `+17B`.
+The false edge skips both updates. This matches the local order at native `1001FD8C` and `1001FD92`.
+The earlier split BYTE load/OR/store counterexample no longer applies to this probe.
+
+Independent inspection checks fourteen packet identities and all 813 current preservation records.
+Private evidence remains in `.local/physics/rts-stream-open-preparation-20261016/lower-scoped-codegen-inspection-v1`.
+The report SHA-256 is `1165f8a074f1686dae6b63fd7a4648df60b5f579d3cd6211dbac6bb35c08b313`.
+The changed frame, private options accesses, aliases, faults, providers, and complete function behavior remain unproved.
+The candidate remains private and uncounted. No original runtime runs.

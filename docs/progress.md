@@ -28,6 +28,21 @@ The latest branch-free getters and index setter use static qualification without
 
 ## Latest correction
 
+### Private descriptor-open update order
+
+Both isolated objects for native `1001FC3B` emit identical 825-byte code sections and 22 code relocations.
+The attribute update precedes one unlocked BYTE memory OR. The false edge skips both updates.
+Independent inspection accepts only this local property at native `1001FD8C` and `1001FD92`.
+Fourteen packet identities and all 813 current preservation records match.
+The changed frame, private memory accesses, providers, and complete function behavior remain unproved. No recovery count changes.
+
+### Private queue lifetime paths
+
+Three private C++ candidates reproduce 62 selected native bytes across the CRT entry, exit registration, and holder-release callback.
+Both isolated configurations match all twelve relocation fields. Seventeen compile inputs and ten qualification inputs remain unchanged.
+The report SHA-256 is `c2dfa9debd61f0d5e400ced42e50852503ff5ca00c9eec1957d71f423d453df3`.
+Shared-build qualification, complete function ownership, provider composition, and full startup/exit behavior remain open. The candidates remain private and uncounted.
+
 ### Renderer boundary census
 
 The read-only Ghidra inspector completes 600 byte addresses, 150 DWORDs, seven incoming references, and 149 outgoing references.

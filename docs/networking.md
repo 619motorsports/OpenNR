@@ -5390,3 +5390,14 @@ The selected queue and buffer windows lie entirely in the virtual-only part of `
 These observations do not prove logical storage extents, earlier callback effects, ownership, or complete initialization of the containing 647-byte function.
 Private evidence remains in `.local/network/queue-storage-frontier-v1`, with report SHA-256 `a61a36ecc3cde957adaf8d89663e8b5eede9eaa00167b886aa732e5559168c58`.
 No storage definition or recovery count enters this packet.
+
+### Private queue lifetime paths
+
+Three readable C++ candidates cover the CRT entry at `00559DB0`, registration at `00559E10`, and callback at `00559E20`.
+Both isolated configurations reproduce all 62 selected native bytes after twelve relocation fields receive their recorded native addresses.
+The objects contain only the three expected code bodies, without extra executable bytes. Seventeen compile inputs and ten qualification inputs remain unchanged.
+Private evidence remains in `.local/network/queue-static-lifetime-v1`, with report SHA-256 `c2dfa9debd61f0d5e400ced42e50852503ff5ca00c9eec1957d71f423d453df3`.
+
+The typed catalog lacks separate owners for the wrapper and callback. Their entry evidence comes from the CRT slot and callback pointer.
+Shared builds, archive providers, provider composition, complete ownership, and full startup/exit behavior remain unqualified.
+The candidates remain private and uncounted. No original code or recovered runtime runs.
