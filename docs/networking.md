@@ -5753,3 +5753,35 @@ Complete metadata semantics and the compiler's complete include closure remain u
 
 The candidate remains private and rejected. No new source, state owner, normal build, or recovery credit follows.
 The project total stays 3,926. No original component or recovered runtime runs.
+
+## Record-bank physical return routes
+
+The complete insertion body `00540BD0..00540D11` contains 322 bytes and 123 instructions.
+A manual register review distinguishes five completed return routes, rather than a fixed success or CRC result.
+These results require intact saved words and the established callee cleanup.
+
+| Completed route | Full EAX result | Final arithmetic flags |
+| --- | --- | --- |
+| Count rejects an unmatched record | Cached count | Count comparison with 256 |
+| Count rejects a match with update byte zero | Matching index with its low byte cleared | Count comparison with 256 |
+| Free-byte comparison rejects the request | Sampled free-byte word | Comparison of that word and request length |
+| Existing descriptor reaches the writer | Actual writer result | Actual writer residue |
+| New descriptor reaches the final stores | Fresh count plus one, modulo 32 bits | CF from subtraction, other defined arithmetic flags from INC |
+
+The matching path loads only AL from the fourth public word at `00540C08`.
+That write explains the cleared low byte on its count-rejection route. Neither capacity rejection supplies a normalized Boolean.
+After writer call `00540CF2`, the new-record route reloads free bytes and count before subtraction and increment.
+It stores free bytes before count. A source implementation must retain these post-provider reads and its distinct return value.
+
+Both epilogues restore ECX from the initial private stack word. This slot evidence does not prove arbitrary providers or aliases preserve it.
+The shift loop overwrites the fourth public DWORD with its remaining count.
+At `00540CAF`, it rereads that public word after the move-provider call, before decrement and the next store.
+Its six-DWORD REP MOVSD has no local CLD. A forward C++ loop still needs separate direction-state and fault-stage evidence.
+
+The receipt is `.local/network/record-bank-return-contract-v1/evidence-02.json`.
+Its SHA-256 is `3ad14675e8da479802e7c0d924d94b996e2a8b0ee36043b451d6211779e58476`.
+It retains 39 current identities, including all 33 unchanged historical native inputs, and checks every instruction byte against the original PE.
+The earlier receipt remains superseded after a report-wording correction. The original native bytes and historical pins remain unchanged.
+
+This manual path contract is not a symbolic proof, executable model, source adoption, or recovered-function credit.
+No compiler, decoder, original component, or recovered runtime runs.
