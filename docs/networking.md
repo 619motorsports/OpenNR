@@ -5687,6 +5687,29 @@ Both candidates remain private and rejected. No further variant, new owner, shar
 Complete metadata semantics, unaligned typed access, source lifetime, final mapping, and component behavior remain unqualified.
 The project total stays 3,926. No original component or recovered runtime runs.
 
+## Empty recording exit: byte check and instruction semantics
+
+The actual callback at `00415090` contains only `C3`, a near RET. It is not a missing-cleanup placeholder.
+One ordinary empty C++ callback compiles once per configuration, but both objects contain `C2 00 00`, or RET with zero argument cleanup.
+The unchanged one-byte gate therefore fails. Both complete objects have no executable relocation, helper, or data owner.
+
+The separate instruction-semantics review compares these two complete near returns, not arbitrary code sequences.
+Both pop the same four-byte return word. The candidate's additional zero stack adjustment does not change the stack result or arithmetic flags.
+This argument requires matching 32-bit stack and control state, accessible immutable instruction bytes within the code-segment limit, and a checked entry-address relation.
+It does not establish identical code bytes, instruction-fetch boundaries, interior entries, code inspection, timing, or final PE mapping.
+The review also distinguishes instruction-local arithmetic flags from common system effects such as resume-flag clearing.
+The primary operation reference is the [Intel instruction manual](https://www.intel.com/content/dam/www/public/us/en/documents/manuals/64-ia-32-architectures-software-developer-vol-2b-manual.pdf), pages `4-553`, `4-554`, and `4-561`.
+
+The complete-object receipt is `.local/network/record-bank-exit-readable-v1/inspection-01.json`.
+Its SHA-256 is `e1afe8af40deaef199e0a222d826c533d3cf13f9d9c128d99baa373228211470`.
+It retains 35 unchanged inputs, nineteen compile inputs, fourteen outputs, and both complete physical objects.
+The independent assessment and system-flag addendum remain in `.local/menus/ret-zero-semantic-review-v1`.
+Their separate capture SHA-256 is `c6bb60d0ce3eff554c42a16228e5ffe20096552ceaced20ec61a2ad09f7eef51`.
+
+The byte-exact result remains false, while the conditional instruction-semantics comparison passes.
+Deployment premises, complete metadata semantics, source adoption, and recovery credit remain unqualified.
+No variant, normal build, original component, or recovered runtime follows from this private callback check.
+
 ## Private record-interface wrapper check
 
 The native wrapper at `00540B80..00540B92` contains nineteen bytes and four instructions.

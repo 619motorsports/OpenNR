@@ -5023,6 +5023,21 @@ Its SHA-256 is `16b9c0163f8aabc5c9212ff33553d5dbbbfdd898e495634d036c0d82131c101f
 Independent inspection matches all fourteen current input pins. The static capture binds every instruction and both original direct-call targets.
 No source adoption, compiler attempt, runtime execution, or recovery credit follows. The project total stays 3,926.
 
+The later fixed Debug and Release compile pair succeeds, but both 35-byte outputs fail the unchanged native gate.
+Both retain the original DWORD in EAX, the receiver in ECX, and the same ordinary final arithmetic flags.
+However, the generated code leaves the selected byte in DL and preserves incoming upper EDX bits, instead of returning the updated DWORD in EDX.
+It samples the public byte before any register save, rather than after the native EBX save.
+Its final receiver store also occurs before the ESI restore, four bytes deeper than the native store.
+These concrete register and fault-state differences reject the candidate despite equal length and the same ordinary stored value.
+
+The full-object receipt is `.local/core/track-bit28-setter-proposal-v1/compile-inspection-02.json`.
+Its SHA-256 is `fcfc39b82b67a63894bec4cfc475713af527791adf537587a9232faa5cd4d4bd`.
+Independent inspection matches all 56 current input identities, including 35 compile inputs and fourteen retained outputs.
+Both complete objects retain nine contiguous physical regions. Complete metadata semantics remain unqualified.
+The first inspector stops because its metadata allowlist omits `.debug$F`.
+The additive second inspector admits that actual section and binds the retained first source and failure without changing the native gate.
+No compiler retry, source variant, adoption, runtime execution, or recovery credit follows.
+
 ## Track-frame initialization and protected read
 
 Two complete bodies add 1,143 native bytes and 292 instructions. The core total becomes 785 bodies, including ten application bodies.

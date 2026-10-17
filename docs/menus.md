@@ -4736,6 +4736,27 @@ The candidate remains private and rejected. No source adoption, normal build, re
 The genuine 35-byte release provider at `0062BF00..0062BF22` remains unresolved.
 The project total stays 3,926.
 
+### Reference-release consumers and physical return
+
+The complete release helper at `0062BF00..0062BF22` contains seventeen instructions and three local branches.
+It captures the reference slot once, calls imported `InterlockedDecrement` at `006E91F4`, and releases only after a signed-nonpositive result.
+It does not clear the reference slot. Its virtual call passes the captured object and delete flag one.
+
+The physical EAX result depends on the route.
+The null route preserves incoming EAX, the positive route returns the actual atomic result, and the virtual route retains actual callback residue.
+The native repeated pointer test before the virtual call also sets callback-entry ZF to zero.
+The previous assignment candidate omitted that test and changed the callback's EAX and EDX inputs.
+That concrete failure supplies no new ordinary C++ route for this smaller helper.
+
+The retained catalog has 94 consumers, but only two observed transfers are CALL instructions.
+The other 92 consumers are unwind entries whose complete raw spans end with a JMP to this helper.
+Independent original-byte checks match all 94 spans, both CALL targets, all 92 JMP targets, and the full helper ledger.
+This bounded catalog does not establish complete indirect-entry coverage or complete caller behavior.
+
+The capture is `.local/menus/reference-release-0062bf00-v1/capture-01.json`.
+Its SHA-256 is `5b4d184778252b18639ac1947b9482974db6e49bea4081892a9d82aa82c54e7d`.
+Independent inspection matches all seventeen current input pins. No new candidate, compiler attempt, source adoption, or recovery credit follows.
+
 ## Missing gameplay-advance provider
 
 The menu updater still references missing `core::advance_game_server_view_0061d820` after two profile callbacks.
