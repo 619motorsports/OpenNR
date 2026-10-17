@@ -113,15 +113,20 @@ The unrun capture proposal must bind that exact helper without adding recovery c
 The next capture fixes omitted zeroes but exposes a one-byte overlap when LLVM restarts at a local label. The strict partition check fails.
 All raw bytes remain present. A separate physical-row correction must preserve the overlap without assigning instruction credit.
 The corrected eight-object physical inspection now passes for 5,402 executable-section bytes and 1,657 unclassified rows, with the overlap retained.
-Typed spans, code/data separation, helper reachability, width-site association, and complete equivalence remain unproven. The earlier failed attempts remain unchanged.
+At that checkpoint, typed spans and code/data separation remain unproven. The earlier failed attempts remain unchanged.
 Four raw byte-load/mask pairs now match the actual open objects: two Debug MOVZX/AND pairs and two Release MOV AL/TEST AL pairs.
-Their source-site, frame, and CFG associations remain unproven. The full structural and operand checker is still pending.
+Their source-site and frame associations remain unproven. Full operand decoding remains pending.
 The first twelve-function structural run stops at a metadata label-name assertion in the Debug open object.
 Physical metadata names `finished` while its indexed COFF target names `$finished$65`; another retained object uses `$finished$19`.
 All 275 selected input fingerprints remain unchanged. The failure stays intact; exact label relationships require a separate correction.
 A separate label correction remains unrun because root source review found invalid JSON suffixes in its receipt emitter.
 An isolated source-bound check reproduces that defect. All 288 frozen inputs remain unchanged; a minimal emitter correction is required.
 Full operand decoding, provider effects, and native/source equivalence remain unproven.
+
+The corrected twelve-function structural audit now passes across all eight objects, with 329 exact unchanged input fingerprints.
+It binds 5,202 code bytes, 1,560 rows, all 324 relocation fields, required metadata, and two five-target switches.
+Earlier failures remain intact, including the unsupported MOV-immediate field. The receipt correction remains separate from instruction proof.
+Full operands, provider effects, source-site/frame correspondence, and native/source equivalence remain open. No recovered-body count changes.
 
 ### Pending menu destruction targets
 
@@ -139,13 +144,19 @@ Three windows lack catalog-owned function extents. Operand effects, current comp
 The seven native windows now pass complete static operand, control, cleanup, and relocation-field checks, including five actual table words.
 This does not prove function ownership, instruction execution effects, or native/source equivalence.
 The six current Debug/Release objects now have complete retained copies and 14 successful static LLVM captures under an unchanged 141-input source epoch.
-Typed metadata, exact public spans, helper reachability, and native/current register and frame contracts remain unproven.
+At that checkpoint, typed metadata and public spans remain unproven. Native/current register and frame contracts remain open.
 The first retained-copy audit stops at unreviewed CodeView record `0x1124` in the first Debug object.
 All 246 recorded input fingerprints remain unchanged. The failed report and first whole-object inventory remain intact, with zero qualified objects.
 The record requires a separate schema review. Listing-derived helper edges also require raw branch-field checks before exact control-flow credit.
 A separate correction binds those metadata records and raw relative controls, then stops at an inherited checksum-size assertion.
 All six retained checksum payloads contain eight bytes per physical section, not the asserted 28-byte stride.
 All 267 recorded inputs remain unchanged. Both failed audits stay intact, with zero qualified objects or new recovery credit.
+
+The corrected seven-entry structural audit now passes for all six objects and fourteen selected compiled entries.
+Independent inspection checks 336 unchanged inputs, 2,069 whole-object rows, 94 spans, 258 control edges, and 183 executable relocation fields.
+It preserves 135 separate padding rows and all earlier failures, including the missing SETG spelling. Operand semantics receive no text-inventory credit.
+Callback triples, public-word capture order, physical frames, and native/source equivalence still require corrections and complete proof.
+
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
 A corrected static qualifier now passes with exact Main and later Support histories and complete current project membership.
