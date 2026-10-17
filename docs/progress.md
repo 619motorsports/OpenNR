@@ -157,6 +157,8 @@ The candidate remains unadopted and uncounted. Caller composition, aliases, faul
 A bounded caller check shows that ECX and EDX reach one caller's return boundary without an overwrite.
 A separate arithmetic-packet candidate restores EDX but changes flags. A representation-copy candidate preserves Release EAX, EDX, and flags, but not ECX.
 Both private captures pass in Debug and Release. Their Debug helpers, frames, flags, and provider effects remain unqualified.
+A retained publication connects `PointLightDescriptor` to wrapper entry `10010150`, whose direct call is absent from the function and call catalogs.
+Its mutable registry route retains another register boundary. This evidence supplies no typed wrapper extent, complete caller census, or register waiver.
 
 ### Event provider frontier
 
