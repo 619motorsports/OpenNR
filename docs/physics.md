@@ -6605,3 +6605,16 @@ The report SHA-256 is `dca6539138d0516b32f568488051fe7d1c398ec31b6773ceac86b1d46
 Independent inspection matches 195 current input identities, seventeen retained artifacts, and both complete physical code hashes.
 The historical 924-record capture remains unchanged, without a new full-array audit.
 No original component or recovered runtime runs.
+
+### Native provider flag prefixes
+
+The original allocator overwrites incoming ZF at `1001F8A4` before its first ordinary consumer.
+The original read provider does the same at `1001B20E`.
+Thus the two incoming-ZF differences do not persist through normally completed native prefixes.
+This result follows from actual instructions, not an assumption about ABI flags.
+Earlier PUSH faults, saved register words, frame aliases, other flags, and replacement-provider binding remain separate obligations.
+The complete lower-open function remains unqualified.
+
+Evidence remains in `.local/physics/rts-stream-open-preparation-20261016/lower-provider-entry-composition-design-v1`.
+The memo SHA-256 is `a91306470845b6ede012ad7f7b7c1364e235fddeeea3c074a1901b989d502e07`.
+Independent inspection matches all fifteen selected input identities. No compiler or runtime runs for this analysis.

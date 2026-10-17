@@ -5585,5 +5585,18 @@ The report SHA-256 is `896aac7502637c5d83582c09edfff6084a366a1d0b523e0af4ded8368
 Independent inspection matches 88 input identities and 37 output identities.
 The earlier duplicate-path failure remains separate. No compiler retry, normal adoption, or runtime run follows.
 
+A private void-return variant removes the extra post-callback XOR, but creates another return-state mismatch.
+Both complete objects contain 97 identical code bytes and 34 instructions.
+The no-call path now leaves the raw mode in EAX instead of the published window.
+The empty callback also retains the receiver in EAX instead of native zero.
+The API entry, mask, flags, late window-read order, and duplicate epilogues still fail the complete method gate.
+The variant remains private and uncounted.
+
+Its report also corrects the earlier speed-preference instruction count: the complete 99-byte method contains 35 instructions, not 39.
+The earlier report remains unchanged. The native method contains 35 instructions. Its separate callback contains four.
+Evidence remains in `.local/graphics/renderer-slot038-void-return-candidate-v1/inspection-v1`.
+The report SHA-256 is `7439fd773b255f37c758c441326419dfda04f618d317ad6a74c781fda2277027`.
+Independent inspection matches 84 selected inputs, 22 retained artifacts, and both complete physical code sections.
+
 The earlier failed census remains failed. Complete table extent, data ownership, final callback address mapping, and renderer replacement remain unproved.
 No original executable, provider, or recovered runtime runs.
