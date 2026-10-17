@@ -146,6 +146,15 @@ Complete decoding, current metadata, generation safety, restore exclusion, and h
 The retained headers name an amd64 MSBuild driver and automatic response-file use. The earlier fixed-driver audit does not bind their byte identities.
 A separate bounded observation now retains those three current input identities. Historical loaded bytes and complete build context remain unproven.
 
+### Renderer end-address candidate
+
+A private readable candidate covers the complete seventeen-byte native leaf at `100103D0..100103E0`.
+Its first capture fails after a successful Debug compile because dependency paths change letter case. The failed record remains intact.
+A reviewed derivative preserves physical file identities and passes private Debug and Release captures with 111 actual inputs per configuration.
+Independent inspection matches all 124 final input observations and output payloads. Both configurations retain the output-pointer result and stack cleanup.
+Release changes the native ECX/EDX results. Debug also adds helpers, flag changes, and a runtime check.
+The candidate remains unadopted and uncounted. Caller composition, aliases, faults, and full equivalence remain open.
+
 ### Event provider frontier
 
 Four complete recording and scene dependency bodies now have static captures: 225 bytes and 69 instruction rows.
@@ -167,6 +176,8 @@ A further read-only capture checks the complete 69-byte pool provider and its 64
 Its startup thunk also registers the real RET callback. That registration cannot disappear merely because the callback does no work.
 The private Release pool draft matches the complete native instruction stream after eight address substitutions and one alignment NOP.
 Debug changes native-preserved EDX. A separate pragma variant retains that mismatch. Both drafts remain unadopted and uncounted.
+A later static trace follows those register differences through registration to the real CRT lock and heap providers.
+Registration does not replace ECX or EDX before those calls. Their complete incoming-register effects remain unproven.
 
 ### Pending stream-open source
 
@@ -363,6 +374,8 @@ A separate frame/EBP certificate passes twelve invented controls, including eigh
 The complete positive event records remain retained. Actual numeric frame bounds and saved-slot chains remain unqualified.
 A later actual check passes all eighteen instances and 28 helper paths. Independent inspection matches 428 stack writes and 83 explicit frame chains.
 All 657 current inputs and 1,401 postflight comparisons remain exact. These bounds and chains retain explicit alias, DF, and RTC conditions, not unconditional equivalence.
+A separate seven-field input lemma passes eighteen invented controls, including fifteen required rejections, after complete source review.
+Actual input binding, flag-value rules, provider transport, and whole-body equivalence remain unproven.
 
 Root review rejected a pending graph qualifier because its specification rounds five exact timestamp pairs.
 Its synthetic checks missed that defect. The frozen packet remains unchanged and unrun until a separate correction receives review.
