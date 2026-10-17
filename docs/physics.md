@@ -6814,7 +6814,7 @@ Its SHA-256 is `42021820789a49e9f1889f804afb4af9576fa671c312fd8bf46aac24e217f062
 Independent inspection matches all 72 private input identities afterward.
 The normal qualification is `.local/physics/rts-total-physical-normal-prep-v1/normal-qualification-01.json`.
 Its SHA-256 is `9287015ee89b519df9b43a3fdbf6125beb08c9fcacb385fab98d21e9677599a2`.
-Independent inspection matches all 91 normal input identities afterward.
+Independent inspection matched all 91 normal input identities at that checkpoint.
 
 The pre-build snapshot retains 3,953 files. Independent inspection matches all 7,906 source/copy identities before the shared edit.
 Its receipt SHA-256 is `5129985ac6736ec82a2d38a10b996dd7cf961d10562b1cad07dd9d6f214f4011`.
@@ -6823,3 +6823,43 @@ This bounded snapshot does not establish complete external-write coverage or tra
 The physics total becomes 701 bodies: 549 RTS bodies and 152 Main bodies. The project total becomes 3,914.
 Final scalar placement, lifecycle, replacement import binding, DLL publication, and complete metadata semantics remain unqualified.
 No original component or recovered runtime runs. Original binaries and private evidence remain local and untracked.
+
+## Current-allocation export
+
+`mem_current_allocated.cpp` supplies the original global `unsigned long __cdecl memCurrentAllocated()` identity.
+The RTS body at `1000AF60..1000AF65` contains six bytes and two instructions.
+It reads one DWORD from `10045124` into EAX, then returns without argument cleanup.
+The load changes only EAX and leaves flags unchanged.
+The function adds no memory write, helper, frame, or private scratch slot.
+The scalar read precedes the return-slot read, including their distinct fault stages.
+
+The original DLL exports `?memCurrentAllocated@@YAKXZ` at ordinal 241 and RVA `AF60`, without a forwarder.
+Its HIGHLOW relocation at RVA `AF61` covers the scalar operand.
+No Main thunk or import follows from this export evidence.
+The existing `rts_custom_allocated_bytes_10045124` definition remains the sole scalar owner.
+Existing allocator, release, and heap-lifecycle sources use that same counter.
+The getter adds neither a counter allocation nor a host-memory query.
+
+The readable source follows the existing physical-memory getter's narrow header and scoped compiler controls.
+The private pair compiles once in each configuration. Both normal library builds also pass.
+All four complete objects match the native six-byte body after one DIR32 binding at offset one.
+Each object defines only the original public function and references only the existing scalar.
+The directives contain only the expected CRT and OLDNAMES defaults, without instrumentation or additional executable code.
+
+Each normal archive contains 1,708 members and one getter provider.
+All 1,696 old non-MASM payloads remain byte-identical and retain their prior order.
+Eleven named assembler members differ only in their four-byte COFF timestamps.
+The unchanged scalar owner remains in `rts_custom_memory_data.obj`, at BSS offset 24,840 within that object.
+Private-to-normal differences affect only recorded debug/checksum metadata and associated section auxiliary records.
+
+The combined receipt is `.local/physics/rts-current-allocated-combined-gate-v1/qualification-01.json`.
+Its SHA-256 is `e4d0ac7787c11ea84d1e65eb28e440a0a4e19bc0fdccbf098aab34132fef6d59`.
+Independent inspection matched all 77 input identities after the check, including 41 distinct compile inputs and fourteen compiler outputs.
+
+The pre-build snapshot retained 3,959 files. Independent inspection matched all 7,918 source/copy identities before the shared edit.
+The snapshot receipt SHA-256 is `dbbf50c44326ae021768981226bb13e7f585dcebcfc2201a3af39547caff9a7d`.
+This bounded evidence does not establish complete metadata semantics, archive indexes, or external-write coverage.
+
+The physics total becomes 702 bodies: 550 RTS bodies and 152 Main bodies. The project total becomes 3,917.
+Final scalar placement, aliases, lifecycle, concurrency, DLL publication, and drop-in compatibility remain unqualified.
+No original component or recovered runtime runs. Original files and private evidence remain local and untracked.

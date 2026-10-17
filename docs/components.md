@@ -42,6 +42,10 @@ It does not define replacement targets for the original EXE/DLL files.
 The library still exposes the original RTS import library as a link dependency.
 Recovered function counts therefore do not measure component replacement readiness.
 
+The [current-allocation getter](physics.md#current-allocation-export) now supplies the exact RTS export body at `1000AF60`, ordinal 241.
+Its normal objects reuse the existing counter owner without a host query or duplicate storage.
+The current static-library target still does not publish that export in a replacement RTS DLL.
+
 Each component needs evidence for its complete code, state, initialization, shutdown, and dependency paths.
 Its exports must retain the required names, ordinals, calling conventions, and data layouts.
 Its behavior must retain the existing asset formats, configuration, file formats, and network protocols that it uses.
