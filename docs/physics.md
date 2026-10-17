@@ -6589,3 +6589,19 @@ The report SHA-256 is `76a8894d0b615af5bf8478bcff75ab711a07a9773849818f34480f6fe
 Independent inspection matches 154 current input identities, all retained artifact sizes and hashes, and both physical 745-byte code spans.
 The historical 924-record capture remains unchanged, without a new full-array audit.
 No original component or recovered runtime runs.
+
+### Private result-lifetime probe
+
+The next source variant assigns failure results immediately before all five failure gotos instead of initializing the result earlier.
+Both compiler calls pass. Both complete bodies still contain 745 bytes, 250 instructions, and 22 code relocations.
+Only nineteen instruction operands change, exchanging ESI and EDI after allocation.
+The early sentinel, swapped local slots, owner-index spill, offset spill, and instruction positions remain unchanged.
+No new post-provider failure assignment appears in either object.
+The native post-close OR and its cleanup-call flag effects remain absent.
+
+This experiment rejects the intended lifetime improvement. It does not qualify the function or change the recovery count.
+Evidence remains in `.local/physics/rts-stream-open-preparation-20261016/lower-result-lifetime-inspection-v1`.
+The report SHA-256 is `dca6539138d0516b32f568488051fe7d1c398ec31b6773ceac86b1d4662df398`.
+Independent inspection matches 195 current input identities, seventeen retained artifacts, and both complete physical code hashes.
+The historical 924-record capture remains unchanged, without a new full-array audit.
+No original component or recovered runtime runs.

@@ -4649,6 +4649,27 @@ The preceding twenty-one-body regression pair also passes, including 180 compose
 These checks do not prove general integer equivalence, arbitrary physical stack aliases, or runtime equivalence.
 No original binary, UI provider, model callback, or new runtime fixture runs.
 
+## Private select-group state dependencies
+
+The constructor chain at `0060A520` reaches the state setter at `0060B1D0` and identifier getter at `00609EA0`.
+Their complete native bodies contain 35 and 7 bytes, respectively.
+Both private source bodies compile in Debug and Release, but neither qualifies across both configurations.
+The Release getter matches all seven native bytes. Debug instead emits a 16-byte body with a field-helper call.
+That helper changes ECX and arithmetic flags and adds stack writes before the object read.
+
+The setter retains the DWORD state access, table capture, state write, actual public-word rewrite, and late slot lookup.
+Its Debug body contains 85 bytes; Release contains 44 bytes.
+Both call through a new packet instead of the native tail jump through `[EDX+80h]`.
+The provider receives different EAX, EDX, and stack addresses. Debug also changes the provider's arithmetic flags.
+Ordinary final stack cleanup does not repair those entry-state differences.
+No body, storage owner, or recovery count enters the shared implementation.
+
+Evidence remains in `.local/menus/group-select-state-candidate-v2/inspection-v1`.
+The report SHA-256 is `3f855d181f02ae07060b6228b91c167b47977257e9e784170712eb46f2af9e55`.
+Independent inspection matches 40 current input identities, all 46 evidence pins, and all eight physical function spans.
+The extra spans include the emitted field helpers. No executable payload receives a metadata waiver.
+No original component or recovered runtime runs.
+
 ## Private clone-byte joins
 
 The actual static binding run retains eighteen conditional entry images, 28 paths, and four clone-byte paths.
