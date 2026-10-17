@@ -6330,3 +6330,27 @@ The final state-byte store precedes EBX restoration. The return retains the last
 No source proposal initializes the rectangle or assumes a successful provider result.
 A supported source representation for the untouched stack bytes remains necessary before implementation.
 The contract adds no provider, owner, compiler run, decoder read, runtime execution, or function credit.
+
+### Native display-mode selection helper
+
+The complete body at `1000A1E0..1000A34E` contains 367 bytes and 112 instructions.
+The native audit checks its original bytes, catalog extent, actual EnumDisplaySettingsA import, sixteen branches, and three RET 16 exits.
+Its receipt is `.local/graphics/renderer-mode-helper-frontier-v1/audit-01.json`.
+Its SHA-256 is `6e835327e27807f3bfe364a259106251a0e58421c5c0be6794c6fea63d8b9dcd`.
+All 29 input identities match. All 112 instruction mutations fail, and eight bounded REP address checks pass.
+
+Four public words supply requested width, height, bits, and output address. The helper does not read incoming ECX as a receiver.
+Both API call sites enter with ESP 180 bytes less than entry ESP.
+The first output-address read occurs after the initial API return, before its result test.
+The candidate checks retain fresh public words and a fresh output bits read before replacement.
+The fallback accepts width 512 and height 384 without a bits requirement.
+
+The scratch range contains 148 bytes. All four REP operations use the current DF, without CLD.
+With DF zero, the initial clear initializes the forward scratch range.
+With DF one, it clears saved stack slots but leaves most forward scratch bytes untouched.
+The repeated backward clear also overwrites all three pending API words, including the output pointer.
+The later size-WORD store does not repair that packet.
+Fallback output writes and register restorations retain their native interleaving and alias effects.
+
+The selected caller windows prove their two actual call packets, not a complete enclosing caller or new data owner.
+The audit adds no source implementation, normal build, runtime execution, or function credit.

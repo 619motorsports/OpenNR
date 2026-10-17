@@ -5012,6 +5012,26 @@ Metadata remains intact, including existing UUID library directives, without a n
 
 No source variant, compiler retry, canonical implementation, normal build, runtime execution, or recovery credit follows.
 
+### Native diagnostic scratch cleanup
+
+The complete native body at `006598A0..006598BB` contains 28 bytes and twelve instructions.
+This cleanup differs from the rejected configuration exit at `00656DE0`.
+The pure audit checks its original bytes, catalog extent, actual delete binding, metadata, and retained unwind witness.
+Its receipt is `.local/menus/diagnostic-scratch-cleanup-006598a0-frontier-v1/audit-01.json`.
+Its SHA-256 is `6d5c2079b3d55a57204ecd0fd67c9e4e4f7f0a92af8941f98902e63639753f72`.
+All sixteen input identities match, and sixteen mutation controls fail.
+
+Cleanup entry `006DF18B` forms ECX from incoming EBP minus `2798h`, then jumps to this body without another return-address push.
+The body saves ESI, captures the receiver, and reads its pointer at offset four.
+It calls genuine `delete_no_track_object_00401cf0` unconditionally, without a local null check.
+The provider enters with ESP twelve bytes less than entry ESP and receives the incoming arithmetic flags.
+
+After the provider returns, three ordered DWORD stores clear receiver offsets four, eight, and twelve.
+Those stores occur with ESP four bytes less than entry ESP. They can overwrite provider changes or alias released storage.
+The first DWORD remains untouched. Physical EAX returns zero, with the final XOR flags and a plain RET.
+The native body does not establish a receiver owner, complete caller set, or full exception-handler protocol.
+No source implementation, decoder read, compiler run, normal build, runtime execution, or function credit follows.
+
 ## Queue-service provider instruction coverage
 
 The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.

@@ -27,6 +27,12 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Further native provider contracts
+
+The [mode-selection helper](graphics.md#native-display-mode-selection-helper) retains fresh packet reads, fallback writes, and direction-dependent REP effects.
+The [diagnostic scratch cleanup](menus.md#native-diagnostic-scratch-cleanup) reaches the genuine delete provider before three ordered late stores.
+Both complete native audits pass. Neither contract adds a recovered implementation or function credit.
+
 ### Private record-validator rejection
 
 The [first record-validator proposal](networking.md#private-record-validator-check) compiles but differs in cursor timing, CRC argument timing, register assignments, and return flags.
