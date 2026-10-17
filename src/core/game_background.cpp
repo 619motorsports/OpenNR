@@ -5,6 +5,11 @@
 
 namespace nr2003::core {
 
+// NR2003.exe 0055A620..0055A633.
+void __cdecl set_game_wake_0055a620(std::uint64_t wake) {
+    *reinterpret_cast<volatile std::uint64_t*>(game_background_wake_00c06d32) = wake;
+}
+
 // NR2003.exe 0055A640..0055A64B.
 std::uint64_t __cdecl game_wake_0055a640() {
     return *reinterpret_cast<volatile std::uint64_t*>(game_background_wake_00c06d32);

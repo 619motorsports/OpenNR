@@ -1,6 +1,6 @@
 # Core game logic
 
-The source recovers 856 function bodies from `NR2003.exe` in the modules that this document covers.
+The source recovers 857 function bodies from `NR2003.exe` in the modules that this document covers.
 Seven functions read the series root, series count, selected index, or series records.
 One function checks the allowed car classes for a series.
 One function selects the first allowed class from class numbers 1 through 4.
@@ -18,6 +18,25 @@ The series access methods and class query share `series_state`, which represents
 The class query also retains its explicit-state form for local checks.
 It does not contain the series loader or a complete game loop.
 
+## Background-wake setter
+
+`set_game_wake_0055a620` recovers the twenty-byte body at `0055A620..0055A633`.
+The native body captures both public argument DWORDs before either store at `00C06D32` and `00C06D36`.
+It leaves the low word in EAX and the high word in ECX. EDX and flags remain unchanged.
+The readable source uses one volatile 64-bit assignment through the existing undefined unsized state view.
+No header, owner, import, assembly, source unit, or CMake entry changes.
+
+Both normal library builds pass without warnings or errors. Each complete compiled setter contains 22 bytes, including a balanced EBP frame.
+Static checks bind both DWORD captures, both stores, exact relocation fields and addends, complete function boundaries, and unique physical archive providers.
+The existing wake getter and background-index setter also pass their exact static backstops in both configurations.
+Independent inspection matches the original PE mapping, six compiled bodies, and thirteen unchanged input identities.
+Private evidence remains in `.local/core/background-wake-setter-copy-probe-v1`.
+
+The earlier shift-based draft remains rejected. The new assignment adds no shift, stack-check, or other helper call.
+The core total becomes 867 bodies, including ten application bodies. The project total becomes 3,884.
+No behavioral test or original code runs. Arbitrary aliases, faults, concurrency, atomic stores, complete ownership, and full background behavior remain unproven.
+The emitted bodies establish this installed compiler's access sequence, not portable C++ alignment or lifetime guarantees for arbitrary objects.
+
 ## Background-wake getter
 
 `game_wake_0055a640` recovers the twelve-byte body at `0055A640..0055A64B`.
@@ -28,7 +47,7 @@ The core total becomes 866 bodies, including ten application bodies. The project
 Both normal library builds pass. Static checks bind both compiled bodies, ordered DWORD reads, physical relocation addends, and unique archive definitions.
 Debug adds only a balanced EBP frame. Both configurations preserve the other registers and flags without helpers.
 Private evidence remains in `.local/core/background-wake-getter-v1`.
-The related wake setter draft failed static review and remains unresolved and uncounted.
+The earlier shift-based wake setter draft failed static review and remains rejected and uncounted.
 Its Debug shift and stack-check helpers do not preserve the native register effects. The rejected draft remains in `.local/core/background-wake-setter-rejected-v1`.
 No behavioral test or original code runs. Arbitrary aliases, faults, concurrency, atomic snapshots, complete state ownership, and full background behavior remain unproven.
 
