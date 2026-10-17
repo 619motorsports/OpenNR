@@ -7107,3 +7107,28 @@ Independent inspection matches all 63 input identities, including 47 compile inp
 The receipt retains complete physical objects, symbols, auxiliary records, strings, metadata, and native positive and negative controls.
 Complete metadata semantics remain unqualified. No variant, source adoption, new owner, normal build, or recovery credit follows.
 No original component or recovered runtime runs.
+
+## Private track-view startup check
+
+The recovered startup caller reaches missing provider `0043E9B0` at `00573081`, between camera startup and scene loading.
+The complete wrapper spans `0043E9B0..0043E9C6`, with 23 bytes and eight instructions.
+It calls guard `004531B0`, tests full EAX, and conditionally calls setup thunk `00451540`.
+The actual original guard returns one. The setup thunk tail-jumps to `00450BB0`.
+The packet retains that larger provider's 543 raw bytes without complete instruction qualification or a recovered setup claim.
+
+One fixed private compile pair succeeds. Both complete objects contain 21 bytes rather than 23.
+The compiler replaces the native zero-route XOR and RET with an early RET after the result TEST.
+On that zero route, EAX and the defined arithmetic flags match. AF remains undefined in both sequences.
+
+That route remains unreachable through the actual original return-one guard.
+The second CALL moves one byte later. Under the same mapped entry, its return address changes from entry plus fourteen to entry plus fifteen.
+The unchanged native-body check rejects both objects. Final placement, instruction fetch, and complete provider behavior remain unqualified.
+
+The full-object receipt is `.local/physics/track-view-startup-0043e9b0-v1/inspection-01.json`.
+Its SHA-256 is `c50365ed32b42da9b6eb67d4b67f391fabb6091a2b26c151581d1ce4cf4ca9e6`.
+Independent inspection matches all 71 inputs, including fifty compile inputs and fourteen outputs.
+Both physical objects contain one public body, two unresolved actual providers, and no helper body or storage owner.
+The receipt retains all metadata, symbols, auxiliary records, strings, bindings, and native positive and negative controls.
+The existing header aliases and standard-library directives remain metadata, not new provider bodies.
+
+No variant, source adoption, normal build, recovery credit, or runtime execution follows.
