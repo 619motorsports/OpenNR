@@ -141,6 +141,7 @@ A retained-data join later matches 85 source snapshots, 25 rule/tracking copies,
 Independent inspection checks every retained byte copy and command/read/write join. Effective metadata, task selection, native dispatch, and restore exclusion remain unproven.
 Two later fixed CLI replays expose retained diagnostic events without a new build. Both native exits are zero, and all twelve inputs remain exact.
 Complete decoding, current metadata, generation safety, restore exclusion, and host isolation remain unproven.
+The retained headers name an amd64 MSBuild driver and automatic response-file use. The earlier fixed-driver audit does not bind their byte identities.
 
 ### Event provider frontier
 
