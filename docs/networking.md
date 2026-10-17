@@ -5603,3 +5603,47 @@ The receipt retains fourteen compiler outputs, both full physical objects, seven
 
 The networking total stays 621 bodies. The project total stays 3,916.
 No normal build, original component, or recovered runtime runs for this private check.
+
+## Mini and micro version exports
+
+`productMiniVersion` supplies RTS `100149E0..100149E5`, six bytes and two instructions.
+Its original export name is `?productMiniVersion@@YAHXZ`, ordinal 259.
+`productMicroVersion` supplies RTS `100149F0..100149F5`, also six bytes and two instructions.
+Its original export name is `?productMicroVersion@@YAHXZ`, ordinal 258.
+Original PE checks match both complete bodies, names, ordinals, and HIGHLOW operand relocations.
+
+Each query loads one signed DWORD into EAX, then returns without argument cleanup.
+The load preserves every other general register and all flags. It precedes the return-slot read.
+No helper, frame, scratch write, conversion, or new data definition occurs.
+The readable functions use the existing four-DWORD `rts_product_version_numbers_10058b30` array at indices two and three.
+Its sole provider remains `rts_product_version.obj`, with a sixteen-byte BSS extent at offset zero.
+The existing major and minor queries read indices zero and one.
+
+The narrow header repeats the canonical array declaration without changing the broad runtime header.
+The version-owner and initializer members retain their complete prior payloads.
+All old array symbols and relocation records remain exact. Only the new query member adds references.
+Each new body has one DIR32 binding to the array, with addends eight and twelve respectively.
+Final array placement, producer behavior, initialization, and complete lifetime remain separate checks.
+
+The private unit compiles once per configuration. Both normal library builds also pass without warnings or errors.
+All four complete physical objects retain the exact six-byte bodies and original C++ function identities.
+Debug contains one ten-byte CC padding gap. Release uses two separate six-byte COMDAT sections.
+The physical checks cover ten regions per Debug object and fourteen per Release object.
+Private-to-normal differences stay within recorded debug/checksum metadata and associated section auxiliary fields.
+Changed-instruction and changed-addend checks reject both mutations in each configuration.
+
+Each normal archive grows from 1,711 to 1,712 members, with one provider for each new function.
+All 1,700 old non-MASM payloads remain byte-identical and retain their names and order.
+Eleven named MASM members differ only in their four-byte timestamps.
+
+The combined receipt is `.local/network/product-version-queries-combined-gate-v1/qualification-01.json`.
+Its SHA-256 is `f9739734b05a8673d82f10df0e36f8de3c6fb3a3f5de2bd3e57814c034f63397`.
+Independent inspection matches all 79 current input identities, including fourteen compiler outputs.
+The compile receipt retains 44 input rows across 42 distinct paths. Its wrapper and proposal each retain one duplicate row.
+
+The pre-edit snapshot retains 3,967 build files. Independent inspection matches all 7,934 source/copy byte identities before the edit.
+Its receipt SHA-256 is `d875d68a1f0a2e5a7fe3ba259ae90956d0cb2ceceb306e05593e2efdbc383309`.
+These bounded checks do not establish complete metadata semantics, archive indexes, external-write coverage, or all callers.
+The networking total becomes 623 bodies. The project total becomes 3,926.
+Final export publication and drop-in compatibility remain unqualified. No original component or recovered runtime runs.
+Original files and private evidence remain local and untracked.

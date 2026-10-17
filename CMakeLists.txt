@@ -769,6 +769,7 @@ add_library(nr2003_recovered STATIC
     src/network/rts_stream_formatter_divide.cpp
     src/network/rts_stream_formatter_data.cpp
     src/network/rts_product_version.cpp
+    src/network/rts_product_version_queries.cpp
     src/network/rts_product_version_parse.cpp
     src/network/rts_product_initialize.cpp
     src/network/rts_product_startup.cpp

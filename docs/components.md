@@ -181,3 +181,10 @@ Their original export ordinals are 310, 330, and 329. Each reuses its existing v
 The Main MMX import bridge remains unchanged and still requires its actual import binding.
 The source providers do not publish these exports in a replacement DLL.
 Complete CPU initialization, state placement, loader behavior, and component compatibility remain unqualified.
+
+## Product-version exports
+
+The [mini and micro queries](networking.md#mini-and-micro-version-exports) now supply exact source bodies for RTS ordinals 259 and 258.
+Both preserve their original exported C++ names and reuse the existing four-DWORD version owner.
+The library additions do not publish these exports in a replacement DLL.
+Complete initialization, array lifetime, final mapping, and component compatibility remain unqualified.
