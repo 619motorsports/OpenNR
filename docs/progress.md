@@ -75,6 +75,12 @@ Both complete code sections contain 796 identical bytes and 22 code relocations.
 Allocator-entry flags, Access32 store/read timing, private spills, and frame behavior still differ. The candidate remains private and uncounted.
 The new report SHA-256 is `29dd261ff970c21edc01d780cb8d098c98816c939efe6dd3425d33163450f0a4`.
 
+A subsequent private probe restores the targeted Access32 store/read categories and order in both 781-byte objects.
+The base store precedes sharing, and successful allocation precedes the Access32-then-filename reads. Failure skips both late reads.
+Native PUSH stages, full frames, file-flags spills, allocator-entry flags, and providers remain unqualified. No recovery count changes.
+Independent inspection matches 924 preservation identities, twelve output pins, and all 290 instruction/relocation rows across configurations.
+The report SHA-256 is `be7286ffa4b6b2e5a48d84d099223f9e1ac2713f745f2934e4dafd792dc2a317`.
+
 ### Private queue lifetime paths
 
 Three private C++ candidates reproduce 62 selected native bytes across the CRT entry, exit registration, and holder-release callback.

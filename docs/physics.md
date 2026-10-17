@@ -6507,3 +6507,18 @@ Independent inspection matches all 896 current preservation identities, twelve o
 Evidence remains in `.local/physics/rts-stream-open-preparation-20261016/lower-options-bitmapping-inspection-v1`.
 Its report SHA-256 is `29dd261ff970c21edc01d780cb8d098c98816c939efe6dd3425d33163450f0a4`.
 No original code, provider, behavioral fixture, or recovered runtime runs.
+
+The next private probe makes Access32 volatile and captures its DWORD value before the successful filename read.
+Both isolated compiler calls succeed. Both complete code sections contain 781 identical bytes, 266 instructions, and 24 code relocations.
+The base DWORD stores now precede sharing. The guarded attribute update still precedes one unlocked BYTE memory OR.
+Allocation failure skips both late reads. Success reads Access32 before filename, without an extra Access32 read or captured-value spill.
+Captured O10 and O20 precedence remain intact.
+
+This result covers access categories and order, not the native argument-push stage or complete machine state.
+Native `1001FDE8` and `1001FDEB` read through PUSH instructions; the candidate uses MOV and stages arguments later.
+The full frame, private file-flags DWORD spills, allocator-entry flags, and provider behavior still differ or remain unqualified.
+The candidate remains private and uncounted. It is not a recovered function or drop-in replacement.
+Independent inspection matches all 924 preservation identities, twelve output pins, and 290 instruction/relocation rows across configurations.
+Evidence remains in `.local/physics/rts-stream-open-preparation-20261016/lower-access-capture-inspection-v1`.
+Its report SHA-256 is `be7286ffa4b6b2e5a48d84d099223f9e1ac2713f745f2934e4dafd792dc2a317`.
+No original executable, provider, or recovered runtime runs.
