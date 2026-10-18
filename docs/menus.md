@@ -5055,6 +5055,24 @@ No source variant, compiler retry, canonical cleanup, normal build, runtime exec
 The separate [volume getter](physics.md#volume-getter-normal-adoption) passes both normal object and archive gates.
 That audio body changes the menu total to 976. It does not qualify this rejected cleanup or complete diagnostic lifetime.
 
+### Native diagnostic file cleanup
+
+The complete body at `006577E0..00657801` contains 34 bytes and twelve instructions.
+It captures the stream pointer before it publishes address `006FCBC4` through the receiver.
+Only a nonzero captured pointer reaches genuine close provider `006C8C99`, at provider ESP S-12.
+The nonzero route removes the argument before the final stream-field clear.
+The null route reaches that clear without a provider call.
+
+The null route retains EAX zero and TEST flags. The other route retains provider EAX and stack-cleanup ADD flags.
+The late clear, saved-word POP, and plain RET do not normalize those results.
+The retained unwind entry forms ECX from EBP minus `2770h` and jumps to this cleanup.
+That witness does not qualify the complete exception protocol or diagnostic lifetime.
+
+The receipt is `.local/menus/diagnostic-file-cleanup-006577e0-frontier-v1/audit-01.json`.
+Its SHA-256 is `75dd0dfc0c6906fede55f656fd3b38639281f1747e52641118fa61c91b1d8e62`.
+All 34 input identities match, and 21 changed-input controls fail.
+No table owner, full receiver type, source implementation, normal build, runtime execution, or function credit follows.
+
 ## Queue-service provider instruction coverage
 
 The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.

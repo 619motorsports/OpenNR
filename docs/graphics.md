@@ -6354,3 +6354,26 @@ Fallback output writes and register restorations retain their native interleavin
 
 The selected caller windows prove their two actual call packets, not a complete enclosing caller or new data owner.
 The audit adds no source implementation, normal build, runtime execution, or function credit.
+
+### Private display-mode helper check
+
+The first fixed compiler pair passes, but both emitted bodies contain 393 bytes instead of native 367 bytes.
+The compiler adds security-cookie dependencies and reserves 156 frame bytes instead of 148.
+Both enumeration calls enter at ESP S-188 instead of native S-180.
+
+The emitted body captures the public output pointer before the first API call and stores it in a local cache.
+Native code reads that public word after the API returns.
+With DF one, the emitted initial backward clear also overwrites its cached output pointer.
+The emitted repeated clear precedes the API argument pushes. Native code clears after those pushes, which can overwrite the pending packet.
+The fallback also loses the native register restorations between output stores.
+
+All four REP instructions and the genuine EnumDisplaySettingsA dependency remain explicit matches.
+Those matches do not repair the frame, packet, alias, fault, register, and flags differences.
+No source variant or security-default change follows.
+
+The receipt is `.local/graphics/renderer-mode-helper-compile-v1/inspection-01.json`.
+Its SHA-256 is `4e823cba582907bd1ed1da828530d9356e35ee2ed6c538dfaf4609e9cacdb473`.
+All 265 input identities match. The complete objects contain 20,275 bytes in Debug and 1,374 bytes in Release.
+Each object retains ten physical regions and all metadata without normalization.
+Sixteen changed-input controls fail per configuration. The positive fixture covers only the native instruction section, not a complete native COFF object.
+No canonical implementation, normal build, runtime execution, or function credit follows.

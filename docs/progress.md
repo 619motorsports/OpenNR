@@ -27,6 +27,12 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Display-mode and audio-holder evidence
+
+The [display-mode proposal](graphics.md#private-display-mode-helper-check) fails its complete native-body check after the first fixed compiler pair.
+The [audio-holder bridge](physics.md#native-audio-holder-construction-bridge) now has a complete native contract, including ten-word forwarding and separate reference stores.
+Neither result adds a source body. Both normal archives remain unchanged at the 3,941-body checkpoint.
+
 ### Private provider checks
 
 The [Archive table-release proposal](core.md#private-archive-table-release-check) compiles but changes next-read and clear-fault stack states.

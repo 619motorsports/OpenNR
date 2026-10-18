@@ -7462,3 +7462,27 @@ Its receipt SHA-256 is `9a69686fcadb6119408dc83122cd25a27abd784c7924cd2ca6e6377c
 This audio getter adds one menu body, not a physics body. The menu total becomes 976, and the project total becomes 3,941.
 Final-link resolution, complete metadata semantics, archive-index semantics, state lifetime, and drop-in component compatibility remain unqualified.
 All original files and private evidence remain local and untracked.
+
+### Native audio-holder construction bridge
+
+The complete body at `004ED0D0..004ED15D` contains 142 bytes and sixty instructions.
+The pure audit checks all instruction bytes, seven direct edges, ten-word forwarding, and `RET 28h` cleanup.
+Its receipt is `.local/physics/environment-audio-holder-frontier-v1/contract-01.json`.
+Its SHA-256 is `cf3c64281f43b7a5b3577395532152f80f7885eb6750e9468e56b9b21da3f932`.
+All 102 input identities match, and 137 changed-input controls fail.
+
+The bridge samples its first public word before it clears the holder target.
+It samples the remaining words after the allocation call, at their distinct native stack positions.
+The constructor receives all ten words in order. Its fifth word reaches the genuine volume provider.
+The registration tag retains the third public-word sample from before construction.
+
+After construction, the bridge samples the reference word before it publishes the target through the holder.
+It then writes three distinct reference values: N+1, N+2, and N+1, with 32-bit wraparound.
+The final DEC flags select a virtual call only for initial N equal to `FFFFFFFF`.
+The later registration receives the holder address and captured tag, not a fresh target sample.
+
+The initial clear and later target writes can alias incoming words, outgoing packets, and saved-register slots.
+The native reads and POP instructions consume the actual bytes at their respective stages.
+An intact-slot or immutable-packet assumption does not replace those effects.
+Allocator `004F0710` and the conditional virtual provider remain unresolved dependencies.
+This contract adds no storage owner, complete type, source implementation, normal build, or function credit.
