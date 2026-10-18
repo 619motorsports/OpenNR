@@ -7486,3 +7486,27 @@ The native reads and POP instructions consume the actual bytes at their respecti
 An intact-slot or immutable-packet assumption does not replace those effects.
 Allocator `004F0710` and the conditional virtual provider remain unresolved dependencies.
 This contract adds no storage owner, complete type, source implementation, normal build, or function credit.
+
+### Private audio allocation-provider check
+
+The first readable proposal for `004F0710..004F0726` compiles in both fixed configurations.
+Both emitted bodies contain 28 bytes instead of native 23 bytes.
+The genuine external pointer-cell relocation remains at offset two, without a storage definition.
+
+The emitted body captures the global pointer in EDX, then saves ESI before its first pointer-based read.
+Native code captures the pointer in ECX and creates no saved slot.
+Later data faults therefore use ESP S-4 instead of native S.
+The added PUSH and POP also introduce stack accesses and saved-slot alias effects.
+The emitted return paths retain different ECX and EDX values.
+
+For matching samples, the ordinary success comparison retains the same first-minus-last flags.
+Both empty routes retain the same full-EAX zero and defined XOR flags.
+Those matching flags and ordinary return values do not repair the register, stack, alias, and fault differences.
+
+The receipt is `.local/physics/environment-audio-allocator-compile-v1/observation-01.json`.
+Its SHA-256 is `48f690a524e85cff7adaf483b642a60114fa96281505bc45571c3a3d85875154`.
+All 174 input identities and three nested observer-source identities match.
+The complete objects contain 4,065 Debug bytes and 972 Release bytes, with ten physical regions each.
+Eight shared native controls reject changes.
+Eleven object controls and eight physical controls reject changes per configuration.
+No source variant, compiler retry, canonical implementation, owner, normal build, runtime execution, or function credit follows.

@@ -27,6 +27,13 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Private cleanup match and provider checks
+
+The [diagnostic file cleanup](menus.md#private-diagnostic-file-cleanup-match) matches its complete native body and bindings in both private configurations.
+Normal-library adoption remains unqualified, so the source-body count remains 3,941.
+The [audio allocation proposal](physics.md#private-audio-allocation-provider-check) fails its register, stack, alias, and fault checks despite matching ordinary return flags.
+The [renderer reset entry](graphics.md#native-renderer-reset-entry) now has a complete bounded native contract, without a source implementation or recovery credit.
+
 ### Display-mode and audio-holder evidence
 
 The [display-mode proposal](graphics.md#private-display-mode-helper-check) fails its complete native-body check after the first fixed compiler pair.

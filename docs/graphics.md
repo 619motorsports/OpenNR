@@ -6377,3 +6377,23 @@ All 265 input identities match. The complete objects contain 20,275 bytes in Deb
 Each object retains ten physical regions and all metadata without normalization.
 Sixteen changed-input controls fail per configuration. The positive fixture covers only the native instruction section, not a complete native COFF object.
 No canonical implementation, normal build, runtime execution, or function credit follows.
+
+### Native renderer reset entry
+
+The complete reset entry at `1000A180..1000A1CF` contains eighty bytes and 21 instructions.
+The adopted Main wrapper reaches it through original table cell `10065A3C`.
+The pure audit checks every byte, both local branches, five body relocations, three boundary relocations, and the actual provider bindings.
+Its receipt is `.local/graphics/renderer-reset-entry-contract-v1/audit-01.json`.
+Its SHA-256 is `89fd1b68db93927e913dc19a7ef1b553ffbc43ba4dc0cda986edeacc015bd6fd`.
+All 23 input identities match, and forty changed-input controls fail.
+
+The receiver-table read precedes the global-byte clear, which precedes the virtual-target read.
+After that provider returns, the body freshly reads the singleton and its second mode byte.
+The message route freshly reads the window and passes the callback as LPARAM to genuine SendMessageA.
+The other route directly calls the adopted callback, which freshly reads the singleton again.
+All ordinary routes return full EAX one, with flags from the early TEST or the final provider.
+
+Three annotated normal-return routes retain the stack packets, partial AL samples, fresh reads, and ordered memory events.
+This bounded ledger is not an independent x86-semantics proof or executable provider model.
+The gamma provider, callback receiver method, and global-byte owner remain unresolved.
+No source implementation, normal build, runtime execution, or function credit follows.

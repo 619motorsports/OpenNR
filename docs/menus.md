@@ -5073,6 +5073,24 @@ Its SHA-256 is `75dd0dfc0c6906fede55f656fd3b38639281f1747e52641118fa61c91b1d8e62
 All 34 input identities match, and 21 changed-input controls fail.
 No table owner, full receiver type, source implementation, normal build, runtime execution, or function credit follows.
 
+### Private diagnostic file cleanup match
+
+The first fixed Debug and Release compiler pair passes for the readable cleanup proposal.
+Both complete objects retain the exact 34-byte native instruction body after the two genuine operand bindings.
+DIR32 at offset eight supplies address `006FCBC4`. REL32 at offset eighteen supplies existing close provider `006C8C99`.
+The table remains an undefined address-only view without a new owner.
+
+The match retains the early stream read, conditional provider packet, late immediate clear, and plain return.
+The null route retains EAX zero and TEST flags. The called route retains the real provider EAX and stack-cleanup ADD flags.
+All native memory operations and their fault stages remain in their original instruction order.
+
+The private receipt is `.local/menus/diagnostic-file-cleanup-006577e0-compile-v1/inspection-01.json`.
+Its SHA-256 is `1482d1f9eaa3def772826a859669ec6bd376183fdbb1075da8e33338a46d22b0`.
+All 280 input identities match. The complete objects contain 17,239 Debug bytes and 1,054 Release bytes.
+Each object retains ten physical regions and all metadata without normalization.
+Twenty-one body controls and nine physical controls reject changes per configuration.
+This private match adds no canonical source, normal-build qualification, function credit, or drop-in component claim.
+
 ## Queue-service provider instruction coverage
 
 The missing provider at `0064CD10..0064CEB8` now has a complete byte-bound Ghidra export.
