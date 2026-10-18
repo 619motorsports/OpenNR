@@ -6228,6 +6228,35 @@ Independent inspection agrees with the complete objects, genuine provider bindin
 The initial SDK-comment scanner failure and separate corrected preparer remain intact. Neither changes the compiler context or native acceptance requirements.
 No source variant, compiler retry, canonical implementation, normal build, runtime execution, or recovery credit follows.
 
+### Native failed-load callback setter
+
+RTS export `fileSetFailedLoadCallback`, ordinal 205, occupies `10006360..10006386` and `10006390..100063CD`.
+The complete union contains 101 bytes and 28 instructions. Nine intervening NOP bytes remain excluded.
+The adopted track-startup caller reaches it through Main thunk `005CFF24` and IAT cell `006E950C`.
+
+Both predicates compare only AL with exactly one. Every reached indirect call reads its actual mutable provider cell freshly.
+The direct route tail-jumps to existing backend `10006330` without another return word.
+The unavailable route calls its provider, then clears full EAX.
+The dispatch route passes operation `10005290`, a result pointer, and a five-word argument frame containing operation four.
+Its provider enters at S-40, where S is setter entry ESP.
+
+The frame contains the address of the public callback word, not an early callback-value snapshot.
+The result slot at S-24 receives no local initialization. The body reads its actual bytes after the provider returns.
+An unwritten slot does not imply zero or success. Provider EAX is not the setter's dispatch result.
+Provider-left registers, flags, memory, and state remain unresolved except where a local instruction changes them.
+The final ADD supplies dispatch-return arithmetic flags.
+
+The native receipt is `.local/physics/rts-set-failed-load-callback-frontier-v1/audit-v2-01.json`.
+Its SHA-256 is `18bcad1b28f2dae177539be75ca52394d10bcb492a20a82633bd65a2f3ece281`.
+All 57 original audit identities match. Ninety-three changed-input controls fail, and independent static inspection agrees.
+The separate corrective-driver receipt retains six own identities, without adding them to the original audit ledger.
+Its SHA-256 is `e371b23b5dc1d309801e86f7ab00d554d67c78fabae38eb1965c17b75cbdbcfc`.
+
+The first audit stopped at a mistyped reader hash before native checks. Its files remain unchanged.
+The reviewed wrapper corrects that literal and redirects only the three receipt-name references.
+The native checks and controls remain unchanged. Their annotations are not an independent x86 emulator or provider proof.
+No source implementation, new owner, normal build, component replacement, or recovery credit follows.
+
 ## Archive existence and cache lifecycle
 
 Fifteen complete bodies add 1,674 native bytes, 533 instructions, and sixty-five calls. The physics total becomes 670 bodies.

@@ -27,6 +27,13 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Native failed-load callback setter
+
+The [RTS setter contract](physics.md#native-failed-load-callback-setter) covers all 101 bytes and 28 instructions, including the uninitialized result-slot read.
+The reviewed correction fixes a reader-hash transcription error without changing native checks or the failed first packet.
+All 57 original audit identities and six separate driver identities match. Independent static inspection agrees.
+No source-body count or component status changes.
+
 ### Profile equality proposal rejected
 
 The [renderer profile equality check](graphics.md#profile-valueequalsdefault-native-contract-and-first-rejection) retains a complete native contract and both failed compiler outputs.
