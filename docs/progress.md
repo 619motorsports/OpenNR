@@ -27,6 +27,13 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Native scene-receiver publication and clear
+
+The [publication and clear contracts](networking.md#native-scene-receiver-publication-and-clear) retain all 81 native bytes and 24 instructions.
+The audit preserves interleaved public-word reads, ordered stores, and the fallback provider's unresolved effects.
+All 58 input identities match. Ninety-eight changed-input controls fail, and independent inspection agrees.
+No recovered-body count or component status changes.
+
 ### First normal modem trial stopped
 
 The [modem adoption trial](core.md#first-normal-modem-trial-stopped) builds in both configurations but fails the strict caller check.

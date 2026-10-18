@@ -5334,6 +5334,36 @@ The virtual class and void declaration describe only an ABI source view, not rec
 Receiver ownership, lifetime, table contents, slot implementation, complete callers, normal adoption, and final component compatibility remain unqualified.
 No normal adoption or recovery count changes follow from this private qualification.
 
+### Native scene-receiver publication and clear
+
+Publication `00504E90..00504ED5` contains seventy bytes and twenty instructions.
+Two bounded caller prefixes reach it at `00504F8D` and `0050539D`.
+They do not establish complete caller equivalence.
+
+The body samples `00B8E59E` before it saves ESI, then samples `00B8E5A2` after that stack write.
+A zero first sample reaches the genuine provider `00501F20`, with provider-entry ESP eight bytes below entry ESP.
+After an ordinary provider return, the body samples `00B8E586` before it tests returned EAX, even for zero.
+The receiver then comes from actual post-provider ESI, not an independently guaranteed saved receiver.
+The provider's nested `00501EE0` route remains unresolved.
+
+Successful publication interleaves its two public-word reads with receiver stores at offsets eight and twelve.
+It then stores one at offset four and the captured public words at offsets sixteen and twenty.
+Only then does it publish the receiver through `00B8E91D`.
+The final POP and `RET 8` read the actual saved and return slots, including any earlier alias effects.
+The raw EAX result and final TEST flags describe different captured values.
+
+Clear `00504EE0..00504EEA` contains eleven bytes and four instructions.
+It clears full EAX before either store, then writes zero through receiver offset four before it clears `00B8E91D`.
+The two DWORD stores remain separate even when their addresses coincide.
+The function does not check whether its supplied receiver equals the published receiver.
+Its actual incoming reach remains unresolved. It has a plain return and retains the XOR flags.
+
+The audit receipt is `.local/network/scene-hook-lifecycle-frontier-v1/audit-01.json`.
+Its SHA-256 is `25382f22b113db32a0cc17d422e2c4f391ddde6ad7f8254ca856bc2df2b73d3d`.
+All 58 input identities match. Ninety-eight changed-input controls fail, and independent inspection agrees with the retained bytes and contract.
+The fixed annotations are not an independent x86 emulator or proof of provider effects.
+No source recovery, receiver owner, lifetime protocol, original prototype, or component qualification follows.
+
 ### Native scene recycle contract
 
 The missing helper `005AE3F0..005AE3FF` now has a checked sixteen-byte contract with six instructions.
