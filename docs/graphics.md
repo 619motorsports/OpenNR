@@ -6199,6 +6199,29 @@ All eleven input identities remain unchanged before and after the pure capture.
 No new decoder, compiler, source implementation, normal build, or recovery credit follows from this evidence.
 No original component or recovered runtime runs. Final renderer mapping and drop-in compatibility remain unqualified.
 
+### Native gamma-query contract
+
+The complete query at `100148DB..10014933` now has a checked native contract, with 89 bytes and 27 instructions.
+Original table cell `10065B54` supplies this query at slot `15C`. The selected dispatch witnesses do not prove every receiver or caller.
+GetDC enters at S minus `61Ch`. GetDeviceGammaRamp enters at S minus `620h`, with the late private HDC sample and output address.
+The output area receives no prior initialization. Neither API result establishes valid storage or successful output.
+
+The exact-one conversion stores AL at S minus five, then reads four bytes from that address.
+This read also consumes three actual saved-EBP bytes before the mask discards them.
+A byte load or initialized padding does not preserve this memory access and fault stage.
+The late receiver reload uses the actual private slot after both providers, not an assumed unchanged incoming receiver.
+The final AND retains only the receiver byte's low bit when the API returns exact DWORD one.
+Its flags survive the actual saved-EBP restore and plain return.
+
+The receipt is `.local/graphics/renderer-gamma-query-contract-v1/audit-01.json`.
+Its SHA-256 is `c7d228815a3d937e9bca3888bbc147062b057e52a48ea9c0c84a9d79a39f12e2`.
+All sixteen input identities match. The audit checks both real imports, three body relocations, and the table-cell relocation.
+Sixty-nine changed-input controls fail. Finite arithmetic checks include 8,192 combinations of API values, saved-byte patterns, and receiver bytes.
+Independent inspection agrees with the original bytes, instruction rows, frame offsets, bindings, and flags.
+These checks establish a bounded native contract, not a recovered source body or an independent x86-semantics proof.
+
+No source proposal, compiler run, decoder read, storage owner, normal build, runtime execution, or recovery credit follows.
+
 ## Reset-window lifetime limits
 
 Main selects a nonzero HWND before the configuration call at `005D3249`. That selection does not prove window validity or later lifetime.
@@ -6397,3 +6420,27 @@ Three annotated normal-return routes retain the stack packets, partial AL sample
 This bounded ledger is not an independent x86-semantics proof or executable provider model.
 The gamma provider, callback receiver method, and global-byte owner remain unresolved.
 No source implementation, normal build, runtime execution, or function credit follows.
+
+### Private reset-entry rejection
+
+The first fixed Debug and Release compiler pair passes, but both emitted bodies contain 78 bytes instead of native eighty bytes.
+Both MOV AL and TEST pairs become direct byte comparisons. The native partial-AL samples disappear.
+The virtual target enters EAX before CALL EAX, rather than a call through the table while EAX retains that table.
+Later singleton and HWND loads also use EAX instead of native ECX and EDX.
+These substitutions change provider-entry registers and intermediate fault states.
+
+The ordinary branch decisions, fresh reads, S-minus-four callback packets, and S-minus-twenty message packet match.
+The callback remains LPARAM. Each ordinary route still returns full EAX one through plain RET.
+All 256 byte samples give equal common defined CMP and TEST arithmetic flags. Native AF remains undefined.
+Those matches do not repair the changed registers or instruction body.
+
+The receipt is `.local/graphics/renderer-reset-entry-compile-v1/inspection-v2-01.json`.
+Its SHA-256 is `f2fb46aa4a8c5e40ef370f57c96263363ff83c2b974129dd27b8248bf7cb72d5`.
+It retains 274 current identities and one historical CMake identity, bound to the exact accepted menu-adoption baseline.
+That narrow exception changes no frozen compiler input, source, object, native requirement, or metadata rule.
+The first observer and its manifest remain unchanged and unrun. The separate v2 observer performs no compiler or decoder retry.
+
+Both complete objects retain ten physical regions, with 20,309 Debug bytes and 1,464 Release bytes.
+Their actual directive sections include two inherited linker aliases, without new executable providers or storage.
+Thirty changed-input controls fail per configuration. The positive fixture represents only the native instruction section, not a complete native object.
+No source variant, canonical implementation, normal build, runtime execution, or recovery credit follows.

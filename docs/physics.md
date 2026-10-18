@@ -6177,6 +6177,33 @@ These bounded static checks do not establish general integer equivalence, arbitr
 No original binary, filesystem provider, allocator, callback, or new runtime fixture runs.
 The public existence path and decode-cache startup remain separate unresolved dependencies. This batch does not establish complete filesystem closure.
 
+### Native Archive transferBytes bridge
+
+The missing provider `10001E20..10001E56` contains 55 bytes and 21 instructions.
+The adopted vertex serializer reaches it through Main call `005E0C07`, thunk `005CFF5A`, and import cell `006E970C`.
+The actual RTS export is `?transferBytes@Archive@@QAE?AW4success@@PAXI@Z`, ordinal 278.
+
+The first read samples a full unaligned DWORD at receiver byte offset five.
+Zero selects genuine read provider `10006680`. Every other DWORD selects genuine write provider `10006A80`.
+Each route samples the public count before the public buffer.
+The read route pushes that count before it samples the receiver's file word, at ESP S minus four.
+The write route samples the file word before any outgoing push, at ESP S.
+These orders differ when the receiver aliases an outgoing stack word.
+
+Both providers enter at S minus sixteen with `(file, buffer, count)` and the retained mode TEST flags.
+Their EAX, ECX, and EDX roles differ between routes.
+Each continuation retains raw provider EAX, sets return flags with ADD ESP,twelve, and returns through actual stack memory with RET eight.
+The existing native file-provider declarations and definitions remain genuine dependencies, without host file substitutes.
+
+The receipt is `.local/physics/rts-archive-transfer-bytes-contract-v1/contract-01.json`.
+Its SHA-256 is `e165a7c1a4a108f0f9e5cc1ca89774ca1fd14bbe7fd47e9e35b09675f7f1461b`.
+All 44 input identities remain unchanged. Fifty-five changed-input controls fail.
+Independent inspection agrees with the original bytes, direct edges, import/export chain, provider packets, aliases, and flags.
+The annotations describe this fixed native sequence, not an independent x86-semantics proof or executable provider model.
+
+The first readable source hypothesis remains private and unqualified.
+No canonical implementation, complete Archive type, storage owner, normal build, runtime execution, or recovery credit follows.
+
 ## Archive existence and cache lifecycle
 
 Fifteen complete bodies add 1,674 native bytes, 533 instructions, and sixty-five calls. The physics total becomes 670 bodies.

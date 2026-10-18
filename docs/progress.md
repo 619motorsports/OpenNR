@@ -27,6 +27,15 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Reached provider contracts and reset rejection
+
+The [gamma query](graphics.md#native-gamma-query-contract) now has a checked native contract, including its read across saved-frame bytes.
+The [Archive transfer bridge](physics.md#native-archive-transferbytes-bridge) retains different read-route and write-route file-sample epochs.
+The [modem predicate](core.md#native-modem-enabled-predicate) retains partial CL, full EAX, and flags from its byte sample.
+The [first reset-entry proposal](graphics.md#private-reset-entry-rejection) fails its complete native-body and provider-register checks.
+Matching ordinary stack packets and defined comparison flags remain explicit.
+None adds a recovered body. Both normal archives remain at the 3,942-body checkpoint.
+
 ### Diagnostic file cleanup normal adoption
 
 The [diagnostic file cleanup](menus.md#diagnostic-file-cleanup-normal-adoption) matches its complete native body and both bindings in normal Debug and Release builds.

@@ -18,6 +18,28 @@ The series access methods and class query share `series_state`, which represents
 The class query also retains its explicit-state form for local checks.
 It does not contain the series loader or a complete game loop.
 
+## Native modem-enabled predicate
+
+The missing game-main dependency `0055D540..0055D54D` contains fourteen bytes and five instructions.
+The adopted caller reaches it at `0043E76C` and tests AL at `0043E771`.
+The provider first reads byte `00C081A8` into CL, before it clears EAX.
+A fault at this read therefore retains incoming EAX, ECX, and flags.
+
+The successful read preserves ECX's high 24 bits. XOR clears full EAX, TEST samples CL, and SETE writes AL.
+Physical EAX is exactly one for a zero sample, or zero otherwise.
+The final defined flags reflect the sampled byte, not the returned predicate.
+Plain RET reads the actual return word. The body has no frame, provider, explicit store, or public stack-argument read.
+EDX and the nonvolatile registers remain unchanged. No instruction changes DF or x87 state.
+
+The receipt is `.local/core/game-main-modem-predicate-0055d540-frontier-v1/audit-01.json`.
+Its SHA-256 is `e05dba297e9c4a63bdb6f0bfd13a2fd1b5caf19e0f04790cb322a475018fa760`.
+All 31 input identities match. Twenty-two changed-input controls fail, with 768 finite byte and ECX-pattern samples.
+The ledger annotates the known native sequence, without an independent x86-semantics proof.
+
+Existing profile evidence associates the byte with `disable_modem`. Its virtual-tail location does not establish a canonical storage owner or lifetime.
+The current bool declaration remains a caller view, without a proved original C++ prototype.
+The first readable hypothesis remains private and unqualified. No compiler result or normal adoption follows from this native audit.
+
 ## Background-wake setter
 
 `set_game_wake_0055a620` recovers the twenty-byte body at `0055A620..0055A633`.
