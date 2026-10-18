@@ -27,6 +27,12 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### First private scene-hook match
+
+The [scene-hook proposal](networking.md#first-private-scene-hook-match) emits the complete native instruction body in both private configurations.
+Its genuine receiver binding, tail jump, and full object files pass independent static review.
+The separate qualification receipt and normal adoption remain pending. The 3,942-body count stays unchanged.
+
 ### Private DWORD modem-predicate match
 
 The [DWORD source view](core.md#private-dword-modem-predicate-match) matches the complete fourteen-byte native body and binding in both private configurations.

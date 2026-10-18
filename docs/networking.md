@@ -5308,6 +5308,29 @@ All 24 input identities match. Thirty-four changed-input controls fail.
 The fixed annotations establish neither an independent x86-semantics proof nor the unknown provider's effects.
 No source, original class layout, receiver owner, slot target, normal build, runtime execution, or recovery credit follows.
 
+### First private scene-hook match
+
+The first readable C++ proposal emits the complete sixteen-byte hook in private Debug and Release objects.
+Both instruction sections contain `8b0d0000000085c974058b01ff6008c3`.
+Their sole `DIR32+2` relocation selects the undefined receiver word at `00B8E91D`.
+Binding that operand reproduces the native body at `00504F30..00504F3F`.
+
+The null route preserves ambient EAX. The nonnull route retains table EAX and receiver ECX through the memory tail jump.
+The emitted instructions also retain the separate read-fault states, TEST flags, and original return packet.
+Neither object adds a helper, storage owner, virtual-table definition, frame, or extra return word.
+Each complete object has five sections, nine primary symbol records, and ten contiguous physical regions with combined file and section headers.
+The Release `.debug$F` section and its relocation remain part of the retained object.
+
+The compiler receipt is `.local/network/scene-hook-00504f30-compile-v1/root-compile-01/result.json`.
+Its SHA-256 is `157d9cec7e86dc840654d353f6499837cfb24359176091466224afb8a13a69bd`.
+All 46 compiler inputs and fourteen outputs retain their recorded identities.
+Both fixed compiler commands return zero without a link or runtime execution.
+An independent static review finds no body or binding mismatch. The separate qualification receipt remains pending.
+
+The virtual class and void declaration describe only an ABI source view, not recovered original types.
+Receiver ownership, lifetime, table contents, slot implementation, complete callers, normal adoption, and final component compatibility remain unqualified.
+No recovery count changes.
+
 ### Native scene recycle contract
 
 The missing helper `005AE3F0..005AE3FF` now has a checked sixteen-byte contract with six instructions.
