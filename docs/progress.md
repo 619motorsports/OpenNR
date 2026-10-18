@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3942 original functions.
+The qualified source count remains 3942 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -26,6 +26,13 @@ Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpo
 The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
+
+### First normal modem trial stopped
+
+The [modem adoption trial](core.md#first-normal-modem-trial-stopped) builds in both configurations but fails the strict caller check.
+Its code bytes stay unchanged, but symbol indices and data payloads differ beyond the approved rename.
+The current archives and four uncommitted canonical changes contain that unqualified trial.
+The preceding accepted outputs remain preserved locally. No recovery count changes, retry, or weaker check follows.
 
 ### First private scene-hook match
 

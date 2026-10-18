@@ -75,9 +75,28 @@ All 111 identities match, including all 72 unchanged pins from the earlier bool 
 The complete objects contain 3,074 Debug bytes and 925 Release bytes, with ten physical regions each.
 Twenty-seven changed-input controls fail per configuration. Independent inspection agrees with both complete objects and the unchanged native requirements.
 
-The old bool proposal remains rejected. Its canonical caller reference also remains unchanged and unresolved.
-The new private name does not select the original address or bind that caller.
-Normal adoption, unique provider selection, component binding, final linking, and recovery credit remain unqualified.
+At this private checkpoint, the old bool proposal remains rejected and its canonical caller reference remains unchanged and unresolved.
+The private match alone does not select the original address or bind that caller.
+Normal adoption, unique provider selection, component binding, final linking, and recovery credit remain separate requirements.
+
+### First normal modem trial stopped
+
+The first normal trial adds the exact private source and header, one CMake entry, and one actual caller retarget.
+Both fixed library builds finish without warnings or errors. The complete normal qualification then stops at the caller relocation comparison.
+No retry or weaker gate follows.
+
+Both callers retain all 984 executable bytes and 91 executable relocations.
+Only the intended call changes its logical target, but the compiler also changes physical symbol indices and data payloads.
+The new target occupies physical symbol index 75, not the required index 62.
+An index-only allowance cannot qualify these additional data changes.
+The provider itself retains the fourteen-byte native instruction sequence and genuine byte binding.
+That match does not qualify the complete trial.
+
+The local failure record is `.local/core/game-main-modem-predicate-0055d540-dword-normal-gate-v1/FAILURE-01.md`.
+The frozen scripts, manifests, build logs, and actual objects remain unchanged evidence.
+Root30 retains the preceding accepted outputs.
+The four canonical changes remain an uncommitted, unqualified trial, and the current build archives contain that trial.
+No recovery count or drop-in qualification changes.
 
 ## Background-wake setter
 
