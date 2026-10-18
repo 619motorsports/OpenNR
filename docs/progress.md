@@ -27,6 +27,13 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### First normal scene-hook trial stopped
+
+The [scene-hook trial](networking.md#first-normal-scene-hook-trial-stopped) builds successfully but fails the strict old-archive payload check.
+Both new hook objects match the native body and binding. The rebuilt old caller changes metadata beyond its allowed baseline.
+Current archives and three uncommitted canonical changes contain that unqualified trial. The accepted root34 baseline remains preserved.
+The qualified count remains 3,942. No compiler retry or weaker gate follows.
+
 ### Native failed-load callback setter
 
 The [RTS setter contract](physics.md#native-failed-load-callback-setter) covers all 101 bytes and 28 instructions, including the uninitialized result-slot read.

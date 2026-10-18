@@ -5334,6 +5334,33 @@ The virtual class and void declaration describe only an ABI source view, not rec
 Receiver ownership, lifetime, table contents, slot implementation, complete callers, normal adoption, and final component compatibility remain unqualified.
 No normal adoption or recovery count changes follow from this private qualification.
 
+### First normal scene-hook trial stopped
+
+The exact private source and header enter a normal trial through one new CMake source item.
+Both library builds finish with zero warnings and errors.
+The strict qualifier stops at the unexpected old `game_main.obj` payload change. No normal qualification receipt exists.
+
+Both hook objects retain the complete sixteen-byte native body and genuine receiver-word binding.
+Separate read-only checks cover both complete objects and the unchanged house metadata policy.
+The original qualifier stopped during Debug archive comparison, before its Release object checks.
+Those separate checks do not convert the failed trial into a qualification.
+
+Both old callers retain all 984 executable bytes, all 91 relocation records, raw symbols, and exact data layouts.
+Debug changes its COFF timestamp, two `.debug$T` bytes, and eight `.chks64` bytes.
+Release changes only its COFF timestamp. This non-MASM member has no timestamp allowance in the frozen gate.
+Both logs compile `game_main.cpp` alongside the new hook source.
+The unchanged restored source has a newer timestamp than the accepted objects, consistent with that recompilation.
+
+Each archive contains 1,728 members, including the new hook, eleven allowed MASM timestamp changes, and the unexpected caller change.
+The other 1,715 old member payloads remain exact, with unchanged old names and order.
+All 66 private and 173 protected input identities remain current.
+The accepted 4,005-file baseline remains preserved in root34.
+
+The local trial evidence is `.local/network/scene-hook-00504f30-normal-gate-v1`.
+Its scripts, manifests, logs, objects, and archives remain unchanged after the failed qualifier.
+The two added canonical files and CMake entry remain an uncommitted, unqualified trial.
+No compiler retry, weaker gate, source-body credit, or component qualification follows.
+
 ### Native scene-receiver publication and clear
 
 Publication `00504E90..00504ED5` contains seventy bytes and twenty instructions.
