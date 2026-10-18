@@ -38,8 +38,10 @@ No recovered-body count or component status changes.
 
 The [modem adoption trial](core.md#first-normal-modem-trial-stopped) builds in both configurations but fails the strict caller check.
 Its code bytes stay unchanged, but symbol indices and data payloads differ beyond the approved rename.
-The current archives and four uncommitted canonical changes contain that unqualified trial.
-The preceding accepted outputs remain preserved locally. No recovery count changes, retry, or weaker check follows.
+The [accepted state is now restored](core.md#accepted-state-restored-after-the-modem-trial), with all trial evidence preserved locally.
+Both archives exactly match the accepted 1,727-member payload sets. All 4,005 selected build files match accepted bytes and metadata.
+The four trial files remain recoverable. The canonical worktree is clean before this documentation update.
+No recovery count changes, compiler retry, weaker check, or new source-build claim follows.
 
 ### First private scene-hook match
 

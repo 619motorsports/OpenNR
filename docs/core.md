@@ -94,9 +94,25 @@ That match does not qualify the complete trial.
 
 The local failure record is `.local/core/game-main-modem-predicate-0055d540-dword-normal-gate-v1/FAILURE-01.md`.
 The frozen scripts, manifests, build logs, and actual objects remain unchanged evidence.
-Root30 retains the preceding accepted outputs.
-The four canonical changes remain an uncommitted, unqualified trial, and the current build archives contain that trial.
+Root30 retains the preceding accepted outputs. Root32 preserves all 4,007 trial build files.
+The separate source capture preserves 2,391 source and evidence files.
 No recovery count or drop-in qualification changes.
+
+### Accepted state restored after the modem trial
+
+The two canonical text files now match their preceding accepted bytes.
+The two added source files and two extra objects moved into recoverable local storage.
+No trial evidence was deleted.
+
+The restore receipt is `.local/core/game-main-modem-predicate-0055d540-dword-safe-restore-v1/restore-01/result.json`.
+Its SHA-256 is `91df269a7ca42685cdd91829f4567f05d76075551819ff5603df2728c3f102dd`.
+All 4,005 selected build files match accepted bytes, timestamps, and attributes.
+The restore writes 43 payloads and changes metadata on 39 more files. It leaves 3,923 files unchanged.
+Both archives contain the exact accepted 1,727-member payload sets.
+
+Main and an independent reviewer checked the restored files, four moves, callers, projects, traces, and protected evidence.
+The canonical worktree is clean before this documentation update.
+This result restores an accepted build. It does not prove a new source build or qualify the modem trial.
 
 ## Background-wake setter
 
