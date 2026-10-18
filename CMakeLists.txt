@@ -516,6 +516,7 @@ add_library(nr2003_recovered STATIC
     src/menus/worker_join.cpp
     src/menus/worker_stop_event.cpp
     src/menus/diagnostic_configuration.cpp
+    src/menus/diagnostic_file_cleanup.cpp
     src/menus/startup_audio.cpp
     src/menus/startup_audio_flags.cpp
     src/menus/startup_audio_banks.cpp

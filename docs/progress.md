@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The current build contains source bodies for 3941 original functions.
+The current build contains source bodies for 3942 original functions.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
@@ -15,7 +15,7 @@ No files from this work went to GitHub.
 | --- | --- | --- | --- |
 | Graphics | 755 | Native display-restoration and window-reset callbacks, whitespace classifier, byte getter and setter, profile export leaves and setters, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
 | Physics | 705 | CPU-flag, current-allocation, and physical-memory exports, shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
-| Menus | 976 | Native audio volume getter, diagnostic configuration address, worker stop-event and join methods, child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
+| Menus | 977 | Native diagnostic file cleanup, audio volume getter, diagnostic configuration address, worker stop-event and join methods, child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
 | Core logic | 877 | Native background shutdown tail and release, game-main value leaves, raw game-server byte queries, native BGCar registration and wrapper, background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 628 | Native record-bank callers, version queries and recording backlink, static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
 
@@ -27,10 +27,18 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Diagnostic file cleanup normal adoption
+
+The [diagnostic file cleanup](menus.md#diagnostic-file-cleanup-normal-adoption) matches its complete native body and both bindings in normal Debug and Release builds.
+Both archives add one unique cleanup provider and retain all 1,715 old non-MASM payloads unchanged.
+No compiler flag changes. The table remains an undefined address-only dependency, without a new owner.
+The menu total becomes 977 bodies. The project total becomes 3,942.
+Final-link resolution and complete drop-in components remain unqualified.
+
 ### Private cleanup match and provider checks
 
 The [diagnostic file cleanup](menus.md#private-diagnostic-file-cleanup-match) matches its complete native body and bindings in both private configurations.
-Normal-library adoption remains unqualified, so the source-body count remains 3,941.
+At that private checkpoint, normal-library adoption remained unqualified and the source-body count remained 3,941.
 The [audio allocation proposal](physics.md#private-audio-allocation-provider-check) fails its register, stack, alias, and fault checks despite matching ordinary return flags.
 The [renderer reset entry](graphics.md#native-renderer-reset-entry) now has a complete bounded native contract, without a source implementation or recovery credit.
 

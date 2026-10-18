@@ -5086,10 +5086,34 @@ All native memory operations and their fault stages remain in their original ins
 
 The private receipt is `.local/menus/diagnostic-file-cleanup-006577e0-compile-v1/inspection-01.json`.
 Its SHA-256 is `1482d1f9eaa3def772826a859669ec6bd376183fdbb1075da8e33338a46d22b0`.
-All 280 input identities match. The complete objects contain 17,239 Debug bytes and 1,054 Release bytes.
+Of the 280 input identities, 279 remain current after normal adoption.
+The sole historical CMake identity remains in the exact pre-adoption baseline without a pin refresh.
+The complete private objects contain 17,239 Debug bytes and 1,054 Release bytes.
 Each object retains ten physical regions and all metadata without normalization.
 Twenty-one body controls and nine physical controls reject changes per configuration.
-This private match adds no canonical source, normal-build qualification, function credit, or drop-in component claim.
+This private match alone adds no normal-build qualification, function credit, or drop-in component claim.
+
+### Diagnostic file cleanup normal adoption
+
+The canonical source is `src/menus/diagnostic_file_cleanup.cpp`, with its address-only declaration in `diagnostic_file_cleanup.h`.
+Both normal Win32 builds retain the exact 34-byte body at `006577E0..00657801` after both native operand bindings.
+The source calls the existing genuine close provider. The table remains undefined, without new storage or a claimed original type.
+Only the source item enters CMake. No compiler flag changes.
+
+The receipt is `.local/menus/diagnostic-file-cleanup-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `3a8c542d101c9ca8d117fe290acd71320f76e32114d3d967b7f04876a58fb89c`.
+All 493 input identities remain unchanged during the check.
+Each complete object retains ten physical regions. The Debug object contains 17,019 bytes, and the Release object contains 1,010 bytes.
+Only the existing plain debug-metadata sections differ from the private objects.
+Twenty-four changed-input controls reject changes per configuration, with a separate protected-identity control.
+
+Each archive grows from 1,726 to 1,727 members, with one unique cleanup provider and the same unique close provider.
+All 1,715 old non-MASM payloads remain byte-identical. Only timestamp bytes differ in the existing eleven MASM members.
+All old compiler command groups remain unchanged. The protections retain 135 objects, twelve source proofs, and twenty proof identities.
+The fresh preservation receipt retains 4,003 files and checks all 8,006 source and copy identities before adoption.
+
+The menu total becomes 977 bodies. The project total becomes 3,942.
+No runtime check, final-link qualification, complete component, or drop-in compatibility claim follows.
 
 ## Queue-service provider instruction coverage
 
