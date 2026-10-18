@@ -27,6 +27,13 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Private DWORD modem-predicate match
+
+The [DWORD source view](core.md#private-dword-modem-predicate-match) matches the complete fourteen-byte native body and binding in both private configurations.
+It preserves the original register, flag, fault, and return requirements without assembly or changed compiler options.
+The old bool proposal stays rejected. Its current caller reference remains unresolved until a separate binding change qualifies.
+No normal adoption or function-count change follows from this private match.
+
 ### Modem proposal and scene recycle checks
 
 The [first modem proposal](core.md#first-private-modem-predicate-check) compiles but fails full EAX and ECX requirements.

@@ -61,6 +61,24 @@ Independent inspection agrees with both complete objects, native bindings, regis
 
 The first proposal remains rejected. No canonical source, ABI change, normal build, runtime execution, or recovery credit follows.
 
+### Private DWORD modem-predicate match
+
+The native full-EAX clear supports a distinct DWORD-return source view, without a claim about the original C++ prototype.
+`modem_enabled_0055d540` retains the same volatile byte sample and zero comparison, with unchanged house compiler context.
+Both private objects now match all fourteen native bytes and the byte-address binding at offset two.
+The original CL, EAX, TEST flags, initial read-fault state, and plain return remain intact.
+No helper, alias, wrapper, storage owner, or additional executable body appears.
+
+The receipt is `.local/core/game-main-modem-predicate-0055d540-dword-view-v1/inspection-01.json`.
+Its SHA-256 is `5ff74a8066ebfef726ef29a2733c17528289a1d34c41c41c13fa730f0f960c16`.
+All 111 identities match, including all 72 unchanged pins from the earlier bool rejection.
+The complete objects contain 3,074 Debug bytes and 925 Release bytes, with ten physical regions each.
+Twenty-seven changed-input controls fail per configuration. Independent inspection agrees with both complete objects and the unchanged native requirements.
+
+The old bool proposal remains rejected. Its canonical caller reference also remains unchanged and unresolved.
+The new private name does not select the original address or bind that caller.
+Normal adoption, unique provider selection, component binding, final linking, and recovery credit remain unqualified.
+
 ## Background-wake setter
 
 `set_game_wake_0055a620` recovers the twenty-byte body at `0055A620..0055A633`.
