@@ -5325,11 +5325,14 @@ The compiler receipt is `.local/network/scene-hook-00504f30-compile-v1/root-comp
 Its SHA-256 is `157d9cec7e86dc840654d353f6499837cfb24359176091466224afb8a13a69bd`.
 All 46 compiler inputs and fourteen outputs retain their recorded identities.
 Both fixed compiler commands return zero without a link or runtime execution.
-An independent static review finds no body or binding mismatch. The separate qualification receipt remains pending.
+The separate full-object qualification receipt is `.local/network/scene-hook-00504f30-compile-v1/inspection-01.json`.
+Its SHA-256 is `0dff558fbbc91976842a571913c001cc8bd39498a4399c5e1ee2e9d3b054443e`.
+All 66 input identities remain unchanged. Thirty-eight changed-input controls fail in each configuration.
+An independent static review checks the receipt, all input identities, complete objects, and retained native contract without a mismatch.
 
 The virtual class and void declaration describe only an ABI source view, not recovered original types.
 Receiver ownership, lifetime, table contents, slot implementation, complete callers, normal adoption, and final component compatibility remain unqualified.
-No recovery count changes.
+No normal adoption or recovery count changes follow from this private qualification.
 
 ### Native scene recycle contract
 
