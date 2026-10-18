@@ -27,6 +27,14 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Modem proposal and scene recycle checks
+
+The [first modem proposal](core.md#first-private-modem-predicate-check) compiles but fails full EAX and ECX requirements.
+Its AL result, defined TEST flags, initial read-fault state, and return stack boundary match.
+The [first transferBytes proposal](physics.md#first-private-archive-transferbytes-check) retains 55 bytes but changes stack, register, alias, fault, and return-flag requirements.
+The [scene recycle helper](networking.md#native-scene-recycle-contract) now has a checked native contract for its captured pointers and separate ordered stores.
+These results leave the normal archives and the 3,942-body count unchanged.
+
 ### Reached provider contracts and reset rejection
 
 The [gamma query](graphics.md#native-gamma-query-contract) now has a checked native contract, including its read across saved-frame bytes.

@@ -5289,6 +5289,48 @@ Recording paths retain the actual mode reads, real allocation providers, directi
 Private addresses, evidence, and limits remain in `.local/network/session-events/event-provider-frontier-v1/PLAN.md`.
 These bodies remain unrecovered. Compiled equivalence, ownership, provider effects, and full event behavior remain open.
 
+### Native scene hook contract
+
+The missing hook `00504F30..00504F3F` contains sixteen bytes and six instructions.
+Four bounded CALL witnesses establish paths from activation through `00502B50` and deactivation through `005024A0`.
+They do not qualify the complete caller bodies.
+
+The hook reads the full unaligned receiver DWORD at `00B8E91D` into ECX, then tests that captured value.
+The null route retains incoming EAX and EDX, zero ECX, and zero-TEST flags through plain RET.
+The nonnull route reads the receiver's table into EAX, then jumps through memory at table offset eight.
+That tail adds no return word.
+At provider entry, the original stack packet, table EAX, receiver ECX, incoming EDX, and nonzero-TEST flags remain.
+The table read and slot read remain separate fault stages.
+
+The receipt is `.local/network/scene-hook-00504f30-contract-v1/audit-01.json`.
+Its SHA-256 is `848f0215a6f81ea124135f1853cc4c5e14507dbb0189d27914b8b542d4ae23e0`.
+All 24 input identities match. Thirty-four changed-input controls fail.
+The fixed annotations establish neither an independent x86-semantics proof nor the unknown provider's effects.
+No source, original class layout, receiver owner, slot target, normal build, runtime execution, or recovery credit follows.
+
+### Native scene recycle contract
+
+The missing helper `005AE3F0..005AE3FF` now has a checked sixteen-byte contract with six instructions.
+It captures the pointer at `00E7D0B0`, then the first public word, then the old link through the captured pointer.
+It stores that link through the captured node before it stores the node through the captured pointer.
+Both DWORD stores remain separate, including alias and fault cases.
+The final EAX, ECX, and EDX retain the captured cell, node, and old link respectively.
+Incoming arithmetic flags survive the actual plain return.
+
+The helper neither reads nor consumes the pending second word `68h`.
+The retained callers remove both public words themselves.
+Actual calls `005AE453` and `005AE623` reach this body. Thunk `005BB370` reaches the former caller through `005AE400`.
+The separate event-table witnesses do not establish a direct activation-to-scene or deactivation-to-scene call path.
+
+The receipt is `.local/network/scene-recycle-005ae3f0-contract-v1/audit-01.json`.
+Its SHA-256 is `71f8c602ec5e963e338cc6ce98bb21364e0f52f5c3883cc2998a2227f1d84aec`.
+All 26 input identities match. Thirty changed-input controls fail.
+Independent inspection agrees with the original bytes, both caller packets, thunk, event cells, ordered accesses, registers, and flags.
+The fixed ledger is not an independent x86-semantics proof or complete lifecycle model.
+
+Both earlier private drafts remain rejected or unqualified. This audit neither retries nor requalifies them.
+No source implementation, storage owner, normal build, runtime execution, or recovery credit follows.
+
 ## Scene free-cell initializer
 
 `initialize_scene_free_cell_005ae3c0` recovers the complete eleven-byte leaf at `005AE3C0..005AE3CA`.

@@ -6204,6 +6204,30 @@ The annotations describe this fixed native sequence, not an independent x86-sema
 The first readable source hypothesis remains private and unqualified.
 No canonical implementation, complete Archive type, storage owner, normal build, runtime execution, or recovery credit follows.
 
+### First private Archive transferBytes check
+
+The first fixed compiler pair passes, but equal byte counts do not establish a native match.
+Both actual bodies contain 55 bytes and 23 instructions, rather than the native 21 instructions.
+The added ESI save precedes the mode read. The count push precedes the branch and buffer sample.
+Both file samples occur at S minus eight, instead of native S minus four or S.
+The providers enter at S minus twenty, instead of S minus sixteen.
+
+For matching samples, the read-provider EAX, ECX, EDX, and mode TEST flags match.
+The write-provider registers differ. Its EAX, ECX, and EDX hold count, buffer, and file instead of buffer, file, and count.
+The actual epilogue adds twelve to ESP before a separate saved-ESI read.
+Its ADD flags differ generally from native flags. At entry ESP `1000h`, native AF is one and actual AF is zero.
+Both RET eight instructions retain their preceding ADD flags.
+
+The receipt is `.local/physics/rts-archive-transfer-bytes-compile-v1/observation-01.json`.
+Its SHA-256 is `830048dd708db7ed71a43f2da40655190ed1358fbbae446d970e9ec1d772d53f`.
+All 325 receipt identities and three nested source identities match.
+The complete objects contain 21,440 Debug bytes and 2,103 Release bytes, with ten physical regions each.
+Twenty-six native controls fail. Per configuration, 36 object controls and nine physical controls fail.
+Independent inspection agrees with the complete objects, genuine provider bindings, fixed instruction ledgers, and stated matches and differences.
+
+The initial SDK-comment scanner failure and separate corrected preparer remain intact. Neither changes the compiler context or native acceptance requirements.
+No source variant, compiler retry, canonical implementation, normal build, runtime execution, or recovery credit follows.
+
 ## Archive existence and cache lifecycle
 
 Fifteen complete bodies add 1,674 native bytes, 533 instructions, and sixty-five calls. The physics total becomes 670 bodies.

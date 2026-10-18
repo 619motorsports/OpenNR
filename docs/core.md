@@ -40,6 +40,27 @@ Existing profile evidence associates the byte with `disable_modem`. Its virtual-
 The current bool declaration remains a caller view, without a proved original C++ prototype.
 The first readable hypothesis remains private and unqualified. No compiler result or normal adoption follows from this native audit.
 
+### First private modem-predicate check
+
+The first fixed Debug and Release pair compiles the existing bool caller view without a source change.
+Both emitted bodies contain eleven bytes instead of native fourteen bytes.
+MOV AL replaces native MOV CL, and the native full-EAX clear disappears.
+The actual result keeps incoming EAX's high 24 bits and leaves all ECX bits unchanged.
+The native body instead clears those EAX bits and replaces CL with the byte sample.
+
+AL, common defined TEST flags, the initial byte-read fault state, and the plain-RET stack boundary match.
+Those matches do not repair the full register-state mismatch.
+Neither object adds a frame, store, helper, provider, or storage owner.
+
+The receipt is `.local/core/game-main-modem-predicate-0055d540-compile-v1/inspection-01.json`.
+Its SHA-256 is `6b57d89543678d6d71bddf704b8e1b5332973ec17e7404174d7c3c5cd828cd72`.
+All 72 input identities match. Each complete object retains ten physical regions and all metadata without normalization.
+The Debug object contains 1,900 bytes. The Release object contains 907 bytes.
+Thirty-four changed-input controls fail per configuration, with 3,072 finite arithmetic cases.
+Independent inspection agrees with both complete objects, native bindings, register differences, and matching boundaries.
+
+The first proposal remains rejected. No canonical source, ABI change, normal build, runtime execution, or recovery credit follows.
+
 ## Background-wake setter
 
 `set_game_wake_0055a620` recovers the twenty-byte body at `0055A620..0055A633`.
