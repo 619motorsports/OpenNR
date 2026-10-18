@@ -27,6 +27,13 @@ The latest changes use static checks without another behavioral test run.
 
 ## Latest correction
 
+### Profile equality proposal rejected
+
+The [renderer profile equality check](graphics.md#profile-valueequalsdefault-native-contract-and-first-rejection) retains a complete native contract and both failed compiler outputs.
+The emitted stack, register, fault, and byte-comparison requirements differ from the native DWORD comparison.
+All 67 input identities match. Independent inspection agrees with the full objects and finite flag comparison.
+No source-body count or component status changes.
+
 ### Native scene-receiver publication and clear
 
 The [publication and clear contracts](networking.md#native-scene-receiver-publication-and-clear) retain all 81 native bytes and 24 instructions.

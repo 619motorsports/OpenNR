@@ -6444,3 +6444,27 @@ Both complete objects retain ten physical regions, with 20,309 Debug bytes and 1
 Their actual directive sections include two inherited linker aliases, without new executable providers or storage.
 Thirty changed-input controls fail per configuration. The positive fixture represents only the native instruction section, not a complete native object.
 No source variant, canonical implementation, normal build, runtime execution, or recovery credit follows.
+
+### Profile ValueEqualsDefault native contract and first rejection
+
+Renderer export ordinal 27 reaches `10015CF0..10015D13`, a 36-byte body with seventeen instructions.
+It reads the unaligned pointer at receiver offset `22h`, then its raw byte, then the raw default byte at `26h`.
+The native DWORD comparison preserves zero-extended samples in EDX and ECX and returns full EAX zero or one.
+Its two receiver-slot reads, saved EBP, ordered memory events, fault states, and actual return word remain mandatory.
+The native receipt is `.local/graphics/renderer-profile-value-equals-default-contract-v1/audit-01.json`.
+Its SHA-256 is `a5b772d1a0ad40c4d0c1311d13a90446f76f85142d89712576c61c461579355f`.
+
+The first fixed Debug and Release pair emits thirty bytes and thirteen instructions in both configurations.
+Both bodies omit the EBP frame and sample zero extensions. Their private slot is S-4 instead of native S-8.
+A byte CMP replaces the DWORD CMP, and the final POP writes ECX instead of EBP.
+These changes alter stack, register, alias, fault, and flag requirements.
+All 65,536 raw-byte pairs retain equal equality results and equal CF, PF, AF, and ZF.
+SF differs for 16,384 pairs. OF also differs for 16,384 pairs.
+Those matches do not qualify the changed body.
+
+The rejection receipt is `.local/graphics/renderer-profile-value-equals-default-compile-v1/observation-01.json`.
+Its SHA-256 is `b3a46665ea6d457b4473b7b1e6bdef70eeea2f6caa52b307caceffda3641ef8b`.
+All 67 identities match. The complete objects retain every header, section, relocation, symbol, auxiliary record, and string byte.
+Twenty-two shared changed-input controls and 44 controls per configuration fail. Independent static inspection agrees.
+The receipt records the separate shell preflight error without an unsupported complete-preflight claim.
+No compiler retry, source variant, canonical adoption, original-prototype claim, or recovery credit follows.
