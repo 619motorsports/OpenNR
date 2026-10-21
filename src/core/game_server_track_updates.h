@@ -72,7 +72,6 @@ extern std::uint8_t track_pending_slots_00b8f20c[];
 extern std::uint8_t track_pending_first_00b8faf4[];
 extern std::uint8_t track_pending_second_00b8faf8[];
 extern std::uint8_t track_pending_third_00b8fafc[];
-extern std::uint8_t track_selected_model_00760b38[];
 extern std::uint8_t track_default_controller_00b8f1a4[];
 extern std::uint8_t track_selected_controller_00760fc0[];
 extern std::uint8_t track_race_controller_00761010[];

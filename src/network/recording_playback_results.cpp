@@ -1,0 +1,54 @@
+#include "recording_playback_results.h"
+#include "recording_grid_internal.h"
+#include "session_protected_double.h"
+#include "core/game_background.h"
+#include "core/game_server_track_updates.h"
+
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
+namespace nr2003::network {
+// NR2003.exe 00567260, five-byte thunk to the existing selector provider.
+std::uint32_t __cdecl selected_recorded_session_00567260() {
+    return selected_session_mode_index_0055a6a0();
+}
+// NR2003.exe 005AA800/005AA840, six/seven bytes. Both views belong to the existing recorded-state aggregate.
+std::int32_t __cdecl recorded_session_index_005aa800() {
+    return recording_word(recording_reset_words_00e56d08 + 8);
+}
+double __cdecl recorded_result_cutoff_005aa840() {
+    __asm { fld qword ptr recording_reset_words_00e56d08 }
+}
+// NR2003.exe 005AA390, 18 bytes. The destination is the original recording grid.
+void __cdecl copy_recorded_grid_005aa390(RecordedGridView* source) {
+    reinterpret_cast<RecordedGridView*>(recording_grid_00e56d28)->copy_rows_00543470(source, 0);
+}
+// NR2003.exe 00503990, 228 bytes. A valid session publishes its header even when the model callback returns null.
+void __cdecl update_recorded_results_00503990() {
+    using namespace grid_detail;
+    const auto phase = core::game_background_phase_0055a5a0();
+    const auto selected = phase == 1 ? static_cast<std::uint32_t>(recorded_session_index_005aa800()) : selected_recorded_session_00567260();
+    auto* configuration = core::background_configuration_0055a680();
+    reset_recorded_results_00593fc0(recording_results_00e6f86c);
+    if (selected == 0xffffffffu) return;
+    const auto kind = *reinterpret_cast<const volatile std::int16_t*>(add(configuration, selected * 8u + 0x6bu));
+    if (kind <= 0 || kind > 7) return;
+    auto* first = core::background_first_object_00538b00();
+    using Grid = RecordedGridView* (__thiscall*)(void*, std::uint32_t);
+    const auto table = word(first);
+    const auto callback = reinterpret_cast<Grid>(word(pointer(table + 0x2cu)));
+    auto* source = callback(first, selected);
+    if (source != nullptr) {
+        copy_recorded_grid_005aa390(source);
+        std::uint32_t cutoff[2];
+        __asm { call recorded_result_cutoff_005aa840
+            fstp qword ptr cutoff }
+        if (kind == 7) rank_recorded_race_00594340(recording_results_00e6f86c, source, cutoff[0], cutoff[1], 0);
+        else rank_recorded_best_00594150(recording_results_00e6f86c, source, cutoff[0], cutoff[1], 0, 0);
+    }
+    recording_word(recording_results_00e6f86c + 0x1eeu) = 0;
+    recording_word(recording_results_00e6f86c + 0x1eau) = selected;
+    refresh_recorded_result_states_00594fd0(recording_results_00e6f86c);
+}
+}
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)

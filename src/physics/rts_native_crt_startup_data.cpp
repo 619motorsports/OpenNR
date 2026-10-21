@@ -1,5 +1,8 @@
 #include "rts_native_crt_startup.h"
 
+// The native CRT initializer ignores the existing RTS provider's EAX result.
+#pragma comment(linker, "/alternatename:?rts_initializer_10014860@physics@nr@@YAXXZ=?start_product_version_jump_10014860@network@nr2003@@YAPAXXZ")
+
 namespace nr::physics {
 
 // Exact zero/BSS owners and original initializer-pointer tables; no replacement callbacks.

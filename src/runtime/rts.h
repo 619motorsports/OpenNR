@@ -16,6 +16,7 @@ public:
     __declspec(dllimport) success __thiscall transferPersistentObject(PersistentObject**);
     __declspec(dllimport) success __thiscall transferString(char**);
     __declspec(dllimport) success __thiscall transferPointer(void**, unsigned int);
+    __declspec(dllimport) success __thiscall transferPointerButNotData(void**, unsigned int);
 };
 extern "C" {
 void __cdecl ringbufInit(void*, int, int, void*);
@@ -113,6 +114,7 @@ public:
 
 class ProfileManager {
 public:
+    __declspec(dllimport) static success __cdecl SetDefaults();
     __declspec(dllimport) static success __cdecl Load(int, const char* const);
     __declspec(dllimport) static success __cdecl Save(int, const char* const);
 };

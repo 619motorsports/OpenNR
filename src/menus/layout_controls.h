@@ -3,11 +3,13 @@
 #include "profile_layout.h"
 
 namespace nr2003::menus {
-// Native views only. Complete storage and table extents remain unproven.
+extern void* const layout_layered_text_sprite_table_006fa700[30];
+// Unbounded declarations below remain native views only.
 extern void* const layout_control_table_006f9a30[];
 extern void* const layout_button_base_table_006f94f8[];
-extern void* const layout_button_list_table_006f9cf8[];
-extern void* const layout_button_table_006f9d80[];
+extern void* const layout_button_list_table_006f9cf8[33];
+extern void* const layout_button_table_006f9d80[33];
+extern void* const layout_label_button_table_006f9e08[33];
 extern void* const layout_text_control_table_006fa130[];
 extern void* const layout_rectangle_control_table_006fa230[];
 extern void* const layout_bitmap_control_table_006fa2b0[];

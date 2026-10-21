@@ -30,8 +30,8 @@ void __cdecl link_session_model_004f5fa0(void*);
 void __cdecl update_session_model_packets_005490f0();
 void __cdecl write_session_model_packet_0054b0d0(void*, void*, std::uint32_t);
 void __cdecl update_session_track_0050f010();
-// These actual providers and complete storage extents remain unresolved.
 void* __cdecl load_session_model_types_00433660();
+// These actual providers and complete storage extents remain unresolved.
 std::uint32_t __cdecl copy_selected_session_model_00432d90(std::uint32_t, std::uint32_t, std::uint32_t, void*);
 void* __cdecl create_session_model_00433d80(std::uint32_t, std::uint32_t, std::uint32_t, void*, void*);
 void __cdecl visit_session_models_005b2190(unsigned char* (__cdecl*)(int), bool (__cdecl*)(void**));

@@ -32,7 +32,6 @@ std::int32_t __cdecl prepare_game_server_channel_005cf120(void*);
 void __cdecl prepare_game_server_004f8d90();
 void __cdecl prepare_game_server_discovery_00547350();
 void __cdecl initialize_game_server_session_0056e680(void*);
-void __cdecl prepare_game_server_models_004f5990();
 void __cdecl initialize_server_phase_service_005a81b0();
 void __cdecl update_game_server_views_004fadd0();
 bool __cdecl game_server_view_active_0061f420();
@@ -58,6 +57,7 @@ void __cdecl set_game_server_record_state_00544c20(std::uint8_t*, std::uint32_t)
 void __cdecl mark_game_server_view_00625f00(std::int32_t);
 std::int32_t __cdecl write_game_server_report_004fabc0(unsigned long, const char*);
 struct ServerModelStatus {
+    void __thiscall release_index_0053a550(std::uint32_t);
     std::uint8_t __thiscall session_flag_00539840(std::int32_t);
     std::uint8_t __thiscall flag_00539850();
 };

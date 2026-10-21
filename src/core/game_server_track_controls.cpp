@@ -1,4 +1,5 @@
 #include "game_server_track_updates.h"
+#include "../physics/pit_lane_query.h"
 
 namespace nr2003::core {
 // NR2003.exe 005AF840, 75 bytes.
@@ -44,7 +45,7 @@ void __cdecl reset_track_controllers_004018d0() {
         auto* model = *reinterpret_cast<std::uint8_t* volatile*>(&cursor);
         if (server_packet_field<std::uint8_t>(model, 0x59B) == 0) continue;
         std::uint8_t* controller;
-        if (model == *reinterpret_cast<std::uint8_t* volatile*>(track_selected_model_00760b38)) {
+        if (model == *reinterpret_cast<std::uint8_t* volatile*>(&nr::physics::selected_model_00760b38)) {
             const auto mode = nr::physics::race_mode_005099b0();
             model = *reinterpret_cast<std::uint8_t* volatile*>(&cursor);
             controller = mode == 7 ? track_selected_controller_00760fc0 : track_default_controller_00b8f1a4;

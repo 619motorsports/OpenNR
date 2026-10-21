@@ -60,7 +60,6 @@ std::uint32_t __cdecl begin_game_session_0043e9f0();
 void __cdecl end_game_session_0043eaa0();
 std::uint32_t __fastcall reset_game_view_00619970(void*);
 void* __cdecl foreground_window_004888f0();
-void __cdecl prepare_game_wait_005fb6a0();
 void __cdecl enter_game_state_one_0056fbc0();
 void __cdecl enter_game_state_other_00570c40();
 

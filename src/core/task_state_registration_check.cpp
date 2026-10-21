@@ -28,6 +28,15 @@ bool check_task_state_registration() {
         std::memcpy(expected + index * 13, &name, 4);
         passed = (std::memcmp(records, expected, sizeof(saved)) == 0) && passed;
     }
+    std::memset(records, 0xa5, sizeof(saved));
+    std::memset(expected, 0xa5, sizeof(expected));
+    for (unsigned index = 0; index < 30; ++index) {
+        const char* name = task_state_unregistered_00755cd4;
+        std::memset(expected + index * 13, 0, 13);
+        std::memcpy(expected + index * 13, &name, 4);
+    }
+    destroy_game_states_0059dc30();
+    passed = (std::memcmp(records, expected, sizeof(saved)) == 0) && passed;
     std::memcpy(records, saved, sizeof(saved));
     if (!passed) std::fprintf(stderr, "Task state registration changed an unexpected record byte.\n");
     return passed;

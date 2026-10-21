@@ -1,10 +1,935 @@
 # Physics recovery
 
+## Billboard descriptor factory and archive
+
+Four source files recover 12 complete Main bodies: 847 bytes and 350 instructions.
+They supply factory `005D8060`, construction `005D9B10`, copy `005D9B80`, description `005D9C10`, and archive transfer `005E0980`.
+The remaining bodies close registration, query, clone, lifetime, and class lookup.
+The full ledger is `.local/physics/track-model-billboard-v1/native-proof.json`.
+
+Copy retains raw EAX, saved AL, forward DWORD transfers, the captured destination, and current public context after base callbacks.
+Description retains both pending diagnostic packets and reads current axis and child fields after callbacks.
+Archive transfer uses the caller version word, reads current mode, and stops at the first failed transfer.
+Deletion reads the caller flag byte after disposal callbacks.
+
+Six exact owners add 139 bytes: a complete six-slot table, two class names, two diagnostic formats, and one registration record.
+The following SelfLighting constructor and table prove the table boundary.
+Neighboring strings, native references, the adjacent AnimatedTransform record, and PE sections establish the remaining extents and loader-zero state.
+String padding and enclosing startup tables receive no owner credit.
+
+Private Debug and Release fixtures pass 51 new groups and the 114-group Transform and AnimatedTransform regression with 37 actual provider objects.
+Audits pass for complete spans, return cleanup, public arguments, raw returns, table relocations, and the unchanged 41-byte GroupingNode provider.
+Normal Debug and Release fixtures and audits pass against current archive members.
+The owner scan checks 2,050 normal Debug objects and finds only the six intended owners.
+The private packet contains the normal receipts and current hash manifest.
+Memory, archive transfers, renderer copying, visitor callbacks, and description scope services retain explicit fixture boundaries.
+Diagnostic formatter `006C75A5` remains a genuine unresolved provider.
+Original components never run. Complete application linkage, private stack frames, and full-game behavior remain unproved.
+
+## Animated transform descriptor factory and archive
+
+Four source files recover 13 complete Main bodies: 961 bytes and 398 instructions.
+They supply factory `005D7F80`, construction `005D9840`, shallow copy `005D98B0`, deep copy `005D99B0`, and archive transfer `005E08E0`.
+The remaining bodies close description, query, clone, lifetime, class lookup, and registration.
+The full address ledger is `.local/physics/track-model-animated-transform-v1/native-proof.json`.
+
+Deep copy retains the actual public context word as both allocator outputs.
+It preserves the captured destination, raw EAX and AL results, partial publication, wrapping counts, and forward DWORD transfers.
+Shallow copy preserves the unchecked factory result and shares the current child after partial allocation paths.
+Description uses the caller's visitor word for its scope while retaining the captured visitor for child calls.
+Archive processing uses the public version word and reads mode and count after callbacks.
+Disposal reads current data after name free. Deletion reads the caller flag after disposal.
+
+Four exact owners add 96 bytes: a seven-slot table at `006F86A0`, two terminated names, and the 12-byte record at `00F5E88C`.
+The following Billboard constructor and table prove the upper table boundary.
+Neighboring names, the preceding registration record, native references, and PE sections establish the remaining extents and loader-zero state.
+No enclosing startup table is claimed.
+
+Private Debug and Release fixtures pass 62 new groups plus the 52-group Transform regression with 33 actual provider objects.
+Audits pass for all native spans, return cleanup, public arguments, table relocations, and the unchanged 41-byte GroupingNode raw-return provider.
+Native Main import jumps bind the existing Archive string and pointer services. No new glue receives body credit.
+Normal Debug and Release fixtures and audits pass with current archive members.
+The owner scan checks 2,026 normal Debug objects and finds only the four intended owners.
+The private packet contains the normal receipts and current hash manifest.
+Lower memory, archive, renderer-copy, visitor, and scope services retain explicit fixture boundaries.
+The composed Transform provider still requires diagnostic formatter `006C75A5`.
+Original components never run. Native null-name and unchecked-allocation fault paths remain; complete component and game behavior remain unproved.
+
+## Transform descriptor factory, archive, and lifetime
+
+Four source files recover 13 complete Main bodies: 945 native bytes and 385 instructions.
+The chain includes factory `005D7FF0`, constructor `005D95C0`, shallow copy `005D9630`, and deep copy `005D96A0`.
+It includes description `005D9730`, query `005D97C0`, clone `005D97F0`, and serializer `005E07F0`.
+The remaining bodies supply disposal, deletion, class lookup, and factory registration.
+The complete address ledger is `.local/physics/track-model-transform-v1/native-proof.json`.
+
+Copies retain forward DWORD transfers, fresh child reads, and native partial-return behavior.
+Shallow copy retains the native unchecked allocation result.
+Description retains two pending variadic packets and reads current fields after the first diagnostic callback.
+Serialization overwrites the actual public archive argument with version one and checks the current archive mode after transfer.
+Deletion reads the caller flag after disposal callbacks.
+
+Existing GroupingNode copy `005D8DD0` now retains all native EAX bits through an exact 41-byte assembly body.
+Its bool declaration still supplies AL to existing callers. Transform copy captures full EAX through its actual call.
+This correction adds no recovered body credit.
+
+Six exact data owners add 137 bytes.
+They include the complete seven-slot table at `006F8684`, four terminated strings, and the 12-byte registration record at `00F6E3C8`.
+AnimatedTransform construction proves the next table at `006F86A0`.
+Native section data proves permissions and the registration record's loader-zero state.
+The CRT cell is evidence only; no enclosing startup table is claimed.
+
+Private Debug and Release fixtures pass 52 groups with 29 actual provider objects.
+Affected StateSwitch, Group, and Group/LOD registration fixtures also pass both private configurations.
+The audit checks complete spans, exact corrected bytes, public arguments, raw returns, ordered table relocations, and bounded owners.
+Normal Debug and Release fixtures and audits also pass.
+Both archives contain the exact current objects and unique recovered providers.
+The owner scan checks 2,000 normal Debug objects and finds only the six intended owners.
+The normal receipts and current hash manifest remain in the same private packet.
+Lower memory, renderer-copy, diagnostic, visitor, and archive services retain explicit fixture boundaries.
+Diagnostic formatter `006C75A5` remains a genuine unresolved provider; no substitute is added.
+No original component runs. Full-game behavior and complete component linkage remain unproved.
+
+## Native descriptor-opening providers
+
+Five complete RTS bodies add 1,524 native bytes. They supply the lower chain used by the existing stream parser.
+This batch adds no state owner or import glue. Earlier correspondence reports remain historical evidence.
+
+| Native span | Body | Bytes |
+| --- | --- | --- |
+| `1001F89C..1001F9BE` | Reserve a locked descriptor | 291 |
+| `1001F9BF..1001FA3A` | Publish its captured OS handle | 124 |
+| `1001FC3B..1001FF09` | Open a file with sharing and mode flags | 719 |
+| `10022A3C..10022B60` | Resize a file while restoring its position and mode | 293 |
+| `10023D61..10023DC1` | Change the descriptor text-mode flag | 97 |
+
+The allocator scans all 64 page cells under the native global lock.
+It retains the selected entry lock, rereads each rejected page end, and initializes only the native record fields.
+The handle setter captures its input before `SetStdHandle` and rereads the page cell before publication.
+
+The opener retains all access, sharing, creation, permission, temporary, and access-hint branches.
+Its exposed security block preserves the flag byte at offset 27 and saved position at offset 12.
+It retains the actual filename and sharing argument bytes, full-width file-kind comparisons, and fresh append-flag reads.
+A zero-byte read with a changed control-Z byte triggers native truncation. A one-byte read does not trigger that branch.
+The failure path reads the OS error after handle close and preserves its result across descriptor unlock.
+
+Resize preserves the public descriptor and size words through callbacks.
+Its size word becomes the saved text mode. Its saved file position remains exactly 4,096 bytes after the exposed write buffer.
+The source retains ignored seek results, partial-write arithmetic, native error translation, and final mode and position reads.
+The optimized compiler copied a volatile descriptor argument into a private slot during the first fixture run.
+An explicit public argument view fixes that observed failure. Both normal configurations pass the changed-slot case.
+
+The fixture composes all five bodies with the actual descriptor locks, native fill, storage, stream parser, and stream support.
+Controlled lower read, write, seek, error, allocation, and Win32 callbacks keep all filesystem operations synthetic.
+Cases cover descriptor exhaustion, allocation failure, changed page cells, lock races, all creation modes, and error paths.
+They also cover public argument changes, exposed scratch changes, chunked writes, failed resize, and actual stream-parser integration.
+
+Evidence remains in `.local/core/descriptor-open-v1`.
+Fresh bounded LLVM listings and original bytes cover every native instruction and local branch.
+Retained Ghidra output supplies decompiler context. No fresh decompilation is claimed.
+Debug and optimized Release fixtures pass with the normal library objects and gated reconstructed executables.
+The audit checks unique definitions, native import identities, ordinary stack cleanup, caller bindings, and exact current archive members.
+
+Default mode `10058DE8`, permission mask `10058B5C`, and stream commit mode `10058D5C` remain genuine views without qualified owners.
+The work does not prove private outer frames, incidental registers, fault stacks, real filesystem behavior, or complete component compatibility.
+No original executable or DLL runs.
+
+## Track model initialization
+
+`src/physics/track_model_initialize.cpp` recovers the complete initializer at `00525510..00525866`.
+Its 855 bytes contain 273 instructions, fourteen direct calls, and 45 local branches.
+It reuses the existing pit-lane segment provider and core mode provider.
+It also supplies the native three-byte `PitLaneMap::count_00536160` getter.
+The initializer preserves cleanup before the mode gate, both directory checks, eleven group preparations, and both conditional resource banks.
+Queries require status exactly one. The source preserves missing-action indices, shared paint capture, temporary release, and fresh samples after callbacks.
+The corrected declaration returns the native full-width one. Track startup continues to ignore that result.
+
+`src/physics/track_model_resource_load.cpp` recovers wrapper `005D3EB0..005D3F06`, with 87 bytes and 33 instructions.
+It retains the real persistent loader, converter, and imported release provider.
+It clears the output on load failure and preserves the converter result across the later release.
+The group initializer at `00525BD0` now has the source body described next.
+The persistent loader and renderer converter now have the source bodies described next.
+Original model metadata and model storage now have the exact owners described below.
+
+Both sources compile in private and normal Debug and Release configurations.
+The initializer's isolated source fixtures pass mode/directory skips, both banks, property failures, action selection, paint capture, and callback mutations.
+Fixture storage and callbacks are test definitions, not recovered native data or providers.
+The evidence is `.local/physics/track-model-initialize-v1/native.json`.
+The adjacent `native-check.py` checks all three native bodies, complete byte partitions, direct calls, and local branches.
+The adjacent `CONTRACT.md` records ordered behavior, fixtures, and the remaining provider boundaries.
+The resource-load wrapper has static and compilation checks only.
+No original game code runs. The complete track startup graph remains incomplete.
+
+## Track model group profiles
+
+`track_model_group_profile.cpp` recovers group initialization `00525BD0..00525E0F`, with 576 bytes and 182 native instructions.
+It also recovers text reset `00525BB0..00525BC0`, with seventeen bytes and seven instructions.
+The native check covers both complete spans and all twelve direct call sites.
+The caller remains the existing track initializer at `00525510`.
+
+The group initializer retains the original metadata stores and the ordered second-word, first-word clears for all 48 action pairs.
+The reset clears exactly `CC0h` bytes through `330h` DWORD writes.
+The source then initializes three named profiles and 48 generated action profiles through the actual profile provider.
+Each profile retains its `A6h` stride, destination pointer, 64-byte default copy, and 64-byte current copy.
+The load result does not gate the subsequent 51 uninitialize calls.
+The source reuses the existing Main profile aliases, text-copy provider, formatter, scanner, and profile loader.
+
+Each nonempty model name receives the native four-byte suffix and fifth byte, then an unchecked forward copy into the group.
+The left suffix word precedes its terminator scan; its fifth byte follows that scan.
+The right suffix byte precedes its scan; its four-byte word follows that scan.
+The source retains these separate sample orders, the count-limited terminator scans, and the original missing-length checks.
+It parses pairs only after at least one model name exists. A failed pair conversion stops the loop and still returns DWORD one.
+Each accepted pair updates the group count through a fresh DWORD read.
+
+The scale starts at one in the actual scanner destination. It is a mutable local value, not a fixed conversion constant.
+Each signed integer receives an exact conversion before its product reaches the float output.
+The source uses readable double-cast expressions, a volatile scale, scoped precision controls, and the file-specific `/arch:IA32` setting.
+Both normal Debug and Release objects emit two `FLD32, FIMUL32, FSTP32` sequences.
+Each sequence reads the same scanner destination and writes its corresponding group float directly.
+Neither normal object contains an intermediate binary64 store or an x87 precision-control instruction.
+This sequence preserves the native exact integer conversion and single x87 multiply before the final float store.
+
+The native sequence instead uses `FILD32, FMUL32, FSTP32`.
+The changed load order does not establish identical x87 fault stacks for exceptional operands or unmasked exceptions.
+The source adds no finite-value restriction. The existing scanner accepts numeric tokens, and numeric overflow can still produce infinity.
+These checks do not establish identical exceptional fault frames, native stack aliases, or entry with DF set.
+
+Original keys, suffix fields, and text storage now have the exact owners described below.
+The profile array now has the exact owner and lifecycle described next.
+A local synthetic check passes blank, left-only, right-only, and paired model cases in Debug and Release.
+It covers all 51 initialization and cleanup calls, defaults, ignored load failure, failed scale conversion, partial pairs, and all 48 pairs.
+It also covers callback changes to the initial count and the product `16777217 * 1.5`, which exposes an early float conversion.
+The normal object audit records the actual scale cell, multiply operands, float stores, object hashes, and compiler settings.
+Evidence remains in `.local/physics/track-model-group-semantic-v1`. No original executable runs.
+
+## Track model profile array lifetime
+
+`track_model_group_profile_startup.cpp` supplies four complete Main startup and cleanup bodies.
+
+| Native span | Bytes | Function |
+| --- | ---: | --- |
+| `00525B40..00525B49` | 10 | Initialize the profiles, then register cleanup |
+| `00525B50..00525B7C` | 45 | Initialize exactly 51 profiles |
+| `00525B80..00525B8B` | 12 | Call the actual exit registrar |
+| `00525B90..00525BAE` | 31 | Destroy all 51 profiles in reverse order |
+
+The original CRT cell at `0071D2F8` selects wrapper `00525B40`.
+The initializer retains the original seven field stores for each `A6h`-byte profile, including the final vtable store.
+It leaves the remaining bytes untouched on reinitialization.
+The destructor starts at end address `00BD449A`, subtracts `A6h` before each call, and calls the actual base destructor 51 times.
+The source reuses the canonical Main-to-RTS profile-destructor alias and the actual exit registrar.
+The wrapper and registrar preserve the registrar's full signed DWORD result.
+
+These complete construction and destruction walks establish the array's 51 entries and `2112h`-byte extent.
+The original PE supplies zero-filled storage for that entire interval, starting at aligned address `00BD2388`.
+The source now defines exactly that zero-initialized array with four-byte alignment.
+It does not add an automatic host constructor or replace the original CRT route.
+The actual vtable at `006EFA4C` now has the complete thirteen-entry owner described next.
+
+Debug and Release synthetic checks pass the initial zero bytes, exact constructor changes, untouched bytes, registration, and negative registration result.
+They also pass all reverse destructor calls and callback changes to a later profile.
+The native check covers all four complete spans, their transfers, the actual CRT cell, and the full zero-filled array interval.
+Evidence remains in `.local/physics/track-model-profile-lifetime-semantic-v1`.
+Original CRT traversal, imported destructor execution, fault-context registers, and complete model startup remain unrun or unproved.
+
+Both normal Debug and Release lifecycle objects pass the focused symbol, relocation, and return checks.
+Each supplies one definition for each lifecycle function and the single `2112h`-byte profile array.
+The array occupies an uninitialized-data section with four-byte alignment and no file-backed initializer payload.
+Both objects retain the actual exit-registrar reference and the established Main-to-RTS destructor alias.
+The receipt is `.local/network/record-bank-startup-semantic-v1/normal-object-result.json`.
+
+The rebuilt normal group objects also pass the x87 instruction and scale-cell audit after this sized-array header change.
+The refreshed receipt is `.local/physics/track-model-group-semantic-v1/normal-fpu-result.json`.
+The current source fixtures pass again in Debug and Release. These checks do not run an original component or establish final PE linkage.
+
+## Track model name profiles
+
+`track_model_name_profile.cpp` supplies nine complete methods for the 64-byte name profile.
+
+| Native span | Bytes | Function |
+| --- | ---: | --- |
+| `0040E810..0040E85F` | 80 | Initialize metadata, destination, default, and current value |
+| `0040E860..0040E872` | 19 | Capture the destination as the default |
+| `0040E880..0040E909` | 138 | Copy, truncate, trim, and optionally capture a parsed value |
+| `0040E910..0040E922` | 19 | Restore the default |
+| `0040E930..0040E947` | 24 | Compare the destination with the default |
+| `0040E950..0040E955` | 6 | Return the destination pointer |
+| `0040E960..0040E965` | 6 | Return the default pointer |
+| `0040E970..0040E975` | 6 | Return the parsed-value pointer |
+| `00451800..00451821` | 34 | Destroy the base and conditionally release storage |
+
+These methods contain 332 native bytes and 141 instructions.
+The packed profile has `A6h` bytes: the base occupies `22h` bytes, followed by a destination pointer and two 64-byte arrays.
+The source uses the existing base initializer, destructor, bounded-copy provider, bounded comparison, whitespace classifier, and RTS release import.
+Initialization samples the destination argument after the base call. Both subsequent copies have a limit of 64 bytes.
+
+The setter captures the destination pointer once. It skips leading whitespace through the actual signed-byte classifier.
+It copies at most 64 bytes, writes a terminator at byte 63, and removes trailing whitespace in reverse order.
+The parsed flag is sampled after this work. A true flag copies the captured destination into the current-value array.
+A null input skips conversion but does not skip that final capture. The source adds no replacement null-destination behavior.
+The three getters return pointers and retain their two unused public stack words. They do not write into those arguments.
+The deleting method calls the base destructor before it samples flags. Only bit zero requests a release, and a null receiver skips that release.
+
+`track_model_name_profile_table.cpp` defines the exact readonly 52-byte table at native `006EFA4C`.
+Its thirteen entries retain their original order. Four entries reuse the canonical base methods through native ABI aliases.
+The remaining entries reference these nine methods directly. No generated constructor initializes the table.
+The fastcall declarations place the receiver in ECX. Their unused EDX carrier preserves the native public stack packet and callee cleanup.
+The comparison exposes the native boolean contract; incidental high return-register bits are outside that interface.
+
+Debug and Release rebuilt fixtures pass initialization, default capture, restore, comparison, 63-byte truncation, trimming, and signed-byte classification.
+They also pass destination changes during classification, optional capture, unchanged getter output arguments, base table entries, and conditional release.
+Each fixture dispatches through the actual readonly table with the native thiscall stack interface.
+The array-lifetime fixtures also pass again after the table declaration change.
+The native check matches every byte in all nine spans, all thirteen table words, and each direct provider target.
+Both normal Debug and Release method objects pass the return-cleanup and actual-provider checks.
+Their table objects contain exactly thirteen ordered address relocations in a readonly 52-byte section, with no dynamic initializer.
+All four base aliases resolve through the existing canonical provider chain. The fixtures also pass against these actual normal objects.
+The fixture import gate finds only Windows and MSVC runtime modules. It finds no original game component import.
+The existing array-lifetime object checks and group x87 checks pass again after this table header change.
+The method count increases from 725 to 734. The table adds 52 data bytes and no function credit.
+Evidence remains in `.local/physics/track-model-name-profile-semantic-v1`.
+These checks use synthetic provider definitions. They do not run original code or establish identical native stack aliases and fault contexts.
+
+## Track model storage and group binding
+
+`track_model_storage.cpp` supplies four actual zero-initialized storage owners.
+
+| Native address | Bytes | Owner evidence |
+| --- | ---: | --- |
+| `00761080` | 9680 | Eleven groups with `370h` stride in initialization and release |
+| `00BD5828` | 3264 | Fifty-one text destinations with `40h` stride and the complete `CC0h` reset |
+| `00BD1CF8` | 1536 | Forty-eight generated action-key destinations with `20h` stride |
+| `00BD786C` | 4 | The shared resource pointer used by capture and release |
+
+The native checks confirm four-byte alignment and zero initial bytes throughout each complete interval.
+The group layout reaches its `370h` boundary through all 48 float pairs. The name-profile layout retains its separate existing owner.
+These definitions add 14,484 storage bytes and no automatic constructor or function credit.
+They supply original state to the existing initialization and release methods. They do not replace any resource provider.
+
+`track_model_binding.cpp` supplies complete binding initializer `0051FDC0..0051FE47`, with 136 native bytes and 41 instructions.
+Native callers `00521850` and `00521BC0` pass its parent and group index.
+Both callers advance their model slot and call the group-count provider before they use EAX. Neither consumes an initializer return value.
+It captures the signed mode before the initial stores. Values below two become zero; other values remain unchanged.
+It retains the ordered index, parent, self-reference, zero, and initial-mask stores.
+It samples the parent's bank byte after those stores, so receiver aliasing can affect the selected bank.
+A nonzero bank resource selects the actual group address; an empty bank leaves the binding null.
+The source preserves 32-bit index multiplication and address wraparound. It adds no range check.
+Its fastcall declaration preserves the native ECX receiver and two public stack words, with eight-byte callee cleanup.
+
+Debug and Release fixtures check all initial storage bytes, both banks, empty resources, signed modes, unchanged bytes, index wraparound, and parent aliasing.
+The fixture dispatches with the actual native thiscall interface. All fixture execution uses rebuilt source and original zero initial values.
+The complete native span and all four storage intervals match the original PE.
+Evidence remains in `.local/physics/track-model-storage-binding-semantic-v1`.
+Both current normal Debug and Release objects pass the definition, provider, and eight-byte return-cleanup checks.
+The storage object contains exactly 14,484 bytes of four-byte-aligned uninitialized data, with all four distinct owners and no dynamic initializer.
+Both normal-object fixtures also pass with their matching `/MDd` or `/MD` runtime.
+Their import gates permit only Windows and MSVC runtime modules. No original game component appears.
+The receipts are `normal-object-result.json` and `normal-check-result.json` in the same evidence directory.
+The method count increases from 734 to 735. Original game execution, arbitrary stack aliases, and native fault-context identity remain unproved.
+
+## Track model resource queries
+
+`track_model_resource_queries.cpp` supplies four complete consumers of the existing model-group and shared-pointer owners.
+They contain 262 native bytes and 86 instructions.
+
+| Native span | Bytes | Function |
+| --- | ---: | --- |
+| `00525960..005259D9` | 122 | Acquire a missing resource through its actual root interface and retain the cached output |
+| `005259E0..00525A3C` | 93 | Return a bank's time field or selected action field |
+| `00525A40..00525A68` | 41 | Return a bank's paint field |
+| `00525A70..00525A75` | 6 | Sample the actual shared-resource pointer |
+
+All methods retain `370h` group stride and 32-bit index arithmetic. Any nonzero bank word selects the first bank.
+Acquisition samples the root before it selects the requested cache slot.
+A null root clears that cache slot even when it already contains a value.
+A nonnull root with an empty cache invokes virtual slot eight, using the actual cache-slot address as its only public argument.
+The method ignores callback status and returns a fresh cache sample after the call.
+A populated cache needs no callback. The second bank retains its unaligned root and cache slots.
+
+Time lookup uses a negative signed action index to select the time field. Nonnegative indices select the corresponding action field.
+The source adds no index limit or substitute output. Paint lookup and shared-resource lookup return the actual pointer fields directly.
+The methods retain native cdecl stack ownership and full pointer results. They add no provider, allocation, or storage owner.
+
+Debug and Release fixtures pass both banks, empty roots, populated caches, lazy acquisition, callback root changes, and ignored callback status.
+They also pass unaligned second-bank slots, negative action indices, full-width bank flags, index wraparound, and changes to the shared pointer.
+The fixture uses the actual recovered storage and synthetic root callbacks. It does not replace the renderer provider in production source.
+The native check matches all four complete spans. Evidence remains in `.local/physics/track-model-resource-queries-semantic-v1`.
+Both current normal Debug and Release objects pass the definition, owner-reference, and cdecl return-cleanup checks.
+Both actual normal-object fixtures pass with their matching `/MDd` or `/MD` runtime.
+Their strict import gates permit only Windows and MSVC runtime modules. No original component appears.
+The query and reused storage members match the checked object bytes exactly in both normal archives.
+The receipts are `normal-object-result.json`, `normal-check-result.json`, and `archive-member-result.json` in the same evidence directory.
+The method count increases from 735 to 739. Original renderer execution, arbitrary native stack aliases, and fault-context identity remain unproved.
+
+## Track model profile metadata
+
+`track_model_profile_metadata.cpp` supplies 33 actual writable data owners with 368 payload bytes.
+This batch adds no function credit. The physics method count remains 739.
+
+| Native data | Count | Payload bytes |
+| --- | ---: | ---: |
+| Terminated group names at `0071F824..0071F8CD` | 11 strings | 158 |
+| Group-name table at `0071F8D0` | 11 pointers | 44 |
+| Action names at `0074BA90..0074BAB4` | 3 strings | 33 |
+| Action-name table at `0074BAB8` | 3 pointers | 12 |
+| Profile keys at `0074BAC4..0074BADE` | 3 strings | 25 |
+| Profile-key table at `0074BAE0` | 3 pointers | 12 |
+| Directory, property keys, and formats at `0074BAEC..0074BB55` | 9 strings | 74 |
+| Suffix fields at `0074BB3C`, `0074BB40`, `0074BB44`, and `0074BB48` | 4 scalars | 10 |
+
+Each table retains its original target order. Each string owner includes its exact terminator.
+The repeated time and paint strings remain distinct objects. The source does not merge their writable storage.
+The suffix words retain `6F64332Eh`, followed by their individually sampled zero-byte fields.
+Existing group initialization retains its separate word and byte accesses. Unused native padding receives no owner or byte credit.
+
+All original objects occupy writable PE data. Their initial values come directly from the original image.
+The source uses static data initializers and direct pointer relocations. It adds no startup function or replacement metadata provider.
+These owners resolve the existing model initialization, resource lookup, profile loading, suffix, and scan-format references.
+The data contains configuration identifiers and format text. No model or texture asset is copied.
+
+Both private Debug and Release objects match every native payload byte and all seventeen table targets.
+The object check also establishes writable storage, distinct nonoverlapping owners, no function, no undefined external, and no dynamic initializer.
+The native report records all object addresses, exact extents, initial values, and target names.
+Evidence remains in `.local/physics/track-model-profile-metadata-semantic-v1`.
+These data checks do not execute original code or establish complete model startup.
+
+## Track model file loader and renderer converter
+
+`track_model_persistent_load.cpp` recovers Main `005D36D0..005D3711`, with 66 native bytes.
+`track_model_resource_create.cpp` recovers Main `005D38C0..005D38F1`, with 50 native bytes.
+Their declarations now share `track_model_resources.h` with the existing caller at `005D3EB0`.
+These additions supply two functions without another renderer state owner or replacement file provider.
+
+The loader calls actual `libfileOpenRead` with a file slot that initially contains the name pointer.
+Any nonzero status enters the reader path. Zero clears the caller's output and returns zero without a close call.
+The method calls genuine reader `005D3720`, then samples the file slot again for actual `fileClose`.
+It retains the reader's complete DWORD result across that close, including a failed close result.
+The reader now has the complete source body described next. No replacement parser or success result enters this source.
+
+The converter samples the existing renderer owner at `00F5E874` once.
+A null renderer returns zero without a virtual call or output write.
+Otherwise, it calls the renderer's actual vtable slot `118h` with output, persistent object, one, and both option words.
+It converts the complete signed provider result to DWORD zero or one. Negative and positive nonzero results both mean success.
+The source retains that full-width result because the existing caller consumes EAX.
+Actual renderer behavior remains a separate component boundary.
+
+A local assertion check uses synthetic file imports, a synthetic reader, and a synthetic renderer vtable.
+Debug and Release pass for open failure, nonzero open status, output updates, post-reader file-slot mutation, and result preservation across close.
+They also pass for a null renderer, zero and nonzero virtual results, exact argument order, and renderer mutation during the callback.
+The fixtures are test definitions. They do not establish the original parser, file system, or renderer provider behavior.
+The checks, complete native spans, original caller, and input hashes remain in `.local/physics/track-model-providers-semantic-v1`.
+No original executable runs. Native stack aliases, fault-context registers, and complete model initialization remain unproved.
+
+## Persistent model archive reader
+
+`track_model_persistent_read.cpp` recovers complete Main reader `005D3720..005D38B7`, with 408 bytes and 99 instructions.
+The saved decompile incorrectly removes its success path after it misreads the large stack allocation.
+The source follows the complete native disassembly, including both success and failure cleanup paths.
+It returns DWORD one only after exact status one from both archive calls and a nonnull transferred object.
+Every other normal path clears the output and returns DWORD zero.
+
+`persistent_archive.h` supplies a packed local frame with `4037h` initialized bytes.
+Its assertions retain the close byte at offset nine, 4,096 hash slots at offset `0Fh`, and both tree records.
+These fields describe the reader's own local storage. They do not define another shared archive owner.
+The source reuses the actual sixteen-byte initializer at `0045B1F0` for the second tree.
+
+The reader calls the actual RTS archive imports for open, persistent transfer, conditional close, and hash-table cleanup.
+The native import check resolves each Main thunk through its real IAT slot and confirms its exact `rts.dll` import name.
+The new open alias retains ECX for the receiver and both native stack arguments, including disk direction zero.
+The existing close and hash import declarations supply those same native boundaries without another wrapper implementation.
+
+Success publishes the object before it samples the close byte. Failure samples that byte before it clears the output.
+Cleanup calls conditional close, hash-table cleanup, second-tree cleanup, then first-tree cleanup, in that order.
+It retains fresh root reads, the post-second-tree clears, and the first-root capture before those clears.
+No reader cleanup handler appears in the complete native body.
+The source adds no exception handler or automatic destructor. Provider exceptions propagate without the normal cleanup sequence.
+
+`persistent_archive_tree.cpp` supplies two complete recursive removers and their actual empty exit callbacks.
+
+| Native span | Bytes | Instructions |
+| --- | ---: | ---: |
+| `00402AD0..00402B5A` | 139 | 46 |
+| `00402B60..00402BEA` | 139 | 46 |
+| `00402C50` | 1 | 1 |
+| `00402C60` | 1 | 1 |
+
+Both callbacks contain native RET instructions. Their empty source bodies are recovered behavior, not replacement stubs.
+The removers retain postorder traversal, child reads before their respective clears, and the guard read before the right-child clear.
+They call the actual exit registrar and memory-free import. The tree count receives a fresh read after the free callback.
+They repeat registration only after a fresh guard read still finds bit zero clear.
+
+The source owns exactly two zero-initialized bytes at `00FA2955` and `00FA2956`.
+The original PE places both bytes in zero-filled storage. Native byte instructions read and write these guards without a wider store.
+The source preserves other bits during each bit-zero update. It adds no guessed enclosing state block.
+The existing canonical `/OPT:NOICF` setting retains the callbacks' distinct addresses.
+
+A local synthetic check covers 36 open-status, transfer-status, null-object, and close-flag combinations in Debug and Release.
+It also covers exact frame offsets, output publication before cleanup, postorder frees, guard mutation during registration, and count mutation during free.
+A transfer exception confirms propagation without close, hash cleanup, or tree cleanup.
+These fixtures supply test imports and callbacks. They do not execute the original archive providers.
+The native check covers all five complete spans, with 688 bytes and 193 instructions, plus five real import bindings and both zero-fill guards.
+The files remain in `.local/physics/persistent-reader-semantic-v1`. No original executable runs.
+Exact stack addresses, native fault registers, invalid-memory cases, and complete model startup remain unproved.
+
+## Track model release
+
+`src/physics/track_model_release.cpp` recovers cleanup at `00525870..00525954` and the constant group-count provider at `0040ECF0`.
+The cleanup serves model initialization at `00525510` and track-start failure cleanup at `00573010`.
+Its 229 native bytes contain 74 instructions, nine closed branches, two direct count calls, and five virtual release sites.
+Each of eleven groups contains two 48-slot reference banks and two roots.
+The function samples each object, calls its actual vtable entry at offset four, and clears that slot after the callback.
+It preserves fresh later-slot reads and clears only the original metadata words, in native order.
+The second bank uses packed slots because its native fields are unaligned.
+The shared resource at `00BD786C` receives the same release and post-callback clear after all groups.
+
+`src/physics/track_model_resources.h` declares the original group and shared-resource storage as external views.
+It adds no guessed storage owner or initial data.
+Both private compiler configurations pass an isolated callback fixture linked with the actual reconstructed source.
+Both normal library configurations now compile the release and count bodies.
+The fixture checks 1,079 callbacks, callback order, replacement of a later slot, and zero stores after slot and shared-resource callbacks.
+Its storage and callbacks are fixture definitions, not recovered native owners or providers.
+The generated frame and instruction layout differ from the original. The ordered callable resource behavior remains the recovery boundary.
+
+The evidence is `.local/physics/track-model-release-v1/native.json`.
+The adjacent `native-check.py` checks the complete native bytes and call graph within this body.
+The adjacent `CONTRACT.md` records field order, callback semantics, compilation, fixture scope, and unresolved dependencies.
+No original game code runs. The complete startup graph and native storage owners remain incomplete.
+
+## Track directory chain boundary
+
+The source now supplies directory helper `00572760` for track startup at `00573010`.
+The complete helper occupies `00572760..0057279C`, with 61 bytes.
+It changes to the home directory, then `tracks`, then the requested track directory.
+Each zero status stops the chain. The body does not restore an earlier directory.
+The public track pointer is sampled only after the first two directory calls succeed.
+The static check confirms every native byte, four direct calls, three failure branches, and the original `tracks` string.
+
+The readable source compiles in private and normal Debug and Release configurations.
+Both emitted bodies replace the native argument MOV and PUSH with one memory PUSH.
+Both also replace the final TEST and branch with NEG, SBB, NEG.
+These changes alter intermediate register states and return flags, but preserve the complete callable directory-chain behavior.
+The three status consumers overwrite flags before they test EAX. Four other call sites ignore the result.
+Their following loader replaces EAX before it uses it. Its file-open provider starts with SUB ESP, which replaces incoming flags.
+The genuine directory provider uses its pointer argument. It does not require incoming EAX or flags.
+Both generated bodies retain the late track-pointer read, all provider arguments, call order, short circuits, and stack cleanup.
+The source is `src/physics/track_directory.cpp`.
+`src/physics/track_directory_data.cpp` supplies the exact seven-byte `tracks` string at native `0074F4EC..0074F4F2`.
+The saved string references identify its directory-call PUSH at `00572772` as the only direct reference.
+A complete literal-address scan finds that operand and no literal pointer into the other six bytes.
+The directory provider reads the string and copies path text into its local buffer. It does not write through the input pointer.
+The original PE places this string in writable `.data`. The new char array also uses writable `.data`.
+The definition claims no adjacent padding or surrounding owner.
+
+The evidence is `.local/physics/track-directory-chain-v1/native.json`.
+The adjacent `CONTRACT.md` records the complete ordered behavior, composition proof, and generated-layout limits.
+The adjacent `check.py` checks the original bytes, call targets, branches, string, and emitted differences.
+The adjacent `component-check.py` checks seven direct caller sites, provider flag sinks, and all four private and normal-build objects.
+The adjacent `data-check.py` checks the string, direct reference, interior literal references, and all four seven-byte private and normal data objects.
+Computed pointer aliases are outside the literal-address scan. No observed reader requires a mutable string or adjacent bytes.
+No original game code or recovered directory-chain code runs.
+
+## Race configuration getter
+
+`race_configuration_00544bf0` now returns the existing session address for the model-wear and core callers.
+Main `00544BF0..00544BF5` contains `MOV EAX,00BEBD38` and `RET`.
+The original executable has SHA-256 `ABE08CA80B2EB94E571A2E5228A5F16CF226C140A5FBCA0E9A893E6A2D43A6F2`.
+The six bytes at file offset `00144BF0` are `B8 38 BD BE 00 C3`.
+The saved decompiler body is `.local/main/exports/NR2003.exe/functions/00544bf0.c`.
+
+The source uses the existing external `game_server_session_00bebd38` declaration from `core/game_server.h`.
+It adds no storage definition or object extent.
+The private and normal-build Debug and Release objects match all six native bytes after that genuine external relocation.
+The assert check is `.local/physics/race-configuration-getter-v1/check.py`.
+It checks the original PE hash, section mapping, and bytes before the four object comparisons.
+The normal objects are `build/nr2003_recovered.dir/{Debug,Release}/race_configuration.obj`.
+The original byte receipt is the adjacent `native.json`.
+The complete session owner and final executable link remain unresolved.
+
+## Native archive transfer contracts
+
+The complete RTS `Archive::transferString` body at `10001E60..10001E91` contains fifty bytes and 24 instructions.
+Its native audit retains all 46 input identities, 77 structural controls, and the real direct call to `10001EA0`.
+The receipt is `.local/physics/rts-archive-transfer-string-contract-v1/audit-01.json`.
+Its SHA-256 is `37295084b30b1177874d235d971209b636ef1729e72a42c3b905cb3086df0008`.
+The first readable source remains uncompiled. Its genuine imported provider introduces an indirect-call boundary absent from the native direct call.
+
+The complete `Archive::transferPointer` body at `10001EA0..10001F4F` contains 176 bytes and 71 instructions.
+Its native audit retains all 68 input identities, 186 structural controls, and every call and branch.
+The receipt is `.local/physics/rts-archive-transfer-pointer-contract-v1/audit-01.json`.
+Its SHA-256 is `119c233ed4243727ce22a2d3ff8ac0eb1c7099ddff13c1a1eb1604e9cb3b8c14`.
+The contract preserves public-word mutations, argument aliases, fresh allocator-output reads, and late pointer publication.
+All five local returns encode RET 8, but nested-provider cleanup and the parent's final stack relation remain unproved.
+
+Root and independent review agree with both native contracts and their finite arithmetic fixtures.
+These declarative audits do not execute native behavior or qualify source equivalence, ownership, complete providers, or a drop-in component.
+No source adoption, compiler retry, runtime execution, or recovered-function credit follows.
+
+The downstream `_fileReadExact` contract at `10006680` covers 111 bytes and 29 rows in two spans.
+It excludes nine padding bytes and preserves the direct tail, dispatch packet, late result read, and unknown provider effects.
+All 120 input records match. Independent review agrees with the bytes, bindings, relocations, and arithmetic fixtures.
+The receipt is `.local/physics/rts-file-read-exact-contract-v1/audit-01.json`.
+Its SHA-256 is `a91072b39ee8de8353f2b18488ad6da051275881220681810a0e8b541dfcb722`.
+The existing source and historical objects receive no new qualification from this native audit.
+
+The current file-provider objects now have a separate complete COFF and archive observation.
+It retains four immutable current objects, four historical objects, and both 1727-member archives.
+The historical dispatch objects differ from the current five-function source shape. They are not current-source compilation evidence.
+The current read shell has genuine direct and slow-helper tails. The slow helper adds a frame before the second predicate-cell read.
+That concrete difference requires further comparison. Complete compiled instruction boundaries and whole native equivalence remain unresolved.
+The receipt is `.local/physics/rts-file-read-exact-existing-object-review-v1/observation-01.json`.
+Its SHA-256 is `fdfda27e6daa2dbe012948ea3e68a6891e6aeaba34bfc6f96da7164ffdc8b18c`.
+Root checked 142 input records, complete physical reconstruction, archive payloads, sixteen provider rows, and 26 changed-input controls.
+This observation changes no source count or qualification policy. No compiler or decoder ran.
+
+The later four-object disassembly capture stopped after its first LLVM process returned zero.
+Strict row validation rejected overlapping decodes at labels within embedded runtime data. The failed receipt remains unchanged.
+Its SHA-256 is `322ce40ccb6b6e217eb8606632e33d8d706f8a3223d4390f33bc2fc95f5e98e5`.
+The retained Debug read helper contains 249 contiguous bytes and eighty instructions outside that data.
+Its first PUSH EBP precedes the second predicate-cell read. Native `1000668F` has no corresponding stack write.
+This is a concrete Debug slow-route mismatch, not a successful four-object capture or complete provider qualification.
+The bounded comparison report is `.local/physics/rts-file-read-exact-debug-route-comparison-v1/REPORT.md`.
+Its SHA-256 is `93ae9bdb42abe7ddf44f53184477ef1b509d4776e2f8de43bae1e6580212192d`.
+Root checked all 85 shell/helper rows, both local branches, genuine call bindings, and separate runtime descriptors.
+The report keeps provider-relative stack state and runtime effects explicit. It does not assume that the epilogue restores the original frame.
+
 The physics work uses static analysis of `NR2003.exe`.
 The executable remains in `NR_stock/Papyrus/NASCAR Racing 2003 Season`.
 Its SHA-256 is `ABE08CA80B2EB94E571A2E5228A5F16CF226C140A5FBCA0E9A893E6A2D43A6F2`.
 The image base is `0x00400000`.
 Addresses in this document are virtual addresses in that image.
+
+## Archive class-name lookup boundary
+
+The next selected RTS dependency is internal provider `10002510`, with a catalog length of 112 bytes.
+The persistent-object path reaches it through CALL `100021EB`, then immediately reads through returned EAX at `100021F0`.
+This native use requires a full returned address despite the retained decompiler's void signature.
+The raw target span has SHA-256 `cc996425e471696481ab234192250bc48c4101d9bd9e1b3b675852575ecef9d8`.
+The first fixed capture now supplies all 53 instructions and a separate native contract.
+
+The private selection is `.local/physics/rts-archive-class-name-lookup-frontier-v1/SELECTION.md`.
+It identifies existing `rts_strncmp` at `10016900` as a downstream provider, not a missing or host-library substitute.
+Returned-pointer behavior, tree reads, comparison packets, provider effects, and storage ownership still need native evidence.
+The capture receipt is `.local/physics/rts-archive-class-name-lookup-capture-v1/llvm-01/result.json`.
+Its SHA-256 is `fe3eedb2bbb1cac740b7504f51639b10b9f32c2643317d1bca54c9575af47db5`.
+Root and independent review match 23 input records, six outputs, six packet pins, and every original byte.
+Both direct calls reach genuine comparator `10016900`. Eight local branches land on captured instruction starts.
+
+An empty tree skips the key-pointer read. Pointer identity selects a right link during traversal but selects the sentinel after traversal.
+Both returns retain the freshly read output-cell address in EAX.
+Candidate output restores EBP before its store. Sentinel output retains live EBP plus four until after its store.
+These different store and POP orders retain separate alias and fault requirements.
+No insertion retry, compiler run, source proposal, implementation credit, or component qualification follows.
+
+### Lookup source and comparator limits
+
+The first source assessment supplies no lookup implementation with new alias, provider, or stack restrictions.
+A readable tree walk alone does not establish the late original output home or the two distinct POP/store paths.
+Its actual comparator `10016900` already has a retained complete 56-byte, 31-row native witness.
+That witness uses REPNE SCASB and REPE CMPSB without CLD, followed by explicit byte reads.
+The canonical increasing-index loops do not by themselves establish direction, segment, repeat-progress, or fault behavior.
+This is a source-evidence gap, not a new current-object comparison or measured comparator emission failure.
+
+The private assessment is `.local/physics/rts-archive-class-name-lookup-source-assessment-v1/ASSESSMENT.md`.
+Its SHA-256 is `b4a7ff0d02dcbb7050728a9b8937366a616a4cad4b35700836c20ab3743d43ef`.
+The existing comparator witness now has a separate native contract, without another decoder.
+It retains the count-zero pointer skips, delayed second-pointer read, both segment roles, direction-dependent repeats, and explicit terminal byte reads.
+The contract also distinguishes restart state from completed-operation flags, with the repeat-fault rule checked against [Intel's architecture manual](https://cdrdv2-public.intel.com/835781/325462-sdm-vol-1-2abcd-3abcd-4.pdf).
+Its path-specific return flags and actual saved-slot reads remain separate from ordinary string-value behavior.
+No source candidate, compiler packet, provider substitute, implementation credit, or component qualification follows.
+
+### Current comparator object mismatch
+
+The current Debug and Release comparator objects now have a separate comparison against native `10016900`.
+Both objects match their unique accepted-archive members and their own root-46 preservation identities.
+Release reads both pointer argument homes before its zero-count test. Native code skips those reads for zero count.
+Release also changes EDX and arithmetic flags on that route, while native code preserves their incoming values.
+Debug adds a local frame and changes the count-read sequence.
+
+The report is `.local/physics/rts-profile-compare-span-current-comparison-v1/REPORT.md`.
+Its SHA-256 is `d89ce916af7972b88621b5c04dcbf5446aed1971fdc728263d3e7ec7bc82abe4`.
+The measured artifact differences strengthen the preceding source assessment without a compiler retry or runtime-failure claim.
+No source adoption, inventory change, or component qualification follows.
+
+The separate readable-comparator assessment finds no justified complete replacement from the inspected house intrinsic patterns.
+This result does not prove that readable recovery is impossible.
+The next bounded caller is the 39-byte adapter `10002C90`, whose retained call reaches comparator `10016900`.
+Its signed-result and partial-byte return require native evidence before a source proposal.
+The assessment is `.local/physics/rts-profile-compare-span-readable-assessment-v1/ASSESSMENT.md`.
+No compiler experiment or narrower comparator contract follows.
+
+### Native tree comparison adapter
+
+The first capture of RTS `10002C90..10002CB7` supplies 39 bytes and eighteen instructions.
+It reads its public pointer before saving EBX and compares it with incoming ECX.
+Pointer identity skips string reads and returns the pointer's high 24 bits with low byte one.
+The other route calls genuine comparator `10016900` with count 32, then branches on its signed result.
+Both return paths change only AL before POP EBX and RET4.
+A full-width zero/one result does not retain this contract.
+
+The receipt is `.local/physics/rts-tree-compare-adapter-10002c90-capture-v1/llvm-01/result.json`.
+Its SHA-256 is `57928e55cee3a2c481d0b518469ec3d3ef2b5e78958ac98ec64eb5ef4a6d9ed1`.
+Root checks 21 unchanged input records, six outputs, six packet records, both closed branches, and the actual comparator call.
+The adjacent native contract retains the distinct CMP, TEST, and XOR flag paths.
+The insertion caller now has separate native evidence. The current comparator gap remains unresolved.
+No source adoption or implementation credit follows.
+
+### Native tree insertion caller
+
+The first fixed capture of RTS `10002580..100027B8` supplies 568 bytes and 196 instructions.
+All 31 local branches reach captured instruction boundaries. Five direct calls match the retained provider catalog.
+The insertion loop pushes the candidate pointer before it freshly reads the public key word.
+It then calls adapter `10002C90` and tests only AL to select the next link.
+
+The native repair paths retain repeated link reads and ordered stores, without an assumed distinct-node or acyclic-tree rule.
+Success restores EDI and ESI before the root-color store.
+The allocation-zero path restores EBP before the output store. Both paths finish with ADD ESP,8 and RET8.
+Provider cleanup and actual saved words remain separate requirements.
+
+The receipt is `.local/physics/rts-tree-insert-caller-10002580-capture-v1/llvm-01/result.json`.
+Its SHA-256 is `198955897da41596874e003a7c6bac04beb48db8cf0ab220fe40af6f6b9a5ecc`.
+Root and independent review match all 25 input records, six outputs, six packet records, and the complete captured partition.
+The adjacent `NATIVE-CONTRACT.md` has SHA-256 `86407adf71c29e2a202e5def1051eb0283202cc353ee91857db23526e2c5d4f2`.
+The allocator, initializer, key provider, comparator, and complete function-body union remain unqualified.
+No source candidate, normal build, implementation credit, or drop-in component follows.
+
+### Current node allocation wrapper mismatch
+
+The native allocation wrapper `100027C0` has 43 checked bytes and fifteen retained instructions.
+Its first PUSH ECX supplies scratch storage, which it clears only after both allocator argument pushes.
+Its nonzero path reads that scratch before POP ECX reads it again. Both paths finish with RET12.
+
+Both current objects differ from this native boundary despite their genuine allocator binding and common RET12 cleanup.
+Release creates an EBP frame and passes scratch at entry ESP-8 instead of native ESP-4.
+It reads scratch even for zero status, omits POP ECX, and leaves pointer-result AND flags instead of status-TEST flags.
+Debug introduces a different frame and initialization writes before its public-word read.
+
+The comparison is `.local/physics/rts-tree-node-allocation-current-comparison-v1/COMPARISON.md`.
+Its SHA-256 is `a8be5613eae5da35836510cc4be78e9909615d32a8fcc8cedb66f8d1612c12a0`.
+Both current objects match their unique accepted archive members. Root separately checks the reported current byte intervals.
+The complete Debug procedure and reached allocator effects remain unqualified.
+No compiler variant, source change, implementation credit, or drop-in component follows.
+
+### Native allocation status and pointer outputs
+
+The tree allocation path has two distinct outputs, not one Boolean result.
+Conditional opcode four at `1000C159` calls direct allocator `1000C050` with the pointer-output address and requested size.
+The operation then reloads its actual status-output argument.
+For a nonnull late target, it writes the full allocator status through that pointer.
+Its own returned EAX contains that late pointer, not the allocator status.
+
+The enclosing allocator reloads its original public argument word after the replaceable dispatcher returns.
+The tree wrapper separately consumes that status and its scratch pointer.
+Dispatcher forwarding remains conditional. The default bare-RET dispatcher does not invoke the operation.
+
+The report is `.local/physics/rts-tree-allocator-dispatch-operation-composition-v1/REPORT.md`.
+Its SHA-256 is `d2498cc3bc73976494a3e0657b93b1ac10674717e3f33671a7715001a9bff81d`.
+Root checks all 33 entry bytes, 74 dispatch-tail bytes, 187 operation bytes, and the original opcode-four table cell.
+These native requirements do not qualify the current operation object or the complete insertion path.
+No source variant, compiler trial, or implementation credit follows.
+
+### Current allocation-operation transport mismatch
+
+Both actual operation entries add private state, register saves, and a helper call before opcode selection.
+Their genuine allocator address passes through another transport helper rather than the native direct CALL.
+That helper gives the allocator a private State pointer in ESI instead of native ESI zero.
+These extra frames and memory accesses change the native boundary despite the correct allocator identity.
+
+Release retains a late status-target read but writes that pointer into private State and then executes XOR EAX,EAX.
+Its public return keeps those XOR flags. For a nonnull target, native has ZF zero, while current Release has ZF one.
+The restored EAX pointer does not resolve that flag difference.
+
+The inspection is `.local/physics/rts-tree-allocator-operation-current-inspection-v1/inspection-01.json`.
+Its SHA-256 is `d1065f31ae452bf2abf348684a842be49468664b863050e167bc2baf2421ccc3`.
+Root checks seventeen unchanged input identities, complete object bytes, actual archive payloads, physical symbol records, and the bounded relocation and tail evidence.
+The adjacent review distinguishes public entries from transport helpers without claiming a complete instruction partition.
+No source repair, compiler trial, implementation credit, or complete insertion qualification follows.
+
+### Readable operation source requirements
+
+The original jump table supplies all ten operation cases. A complete readable source proposal must preserve every case.
+Five cases keep actual provider-left ESI for the status store rather than recapturing EAX.
+A result variable initialized to zero does not establish that register behavior without provider-preservation evidence.
+Opcode zero reaches `1000B890`, which saves actual ESI and conditionally calls region provider `1000BEC0`.
+
+A pointer return can describe native EAX, but it conflicts with the current void callback declaration.
+That shared type also reaches the dispatcher and other memory paths. A local cast or bridge does not resolve the complete native boundary.
+No type change or narrowed opcode-four implementation follows.
+
+The assessment is `.local/physics/rts-memory-operation-readable-readiness-v1/ASSESSMENT.md`.
+Its SHA-256 is `e524e45123de9ab7167026b7f705eee5c91b2666851d0f8824a097b9d0af655b`.
+Root checks all ten original table entries and the additional opcode-zero and opcode-eight provider bytes.
+The later opcode-zero contract closes that immediate provider graph, not the complete preservation obligation.
+No complete readable candidate, compiler trial, or implementation credit follows.
+
+### Opcode-zero provider composition
+
+The complete chain `1000C300` to `1000B890` to `1000BEC0` contains 47 checked bytes and sixteen retained instructions.
+The final provider is one original RET byte. It contains no virtual call, register write, or data store.
+The scan visits 256 region positions under ordinary successful control flow.
+Its final POP restores actual saved ESI, not an immutable source-level zero.
+Conditional CALL writes and later status stores retain their actual stack and alias obligations.
+
+The contract is `.local/physics/rts-operation-zero-region-visit-composition-v1/CONTRACT.md`.
+Its SHA-256 is `cd4db59569842691b879e4bc436742ffe66b27993eb25ef38a85c1ce2b0232ed`.
+Root separately matches all three original intervals and sixteen retained rows.
+The shared callback type and measured transport mismatches remain unresolved. This contract adds no implementation credit.
+
+### Release counter and actual saved ESI
+
+Release `1000C200` and helper `1000CB10` now have 119 checked bytes and 38 retained instructions.
+The original import lookup identifies IAT cell `10025054` as `KERNEL32.dll!GlobalFree`.
+The prefixed route saves ESI before it reads and updates counter `1003EF7C`.
+Its later POP consumes the actual saved word after the counter store and imported call.
+An unproved overlap prevents an unconditional zero-status source claim.
+This conditional alias case does not establish that the ordinary game stack uses that address.
+
+The contract is `.local/physics/rts-release-saved-word-native-contract-v1/CONTRACT.md`.
+Its SHA-256 is `e0ba18eb1f20dab64db8fb28333f69ebb4f3d81686768fcbe4b997c2fb590976`.
+Root separately matches both original byte intervals and the original import lookup.
+The call routes return with arithmetic flags from ADD ESP,8, not the counter SUB.
+Both allocator tails, external effects, and source fidelity remain open. No implementation credit follows.
+
+### Release-tail saved-word composition
+
+Both C200 tails and three reached helpers now have 467 checked bytes and 177 retained instructions.
+The large-release tail `1000B500` performs ordered list and counter writes before its imported free call.
+The small-release tail `1000B710` saves ESI and EDI even on its disabled route.
+Its counter store precedes nested release, and its final POPs consume the actual saved words.
+Helper `1000B410` also performs three zero stores through actual post-import ESI before its own POP.
+
+The contract is `.local/physics/rts-release-tail-native-contract-v1/CONTRACT.md`.
+Its SHA-256 is `33fd5a107c683a60d3a4949167a471addabbf5fb227f707421c0a1975cb6337b`.
+Root separately matches all five original intervals and retained rows.
+Complete helper `1000BD50` consumes one block word through RET 4 and reaches size-class and coalescing providers.
+The later child contract checks its nested `1000BAA0` composition separately.
+No saved-word exclusion, source adoption, or implementation credit follows from the tail contract alone.
+
+### Native release-child closure
+
+The retained ledger closes release `1000BD50` through children `1000B3F0` and `1000BAA0`, without another decoder run.
+Their three windows contain 889 checked bytes and 337 instructions. All 58 internal branches reach retained instruction starts.
+The five calls in BAA0 reach B3F0. No external child remains in this bounded tree.
+
+BAA0 retains 32 data-store sites and actual saved-word pops before BD50's late counter read and store.
+Its actual popped EDI selects that counter address. It does not automatically equal the original receiver.
+BD50's DEC preserves BAA0's final carry flag. Its subsequent four pops read their actual saved words.
+Complete child coverage does not prove that those stores exclude the outer saved status word.
+
+The contract is `.local/physics/rts-release-children-native-contract-v1/CONTRACT.md`.
+Its SHA-256 is `a0a539022eee5f22e7b431bc0eb73b4dfffa11aeb22b8199858233d902b9709e`.
+Root separately matches all original bytes, instruction rows, branches, and direct call targets.
+No source variant, compiler run, zero-status assumption, or function credit follows.
+
+### Region producer direction-dependent clear
+
+The complete 318-byte producer at `1000B2B0` uses REP STOSD without CLD for its remaining bucket clear.
+With a 4,088-byte free block, the native size class is seven. Eight bucket slots receive the block pointer before that clear.
+With direction flag one, the native clear writes slots eight through one and leaves slots nine through fifteen unchanged.
+The current forward source loop instead clears slots eight through fifteen and preserves the earlier filled slots.
+This conditional static trace needs no stack alias, but it does not establish game-state reachability.
+
+The private proposal selects the existing house `__stosd` intrinsic for a first complete producer hypothesis.
+Its path is `.local/physics/rts-region-producer-source-frontier-v1/PROPOSAL.md`.
+Its SHA-256 is `aac3fd7d2a56d05afd1d8242edd943d9d62d074fbb3aadaf010ebbea1199abe5`.
+The later private trial selects that intrinsic without changing canonical source.
+Exact emission, ES, actual saved words, and caller mode residue remain full-function requirements.
+The historical pattern check does not cover these requirements. No source adoption or function credit follows.
+
+### First region-producer compiler trial
+
+The first fixed Debug and Release pair compiles the complete private producer, with the final clear expressed through `__stosd`.
+Debug emits a 471-byte public body. Release emits 392 bytes, instead of native 318 bytes.
+Both add stack writes before the native entry sequence. Debug also reaches local field helpers absent from the native body.
+These entry and helper differences already fail the unchanged whole-function contract.
+
+The compiler receipt is `.local/physics/rts-region-producer-compile-v1/root-compile-01/result.json`.
+Its SHA-256 is `c69df7c3f8cd2136c6ff09876272a5969b66f2d5afca95772c19b7b8ab07aa94`.
+The complete inspection is `.local/physics/rts-region-producer-compile-v1/inspection-01.json`.
+Its SHA-256 is `a449137f16f1826dde631399a28969e598f9b26ab38388df1a3724c9cbe203a8`.
+
+All 322 current input identities match. The complete objects contain 25,113 Debug bytes and 3,063 Release bytes.
+Their physical maps contain 23 and thirteen regions respectively, with four executable sections each.
+
+The first two-object decoder read retains all eight executable sections, without another compile.
+Its receipt is `.local/physics/rts-region-producer-decode-v1/capture-01/result.json`.
+Its SHA-256 is `3c45aad24f15b04713d8ffb50e6ed8bfd4be424386be313e41373e30a9ae7e13`.
+All 334 current decoder identities match.
+
+The original binder records a ten-byte gap at Release public offsets `F6h..100h`.
+The complete MOV row exists in stdout. Root and independent review check those bytes separately without changing the recorded gap.
+That row stores zero through the genuine region-anchor relocation. No decoder retry or old predicate change follows.
+
+Both public bodies contain REP STOSD through ES, at Debug offset `19Ah` and Release offset `149h`, without CLD.
+This matches the selected instruction primitive, not the whole function or every clear-state requirement.
+Both bodies store the region flags before TEST of the output pointer. Native code performs that TEST first.
+Debug's final ADD also replaces the native return flags. Release's final POP ECX exposes a different actual stack word.
+
+The adjacent `FIRST-RESULT-REVIEW.md` records all eight executable sections and the separate retained-row check.
+Its SHA-256 is `04db6cbacfe8e52f5e234daaab5d74e85e4880da76d3323a5cc80ca97e4a588b`.
+Ordinary EAX results and the masked region-byte formula can match. Those matches do not repair the native boundary failures.
+
+No compiler retry, canonical adoption, normal build, runtime execution, or function credit follows.
+
+### Private callback publishers match native instructions
+
+The four existing RTS callback publishers govern slots `1002BB94`, `1002BB98`, `1002BB9C`, and `1002BBA0`.
+A private whole-unit trial preserves their bodies and real declarations, with only include-root paths and house compiler pragmas changed.
+Both fixed configurations reproduce each native sixteen-byte instruction sequence after genuine slot binding.
+The exact original export names and ordinals also match.
+
+Each body reads the public word into ECX, reads the old slot into EAX, writes ECX to that slot, and returns.
+There is no frame, save, helper, argument cleanup, or flag-producing instruction.
+Root checks all eight windows and their two DIR32 operands against the original sixty-four bytes.
+This covers the local register, stack, alias, flag, and fault contract under those bindings, not the entire shared callback chain.
+
+The complete inspection is `.local/physics/rts-callback-publication-compile-v1/inspection-01.json`.
+Its SHA-256 is `a2fa5e0fafe72730da58b09904e5778d770b0a694ab1b02e21212523a81fcc1e`.
+
+All 323 current input identities match. The complete objects contain 22,561 Debug bytes and 3,160 Release bytes.
+Debug has one sixty-four-byte executable section. Release has four sixteen-byte executable sections.
+The adjacent `FIRST-RESULT-REVIEW.md` records complete physical coverage, exact bindings, and the normal-build adoption boundary.
+Its SHA-256 is `cb6f372891930af492edd811b80a179dbe7bdc93505cdda76f2a64940a720b42`.
+
+The canonical unit and accepted normal objects remain unchanged.
+The separate `INDEPENDENT-RESULT-REVIEW.md` agrees with all eight bound instruction windows and retains the unqualified link and metadata boundaries.
+Adoption needs fresh source context, both normal builds, and an explicit changed-member archive comparison.
+The four functions already exist in the source inventory. No additional function count, linked replacement, runtime, or component qualification follows.
+
+### First callback adoption preparation stopped
+
+The first fresh pre-edit phase stops before any source copy or baseline output.
+An inherited rule rejects CMake in its immutable input list.
+The private inspection reintroduces that path after an earlier exclusion, so the rule necessarily fails.
+No source, normal object, archive, accepted copy, or old pin changes.
+
+The diagnosis is `.local/physics/rts-callback-publication-normal-preedit-v1/FIRST-PREP-RESULT.md`.
+Its SHA-256 is `6e38ccce4430f269e93446822e5b76204203e8838d001ee0cc2a7ecea7ab96aa`.
+The failed packet remains unchanged. Root selects a separate packet that retains unchanged CMake as an immutable input.
+The exact pragma delta, three named historical-input exceptions, and sole existing archive-member replacement remain mandatory.
+No automatic retry, weaker native requirement, normal build, or source adoption follows from the failed phase.
+
+### Normal callback publication adopted
+
+The separate v2 preparation retains unchanged CMake and the exact fresh source context.
+The canonical callback unit now adds only four compiler pragma lines. Its bodies, declarations, callers, and storage owners remain unchanged.
+Both normal library builds pass. All eight complete function windows match native `[10014690,100146D0)` after genuine slot binding.
+This retains the local register, flag, stack, alias, and fault contracts, without qualifying the entire shared callback chain.
+
+The normal qualification is `.local/physics/rts-callback-publication-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `b7e682610813d342d46d03a7cac4dc7672b8f2262f802e56cc3bccc0eb1a9f66`.
+Each archive retains 1,729 ordered members. Only existing callback member 1011 changes.
+The other 1,717 non-MASM payloads remain exact. All eleven actual MASM payloads also remain exact.
+The original strict metadata rules remain unchanged. Complete metadata semantics and final export placement remain unqualified.
+
+Root and independent review accept supported inventory root49 and final copy root50.
+All 4,009 new source/copy pairs match. All 4,009 historical root48 copies retain their own identities and bytes.
+The complete ledger contains 3,957 unchanged entries, 41 metadata-only entries, and eleven changed payloads, without added or removed paths.
+All 13,702 normal-proof identities match through preservation closure, before this documentation update.
+The selected evidence is `.local/core/accepted-callback-publication-baseline-v1/BASELINE.md`.
+
+The failed v1 preparation and all historical pins remain unchanged.
+The source inventory remains 3,944 address-associated bodies. These four functions already existed in that inventory.
+No original or recovered game code runs. No complete component or drop-in replacement qualifies.
 
 ## Shared loading-head address
 
@@ -5342,7 +6267,9 @@ They also cover native predicate widths, callback retry results, late argument l
 Shared Debug and Release builds and archive checks pass.
 The inherited file-operation, startup-provider, and command-line regression pairs also pass against both shared archives.
 
-The concrete raw-file methods, archive methods, directory providers, original virtual tables, and complete dispatcher still need recovery.
+Later sections recover the concrete methods, archive methods, and directory providers.
+The four concrete file tables now have complete owners; see [the concrete-file proof](core.md#concrete-files-behind-the-streaming-source).
+The remaining manager and pool storage still need genuine owners.
 No original binary, file operation, allocator callback, archive method, replacement provider, or runtime fixture ran for this batch.
 These unresolved native providers and live filesystem state still prevent runtime closure.
 
@@ -5417,7 +6344,8 @@ All seven original owners are in a writable PE section with flags `C0000040`.
 | `1002B2F0` | 4 | `a+b` and terminator |
 | `1002B2F4` | 3 | `ab` and terminator |
 
-The four real table addresses `100252B8`, `10025284`, `10025250`, and `100252EC` remain unsized extern views.
+The four real tables at `100252B8`, `10025284`, `10025250`, and `100252EC` now have complete read-only owners.
+See [the concrete-file proof](core.md#concrete-files-behind-the-streaming-source) for their extents, native payloads, and providers.
 These declarations add no guessed table extent or fake storage owner.
 The source reuses the canonical string-copy, character-search, stream-open, and allocation bodies.
 The actual CRT read provider remains undefined, not a host adapter or a counted stub.
@@ -5432,7 +6360,8 @@ Private Debug and Release compilations and static proofs pass.
 The proofs cover 615 Debug body instructions and 348 Release body instructions, plus 63 and 57 compiled fragment instructions, respectively.
 They cover complete COFF bytes, branch targets, typed calls, RET0/4/8/12, field widths, late captures, mode priority, and the shared count word.
 The Release checks include the complete inlined base-constructor and raw-read paths.
-The data checks cover every literal byte, mutable storage, exact native references, and all four unsized table declarations.
+The original data checks cover every literal byte, mutable storage, exact native references, and the four table declarations.
+The later [concrete-file proof](core.md#concrete-files-behind-the-streaming-source) checks their complete owners.
 Final shared Debug and Release builds and archive checks pass.
 Each archive contains one canonical owner for each of the seven bodies and seven distinct writable literal owners.
 The four original table views and native CRT read boundary remain undefined, without invented providers.
@@ -5797,7 +6726,8 @@ The physics total is 527 bodies, with 375 RTS bodies and 152 Main bodies.
 | `10007B40` | `10007B40` through `10007B61` | 34 | Destroy and delete the stream object |
 
 Four writable literals at `1002B2CC`, `1002B2D4`, `1002B338`, and `1002B380` have complete owners, with 148 bytes.
-The file pool and virtual tables retain their canonical unsized views.
+The file pool retains its canonical unsized view.
+The concrete virtual tables now have complete read-only owners; see [the concrete-file proof](core.md#concrete-files-behind-the-streaming-source).
 The allocator, constructor, opener, formatter, logger, stream close, and memory release retain their canonical providers.
 
 The creator retains late reads of the actual filename and output words.
@@ -5867,7 +6797,8 @@ Twelve dispatcher providers, the finder storage view, the attribute views, and t
 
 This batch adds 21 complete RTS bodies, with 1494 native bytes, 576 instructions, and 36 calls.
 The physics total is 560 bodies, with 408 RTS bodies and 152 Main bodies.
-It adds no data owner. The canonical stream virtual table remains an unsized view.
+This earlier batch adds no data owner.
+The canonical stream virtual table now has a complete read-only owner; see [the concrete-file proof](core.md#concrete-files-behind-the-streaming-source).
 
 | Address | Complete native range | Bytes | Provider |
 | --- | --- | --- | --- |
@@ -6082,7 +7013,9 @@ Shared Debug and Release builds and complete archive proofs pass, with one exact
 Both configurations pass all 128 workflow cases, six direct canonical-successor cases, and three changed-instruction rejection checks.
 The five affected Debug and Release regression pairs pass for keys, trees, file creation, directory dispatch, profile opening, and runtime startup.
 No original binary, filesystem provider, allocator, callback, or runtime fixture ran.
-Archive-backed file opening and reading remain unrecovered. The original manager, tables, and storage views remain unowned.
+Later sections recover archive-backed opening and reading.
+The original manager and remaining storage views stay unowned.
+The concrete file tables now have complete owners; see [the concrete-file proof](core.md#concrete-files-behind-the-streaming-source).
 This batch does not establish complete filesystem closure.
 
 ## Archive-backed file reads and native decompression
@@ -6256,6 +7189,23 @@ The first audit stopped at a mistyped reader hash before native checks. Its file
 The reviewed wrapper corrects that literal and redirects only the three receipt-name references.
 The native checks and controls remain unchanged. Their annotations are not an independent x86 emulator or provider proof.
 No source implementation, new owner, normal build, component replacement, or recovery credit follows.
+
+### First failed-load setter proposal rejected
+
+The first fixed compiler pair succeeds, but both objects contain 128 executable bytes and 37 instructions instead of the native 101 and 28.
+The early frame allocation changes predicate-provider entry ESP from S-4 to S-28.
+The direct route replaces the native tail jump with a CALL and another return word.
+Dispatch argument values and entry ESP match, but registers and cell-read, PUSH, and store order differ.
+The equal AL comparison matches the common defined native XOR flags. That flag match does not remove the other differences.
+The split final ADD sequence can change arithmetic flags.
+The result remains uninitialized locally. The proposed C++ indeterminate-pointer read and alias risks remain unresolved.
+
+The separate rejection observer retains both complete objects, all six code bindings, seven inherited aliases, and duplicate UUID library directives.
+All 340 input identities match. Independent static inspection agrees with the objects, native bytes, stack differences, and flag witnesses.
+The receipt retains 46 native controls and 68 actual-body controls plus nine physical controls per configuration.
+Its path is `.local/physics/rts-set-failed-load-callback-rejection-observer-v1/observation-01.json`.
+Its SHA-256 is `9a938aa59ecced356573813401bddf5961d79df1d59e7c1ef0f4f4859ea3be12`.
+The native checks remain unchanged. No compiler retry, source variant, canonical adoption, or recovery credit follows.
 
 ## Archive existence and cache lifecycle
 
@@ -7062,7 +8012,7 @@ The original 200-byte RTS selector matches Main selector `006D3CE4` outside fift
 Ten fields bind absolute addresses and five bind direct calls. Independent original-byte comparisons cover both complete bodies.
 This correspondence establishes shared native algorithms, not shared state or emitted C++ equivalence.
 
-The current Main sources provide readable algorithm references, not qualified machine templates.
+At that checkpoint, the Main sources provided readable algorithm references, not qualified machine templates.
 Their actual Debug objects contain frames, scratch reservations, and runtime-check references absent from the original bodies.
 The Release parser loads flags into a different register and uses separate counter reads and writes instead of the native memory INC.
 The Release selector saves different registers before its first lock call.
@@ -7088,10 +8038,12 @@ Default mode uses RTS `10058DE8`, not Main `00F9F58C`.
 The permission mask uses RTS `10058B5C`, not Main `00F9F1FC`.
 Descriptor pages use RTS `10059260`, not Main `00FAEB80`.
 
-The Main source in `src/core/crt_descriptor_open.cpp` remains an algorithm reference, not a qualified RTS replacement.
-Its local scratch byte replaces a byte in the original filename argument.
-Its cached file kind also replaces a later native scratch-byte read after provider calls.
-RTS allocator `1001F89C`, handle setter `1001F9BF`, and resize `10022A3C` still require qualified providers.
+The Main source inspected by that report was an algorithm reference, not a qualified RTS replacement.
+That source used a local scratch byte in place of the original filename argument byte.
+Its cached file kind also replaced a later native scratch-byte read after provider calls.
+RTS allocator `1001F89C`, handle setter `1001F9BF`, and resize `10022A3C` now have the source described above.
+The later [Main correction](core.md#main-descriptor-fidelity-correction) fixes its public argument and exposed buffer behavior.
+Neither change establishes complete component qualification.
 The allocator must return a reserved descriptor with its actual lock held.
 
 The wider default-flags scan still proves no complete owner for `10058D5C`.
@@ -7590,3 +8542,957 @@ The complete objects contain 4,065 Debug bytes and 972 Release bytes, with ten p
 Eight shared native controls reject changes.
 Eleven object controls and eight physical controls reject changes per configuration.
 No source variant, compiler retry, canonical implementation, owner, normal build, runtime execution, or function credit follows.
+
+### Persistent-object archive body evidence
+
+RTS export ordinal 279 selects `Archive::transferPersistentObject` at `10002000`.
+The existing Ghidra listing contains one range `[10002000,100022E5)`, with 246 instructions and 741 bytes.
+A separate PE comparison matches every stored instruction byte and all direct branch and CALL displacements.
+The body contains 22 direct calls, three computed calls, 26 direct branches, and four `RET 4` instructions.
+Provider contracts and ownership remain unresolved. This evidence adds no implementation or function credit.
+
+The single read-only query returns zero from Java, but its preservation packet fails.
+Four original project-index files change timestamps and file identities. All original project bytes and the fourteen preservation copies remain unchanged.
+No retry, restoration, timestamp adjustment, or pin refresh follows.
+
+The result is `.local/physics/rts-persistent-object-transfer-body-query-v1/query-01/result.json`.
+Its SHA-256 is `90f70a75d298bd21e9e8a5438acbee7e5d173e4785e33a466fae5d3e410dc00b`.
+The adjacent `FIRST-RESULT.md` records the failed preservation check and the separate byte comparison.
+The adjacent `NATIVE-PATH-CONTRACT.md` records load and save routes, ordered publication, reference increments, and unresolved provider effects.
+The parent consumes full EAX from publication wrappers despite their void decompiler declarations.
+Their nested hash-table insertion providers remain the next substantive dependency boundary.
+No original or recovered game code runs. Drop-in compatibility remains unqualified.
+
+### Archive hash insertion evidence
+
+RTS `ArchiveHashTable::addEntryByPtr` at `10002390` contains 84 bytes and 34 decoded instructions.
+The paired `addEntryByID` at `100023F0` contains 81 bytes and 33 decoded instructions.
+Their genuine export ordinals are 155 and 154. Each body calls allocator `1000C530` and contains two `RET 8` instructions.
+All four conditional branches target instruction boundaries within their respective bodies.
+
+The paths use different public argument words as allocator outputs and read the other argument after allocation.
+Both publish the bucket head before POP EDI and the three entry-word stores.
+A later fault can therefore leave a published, partly initialized entry. No rollback or independent table owner follows.
+The existing allocator source retains its separately recorded native fidelity gap.
+
+The capture is `.local/physics/rts-archive-hash-insertion-frontier-v1/llvm-01/result.json`.
+Its SHA-256 is `a55864501eeba956ab8beeefacf82e002ebf52011d5fd5aaa1cec64ffb9b6a3a`.
+Root checks all thirty unchanged input identities, ten output identities, and six separate packet identities.
+The complete decoded bytes match the original PE. No Ghidra project opens, and no compiler or game code runs.
+Independent review agrees. The adjacent `CONTRACT.md` records the allocator packet, public-word epochs, partial publication, and actual POP and return effects.
+The first paired readable hypothesis remains private. Its fixed compiler pair succeeds, but both configurations fail the native comparison.
+This evidence adds no source implementation, ownership, component qualification, or function credit.
+
+### First archive hash insertion proposals rejected
+
+Both emitted Release bodies introduce an EBP frame and replace the native first EBX save and early public-word capture.
+Debug also adds a 32-byte scratch area, initialization stores, and runtime-check calls.
+These differences change saved-slot contents and intermediate fault states.
+Release also moves POP EDI after two node stores and sets EAX to one before the final node store.
+The native paths restore EDI before all three stores and retain the new-entry address in EAX through those stores.
+
+The complete Debug object contains 6,492 bytes. The complete Release object contains 2,067 bytes.
+The Debug function intervals contain 207 and 204 bytes, with one excluded padding byte between them.
+Release contains 80 pointer-insertion bytes and 77 identifier-insertion bytes, instead of native 84 and 81.
+Size differences alone do not establish the rejection. The actual frame, register, and store epochs do.
+
+The compiler receipt is `.local/physics/rts-archive-hash-insertion-compile-v1/root-compile-01/result.json`.
+Its SHA-256 is `d4a76241979b152f5297fe4332086dad3932124890bdea33e94c5a857d44be13`.
+All 149 input identities remain unchanged. Fourteen outputs and ten packet identities match their records.
+Root and independent review agree with the raw prefix and bounded store-order findings.
+The adjacent `FIRST-RESULT-REVIEW.md` records exact function intervals, genuine allocator relocations, inherited directives, and limits.
+No compiler retry, source variant, normal build, runtime execution, source adoption, or function credit follows.
+
+
+### Archive hash insertion source recovery
+
+Four complete RTS functions now have readable C++ source in `rts_archive_hash_insert.cpp` and `rts_archive_hash_publish.cpp`.
+The methods occupy `10002390?100023E3` (84 bytes) and `100023F0?10002440` (81 bytes).
+The archive wrappers occupy `10001DE0?10001DF4` and `10001E00?10001E14` (21 bytes each).
+The full-span check matches all 207 bytes and 81 instructions against the original DLL.
+The physics count increases from 739 to 743. No data owner is added.
+
+The native transfer body at `10002000` calls the identifier wrapper at `10002119` and pointer wrapper at `1000229A`.
+It compares full EAX with one at `1000211E` and `1000229F`.
+The wrappers pass the table at archive offset `0Fh` to the corresponding method.
+They retain ECX receiver placement, two stack arguments, eight-byte callee cleanup, and full-width status.
+The source uses a fastcall carrier for each wrapper's ECX receiver. Its EDX carrier has no consumed native value.
+The methods retain the native thiscall interface and use the existing allocator at `1000C530`.
+
+Pointer insertion captures its key before allocation and uses bits four through fifteen for the bucket index.
+Identifier insertion captures its identifier before allocation and uses its low twelve bits.
+Each allocator output uses the actual public argument home that the native function uses.
+After successful allocation, each method reads the bucket head before it reads the other public argument again.
+It publishes the new head before it writes the three node words in native order.
+The aligned or unaligned table and node accesses retain their original four-byte width.
+The wrappers make a separate nested argument packet. They do not reuse their caller's packet through a tail jump.
+
+Private Debug and Release fixtures pass allocation failure, null output, nonzero status, high-bit keys, and null pointer keys.
+They also pass allocator changes to the adjacent public argument and bucket head.
+Separate cases place the new node over the selected bucket or its preceding word.
+These cases check the native publication and overlapping node-store order.
+They run the methods directly and through both wrappers with the native thiscall calling interface.
+
+The older rejected compiler packets remain unchanged evidence of different frames and intermediate fault-register states.
+This recovery preserves ordinary valid public-home aliases and observable memory order; it does not waive those earlier substantive requirements.
+Native saved-slot contents, arbitrary aliases into compiler-private frames, and exceptional fault-register identity remain unproved.
+This source is not qualified as a byte-for-byte or drop-in DLL replacement.
+
+The new source wrappers bind the new source methods and existing allocator.
+The existing model reader still imports `Archive::transferPersistentObject`; its source body and import/export entry bindings remain open.
+This batch therefore advances its genuine native dependency chain without claiming that the reader's transfer import is closed.
+The evidence directory is `.local/physics/rts-archive-hash-insert-semantic-v2`.
+The earlier transfer call sites remain in `.local/physics/rts-persistent-object-transfer-body-query-v1/NATIVE-PATH-CONTRACT.md`.
+No original code runs.
+
+
+Normal Debug (`/MDd`) and Release (`/MD`) fixtures also pass against the actual production objects.
+They retain both public argument-home changes and overlapping bucket/node stores through the methods and wrappers.
+The object audit confirms all four public definitions, eight-byte callee cleanup, and canonical nested-provider relocations.
+Both runtime import gates pass before fixture execution.
+The archive audit matches both complete normal object payloads to their corresponding archive members.
+The result files are `normal-object-result.json`, `normal-check-result.json`, and `archive-member-result.json` in the evidence directory.
+The fixture supplies the allocator's controlled outputs and state changes; this does not qualify the entire archive lifecycle.
+
+
+Manual review found an additional defect in the first normal Release wrappers.
+The compiler placed each volatile status temporary in the wrapper's public identifier word.
+Native code leaves that public packet unchanged. The initial passing fixtures did not check this property.
+The source now disables optimization only for the two wrappers to retain separate local storage and a nested call packet.
+A new x86 fixture reads both actual public argument words immediately after each wrapper returns.
+Both private configurations pass this check. The rejected normal disassembly remains in `rejected-Release-wrapper-public-home.txt`.
+The final normal-object audit also rejects explicit writes to either wrapper argument home.
+This correction preserves the public interface; it does not broaden the compiler-private-frame qualification.
+
+
+The corrected normal Debug and Release wrappers pass the new public-packet fixture and both runtime import gates.
+Their object checks confirm separate local status storage, no public argument-home writes, real method relocations, and `RET 8`.
+The final archive audit matches the corrected wrapper objects in both configurations.
+The insertion objects remain unchanged and retain their prior alias and store-order results.
+
+
+### Archive hash lookup source recovery
+
+Four complete RTS functions now have readable C++ source in `rts_archive_hash_find.cpp`.
+The physics count increases from 743 to 747. No data owner is added.
+
+| Native span | Bytes | Function |
+|---|---:|---|
+| `10002330?10002352` | 35 | Find a node by pointer |
+| `10002360?10002380` | 33 | Find a node by identifier |
+| `10001DA0?10001DBA` | 27 | Get the pointer for an identifier |
+| `10001DC0?10001DDB` | 28 | Get the identifier for a pointer |
+
+The native check matches all 123 bytes and 45 instructions against the original DLL.
+Evidence remains in `.local/physics/rts-archive-hash-find-semantic-v1`.
+The native transfer body calls the identifier lookup wrapper at `10002041` and pointer lookup wrapper at `10002161`.
+Each wrapper uses the existing hash table view at archive offset `0Fh`.
+The methods use thiscall. Wrapper fastcall carriers retain the native ECX receiver and one stack argument; EDX has no consumed value.
+All four interfaces return full-width results and use four-byte callee cleanup.
+
+Pointer lookup uses bits four through fifteen for its bucket index. Identifier lookup uses its low twelve bits.
+Each method follows node offset eight until it finds the requested key or a null link.
+The pointer wrapper reads node offset zero. The identifier wrapper reads node offset four.
+Absent nodes return zero. A present node can also contain a zero result; the source preserves that native ambiguity.
+There is no bounds check, cycle guard, table mutation, or replacement storage owner.
+The methods retain ordered volatile DWORD reads through the unaligned table view.
+
+Private and normal Debug and Release fixtures compose the existing insertion methods with the new lookup methods and wrappers.
+They pass empty tables, colliding buckets, head and later matches, absent keys, high-bit pointers, negative identifiers, and zero results.
+The wrapper checks use the native thiscall interface and check the actual public argument word after return.
+Separate snapshots show that lookups leave the table and node words unchanged.
+Both runtime import gates pass before normal fixture execution.
+The normal objects define all four interfaces and retain `RET 4`.
+Release inlines the read-only method logic into the wrappers; the composed fixtures also call the public method bodies directly.
+The archive audit matches both lookup and insertion members to their complete normal object payloads in both configurations.
+
+The model reader still imports `Archive::transferPersistentObject`; this batch does not bind that import or its original export entry.
+The transfer body still needs its real byte/string transfer, tree, instantiation, and virtual-provider contracts.
+Those boundaries remain recorded in `.local/physics/rts-persistent-object-transfer-body-query-v1/NATIVE-PATH-CONTRACT.md`.
+These lookup functions complete genuine immediate providers without claiming a complete archive lifecycle.
+Native compiler-private frames and exceptional fault-register identity remain unproved. No original DLL code runs.
+
+
+### Archive byte, pointer, and string transfer
+
+Three complete RTS functions now have readable C++ source in `rts_archive_transfer_data.cpp`.
+The physics count increases from 747 to 750. The native check matches 281 bytes and 116 instructions.
+
+| Native span | Bytes | Function |
+|---|---:|---|
+| `10001E20?10001E56` | 55 | Transfer bytes |
+| `10001E60?10001E91` | 50 | Transfer a string |
+| `10001EA0?10001F4F` | 176 | Transfer pointer data |
+
+The evidence directory is `.local/physics/rts-archive-transfer-data-semantic-v1`.
+These are complete immediate providers for persistent-object transfer, not an alternative persistent-object implementation.
+The byte function selects the actual read or write provider from archive offset five.
+It passes the fresh file word, buffer, and count and retains the provider's complete status value.
+The pointer function calls the actual byte function and existing allocator.
+The string function counts the terminating zero byte on the write path and calls the actual pointer function.
+There is no replacement stream, allocator, archive owner, or length limit.
+The forward string scan uses the ordinary Win32 ABI requirement that DF is clear.
+
+Pointer transfer retains its public output and count words.
+The read path clears the captured destination before transferring the size through the actual public count word.
+The allocator writes through the actual public output word. Its callback can also change the adjacent public count word.
+After allocation, the source publishes the returned pointer only when status is nonzero.
+Later payload transfer uses fresh count and destination samples. Failure does not roll back the earlier publication.
+The write path retains its null and zero-size cases and transfers its public count word before the payload.
+Each byte call samples archive mode again, including after earlier callbacks change it.
+The three functions remain separate calls to preserve their distinct public packets.
+
+Three exact import cells now bind the existing `Archive::transferBytes`, `transferPointer`, and `transferString` imports to these source entries.
+The cells are in `rts_archive_transfer_bindings.asm`. They contain twelve bytes and three provider relocations, with no executable bytes.
+These cells are reconstruction interface glue. They add no native function or data-owner credit.
+The native export audit proves the same RTS module, names, targets, and ordinals 278, 280, and 282.
+The fastcall carriers retain ECX receivers, unused EDX carriers, full status, and native stack cleanup of eight, eight, and four bytes.
+This static import binding does not establish a rebuilt DLL export table.
+
+Private and normal Debug and Release fixtures pass read, write, string, zero-size, null-result, and failure cases.
+They also pass negative nonzero allocator status, changed public count, changed public output, and changed archive mode.
+An alias case uses the pointer function's own public output word as the destination.
+The fixtures check both public words immediately after return and check that the string wrapper's public word remains intact.
+Actual imported member calls also pass. Each import cell's runtime value equals its intended source provider address.
+The fixture supplies controlled read, write, and allocation providers at their genuine interfaces.
+
+Both normal object audits pass the definitions and native `RET 8` or `RET 4` cleanup.
+The binding audit checks all three exact names, twelve payload bytes, three relocations, and zero executable bytes.
+Both runtime import gates pass without loading the original RTS DLL.
+The archive audit matches both complete normal members in both configurations.
+The persistent-object body at `10002000`, its class-tree providers, and its import binding remain open.
+Native private frames and exceptional fault-register identity remain unproved. No original DLL code runs.
+
+### Persistent-object transfer and class trees
+
+Fourteen complete RTS functions now have readable C++ source.
+The physics count increases from 750 to 764. The native check matches 2,326 bytes and 834 instructions.
+The files are `rts_persistent_transfer.cpp`, `rts_persistent_class_lookup.cpp`, and `rts_persistent_class_insert.cpp`.
+Their declarations and packed field access are in `rts_persistent_transfer.h` and `rts_persistent_fields.h`.
+
+| Native start | Bytes | Function |
+|---|---:|---|
+| `10002000` | 741 | Transfer a persistent object |
+| `10001B00` | 94 | Find a registered class and call its factory |
+| `100024F0`, `10002500` | 12 each | Return the name-tree or identifier-tree sentinel |
+| `10002510`, `100028A0` | 112, 67 | Find a class by name or signed identifier |
+| `10002580`, `100028F0` | 568, 564 | Insert a class by name or signed identifier |
+| `10002BC0` | 33 | Copy the 32-byte name and identifier pair |
+| `10002C90` | 39 | Compare name pairs |
+| `10002BF0`, `10002C20` | 41 each | Register the pool exit callback once and return its anchor |
+| `10002C50`, `10002C60` | 1 each | Return from the registered callback |
+
+The evidence directory is `.local/physics/rts-persistent-transfer-source-semantic-v1`.
+Its native ledger checks every instruction against the original RTS PE bytes.
+Each range ends at its recorded start plus byte count. Padding has no recovery credit.
+The two exit callbacks are actual single-`RET` native bodies. They are not replacement cleanup implementations.
+
+Transfer retains the archive mode, object counter, two class trees, and existing hash tables.
+The read path clears the captured destination before it reads the object identifier through its actual public argument word.
+A known object increments its reference word. A new object uses the transferred class identifier and registered factory.
+The write path retains null objects, known objects, new class records, and repeated class records.
+Both paths publish their preceding state before later calls. Failure does not undo those stores.
+The object transfer callback returns its complete status word. Only the native fixed-success paths return one.
+Factory calls use the actual cdecl interface with no arguments.
+The original constructor and getter export types prove that interface.
+
+The class trees retain signed identifier comparisons, parent links, colors, rotations, counts, and allocation failure.
+Name pairs retain the fixed 32-byte key and following identifier.
+The native pointer-equality cases remain explicit: pair comparison returns true for the same address, while name lookup skips that exact key address.
+The name insertion stores the final black root before count and output publication.
+The identifier insertion publishes count and output before it stores the final black root.
+Both orders pass an output alias check against the new root's color word.
+Allocation callbacks can replace the actual public output and key words before the insertion resumes.
+
+The pool guards retain their original bits and set bit zero before exit registration.
+The source reuses the existing allocator, node constructor, strings, hash methods, loading-head getter, and exit-registration provider.
+The RTS guard and pool addresses remain explicit unresolved views. This batch supplies no new data owner.
+These RTS addresses do not alias equal-numbered Main functions or Main pool guards.
+
+The persistent-object import now binds to source through one exact additional cell in `rts_archive_transfer_bindings.asm`.
+All four transfer cells contain sixteen glue bytes and four provider relocations. They contain no executable bytes or native-owner credit.
+The original persistent transfer export has ordinal 279 and target `10002000`.
+Main call `005E2644` reaches thunk `005CFF48`, then import cell `006E958C`.
+The existing renderer and track-model reader objects consume the exact import name that this cell defines.
+Normal object audits prove those consumers and the intended source target.
+This closes that static source import edge. It does not supply a rebuilt RTS export table or a complete archive lifecycle.
+
+Private and normal Debug and Release fixtures pass the composed write/read stream and actual imported member call.
+They check repeated objects, repeated classes, null values, each I/O failure stage, missing factories, and full callback status.
+They also check rotations, red-black invariants, duplicate keys, signed identifiers, allocation failure, and recursive guard entry.
+Alias checks cover writable public words, output self-alias, pair-copy self-alias, and callback-visible scratch fields.
+A retained negative Release receipt shows why the transfer entry requires its narrow optimization setting.
+MSVC otherwise copies the writable formal to a private word. The corrected normal objects retain the actual public word.
+The pair-copy entry also keeps its captured source distinct from its writable public source word.
+
+Both normal fixtures use the current shared library objects: `/MDd` Debug and `/MD` Release.
+Their import gates allow only Windows and compiler runtimes before fixture execution.
+The normal audit checks all fourteen definitions, stack cleanup, direct providers, import-cell payload, and real source consumers.
+Each checked object matches exactly one payload in its current normal archive.
+No original game or DLL code runs. Native private-frame layout, unwritten private bytes, and exceptional fault-register identity remain unproved.
+The remaining archive owners, file lifecycle, registered factories, and object virtual providers remain genuine integration boundaries.
+
+### Shared loading head and abort state
+
+Six complete RTS functions now have readable C++ source in `rts_loading_registry.cpp` and `rts_loading_abort_state.cpp`.
+The physics count increases from 764 to 770. The native check matches 132 bytes and 43 instructions.
+
+| Native start | Bytes | Function |
+|---|---:|---|
+| `100018C0` | 34 | Construct and register loading information |
+| `100018F0` | 4 | Return the registered class name |
+| `10001900` | 4 | Return the registered factory |
+| `10002CC0` | 28 | Push an abort callback |
+| `10002CE0` | 27 | Remove the matching top callback |
+| `10002D00` | 35 | Run abort callbacks in reverse order |
+
+The evidence directory is `.local/physics/rts-loading-abort-state-semantic-v1`.
+The native ledger checks each complete span against the original RTS bytes.
+The export audit retains the actual constructor, getters, and abort entry names and targets.
+
+One shared owner now supplies the 72 original zero-initialized bytes at `1002FD8C..1002FDD3`.
+Offset zero contains the loading-head word. Offset four contains sixteen callback words. Offset 68 contains the signed callback count.
+The original PE relocation scan finds ten direct references into this region.
+The owner preserves their aggregate adjacency. It does not split the loading head from the abort array.
+
+That adjacency changes observable behavior.
+At count zero, abort pop compares its argument with the loading head.
+A match decrements the count to minus one. The next push writes the loading head, then sets count to zero.
+The source retains the native signed capacity comparison and 32-bit index arithmetic.
+It adds no range guard or replacement stack behavior.
+Abort execution captures its initial index but reads each callback address again before the call.
+Callbacks can replace later targets or change the shared count. The final store resets count to zero.
+
+The registration constructor captures both public arguments before receiver stores.
+It stores the name and factory, reads the shared head, publishes the new head, then stores the previous head into the entry.
+That order remains observable when the receiver and head word share an address.
+The narrow constructor optimization setting also preserves a factory argument when receiver stores overlap its actual public home.
+The getters retain their complete pointer results. The factory uses the original cdecl interface with no arguments.
+
+One exact import cell in `rts_loading_head_bindings.asm` binds the existing `getHead` import to the existing source getter at `10001AC0`.
+The cell adds four glue bytes and one provider relocation, with no executable bytes or native-owner credit.
+The native getter has ordinal 224. Its body has no new recovery credit in this batch.
+Main thunk `005CFCEA` uses import cell `006E96E0`; OGL thunk `10057D14` uses cell `100653A8`.
+Both original cells name the same RTS getter. The module addresses remain distinct.
+The existing source wrappers use that exact import through their existing linker aliases.
+
+Private and normal Debug and Release fixtures pass the registration chain, actual factory lookup, and both real import wrappers.
+They also pass constructor public-home aliases, head self-alias, capacity sixteen, mismatched pop, and the head/count overlap.
+Callback checks pass reverse order, replacement of a later target, a new push during execution, and count mutation.
+A separate composed persistent-transfer fixture now uses the actual shared owner and registration constructor.
+That complete stream passes with the current normal objects in both configurations.
+All fixture import gates pass before execution. No original DLL or executable code runs.
+
+The normal audit checks six definitions, native stack cleanup, the exact writable 72-byte zero owner, and the four-byte import cell.
+It matches fifteen complete normal object payloads to their current archives.
+The two existing Main/OGL boundary objects have separate normal-object receipts.
+Their targets remain `EXCLUDE_FROM_ALL`; this batch does not add them to `nr2003_recovered.lib`.
+The composed fixtures explicitly link those real boundary objects.
+Final executable target integration and a rebuilt RTS export table remain outside this result.
+Pool anchors, remaining registered factories, object providers, and archive lifecycle still need their genuine source dependencies.
+Private compiler frames, unwritten private bytes, and exceptional fault-register identity remain unproved.
+
+### Persistent archive lifecycle
+
+Nine complete RTS bodies now have readable C++ source.
+The physics count increases from 770 to 779. The native check matches 1,167 bytes and 419 instructions.
+The main files are `rts_persistent_archive_lifecycle.cpp`, `rts_archive_class_release.cpp`, `rts_archive_hash_release.cpp`, and `rts_persistent_release.cpp`.
+The new declarations are in `rts_persistent_archive_lifecycle.h`.
+
+| Native start | Bytes | Function |
+|---|---:|---|
+| `10001930` | 103 | Construct an archive |
+| `100019A0` | 226 | Destroy an archive |
+| `10001AD0` | 33 | Release a persistent object |
+| `10001BC0` | 233 | Open an archive from a file handle |
+| `10001CB0` | 228 | Close an archive |
+| `100022F0` | 54 | Free archive hash entries |
+| `10002800`, `10002B30` | 139 each | Free name or identifier class nodes recursively |
+| `10002890` | 12 | Return the identifier-tree sentinel |
+
+The evidence directory is `.local/physics/rts-archive-lifecycle-semantic-v1`.
+The native ledger checks every instruction in these complete spans against the original RTS bytes.
+The constructor retains the complete `0x4037`-byte initialization and both sentinel parent links.
+Open retains the original file and mode captures, state publication, hash cleanup, and both class-tree cleanups.
+It uses its actual public file word as the first identifier-node output.
+A later callback can change that word without changing the captured current node.
+Close retains its ownership-byte gate and ignores file-close failure, as the native body does.
+The destructor retains conditional close, repeated hash cleanup, child capture order, root cleanup, and final count stores.
+
+Hash cleanup captures each next link before freeing the current entry.
+It reads later buckets again and clears the whole bucket array only after all chains finish.
+Recursive class cleanup captures the right child after left recursion and before the left-link clear.
+It reads the guard before the right-link clear and samples count after memory free returns.
+A registrar callback can clear the guard and cause the native second registration.
+Identifier cleanup frees each class-name value before it samples count and removes the node.
+The source retains Open's extra successor call and Close's different sequence.
+It reuses the existing canonical leftmost, successor, and red-black removal providers.
+The existing 19-byte leftmost function moves unchanged into `rts_tree_leftmost.cpp`; it adds no recovery credit.
+
+Persistent release retains null success, 32-bit reference decrement, and the zero transition.
+At zero, it calls virtual slot two with flag one and returns true.
+The native Boolean result uses AL. The upper EAX bits and flags have no new promise.
+
+Two native guard owners now supply the zero bytes at `10058FF5..10058FF6`.
+`rts_archive_pool_guards.asm` preserves their identifier-then-name order and exact one-byte adjacency.
+Every original relocated access to those addresses uses a byte operand.
+The source supplies no pool extent or pool object model.
+
+Four exact import cells now bind existing file-handle Open, Close, hash free, and persistent release imports to their source entries.
+They occupy sixteen glue bytes with four provider relocations and no executable bytes or native-owner credit.
+The original export ordinals are 89, 41, 221, and 266.
+Actual existing track-reader, resource-loader, and renderer objects consume the intended names and aliases.
+This establishes those static source import edges. It does not provide a rebuilt RTS export table.
+
+Private and normal Debug and Release fixtures pass the complete transfer and lifecycle composition.
+They use actual class insertions, canonical red-black removal, imported lifecycle calls, and the actual guard owners.
+Callback checks cover changed hash links, later buckets, right children, counts, public file words, and guard bits.
+They also cover node removal skipped after a callback empties the tree, virtual deletion, reference underflow, and ignored file-close failure.
+The normal audit checks nine interfaces, native stack cleanup, four cells, two guard bytes, and thirty complete archive members.
+Both runtime import gates pass before fixture execution. No original game or DLL code runs.
+
+A retained negative Release receipt shows the two exit callbacks folded to one address under identical-code folding.
+The source file `rts_persistent_class_lookup.cpp` now uses `/Gy-` so those distinct native callback identities remain distinct.
+Both normal objects prove separate definitions outside COMDAT sections, and both linked fixtures prove distinct runtime addresses.
+Existing archive cache and existence sources remain unchanged and have separate preservation receipts.
+Pool anchors, remaining memory/file owners, registered factories, object providers, and final target integration remain genuine dependencies.
+Native private frames, unwritten private bytes, non-returning callbacks, and exceptional fault-register identity remain unproved.
+
+## Model pointer allocation and archive filename open
+
+This batch adds five complete physics bodies and 862 native bytes.
+It defines no pool or storage owner. Two exact import cells add eight glue bytes.
+
+| Module and address | Complete bytes | Behavior |
+| --- | ---: | --- |
+| RTS `10001B60` | 84 | Open an archive by filename and take file ownership |
+| RTS `10001F50` | 162 | Transfer an allocation size and clear new storage without transferring its data |
+| Main `005E03C0` | 102 | Transfer a grouping-node version and 48-byte transform |
+| Main `005E0430` | 190 | Transfer a group version, child count, and persistent children |
+| Main `005E04F0` | 324 | Transfer LOD versions, sample data, and persistent children |
+
+The source files are `rts_archive_open_name.cpp`, `rts_archive_pointer_storage.cpp`, and `track_model_pointer_archive.cpp`.
+The existing archive headers declare their real interfaces.
+`runtime/rts.h` adds the actual `Archive::transferPointerButNotData` import declaration.
+The new standalone `rts_archive_pointer_storage_bindings.asm` defines both import cells.
+The previous archive transfer and lifecycle glue units remain unchanged.
+
+The original Main thunk `006C38FC` uses cell `006E95C4` and RTS export 281 at `10001F50`.
+The filename-open thunk `005CFF4E` uses cell `006E9590` and RTS export 90 at `10001B60`.
+The source cells have these exact imported names and point to the recovered providers.
+The two new model serializers call the actual imported pointer-only transfer.
+They reuse the existing graphics child-node and renderer-object serializers at `005E0360` and `005E0300`.
+They also use the actual byte, pointer, string, and persistent-object transfer providers.
+The native filename-open caller at `0059B830` remains outside this batch.
+The new filename cell binds its actual import interface; it does not recover that caller.
+
+Native virtual tables contain these model methods at `006F8624`, `006F863C`, and `006F8654`.
+The nearby class-name getters identify `GroupingNodeDescriptor`, `GroupDescriptor`, and `LodSwitchDescriptor`.
+That earlier batch does not define those tables or their remaining virtual providers.
+The GroupingNodeDescriptor table is now supplied in the base recovery below.
+The GroupDescriptor and LodSwitchDescriptor tables are supplied below.
+Later sections supply their complete descriptor construction and factory registration.
+The genuine native serializers at `005E1730`, `005E34B0`, `005E52C0`, and `005E5B40` still need source recovery.
+
+Filename open captures the direction before it calls a file provider.
+It uses the existing library reader for direction zero and the existing creator for other directions.
+Only a complete status value of one permits the next step.
+It captures the returned file before it sets the ownership byte.
+It then calls the existing file-based archive-open method with the captured direction.
+A private Release test caught a compiler reload of the public direction word after a callback changed it.
+The volatile direction capture prevents that reload and preserves the native saved value.
+The local packet retains the failing source variant, object, executable, import gate, and result.
+
+Pointer-only transfer reads the archive direction before it uses either output or size.
+In read mode, it captures the output address and clears that destination before it transfers the public size word.
+Only transfer status one permits allocation. Size zero skips allocation.
+The allocator writes into the actual public output argument home.
+Any nonzero allocation status permits its returned pointer. Status zero publishes a null pointer.
+The method publishes the pointer before it samples the size again.
+It clears complete words first, then trailing bytes. It does not read payload data.
+In write mode, a zero size or null destination sends size zero.
+The method preserves callback changes to its public words and output destination.
+The source retains explicit volatile stores and native 32-bit address arithmetic.
+It adds no allocation limit, ownership rule, or substitute pool.
+
+Each model serializer captures the archive before it calls its base provider.
+It later uses its actual public archive argument word as the version packet.
+Base versions require one in read mode.
+The group version also requires one. The LOD version rejects only signed values above two.
+The optional LOD byte transfers only when that live version is greater than one.
+The child loop reloads the array address and signed count after each persistent-object transfer.
+It preserves shifted size bits, callback changes, failure order, and zero-versus-nonzero success tests.
+The transform and child serializers return complete zero or one values.
+The source pragmas preserve their actual public packet homes and disable inserted runtime checks.
+
+Private Debug and Release fixtures pass the complete serializer and archive chains.
+They compose the actual graphics bases, all data transfers, persistent transfer, trees, and lifecycle methods.
+Controlled file and memory callbacks supply the external test boundaries.
+The checks cover zero sizes, all byte remainders, allocation failure, and every model I/O failure.
+They also cover public output self-aliases, allocator changes to the adjacent public size, and filename direction changes.
+Version tests cover rejection and the native zero, one, two, and negative LOD compatibility paths.
+An actual stack caller changes the outer archive packet during its base call.
+Further callbacks replace the child array and shorten the child count during persistent transfer.
+Both serializers also reconstruct two non-null test objects and reuse a repeated child reference.
+The source registry, class trees, hash tables, and persistent transfer participate in that complete path.
+Fixture factories and object virtual callbacks remain controlled test providers; they are not recovered original factories.
+All expected later reads and stores match the recovered source behavior.
+Runtime import gates admit only Windows and compiler libraries. No original code executes.
+
+The packet is `.local/physics/rts-model-pointer-archive-semantic-v1`.
+`native-main.json` and `native-rts.json` cover all five full spans and 388 instructions.
+`interface-result.json` checks both actual thunk, import, ordinal, and export paths.
+`private-result.json` records the passing fixtures. `negative-result.json` records the rejected direction-capture variant.
+Run `check.py --normal` after the shared builds. Then run `audit-normal.py`.
+Those checks use current normal objects and compare their exact archive members.
+Native private frames, incidental registers, exceptional fault-stack state, and non-returning callback cleanup remain unproved.
+The x86 C++ calling convention requires the normal clear direction flag for the store loops.
+No original machine-code replacement qualification follows from these source checks.
+Pool extents, remaining factories, virtual tables, and full target integration remain genuine open dependencies.
+
+Both shared normal configurations pass the final composed fixture and runtime import gate.
+The normal ABI and archive audit passes all five definitions and 29 consumed members per configuration.
+It also checks both exact import-cell offsets, sizes, public names, and provider relocations.
+`normal-result.json` records the fixture inputs and executable hashes.
+`normal-audit.json` records the ABI, provider, cell, and archive results.
+`preservation-result.json` checks the exact original bytes of both previous glue source units.
+`model-table-evidence.json` records the three native method slots and class-name evidence without claiming new table owners.
+`inputs.json` seals the final source, headers, documentation, local evidence, fixtures, and normal objects.
+Physics reaches 793 bodies after this five-body batch and the separate nine-body raw-file batch in the core file proof.
+
+## GroupingNodeDescriptor base and source table
+
+This batch adds five complete physics bodies and 124 native bytes.
+It adds a complete 24-byte read-only table and a 23-byte writable class name.
+The two owners contain 47 payload bytes. No import cell or registered factory receives new credit.
+
+| Main address | Complete bytes | Behavior |
+| --- | ---: | --- |
+| `005D8DA0` | 32 | Construct the child-node base, install the grouping table, and clear twelve words |
+| `005D8DC0` | 11 | Install the grouping table and dispose the child-node base |
+| `005D8DD0` | 41 | Copy base data and then twelve words in forward order |
+| `005E3B70` | 6 | Return the actual class-name address |
+| `005E3B80` | 34 | Dispose the object, sample deletion flags, and optionally release storage |
+
+`track_model_grouping_node.cpp` contains these complete bodies.
+`track_model_grouping_node.h` declares their original ECX receiver and callee-cleanup interfaces.
+`track_model_grouping_node_data.cpp` defines the complete native table and class-name payload.
+The constructor returns the captured receiver. It installs the grouping table before clearing offsets `0C` through `38`.
+The destructor installs that same table before it calls the existing child-node destructor.
+The deleting destructor samples the actual public flag BYTE after the base destructor returns.
+Only bit zero requests storage release. The function returns its original captured receiver.
+It retains the native null check after disposal; it adds no earlier null guard.
+
+The copy helper captures source and destination before the base copy call.
+A failed base copy returns without the twelve-word copy.
+A successful copy reads and writes one DWORD at a time in forward order.
+It preserves forward-overlap propagation and does not use an overlap-unsafe C++ memory copy.
+It also preserves the captured destination when a callback changes its actual public argument home.
+The return interface is Boolean AL. All seven recorded native direct callers consume that byte.
+The source does not claim matching unused upper EAX bits or incidental flags.
+The source pragmas preserve the public argument homes and disable inserted runtime checks in this unit.
+
+The table at `006F8624` contains all six native entries in order:
+
+| Slot | Actual source provider |
+| ---: | --- |
+| 0 | Existing transform serializer `005E03C0` |
+| 1 | Grouping class name `005E3B70` |
+| 2 | Grouping deleting destructor `005E3B80` |
+| 3 | Existing graphics description provider `005D8CC0` |
+| 4 | Existing graphics query provider `005D8CE0` |
+| 5 | Existing Main pure-call provider `006C4AC0` |
+
+The original table lies in the read-only `.rdata` section.
+The class name at `00754ED8` lies in writable `.data` and contains `GroupingNodeDescriptor` plus its terminator.
+The source preserves those different permissions. A const return pointer does not make the underlying name owner read-only.
+The data proof checks all 23 name bytes, all six table entries, and the source relocations.
+The adjacent native table starts at `006F863C`, after the complete six-slot grouping table.
+
+These methods use the existing child-node constructor and destructor at `005D8D80` and `005D8D90`.
+They use the existing renderer-object copy at `005D8CF0` and the canonical memory-release import.
+The existing graphics provider bodies and their documented fidelity limits remain unchanged.
+This batch does not widen their qualification or replace them in production.
+It supplies the actual shared base needed by the GroupDescriptor and LodSwitchDescriptor constructors.
+The GroupDescriptor table, factory, and complete methods are supplied below.
+Its registered factory entry remains open. The LodSwitchDescriptor table, methods, factory, and registry entry remain open.
+
+Private Debug and Release fixtures pass all five bodies and the complete source table.
+The table invokes the actual prior transform serializer and the newly recovered class and deleting methods.
+The fixture supplies explicit controlled graphics, memory, and archive boundaries.
+Those callbacks check receiver, destination, context, call order, and public argument changes.
+They do not recover or replace the existing graphics implementations in the library.
+The fixture checks the constructor's exact cleared range and the first following word.
+Copy cases cover failure, ordinary copy, self-copy, forward overlap, and a changed public destination home.
+Deletion cases cover multiple flag values and callback changes to the actual public flag word.
+A name mutation checks the original writable storage contract.
+Only reconstructed fixtures execute. Their import gates admit Windows and compiler libraries.
+
+The packet is `.local/physics/track-model-grouping-node-semantic-v1`.
+`native.json` records all five complete spans and 47 instructions.
+`copy-return-consumers.json` records the seven native AL consumers.
+`private-data.json` checks the source table, payloads, permissions, and provider relocations.
+Both shared Debug and Release builds pass, including the rebuilt Debug recovery checker.
+`check.py --normal` passes both fixtures and their import gates with the actual normal objects.
+`normal-result.json` records zero compile and fixture exit codes and each consumed object hash.
+`normal-data.json` records both normal owner payloads, section permissions, and all six table relocations.
+`normal-audit.json` records the five definitions, native stack cleanup, and the late public flag-byte read.
+The normal audit checks the actual new objects and existing provider definitions in six exact archive members per configuration.
+It does not execute those legacy graphics provider bodies as part of the focused fixture.
+Original private frames, incidental registers, non-returning callbacks, and exceptional fault-stack identity remain unproved.
+`inputs.json` seals the source, documentation, evidence, fixture, and normal object inputs.
+
+
+## Complete GroupDescriptor table, factory, and lifecycle
+
+This batch adds ten complete physics bodies, 558 native bytes, and 238 instructions.
+Two owners supply 40 payload bytes. No import cell or pool owner receives new credit.
+
+| Native address | Complete bytes | Behavior |
+| --- | ---: | --- |
+| `005D8D50` | 36 | Allocate a child-pointer array through the actual public count word |
+| `005D7E30` | 46 | Allocate and construct one `44`-byte group, then add its reference |
+| `005D8E00` | 26 | Construct the grouping base and initialize the group fields |
+| `005D8E20` | 118 | Copy base data, allocate children, and clone each child |
+| `005D8EA0` | 88 | Release children, free the array, and dispose the grouping base |
+| `005D8F00` | 64 | Describe every child within the actual description scope |
+| `005D8F40` | 60 | Query the visitor and children with full DWORD results |
+| `005D8F80` | 80 | Find an existing clone, or create, copy, and publish a new clone |
+| `005E3BB0` | 6 | Return the actual group class-name address |
+| `005E3BC0` | 34 | Dispose the group and sample the late public deletion BYTE |
+
+`track_model_group.cpp` contains these complete bodies.
+`track_model_group.h` declares their native receiver and stack interfaces.
+The clone has no retained Ghidra function. Fresh LLVM disassembly covers every byte and every return path.
+The body ledger excludes alignment padding after each native return.
+
+`track_model_group_data.cpp` defines the read-only table at `006F863C` and writable name at `00754EF0`.
+The table contains six entries and ends at the next table, `006F8654`.
+The name contains all sixteen bytes of `GroupDescriptor` and its terminator.
+
+| Slot | Complete source provider |
+| ---: | --- |
+| 0 | Existing group serializer `005E0430` |
+| 1 | Class name `005E3BB0` |
+| 2 | Deleting destructor `005E3BC0` |
+| 3 | Description `005D8F00` |
+| 4 | Visitor query `005D8F40` |
+| 5 | Clone `005D8F80` |
+
+The factory allocates exactly `44` bytes through the canonical `_memAlloc` import.
+It retains the allocator's full nonzero status test and separate null-output test.
+The constructor returns its captured receiver, installs the group table, and clears offsets `3C` and `40`.
+The factory increments the returned object's reference count only when that object is nonnull.
+No replacement factory registry entry or allocation owner accompanies these methods.
+
+The array allocator passes the address of its actual incoming count word to `_memAlloc`.
+The byte count uses a wrapping DWORD multiplication by four.
+A zero status returns zero even when the provider writes a nonzero pointer into that public word.
+Any nonzero status returns the resulting public word, including a negative status.
+
+The copy method captures its source, destination, and context before the base-copy call.
+It writes the base result BYTE into its actual public context argument word.
+Successful completion reloads that same BYTE. Callbacks can change it to a noncanonical nonzero value.
+The source therefore exposes an unsigned-byte return interface and does not claim matching unused upper EAX bits.
+Failure returns AL zero without adding a different cleanup policy.
+
+The source count is read again after the destination count store and after every child callback.
+The child source array is read again for each iteration.
+The destination array is read after each clone callback, and read again before the null-result test.
+These accesses preserve valid self-copy and callback redirection of either live array.
+The saved context pointer still reaches each child when a callback changes the actual public context word.
+
+The destructor reads its initial child-array pointer before installing the group table.
+Each release uses the live array and reloads the signed count after the callback.
+It samples the array again before freeing it, then clears the array pointer before the count.
+The existing grouping destructor runs last.
+The deleting destructor reads the actual public flag BYTE after disposal returns.
+Only bit zero requests storage release. The returned receiver remains captured throughout disposal.
+
+The actual Main release glue at `005CFF12` uses IAT cell `006E9500` for `PersistentObject::release`.
+The existing source cell points to the real RTS release provider at `10001AD0`.
+The fixture composes that source provider with the new group table and deleting method.
+The canonical `_memAlloc` and `_memFree` imports remain genuine unresolved boundaries.
+This batch does not claim that their allocator, manager, or pool owners are closed.
+
+Description uses the real incoming context argument word as its scope storage.
+The begin helper receives that public word's address. Children receive the earlier captured context pointer.
+The end helper reads the same live public word after the child callbacks.
+Visitor queries also retain their captured context and return the complete first nonzero DWORD result.
+Signed zero or negative counts skip the child loops.
+
+The clone first queries context slot `0C` with the captured source.
+A nonzero pointer returns directly, without allocation.
+Otherwise, the method creates a group and copies all children through the actual copy provider.
+A failed copy releases the newly created group through the real RTS release source.
+A successful copy calls context slot `08` with two stack arguments: the captured source and new clone.
+The method returns the new clone after that callback. Its context remains captured if the public visitor word changes.
+
+The local packet is `.local/physics/track-model-group-descriptor-semantic-v1`.
+`native.json` checks every byte of all ten spans.
+`native-contract.json` records public-word writes, callback argument order, partial-AL consumption, and the actual release import.
+Both private Debug and Release fixtures pass with six composed source objects.
+They execute the actual grouping base, prior serializers, and RTS release body.
+Existing graphics, memory, and archive I/O boundaries remain explicit controlled fixture providers.
+The tests cover allocator failure and size wrap, self-copy, changed arrays and counts, full visitor results, and public-word aliases.
+Clone tests cover existing objects, allocation failure, base-copy failure, partial-copy failure, and successful publication.
+The owner checks require both payloads, their different permissions, and all six ordered table relocations.
+
+Both shared Debug and Release builds pass, including the rebuilt Debug recovery checker.
+`check.py --normal` passes both composed fixtures and runtime import gates with the actual six normal objects.
+`normal-result.json` records zero compile and fixture exit codes and the consumed object hashes.
+`normal-data.json` records both owner payloads, their permissions, and all six ordered table relocations.
+`normal-audit.json` checks ten native interfaces, the late public deletion BYTE, and the real RTS release-cell relocation.
+Ten exact archive members match each normal configuration, including the new, prior, and existing provider objects.
+The existing graphics implementations and their prior fidelity limits remain unchanged.
+Original private frames, incidental registers, non-returning callbacks, and exceptional fault-stack identity remain unproved.
+The complete LOD table, methods, factory, and Group/LOD registrations follow below.
+Only reconstructed fixtures execute. Their import gates admit Windows and compiler libraries.
+`inputs.json` seals the final source, headers, evidence, documentation, fixtures, receipts, and consumed normal objects.
+
+## Complete LodSwitchDescriptor
+
+Two source files add ten complete physics bodies, 784 native bytes, and 320 instructions.
+Four exact owners add 81 payload bytes.
+They close the LOD constructor, table, copy, description, query, clone, and lifetime chain.
+
+| Native address | Bytes | Behavior |
+| --- | ---: | --- |
+| `005D7EA0` | 46 | Allocate a `61`-byte object, construct it, and add its reference |
+| `005D8FD0` | 50 | Construct the grouping base and initialize every LOD field |
+| `005D9010` | 38 | Allocate samples through the actual public count word |
+| `005D9040` | 111 | Free samples, release children, free their array, and dispose the base |
+| `005D90B0` | 216 | Copy base and LOD data, then clone every child |
+| `005D9190` | 143 | Describe coordinates, distances, and children within the actual scope |
+| `005D9220` | 60 | Query the visitor and children with full DWORD results |
+| `005D9260` | 80 | Find, or create, copy, and publish a clone |
+| `005E3BF0` | 6 | Return the writable class-name address |
+| `005E3C00` | 34 | Dispose the object and sample the late public deletion BYTE |
+
+`track_model_lod.cpp` supplies these methods. `track_model_lod.h` declares their receiver and stack interfaces.
+The sample allocator ignores its receiver and returns with `RET4`.
+It passes its real incoming count word to `_memAlloc`, with a wrapping multiplication by eight.
+All nonzero allocator statuses succeed, including negative values. A zero status returns zero despite any output write.
+
+The constructor calls the actual grouping constructor, installs the complete table, and clears offsets `3C` through `5F`.
+It clears only the BYTE at `60`, which is the last byte of the native allocation.
+The factory adds a reference only after allocation status, output pointer, and constructor-result checks succeed.
+
+The copy captures its destination before the base call and saves the returned AL in a separate local BYTE.
+It preserves noncanonical nonzero AL values and does not overwrite the public context word with that result.
+Each child clone reads the current public context argument.
+Each iteration reads the current sample and child arrays, then reads the signed count again after the callback.
+The sample copy performs two separate forward DWORD transfers. Overlap can change the second source word after the first store.
+Both allocations run before either destination pointer receives a failure test.
+A failed copy retains its native partial state for the caller's actual release path.
+
+Description stores its scope in a separate local word and retains the earlier context pointer for its children.
+The format calls push raw DWORD pairs for each double. They perform no floating point conversion.
+The distance callback precedes the fresh child-array read and virtual call.
+Visitor queries retain their captured context and return the first full nonzero DWORD result.
+Clone publication retains the actual pending clone argument before the fresh context table read.
+
+Disposal captures the initial sample pointer before the table write.
+After sample free, it samples the child pointer before it clears the sample field.
+Each child release uses the current array and reloads the signed count after the callback.
+It frees the current child array, clears that field before the count, then calls the actual grouping destructor.
+The deleting method reads the real public flag BYTE after those callbacks and retains its original returned receiver.
+
+| Native span | Exact owner | Bytes |
+| --- | --- | ---: |
+| `006F8654..006F866B` | Read-only six-slot LOD table | 24 |
+| `00754F00..00754F13` | Writable `LodSwitchDescriptor` name and terminator | 20 |
+| `00754958..0075496F` | Writable coordinate format and terminator | 24 |
+| `00754970..0075497C` | Writable distance format and terminator | 13 |
+
+The table binds the existing serializer `005E04F0`, followed by class, delete, description, query, and clone methods.
+The next constructor at `005D92B0` installs the independent table at `006F866C`, which proves the six-slot boundary.
+The original sections prove different table and string permissions.
+The native bytes and terminal nulls prove each complete string extent.
+No registration entry, enclosing owner, import provider, or replacement callback receives new credit.
+
+The evidence packet is `.local/physics/track-model-lod-descriptor-v1`.
+Fresh LLVM listings cover every byte, branch, direct call, tail jump, and return in all ten spans.
+`native-contract.json` records actual public count and context words, the local status and scope words, and real memory/release import cells.
+Both private Debug and Release fixtures pass 39 groups after their runtime import gates.
+They compose eight actual objects: LOD and group methods/data, grouping methods/data, serializers, and RTS persistent release.
+Explicit fixture contracts supply graphics, memory, format, and archive I/O boundaries.
+Cases cover allocator failures and wrap, public aliases, changed arrays and counts, raw copy AL, forward overlap, raw double payloads, and late flags.
+Private emitted checks pass all ten stack interfaces, exact owner extents and permissions, and all six ordered table relocations.
+The native allocator and formatter remain separate genuine dependencies.
+The complete factory registration bodies follow below. Their startup-table integration remains open.
+Original private frame offsets, incidental registers, and exceptional fault-stack identity remain unproved.
+Both shared builds pass, including the Debug recovery checker.
+Normal Debug and Release fixtures pass all 39 groups after their import gates.
+The normal audit confirms all ten stack interfaces, four exact owners, and all six ordered table relocations.
+Each configuration uses eight current implementation objects whose bytes match their exact archive members.
+The final receipts record those object hashes and the current archive hashes.
+Only reconstructed fixtures execute. No original executable or DLL runs.
+
+## Group and LOD factory registration
+
+Two source files add five complete Main bodies, 96 native bytes, and 17 instructions.
+Four exact owners add 60 bytes. The existing RTS loading-head owner and import cell receive no new credit.
+
+| Native address | Bytes | Behavior |
+| --- | ---: | --- |
+| `005D7E60` | 5 | Tail-transfer from the group startup entry |
+| `005D7E70` | 40 | Set group name and factory, then prepend its node |
+| `005D7ED0` | 5 | Tail-transfer from the LOD startup entry |
+| `005D7EE0` | 40 | Set LOD name and factory, then prepend its node |
+| `005CFCEA` | 6 | Forward through the actual protected-static head import |
+
+`track_model_descriptor_startup.cpp` retains the Main-to-RTS import boundary.
+The real `PersistentLoadingInfo::getHead` cell at `006E96E0` retains its existing source binding to RTS `10001AC0`.
+That provider returns the shared head word in the existing 72-byte owner at `1002FD8C`.
+The source declaration describes only the imported method. It does not claim a separate C++ class layout.
+
+Each initializer writes its name before its factory, then obtains the head through that import.
+It reads the previous head, stores its own next link, and publishes its own address last.
+It returns the actual head address in EAX.
+Repeated calls rewrite the name and factory and can create self-links or longer cycles.
+The source retains those native effects. Missing-name lookup through a cyclic list can therefore fail to terminate.
+
+| Native span | Exact owner | Bytes |
+| --- | --- | ---: |
+| `00F6E320..00F6E32B` | Group registration node | 12 |
+| `00F5E8D4..00F5E8DF` | LOD registration node | 12 |
+| `00754688..00754697` | Writable group registry name and terminator | 16 |
+| `00754698..007546AB` | Writable LOD registry name and terminator | 20 |
+
+Each node contains three pointer words: next, name, and factory.
+Native initializers, the actual RTS constructor/getters, and the instantiator agree on those fields.
+Independent neighboring nodes begin at `00F6E32C` and `00F5E8E0`, which bound the owned extents.
+The original writable section tail supplies zero bytes for both nodes before startup.
+The two registry names remain distinct from the previously owned class-name strings.
+A scan of existing canonical data definitions finds no conflicting or enclosing owner.
+
+Native writable cells `0071E588` and `0071E58C` contain the two startup-entry addresses in that order.
+They are bounded evidence only. This batch does not own their enclosing table or invent automatic C++ registration.
+Other descriptor factories and complete startup-table integration remain separate work.
+
+Evidence remains in `.local/physics/track-model-descriptor-registration-v1`.
+Fresh LLVM listings and `native-proof.json` cover all five bodies, the head import, original permissions, startup cells, and neighboring node boundaries.
+The full native text scan records every direct node reference and the surrounding independent registrations.
+Both private Debug and Release fixtures pass sixteen groups after their runtime import gates.
+They compose eighteen actual objects, including the head import cell, RTS head/registry/instantiator, and complete Group/LOD factories and lifetimes.
+Cases cover loader zero, both startup orders, real name lookup and deletion, allocator failure, mutable registry names, and repeated/self-registration.
+Unentered pool paths and graphics, memory, and archive services retain explicit fixture contracts.
+The emitted audit passes exact owner extents, tail entries, publication order, real import relocation, and existing-provider reuse.
+Normal Debug and Release fixtures, emitted-code audits, and exact archive-member checks pass.
+Original private frame identity and exceptional fault-stack state remain unproved.
+Only reconstructed fixtures execute. No original executable or DLL runs.
+
+## State-switch descriptor closure
+
+Four source files add thirteen complete Main bodies, 1,203 native bytes, and 508 instructions.
+Seven exact data owners add 106 bytes.
+The complete factory, registration, lifetime, copy, archive, visitor, and clone paths now share the real six-slot table.
+
+| Native address | Bytes | Behavior |
+| --- | ---: | --- |
+| `005D7F10` | 46 | Allocate and construct an 85-byte descriptor, then add its reference |
+| `005D7F40`, `005D7F50` | 5, 40 | Enter startup and prepend the real factory registration |
+| `005D92B0` | 41 | Construct the packed state-switch fields |
+| `005D92E0` | 246 | Copy the name, raw pairs, and cloned children |
+| `005D93E0` | 38 | Allocate pairs through the actual public count word |
+| `005D9470` | 122 | Free the name and pairs, release children, and dispose the grouping base |
+| `005D94F0` | 64 | Describe children through the actual public scope word |
+| `005D9530`, `005D9570` | 60, 80 | Query children and clone through the current visitor |
+| `005E0640` | 421 | Serialize both native versions and their scope behavior |
+| `005E3C30`, `005E3C40` | 6, 34 | Return the real class name and apply the late deletion flag |
+
+The copy captures its destination before the base callback.
+It saves the base AL in that destination argument's actual public low BYTE, then reads the saved BYTE after child callbacks.
+Its success return retains the latest source count in the upper EAX bytes. Failure clears AL without inventing a Boolean DWORD.
+It allocates all three buffers before its pointer checks and retains partially built objects on failure.
+The pair allocator exposes the real public count word to the native memory import and retains wrapping byte counts.
+The two ordered DWORD pair transfers preserve overlap and all floating-point payload bits.
+
+Description captures the initial visitor but uses the actual public visitor word as the begin/end scope object.
+Query, description, copy, and release loops read current counts and arrays after callbacks.
+The delete wrapper reads its actual public flag after all destructor callbacks.
+
+The serializer accepts read versions one and two. Writing also transfers the flag BYTE.
+Reading the real weather, weekend, or day-night key sets that flag through the existing case-insensitive CRT provider.
+Pair storage uses the native wrapping count-times-eight-plus-eight size. Child storage uses the fresh count-times-four size.
+Before child transfer, the serializer saves the archive scope BYTE in its actual public archive word.
+It clears scope under the captured flag, then restores it only after success and under the current flag.
+A failed child transfer leaves scope changed. A callback can also change the saved public BYTE.
+The source retains each native effect.
+
+| Native span | Exact owner | Bytes |
+| --- | --- | ---: |
+| `006F866C..006F8683` | Six-slot descriptor table | 24 |
+| `00754F14..00754F29` | Writable class name and terminator | 22 |
+| `007546AC..007546C1` | Separate writable registry name and terminator | 22 |
+| `00754E7C..00754E83` | Weather key and terminator | 8 |
+| `00754E84..00754E8B` | Weekend key and terminator | 8 |
+| `00754E8C..00754E95` | Day-night key and terminator | 10 |
+| `00F6E338..00F6E343` | Loader-zero registration node | 12 |
+
+The next constructor at `005D95C0` installs table `006F8684`, which bounds the six entries.
+The independent registration at `005D8290` starts its node at `00F6E344`, which bounds the new node.
+Original section permissions, complete terminated strings, and a canonical data scan support these exact owners.
+Alignment padding receives no ownership credit. Existing Group/LOD, RTS head storage, import cells, and memory services receive no new credit.
+No automatic startup map is invented. Repeated registration retains its native self-link behavior.
+
+Evidence remains in `.local/physics/track-model-state-switch-v1`.
+Fresh LLVM listings cover every byte, branch, call, return, table entry, and adjacent owner boundary.
+`native-contract.json` records the public words, callback read order, raw returns, and failure scope effects.
+Private Debug and Release fixtures pass 65 groups after their runtime import gates.
+They compose 25 actual objects, including Group/LOD, grouping, RTS head/registry/release, existing serializers, and CRT compare/locale providers.
+Explicit fixture contracts supply graphics, memory, archive I/O, and unentered locale services.
+The emitted audit passes all thirteen stack interfaces, five public-home interfaces, seven owners, and all six ordered table relocations.
+Normal Debug and Release fixtures, emitted-code audits, and exact current archive-member checks pass.
+Complete component/import qualification, original private frame identity, and exceptional fault-stack identity remain unproved.
+Only reconstructed fixtures execute. No original executable or DLL runs.
+
+## Model drafting and table interpolation
+
+Three complete Main functions now have source in `model_drafting.cpp` and `model_drafting_interpolate.cpp`.
+All three count toward physics. They add 1,401 native bytes and 411 native instructions.
+
+| Native address | Function | Bytes |
+| --- | --- | ---: |
+| `005AFD80` | Walk both neighbor chains and update drafting effects | 1,198 |
+| `005B0230` | Select and blend the drafting coefficient | 90 |
+| `00567818` | Interpolate all table columns | 113 |
+
+The neighbor walk retains the captured model state, both circular links, and fresh neighbor reads after the track-wrap call.
+It preserves the separate forward and reverse effects, distance cutoffs, speed adjustment, decay, and final clamps.
+The source retains x87 extended values until each native store boundary.
+Unordered comparisons keep their native branch results. The first combined result stores before its unrounded clamp comparison.
+
+Interpolation uses non-popping `FIST32` with the current x87 rounding mode.
+The upper clamp loads the signed 16-bit table maximum, while the row index uses its unsigned value.
+The entry preserves EAX, EBX, ECX, and EDX. It captures the original public argument slots before output stores can change them.
+Each column keeps the native read and store order, including overlapping table and output storage.
+
+`model_drafting_table.cpp` supplies three exact owners:
+
+| Native range | Owner | Bytes |
+| --- | --- | ---: |
+| `006F7228..006F7333` | Read-only header and 32 two-column rows | 268 |
+| `006F7334..006F733B` | Read-only lateral band origins | 8 |
+| `00E7D274..00E7D27F` | Loader-zero mutable interpolation scratch | 12 |
+
+The header specifies maximum index 30 and two columns. The interpolation reads the following row, which proves all 32 stored rows.
+The next independent band owner bounds the table. The next scratch owner starts at `00E7D280`.
+The coefficient reads the third scratch word as a live endpoint. Interpolation writes only the first two words.
+The source preserves the third mutable word. Loader-zero bytes do not imply a permanent zero value.
+Native section permissions, operand references, adjacent owners, and all fourteen math constants are checked against the original image.
+These owners add 288 bytes. Local copies of immutable math operands receive no owner credit.
+
+Evidence stays in `.local/physics/model-drafting-semantic-v1`.
+Fresh LLVM listings and retained Ghidra output support the complete native spans.
+Private and normal Debug and Release fixtures pass. They compose eight actual objects, including the existing track-wrap function and recording-model aggregate.
+No fixture replaces a production function boundary. Tests cover all twelve x87 precision and rounding combinations, public argument aliases, table aliases, register preservation, circular neighbors, wraparound, cutoffs, and NaN branches.
+The emitted audit checks complete x87 operation sequences, exact data payloads, unique symbols, and current archive member bytes in both configurations.
+Run `check.py --normal` and `audit-normal.py` in this packet to repeat the normal checks.
+`normal-result.json`, `normal-audit.json`, and `inputs.json` record the final results and consumed inputs.
+
+The native callers include `0051F9B0` and the larger model update at `005637E0`.
+The complete `005637E0` function remains a separate recovery task. This batch does not close that caller or the whole component link.
+Original private frame identity, exceptional fault-stack identity, and arbitrary interrupted register states remain unproved.
+Only reconstructed fixtures run. No original executable or DLL runs, and no original assets leave the workspace.

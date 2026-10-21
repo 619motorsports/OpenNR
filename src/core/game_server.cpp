@@ -2,6 +2,7 @@
 #include "../network/communication.h"
 #include "../network/discovery_startup.h"
 #include "../network/session_contexts.h"
+#include "../physics/model_initialize.h"
 
 namespace nr2003::core {
 
@@ -27,7 +28,7 @@ void __cdecl task_callback_00546f80() {
                 reset_game_server_counter_00547240();
                 initialize_game_server_session_0056e680(game_server_session_00bebd38);
                 activate_game_server_00547230();
-                prepare_game_server_models_004f5990();
+                nr::physics::initialize_model_records_004f5990();
                 auto* statistics = reinterpret_cast<volatile std::uint32_t*>(game_server_statistics_00bef2ea);
                 for (std::uint32_t i = 0; i != 27; ++i) statistics[i] = 0;
                 bool view_started = false;

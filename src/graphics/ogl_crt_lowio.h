@@ -8,12 +8,14 @@ namespace nr::graphics {
 struct OglDescriptorEntry {
     HANDLE volatile handle;
     volatile std::uint8_t flags;
-    std::uint8_t bytes_05[3];
+    volatile std::uint8_t lookahead;
+    std::uint8_t bytes_06[2];
     volatile std::int32_t lock_initialized;
     CRITICAL_SECTION lock;
 };
 static_assert(sizeof(OglDescriptorEntry) == 36);
 static_assert(offsetof(OglDescriptorEntry, flags) == 4);
+static_assert(offsetof(OglDescriptorEntry, lookahead) == 5);
 static_assert(offsetof(OglDescriptorEntry, lock_initialized) == 8);
 static_assert(offsetof(OglDescriptorEntry, lock) == 12);
 extern OglDescriptorEntry* volatile ogl_descriptor_blocks_10194400[64];
@@ -23,6 +25,8 @@ extern volatile OglWin32Error ogl_win32_errors_10074f40[45];
 static_assert(sizeof(OglWin32Error) == 8);
 
 std::int32_t __cdecl ogl_write_descriptor_lk_10061fba(std::uint32_t, char*, std::uint32_t);
+std::int32_t __cdecl ogl_read_descriptor_10063b04(std::uint32_t, char*, std::uint32_t);
+std::int32_t __cdecl ogl_read_descriptor_lk_10063b69(std::uint32_t, char*, std::uint32_t);
 std::int32_t __cdecl ogl_close_descriptor_lk_10063914(std::uint32_t);
 HANDLE __cdecl ogl_descriptor_handle_10063a41(std::uint32_t);
 void __cdecl ogl_lock_descriptor_10063a83(std::uint32_t);

@@ -17,7 +17,7 @@ void* __fastcall hit_registry_object_00611740(ViewRegistry*, void*, std::int32_t
 void __fastcall dispatch_view_event_0060f380(ViewManager*, void*, std::uint32_t*);
 void __fastcall advance_view_resources_0060f670(ViewManager*, void*);
 void __cdecl advance_view_draw_0060f6c0();
-void __fastcall add_view_allocation_event_0060f540(ViewManager*, void*, void*, std::uint32_t);
+void* __fastcall add_view_allocation_event_0060f540(ViewManager*, void*, void*, std::uint32_t);
 void __fastcall remove_view_allocation_event_0060f5a0(ViewManager*, void*, void*, std::uint32_t);
 std::uint8_t __fastcall register_view_resource_0060f910(ViewManager*, void*, void*);
 

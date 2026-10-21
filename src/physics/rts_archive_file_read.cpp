@@ -158,7 +158,7 @@ std::uint32_t __thiscall RtsArchiveFileOpaque::close_10008690() {
 
 // rts.dll 10008630, 41 bytes. Both original table transitions surround complete cleanup.
 std::uint32_t __thiscall RtsArchiveFileOpaque::destroy_10008630() {
-    field<void*>(this) = rts_file_archive_table_100252ec;
+    field<const std::uintptr_t*>(this) = rts_file_archive_table_100252ec;
     std::uint32_t close_ecx, close_edx;
     __asm {
         mov ecx, this
@@ -180,7 +180,7 @@ std::uint32_t __thiscall RtsArchiveFileOpaque::destroy_10008630() {
             mov result, eax
         }
     }
-    field<void*>(this) = rts_file_base_table_100252b8;
+    field<const std::uintptr_t*>(this) = rts_file_base_table_100252b8;
     return result;
 }
 

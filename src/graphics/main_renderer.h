@@ -18,11 +18,17 @@ std::int32_t __cdecl configure_renderer_005d31f0(std::uint32_t, std::uint32_t, s
 std::int32_t __cdecl attach_renderer_window_005d3280(void*, std::uint32_t);
 std::int32_t __cdecl close_renderer_context_005d33e0();
 void __cdecl reset_renderer_005d36c0();
+void __cdecl warm_renderer_textures_005d4510();
 void __cdecl renderer_flag_off_005d3350();
 void __cdecl renderer_flag_on_005d3370();
 void __cdecl register_renderer_clone_005d5280();
 void __cdecl register_renderer_release_005d52a0();
 void* __cdecl create_renderer_clone_005d8690();
+std::uint32_t __cdecl create_session_renderer_resource_005d44f0(void**);
+void __cdecl configure_renderer_ec_005d34a0(std::uint32_t, std::uint32_t);
+void __cdecl set_renderer_100_005d3a60(std::uint32_t);
+void __cdecl set_renderer_callbacks_005d4480(void*, void*, void*);
+std::uint32_t __cdecl begin_renderer_e8_005d40c0();
 void* __cdecl renderer_clone_callback_005e3a30(void*, std::uint32_t);
 void __cdecl renderer_release_callback_005e3a60(void*);
 

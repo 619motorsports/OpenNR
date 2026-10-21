@@ -1,8 +1,1616 @@
 # Graphics recovery
 
-The graphics source contains 501 complete functions from `rend_ogl.dll` and 254 complete functions from `NR2003.exe`.
+The graphics source contains 606 address-associated bodies from `rend_ogl.dll` and 273 address-associated bodies from `NR2003.exe`.
 The binary supplies names for some descriptor classes. Other source names describe the observed behavior.
 These functions do not provide a complete renderer.
+
+## Model frame transform and adjustment
+
+Five complete Main bodies close both lower calls from the existing model render update.
+They add 909 native bytes and 281 instructions. They add no owners.
+
+| Complete native span | Function | Bytes |
+| --- | --- | ---: |
+| `00564BE0..00564DE7` | Frame transform | 520 |
+| `00564B80..00564BDC` | Adjustment | 93 |
+| `005634A0..00563526` | Direction output | 135 |
+| `00563530..005635B1` | Unrounded strength | 130 |
+| `00583A00..00583A1E` | Adjustment event adapter | 31 |
+
+The transform captures its frame pointer before wrapping and scaling the position.
+It stores the scaled float before FISTP. FISTP uses the current x87 control word; its row-offset arithmetic wraps at 32 bits.
+Both interior comparisons are strict and retain their unordered paths. Boundary equality and NaNs select the conversion path.
+The interior path calls both actual matrix transforms before capturing the public output pointer.
+That pointer remains captured across all four output stores, even when the first store overwrites its original public home.
+The conversion path captures its matrix and bank source, but reads the public translation pointer again after each transform.
+It reads the public output pointer after each conversion. Callbacks and earlier output stores can change these later targets.
+
+The scratch aggregate contains 132 bytes. Its point starts at `14h`, direction at `20h`, and 88-byte conversion output at `2Ch`.
+Two preceding words at `0Ch` and `10h` first hold scalar results, then point pointers.
+The bank field is at aggregate offset `80h`. The source does not initialize untouched native scratch bytes.
+The actual matrix providers consume their formal three-word vectors and nine-word matrices.
+The actual position writer reads its initial bank at output offset `54h` and writes the recorded output fields.
+It does not read the untouched output gap at `0Ch..17h`. These consumer contracts establish the exposed relative layout.
+They do not establish original private frame addresses or arbitrary private scratch aliases.
+
+The direction helper retains the lazy guard and vector initialization store order.
+Before the matrix call, it replaces its first public argument with the captured frame pointer.
+After that call, it reads both public words again. Vector output can overwrite both words with new valid pointers.
+All three translated sums stay extended until the ordered float stores.
+The strength helper returns its complete result in ST0, without a double or float return conversion.
+Its threshold, zero, minimum-blend, and NaN branches use the native x87 status predicates.
+The adjustment stores a rounded strength into its actual first public argument, then tests the extended value for positivity.
+It captures the frame before direction output and reads the stored strength again afterward.
+Its second public word remains unused. No native private upper predicate bytes are invented.
+
+The event adapter ignores the bank word and supplies five words to actual provider `005835B0`.
+These are position, velocity, literal `3E4CCCCD`, the complete strength word, and kind `10h`.
+It preserves the complete EAX result. The native 580-byte event provider remains genuinely undefined.
+No fixture implementation receives production credit.
+The guard, vector, row scale, minimum, maximum, and point storage remain unsized views with no inferred owners.
+The two additional constant views also remain undefined until their physical owners are proved.
+
+The packet is `.local/graphics/model-render-transform-v1`. `check.py` and `audit.py` pass privately in Debug and Release.
+Shared normal validation is pending. Each configuration passes 372 checks across twelve x87 precision and rounding combinations.
+The fixture composes all five new bodies and the actual seven-body upstream update.
+It uses both actual matrices, position wrap, position writer, FTOL, predicates, angle extraction, packet and transition getters, and canonical constants.
+The matrix bodies and FTOL match all 121, 160, and 39 native bytes, respectively, apart from resolved relocation fields.
+No reused body receives duplicate credit.
+Checks cover rounding-dependent row selection, the inclusive wrap endpoint, NaN index conversion, strict borders, clamps, and the exposed conversion packet.
+They cover fresh public translation/output reads, captured output pointers, both direction argument aliases, unrounded ST0, and the public strength word.
+They also cover late upstream mode mutation and event EAX results `00000000`, `80000100`, and `FFFFFFFF`.
+
+The coordinate converter `0051370A` and event provider `005835B0` are explicit lower fixture boundaries.
+The actual position writer and FTOL execute around the controlled converter.
+Configuration, preparation, drawing, selection, binary math, packet writing, and drafting retain their separate fixture boundaries.
+The native ledger covers all 281 instructions. The emitted audit checks every x87 operation and memory width in native order.
+Private frame identity, incidental registers and flags, fault stacks, and complete renderer execution remain unproved.
+No original executable or DLL runs.
+
+## Model render update and state helpers
+
+Seven complete Main bodies connect the existing recording-playback update to the native model render path.
+They add 1,416 native bytes and 354 instructions. They add no storage owners.
+
+| Complete native span | Function | Bytes |
+| --- | --- | ---: |
+| `005637E0..00563BCF` | Model render update | 1,008 |
+| `00565770..005657D8` | Blend update | 105 |
+| `005657E0..0056582B` | Frame copy | 76 |
+| `00565830..0056583B` | Style lookup | 12 |
+| `00565840..00565875` | Style pair output | 54 |
+| `00562F50..00562F64` | Configuration offset, ECX receiver | 21 |
+| `00565C30..00565CBB` | Render offsets | 140 |
+
+The actual recording caller at `005037FC` now binds its existing symbol to the complete update.
+The native caller at `0055C125` uses the same two-word contract.
+Both callers ignore incidental EAX results. Helper callers use the offset pointer and complete style DWORD where the native code returns them.
+Other helper callers ignore incidental return registers. The source does not promise those unused values.
+The packet records all 25 decoded direct references to these seven functions.
+
+The model pointer is captured before the selected-model predicate and angle extractor.
+Frame-copy and offset helpers also capture their receiver before stores or callbacks.
+A callback can overwrite the public receiver home without changing these captured pointers.
+On the nonselected path, the source reads the public mode word after `00564BE0`, before `00564DF0`.
+On the selected path, it reads that word after angle extraction. Later callbacks cannot change the captured mode.
+Branches inspect its low byte. Preparation and drawing receive its complete DWORD.
+The source retains field stores, fresh callback-sensitive reads, maximum updates, and forward overlapping copies in native order.
+The style pair captures its index before its first output. It reads the second output pointer and alternative index after that store.
+
+The native x87 operations retain their original order, memory widths, global operands, and stack operands.
+Clamp comparisons can use an extended result after a separate float store. NaN paths retain the native status predicates.
+The distance calculation rounds X to float while Y and Z remain extended.
+The later drafting callback can change the distance, coefficient, and enable byte before the final opacity calculation.
+The binary math boundary at `006C522A` receives the native ST0 and ST1 operands. Its complete algorithm remains unresolved.
+This work neither names that algorithm nor replaces it with a host math function.
+
+Three pending packets have a bounded equivalence claim.
+Actual `00565830` reads only its first style word. It ignores the pending configuration result from `004284F0`.
+Actual `00592DB0` reads only the model word. It ignores the future object and enable words used by `0054B0D0`.
+The source supplies the same observed arguments to the actual packet getter and later writer; it does not copy unconsumed stack positions.
+Actual `00564B80` overwrites its first argument home with a float result. It never reads the passed predicate word.
+The source preserves that word's observed low byte. Its native private upper bytes remain unproved and unobserved by this consumer.
+These limits do not exclude aliases to real public argument homes.
+
+The private packet is `.local/graphics/model-render-update-v1`.
+`check.py` and `audit.py` pass in private and normal Debug and Release builds.
+The final normal audit verifies thirteen current archive objects per configuration, including the actual recording caller.
+All seventy consumed fixture input pins remain unchanged after the final shared rebuild, so both passing runtime results remain current.
+Shared inline context helpers can resolve through another canonical archive member.
+Their archive-selected function bytes and relocation targets match the selected fixture ranges, including local runtime-check metadata offsets.
+The audit records those actual archive selections without claiming unique owners for shared inline functions.
+Each fixture passes 528 checks across all twelve x87 precision and rounding combinations.
+It composes all seven new bodies with actual selected ranges for the predicate, angle extractor, packet getter, transition getters, and context mode getter.
+It also uses the existing canonical constants. Selected ranges retain their exact generated bytes and relocation targets.
+Checks include public receiver and mode mutation, captured full mode words, selector pointer/index aliases, forward overlap, NaNs, clamps, and drafting changes.
+Both emitted configurations load each receiver home exactly once, before callbacks.
+The native and emitted audit checks every x87 operation and width, plus each original global operand and addend.
+The blend's common entry load appears once in each source branch; its executed paths retain the native operation sequence.
+
+Configuration `004284F0`, preparation `00564DF0`, drawing `00563BD0`, and selection `00551990` remain genuine unresolved providers.
+The transform and adjustment section above now recovers `00564BE0` and `00564B80` with their connected helpers.
+Packet writing, drafting, and binary math are explicit lower fixture boundaries. Existing writer and drafting source receives no duplicate credit.
+The constant and table definitions in the fixture are exact native windows. They are not production owners or proven complete extents.
+All new production state views remain undefined. The enclosing model, renderer, and game remain incomplete.
+Original private frame addresses, incidental registers, fault stacks, and arbitrary private scratch aliases remain unproved.
+No original executable or DLL runs.
+
+## Light descriptor registrations
+
+Four complete bodies connect both light descriptor factories to the existing resource-reader registry.
+
+| Complete native span | Function | Bytes |
+| --- | --- | ---: |
+| `1000FB10..1000FB14` | InfiniteLight startup entry | 5 |
+| `1000FB20..1000FB47` | InfiniteLight registration | 40 |
+| `1000FB50..1000FB54` | PointLight startup entry | 5 |
+| `1000FB60..1000FB87` | PointLight registration | 40 |
+
+The four bodies contain 90 native bytes and sixteen instructions.
+Each registration writes its name and factory before calling the actual registry getter `10006090`.
+It captures the previous head, publishes the new head, and then writes the record's next link.
+The native EAX result is the registry holder's address. The source returns that complete pointer.
+The five-byte startup entries retain their direct JMP transport.
+Repeated registration preserves native cycles, including a self-link when the current head is registered again.
+
+Four owners add 69 bytes. The records at `10079E24` and `10079E30` each contain three DWORD fields.
+The first ends at the independently installed second record. The second ends before zero alignment and the independently initialized image cache at `10079E40`.
+Both records lie in the loader-zero tail of the native data section. The source adds no enclosing storage or padding owner.
+The distinct names at `1006ECC8` and `1006ECE0` contain 24 and 21 bytes, including their terminating NUL bytes.
+The audit checks all original references, loader-zero bounds, emitted payloads, field layout, and actual factory targets.
+
+Native initializer cells `1006A0C8` and `1006A0CC` point to the two startup entries.
+These cells establish the callers. They do not justify a partial owner for the complete 190-slot initializer array.
+That array remains a genuine unresolved provider. The focused fixture invokes the actual startup entries directly.
+The existing registry head at `10075C5C` keeps its canonical four-byte owner and receives no duplicate credit.
+
+The private packet is `.local/graphics/renderer-light-registration-v1`.
+`check.py` and `audit.py` pass in private and normal Debug and Release builds.
+The normal runs use current shared objects and verify their complete archive members.
+Both Release registration bodies match all forty native bytes after their relocations are resolved. Both startup JMPs also match completely.
+Debug checks verify the same state and EAX results at actual component boundaries. They do not promise incidental volatile-register identity.
+
+The fixture composes the actual registry, getter, generic resource reader, lookup, both descriptor factories, red-black insertion, and node allocation and initialization.
+It uses the actual cache owners, light methods and tables, reference providers, canonical normalizer, memory bridges, and RTS allocation entry.
+Checks cover both registration orders, native self-cycles, both descriptor names, successful creation, cache hits, unknown names, and allocation failures.
+A failed cache-node allocation exercises each light's actual release behavior. All twelve x87 precision and rounding combinations pass.
+This work adds no credit for any reused function or owner.
+
+The descriptor name callback, RTS dispatch/free, reader-allocator view storage, and exit registration are explicit fixture boundaries.
+An unused Node label, compiled name, intermediate construction-table view, and abstract trap also remain isolated fixture boundaries.
+The earlier descriptor-factory limits on pre-write private allocation words and private frames remain unchanged.
+No original executable or DLL runs. Full runtime initialization and a registration backend for the remaining large renderer state are unproved.
+
+## PointLight and descriptor factories
+
+Seventeen complete bodies close PointLight construction, its three interfaces, and both light descriptor factories.
+The native spans contain 1,421 bytes and 497 instructions. Renderer slot `9Ch` points to `1000FCE0`.
+
+| Complete native span | Source function | Bytes |
+| --- | --- | ---: |
+| `1000FCE0..1000FDA5` | create\_ogl\_point\_light\_1000fce0 | 198 |
+| `1000FDB0..1000FDD3` | destroy\_ogl\_point\_light\_1000fdb0 | 36 |
+| `10010290..100102A7` | set\_ogl\_point\_light\_position\_10010290 | 24 |
+| `100102B0..100102C9` | set\_ogl\_point\_light\_first\_vector\_100102b0 | 26 |
+| `100102D0..100102E9` | set\_ogl\_point\_light\_second\_vector\_100102d0 | 26 |
+| `100102F0..10010307` | get\_ogl\_point\_light\_position\_100102f0 | 24 |
+| `10010310..10010315` | get\_ogl\_point\_light\_name\_10010310 | 6 |
+| `10010320..10010345` | delete\_ogl\_point\_light\_10010320 | 38 |
+| `10010350..100103C6` | construct\_ogl\_point\_light\_10010350 | 119 |
+| `100103F0..100103F7` | retain\_ogl\_point\_light\_archive\_100103f0 | 8 |
+| `10010400..10010407` | release\_ogl\_point\_light\_archive\_10010400 | 8 |
+| `10016C00..10016C09` | get\_ogl\_light\_reference\_10016c00 | 10 |
+| `1000FC20..1000FCDD` | create\_ogl\_infinite\_light\_descriptor\_1000fc20 | 190 |
+| `1000FDE0..1001004E` | create\_ogl\_point\_light\_descriptor\_1000fde0 | 623 |
+| `10010120..10010141` | create\_ogl\_infinite\_light\_reference\_10010120 | 34 |
+| `10010150..10010171` | create\_ogl\_point\_light\_reference\_10010150 | 34 |
+| `100103D0..100103E0` | get\_ogl\_light\_array\_end\_100103d0 | 17 |
+
+The PointLight factory requests 92 bytes. The allocation output initially contains the incoming renderer pointer.
+It reads the public output pointer after allocation, before the two initial position stores.
+It publishes the allocation before the remaining position, table, radius, and vector stores.
+The final stores can overwrite an aliased publication target. Failure clears the freshly read public output target.
+The standalone constructor preserves bytes `45..47`, which the native body leaves untouched.
+
+The position setter captures its first two public words before its first store. It then reads the third public word.
+The position getter writes the first output word before reading the final pair. It captures that pair before either remaining store.
+Forward vector copies preserve partial overlap. The destructor uses the original secondary receiver and the native table installation order.
+The deleting method reads its public flag byte after destruction. Archive methods reuse the existing light reference providers after adjustment.
+The reference query returns null for receiver value four. It returns the original receiver for all other values.
+
+The descriptor wrappers copy three public words in native third, second, first order. Both factories read their descriptor pointer after allocation.
+The PointLight descriptor factory reads it after construction. Subsequent virtual calls retain that captured descriptor and sample each table again.
+InfiniteLight descriptor construction retains the native interleaving of double reads and object stores. It reuses the actual direction normalizer.
+The optional InfiniteLight registration callback uses the freshly sampled registry receiver and slot `2Ch`.
+
+PointLight bounds retain the native double inputs, float stores, and extended x87 sums and differences.
+Three values are calculated in native Z, Y, X order before the flag write or read.
+Lossless 80-bit private spills preserve these pending values. Float comparisons use the native status masks and ordered/unordered branches.
+The first sum path clears the bounds flag before initialization. Its native comparison arm is therefore unreachable under valid memory access.
+The difference path reloads the flag and retains its complete comparison branches, including NaN behavior.
+No host IEEE comparison replaces an x87 status predicate. Control settings and float rounding widths remain native.
+
+After bounds construction, a missing PointLight registry returns null and leaves the allocated object unreleased, as the native body does.
+With a registry, the factory retains the object and samples the global registry again before capturing its array.
+Capacity comparisons and copy limits are signed. Capacity arithmetic and byte counts wrap as 32-bit words.
+Allocation callbacks can change the captured array's capacity, increment, count, and base. The source preserves each native reload or capture.
+The copy loop captures its count and reads the source base again for each element. It copies forward.
+The actual two-word empty method receives the old base and captured count. The factory then reloads the old base before freeing it.
+After the free callback, it installs the fresh allocation and reads count and base again before insertion.
+Failed growth calls the actual end-output helper and returns the retained object. Successful allocation with null output keeps the native nullable stores.
+The growth output and end-output words remain adjacent in the exposed scratch structure.
+
+Six physical owners add 187 bytes. Tables `100658C4`, `100658D0`, and `10065914` contain two, seventeen, and six slots.
+Base tables `1006592C` and `10065938` contain two and seventeen slots. The `PointLight` label at `1006ED08` contains eleven bytes.
+Distinct constructor installations establish the starts and adjacent table boundaries. Zero alignment words at `100658CC` and `10065934` are excluded.
+The existing independent table at `1006597C` bounds the preceding seventeen-slot base.
+All original table references, native targets, emitted payloads, and target relocations are recorded.
+Registry words `1017A910` and `1007A65C` remain unsized views. The source does not invent their storage or a registration backend.
+Startup registrations `1000FB20` and `1000FB60` are covered by the light descriptor registration section above.
+
+The private packet is `.local/graphics/renderer-point-light-v1`. `check.py` and `audit.py` pass in private and normal Debug and Release builds.
+The normal runs use the current shared objects and verify their complete archive members. The fixture composes actual InfiniteLight methods, reference providers, memory bridges, and the RTS allocation entry.
+It also links the actual canonical normalizer, constants, empty methods, and shared callback. No existing body receives duplicate credit.
+Checks cover all twelve x87 precision and rounding combinations, finite and infinite radii, NaNs, status predicates, and public argument aliases.
+They cover output redirection, publication overlap, forward copies, signed counts, wrapping requests, growth failures, and callback changes during allocation and free.
+The registration virtual callback, RTS dispatch/free, abstract trap, intermediate table view, and unrelated compiled name remain explicit fixture boundaries.
+
+The two descriptor factories expose private allocation output words. Native `1000FC20` initially saves undeclared incoming ECX there; `1000FDE0` leaves it untouched.
+The actual direct allocator and operation-four transport do not read this old word before successful publication.
+The source retains an uninitialized private word. Replacement services that inspect its pre-write contents are outside the qualification scope.
+This limit does not exclude actual public argument aliases. Ordinary valid Win32 calls with clear DF define the production scope.
+Private frame identity, fault register identity, and original program execution remain unproved.
+
+## InfiniteLight factory and complete interfaces
+
+Nine complete bodies now close the native InfiniteLight factory, both concrete interfaces, and their shared reference-base deletion:
+
+| Address | Complete native span | Bytes |
+| --- | --- | ---: |
+| Factory `1000FB90` | `1000FB90..1000FC15` | 134 |
+| Normalized direction `10010180` | `10010180..100101A0` | 33 |
+| First vector copy `100101B0` | `100101B0..100101C9` | 26 |
+| Second vector copy `100101D0` | `100101D0..100101E9` | 26 |
+| Class name `100101F0` | `100101F0..100101F5` | 6 |
+| Secondary deletion `10010200` | `10010200..10010230` | 49 |
+| Shared base deletion `10010240` | `10010240..1001025F` | 32 |
+| Retain `10010260` | `10010260..10010267` | 8 |
+| Nullable release `10010270` | `10010270..1001028C` | 29 |
+
+The actual renderer table binds the factory at slot `A0h`. The nine bodies contain 343 bytes and 119 native instructions.
+The factory requests 48 bytes. Its allocation output initially holds the incoming renderer pointer, as the native PUSH ECX does.
+It reads the public output pointer after allocation. The reference count and base tables are installed before the allocation is published.
+Derived tables and remaining fields are written after publication. A final vector clear can therefore overwrite an aliased published output.
+The source retains this order and the complete zero-or-one result. Failure clears the freshly read output target.
+
+Direction arguments retain their native interleaved public-word reads and field stores. No host float conversion changes the incoming bits.
+The two other methods perform forward DWORD copies. Partial overlap can propagate the first word through later components.
+Retain and release use the existing scalar reference providers with the native four-byte adjustment. Null release keeps the canonical result.
+The light deleter reads its actual public flag byte after the base-table store.
+The shared base deleter captures that byte before its table store. Their actual public-home alias cases therefore take different branches.
+The class-name method returns the native physical label. No PointLight body or table is included in this closure.
+
+The direction normalizer reuses the existing Main provider `005F6A70`. It adds no body or wrapper credit.
+Original OGL `10057E50..10057EB4` and Main `005F6A70..005F6AD4` match across all 101 bytes after two address operands are resolved.
+The two operand pairs contain identical epsilon bits `1E3CE508h` and one bits `3F800000h`.
+The audit checks the original OGL HIGHLOW sites and both emitted Main COFF relocations.
+It also checks the actual canonical constant definitions and the complete emitted helper against the Main native body.
+Both providers use one cdecl pointer word. Their x87 instructions, control and status behavior, zero-vector branch, reloads, and float stores match.
+The fixture links unchanged generated ranges from that canonical helper, with its actual constant objects.
+Normal mode takes the range from the current shared object and checks its complete original archive member separately.
+
+Five owners add 58 bytes. Concrete tables at `100658A0` and `100658A8` contain two and five slots.
+The shared reference table at `100658BC` contains two slots. The separate base table at `1006597C` contains two purecall slots.
+Distinct constructor stores establish the table starts. The following independently installed PointLight table bounds `100658BC`.
+An independent x87 FADD reads the float beginning at `10065984`, which bounds the preceding purecall table.
+All original HIGHLOW references and every actual target are recorded. Existing startup texture and pool users now share the real purecall-table owner.
+The `InfiniteLight` label at `1006ECF8` contains 14 bytes, including NUL. Its two following padding bytes add no owner credit.
+
+The private packet is `.local/graphics/renderer-infinite-light-v1`.
+`check.py` and `audit.py` pass in private and normal Debug and Release builds.
+The normal runs use the current shared objects and verify their complete archive members.
+The fixture composes the actual factory, interfaces, scalar reference providers, canonical normalizer and constants, memory bridge, and RTS allocation entry.
+Checks cover twelve x87 precision and rounding combinations, output redirection, early publication, public direction-word overlap, and forward vector overlap.
+They also cover null allocation with nonzero status, null release, reference lifetime, and early versus late public flag reads.
+RTS dispatch/free, the abstract trap, an intermediate construction-table view, and an unused compiled-state name are explicit fixture boundaries.
+The public-home flag tests inspect free packets through the controlled boundary. They do not claim that a native heap accepts stack allocations.
+Normal audit checks the complete new objects, owner payloads and relocations, canonical provider members, and selected-helper provenance.
+No original program or DLL runs. Ordinary valid Win32 calls with clear DF define the production qualification scope.
+Actual public aliases remain included. Unrelated private-frame and fault-register identity remain outside that scope.
+
+## Display transition, mode selection, and gamma
+
+Six complete bodies now connect renderer display changes to the existing window providers:
+
+| Address | Complete native span | Bytes |
+| --- | --- | ---: |
+| Display transition `10009FD0` | `10009FD0..1000A169` | 410 |
+| Reset request `1000A180` | `1000A180..1000A1CF` | 80 |
+| Mode selector `1000A1E0` | `1000A1E0..1000A34E` | 367 |
+| Gamma predicate `100148DB` | `100148DB..10014933` | 89 |
+| Gamma capture `10014934` | `10014934..1001497A` | 71 |
+| Gamma restore `10014AD5` | `10014AD5..10014B1B` | 71 |
+
+The transition and reset request occupy native renderer slots `40h` and `44h`.
+Gamma predicate and restore occupy slots `15Ch` and `160h`. The native transition calls capture directly.
+Fresh LLVM evidence covers all 1,088 bytes and 339 instructions. Retained Ghidra output supports the selector and three gamma bodies.
+The earlier Ghidra export omitted the two window entry bodies. Their complete LLVM spans and actual table cells establish their boundaries.
+This batch adds no data owner. Display state, capability state, and the renderer table keep their existing unsized views.
+
+Transition captures the initial global mode byte, original public mode pointer, and drawable HWND before the mode callbacks.
+Width, height, and depth use the captured mode receiver. Table captures and display-state stores retain their native order.
+After texture reset and gamma capture, the selector receives fresh display-state depth, height, and width words.
+Restore uses the captured HWND. Reset-request instead samples the global HWND after its gamma callback.
+Both paths retain the native direct-call or `D88h` message dispatch, with the actual existing no-argument callback address.
+The fixture executes those callbacks and both existing window providers. It does not claim Windows message delivery.
+
+Transition replaces only the low byte of its actual public mode-pointer word with the display status.
+Its earlier captured mode pointer remains valid for the prior queries. The upper three public bytes survive the status store.
+After failed binding, it reads that actual status byte again. A callback can therefore suppress the retry through the public home.
+The first successful exact-one bind returns the captured drawable. The special-capability branch returns its current drawable without binding.
+A failed first bind can request the native 640-by-480 retry.
+After that path, the final two binds run with their results ignored. The function returns null even when the final bind succeeds.
+No successful fallback return is introduced.
+
+The selector clears a raw 148-byte legacy mode record before each enumeration call and writes its native size word.
+It samples the enumeration import again for each call. Its output pointer is captured only after the first callback returns.
+Width, height, and depth remain fresh public argument reads at their native comparison points.
+The first eligible mode is copied as 37 forward DWORDs. A later exact-depth candidate can replace a previously selected different depth.
+The 512-by-384 fallback clears the output before reading the public depth word again.
+The fixture overlaps that output with the actual public depth home and checks the resulting zero depth.
+No modern DEVMODE size, default refresh rate, or added failure cleanup changes the native packet.
+
+Gamma support requires the full `GetDeviceGammaRamp` result to equal one. It then ANDs that result with the freshly read raw mode byte.
+Mode `80h` therefore returns zero, while mode three returns one. The source does not first normalize the mode byte.
+Capture and restore test the low byte of the virtual predicate result, then sample the current HWND and call `GetDC`.
+Their gamma API buffer remains receiver offset `BFh`. Their API return words remain complete DWORDs, including high-bit results.
+The query uses its private gamma buffer. No new gamma storage owner is inferred, and no `ReleaseDC` call is added.
+
+The private packet is `.local/graphics/renderer-display-transition-v1`.
+`check.py --normal` and `audit.py --normal` pass against current shared Debug and Release objects and archives.
+Their private Debug and Release checks also pass.
+The fixture composes all six new bodies, canonical mode data and leaves, both actual window callbacks, both stateful window providers, and existing HWND/renderer owners.
+Checks cover public-home changes, partial public-byte writes, mode preference, output aliases, fresh imports, direct/message dispatch, gamma results, and failed retries.
+Native byte partitions, table targets, API imports, complete emitted bodies, and ordinary call cleanup are recorded in the audit.
+Both normal fixtures pass with seven complete shared objects and only Windows/MSVC runtime imports.
+The audit confirms the new body unit and twelve canonical provider definitions as unique current archive members.
+Binding and texture-reset virtual calls remain explicit fixture boundaries. Their real production providers are audited separately.
+Win32/GL calls and unsized state views are also controlled fixture boundaries. No fixture body replaces a production provider.
+No original program or DLL runs. Ordinary valid Win32 calls with clear DF define this scope.
+Actual public arguments and API output aliases remain included. Unrelated private-frame bytes and fault-register identity remain outside the qualification.
+
+## Display-adapter factory and lifetime
+
+Six complete bodies now close the display-mode adapter's factory, lifetime, and remaining interface methods:
+
+| Address | Complete native span | Bytes |
+| --- | --- | ---: |
+| Factory `10009CD0` | `10009CD0..10009D4A` | 123 |
+| Secondary destructor `1000A6B0` | `1000A6B0..1000A722` | 115 |
+| Deleting method `1000A780` | `1000A780..1000A7A5` | 38 |
+| Indexed mode `1000A730` | `1000A730..1000A748` | 25 |
+| Capability predicate `1000A6A0` | `1000A6A0..1000A6AA` | 11 |
+| Display label `1000A760` | `1000A760..1000A774` | 21 |
+
+The factory occupies renderer slot `30h`, whose native table cell is `10065A28`.
+It captures the original output pointer before clearing its target. The actual public output word then serves as the allocator's output slot.
+Allocation requests 52 bytes. Native table, reference-count, count, array, and initial name-byte stores retain their order and widths.
+Success publishes the captured allocation only when the real enumeration provider returns exactly one.
+Failure calls the allocation's actual release slot, then returns zero. No successful fallback object is introduced.
+
+The secondary destructor reads the initial mode count before installing either derived table.
+Each mode free precedes fresh array and count reads. The resulting array slot is then cleared, and the captured count controls continuation.
+The final array pointer is captured before the count is cleared. Its free precedes the array-pointer clear and the existing base destructor.
+The deleting method reads the actual public flag byte after those calls. Only bit zero requests the final allocation free.
+It returns the original allocation address, with the native four-byte secondary adjustment.
+
+The indexed getter uses an unsigned bound before reading the array. It does not retain or validate the returned mode.
+The capability predicate reads the existing capability view at byte `10075D73` and returns its native boolean in AL.
+The label method reads only the low public byte. Other option bits do not select a different label.
+Existing reference methods, the name-field getter, and the count getter remain canonical providers without additional body credit.
+
+Four owners add 55 bytes: the three-slot secondary table at `10065750`, the eight-slot primary table at `1006575C`, and two labels.
+Constructor and destructor stores establish each table start. Their method slots agree with the actual receiver adjustments and object fields.
+The secondary table ends at the independently installed primary table. The primary table ends at `1006577C`.
+The separate 12-byte factory at `10009D50` installs that following table, so its cells are not appended to this adapter.
+Labels at `1006E58C` and `1006E594` contain seven and four bytes, including their native NULs.
+The equal `OpenGL` text at `1006E598` remains a distinct existing physical owner. No padding adds owner credit.
+The audit records every original HIGHLOW reference and checks every emitted table relocation and label byte.
+
+The private packet is `.local/graphics/renderer-display-adapter-v1`.
+`check.py --normal` and `audit.py --normal` pass against the current shared Debug and Release objects and archives.
+Their private Debug and Release checks also pass.
+The fixture composes the complete factory, enumeration, mode tables, actual reference-count release, deleting method, destructor, and base destructor.
+It also uses the existing name and field getters, canonical memory bridge, string copy, and RTS allocation entry.
+Selected canonical methods retain their actual generated bytes and relocations. Their unrelated enclosing-object functions are omitted from the fixture link.
+Shared field templates resolve to their compiled canonical definitions. These selections do not rewrite provider bodies or add recovery credit.
+Normal mode selects the current shared-object ranges and separately checks each complete provider object's unique archive member.
+Both normal fixtures pass with eleven complete shared objects and selected function ranges from five current canonical objects.
+The archive audit confirms both new units and sixteen canonical provider definitions, with unique current member identity.
+
+Checks cover failed allocation, failed enumeration, publication, retain/release, unsigned index bounds, low-byte labels, and capability reads.
+A free callback changes the array and count before the next clear. A later callback changes the actual deleting flag home before its native read.
+The composed mode checks retain all twelve x87 precision and rounding combinations.
+Win32/GL calls, RTS dispatch/free, unselected direct allocation, the abstract trap, and the unowned capability view remain explicit fixture boundaries.
+No original program or DLL runs. Ordinary valid Win32 ABI and clear DF define the qualification scope.
+Actual public homes and exposed aliases remain included. Unrelated private-frame identity and fault-register identity do not.
+
+## Display-mode enumeration and sorted insertion
+
+Two complete providers now build the renderer's display-mode list:
+
+| Address | Complete native span | Bytes |
+| --- | --- | ---: |
+| Sorted insertion `1000A350` | `1000A350..1000A4BB` | 364 |
+| Enumeration `1000A4C0` | `1000A4C0..1000A692` | 467 |
+
+The native factory `10009CD0` calls enumeration at `10009D2C`.
+The adapter section above now recovers that factory and its lifetime graph. Renderer and configuration storage extents remain separate unresolved views.
+The two new bodies contain 281 native instructions and add no enclosing renderer or configuration storage.
+
+Insertion retains the original unsigned minimum dimensions and unsigned width conversion.
+The x87 division treats height as signed. Five comparisons use the retained extended ratio, without a float store.
+The four aspect constants retain their exact native float bits.
+The source keeps the original comparison order, status masks, precision, and rounding effects.
+
+The sorted search queries actual width and height table entries. It reloads each mode and table before the height call.
+A duplicate returns success without allocation. Array moves run backward from the captured count.
+The allocator receives the actual public width argument home, which it can overwrite.
+Width and height retain their earlier captures. Depth and the count pointer use their later native argument reads.
+Failure retains the original unusual cleanup: only the first mode is freed when the count is nonzero.
+That path clears the count and receiver count, then returns zero. It does not free the remaining modes.
+
+Enumeration uses the real renderer slot `210h`. Its native target, `10015760`, reads receiver field `AAh` and ignores incoming EDX.
+The source composes this existing getter without adding a virtual provider.
+A drawable supplies its device context and GL renderer name. The other path uses the desktop context and the native `OpenGL` text.
+The native 31-byte string copy and separate terminator remain unchanged. A null GL name clears only the first name byte.
+
+The exposed scratch aggregate retains these relationships: index at zero, count at four, legacy mode record at eight, and pointer array at `9Ch`.
+The mode record has 148 bytes. The following array has 128 pointer words. No modern DEVMODE extent is imposed.
+Only the mode record, index, and count receive the native initial writes.
+Enumeration retains one sampled API target, accepts any nonzero BOOL, and stops at 128 modes.
+Callbacks can change the exposed scratch fields. Later reads retain native captures and fresh values.
+The final allocator receives the index word as its output slot. Publication and failure cleanup retain their native order.
+
+Seven owners add 47 bytes: two three-cell tables at `10065798` and `100657A4`, four floats at `100657B0..100657BF`, and seven text bytes at `1006E598`.
+The concrete table contains the existing width, height, and depth leaves. The adjacent base table contains three actual purecall targets.
+Their distinct constructor stores establish the starts. The three matching slots and independently referenced following float establish their complete ends.
+The text ends at its native NUL. Its following alignment byte adds no owner credit.
+The audit records every original HIGHLOW reference, physical bytes, emitted bytes, and table relocation target.
+
+The private packet is `.local/graphics/renderer-display-modes-v1`.
+`check.py` and `audit.py` pass in private and normal Debug and Release builds.
+The fixture composes both new bodies, their real data, mode leaves, string copy, renderer getter, memory bridge, and RTS allocation entry.
+It checks twelve x87 control combinations, sorting, duplicates, public-home changes, signed height, unsigned width, retained imports, and the mode limit.
+It also checks null allocation with nonzero status, failed insertion, failed final allocation, and the native first-mode-only cleanup.
+The controlled boundaries are Win32/GL calls, RTS dispatch and free, unused direct allocation, and the abstract trap.
+No fixture implementation supplies a production provider. No original executable or DLL runs.
+Normal mode checks exact current objects and unique archive members, including canonical providers outside those fixture boundaries.
+Ordinary valid Win32 ABI and clear DF define this scope. Actual exposed aliases remain included; unrelated private-frame and fault-register identity do not.
+
+## Window reset and display restoration
+
+`ogl_window_display.cpp` recovers two complete renderer providers, with 531 native bytes and no new storage owners:
+
+| Address | Native span | Bytes | Actual dependency closed |
+| --- | --- | ---: | --- |
+| `10009DB0` | `10009DB0..10009E8B` | 220 | Existing reset callback `1000A1D0`. |
+| `10009E90` | `10009E90..10009FC6` | 311 | Existing restore callback `1000A170`. |
+
+Both canonical callbacks load the renderer singleton and tail-jump to their provider. The new methods consume no public stack arguments.
+Reset uses its captured receiver. Restore ignores that receiver and samples the actual global renderer's mode byte before its desktop callbacks.
+The fixture links the actual callbacks, both new methods, and the existing window and renderer owners.
+The methods no longer remain undefined archive dependencies.
+
+Reset samples `SetWindowPos` once before its initial mode read and retains that target across both position calls.
+It samples the receiver's mode again after `GetClientRect`, while each HWND read uses the current window owner.
+Restore retains its earlier mode value across all later callbacks.
+It samples its position target after the desktop and optional display-change calls, then retains it across both position calls.
+Its second geometry calculation reads width twice and height twice from their actual volatile words.
+It does not replace those reads with twice one captured value.
+All rectangle arithmetic retains native DWORD wrap before conversion to the API's signed argument words.
+
+Both bodies use a 16-byte rectangle with left, top, right, and bottom at offsets zero, four, eight, and twelve.
+They ignore the `GetClientRect` result. Restore reuses the same buffer previously passed to `GetWindowRect`.
+Partial writes and prior desktop rectangle contents therefore survive an ignored client-rectangle failure.
+No initialized rectangle or failure fallback is introduced.
+For an output-free failure before any rectangle write, the source forwards its current private buffer contents.
+The fixture checks that forwarding by recording those bytes before return.
+It does not claim identity with unknown untouched bytes in the original private stack frame.
+Known API output bytes, partial writes, buffer reuse, and actual argument aliases remain covered behavior.
+
+Reset clears only receiver byte `BEh` when the full display-change result equals zero.
+Restore writes its success byte from that same full-result test, or writes one when no display change is needed.
+Both bodies sample `RegFlushKey` once after their last window or display callback and retain it across four calls.
+The keys remain `80000000h`, `80000001h`, `80000002h`, and `80000003h`, in order.
+All registry results remain ignored. The completion byte is written only after the fourth call.
+
+The display address view starts at `10075C90`; it adds no complete object or allocation claim.
+The legacy mode pointer remains the actual address `10075CB0`. No modern DEVMODE size or initialization is imposed on that storage.
+The status and completion writes retain byte widths at `10075D44` and `10075D45`.
+The view stays genuinely undefined until complete owner evidence exists.
+
+The private packet is `.local/graphics/renderer-window-display-v1`.
+Fresh LLVM spans and retained Ghidra output cover both complete bodies, with 179 native instructions.
+`check.py` and `audit.py` pass in private and normal Debug and Release builds.
+The fixture checks nonzero mode bytes, changed globals, retained API targets, partial and output-free failures, rectangle reuse, and unsigned geometry wrap.
+It also checks high-bit BOOL and display results, ignored receiver input, status widths, and all four registry calls.
+The six Win32 APIs and the new display-state view remain explicit fixture boundaries.
+The fixture invokes no real window, display-change, or registry operation.
+Normal audit mode checks the exact new archive member, both canonical callback members, and the existing data owners.
+These checks cover ordinary valid Win32 calls with clear DF. Private-frame contents and fault-register identity remain outside this scope.
+
+## Window configuration and texture warmup
+
+Three renderer bodies and one Main caller now have complete source, with 459 native bytes:
+
+| Image | Address | Native span | Bytes | Behavior |
+| --- | --- | --- | ---: | --- |
+| Renderer | `100147F4` | `100147F4..10014859` | 102 | Store three option bytes, publish HWND, and invoke the existing configuration callback. |
+| Renderer | `1001485A` | `1001485A..1001486E` | 21 | Warm cached textures through the actual global configuration view. |
+| Renderer | `1001C380` | `1001C380..1001C4BC` | 317 | Traverse cached textures and draw the complete native warmup sequence. |
+| Main | `005D4510` | `005D4510..005D4522` | 19 | Retain the null guard and actual slot `108h` virtual tail call. |
+
+The original renderer table cells `10065A30` and `10065B00` point to slots `38h` and `108h` respectively.
+The table remains a genuine view. These cells do not prove its complete extent.
+Main caller `005D31F0` supplies the eight public configuration words at `005D3225..005D3249` and ignores the method result.
+The configuration method consumes those words with native `RET 20h`.
+The new Main warmup caller reuses the canonical `renderer_00f5e874` owner.
+Its direct caller at `00474033` overwrites EAX with one after normal return.
+The new Main tail bridge matches all 19 native bytes after resolving the singleton relocation.
+No additional return-value normalization or receiver fallback is introduced.
+
+Configuration reads the initial mode byte, then the eighth and seventh public option bytes.
+It stores them at receiver offsets `7Ch`, `7Bh`, and `7Dh`, in that order.
+It then reads the public HWND word and publishes it through the existing window owner.
+Only after those stores does it reload the complete public mode DWORD and mask its low byte.
+The branch therefore sees changes caused by actual public argument aliases.
+The HWND word is sampled again for the message call.
+The fixture places the receiver over the actual mode or HWND argument home and checks the resulting branch and pointer changes.
+The body adds no direct writes to unused argument homes.
+
+The existing distinct empty callback at `1001486F` is reused without additional body credit.
+The direct call supplies no argument. The message path passes its address as LPARAM to `SendMessageA(HWND, D88h, 0, callback)`.
+The actual Main D88 branch at `00610348` calls that LPARAM with no arguments.
+It overwrites the callback's EAX result with one at `0061034E`, then returns with `RET 10h`.
+This establishes the real callback packet without supplying a replacement window procedure or claiming Windows delivery.
+The earlier private slot-038 byte-gate failures remain historical evidence. They are not the basis for this behavioral recovery.
+
+The warmup samples the cache root after its setup callback.
+For each node, it captures the successor before reading texture flags or invoking GL callbacks.
+A texture is drawn only when its byte flag is nonzero and its signed count is positive.
+The native full index word selects the GL name through wrapped DWORD addressing.
+No new validity check or index mask is added.
+The vertex and texture-coordinate imports are sampled once for a nonempty traversal.
+Bind, begin, and end use fresh import targets at every call.
+The final renderer pointer is read after matrix restoration, so changes from that callback remain visible.
+
+Each texture starts with coordinate bits `3D4CCCCDh` and emits the complete 16-pixel polygon sequence.
+The coordinate word is captured after the first zero-coordinate vertex call and retained for the remaining three coordinate calls.
+The post-draw update uses x87 FADD, then a separate float FST without popping.
+FCOMP compares the remaining extended sum with the existing one constant. Only ordered-less continues the loop.
+The source does not compare the rounded stored value instead.
+The data source adds the independent four-byte step constant at `100661A4`, with native bits `3E4CCCCDh`.
+No padding or enclosing storage adds owner credit.
+
+The private packet is `.local/graphics/renderer-configuration-warmup-v1`.
+`check.py` and `audit.py` pass in private and normal Debug and Release builds.
+The fixture links all four new bodies, the actual empty callback, and the existing one, window, and renderer data providers.
+It checks the actual public configuration packet, public aliases, Main tail dispatch, empty traversal, signed eligibility, and retained successors.
+It also changes GL imports during drawing and changes later nodes before their visits.
+All three x87 precision modes and four rounding modes pass with floating exceptions masked.
+GL, message delivery, tree helpers, setup, matrix restoration, state initialization, and the Main renderer view are explicit fixture boundaries.
+Their fixture storage and implementations add no recovery credit.
+Normal audit mode checks the exact current archive definitions of the real canonical providers separately.
+Normal Debug and Release fixtures and current archive audits pass.
+
+The native ledger covers every instruction in all four complete spans.
+The audit checks their original bytes, the step constant and all its references, the two table cells, and the actual Main tail packet.
+Cache anchors, name storage, configuration storage, and the renderer-table extent remain genuine unresolved views.
+These checks cover ordinary valid Win32 calls with clear DF.
+Actual public homes and callback-sensitive reads are included. Private-frame contents and fault-register identity remain outside this scope.
+
+## Full adaptive texture benchmark
+
+`ogl_adaptive_benchmark.cpp` recovers the complete body at `1001B0E0..1001C0FE`, with 4,127 native bytes.
+The native body contains 1,151 instructions. Its ledger maps every instruction across 215 basic, call, or region blocks.
+The source implements the full search. It does not substitute a fixed memory budget or a partial benchmark.
+
+The entry captures the public mode pointer once before any callback.
+Width returns before the next mode table is captured. That table capture precedes the configuration width store.
+Height and depth use the captured receiver and the native fresh-table reads.
+The fixture changes the actual public mode word during the width callback. Later queries still use the original receiver.
+This public alias is covered behavior, not a private-frame exclusion.
+
+Two cache groups use their original output words, capacities, and array relationships:
+
+| Native frame offset | Purpose |
+| --- | --- |
+| `24h`, `58h` | Main texture count and allocated bytes. |
+| `60h`, `6Ch` | Other texture count and allocated bytes. |
+| `158h` | Main texture names, with capacity 4,096. |
+| `4158h` | Private gap whose base is the identity helper's third argument. |
+| `5158h`, `6158h` | Other texture names and sizes, each with capacity 1,024. |
+| `7158h` | Main texture sizes, with capacity 4,096. |
+
+A private aggregate preserves these relative addresses. It supplies no global storage owner.
+The actual cache provider `1001C4C0` captures the output pointers and reads or writes their complete DWORDs.
+It indexes both arrays and reads `sizes[count-1]` before shrink decisions.
+The word before `6158h` aliases the last other texture name. The word before `7158h` aliases the last other size.
+The fixture checks those physical aliases, all output spacing, and the three-word identity call packet.
+The texture creator passes the actual name element to `glGenTextures`.
+The drawing provider reads indexed name DWORDs. Cleanup passes each actual name element to `glDeleteTextures`.
+The source retains each count reload after deletion callbacks.
+
+The search keeps lower, current, and upper working points, their elapsed words, their ages, and two slope values.
+It performs the initial 13 MiB warmup and 1 MiB baseline, then the complete grow, shrink, and bracket paths.
+All step clamps, signed bracket choices, unsigned byte limits, periodic redraws, and count-limit fallbacks remain present.
+The high-byte flags retain their native storage width. Counts and ages retain DWORD wrap.
+Candidates above 256 MiB use the native modular multiples of the elapsed limit.
+The full count-limit fallback remains present even though the current identity provider returns its input unchanged.
+
+Bounded x87 helpers preserve the native calculations and comparison status tests.
+Regular slopes convert an unsigned elapsed word through signed 64-bit FILD, then subtract a signed DWORD with FISUB.
+Their denominator uses an unsigned distance and a signed baseline DWORD with FIMUL.
+The baseline limit multiplies the unrounded integer value. Its separate float store does not replace that extended input.
+Bracket paths round the middle time and baseline to floats.
+Their first slope retains extended precision while the second slope rounds to a float.
+A ten-byte temporary preserves the first result until its native comparison or float store.
+The bounded integer inputs cannot produce an extended denormal in that temporary.
+Ordered-greater, ordered-less-or-equal, and unordered outcomes retain their separate native branches.
+The polygon rate uses signed DWORD conversion and signed FIDIV, including high-bit elapsed words and zero divisors.
+
+Initial cache failures and a zero baseline restore matrices and return zero immediately.
+They retain the native lack of later texture cleanup.
+The first warmup draw result is deliberately ignored.
+Later failures run final progress, budget adjustment, state restoration, both deletion loops, profile writing, and cache release.
+Budget subtraction remains unsigned. For example, failure before a current point can retain `FFF80000h` after underflow.
+The profile and cache-release results remain ignored. The final return reads the current configuration word after both calls.
+The final delay occurs only for a nonzero word, and no later read changes the success result.
+
+The data source adds seven independent float constants, with 28 bytes, at `10066188..100661A0`.
+It also adds two separate 27-byte status strings at `100714D4` and `100714F0`.
+Equal text remains two distinct mutable objects. No adjacent padding adds owner credit.
+Metadata fields reuse the existing unsized configuration view at offsets `58h`, `5Ch`, and `68h`.
+The once-only byte guard at `1007A509` remains a genuine undefined view. Its complete owner is not proved.
+The configuration extent also remains unproved.
+
+The private packet is `.local/graphics/renderer-adaptive-benchmark-v1`.
+`check.py`, `check_composed.py`, `check_math.py`, and `audit.py` pass in private Debug and Release builds.
+`check.py`, `check_composed.py`, and `audit.py` also pass with current normal Debug and Release objects and archives.
+The final manifest records all three normal receipts and their input hashes.
+The scripted fixture covers early failures, ignored warmup failure, adaptive decisions, high-bit times, public aliases, neighbor aliases, and callback count changes.
+Those scripted child implementations are explicit test boundaries. They are not recovered production providers.
+The composed fixture links the actual full engine, attempts helper, identity helper, drawing body, x87 truncation body, and their actual scalar owners.
+It executes the production timestamp instruction and reaches native cleanup through an explicit GL-error boundary.
+Mode queries, cache operations, progress, state restoration, profile writing, and platform GL calls remain fixture boundaries.
+The separate arithmetic fixture checks three x87 precision modes and four rounding modes, with floating exceptions masked.
+It covers unordered status masks, signed arithmetic widths, extended versus float precision, and control-word restoration.
+Exact hardware durations are not parity claims.
+
+The audit checks all native bytes, all nine owner values and references, writable status, emitted public-home reads, and x87 instruction widths.
+Normal mode also checks exact current archive members for the full body, data, and reused source providers.
+These checks cover ordinary valid Win32 calls with clear DF.
+Untouched private stack contents, saved-register frame layout, and fault-register identity remain outside this scope.
+Actual public arguments, cache outputs, array neighbors, and callback-visible reads remain covered.
+
+## Texture drawing benchmark
+
+`ogl_benchmark_draw.cpp` recovers three complete renderer bodies, with 650 native bytes:
+
+| Address | Native span | Bytes | Behavior |
+| --- | --- | ---: | --- |
+| `1001B050` | `1001B050..1001B06D` | 30 | Select four, three, or two measured passes from unsigned pixel thresholds. |
+| `1001B070` | `1001B070..1001B074` | 5 | Return the full input DWORD unchanged. |
+| `1001C110` | `1001C110..1001C376` | 615 | Draw timed texture passes, report progress, and return the smallest measured elapsed word. |
+
+The first helper returns the full DWORD. Retained Ghidra output incorrectly describes only its low byte.
+Actual benchmark callers push the full result and retain ECX across this helper.
+Both current compiled helpers preserve ECX and EDX. The audit checks that property in both configurations.
+
+The draw body first reports progress, then reads the full fifth public argument as its pass count.
+It adds one with DWORD wrap and clears only that argument's low byte.
+An input of `FFFFFFFFh` therefore returns `FFFFFFFFh` without drawing or sampling GL pointers.
+The low byte becomes a warmup flag. Callback changes to its upper three bytes survive both byte stores.
+The initial pass normally warms the cache. Later passes contribute their unsigned minimum elapsed word.
+
+The native clock is inline RDTSC. Each sample takes the low DWORD after a six-bit logical shift.
+Elapsed values use unsigned DWORD subtraction, including wrap. The source retains those operations with the timestamp intrinsic.
+Current objects use the ordinary compiler shift helper for the 64-bit shift. They add no original runtime import.
+Exact durations depend on reconstructed code and hardware. They are not claims of identical performance measurements.
+
+Begin, texture-coordinate, and vertex pointers are sampled once after the first progress callback.
+The end pointer is sampled separately after each successful texture bind and error check.
+Bind and finish use their current import pointers at every call.
+Each texture iteration emits 98 four-pixel polygons, one 64-pixel polygon, and one 256-pixel polygon.
+The final polygon retains the native 0.5 and 0.55 texture-coordinate words.
+
+The iteration count is sampled at each pass start.
+Texture count and table are read from their actual public words for each iteration.
+The signed index comparison, unsigned elapsed threshold, and signed remainder-by-five test retain their native branches.
+A threshold overrun ends a measured pass. During warmup, every fifth remaining iteration reports progress instead.
+The final flag read follows the finish callback. The next-pass byte store follows the progress callback.
+A GL error returns zero immediately, without finish or final progress calls.
+
+The data source adds four independent mutable string owners, with 111 bytes.
+They occupy `1007150C` (15 bytes), `10071520` (66 bytes), `10071564` (15 bytes), and `10071574` (15 bytes).
+Equal text at three addresses remains three distinct objects. Each extent ends at its native null byte.
+The audit checks original bytes, all original address references, writable sections, and separate compiled identities.
+No configuration, capability, timing-object, or enclosing-table extent is inferred.
+
+The private packet is `.local/graphics/renderer-benchmark-draw-v1`.
+Fresh LLVM listings cover every byte of all three bodies. Retained Ghidra output supports the native-led review.
+`provider-contract.json` records the six actual `OPENGL32.dll` import cells and the existing progress/error provider contracts.
+The progress provider does not consume incoming EDX. Its matrix child calls ordinary OpenGL APIs.
+The error provider ignores its three public words and returns the normalized GL error predicate.
+Both complete source providers are reused.
+
+`check.py` and `audit.py` pass in private and normal Debug and Release builds.
+The normal audit checks exact current archive members.
+The fixture executes the actual source and production timestamp intrinsic.
+It checks full threshold boundaries, full identity results, count wrap, zero iterations, signed texture counts, and immediate error return.
+It also checks actual public-home changes, byte-store width, GL packets, retained pointers, periodic warmup progress, and measured early exit.
+GL, progress, and error callbacks are explicit fixture boundaries. Their fixture implementations are not production providers.
+Exact elapsed values and counter wrap are reviewed statically; elapsed values are not replaced by a fixture clock.
+These checks cover ordinary valid Win32 calls with clear DF. Private frames and fault-register identity remain outside this scope.
+
+The full adaptive caller `1001B0E0` now has complete source, described above.
+The earlier child packet remains separate evidence for this drawing provider.
+
+## LOD control and display-analysis entry
+
+`ogl_lod_control.cpp` recovers three complete renderer bodies, with 179 native bytes:
+
+| Address | Native span | Bytes | Behavior |
+| --- | --- | ---: | --- |
+| `1001A580` | `1001A580..1001A5B8` | 57 | Set three LOD values from independently sampled copies of the public double argument. |
+| `1001A5C0` | `1001A5C0..1001A5C6` | 7 | Return the real LOD float through ST0. |
+| `1001A5F0` | `1001A5F0..1001A662` | 115 | Read the saved display analysis, or change modes, run the full benchmark, and restore the prior mode. |
+
+The native renderer table points to these bodies at slots `BCh`, `C0h`, and `E4h`.
+The query closes the real timing callback from `1001CCE0`.
+The data source adds five complete scalar owners, with 28 bytes.
+The three mutable floats at `10070FF8`, `10070FFC`, and `10071000` each retain their native initial value of one.
+The two double scalars at `10066168` and `10066170` retain values 0.75 and 3.0.
+The existing one and bias float owners are reused. No configuration or renderer-table owner is inferred.
+
+The setter reloads the actual public double before each calculation and rounds each output separately through x87.
+The detail and bias calculations use the original double input, including when the first float store rounds that input.
+The query uses the ordinary Win32 ST0 result. The fixture composes both bodies with the actual full timing updater.
+
+The analysis entry reads the force byte and captures the candidate mode before the profile callback.
+Only exact profile success one returns immediately.
+After failure or bypass, it samples the old-mode public word and retains that value across later callbacks.
+It captures the renderer table before the height query, then reloads the candidate table before the width query.
+Height remains an actual pending viewport argument during that width call.
+The viewport slot is read from the retained renderer table after both queries.
+After the benchmark, the restore call uses the current renderer table and the captured old mode.
+The full benchmark result survives the restore callback.
+
+The private packet is `.local/graphics/renderer-lod-control-v1`.
+`check.py` and `audit.py` pass in Debug and Release.
+Both scripts also pass with normal shared objects and exact current archive members.
+The fixture links the actual setter, query, timing updater, unsigned divider, and reused data providers.
+It checks finite values, NaN, infinity, independently rounded outputs, late public-word changes, table changes, pending height, and full return values.
+Raw ten-byte ST0 comparisons also cover subnormal, signed-zero, quiet-NaN, and signaling-NaN patterns with MXCSR denormal controls both clear and set.
+The profile reader, full benchmark, mode callbacks, and clock APIs are explicit fixture boundaries.
+The timing and configuration buffers are fixture storage. They do not supply production owners.
+The audit checks all native bytes, all five owner values, their original references and writable status, and the original renderer-table cells.
+These checks cover valid Win32 calls with clear DF. Private-frame, fault-register, and unrelated scratch-register identity remain outside this scope.
+
+The full benchmark `1001B0E0` and its former missing child subtree now have complete source, described above.
+The earlier frontier packet retains the native spans that guided this recovery.
+The nearby 317-byte body `1001C380` belongs to a separate branch, called at `10014866`.
+No substitute benchmark body or private fixture adds recovery credit.
+
+## Frame presentation and timing
+
+`ogl_present.cpp` and `ogl_frame_timing.cpp` recover five complete bodies, with 1,049 native bytes:
+
+| Address | Native span | Bytes | Behavior |
+| --- | --- | ---: | --- |
+| `10012A30` | `10012A30..10012BB6` | 391 | Update timing, draw optional overlays, swap buffers, clear when requested, and reset draw state. |
+| `1001CCE0` | `1001CCE0..1001CF31` | 594 | Update the 120-frame timing history, cycle totals, frame rate, and renderer LOD scale. |
+| `1001CCA0` | `1001CCA0..1001CCD0` | 49 | Initialize only the native timing fields and 120 time samples. |
+| `1001A360` | `1001A360..1001A364` | 5 | Forward the native startup entry to timing construction. |
+| `1001A370` | `1001A370..1001A379` | 10 | Construct the timing view at `10079F40`. |
+
+The native initializer cell `1006A130` points to `1001A360`.
+The timing constructor leaves the cycle history, cycle totals, average, and other holes untouched.
+The source adds no timing-object owner or replacement startup table. The timing and configuration views remain unsized.
+The data source defines two complete format strings, with 20 bytes, and eight independent float scalars, with 32 bytes.
+The float addresses are `10065558`, `10065814`, `10065818`, `1006581C`, `10065820`, `100661AC`, `100661B0`, and `100661B4`.
+The half and zero values use the existing canonical source names. Their former unresolved users now share those owners.
+The existing one, double-half, and color-scale owners are reused.
+
+Presentation samples its drawable again after overlay callbacks.
+`SwapBuffers` runs before a fresh byte read from the actual public mask word and a fresh public color-pointer read.
+Any nonzero mask byte requests the native clear path. The `SwapBuffers` result does not change that path.
+Color conversion reuses the actual public mask DWORD as scratch, with the native alpha, blue, green, and red read order.
+This preserves behavior when the color pointer aliases that public word.
+Each channel rounds to float before `glClearColor`.
+Both overlays retain the native pending red color DWORD and its adjacent zero DWORD through the existing color constructor.
+The renderer table is retained before construction; the receiver is read again afterward.
+The final draw-state reset uses the original captured owner.
+
+Timing uses the canonical shared RTS timestamp provider and the existing renderer unsigned-divider provider.
+Counter multiplication uses modulo-64-bit arithmetic. Time and timestamp differences retain their native DWORD carry and borrow behavior.
+The counter and frequency failure paths use `GetTickCount`, with the native short-circuit order.
+Intermediate seconds remain extended x87 values until their native float-store points.
+Ten-byte private values preserve that precision across readable integer operations.
+The code retains ordered low and high cycle-word stores and fresh index reads at the original points.
+The final virtual query retains its ST0 result through the native ordered and unordered comparison branches.
+Its renderer write uses a fresh global receiver after the callback.
+
+Private evidence is in `.local/graphics/renderer-present-timing-v1`.
+`check.py` and `audit.py` pass in Debug and Release.
+The fixture links the actual unsigned divider, color constructor, and existing scale and math owners.
+Its clock, system, formatting, state-reset, and virtual-query providers are explicit fixture boundaries.
+Strong private import definitions keep both timing API paths under fixture control.
+Checks cover constructor holes, the 120-frame wrap, carry and borrow, multiplication overflow, clock fallback, NaN branches, and renderer replacement.
+A cancellation case retains residual bits `2F000000`; prematurely rounding the seconds value would lose that result.
+Presentation checks cover overlays, pending color adjacency, a missing drawable, post-swap argument changes, low-byte tests, and mask-word aliasing.
+The audit checks every native byte, all ten owners, native import names, and the original initializer and virtual-table cells.
+These checks cover valid Win32 calls with clear DF. Private-frame, fault-register, and unrelated scratch-register identity remain outside this scope.
+
+The final common Debug library, Debug checker, and Release library builds pass after the explicit mask-byte read correction.
+`check.py --normal` and `audit.py --normal` pass against the current Debug and Release objects and archives.
+The archive audit confirms unique current definitions for all five bodies, all ten owners, and the consumed canonical providers.
+The final receipts are `normal-profile-check.json` and `normal-profile-audit.json` in the same packet.
+`final-manifest.json` records those receipts and the private clock-import and fixture inputs.
+The normal runs retain the fixture boundaries above. No production changes follow these checks.
+
+The real timing-query slot `C0h` points to `1001A5C0`, recovered in the LOD section above with its real scalar owner.
+The earlier timing fixture's virtual query remains an explicit test boundary with no recovery credit.
+The full renderer table, timing storage, and renderer component remain separate closure requirements.
+
+## Benchmark progress and GL state
+
+`ogl_benchmark_progress.cpp` recovers three complete renderer bodies, with 1,080 native bytes:
+
+| Address | Native span | Bytes | Behavior |
+| --- | --- | ---: | --- |
+| `1001C850` | `1001C850..1001CB3B` | 748 | Draw benchmark status, display detected memory and renderer strings, present, and restore benchmark state. |
+| `1001CB40` | `1001CB40..1001CC73` | 308 | Select texture units, set GL state, and install the benchmark projection. |
+| `1001CC80` | `1001CC80..1001CC97` | 24 | Pop the two matrices through one retained GL call target. |
+
+This closes the progress dependency from texture-budget routine `1001C4C0`.
+The matching data source adds eight distinct text owners, with 256 bytes, and spinner counter `1007A51C`, with four bytes.
+The native writable section's zero-filled virtual tail proves the counter's initial zero value.
+The relocation audit records each absolute reference to that scalar.
+The animation bytes at `10066150` remain an unsized view. The source adds no animation, capability, or configuration owner.
+The vendor, renderer, and driver pointer reads retain native addresses `10079F38`, `10079F28`, and `10079F2C` through the existing configuration view.
+These reads do not establish that view's complete extent.
+
+The status argument remains its actual mutable public word.
+The body reads it after the first two text callbacks and samples the spinner counter again at that point.
+The spinner character has native signed-byte extension. The counter increment and reset use DWORD arithmetic and an unsigned comparison.
+Memory text changes from KB to MB only above 32,000KB.
+Each identity string is read after the preceding callback.
+
+The native text slot is `8Ch`, whose real table entry points to existing provider `10006DA0`.
+Each call sends x, y, text, a by-value color DWORD, and a zero DWORD.
+The font provider reads across the color and adjacent zero word.
+A bounded inline assembly block calls the existing color-copy provider into that actual pending color word.
+It retains the sampled table, reloads the renderer receiver after color copy, then reads the text slot from that table.
+The surrounding source remains readable C++.
+
+GL state setup retains the native sampled imports across callbacks.
+It reloads capability counts, extension functions, and texture-unit bases at the original callback boundaries.
+The initial texture-unit count and loop indices use signed comparisons.
+Both projections read height before width and use signed x87 integer-to-double conversion.
+The matrix restore routine retains its first pop target across the matrix-mode callback.
+
+The private packet is `.local/graphics/renderer-benchmark-progress-v1`.
+`check.py` and `audit.py` pass in Debug and Release.
+The fixture links the existing color-copy provider, GLU bridge, and associated math data.
+It checks pending color adjacency, palette changes, public status changes, fresh strings and renderer pointers, spinner overflow, and signed projections.
+It also checks changed GL import slots, capability-count changes, absent extension functions, and the exact memory-unit threshold.
+Formatting, initial renderer state, GL/GLU, and both renderer virtual slots are explicit fixture boundaries.
+The fixture's capability, configuration, animation, and unused random storage do not supply production owners.
+The audit checks all 1,080 native bytes, all text bytes, actual GL imports, native virtual-table entries, and the new scalar's initialization.
+The existing texture fixture also passes after the shared progress declaration changes.
+These checks cover valid Win32 calls with clear DF. Private-frame, fault-register, and unrelated scratch-register identity remain outside this scope.
+
+Presentation at slot `48h`, whose native target is `10012A30`, is recovered in the presentation section above.
+Its two stack arguments are mask zero and the black color pointer; native return `10012BB4` removes eight bytes.
+The timing provider's entry reaches the normal `QueryPerformanceCounter` API before any incoming EDX use.
+That progress fixture's callable presentation target remains an explicit test boundary with no recovery credit.
+The full benchmark and renderer component remain incomplete.
+
+## Benchmark texture creation and budget adjustment
+
+`ogl_benchmark_textures.cpp` recovers two complete renderer dependencies, with 893 native bytes:
+
+| Address | Native span | Bytes | Behavior |
+| --- | --- | ---: | --- |
+| `1001C620` | `1001C620..1001C847` | 552 | Create a benchmark texture, reuse its pixel buffer, and return its accounting result. |
+| `1001C4C0` | `1001C4C0..1001C614` | 341 | Grow or shrink the benchmark texture list around its requested budget. |
+
+Benchmark `1001B0E0` uses both providers. The budget routine also calls the texture creator directly.
+The data source adds nine native owners, with 188 bytes:
+
+| Addresses | Bytes | Owner evidence |
+| --- | ---: | --- |
+| `1007A50C`, `1007A510`, `1007A514`, `1007A518` | 16 | Four independent DWORD scalars: refresh count, cached width, cached height, and cached pixel pointer. |
+| `100661A8` | 4 | The native x87 multiplier, with bits `BFAAC083`. |
+| `10071584`, `10071598`, `100715B0`, `100715F8` | 168 | Two distinct status strings and two distinct diagnostic paths, including terminators. |
+
+All four scalars occupy the original writable section's zero-filled virtual tail.
+The native relocation audit records every absolute reference to these scalars and finds no interior target.
+Full-width reads and writes establish their separate scalar identities. No enclosing array or adjacent state owner is inferred.
+The text owners exclude alignment bytes. The configuration view remains unsized.
+
+The texture creator captures height before width, then preserves those initial values across callbacks.
+It reads the output pointer after any cache-release callback and retains that pointer through later calls.
+The allocator writes the actual public width argument word.
+Only a newly allocated buffer triggers the later public height-word reload.
+The byte pattern uses the native modular multiplication and increment order.
+The texture parameter import is sampled once for its four calls.
+The early GL-error path leaves the generated texture name intact. Later failures delete the texture and clear its captured output slot.
+
+The accounting path converts the size provider's full DWORD as an unsigned value before x87 multiplication and truncation.
+Its result is `1 - truncated_low_word`, with DWORD arithmetic. It is not a normalized success flag.
+The budget routine retains captured count and budget pointers while it reloads public array and target words at the native callback boundaries.
+Shrink uses strict unsigned budget comparisons. Growth uses the native signed capacity comparison.
+The refresh counter uses its previous signed value, then clears the counter after the progress callback when required.
+
+The private packet is `.local/graphics/renderer-benchmark-texture-v1`.
+`check.py` passes in Debug and Release, with strict Windows and compiler-runtime import checks.
+It composes both new bodies with the actual existing x87 truncation provider and math data.
+It checks public argument writes, conditional reloads, pointer and array replacement, GL failures, unsigned accounting, and signed index and counter cases.
+It also checks strict shrink thresholds and callback changes to the count, budget, target, and future array words.
+GL, GLU, memory, error, accounting, and progress calls use explicit fixture boundaries. Unused random state is fixture storage.
+`audit.py` checks both complete native spans, all text bytes, the multiplier bits, original import targets, and scalar initialization evidence.
+The normal archive audit checks the existing canonical memory, error, accounting, and x87 providers.
+These checks cover valid Win32 calls with clear DF. Private-frame, fault-register, and unrelated scratch-register identity remain outside this scope.
+
+Progress renderer `1001C850` is recovered in the progress section above.
+Its native call uses an ECX receiver and one stack status-string argument; its return removes that argument.
+The full benchmark and renderer component remain incomplete.
+
+## Display-analysis profile reader and writer
+
+`ogl_display_profile.cpp` recovers two complete renderer bodies, with 880 native bytes:
+
+| Address | Native span | Bytes | Behavior |
+| --- | --- | ---: | --- |
+| `1001AAA0` | `1001AAA0..1001ACBC` | 541 | Read display dimensions, texture size, full-screen state, and PolyRate. |
+| `1001AE30` | `1001AE30..1001AF82` | 339 | Write the display analysis and return the full profile-save result. |
+
+The reader serves native startup method `1001A5F0`, through call `1001A606`.
+Benchmark method `1001B0E0` calls the writer at `1001C0BA`.
+Those larger methods remain separate recovery dependencies.
+The matching data source defines 27 distinct native text objects, with 453 bytes, including terminators.
+Each object has its own native address. Equal text at different addresses keeps separate storage.
+Alignment bytes remain outside these owners.
+
+The reader samples its public provider argument after the first successful integer read.
+It retains that receiver, reloads each vtable, and compares fresh configuration fields after the dimension callbacks.
+For height and pixel depth, it captures the table before the configuration store, then loads the slot after that store.
+Failed integer reads reset the native scratch word before destruction.
+Earlier configuration writes remain visible on failure. A negative, nonzero texture size is valid.
+The reader compares a normalized configuration flag against the renderer's raw full-screen byte.
+The writer normalizes that same raw byte before its integer setter call.
+
+The reader requires nonempty PolyRate text. Its fallback uses the existing unsized default view at `1007A529`.
+The writer uses native format `%.2f` at `100714A8`.
+It samples the float after preceding callbacks, expands it through x87, and sends the full double argument to formatter `10059E2E`.
+It captures the full save result before profile destruction.
+
+Both bodies call the existing canonical RTS directory, profile, setter, and save providers.
+The native import-name and export-target check covers these bindings; no original RTS import remains in these new source objects.
+The real mode table at `10065798` starts with `1000A810`, `1000A820`, and `10022900`.
+Each native target loads one DWORD from its ECX receiver and uses plain RET.
+They do not consume incoming EDX or stack arguments.
+The existing source leaves supply these targets; this batch adds no leaf credit or mode-table owner.
+Native allocation at `1000A41C..1000A45E` installs this table on a 16-byte mode object and stores its three dimension fields.
+
+Private evidence is in `.local/graphics/renderer-display-profile-v1`.
+`check.py` passes in Debug and Release with strict Windows and compiler-runtime import checks.
+The fixture covers every read and write failure position, sentinels, scratch resets, delayed provider-home mutation, and callback field changes.
+It also covers vtable replacement, the full-screen byte distinction, defaults, empty text, double arguments, and full save results.
+One case links the actual existing dimension leaves.
+Other profile, directory, numeric, and formatting boundaries use explicit fixture providers.
+`audit.py` checks all 880 native bytes and all 453 text bytes against the original renderer.
+These checks cover valid Win32 calls with clear DF. They do not prove identical private frames, fault registers, or unrelated scratch registers.
+
+The common Debug library, Debug checker, and Release library builds pass.
+`check.py --normal` passes against the current Debug and Release objects, with fixture build and run exit codes zero.
+`audit.py --normal` confirms unique current archive members for both new bodies, all text owners, and the consumed canonical providers.
+It also checks the actual dimension-leaf object and its three native four-byte bodies.
+The final receipts are `normal-profile-check.json` and `normal-profile-audit.json` in the same private packet.
+The normal checks retain the fixture-provider limits above. No production source changes follow these checks.
+
+The configuration view at `10079ED0` remains unsized.
+Native code at `1001A380` copies seven DWORDs to interior address `10079EF0`.
+That copy proves only offsets `20h..3Bh`; it does not establish the enclosing storage extent.
+The constructor's observed fields also do not prove that extent.
+No configuration owner or complete renderer-link claim follows from this batch.
+
+## Profile format-address native contract
+
+The helper at `10015D60..10015D65` loads address `10070D4C` into EAX, then uses plain RET.
+It reads no argument or target data. It preserves the other registers and incoming flags.
+The genuine HIGHLOW operand is at `10015D61`. The address boundary has no proven type, extent, or source owner.
+Three bounded export-call windows retain 83 bytes and 31 instructions, including the calls to formatter `10059E2E`.
+These windows do not prove complete export-wrapper behavior.
+The receipt is `.local/graphics/renderer-profile-format-address-contract-v1/audit-01.json`.
+Its SHA-256 is `4ad611b108812025ebcbd740ce8da22567ed56b9bf91f261b18eb578956ef422`.
+Root checked fifteen input identities, the original bytes, three export cells, and all 109 relocation blocks.
+All 67 changed-input controls passed. No source implementation or recovered-function credit follows.
+The first private readable hypothesis now compiles to the expected six-byte body and address relocation in both configurations.
+Its compiler receipt SHA-256 is `bdf3f1ee844afe030f3aed9f545fdce904bb9e7cb05c812a2652b3de6600870b`.
+The complete private objects now pass the native-body and physical-object checks in both configurations.
+The qualification receipt SHA-256 is `65327fb0516f442982a6aa1e0a3c519490bb71bf9b01b6954543c292c62ba713`.
+It retains 69 input records, both complete objects, and 46 changed-input controls per configuration.
+These private checks alone supplied no source credit.
+
+### Normal format-address helper adopted
+
+The source is `src/graphics/profile_format_address.cpp`, with its address-only declaration in the matching header.
+The fixed normal Win32 Debug and Release builds pass with zero warnings and zero errors.
+Both complete objects retain the native six-byte body, plain RET, and genuine DIR32 operand at offset one.
+The sole unresolved array reference binds to native address `10070D4C`. No storage owner or data read enters the function.
+The native register, flag, stack, and fault requirements remain intact.
+
+The normal receipt is `.local/graphics/renderer-profile-format-address-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `028e274a92beccd9232cc9d709d8c92c5abb68116a245d9ccfcc7b7e7ba386a4`.
+Root and independent review agree with all 13,584 input identities and both complete physical objects.
+Each archive adds one member and retains all 1,716 old non-MASM payloads exactly, including `game_main.obj`.
+The same eleven named MASM members differ only within their four-byte timestamp allowance.
+The receipt retains 27 changed-input controls per configuration and two source-delta controls.
+
+Final preservation is `.local/graphics/renderer-export-preservation-prep-v1/runs/root-46/process-receipt.json`.
+Its SHA-256 is `1ea6b3e0a10808c1af786811cc6fc7323f0268451be97cf20d19496ccbe0f88c`.
+Root and independent review agree with all 4,007 source/copy pairs and 8,014 own identities.
+The first preservation command failed on a malformed digest before inventory creation. Its failure and separate correction remain local.
+No source backdating, compiler retry, weaker object check, restoration, or runtime execution follows.
+
+The source inventory now contains 502 renderer bodies, 756 graphics bodies, and 3,943 project bodies.
+The source comment retains its exact private-hypothesis wording to preserve the qualified bytes.
+Original C++ types, complete data extent, storage ownership, export wrappers, final linkage, and renderer compatibility remain unproved.
+
+## Profile formatter provider boundary
+
+The provider assessment checks six retained native bodies against original renderer bytes, including formatter `10059E2E` and engine `1005B913`.
+The formatter initializes only four stream words. The other words retain ambient stack bytes.
+The engine changes its actual public format and argument-cursor words across output operations.
+Flush `1005C6FC` also reuses a public parameter word for the write count.
+
+The private assessment is `.local/graphics/renderer-profile-formatter-provider-assessment-v1/ASSESSMENT.md`.
+Its SHA-256 is `4A192178F869CFC9B4C62397FB6301AD9CF2C96FD8B515A7EDDEAD802C7AEFC8`.
+Earlier bounded comparisons exclude arbitrary frame aliases and faults. They do not prove unrestricted provider preservation for the rejected profile wrapper.
+The mutable public words and actual saved frame remain substantive proof boundaries.
+The separate engine ledger checks all 595 existing rows and selects continuation `1005BAAF..1005BAF5`, with 71 bytes and 24 rows.
+After its first output call, the native code reads through actual EDI before argument cleanup.
+It then overwrites the public format word and freshly samples the stream word for the next output packet.
+The current objects now have a separate bounded physical comparison of that complete continuation.
+No source variant, compiler run, implementation credit, or component qualification follows.
+
+### Current formatter continuation mismatch
+
+The comparison uses the unique `ogl_crt_format.obj` member from each accepted baseline archive, not the earlier private objects.
+Root and independent review match both current objects, complete archive hashes, and the selected continuation bytes.
+Debug cleans the three-word packet before its next byte read. Native code reads that byte before cleanup.
+Debug also accesses compiler-private cursor and packet-pointer words instead of the native direct bindings.
+
+Release retains read-before-cleanup but uses actual ESI instead of native EDI.
+It also loads a saved packet-pointer copy before cleanup, then publishes through that copy rather than actual EBP directly.
+These measured register, extra-access, and fault-order differences contradict unrestricted native physical equivalence.
+They do not prove an ordinary balanced-output runtime error.
+
+The private comparison is `.local/graphics/formatter-engine-current-public-word-comparison-v1/COMPARISON.md`.
+Its SHA-256 is `a79f2b7fd60734bc3e49876e4cf5b5165fb2968462c436642b4beba0bbc4d9ae`.
+The historical bounded comparisons retain their original frame, alias, and fault exclusions.
+No source change, compiler retry, normal build, inventory change, or component qualification follows.
+
+### Writable classification state
+
+The initial classification table has no lead-byte bits, but that fact does not make the selected continuation permanently unreachable.
+Original output store `1005C064` can change a classification byte through an aliased writable stream cursor.
+A conditional native sequence writes `80h` to `10072A2D`, then observes the changed lead-byte bit for character `41h`.
+This witness uses the genuine output provider. It does not prove ordinary caller reachability or a runtime failure.
+
+The evidence is `.local/graphics/formatter-classification-publication-v1/EVIDENCE.md`.
+Its SHA-256 is `fb13308e86e034be8100e9abceb4fff35aa580312f8b9df14f3815ad7b19d017`.
+Moving one cleanup instruction does not repair the current engine's separate frame, register, and pointer-binding differences.
+No narrower unchanged-table contract, source variant, normal build, or component qualification follows.
+
+### Actual formatter caller packets
+
+The retained formatter caller review matches 570 original bytes across fourteen actual call packets.
+Two diagnostic float packets were absent from the decompiler call catalog.
+Both convert a sampled float to an eight-byte stack double before calling formatter `10059E2E`.
+Their continuations use different cleanup and fresh-global-read order.
+Other callers pass characters, strings, integers, or literal text, with different pending words.
+
+The note is `.local/graphics/formatter-native-caller-packets-v1/PACKETS.md`.
+Its SHA-256 is `bc411cc8bbb6ca2659f9f7fff7f51932436b4f8964fb679ef5f8b71bc5c61e59`.
+The adjacent `TOTAL-CORRECTION.md` corrects its aggregate 670-byte claim. All fourteen individual extents and hashes match the original PE.
+These packets require the direct double capture and float-conversion callback, not an integer-only formatter model.
+The review adds no caller-reachability guarantee, source variant, build, inventory credit, or component qualification.
+
+### Native float callback packet and binding
+
+The float path directly reads two DWORDs after it publishes the advanced public cursor.
+It does not call QWORD reader `1005C0FF`, which belongs to the separate 64-bit numeric path.
+Five callback words remain pending during the first fresh flags read after the callback.
+The initial formatter cell `100727F4` points to trap `10060355`, not the actual formatting dispatcher.
+Binder `10059514` publishes dispatcher `1005AA16`. This writer alone does not prove complete startup traversal or an immutable target.
+
+The contract is `.local/graphics/formatter-float-callback-boundary-v1/CONTRACT.md`.
+Its SHA-256 is `cfa952712622a3126d96bbdae560b681a453c6a2f322200becbb5fe6fc870c9b`.
+The retained review matches 200 native bytes across the packet, dispatcher, binder, and trap windows.
+The separate fixed-provider contract now covers that provider and its first three dependencies.
+No current-object qualification, source variant, implementation credit, or drop-in renderer claim follows.
+
+### Fixed float provider and public-word mutations
+
+The native review matches 463 original bytes across fixed provider `1005A887`, converter `1005FDB7`, rounder `1005FD40`, and renderer `1005A8DC`.
+The fixed provider accumulates eleven argument words before one cleanup.
+It freshly reads public precision after conversion and public buffer after rendering.
+The final buffer read precedes cleanup and replaces the renderer result in EAX.
+
+The rounder overwrites its public output-pointer word with the count, then decrements that word for each copied digit.
+Current source uses a local count instead.
+The converter uses two MOVSD instructions and one MOVSW instruction without CLD.
+A forward ten-byte copy describes only the DF=0 case.
+
+The contract is `.local/graphics/formatter-fixed-provider-boundary-v1/CONTRACT.md`.
+Its SHA-256 is `4a5815d1f9d729d1f83080d00f91e84e67ac2da4157a0327c9e31dfae4c17d4b`.
+Root independently matches all retained contract bytes with the original renderer.
+Converter providers `1005FE13` and `10063624` remain concrete dependencies.
+No new object measurement, compiler trial, source change, or component qualification follows.
+
+### Double-extension public packet
+
+The retained review matches all 182 native bytes and seventy instructions of double-extension provider `1005FE13`.
+The provider replaces its second public argument word with a sign mask before its remaining input reads.
+Its late sign read follows the output stores and can observe their aliases.
+The digit converter's second POP ECX then consumes that changed packet word, not the original input pointer.
+
+The contract is `.local/graphics/formatter-double-extension-boundary-v1/CONTRACT.md`.
+Its SHA-256 is `fc74b26ad924b9f0a2c92fdd4155416246c82ffb7c97d1c5c8fb48845949f756`.
+Root independently matches the complete retained bytes against the original renderer.
+Current C++ does not express the public-word mutation. No current-object comparison occurs here.
+Numeric provider `10063624` remains a separate dependency, and the upstream x87 operations remain required.
+No source change or renderer qualification follows.
+
+### Extended-digit public packet
+
+The next numeric provider `10063624..100638B7` contains 659 checked bytes, 232 rows, and ten direct call sites.
+It reuses the public output-address word as an eight-iteration counter, then as the digit cursor.
+It also reuses the public precision word as the digit-loop counter.
+Three MOVSD instructions overwrite public input words without CLD.
+With DF one and an intact frame, those stores reach the saved EBP word and return word.
+
+Four digit-provider calls accumulate five argument words before cleanup.
+The body freshly reads the digit and cursor before that cleanup, then changes both public counters before the output-byte store.
+Its immediate loop branch uses the earlier DEC flags, not a count reread after that store.
+The ordinary return freshly reads local status rather than returning an unconditional literal one.
+
+The contract is `.local/graphics/formatter-extended-digits-boundary-v1/CONTRACT.md`.
+Its SHA-256 is `c45bb5a5ccbbaa2d6d1f49b2853ef06e7c54e4da67a19d11284bd4ec94e6db03`.
+Root separately matches every original byte, all retained instruction addresses, and the ten direct call targets.
+Scale provider `10063F62` remains the next finite-value boundary. The other numeric and string providers remain unresolved.
+These source requirements do not measure or qualify the current emitted object. No implementation credit or complete renderer follows.
+
+### Decimal-scale public exponent
+
+Scale provider `10063F62..10063FDE` contains 124 checked bytes and 52 rows.
+It negates a negative exponent in its public argument word, then shifts that same word during table traversal.
+Its mode-zero WORD store precedes another exponent read, so an alias can change loop entry.
+Its factor copy uses three MOVSD instructions without CLD.
+With DF one and an intact frame, that copy overwrites the saved EBX and ESI words.
+
+The factor-address push precedes the fresh public value-pointer read for multiplier `10063D42`.
+Two POP instructions consume the pending arguments before a fresh public exponent comparison.
+The current source's local exponent and forward copies do not establish those native effects.
+
+Both writable table initializers match all 87 original DWORDs, or 348 bytes each.
+The native body has no table bound check. A source comment about constrained callers does not prove a complete caller range.
+The contract is `.local/graphics/formatter-decimal-scale-boundary-v1/CONTRACT.md`.
+Its SHA-256 is `4a4ad4e6987d0ff2d6dc258114414ec642cb879dad4de69a5fed5bbcad651303`.
+Root separately matches every native byte, all 52 retained rows, and both table initializers.
+The multiplier remains unresolved. No current-object equivalence, source adoption, or implementation credit follows.
+
+### Extended-multiplier public words
+
+Multiplier `10063D42..10063F62` contains 544 checked bytes and 177 retained rows.
+It replaces its public left-pointer word with an exponent accumulator and its public right-pointer word with the diagonal counter.
+The original pointers survive in actual ESI and EBX, not in those public words.
+
+Its carry packet pushes the accumulator address and product before it reads and pushes the actual accumulator value.
+Its shift paths update the public exponent or counter before the pending argument POP.
+The zero-left path stores only the exponent WORD. Other zero paths use three separate DWORD stores.
+Normal output writes alternate with fresh local-product reads, so a complete output snapshot does not express that order.
+
+The contract is `.local/graphics/formatter-extended-multiply-boundary-v1/CONTRACT.md`.
+Its SHA-256 is `23989318ed0015165360e08ee285d7bb9e1f76f9eb682a401c289f07b6fbd2aa`.
+Root separately matches all original bytes, instruction addresses, and three genuine call targets.
+The later carry and shift contracts close those three immediate native providers, not their current source implementations.
+These native requirements do not qualify current object bytes or a complete renderer. No source credit follows.
+
+### Carry-helper stack and output order
+
+Renderer helper `10063483..100634A4` contains 33 checked bytes and fifteen retained instructions.
+It reads the left word before PUSH ESI and reads the right word after that save.
+The carry route adds a real PUSH 1 and POP EAX. The no-carry route skips that stack access.
+It reads the output address late, restores actual ESI, then stores the sum before RET.
+The selected CMP supplies return flags. No instruction changes DF.
+
+The contract is `.local/graphics/formatter-carry-helper-boundary-v1/CONTRACT.md`.
+Its SHA-256 is `7fd8695e1b34ad77e9c0c13a0106ddcffb22af74fc286c9a0319063a14cbbc45`.
+Root separately matches all original bytes and fifteen retained rows.
+This closes the multiplier's carry helper. The later shift contract closes its two other immediate native providers.
+No compiler, runtime execution, new implementation credit, or complete formatter qualification follows.
+
+### Multiplier shift-provider stack order
+
+The left and right shift leaves contain 46 and 45 checked bytes, with 21 retained instructions each.
+Both read the public address before two saves. Their input reads follow those stack writes.
+Both restore actual EDI before their final output stores, then restore ESI before RET.
+Their final OR flags describe different result limbs, not the whole 96-bit value.
+
+The contract is `.local/graphics/formatter-shift-helpers-boundary-v1/CONTRACT.md`.
+Its SHA-256 is `10c637320e8986b2242518fddcbdfc4655219b75ed20ebc4c8721d7db173517e`.
+Root separately matches all 91 original bytes and 42 retained rows.
+The genuine multiplier packet keeps the product separate from these saves under the intact frame layout.
+Its caller ADD or DEC replaces the helper's arithmetic flags.
+No emitted-object comparison, source credit, or complete multiplier qualification follows.
+
+### Alternate renderer component frontier
+
+The DirectX bind-and-lifetime route remains missing from the recovered source.
+Its bind export is `rend_dxg.dll!rendererBind`, ordinal forty, at `10009560`.
+The selected route includes initializer `10026D40`, constructor `10009230`, destructor `10009480`, and unbind `100095D0`.
+Their catalog sizes total 1,210 bytes. These are not instruction-qualified implementations.
+The initializer precedes renderer construction and is the first missing provider contract.
+
+The selection is `.local/graphics/alternate-renderer-frontier-v1/report.md`.
+Its SHA-256 is `7e4ddee92f0298da303a05567265e89dd6d3e0399443e7fae71686e4fdaa5724`.
+Root checks all thirty current input records, both named-export maps, and twelve original byte windows.
+The maps contain 41 DirectX names and fifty renderer-service names, with distinct bind, unbind, state, and table anchors.
+Existing OpenGL definitions do not replace either component. No replacement DLL target or component qualification follows.
+
+### First DirectX capture and preserved endpoint failure
+
+The first five-window phase stops after four successful decoder commands.
+The destructor ends with a genuine jump to `10009520`, but the packet incorrectly requires a final RET.
+Unbind `100095D0` never starts in that phase. The failed packet, predicate, manifests, and outputs remain unchanged.
+
+The failed receipt is `.local/graphics/alternate-renderer-frontier-v1/native-capture-01/result.json`.
+Its SHA-256 is `2401e38c3097f6b96405b4766f628706774c7b24384bb495f8cd005a1b737439`.
+All 42 input records, the manifest identity, and eighteen outputs match current files.
+Root and independent review match four retained instruction windows against 1,166 original bytes and 304 instructions.
+Only the first three windows enter the failed receipt's completed-span list.
+
+The adjacent `FIRST-NATIVE-RESULT.md` records the endpoint diagnosis and actual receiver handoff.
+Its SHA-256 is `43cea4f061a3b8c2589fc09eb3a15089f7d479caa8b9cfa75889a0bc272b884a`.
+The later separate capture checks the 52-byte tail target without another read of the four earlier windows.
+The separate 85-byte initializer teardown remains an explicit dependency.
+No decoder retry, source implementation, component qualification, or recovery credit follows from this first result.
+
+### Retained DirectX audit and first unbind capture
+
+The pure audit checks all 65 frozen inputs and the four retained windows, without a decoder or compiler.
+It checks three actual RET endpoints and the destructor's exact jump from `100094EF` to `10009520`.
+Three changed-endpoint controls fail. The original failed phase remains failed.
+The receipt is `.local/graphics/alternate-renderer-frontier-v1/retained-four-audit-01.json`.
+Its SHA-256 is `4af9914fcc874c4c03d09007ccf932e5e54008b45718a2449c9fa4818f3eafd8`.
+
+The separate first capture checks unbind `100095D0..100095FC` and tail `10009520..10009554`, totaling 96 bytes.
+All 67 frozen inputs remain unchanged. Both decoder commands return zero with empty stderr.
+The receipt is `.local/graphics/alternate-renderer-frontier-v1/native-unbind-tail-01/result.json`.
+Its SHA-256 is `66500eedf189f007b134fa2a733beac03c51c7f160d034acf970352cc7a3f566`.
+
+Unbind calls teardown before it reads the singleton, then conditionally calls the destructor and free provider.
+The tail decrements a nonzero reference count and conditionally calls the child's first virtual method with argument one.
+The caller's subsequent cleanup and actual saved-word effects remain native requirements.
+The adjacent `UNBIND-TAIL-CONTRACT.md` records the actual post-provider ESI and saved-word reads, without an unconditional preservation claim.
+Its SHA-256 is `69f8ceaedd8e0229fa8b8efbe0070d6b05cc4f6d03d3bf7396579bed1343dfce`.
+The later teardown/free capture checks those immediate boundaries separately. The virtual provider remains unresolved.
+No readable implementation, replacement DLL, or function credit follows from this unbind capture.
+
+### Native DirectX teardown and free import bridge
+
+The first teardown capture checks `10026EE0..10026F35`, containing 85 original bytes and 22 instructions.
+All 87 frozen input identities remain unchanged. The sole decoder command returns zero with empty stderr.
+The receipt is `.local/graphics/alternate-renderer-frontier-v1/native-teardown-free-01/result.json`.
+Its SHA-256 is `9ce683941e2c7262e87d9143f7c5f3739c8075d969f23fb8f52d6e47c3cce69c`.
+
+The helper reads globals `100B6AA4`, `100B6AA8`, and `100B6AAC` in order, with conditional release calls between those reads.
+Only after those calls does it clear all three globals. A cached array or early per-slot clear changes this order.
+The three direct calls reach `100073D0`. Its later first capture checks that provider separately.
+
+The six-byte bridge at `100603C0` contains `FF2518520910`, a jump through IAT `10095218` without another return-word push.
+Pure original-file checks bind that slot to named import `rts.dll!?_memFree@@YAXPAX@Z`, with hint 152.
+The original HIGHLOW relocation at `100603C2` covers its address operand.
+The original RTS map supplies that exact name at ordinal 153 and address `1000C5B0`, without forwarding.
+The adjacent `RTS-FREE-EXPORT-WITNESS.json` retains the EAT and name-table bytes.
+Its SHA-256 is `449764f9afec83d0c5882687fef57de8709f066cd439b960ded020f9e981566e`.
+The adjacent `TEARDOWN-FREE-CONTRACT.md` records the fresh reads, conditional packets, late clears, and provider residue.
+Its SHA-256 is `414bc96937c0e1137793b31b0cdb455ed5f0b3f659c7cb734a94a087df072f99`.
+This evidence does not select the actual loaded module, implement the RTS provider, or qualify a replacement DLL.
+Earlier failed and successful capture records remain unchanged. No source implementation or function credit follows.
+
+### Native DirectX reference-release provider
+
+The first capture checks `100073D0..100073F5`, containing 37 bytes and eighteen instructions.
+All 104 current input identities and six outputs match. Both branches reach captured instructions, and the decoder returns zero.
+The receipt is `.local/graphics/alternate-renderer-frontier-v1/native-release-100073d0-01/result.json`.
+Its SHA-256 is `977cc8d177ab41dbb3c05e1bfe9fc9e32c5899bc2910b99253fe48a6758107f8`.
+
+The nonnull route decrements the count, copies it to EAX, and stores it before TEST and signed JG.
+A signed-positive result clears only AL. Other decremented values reach a virtual slot at table offset four.
+The target read follows PUSH one. Expected return balance requires the actual provider to consume that public word.
+
+Null and virtual-return routes set only AL to one. No normalized full-DWORD Boolean result follows.
+
+The adjacent `RELEASE-PROVIDER-CONTRACT.md` records the store-fault flags, actual provider residue, partial returns, and stack aliases.
+Its SHA-256 is `4d6ee7848e6d95fd5ee941f23f2d3f51ec22a86faba8be598963223ca7ab71c9`.
+The actual virtual provider remains unresolved. No source implementation, object ownership, or replacement DLL qualifies.
+
+### Conditional DirectX pool publication target
+
+The retained initializer writes table anchor `10097D98` before each corresponding publication to `100B6AA4`, `100B6AA8`, and `100B6AAC`.
+The third success jump skips its failure-only ESI clear.
+Original table offset four contains `10028140`. All six store operands and both table cells retain actual HIGHLOW relocation records.
+This establishes a conditional release target, not an always-valid target or a complete table extent.
+
+The contract is `.local/graphics/alternate-renderer-frontier-v1/POOL-PUBLICATION-CONTRACT.md`.
+Its SHA-256 is `f3968319035de5ea71ae8795b8e6c9a2b70137072976e7e051bf5f9ae528279f`.
+The adjacent witness retains thirteen unchanged inputs. Independent review agrees with the original bytes and relocation records.
+
+Post-publication helper `10026F40` remains the next preservation boundary.
+Helper `100280F0` separately blocks the earlier allocation-to-publication register relation.
+The target `10028140` has no retained catalog extent. No guessed body, runtime, source implementation, or function credit follows.
+
+### Native DirectX publication helpers
+
+The first capture adds 98 original bytes and 33 instructions across helpers `10026F40` and `100280F0`.
+All 120 input identities, ten outputs, exact commands, and two successful decoder terminals match.
+The receipt is `.local/graphics/alternate-renderer-frontier-v1/native-pool-helpers-01/result.json`.
+Its SHA-256 is `e8de151601f72ddb98a0cb61c54423fda078e3686a32cf4b74674ead2de1013d`.
+
+The twenty-five-byte leaf performs six DWORD stores and one byte store in order.
+It directly preserves live ESI, EBX, and EDI, which closes that earlier local register gap.
+Its stores can still change saved or return words through aliases.
+The seventy-three-byte helper makes three virtual calls, with fresh global and public-word reads between providers.
+Its first two arguments use live x87 multiplication and FSTP. The third argument retains raw DWORD bits.
+
+The adjacent `POOL-HELPER-CONTRACT.md` records the actual stack packets, flags, x87 state, and provider cleanup requirements.
+Its SHA-256 is `c99f37eb07dd8f49c2429877f6132a08da2da3d9bf6401ee061e1e4843271790`.
+Independent review agrees with all original bytes and nine actual HIGHLOW relocation records.
+The secondary table supplies conditional target `10028110`, distinct from release target `10028140`.
+Neither target receives a guessed catalog extent. Complete provider and publication preservation remain unproved.
+
+No source implementation, runtime, inventory increase, or component qualification follows.
+
+### Native DirectX constructor child
+
+The first child-provider capture checks 91 bytes at `10011590` and 57 bytes at reached helper `10061130`.
+All 54 instruction rows match the original DirectX image. Both decoder terminals return zero.
+Root and independent review check all three conditional targets, both calls, and both provider returns.
+The receipt is `.local/graphics/alternate-renderer-frontier-v1/native-constructor-provider-01/result.json`.
+Its SHA-256 is `c6ecfd3fc276078bafcb52f98167fc70ceab670561d8f44013950ea0e3723e43`.
+
+The provider requests `1D5Dh` bytes through genuine allocation bridge `100603C6`.
+Two separate guards test the allocator result and its later output-word sample.
+The loop writes three zero DWORDs per sixteen-byte step for 256 steps. Each fourth DWORD remains untouched by that loop.
+The helper performs sixteen ordered stores and explicitly leaves EAX at its destination, ECX zero, and EDX `3F800000h`.
+Two original HIGHLOW operands bind the separate header stores to anchors `10097510` and `100974DC`.
+
+The adjacent `CONSTRUCTOR-PROVIDER-CONTRACT.md` retains actual allocator-return stack positions, saved-word aliases, partial stores, flags, and faults.
+The parent later writes returned EAX through actual `[ESI+9DCE]`.
+Its receiver does not receive an assumed preservation guarantee.
+No class identity, storage owner, source implementation, function count, or complete component qualifies.
+
+### First DirectX matrix proposal rejected
+
+The first readable proposal for `10061130` uses sixteen ordered volatile DWORD stores without a class or storage owner.
+Both fixed compiler commands pass, but each emitted body contains 114 bytes instead of native 57 bytes.
+The first store precedes the destination capture in EAX. Native captures EAX and establishes EDX, ECX, and XOR flags first.
+
+The candidate retains destination ECX, incoming EDX, and incoming arithmetic flags through return.
+Those differences also affect intermediate faults. Equal ordinary matrix values and destination EAX do not repair them.
+
+The complete-object receipt is `.local/graphics/dxg-matrix-10061130-readable-v1/inspection-01.json`.
+Its SHA-256 is `687683b9a41493189d4508fadcccd784584067dd6e4dc97f2971cb43979048ca`.
+Root and independent review check 274 current observer identities, complete objects, and eighteen emitted instruction rows without another decoder.
+The adjacent `FIRST-RESULT-REVIEW.md` records the rejection and separate diagnostic corrections.
+No source variant, compiler retry, canonical implementation, normal build, function credit, or complete renderer follows.
+
+### Native global publication and lifetime target
+
+A manual original-byte check covers publisher `100535F0`, thunk `10053620`, and dispatcher `10053640`, with eighty bytes and eighteen instruction rows.
+The constructor reaches the publisher. The destructor reaches the dispatcher through the thunk.
+No additional decoder runs, and the earlier failed whole capture remains failed.
+
+The publisher performs four ordered global stores and changes only AL to one before its return.
+It preserves the prior import's ESI register, not an assumed original receiver or immutable memory.
+The dispatcher freshly decrements global `100C56B8` after its conditional provider call, rather than decrementing the earlier ECX sample.
+Its return retains partial-AL behavior and actual provider register and flag residue.
+
+The evidence is `.local/graphics/alternate-renderer-frontier-v1/GLOBAL-PUBLICATION-NEXT-PROVIDER.md`.
+Its SHA-256 is `f67f1a256661d3c7e4abda8c725db116d58a403e5cb937acb1852f39f03d26aa`.
+Root checks every manual instruction byte and the separate thunk against the original DirectX image.
+Loaded relocation binding, complete storage owners, actual aliases, and transitive provider behavior remain unqualified.
+
+The next substantive body is `10053660`, reached by the dispatcher's actual CALL at `10053651`.
+Its catalog extent is 204 bytes, but its complete native instruction partition remains missing.
+No source implementation, matrix retry, inventory credit, or complete renderer qualification follows.
+
+### Native DirectX global teardown
+
+The first capture checks `[10053660,1005372C)`, with 204 original bytes and 68 instructions.
+All eight conditional targets reach internal instruction starts. The sole RET is `1005372B`.
+The receipt is `.local/graphics/dxg-global-teardown-10053660-capture-v1/llvm-01/result.json`.
+Its SHA-256 is `f38b34579a68c2f5cde0ed0cd5a358fbebbd09f2f9bf5d2789d973565233c65a`.
+Root and independent review check all 72 input identities, six outputs, exact manual boundaries, and all call and REP sites.
+
+Each indirect call reads its table before PUSH and its slot-eight target after PUSH.
+No caller cleanup follows those calls. Provider cleanup, actual returned ESP, EBX, and ESI remain native requirements.
+Each loop advances actual provider-left ESI and uses a signed endpoint comparison.
+The global stores use actual EBX, not an assumed zero after every provider.
+Each REP retains its own DF, ES, memory-alias, and fault obligations, without a local CLD.
+
+The XOR at `10053700` establishes full EAX zero before the final REP pair and publisher call.
+Along the retained publisher body and ordinary continuation, full EAX therefore equals one.
+Independent packet review caught the earlier plan wording before either phase. A separate addendum retains that correction and original identity.
+The old failed graphics capture remains failed, and the accepted library remains unchanged.
+No canonical source, owner, matrix retry, inventory credit, or complete drop-in renderer follows.
+
+### Native DirectX record-output creator
+
+The first capture checks `[100537D0,1005384C)`, with 124 original bytes and 52 instructions.
+Four conditional branches and one JMP reach internal instruction starts. Both bare RETs remain separate.
+The receipt is `.local/graphics/dxg-record-create-100537d0-capture-v1/llvm-01/result.json`.
+Its SHA-256 is `9078fc6267cb656f226c29df4fd33fdb05dfd2248c086548d2708d6c3606a360`.
+Root and independent review check all 89 input identities, six outputs, complete manual boundaries, and nine controls.
+
+The field-`8E` read occurs before the later null test. The zero route also reaches a table read through zero EAX.
+The output-address PUSH precedes the third public-word read, and the slot-`5C` target read follows all six argument pushes.
+At provider entry, ECX contains shifted second-word bits, not a proved object receiver.
+No caller adjustment removes the six public words after the provider returns.
+Actual provider cleanup, register state, output writes, and target binding remain open.
+
+The successful route stores actual provider-left EDI, EBX, and zero through actual ESI, in native order.
+Both epilogues change only AL and retain the provider result's upper EAX bytes.
+The adjacent `NATIVE-CONTRACT.md` retains the full packet, flags, saved words, aliases, and individual fault epochs.
+Its SHA-256 is `a5dcd82bb02637177767a2cf16213564404fdfdd71af3203e6bc78b99fe7b226`.
+No canonical source, external interface identity, output owner, inventory credit, or complete renderer follows.
+
+The next provider-origin candidate is `10007EE0`, whose catalog gives 838 bytes.
+Selected original bytes pass a field-`32` output address into an indirect slot-`3C` packet.
+The actual returned table and later slot-`5C` target remain unbound.
+The private trace is `.local/graphics/dxg-record-create-100537d0-capture-v1/PROVIDER-ORIGIN-FRONTIER.md`.
+Its SHA-256 is `75f999b8e2c8acb3182913063fc0e049c4ca10359d36edd9519989f9a437826d`.
+This selected-byte witness does not qualify the complete producer or identify an external interface.
+
+The retained DirectX exports lack its complete mnemonic listing. Coincident OpenGL addresses do not supply that evidence.
+A selected static export still needs a separate script and preservation review before any Ghidra phase.
+
+### Private Renderer project copy
+
+The selected-export route now has a complete private project copy at `analysis-local/dxg-field32-selected-export-v1`.
+It contains the marker and entire Renderer tree: fourteen files, eight tree directories, and 43,452,645 payload bytes.
+All copied payloads and membership match the original, with distinct new copy timestamps and inodes.
+The original project retains every recorded file and directory identity.
+
+The first unrun preparation packet remains rejected because an early final-check failure skipped later observations.
+A distinct correction preserves that packet and attempts each final observation independently.
+Root and independent review check the correction before separate inventory and copy approvals.
+Both actual phases return zero, with two quiet process checks during inventory and three during copy.
+No project opens and no Ghidra invocation occurs.
+
+The inventory receipt is `.local/graphics/dxg-field32-selected-export-v1/inventory-01/result.json`.
+Its SHA-256 is `23e3a26045eca2446cfd0a59589e6b61bc76ac569b85fe2d9a3428e99d53a3a0`.
+The copy receipt is the sibling `copy-01/result.json`.
+Its SHA-256 is `8895dcf35d4133971e42924abdd26d00038c889f4aad68fde2eb824b1136e1ad`.
+Root checks both complete project inventories, all ten packet identities, and the copied payloads again after copy.
+This bounded preservation evidence is not an atomic snapshot or approval to open or export the copy.
+
+The independent actual review is the sibling `COPY-RESULT-REVIEW.md`.
+Its SHA-256 is `18fafd11dd6a653593a3423686a78564695196c51ef8baeb4527d2f9cb22d1c0`.
+Root reads that review after its complete current-tree, payload, packet, and journal checks.
+
+### Selected-export preflight scope error
+
+The first selected-export wrapper stops during preflight, without a qualified export.
+Its private timestamp correction requires exact project files and databases while it records only outer-container modification-time differences separately.
+Root and independent review miss another scope error before approval.
+The original-project scan selects every `renderer-*` evidence directory and log before its exact project-member assertion.
+Those unrelated trees include the large build-preservation copies.
+
+The active output is `.local/graphics/dxg-field32-selected-export-v1/ghidra-01`.
+The retained output contains only `invocation.json`, without child output files or an internal terminal receipt.
+Root checks the exact executable, arguments, creation time, empty child list, and output membership before stopping only that worker.
+The original session then reports exit one. Its final wrapper journal and result remain absent.
+Separate post-stop checks match all fourteen files and eight directories in each project against the unchanged copy receipt.
+The cancellation record is the sibling `PREFLIGHT-CANCELLATION.md`, without a retry, script change, cleanup, or successful export claim.
+The selected `10007EE0` native partition remains open.
+
+### Preliminary DirectX byte listing
+
+A separate fixed LLVM listing now covers all 838 original bytes at `10007EE0..10008225`.
+Its receipt is `.local/graphics/dxg-field32-byte-listing-v1/llvm-01/result.json`.
+Its SHA-256 is `ce21c413052d2818aae218b545e3995385a9697136fe42acdeb2931e257b8954`.
+Root and independent review check 34 unchanged inputs, six outputs, exact command, zero exit, empty stderr, and thirteen controls.
+An independent byte-column comparison matches all 279 raw decoder rows to the original DLL.
+The raw rows do not establish a native instruction count or independently checked boundaries.
+
+This listing reads the DLL as data without a project open, Ghidra invocation, compiler, or game execution.
+The cancelled export and its partial output remain unchanged and unqualified.
+The author now supplies a complete 279-row manual and a separate native-readiness note.
+Root and independent review now accept the complete manual partition and its bounded local machine contracts.
+The note has SHA-256 `9070924987c23f000fa4eab0bdf9246a99a6d42a0d513a6bd87723c187db4c86`.
+It distinguishes the rewritten public byte from a local flag and retains shifted-stack reads across three-, six-, and seven-word packets.
+It also retains the partial-byte write before a DWORD read, provider-left retry registers, and the pre-REP table sample.
+The final independent review has SHA-256 `93c0d0a1611eaba82e9946c60b55820c46e3ddce0eafaa985e99405f16ef7c68`.
+The accepted local graph has 279 instructions, fourteen indirect calls, one direct call, and five RET-four exits.
+The post-prologue base is entry ESP minus `34h`, not ESP immediately before the first CALL.
+Its three argument pushes give provider-entry ESP another `10h` less than that base.
+The separate root acceptance records this clarification under `.local/graphics/dxg-field32-native-manual-acceptance-v1/REVIEW.md`.
+The immutable preliminary receipt remains unchanged. Complete provider bodies, dynamic bindings, and source equivalence remain open.
+Provider binding, source qualification, inventory credit, complete-component acceptance, and drop-in compatibility remain unproved.
+
+### Native DirectX direct provider
+
+The first fixed capture checks 233 bytes and 92 instructions at `10008230..10008318`.
+Its receipt is `.local/graphics/dxg-direct-10008230-capture-v1/llvm-01/result.json`.
+Its SHA-256 is `834854bfcd8ae29ffd783c774e700262bf7814a2ee7c0be4e62d3e8e505cc8e9`.
+Root checks 58 unchanged inputs, six outputs, exact original/manual bytes, four conditional edges, six indirect calls, and two bare returns.
+
+All 26 controls pass, and the decoder returns zero with empty stderr. Independent actual review agrees with this bounded native evidence.
+The separate native contract retains the three slot-four words and one slot-zero word pending before the conditional slot-68 packet.
+
+The original documented Python `-B -P` commands fail readiness because safe-path mode cannot resolve the local checks module.
+No actual phase uses that defective invocation.
+A separate reviewed invocation-only plan retains the frozen scripts and uses `-B` without `-P` for their first launches.
+Root separately checks its ten authority records before preparation and capture because the unchanged manifest does not automatically include those notes.
+No native gate, output location, source, or capture window changes.
+
+The selected provider retains fresh stack-word samples and conditional pending argument words across nested calls.
+Actual provider-left EBX and EDI govern the retry loop and final signed condition.
+These local facts do not establish provider cleanup, dynamic interfaces, ownership, or a source-built replacement.
+No compiler, Ghidra retry, source adoption, recovery count, or complete renderer qualification follows.
+
+### DirectX factory origin frontier
+
+The bounded scout identifies the original `d3d8.dll` import named `Direct3DCreate8`, IAT cell `10095150`, and thunk `10085BC6`.
+The complete 42-byte body at `10007EB0` calls that thunk and stores actual returned EAX through provider-left `[ESI+2E]`.
+Both terminal paths use RET-four, although the body reads no incoming public word.
+Root checks 24 named requirements and all 167 original bytes across the publisher, thunk, constructor, and two getters.
+
+The manual has 49 contiguous instruction rows. Independent static review agrees with this bounded frontier.
+That review does not qualify a recovered implementation or a live interface binding.
+
+The constructor publishes table `10096F88` through field62 at `10007B95`.
+Its two original table entries select bare-return getters `100010C0` and `100010D0`, which read `[ECX+4]` and `[ECX+8]`.
+Conditional composition with the accepted direct provider leaves three slot-four words and one slot-zero word pending.
+Actual field32 publication still depends on external writes through the earlier slot-3C output address.
+The evidence is `.local/graphics/dxg-provider-origin-frontier-v1/PROVIDER-ORIGIN.md`, with its manual and fixed requirements.
+No immutable binding, COM identity, ownership, source equivalence, recovery credit, or drop-in renderer follows.
+
+### Native DirectX factory publication
+
+The first fixed capture retains publisher `[10007EB0,10007EDA)` and import thunk `[10085BC6,10085BCC)`.
+Their complete windows contain 48 bytes and seventeen instructions.
+The receipt is `.local/graphics/dxg-factory-publication-10007eb0-capture-v1/llvm-01/result.json`.
+Its SHA-256 is `e241d20444d799ef976b88d4a9d782bbb8054e302f0e1491fe397e6f8f6c0fc7`.
+
+Root checks all 85 unchanged inputs, ten outputs, exact eleven-member output membership, original/manual bytes, and 29 controls.
+Both decoder commands return zero with empty stderr. Independent actual review agrees with the bounded result.
+The adjacent native contract retains actual register, flag, stack, fault, and alias obligations without a provider convention.
+
+The body returns full EAX zero when field2E already contains a nonzero value.
+Otherwise, it pushes DC and calls the thunk, which jumps through mutable IAT cell `10095150` without another return-word push.
+After an actual provider return, TEST EAX precedes the field2E store through actual provider-left ESI, even when EAX is zero.
+Both terminal paths use RET-four without a local read of the incoming public word.
+Provider cleanup, saved-word aliases, actual ESP, flags, faults, imported implementation, original signature, and final binding remain substantive.
+No source, owner, function credit, normal build, or complete renderer qualifies from this capture alone.
 
 ## Binary identity
 
@@ -1342,7 +2950,8 @@ The source adds no guards to these original paths.
 The import address table (IAT) contains DLL function pointers.
 The native allocation bridge at `0x10057d0e` contains the original six-byte jump through IAT entry `0x100653ac`.
 The native free bridge at `0x10057d08` contains the original six-byte jump through IAT entry `0x100653b0`.
-These entries name `rts.dll` exports `?_memAlloc@@YA?AW4success@@PAPAXK@Z` and `?_memFree@@YAXPAX@Z`, with export ordinals 150 and 152.
+These entries name `rts.dll` exports `?_memAlloc@@YA?AW4success@@PAPAXK@Z` and `?_memFree@@YAXPAX@Z`.
+Their import hints are 150 and 152. Their actual RTS export ordinals are 151 and 153.
 
 The bridges use the canonical native declarations. They do not replace the allocator.
 The original five-byte calls and all internal branch displacements remain unchanged.
@@ -5533,7 +7142,8 @@ The Debug callback matches all five native bytes. Release omits its native frame
 
 Independent inspection matches all 52 current input identities and reads every executable section directly from the COFF objects.
 Debug helper calls, runtime checks, and receiver captures differ. Release registers, callback inputs, and argument-relative read order differ.
-Both complete method gates fail. The candidates remain private and uncounted.
+At that checkpoint, both method byte gates fail. Those candidate objects remain private and uncounted.
+The current complete behavioral recovery is described in the window configuration section above.
 
 Evidence remains in `.local/graphics/renderer-slot038-private-compile-v1/inspection-01`.
 The detailed report SHA-256 is `3b950739b4859c907c4b9c6cfe9e39d4dbb1defc1afb653a70d3e09c3afa0fc5`.
@@ -6468,3 +8078,713 @@ All 67 identities match. The complete objects retain every header, section, relo
 Twenty-two shared changed-input controls and 44 controls per configuration fail. Independent static inspection agrees.
 The receipt records the separate shell preflight error without an unsupported complete-preflight claim.
 No compiler retry, source variant, canonical adoption, original-prototype claim, or recovery credit follows.
+
+### Renderer profile string export frontier
+
+The retained renderer listing supplies complete wrappers for `ValueStringRep` at `10015D20`, `DefaultStringRep` at `10015D70`, and `ParsedStringRep` at `10015DB0`.
+Root and independent byte comparisons match their 161 bytes and 67 instructions to the original PE.
+Their direct calls reach the accepted address helper `10015D60` and existing formatter `10059E2E`.
+The complete formatter witness contains 82 bytes and 32 instructions. Its provider closure remains separate.
+
+One captured raw sample remains pending across both wrapper calls.
+Each wrapper reloads the public destination after the helper and again after formatting.
+An aliased output can change that later result or the actual epilogue words. A cached output return does not establish these effects.
+
+The selection is `.local/graphics/renderer-profile-export-chain-selection-v1/SELECTION.md`.
+Its SHA-256 is `c7db00970a34159cc8ec73ed81e029db5c210195924056af533392eec653bee0`.
+The first readable `ValueStringRep` hypothesis remains private. Its fixed compiler pair succeeds, but both emitted bodies fail the native comparison.
+The separate native contract retains all 23 instructions, including the XOR-before-byte-read fault epoch and actual formatter-return frame.
+Its path is `.local/graphics/renderer-profile-value-string-native-contract-v1/CONTRACT.md`.
+Its SHA-256 is `e8d538360fb507b314e18e504b719a353cc0995d0f30ba9521041b5028912ae7`.
+Shared argument reuse, physical public words, the EBP frame, raw register samples, flags, and fault states remain comparison requirements.
+No helper prototype, data owner, canonical source, export publication, inventory count, or component qualification changes.
+
+### First renderer ValueStringRep proposal rejected
+
+Both configurations emit the same 64-byte body with 28 instructions, instead of native 55 bytes and 23 instructions.
+The capacity read precedes two receiver MOV stores. Native code has one receiver MOV before that read.
+An added ESI save and MOVZX replace the native XOR EDX and byte read, changing pointer and byte fault states.
+The emitted calls use two sample pushes instead of one shared pending word. Their stack depths therefore differ from native.
+The final output read precedes ADD ESP,16. Native code performs ADD ESP,12 before that read.
+An added POP ESI also changes the actual saved-slot and provider-register effects.
+
+The complete objects contain 33,481 Debug bytes and 1,406 Release bytes.
+Both retain genuine helper and formatter relocations. They also define four bytes of support BSS and retain its linker alias.
+Neither correct provider binding nor ordinary stack balance repairs the changed caller behavior.
+
+The receipt is `.local/graphics/renderer-profile-value-string-compile-v1/root-compile-01/result.json`.
+Its SHA-256 is `f4aa4fb4ecb96afd37e4c1e7fdc0a1ac6f65aed4df5016f61143d82f5f2b695e`.
+All 347 driver input records remain unchanged. Fourteen outputs and ten separate packet records match.
+A separate before/after record retains the macro-selected `intrin0.h` header omitted by the literal scanner.
+The original include inventory remains explicitly incomplete. No frozen record is refreshed.
+The adjacent independent review records both complete objects and the full emitted ledger without another decoder.
+Root and independent review agree. No retry, source variant, normal build, runtime test, adoption, or function credit follows.
+
+### Profile parser wrapper and input dependency frontier
+
+The new static audit matches 2,734 original bytes across five complete bodies and 962 retained instruction rows.
+These bodies include parser wrapper `10059EA7`, full engine `1005C814`, and input helpers `1005D270`, `1005D28A`, and `1005D2A1`.
+The wrapper keeps the strlen argument pending during its engine call and passes the actual first variable-argument word address.
+The engine changes its public format and argument-cursor words. Private local copies do not establish those effects.
+
+The engine has 47 direct calls to ten targets and one indirect call through float-assignment cell `100727FC`.
+That cell initially names trap `10060355`. Binder instruction `10059528` installs existing provider `1005A726`.
+The byte-reader slow provider `100623AF` and input-return provider `1006248B` remain missing graphics dependencies.
+
+The packet is `.local/graphics/renderer-profile-parser-frontier-v1/FRONTIER.md`, with its complete byte receipt in adjacent `audit.json`.
+The receipt SHA-256 is `385b0a2cb6dd4364c0d853ad3e1ea2b0a0b34cd6a46a313f4f396ca301b39ecb`.
+All 2,734 single-byte changes differ from the original bytes. These controls establish byte comparison only.
+No new source body, compiler run, original execution, renderer qualification, or function credit follows.
+
+### Parser input recovery and descriptor-reader frontier
+
+The complete input-provider audit matches 972 original bytes and 350 instruction rows across five bodies.
+These bodies include refill `100623AF`, unget `1006248B`, descriptor reader `10063B04`, unlocked reader `10063B69`, and allocator `1006221D`.
+The new readable unget source is `src/graphics/ogl_crt_input_unget.cpp`, with declaration in `ogl_crt_input.h`.
+It reuses the existing stream and allocator. It adds no storage.
+It retains full-word EOF, mode guards, byte masking, string mismatch rollback, and ordered stream updates.
+
+The sole catalogued direct caller is `1005D28A`, reached at ten complete parser-engine sites.
+Those continuations discard the result and replace arithmetic flags before conditional use.
+Compiler frame, size, and volatile-register differences do not alone contradict this cdecl behavior.
+The source does not claim identical invalid-memory faults, arbitrary saved-stack aliases, or concurrent stream behavior.
+
+The private focused check passes Debug and Release with assertions enabled.
+It covers 256 flag combinations, EOF, character masking, rollback, writable bytes, and base/count boundaries.
+Its allocation fixture checks the native inline-buffer failure shape. It does not execute the actual allocator failure route.
+The allocation provider's complete native body and existing source supply the separate static review.
+The first test link lacked SDK library paths. The corrected environment changes no production source.
+
+Refill remains private because descriptor reader `10063B04` and unlocked reader `10063B69` still lack source.
+The unlocked reader requires text translation, lookahead, error handling, and seek-back behavior beyond a direct ReadFile call.
+The packet is `.local/graphics/renderer-parser-input-providers-v1/RECOVERY.md`.
+Its native receipt SHA-256 is `b71a48053731868b79b9ff62a1cbf0d62c95d5ecb3be40c150bdbfd0aec6918c`.
+Its focused-check receipt SHA-256 is `e4df80cd20fa62e6c1283836c33e0cc7d73f0f43e1f9da318578f5c2734e7ec5`.
+No original execution, full parser recovery, final renderer link, or complete renderer qualification follows.
+
+### Descriptor reads and stream refill
+
+The readable source now includes descriptor reader `10063B04`, unlocked reader `10063B69`, and refill `100623AF`.
+The reader pair is in `src/graphics/ogl_crt_input_read.cpp`. Refill is in `ogl_crt_input_refill.cpp`.
+Their complete native evidence contains 794 bytes and 283 instructions in the preceding input-provider packet.
+They reuse the existing allocation, descriptor table, locks, error providers, and seek provider.
+Descriptor byte `05h` now has the volatile name `lookahead`. The existing 36-byte layout remains intact.
+
+The reader retains binary input, CRLF conversion, control-Z, retained lookahead, disk seek-back, and native error routes.
+It freshly samples descriptor-table entries after API calls and relevant output stores.
+Refill retains mode guards, read count, cursor updates, EOF/error flags, and capacity growth.
+The source preserves their cdecl component behavior without an identical-frame or invalid-memory-fault claim.
+
+Focused private Debug and Release checks pass with assertions enabled.
+They use genuine Windows ReadFile and GetLastError calls on synthetic temporary files and a closed pipe.
+They cover text boundaries, error routes, lookahead reuse, and refill state updates.
+Local lock, error, seek, and allocation fixtures isolate the existing provider boundary.
+Those fixtures do not execute the original providers or enter the recovered library.
+
+The packet is `.local/graphics/renderer-parser-readers-recovery-v1/RECOVERY.md`.
+Its focused-check receipt SHA-256 is `5f546f888f4740ec713f3a7581c1878a5d61731ada3816972ea4a7d5c948b9dd`.
+The upstream byte reader, space helper, and complete parser engine still lack source.
+No original execution, final component link, complete parser, or complete renderer qualification follows.
+
+### Parser character and multibyte helpers
+
+The source adds six helpers at `1005D270`, `1005D28A`, `1005D2A1`, `1005D239`, `10062261`, and `100622BE`.
+The four character helpers are in `src/graphics/ogl_crt_input_character.cpp`.
+The multibyte pair is in `ogl_crt_input_multibyte.cpp`. The existing input header declares all six.
+Their complete native evidence contains 434 bytes and 172 instruction rows.
+They reuse existing stream, refill, unget, classification, locale, lock, and error providers. They add no storage.
+
+The character helpers retain count wrap, cursor publication, full-word EOF, whitespace counting, and the native hexadecimal character transformation.
+The conversion pair retains locale reader/lock routes, lead-byte classification, signed count guards, and fresh width samples.
+Its native fallback can return width after API failure without restoring API output writes or changing runtime error.
+The genuine Windows conversion check confirms that failed conversion can modify output on this host.
+The recovered source preserves those writes.
+
+Focused private Debug and Release checks pass with assertions enabled.
+They cover the character graph, 256 digit-table inputs, code pages, lead bytes, failure fallback, and locale-counter routes.
+The Windows conversion and interlocked operations are genuine. Other named boundary providers use isolated fixtures.
+The fixture substitutions do not enter production or establish original runtime behavior.
+
+The packet is `.local/graphics/renderer-parser-helpers-recovery-v1/RECOVERY.md`.
+Both helper sources also compile in the normal Debug and Release library builds.
+Its native receipt SHA-256 is `48e96bd567fc8c47a23f1e0f5081b4f2e4e9ceaefd5ec2d9b9d5f01b0052ffb7`.
+Its focused-check receipt SHA-256 is `52cad12e48edb6445c5b916a57ac14aee259bb37f8f020c2350911aec86651e3`.
+The following section now supplies the engine and wrapper. No host sscanf substitute or approximate parser enters the source.
+No original execution, final component link, complete parser, or complete renderer qualification follows.
+
+### Renderer parser engine and string entry
+
+The source now includes parser engine `1005C814` and string entry `10059EA7`.
+Their files are `src/graphics/ogl_crt_input_stream.cpp` and `ogl_crt_input_string.cpp`.
+These two bodies have 2,649 native bytes and 925 instruction rows.
+The engine adapts the existing readable Main parser, with renderer-specific stream, locale, decimal, scan-set, and floating state.
+The complete original engine bytes match after 47 explicit provider-call changes and 26 data-operand changes.
+The wrapper also matches after its two provider changes.
+The existing Main multiply and shift providers match all 83 renderer bytes and supply the shared arithmetic behavior.
+Those shared providers add no new bodies or data owners.
+
+Expanded private Debug and Release checks pass with assertions enabled.
+They cover modifiers, widths, suppression, scan sets, narrow/wide output, multibyte literals, CP932, floats, I64, EOF, and count outputs.
+That packet checks floating token and callback packets, then writes fixed values.
+The composed check below now exercises production floating conversion for its bounded cases.
+Other named boundary fixtures remain outside production.
+
+The untouched native stack word remains a source-frame limit.
+The small capture sequence reads the new source frame. It does not prove identical original stack contents or empty-format results.
+A failed wide conversion can also expose an unwritten local word. Identical preexisting bytes remain unproved.
+Malformed scan sets retain the original unchecked search without an invalid-memory-fault equivalence claim.
+The following state recovery supplies both renderer scan-set anchors through bounded mutable arrays.
+
+The packet is `.local/graphics/renderer-parser-engine-recovery-v1/RECOVERY.md`.
+Its native comparison SHA-256 is `c9db55603e028930f36657b7cbd8a023c0260949867907af7457d31b9bf41653`.
+Its expanded-check SHA-256 is `cf5bf4b9f610bd10842543d57d8f4a1641964417768263090f4716cf7a92c927`.
+Normal Debug and Release library builds pass with both source files.
+Final renderer linkage and unrestricted compatibility remain unproved.
+No original executable or DLL runs.
+
+### Scanner and floating conversion composition
+
+A private check now connects the scanner to actual float assignment `1005A726`.
+It includes parse wrappers `1005FCE6` and `1005FD13`, extended parser `100626CA`, and packer `1005FB4E`.
+The recovered digit, word, multiplication, and scale providers complete the tested numeric path.
+Production decimal state, float descriptors, power tables, and scanner arrays supply their data.
+No duplicate providers, new function bodies, or CMake changes enter the library.
+Graphics counts remain 514 renderer bodies and 254 Main bodies.
+
+Debug and Release checks pass with assertions enabled.
+The full scanner cases now use actual floating conversion instead of fixed output values.
+New cases check exact bits, destination guards, signed zero, rounding, subnormal output, overflow, underflow, width, suppression, and consumed counts.
+
+The check retains a native rounding quirk near the least subnormal values.
+Single input `1.401298464324817e-45` produces bits `00000002`.
+Double input `4.9406564584124654e-324` produces bits `0000000000000002`.
+Native `1005FBCF..1005FBDB` rounds the fraction and increments the exponent after carry.
+The subnormal path at `1005FBF4..1005FC28` restores the earlier fraction without restoring that exponent.
+Static instruction review and focused source traces confirm this sequence.
+These results do not claim correctly rounded decimal conversion or original runtime output.
+
+The packet is `.local/graphics/renderer-scanner-float-composition-v1/RECOVERY.md`.
+Its driver is `check_float.py`. The receipt records all source hashes, compiler commands, executable hashes, and exit codes.
+Its focused-check SHA-256 is `8a16b0c1bc0f4aede648eebfa52c07dcfc6a5a035550b20eb43c90c2f9678185`.
+The callback cell binds directly to the production assignment function, so the real startup binder remains outside this check.
+Locale, character-table, descriptor, error, and unreachable external routes retain explicit private fixtures.
+Formatting-only references in the callback source also use unreachable assertion fixtures.
+The earlier source-frame limits and final renderer linkage remain unproved.
+No original executable or DLL runs.
+
+### Mutable scanner state
+
+`src/graphics/ogl_crt_input_data.cpp` now supplies the two scanner data symbols at `10072990` and `10072998`.
+The separate mutable arrays retain six and two original bytes. They add no function bodies.
+The complete 109-block relocation scan finds the two genuine scanner operands in the bounded neighbor interval.
+Each literal address pattern occurs once in the original file, at its corresponding instruction operand.
+These bounded results do not establish all indirect or computed uses.
+
+Both private objects contain one provider per data symbol and no executable payload.
+Their ten-byte physical span matches the original bytes, including the observed compiler gap.
+No enclosing object or padding owner enters the source.
+The exact historical allocation boundaries and declarations remain inferred.
+
+Full scanner checks pass in Debug and Release using the production arrays instead of fixture definitions.
+Mutation checks show that changing either array changes the corresponding parser conversion.
+That packet retains its earlier floating and external-provider fixtures.
+Graphics function counts remain 514 renderer bodies and 254 Main bodies.
+
+The packet is `.local/graphics/renderer-scan-set-state-v1/RECOVERY.md`.
+Its native/object receipt SHA-256 is `f051264c754b313769358e9cf3c4d25f0fc09c0414e8bb419c2278193ac45f4f`.
+Its focused-check SHA-256 is `786996946a8b8f568fac7671fdcb2edf37e806c50d4d7216e0ecccea0c3aa7bf`.
+Normal archive provider counts, final absolute data placement, and renderer linkage remain separate checks.
+No original executable or DLL runs.
+
+### Resource-reader cache and registry state
+
+`src/graphics/ogl_resource_reader_data.cpp` now binds three unresolved data symbols to bounded mutable arrays.
+The cache at `10075C44` uses 20 bytes. Cleanup guard `10075C58` uses one byte.
+Registry head `10075C5C` uses four bytes.
+The original writable bytes are zero. No enclosing object, registry entry, or gap owner enters the source.
+
+Native initializer `10005E60` writes all five cache words and sets the internal sentinel pointer.
+Cleanup `10005EA0` reads and updates the separate guard byte.
+The complete 109-block relocation scan finds 52 operands into the supplied state.
+The getter at `10006090` has 32 saved call sites, whose encodings match the original bytes.
+One caller reads the head. The other 31 prepend registry entries through the same head word.
+These results bound direct uses. Historical allocation boundaries and unrestricted indirect uses remain unproved.
+
+Private Debug and Release checks pass with assertions enabled.
+They use the actual initializer, registry getter, and empty-cache cleanup with the production data.
+The cases check sentinel identity, all initialized words, registry publication, guard bits, and repeated cleanup.
+Allocator and unreachable external routes use explicit private fixtures.
+The nonempty tree, registration entries, and real exit-list paths remain outside this check.
+
+Both private objects define each new symbol once, with no executable payload or data relocation.
+The source adds no function bodies. Counts remain 514 renderer bodies and 254 Main bodies.
+CMake now includes the data source after `ogl_resource_reader_cache.cpp`.
+The packet is `.local/graphics/resource-reader-state-binding-v1/RECOVERY.md`.
+Its native/object SHA-256 is `93cc105aa43375b576382a8f32ab633d2fa2937e7f1a711b8749baf0ec0dd48c`.
+Its focused-check SHA-256 is `f9202e3279628bb13db2a5ab62374b510e8fcb31ffec65f932197526eb27d843`.
+Normal Debug and Release builds pass with the data source.
+`check_normal.py` confirms three unique providers in each current normal archive.
+Each indexed member equals the current normal object byte for byte.
+Both objects contain zero-initialized writable state, no undefined symbol, no executable payload, and no runtime initializer.
+The symbol offsets are 0, 20, and 24 in both configurations.
+The normal-check SHA-256 is `a0856fc0cf016b0e6e4c64fb01f774ebab9a74a8c43dc34783403dd9a2c8760f`.
+Final absolute placement and renderer linkage remain separate checks.
+No original executable or DLL runs.
+
+### C startup callback range
+
+`src/graphics/ogl_crt_initializer_data.cpp` now supplies the writable four-slot table at `1006A2FC`.
+Its entries are null, exit-list initializer `100595E5`, stream initializer `10059A96`, and multibyte initializer `10062F73`.
+All three callbacks already have recovered production source. This binding adds no function bodies or CMake source.
+Counts remain 514 renderer bodies and 254 Main bodies.
+
+The native caller at `10059936..1005993F` supplies start `1006A2FC` and exclusive end `1006A30C`.
+The complete 109-block relocation scan confirms exactly three callback operands in those 16 bytes.
+Both private objects retain the null slot and bind the other slots to the actual callback symbols.
+They add no executable payload or runtime initializer.
+No enclosing owner or compiler-gap storage enters the source.
+
+Private Debug and Release checks pass with assertions enabled.
+They use the production table and range helper `10059A40`, with private callback recorders.
+The cases check call order, null entries, an empty range, and callback changes to later entries.
+They establish table dispatch, not the real initialization effects of those callbacks.
+
+The packet is `.local/graphics/renderer-c-initializer-binding-v1/RECOVERY.md`.
+Its native/object SHA-256 is `be5afec46f40b8447accb92086926a5a0299ecb34060d1ae26553ff99c9556a4`.
+Its focused-check SHA-256 is `ee54fbeabe99518e938b9aa7dbeaaa3bea504ee75240e3d9eea48b2269679746`.
+The separate C++ initializer table, complete startup execution, final placement, and renderer linkage remain unproved.
+No original executable or DLL runs.
+
+### Resource-reader startup callbacks
+
+`src/graphics/ogl_resource_reader_startup.cpp` adds three complete readable bodies, with 47 native bytes.
+The callbacks at `10005E50` and `100060E0` occupy native C++ initializer slots 12 and 13.
+The first initializes the existing reader cache and registers its cleanup.
+The second sets guard bit zero, then calls registration helper `10006100`.
+Registration also runs when the guard bit is already set. Failure does not restore the guard.
+The helper registers the existing shared exit callback and preserves its registration result.
+
+The source defines the one observed guard byte at `10194110`.
+That byte lies in writable virtual storage beyond the original section's file bytes, so its loader value is zero.
+No enclosing allocator or adjacent storage enters the source.
+All 109 relocation blocks confirm the two guard operands and two initializer-table entries.
+The selected bodies are not exported. Their known initializer caller ignores volatile return registers.
+The source adds no assembly or duplicate provider.
+Counts now total 517 renderer bodies and 254 Main bodies, or 771 graphics bodies.
+
+Private and actual normal-object checks pass in Debug and Release with assertions enabled.
+They cover callback order, all 256 guard values, repeated registration, failure, and callback changes to the guard.
+The registration recorder remains private. It does not establish real exit-list or registered-callback execution.
+Both normal archives contain one provider per new function and guard symbol, matching the current normal object bytes.
+The guard occupies one BSS byte. No source runtime initializer appears.
+
+The packet is `.local/graphics/resource-reader-startup-v1/RECOVERY.md`.
+Its native/private-object SHA-256 is `ab9bb4d7b149eb92cab1129e23cfef3c7cae38c3985c0fd6fde15a46b4602d05`.
+Its final normal-object/archive SHA-256 is `bd8ccb18f37201ae52bbcbf538f9dab74b70b2fe525ac6ef6f2ff5ad32b73130`.
+Its final normal-fixture SHA-256 is `758bab413452a5e58d58c3415c824edae9d2b6d5412eb55cdf2e7caa8eb9b34b`.
+The complete C++ initializer table, final placement, and renderer linkage remain unproved.
+No original executable or DLL runs.
+
+### Session renderer-resource dispatch
+
+`src/graphics/main_renderer_session_resource.cpp` adds the complete Main body at `005D44F0..005D4503`.
+Its 20 native bytes contain six instructions.
+The function captures renderer cell `00F5E874`, then calls that receiver's virtual method at offset `A4`.
+It forwards the output pointer and preserves the full 32-bit result.
+The source adds no null fallback, data owner, or assembly.
+The renderer cell retains its existing owner in `src/menus/bff_input.cpp`.
+Graphics now totals 517 renderer bodies and 255 Main bodies, or 772 bodies.
+
+The actual OpenGL table word `10065A9C` targets method `1000B480`.
+That complete method does not read incoming EDX. It reloads its output pointer from the formal stack argument before writing through it.
+Both returns clean one argument word. Its earlier allocation call uses the native RTS cdecl stack contract.
+The new source therefore needs no hidden EDX argument.
+This bounded review does not qualify the complete allocator or DirectX provider.
+
+Private Debug and Release checks pass with the actual dispatcher and session-resource lifecycle source.
+They check full return words, null output forwarding, captured receivers, and callback replacement of the renderer cell.
+They also cover 255 creations and the native repeated-failed-slot cleanup behavior.
+The renderer object and virtual methods remain private fixtures.
+
+The packet is `.local/graphics/renderer-session-resource-v1/RECOVERY.md`.
+Its native SHA-256 is `a072f8ec96b14a7e5802a5323386c10eac35333fd3dc2c12131d48ef66898ca3`.
+The composed fixture is `.local/core/session-renderer-resources-v1/check.py`.
+Its private-check SHA-256 is `524e8fd89e00473c677912683e4af78791e78e6af258ad4c860fd3ed7f214e88`.
+Normal Debug and Release builds and the composed normal-object fixture also pass.
+The normal archive audit confirms unique current providers for the dispatcher and existing renderer cell.
+Its SHA-256 is `f085f1b35daf417c4bfebeac4ceabdccf100125ee67add6730b111ea4c04e76f`.
+The actual OpenGL provider-contract SHA-256 is `e7183bb52c3ee003318c47701de78a8cae30d77085745d496aa3a2c37724a669`.
+The composed normal-fixture SHA-256 is `5b3c32ecb11dc20d254ce63e7d50243ef33e6cced0667724b426c298a0f1b6ab`.
+Real virtual-provider execution, final renderer linkage, and unrestricted compatibility remain unproved.
+No original executable or DLL runs.
+
+### Window renderer dispatch and named STP input
+
+`main_renderer_window.cpp` adds four complete Main dispatchers at `005D34A0`, `005D3A60`, `005D4480`, and `005D40C0`.
+Their native bodies contain 25, 24, 27, and 14 bytes.
+They forward through the captured renderer to slots `EC`, `100`, `3C`, and `E8`.
+Only slot `100` retains a native null-renderer no-op. Slot `E8` preserves the full 32-bit result.
+The actual OpenGL setter methods consume formal stack arguments without a hidden incoming EDX value.
+
+`main_image_named_stp.cpp` adds named loader `005D3A80..005D3AC3`, with 68 native bytes.
+It preserves the initial file word as the original output-pointer value, then clears the caller's output before open.
+Only open result 1 permits the existing STP decoder call.
+The source freshly reads the file word after decode and retains the decoder result across close.
+It reuses the existing core file aliases and adds no validation, rollback, decoder copy, or data owner.
+The complete batch adds five bodies and 158 native bytes. Counts now total 517 renderer bodies and 260 Main bodies, or 777.
+
+Private Debug and Release checks pass with assertions enabled and only Windows or MSVC runtime imports.
+They cover argument words, opaque pointers, receiver replacement, the null no-op, and full status values.
+Loader cases cover exact open success, retained output writes, unchanged initial file words, and decoder changes before close.
+The file, decoder, and virtual-method providers remain private fixtures.
+The source preserves valid component behavior without exact private stack addresses or invalid-state fault claims.
+
+The packet is `.local/graphics/renderer-window-dispatch-v1/RECOVERY.md`.
+Its native/private-object SHA-256 is `0037da38ba99646a3f865dee5832419e9754333bc8806a6d77139179a90acdf0`.
+Its private-fixture SHA-256 is `b5ffbfc99bf4f0d2474cbd39aeded6cbde98f877ac3c33c2b3211877187265dd`.
+Normal Debug and Release builds and normal-object fixtures also pass with the same private provider boundaries.
+The normal audit confirms all five unique archive definitions and exact current object-member identity.
+It also confirms the existing renderer-cell, STP-decoder, and core file-provider bindings.
+The normal-fixture SHA-256 is `7d437838886edbff81f6752717978c46abb553ad72297cbe6185b9887e49dfcc`.
+The normal-audit SHA-256 is `24f71f0a0d1569bd471be39e45988f7bd9be44f8293a8a6de1d0af5ce88e4278`.
+The complete renderer providers, final linkage, and unrestricted compatibility remain unproved.
+No original executable or DLL runs.
+
+### Native window setter providers
+
+`ogl_window_state.cpp` adds three complete OGL providers behind the recovered Main window dispatchers.
+Callback setter `10015770..10015787` contains 24 bytes and writes three pointer fields in the native order.
+Flag setter `100157A0..100157A9` contains 10 bytes and writes only receiver byte `52`.
+Priority setter `100341B0..100341C3` contains 20 bytes and writes receiver byte `4F`, then the raw priority word.
+Concrete table `100659F8` selects them through slots `3C`, `100`, and `EC`.
+Their actual methods use ordinary thiscall arguments and RET 12, RET 4, and RET 8, without hidden incoming EDX values.
+
+The priority word at `1016FA24` is the existing accounting anchor `1016FA1C` plus 8.
+The source reuses that anchor and adds no alias cell or storage owner.
+All three setters preserve low-byte flag behavior without Boolean normalization or floating-point conversion.
+The batch adds three bodies and 54 native bytes. Counts become 520 renderer bodies and 260 Main bodies, or 780.
+
+Private Debug and Release fixtures pass through the actual Main dispatchers and all three actual OGL methods.
+They check complete receiver buffers, callback pointers, raw words, low-byte writes, and the existing null-renderer no-op.
+The fixture supplies only the renderer cell, virtual table, and accounting buffer.
+These substitutions do not prove native accounting ownership, table linkage, or complete renderer execution.
+The source proof excludes exact private frame addresses and invalid-state fault identity.
+
+The packet is `.local/graphics/renderer-window-providers-v1/RECOVERY.md`.
+The native/private-object SHA-256 is `64feaf9f5efb553366cf58643ca6ab8a96e02a0a9c42dda7e3a8b78c211dc961`.
+The private-fixture SHA-256 is `e3c0b6cec8c119e8a4bad7577e3e511bf47ce6f75aeaa5d5405ad3dde233f2d9`.
+No original executable or DLL runs.
+
+Normal Debug and Release builds and normal-object fixtures pass.
+The normal audit confirms all three unique archive definitions and exact current object-member identity.
+The existing accounting anchor still has no archive provider in either configuration.
+The normal fixture uses the same private table and accounting buffer described above.
+The normal-fixture SHA-256 is `1dfd56cc5d75ea4bd03350251a1aaccc7566b9ccb150b0af62ce5730e00e8a1b`.
+The normal-audit SHA-256 is `de9cbb6fdc5979464ede7836ee93973d9d7cd09e252da7b2b870e3741fe2c87f`.
+
+### Session resource factory and lifetime tables
+
+`ogl_session_resource.cpp` adds complete renderer factory `1000B480..1000B51B`, with 156 native bytes.
+Concrete renderer table slot A4 selects it for existing Main caller `005D44F0`.
+The factory preserves the initial allocation word, exact field writes, output publication order, and serial wrap.
+It accepts any nonzero allocation status, checks the returned pointer, and returns exactly 0 or 1.
+It adds no output-pointer guard or failure rollback.
+
+Five lifetime methods at `1000CCC0`, `1000CCD0`, `1000CCE0`, `1000D260`, and `1000D270` add 79 native bytes.
+They preserve actual receiver adjustments, full release results, destructor-before-flags order, and optional free behavior.
+They reuse existing native reference, destructor, and memory-provider functions.
+`ogl_session_resource_data.cpp` defines the two actual tables at `10065800` and `1006580C`, totaling 20 bytes.
+The five table relocations target the recovered lifetime methods.
+It also defines the four-byte loader-zero serial counter at `10079DC4`.
+Both direct native counter references occur in the factory. No enclosing storage owner is invented.
+The batch adds six bodies and 235 native bytes, with three data owners totaling 24 bytes.
+Counts become 526 renderer bodies and 260 Main bodies, or 786.
+
+Private Debug and Release fixtures pass with the actual Main dispatcher, six new functions, and new production data.
+They cover allocation results and pointer variants, callback changes, all object bytes, serial wrap, and output/counter alias order.
+Lifetime cases cover actual table entries, receiver adjustments, full return words, and low-byte deletion flags.
+Existing allocation, reference, destruction, and free providers remain private fixture boundaries.
+The base-table anchors use private address-only placeholders. Those placeholders do not enter production.
+Static checks cover every native instruction, table word, zero-fill extent, source definition, and new table relocation.
+
+The packet is `.local/graphics/renderer-session-factory-v1/RECOVERY.md`.
+The native/private-object SHA-256 is `1c09c61eaf6b50e154f42768accddf5d6e2e7ab1bea6fcfdd02344d02620d72c`.
+The private-fixture SHA-256 is `1966ae01de05f92bb201eb34c0069394ce17e3c4c1c46d68bc9117f7ff34d45f`.
+Renderer-table linkage, unresolved base tables, and complete memory-provider execution remain unproved.
+No original executable or DLL runs.
+
+Normal Debug and Release builds and normal-object fixtures pass.
+The normal audit confirms all six unique function definitions and three unique data definitions in the current archives.
+It checks exact current object-member identity, all five table relocations, and eight existing helper or data-provider bindings per configuration.
+The normal fixture retains the private allocator, reference, destructor, free, and base-table boundaries described above.
+The normal-fixture SHA-256 is `7a5601d4c6f5ab4163efc168c73111a81fe61a0aa20736081fa0efa7bdbfcdcf`.
+The normal-audit SHA-256 is `b1df63d41ab6c19d07a56149d2058b79315f112dec19b83b576cf7aec20e5227`.
+The archive audit was refreshed after the final core and physics rebuild. All graphics objects consumed by the passing fixture remain unchanged.
+
+### Named-resource base table owners
+
+`ogl_named_base_tables.cpp` defines both complete base interfaces used by the session factory and existing resource lifetimes.
+Primary table `10065550..10065557` contains two entries for existing pure-call provider `1005954C`.
+Secondary table `100656D8..100656E3` contains existing retain `10005F30`, release `10005F40`, and delete `10006110`.
+Distinct following float constants bound both table extents.
+All four target functions already exist. This batch adds no function bodies and no substitute providers.
+It adds two data owners totaling 20 bytes. Graphics counts remain 526 renderer bodies and 260 Main bodies, or 786.
+
+Private Debug and Release compilation and native/COFF checks pass.
+The audit checks all five native entries, complete existing target bodies, source definitions, and exact pointer relocations.
+The normal audit also checks unique current owners and actual target-provider archive bindings.
+This data-only change adds no runtime algorithm or execution fixture.
+The packet is `.local/graphics/renderer-named-base-tables-v1/RECOVERY.md`.
+Its native/private-object SHA-256 is `13994bb443988e1fba8519287c2582fdfb5c566ca876a185dea8c842cee9cb50`.
+Its private-compile SHA-256 is `d4a8bd76d53d0e548927442f46b420464a4af4be7f7c77819bed486d00df6f6f`.
+The historical session-factory fixture still substitutes the two base-table anchors; these real owners now close their production definitions.
+The allocator implementation exists in physics. The following binding section closes the former OGL RTS import boundary.
+Complete provider execution and final renderer linkage remain unproved. No original executable or DLL runs.
+
+Final normal Debug and Release table audits pass.
+Both owners are unique current archive members. All five relocations and four existing target-provider bindings match current objects.
+The factory and base destructor reference these actual table owners.
+The final normal-audit SHA-256 is `6e17ff88fd2eb8f47b0482e9dd0b6fb8ccf01ec9b0048d92b23f64af7d1d1702`.
+
+### Renderer memory provider bindings
+
+The two existing OGL memory bridges now tail-jump to the actual recovered RTS allocation and free providers.
+Native imports `10057D0E` and `10057D08` resolve to shipped RTS exports `1000C530` and `1000C5B0`.
+The source reuses their existing physics declarations and implementations.
+It adds no forwarding frame, copied argument home, adapter body, or state owner.
+Both incoming and returned register, flag, and stack packets remain intact.
+The bridge objects no longer reference the original `_memAlloc` or `_memFree` imports.
+No function is counted again. Graphics counts remain 526 renderer bodies and 260 Main bodies, or 786.
+
+Private Debug and Release transport fixtures and native/emitted audits pass.
+The fixture checks live registers, flags, exact stack identity, public-home mutations, and complete return words.
+Its trace targets substitute only the provider boundaries in the private executable.
+The normal audit separately checks the unique real physics providers and records their transitive dependencies.
+The packet is `.local/graphics/renderer-native-memory-binding-v1/RECOVERY.md`.
+Its native/private-object SHA-256 is `bcc170f494af06cec07de09f312f8806efd72d6a378456ee42e59bfe1fcb70c3`.
+Its private-fixture SHA-256 is `4e847cee148ca0e16447fd5c8805ecfcfec9c7c2ad4b78d5ccdfedc246c68fc0`.
+Complete allocator execution and final renderer linkage remain unproved. No original executable or DLL runs.
+
+The same batch also binds Main allocation `005CFCE4` and free `005CFCCC` to those actual RTS providers.
+Both existing Main free aliases change, giving three source aliases at two native addresses.
+Private Debug and Release Main packet checks and native/emitted audits pass.
+The packet checks use exact emitted COFF slices because the whole runtime object contains unrelated imports.
+Each slice retains its original instruction bytes, function symbol, and target relocation.
+The separate normal audit checks the actual whole archive member and real target providers.
+Across both components, four original RTS memory-import edges change, with no new body or owner credit.
+
+Final normal Debug and Release packet checks and archive audits pass for both modules.
+The OGL fixture links the whole current bridge object. The Main fixture uses the exact current object slices described above.
+Both whole archive members match their current objects. Each canonical allocator provider has one current archive definition.
+Every direct project dependency of these provider objects also has one archive definition.
+Their external dependencies are Windows `GlobalAlloc`/`GlobalFree` and MSVC runtime symbols.
+This audit does not establish recursive component closure or execute the complete allocator.
+The final receipt SHA-256 values are:
+
+- OGL packet: `85dbd5f2cafff6e76990a33efc23770e8ac101a3a62682ed23eef2532080672f`.
+- OGL audit: `3632625e05356367e47b174a36b9d3b0892fcad95c8c1dbc6b28bc7227aa84d8`.
+- Main packet: `a94bde440628f40fef84ef2cbe51fb54140d3c87d6c2d2302fec0bfe443b0f19`.
+- Main audit: `cb65d21cd72f90dd65100aacdab5adeca3483e542a7ad15772ff5f2e39af84a8`.
+
+### Shared renderer startup profile providers
+
+`rts_program_profile_native.cpp` supplies the actual RTS ProgramProfile read and lifetime chain used by renderer startup imports.
+It adds eight complete RTS bodies, totaling 849 native bytes:
+
+| Function | Complete native span | Bytes |
+| --- | --- | ---: |
+| Default constructor | 1000D880..1000D89F | 32 |
+| Filename constructor | 1000D8A0..1000D8D5 | 54 |
+| Destructor | 1000D8E0..1000D92A | 75 |
+| Deleting destructor | 1000FD30..1000FD51 | 34 |
+| Text GetOption | 1000DCB0..1000DD7C | 205 |
+| Integer GetOption | 1000DD80..1000DDDD | 94 |
+| Section lookup | 1000E000..1000E08B | 140 |
+| Entry lookup | 1000E090..1000E166 | 215 |
+
+The source reuses canonical network and physics providers. It adds no production substitutes or duplicated child helpers.
+The separate data source defines three actual owners totaling 12 bytes.
+Table `100253B0..100253B3` contains the deleting destructor. Independent ProfileValue construction proves the following table starts at `100253B4`.
+The remaining owners are number format `1002B9F8` with three bytes and section format `1002BA00` with five bytes.
+These shared RTS bodies do not change the graphics count of 786.
+
+The source preserves unaligned list fields, callback-sensitive cursor reads, captured successors across free, and constructor store order.
+Text lookup copies its fallback first and retains native modular capacity subtraction without added guards.
+Integer lookup converts its selected text even when lookup reports failure.
+The public integer output and deletion flags are read after their native callback boundaries.
+
+Private Debug and Release fixtures and native/emitted audits pass.
+The fixtures compose all eight actual bodies and three data owners with substituted external provider boundaries.
+They cover lookup, fallback, truncation, section stops, callback cursor replacement, destruction, and actual public argument-home mutations.
+The proof uses ordinary valid Win32 ABI. It excludes native scratch-register, flag, fault-register, and private-frame identity.
+In particular, arbitrary replacement naked allocator predicates that inspect caller scratch registers remain unqualified.
+The fixture does not execute the complete real allocator, locale, or file-parser chains.
+
+The private packet is `.local/graphics/renderer-program-profile-v1/RECOVERY.md`.
+Private fixture SHA-256: `b2124272a0605a4c28960023ef883b36b6855e40c2971f9cd3432f0fffcd4a72`.
+Private audit SHA-256: `e9c6773326ba4b285ab98e0d2cb01b57182b5a18fd412c8e50344ee27be829c3`.
+Renderer reader `1001A700` and writer `1001ACC0` remain missing. The following section supplies RTS setters `1000DA20`/`1000DC70`.
+Actual renderer import binding, export publication, and final component linkage remain unproved.
+
+Normal Debug and Release profile fixtures and archive audits also pass.
+All eight function definitions and three data owners are unique current archive members.
+All eight reused child-provider symbols bind to their actual current reconstructed archive members.
+The normal fixture SHA-256 is `dab3531cf0b5a4d53acc7e75edd9a9ae35e78e80c45b7f6c9fab58ae68119a10`.
+The final normal audit SHA-256 is `38155edf05725f26a7e8538b6f3488c1eb11664930ce25aae4288f156475b770`.
+The audit was refreshed after the final physics rebuild. All four fixture-consumed object hashes remain unchanged.
+
+### Shared startup profile setters
+
+`rts_program_profile_setters.cpp` supplies text setter `1000DA20..1000DC66` and integer setter `1000DC70..1000DCAE`.
+They add two shared RTS bodies totaling 646 native bytes. Graphics stays at 786 bodies.
+Three actual format owners add 14 bytes at `1002B9E4`, `1002B9EC`, and `1002B9F4`.
+The source reuses the prior actual lookup chain, entry constructor, formatter, and allocator.
+
+The setters preserve raw DWORD flags, low-byte stores, public argument reloads, and callback-sensitive list updates.
+The allocation output directly precedes both native 100-byte scratch buffers.
+Failed link allocations retain native success returns, leaked allocations, and the possible null-head fault.
+No rollback, success fallback, or null guard is added.
+
+The combined Debug and Release fixtures and native/emitted audits pass privately.
+They cover every allocation stage, head and nonhead section movement, callback list changes, scratch adjacency, and public argument-home changes.
+External providers use test-only trace or host CRT fixtures. The real allocator and file parser do not execute.
+The proof uses ordinary Win32 ABI and retains the previously stated scratch-register and private-frame limits.
+
+The callback probe also exposed Release pointer shadows in the prior text and integer getters.
+Local optimize-off regions now preserve their required public section/key reloads. No body is counted again.
+The prior private fixture and audit pass again; its earlier normal receipts precede this correction.
+The combined fixture adds specific getter section/key mutation probes that the earlier fixture did not cover.
+
+The packet is `.local/graphics/renderer-program-profile-setters-v1/RECOVERY.md`.
+Private combined fixture SHA-256: `8ea229ec09899af80b9ac98999f991c834d82e18afaf976a82a307522baa58a3`.
+Private setter audit SHA-256: `88d16656525895d1f796d332b8c7b256c28fc4dd246cf240507b7888c1d615bb`.
+Renderer startup reader `1001A700` and writer `1001ACC0` remain missing.
+Their shared RTS method providers now exist. The following startup section supplies both renderer bodies.
+
+Normal Debug and Release fixtures and archive audits now pass for both profile packets, including the corrected getter object.
+The setter audit checks both new functions, three owners, and five actual reused provider bindings as unique current members.
+The read-chain audit checks its existing eight bodies, three owners, and eight actual reused provider bindings.
+No production source changed after freeze.
+
+- Combined normal fixture: `4856e34a13812389adfe921b731b9ba1ea61fa3c46b753284b0385f3531db4a6`.
+- Setter normal audit: `df50c1132ce773219115caa2463f8782b3d380ed8b3bf0f48bc2c8eb35dea4d4`.
+- Refreshed read-chain normal fixture: `1df386adb1875a665027eabe332f239474737366ab6056efcef9dbf143629e16`.
+- Refreshed read-chain normal audit: `bd4ee093691b5508ca54c27edd7bc8b40d46ab401b83f7087aabc800f3262b9f`.
+
+### Complete renderer startup profile bodies
+
+`ogl_startup_profile.cpp` supplies reader `1001A700..1001AA9F` and writer `1001ACC0..1001AE22`.
+`ogl_startup_profile_number.cpp` supplies their actual numeric dependencies at `1005A33B..1005A391` and `1005EC6B..1005ECE9`.
+The four new OGL bodies total 1,497 native bytes. Graphics now contains 790 bodies: 530 OGL and 260 Main.
+The data source supplies 41 actual address-specific string owners totaling 674 bytes, excluding alignment padding.
+
+Seven original profile import thunks bind directly to the existing actual canonical RTS constructor, destructor, getters, setters, and save provider.
+The audit checks their exact shipped import names and RTS export targets.
+No adapter or existing shared RTS body is counted again.
+Each startup body captures the actual `glGetString` IAT slot once and uses that captured provider for its three identity queries.
+Both directory API calls also bind to their actual existing RTS providers at `10008040` and `10007EE0`.
+No original RTS directory or ProgramProfile import remains in the new object. These bindings add no body credit.
+
+The reader preserves failed-read defaults, native scratch layout, immediate partial updates, sentinel checks, and profile destruction.
+Its anisotropy clamp retains the native exact-integer x87 comparison before choosing the stored float.
+The writer reads receiver fields freshly after prior callbacks and advances only on exact success one.
+It passes null GL strings unchanged and captures the complete save result across destruction.
+Existing actual x87 truncation remains the anisotropy conversion provider.
+
+The numeric wrapper uses actual locale state, unsigned character classification, and the existing extended parser and packer.
+Its record provider preserves status mapping, consumed length, untouched words, and public argument reloads.
+Small inline-assembly blocks retain the observed x87 conversion and load/store behavior.
+
+Private Debug and Release boundary fixtures and complete native/emitted audits pass.
+A separate fixture also passes with the actual existing numeric parser, scaling, packing, descriptors, and power tables.
+Boundary fixtures substitute external providers; the numeric composition substitutes only classification and length boundaries.
+The proof uses ordinary valid Win32 ABI and retains the stated private-frame and unrelated scratch-register limits.
+
+The packet is `.local/graphics/renderer-startup-profile-v1/RECOVERY.md`.
+Private boundary fixture SHA-256: `778204ebb8fbab97cce46e99275ff7e2d1991c870ef90394d89b06e6ca11c755`.
+Private native/emitted audit SHA-256: `a8753f52893ca6ca1b20e21153ba81cb06d2dd4cf6ea7acbedcd2890e66d29e0`.
+Private actual-number composition SHA-256: `9fe06d6474d9dc85ee0b2eecbab87f76027df09be4d5b7f588893736ff07742b`.
+The complete capability owner and default-string view remain unresolved. No duplicate state owner is defined.
+Upstream initialization callers, unresolved state, export publication, and final component linkage remain genuine gaps.
+
+Normal Debug and Release startup fixtures, actual numeric composition, and archive audits also pass.
+All 45 new definitions are unique current archive members. All 15 reused provider bindings match their actual current objects.
+No production source changed after freeze.
+
+- Normal startup fixture: `cd80abd3acdc803cdef392c3509cec5d3672d38d780937aeb0ab7c4b6dc2ef33`.
+- Normal actual-number composition: `63419aa6025aea4c6c135850ede2c2556f60467cb0cf3893b788390b7e8669a2`.
+- Normal archive audit: `6604ce124fd0c31fbb00f638c2fd1fb1b3d483900f5bc8859d3afb4a55207bfb`.
+
+### Renderer profile startup entry and fallback
+
+`ogl_startup_fallback.cpp` supplies entry `1001A5D0..1001A5E9` and fallback `1001AF90..1001B041`.
+These two complete OGL bodies total 204 native bytes. Graphics now contains 792 bodies: 532 OGL and 260 Main.
+Actual renderer table `100659F8` slot E8h, cell `10065AE0`, points to the entry.
+The entry supplies real configuration view `10079ED0` to the completed reader and selects fallback unless the complete result is one.
+
+Fallback loads the actual capability maximum and preserves sequential ordered x87 comparisons.
+It uses signed width thresholds 1600, 1280, 1024, and 800 to select levels 2, 4, 8, and 16.
+A final ordered comparison caps values above 32.
+It calls the completed actual writer, ignores its result, and returns one.
+No success repair, width normalization, or guessed object initialization is added.
+
+Four actual float owners add 16 bytes at `10065F48`, `10066178`, `1006617C`, and `10066184`.
+The two-value owner fills an existing genuine declaration used by region drawing.
+The existing actual float-eight owner at `10066180` is reused and receives no new credit.
+Configuration and capability storage remain genuine undefined views; no enclosing state extent is invented.
+
+Private Debug and Release boundary fixtures and complete native/emitted audits pass.
+The fixture checks signed width boundaries, equality, NaNs, infinities, denormals, untouched bytes, and native writer-failure handling.
+A second fixture composes the actual entry, fallback, reader, and writer through success and failure paths.
+External provider fixtures and the previously stated valid-ABI and private-frame limits remain explicit.
+
+The packet is `.local/graphics/renderer-startup-fallback-v1/RECOVERY.md`.
+Private boundary fixture SHA-256: `9496d75f1715f5b6cd6e9e6fa5e5f65db32564f3f50ce22b85efe7c3f6139341`.
+Private composed fixture SHA-256: `d553c9252e42ae42a875ec47c52eb4a19c3a3c8f3966e1e285462c77bf440bff`.
+Private native/emitted audit SHA-256: `4a78199b935567cceb490d3f170c1ca1fd6f22cc6c6cda3ac7b78c898d9aaaa2`.
+Construction, state ownership, full renderer table binding, export publication, and final component linkage remain genuine gaps.
+
+Final normal Debug and Release boundary fixtures, composed startup fixtures, and archive audits pass.
+All six new definitions are unique current members. The actual reader, writer, and existing eight-constant members are current.
+No production source changed after freeze.
+
+- Normal boundary fixture: `769ff085238f8d5fda8cc123ac1e8d2e889511ffbdde970e8ec71b05015b6c18`.
+- Normal composed fixture: `06b2c9e468ce68e62f87c0a137f38fafad447c182681709e2f2bb77af03b4198`.
+- Normal archive audit: `9ae6402b3edb70c8853e338a716cf9f118fbe4990ab064a5bf85a4002cb201e5`.
+
+### Configuration construction and lifetime
+
+`ogl_configuration_construct.cpp` supplies six complete OGL bodies totaling 212 native bytes.
+The constructor is `1001A670..1001A6F8`; its scalar deleting destructor is `1001CF40..1001CF5F`.
+The actual static initialization chain consists of `1001A320..1001A329`, `1001A330..1001A339`, `1001A340..1001A34B`, and `1001A350..1001A35A`.
+Initializer cell `1006A12C` points to the first entry.
+Graphics now contains 798 bodies: 538 OGL and 260 Main.
+
+The complete configuration table at `10066158..1006615B` adds one four-byte owner pointing to the actual deleting destructor.
+All three constructor/destructor installations and their genuine relocations agree on that table.
+Following zero alignment is excluded. An independently referenced double at `10066160` bounds the next object.
+The emitted table is read-only and has one relocation to the actual destructor.
+
+The constructor preserves native BYTE/DWORD store order, the unaligned field, untouched byte 3Fh, and the self-pointer to receiver+44h.
+The deleting destructor captures flags before installing the table, then optionally calls the actual existing free provider.
+The startup chain constructs before registering its actual exit callback and returns the complete registration result.
+The exit callback resets only the configuration table word.
+Global configuration storage remains a genuine undefined, unsized view. No inferred enclosing allocation is added.
+
+Private Debug and Release fixtures and complete native/emitted audits pass.
+The fixture checks the byte image, unaligned receivers, self-pointer, table invocation, free ordering, and a public flags-word alias.
+It also checks registration callback order and changes that persist after registration returns.
+External free/registration providers use private traces; real allocator and exit-list execution remain outside that fixture.
+The prior valid-ABI, private-frame, and unrelated scratch-register limits remain explicit.
+
+The packet is `.local/graphics/renderer-configuration-construct-v1/RECOVERY.md`.
+Private fixture SHA-256: `406901c8a614681fd629d7449281841b32cd75fd647834b1a869cec89a9a97a9`.
+Private native/emitted audit SHA-256: `1f52694319ad1354c6fe90c32093076c403a2f0f8cf5d368d19c7f74b3bfec23`.
+Complete initializer-array binding, genuine state extents, export publication, and final component linkage remain unproved.
+
+Final normal Debug and Release fixtures and archive audits pass.
+All seven new definitions are unique current members. The read-only table relocation and both actual reused providers match current objects.
+No production source changed after freeze.
+
+- Normal fixture: `23b4e0dfce6178a363bacd1695531292a00008134b679fea01e7894ff1971245`.
+- Normal archive audit: `22c33eac274640828ca9e3b72d3ec77b48a1da3eea37a359f95337ea5c04c434`.

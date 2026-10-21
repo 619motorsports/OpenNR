@@ -50,6 +50,8 @@ struct ResourceTree {
     void __thiscall end_00612ee0(ResourceNodeBase** result);
     void __thiscall insert_pointer_00612cc0(ResourceNodeBase** result, const ResourceKey* key);
     void __thiscall insert_name_00612ef0(ResourceNodeBase** result, const ResourceKey* key);
+    void __thiscall clear_pointer_nodes_00613370(ResourceNodeBase* node);
+    void __thiscall clear_name_nodes_00613410(ResourceNodeBase* node);
 };
 
 struct ResourceManager {
@@ -57,6 +59,7 @@ struct ResourceManager {
     ResourceTree by_name;
 
     ResourceManager* __thiscall initialize_00611e20();
+    void __thiscall dispose_00611e50();
     void __thiscall release_00612950(void* resource);
     void* __thiscall load_00612160(const char* directory, const char* name);
 };
@@ -89,6 +92,9 @@ extern std::uint8_t pointer_node_allocator_guard_00fae779;
 extern std::uint8_t name_node_allocator_guard_00fae739;
 extern const char node_allocation_name_0073473c[];
 ResourceManager* __cdecl resource_manager_00611db0();
+void __cdecl cleanup_resource_manager_00611df0();
+void __cdecl cleanup_name_allocator_00613350();
+void __cdecl cleanup_pointer_allocator_00613360();
 void* __cdecl pointer_node_allocator_006132f0();
 void* __cdecl name_node_allocator_00613320();
 void __fastcall rotate_left_0045bad0(ResourceNodeBase* node);

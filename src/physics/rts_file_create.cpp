@@ -67,15 +67,15 @@ std::uint32_t RtsRawFileOpaque::close_10006d60() {
 // rts.dll 10006D40, 32 bytes. Capture active state before the first table transition.
 void RtsRawFileOpaque::destroy_10006d40() {
     const auto active = field<std::uint8_t>(this, 0x110);
-    field<void*>(this, 0) = rts_file_stream_table_10025284;
+    field<const std::uintptr_t*>(this, 0) = rts_file_stream_table_10025284;
     if (active != 0) close_10006d60();
-    field<void*>(this, 0) = rts_file_base_table_100252b8;
+    field<const std::uintptr_t*>(this, 0) = rts_file_base_table_100252b8;
 }
 
 // rts.dll 10007B20, 32 bytes. Read the native flags BYTE before the table store.
 RtsRawFileOpaque* RtsRawFileOpaque::delete_base_10007b20(std::uint32_t flags) {
     const auto bits = *reinterpret_cast<volatile std::uint8_t*>(&flags);
-    field<void*>(this, 0) = rts_file_base_table_100252b8;
+    field<const std::uintptr_t*>(this, 0) = rts_file_base_table_100252b8;
     if ((bits & 1u) != 0) rts_memory_free_1000c5b0(this);
     return this;
 }

@@ -15,7 +15,9 @@ extern std::uint8_t audio_poll_buffers_00a6c234[];
 extern std::uint8_t audio_current_group_00a6c248[];
 extern std::uint8_t audio_spatial_selection_00748429[];
 extern const std::uint8_t audio_poll_limit_006ecfd0[];
-extern const std::uint8_t audio_voice_duration_sentinel_006f3a2c[];
+
+// Owned native scalar bytes.
+extern const std::uint8_t audio_voice_duration_sentinel_006f3a2c[4];
 
 void __cdecl update_audio_tick_004ef3f0();
 void __cdecl process_audio_channels_004eed60(std::int32_t, AudioRoot*);

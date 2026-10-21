@@ -24,10 +24,21 @@ struct PitLaneMap {
     std::int32_t value_04;
     std::int32_t selected;
     PitLaneSegment segments[2];
+    std::int32_t __thiscall count_00536160();
+    std::int32_t __thiscall total_entries_00536170();
     std::int32_t __thiscall select_00536180(std::int32_t entry, std::int32_t* remainder);
     void __thiscall reset_005360c0();
     void __thiscall populate_00536100();
     PitLaneSegment* __thiscall segment_00536260(std::int32_t index);
+    // The native distance remains extended in ST0.
+    void __thiscall distance_00536210(std::int32_t index);
+    float* __thiscall entry_00536280(std::int32_t index);
+    float* __thiscall special_entry_005362d0(std::int32_t index);
+    std::uint8_t __thiscall contains_00536660(void* state, std::int32_t index, std::uint8_t* longitudinal);
+    std::uint8_t __thiscall contains_entry_00536760(void* state, const float* entry, std::int32_t index, std::uint8_t* longitudinal);
+    std::uint8_t __thiscall rectangle_005368c0(void* state, const void* origin, float cosine, float sine,
+                                           float upper, float lower, float width, std::uint8_t* longitudinal);
+    std::uint32_t __thiscall slow_entry_00536960(void* state, std::int32_t index);
 };
 #pragma pack(pop)
 

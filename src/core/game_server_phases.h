@@ -27,7 +27,7 @@ void __cdecl select_server_session_00509630(std::uint32_t);
 void __cdecl update_server_phase_two_005462b0();
 std::uint32_t __cdecl accept_server_transfer_005a7290(std::uint8_t*, std::uint32_t, std::uint32_t);
 
-// These remaining providers and storage views have no substitute owners.
+// Keep native provider interfaces and unowned storage views.
 void __cdecl update_server_model_context_004fa490(std::uint8_t*);
 void __cdecl release_server_model_004f8c80(std::uintptr_t, std::uint32_t);
 void __cdecl dispatch_server_transfer_005a74f0(std::uint8_t*, std::uint32_t, std::uint32_t, std::uint32_t);

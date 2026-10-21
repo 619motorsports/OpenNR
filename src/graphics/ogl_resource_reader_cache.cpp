@@ -2,7 +2,7 @@
 
 namespace nr::graphics {
 
-// rend_ogl.dll 10006090, 6 bytes. The registry owner remains undefined.
+// rend_ogl.dll 10006090, 6 bytes.
 void* __cdecl get_ogl_resource_reader_registry_10006090() {
     return ogl_resource_reader_registry_10075c5c;
 }

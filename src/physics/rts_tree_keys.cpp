@@ -8,16 +8,6 @@ T volatile& field(void* object, std::uint32_t offset) {
 }
 }
 
-// rts.dll 100024A0, 19 bytes. ECX supplies the initial node; EAX returns the result.
-void* __fastcall rts_profile_leftmost_node_100024a0(void* node) {
-    auto* child = field<void*>(node, 8);
-    while (child != nullptr) {
-        node = child;
-        child = field<void*>(node, 8);
-    }
-    return node;
-}
-
 // rts.dll 10010190, 209 bytes. Values are freed directly before their tree nodes.
 void __thiscall RtsProfileOpaque::destroy_section_key_10010190() {
     auto* tree = field<void*>(this, 8);

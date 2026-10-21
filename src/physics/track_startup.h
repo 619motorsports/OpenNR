@@ -23,7 +23,7 @@ eFailedLoadReturnFlags __cdecl track_failed_load_00572fd0(int);
 std::uint32_t __cdecl change_track_directory_00572760(const char*);
 std::uint32_t __cdecl initialize_track_sections_00598820(const void*);
 std::uint32_t __cdecl initialize_track_environment_00593150();
-void __cdecl initialize_track_models_00525510();
+std::uint32_t __cdecl initialize_track_models_00525510();
 void __cdecl initialize_track_objects_00453080();
 std::uint32_t __cdecl initialize_track_camera_00567d10();
 std::uint32_t __cdecl initialize_track_view_0043e9b0();

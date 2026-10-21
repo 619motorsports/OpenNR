@@ -3,35 +3,1563 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The qualified source count remains 3942 original functions.
+The source inventory contains 4870 address-associated source bodies.
+This inventory is not a count of qualified replacements. Some current bodies still fail native fidelity checks.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
 All original assets and decompiler output remain local.
 No files from this work went to GitHub.
 
-## Recovered source
+## Source inventory
 
-| Area | Original bodies | Recovered behavior | Evidence |
+| Area | Address-associated bodies | Source coverage | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 755 | Native display-restoration and window-reset callbacks, whitespace classifier, byte getter and setter, profile export leaves and setters, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
-| Physics | 705 | CPU-flag, current-allocation, and physical-memory exports, shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
-| Menus | 977 | Native diagnostic file cleanup, audio volume getter, diagnostic configuration address, worker stop-event and join methods, child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
-| Core logic | 877 | Native background shutdown tail and release, game-main value leaves, raw game-server byte queries, native BGCar registration and wrapper, background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 628 | Native record-bank callers, version queries and recording backlink, static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md) |
+| Graphics | 874 | Native window callback and initialization providers, resource-reader startup callbacks, resource-creation dispatcher, profile format-address helper, display-restoration and window-reset callbacks, whitespace classifier, byte getter and setter, profile export leaves and setters, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Physics | 897 | Native model profile metadata owners, model binding and group/text/key storage, 64-byte name-profile methods and vtable, profile-array lifetime, CPU-flag, current-allocation, and physical-memory exports, shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
+| Menus | 1232 | Native window dialogs, constructors, control lookups, manager cleanup, recursive tree cleanup, session system-profile preparation, renderer queries for session profile setup, diagnostic file cleanup, audio volume getter, diagnostic configuration address, worker stop-event and join methods, child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
+| Core logic | 1090 | Native dialog character classifiers, model-session and renderer-resource startup/cleanup, player-directory formatting and session profile saving, background shutdown tail and release, game-main value leaves, raw game-server byte queries, native BGCar registration and wrapper, background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 777 | Native recording event allocation and lifecycle, controller phase and position acceptance, record-controller preparation and reset, session-reference pool publisher, record-bank callers, version queries and recording backlink, static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md), [Shared profiles](graphics.md#shared-renderer-startup-profile-providers) |
 
 Recovery work covers these five areas.
 The latest shared MSVC Win32 Debug and optimized Release library builds pass.
 That archive does not prove Release runtime equivalence or produce the game executable.
-Both `pixels_check.exe` and `recovery_check.exe` passed at the preceding checkpoint.
-The latest changes use static checks without another behavioral test run.
+The rebuilt Debug `recovery_check.exe` passes. The `pixels_check.exe` result remains from the preceding checkpoint.
+The latest recovery also uses focused reconstructed-code checks. No original game component ran.
 
 ## Latest correction
+
+### Model render updates, Billboard descriptors, and result initialization
+
+This batch adds thirty complete address-associated bodies with 3,608 native bytes and 1,136 instructions.
+Six complete data owners add 139 bytes. The batch adds no import glue.
+The inventory reaches 4,870 bodies. It remains distinct from qualified drop-in replacements.
+
+Graphics adds seven Main bodies with 1,416 native bytes and 354 instructions, without new owners.
+They include the complete 1,008-byte render update at `005637E0` and six connected state helpers.
+The actual recording caller now has a source provider for that entry.
+Checks retain captured receivers, late public mode reads, callback changes, floating-point comparisons, extended intermediate values, and store widths.
+Both configurations pass 528 groups across twelve floating-point control settings.
+Lower render, configuration, and binary-math providers remain unresolved.
+
+Physics adds twelve Billboard descriptor bodies with 847 native bytes and 350 instructions.
+Six complete owners add 139 bytes, including the six-slot table, names, registration record, and diagnostic formats.
+Checks compose 37 actual objects and pass 165 groups, including 114 earlier Transform and AnimatedTransform groups.
+The original diagnostic provider remains unresolved.
+The result packet also adds one physics pit-map getter with four native bytes and two instructions.
+
+Networking adds five result-reset and initialization bodies with 808 native bytes and 268 instructions.
+Core adds two rank-allocation and profile-capacity bodies with 220 native bytes and 64 instructions.
+The existing rank-map initializer is reused without new body credit.
+Menus adds three default result-interface methods with 313 native bytes and 98 instructions.
+Their shared fixture composes 54 actual objects and retains return-adjacent cursors, staged callback packets, captured identity, and late public mode reads.
+The prior fixture allocation was too small for its highest result fields.
+Its corrected `0x30000`-byte allocation covers native accesses through offset `0x29455`.
+Both configurations pass the earlier entry and finalizer checks again with that storage.
+The complete native result tables and startup binding remain unresolved.
+
+Existing session selector `00509630` receives a separate fidelity correction without new body credit.
+It now retains the original public argument, native 124-byte outer frame, packet and cursor positions, and pending call words.
+Its focused fixtures compose nine actual objects and pass twelve floating-point control settings in both configurations.
+Independent native-code review and emitted-code checks cover the captured and fresh argument reads.
+
+Shared Debug and Release builds, focused fixtures, native audits, and archive-member checks pass.
+The rebuilt Debug checker passes its original-component import gate and runs successfully.
+Private helper frames, incidental registers, arbitrary private-frame aliases, and exceptional fault stacks remain unproved.
+The full game and application integration remain incomplete.
+No original component ran. All original assets and private evidence remain local.
+
+### Session control, bitmap observers, light registration, and pit geometry
+
+This batch adds forty-eight complete address-associated bodies with 3,904 native bytes and 1,319 instructions.
+Six complete data owners add 289 bytes. The batch adds no import glue.
+The inventory reaches 4,840 bodies. It remains distinct from qualified drop-in replacements.
+
+Core adds eighteen bodies with 1,415 native bytes and 466 instructions, without new owners.
+Seventeen cover server request handlers, signed session ranges, generation limits, context iteration, phase changes, and model clocks.
+The remaining body gates session results through the actual rank provider.
+Checks retain captured values, fresh public argument reads, pending call words, wrapped counters, and all 48 auxiliary shifts.
+Three complete clock and phase bodies match 148 native bytes except address relocations.
+
+Graphics adds four OGL light-registration bodies with ninety native bytes and sixteen instructions.
+Four complete records and names add 69 bytes.
+Actual registry lookup, allocation, insertion, descriptor factories, and cache references remain composed.
+Both native startup cells provide entry evidence. The enclosing initializer table remains unowned.
+
+Menus adds seventeen bitmap-observer and event bodies with 1,477 native bytes and 510 instructions.
+Two complete callback tables add 220 bytes and bind 55 canonical targets.
+Both configurations pass 73 focused groups with eighteen actual fixture objects.
+A nineteenth object proves the actual factory caller binding through static analysis.
+Existing allocation-event provider `0060F540` now returns its native node pointer or null. This correction receives no new body credit.
+Checks cover allocation failures and public argument changes during callbacks.
+The original empty file-loader and draw backends remain explicit limits.
+
+Physics adds seven pit-geometry and map-dispatch bodies with 788 native bytes and 274 instructions.
+Networking adds two result-entry bodies with 134 native bytes and 53 instructions.
+Their shared packet composes 49 actual objects and twelve floating-point control settings.
+Checks retain the original public map word, 88-byte geometry frame, partial return values, and floating-point store widths.
+The complete native result tables and startup binding remain unresolved.
+
+Shared Debug and Release builds, focused fixtures, native audits, and archive-member checks pass.
+The rebuilt Debug checker passes its original-component import gate and runs successfully.
+Original private helper frames, arbitrary aliases into those frames, incidental registers, and exceptional fault stacks remain unproved.
+Full renderer provider `005637E0` and application integration remain incomplete.
+No original component ran. All original assets and private evidence remain local.
+
+### Decision trees, light descriptors, animated transforms, and results
+
+This batch adds fifty-three complete address-associated bodies with 5,344 native bytes and 1,829 instructions.
+Eleven exact data owners add 375 bytes. The batch adds no import glue.
+The inventory reaches 4,792 source bodies. It remains distinct from qualified drop-in replacements.
+
+Core adds nineteen bodies with 1,530 native bytes and 502 instructions.
+Thirteen cover the complete model-type decision tree, recursive release, evaluator, pool operations, and startup providers.
+The remaining six cover result retirement, session flags, race totals, profile eligibility, limits, and track classification.
+The tree checks cover every allocation-failure position, all eleven outcomes, twelve floating-point control settings, and all 192 pool cells.
+Actual pool writes overwrite public cleanup arguments in two focused checks. Captured values now survive those writes in both configurations.
+Nine ABI bodies match 175 complete native bytes except address relocations.
+
+Graphics adds seventeen OGL bodies with 1,421 native bytes and 497 instructions.
+Six complete tables and names add 187 bytes.
+They cover PointLight construction, methods and deletion, plus the full InfiniteLight and PointLight descriptor factories.
+Checks retain public argument aliases, twelve floating-point control settings, unordered comparisons, exact pending status, signed capacity growth, and fresh callback values.
+The full PointLight renderer factory includes its complete three-byte RET4 instruction.
+The existing normalizer is reused without duplicate body credit.
+
+Physics adds thirteen AnimatedTransformDescriptor bodies with 961 native bytes and 398 instructions.
+Its seven-slot table, two complete names, and registration record add four owners with 96 bytes.
+The fixture composes thirty-three actual objects and passes 114 groups, including 52 prior Transform regression groups.
+Checks cover the actual public context and visitor words, allocation changes, forward overlap, child references, raw failure results, and archive imports.
+
+Networking adds two bodies with 1,314 native bytes and 399 instructions.
+They complete the results finalizer and packed race flags.
+The finalizer reserves 996 local bytes and keeps an 852-byte packet ending at the original return address.
+Unwritten packet bytes remain intact. Warning, rank, processing, and submission arguments retain their native lifetimes.
+Its fixture composes forty actual objects and checks twelve floating-point control settings, all 48 result rows, and callback changes.
+A separate check uses the actual queue and ring providers.
+
+Menus adds two bodies with 118 native bytes and 33 instructions, plus one complete 92-byte message owner.
+They cover result submission and the report queue write.
+The busy path shares the original public argument word with its tail call. The queue wrapper retains its full return bits.
+
+The model-type pool storage and light registry extents remain genuinely unresolved.
+Private helper frames, incidental register values, fault stacks, and arbitrary exceptional aliases remain unproved.
+These checks do not establish complete executable closure or drop-in equivalence.
+No original game executable or library ran.
+
+### Model activation, InfiniteLight, tiled buttons, and playback
+
+This batch adds thirty-three complete address-associated bodies with 4,473 native bytes and 1,463 instructions.
+Seven exact data owners add 298 bytes. The batch adds no import glue.
+The inventory reaches 4,739 source bodies. It remains distinct from qualified drop-in replacements.
+
+Core adds three bodies with 645 native bytes and 197 instructions.
+The existing installer now reaches native profile construction and model activation.
+Checks cover overlapping profile output, actual public argument words, signed serial limits, callback changes, and repeated phase queries.
+A separate fixture composes existing packet construction, all twenty-one field values, the model-state setter, and the interrupt accessor.
+Its packet buffer remains directly below the actual public return address.
+Session-model copying and final track preparation remain controlled lower boundaries in these focused checks.
+
+Graphics adds nine InfiniteLight bodies with 343 native bytes and 119 instructions.
+Five complete tables and names add 58 bytes.
+The factory, vector copies, direction normalization, retain, release, and deleting paths use actual compiled providers.
+The existing 101-byte Main normalizer matches the OGL body after two address operands. Reuse adds no body credit.
+Checks include twelve floating-point control combinations, public output aliases, early publication, overlapping vectors, and changing deletion flags.
+
+Menus adds nineteen bodies with 2,732 native bytes and 917 instructions.
+The complete control and sprite tables add 240 bytes.
+Normal fixtures compose twenty-seven actual objects and pass 104 groups, including 53 prior regression groups.
+Checks cover resource ownership, construction, text changes, state selection, drawing, deletion, and the scaled blit.
+Four tiny native backend services retain their original empty or zero-result bodies.
+The allocation service still returns zero without writing its output. These bodies do not provide a working surface backend.
+
+Networking adds two bodies with 753 native bytes and 230 instructions.
+The complete playback caller now reaches its native model-time helper.
+Normal fixtures compose thirty-nine actual objects and check twelve floating-point control combinations.
+Checks cover the original public cursor word, circular reordering, equal and unordered comparisons, callback changes, and outgoing double stores.
+The full render provider at `005637E0` remains genuinely unresolved.
+
+Private helper frames, incidental register values, fault stacks, and arbitrary exceptional aliases remain unproved.
+These checks do not establish complete executable closure or drop-in equivalence.
+No original game executable or library ran.
+
+### Lobby return, display transitions, transform descriptors, and drafting
+
+This batch adds thirty-seven complete address-associated bodies with 4,796 native bytes and 1,552 instructions.
+Nine exact data owners add 425 bytes. The batch adds no import glue.
+The inventory reaches 4,706 source bodies. It remains distinct from qualified drop-in replacements.
+
+Core adds fifteen bodies with 1,362 native bytes and 417 instructions.
+The ready-message handler now reaches lobby cleanup, local-player reassignment, context updates, interface release, and selection limits.
+Native argument lifetimes, actual iterator slots, overlapping copies, and partial return values remain intact.
+Private and normal fixtures compose fourteen actual objects and a separate thirteen-object callback probe.
+The original profile builder and model activation remain genuine external providers. Fifteen other dispatcher branches remain unresolved.
+
+Graphics adds six OGL bodies with 1,088 native bytes and 339 instructions, with no new owners.
+They cover display transitions, reset requests, complete mode selection, and three gamma providers.
+Fixtures retain the public mode byte, captured mode pointer, late dimensions, callback changes, fallback aliases, and native retry result.
+Normal checks compose seven actual objects. The audit checks twelve canonical provider members separately.
+
+Physics adds thirteen TransformDescriptor bodies with 945 native bytes and 385 instructions.
+Its complete seven-slot table, four strings, and registration record add six owners with 137 bytes.
+Normal fixtures compose twenty-nine actual objects and pass 52 groups.
+The existing GroupingNode copy now retains its raw failure result and native successful return bits.
+That complete 41-byte correction adds no body credit.
+
+Affected prior StateSwitch, Group, and Group/LOD registration fixtures also pass in normal Debug and Release.
+The formatter at `006C75A5` remains a genuine unresolved service.
+
+Drafting adds three physics bodies with 1,401 native bytes and 411 instructions.
+A 268-byte interpolation table, eight-byte band array, and twelve-byte scratch area add three owners with 288 bytes.
+Its fixture composes eight actual objects without function substitutes.
+Checks cover twelve x87 control combinations, native integer conversion, saved registers, public argument aliases, circular walks, and final selection.
+The complete caller at `005637E0` remains unrecovered.
+
+Shared MSVC Win32 Debug and optimized Release library builds pass.
+All four packets pass focused normal fixtures, native audits, and exact current archive-member checks.
+The rebuilt Debug recovery checker passes its import gate and exits with zero.
+
+Complete component links, live rendering and transport, private helper frames, exceptional fault stacks, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+### Configuration requests, display adapters, bitmap buttons, and ambient voices
+
+This batch adds forty complete address-associated bodies with 4,970 native bytes.
+Five exact data owners add 195 bytes. The batch adds no import glue.
+The source inventory reaches 4,669 bodies. It still does not count qualified drop-in replacements.
+
+Core adds ten bodies with 837 native bytes and 289 instructions.
+They cover configuration requests, configuration copies, model replies, slot and duration limits, mode flags, track kind, and sequence selection.
+The duration loop retains its extended x87 sum and both actual public argument slots.
+The copy retains forward word order, overlapping input, and a response value read after the copy.
+The reply retains all four formatter arguments through submission.
+
+Focused private and normal Debug/Release fixtures pass, including all twelve x87 precision and rounding combinations.
+Sixteen other dispatcher branch providers remain unresolved.
+
+Graphics adds six OGL bodies with 333 native bytes and 108 instructions.
+They complete adapter creation, lifetime, indexed modes, capability queries, and labels through the actual factory table entry.
+Four complete table and label owners add 55 bytes.
+Fixtures use eleven actual normal objects and unchanged function ranges from five additional canonical objects.
+The audit checks each original full archive member separately.
+
+Menus adds fourteen bitmap-button and embedded sprite bodies with 2,356 native bytes.
+The complete 35-slot button table adds one owner with 140 bytes.
+The fixture composes nineteen actual objects and passes 53 focused groups.
+Public argument changes, captured rectangles, layered text, state returns, drawing bounds, and resource lifetime retain native behavior.
+The embedded sprite table remains a genuine external view.
+
+Networking adds three effect-pool startup bodies with 23 native bytes.
+Seven ambient voice bodies add 1,421 bytes to menus, with no duplicate networking credit.
+The native startup wrapper and exit registration now use the actual registrar and cleanup callback.
+The ambient graph retains extended x87 returns, native float stores, shared public argument slots, and pending event arguments.
+Fixtures compose nineteen actual objects and a separate eighteen-object packet probe.
+No new owner or complete CRT initializer table follows.
+
+Shared MSVC Win32 Debug and optimized Release library builds pass.
+All four packets pass focused normal fixtures and exact current archive-member checks.
+The rebuilt Debug recovery checker passes its import gate and exits with zero.
+
+Complete component links, live rendering and transport, incidental registers, fault stacks, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+### Command listing, display modes, state-switch models, and queued effects
+
+Thirty more address-associated bodies enter the source inventory, with 3,140 native bytes.
+Twenty-one exact data owners add 6,870 payload bytes. This batch adds no production import glue.
+
+Core adds seven complete command startup, callback, enumeration, reply, and cleanup providers, with 496 native bytes.
+The descriptor, two complete one-slot tables, name, and separator add five owners with 41 bytes.
+Fixtures retain the current-tree query, duplicate keys, native empty-line flush, callback changes, and pending copy arguments.
+Actual command acceptance, registry, tree, and bounded-copy providers compose with the new path.
+The native startup cell supplies bounded evidence. Complete startup-table integration and the reply-context owner remain unresolved.
+
+Graphics adds the complete display-mode enumerator and sorted insertion provider, with 831 native bytes.
+Two three-slot tables, four aspect constants, and the OpenGL name add seven exact owners with 47 bytes.
+Fixtures compose actual mode leaves, memory bridges, bounded copy, and the RTS allocation entry.
+They cover all twelve x87 control modes, callback changes, duplicate sorting, the 128-mode limit, and native failure cleanup.
+The upstream factory remains unrecovered. No factory or lifetime-table owner receives credit.
+
+Physics adds thirteen complete state-switch descriptor providers, with 1,203 native bytes.
+The complete six-slot table, registration node, two distinct class names, and three field names add seven owners with 106 bytes.
+Private and normal fixtures pass 65 groups across twenty-five actual objects.
+They retain public argument changes, partial returns, archive versions, child allocation, and the native failure scope effect.
+The full clone includes its final return and has 80 native bytes.
+Complete component and import qualification remains unproved.
+
+Networking adds seven complete effect-queue, spawn, flush, pool, and startup-entry providers, with 584 native bytes.
+The shared voice-state rotation adds one menus body with 26 bytes. It receives no duplicate networking credit.
+The complete 64-slot pool and separate published pointer add two exact owners with 6,676 bytes.
+Fixtures compose thirteen actual objects. A second five-object probe covers staged packets, raw AL, and an actual public callback-word alias.
+The first native CRT wrapper and exit registration remain unresolved. Queue and index storage remain genuine views.
+
+Shared MSVC Win32 Debug and optimized Release library builds pass.
+All four changed areas pass focused normal fixtures, emitted-code audits, and exact current archive-member checks.
+The rebuilt Debug recovery checker passes its import gate and exits successfully.
+Complete component links, live rendering and transport, private helper frames, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+Evidence remains in `.local/core/server-command-list-v1`, `.local/graphics/renderer-display-modes-v1`,
+`.local/physics/track-model-state-switch-v1`, and `.local/network/recording-effect-queue-semantic-v1`.
+
+### Command registry, window restoration, menu tables, and session results
+
+Thirty-one more address-associated bodies enter the source inventory, with 4,720 native bytes.
+Nine exact data owners add 4,040 payload bytes. This batch adds no production import glue.
+One existing payload provider receives a public-argument alias correction, without new body credit.
+
+Core adds twelve complete command registry, tree, pool, and registration-list providers, with 1,614 native bytes.
+Four owners add 3,627 bytes: the packed registry state, two guard bytes, and the complete 128-node pool.
+These providers resolve both missing registry functions used by the existing command path.
+Fixtures cover rotations, duplicate keys, pool exhaustion, callback changes to actual public words, and registration lifetimes.
+A separate fixture composes the actual CRT exit registrar, append method, and registered cleanup callbacks.
+The last-command buffer and seventeen transfer branch providers remain unresolved.
+
+Graphics adds two complete window-reset and display-restoration providers, with 531 native bytes and no owner.
+They resolve two genuine dependencies of existing renderer callbacks.
+Fixtures retain sampled API targets, live window and dimension reads, partial rectangle writes, and modular geometry.
+An output-free client-rectangle failure forwards the current reconstructed scratch bytes.
+Their identity with unknown native stack bytes remains unproved. The display-state view also remains unowned.
+
+Menus adds ten shared providers, with 153 native bytes.
+Three complete 33-slot button tables, one lazy guard, and one bounds buffer add five owners with 413 bytes.
+The new fixture composes twenty-five actual objects and covers 145 groups through the actual tables.
+It also exposes and fixes a public-output alias error in the existing payload-clear provider.
+The prior eighteen-object fixture still passes 121 groups after that correction.
+All 99 table relocations require genuine canonical providers. The borrowed selection view remains unowned.
+
+Networking adds seven complete session-result refresh, merge, fill, lookup, and insertion providers, with 2,422 native bytes and no owner.
+Its fixture composes thirty actual objects, including the model-weight sampler, random-number chain, integer conversion, and existing result builders.
+The source retains pending callback arguments, partial flag writes, result limits, weighted selection, and native floating-point widths.
+Unresolved model-selection storage and existing provider limits remain explicit.
+
+The shared MSVC Win32 Debug and optimized Release library builds pass.
+All four changed areas pass focused normal fixtures, emitted-code audits, and exact current archive-member checks.
+The rebuilt Debug recovery checker passes its import gate and exits successfully.
+Complete component links, live rendering and transport, private helper frames, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+Evidence remains in `.local/core/server-command-registry-v1`, `.local/graphics/renderer-window-display-v1`,
+`.local/menus/button-shared-tables`, and `.local/network/recording-session-result-semantic-v1`.
+
+### Chat commands, texture warmup, factory registration, and playback results
+
+Twenty more address-associated bodies enter the source inventory, with 1,832 native bytes.
+Ten exact data owners add 108 payload bytes. This batch adds no production import glue.
+
+Core adds five complete chat decode, error reply, command acceptance, lookup, and comparator bodies, with 871 native bytes.
+Five mutable format owners add 44 bytes, including the four canonical timestamp formats used by existing client chat.
+Fixtures retain actual public argument changes, scratch offsets, pending stack arguments, callback order, and partial EAX results.
+The actual lookup and comparator compose through controlled service boundaries.
+The registry getter, rebuild, last-command buffer owner, and seventeen transfer branch providers remain unresolved.
+
+Graphics adds three renderer bodies and one Main caller, with 459 native bytes and one float owner of four bytes.
+The source retains eight public configuration words, late mode and window reads, and the real virtual tail call.
+Texture warmup retains native cache traversal, successor capture, GL callback order, and the extended x87 comparison.
+The fixture covers actual public argument aliases. Configuration, cache, names, and complete table owners remain genuine gaps.
+
+Physics adds five complete Main registration and head-import bodies, with 96 native bytes.
+Two registry nodes and two distinct writable names add four exact owners with 60 bytes.
+The fixture composes eighteen actual objects, including the shared RTS head, import cell, instantiator, factories, and lifetimes.
+It covers both startup orders, allocation failure, mutable names, and repeated registration with self-links.
+Complete startup-table integration remains unproved.
+
+Networking adds six complete playback-result, grid-copy, selection, and cutoff bodies, with 406 native bytes and no owner.
+The fixture composes nineteen actual objects, including the canonical recorded-state aggregate.
+It covers live grid limits, row-offset aliases, captured selection, result-header order, and binary64 cutoff storage.
+The grid and results owners remain unresolved.
+
+The shared MSVC Win32 Debug and optimized Release library builds pass.
+All four changed areas pass focused normal fixtures, emitted-code audits, and exact current archive-member checks.
+The rebuilt Debug recovery checker passes its import gate and exits successfully.
+Complete component links, live rendering and transport, private helper frames, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+Evidence remains in `.local/core/server-chat-decode-v1`, `.local/graphics/renderer-configuration-warmup-v1`,
+`.local/physics/track-model-descriptor-registration-v1`, and `.local/network/recording-playback-result-semantic-v1`.
+
+### Full adaptive benchmark, transfer dispatch, button events, and recording-result dispatch
+
+Twenty-one more address-associated bodies enter the source inventory, with 7,518 native bytes.
+Nine exact data owners add 82 payload bytes. No production import glue is added.
+
+Graphics adds the full 4,127-byte adaptive benchmark. All its direct function providers now have source.
+Seven float constants and two distinct strings add nine owners with 82 bytes.
+The ledger covers all 215 native blocks and 1,151 instructions.
+The source retains cache-array neighbors, public mode capture, mixed signed and unsigned searches, native cleanup order, and extended x87 slope decisions.
+The composed fixture uses the actual recovered draw loop. Separate checks cover all twelve x87 precision and rounding settings.
+The string guard and configuration remain genuine views. Full renderer compatibility and exact performance calibration remain unproved.
+
+Core adds the full transfer dispatcher and two branch providers, with 1,443 native bytes and no data owner.
+The actual scratch area retains both text buffers and its adjacency to the return address and public arguments.
+Fixtures cover every identifier byte, full outgoing identifier words, chat routing, live public values, and the two-argument CF virtual event.
+The time provider reads actual public time words after the clock call and retains the extended subtraction.
+Actual transfer submit and RTS ring providers compose in a second fixture.
+Twenty genuine branch handlers and two data views remain unresolved.
+
+Menus adds eleven complete button input, audio, pointer, activation, and payload providers, with 1,392 native bytes and no owner.
+The normal fixture passes 121 groups with eighteen actual implementation objects.
+It retains public output-word aliases, parent and observer changes, captured flags, partial EAX results, and pending lowercase argument words.
+Existing virtual and audio service boundaries remain explicit. Enclosing tables receive no owner credit.
+
+Networking adds six complete recording-result dispatcher, state, classification, and client-interface providers, with 556 native bytes and no owner.
+The normal fixture composes sixteen existing and new implementation objects.
+It checks captured outputs, exact public-word changes, late packed fields, classification packets, state refresh, and 16-bit counter wrap.
+A separate audit checks seven canonical providers in six actual archive members per configuration, without duplicate credit.
+The client startup slot and two larger result callers remain genuine gaps.
+
+Shared MSVC Win32 Debug and optimized Release library builds pass.
+All four areas pass focused normal fixtures, emitted-code audits, provider checks, and exact current archive-member checks.
+The rebuilt Debug recovery checker passes its import gate and exits successfully.
+Complete component links, live rendering and transport, private helper frames, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+Evidence remains in `.local/core/server-transfer-dispatch-v1`, `.local/graphics/renderer-adaptive-benchmark-v1`,
+`.local/menus/button-audio-events`, and `.local/network/recording-result-dispatch-semantic-v1`.
+
+### Model release, texture benchmark drawing, LOD descriptors, and race results
+
+Twenty-five more address-associated bodies enter the source inventory, with 3,057 native bytes.
+Eight exact data owners add 192 payload bytes. No production import glue is added.
+
+Core adds four complete model-release and cleanup bodies, with 491 native bytes and no data owner.
+The existing server disconnect method can now resolve its shared release provider.
+Assembly callers check the actual public context cursor, captured model and identity, and index-slot aliases.
+A second fixture composes the actual context iterator, state and index queries, phase queries, and model and race interface getters.
+Unlink and other interface callbacks remain explicit fixture boundaries.
+
+Graphics adds three complete benchmark helpers and texture-drawing bodies, with 650 native bytes.
+Four distinct mutable strings add four owners with 111 bytes.
+The source retains full return words, live public arguments, BYTE-only warmup writes, import captures, GL packets, and inline timestamp reads.
+The full adaptive benchmark remains a genuine 4,127-byte source gap. Exact measured durations depend on hardware and reconstructed code.
+
+Physics adds ten complete LodSwitchDescriptor methods, with 784 native bytes.
+Its six-entry table and three strings add four owners with 81 bytes.
+The composed fixture passes 39 groups with actual grouping, serializer, and release providers.
+It checks public allocator counts, raw copy results, live arrays, overlapping sample words, format packets, and late deletion flags.
+Registry startup remains unresolved.
+
+Networking adds eight complete race-result and grid-query bodies, with 1,132 native bytes and no new owner.
+The fixture composes fourteen actual objects, including the existing reset, writer, clock, cache, and model providers.
+It checks all 48 rows, cached and cutoff branches, lap gaps, packed counts, and exact public argument changes.
+Twelve x87 control settings check leader-average store boundaries against an independent instruction reference.
+The larger race-result callers remain genuine source gaps.
+
+Shared MSVC Win32 Debug and optimized Release library builds pass.
+All four areas pass focused normal fixtures, native ledgers, provider checks, and exact current archive-member checks.
+The rebuilt Debug recovery checker passes its import gate and exits successfully.
+Complete component links, live rendering and transport, private helper frames, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+Evidence remains in `.local/core/server-model-release-v1`, `.local/graphics/renderer-benchmark-draw-v1`,
+`.local/physics/track-model-lod-descriptor-v1`, and `.local/network/recording-race-result-semantic-v1`.
+
+### Server model transfer, renderer LOD, menu voices, and recording results
+
+Twenty-five more address-associated bodies enter the source inventory, with 2,345 native bytes.
+Ten exact data owners add 355,392 payload bytes. No production import glue is added.
+
+Core adds four complete server model-context bodies, with 737 native bytes and no data owner.
+The actual phase and status handlers can now resolve their shared updater.
+Fixtures retain the live public iterator cursor, two-stage completion gates, exact packet sizes, forward copies, and full submit results.
+The record pool and two flag bytes remain genuine views.
+
+Graphics adds three complete LOD control, query, and display-analysis startup bodies, with 179 native bytes.
+Three mutable floats and two readonly doubles add five owners with 28 bytes.
+Fixtures check actual timing composition, public argument changes, and raw x87 return values under both denormal control modes.
+The full renderer benchmark remains unresolved.
+
+Menus adds fourteen complete voice creation, lifecycle, pool, bridge, and startup bodies, with 737 native bytes.
+Five owners add 355,364 bytes, including the exact pool header, 1,024 slots, separate head word, tables, and duration sentinel.
+Fixtures check all pool links and 1,023 usable allocations with actual network publication and release providers.
+Audio services remain explicit fixture boundaries.
+
+Networking adds four complete recording-result and cached-grid bodies, with 692 native bytes and no new owner.
+The result builder composes actual grid, cache, reset, clock, and model providers.
+The existing model lap-count method receives no duplicate body credit.
+Fixtures cover 48 rows, cached and cutoff branches, ranking modes, packed output aliases, and final row mirroring.
+An assembly caller also verifies callback changes to the actual public result, grid, mode, minimum, and cutoff words.
+The separate race-result builder remains unresolved.
+
+Shared MSVC Win32 Debug and optimized Release library builds pass.
+Focused normal fixtures and native byte ledgers pass. Current archive-member and provider checks cover the new bodies.
+The rebuilt Debug recovery checker passes its import gate and exits successfully.
+Complete component links, live rendering and transport, private helper frames, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+Evidence remains in `.local/core/server-model-context-v1`, `.local/graphics/renderer-lod-control-v1`,
+`.local/menus/menu-voice-lifecycle`, and `.local/network/recording-result-rank-semantic-v1`.
+
+### Frame presentation, GroupDescriptor, control state, and Main stream arguments
+
+Twenty-two more address-associated bodies enter the source inventory, with 2,061 native bytes.
+Twelve exact data owners add 92 payload bytes. No production import glue is added.
+Three existing Main stream bodies also receive contract refinements, covering 617 native bytes. They receive no new body credit.
+
+Graphics adds five complete presentation, timing, constructor, and startup bodies, with 1,049 native bytes.
+Two format strings and eight float scalars add ten owners with 52 bytes.
+The source retains selective field initialization, modular cycle arithmetic, extended x87 values, and unordered comparisons.
+The actual presentation mask uses a BYTE read from its public word after buffer exchange.
+Timing storage remains unsized. The actual timing-query method remains unresolved.
+
+Physics adds ten complete GroupDescriptor methods, with 558 native bytes.
+They supply the factory, allocation, copy, description, visitor, clone, and lifecycle methods.
+The six-entry readonly table and writable class name add two owners with 40 bytes.
+Fixtures compose actual grouping-base methods, serializers, and the RTS release provider.
+Memory imports, factory registration, LOD, and existing graphics fidelity limits remain open.
+
+Menus adds seven complete child-configuration, state, and focus methods, with 454 native bytes and no new owner.
+The source retains raw return values, four x87 scalar transfers, and actual seventeen-word and nine-word callback packets.
+The normal fixture composes the actual focus chain, child-state setter, and prior label-state provider.
+Enclosing tables remain views.
+
+The Main shared stream adapter now retains its actual pending open arguments through unlock.
+The Debug and Release adapters match all 49 native bytes after three real call relocations.
+The saved Debug source fails that packet case. The saved Release source passes it.
+The parser and selector also use explicit public words, volatile slot reads, and six DWORD writes in native order.
+The core and networking body counts do not change.
+
+Shared MSVC Win32 Debug and optimized Release library builds pass.
+Focused normal fixtures, import gates, native ledgers, owner checks, provider checks, and exact archive-member checks pass.
+The rebuilt Debug recovery checker passes its import gate and exits successfully.
+Complete component links, private frames, fault-stack identity, real IO qualification, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+Evidence remains in `.local/core/main-stream-open-fidelity-v1`, `.local/graphics/renderer-present-timing-v1`,
+`.local/menus/control-state-configuration`, and `.local/physics/track-model-group-descriptor-semantic-v1`.
+
+### Auxiliary advancement, benchmark progress, control cleanup, and Main descriptor correction
+
+Seventeen more address-associated bodies enter the source inventory, with 4,316 native bytes.
+Nine exact data owners add 260 payload bytes. No production import glue is added.
+Two existing Main bodies also receive fidelity corrections, covering 1,012 native bytes. They receive no new body credit.
+
+Core adds the complete auxiliary advancement method, with 2,180 native bytes.
+Four shared motion and quaternion helpers add 430 native bytes to physics.
+This supplies an existing core session-step dependency. The networking playback caller remains incomplete.
+Fixtures retain explicit existing callback boundaries. The normal audit checks their actual provider definitions and archive members.
+The floating-point audit covers every native advancement block and the emitted operation, width, and x87 stack sequences.
+
+Graphics adds benchmark progress drawing, GL state setup, and matrix restoration, with 1,080 native bytes.
+Eight exact text owners and one spinner counter add 260 bytes.
+The actual text callback receives its pending color word and zero neighbor. Presentation and unsized state remain genuine dependencies.
+The prior texture caller rebuilds and passes its focused checks after the progress declaration changes.
+
+Menus adds nine complete lifecycle bodies, with 626 native bytes and no new owner.
+They cover event-tree cleanup, resource disposal, and list, label, and bitmap-button deletion.
+Focused fixtures compose actual prior child destruction and retain pending resource words and late public flag reads.
+Enclosing tables remain unowned.
+
+The Main descriptor opener now uses the actual public filename and sharing bytes and the exposed security scratch offsets.
+Main resize now uses the public descriptor and mode word and the buffer-adjacent saved position.
+Both old failures reproduce in saved source fixtures. The corrected sources pass those cases in Debug and optimized Release.
+No new body or owner enters the inventory for these corrections.
+
+Shared MSVC Win32 Debug and optimized Release library builds pass.
+Focused normal fixtures, import gates, native ledgers, owner checks, provider checks, floating-point checks, and exact archive-member checks pass.
+The rebuilt Debug recovery checker passes its import gate and exits successfully.
+Complete component links, private frames, fault-stack identity, real IO qualification, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+Evidence remains in `.local/core/main-descriptor-fidelity-v1`, `.local/graphics/renderer-benchmark-progress-v1`,
+`.local/menus/control-lifetime`, and `.local/network/model-auxiliary-advance-semantic-v1`.
+
+### Descriptor opening, benchmark textures, control lists, and grouping nodes
+
+Fifteen more address-associated bodies enter the source inventory, with 2,883 native bytes.
+Eleven exact data owners add 235 payload bytes. No production import glue is added.
+
+Five RTS descriptor bodies add 1,524 native bytes to physics.
+They supply the lower stream opener, locked descriptor allocation, handle publication, resize, and text-mode changes.
+The actual prior stream parser reaches the new opener in a focused fixture.
+Default-mode, permission-mask, and commit-mode storage still need qualified owners.
+
+Graphics adds texture creation and budget adjustment, with 893 native bytes.
+Nine exact owners add 188 bytes. The progress-drawing dependency remains unresolved.
+Menus adds three list methods, with 342 native bytes and no new owner.
+Physics also adds five grouping-node methods, with 124 native bytes.
+Its six-entry readonly table and writable class name add two owners with 47 bytes.
+The existing graphics providers keep their prior fidelity limits.
+The core and networking counts do not change.
+
+Shared MSVC Win32 Debug and optimized Release library builds pass.
+Focused normal fixtures, import gates, native ledgers, owner checks, provider checks, and exact archive-member checks pass in both configurations.
+The rebuilt Debug recovery checker passes its import gate and exits successfully.
+An optimized resize fixture exposed a copied public descriptor argument. The source now reads its actual argument slot.
+
+Evidence remains in `.local/core/descriptor-open-v1`, `.local/graphics/renderer-benchmark-texture-v1`,
+`.local/menus/control-list-methods`, and `.local/physics/track-model-grouping-node-semantic-v1`.
+Complete component links, private frames, fault-stack identity, real IO, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+### Native stream opening, display profiles, layered text, and recording storage
+
+Fifteen more address-associated bodies enter the source inventory, with 2,600 native bytes.
+Twenty-nine exact data owners add 306,477 payload bytes. No production import glue is added.
+
+Three complete RTS stream-opening bodies add 617 native bytes to physics.
+They supply locked slot selection, mode parsing, and the opener used by existing concrete-file and report callers.
+The lower descriptor opener now has the source described above. Commit-mode storage remains unresolved.
+
+Graphics adds the complete display-analysis profile reader and writer, with 880 native bytes.
+Twenty-seven exact text owners add 453 bytes.
+Menus adds seven complete layered-text methods, with 736 native bytes.
+Its complete thirty-entry readonly table adds 120 bytes and binds every entry to an actual provider.
+The enclosing label table remains unowned.
+
+Networking adds three list-activation and state providers, with 367 native bytes.
+One exact 305,904-byte owner preserves nine public storage views and their overlapping addresses.
+Native loop counts, strides, reset bounds, and the next independent grid establish its extent.
+That owner represents the original loader-zero image. Constructors and post-constructor state remain unrecovered.
+Insertion retains the native terminal-node comparison rule; no generally sorted-list behavior is claimed.
+The core body count does not change.
+
+Shared Debug and optimized Release library builds pass.
+The rebuilt Debug recovery checker passes its import gate and exits successfully.
+Focused normal fixtures, native ledgers, exact data checks, provider checks, and current archive-member checks pass in both configurations.
+The affected prior menu fixtures and audits also pass with the actual layered-text owner.
+Complete component links, private compiler frames, fault-stack identity, real IO, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+### Concrete file tables, renderer construction, menu state, and model archives
+
+Twenty-one more address-associated bodies enter the source inventory, with 2,084 native bytes.
+Five exact readonly owners add 212 bytes.
+Two import cells add eight glue bytes, with no native owner credit.
+
+Nine complete raw-buffer file bodies add 975 native bytes to physics.
+Four thirteen-entry tables add 208 readonly bytes and bind all 52 entries to 33 actual providers.
+The reads keep their different result rules, public request writes, refill order, and DWORD/BYTE copy accesses.
+One essential alias check samples consumed state between those copy widths.
+Existing concrete construction checks and native lifecycle traces also pass against the current objects.
+
+Graphics adds six renderer configuration construction and lifetime bodies, with 212 native bytes.
+One exact deleting-method table adds four bytes. The configuration storage remains an unsized view.
+Menus adds the complete 35-byte state setter used by the label-state chain.
+Its exact native code preserves the public argument word, equality flags, and tail transfer.
+Physics also adds five archive open, pointer-storage, and model serializer bodies, with 862 native bytes.
+Their two import cells bind actual Main thunks to actual RTS providers.
+Core and networking body counts remain unchanged.
+
+Shared Debug and optimized Release library builds pass.
+The rebuilt Debug recovery checker passes its import gate and exits successfully.
+Focused fixtures use actual current objects with explicit provider boundaries.
+Normal fixtures, exact owner checks, provider checks, and current archive-member checks pass in both configurations.
+Complete component links, private compiler frames, fault-stack identity, real IO, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+### Stream owners, renderer fallback, menu state, and recording grid
+
+Thirty-one more address-associated bodies enter the source inventory, with 2,726 native bytes.
+Nine exact data owners add 40,480 payload bytes. No import glue receives new credit.
+
+Four RTS streaming startup bodies add 92 bytes to the menu inventory.
+Three readonly tables bind all 31 entries to actual providers.
+The exact pool owner includes its sixteen-byte header and sixteen slots, with 40,336 initially zero bytes.
+Its separate pointer cell adds four bytes. Native operands establish the full pool boundary.
+Two existing fatal-path bodies now retain late callback reads, actual public argument writes, and a returning exit callback.
+Those corrections receive no additional body credit.
+
+Graphics adds two renderer fallback bodies, with 204 native bytes, and four exact float owners, with sixteen bytes.
+The actual renderer table slot binds the entry to the existing profile reader and writer.
+Menus adds five label-state and layered-size bodies, with 702 native bytes and no new owners.
+Networking adds twenty recording-grid query, reset, and cache bodies, with 1,728 native bytes and no new owners.
+The existing recording clear method now resolves both actual grid dependencies.
+Physics and core body counts remain unchanged.
+
+Shared Debug and optimized Release library builds pass.
+The rebuilt Debug recovery checker passes its import gate and exits successfully.
+Focused checks use the actual library objects and explicit boundary fixtures.
+They check table bindings, pool reuse, voice ring reads, fatal public arguments, renderer thresholds, menu aliases, and grid floating-point behavior.
+Complete component links, real IO, private compiler-frame identity, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+### Full voice read, renderer profiles, menu construction, and archive lifecycle
+
+Eighteen more address-associated bodies enter the source inventory, with 5,102 native bytes.
+Forty-four exact data owners add 728 payload bytes.
+Core adds the complete 1,149-byte 5512 Hz read method and its readonly 52-byte table.
+The source retains scalar and MMX interpolation, their distinct rounding, actual public argument writes, and exposed local addresses.
+All three source-voice tables now bind their thirteen entries to actual source methods.
+The existing MMX bridge now binds directly to the recovered RTS CPU capability provider, with no extra body or owner credit.
+
+Graphics adds the complete OGL startup profile reader, writer, and two numeric providers, with 1,497 native bytes.
+Forty-one physical strings add 674 bytes.
+Profile and directory edges bind directly to existing canonical RTS providers.
+Checks retain the sampled OpenGL function slot and actual numeric conversion pipeline.
+Capabilities, default-string storage, locale state, upstream initialization, and complete renderer linkage remain open.
+
+Menus adds the complete kind-one constructor, builder, and layered-text chain, with 1,289 native bytes.
+No table or storage owner is invented.
+Checks retain unguarded allocation faults, actual public count aliases, pending argument packets, and fresh callback results.
+The setter and two genuine virtual providers remain unresolved.
+
+Physics adds nine complete archive lifecycle and object-release bodies, with 1,167 native bytes.
+Two adjacent native guard bytes add two payload bytes. Pool extents remain unresolved.
+Four import cells add sixteen glue bytes and receive no native owner credit.
+The existing leftmost provider moves unchanged into its own unit, with no new body credit.
+Its callers retain the same canonical symbol.
+A compiler setting preserves the native distinct addresses of two existing exit callbacks.
+The initial build caught an existing archive source/header name collision.
+The original files were restored exactly, the new pair was renamed, and the corrected shared builds pass.
+
+Normal Debug and optimized Release library builds pass.
+The rebuilt Debug recovery checker passes its import gate and exits successfully.
+Focused normal-object fixtures, complete native ledgers, exact owner checks, provider bindings, and current archive-member checks pass.
+Complete component links, real IO, private compiler-frame identity, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+### Voice skip, dialog commands, profile writes, and loading state
+
+Twenty-six more address-associated bodies enter the source inventory, with 1,520 native bytes.
+Six exact data owners add 93 payload bytes.
+Core adds eleven 5512 Hz voice lifetime, query, and skip bodies, with 460 native bytes.
+Skip exposes the actual public count word and preserves the callback-visible saved receiver beside its output local.
+Its complete read method at `004F28A0` and table at `006F3BA4` remain unresolved. Neither receives credit.
+
+Menus adds six dialog commands and the actual three-byte button-label callback, with 282 native bytes.
+Two physical button labels add seven bytes.
+Checks cover fresh dialog receivers, captured active-dialog restoration, and public message changes after the label callback.
+The prior setter at `0060B1D0` remains unresolved.
+
+Two shared RTS profile setters add 646 native bytes to the networking inventory.
+Three physical format strings add fourteen bytes.
+Two existing getters now preserve reads from actual public argument homes after callbacks.
+The compiler's private argument copies are rejected. Those corrections receive no new body credit.
+The OGL startup reader and writer remain open.
+
+Physics adds six complete loading-registration, getter, and abort-stack bodies, with 132 native bytes.
+The exact 72-byte shared owner contains the loading head, sixteen callbacks, and the signed count.
+Keeping these fields together preserves native head/count aliasing.
+One four-byte import cell binds the existing Main and OGL loading-head wrappers to the actual source getter.
+The cell is reconstruction glue and receives no native owner credit.
+The actual wrapper objects are checked separately from the library archive.
+
+Normal Debug and optimized Release library builds pass.
+The rebuilt Debug recovery checker passes its import gate and exits successfully.
+Focused normal-object checks cover this batch and the corrected profile getters.
+Native ledgers, owner extents, import bindings, and exact current archive-member checks pass.
+Complete component links, real IO, private-frame identity, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+### Voice interfaces, shared profile reads, and persistent transfer
+
+Forty-eight more address-associated bodies enter the source inventory, with 4,229 native bytes.
+Five exact data owners add 116 payload bytes.
+Core adds twenty-five complete playback and lifetime bodies, with 908 native bytes.
+Two complete readonly 22050 Hz voice tables add 104 bytes and bind all twenty-six entries to actual providers.
+Their read methods preserve the public output word and native counter layout in readable C++.
+Checks reject the compiler's earlier public-argument reuse and verify callback changes through the actual returned packet.
+The 5512 Hz interface and its MMX path remain open.
+
+Menus adds the complete 146-byte button-state handler at `0060B8F0`.
+The setter at `0060B1D0` remains unresolved after its private emitted-tail check failed.
+Eight shared RTS profile read and lifetime bodies add 849 native bytes to the networking inventory.
+Their real one-slot table and two format strings add twelve bytes.
+Their source files reside with the graphics work, but these eight bodies receive no graphics inventory credit.
+Profile writers and the OGL startup reader and writer remain open.
+
+Physics adds fourteen complete persistent-transfer, factory, lookup, insertion, pair, and allocator-access bodies, with 2,326 native bytes.
+One four-byte import cell binds the existing persistent-object Archive method to the actual source provider.
+This cell is reconstruction glue and receives no native data-owner credit.
+The transfer retains its actual writable public argument home and callback-visible scratch fields.
+A Release-only private-copy defect and a known-class scratch-output defect are corrected before the final build.
+Pool and guard storage remain genuine unresolved views. This does not establish a rebuilt RTS DLL.
+
+Final normal Debug and optimized Release library builds pass.
+The rebuilt Debug recovery checker passes its import gate and exits successfully.
+Focused normal-object checks, complete native ledgers, readonly-owner checks, import bindings, and current archive-member checks pass.
+Unchanged fixture inputs retain their passing results after the final physics-only rebuild.
+Complete component links, real IO, private-frame and scratch-register identity, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+### Session voice, playback reset, and source bindings
+
+Thirty-three more address-associated bodies enter the source inventory, with 3,075 native bytes.
+Twenty-two actual menu data owners add 709 payload bytes.
+Core adds the session voice decoder, format selector, three pool allocators, three constructors, and temporary-buffer initializer.
+These nine bodies contain 1,121 native bytes and retain native retry, callback, output-width, and cleanup behavior.
+Three voice interface tables remain genuine unresolved views.
+
+Menus adds nine dialog callbacks and action providers, with 454 native bytes.
+Six complete event-binding tables and sixteen physical name strings add the exact 709-byte owner set.
+The setter at `0060B1D0` remains a real unresolved boundary.
+Networking adds twelve playback-reset and clock providers, with 1,219 native bytes.
+Physics adds complete archive byte, pointer, and string transfer providers, with 281 native bytes.
+Three import-pointer cells bind existing Archive calls to those actual source bodies.
+Those twelve bytes are reconstruction glue and receive no native data-owner credit.
+Persistent-object transfer remains unresolved.
+
+Four native memory import edges now bind to actual recovered RTS allocation and free providers.
+Five existing source aliases cover the Main and OGL bridges. This binding correction adds no body or owner credit.
+The bridges retain their native tail-call packets without an extra adapter.
+
+Final normal Debug and optimized Release library builds pass.
+The rebuilt Debug recovery checker passes its import gate and exits successfully.
+Focused normal-object fixtures, native instruction audits, import gates, and archive-member checks cover this batch.
+Real IO, complete interface providers, private stack-byte identity, final component links, and full-game compatibility remain unproved.
+No original executable or DLL runs. Original assets and private evidence remain local.
+
+### Wide-format engine and concrete data owners
+
+Twenty-two more address-associated bodies enter the source inventory, with 3,732 native bytes.
+Thirty-six actual data owners add 459 payload bytes.
+Core adds ten complete wide-format engine, argument, output, conversion, and flush bodies, with 2,842 native bytes.
+The startup formatter now calls the actual engine and wide-output providers.
+Its composed Debug and Release check produces the expected startup path and both terminator bytes.
+Separate checks cover public argument changes, literal argument words, signed lengths, conversion failures, and output failure counts.
+
+Networking adds eight playback, dispatch, and clock bodies, with 767 native bytes.
+Physics adds four archive lookup bodies and wrappers, with 123 native bytes.
+Their focused checks retain callback changes, public argument homes, collision traversal, and native x87 rounding points.
+Graphics adds two exact base tables, with twenty payload bytes and no function credit.
+Menus adds thirty-four exact cache descriptors, pointer words, and strings, with 439 payload bytes and no function credit.
+All fifty-eight prior dialog bodies retain their machine code and relocations apart from the six descriptor symbol type spellings.
+
+The final normal Debug and Release libraries build successfully.
+Focused reconstructed-code checks pass with import gates and actual archive members.
+No original executable or DLL runs.
+The larger playback phases, archive transfer import and entry bindings, and six dialog binding-table extents remain open.
+Private stack-byte and fault-register identity remain unproved. Complete component links and full-game compatibility remain unverified.
+
+### Main startup and concrete interface providers
+
+Fifty-five more address-associated bodies now enter the source inventory, with 2,084 native bytes.
+Fifteen actual data owners add 369 payload bytes.
+Core adds four startup-text, name-address, modem-query, and wide-format wrapper bodies, with 277 native bytes.
+The scaleUI DWORD and disable-modem byte add five bytes of actual profile storage.
+Their widths, initial values, and distinct following storage match the native evidence.
+
+Graphics adds six OGL factory and lifetime bodies, with 235 native bytes.
+Two interface tables and the serial counter add 24 bytes.
+Menus adds thirty-eight complete dialog virtual, lifetime, listener, and show providers, with 1,075 native bytes.
+Ten actual interface tables add 340 bytes and connect their eighty-five native function-pointer words to source providers.
+
+Networking adds three complete recording wrap and navigation bodies, with 290 native bytes.
+Wrap retains the native copy length sample and publishes the new event only after restoring the stage.
+Physics adds two archive hash insertion methods and two publication wrappers, with 207 native bytes.
+They retain the allocator's actual argument-output homes, fresh adjacent argument samples, and ordered overlapping stores.
+
+Normal Debug and optimized Release library builds pass with both final ABI corrections.
+The rebuilt Debug checker passes its import gate and exits successfully.
+Focused normal-object fixtures and archive checks pass for all five areas.
+Checks retain the dialog byte-return contract and reject the archive wrapper's former overwrite of a public argument slot.
+Unchanged fixture inputs retain their preceding passing results after current archive-member checks.
+
+The main and session-driver objects now have source providers for all direct address-associated dependencies.
+Their transitive dependencies remain incomplete.
+The next batch above supplies the wide-format engine, dialog cache owners, two renderer base tables, playback advancement, and archive lookup providers.
+The archive transfer import and entry bindings remain open.
+No original executable or DLL runs. Final component links and full-game compatibility remain unverified.
+
+### Window service providers and event allocation
+
+Thirty-seven more address-associated bodies now enter the source inventory, with 4,286 native bytes.
+Menus adds twenty complete dialog lifecycle, constructor, lookup, session-registration, listener-growth, and character-filter bodies, with 2,610 native bytes.
+Five complete manager and recursive tree cleanup bodies add another 614 native bytes.
+These supply the three production window-service bodies that the preceding checkpoint left unresolved.
+
+Core adds the file dialog's two actual CRT classifiers, with 86 native bytes.
+They reuse existing locale state and retain native masks, load sizes, signed width gates, and full provider returns.
+Graphics adds three actual OGL providers behind the earlier window dispatchers, with 54 native bytes.
+They retain native byte and word stores and reuse the existing accounting-state view.
+
+Networking adds seven complete event-allocation and helper bodies, with 922 native bytes.
+These supply the real begin, reserve, commit, and allocation stages used by recording.
+The allocator retains its callback-driven retirement loop and fresh state reads.
+Physics adds thirty-three writable metadata owners, with 368 payload bytes and no function credit.
+They supply native names, profile keys, pointer tables, and suffix fields already used by model initialization.
+
+Normal Debug and optimized Release library builds pass.
+The rebuilt Debug checker passes its import gate and exits successfully.
+Focused normal-object fixtures and archive checks pass for all five areas.
+The network fixture also calls the existing queue wrapper through the new allocation providers.
+Physics checks match all thirty-three metadata payloads and seventeen pointer relocations in both configurations.
+
+Dialog tables, descriptors, strings, and global slots still use borrowed native views.
+Renderer accounting and table bindings and several event-retirement providers remain unresolved.
+Final component links and full-game compatibility remain open. No original executable or DLL runs.
+
+### Session window startup and its native providers
+
+Thirty-four more address-associated bodies now enter the source inventory, with 2,183 native bytes.
+This batch adds no native storage owner.
+Core adds five complete window lifecycle, mode-selection, and image bodies, with 879 native bytes.
+Startup retains staged cleanup, exact success gates, callback arguments, and low-byte option tests.
+Mode and image paths retain the native reads after callbacks.
+
+Graphics adds four renderer dispatchers and the named STP loader, with 158 native bytes across five bodies.
+The loader retains the decoder's status and reads the current file word before closing it.
+Menus adds twelve window service and input bodies, with 516 native bytes.
+These include the actual one-byte event-ring cleanup return and complete resource-manager predicate.
+
+Networking adds eight controller completion, phase, and model-notice bodies, with 368 native bytes.
+Physics adds four model resource queries, with 262 native bytes.
+Resource queries retain signed action selection, unaligned bank storage, ignored provider status, and fresh cache reads.
+
+Normal Debug and optimized Release library builds pass.
+The rebuilt Debug checker passes its import gate and exits successfully.
+Focused normal-object fixtures, native checks, and archive checks pass for all five areas.
+These checks use explicit external providers and state. No original executable or DLL runs.
+
+Dialog services at `00603DF0` and `00603ED0` and manager cleanup at `00612AD0` remain unresolved production declarations.
+Event allocation providers, remaining state owners, final component links, and full-game compatibility remain open.
+The body inventory does not establish complete replacements.
+
+### Complete session stages and native startup dependencies
+
+Nineteen more address-associated bodies now enter the source inventory, with 2,496 native bytes.
+Core adds seven complete model-session and renderer-resource lifecycle bodies, with 647 native bytes.
+These supply the session driver's remaining model and resource stages.
+Model cleanup retains callback-visible marks, signed free indices, resource clears, and descriptor argument order.
+Resource startup retains the native failure path that repeatedly releases the failed slot.
+
+Menus adds the complete session profile loader at `00454DB0` and its genuine physical-memory import wrapper.
+These two bodies contain 1,299 native bytes. The loader retains five speed profiles, twenty-five system profiles, and five parsed system rows.
+Its x87 operations retain native precision and rounding boundaries. Native state and profile tables remain external views.
+
+Networking adds five controller phase, position, and stage providers, with 347 native bytes.
+Fresh signed phase reads, ordered overlapping position copies, and the actual record-bank trim remain visible.
+
+Physics adds the complete model-binding initializer at `0051FDC0`, with 136 native bytes.
+Four proven zero-filled state owners add 14,484 bytes for groups, profile text, action keys, and the shared pointer.
+Graphics adds three complete renderer startup bodies and the Main renderer-resource dispatcher, with 67 native bytes.
+A proven loader-zero guard adds one byte. Repeated startup still registers its exit callback when the guard is already set.
+
+Both normal Debug and optimized Release library builds pass. The rebuilt Debug checker passes its import gate and runs successfully.
+Core's normal-object fixtures and archive checks pass. They use actual service bodies, the real renderer dispatcher, and explicit external-state/provider fixtures.
+
+Normal-object checks and gated fixtures also pass for menus, graphics, networking, and physics.
+No original executable or DLL runs. Session window startup, remaining owners, final component links, and full-game compatibility remain open.
+
+### Player save and profile bindings
+
+Twenty-eight more address-associated bodies now enter the source inventory.
+These bodies contain 1,677 native bytes. They use readable C++ and existing production providers.
+Core adds five complete player-save, directory-formatting, trimming, and classification bodies, with 729 native bytes.
+The save path retains directory order, every nonzero success status, and profile identifier 20.
+Formatting retains full input scans, truncation, signed character checks, and fresh output lengths after callbacks.
+
+Normal Debug and Release fixtures pass with the actual copy and move providers. External state remains unresolved.
+
+Menus adds seven renderer queries used by session profile setup, with 98 native bytes.
+Normal fixtures check receiver, slot, byte results, integer tail calls, flags, and unrounded 80-bit x87 returns.
+The complete profile loader at `00454DB0` remains unresolved.
+Networking adds seven record-controller preparation and reset bodies, with 518 native bytes.
+Checks cover virtual callbacks, current context reads, ordered stores, and twenty record insertions.
+
+Physics adds nine 64-byte name-profile methods, with 332 native bytes.
+Its actual 13-entry vtable adds 52 readonly bytes and connects the existing 51-entry profile array to real methods.
+Normal-object fixtures and relocation checks pass. Profile-array lifecycle and x87 checks also pass.
+Graphics binds its four-slot C startup range to three existing callbacks. This adds 16 writable bytes and no function count.
+The normal graphics audit checks the original table words, relocations, and unique current archive providers.
+
+Both normal Debug and Release library builds pass. The rebuilt Debug checker passes its import gate and runs successfully.
+No original executable or DLL runs. Final component links, complete state ownership, and full-game compatibility remain open.
+
+### Session cleanup and native startup storage
+
+Sixteen more address-associated bodies now enter the source inventory.
+Core adds race cleanup, its node/allocator providers, profile-file cleanup, and both resource cleanup stages.
+These seven bodies contain 639 native bytes. Payloads remain captured across release callbacks.
+The secondary tree's cached root follows the native reload points, and counters receive fresh reads after frees.
+File cleanup clears the file word on every path without writing a nonzero close status into it.
+
+Menus adds the complete topic-mask profile loader at `004514D0`, with 101 native bytes.
+Its four data owners contain 29 logical bytes. The description remains a borrowed native view.
+Networking adds four bank startup/lifetime entries, with 56 native bytes.
+They retain the actual outer-object view, initialization order, exit callback, and full registration result.
+
+Physics adds four profile-array lifecycle entries, with 98 native bytes.
+Forward construction, reverse destruction, and native zero-filled storage support the exact 51-entry array owner.
+It spans 8,466 bytes, with an `A6h` stride. Its vtable and other profile storage remain external dependencies.
+The normal group objects still retain the checked x87 multiplication without an intermediate rounding store.
+
+Graphics adds three bounded resource-reader state providers: a 20-byte cache, one-byte guard, and four-byte registry head.
+Native references and initialization support these 25 payload bytes. They add no function count or enclosing owner.
+Both normal archives contain unique current providers for this state.
+
+Both normal Debug and Release library builds pass. Focused reconstructed-code checks pass in both configurations.
+Core and menu fixtures also pass against the actual normal objects. Object checks cover the network and physics lifecycle providers.
+Real component initialization, remaining state/vtable owners, final PE links, and full-game compatibility remain open.
+Original files and private evidence remain local. No original component ran. No files were uploaded.
+
+### Voice loading, defaults, and record insertion
+
+Fourteen more address-associated bodies now enter the source inventory.
+Core adds both voice bank loaders, name/state queries, refresh, text publication, and the actual forward wide-character copy.
+These seven bodies contain 852 native bytes. The source uses the real resource manager and preserves the wave-decoder dependency.
+It retains the native secondary-to-primary refresh and primary cleanup after secondary resource failure.
+Native stack-slot evidence separates the opened file from the three decoder metadata outputs.
+
+Menus adds three RTS defaults-list providers, with 111 native bytes.
+The source retains ordered head publication, removed links, and fresh links after reset callbacks.
+The native defaults head now has one four-byte owner, supported by its zero-filled storage and complete image reference check.
+Main retains its actual SetDefaults import.
+Networking adds complete bank insertion and its outer-object wrapper, with 341 native bytes.
+It reuses the recovered writer and overlapping move providers, retaining priority order, capacity checks, and fresh final counters.
+
+Physics adds complete track-model group initialization and its text reset, with 593 native bytes across two bodies.
+The source retains all 51 profile bindings, suffix writes, partial pair parsing, and native output-count updates.
+Both normal objects retain x87 integer multiplication and a single final float store for each result.
+This avoids rounding the integer to float before multiplication. The profile storage and strings remain genuine external views.
+
+Graphics now supplies the parser's two bounded writable scan-set arrays, with six and two payload bytes.
+Native reference checks support these exact views. They add no function count or guessed enclosing owner.
+Scanner checks now use those production arrays and confirm that writes affect parsing.
+Private composed checks also use the actual floating assignment, parsing, scaling, packing, and numeric data providers.
+The checks retain the native packer's subnormal carry/restore behavior. They do not add function counts or replace the conversion algorithm.
+
+Both normal Debug and Release library builds pass.
+Focused fixtures pass in both configurations. Core and menu fixtures also pass against their actual normal objects.
+The existing voice lifecycle checks pass after the record view gains its native fields.
+The wave decoder, remaining state owners, complete component links, and full-game compatibility remain open.
+Original files and private evidence remain local. No original component ran. No files were uploaded.
+
+### Full input parser, profile serializer, and persistent reader
+
+Twenty-five more address-associated bodies now enter the source inventory.
+Graphics adds the complete renderer input parser and string wrapper, with 2,649 native bytes.
+Native comparison establishes its relationship to the existing Main parser, including all provider and data-address differences.
+The source retains renderer-owned state and reuses two identical arithmetic providers.
+It adds no substitute host parser.
+
+Menus adds the RTS profile serializer, actual Save wrapper, and formatted-file output bridge.
+These three bodies contain 953 native bytes. Main retains its original RTS import boundary.
+Networking adds record encoding and overlapping destination relocation, with 162 native bytes across two methods.
+
+Physics adds seven bodies, with 804 native bytes.
+These include the persistent loader, renderer converter, complete archive reader, two recursive tree removers, and two genuine return-only exit callbacks.
+The original reader contains a success path that the saved decompiler output incorrectly removes.
+The recovered source retains that path, native status checks, output publication, and ordered cleanup.
+Two original zero-fill guard bytes now have exact storage owners.
+
+Core adds eleven session voice bodies, with 416 native bytes.
+The wrappers retain the actual object-call contract. The release paths preserve all 413 primary and 132 secondary records.
+Caller evidence identifies the callback address setter. The source adds no substitute voice loaders or storage owners.
+
+Both normal Debug and Release library builds pass.
+Focused reconstructed-code fixtures pass in both configurations. Core and menu fixtures also pass against both normal objects.
+The rebuilt Debug recovery check passes after its original-module import exclusion.
+Original code and assets remain local. No original component ran. No files were uploaded.
+Complete component links, native runtime behavior, and full-game compatibility remain unverified.
+
+### Session lifecycle and remaining provider paths
+
+Fifteen more address-associated bodies now compile as readable C++.
+Core adds session startup, initialization, teardown, and the genuine profile-default import thunk.
+Graphics adds six character and multibyte input helpers.
+Physics adds track-model initialization, its resource-load wrapper, and the pit-lane count getter.
+Menus adds the complete dirty-bank profile-save path. Networking adds round-robin record-bank validation.
+
+The profile-default thunk retains its original RTS import boundary.
+The RTS startup table now binds to an existing product initializer through a linker alias.
+That binding adds no function body or storage. The native initializer caller ignores the return register.
+
+Both normal Debug and Release library builds pass. The rebuilt Debug recovery check passes after its import check.
+Focused fixtures pass in both configurations. Session and menu fixtures also pass against the normal build objects.
+Static checks cover the native bodies, profile import, and both configurations of the RTS initializer binding.
+The track resource-load wrapper has static and compilation checks only.
+
+No original game code ran. Original assets and private evidence remain local. No files were uploaded.
+The full parser, resource providers, state owners, and complete component links remain open.
+
+### Provider reuse and resource lifetimes
+
+Thirteen more address-associated bodies now compile as readable C++.
+Graphics adds descriptor read, unlocked read, and stream refill, including text translation, lookahead, and error handling.
+Physics adds track-model release and its genuine constant group-count provider.
+Menus adds bank reset, resource release, row release, class count, and class validation.
+Networking adds both record queries and the actual nonce/CRC validator.
+The query interfaces now use the native Boolean byte result, rather than unsupported DWORD return bits.
+
+Core [shared provider bindings](core.md#shared-provider-bindings) connect three existing providers without new forwarding bodies or storage.
+Thirty compared code sections retain their bytes. Nine relocations now name the existing definitions across both configurations.
+Both normal Debug and Release library builds pass. The rebuilt Debug checks pass after the original-DLL import exclusion.
+Focused reconstructed-code checks cover renderer reads, callback-sensitive cleanup, and nonce/CRC validation.
+The actual menu helper objects retain the required ECX/EDX behavior found in native callers.
+
+No original game code ran. Original assets and private evidence remain local. No upload or component replacement follows.
+The remaining parser engine, dirty-bank save path, resource implementations, state owners, and complete application links remain open.
+
+### Behavior at actual call boundaries
+
+Six more readable bodies now enter the normal source inventory.
+Core [registry shutdown](core.md#game-state-registry-shutdown) removes states 28 through zero, then 29, through the existing provider.
+Physics supplies the [track directory chain](physics.md#track-directory-chain-boundary), plus its exact seven-byte writable string.
+Menus supplies [two player-target reset entries](menus.md#player-profile-target-reset). Both normal object pairs match their native bytes after relocation.
+Graphics supplies [stream character return](graphics.md#parser-input-recovery-and-descriptor-reader-frontier), with the original stream layout and allocation dependency.
+Networking supplies [record-bank trimming](networking.md#record-bank-trim-behavior-recovery), including signed priorities and ordered wrapping updates.
+
+These bodies preserve their reviewed call contracts and memory behavior. Four use different generated instruction layouts.
+The evidence records actual callers and providers instead of treating each byte difference as a behavior difference.
+This scope does not establish arbitrary fault-register identity, indirect caller completeness, or component replacement compatibility.
+
+Both normal Debug and Release library builds pass.
+The rebuilt Debug registry check passes after an import check excludes original game DLLs.
+Focused graphics and networking assertion checks pass in Debug and Release.
+The graphics allocation-failure check uses a private fixture. The actual allocator failure route has static review only.
+The physics chain and writable string pass complete private and normal-object checks.
+No original game code runs, and no original assets or private evidence leave the workspace.
+
+### Three small native dependencies
+
+The build now includes three readable C++ bodies, with nineteen native instruction bytes in total.
+The [session model counter](core.md#session-model-counter) supplies Main `005A1910..005A1916`.
+The [race configuration getter](physics.md#race-configuration-getter) supplies Main `00544BF0..00544BF5`.
+The [session-ready getter](menus.md#session-ready-byte-getter) supplies Main `0043F840..0043F845`.
+Both normal Debug and Release objects match these native bodies after their genuine external address relocations.
+The counter has no relocation. The getters each retain one storage binding without a new storage owner.
+Both normal library builds pass. No behavioral test or original game component ran.
+
+Graphics now has a checked 2,734-byte parser dependency capture across five bodies.
+Networking confirms the existing RTS string-search alias in both current archives.
+These findings add no source body or replacement component.
+The larger foreground-window proposal remains private because its emitted native boundary still differs.
+
+A raw archive audit records 1,351 external names without same-name archive definitions at the start of this batch.
+This count includes platform imports and linker aliases. It is not a count of missing game implementations.
+Its saved symbols and names remain in `.local/core/current-library-frontier`.
+The full game, state owners, component links, and runtime compatibility remain incomplete.
+
+### Final cache selector
+
+The [final cache selector](networking.md#native-final-cache-selector) adds 186 checked bytes and 84 instructions.
+It retains two selection scans, staggered public reads and saves, late count reads, and partial-AL returns.
+The [two selector children](networking.md#native-final-cache-selector) now add 56 checked bytes and eighteen instructions.
+Independent review checks their actual saved words, ordered stores, RET-four route, and rewritten-home external tail jump.
+The [paired downstream capture](networking.md#native-parent-record-allocation-and-append) adds another 56 bytes and 21 instructions.
+It closes the selected tail's ordinary one-word cleanup and retains signed-count aliases and the fresh count read.
+
+The [allocator and constructor capture](networking.md#native-parent-record-allocator-and-constructor) adds 69 bytes and 22 instructions.
+Constructor RET-four closes the wrapper's ordinary nonzero cleanup and preserves its full EAX receiver result.
+Pool binding, actual return-word aliases, table targets, and source equivalence remain unresolved.
+
+The [parent-table capture](networking.md#native-parent-table-target-and-direct-providers) adds 84 checked bytes and thirty instructions.
+Root checks all 583 input and output records, three zero terminals, empty stderr, original bytes, graphs, and 28 controls.
+Independent actual review agrees with those checks. Complete source and lifetime ownership remain unqualified.
+
+The first [parent-pool publisher pair](menus.md#first-parent-pool-publisher-source-proposal) now emits the exact eleven-byte leaf in both configurations.
+Both genuine relocations name the correct undefined parent anchors, without new storage.
+
+Independent first-result review agrees with the private code and relocation evidence.
+The first [complete-object inspection](menus.md#private-parent-publisher-object-qualification) now passes 173 current identities and 57 rejection controls per configuration.
+It retains complete raw objects without metadata normalization. Independent actual inspection review agrees with the complete result.
+The source inventory and normal library remain unchanged.
+
+The accepted normal library and 3,944-body inventory remain unchanged.
+No original or recovered game code runs. No complete drop-in replacement qualifies.
+
+The [DirectX record-output creator](graphics.md#native-directx-record-output-creator) adds another 124 checked bytes and 52 instructions.
+Its six-word packet retains late public reads, unresolved cleanup, actual provider-left stores, and partial-AL results.
+The output provider and later teardown target remain unbound.
+The [private Renderer project copy](graphics.md#private-renderer-project-copy) now passes complete payload, membership, and original-identity checks.
+The first selected-export wrapper stops during preflight without a qualified export.
+Its [scope error](graphics.md#selected-export-preflight-scope-error) includes unrelated renderer evidence trees before the exact project-member gate.
+Root stops only the identified faulty worker and preserves its partial output. The original session reports exit one.
+Separate post-stop checks match both project trees against the unchanged copy receipt.
+No selected listing, completed internal preservation receipt, or native qualification follows.
+
+The separate [preliminary DirectX listing](graphics.md#preliminary-directx-byte-listing) now matches all 838 original bytes across 279 raw decoder rows.
+Its zero exit, empty stderr, exact input identities, and complete raw coverage do not establish a native instruction partition.
+The cancelled Ghidra attempt remains unqualified. No source or inventory credit follows.
+
+The separate [DirectX manual review](graphics.md#preliminary-directx-byte-listing) now accepts all 279 native instructions and bounded local machine contracts.
+It retains every call packet, actual stack offset, partial-register effect, REP operation, alias, and fault boundary.
+An explicit stack-base clarification changes no encoding, packet table, or frozen preliminary receipt.
+Dynamic providers, source equivalence, and complete renderer replacement remain unresolved.
+
+The [direct DirectX provider](graphics.md#native-directx-direct-provider) adds 233 checked bytes and 92 instructions with independent actual review.
+Its conditional slot-68 packet retains four words from preceding calls rather than inventing local cleanup.
+The [factory origin frontier](graphics.md#directx-factory-origin-frontier) identifies the original import, thunk, field2E publication, and conditional field62 getter targets.
+Root checks all 167 selected original bytes and 24 named requirements. Independent static review agrees with the bounded frontier.
+No source, normal-library, inventory, or component qualification follows.
+
+The [factory publisher and thunk capture](graphics.md#native-directx-factory-publication) adds 48 checked bytes and seventeen instructions.
+Root checks 85 unchanged inputs, ten outputs, two zero terminals, empty stderr, native/manual partitions, and 29 controls.
+The store retains actual provider-left ESI, and both outer exits consume four public bytes. Independent actual review agrees with the bounded result.
+The source inventory and accepted normal library remain unchanged.
+
+The [first foreground-service pair](core.md#first-foreground-service-source-proposal-rejected) compiles but fails the unchanged native gate.
+Its bodies omit native saves and zero-extend the tail arguments instead of preserving their upper register bits.
+The source and objects remain private evidence, without a retry or inventory credit.
+
+The [genuine foreground tail provider](core.md#native-foreground-tail-provider) now adds 360 checked bytes and 104 instructions.
+Its callback rereads, saved/public-home overwrites, ordered x87 effects, and two external tails remain explicit native requirements.
+The shared tail target `005F78F0` now has [seventy checked bytes and twenty instructions](core.md#native-foreground-signal-provider).
+Its zero route pushes the signal argument before incrementing ECX, and both returns retain actual provider state through POP ECX.
+Current normal objects fail that native contract despite unique, byte-identical archive bindings.
+Debug adds a frame. Release changes the zero-route count register and increment epoch.
+The source-built replacement remains unqualified, without a source edit or inventory increase.
+
+The [task-signal acquire and release capture](core.md#native-task-signal-acquire-and-release) adds thirty checked bytes and fifteen native instructions.
+Both current release bodies exactly match the native eleven bytes and bind uniquely to their actual archive members.
+Acquire still fails the complete register and flag requirements despite matching the ordinary Boolean result.
+The remaining provider `005F7F10`, complete incoming references, metadata, and final interfaces remain open.
+No complete component or drop-in replacement qualifies.
+
+The [background-advance capture](core.md#native-background-advance-provider) adds twenty checked bytes and six instructions at `005F7F10`.
+It retains the AL-only predicate, full provider EAX, actual return storage, and separate external tail.
+The original PE export table binds its first target to `bgIsRunning` at `005F7C90`.
+Release retains the local instruction shape through genuine relocations. Debug has concrete register, flag, and stack differences.
+The two downstream source qualifications and final bindings remain open, without a source edit or inventory increase.
+
+The [running query and thread advance](core.md#native-running-query-and-thread-advance) now add 132 checked bytes and 52 instructions.
+They retain partial-AL results, signed wrapped division, five imported-call packets, pending argument aliases, and actual return storage.
+Their local native contracts do not close imported-provider effects, storage ownership, source equivalence, or final bindings.
+The source inventory and complete-component qualification remain unchanged.
+
+The [current query and thread objects](core.md#current-running-query-and-thread-objects) now have concrete failure evidence.
+Release query retains incorrect upper EAX bytes despite its matching size and ordinary Boolean result.
+Both thread builds change native provider packets. Release also caches an import target and introduces stack-array reads.
+Exact archive bindings and fifteen unchanged normal records establish provenance, not replacement fidelity.
+
+The [first shared-parent append pair](menus.md#first-shared-parent-append-source-proposal-rejected) compiles but fails the native register and fault-state gate.
+Both 31-byte bodies rotate the count and public-word registers, despite matching ordinary counts, stores, flags, and cleanup.
+The first source and objects remain private evidence, without a variant, retry, or inventory credit.
+
+### Native count and renderer teardown captures
+
+The [unique-key count provider](networking.md#native-unique-key-count-provider) adds 103 checked bytes and 42 instructions.
+Both parent call sites consume its full EAX count despite the decompiler's void spelling.
+Fresh public-home reads, separate key reads, saved-word aliases, and output-extent requirements remain explicit.
+
+The first DirectX teardown capture adds 204 checked bytes and 68 instructions at `10053660`.
+Its four indirect calls and four REP clears retain actual provider state, DF, memory aliases, and fault epochs.
+The first count-source pair compiles, but both 113-byte bodies fail native save, register, and flag requirements.
+No source variant or compiler retry follows. The rejected source remains private evidence.
+
+The accepted normal library and 3,944-body source inventory remain unchanged.
+No original or recovered game code runs. No complete drop-in replacement qualifies.
+
+### Cache provider and first request-source result
+
+The [cache-pointer provider](networking.md#native-cache-pointer-provider) adds 198 checked native bytes and eighty instructions.
+It retains two pending count packets, public-home reuse, separate loop cleanup epochs, and the actual post-provider EBP result.
+The original unrun packet retains its control defect. A separate corrected fixture reaches the intended reachability assertion.
+
+The [first foreground-request pair](core.md#first-foreground-request-source-proposal-rejected) compiles, but both bodies fail the unchanged native gate.
+Direct memory comparisons omit native EAX samples. The synchronous target read also moves before both argument pushes and changes EDX.
+No source variant or compiler retry follows.
+
+The [DirectX publication trace](graphics.md#native-global-publication-and-lifetime-target) checks another eighty bytes without a decoder.
+It selects actual teardown dependency `10053660`, not another matrix trial.
+The accepted normal library and 3,944-body source inventory remain unchanged.
+No original or recovered game code runs. No complete drop-in replacement qualifies.
+
+### Deferred cache publication and matrix rejection
+
+The [resource callback capture](networking.md#deferred-resource-callback-and-cache-publication) adds 329 checked native bytes and 100 instructions.
+It identifies both cleanup depths and the actual cache-count store after provider `004EAB20`.
+Dispatcher completion, that provider, table ownership, and constructor receiver provenance remain unresolved.
+
+The [dispatcher capture](core.md#complete-foreground-dispatcher-capture) adds 206 checked bytes and 61 instructions.
+It exposes the request's fresh published-slot read and the service's full-word packets after partial-byte updates.
+The current source does not establish those native requirements. No callback type or source body changes.
+
+The [first DirectX matrix pair](graphics.md#first-directx-matrix-proposal-rejected) compiles but fails register, flag, and fault-state requirements.
+Equal final matrix values do not repair those differences. The first result remains unchanged without a source variant or compiler retry.
+The accepted normal library and 3,944-body inventory remain unchanged.
+No original or recovered game code runs. No complete drop-in replacement qualifies.
+
+### Constructor dependencies and first key-query result
+
+The [DirectX constructor child](graphics.md#native-directx-constructor-child) adds 148 checked native bytes and 54 instructions.
+Its strided clear leaves each fourth DWORD untouched. The matrix helper retains sixteen ordered stores and explicit register effects.
+The [network resource-pointer helper](networking.md#resource-pointers-to-the-constructor-receiver) adds 155 checked bytes and 51 instructions.
+It reuses 108 producer bytes, exposes the mutable fifth public byte, and retains the actual REP count without a four-entry bound.
+
+Both captures pass independent review. Allocator effects, deferred publication, and receiver-table provenance remain open.
+
+The [first read-only key-query pair](core.md#first-read-only-key-query-proposal-rejected) compiles but fails the unchanged native gate.
+Both bodies add two public-home writes and a reload. No compiler retry or source variant follows.
+The accepted normal library and 3,944-body source inventory remain unchanged. No game code runs, and no complete component qualifies.
+
+### Normal callback publication adopted
+
+The [normal callback adoption](physics.md#normal-callback-publication-adopted) changes only four compiler pragma lines around the existing unit.
+Both library builds pass, and all eight complete bound function windows retain the native instructions.
+Each archive changes only callback member 1011. The other 1,717 non-MASM payloads remain exact.
+Root and independent review accept the normal proof and the supported final preservation copy of 4,009 files.
+
+All 13,702 normal-proof identities match through preservation closure, before the later physics and progress documentation updates.
+Historical pins and the failed first preparation remain unchanged.
+The source inventory remains 3,944. No complete component qualifies, and no original or recovered game code runs.
+
+### Renderer helper capture and callback preparation boundary
+
+The [DirectX helper capture](graphics.md#native-directx-publication-helpers) adds 98 checked bytes and closes one local register-preservation gap.
+The remaining helper reaches three virtual providers with actual x87 and stack packets.
+The [foreground contract](networking.md#registration-foreground-predicate) checks another 32 bytes and identifies the original `GetCurrentThreadId` import.
+Neither native contract adds a source implementation or a complete component.
+
+The [first callback adoption preparation](physics.md#first-callback-adoption-preparation-stopped) stops at an inherited CMake exclusion before any source change.
+The failed packet remains preserved. A separate preparation must retain CMake as unchanged evidence.
+The accepted normal unit and source inventory remain unchanged. No original or recovered game code runs.
+
+### Callback publication match and separate key trial
+
+The [private callback-publisher trial](physics.md#private-callback-publishers-match-native-instructions) matches all four native instruction sequences in both configurations.
+Root checks complete objects, eight function windows, exact export names, and genuine slot relocations.
+The accepted normal unit remains unchanged. Adoption still needs fresh source context and both normal archive checks.
+
+The [separate DWORD key trial](core.md#separate-dword-snapshot-trial-rejected) removes the first snapshot spill but fails flags, registers, and saved-word ordering.
+Both rejected experiments remain private and unchanged after their result records.
+The [renderer publication trace](graphics.md#conditional-directx-pool-publication-target) identifies conditional target `10028140` and two exact helper boundaries.
+The [network registration providers](networking.md#registration-node-providers) add 52 checked native bytes and actual RET-twelve packets.
+The independent review records one incorrect context hash without changing pinned evidence.
+
+The source inventory remains 3,944. No complete component qualifies, and no original or recovered game code runs.
+All 13,687 non-documentation records in the accepted normal proof still match. Only the same six documentation identities differ.
+
+### Region-producer trial and renderer release boundary
+
+The [first region-producer compiler pair](physics.md#first-region-producer-compiler-trial) succeeds, but its changed entry and Debug helper calls fail native qualification.
+The targeted clear now emits REP STOSD, but stack, helper, store-order, and return-state differences remain disqualifying.
+The decoder's explicit ten-byte gap receives a separate retained-row check, without changing the original result.
+The canonical producer remains unchanged.
+The [DirectX release-provider capture](graphics.md#native-directx-reference-release-provider) checks 37 bytes, signed count handling, and partial-AL returns.
+The [shared RTS free contract](menus.md#shared-rts-free-export-and-dispatch-words) checks both fragments and the physical dispatcher packet.
+
+The [factory registration contract](networking.md#factory-registration-provider) checks 206 bytes without another decoder run.
+The [key-snapshot diagnosis](core.md#first-key-consumer-compiler-trial-rejected) identifies a separate address-free mechanism without another source or compiler trial.
+The source inventory remains 3,944. No complete component qualifies, and no original or recovered game code runs.
+
+### Key-consumer rejection and DirectX teardown
+
+The [first key-consumer compiler pair](core.md#first-key-consumer-compiler-trial-rejected) succeeds, but both emitted bodies fail the native contract.
+An added snapshot spill allows an aliased output to change the final key value. No normal source adoption follows.
+The [DirectX teardown capture](graphics.md#native-directx-teardown-and-free-import-bridge) checks 85 bytes and the separate six-byte RTS import bridge.
+The three release calls retain fresh intervening global reads before the final clears.
+
+The [mode-consumer contract](menus.md#new-region-mode-word-and-direct-consumers) checks 449 bytes without discarding the caller's full mode word.
+The [region-producer proposal](physics.md#region-producer-direction-dependent-clear) identifies a concrete descending-clear difference in the current source.
+The [clamp readiness decision](networking.md#clamp-source-readiness-decision) retains the missing raw argument-home and x87 evidence.
+The source inventory remains 3,944. No complete component qualifies, and no original or recovered game code runs.
+
+### Shared input capture and alternate renderer frontier
+
+The [shared input-boundary capture](core.md#native-shared-input-boundary-provider) checks 262 bytes, 76 instructions, and both retained caller contexts.
+It records direction-dependent copies, pending arguments, fresh axis counts, x87 stores, and late publication.
+The [alternate renderer frontier](graphics.md#alternate-renderer-component-frontier) selects the DirectX bind-and-lifetime route, not another OpenGL leaf.
+Its five catalog windows total 1,210 bytes. Instruction contracts and replacement DLL targets remain missing.
+The [first DirectX phase](graphics.md#first-directx-capture-and-preserved-endpoint-failure) preserves four decoder outputs, then fails an incorrect return-only endpoint check.
+The [pure retained-output audit](graphics.md#retained-directx-audit-and-first-unbind-capture) checks 1,166 bytes without another decoder run.
+The separate first unbind/tail capture adds 96 checked bytes. It preserves the earlier failed phase unchanged.
+The [sample/key capture](core.md#native-axis-sample-and-key-providers) checks another 78 bytes and closes the parent's local sample-provider ESI dependency.
+
+The [physics tail contracts](physics.md#release-tail-saved-word-composition) check 467 bytes and retain actual save/store/POP relations.
+The [release-child closure](physics.md#native-release-child-closure) checks the complete 889-byte local subtree, without an automatic saved-word exclusion.
+The [release caller assessment](networking.md#pool-release-caller-and-next-provider) keeps the failed register boundary explicit and selects the next constructor provider.
+The [first constructor-clamp capture](networking.md#native-constructor-clamp-and-holder-tail) checks 88 bytes and the actual RET-four and holder-tail boundaries.
+The independent size-class review also agrees with the preserved first rejection.
+The [native free-block search](menus.md#native-free-block-search-and-concrete-output-word) establishes one concrete output-word separation before the split route.
+The source inventory remains 3,944. No complete component qualifies, and no original or recovered game code runs.
+
+### Pool-release and size-class trials
+
+The [first pool-release trial](networking.md#first-pool-release-compiler-trial-rejected) compiles in both configurations but fails the native register boundary.
+Its nineteen-byte body retains the ordered memory effects but changes intermediate fault states and final register values.
+No normal source adoption follows.
+
+The [first size-class trial](menus.md#first-size-class-compiler-trial) also compiles, but changes ECX and zero-route flags.
+Its complete physical-object inspection retains both actual objects and all 323 current records. Neither first trial enters the normal build.
+The [shift contracts](graphics.md#multiplier-shift-provider-stack-order) close the multiplier's two remaining immediate native helpers.
+The [physics release contract](physics.md#release-counter-and-actual-saved-esi) identifies GlobalFree and retains the counter-to-saved-word obligation.
+The [next core frontier](core.md#next-shared-input-provider-frontier) selects the real shared-parent provider rather than an invented pending-state callee.
+The source inventory remains 3,944. No complete component qualifies, and no original or recovered game code runs.
+
+### Size-context trial and native provider composition
+
+The [separate axis-count trial](core.md#separate-axis-count-size-context-trial-rejected) changes one pragma byte after a distinct review.
+Both compiler runs succeed but retain the rejected twenty-byte body. No canonical source changes or inventory credit follow.
+
+The [multiplier contract](graphics.md#extended-multiplier-public-words) checks 544 bytes and all three genuine helper calls.
+The [split-provider contract](menus.md#native-split-provider-saved-words) checks 364 bytes and closes both size-class calls.
+The [opcode-zero composition](physics.md#opcode-zero-provider-composition) identifies the actual one-byte RET provider.
+The [left-pool capture](networking.md#pool-left-gap-and-initial-image-state) checks 102 bytes without assigning the four-byte gap to an owner.
+The source inventory remains 3,944. No complete component qualifies, and no original or recovered game code runs.
+
+### Axis-count first source rejected
+
+The [axis-count provider](core.md#native-axis-count-provider-and-first-source-rejection) now has eighteen checked bytes and its first fixed readable-source trial.
+Both compiler runs succeed, but CMOV-based emission changes the native registers, count-read fault state, and final flag source.
+The complete private objects remain rejected. The source inventory remains 3,944.
+
+The [decimal-scale contract](graphics.md#decimal-scale-public-exponent) checks 124 bytes and both writable table initializers.
+The [block-helper contracts](menus.md#native-block-helper-continuations) check 191 bytes and close the actual size-class EDX-preservation boundary.
+The [operation assessment](physics.md#readable-operation-source-requirements) records all ten cases and the missing provider-left ESI requirements.
+The [pool left-boundary assessment](networking.md#pool-left-gap-and-initial-image-state) establishes specified initial zero state, without assigning a gap owner.
+No complete component qualifies. No original or recovered game code runs, and all original assets remain local.
+
+### Input-key publication proposal rejected
+
+The [first input-key publication trial](core.md#first-input-key-publication-proposal-rejected) compiles in both configurations but fails the native boundary checks.
+Debug adds a reached helper call and changes saved-word order. Release omits a zero-route save and leaves EDX unchanged.
+Both complete objects remain private evidence, with no source variant or retry.
+The source inventory remains 3,944. No complete drop-in replacement qualifies.
+
+### Native composition requirements extended
+
+The [extended-digit contract](graphics.md#extended-digit-public-packet) checks 659 bytes and exposes public counters, pending arguments, and direction-dependent stack writes.
+The [adjacent pool capture](networking.md#adjacent-pool-writer-boundary) checks 102 bytes and constrains the next header boundary without a storage-owner claim.
+Its erroneous unused tail label remains preserved and explicitly excluded from qualification.
+The [allocation composition](physics.md#native-allocation-status-and-pointer-outputs) separates pointer output from the later status publication.
+The [current operation review](physics.md#current-allocation-operation-transport-mismatch) measures extra transport frames and a concrete Release flag difference.
+The [menu source requirement](menus.md#heap-public-word-source-requirement) retains public-word reuse and the partially written mode DWORD.
+These findings add no source credit and require no original or recovered runtime execution.
+
+### Native pool publisher adopted
+
+The [pool publisher](networking.md#normal-pool-publisher-adopted) passes both fixed normal builds, strict complete-object checks, and independent preservation review.
+All 1,717 old non-MASM payloads remain exact. Only eleven named MASM timestamp fields retain their existing allowance.
+The accepted post-build copy contains 4,009 exact source/copy pairs and retains the complete change ledger.
+The source inventory becomes 3,944, without a storage-owner or drop-in claim.
+
+The immutable documentation window is complete. Later documentation changes do not refresh historical proof identities.
+No original or recovered game code runs. All assets and private evidence remain local.
+
+### Native provider requirements strengthened
+
+The [input-key publication capture](core.md#native-input-key-publication-provider) adds 39 native bytes with conditional argument reads and a DF-dependent copy.
+The [double-extension contract](graphics.md#double-extension-public-packet) checks 182 bytes and a caller-visible public-word mutation.
+The [node allocation wrapper](physics.md#current-node-allocation-wrapper-mismatch) has measured current-object stack, scratch, and flag differences.
+The [menu heap coordinator](menus.md#current-heap-coordinator-mismatch) also passes a private output cell where native code passes a public argument word.
+
+These findings retain actual native obligations rather than inferred C++ calling conventions.
+They add no recovered-body credit beyond the separately adopted publisher and qualify no complete component.
+No original or recovered game code runs, and no assets leave the workspace.
+
+### Private publisher qualification and provider evidence
+
+The [publisher inspection](networking.md#private-publisher-object-qualification) passes for both complete objects, with independent review and no source credit.
+At that checkpoint, all 4,007 build pairs match the accepted root46 backup across 8,014 separate file identities.
+The separate normal adoption and preservation now close the next publisher step.
+
+The [tree insertion capture](physics.md#native-tree-insertion-caller) adds 568 checked bytes and the actual adapter-result use.
+The [fixed float contract](graphics.md#fixed-float-provider-and-public-word-mutations) checks 463 retained native bytes and records further public-word mutations.
+These results change the requirements for source fidelity without changing the 3,943-body inventory.
+No original or recovered game code runs. No complete drop-in component qualifies.
+
+### Clearing rejection and comparison-adapter evidence
+
+The [first readable record clear](core.md#first-record-clearing-proposal-rejected) retains the publisher jump but moves arithmetic before the first store.
+Both compiler outputs remain rejected because their register, flag, and fault states differ from native.
+The [physics adapter capture](physics.md#native-tree-comparison-adapter) adds 39 checked bytes with pointer-identity and partial-register return paths.
+
+The [menu allocator binding](menus.md#genuine-registry-allocator-binding) identifies the actual RTS provider without inventing a preservation guarantee.
+The [graphics callback contract](graphics.md#native-float-callback-packet-and-binding) separates direct double capture, the initial trap target, and conditional formatter publication.
+The exact private pool publisher remains eligible for normal leaf-library qualification without a complete pool owner.
+Its [complete private object inspection](networking.md#private-publisher-object-qualification) now passes with 152 unchanged file identities and 57 mutation controls per configuration.
+The separate normal adoption above now supplies that implementation credit.
+No original or recovered game code runs. Assets and private evidence remain local, and no drop-in component qualifies yet.
+
+### Pool initializer rejection and provider contracts
+
+The [first full pool initializer](networking.md#first-full-pool-initializer-proposal-rejected) compiles to native length but changes registers and final flags.
+Both configurations remain rejected, without a source variant or retry.
+The [pool exit route](networking.md#pool-exit-registration-boundary) proves a registration attempt whose callback performs no pool cleanup.
+
+New native contracts cover 607 bytes across [pool registration](networking.md#pool-exit-registration-boundary), [registry allocation](menus.md#native-registry-allocation-and-publication), and [input-record providers](core.md#native-record-mutations-and-publication).
+The [formatter caller review](graphics.md#actual-formatter-caller-packets) adds concrete float, string, character, integer, and literal packets.
+These results strengthen the replacement requirements without changing the source inventory or qualifying any drop-in component.
+No original or recovered game code runs. All original assets and private evidence remain local.
+
+### Exact private pool publisher and current provider gaps
+
+The [pool startup capture](networking.md#pool-startup-and-first-exact-publisher-source) supplies 102 checked native bytes.
+Its first readable slot publisher matches all eleven native bytes in both compiler configurations, with genuine address relocations and no storage owner.
+This private result does not change the implementation inventory or prove startup integration.
+
+The [additional matcher caller](core.md#additional-native-matcher-caller) supplies 131 checked bytes and its actual reusable output-word lifetime.
+The [physics comparator](physics.md#current-comparator-object-mismatch) and [menu registry getter](menus.md#registry-getter-provider-gap) have measured current-object fidelity gaps.
+The [graphics state witness](graphics.md#writable-classification-state) shows conditional lead-byte activation through an original output write.
+No original or recovered game code runs. No assets or private evidence leave the workspace.
+All original components remain in scope, and no drop-in replacement qualifies yet.
+
+### Current renderer mismatch and input matching evidence
+
+The [current formatter comparison](graphics.md#current-formatter-continuation-mismatch) finds measured stack-cleanup and physical-binding differences in accepted baseline objects.
+This finding does not claim an ordinary-output runtime failure or extend earlier bounded checks.
+The [first pool allocator pair](networking.md#first-pool-allocator-proposal-rejected) compiles but fails native register, stack, and fault requirements in both configurations.
+
+The [input matcher](core.md#native-input-record-matching-helper) adds 194 checked native bytes and 82 instructions, with three actual caller packets.
+The [lookup assessment](physics.md#lookup-source-and-comparator-limits) identifies concrete REP, direction, segment, and fault obligations in its existing comparator.
+The [current menu resize bodies](menus.md#current-resize-bytes-and-remaining-callbacks) match all 97 native bytes in both configurations, without closing their callback chain.
+No implementation inventory or drop-in component qualification changes.
+
+### Native modifier, archive lookup, and reference-factory contracts
+
+The [modifier helper](core.md#native-input-modifier-helper) adds 46 checked bytes and twelve instructions.
+Its [first source pair](core.md#first-input-modifier-source-check-rejected) compiles but changes the native stack, registers, and fault behavior. Both outputs remain rejected.
+The [RTS lookup](physics.md#archive-class-name-lookup-boundary) adds 112 bytes and 53 instructions, including its actual returned-address behavior.
+
+The [reference-factory chain](networking.md#factory-and-lifetime-native-capture) adds 489 bytes and 177 instructions across six providers.
+Its first preparer failure exposed an incorrect 33-byte delete length. The separate correction retains all 35 bytes and the original failure.
+The renderer ledger also selects a concrete post-output continuation for physical-object comparison.
+The menu auto-size review checks 175 existing native bytes and identifies actual resize and movement targets.
+No implementation inventory or drop-in component qualification changes.
+
+### Input capture-mode body and provider provenance
+
+The [core input tail capture](core.md#capture-mode-input-tail) checks 1,594 bytes and 420 instructions, including the actual final tail transfer.
+The [network producer review](networking.md#conditional-session-reference-provenance) traces one conditional factory-to-vtable path for all thirteen cleanup cells.
+The [renderer provider review](graphics.md#profile-formatter-provider-boundary) retains mutable public argument words and unresolved frame aliases.
+The [menu provider review](menus.md#diagnostic-text-provider-boundaries) identifies actual invalidation and auto-size callback targets without assuming fixed tables.
+The [RTS selection](physics.md#archive-class-name-lookup-boundary) identifies a lookup whose full returned address matters despite a void decompile.
+These steps add native evidence and concrete provider boundaries. They do not add qualified implementations or drop-in components.
+
+### Renderer string proposal rejected and session lifetime captured
+
+The [first renderer string compiler pair](graphics.md#first-renderer-valuestringrep-proposal-rejected) succeeds, but both bodies change native stack, sampling, cleanup, and fault behavior.
+Both complete objects remain local. No retry or source adoption follows.
+The [session lifetime capture](networking.md#shared-session-reference-lifetime-frontier) checks 899 bytes and 316 instructions across cleanup and four callers.
+It establishes public-word reuse and genuine tail transfers, not complete ownership or provider compatibility.
+No implementation inventory or component qualification changes.
+
+### First archive hash insertion proposals rejected
+
+The [first fixed compiler pair](physics.md#first-archive-hash-insertion-proposals-rejected) succeeds but introduces native frame, register, and store-epoch differences.
+Debug also adds runtime-check calls. Both complete objects and all first results remain local and unchanged.
+Root and independent review agree. No source adoption, normal build, retry, inventory increase, or component qualification follows.
+
+### Archive insertion and renderer export frontiers
+
+The [paired RTS insertion capture](physics.md#archive-hash-insertion-evidence) checks 165 bytes and 67 instructions, with all inputs unchanged.
+Its native contract retains different allocator-output homes, late argument reads, and bucket publication before entry initialization.
+The [renderer export review](graphics.md#renderer-profile-string-export-frontier) checks three complete wrappers and retains their required late destination reloads.
+The paired insertion and renderer proposals now have the separate rejections above. Both remain private and unadopted.
+No implementation inventory or component qualification changes.
+
+### Persistent-object archive listing retained after preservation failure
+
+The [RTS archive-body query](physics.md#persistent-object-archive-body-evidence) supplies all 741 bytes and 246 stored instruction rows for `10002000`.
+A separate original-PE comparison matches the bytes and direct control-flow displacements.
+The query's preservation packet fails because four project-index files change timestamps and file identities, without byte changes.
+All fourteen preservation copies remain unchanged. The failed result stays intact without a retry or restoration.
+No source inventory or component status changes.
+
+### Native renderer format-address helper adopted
+
+The [format-address helper](graphics.md#normal-format-address-helper-adopted) passes the fixed normal Debug/Release pair and complete object checks.
+Both six-byte bodies retain their genuine address relocation and native register, flag, stack, and fault requirements.
+All 1,716 old non-MASM archive members remain byte-exact. The eleven named MASM members retain only their timestamp allowance.
+Root and independent review accept the normal evidence and final 4,007-file copy set.
+The source inventory becomes 3,943. Data ownership, export wrappers, final DLL linkage, and drop-in compatibility remain unproved.
+
+### Separate source-only baseline selected
+
+The [unchanged-source build baseline](networking.md#separate-source-only-baseline-selected) passes the fixed Debug/Release pair and complete archive checks.
+Root and independent review agree with all 1,727 members per archive and the fresh 4,005-file backup.
+The pending game-main rebuild is resolved without source backdating or a hook retry.
+The recorded count remains 3,942. No final component or drop-in status changes.
 
 ### First normal scene-hook trial stopped
 
 The [scene-hook trial](networking.md#first-normal-scene-hook-trial-stopped) builds successfully but fails the strict old-archive payload check.
 Both new hook objects match the native body and binding. The rebuilt old caller changes metadata beyond its allowed baseline.
-Current archives and three uncommitted canonical changes contain that unqualified trial. The accepted root34 baseline remains preserved.
+The [accepted state is now restored](networking.md#accepted-state-restored-after-the-scene-hook-trial), with all trial files preserved locally.
+All 4,005 selected build files match accepted bytes and metadata. Four trial files remain recoverable.
+The separately qualified source-only baseline now resolves the pending game-main rebuild without source backdating.
 The qualified count remains 3,942. No compiler retry or weaker gate follows.
 
 ### Native failed-load callback setter
@@ -40,6 +1568,10 @@ The [RTS setter contract](physics.md#native-failed-load-callback-setter) covers 
 The reviewed correction fixes a reader-hash transcription error without changing native checks or the failed first packet.
 All 57 original audit identities and six separate driver identities match. Independent static inspection agrees.
 No source-body count or component status changes.
+
+The [first setter proposal is rejected](physics.md#first-failed-load-setter-proposal-rejected): both objects emit 128 bytes instead of the native 101.
+The complete rejection observer retains stack, register, operation-order, and flag evidence with 340 unchanged identities.
+Independent static inspection agrees. No source adoption or compiler retry follows.
 
 ### Profile equality proposal rejected
 

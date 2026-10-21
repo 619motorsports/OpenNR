@@ -1,6 +1,8 @@
 #include "../runtime/rts.h"
 #include "../physics/rts_custom_memory.h"
 
+#pragma runtime_checks("", off)
+#pragma optimize("gty", on)
 static_assert(sizeof(RtsTaskPredicate) == 4);
 static_assert(sizeof(RtsActionRequest) == 4);
 static_assert(sizeof(nr::physics::RtsMemoryPredicate) == 4);
@@ -41,3 +43,5 @@ RtsActionRequest __cdecl replaceBgRequestFGActionFct(RtsActionRequest function) 
     slot = reinterpret_cast<nr::physics::RtsMemoryDispatch>(next);
     return reinterpret_cast<RtsActionRequest>(previous);
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)

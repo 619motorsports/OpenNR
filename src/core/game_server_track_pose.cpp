@@ -1,8 +1,10 @@
 #include "game_server_track_initialize.h"
 #include "../physics/track_frame.h"
+#include "../physics/pit_lane_query.h"
 
 namespace nr2003::core {
 using nr::physics::calculate_track_frame_005f5960;
+using nr::physics::selected_model_00760b38;
 
 // NR2003.exe 0052C540, 251 bytes. The virtual callback overwrites the incoming model word with an angle.
 __declspec(noinline) void __cdecl prepare_track_pose_0052c540(void*) {
@@ -36,7 +38,7 @@ __declspec(noinline) void __cdecl prepare_track_pose_0052c540(void*) {
         fld dword ptr [esi + 01c26h]
         fpatan
         mov eax, [esi + 021e8h]
-        mov ecx, dword ptr [track_selected_model_00760b38]
+        mov ecx, dword ptr [selected_model_00760b38]
         add esp, 010h
         cmp esi, ecx
         mov edx, incoming

@@ -4,7 +4,7 @@
 #pragma optimize("gty", on)
 
 namespace nr2003::network {
-std::uint32_t __fastcall query_outer_record_bank_00540bb0(
+bool __fastcall query_outer_record_bank_00540bb0(
     std::uint8_t* outer, void* register_edx,
     std::uint32_t comparison_word, std::uint32_t unused_word) {
     return query_record_bank_00540df0(reinterpret_cast<RecordBankView*>(

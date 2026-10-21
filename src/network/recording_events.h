@@ -1,0 +1,48 @@
+#pragma once
+#include "record_controller_finish.h"
+#include "previous_record.h"
+
+namespace nr2003::network {
+extern std::uint8_t recording_capacity_00b70db4[];
+extern std::uint8_t recording_oldest_00b70dbc[];
+extern std::uint8_t recording_playback_mode_00b715c4[];
+extern std::uint8_t recording_saved_header_00b715c8[];
+extern std::uint8_t recording_saved_cursor_00b715cc[];
+extern std::uint8_t recording_scratch_00b715d0[];
+extern std::uint8_t recording_record_count_00b8e586[];
+extern std::uint8_t recording_header_00b8e58e[];
+extern std::uint8_t recording_event_header_00b8e592[];
+extern std::uint8_t recording_cursor_00b8e596[];
+extern std::uint8_t recording_playback_cursor_00b8e59e[];
+extern std::uint8_t recording_playback_remaining_00b8e5a2[];
+extern std::uint8_t recording_countdown_00b8e5a6[];
+extern std::uint8_t recording_marker_skipped_00b8e5b4[];
+extern std::uint8_t recording_marker_cursor_00b8e5b5[];
+extern std::uint8_t recording_wrapped_00b8e5b9[];
+extern std::uint8_t recording_observer_00b8e91d[];
+
+#pragma pack(push, 1)
+struct RecordingWord { volatile std::uint32_t value; };
+struct RecordingHalf { volatile std::uint16_t value; };
+#pragma pack(pop)
+static_assert(sizeof(RecordingWord) == 4 && alignof(RecordingWord) == 1);
+static_assert(sizeof(RecordingHalf) == 2 && alignof(RecordingHalf) == 1);
+__forceinline volatile std::uint32_t& recording_word(const void* address) {
+    return reinterpret_cast<RecordingWord*>(const_cast<void*>(address))->value;
+}
+__forceinline volatile std::uint16_t& recording_half(std::uintptr_t address) {
+    return reinterpret_cast<RecordingHalf*>(address)->value;
+}
+__forceinline volatile std::uint8_t& recording_byte(std::uintptr_t address) {
+    return *reinterpret_cast<volatile std::uint8_t*>(address);
+}
+
+bool __cdecl controller_event_playback_005056a0();
+std::uint32_t __cdecl controller_event_alignment_005ad630(std::uint32_t);
+std::int32_t __cdecl controller_event_space_00501cf0();
+void* __cdecl allocate_controller_event_00501b80(std::uint32_t);
+void __cdecl wrap_controller_events_00501d20();
+std::uint32_t __cdecl next_controller_record_00501ea0(std::uint32_t);
+std::uint32_t __cdecl last_controller_record_00501f20();
+bool __cdecl advance_controller_playback_00503480(std::int32_t);
+}

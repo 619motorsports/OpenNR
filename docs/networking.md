@@ -1,6 +1,6 @@
 # Networking
 
-The networking source contains 626 complete function bodies from `NR2003.exe`.
+The networking source remains incomplete. The [source inventory](progress.md#source-inventory) records its current body count.
 
 The source recovers the checksum function, packet writer, and packet reader in `NR2003.exe`.
 A checksum is a number that detects changes in packet bytes.
@@ -12,6 +12,517 @@ The function takes three arguments: a byte pointer, a 32-bit length, and a 32-bi
 For a nonzero length, the pointer must address that many readable bytes.
 The original function has no pointer or length bounds check.
 The source preserves that contract.
+
+## Conditional session-reference provenance
+
+The thirteen reference cells in cleanup `005632F0` now have one concrete conditional producer chain.
+Retained producer `00563BD0` reaches factory `004ED0D0`, constructor `004F05F0`, and table `006F3A30`.
+The original table word points to delete target `004F0AB0`.
+Its retained complete listing has RET four after destructor `004F06F0` and conditional pool release `004F0730`.
+
+The private evidence is `.local/network/session-model-lifetime-frontier-v1/PRODUCER-EVIDENCE.md`.
+Its SHA-256 is `c84a1e8e2993e95d9b8b94bbd2d95755f76a7a193f089693938043170c52393a`.
+The producer and constructor relationships still depend on decompiler evidence, supported by the raw table and constructor literal.
+They do not close every writer, reentrant callback, nested interface, or native provider effect.
+The source assessment therefore supplies no cleanup candidate, fabricated callback declaration, or new object owner.
+No implementation count or component qualification changes.
+
+### Factory and lifetime native capture
+
+Six fixed windows now cover factory `004ED0D0`, constructor `004F05F0`, destructor `004F06F0`, both pool operations, and delete target `004F0AB0`.
+They contain 489 bytes and 177 instructions.
+The receipt is `.local/network/session-reference-factory-native-v2/llvm-01/result.json`.
+Its SHA-256 is `c4c131ccc59cd5f20427a5d94d53258fa8e71a34c0d7f1d0d6d22ea04163f5cc`.
+Root and independent review match 27 input records, 26 outputs, all original bytes, six direct calls, and ten closed branches.
+Five computed calls retain unresolved interface and callback behavior.
+
+The first preparer stopped before outputs or decoder execution because the earlier note gave a 33-byte delete length.
+The catalog and complete RET operand establish 35 bytes through exclusive end `004F0AD3`.
+A separate literal-correction packet preserves that failure and the earlier prefix hash unchanged.
+
+The factory publishes its holder before three separate reference-count stores.
+The constructor later reuses an actual public argument word for an interface result before x87 conversion.
+Pool release publishes the new tail before it writes the old-tail link.
+The destructor reads its nested interface before its first table publication.
+These instructions strengthen the conditional producer chain without proving all writers, storage ownership, nested providers, or the cleanup's final release tail.
+No source candidate, compiler run, implementation count, or component qualification changes.
+
+### First pool allocator proposal rejected
+
+The first readable proposal for `004F0710` uses ordered volatile pointer-word accesses without a new pool owner.
+Both fixed compiler invocations succeed, but each emits 29 bytes instead of native 23 bytes.
+The output places the pool in EDX instead of ECX and adds PUSH ESI before the first head read.
+It also changes the head, tail, and next-word register snapshots at later accesses and return.
+The final defined arithmetic flags can match. They do not repair the stack, register, and fault-state differences.
+
+The compiler receipt is `.local/network/session-reference-pool-compile-v1/root-compile-01/result.json`.
+Its SHA-256 is `db8daa3733f78ddf73aeaab61bab497f7dbc93809fa99d4c989200c901e8d6c7`.
+Root and independent review match 143 before/after records, fourteen outputs, eight packet pins, exact commands, and the environment projection.
+Both full objects retain one genuine undefined slot dependency and no replacement storage definition.
+Complete byte accounting leaves no gap or trailing bytes. Complete metadata and link semantics remain unqualified.
+No source variant, retry, canonical adoption, normal build, runtime execution, or recovered-function credit follows.
+
+### Pool startup and first exact publisher source
+
+Four native startup windows now contain 102 checked bytes and 22 instructions.
+Initializer cell `0071CE24` reaches `004F0550`, which calls the initializer before a separate external tail.
+Cell `0071CE28` reaches publisher `004F05E0` through jump wrapper `004F05D0`.
+The publisher stores header address `00A6FEE0` into global slot `00AC6AF4`, then returns.
+The retained CRT route remains conditional on earlier calls and mutable table contents.
+
+The first readable publisher compiles to the exact eleven-byte leaf in both configurations, after binding two genuine undefined DIR32 anchors.
+It defines no pool owner and changes no register, flag, or extra memory-access boundary.
+The compiler receipt is `.local/network/session-reference-pool-publish-compile-v1/root-compile-01/result.json`.
+Its SHA-256 is `91e96441f1a936a3349b1bfddf979700db2ad40d77f32ad77ad21eddf2b9adc8`.
+Root checks 130 unchanged driver records, fourteen outputs, eight packet records, exact commands, and the environment projection.
+The adjacent `FIRST-RESULT.md` retains the complete code and relocation comparison.
+This first private result alone proves no normal adoption. The rejected allocator remains unchanged.
+No canonical implementation or inventory credit follows this private result.
+
+### Private publisher object qualification
+
+The complete private objects for publisher `004F05E0` pass a separate static inspection.
+Root checks all 152 recorded file identities against current files, including timestamps and physical file identities.
+Each configuration retains every object byte across ten contiguous physical regions.
+The inspection retains symbol indices, auxiliary records, strings, section headers, and metadata relocations without normalization.
+
+Both genuine DIR32 relocations bind the eleven-byte body to native slot `00AC6AF4` and header `00A6FEE0`.
+Each configuration rejects 57 deliberate mutations, including separate relocation errors, swapped targets, invented owners, and changed physical evidence.
+The receipt is `.local/network/session-reference-pool-publish-compile-v1/inspection-01.json`.
+Its SHA-256 is `8b5725a9f7453249a5adfdb75d492940913007db77af808f16f3e3264dbb72a7`.
+
+This inspection runs no compiler, decoder, child process, or game code.
+This private inspection alone supplies no normal-library adoption.
+Final address resolution, startup composition, pool lifetime, and drop-in compatibility remain unproved.
+The source inventory remains unchanged.
+
+Independent review reproduces both complete parsed objects and checks the native leaf, wrapper, table cell, and all current identities.
+The adjacent `INSPECTION-REVIEW.md` has SHA-256 `e81e9c0d0b5471cd38272520a1fda1e3c5931f464041827b7a5463d4121cbf02`.
+
+### Normal pool publisher adopted
+
+`src/network/session_reference_pool_publish.cpp` supplies the complete publisher at `004F05E0`.
+Both fixed normal Win32 builds pass with zero warnings and zero errors.
+Both complete objects retain the eleven-byte body, plain RET, and genuine DIR32 operands at offsets two and six.
+The slot and header anchors remain undefined and unsized. No invented owner enters the function.
+
+The normal receipt is `.local/network/session-reference-pool-publish-normal-gate-v1/qualification-01.json`.
+Its SHA-256 is `ac216ae2003b19f2ea95614f22454b3a935bba2daacc4b279899156bbe1883e7`.
+Root and independent review accept 13,693 unchanged input identities, both complete objects, and the strict metadata comparison.
+Each archive adds one member and retains all 1,717 old non-MASM payloads exactly, including the accepted renderer helper and `game_main.obj`.
+Only the eleven named MASM timestamp fields retain their four-byte allowance.
+The receipt retains 38 mutation controls per configuration and two source-delta controls.
+
+The accepted post-build copy is `.local/graphics/renderer-export-preservation-prep-v1/runs/root-48/process-receipt.json`.
+Its SHA-256 is `784cdd767916257b93ef83d6a9f2f9fd8be5e89b80ec1ca2d80985c3c9dac51c`.
+Its supported phase label is `before`, not `final`. The copy contains the already qualified post-build state.
+Root and independent review accept all 4,009 source/copy pairs, 8,018 own identities, and the complete separate change ledger.
+The closure decision remains in `.local/network/session-reference-pool-publish-post-build-preservation-plan-v1/CLOSURE.md`.
+
+The networking inventory becomes 629 bodies, including 627 Main-image bodies. The project inventory becomes 3,944.
+Storage ownership, startup composition, lifetime, final resolution, wrappers, and drop-in compatibility remain unproved.
+No original or recovered game code runs. No assets or private evidence leave the workspace.
+
+### Adjacent pool writer boundary
+
+Four adjacent startup windows add 102 checked bytes and 22 instructions, without another source adoption.
+The initializer publishes its head at `00AC6AF8`, immediately after the accepted pool's publisher slot DWORD at `00AC6AF4`.
+Its link loop freshly reads the stride after every link store. Its final stores retain SUB flags, not CMP flags.
+The separate publisher writes header address `00AC6AF8` into slot `00ACC8AC`.
+These accesses constrain the adjacent storage boundary without proving a complete owner or universal pool layout.
+
+The receipt is `.local/network/session-reference-adjacent-pool-startup-native-v1/llvm-01/result.json`.
+Its SHA-256 is `eac7e097d1d82b6a97b05e6578a6fbe676541c719937615ebaf1305c12f0e8c8`.
+Root and independent review match 27 input records, eighteen outputs, all bytes, four commands, and both actual CRT cells.
+The wrapper's actual jump reaches `004F0B60`.
+The preparer's unused auxiliary label incorrectly names `004F05B0` and remains unchanged.
+The adjacent contract records that defect and excludes a claim that all preparer metadata is correct.
+No source credit, runtime traversal, storage owner, or drop-in qualification follows.
+
+### Pool left gap and initial image state
+
+The preceding pool's literal buffer bound is `00A6FEDC`. The current header starts at `00A6FEE0`.
+The four intervening bytes have no proved source owner.
+The preceding publisher writes its pointer slot before that pool's header, not into this gap.
+Its different placement rules out an assumed universal header-buffer-trailing-slot layout.
+
+The original PE section fields place both pools and the gap in the virtual tail of writable `.data`.
+Microsoft specifies zero-filled bytes between SizeOfRawData and VirtualSize when the virtual size is larger.
+The [PE specification](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#section-table-section-headers) therefore supplies initial zero state, not unchanged state at a later callback.
+Computed writes, callback effects, and complete ownership remain unresolved.
+
+The assessment is `.local/network/session-reference-pool-left-boundary-readiness-v1/ASSESSMENT.md`.
+Its SHA-256 is `8abca718d0a2f442d468e3b88e1d3260acd1095a0a1f93e3d8d1bf10ed20d032`.
+The later left-writer capture checks all 102 bytes and 22 instructions across four windows.
+Its receipt is `.local/network/session-reference-left-pool-startup-native-v1/llvm-01/result.json`.
+Its SHA-256 is `bd2d7c9938d2cc142bb0948455fae2b470d5969444e24572719de71ebba2d335`.
+Root and independent review match all 33 input records, eighteen outputs, original bytes, and both startup cells.
+
+Initializer `004F0140` retains fresh stride reads, a late buffer read, and terminal SUB flags.
+Publisher `004F01C0` writes header address `00A6C268` into preceding slot `00A6C260`.
+Neither body writes the gap at `00A6FEDC`. The wrapper's actual external tail is `004F0190`.
+The new packet records that tail correctly and preserves the older adjacent packet's incorrect label.
+The adjacent `NATIVE-CONTRACT.md` records ordered accesses and actual return words without assigning storage ownership or source credit.
+
+### First pool-release readable proposal
+
+The next private source selects release leaf `004F0730..004F0742`, with eighteen native bytes and six instructions.
+It reuses the genuine undefined slot anchor without a storage owner.
+Its volatile accesses express slot, argument, and old-tail reads before the two ordered stores.
+The ignored size word remains unread. The actual compiler must still establish the native registers, fault states, unchanged flags, and plain RET.
+
+The proposal is `.local/network/session-reference-pool-release-readable-v1/PROPOSAL.md`.
+Its SHA-256 is `ac7c30af7897f510475649fcfe6afde3e636bb6039c1113db9417ec30694ea25`.
+Root checks all eighteen original bytes and reads the complete source and proposal.
+The proposal alone grants no canonical adoption or implementation credit.
+
+### First pool-release compiler trial rejected
+
+Both fixed compiler runs succeed, but each emits nineteen bytes instead of eighteen.
+The source retains the native slot, argument, and old-tail read order, both ordered stores, unchanged flags, and plain RET.
+However, the emitted body puts the queue in ECX, the argument in EDX, and the old tail in EAX.
+Native code uses EAX, ECX, and EDX respectively.
+These assignments change the register state at intermediate faults and successful return.
+Matching memory effects do not repair that complete-boundary mismatch.
+
+The compiler receipt is `.local/network/session-reference-pool-release-compile-v1/root-compile-01/result.json`.
+Its SHA-256 is `115c79efcbadc1e8223fbba242a5a7056b9376efeb7d4cb69d071d723d07be04`.
+Root checks all 144 driver records, fourteen outputs, both command arrays, and the named environment projection.
+The complete inspection is `.local/network/session-reference-pool-release-compile-v1/inspection-01.json`.
+Its SHA-256 is `03d5a0ceccf57833506c94525808a85de6766bb3dfade1f23a211504e70c2377`.
+All 166 current inspection identities match. Both complete objects retain ten physical regions, with 2,337 Debug bytes and 952 Release bytes.
+Each configuration rejects 46 changed-input controls. Physical inspection passes while native qualification remains false.
+The adjacent independent review agrees without another phase run.
+The unchanged native gate rejects both first bodies. No source variant, retry, normal adoption, runtime execution, or implementation credit follows.
+
+### Pool-release caller and next provider
+
+The delete caller replaces release EAX and arithmetic flags before return, but leaves ECX and EDX unchanged.
+Its actual POP still reads the saved ESI word after the release stores.
+This bounded composition does not repair the first release trial or qualify every caller.
+
+The assessment is `.local/network/session-reference-pool-release-composition-readiness-v1/ASSESSMENT.md`.
+Its SHA-256 is `3605e6ae92f9f5559a68850ba1c4b3de215119791e53af5047af119d51e49fea`.
+The next selected dependency is constructor provider `004F0790`, with separate caller `004ED190` and two constant DWORDs.
+Their catalog windows total 88 bytes. The later first capture checks their complete instruction windows separately.
+No new capture, source variant, compiler trial, or implementation credit follows from that selection.
+
+### Native constructor clamp and holder tail
+
+The first capture checks `004F0790..004F07D2` and `004ED190..004ED1A6`, totaling 88 bytes and 24 instructions.
+All 65 input identities and ten outputs match current files. Both decoder commands return zero with empty stderr.
+Root also checks the retained 81-byte constructor context, both original float constants, local branches, and the holder's tail destination.
+The receipt is `.local/network/session-reference-clamp-capture-v1/llvm-01/result.json`.
+Its SHA-256 is `9037f5e40a9cf279198123c9f44f91af55cf49455141fd5b6d9a897c24a8904c`.
+
+The clamp uses actual x87 comparisons and status-word reads before its conditional receiver store.
+Its three exits use RET four, consuming the constructor's pending argument without caller cleanup.
+The nonnull holder route rewrites the original public argument word before its tail jump, without a new return word.
+The null route skips that argument read and returns through RET four.
+Exact floating-point behavior and source emission remain separate obligations. No source implementation or function credit follows.
+The adjacent `NATIVE-CONTRACT.md` distinguishes each fresh sample and the two unordered-comparison routes.
+Its SHA-256 is `e490f274b96727be49b731b18657b4247750142cae79cffedd0d3bbf04bd6902`.
+Independent review checks both complete windows and corrects an initial overbroad unordered-route description.
+The adjacent `INDEPENDENT-REVIEW.md` has SHA-256 `9a0215c5db576669ecfbc7e81245fdfc4ee717571684d016c2aaf331c72b099a`.
+
+### Clamp source-readiness decision
+
+The genuine zero and one owners exist, but current declarations do not establish repeated float and raw reads of one public argument home.
+A supported x86 MSVC hypothesis uses `/arch:IA32` and `/fp:strict` before any emitted-object comparison.
+Those switches alone do not establish native status-word instructions, argument homes, unaligned stores, or exact fault states.
+No C++ proposal substitutes a numeric-only clamp.
+
+The decision is `.local/network/session-reference-clamp-source-readiness-v1/DECISION.md`.
+Its SHA-256 is `9f4376028b6d884b049860d282846a221a118930fb67c48b2d4e655809ac3603`.
+No compiler experiment, declaration change, implementation credit, or complete component qualification follows.
+
+### Factory registration provider
+
+The factory's retained CALL at `004ED14E` reaches `register_audio_voice_004eeb20`, not a separate networking-only leaf.
+The complete provider contains 206 original bytes and 76 manually checked instruction encodings.
+Root matches every encoding against original PE bytes, all twelve local branches, three direct calls, and the retained factory continuation.
+No duplicate decoder runs.
+
+Its disabled route samples AL before the two saves. Other routes read the holder only after foreground or allocator effects.
+The ring route pops actual EDI before it publishes the new global head and pops ESI afterward.
+The list route retains physical allocator and initializer arguments, then reads its count after four link stores.
+The factory continuation replaces EAX and flags but leaves ECX and EDX exposed.
+
+The contract is `.local/network/session-reference-registration-contract-v1/CONTRACT.md`.
+Its SHA-256 is `bf7f7c5a492df9c681f0effabfe98698f8781835e5a9fa9120d7a73f6b8fb5a5`.
+The adjacent `manual-encoding-ledger.txt` has SHA-256 `e5235438bbb44911f60c4418c8437929712870b28d18ac772ea762bfb74fb8be`.
+Foreground, allocator, initializer, computed destructor, and constructor-interface targets remain separate provider requirements.
+No source variant, function credit, or complete factory qualification follows.
+
+### Registration node providers
+
+The retained allocator at `004EFF80` and initializer at `004EFF40` add 52 checked bytes and twenty manual instruction encodings.
+Both retain actual three-word packets and RET twelve. No caller cleanup instruction replaces that native behavior.
+The allocator head store precedes the caller's fresh holder read.
+The initializer's first node store precedes its late first-argument read. Its payload store precedes the optional reference increment.
+
+Both providers preserve live ESI and EDI locally, but their stores can change the pending saved words.
+
+The contract is `.local/network/session-reference-registration-node-providers-v1/CONTRACT.md`.
+Its SHA-256 is `c369247209b3c8cf20e1c717216cb25dbba2e268bb2c1bbb65ee6cb903f86151`.
+The adjacent `INDEPENDENT-REVIEW.md` records an incorrect caller-context hash in that unchanged contract.
+The actual thirty-byte context hash is `63a93992b5aea676c15be1d84361fc78de689992d55b3c2bf56661d6fbeedfda`.
+Root and independent review match the original provider bytes and this corrected context hash.
+
+Foreground and computed callback boundaries remain open. No source implementation, decoder run, or function credit follows.
+
+### Registration foreground predicate
+
+The complete predicate at `005F8850` contains 32 original bytes and ten manually checked instructions.
+Its two branches reach captured instruction starts, and both returns are plain RET.
+Original export metadata names `inForeground`, ordinal 254.
+Original import metadata identifies `CALL [006E924C]` as `kernel32.dll!GetCurrentThreadId`.
+This identifies the static import, not its loaded implementation or register effects.
+
+The active-byte read changes AL only before TEST.
+The active route reads the thread-ID word after the imported call, then returns full EAX zero or one.
+The disabled route skips that call and later read, and returns full EAX one with TEST flags.
+Registration still depends on actual provider-left ESI and the actual saved words.
+
+The contract is `.local/network/session-reference-registration-foreground-v1/CONTRACT.md`.
+Its SHA-256 is `f1cb7dbd3aabbac157305b7c4b4073ec0c9c69025f22db2f2262e5f352996ed6`.
+Root checks all manual encodings and the original import descriptor, lookup entry, hint, and name.
+No compiler, decoder, source adoption, runtime, or function credit follows.
+
+### Resource pointers to the constructor receiver
+
+The first helper capture checks `[00412050,004120EB)`, with 155 original bytes and 51 instructions.
+It reuses the complete producer ledger and its 108-byte slice at `[00563E7C,00563EE8)` without another producer decode.
+All 67 current input identities, six outputs, six branch targets, and the dispatcher call match.
+The receipt is `.local/network/session-reference-a1-flow-capture-v1/llvm-01/result.json`.
+Its SHA-256 is `3dd7605b69c876abbf080ade68017ada49d3b9c80bd9e9fe25a76a1a423bf6c6`.
+
+The helper samples its selector byte before its key word and stack saves.
+It then overwrites its fifth public byte with status and passes that actual byte address to dispatcher `005F79A0`.
+The continuation reads the result before argument cleanup, stores a cache byte through actual ESI, then reads the public byte again.
+Those reads do not establish an immutable result or completed callback `004120F0`.
+
+Positive actual EBX permits REP MOVSD from the selected record's `1880h` region.
+The fourth public word does not bound that count. Actual DF at REP, DS/ES bases, overlap, partial progress, and faults remain mandatory.
+The helper reads the count-output pointer after the copy and actual POP EDI.
+The producer later samples the candidate word and pushes it as factory A1, subject to the actual stack and register states.
+
+The adjacent `NATIVE-CONTRACT.md` records the conditional physical transfer and the slice's incoming loop edge.
+Deferred completion, cache writers, and the constructor's later fresh table reads remain unresolved.
+Root and independent review agree. No source implementation, function credit, runtime, or complete component follows.
+
+### Deferred resource callback and cache publication
+
+The first callback capture checks `[004120F0,00412239)`, with 329 original bytes and 100 instructions.
+All manual and LLVM boundaries agree. Eleven conditional branches and two unconditional jumps reach internal instruction starts.
+The receipt is `.local/network/session-reference-deferred-callback-capture-v1/llvm-01/result.json`.
+Its SHA-256 is `0a488ad30b1266f02de678f628bbbc3fe5fad4b36a07ba5ab9610e8d8e8ba59d`.
+Root and independent review check all 82 input identities, six outputs, and eight local controls.
+
+The first-provider failure route restores only saved EDI. The full route also restores EBX, EBP, and ESI saved after that provider.
+The callback reads the packet selector before its index and samples table `007216D8`, with a conditional `1899h` adjustment.
+The object loop retains repeated count reads, actual provider-left registers, partial byte writes, and its conditional status-pointer reload.
+
+CALL `00412213` reaches `004EAB20` with actual record and cache-output words plus literal four.
+The following store writes actual returned EAX through `[actual post-provider EBX+1890h]`.
+The literal four does not prove a bound on that count or the helper's REP copy.
+The later cleanup provider also changes the final return-residue boundary.
+
+The adjacent `NATIVE-CONTRACT.md` retains both cleanup depths, stack positions, aliases, faults, and actual publication registers.
+Provider `004EAB20`, table ownership, receiver provenance, and dispatcher completion remain open.
+No source implementation, normal build, runtime, function credit, or complete component follows.
+
+### Native cache-pointer provider
+
+The first provider capture checks `[004EAB20,004EABE6)`, with 198 original bytes and eighty instructions.
+Its five conditional branches reach internal instruction starts. Both native return paths remain separate.
+The receipt is `.local/network/session-reference-cache-provider-capture-v2/llvm-01/result.json`.
+Its SHA-256 is `c188feecda921df2b89a73adf73dabe1ceb1465d3049f04277f668147c3d937c`.
+Root checks all 103 current input identities, six outputs, and the complete manual/LLVM partition.
+
+The adjacent `NATIVE-CONTRACT.md` retains actual returned stack positions, saved words, publication registers, flags, aliases, and faults.
+Its SHA-256 is `b8436a77adf7a3c964b616103a87b9348ee63e768220928193f339bd107a33af`.
+Independent review agrees with the complete first capture. No decoder retry follows.
+
+The signed entry guard rejects capacity values greater than eight, not every negative value.
+Two count-provider packets remain pending together until a single thirty-two-byte cleanup.
+The function overwrites its third public word with the second count and reuses its first public word as a loop counter.
+The first pointer loop stores before argument cleanup. The second pointer loop cleans arguments before its store.
+The final result uses actual post-provider EBP, not an assumed unchanged sum.
+
+Both pointer loops reach existing menu provider `create_sound_bank_resource_004ea990` without a duplicate implementation.
+Its current source does not prove preservation or receiver ownership at this new caller.
+Count provider `004EA9F0`, final provider `004EAA60`, aliases, faults, and cached-pointer provenance remain open.
+The callback's literal four does not discharge those requirements.
+
+The original unrun packet retains a control-coverage defect: its unreachable-row fixture fails an earlier jump guard.
+The separate v2 packet changes only that synthetic fixture and adds original-packet provenance.
+The corrected fixture reaches the intended reachability assertion. No production graph rule, native extent, or historical pin changes.
+No source implementation, normal build, runtime, function credit, or complete component follows.
+
+### Native unique-key count provider
+
+The first capture checks `[004EA9F0,004EAA57)`, with 103 original bytes and 42 instructions.
+All nine conditional targets reach internal instruction starts. The sole RET is `004EAA56`, with no child CALL.
+The receipt is `.local/network/session-reference-count-provider-capture-v1/llvm-01/result.json`.
+Its SHA-256 is `a2617069a09ef7da853459703561eb295f7e43b02ed57c3eb8eb4bdae0be99fa`.
+Root and independent review check all 121 input identities, six outputs, manual boundaries, and nine local controls.
+
+The native function accumulates a full EAX count, which both retained parent call sites consume.
+The decompiler's void spelling does not describe that native result mechanism.
+Positive processing saves four registers before the output-pointer read, then retains fresh mode and signed-capacity reads from public homes.
+The duplicate scan samples one key. An accepted insertion separately rereads the key before its output store.
+The adjacent `NATIVE-CONTRACT.md` retains actual saved words, flags, aliases, and distinct fault epochs.
+
+The local count does not establish an allocated output extent, an immutable initial capacity bound, or a universal receiver owner.
+One first private source hypothesis is the next step. No canonical implementation or recovery credit follows from this capture.
+Final provider `004EAA60`, complete pointer provenance, and drop-in compatibility remain open.
+
+### First unique-key count source proposal rejected
+
+The first private readable hypothesis compiles in both fixed configurations without diagnostics.
+The compiler receipt is `.local/core/session-reference-count-compile-v1/root-compile-01/result.json`.
+Its SHA-256 is `c9ea78f98e11960888e35f379d1ce7060e13b782f639d5ab68477af72d1a26fe`.
+All 245 compiler input records, fourteen outputs, commands, terminals, and projected environment remain exact.
+
+The separate raw observer retains both complete objects and 259 unchanged input identities.
+Its SHA-256 is `3a012bc74378fca285ba3a977b4dd5b21e12833da13edf88eebaa895d1d3e797`.
+Root's pure whole-object reparse agrees across nine contiguous physical regions per object.
+Debug contains 5,403 bytes. Release contains 934 bytes.
+Both public code sections contain the same 113 bytes and 46 instructions, without code relocations.
+
+Both bodies fail the unchanged 103-byte native gate.
+They push EDI before the first public read and save EBP before the receiver-count read.
+The native body performs those reads before its conditional saves and uses different register roles.
+The emitted cursor setup uses ADD instead of LEA, which changes flags before a possible item-read fault.
+The final SUB also replaces native DEC, so it does not preserve cursor-carry CF on carry routes.
+
+No ordinary numeric-count failure follows solely from these physical differences.
+No source variant, compiler retry, canonical implementation, normal build, or recovery credit follows.
+The first source and emitted objects remain private evidence, not a recovered replacement.
+
+### Native final cache selector
+
+The first capture checks `[004EAA60,004EAB1A)`, with 186 original bytes and 84 instructions.
+All twenty conditional branches and the single JMP reach internal instruction starts. Both bare RETs remain separate.
+The receipt is `.local/network/session-reference-final-provider-capture-v1/llvm-01/result.json`.
+Its SHA-256 is `6ef8b3895411eb976ca651fba8c0f494670654b6c592b8e355e75cc63bb16a49`.
+Root and independent review check all 138 input identities, six outputs, exact manual boundaries, and ten controls.
+
+The function samples three public words at different save depths and retains two negative-selector scans with ordered field reads.
+The selected pointer and field-ten check use fresh reads before child `004EABF0` receives the selected word through ECX.
+The later loop freshly reads count homes through actual returned ESP and uses actual provider-left registers.
+Its second child receives one pushed word, with no local caller cleanup.
+Both return paths change only AL, retaining upper EAX bits and their actual final flags.
+
+The adjacent `NATIVE-CONTRACT.md` retains actual saved words, late reads, child packets, aliases, and fault epochs.
+Its SHA-256 is `ce93270be291a06ea7f890e089fd6a600be1b6631ef3bc34496ff3997289883c`.
+The first child capture now checks `004EABF0` and `004EAC10`, with 56 original bytes across eighteen instructions.
+Its receipt is `.local/network/session-reference-child-providers-capture-v1/llvm-01/result.json`.
+Its SHA-256 is `c07738b8b0320af70b8cda2143dfeb71fce08b5149c231430b107526a7826a56`.
+Root and independent review check all 158 input identities, ten outputs, exact partitions, terminal graphs, and thirteen controls.
+
+The first child stores actual provider EAX through provider-left ESI before its ownership-byte write and actual saved-word pop.
+The second child tests its public sample before both field writes, then chooses RET-four or a rewritten-home tail jump.
+The external target `004F0250` inherits the existing return-word position without a new CALL return word.
+The next paired capture checks that tail target and the first child's allocation/result provider `004F01D0`.
+The adjacent native contract has SHA-256 `c1808b5d1a484f67a107034a549feea83aaf2ab379941386b32870d642a770f1`.
+
+No canonical implementation, owner, normal build, inventory credit, or complete replacement follows.
+
+### Native parent-record allocation and append
+
+The first paired capture checks thirty bytes at `004F01D0` and 26 bytes at `004F0250`, with 21 instructions overall.
+Its receipt is `.local/network/session-reference-parent-record-capture-v1/llvm-01/result.json`.
+Its SHA-256 is `7e777d2151037deea3ee7a4154fd697026a00f7a55236af374519c18b547b5ad`.
+Root and independent review check all 182 input identities, ten outputs, complete original partitions, graphs, and thirteen controls.
+
+The append target uses RET-four on both routes, closing the selected child's ordinary one-word tail cleanup.
+Its indexed store can still change the actual return word before RET.
+Signed count `80000004` also wraps that store onto the count home, so the following fresh count read remains essential.
+INC preserves the earlier comparison carry, and the skip route retains incoming EDX without a public-home read.
+
+The allocation wrapper samples its public home after the allocator returns and supplies one pushed word to the constructor.
+The allocator and constructor now have the separate local native evidence described next.
+The adjacent native contract has SHA-256 `428d3aaed109eaa5f5f81833bcc6be5a98a117eb213aaf02dbefdc63115047de`.
+No source adoption, storage owner, inventory credit, or complete replacement follows.
+
+### Native parent-record allocator and constructor
+
+The first capture checks 23 bytes at `004F04F0` and 46 bytes at `004F01F0`, with 22 instructions overall.
+Its receipt is `.local/menus/parent-record-construction-capture-v1/llvm-01/result.json`.
+Its SHA-256 is `6e2037f2f25aadf4ed8aacf075d1a0103ab59bbb23f1bbbf611a8246f92272c0`.
+Root and independent review check all 539 input identities, ten outputs, exact original/manual partitions, graphs, and fourteen controls.
+Both decoder commands return zero with empty stderr, without game execution or a compiler run.
+
+The allocator samples the current header, head, and tail before comparison.
+Its unequal route freshly reads the head link, publishes that link through the sampled header, and returns the head with comparison flags.
+Its equal route instead returns full EAX zero with XOR flags.
+Neither route reads the wrapper's size word or removes that word through RET.
+The unbacked global slot and earlier publication do not prove immutable pool binding, valid storage, or complete ownership.
+
+The constructor captures the receiver in EAX before its public read and first field store.
+It then clears ECX and performs the remaining field stores, with the table word at offset zero last.
+Homes `8`, `C`, `10`, and `14` remain unwritten locally.
+RET-four closes the wrapper's ordinary nonzero public cleanup, while full EAX retains the captured receiver through the wrapper's final RET.
+Actual store aliases can still alter either return word and prevent the expected continuation.
+
+The native contract has SHA-256 `f236e0f79febd82b71b37cc65062a24e494d66a9a2e3961dd54ea2cd73a163d2`.
+The earlier append source remains rejected and unchanged.
+No source implementation, storage owner, interface extent, inventory credit, or complete replacement follows.
+
+### Native parent-table target and direct providers
+
+The first capture checks 84 bytes across `004F0530`, `004F0220`, and `004F0510`, with thirty instructions overall.
+The receipt is `.local/menus/parent-record-table-capture-v1/llvm-01/result.json`.
+Its SHA-256 is `15ac3766574bacbcb41fce16c215f670d191ce08b50ab9d13de05fdfe43d7011`.
+Root checks 569 unchanged inputs, fourteen outputs, exact original/manual partitions, local graphs, and 28 controls.
+All three decoder commands return zero with empty stderr. Independent actual review agrees with the complete local evidence.
+
+The wrapper calls detach before it reads the actual public flag byte.
+Its set-bit route pushes the size and receiver, then explicitly clears both words after the pool provider's bare return.
+Detach samples the signed count before table publication, without a four-child bound.
+Each iteration reads a child before the pointer increment, count decrement, and child store.
+Pool return samples the header, public word, and old tail before two ordered link stores.
+
+The wrapper returns its captured receiver and reads actual saved and return words.
+Aliases, fault states, global publication, and complete lifetime ownership remain explicit proof boundaries.
+No new source, storage owner, interface, inventory credit, or drop-in qualification follows.
+
+The adjacent native contract has SHA-256 `f3ed7a1e290c1d18a609d937cdfd236b1b766d1bf838d710f097eb680fdd6b00`.
+The independent actual review has SHA-256 `fda8a18b7f03de84b61ce840d9b6fa6e46fd3e6058fbab40f69e390a4d82d4b0`.
+Existing accepted publisher `004F01C0` stores header `00A6C268` into slot `00A6C260`.
+It is separate from session publisher `004F05E0`, slot `00AC6AF4`, and header `00A6FEE0`.
+The bounded writer frontier reuses the existing capture rather than another decoder run.
+Publication and three literal slot references do not exclude indirect or aliased writes or establish complete storage ownership.
+
+### Pool exit-registration boundary
+
+The next four windows add 157 native bytes and fifty instructions for pool registration and its CRT providers.
+The registered callback `004F05C0` contains only RET. It does not reset or release the pool.
+The registrar calls actual exit-array append `006C4EC2`, which reads the callback argument after possible heap calls.
+The growth path keeps an earlier size-query argument pending across reallocation.
+The actual lock, unlock, heap, exit-array owner, and traversal still require separate composition evidence.
+
+The receipt is `.local/network/session-reference-pool-exit-native-v1/llvm-01/result.json`.
+Its SHA-256 is `b03082d9f5ed10855385aa04731ce9ecb8657fbd1a8e9aa3d22c35c556bcde2c`.
+Root and independent review match 21 unchanged inputs, eighteen outputs, seven direct calls, and three closed branches.
+The adjacent native contract retains the actual argument reads, publication order, return flags, and saved-word effects.
+This route proves a registration attempt, not success or a complete pool lifetime.
+
+### First full pool initializer proposal rejected
+
+The first readable initializer for `004F0560` compiles to 76 bytes in both configurations, matching native length but not native behavior.
+Before each link store, the emitted body changes EDX to the current cursor. Native code leaves incoming EDX unchanged.
+The emitted body retains that cursor for the tail instead of the native final SUB.
+Its final registers and comparison flags therefore differ from native register values and subtraction flags.
+Fresh stride reads and head-before-tail publication match, but do not repair those differences.
+
+The receipt is `.local/network/session-reference-pool-initialize-compile-v1/root-compile-01/result.json`.
+Its SHA-256 is `a3e2e62fea54a5789f021b5806aaae89b6ab8e8ac2fe05fd945101db015c81e4`.
+Root checks 130 unchanged driver records, fourteen outputs, eight packet records, exact commands, and the environment projection.
+The adjacent `FIRST-RESULT.md` retains all eighteen emitted rows and the genuine address relocations.
+No source variant, retry, canonical adoption, normal build, runtime, or implementation credit follows.
 
 ## Static evidence
 
@@ -5358,8 +5869,52 @@ The accepted 4,005-file baseline remains preserved in root34.
 
 The local trial evidence is `.local/network/scene-hook-00504f30-normal-gate-v1`.
 Its scripts, manifests, logs, objects, and archives remain unchanged after the failed qualifier.
-The two added canonical files and CMake entry remain an uncommitted, unqualified trial.
+The trial source and build files are now preserved locally, and the accepted state is restored as described next.
 No compiler retry, weaker gate, source-body credit, or component qualification follows.
+
+### Accepted state restored after the scene-hook trial
+
+The separate failure observer retains both complete hook objects, old caller objects, native bytes, and archive comparisons.
+All 307 input identities match. Thirty-three changed-input controls per configuration and three shared controls pass.
+Independent static inspection agrees. The actual archives still fail the unchanged strict rule, not a revised rule.
+The receipt is `.local/network/scene-hook-00504f30-normal-failure-observer-v1/observation-01.json`.
+Its SHA-256 is `39e766f7ac95d84698c37ed2afdadf23a12d204c6867790ad07a80abc60d3e02`.
+
+The recovery preserves 4,007 trial build files and 2,398 source and evidence copies before restoration.
+All source copies pass independent identity and byte-pair checks.
+The restore changes 43 build payloads and 39 metadata records. It leaves 3,923 files untouched.
+All 4,005 selected build files match the accepted bytes and metadata after restoration.
+Both archives exactly match the accepted 1,727-member archives.
+The two trial source files and two hook objects remain recoverable under the local recovery directory.
+Only the single trial CMake item leaves canonical text. No game-main source edit or source backdating occurs.
+The code worktree is clean before this documentation update.
+
+The restore receipt is `.local/network/scene-hook-00504f30-trial-recovery-v1/restore-01/result.json`.
+Its SHA-256 is `e70c1c01d7b7330a6ee58b356c3ed6be776788ed69b7c7adcb6dfdf6c1560372`.
+After restoration, the unchanged game-main source was newer than its accepted objects.
+The separate source-only baseline now resolves that pending rebuild without source backdating.
+No fresh build, failed-trial qualification, recovered-function credit, or drop-in replacement follows from this restoration.
+
+### Separate source-only baseline selected
+
+One fixed Debug/Release library pair rebuilds only unchanged `game_main.cpp`, with zero warnings and errors.
+The separate pure gate retains 1,727 ordered members per archive and no hook member.
+All 1,715 other non-MASM payloads remain exact against the restored baseline.
+Eleven named MASM members retain only their existing four-byte timestamp allowance.
+The main object retains exact code, data, physical relocations, raw symbols, auxiliary records, strings, section headers, and BSS.
+Only its existing bounded metadata payloads and timestamp differ.
+
+The qualification receipt is `.local/core/accepted-source-only-baseline-v1/qualification-01.json`.
+Its SHA-256 is `e8151017abe1f0bfbbe031a1d5e22c442974e327dd85a4aa39b28438cfc6a702`.
+At qualification, both reviews checked all 14,295 input identities and all 6,908 old/new member records.
+Project structure, compiler commands, protected paths, and boundary counts remain unchanged.
+
+The fresh root40 backup retains 4,005 files. Both reviews check all 8,010 source/copy identities and 4,005 exact byte pairs.
+Its receipt SHA-256 is `bf73f86acf02b9fb425747c81d192761747b83ec817b5c7d6f8cb8ddb03cb4d0`.
+Root selects this separate baseline in `.local/core/accepted-source-only-baseline-v1/BASELINE.md`.
+Root38 and every failed trial remain separate and intact.
+This selection neither qualifies the rejected hook nor permits a compiler retry or weaker gate.
+The recovered-function count remains 3,942. No original code, recovered code, final executable, or replacement DLL runs.
 
 ### Native scene-receiver publication and clear
 
@@ -6260,3 +6815,1809 @@ All 88 input identities match. Both complete objects retain ten physical regions
 The objects contain 5,191 bytes in Debug and 1,018 bytes in Release.
 Seven native-body controls and eleven object controls reject changes, with a positive native-body control.
 No source variant, compiler retry, canonical query, normal build, runtime execution, or function credit follows.
+
+### Shared session-reference lifetime frontier
+
+The next selected boundary is Main `005632F0`, shared by local and remote model activation and unlink paths.
+The retained decompile describes thirteen reference cells, replacement, reference-count changes, and conditional virtual deletion.
+The four direct callers are `005631C0`, `005AA3C0`, `00563730`, and `005AA570`.
+Their windows and the selected body now have a complete bounded capture: 899 bytes and 316 instructions.
+
+Existing source supplies shared providers at `004ED0C0`, `004ED160`, `004C0E30`, and `00483BE0`.
+Their audio-specific names do not establish audio types for all objects at this shared boundary.
+No duplicate reference provider, independent session array, or storage owner follows from the selection.
+
+The private selection is `.local/network/session-owner-scout-v1/LIFETIME-SELECTION.md`.
+Its SHA-256 is `a23a3d95f62a21b123063838598537b9c75413878eb435c6a3d58f816820291e`.
+Root checks all six recorded raw-window hashes against the original PE. These hashes do not establish instruction boundaries or call-site order.
+The capture is `.local/network/session-model-lifetime-frontier-v1/llvm-01/result.json`.
+Its SHA-256 is `eb4c47a07d9e07af4c2fa62872633ea965bf4e42686076f48e04e41c825325ee`.
+Root and independent review check all 29 unchanged input records, 22 output records, six packet records, and original instruction bytes.
+All short branches target instruction boundaries within their respective windows.
+
+Cleanup captures the record pointer, then reuses its public receiver word as the temporary holder.
+Its final release is a tail jump after actual saved-slot pops. Both unlinkers also tail-jump into cleanup after rewriting the public word.
+The remote activator leaves its earlier two-word packet pending during the cleanup call.
+The adjacent `NATIVE-CONTRACT.md` retains these stack effects, reference loops, callback-sensitive reads, and ordered unlink stores.
+No source implementation, compiler, Ghidra query, runtime, ownership, inventory increase, or component qualification follows.
+
+### Current RTS string-search alias closure
+
+The raw library frontier lists `rts_file_find_last_character_100171e0` as undefined.
+Its existing header supplies a linker alias to core provider `find_last_character_006c5b20`.
+The current Debug and Release archives each contain one physical provider and 45 members with that exact alias directive.
+An independent archive read matches the provider's 39 bytes to both original bodies, Main `006C5B20` and RTS `100171E0`.
+The archives remain unchanged during each read.
+
+The local receipt is `.local/network/current-strrchr-alias-closure-v1/audit.json`, with its reader in adjacent `audit.py`.
+This evidence distinguishes an existing alias from a missing implementation. It does not establish final executable linkage.
+The three actual bank targets `00540DA0`, `00540DF0`, and `00540E30` retain their documented source blockers.
+No duplicate string-search body, new storage, compiler run, original execution, or function credit follows.
+
+### Record-bank trim behavior recovery
+
+`src/network/record_bank_trim.cpp` supplies readable C++ for Main `00540E30..00540E68`.
+It uses the existing packed bank view and the existing void fastcall declaration.
+The method removes the suffix whose signed priorities meet the threshold.
+It retains separate volatile count reads, unchecked address arithmetic, DWORD wraparound, and the free-space write before the count write.
+It leaves every record and payload byte unchanged.
+
+The earlier byte-match rejection remains valid. The compiler emits 77 bytes instead of 57 bytes.
+That difference affects temporary registers, arithmetic flags, and register state during a memory fault.
+Those details are outside this C++ function's void calling contract. The method calls no external provider.
+This adoption establishes its memory behavior and calling convention. It does not establish a binary patch or fault-context replacement.
+
+Fresh native reads add two callers absent from the earlier three-body capture.
+At `005410E2`, caller `005410A0` tail-jumps after it replaces its public argument with priority three.
+At `0054119A`, caller `00541120` passes priority three, then restores ESI and returns.
+Neither caller reads a trim result or branches on trim flags.
+At `00522152`, the priority-four caller returns before a fresh byte read and TEST at `00522157..00522160`.
+The existing bridge and priority-one dispatch retain the earlier documented contracts.
+No complete proof of indirect callers follows from this bounded review.
+
+A small local assertion check runs only the rebuilt trim function, in Debug and Release.
+It checks negative and zero counts, signed priority comparisons, equal priorities, complete removal, DWORD addition wraparound, and unchanged surrounding bytes.
+Both compiles and both assertion runs pass. No original executable runs.
+The check does not cover invalid memory, concurrent writes, or fault-context registers.
+The capture, check, and input hashes remain in `.local/network/record-bank-trim-semantic-boundary-v1`.
+The `inputs.json` SHA-256 is `c6305585c56f5db2aa040d1da9b5db0173f231e31d259d9956c247984e794032`.
+The adjacent `normal-build-inputs.json` records the current source and normal Debug and Release objects after one address comment.
+The focused checks pass again. The retained caller and test input identities remain unchanged.
+The two bank queries remain undefined. Their retained DWORD interfaces still require evidence for the high EAX return bits.
+
+### Record-bank query and validator return correction
+
+The canonical declarations now use Boolean results for both bank queries and both outer wrappers.
+`record_bank_query_methods.cpp` supplies Main `00540DA0..00540DE1` and `00540DF0..00540E24`.
+`record_validation.cpp` supplies the actual validator at `00540F30..00540F9F`.
+These functions use the existing bank view and CRC provider. They add no storage owner or replacement provider.
+
+The previous DWORD declarations treated incidental high EAX bits as public result bits.
+The native existence query retains incoming high EAX bits on an empty bank, but explicitly clears AL.
+Its matching route explicitly sets AL to one. The validator also writes only AL for its Boolean result.
+A genuine validator consumer at `00540D56` applies `TEST AL,AL` immediately after the call at `00540D51`.
+That evidence establishes the consumed byte result without an incoming EAX parameter.
+The changed declarations preserve the two stack words and native eight-byte query cleanup.
+
+The retained call catalog lists only the two outer wrappers as query callers.
+It lists no direct callers of those wrappers. Their complete native reachability remains unknown.
+The source search finds no other caller or DWORD consumer of these four query interfaces.
+Thus the Boolean source interfaces replace unsupported DWORD declarations. They do not claim an observed external query consumer.
+Native high EAX bits, temporary registers, arithmetic flags, and fault-context registers remain outside these source contracts.
+
+Both queries capture count once and read nonce before encoded source at each entry.
+The validating query returns the first matching record's validation result. It does not continue after that record fails validation.
+The existence query does not read payload bytes or call the validator.
+The validator retains nonce decoding, signed word-count checks, destination-before-source word reads, and source-before-destination tail reads.
+Tail bytes receive no nonce XOR. Fresh size and destination fields feed the CRC call, followed by a fresh stored-CRC read.
+The native CRC provider reads its three stack arguments and replaces arithmetic flags before its first branch.
+It consumes no implicit incoming register value or flags from the validator.
+
+A small local assertion check compiles and runs only these rebuilt functions and the existing rebuilt CRC provider.
+Debug and Release pass for sizes zero through eight, unaligned words, tail bytes, nonce decoding, byte mismatches, and CRC rejection.
+The check also covers matching and missing queries, existence without valid data, and negative and zero bank counts.
+It does not cover invalid memory, concurrent writes, negative-size CRC traversal, or exception register contexts.
+The native reads, bounded caller searches, assertions, and input hashes remain in `.local/network/record-bank-query-semantic-boundary-v1`.
+No original executable runs, and no local evidence or game asset leaves this workspace.
+
+### Record-bank validation cursor
+
+`record_bank_validation.cpp` supplies complete Main method `00540D20..00540D97` as readable C++.
+The function reuses the actual record validator and its Boolean result.
+It retains both stack arguments and the native eight-byte cleanup.
+The bank's `field_04` serves as the validation cursor on this path.
+The source keeps that field's neutral layout name because other uses remain unproved.
+
+The method first captures count and resets a cursor that meets or exceeds that signed count.
+It then validates records until it meets the signed byte budget or revisits its initial cursor after a nonzero byte total.
+After each successful validation, it freshly reads the cursor, record size, and count in native order.
+It accumulates size with DWORD wraparound, writes the next cursor, and writes zero on signed cursor wrap.
+A further fresh cursor read controls the next iteration against the captured count.
+The byte-budget argument receives a fresh volatile read at each loop entry.
+
+Validation failure writes the native address `00BE0E68` through the caller's output pointer and returns false.
+Success leaves that output pointer untouched and returns true in AL.
+The native image places `00BE0E68` in the zero-filled portion of `.data`.
+The retained decompile has one reference to that address, at this failure store.
+Neither fact proves the complete object's extent or owner.
+The source therefore declares `record_validation_failure_00be0e68` without a replacement storage definition.
+
+The native method does not bound the cursor or record size before its memory accesses.
+An all-zero size cycle does not reach the nonzero-byte revisit guard. This source retains that behavior.
+Negative sizes and invalid addresses receive no new clamp or memory probe.
+Temporary register values, arithmetic flags, and fault-context registers remain outside the Boolean source contract.
+
+A local check uses the real rebuilt validator and CRC with a separate synthetic token for the unresolved failure address.
+Debug and Release pass for one-record budgets, complete cycles, nonpositive budgets, cursor reset, validation failure, and empty or negative counts.
+The check does not establish the original token's storage owner or complete native reachability.
+Its files and native reads remain in `.local/network/record-bank-round-robin-semantic-v1`.
+No original executable runs. This addition supplies one method and leaves one explicit native data dependency.
+
+### Record write and destination move recovery
+
+`record_entry_write.cpp` supplies Main `00540E70..00540EF0`, with 129 native bytes.
+`record_entry_move.cpp` supplies Main `00540F00..00540F20`, with 33 native bytes.
+Both use the existing packed descriptor view. Their declarations reside in `record_entry_operations.h`.
+Insertion `00540BD0` calls the writer at `00540C51` and `00540CF2`, and the move method at `00540CAA`.
+That insertion body now has the source described in the next section.
+
+The writer calls the genuine Main timestamp boundary `005CFCFC` until its low DWORD is nonzero.
+It stores every sampled low DWORD into the nonce field, including zero samples.
+Its metadata stores, fresh nonce reads per word, forward byte tail, and fresh CRC fields retain native order.
+It returns the full CRC provider result after the final descriptor store.
+The word view supports unaligned descriptor data without a substitute byte-copy algorithm.
+The real RTS counter at `10012F00` consumes no incoming argument or register value and returns the full timestamp in EDX:EAX.
+The Main import boundary remains a separate existing component dependency.
+
+The move method captures output, then descriptor size and old destination.
+It calls actual CRT move provider `006C5390` before it writes the captured output back into the descriptor.
+It returns the provider's full pointer result. It does not clear or recompute the nonce, encoded source, size, or CRC.
+The actual move provider loads its source, destination, and length from the three stack arguments.
+It replaces incoming ECX and EDX before their first use. No implicit incoming register parameter follows from those names.
+
+Earlier strict byte-match rejections remain valid. They do not change the preserved public arguments, memory effects, or return values.
+These source bodies do not establish native temporary registers, fault-context registers, or arithmetic-flag identity.
+They add no memory probe, null check, size clamp, or storage owner.
+Signed-negative writer lengths retain the native large forward byte loop.
+
+A local assertion check uses a synthetic timestamp boundary and the real rebuilt CRC, validator, and CRT move providers.
+Debug and Release pass for lengths zero through twelve, unaligned word copies, byte tails, zero nonce retries, and overlapping moves.
+The check also confirms source encoding, returned CRC, descriptor preservation, and successful validation after each move.
+It does not exercise the original clock import, invalid pointers, negative lengths, concurrent writes, or native stack aliases.
+The captures, checks, and input hashes remain in `.local/network/record-entry-operations-semantic-v1`.
+No original executable runs. These additions supply two methods, with their genuine component dependencies unchanged.
+
+### Record-bank insertion recovery
+
+`record_bank_insertion.cpp` supplies insertion `00540BD0..00540D11` and outer wrapper `00540B80..00540B92`.
+Their complete native spans contain 322 and nineteen bytes, with 123 and four instructions.
+The wrapper adjusts the receiver by `9F1h` and retains the four public words.
+The insertion calls the actual recovered writer and destination mover. It adds no provider or storage owner.
+
+The source retains one captured count, nonce-before-source reads, and a fresh public source sample during each search iteration.
+An existing source can bypass both capacity gates only when the overwrite word's low byte is nonzero.
+Otherwise, signed count must be less than 256 and signed free space must meet the signed size.
+An existing record updates in place without a count or free-space adjustment, even when its priority changes.
+The method does not resort that updated record or repair a changed size.
+
+For a new source, the method finds the last priority that does not exceed the new priority.
+It shifts later descriptors through six ordered DWORD copies and moves their encoded payloads by the current insertion size.
+Each move precedes the next descriptor shift. Equal priorities retain their original order.
+The source preserves the overwrite word's reuse as the shift counter and each fresh size sample after a shift.
+It then computes the destination from the previous record's fresh size and destination, or from payload offset `1808h`.
+After the real writer returns, fresh free-space and count reads precede the ordered free-space and count stores.
+All DWORD address and accounting arithmetic retains native wraparound.
+
+The native caller catalog contains seven users of the outer wrapper.
+Most discard its register residue directly. Dispatcher `005B6190` retains EAX on one return path without a scalar conversion.
+Its direct user `005B5CB0` treats the dispatch as a void operation; retained users of that function also discard the result.
+The source therefore uses void signatures rather than inventing a success result from the branch-dependent EAX residue.
+The bounded audit does not prove complete indirect reachability.
+
+A local integrated check uses the real rebuilt writer, mover, CRC, and validator with a synthetic clock boundary.
+Debug and Release pass priority insertion, equal priorities, overlapping payload shifts, zero sizes, existing-source updates, and outer-receiver adjustment.
+They also pass both capacity gates, low-byte overwrite values `100h` and `101h`, signed free-space rejection, and callback mutation of final accounting.
+The native check covers both complete bodies, their three provider calls, the tail jump, and two dispatcher windows.
+Evidence remains in `.local/network/record-bank-insertion-semantic-v1`. No original executable runs.
+Native stack aliases, fault registers, invalid memory, negative-size traversal, and entry with DF set remain outside these checks.
+
+### Record-bank static startup recovery
+
+`record_bank_startup.cpp` supplies four complete Main bodies.
+
+| Native span | Bytes | Function |
+| --- | ---: | --- |
+| `00415040..00415049` | 10 | Initialize the bank, then register its exit callback |
+| `00415050..00415070` | 33 | Store the bank's initial state and interface table |
+| `00415080..0041508B` | 12 | Call the actual exit registrar |
+| `00415090` | 1 | Return without cleanup |
+
+The native check covers all 56 bytes, thirteen instructions, three direct transfers, and CRT cell `0071B364`.
+That actual cell selects the wrapper at `00415040`.
+The initializer reuses the existing outer view at `0079C5B8` and the packed bank view at outer offset `9F1h`.
+It writes free space `8000h`, count zero, cursor zero, then interface table `006ECE00`, in native order.
+It changes no other record, payload, or outer byte.
+
+The wrapper waits for initialization before it calls the actual registrar at `006C4F40`.
+The registrar and wrapper retain the registrar's complete signed DWORD result.
+The initializer uses a void source view because its wrapper does not consume its cleared EAX.
+The empty exit callback recovers the original RET body. It adds no bank cleanup or replacement storage lifetime.
+Earlier strict byte-match rejections remain valid; this adoption does not claim native arithmetic flags or fault-context registers.
+
+Both original storage and table remain external views. These stores do not prove a complete outer-object owner or table extent.
+A small local assertion check passes in Debug and Release.
+It checks all changed and unchanged bytes, initialization before registration, callback identity, the empty callback, and a negative registration result.
+Fixture storage and the registrar are synthetic definitions. No original executable or CRT table runs.
+The files remain in `.local/network/record-bank-startup-semantic-v1`.
+Original CRT traversal, exceptional fault states, complete storage ownership, and final component linkage remain unproved.
+
+Both normal Debug and Release startup objects pass the focused symbol, relocation, and return checks.
+Each object supplies one external definition for each of the four functions, with cdecl return cleanup and the actual exit-registrar binding.
+The outer storage and interface table remain undefined address views in both objects.
+The receipt is `.local/network/record-bank-startup-semantic-v1/normal-object-result.json`.
+These object checks do not establish final PE linkage or original CRT execution.
+
+### Record controller initialization
+
+`record_controller.cpp` supplies seven complete Main methods and reuses the recovered bank insertion path.
+
+| Native span | Bytes | Function |
+| --- | ---: | --- |
+| `00540320..00540359` | 58 | Reset input flags and sentinel words |
+| `005404B0..005404F0` | 65 | Sample both mode flags and clear their counter |
+| `005405B0..005405C2` | 19 | Reset twelve slot words |
+| `005406E0..00540734` | 85 | Queue background configuration and the conditional race configuration |
+| `00540760..00540857` | 248 | Prepare the controller and queue its twenty record blocks |
+| `00541080..00541095` | 22 | Reset position words, then call the current virtual phase method |
+| `005411B0..005411C4` | 21 | Clear the phase word and both phase bytes |
+
+The actual table at `006ECE00` selects the configuration and preparation methods at offsets zero and eight.
+Its cell at offset `44h` selects phase method `005411B0`.
+The source retains virtual dispatch. It does not replace a caller's table with this one observed table.
+Preparation captures the table before eight initial stores, then reads its target after those stores.
+The position method writes both sentinel words before it reads the current table and target.
+Thus a callback's table change affects the second virtual call.
+
+Preparation retains all helper calls before the four packet groups.
+Each group queues one `4ECh`-byte block and four `74h`-byte blocks through actual bank insertion, with priority two and no overwrite bypass.
+The packet anchor at `00BF4218` remains an external view. No complete packet-bank owner follows from this loop.
+The final mode query precedes the four slot stores and the exact DWORD stores for the two original double values.
+The source preserves those separate stores without an approximate floating-point conversion.
+
+Both mode flags use a fresh context-pointer sample and require mode exactly one.
+Configuration submission queues the background block before it samples context mode; only mode one adds the race block.
+The source uses the existing configuration getters, context provider, context owner, and bank insertion method.
+All seven methods use receiver-only native interfaces. The fastcall carrier adds no public stack argument.
+Native volatile-register residue, arithmetic flags, fault contexts, and complete indirect reachability remain outside this recovery claim.
+
+Debug and Release synthetic checks pass both virtual calls, callback table changes, helper order, all twenty packet addresses and sizes, and final stores.
+They also pass context changes between queries and insertions, all four configuration mode cases, and the conditional second block.
+The fixtures supply test providers and storage. They do not execute the original network path.
+The native check covers all seven complete spans, seventeen direct calls, and three actual table cells.
+Evidence remains in `.local/network/record-controller-semantic-v1`. No original executable runs.
+Both normal Debug and Release controller objects pass the focused definition, relocation, and receiver-only ABI checks.
+Release retains an indirect tail call for the position method. Debug uses a checked indirect call and a plain return.
+The same fixture links directly against each normal object with its matching `/MDd` or `/MD` runtime and passes.
+Its import gate permits only Windows and MSVC runtime modules. It contains no original game component import.
+The receipts are `normal-object-result.json` and `normal-check-result.json` in the controller evidence directory.
+These results establish bounded normal-object behavior, not complete network execution or final game linkage.
+## Record controller phase requests
+
+`record_controller_phase.cpp` supplies five complete functions, with 347 native bytes and 101 instructions.
+
+| Native span | Bytes | Function |
+| --- | ---: | --- |
+| `005410A0..005410E9` | 74 | Accept a position, mark its arrival, then trim priority three |
+| `00541200..00541254` | 85 | Request phase two |
+| `00541260..005412B4` | 85 | Request phase three |
+| `005412C0..00541320` | 97 | Request phase four and store its option byte |
+| `0055A730..0055A735` | 6 | Read the actual controller stage cell |
+
+The actual controller table at `006ECE00` selects these phase requests at offsets `38h`, `3Ch`, and `40h`.
+Each request samples background phase twice. The first signed result must be at least four; the second must be at most five.
+The source keeps both calls. It does not replace them with one range check on a cached result.
+The background request must equal three, and the signed controller stage must be less than five.
+The receiver phase and both status bytes must then equal zero. Only this path writes the requested phase.
+Phase four samples its option byte before it stores the phase, then stores that captured option.
+The getter reads the actual stage at `00C067E0`. That cell remains external; this batch adds no stage owner.
+
+Position acceptance does nothing when the receiver phase equals zero.
+Otherwise, it retains the first load/store pair, second load/store pair, third load, both status-byte stores, and final position-word store.
+This order preserves overlapping input effects. It then calls the actual bank trim method on receiver offset `9F1h`, with priority three.
+The source retains receiver ECX and native callee cleanup through fastcall declarations with an unused EDX carrier.
+The receiver-only requests have no public stack words. The option and position methods each consume one public stack word.
+
+Debug and Release fixtures pass all phase gates, distinct phase samples, signed limits, both status bytes, accepted positions, and overlapping input.
+Both actual normal objects also pass the same fixture with their matching `/MDd` or `/MD` runtime.
+Normal object checks establish five definitions, native stack cleanup, actual provider references, and the unresolved stage cell.
+The fixture import gate finds only Windows and MSVC runtime modules, with no original component import.
+The native check matches all five complete spans, thirteen direct transfers, and all three actual table cells.
+Evidence remains in `.local/network/record-controller-phase-semantic-v1`.
+The packet dispatcher calls position acceptance at `005B6976`, using its received packet pointer as the public argument.
+Its caller at `005B5D1F` ignores the dispatch result. The recovered interface therefore exposes no incidental EAX residue.
+Native position acceptance rewrites its incoming argument slot before it reads the packet. The source does not reproduce that stack-slot overwrite.
+The overlap check covers receiver and packet data, not packets that point into the callee stack frame.
+The method count increases from 649 to 654. Original game execution, complete controller dispatch, and native fault contexts remain unproved.
+## Record controller phase completion and model notice
+
+`record_controller_finish.cpp` and `record_controller_model_notice.cpp` supply eight complete bodies.
+They contain 368 native bytes and 121 instructions.
+
+| Native span | Bytes | Function |
+| --- | ---: | --- |
+| `00541120..005411A0` | 129 | Finish the current phase, clear phase state through virtual dispatch, and trim priority three |
+| `005411D0..005411F8` | 41 | Request phase one when the phase and both status bytes are zero |
+| `0054B490..0054B4A0` | 17 | Forward packet damage adjustment to the actual core provider |
+| `00592DC0..00592E1D` | 94 | Record and publish the selected model notice |
+| `00501850..00501867` | 24 | Test the actual ready byte and signed recording stage |
+| `00538B50..00538B55` | 6 | Read the actual published receiver pointer |
+| `005ACDD0..005ACE03` | 52 | Reserve, copy, and commit a sixteen-byte event |
+| `005672E0..005672E4` | 5 | Forward the complete controller-stage result |
+
+The actual controller table selects completion and phase-one request at offsets `30h` and `34h`.
+The saved function catalog omits phase-one request. Its complete native body still occupies the stated interval.
+Completion requires a signed stage below five before it tests session kinds three, five, and seven.
+A received position in phase three suppresses the model adjustment. Other accepted paths capture the selected model and call its virtual slot eight.
+The returned packet reaches the existing core damage provider with mode `22h` through the real wrapper.
+Completion then samples the selection again and obtains a fresh model pointer.
+It calls model notice with its flag zero, then samples the controller table again for virtual slot `44h`.
+Every normal completion path invokes that phase callback and trims the actual bank at receiver offset `9F1h`, with priority three.
+
+Model notice calls the actual in-server predicate before it samples its enable byte.
+When enabled outside the server, it tests the real ready byte and signed recording stage of at least two.
+A recording path queues the model's sixteen-byte field at offset `1493h`.
+After that work, it samples the model index, compares the current selection, and excludes session kind two.
+The remaining path samples the actual published receiver and invokes virtual slot `34h` with the model field address.
+The source reuses the existing physics ready-byte owner and core receiver-pointer cell. The recording stage remains an external native view.
+
+Event queuing calls the actual begin provider with type ten, then reserves sixteen bytes.
+A null reservation skips all source reads but still commits the event.
+Otherwise, it samples the source pointer after reservation and performs four ordered DWORD load/store pairs before commit.
+It does not replace these pairs with a host bulk copy. Overlapping buffers retain the native forward-copy effect.
+The event providers now have complete source bodies described below. This wrapper batch adds no recording-state owner.
+Their complete native bodies, including the reserve allocator target, are captured separately as provider evidence.
+They use public cdecl arguments and native state. They do not require the queue wrapper's incidental volatile-register or arithmetic-flag values.
+This provider capture adds no recovered body or function credit.
+
+Debug and Release fixtures pass phase gates, completion gates, selection changes, table changes, recording gates, reserve failure, and overlapping event data.
+They also pass a model-index change during event reservation and publication through the actual callback interface.
+The fixtures use synthetic providers and storage at those explicit boundaries.
+The native check matches all eight complete spans, their direct targets, and both actual controller-table cells.
+Evidence remains in `.local/network/record-controller-finish-semantic-v1`.
+Both current normal Debug and Release objects pass the definition, provider-reference, storage-reference, and stack-cleanup checks.
+The stage thunk retains a tail transfer in Release. The adjustment wrapper retains its single public stack word and four-byte cleanup.
+Both actual normal-object fixtures pass with their matching `/MDd` or `/MD` runtime.
+Their strict import gates permit only Windows and MSVC runtime modules. No original component appears.
+The normal archive members match the checked object bytes exactly in both configurations.
+The receipts are `normal-object-result.json`, `normal-check-result.json`, and `archive-member-result.json` in the same evidence directory.
+The method count increases from 654 to 662. These checks do not establish original game execution, arbitrary native stack aliases, or fault-context identity.
+## Recording event allocation
+
+`recording_event_begin.cpp` and `recording_event_allocate.cpp` supply seven complete functions.
+They contain 922 native bytes and 253 instructions.
+
+| Native span | Bytes | Function |
+| --- | ---: | --- |
+| `00501870..005019B2` | 323 | Begin an ordinary or temporary playback event |
+| `00501A20..00501A30` | 17 | Reserve bytes only when a recording stage exists |
+| `00501A40..00501AD2` | 147 | Align and commit the event, then restore a temporary context |
+| `00501B80..00501CE1` | 354 | Allocate bytes and retire overwritten records through actual providers |
+| `00501CF0..00501D1D` | 46 | Return the signed available-byte count |
+| `005056A0..005056AE` | 15 | Test playback mode exactly two |
+| `005AD630..005AD643` | 20 | Compute zero to three alignment bytes |
+
+An ordinary begin reserves four bytes, publishes the returned event-header pointer, and writes the type and initial size before stage three.
+A failed reservation still publishes its null result and returns without those later stores.
+Playback begin saves the current header and cursor before it clears the temporary completion byte.
+It constructs the eight-byte temporary record in the actual scratch window, copies the ten source flag bits, then reserves the event header.
+Its failure route restores both saved pointers, clears their saved cells, and clears the stage.
+The source retains fresh pointer samples between distinct native header stores.
+
+Commit computes padding before it sets stage two. Successful padding allocation receives ordered DWORD zero stores, then byte zero stores.
+A null padding allocation skips those stores. Commit still clears the event-header cell and performs its later playback test.
+A temporary commit captures both saved pointers before it sets the completion byte and restores the original context.
+The saved cells and recording stage then become zero. Stage-zero commit performs no provider call.
+
+Allocation rejects stage zero and signed sizes at most zero.
+Its free-space comparison uses the complete signed request. Cursor advance and both header increments use only the request's low sixteen bits.
+Short space in playback returns null. Otherwise, the actual wrap provider runs before the allocator captures its starting cursor and stage.
+The overwritten-record loop retains playback advancement, task-rate sampling, marker advancement, and observer dispatch in native order.
+Each callback can change the oldest pointer. Later comparisons and stores use the corresponding fresh samples.
+The observer pointer receives another sample before its count decrement. The new oldest record receives its separate WORD clear afterward.
+The final cursor store precedes the playback test and any recording-end update.
+The returned pointer remains the captured starting address, even after callbacks change global state.
+
+The existing owners at `00B70DB0` and `00B8E59A` are reused through their canonical physics symbols.
+The existing recording-end view at `00B70DB8` is also reused. Other recording cells remain explicit native address views.
+The temporary completion byte remains at scratch offset `800h`, corresponding to native `00B71DD0`.
+This preserves its relationship to the `800h`-byte temporary window without inventing a separate state owner.
+The wrap, forward-record, and playback-advance providers remain actual unresolved dependencies. The task-rate provider already has its canonical source.
+All seven functions retain public cdecl stack ownership. Pointer and signed-count results retain their full width; the predicate retains its boolean interface.
+
+Debug and Release fixtures pass ordinary begin, payload reservation, commit padding, temporary context restoration, and short-space failure.
+They also pass wrap, a `10000h`-byte request with zero low-word advance, and callback changes throughout record retirement.
+The retirement check covers marker state, a replaced observer, fresh counters, doubled-rate wraparound, and the new record's WORD clear.
+The native check matches all seven complete spans and their direct targets.
+Evidence remains in `.local/network/recording-event-allocation-semantic-v1`.
+The method count increases from 662 to 669. No original executable runs, and no native fault-frame or arbitrary stack-alias identity is claimed.
+
+Normal Debug and Release fixtures also pass with the actual new allocation objects and the existing queue wrapper.
+The fixture retains the runtime import gate and checks the wrapper's real event header and payload path.
+Archive checks match all three current network members to their normal objects in both configurations.
+These checks use explicit remaining provider and state fixtures; complete recording behavior and final component links remain open.
+
+
+### Recording wrap and navigation
+
+Three complete functions now have readable C++ source in `recording_event_wrap.cpp`.
+Their native spans are `00501D20?00501DCA` (171 bytes), `00501EA0?00501ED8` (57 bytes), and `00501F20?00501F5D` (62 bytes).
+The full-span check matches all 290 bytes and 93 instructions against the original executable.
+All three use cdecl stack ownership. Navigation results retain all 32 bits.
+
+The existing allocator calls the wrap and forward-record functions directly.
+The new forward-record function calls the new last-record function, which calls the existing previous-record provider.
+This closes those source references without adding a replacement provider.
+The playback-advance dependency at `00503480` remains open.
+The new wrapped-state declaration is an address view, not a recovered data owner.
+
+Wrap preserves the signed stage test, saved cursor, temporary stage four, and remaining-space allocation.
+Stage three captures the event pointer after that allocation and cursor reset.
+The second allocation can change state. The copy retains its captured source and reads the event length again afterward.
+The copy uses forward DWORD stores followed by byte stores. The restored stage precedes publication of the new event pointer.
+The wrapped flag receives its final DWORD store after publication.
+Other active stages preserve their separate recording-end behavior.
+Navigation retains the unsigned end comparison, ring adjustment, fresh cursor test, and previous-record selection.
+
+Private Debug and Release fixtures use the actual begin, allocation, wrap, and previous-record sources.
+They cover short-space wrap, signed stages, odd copy lengths, navigation boundaries, and callbacks between the two event-length reads.
+A callback changes the source length and global event pointer. The copy must use the captured source and later length.
+Both configurations pass. The remaining playback and task-rate dependencies use explicit fixture providers on unused paths.
+The evidence directory is `.local/network/recording-wrap-navigation-semantic-v1`.
+The network count increases from 669 to 672. No data-owner credit is added.
+No original executable runs. Native compiler frames and exceptional fault-register identity remain outside this source qualification.
+
+
+Normal Debug (`/MDd`) and Release (`/MD`) fixtures pass with the actual production objects.
+The object audit confirms all three public definitions, cdecl returns, and real allocation, space, and previous-record relocations.
+The composed check preserves the callback-visible event pointer and later length sample in both configurations.
+Both runtime import gates pass before fixture execution.
+The archive audit matches the wrap, begin, allocation, and previous-record members to their complete normal object payloads.
+The result files are `normal-object-result.json`, `normal-check-result.json`, and `archive-member-result.json` in the evidence directory.
+These are focused source checks with explicit test state. They do not close playback advancement or establish a final whole-component link.
+
+
+### Playback advancement and event dispatch
+
+Eight complete functions now have readable C++ source in the three `recording_playback` source files.
+The network count increases from 672 to 680. No data owner is added.
+
+| Native span | Bytes | Function |
+|---|---:|---|
+| `00503480?00503694` | 533 | Advance playback |
+| `00503470?00503475` | 6 | Get the recording transition |
+| `005036A0?005036F3` | 84 | Update the playback deadline |
+| `005AA680?005AA692` | 19 | Store the masked recording tick |
+| `005AB230?005AB247` | 24 | Test the event handler |
+| `005AB350?005AB35E` | 15 | Get the event handler |
+| `005AB450?005AB47A` | 43 | Begin the recorded step |
+| `005AB480?005AB4AA` | 43 | End the recorded step |
+
+The native check matches all 767 recovered bytes and 270 instructions against the original executable.
+The reset and model-update captures are context evidence only. They add no function credit.
+Evidence remains in `.local/network/playback-advance-semantic-v1`.
+
+The existing allocator now calls the actual playback source when it retires a record under the playback cursor.
+Playback returns its success value in AL. The source interface therefore uses `bool`, replacing the earlier DWORD declaration.
+The actual allocator discards the result. Other direct consumers test AL.
+Two navigation commands pass the result through tail jumps; their command dispatcher discards it.
+The caller listings and `return-contract.json` record these boundaries. Upper EAX bits have no source result guarantee.
+All new public functions use cdecl stack ownership.
+
+Forward navigation samples the old global record's flags. After reset, it samples the global record again.
+Backward navigation retains the selected previous record and reads that record's flags again after reset.
+Both paths use the existing session-transition provider at `00568D10` with the actual receiver at `00B8E5BD`.
+The public direction word receives a fresh read on each continuation iteration.
+After event processing, its final sample precedes end callbacks. A later callback change does not replace that captured direction.
+
+Time calculation retains the native x87 conversions, division, and single-precision store points.
+The default path rounds the direction to float before it calls the rate provider, then divides by the exact signed integer rate.
+The override path tests the reciprocal flag before it freshly converts the speed word.
+It reuses the existing constant at `006E97D8`. Small assembly blocks preserve this arithmetic within the readable control flow.
+Both normal configurations emit three `FILD32`, two `FDIVR32`, and three `FSTP32` instructions across the alternative paths.
+No double intermediate or SSE division changes the rounding sequence.
+The emitted snippets remain in `normal-fpu-result.json`.
+
+Step callbacks receive the captured time bits as an unchanged DWORD.
+Each of the 256 table entries receives a fresh read before its callback runs.
+An event callback receives its kind, unsigned payload length, payload pointer, and time bits in native order.
+After it returns, traversal reads event size again before alignment and twice afterward for separate count and pointer updates.
+A table entry can change before a later callback reads it. No callback registry or recording state owner is invented.
+The deadline update retains the low-word store, flag read, high-word store, helper call, fresh speed, and carry sequence.
+
+Private and normal Debug and Release fixtures pass the composed allocator-to-playback path and both navigation directions.
+They also pass continuation records, callback changes to flags and event length, live table changes, and unchanged raw time bits.
+An x86 fixture exposes the actual public direction word to callbacks and checks its later samples and final contents.
+The arithmetic cases include large signed rates, reciprocal speed, and fresh deadline state after the cycles provider returns.
+Normal object checks pass all definitions, provider references, and cdecl returns. Both runtime import gates pass before fixture execution.
+The archive audit matches all seven composed network members to their complete normal object payloads in both configurations.
+
+The larger reset at `005020E0`, model update at `00503700`, and cycles provider at `005F7BD0` remain genuine unresolved source boundaries.
+The fixture supplies controlled versions of those boundaries, the existing rate and mask providers, and the session transition.
+This batch closes the allocator's playback-advance reference. It does not close the complete playback lifecycle or final component link.
+Compiler-private frames and exceptional fault-register identity remain unproved. No original executable runs.
+
+
+### Playback reset and cycles
+
+Twelve complete functions now have readable C++ source in the playback reset, model list, reset table, and cycles files.
+The network count increases from 680 to 692. No native data owner is added.
+The full-span check matches 1,219 native bytes and 393 instructions against the original executable.
+
+| Native span | Bytes | Function |
+|---|---:|---|
+| `005020E0?00502201` | 290 | Reset playback state |
+| `005AA620?005AA649` | 42 | Advance the model iterator |
+| `005AA650?005AA676` | 39 | Find the next active model |
+| `005AA570?005AA618` | 169 | Unlink a recorded model |
+| `005AA6B0?005AA6EF` | 64 | Reset playback lists |
+| `005AB420?005AB443` | 36 | Reset handler state |
+| `005AB4B0?005AB4D3` | 36 | Release handler state |
+| `00543410?0054343F` | 48 | Clear the recorded grid |
+| `00593FC0?00594034` | 117 | Reset recorded results |
+| `005632F0?0056342A` | 315 | Clear model references |
+| `005F7BD0?005F7C07` | 56 | Get cycles per game tick |
+| `005F7B20?005F7B26` | 7 | Get the rate adjustment |
+
+The evidence directory is `.local/network/playback-state-reset-semantic-v1`.
+These functions close the reset and cycles references in the existing playback source.
+The model-update phase at `00503700` remains open.
+Grid clearing still calls the actual reset and recompute providers at `00544240` and `005442C0`; their source bodies remain open.
+No smaller reset or grid model replaces these boundaries.
+
+Reset preserves the task-rate store, reciprocal step store, and 48 auxiliary reset calls.
+Each auxiliary receives its index and timeout stores after its reset provider returns.
+The active-model iterator visits the actual 48-record address view and samples each active byte separately.
+The unlink path retains the circular links' four-byte bias, fresh link reads, and ordered neighbor stores.
+It then decrements the global count, clears the record's link, and performs reference cleanup.
+All recording arrays remain explicit native address views. They do not define replacement storage.
+
+Reference cleanup captures the record pointer before it uses the public argument word as a reference holder.
+The native unlink tail call shares that public word with cleanup.
+Both source entries use one cleanup implementation with their actual public word; they do not substitute a separate holder local.
+This preserves the visible zero store and callback changes to that word through both entries.
+The four reference groups retain their distinct release, destruction, assignment, retain, and holder-release sequences.
+They reuse the existing holder and voice-reference providers. Callback results receive fresh samples before later stores.
+
+Reset samples its public mode after the earlier providers return.
+The captured mode selects the release callbacks, reset callbacks, and configuration stores.
+Later callback changes to that public word do not replace the captured selection.
+Each handler table entry receives a fresh read before its call.
+The grid clear retains the wrapped 32-bit size calculation and calls both actual grid providers in order.
+Result clearing preserves its 48 unaligned rows and ordered byte and DWORD stores.
+
+Cycles calculation reuses the canonical CPU-rate owner, task-rate provider, adjustment owner, and integer conversion helper.
+It interprets the frequency bits with signed `FILD64` and stores the resulting double before the task-rate call.
+The signed rate remains on the x87 stack during the fresh adjustment call.
+The product and division remain on that stack until the canonical `006C5018` integer conversion.
+Both normal configurations retain `FILD64`, `FSTP64`, `FILD32`, `FMULP`, and `FDIVR64` in this order.
+The adjustment getter returns `FLD32` without an extra store.
+The result retains the full EDX:EAX bit pattern. No unsigned floating conversion or intermediate float rounding replaces it.
+
+Private and normal Debug and Release fixtures pass every reset mode, active iteration, and circular unlink cases.
+They also pass all reference groups, destruction callbacks, live handler changes, and public-word changes during reset and cleanup.
+The unlink fixture checks its actual post-return argument word, including the native tail-shared overwrite.
+Cycles cases include large and high-bit frequency values, negative rates, and adjustment changes during the rate call.
+The fixtures use explicit auxiliary-reset, grid-provider, selected-model, CPU-rate, task-rate, and audio-release providers.
+They compose the actual holder, retain, and integer-conversion objects.
+
+Normal object checks pass all twelve definitions, consumed provider references, and stack interfaces.
+The grid clear's Release tail jump uses the same no-stack-argument recompute interface as the native tail jump.
+The x87 audit and both runtime import gates pass.
+The archive audit matches all seven consumed normal members in both configurations.
+Native private frames and exceptional fault-register identity remain unproved. No original code runs.
+
+
+## Recorded grid reset and cache queries
+
+This batch adds 20 complete bodies and 1,728 native bytes. Networking reaches 722 bodies.
+It supplies both missing methods called by the existing grid clear at `00543410`.
+The playback reset at `005020E0` calls that clear method.
+The model update at `00503700` and its other providers remain open.
+
+The source uses `recording_grid_queries.cpp`, `recording_grid_cache.cpp`, and `recording_grid_internal.h`.
+The declarations extend the existing `RecordedGridView` in `recording_playback_reset.h`.
+All methods use the native ECX receiver and callee stack cleanup.
+The row availability result has an AL Boolean contract.
+The flag methods return a complete zero or one value.
+
+| Native address | Complete bytes | Behavior |
+| --- | ---: | --- |
+| `00543880` | 57 | Cell timestamp |
+| `005438C0` | 30 | Bit 28 |
+| `00543920` | 27 | Bit 31 |
+| `00543CC0` | 133 | Earliest eligible row |
+| `00543D50` | 16 | Last row at fixed cutoff |
+| `00543D60` | 16 | Row count at fixed cutoff |
+| `00543D70` | 23 | Last column at fixed cutoff |
+| `00543D90` | 23 | Latest column at fixed cutoff |
+| `00543DB0` | 33 | Best interval at fixed cutoff |
+| `00543DE0` | 28 | Best interval across rows at fixed cutoff |
+| `00543E00` | 117 | Row available before cutoff |
+| `00543E80` | 49 | Last row before cutoff |
+| `00543EC0` | 69 | Row count before cutoff |
+| `00543F10` | 180 | Last column before cutoff |
+| `00543FD0` | 86 | Latest column before cutoff |
+| `00544030` | 288 | Best interval before cutoff |
+| `00544150` | 202 | Best interval across rows before cutoff |
+| `00544220` | 17 | Reset one column cache |
+| `00544240` | 120 | Reset all caches |
+| `005442C0` | 214 | Recompute all caches |
+
+The caller owns the grid and its three arrays. This batch defines no storage owner.
+Header offsets `00/04/08/0C` contain row count, column count, shift, and matrix address.
+Offsets `10/14` contain row statistics and column cache addresses.
+The matrix uses wrapped 32-bit addresses and the native masked shift count.
+Each cell contains a 28-bit timestamp and separate flag bits.
+The row presence test includes bit 28. A flagged zero timestamp can therefore start a present row.
+The timestamp search keeps the native unbounded scan until a positive timestamp appears.
+It adds no column limit or input validation.
+
+Queries preserve strict comparisons, first-match ties, and signed loop bounds.
+The column search keeps the native binary search and backward zero scan.
+Public argument words remain visible to output pointers.
+The interval query captures both cutoff words before it clears the initial output.
+The latest-column query clears the output before it reads the cutoff words.
+These operations differ when the output aliases the public cutoff home.
+The interval loop writes its previous timestamp into that same public low word.
+A successful return writes the interval there and clears the public high word.
+The row output and column output stores keep their native order.
+Cache reset reloads the row-array address before each required store.
+Its final two row stores share one captured address.
+Cache recompute reloads array addresses after calls and keeps the native change counter behavior.
+
+The source reuses the existing zero, millisecond scale, half, and thousand constant owners.
+Their original addresses are `006EA4B0`, `006ED098`, `006EA668`, and `006EE688`.
+The cutoff wrapper pushes the original immediate double bits `4110624D:D1EB851F`.
+The failure result has the original minus-one double value at `006EA4B8`.
+No new native constant owner receives credit.
+
+Timestamp and interval products use `FILD64` and `FMUL64` with the canonical millisecond scale.
+They return the extended x87 result without an intermediate binary64 store.
+Internal ten-byte saves preserve that result without precision reduction.
+The overall search rounds its accepted best value to binary64 at the native comparison boundary.
+Cache writes also round only at their native binary64 destination boundary.
+The column cutoff uses `FLD64`, multiply by 1000, add one half, and the existing `006C5018` conversion.
+It keeps the conversion's low word, including invalid or out-of-range results.
+Unordered comparisons keep the native x87 status-bit tests.
+Source pragmas preserve public argument homes and disable inserted runtime checks in these two units.
+They do not establish original frame layout or exceptional floating-point fault-stack identity.
+The native helper's incidental EDX preservation is not a public source ABI guarantee.
+The recovered reset chain does not depend on it. Other unrecovered machine callers still need interface checks.
+
+Private Debug and Release fixtures pass the composed clear, reset, and recompute chain.
+They check eligible rows, flags, zero timestamps, cache ties, best intervals, and empty grids.
+Actual stack callers also check cutoff-high aliases and post-return public words.
+The timestamp test checks exact ten-byte products under three precision settings and four rounding modes.
+Fixtures use controlled caller-owned arrays and verified constant payloads.
+They compose the actual integer conversion and existing clear source.
+Their import gates admit only Windows and compiler runtimes.
+No original executable runs.
+
+The local packet is `.local/network/recording-grid-semantic-v1`.
+`native-check.py` checks every byte across all twenty complete spans.
+`native.json` records the original binary hash, body hashes, instruction counts, and direct targets.
+`check.py` runs the private fixtures.
+`check-normal.py` runs those fixtures with the four consumed normal objects.
+`audit-normal.py` checks definitions, stack cleanup, x87 operations, canonical references, and archive member identity.
+Normal build results are recorded below after both shared archives become current.
+Both normal Debug and Release fixtures pass with their current shared-build objects.
+The native ledger covers 657 instructions across 1,728 bytes.
+The normal ABI and x87 audit passes all twenty definitions.
+All four consumed object files match their archive members in both configurations.
+The canonical constant audit passes all four read-only payloads in both configurations.
+`normal-check.json`, `normal-audit-result.json`, and `constant-owner-result.json` contain the final results.
+The fixture receipt records each consumed object hash and the runtime import list.
+`inputs.json` seals the source, headers, documentation, evidence, fixtures, receipts, and consumed normal objects.
+The grid arrays remain caller-owned. This batch adds no pool, allocation, factory, or model-update substitute.
+
+## Recorded-model activation and shared state
+
+This batch adds three complete networking bodies and 367 native bytes.
+Networking reaches 725 bodies. One shared owner supplies 305,904 bytes and nine existing address views.
+
+| Native address | Complete bytes | Behavior |
+| --- | ---: | --- |
+| `005632E0` | 15 | Store the model phase DWORD at offset `1182` |
+| `005635C0` | 85 | Reset the model motion fields and clear flag bits 3 and 4 |
+| `005AA460` | 267 | Prepare a model and insert its links into the recorded-model ring |
+
+`recording_model_activation.cpp` contains these complete bodies.
+`recording_playback_reset.h` declares their cdecl interfaces.
+The activation method calls both real state providers before it reads the live list head.
+It captures the incoming record before those calls and retains that record through link publication.
+The reset preserves all other flag bits and keeps the native store order, including unaligned DWORD fields.
+
+Activation keeps the native terminal-node rule. It stops before comparing the last node when that node links back to the head.
+Therefore, this method alone does not guarantee a fully sorted ring.
+The larger model update at `00503700` performs further ordering and remains unrecovered.
+Key comparisons load the current model's float first and the incoming model's float second.
+They use the native x87 C0 bit. Unordered comparisons retain that bit and take the native branch.
+They do not become ordinary C++ less-than comparisons with different NaN behavior.
+The final head update reloads both key pointers after link stores.
+The empty-list path samples count after both record-link stores and before publishing the head.
+The other path samples count after the head update.
+No null guard or new validation changes the original accessible-memory requirements.
+
+`recording_model_state.asm` owns the exact loader image from `00E0C238` through `00E56D27`.
+It preserves all addresses within one aggregate. It does not define separate replacement cells.
+
+| Existing view | Original address | Offset in owner | Storage or alias |
+| --- | --- | ---: | --- |
+| Recorded models | `00E0C238` | `00000` | 48 records of `15B8` bytes |
+| Remote-client active flag | `00E0C7D2` | `0059A` | Alias inside the first model; later flags use the same record stride |
+| Ring head | `00E4D4B8` | `41280` | DWORD |
+| Ring count | `00E4D4BC` | `41284` | DWORD |
+| Recorded time step | `00E4D4C0` | `41288` | Float bits |
+| Recorded task rate | `00E4D4C4` | `4128C` | Float bits |
+| Recorded auxiliaries | `00E4D4C8` | `41290` | 48 records of `32C` bytes |
+| Reset and playback words | `00E56D08` | `4AAD0` | 32 bytes |
+| Playback tick | `00E56D20` | `4AAE8` | Alias inside the reset words |
+
+The original loader payload is zero across the full 305,904-byte span.
+The model constructor loop at `005AA010` uses 48 records, stride `15B8`, and base `00E0C238`.
+Its auxiliary loop uses 48 records, stride `32C`, and base `00E4D4C8`.
+The reverse model cleanup at `005AA0D0` independently confirms the model stride and count.
+The reset at `005020E0` confirms the auxiliary stride and final DWORD at record offset `328`.
+The existing iterator at `005AA620` independently bounds the model end at `00E4D4B8`.
+The constructor and reset code independently reference the next grid start at `00E56D28`.
+The reset-word references end with the DWORD at `00E56D24`. No inferred pool extent enters this proof.
+The local layout ledger records every byte of these evidence spans without adding recovered-body credit.
+
+The owner represents the loader's zero-filled image. It does not represent state after the native constructors run.
+Those unrecovered constructors allocate resources and install original virtual tables.
+This batch registers no replacement constructor and supplies no fabricated virtual provider.
+The existing list, recorded reset, playback dispatch, and remote-client initialization now share their actual storage views.
+Grid storage, results storage, the full model update, remaining auxiliary interpolation, and constructor linkage remain open.
+
+Private Debug and Release fixtures pass all nine addresses and the initial complete zero image.
+They compose new activation with the existing iterator and unlink source.
+They check normal insertion, equal keys, terminal-node behavior, NaN, positive infinity, and negative infinity.
+They also check head/count overlap and a phase store into its own actual public receiver argument word.
+Test inputs set required record fields explicitly after checking the loader image.
+The fixtures do not claim that this setup recovers the native constructors.
+Unused audio reference boundaries are explicit test callbacks that fail if invoked.
+Only reconstructed fixtures execute. Their import gates admit Windows and compiler libraries.
+
+The packet is `.local/network/recording-model-state-semantic-v1`.
+`native.json` covers all three complete bodies and 120 instructions.
+`native-layout.json` records the original constructor, cleanup, iterator, and reset evidence.
+`private-owner.json` checks the original payload and the assembled aggregate offsets.
+Run `check.py --normal` after the shared builds, then run `audit-normal.py`.
+The normal audit checks actual consumer references to all nine views and eight exact archive members per configuration.
+Original private frames, incidental registers, and exceptional floating-point fault-stack identity remain unproved.
+
+Both shared normal configurations pass the final fixture and runtime import gate.
+`normal-owner.json` checks the full aggregate and all nine symbol offsets in both actual normal objects.
+`normal-result.json` records each fixture's consumed object hashes and result.
+`normal-audit.json` checks all three definitions, cdecl returns, native x87 comparison, and actual consumer relocations.
+Eight exact normal members match each shared archive.
+`inputs.json` seals the final source, headers, documentation, evidence, receipts, fixtures, and consumed normal objects.
+No production correction was needed after the shared builds.
+
+## Shared auxiliary advancement behind playback
+
+This batch supplies five complete native bodies, 2,610 bytes, and 750 instructions.
+The existing core method receives one body and 2,180 bytes of credit.
+The four shared physics helpers receive four bodies and 430 bytes of credit.
+Networking receives no additional body credit. This batch defines no owner or import cell.
+
+| Native address | Complete bytes | Source behavior |
+| --- | ---: | --- |
+| `005A0B60` | 2,180 | Advance a model auxiliary record through all native modes |
+| `005F5F10` | 104 | Rebuild linear and transformed angular motion |
+| `005F6070` | 71 | Copy 38 words forward, rebuild motion, and clear six words |
+| `005F7150` | 173 | Calculate the quaternion derivative with native argument-word writes |
+| `005F6FF0` | 82 | Normalize four components with an extended x87 reciprocal |
+
+`model_auxiliary_advance.cpp` defines the existing `core::ServerStepAuxiliary::advance_005a0b60` method.
+`model_auxiliary_math.cpp` contains the four complete shared helpers.
+`model_auxiliary_math.h` declares their cdecl interfaces.
+The advance method retains its ECX receiver, two raw DWORD arguments, and eight-byte callee cleanup.
+The second argument contains float bits. The source reads those bits without an extra conversion.
+
+Three actual native callers use this provider: `00503700`, `00545E80`, and `0055BFD0`.
+The first caller advances 48 recorded auxiliary entries with stride `32C`.
+The existing server-session source also advances 48 entries through this same method declaration.
+Its actual normal object now binds to the new definition.
+The larger playback update at `00503700` remains open, including model application and result or scene updates.
+
+The source preserves selected-model, remote-server, current-frame, and history-frame branches.
+Signed tick differences retain the native range from minus 36 through plus 36.
+The source captures each required flag or counter before later copies can change overlapping fields.
+It reloads fields after providers where the native code reloads them.
+The history callback uses the actual auxiliary receiver and model index through virtual slot zero.
+Its index read precedes the table read. The callback can change the real incoming step word.
+
+The incoming tick and step words are native scratch outputs.
+The selected branch writes a vector pointer into the step word before it stores elapsed float bits into the tick word.
+Other branches publish scratch pointers during height correction.
+The source writes these actual public words in the native order.
+Its pointers address the corresponding live source scratch arrays. Their private numeric addresses differ from the original frames.
+
+The quaternion derivative also uses its input argument words as scratch outputs.
+It writes the negative dot product into the angular-pointer word before further input reads.
+It then publishes the cross-product pointer into the quaternion-pointer word.
+After the first output stores, it reloads the public output pointer twice and reloads that published pointer.
+It keeps the captured output address for the final scalar store.
+The fixture covers an output that aliases the method's own output argument word.
+That case checks both the changed output destination and the final overwritten scalar value.
+
+The frame copy retains 38 forward DWORD reads and writes, including forward-overlap propagation.
+It captures its destination before those stores and retains that destination through the motion provider.
+The fixture also places the destination directly on the copy method's own argument words.
+After motion rebuilding, the method clears exactly six words at offsets `160` through `174`.
+
+The arithmetic keeps the native x87 operations and float-store boundaries.
+The extended angular scale and normalization reciprocal stay extended until their specified output stores.
+The native reciprocal refinement remains the same bit-seed algorithm; it does not become a different square-root calculation.
+The existing read-only owners supply the original constants: `006E9804`, `006EA44C`, `006EA494`, and `006E9808`.
+Both normal audits check their actual payloads and permissions.
+
+The packet is `.local/network/model-auxiliary-advance-semantic-v1`.
+`native.json` checks every byte of the five complete spans.
+`native-callers.json` records the three real caller spans and argument contexts without adding body credit.
+`private-result.json` and `normal-result.json` record passing Debug and Release fixtures and import gates.
+The fixtures cover disabled records, range limits, selected and remote branches, history callbacks, acceleration, and height correction.
+They also cover ordinary math, forward overlap, public-word aliasing, and callback changes to the step word.
+The existing session, motion-writer, model, and vector-transform boundaries are explicit controlled fixture providers.
+These test providers do not replace production implementations or receive recovery credit.
+
+`private-fp.json` and `normal-fp.json` cover all 217 floating-point instructions in the advance method's 21 native blocks.
+The emitted checks require the same operation, memory-width, and x87-stack sequences for each block and all four helpers.
+The normal Debug object includes local assembly labels that the private object omits.
+The parser retains those local-label blocks within their actual function; it applies the same complete sequence requirements.
+`normal-audit.json` checks all five return interfaces, actual provider definitions, and sixteen exact archive members per configuration.
+Both shared libraries and the rebuilt Debug recovery checker pass their builds.
+Only reconstructed fixtures execute. Their import gates admit Windows and compiler libraries.
+
+Original private frames, incidental register values, non-returning callbacks, and exceptional floating-point fault-stack identity remain unproved.
+Existing provider fidelity limits remain unchanged. No fake pool, model, constructor, or backend closes the remaining playback graph.
+`inputs.json` seals the final source, headers, evidence, documentation, fixtures, receipts, and consumed normal objects.
+
+
+## Best and average recorded-result generation
+
+This batch adds four complete networking bodies, 692 native bytes, and 233 instructions.
+It adds no owner or import cell.
+The existing physics lap-count provider at `005443C0` supplies the signed cached-count query without duplicate body credit.
+
+| Native address | Complete bytes | Behavior |
+| --- | ---: | --- |
+| `00594150` | 487 | Query all 48 rows, rank best or average times, and mirror the selected row |
+| `00594060` | 97 | Write one packed ten-byte result row in native access order |
+| `00594100` | 76 | Copy the first result into the selected-row slot through the actual writer |
+| `005443F0` | 32 | Publish a cached column and load its time after a live cache-pointer reload |
+
+`recording_results.cpp` contains the ranking, row writer, and selected-row mirror.
+`recording_results.h` declares their cdecl interfaces.
+The time arguments use their two actual DWORD words, with no implicit conversion at the call boundary.
+`recording_grid_cached.cpp` supplies the actual thiscall getter with eight-byte callee cleanup.
+The source uses `physics::ModelLapRecords::lap_count_005443c0` from `model_iteration.cpp` for the existing cached-count interface.
+All other direct grid and reset providers already have genuine source bodies.
+
+The rank method compares the initial cutoff with the exact native maximum before resetting results.
+The native constant at `006F0EE0` is read-only and contains words `D1EB851F 4110624D`.
+The source uses those same existing grid constants for its private work values, without claiming a new data owner.
+The method captures the cached decision, then reads the grid argument again after reset.
+It reads the live mode and cutoff words while it queries each of the 48 rows.
+
+Mode zero selects the cached best interval or the actual interval before the cutoff.
+An exact binary64 minus-one result becomes the native maximum marker.
+Mode one first sets the column output to zero and checks the full signed minimum against the actual last column.
+A failed check stores the maximum marker.
+Otherwise, the final sample stores to binary64 before the first sample returns in extended ST(0).
+The subtraction uses that stored final sample and the still-extended first sample.
+The signed integer division reads the actual live minimum word. The average then stores to binary64.
+No extra double or float intermediate changes that pipeline.
+
+Ordered x87 comparisons exclude unordered values from the valid-row count and minimum selection.
+Equal values retain their earlier row order. Negative and signed-zero values retain native comparison behavior.
+The ranking scan retains the highest qualifying row index and queries that same bounded range for every selected row.
+Each selected time becomes the maximum marker after its row is written.
+The result output pointer stays captured while rows advance by exactly ten bytes.
+The final selected-row mirror reloads the live result argument.
+An empty valid-row set returns after reset, without calling the mirror.
+
+The row writer captures identity, state, and the first packed field before the two native BYTE stores.
+It samples later packed arguments after those stores.
+The fourth field is read after the binary64 time load and before the float output store.
+These accesses preserve outputs that overlap the writer's actual incoming argument words.
+The packed fields use ten, ten, six, and six bits. Identity and state each use one BYTE.
+The mirror reads the original packed fields before loading the float time.
+It reads state before the binary64 store and identity afterward, then calls the same actual row writer.
+
+The cached getter captures its row offset before publishing the output column.
+It then reloads the object's cache pointer before loading the binary64 time.
+An output can therefore redirect that live pointer without changing the captured row offset.
+The new getter adds no bounds check or alternate storage.
+The reused lap-count method retains its separate negative-index check and full DWORD result.
+
+The source preserves the original public argument homes despite stack realignment.
+Both normal objects derive the rank packet from the original EBX argument frame.
+A named volatile parameter alone is not the qualification evidence; the emitted code and a direct assembly caller supply that proof.
+The dedicated probe records the caller's exact six-word packet and changes it through an explicit reset boundary.
+The real rank method must use replacement result and grid pointers, replacement mode and minimum, and the earlier captured cached decision.
+Only the replacement results receive output. The original result buffer remains unchanged.
+This probe is separate from the fixture that composes the actual reset implementation.
+
+The local packet is `.local/network/recording-result-rank-semantic-v1`.
+`native.json` covers every byte of all four complete spans.
+`native-contract.json` records the original constant payload, public-word access order, arithmetic boundaries, and zero-credit provider reuse.
+The main fixture composes twelve actual source objects in both private and normal configurations.
+It includes the existing grid queries, grid cache, reset methods, clock conversion, lap-count method, and original constant providers.
+Unused globals required by other methods in the reset object have explicit fixture-only storage and receive no recovery credit.
+
+The fixtures cover all 48 ranks, cached and cutoff queries, both defined modes, ties, signed zeros, NaNs, and rejected rows.
+They also cover packed-row argument aliases, a redirected live cache pointer, and the selected-row contents.
+Twelve x87 precision and rounding settings check the average pipeline against its required store boundaries.
+The separate public-packet probe also passes both configurations.
+Its controlled reset callback supplies a test observation point and does not replace production reset behavior.
+
+Both shared Debug and Release builds pass, including the rebuilt Debug recovery checker.
+`normal-result.json` records both fixture exits, both import gates, zero compile/run codes, and all consumed input hashes.
+`normal-audit.json` checks four native interfaces, x87 widths and store sequences, original public homes, and canonical provider reuse.
+Twelve exact object members match each normal archive.
+The native and emitted checks retain all floating-point operations; no failed operation is removed from the proof.
+
+Native modes beyond zero and one leave the private work arrays uninitialized.
+The source retains those branches and adds no fallback data or new validation.
+Original private-frame contents, incidental registers, and exceptional floating-point fault-stack identity remain unproved.
+The following section supplies the race-result builder at `00594340`. The larger playback update at `00503700` remains open.
+Only reconstructed fixtures execute. Their import gates admit Windows and compiler libraries.
+`inputs.json` seals the final source, headers, documentation, evidence, fixtures, receipts, and consumed normal objects.
+
+
+## Race-result generation and its time providers
+
+The race-result builder now calls complete source providers throughout its direct chain.
+This batch adds eight networking functions, 1,132 native bytes, and 375 native instructions.
+It adds no storage owner or import cell.
+
+| Native address | Complete source function | Native bytes |
+| --- | --- | ---: |
+| `00594340` | `rank_recorded_race_00594340` | 867 |
+| `00543AC0` | `RecordedGridView::earliest_time_00543ac0` | 132 |
+| `00543BE0` | `RecordedGridView::gap_to_earliest_00543be0` | 78 |
+| `005443A0` | `RecordedGridView::cached_last_row_005443a0` | 4 |
+| `005443B0` | `RecordedGridView::cached_row_count_005443b0` | 4 |
+| `00544410` | `RecordedGridView::cached_best_overall_00544410` | 24 |
+| `00544430` | `RecordedGridView::cached_column_leader_00544430` | 19 |
+| `00544450` | `RecordedGridView::cached_field38_00544450` | 4 |
+
+The implementations are in `recording_race_results.cpp` and `recording_grid_race.cpp`.
+The existing physics getter at `005443C0` supplies cached lap counts. It receives no new function credit.
+The existing reset, grid queries, result writer, and scale data supply the other direct dependencies.
+
+The builder uses a native cdecl interface with five 32-bit incoming words.
+The cutoff occupies two words. Only the low byte of the fifth word controls lap-gap correction.
+The grid methods retain their native thiscall interfaces and stack cleanup.
+The time methods return the x87 value in `ST(0)`.
+
+The builder compares the cutoff before reset and retains that cache decision.
+It reads the grid and output from their original incoming homes after reset.
+Later provider calls use the native captured receiver or the required fresh receiver.
+The implementation uses `_AddressOfReturnAddress()` to locate the original words.
+The emitted-code audit checks that the intrinsic refers to the actual incoming frame.
+
+The builder ranks up to 48 rows by signed lap count and then by stored finish time.
+It retains native tie order, the cutoff path, lap-gap correction, and packed field widths.
+The leader average uses two binary64 samples, an extended subtraction and division, and one binary32 output store.
+The leader count follows that float store through the same captured output pointer.
+The final pass writes column-leader counts into bits 10 through 19 of each valid result row.
+It then writes the actual grid field at offset `38` to result offset `202`.
+
+The earliest-time query compares an extended sample before it reloads the selected binary64 sample.
+Its output starts at minus one and changes only when the native comparison selects a row.
+The gap query stores its first sample as binary64 before the earliest-time call.
+That call uses the second original argument word as its output home.
+The final subtraction uses the stored first sample and the returned extended value.
+The cached overall query writes the first output before it reads the second incoming output pointer.
+It reads the returned double after both output stores.
+
+Fresh LLVM disassembly supplies all eight complete spans and their byte hashes.
+Retained Ghidra output supplies another source of evidence. Its earliest-time output omits the live minimum in `ST(1)`.
+The native instructions define that minimum and its comparison order.
+The native callers are `00503990`, `00539ED0`, and `005946B0`.
+The following sections supply `005946B0` and `00503990`. The native caller at `00539ED0` still needs source closure.
+
+The evidence packet is `.local/network/recording-race-result-semantic-v1`.
+`native.json` records complete spans, instructions, hashes, and direct calls.
+`native-contract.json` checks the three actual constant payloads and the retained caller references.
+`private-result.json` records successful Debug and Release fixtures and import checks.
+`private-audit.json` records stack cleanup, public homes, provider reuse, and emitted x87 operations.
+The common-build commands are in the packet's `CHECKS.md`.
+Normal Debug and Release fixtures, public-home probes, and emitted-code audits pass.
+All fourteen consumed object members match their current archives in each configuration.
+
+The main fixture composes fourteen actual source objects, including the existing reset and writer.
+It checks cached and cutoff results, all 48 rows, lap gaps, packed counts, and empty results.
+It also checks the cached overall output alias and the gap query's original scratch argument word.
+Twelve x87 precision and rounding settings check the leader-average store boundaries against an independent instruction reference.
+A separate probe controls only reset and changes the exact five-word incoming packet from an assembly caller.
+This probe checks the captured cache decision and the subsequent live grid and result reads.
+The fixture's unused reset globals are test storage. They receive no production owner credit.
+
+The source retains the native valid-grid contract and adds no bounds clamp or replacement result.
+Corrupt row counts, private-frame contents, incidental registers, and exceptional FPU fault-stack identity remain unproved.
+These limits do not exclude valid public homes or aliases.
+All original files remained read-only, and no original executable ran.
+
+
+## Recording result dispatcher and postprocessors
+
+The result dispatcher at `005946B0` now calls both recovered result builders and their complete postprocessors.
+This batch adds six networking functions, 556 native bytes, and 197 native instructions.
+It adds no storage owner or import cell.
+
+| Native address | Complete source function | Native bytes |
+| --- | --- | ---: |
+| `005946B0` | `build_recorded_results_005946b0` | 178 |
+| `00594F10` | `recorded_result_class_00594f10` | 117 |
+| `00594F90` | `classify_recorded_results_00594f90` | 60 |
+| `00594FD0` | `refresh_recorded_result_states_00594fd0` | 175 |
+| `00538B30` | `client_race_interface_00538b30` | 6 |
+| `0053DDF0` | `ClientRaceFlags::read_flag_0053ddf0` | 20 |
+
+The new files are `recording_result_dispatch.cpp`, `recording_result_state.cpp`, and `recording_result_state.h`.
+The dispatcher uses cdecl and ten incoming 32-bit words.
+It captures the output pointer before reset and reads the selection word after reset.
+Modes 1, 2, and 4 select best intervals. Modes 3, 5, and 6 select the supplied best-or-average mode.
+Mode 7 selects the race builder. Other values retain the reset result.
+The seven native switch entries at `00594764` confirm these branches. They receive no storage credit.
+
+The dispatcher reads both header words before the first header store.
+It reads the optional state byte after that store and before the second header store.
+It then applies the state postprocessor, when selected, and the classification postprocessor.
+The final increment changes only the 16-bit revision at offset `206`.
+All calls retain the captured output pointer, even when reset changes the original incoming pointer word.
+
+The classification query retains the identity after its first server-thread predicate.
+The server or client flag reader writes one byte into the query's original incoming word and returns that word's address.
+Flag bit 1 selects class `1C` without a second thread predicate or a model callback.
+Otherwise, a fresh thread predicate selects the actual server or client model provider.
+A null model selects class `22`. A valid model supplies its packet through virtual slot 4.
+The query writes that packet pointer into the same original incoming word before the final classification query.
+
+The original ends with a tail jump to the existing pure pointer query at `00547F90`.
+The source preserves the original incoming word and the pointer value that this provider consumes.
+It does not claim the original return address, private frame, or tail-jump instruction sequence.
+The existing provider reads packet offset `C`, then returns bits 10 through 15 without a callback.
+Its actual source and current object interface receive separate audits.
+
+The classification pass reads each packed result word after the classification callback returns.
+It changes only bits 20 through 25 and retains callback changes in the other bits.
+The state pass checks each row identity, calls the actual thread predicate, and then reads that identity again.
+It updates 48 rows and the separate mirror row.
+The server path retains the native `1186` offset before its state-byte read.
+The client path retains its null check and zero state result.
+
+The client interface getter reads the existing `startup_interface_slot_00be0e44` declaration.
+That startup slot remains a genuine unresolved storage owner. This batch supplies no invented pointer cell or pool extent.
+The other providers already have source: server predicate, race interface, server flag reader, model accessors, and packet classification.
+The new source calls those canonical interfaces. It does not add replacement production providers.
+
+The local evidence packet is `.local/network/recording-result-dispatch-semantic-v1`.
+Fresh LLVM output supplies all six full spans and byte hashes in `native.json`.
+The retained Ghidra functions supply another source of evidence.
+`native-contract.json` checks the switch entries, header order, late packed read, and original tail query.
+`private-result.json` records successful Debug and Release fixture runs and their import checks.
+`private-audit.json` records stack cleanup, original public homes, unique providers, and the absence of new floating-point operations.
+Normal Debug and Release fixtures, original public-word probes, and emitted-code audits pass.
+All sixteen composed members match the current archives in each configuration.
+A separate audit checks seven canonical providers in six current archive members, without new recovery credit.
+
+The runtime fixture composes sixteen actual result, reset, grid, writer, and data objects.
+It uses explicit test-only observation boundaries for the thread predicate, model access, server flag reader, race getter, and packet query.
+These boundaries permit callback changes and null results. They receive no recovered-function credit.
+The new client getter and flag reader run as actual compiled source against test-only slot storage.
+The fixture does not claim complete runtime composition of the broad core provider objects.
+`provider-audit.json` separately checks seven canonical providers in six actual archive members per configuration.
+It checks their current hashes, stack cleanup, callback-free final packet query, and actual thread-ID import.
+
+The fixtures cover every dispatcher branch, header words, optional state byte, mirror state, and revision wrap from `FFFF` to zero.
+An assembly caller places the complete result output over the dispatcher's exact ten incoming words.
+The actual reset changes those words. The dispatcher retains its captured output and reads the changed mode and headers.
+Another assembly caller checks the classification word during the callback and after return.
+A callback changes the packed word before the postprocessor reads it.
+A controlled thread predicate changes the row identity before the state provider reads it again.
+The actual earlier builder checks also retain their 48-row and x87 rounding-mode coverage.
+
+The following section supplies `00503990`. The upstream callers at `005398F0` and `00539ED0` still need source closure.
+The native mutable model interfaces remain callback boundaries. Their complete concrete tables and startup storage remain outside this batch.
+The evidence does not establish arbitrary private-frame, fault-register, or return-address identity.
+Valid public homes, callback-visible stores, and aliases remain part of the checked contract.
+No original executable ran, and no local game or evidence file was uploaded.
+
+
+## Playback result refresh and real grid copy
+
+The playback result caller at `00503990` now calls complete source providers for its direct result path.
+This batch adds six networking functions, 406 native bytes, and 143 native instructions.
+It adds no storage owner or import cell.
+
+| Native address | Complete source function | Native bytes |
+| --- | --- | ---: |
+| `00503990` | `update_recorded_results_00503990` | 228 |
+| `00543470` | `RecordedGridView::copy_rows_00543470` | 142 |
+| `005AA390` | `copy_recorded_grid_005aa390` | 18 |
+| `005AA800` | `recorded_session_index_005aa800` | 6 |
+| `005AA840` | `recorded_result_cutoff_005aa840` | 7 |
+| `00567260` | `selected_recorded_session_00567260` | 5 |
+
+The new files are `recording_playback_results.cpp`, `recording_playback_results.h`, and `recording_grid_copy.cpp`.
+The existing selector at `0055A6A0` receives no new function credit.
+The five-byte native thunk at `00567260` remains a separate complete entry that calls that selector.
+The source preserves its cdecl return value and does not claim identical jump bytes or private frames.
+
+The playback caller selects its session from the recorded-state index during phase 1.
+Other phases use the existing session selector through the genuine thunk.
+It captures the configuration pointer before it resets the result block.
+It then reads the selected signed 16-bit kind from that captured configuration.
+Kinds 1 through 6 use the best-interval builder. Kind 7 uses the race builder.
+Other kinds and the minus-one selection return after reset.
+
+The caller requests the selected source grid through the background interface's actual virtual slot `2C`.
+A valid source grid passes through the real copy into the global recording grid.
+The result builder retains the original source receiver after that copy.
+The cutoff getter loads a binary64 value into `ST(0)`. The caller stores it as binary64 before it calls either builder.
+A null source still publishes the selected session header and applies the state postprocessor.
+The caller writes the zero sequence header before it writes the captured selected index.
+It then calls the existing state postprocessor at `00594FD0`.
+
+The grid copy has a thiscall interface with two incoming words and eight-byte stack cleanup.
+It clears the destination before it captures the source pointer and first-row offset from their original incoming homes.
+It computes signed row and column limits from the source and destination dimensions.
+Its row subtraction and index arithmetic retain native 32-bit wrap behavior.
+The source does not clamp invalid dimensions or replace negative limits with invented data.
+
+The copy writes the column limit into its original first incoming word.
+The captured source pointer remains separate from that word.
+Each cell reads the original second incoming word again to obtain the source-row offset.
+The source shift and data pointer precede the source sample. The destination shift and pointer follow that sample.
+The column limit receives a fresh read after each destination store.
+The destination reset and cache recomputation follow the complete cell loop.
+This preserves the native clear-before-copy behavior when source and destination share storage.
+
+The recorded index and cutoff use offsets 8 and 0 of the existing recorded-state aggregate at `00E56D08`.
+The runtime fixture links the actual `recording_model_state.asm` object and receives no new owner credit for it.
+The result header writes use offsets within `recording_results_00e6f86c` rather than new standalone cells.
+The complete recording-grid and result-block owners remain unresolved.
+The source continues to use those genuine existing declarations.
+
+The evidence packet is `.local/network/recording-playback-result-semantic-v1`.
+Fresh LLVM output and `native.json` record all six complete spans, instruction counts, direct calls, and hashes.
+The retained Ghidra bodies supply another source of evidence.
+`native-contract.json` checks the public copy words, cutoff store, header order, and selector target.
+The direct native upstream caller is `00503700`, which remains outside this batch.
+The larger race publication paths at `005398F0` and `00539ED0` remain open.
+
+Private Debug and Release fixtures pass. Their import gates and consumed hashes are in `private-result.json`.
+`private-audit.json` checks stack cleanup, the original copy homes, provider reuse, and x87 widths.
+The fixture composes eighteen actual C++ objects and the existing assembly data owner.
+It includes the real result builders, grid clear/reset/recompute methods, and state postprocessor.
+Background, thread, and model interfaces use explicit test-only observation boundaries.
+Those boundaries receive no production function or owner credit.
+The canonical provider audit checks eleven existing providers in ten exact current archive members per configuration.
+The normal Debug and Release fixtures and current archive-member audits pass.
+The canonical provider audit checks eleven providers in ten current members per configuration.
+
+The playback fixtures cover both result builders, phase 1, the selector path, null source, invalid kind, and minus-one selection.
+The grid callback changes the selected index and kind after the caller captures them.
+The checks retain the original captured session and branch.
+The copy fixtures cover truncated dimensions, a negative signed row limit, and shared source/destination storage.
+An assembly caller places destination cell storage over the copy's second incoming word.
+The actual clear resets that row offset. The first copied sample changes it again before the next source-row read.
+The caller also checks that the first incoming word returns as the column limit.
+The earlier complete builder fixtures retain their 48-row and x87 rounding-mode checks.
+
+The evidence does not establish arbitrary private-frame, fault-register, or return-address identity.
+It preserves the checked valid public homes, cell-store order, callback contract, and floating-point widths.
+No original executable ran, and no original assets or local evidence were uploaded.
+
+### Session result refresh and missing-row selection
+
+This batch adds seven complete networking functions. It adds 2,422 native bytes and no data owners.
+Fresh LLVM output covers all 822 native instructions. Retained Ghidra output supplies separate evidence where available.
+
+| Address | Native bytes | Recovered behavior |
+| --- | ---: | --- |
+| `005398F0` | 506 | Refresh the current session, merge result sets, publish headers, and fill missing rows |
+| `00539860` | 18 | Return the indexed result block within the original receiver |
+| `00594780` | 451 | Merge the best eligible time for each of 48 model identities |
+| `00594950` | 500 | Merge source blocks with signed per-source quotas and a shared identity filter |
+| `00594BE0` | 778 | Select missing model rows with the original sampled or uniform weights |
+| `005940D0` | 36 | Find a row through a full-word identity comparison |
+| `00594B50` | 133 | Insert a missing row with the captured identity and current provider state |
+
+The source files are `recording_session_results.cpp`, `recording_result_merge.cpp`, and `recording_result_fill.cpp`.
+The header declares the actual entry interfaces. The indexed row getter has four-byte thiscall stack cleanup.
+The merge and fill entry points have caller stack cleanup. They read their original incoming argument words.
+The pointer and quota lists remain live across the reset and writer calls.
+The insertion method captures the identity after the server predicate and before the model-state provider.
+It reads the complete state word before it scans result rows.
+
+The refresh method loads the virtual table again before each callback.
+Its initial ten-word builder packet grows across the original no-argument virtual callbacks.
+The quota packets also remain on the stack while the configuration callbacks run.
+The final configuration flag changes only the low byte of the callback's `ECX` value.
+The source preserves the other three bytes in the actual fill packet.
+The receiver and selected output pointer remain captured where the native caller captures them.
+
+Both merge methods scan 48 rows and preserve stable selection order on equal times.
+They compare binary32 samples against binary64 candidates with x87 unordered comparison behavior.
+Selected candidates receive the native binary64 store before later ranking.
+The quota method selects the fastest mirror row after the quota merge.
+This row can differ from the first published row.
+The best-time method retains the model generation filter and its actual model-record storage.
+
+The fill method retains signed priorities, six-byte candidate spacing, full 48-row scans, and 32-bit weight arithmetic.
+It excludes the actual selected model and skips an existing row only when its state matches.
+The sampled path calls the existing model sampler and random-number providers.
+Four intermediate differences receive binary32 stores. The remaining arithmetic stays on the x87 stack until the actual conversion helper.
+The mode-specific sample, native binary32 multipliers, and binary64 uniform scales retain their original values and widths.
+No C++ floating-point approximation replaces this pipeline.
+
+The evidence packet is `.local/network/recording-session-result-semantic-v1`.
+`native-check.py` checks every byte in all seven complete spans.
+`contract-check.py` checks immutable operand bytes, section permissions, and all six native switch targets.
+The switch table supplies code evidence and receives no new owner credit.
+`audit-normal.py` checks the actual argument homes, stack cleanup, x87 pipeline, and current archive member identity.
+`audit-providers.py` checks the six existing interface providers that the fixture controls for observation.
+Their actual production symbol names must resolve uniquely in each normal archive.
+
+Private Debug and Release fixtures pass. They compose thirty actual objects per configuration.
+These include all seven new bodies, earlier result builders, grid methods, writers, model storage, sampler, random generators, and conversion helper.
+The fixtures cover both refresh phases, ordinary and quota merges, generation filtering, negative limits, duplicate states, and sampled and uniform selection.
+They compare the sampled arithmetic under twelve x87 precision and rounding settings for all six modes and the default branch.
+Naked virtual callbacks inspect the pending builder packet and the final full flag word.
+Earlier grid-copy alias and result-ranking checks remain in the composed fixture.
+
+The fixture controls server status, model lookup, and session interfaces with explicit observation callbacks.
+It also supplies unresolved sampler configuration views and a model-initialization boundary that fails if reached.
+These test boundaries are not production implementations and receive no recovery credit.
+The complete grid and result owners, session-object allocation, and sampler configuration owners remain unresolved.
+This batch does not infer their extents or initial values.
+The larger upstream paths at `00503700` and `00539ED0` remain open.
+The former open `005398F0` path now has source for its complete direct result chain.
+
+The evidence does not establish identical private frames, arbitrary fault registers, or floating-point exception stack state.
+Normal observable argument accesses, callback packets, result stores, and arithmetic widths remain within the checked contract.
+No original executable ran. No original assets or local evidence were uploaded.
+
+Normal Debug and Release fixtures now pass with the current shared-build objects.
+`normal-result.json` records the import gates, return codes, and consumed input hashes.
+`normal-audit.json` proves the thirty consumed objects match their current archive members in each configuration.
+It also checks original public homes, stack cleanup, the low-byte flag packet, and the emitted x87 pipeline.
+`provider-audit.json` confirms the six controlled interface boundaries have unique canonical production definitions and matching consumed symbol interfaces.
+`inputs.json` seals the evidence, sources, included headers, current normal objects, and retained decompiler inputs.
+
+### Queued effects in the playback update path
+
+This batch adds eight complete native bodies, with 610 bytes and 204 instructions.
+Seven bodies belong to networking. The shared voice-state helper belongs to menus.
+The networking addition is 584 bytes. The menus addition is 26 bytes.
+
+| Address | Native bytes | Recovered behavior |
+| --- | ---: | --- |
+| `005AE660` | 104 | Drain pending effects, update their transforms and positions, and rotate voice state |
+| `005AE6D0` | 238 | Allocate a node, create its voice, transfer its reference, and advance the queue |
+| `005AE5D0` | 132 | Release and recycle every active node, then reset the queue indices |
+| `005AE3D0` | 20 | Remove the first free node from the published pool |
+| `005AE3F0` | 16 | Return a node to the captured pool head |
+| `005AE340` | 69 | Build all 64 free links and initialize the pool header |
+| `005AE3B0` | 5 | Enter the existing pool-pointer publisher through its native tail entry |
+| `004ED230` | 26 | Move the current voice-state byte to the previous-state byte |
+
+The source files are `recording_effect_queue.cpp`, `recording_effect_pool.cpp`, and `recording_effect_queue.h`.
+The publisher at `005AE3C0` already has source in `session_activation_initialize.cpp`.
+This batch reuses that definition and its existing address views. It adds no publisher body credit.
+It also reuses the actual voice factory, reference holders, and default-model predicate.
+The caller at `00503700` reaches the updater directly.
+Other native callers include `0055BFD0` for updates and `00573CD0` for flushing.
+Those larger callers remain outside this batch.
+
+The pool owner starts at `00E7B688` and ends before `00E7D098`.
+Its four header words occupy 16 bytes. Its 64 slots occupy 104 bytes each.
+The complete owner therefore occupies 6,672 bytes.
+The initializer supplies the exact start, stride, byte count, loop bound, and final null link.
+The separate published-pointer owner at `00E7D0B0` occupies four bytes.
+Independent native float stores start at the two following addresses, `00E7D098` and `00E7D0B4`.
+They are outside these owners.
+Both owners occupy the original image's writable, loader-zero range.
+The original zero image remains distinct from the state after initialization and publication.
+
+The source keeps one pool aggregate and one pointer cell under their existing canonical names.
+It does not create separate cells for the aggregate's interior fields.
+The queue entries, active-list head, and queue indices retain genuine unresolved views.
+This batch supplies no invented storage for those views.
+
+The spawn path leaves seven argument words pending across the default-model predicate.
+It uses only the predicate's returned low byte to choose voice group 1 or 2.
+It then completes the actual ten-word fastcall voice-factory packet.
+The queue index receives fresh reads at the original provider boundaries.
+The callback registration can change that index before the final wrap or increment.
+The voice reference transfer retains the returned holder pointer and reloads it after a release callback.
+A failed node allocation leaves the read index unchanged.
+The updater retains the native retry loop if a pending queue cannot obtain a node.
+
+The updater calls the transform provider with the node's offset-4 address.
+It then reads the position provider again and passes the offset-16 address.
+A missing position provider clears offsets 24, 20, and 16 in that order.
+The source preserves each virtual-table load relative to the pending argument push.
+This order matters when a callback points the next provider at its original public argument word.
+The flush path captures the next node before any release callback can change the current node's links.
+The recycler captures the published pool pointer before either store, including valid pointer-cell aliases.
+
+The evidence packet is `.local/network/recording-effect-queue-semantic-v1`.
+`native-check.py` checks every byte of all eight complete native spans with fresh LLVM disassembly.
+Retained Ghidra output supplies separate evidence for the retained functions.
+The five-byte tail entry has fresh native evidence; it has no separate retained function export.
+`owner-check.py` checks exact loader-zero extents, writable section flags, and full original text references.
+`audit.json` records the spans, owner bounds, instruction counts, and area accounting.
+
+Private Debug and Release checks pass.
+The main fixture composes thirteen actual source objects, including the existing publisher, voice factory, voice pools, reference helpers, and model predicate.
+It checks all 64 usable slots, exhaustion, recycling, queue wrap, callback index changes, and release order.
+It also checks missing position and child providers, captured next-node links, and fresh update links.
+A callback redirects the second provider to the first callback's exact public incoming word.
+The second table load precedes the push that changes that word. Both configurations pass this alias check.
+
+A separate five-object probe controls the predicate and voice factory to inspect their public packets.
+It checks all seven pending words, all ten factory words, and raw predicate values with unequal high and low bytes.
+Those controlled providers are test-only observation boundaries and receive no recovery credit.
+The reused publisher object's unrelated state views and initialization services also use explicit test-only boundaries.
+The unrelated service functions fail if reached. The fixture does not exercise them.
+The actual source, child, transform, position, and registration interfaces use explicit callback probes.
+
+This batch adds no floating-point arithmetic. The composed voice factory retains its existing checked arithmetic and documented limits.
+The evidence does not establish identical private frames, return addresses, or arbitrary fault registers.
+It preserves the checked public callback words, provider interfaces, live index reads, and reference stores.
+The full playback caller, model-render update, animation state, and remaining queue owners still require recovery.
+No original executable ran. No original assets or local evidence were uploaded.
+
+Normal Debug and Release checks now pass with the current shared-build objects.
+`normal-result.json` records the thirteen-object composition and five-object packet probe for each configuration.
+It includes their import gates, compile results, fixture results, and consumed hashes.
+`normal-audit.json` verifies all thirteen actual archive members per configuration.
+It also checks full-archive provider and owner uniqueness, exact BSS extents, callback load/push order, and absence of a hidden initializer.
+
+The native initializer words at `0071E1D8` and `0071E1DC` refer to `005AE330` and `005AE3B0`.
+The first wrapper calls the pool initializer and then enters the exit-registration path at `005AE390`.
+That first wrapper, its exit registration, and the complete reconstructed initializer-table binding remain open.
+The fixture explicitly initializes and publishes the pool through actual recovered bodies.
+This batch does not claim automatic native startup closure.
+`inputs.json` seals current sources, headers, normal objects, evidence, and retained exports.
+
+### Ambient voices and effect-pool startup
+
+This batch adds ten complete bodies, with 1,444 native bytes and 481 instructions.
+The three startup bodies belong to networking and occupy 23 native bytes.
+The seven ambient and voice bodies belong to menus and occupy 1,421 native bytes.
+The source files use the networking directory because the playback update calls this complete group.
+This batch adds no data owners.
+
+| Address | Native bytes | Recovered behavior |
+| --- | ---: | --- |
+| `005AE330` | 10 | Initialize effect-pool storage, then register its native exit callback |
+| `005AE390` | 12 | Register that callback through the existing CRT exit service |
+| `005AE3A0` | 1 | Return from the original empty exit callback |
+| `00593510` | 310 | Update ambient state, apply fading, and record a changed gain |
+| `00593650` | 822 | Create, replace, clear, or roll back the ambient voice set |
+| `00593470` | 94 | Clear ambient voice references through the actual reference holders |
+| `00593990` | 101 | Apply the fixed or scaled gain to each current voice |
+| `00593A00` | 25 | Return the gain expression directly on the x87 floating-point stack |
+| `00593A20` | 47 | Record the converted gain byte and finish the event through the original tail interface |
+| `004ED190` | 22 | Pass a non-null holder's original gain word to the existing gain setter |
+
+The source files are `recording_effect_startup.cpp`, `recording_ambient.cpp`, and `recording_ambient.h`.
+The native exit callback is exactly one `RET` byte. Its empty source body reproduces that actual behavior.
+It is not a replacement for missing cleanup.
+The startup wrapper uses the previous batch's actual 64-slot pool initializer.
+The exit wrapper returns the existing registration service's result.
+The original initializer word at `0071E1D8` points to the recovered wrapper at `005AE330`.
+The complete initializer-table owner and its invocation binding remain unresolved.
+This batch does not claim automatic whole-program startup closure.
+
+The ambient updater is a direct dependency of playback caller `00503700`.
+It manages sound voices and fading. It does not update geometric animation.
+Its full provider chain now has source, including the 822-byte voice transition method.
+The transition method preserves all repeated session-kind queries and fresh count reads.
+A failed voice creation clears the active flag and releases only the successfully created prefix.
+The normal clear loops read the count again after each complete reference operation.
+The forced branch retains the native unordered floating-point comparisons.
+
+The source reuses the actual voice factory, holder clear and release methods, reference retain helper, and gain setter.
+It reads `sound_resources_00d8c358[10]`, the existing canonical owner entry at native address `00D8C380`.
+The ambient slots, state fields, and fade scalar remain genuine unsized views.
+The shared floating-point threshold also retains its existing declaration.
+Their complete owners remain unresolved. This batch invents no storage or initial values for them.
+
+The updater changes its original incoming mode word into a binary32 gain work word.
+The event publisher and final commit call share that same original word through native tail interfaces.
+The publisher retains the type-18 word on the stack while it reserves its one-byte payload.
+It reads the gain only after the reserve call returns.
+A reserve callback can therefore change that exact gain word before conversion.
+The gain-holder method also tail-shares its original incoming gain word with the existing setter.
+The gain loop reads its original gain word again for each voice.
+
+The fade decrement stores binary32 without popping its x87 value.
+The following zero comparison uses that unrounded value on the floating-point stack.
+The gain expression also returns directly on that stack, without a binary32 or binary64 temporary.
+The gain loop rounds each scaled value only in its outgoing binary32 argument word.
+The publisher multiplies by the actual binary32 scale and calls the existing integer conversion helper.
+The local immutable step and scale bits match original read-only operands at `006EA48C` and `006EE4D0`.
+They receive no native owner credit.
+
+The evidence packet is `.local/network/recording-ambient-semantic-v1`.
+`native-check.py` checks every byte of all ten full spans with fresh LLVM disassembly.
+The retained Ghidra exports provide separate evidence where available.
+The native startup wrapper and empty callback have explicit missing-export records where no separate retained export exists.
+`contract-check.py` checks the original initializer word, immutable operand bytes and permissions, public tail word, and non-popping fade store.
+`audit.json` records all spans, instruction counts, direct edges, retained inputs, and area accounting.
+
+Private Debug and Release fixtures pass.
+The main fixture composes nineteen actual source objects.
+These include the real voice factory, sound-resource owners, reference helpers, event begin/reserve/commit methods, and integer conversion helper.
+It also uses the real CRT exit registration, append, and lock-wrapper methods.
+Heap and lock services use explicit test-only boundaries. The tests cover successful and failed registration.
+The fixtures cover voice rollback, live counts, captured branch inputs, fade triggering, and signed wrapping counters.
+They test gain returns and conversion under twelve x87 precision and rounding settings.
+The test values include quiet NaNs, signaling NaNs, infinity, and conversion overflow.
+The forced-branch table also checks NaN routing and active-state behavior.
+
+A separate eighteen-object probe controls event begin, reserve, and commit to inspect their public packets.
+An assembly caller records the exact incoming word address and the word left after return.
+The final commit sees that same address through both updater and publisher tail entries.
+A second test places the payload on the original gain word itself.
+Another valid alias lets the first voice's gain store change the gain read for the next voice.
+The gain-holder tail test checks a clamp written back into its own original incoming word.
+These checks pass in both private configurations.
+
+The client and session selector interfaces use explicit observation boundaries in the runtime fixtures.
+The normal audit must also verify their canonical existing definitions and actual archive members.
+Unrelated services in the reused publisher object fail if reached.
+Fixture state, threshold, allocator, and callback definitions receive no production function or owner credit.
+The evidence does not establish identical private frames, arbitrary fault registers, or exceptional floating-point stack states.
+It preserves the checked original public words, tail interfaces, callbacks, state stores, and arithmetic widths.
+The full model-render dependency at `005637E0` and the larger playback caller remain open.
+No original executable ran. No original assets or local evidence were uploaded.
+
+Normal Debug and Release fixtures now pass with the final shared-build objects.
+`normal-result.json` records both runtime variants, import gates, return codes, and consumed hashes for each configuration.
+`normal-audit.json` verifies the nineteen composed objects against their actual archive members.
+It also verifies two further canonical interface objects and unique definitions across each complete archive.
+The emitted-code checks confirm the original public homes and tail interfaces, pending packets, and all native x87 store boundaries.
+The new source objects define no external data owners.
+`inputs.json` seals the current production sources, included headers, normal objects, native evidence, and retained-export absence checks.
+
+## Complete playback model update
+
+Two complete Main functions now have readable source in `recording_playback_step.cpp` and `recording_playback_time.cpp`.
+They add two networking bodies, 753 native bytes, and 230 native instructions. They add no data owners.
+
+| Native address | Function | Bytes |
+| --- | --- | ---: |
+| `00503700` | Advance playback models, reorder the active ring, and refresh results | 646 |
+| `005AA790` | Adjust playback time from direction and task rate | 107 |
+
+The existing playback controller at `00503480` now binds its real model-update entry.
+The updater advances all 48 auxiliary records at the native 812-byte stride.
+It captures the tick once and reads the step again for each auxiliary call.
+Ambient voices update before the two session callbacks. Scene effects update before model iteration.
+Each session callback retains the captured table, reads the current receiver after the cutoff getter, and receives a binary64 argument.
+The second callback reads the session pointer and table again after the first callback returns.
+
+The original direction argument becomes the model iterator. Its exact public stack word receives zero and each subsequent iterator result.
+The source uses the return-address intrinsic to find that word. A separate compiler-selected local would change visible alias behavior.
+The state query consumes AL. The updater reloads the model after activation or unlink callbacks where the native code does so.
+It retains the native active-ring representation, where each link points four bytes into its record.
+The minimum search keeps its x87 value live. The adjacent swaps retain all six native stores in order.
+Equal values and unordered comparisons retain their native branch behavior.
+The countdown decrement and rate multiplication wrap at 32 bits before the signed branch test.
+
+The timing provider replaces its own original argument word with the signed task rate.
+A negative direction uses `FILD32`, binary64 reverse division, and binary64 reverse subtraction.
+It stores binary64 without popping, then compares the unrounded x87 value before the zero clamp.
+A positive direction adds the same unrounded reciprocal and stores binary64. A zero direction leaves the time unchanged.
+Both math constants reuse their existing canonical owners. The tick, time, and countdown reuse the existing recorded-state aggregate.
+The session pointer at `00C72160` remains a genuine unresolved view. This batch supplies no storage or initial value for it.
+
+Evidence stays in `.local/network/recording-playback-step-semantic-v1`.
+Fresh LLVM listings cover both full spans. Retained Ghidra output supports the source and call review.
+Private Debug and Release fixtures pass with 39 actual objects, including the recorded-state assembly owner.
+They compose the real auxiliary, query, list, activation, unlink, result, grid, ranking, writer, and model-state providers.
+Ambient and effect updates use explicit observation callbacks in this fixture. Their real archive providers receive separate binding checks.
+Unentered services from the broad composed objects fail if reached.
+The missing model-render provider at `005637E0` uses an explicit fixture observation callback.
+That callback is not a production definition or a recovered body.
+
+Assembly callers check the exact public iterator and timing words.
+Fixtures cover callback changes to the iterator and session receiver, activation, removal, ring swaps, equal values, NaNs, and signed countdown overflow.
+They also cover twelve x87 precision and rounding combinations.
+The emitted audit checks the complete native floating-point operation sequences, memory widths, original argument addresses, and return interfaces.
+Normal Debug and Release fixtures and emitted audits pass with the current shared libraries.
+Run `check.py --normal` and `audit-normal.py` to repeat these checks.
+`normal-result.json` and `normal-audit.json` record normal fixtures, unique canonical providers, and exact current archive members.
+`inputs.json` records the final consumed source and object hashes.
+
+The full model-render function at `005637E0` remains unresolved. This batch does not close the complete playback component link.
+Original private frame identity, exceptional fault-stack identity, and arbitrary interrupted register states remain unproved.
+Only reconstructed fixtures run. No original executable or DLL runs, and no original assets leave the workspace.
+
+## Race-result finalization and submission
+
+The complete Main finalizer at `00539ED0` now has source with its nine missing direct providers.
+This group adds ten bodies, 1,813 native bytes, and 563 native instructions.
+Existing builders, classifiers, grid methods, getters, and queue methods receive no new body credit.
+
+| Native address | Function | Area | Bytes |
+| --- | --- | --- | ---: |
+| `00539ED0` | Finalize the session results and build the submission packet | Networking | 1,251 |
+| `00539E90` | Copy per-model race flags into result words | Networking | 63 |
+| `0053A3C0` | Retire eligible result models | Core | 146 |
+| `0053B630` | Read the session model flag | Core | 14 |
+| `0053DA40` | Copy both race totals | Core | 31 |
+| `004F94C0` | Check profile limits | Core | 122 |
+| `004F8F50` | Return the existing limit-manager view | Core | 6 |
+| `005956A0` | Map the configured track to its result class | Core | 62 |
+| `00625C80` | Copy or reject the race submission packet | Menus | 100 |
+| `0061CE50` | Write through the real message queue | Menus | 18 |
+
+The area totals are two networking bodies with 1,314 bytes, six core bodies with 381 bytes, and two menu bodies with 118 bytes.
+Sources are `race_result_finalize.cpp`, `race_result_retirement.cpp`, `race_result_limits.cpp`, and `race_result_submission.cpp`.
+The existing `SessionResults` view adds the real `finalize_00539ed0` method.
+
+The finalizer resets and recomputes the real grid, refreshes the session results, and calls the real race builder.
+It retains the pending cutoff and mode words across the grid callback.
+Four postprocessors retain their argument packets until the common cleanup.
+The totals destination remains pending through the race-interface getter.
+Each virtual call reloads its table and receiver as the native code does.
+Model retirement checks all 48 identity bytes, including rows after an unused identity.
+It preserves the model pointer across classification and reads the final callback table again after packet adjustment.
+
+The track class returns a complete EAX value from zero through three. The retained decompiler incorrectly describes a character result.
+The profile check returns AL. Fresh native call-site checks show that all three original callers consume AL.
+The minimum profile limit reads one byte. The profile value reads an unsigned 16-bit word.
+The class-indexed lower and upper limits keep their unsigned byte comparisons and disabled value of 255.
+The native race getter preserves ECX and EDX. The source retains the cursor and identity across its canonical getter call.
+It does not impose a new register-preservation promise on that getter's C++ interface.
+
+The entry retains the native 996-byte reservation and three saved registers.
+Its submission packet starts 852 bytes below the original return address and ends directly below that address.
+The packet has a 20-byte header and space for 64 records at a 13-byte stride.
+The source writes only the fields that the native function writes. It preserves all unwritten incoming bytes.
+Both context iterators use their actual native frame words. The warning flag and text keep their original offsets.
+The error getter, formatter, local report, and initial context iterator retain the native pending argument words.
+The warning transfer keeps its packet pointer pending through the unbounded terminator scan.
+The final configuration argument remains pending through submission.
+
+The distance gate uses `FILD32`, `FMUL32`, `FCOMP32`, and the native unordered branch rule.
+It keeps the product on the x87 stack. The existing mutable track-reference view supplies the multiplier.
+The threshold retains the original read-only binary32 value of 600. No new math-operand owner receives credit.
+The busy submission path rereads the state, rewrites its original public argument, and tail-calls the real queue wrapper.
+The wrapper preserves the queue method's complete return register.
+
+`race_result_submission_data.cpp` supplies one exact writable text owner at `00756C68..00756CC3`, with 92 bytes including its terminator.
+Fresh full-image disassembly finds its sole direct operand at `00625CD7`.
+The original section permits writes. The compiled data unit has one exact 92-byte external data definition.
+The limit manager, submission state, packet destination, queue instance, and configuration rows remain genuine storage views.
+This batch supplies no replacement storage or inferred aggregate extents for those views.
+
+Evidence stays in `.local/network/race-result-finalize-semantic-v1`.
+Fresh LLVM listings cover all ten full spans. Retained Ghidra output supports the source review.
+Private Debug and Release fixtures pass with 40 actual objects in the finalizer graph.
+They include the real session, grid, ranking, classification, sampler, track lookup, case comparison, and interface getters.
+Explicit observation contracts supply model callbacks, context iteration, formatting, transport submission, and selected view services.
+A separate four-object fixture composes the real RTS message queue and ring. It writes and reads back the terminated busy report.
+Controlled queue observations separately check the raw EAX return without a Boolean conversion.
+
+Tests cover the exact 852-byte packet location, unwritten frame bytes, public argument changes, warning packets, both iterator homes, and the busy tail.
+They also cover destination aliases to the original totals argument, unsigned profile bounds, retirement gates, and twelve x87 control combinations.
+The emitted audit checks native arithmetic operations and widths, stack cleanup, argument packets, exact data bytes, and unique providers.
+Normal Debug and Release finalizer fixtures, real queue fixtures, and emitted audits pass with the current shared libraries.
+Run `check.py --normal`, `queue-check.py --normal`, and `audit-normal.py` to repeat these checks.
+The normal receipts are `normal-result.json`, `normal-queue-result.json`, and `normal-audit.json`. `inputs.json` records their consumed files.
+
+The native finalizer table and startup binding remain separate integration work.
+This batch does not claim that an existing source caller already reaches this new method through a bound native table.
+The broad model-render function at `005637E0` also remains unresolved.
+Private helper frames and exceptional fault-stack or register states remain outside this proof.
+Only reconstructed fixtures run. No original executable or DLL runs, and no original assets leave the workspace.
+
+
+## Finalizer entries and pit-lane activation
+
+This batch adds ten complete Main functions: 1,018 native bytes and 364 instructions. It adds no data owners.
+Networking receives two functions, 134 bytes, and 53 instructions. Core receives one function, 96 bytes, and 37 instructions.
+Physics receives seven functions, 788 bytes, and 274 instructions.
+
+The finalizer entry at `00539D60` covers 47 bytes. It checks the completed flag and the signed phase.
+For phases below six, it clears the actual grid before it calls the full finalizer.
+The update entry at `00539E30` covers 87 bytes. It stores the extended clock sum as a binary64 value.
+It checks all 48 pending flags through the activation gate. Phase six can then enter the existing full finalizer.
+The gate at `0053A660` covers 96 bytes. It checks the model record, rank, captured state, and pit geometry.
+It returns a full EAX value of zero or one. The source saves the captured state across the ordinary C++ rank getter.
+This save preserves the original observation without requiring that getter to preserve EDX.
+
+The map functions at `00536210`, `00536280`, and `005362D0` cover 69, 71, and 35 bytes.
+They preserve the sentinel, signed selection, 916-byte segment stride, and dynamic dispatch.
+The selector receives the address of the original public index word. The virtual tail receives that same word after selection.
+The distance remains extended in ST0. It has no source return conversion that can reduce precision.
+The existing selector and segment providers supply their actual source definitions.
+
+The wrapper at `00536660` covers 36 bytes. Its pending index and output pointer remain on the stack during entry lookup.
+The full geometry function at `00536760` covers 342 bytes. Its original frame contains an 88-byte state copy.
+Both branches call the existing track-frame calculator. They use native FPATAN, FCOS, and FSIN operations.
+The positive branch stores cosine, sine, and the final bound into the original state, entry, and index argument words.
+The negative branch retains those argument words. The two branches keep their different operation and store orders.
+The width calculation stores binary32 before it compares the unrounded value. Unordered comparisons keep their native branches.
+The rectangle function at `005368C0` covers 157 bytes. It captures both position differences before it writes the optional flag.
+That flag describes the longitudinal test. A later width failure can return false while the flag remains one.
+The slow-entry gate at `00536960` covers 78 bytes. It compares the extended sum of three squared components with six.
+The geometry predicates return AL. The two activation gates return full EAX values. Fresh caller evidence supports these interfaces.
+
+Evidence stays in `.local/network/session-result-entry-pit-semantic-v1`.
+Fresh LLVM output covers every full span and every direct return consumer, including the two forwarding wrappers.
+Retained Ghidra output supports the control-flow review. Immutable operand bytes and native section permissions are recorded.
+No storage credit applies to the two local copies of native read-only bounds.
+Private Debug and Release fixtures pass with 49 actual objects per configuration.
+They compose the existing finalizer, grid, ranking, result writer, model-record getter, rank getter, map selector, and segment providers.
+They also use the actual track-frame calculator. Explicit fixture boundaries supply the lower coordinate calculator and clock query.
+Existing formatting, model callbacks, context iteration, and transport observation boundaries remain explicit.
+Tests cover 48 flags, twelve x87 control combinations, unordered values, strict boundaries, and both geometry branches.
+Assembly callers check the original map argument address, the 88-byte frame location, all copied bytes, and public argument stores.
+The emitted audit checks every original byte in nine bodies after it validates each canonical relocation.
+The gate adds only the captured-state push and pop. Its local branch distances change by those two bytes.
+Private-frame and exceptional fault-stack identity remain outside this proof.
+
+Normal Debug and Release fixtures and emitted audits pass against the current shared libraries.
+Run `check.py --normal` and `audit-normal.py --normal` to repeat these checks.
+Their receipts are `normal-result.json` and `normal-audit.json`. The seal records consumed source and object hashes in `inputs.json`.
+
+The native 23-slot tables at `006ECBC0` and `006F77B8` remain unowned. Some of their actual providers remain unresolved.
+The new direct entry methods therefore do not close the native table or startup binding.
+The full model-render function at `005637E0` also remains unresolved.
+Only reconstructed fixtures run. No original executable or DLL runs, and no original assets leave the workspace.
+
+
+## Session-result initialization and rank registration
+
+This batch adds eleven complete Main functions: 1,345 native bytes and 432 instructions. It adds no data owners.
+Networking receives five functions, 808 bytes, and 268 instructions. Core receives two functions, 220 bytes, and 64 instructions.
+Menus receives three functions, 313 bytes, and 98 instructions. Physics receives one function, four bytes, and two instructions.
+
+The result reset at `00539730` covers 151 bytes. It resets nine result blocks and scans the actual context interface.
+Its three outcomes preserve the native flags. Its cursor occupies the original word immediately below the caller's return address.
+The clock reset at `005397E0` covers 67 bytes. It preserves the order of all 32-bit stores.
+These stores include both binary64 values of two. It reads each captured mode and direction at the native point.
+The full reset at `00539AF0` covers 122 bytes. It clears the real grid, 108 notification words, and twelve completion words.
+It clears both rank maps, then registers every enabled model through virtual slot `58`.
+Its model iterator uses the original return-adjacent word. The registration mode is a full zero word.
+
+The initializer at `00539BC0` covers 408 bytes. It preserves both signed session loops and their fresh count queries.
+Its original mutable scratch word holds the current notification block. The source reloads that word at the native points.
+The current-row path uses the existing result reset and fill providers. Its early status branch retains the native uncleared block.
+Two calls to virtual slot `54` retain a staged word between them.
+That word contains the first returned pointer above AL and the selected flag in AL. The second call supplies the fresh row limit.
+The later fill call receives all three native words. Grid reset and final notification clearing retain their original order.
+The session search at `00539B80` covers 60 bytes. It reads 16-bit session kinds at stride eight and uses signed counts.
+
+The existing rank-map reset at `0053A460` covers 41 bytes. It clears 48 forward entries before it clears 100 reverse entries.
+All new callers reuse `StartupModelFields::initialize_0053a460`, including its full EAX return of `0x7F`. This reset receives no new body credit.
+The allocator at `0053A490` covers 186 bytes. It captures identity before callbacks and preserves the selected-model sentinel return.
+It uses the native signed release condition. It adds no replacement guards or rank limits.
+The profile-capacity provider at `00595640` covers 34 bytes. It uses the existing name lookup.
+The capacity field is at row offset `0x108`, with row stride `0x120`. Only the native missing index returns zero.
+The map getter at `00536170` covers four bytes. It reads the actual value at map offset four.
+
+The default reset at `0041AB20` covers five bytes. It tail-calls the full reset with the original receiver and return address.
+The default initializer at `0041AB30` covers 91 bytes. It calls the full initializer, clears rank maps, and registers enabled models.
+Its mode word preserves the model pointer above CL. The actual iterator returns that pointer in ECX.
+The default allocator at `0041AB90` covers 217 bytes. It captures identity before the status query.
+It reads the original public mode word at its later native use. Row matching, fallback capacity, and rank stores retain native order.
+Both allocators return full EAX values and remove eight argument bytes.
+Readable C++ supplies the initialization and allocation logic. Small entry adapters retain the original scratch locations and staged argument packet.
+
+Evidence stays in `.local/network/session-results-initialize-semantic-v1`.
+Fresh LLVM output covers every full span and the full-image caller survey. Retained Ghidra output supports nine new functions.
+The two small default entry wrappers have no retained Ghidra exports. Their full fresh LLVM spans are recorded explicitly.
+Private Debug and Release fixtures pass with 54 actual objects per configuration.
+They compose the existing full finalizer, grid, result writer, ranking, model iterator, model-record getter, and profile lookup.
+The new initializers and allocators compose with these actual providers. Controlled context, status, session-query, and phase services expose callback observations.
+Formatting, lower track coordinates, clock queries, and transport observations remain explicit fixture boundaries.
+Tests check original cursor addresses, raw staged words, fresh query results, selected-model behavior, and both rank maps.
+Assembly callers check the original mode address and captured identity across callbacks that change the public words.
+The emitted audit checks stack cleanup, entry frames, staged packets, actual iterator residue, and unique canonical providers.
+It also checks that the new native functions contain no floating-point instructions.
+
+The previous entry fixture inherited a test allocation of `0x3000` bytes. Its flag tests reached offset `0x290F5`.
+That allocation did not cover those test accesses. The previous sealed packet remains unchanged.
+This packet uses a `0x30000`-byte allocation and a 23-slot fixture table. The current native store limit is offset `0x29455`.
+Both current private configurations rerun the full previous entry and finalizer tests with this corrected allocation.
+The receipts record both extents, both limits, and the revalidation result. The earlier fixture does not prove its original allocation was sufficient.
+No production correction was required for this fixture defect.
+
+The first normal archive audit found an existing rank-map reset provider that the initial source search missed.
+The duplicate definition was removed, and all new callers now use that existing provider.
+Private Debug and Release fixtures and emitted audits pass again with 54 actual objects.
+Normal Debug and Release fixtures and emitted audits pass against the updated shared libraries.
+Both configurations rerun the previous entry and finalizer tests with the corrected allocation.
+The archive audit confirms one provider for the reused reset and every new native address.
+Run `check.py --normal` and `audit-normal.py --normal` to repeat these checks.
+The normal receipts are `normal-result.json` and `normal-audit.json`. The final seal records current source and object hashes in `inputs.json`.
+The actual result tables remain unowned. Their startup binding and the full update at `0053B040` remain open.
+This shared batch supplies the complete model-render function at `005637E0`. Its remaining lower providers still require integration.
+Private helper frames and exceptional fault-stack or register identity remain outside this proof.
+Only reconstructed fixtures run. No original executable or DLL runs, and no original assets leave the workspace.
+
+### Result transport update and both native method tables
+
+This batch adds 21 complete native functions with 760 bytes and 228 instructions.
+Networking receives 19 functions and 739 bytes. Core receives one function and 18 bytes.
+Menus receives one function and three bytes. Two readonly table owners add 184 bytes.
+The packet is `.local/network/session-result-tables-update-semantic-v1`.
+
+The full update at `0053B040` covers 554 bytes. It visits all 48 actual model records in native order.
+It calls the actual context matcher, context index getter, external queue submitter, and ring operations.
+The first pass sends 520-byte result rows. The second pass sends the actual completion packet.
+The source preserves the exposed 32-byte frame and the original pending index argument below each five-word submit packet.
+Callbacks can change the saved receiver and the current flag address. The source reads these words again at the native points.
+The row source remains captured while the notification destination can change.
+
+Both copies retain forward DWORD and byte operations. They do not use an overlap-safe replacement.
+The second copy uses the captured packet length. The later submit reads the packet length again after the copy.
+A valid overlapping fixture changes that later length from five to `0x533`. The actual queue receives the changed length.
+The clock path adds the original binary64 field to the raw extended x87 result, then stores one binary64 result.
+The emitted audit checks every native floating-point, copy, frame, call, and branch byte.
+Only verified symbol relocation operands can differ.
+
+The packet getter at `00535840` covers six bytes. It returns the genuine `00BDB270` view.
+This batch does not claim that view's size, storage owner, initializer, or lifetime.
+The core clock query at `005099E0` covers 18 bytes. It calls the actual phase service and reads the current index afterward.
+It loads the binary32 value at configuration offset `0x6F`, with row stride eight, into x87 ST0.
+Its result remains extended until the actual caller stores it.
+
+The lifecycle entries at `00539B70`, `005397D0`, and `00539DD0` retain their full native spans.
+They preserve partial AL results, all nine notification clears, the captured model index, and the two later flag stores.
+The grid query at `00539D90` reads its original public argument after the session callback.
+The current-grid query at `00539DB0` retains its captured method table across both virtual calls.
+The distinct forwarders at `00539E00` and `00539E20` retain the original argument and return address.
+The native empty entries at `00539E10` and `0041B3D0` are genuine three-byte `RET 4` bodies. They preserve EAX.
+The nine entries from `00539610` through `00539690` retain raw scalar, partial-register, and x87 return contracts.
+They use existing canonical providers. These reused providers receive no new body credit.
+
+The default table at `006ECBC0` and concrete table at `006F77B8` each contain 23 pointers and occupy 92 bytes.
+Fresh whole-image native operands establish both bases and the next independently referenced tables.
+The first table's four alignment bytes are excluded. The second table ends immediately before its next table.
+The source supplies one readonly owner for each table, with 46 relocations to 26 distinct actual providers.
+It adds no dynamic initializer, writable cell, or replacement table provider.
+The native startup constructors remain unresolved. Supplying these tables does not establish the native startup binding.
+
+A private Release probe found that compiler function folding merged the two native forwarder addresses.
+The method source now uses scoped `/Gy-` compilation. Both private configurations retain distinct method entries.
+The emitted audit requires non-COMDAT method code, exact native function bytes, and all table target identities.
+Runtime probes require distinct forwarder and empty-entry addresses in both configurations.
+
+Private Debug and Release fixtures pass with 62 actual reconstructed objects and one explicit fixture storage object.
+The tests compose the prior initializers, full finalizer, result writers, ranking, grids, model iteration, and actual queue providers.
+Controlled lower services expose status, context, phase, clock, and callback observations. They are not recovered production providers.
+The tests retain the corrected `0x30000`-byte session allocation and rerun the previous full entry and finalizer cases.
+They check queue failure, coalescing, drain order, captured copy sources, fresh callback destinations, public arguments, and 12 x87 control settings.
+The readonly table probes check the loaded memory permissions and all 46 target pointers.
+
+Private fixtures and emitted audits pass. Normal shared-object checks are pending.
+Run `check.py --normal`, then `audit-normal.py --normal` after both shared builds finish.
+The normal receipts are `normal-result.json` and `normal-audit.json`. The source and input seal is `inputs.json`.
+The normal audit also checks exact archive member payloads and one canonical definition for every new and table-target native address.
+Exceptional fault-stack identity and arbitrary compiler private frames remain outside the proof.
+Only reconstructed fixtures run. No original executable runs, and no original assets leave the workspace.

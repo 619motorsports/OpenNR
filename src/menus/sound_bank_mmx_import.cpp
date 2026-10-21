@@ -1,4 +1,4 @@
-#include "sound_bank_pcm.h"
+#include "../physics/rts_cpu_capability_exports.h"
 
 namespace nr2003::menus {
 

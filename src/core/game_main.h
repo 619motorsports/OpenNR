@@ -74,7 +74,7 @@ std::int32_t __cdecl begin_00556d40();
 void __cdecl end_00556d90();
 std::int32_t __cdecl begin_0057dd30();
 void __cdecl end_0057dd40();
-bool __cdecl value_0055d540();
+std::uint32_t __cdecl value_0055d540();
 void __cdecl begin_005c8730(const char* name);
 void __cdecl end_005c8770();
 void __cdecl begin_0061cd40(const char* name, const char* directory);

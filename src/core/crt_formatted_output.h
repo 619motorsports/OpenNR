@@ -8,6 +8,7 @@ namespace nr2003::core {
 
 std::int32_t __cdecl format_006c4f81(char*, const char*, ...);
 std::int32_t __cdecl format_wide_006c5990(std::uint16_t*, const std::uint16_t*, ...);
+std::int32_t __cdecl crt_format_wide_stream_006cf045(CrtStream*, const std::uint16_t*, const void*);
 std::int32_t __cdecl crt_format_stream_006cc5c4(CrtStream*, const char*, const void*);
 std::int32_t __cdecl crt_flush_character_006cc4ac(std::int32_t, CrtStream*);
 void __cdecl crt_output_character_006ccd05(std::int32_t, CrtStream*, std::int32_t*);

@@ -4,10 +4,10 @@
 namespace nr2003::menus {
 
 // NR2003.exe 0060F540..0060F59A.
-void __fastcall add_view_allocation_event_0060f540(ViewManager* view, void*, void* resource, std::uint32_t value) {
+void* __fastcall add_view_allocation_event_0060f540(ViewManager* view, void*, void* resource, std::uint32_t value) {
     ViewManager* volatile captured_view = view;
     void* allocation = view;
-    if (!mem_allocate_005cfce4(&allocation, 8) || !allocation) return;
+    if (!mem_allocate_005cfce4(&allocation, 8) || !allocation) return nullptr;
     auto* record = static_cast<volatile ViewAllocationEvent*>(allocation);
     void* captured_resource;
     std::uint32_t captured_value;
@@ -23,18 +23,19 @@ void __fastcall add_view_allocation_event_0060f540(ViewManager* view, void*, voi
     record->resource = captured_resource;
     record->value = captured_value;
     // The second output replaces the actual incoming resource word; failure leaks the first allocation.
-    if (!mem_allocate_005cfce4(incoming_output, 8)) return;
+    if (!mem_allocate_005cfce4(incoming_output, 8)) return nullptr;
     ViewListNode* node;
     __asm {
         mov eax, dword ptr [ebp + 8]
         mov node, eax
     }
-    if (!node) return;
+    if (!node) return nullptr;
     auto* fields = static_cast<volatile ViewManager*>(captured_view);
     auto* head = fields->allocations;
     static_cast<volatile ViewListNode*>(node)->value = const_cast<ViewAllocationEvent*>(record);
     static_cast<volatile ViewListNode*>(node)->next = head;
     fields->allocations = node;
+    return node;
 }
 
 // NR2003.exe 0060F5A0..0060F660.

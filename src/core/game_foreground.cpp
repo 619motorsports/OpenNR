@@ -1,5 +1,6 @@
 #include "task_state_exchange.h"
 #include "series_profiles.h"
+#include "../menus/application_view_session.h"
 
 namespace nr2003::core {
 
@@ -27,7 +28,7 @@ void __cdecl wait_game_foreground_0057e0e0() {
         auto** table = *static_cast<void***>(window);
         reinterpret_cast<void (__fastcall*)(void*)>(table[18])(window);
     }
-    prepare_game_wait_005fb6a0();
+    menus::run_application_views_005fb6a0();
     acquire_task_states_005f8bb0(1, &game_foreground_request_00d47db4, nullptr);
     auto* state = static_cast<volatile std::int32_t*>(game_foreground_request_00d47db4.state);
     if (state) {

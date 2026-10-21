@@ -4,10 +4,10 @@
 
 namespace nr::physics {
 
-extern void* rts_file_base_table_100252b8[];
-extern void* rts_file_stream_table_10025284[];
-extern void* rts_file_raw_table_10025250[];
-extern void* rts_file_archive_table_100252ec[];
+extern const std::uintptr_t rts_file_base_table_100252b8[13];
+extern const std::uintptr_t rts_file_stream_table_10025284[13];
+extern const std::uintptr_t rts_file_raw_table_10025250[13];
+extern const std::uintptr_t rts_file_archive_table_100252ec[13];
 
 extern char rts_file_mode_1002b2dc[4];
 extern char rts_file_mode_1002b2e0[3];

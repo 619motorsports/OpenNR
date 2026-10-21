@@ -5,12 +5,12 @@
 
 namespace nr2003::menus {
 
-// These native tables and pool anchors have no recovered storage owner.
-extern const std::uintptr_t stream_source_table_10025498[];
-extern const std::uintptr_t stream_buffer_table_10025478[];
-extern const std::uintptr_t stream_buffer_base_table_10025488[];
+// Exact native tables and pool storage. The pool contains sixteen 0x9D8-byte slots.
+extern const std::uintptr_t stream_source_table_10025498[23];
+extern const std::uintptr_t stream_buffer_table_10025478[4];
+extern const std::uintptr_t stream_buffer_base_table_10025488[4];
 extern void** stream_source_pool_1004ea50;
-extern std::uint8_t stream_source_pool_storage_1004ea58[];
+extern std::uint8_t stream_source_pool_storage_1004ea58[0x9d90];
 
 template<class T> inline volatile T& stream_field(void* object, std::uint32_t offset) {
     return *reinterpret_cast<volatile T*>(reinterpret_cast<std::uintptr_t>(object) + offset);
@@ -20,6 +20,9 @@ template<class F> inline F stream_method(void* object, std::uint32_t slot) {
     return reinterpret_cast<F>(table[slot]);
 }
 
+void __cdecl initialize_stream_pool_10013b00();
+void __cdecl stream_pool_exit_10013b60();
+std::int32_t __cdecl register_stream_pool_exit_10013b50();
 void* __fastcall construct_stream_source_10013b90(void*, void*, std::uint32_t, std::uint8_t, std::uint8_t);
 void __fastcall destroy_stream_source_10013c20(void*);
 void* __cdecl allocate_stream_source_10013c40(std::uint32_t);

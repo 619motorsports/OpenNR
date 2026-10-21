@@ -10,9 +10,12 @@
 
 #include <new>
 
+using nr::physics::rts_memory_allocate_1000c530;
+using nr::physics::rts_memory_free_1000c5b0;
+
 namespace nr2003::core {
 
-__declspec(naked) void __cdecl memory_free_005cfccc(void*) { __asm jmp dword ptr [_memFree] }
+__declspec(naked) void __cdecl memory_free_005cfccc(void*) { __asm jmp rts_memory_free_1000c5b0 }
 char* __cdecl file_home_directory_005cfd1a() { return const_cast<char*>(::fileGetHomeDir()); }
 std::int32_t __cdecl file_change_directory_005cfd14(const char* name) { return static_cast<int>(::fileChDir(name)); }
 std::int32_t __cdecl file_open_read_005cfd0e(PapyFile** file, const char* name) {
@@ -57,10 +60,11 @@ namespace nr2003::menus {
 struct PapyFile;
 #pragma runtime_checks("", off)
 #pragma optimize("gty", on)
-std::int32_t __cdecl mem_allocate_005cfce4(void** output, std::uint32_t size) { return static_cast<int>(::_memAlloc(output, size)); }
+// Native Main 005CFCE4 tail packet goes to its actual recovered RTS export.
+__declspec(naked) std::int32_t __cdecl mem_allocate_005cfce4(void**, std::uint32_t) { __asm jmp rts_memory_allocate_1000c530 }
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)
-__declspec(naked) void __cdecl mem_free_005cfccc(void*) { __asm jmp dword ptr [_memFree] }
+__declspec(naked) void __cdecl mem_free_005cfccc(void*) { __asm jmp rts_memory_free_1000c5b0 }
 const char* __cdecl file_home_005cfd1a() { return ::fileGetHomeDir(); }
 std::int32_t __cdecl file_chdir_005cfd14(const char* name) { return static_cast<int>(::fileChDir(name)); }
 std::int32_t __cdecl file_open_read_005cfd0e(PapyFile** file, const char* name) {
