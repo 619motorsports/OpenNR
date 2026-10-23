@@ -1,5 +1,15 @@
 # Networking
 
+## Session configuration transfer and result-grid archive
+
+The accepted connected packet adds twelve networking bodies, 31 core bodies, and one RTS physics body. Their complete native spans total 4,664 bytes and 1,564 instructions. All 237 call and address fields pass normal byte checks. The packet adds no storage owner or import cell.
+
+Normal checks pass 160 complete differential pairs and 49,504 assertions per configuration. Actual file preparation, parser callbacks, result grids, queues, local receive, dispatch, and configuration application compose. Forty-eight pairs cover twelve floating-point settings. Original public-word aliases, complete EAX results, and local-versus-remote publication order retain their native behavior. Independent private and normal reviews pass.
+
+The actual 169-object transport component changes from 1,038 to 1,060 unresolved names. One real handler resolves, and 23 genuine borrowed data views become visible. The component remains unlinked. Cold model construction, kind-0C receiving, pointer relocation on a wire, and application startup remain unqualified.
+
+Evidence: `.local/network/transport-server-session-state-v1`, `.local/physics/transport-server-session-state-peer-v1`, and `.local/core/lap-time-session-shared-v1`.
+
 The networking source remains incomplete. The [source inventory](progress.md#source-inventory) records its current body count.
 
 The source recovers the checksum function, packet writer, and packet reader in `NR2003.exe`.
@@ -8615,9 +8625,1571 @@ The tests retain the corrected `0x30000`-byte session allocation and rerun the p
 They check queue failure, coalescing, drain order, captured copy sources, fresh callback destinations, public arguments, and 12 x87 control settings.
 The readonly table probes check the loaded memory permissions and all 46 target pointers.
 
-Private fixtures and emitted audits pass. Normal shared-object checks are pending.
-Run `check.py --normal`, then `audit-normal.py --normal` after both shared builds finish.
+Private and normal Debug and Release fixtures and emitted audits pass.
+Both normal configurations use 62 actual reconstructed objects from the final shared builds.
+The archive audit confirms current member bytes, unique providers, and distinct non-COMDAT method entries.
+Run `check.py --normal`, then `audit-normal.py --normal` to repeat these checks.
 The normal receipts are `normal-result.json` and `normal-audit.json`. The source and input seal is `inputs.json`.
 The normal audit also checks exact archive member payloads and one canonical definition for every new and table-target native address.
 Exceptional fault-stack identity and arbitrary compiler private frames remain outside the proof.
 Only reconstructed fixtures run. No original executable runs, and no original assets leave the workspace.
+
+### Native result constructors and snapshot copying
+
+This batch adds 17 complete functions with 2,874 native bytes and 890 instructions.
+Networking receives nine functions, 2,795 bytes, and 872 instructions. Core receives two functions, 65 bytes, and twelve instructions.
+Menus receives six functions, fourteen bytes, and six instructions. One readonly base table adds 88 bytes.
+Evidence stays in `.local/network/session-result-native-construction-v1`.
+
+The startup entry at `00414E30` covers five bytes. It jumps to the full 60-byte initializer at `00414E40`.
+The initializer uses the existing `startup_model_0076f620` view. It installs the base table and clears the native mode byte.
+It calls the actual grid initializer, then installs the existing default result table at `006ECBC0`.
+The source preserves the actual model-relative pointers and the original argument order.
+The global model storage remains an unresolved view. This batch does not supply an inferred array extent.
+The native CRT invocation of this startup entry remains a separate open dependency.
+
+The grid initializer at `005433C0` covers 65 bytes. It stores the three actual backing pointers, capacity, row count, and signed division count.
+Its original public argument words remain available during those stores. A valid stack alias changes a later argument read.
+The fixture checks this case with an assembly caller. The source retains the full native load and store order.
+Negative and zero row counts retain zero division count. Positive counts use the native signed division sequence.
+The function returns its receiver in EAX and removes twenty argument bytes.
+
+The concrete constructor at `005BF660` covers 242 bytes. It retains the existing persistent-object table and result subobject setup.
+It installs the concrete result table at offset eight after the real grid initializer returns.
+It initializes both 48-element value groups, the twelve-element group, and all 26 named interfaces in native order.
+It preserves the intermediate table stores before each final interface table store.
+The eight unrelated interface table addresses remain genuine unresolved views. Their fixture markers are not production table owners.
+The constructor calls the complete snapshot operation and returns the original object address.
+
+The snapshot operation at `005BF760` covers 670 bytes. It preserves the native aligned frame, saved receiver, and captured interface pointers.
+It uses the actual model, session, race, and named-interface getters. The simulation getter remains an explicit controlled fixture boundary.
+The operation copies model metadata, the full grid region, both rank maps, notification state, and completion state.
+It copies session state and all 44 blocks of 513 DWORDs. It then copies simulation, race, and all 26 named interfaces.
+Each provider is called at its native point. The source does not replace these calls with a combined snapshot model.
+
+Five complete interface copy providers close the direct copy chain.
+They are `005C14C0` with 526 bytes, `005C16D0` with 738 bytes, `005C19C0` with 209 bytes,
+`005C1AA0` with 281 bytes, and `005C1BC0` with 63 bytes.
+The providers retain every byte, word, DWORD, and forward block copy. Embedded table words remain unchanged where the native code skips them.
+Valid overlapping source and destination regions retain native propagation. No overlap-safe replacement is used.
+The source preserves native registers, argument removal, and return values through fixed ABI bodies.
+
+The base table at `006ECC20` contains 22 slots and occupies 88 bytes. The next independently referenced table starts at `006ECC78`.
+The last eleven slots reference the existing canonical pure-call provider. Its source receives no new body credit.
+The remaining slots use actual reset, initialization, lifecycle, and empty methods.
+The new one-byte empty phase entry at `00539830` and six menu empty entries retain their full native return instructions.
+The six menu entries are `0041B370`, `0041B380`, `0041B390`, `0041B3A0`, `0041B3B0`, and `0041B3C0`.
+These are genuine native empty methods. They preserve all registers and perform the original argument removal.
+Scoped `/Gy-` compilation preserves their distinct physical addresses. Native one-byte returns use an explicit `C3` byte.
+The table has one readonly source owner, 22 actual relocations, and twelve distinct canonical providers.
+
+Fresh LLVM evidence covers every complete native span and the full-image table references.
+Retained Ghidra files are recorded where present. Missing retained exports are recorded explicitly.
+The source and baseline archive searches find no previous definitions for the 17 new addresses.
+The emitted audit compares every native byte, with only individually proven symbol relocation operands excluded.
+It checks the table's exact payload, readonly section, relocation order, and distinct non-COMDAT empty entries.
+
+Private Debug and Release fixtures pass with 68 actual reconstructed objects and one explicit fixture storage object.
+They retain the previous full result, finalizer, initialization, update, matching, and queue composition.
+New tests cover self-copy and separate snapshot sources, valid overlap in both directions, public grid argument aliases, and signed row counts.
+They check constructor table stores, all fixed iteration counts, untouched table words, and the complete large copy regions.
+The snapshot test allocation is `0x50000` bytes. The highest native byte in these paths is offset `0x484DB`.
+This fixture allocation does not establish a production storage owner or its extent.
+The simulation getter, pure-call service, existing persistent-object table, and eight unrelated table views are explicit controlled fixture boundaries.
+The production audit checks their actual canonical definitions where source already exists. Unrecovered table storage stays unresolved.
+
+Normal Debug and Release fixtures and emitted audits pass against the final shared builds.
+Both configurations compose 68 actual reconstructed objects and one explicit fixture storage object.
+The audit also checks three selected canonical provider members against their current archive payloads.
+All 17 native spans match, with only individually proven relocation operands excluded.
+The readonly table has the exact 22 relocations and distinct native empty-method addresses.
+Run `check.py --normal`, then `audit-normal.py --normal` to repeat these checks.
+The normal receipts are `normal-result.json` and `normal-audit.json`. The final input seal is `inputs.json`.
+The normal audit checks all current archive members and unique canonical providers.
+Unrelated interface table ownership, global model storage, and the native CRT invocation remain open.
+Exceptional fault-stack identity outside the reproduced native bodies remains outside this proof.
+Only reconstructed fixtures run. No original executable runs, and no original assets leave the workspace.
+
+### Startup storage and persistent snapshot serialization
+
+This batch adds ten complete functions with 393 native bytes and 135 instructions.
+Core receives five functions, 177 bytes, and 61 instructions. Networking receives five functions, 216 bytes, and 74 instructions.
+Four owners add 184,240 payload bytes. The packet is `.local/network/session-result-storage-archive-v1`.
+
+The existing startup model view at `0076F620` now has one exact 169,046-byte owner, or `0x29456` bytes.
+The native serializer transfers this complete model block. The existing snapshot copy ends at model offset `0x29455`.
+The next independently initialized named array starts at `00798A78`. Two original alignment bytes are excluded from model ownership.
+The named array has 26 elements at stride `0x247`. Its exact payload is `0x3B36` bytes, or 15,158 bytes.
+The native startup publisher compares its loop cursor against the explicit one-past-end address `0079C5AE`.
+The next independently referenced pointer pair starts at `0079C5B0`. Its preceding two alignment bytes are excluded from named-array ownership.
+
+Both owners occupy the zero-filled virtual part of the original writable data section. They have no physical file payload bytes.
+The reconstructed BSS section retains both canonical symbols and their original relative placement.
+It contains 184,204 owner bytes and four alignment bytes. Existing source uses the same typed symbols.
+The canonical declarations now state the exact array bounds. No separate field cells or replacement storage aliases are added.
+The full source scan and archive audit check for overlapping owners and duplicate canonical symbols.
+The actual startup publisher's references now bind these two storage owners.
+
+The native named startup entry at `00414F40` covers five bytes. It jumps to the full 42-byte initializer at `00414F50`.
+The initializer installs the named and embedded-value tables for all 26 elements at the native offsets.
+Those two unrelated method tables remain unresolved views. This storage recovery does not claim their ownership.
+The model and named arrays begin as loader zeros. Their native startup functions establish the later object state.
+The native CRT invocation of these functions remains open.
+
+The full serializer at `005BFCA0` covers 166 bytes. It captures the original archive argument before the first transfer.
+It transfers these five raw segments in native order:
+
+| Object offset | Bytes |
+| --- | --- |
+| `0x8` | `0x29456` |
+| `0x2945E` | `0x16538` |
+| `0x3F996` | `0x10C0` |
+| `0x40A56` | `0x3F50` |
+| `0x449A6` | `0x3B36` |
+
+Each transfer uses the full EAX status. A nonzero result succeeds even when AL is zero.
+The first zero result stops the transfer chain. Failure releases the original persistent object through the actual RTS provider.
+The later background-service setter receives null on failure and the original object on success.
+That object word remains pending on the original stack through service acquisition. The setter reads that word at its native point.
+The original archive word can change during a callback. Later transfers still use the captured archive pointer.
+Raw segment transfers retain embedded pointer and table words. No replacement pointer conversion is added.
+Compatibility of pointer-bearing files between the original and rebuilt images remains unproved.
+
+The full background-service constructor at `0059B690` covers 62 bytes. It initializes the native fields and two list sentinels.
+It preserves the bytes that the original constructor leaves untouched.
+The acquire function at `0059B7A0` covers 58 bytes. It uses the existing typed `00DACEB0` slot and the canonical allocator.
+The allocator receives the original return-adjacent output word. A cached service bypasses allocation.
+Allocation failure and a successful status with a null output retain the native zero result.
+The ten-byte setter at `0059BD50` stores the pending object at service offset `0x37` and removes four argument bytes.
+The `00DACEB0` slot remains an unresolved storage view. This batch adds no guessed owner for that slot.
+
+The six-byte jump entries at `005CFF12` and `005CFF5A` use the existing RTS import cells.
+Fresh native import evidence identifies the original cells at `006E9500` and `006E970C`.
+They bind the actual RTS release and byte-transfer providers. No new import cell or replacement API is added.
+The six-byte class-name getter at `005C1490` returns the actual 24-byte name at `00752FF4`.
+That name has a writable owner, as in the original data section. Its exact content is `SVRaceControlDescriptor` plus its terminating zero.
+The next independently referenced class name starts immediately at `0075300C`.
+The full scalar-delete entry at `005C14A0` covers 32 bytes. It reads the native low flag byte, restores the persistent-object table, and optionally frees memory.
+It returns the captured receiver and removes four argument bytes.
+
+The snapshot method table at `006F7690` now has one readonly 12-byte owner.
+Its three slots contain the actual serializer, class-name getter, and scalar-delete entry.
+Four original alignment bytes before the next table at `006F76A0` are excluded.
+The constructor from the previous batch now binds this actual table owner.
+Seven unrelated interface tables still require ownership and provider recovery.
+
+Fresh LLVM evidence covers every full native span, import slot, and owner reference.
+Retained Ghidra files are recorded where available. Missing retained files are recorded explicitly.
+The full-span audit retains both native four-byte ESP-relative instructions in service acquisition.
+It compares every instruction byte, with only individually proven symbol relocation operands excluded.
+The owner audit checks loader zeros, permissions, exact extents, alignment, table relocations, and typed alias uniqueness.
+
+Private Debug and Release fixtures pass with 79 actual reconstructed objects and one explicit fixture storage object.
+They compose the actual RTS transfer, release, both import-binding objects, and existing persistent-object table.
+The tests retain all previous result and constructor suites. They use the exact startup model extent for the real storage owner.
+Tests cover both transfer directions, every segment failure, full EAX status values with zero AL, and reference counts zero, one, and two.
+They check the original archive argument, pending object rewrite, fresh service slot, allocator output address, and changed transfer mode.
+They also check scalar-delete flag widths, writable name bytes, readonly table pointers, array adjacency, and all 26 startup elements.
+Lower file and allocation services remain explicit controlled fixture boundaries. Unused import services assert if called.
+The existing pure-call service and seven unrelated table markers remain controlled fixture boundaries.
+These fixture boundaries receive no recovered-function or owner credit.
+
+Normal Debug and Release fixtures and audits pass against the final shared archives. Each fixture uses 79 actual objects and one explicit storage object.
+The audit checks 82 current object payloads per configuration, including three additional canonical provider members.
+Reused allocation interfaces are checked by their exact symbol names. Existing interfaces with the same native address receive no new credit.
+The normal receipts are `normal-result.json` and `normal-audit.json`. The final input seal is `inputs.json`.
+The normal audit checks current archive payloads, canonical definitions, import-cell targets, and actual startup publication references.
+Native CRT invocation, seven interface tables, the background-service slot, and cross-image raw-pointer file compatibility remain open.
+Only reconstructed fixtures run. No original executable runs, and no original assets leave the workspace.
+
+
+### Background service tree cleanup
+
+This batch closes the missing tree cleanup behind the existing background-service release function.
+All seven functions belong to core. Networking receives no function or owner credit.
+
+| Native entry | Complete bytes | Behavior |
+| --- | ---: | --- |
+| `0059B6D0` | 199 | Clear both service trees, in native order |
+| `0059D450` | 41 | Register the first pool callback and return its address |
+| `0059D480` | 41 | Register the second pool callback and return its address |
+| `0059D4B0` | 1 | Return from the second native callback |
+| `0059D4C0` | 1 | Return from the first native callback |
+| `0059D4D0` | 139 | Destroy the first tree in postorder |
+| `0059D560` | 139 | Destroy the second tree in postorder |
+
+Fresh LLVM evidence covers 561 native bytes and 196 instructions. Retained Ghidra files are pinned when present.
+The two callback entries are actual one-byte native returns. They are separate functions, with separate physical offsets.
+The readable C++ retains the right-child read before the left-child clear, and the count read after memory release.
+It captures each incoming node before callbacks can change the public argument word.
+The second recursion restores the captured counter receiver. The first recursion uses the same incoming counter.
+The service reads its next tree after the previous tree is freed.
+Guard reads remain fresh after registration callbacks. The native second registration remains possible when a callback clears the guard.
+
+The independent guard cells at `00FA9BD5` and `00FA9BD6` have two one-byte owners.
+Both cells start at zero in the writable loader image. Their source storage preserves native byte adjacency.
+The full native instruction scan finds eight absolute references per cell. Every reference uses one byte.
+No neighboring pool bytes receive owner credit. The only direct references to `00FA9BA0` and `00FA9BC0` return those addresses.
+Nearby generic constructors accept arbitrary receivers. They do not prove either global pool extent.
+
+The private packet is `.local/network/background-state-tree-lifecycle-v1`.
+Private Debug and Release fixtures pass with 84 actual reconstructed objects and one explicit fixture storage object.
+They retain the prior result suites and the corrected `0x30000` session allocation.
+They compose the actual acquire, snapshot transfer, RTS release, service release, tree cleanup, exit registration, and core free wrapper.
+Tests change the original public node word during the first child release. The captured node remains correct.
+They change right children, the second tree root, counters, and the background-service slot during callbacks.
+Tests cover both snapshot outcomes, guard rechecks, registration failure, unsigned count wrap, and callback identity.
+The lower RTS memory service, CRT locks, and CRT allocation services remain explicit controlled fixture boundaries.
+The existing result-fixture boundaries remain controlled and receive no new recovery credit.
+
+Native private-frame, saved-register, and fault-state identity remain unproved.
+Native CRT invocation remains open. Registration through the actual exit-array provider does not close that invocation.
+The background-service slot, both returned pool extents, and unrelated interface tables remain unowned views.
+The previous raw-pointer snapshot cross-image compatibility limit remains unchanged.
+Normal Debug and Release fixtures and audits pass against the final shared archives.
+Each fixture uses 84 actual objects and one explicit fixture storage object.
+The audit verifies 84 current archive-member payloads per configuration, the seven unique providers, and both guard owners.
+Both configurations retain the public-node capture, callback guard rechecks, and actual registration and snapshot-release composition.
+Private and normal emitted disassembly use separate filenames in the packet.
+The final receipts are `normal-result.json`, `normal-audit.json`, and `inputs.json`.
+Only reconstructed fixtures run. No original executable runs, and no original assets leave the workspace.
+
+
+### Serial and loopback record storage
+
+This batch supplies three actual networking storage owners. It adds no recovered functions.
+The serial and loopback providers already exist. Their canonical names now bind the previously unresolved record data.
+
+| Native address | Payload bytes | Native extent evidence |
+| --- | ---: | --- |
+| `00F575E8` | 11,060 | Four serial records, each `ACD` bytes |
+| `00F5BC00` | 1,587 | Client record through the independent flag at offset `632` |
+| `00F5C288` | 1,587 | Server record through the independent flag at offset `632` |
+
+All three owners start at zero in the original writable loader image.
+Serial startup `005CA800` and acquisition `005CBB40` use the same four-record count and `ACD` stride.
+The last header DWORD starts at offset `AC9`. Its four-byte access ends exactly at the record boundary.
+The full serial array ends at `00F5A11C`. That next DWORD is a separately referenced floating-point field, with no credit here.
+The client loopback record ends at `00F5C233`. One excluded alignment byte precedes the existing socket object at `00F5C234`.
+The server record ends at `00F5C8BB`. One excluded alignment byte precedes the separately initialized object at `00F5C8BC`.
+These excluded fields and bytes are not new storage owners.
+
+Fresh LLVM evidence records the complete native spans of ten existing providers. Those providers receive zero additional function credit.
+A full native instruction scan records 103 references to these records and their immediate neighbors.
+The source scan checks canonical address names and raw address literals throughout the source tree.
+Each record has one typed owner. Existing accessors and constructors keep their canonical interfaces.
+The compiled owner object has exactly three external data definitions, with zero-filled writable storage and no runtime initializer.
+
+The packet is `.local/network/transport-record-storage-v1`.
+Private Debug and Release fixtures pass 47 groups with 18 actual reconstructed objects.
+They distinguish loader zeros from later startup resets, which clear only the native active bytes.
+The tests exercise all four serial slots, exhaustion, constructor failure, public output-word replacement, and fresh descriptor reads.
+They create both serial header variants in the final slot and access the last record DWORD.
+Serial frame forwarding uses explicit controlled device and byte-I/O boundaries.
+Local event creation and closure use the operating system. No serial device is opened.
+The unowned serial name cache and identity fixture data receive no production owner credit.
+
+Loopback tests compose the actual configuration, construction, dispatch, buffer, send, receive, and context-handshake providers.
+They transfer both directions, including the largest configured packet sizes, and exercise the final handshake byte.
+A controlled state callback changes the peer descriptor. The test checks captured payload addresses and the later descriptor and count reads.
+The tests add no clamp to the native unbounded copy. Each test supplies sufficient buffer capacity.
+No new hardware serial integration or private-frame identity claim is made.
+TAPI device-storage capacity and the serial name-cache extent remain unproved.
+
+Normal Debug and Release checks pass after both shared builds finish.
+Each configuration passes 47 groups with 18 actual reconstructed objects.
+The receipts are `normal-result.json`, `normal-audit.json`, and the final `inputs.json` seal.
+The normal audit checks canonical owner uniqueness, reused provider definitions, selected iterator provenance, and current archive-member payloads.
+Only reconstructed fixtures run. No original executable runs, and no original assets leave the workspace.
+
+Transport component import bindings
+
+The packet is `.local/network/transport-component-link-v1`.
+The real component link includes 167 complete transport objects and two existing Winsock import thunks.
+The audit checks each transport object's exact archive payload and records the unresolved COFF relocation sites.
+COFF is the object-file format used by this build.
+
+The native thunk at `006C3788` jumps through `006E9418` to WSOCK32 ordinal 21, `setsockopt`.
+The native thunk at `006C37B2` jumps through `006E9454` to WSOCK32 ordinal 17, `recvfrom`.
+Two linker aliases now bind their existing import declarations to the SDK import symbols.
+The SDK is the Windows development kit.
+Each thunk keeps its complete six-byte jump and native argument interface.
+This change adds two import bindings, zero functions, zero storage owners, and zero new import cells.
+
+Private Debug and Release fixtures pass with the actual reconstructed thunks and the SDK library.
+The emitted imports select the same WSOCK32 DLL and ordinals as the original binary.
+The fixtures call both functions with an invalid socket before Winsock startup.
+Both functions return the native error result and startup error code. No socket or device is opened.
+
+The full component link still fails in both configurations, with 862 unresolved symbols from inherited component dependencies.
+Its direct transport frontier contains four storage views: the serial name cache, TAPI device records, and two message string views.
+The actual link resolves the other direct SDK references and the existing canonical RTS profile aliases.
+The audit records the remaining failures; it does not report a successful component link.
+
+The serial cache's nearest separate field defines a 32-byte envelope. It does not prove the cache allocation extent.
+TAPI enumeration uses a dynamic device count and does not enforce eight records.
+The next separate field therefore does not prove an eight-record allocation.
+The two message string addresses also retain their existing unresolved owner status.
+No new array, capacity guard, or substitute implementation is added for these views.
+
+Normal Debug and Release Winsock checks pass against the final shared builds.
+The component audit checks all 169 current archive members in each configuration.
+Both component links retain four direct storage gaps and 862 unresolved symbols from inherited dependencies.
+Each link returns the expected failure code, 1120. No component executable runs.
+The normal receipts are `normal-winsock-result.json` and `normal-qualification.json`.
+
+Inherited transport import bindings
+
+The packet is `.local/network/transport-inherited-frontier-v1`.
+The audit classifies all 862 unresolved symbols from the prior 169-object component link.
+It finds no address-qualified missing symbol with an existing definition at the same address.
+The audit treats equal addresses in RTS and renderer DLLs as separate functions.
+
+Twenty new import cells bind original RTS imports to existing reconstructed RTS providers.
+The proof records each original Main import address, RTS export, public argument count, and result width.
+All entries use the native cdecl interface. Each caller removes its argument words.
+The cells add no wrapper instructions or argument copies. They retain each provider's existing frame and behavior limits.
+The `fileExists` interface consumes AL. The other scalar and pointer results retain their full native return width.
+These cells add 80 glue bytes, zero native storage owners, and zero recovered functions.
+
+Both private configurations pass the cell, relocation, unique-provider, and archive-payload audits.
+The repeated component link also selects the existing Windows SDK libraries `dsound.lib` and `version.lib`.
+This removes four SDK references omitted by the prior standalone link command.
+The twenty RTS imports also resolve. Their real providers expose twelve additional data dependencies.
+The private links therefore retain 850 unresolved symbols and return the expected failure code, 1120.
+Their provider payloads remain in immutable baseline archives.
+Current source pins establish entry identity and argument interfaces. They do not claim that historical payloads compile from later corrected source.
+The audit records every remaining symbol and its actual linker error consumers.
+The four direct storage views remain unresolved. Their capacity and owner extents remain unproved.
+
+Normal Debug and Release checks pass against both final shared archives.
+Each audit checks 169 transport members, the new binding member, and all twenty canonical provider definitions and payloads.
+The new diagnostic provider at `006C75A5` resolves one more inherited function reference in both configurations.
+Each normal link therefore retains 849 unresolved symbols: 117 native functions, 686 data symbols, 28 RTS imports, and 18 other DLL imports.
+The normal receipts are `normal-result.json`, `normal-qualification.json`, and `normal-audit.json`.
+These checks do not run a component executable or open a network device.
+
+RTS device wrapper integration
+
+The packet is `.local/network/transport-pdevice-v1`.
+The source adds nine complete RTS functions, 390 native bytes, and 150 native instructions.
+All nine functions belong to networking. The change adds no native storage owner.
+Five import cells add 20 glue bytes. They bind the original Main imports to the new RTS entries.
+
+The PDevice functions are `1000CF60` (52 bytes), `1000CFA0` (25), `1000CFC0` (13), `1000CFD0` (94), and `1000D030` (47).
+Their required WDevice functions are `10014C00` (14 bytes), `10014C10` (67), and `10014C60` (50).
+The required WHandle close function is `10014E00` (28 bytes).
+The existing WHandle constructor, assignment, getter, validity check, empty destructor, and invalidation functions remain canonical providers.
+The Main task-clock wrappers at `006C38CC`, `006C38D2`, `006C38D8`, `006C38DE`, and `006C38E4` reuse their existing source.
+
+Seven frame bridges retain 348 original instruction bytes after relocation normalization in both private configurations.
+They retain the constructor's output at entry stack pointer minus four, the destructor's release argument, and the original open flags word.
+The open method copies bytes through the terminating zero into its original 264-byte stack buffer.
+It retains the native unbounded copy. It does not add a length guard.
+The inner open method replaces its original flags argument with the returned handle before the canonical assignment call.
+The control method reads the handle after it writes all seven pending argument words.
+The PDevice close and control results replace AL only. Their upper EAX bits remain intact.
+The open failure path calls `DeleteFileA` only when `GetLastError` returns 50.
+
+The two remaining functions use readable C++ for construction and handle closure.
+Close captures the API result, then reads the current invalid sentinel before it stores the invalid handle.
+The destructor releases its captured implementation without an implicit close or an outer-pointer clear.
+The fixture controls the release function and checks its original argument address.
+The actual release provider remains the canonical RTS definition in the component link.
+
+Both private configurations pass 42 fixture groups with six actual reconstructed provider objects.
+The fixtures compose the corrected allocator and existing handle helpers.
+Controlled callbacks replace the five Windows device APIs, allocator dispatcher, and release boundary.
+No device, socket, or original executable runs.
+These checks do not establish operating-system device behavior or arbitrary fault-time register and private-frame identity.
+
+The complete 169-object transport link removes all five PDevice references in both private configurations.
+It adds no new unresolved symbol and retains 844 unresolved symbols, with the expected linker result 1120.
+Immutable baseline objects and archives retain this private proof.
+The four direct capacity views remain unresolved. The component still does not link successfully.
+Normal Debug and Release fixtures and audits pass against both final shared archives.
+Each configuration passes 42 groups and checks all seven exact frame bridges, five import cells, and current canonical archive providers.
+The normal component link closes the five PDevice imports and the background update function at `0059B650`.
+That update exposes eleven real dependencies: five factory, copy, and comparison functions, plus six background storage views.
+The normal frontier therefore changes from 849 to 854 unresolved symbols in both configurations.
+This differs from the immutable private baseline, which retains 844 unresolved symbols.
+Both normal links return the expected failure code, 1120. No component executable runs.
+The receipts are `normal-result.json`, `normal-audit.json`, and `normal-component.json`.
+The four direct capacity views remain unresolved.
+
+PIFF reader integration behind the transport component
+
+The packet is `.local/network/transport-piff-read-v1`.
+Six complete RTS providers add 751 native code bytes and 288 instructions.
+They belong to physics, with the existing PIFF writer and archive providers.
+Networking adds five import cells and 20 glue bytes. The change adds no storage owner.
+
+The functions are `1000D4C0` (peek, 100 bytes), `1000D530` (header, 75), `1000D630` (container, 282), and `1000D750` (dispatch, 162).
+The required scalar reader is `10006780` (27 bytes).
+The required current-position seek entry is `10006800` (105 code bytes in two ranges).
+The seek ranges contain 39 and 66 code bytes. Nine interior padding bytes are excluded from the function count.
+The retained decompiler incorrectly gives the dispatch helper a void return type.
+The native helper returns the complete callback, recursive-parser, or seek result in EAX.
+
+The complete parser retains its original public words, four saved-register words, and 16-byte local area.
+It replaces the public file argument with the remaining container size.
+It replaces the public table-count argument with the current child size after it captures the original table count.
+The header reader captures its file receiver and reads later output-pointer words after each preceding read.
+The dispatch helper searches for an exact identifier, then the default identifier zero.
+A null callback invokes the actual recursive parser. An absent entry invokes the actual current-position seek provider.
+The parser retains the native seek distance and subsequent position check. It does not add an extra header skip.
+Native arithmetic and comparisons retain their original signed, wrapping, alignment, and full-result behavior.
+
+Both private configurations pass 105 groups with nine actual origin objects.
+The fixtures compose all six new functions and the existing scalar, exact-read, position, and seek providers.
+Selected canonical function ranges retain their generated bytes and relocations from the recorded original object.
+Controlled virtual file methods and the dispatcher supply in-memory data and status values.
+The checks cover recursive containers, default callbacks, partial failures, original public-word aliases, callback argument words, and raw EAX results.
+The full native instruction and control-flow audit checks all 288 operations and their actual provider operands in both configurations.
+
+Five cells bind the original Main PIFF, signed-scalar-read, and current-seek imports to these real RTS entries.
+The private 169-object transport link closes those five references and adds no unresolved symbol.
+Its frontier changes from 854 to 849 unresolved symbols in both configurations. The expected linker result remains 1120.
+Immutable baseline objects and archives preserve this private result.
+The four direct capacity views remain unresolved. The component does not link successfully.
+Normal Debug and Release fixtures pass 105 groups against the final shared archives.
+The emitted audit checks all six complete functions, 288 operations, five cells, and nine current archive provider members per configuration.
+The normal component link closes the five PIFF imports and four background factory, copy, and comparison references.
+It adds no unresolved symbol. The normal frontier changes from 854 to 845 symbols in both configurations.
+The immutable private baseline retains 849 symbols. The normal links still return 1120 and do not produce a qualified component executable.
+The normal receipts are `normal-result.json`, `normal-audit.json`, and `normal-component.json`.
+The normal audit includes compiler debug labels when it reads emitted instructions. It does not stop at their display separators.
+
+The checks do not run original images or use a file, device, or network service.
+Lower virtual file behavior and dispatcher scheduling remain controlled fixture boundaries.
+Existing canonical provider limits remain in effect. This packet does not qualify their private frames or complete filesystem behavior.
+
+Directory enumeration and finder storage
+
+The packet is `.local/network/transport-directory-enumeration-v1`.
+The two complete RTS entrypoints are `10005F70` and `10006060`, with 105 and 101 code bytes.
+They add 206 native code bytes and 57 instructions to physics.
+Each function has two code ranges. Nine interior padding bytes per function add no code credit.
+Two original Main imports bind to these providers through two cells, with eight glue bytes and zero networking bodies.
+
+Both entries require the direct or dispatch predicate to return exactly one in AL.
+The direct branch transfers the original public argument words to the existing directory provider.
+The dispatch branch publishes those words, an uninitialized result word, and five operation words at their original addresses.
+The first-entry operation is 11. The next-entry operation is 13.
+Both entries retain the complete EAX result. Predicate failure invokes the existing unavailable callback and returns zero.
+
+The new finder owner covers exactly `1003BD78..1003BD80`, with eight loader-zero bytes.
+The complete existing constructor and destructor use two pointer fields at offsets zero and four.
+Their pointees have separate native allocations. They are not part of this static owner.
+The native global initializer and finalizer use `1003BD78` as their receiver.
+The separate open-file pool starts at `1003BD80`. Its storage extent remains unproved.
+The audit records all ten text references and ten PE relocation references to the finder window.
+The current baseline scan checks 2,179 archive objects and 2,015 address-qualified data definitions per configuration, with no owner overlap.
+The mode word at `1003BDE8` already has a canonical definition. It adds no owner credit.
+The four attribute constant views remain unowned. The fixture supplies their native values as explicit test data.
+
+Private Debug and Release fixtures pass 31 groups with eight actual provider origins.
+The fixtures compose the real startup, finder construction, first and next enumeration, filtering, handle, close, and destruction functions.
+They check dot entries, hidden and system entries, offline entries, ordinary files, successive directories, mode guards, and late public arguments.
+The dispatch checks retain the original result and operation pointers and full scalar status values.
+Controlled Win32, allocation, release, string-helper, and exit-registration services remain explicit boundaries.
+No filesystem, network device, or original image runs.
+The native and emitted audit checks both complete functions, all 57 operations, both import cells, and the exact eight-byte compiled owner.
+
+The complete private transport link closes the two imports and the finder-storage reference.
+It adds no unresolved symbol. Its frontier changes from 845 to 842 symbols in both configurations, with linker result 1120.
+The component does not link successfully. The four direct capacity views remain unresolved.
+Immutable baseline archives and component origins preserve the private result.
+Normal Debug and Release fixtures and audits pass against both final shared archives.
+Each configuration passes 31 groups and checks eight actual archive provider members, both complete entrypoints, both import cells, and the eight-byte owner.
+The owner scan checks 2,198 archive objects and finds exactly the intended new finder definition, with no other overlap.
+The normal transport link closes five references: both directory imports, the finder owner, the car factory, and the timestamp import.
+The car factory exposes the genuine borrowed table view at `006F3DC4`. Its storage extent remains unproved.
+The normal frontier therefore changes from 845 to 841 unresolved symbols in both configurations.
+The immutable private baseline retains 842 symbols. Both normal links return the expected failure code, 1120.
+The receipts are `normal-result.json`, `normal-audit.json`, `normal-owner-overlap.json`, and `normal-component.json`.
+No component executable runs.
+
+The storage proof separates loader-zero bytes from the state after native construction.
+The registration fixture checks the real registration caller with a controlled lower service. It does not qualify complete native CRT invocation.
+Existing canonical provider and private-frame limits remain in effect.
+
+
+## Session input token service
+
+RTS `100145E0` now supplies the actual token service used by Main `005CFF54` and session-input parser `005AF890`.
+The new function has 101 bytes and 49 instructions. One true import binding adds four glue bytes. There are no new native data owners.
+The function belongs to physics. Networking receives no new function credit.
+
+The shared tokenizer `10017B04` also required a correction to its existing 164-byte body. This correction receives no new function credit.
+It now captures delimiters before the thread getter, replaces the original public delimiter word with the thread pointer, and reads text afterward.
+Both entry points preserve the native public words, bitmap, saved registers, and pending arguments.
+
+Private Debug and Release fixtures pass 39 groups with six actual provider origins. Win32 thread services remain controlled fixture boundaries.
+The native audit checks both complete bodies: 265 bytes and 127 instructions. Two register TEST encodings have equivalent operand order.
+The 169-object private transport frontier changes from 841 to 840 unresolved names. Only the real token import disappears.
+Four direct capacity views remain unproved. The full session-input parser is not executed by this fixture.
+Evidence and immutable prior providers are in `.local/network/transport-session-token-v1`.
+
+
+Final normal Debug and Release checks pass: 39 groups with six current archive provider origins in each configuration.
+The full native payload and import binding audit also passes against both current archives.
+The normal 169-object frontier changes from 841 to 854 unresolved names. The token import and actual embedded-car table are now bound.
+The table brings in nine genuine packet-query dependencies and six storage views. Five views belong to that new car graph.
+The sixth is the existing protected-double mode view, reached through a complete canonical helper object.
+These 15 dependencies remain explicit. The expected component link status is 1120; the component does not link yet.
+The immutable private frontier of 840 remains a historical check against the earlier archive. It does not describe the expanded normal graph.
+
+
+## Open-file registry startup and storage
+
+The actual open-file registry now has its complete six-function startup chain: RTS `10005250`, `10005260`, `10005270`, `10005280`, `10007920`, and `10007930`.
+These functions add 55 native bytes and 17 instructions under the existing networking provider home.
+The canonical physics CRT declaration names the same entry at `10005250`; it adds no extra function or glue cell.
+The original initializer table at `1002B000` contains this entry. Full process CRT invocation remains a separate requirement.
+
+One exact 100-byte owner at `1003BD80` contains 20 packed five-byte records. The constructor clears every flag and pointer.
+The native clear loop, complete registry methods, eight original text references, and eight HIGHLOW references establish these bounds.
+The independently referenced started byte at `1003BDE4` remains outside this owner and is still unowned.
+Conservative scans of 2,208 baseline objects in each configuration find no overlapping owner.
+
+Private Debug and Release checks pass 54 groups with seven actual provider origins. They compose the real registry and RTS exit-registration chain.
+Lower CRT heap, lock, and formatter services remain controlled fixture boundaries. The recovered destructor is the callback actually registered and invoked.
+Whole-object linking changes the immutable 169-object transport frontier from 854 to 852 unresolved names, with no new unresolved names.
+Only the pool owner and initializer disappear. The component still does not link; four direct capacity views remain unproved.
+Evidence and immutable baselines are in `.local/network/transport-file-pool-startup-v1`.
+
+
+Final normal Debug and Release checks pass: 54 groups with seven actual provider origins in each configuration.
+The audit confirms all six native bodies, the 100-byte owner, and eight current archive members, including the canonical CRT table object.
+Owner scans cover 2,217 objects and 2,044 address-qualified data definitions per configuration. They find only the intended 100-byte owner.
+The combined normal transport frontier changes from 854 to 850 unresolved names: 13 disappear and nine appear.
+The pool owner and initializer disappear with nine newly recovered car queries and two real constants from the concurrent core batch.
+Eight writable car-query input views and the protected-double configuration view become explicit dependencies. They receive no owner credit here.
+The immutable private frontier remains 852 against the earlier archive. It does not describe this expanded normal graph.
+Expected component linker status remains 1120. Full component linkage and process CRT invocation remain incomplete.
+
+
+## Scalar file readers and name dispatch
+
+Four real RTS providers now supply `fileReadFloat` at `10006720`, `fileReadUint8` at `100067A0`, `fileReadUint16` at `100067C0`, and `fileName` at `10006A60`.
+They add 90 native bytes and 39 instructions under physics. Four genuine Main import cells add 16 glue bytes under networking.
+There are no new native data owners. Float reads copy opaque bytes without floating-point conversion.
+
+Existing `10006680` and `10005AB0` also required corrections to their original public and pending argument words.
+Their 131 complete code bytes receive no new function credit. The exact-read dispatcher now publishes its original homes and 24-byte scratch packet.
+The direct provider now preserves the actual virtual call's output and count words.
+
+Private Debug and Release checks pass 174 groups with nine actual provider origins. They use the real buffered reader, prepare, name, operation case 23, and BFF-header providers.
+Callback-service controls test dispatch addresses and status values. Preloaded buffers avoid file and device operations; unrelated paths abort if entered.
+The native audit checks all six complete control-flow graphs and 76 instructions. The fixture vtable's two used slots name the original table's actual providers.
+This fixture does not execute the complete 13-slot table or qualify deeper refill frames.
+The immutable 169-object transport frontier changes from 850 to 846 unresolved names, with only these four real imports removed.
+Linker status remains 1120. Evidence and immutable earlier providers are in `.local/network/transport-file-scalar-read-v1`.
+
+
+Final normal Debug and Release checks pass: 174 groups with nine actual provider origins in each configuration.
+The emitted audit checks all six complete native control-flow graphs, 76 instructions, four real import cells, and nine current archive members.
+The normal 169-object transport frontier also changes from 850 to 846 unresolved names. Exactly the four scalar-read and name imports disappear.
+No new unresolved names appear. Expected linker status remains 1120, so the transport component still does not link.
+The normal checks retain the controlled callback-service and preloaded-buffer limits. Refill paths and the complete virtual table remain outside this fixture.
+No original executable runs, and no production source changes occur during this final verification.
+
+## Connected file-refill frame correction
+
+The scalar-read composition now reaches the complete buffered refill and native stream-read chain.
+Five existing RTS functions were corrected. This change adds no recovered bodies, data owners, or import cells.
+
+| RTS address | Complete bytes | Instructions | Existing function |
+|---|---:|---:|---|
+| `10007660` | 336 | 104 | Buffered exact read |
+| `100078A0` | 128 | 35 | Refill preparation |
+| `10007110` | 107 | 40 | Raw stream read |
+| `1001748D` | 47 | 18 | Locked stream-read entry |
+| `100174BC` | 232 | 92 | Stream-read body |
+
+The complete total is 850 native bytes and 289 instructions. All five bodies belong to physics.
+The private packet is `.local/network/transport-file-refill-frames-v1`.
+It retains 393 original source, object, archive, and component inputs before the corrections.
+
+Refill preparation publishes its original first public argument word as the read-count output.
+The raw reader reloads the original output pointer after the stream call.
+The stream-read entry keeps its lock argument pending through read and unlock.
+The stream-read body changes its original first and fourth argument words into the remaining count and buffer capacity.
+These words must remain visible to aliased output writes.
+The buffered reader also retains its original offset word, saved registers, and nested refill packets.
+The five native-frame kernels preserve these access and call epochs.
+
+Private Debug and Release checks pass 256 groups with 14 actual source origins each.
+The composition uses the real scalar, direct, buffered, refill, stream-read, copy, stream-lock, and BFF-header providers.
+It also enters the real stream-buffer refill function.
+The lower CRT read service is a controlled fixture boundary. No operating-system handle, device, or network connection opens.
+The actual lock providers use a local critical section.
+Borrowed fixture buffers and two unentered CRT data views receive no owner credit.
+
+Two independent checks retain failures from the original compiled sources in both configurations.
+One detects the relocated refill output word through an assembly caller and the original scalar-entry address.
+The other detects missing writes to the original stream-read argument words.
+A valid output alias to the first argument word also tests the native count reload after the actual copy.
+This case consumes eight stream bytes for the initial four-byte request, as the original instructions require.
+
+The complete native and emitted instruction comparison passes for all 289 operations and named call bindings.
+The native control-flow ledger checks every instruction, stack join, return cleanup, and nested call depth.
+The direct scalar path checks the exposed refill words against the original assembly caller.
+The existing service-dispatch C++ frame is outside that absolute-frame claim.
+Original code addresses, fault registers, and private helper frames are not qualified.
+
+The private 169-object transport link still reports 846 unresolved symbols and link result `1120`.
+No symbols disappear or appear in this correction-only private link.
+Shared normal-object checks remain pending. Full backend linkage, native CRT invocation, and the four capacity views remain unresolved.
+
+Normal Debug and Release checks pass 256 groups per configuration against exact current archive members.
+Evidence: `.local/network/transport-file-refill-frames-v1`.
+
+## Lower CRT read reaches controlled operating-system imports
+
+The file-read composition now uses the actual lower CRT reader, handle locks, lookahead seek, and error providers.
+Five existing RTS bodies were corrected. This change adds no functions, storage owners, or production import cells.
+
+| RTS address | Complete bytes | Instructions | Existing function |
+|---|---:|---:|---|
+| `1001B1A6` | 101 | 34 | `rts_read_1001b1a6` |
+| `1001B20B` | 473 | 170 | `rts_read_lk_1001b20b` |
+| `1001FBA3` | 95 | 34 | `rts_lock_handle_1001fba3` |
+| `1001FC02` | 34 | 10 | `rts_unlock_handle_1001fc02` |
+| `1001B057` | 115 | 41 | `rts_lseek_lk_1001b057` |
+
+The full total is 818 native bytes and 289 instructions. All five corrections belong to physics.
+The packet is `.local/network/transport-lowio-read-frames-v1`.
+It retains 412 source, object, archive, and component inputs before the corrections.
+
+For locked-read entry `L`, both `ReadFile` calls publish the DWORD output at `L-16`.
+The lookahead call publishes its BYTE output at `L-5`. Both API entries are `L-52`.
+Text conversion changes the original count argument at `L+12` into the input cursor.
+The outer reader captures the descriptor before locking and keeps the lock argument pending through read and unlock.
+Handle initialization retains its captured record while the final lock call reloads the page pointer.
+The seek helper retains its descriptor through callbacks and does not clear Windows error state before `SetFilePointer`.
+The five native-frame kernels retain these reads, stores, and pending arguments.
+
+Private Debug and Release checks pass 325 groups with 29 actual origins each.
+This includes all 256 earlier refill cases and 69 lower-read cases.
+The actual graph includes scalar reads, buffered reads, refill, stream reads, lower reads, copy, both lock layers, and lookahead seek.
+It uses the actual handle getter, DOS error map, RTS thread-data initializer, seeded TLS getter, and both error-address providers.
+Existing CRT data and lock providers remain canonical. No Main CRT TLS provider is substituted for its RTS counterpart.
+
+Only the true `ReadFile` and `SetFilePointer` imports have controlled fixture implementations.
+Original PE import descriptors prove their names and addresses in `KERNEL32.dll`.
+Two fixture-only IAT cells contain eight bytes. They receive no production binding or owner credit.
+The checks use real Windows critical sections and a real TLS slot with fixture-owned thread data.
+No original game code runs. No file handle, device, or network connection opens.
+First-use thread allocation and fatal services remain guarded and unentered.
+
+The checks derive both API output addresses and the complete pending read packet from an assembly caller.
+They cover binary and text reads, carriage-return conversion, control-Z, pipe lookahead, lazy handle-lock initialization, and error mapping.
+Output can overwrite the original descriptor argument. The native captured record offset remains unchanged.
+Output can also alias the API's own count word at `L-16`.
+Failed lookahead and ignored seek results retain their original output and error effects.
+Earlier test expectations were corrected from the native text cursor and pipe-newline branches. No production fix resulted from those expectations.
+
+Immutable old objects fail the published API output-home check in both configurations, after all 256 earlier cases pass.
+The corrected complete graph passes. The native and emitted comparison checks every one of the 289 operations and named bindings.
+The native ledger checks all control-flow joins, call cleanup, and return depths.
+The private 169-object component link remains incomplete: 846 unresolved symbols, no removals or additions, and link result `1120`.
+Normal Debug and Release checks pass 325 groups each against all 29 exact current archive origins.
+The normal component reports 845 unresolved symbols. Only the genuine initializer `rts_initializer_10002450` disappears; no new symbols appear.
+That initializer closes in the concurrent physics batch. The lower-read corrections add no function credit or symbol removal.
+The immutable private component remains at 846 unresolved symbols. Both component links still return `1120`.
+
+This evidence does not qualify real operating-system I/O, arbitrary fault states, original code addresses, or complete native CRT startup.
+The existing service-dispatch C++ private frame remains outside the absolute-frame claim.
+Borrowed low-I/O pages and thread records are fixture inputs. The four transport capacity views remain unowned.
+
+## Archive-manager startup and packed storage
+
+Four complete RTS entries now bind the archive manager to its existing CRT initializer table and exit registration.
+The bodies are `10007B70` (10 bytes), `10007B80` (10), `10007B90` (12), and `10007BA0` (10).
+Their complete total is 42 native bytes and ten instructions. All four belong to physics; networking receives no body credit.
+The existing constructor `10009870`, reset `10009FF0`, and destructor `100098E0` are reused without additional credit.
+
+The canonical manager symbol now owns exactly 1,224 writable bytes at `1003CA10` through `1003CED7`.
+A four-byte header precedes twenty packed records with a 61-byte stride.
+The complete constructor, reset, and destructor establish the record count, stride, and field accesses.
+The last active byte is `1003CA10 + 64 + 19*61`, or `1003CED7`.
+The independently referenced directory-stack base is `1003CED8`. That neighboring object remains unowned.
+Twenty-one native text references and 21 HIGHLOW relocation targets point within the manager.
+Two separate text references identify the next object's base.
+The conservative baseline scan checks 2,237 objects and 2,068 address-qualified data definitions without overlap.
+No padding, separate alias cell, or neighboring directory buffer receives owner credit.
+
+The loader supplies zero bytes. Constructor writes form a separate state change and leave some record fields unchanged.
+The source keeps one byte-array owner under the existing canonical symbol. Its existing receiver remains an ABI-only interface.
+There is no host container, inferred class implementation, or new dynamic initializer.
+
+The original 55-entry RTS C++ initializer table at `1002B000` contains this initializer at index five, cell `1002B014`.
+The existing source table has the same complete native contents. No table bytes receive new credit.
+The new entry constructs the manager, then tail calls the real exit-registration wrapper.
+That wrapper registers the actual destructor callback and preserves the complete registration status.
+The constructor and destructor bridges preserve the original receiver, caller return address, and tail-call ABI.
+This binds the selected native startup edge. It does not qualify invocation of the complete native CRT path or the other table entries.
+
+Private Debug and Release checks pass 47 groups with twelve actual source origins each.
+They compare every byte after construction from poisoned input, with both outside guards intact.
+They invoke the actual table's index five, constructor, reset, destructor, onexit/register-exit, and both CRT lock layers.
+Windows critical sections operate on the canonical process-local CRT lock objects.
+Only the lower heap-size and reallocation services are controlled. No original executable, file, device, or network connection runs.
+The checks retain success, registration failure, moved exit arrays, original pending callback words, and complete EAX status.
+A populated case decrements all forty shared-buffer reference counts from two to one and clears the native descriptor fields.
+The active bytes remain unchanged by the destructor, as the original body requires.
+Zero-count buffer frees and nonempty recursive key trees remain guarded and unentered.
+The other 54 table entries are outside this fixture's execution scope.
+Original private helper frames, code addresses, and arbitrary fault states remain unqualified.
+
+The private 169-object transport link changes from 845 to 843 unresolved symbols.
+Only the genuine manager owner and initializer `10007B70` disappear. No new unresolved symbols appear.
+The link still reports `1120`; complete transport linkage remains unfinished.
+Shared Debug and Release checks pass against the current archives.
+
+The evidence packet is `.local/network/transport-archive-manager-startup-v1`.
+It retains 409 immutable baseline source, object, archive, and component inputs before production changes.
+Normal checks verify twelve current archive origins, four complete native payloads, and the selected CRT relocation.
+
+Shared-build checks pass 47 groups per configuration with twelve actual archive origins.
+The normal 169-object transport link has 837 unresolved symbols, down from 845, with no new symbols.
+Eight definitions close across core, profile startup, and archive-manager work. The private archive-manager-only check closes two.
+The component still fails to link with status 1120.
+
+Existing destructor `100098E0` has a concrete Debug public argument gap.
+Its free call publishes the first word at S-40. The native body uses S-16; Release also uses S-16.
+Zero-count frees and nonempty recursive trees remain guarded and unentered.
+These checks do not qualify that path. A later correction must preserve the native free packet.
+
+
+## Archive-manager destruction and actual free packets
+
+This packet corrects five existing RTS functions. It adds no recovered body, data owner, or import cell.
+The full correction covers 693 native bytes and 243 instructions:
+
+| RTS address | Bytes | Function |
+| --- | ---: | --- |
+| `100098E0` | 107 | Destroy twenty archive-manager records |
+| `1000A8F0` | 168 | Clear a complete recursive key subtree |
+| `1000C5B0` and `1000C5F0` | 58 + 66 | Select a free service and publish its operation packet |
+| `1000C110` | 187 | Dispatch all ten memory operation cases |
+| `1000C200` | 107 | Free a direct global, tagged, large, or small allocation |
+
+The complete native code and every binding match in private Debug and Release objects.
+The original forty-byte internal switch table retains all ten targets. It receives no new owner credit.
+Six alignment bytes between the free blocks and one byte before the switch table receive no body credit.
+The packet preserves 692 baseline source, header, object, and archive inputs before edits.
+It also preserves 390 additional component inputs, verified against the sealed prior 837-symbol link receipts.
+Fresh static evidence records 86 incoming native call or tail branches across these five entries.
+Retained Ghidra availability is recorded for each function; original bytes remain authoritative.
+
+The prior Debug manager passed a free argument at entry S-40. Native code requires S-16.
+The corrected manager and recursive subtree use their actual three-save frames in both configurations.
+Their free argument is S-16. Each recursive child enters at its parent's S-20.
+The child and buffer reads retain their native order after callbacks.
+The subtree checks the registration guard twice and reads the tree count after freeing its node.
+The manager processes twenty records in reverse order with the original 61-byte stride.
+It clears the same fields and preserves the active bytes.
+
+The public free entry now keeps its native operation storage and pending dispatcher words.
+For free entry S, the operation occupies S-28 through S-4; the pending first word is S-40.
+The result pointer names the actual original S+4 argument. The dispatcher can replace that word.
+The ten-case operation entry retains every native branch and call, including the late output-pointer read.
+Its free case passes the argument at its entry S-8.
+The direct-free true tails reuse the rewritten original argument word.
+The existing operation definition moves to one MASM source; the old C++ unit supplies no duplicate body.
+
+Private Debug and Release checks pass 49 groups through fifteen actual object origins each.
+The actual graph includes manager construction, reset, destruction, recursive cleanup, free selection,
+memory operation, direct free, global and large free, exit registration, and both CRT lock layers.
+Real Windows `GlobalAlloc`, `GlobalFree`, and critical-section operations execute in reconstructed fixtures.
+No original executable, device, network connection, or game file runs.
+
+Cases include forty buffers, zero and wrapped counts, one-to-zero frees, shared references, both tree children,
+changed child and descriptor pointers, two guard reads, null recursion, tagged headers, and large-list neighbors.
+The dispatch callback checks the actual output and seven-word operation addresses before it calls the genuine operation provider.
+The actual operation overwrites the original free argument with zero after the direct-free call.
+A real onexit lower-service callback clears the guard and causes the second native registration.
+
+The old manager alone fails the first native-home check in Debug. Its Release fixture passes the same 49 groups.
+The old complete graph fails the dispatch packet relationship in both configurations.
+These preserved failures identify concrete old defects; they do not qualify old implementations.
+
+Predicate callbacks, the configured memory dispatcher, and lower exit-heap services remain explicit controls.
+All ten operation cases are statically complete, but only free opcode five executes in this composed fixture.
+The actual small-region free path, other operation services, allocation failures, arbitrary faults,
+and complete native CRT invocation remain outside this runtime qualification.
+The unmodified explicit-home free helper used by other callers receives no new frame qualification here.
+Existing readable global and large-free providers qualify only the tested state and OS-value contracts.
+Their unexposed private frames and code addresses are not claimed to match the original image.
+
+The source freeze is `transport-archive-manager-destruction-v1/source-freeze.json`.
+Shared-build qualification passes for both configurations. After the coordinated builds finish, run:
+
+```text
+python .local/network/transport-archive-manager-destruction-v1/check.py --normal
+python .local/network/transport-archive-manager-destruction-v1/audit.py --normal
+python .local/network/transport-archive-manager-destruction-v1/frame-ledger.py --normal
+python .local/network/transport-archive-manager-destruction-v1/component.py --normal
+```
+
+The normal check must verify all fifteen current archive object payloads.
+The private 169-object transport link remains at 837 unresolved symbols in both configurations.
+It removes no symbol and adds no symbol; status 1120 remains expected.
+The private archive replaces all four old member objects before it adds the corrected objects and new MASM member.
+Normal component checks must report the actual combined changes from the same 837-symbol baseline.
+No link reduction is inferred from these corrections: all five providers already existed.
+
+Normal Debug and Release checks pass 49 groups each against fifteen current archive origins. Complete five-body frame/binding audits and independent review pass. The actual 169-object transport link has 836 unresolved symbols: four prior symbols resolve, and three unowned data views become visible. It remains unlinked. Only free opcode five executes in this runtime composition.
+
+
+## Global ProgramProfile startup and real teardown
+
+Four complete RTS functions now supply the global ProgramProfile startup and exit path:
+
+| Address | Native bytes | Instructions | Action |
+| --- | ---: | ---: | --- |
+| `1000D800` | 10 | 2 | Call construction, then tail-enter exit registration |
+| `1000D810` | 10 | 2 | Set the global receiver, then tail-enter its existing constructor |
+| `1000D820` | 12 | 4 | Register the actual exit callback and keep the full status |
+| `1000D830` | 10 | 2 | Set the global receiver, then tail-enter its existing destructor |
+
+The four functions add 42 native bytes and ten instructions to networking.
+The native CRT table declares its initializer in the existing physics namespace.
+This is one canonical RTS function, not another export or a cross-image address alias.
+
+Two existing functions receive frame corrections without new body credit.
+The complete destructor `1000D8E0` covers 75 bytes and 27 instructions.
+The complete option release `1000DF30` covers 195 bytes and 66 instructions.
+All six functions retain 312 original bytes, 103 instructions, and their checked code and data bindings.
+The existing constructor `1000D880` remains readable C++ and receives no extra credit.
+Its five ordered field stores and ordinary return-pointer contract remain bounded qualifications.
+
+The global at `10046FE0` remains an unowned view under its existing canonical name.
+The highest accessed field at offset `10D` does not prove the complete object size.
+The fixture supplies 272 bytes; this envelope receives no storage credit.
+The existing one-slot table at `100253B0` and the complete 55-slot CRT table are reused.
+Neither table receives new credit. The other CRT initializer slots remain unentered controls.
+
+The destructor writes its table before it calls Release.
+Release reads the dirty byte, optionally saves, then reads the list head again.
+It removes each selected link, frees the link, then frees its captured entry.
+Later head and cursor reads occur after callbacks at their original times.
+The destructor's separate remaining-link pass captures each successor before freeing its current link.
+It clears the filename byte and the two list words at the native points.
+
+Original stack words matter throughout this path.
+For destructor entry S, Release enters at S-12; its frees publish the first word at destructor S-24.
+The separate remaining-link pass publishes its free word at destructor S-16.
+For Release entry R, Save receives its public filename word at R-8 and removes that word on return.
+Release's two free sites use R-12.
+The actual reverse-exit walker calls the destructor at exit-entry E-16, so Release frees use E-40.
+The new startup and exit bridges retain native tail calls and the original callback word.
+
+Private Debug and Release each pass 39 connected groups through seventeen actual origins.
+The graph includes the selected actual CRT slot, construction, registration, reverse exit, profile destruction,
+option release, the corrected free/operation/direct-free chain, real Windows GlobalFree, and both CRT lock layers.
+The checks retain full success and failure status, moved exit arrays, poisoned construction bytes,
+empty and populated lists, a head changed during Save, and a head changed during the first free callback.
+The borrowed object's two final fixture bytes remain unchanged during construction.
+
+A separate twelve-group fixture uses sixteen actual origins, all within the same seventeen-origin set.
+It controls only the Release boundary to enter the destructor's separate remaining-link pass.
+The actual destructor, free chain, reverse-exit walker, and Windows free still execute.
+A free callback changes the current link's successor after capture; the native saved successor remains in use.
+This fixture does not substitute a controlled Release provider in the connected graph.
+Entered controls and unentered failing aliases have separate receipt fields and exact alias provenance.
+
+Both preserved old graphs fail the actual free-word check before any affected allocation is freed.
+These failures identify prior published-home defects; they do not qualify the old implementations.
+The packet retains 1,092 immutable baseline inputs, including both archives and the previous component inputs.
+
+Save, configured memory predicates and dispatcher, and lower exit-heap services remain explicit controls.
+The pretermination flush slot is cleared only in fixture storage before the returning exit call.
+No real profile file, original executable, device, or network connection runs.
+The actual scanner, formatter, file-save backend, other initializers, and full process startup remain unqualified.
+The unrelated open/delete entries receive no new frame qualification.
+No new data owner or import cell is supplied.
+
+The private 169-object transport link changes from 836 to 835 unresolved symbols in both configurations.
+Only initializer `1000D800` disappears. No new unresolved symbol appears. Status 1120 remains expected.
+The normal component must report actual combined changes from the same 836-symbol baseline.
+It must not infer reductions from a new source file or function count.
+
+Evidence is in `.local/network/transport-program-profile-lifetime-v1`.
+Normal commands, after both coordinated builds finish, are:
+
+```text
+python .local/network/transport-program-profile-lifetime-v1/check.py --normal
+python .local/network/transport-program-profile-lifetime-v1/check.py --normal --controlled-release
+python .local/network/transport-program-profile-lifetime-v1/audit.py --normal
+python .local/network/transport-program-profile-lifetime-v1/frame-ledger.py --normal
+python .local/network/transport-program-profile-lifetime-v1/component.py --normal
+python .local/network/transport-program-profile-lifetime-v1/physics-independent-review.py --normal
+```
+
+Shared-build checks pass for both configurations. Production sources remain frozen.
+
+Normal Debug and Release checks pass 39 composed startup and teardown groups plus twelve controlled release-callback groups each. Seventeen actual origins compose; sixteen enter the separate callback boundary fixture. Complete native and frame checks and independent review pass. The transport link still fails with 834 unresolved symbols: six prior symbols resolve and four unowned controller constants become visible. ProgramProfile storage remains an unowned view.
+
+
+### RTS profile collection and pool
+
+Fourteen complete RTS bodies add 578 native bytes and 207 instructions.
+All fourteen functions belong to networking. The namespace preserves the existing RTS CRT entry names.
+One packed pool owner adds 4,016 bytes. No import cell or other owner is added.
+
+#### Complete native bodies
+
+| Address | Bytes | Function |
+|---|---:|---|
+| 1000E270 | 10 | Pool CRT entry |
+| 1000E280 | 69 | Initialize pool links and control words |
+| 1000E2D0 | 12 | Register pool exit callback |
+| 1000E2E0 | 1 | Native empty pool exit callback |
+| 1000E2F0 | 21 | Remove the first free node |
+| 1000E310 | 18 | Return a node to the free list |
+| 1000E330 | 10 | Initialize collection count |
+| 1000E340 | 72 | Destroy entries and return nodes |
+| 1000E390 | 239 | Insert an entry and format its persistent name |
+| 1000E480 | 84 | Find an entry by section and key |
+| 1000E4E0 | 10 | Collection CRT entry |
+| 1000E4F0 | 10 | Construct the global collection |
+| 1000E500 | 12 | Register collection exit callback |
+| 1000E510 | 10 | Destroy the global collection |
+
+The method source retains the complete native instruction sequences and all code and data bindings.
+The native empty callback is an original one-byte RET. It is not a replacement for an unknown function.
+The source property `/Gy-` keeps the methods in one code section and preserves their distinct callable addresses.
+
+#### Pool storage
+
+The owner covers `10048B70..10049B1F`. It has four control words and sixteen 250-byte nodes.
+The initializer stores total size 4,000 and stride 250 independently. Its loop stops at `10049B20`.
+The final node link becomes zero. The head receives the stored base pointer after the loop.
+The original node constructor at `1000E200` places ProfileValue at offset CC and its final DWORD at CC+2A.
+Thus the complete node ends at offset FA, which equals 250 bytes.
+The independent constructor at `1000EC95` starts the next ProfileValue at `10049B20`.
+No byte of that next object belongs to this pool.
+All 4,016 loader bytes are zero. Startup changes only control words and the first DWORD of each node.
+Poisoned-node tests preserve the other 246 bytes of every node.
+Eleven covering HIGHLOW references and both baseline archive overlap scans support the owner.
+Each archive contains 2,267 members and 2,099 address-qualified data definitions. Neither scan finds an overlap.
+The emitted owner has one exact BSS definition, no relocations, and no dynamic initializer.
+
+The collection at `1004B5E8` and name buffer at `1004B630` remain genuine external views.
+The two separator strings and number format also remain external views. They receive no owner credit.
+Fixture storage supplies 68 collection bytes and 3,072 name bytes. These fixture capacities do not establish native owner extents.
+
+#### Public frames and ordered effects
+
+Insertion preserves the original sixteen-byte scratch frame and four saved registers.
+The saved collection word is S-16. The formatter output starts at S-12, and its first public argument is S-44.
+The number comes from the input entry after the preceding name copies.
+After formatting, the DWORD copy completes before the saved owner reload. The BYTE tail follows that reload.
+A callback can change the saved owner. The final count store uses that changed owner and the previously captured count.
+The fixture checks that alias and the original public input word.
+The native signed capacity test remains unchanged. No new lower-bound check or truncation is added.
+
+Lookup captures its initial count, then rereads the original section and key words for each comparison.
+It uses the actual case-insensitive native comparator. Both original argument packets and eight-byte cleanups remain.
+
+Destruction captures each entry before the base destructor call.
+It returns that captured entry through the original two-word pool packet at S-20, then clears the collection slot.
+It reloads the live count after the callback. Tests cover callbacks that shorten or extend the current iteration.
+The actual ProfileValue destructor and unregister provider run. The controlled file lookup returns null after its callback.
+
+Both CRT entries call construction and tail-enter registration. The actual register-exit and onexit providers run.
+Registration preserves the full zero or FFFFFFFF result. Registered callbacks execute directly in the fixture.
+The full 55-entry native CRT table binds both new entries. This proof does not establish complete CRT invocation.
+
+#### Private checks
+
+Debug and Release pass 37 groups with fifteen actual origins each.
+Tests cover pool exhaustion and LIFO return, all collection sizes from zero through sixteen, and case-insensitive lookup.
+They also cover insertion rejection, formatter aliases, live destruction counts, and successful and failed exit registration.
+The code audit checks all fourteen complete bodies against fresh native bytes and every emitted binding.
+The frame ledger checks all 207 instructions, stack joins, returns, tail calls, and published call packets.
+The existing formatter is an explicit controlled boundary. The fixture does not claim actual formatter composition.
+Heap-size/reallocation controls support actual exit registration. Windows critical sections remain actual OS services.
+Unentered profile-tree, table-method, and locale paths fail explicitly. No production stub is added.
+All original files remain static inputs. No original image, network service, or device is run.
+
+The private 169-object link changes from 834 to 837 unresolved symbols in both configurations.
+The two new CRT entries resolve. Five genuine collection, name, and format views become visible.
+This expected LNK1120 result is not a complete component link.
+Normal checks must report the current combined frontier separately after the coordinated builds.
+
+Normal commands and limits are recorded in `.local/network/transport-profile-collection-v1/CONTRACT.md`.
+The three new source files remain frozen. Shared-build checks pass within the scope below.
+
+Normal Debug and Release checks pass 37 groups each through fifteen exact current archive origins.
+Complete native code, binding, frame, pool-bound, and owner-overlap checks pass.
+The combined 169-object frontier changes from 834 to 1,012 after all five area changes.
+Five prior symbols resolve. The larger controller graph exposes seven missing functions and 176 data views.
+The collection-only private frontier remains 837. The component remains unlinked.
+
+
+### Main model frame selection from the transport frontier
+
+This batch adds seven graphics functions: 1,282 native code bytes and 338 instructions.
+The networking lane performs the recovery. The shared namespace does not change graphics inventory ownership.
+The batch adds no storage owner, import cell, or duplicate motion selector.
+
+| Address | Native code bytes | Behavior |
+|---|---:|---|
+| 004284F0 | 25 | Read one configuration index and calculate a wrapped address |
+| 00551880 | 6 | Read the frame-enabled byte into AL |
+| 00551890 | 135 | Calculate and clamp an extended height value |
+| 00551920 | 43 | Select an extended lateral value |
+| 00551990 | 801 | Select the complete model frame and update four rows |
+| 00560550 | 91 | Select the extended suspension value |
+| 00565B70 | 181 | Calculate steering geometry with native FSIN and FCOS |
+
+#### Complete bodies and interfaces
+
+The frame selector has two code ranges: `00551990..00551C3C` and `00551C60..00551CD3`.
+A contiguous 801-byte cut would omit part of the tail and include control data.
+Its eight-entry switch table occupies `00551C40..00551C5F`.
+The suspension selector has a separate four-entry table at `005605AC..005605BB`.
+These 48 internal control bytes receive no owner credit. Native padding also receives no code credit.
+Six complete assembly scaffolds retain 1,257 code bytes and both tables.
+The configuration query uses readable C++ with one volatile index load and unsigned 32-bit address arithmetic.
+Its native return contract is an EAX pointer. Incidental flags and private frame identity are not claimed for this readable query.
+Fresh native inspection finds nine direct callers. The current composed callers consume the EAX pointer.
+
+The three numeric selectors use cdecl DWORD arguments and return extended values in ST0.
+Their declarations use void tags, as the existing `00551950` motion selector does.
+That 43-byte existing provider is reused without new credit.
+The six-byte flag query changes AL and retains the other 24 EAX bits.
+Direct seeded-register tests cover zero, one, 80h, and FFh.
+The broad row provider at `0054D610` remains a genuine ECX-only thiscall declaration with no public arguments.
+No substitute body is added for it.
+
+#### Native public words and floating-point order
+
+The height selector overwrites its original public index word with rounded float bits.
+It passes the captured integer index to the actual suspension selector before adding the rounded public word.
+Its extended comparisons preserve the original unordered branches and both clamps.
+The main caller leaves three query words pending until their combined twelve-byte cleanup.
+
+The frame selector captures the model in ESI and saves three registers.
+Its first protected decode sends the original model argument word, S+4, to the actual XOR provider.
+The second protected decode overwrites that same public word.
+Modes one and five later replace it with the original integer difference.
+The fixture captures the exact original home from an assembly caller and checks these final words.
+Lock words and the native sixteen-byte XOR callee cleanup remain at their original stack depths.
+
+The selector performs all eight mode branches. It preserves native FILD, FIDIV, FSTP, and the staged pending packets.
+It tests only AL from the final enabled query.
+The true branch restores the three saved registers before it enters the four-row tail.
+That tail captures material before the row callback, then reads the later scalar inputs after the callback.
+It passes all six actual public words to the existing coefficient writer.
+The row endpoint uses the base view plus 28E4h. It is not a fabricated independent data cell.
+
+#### Actual composition and controls
+
+Both configurations pass 707 native-reference groups across twelve masked x87 control settings.
+Ten actual origins compose: the new query and scaffolds, existing query providers, geometry helpers, coefficient writer, XOR, locks, and constants.
+The ordinary query covers zero, ordinary indices, the signed boundary, and full unsigned wrap.
+Numeric selectors retain their 80-bit results for comparison. The full caller compares complete bounded model, row, and output regions.
+The tests use finite numeric inputs. Complete opcode checks retain the remaining native floating-point paths without claiming exhaustive runtime coverage.
+The actual Windows critical-section services run.
+Only private fixture processes run. No original executable, network service, or device runs.
+
+The `0054D610` row callback is an explicit controlled boundary.
+It changes the current row fields after material capture, which checks the caller's fresh later reads.
+It does not approximate or qualify the unrecovered 5,074-byte row function.
+The existing 941-byte coefficient writer, canonical motion query, model getters, style pair, offsets, and XOR body are actual source providers.
+Canonical defined data comes from the immutable baseline archive in private checks and the current archive in normal checks.
+Unowned views use explicit fixture storage. Overlapping native intervals share fixture backing storage.
+Fixture capacities do not establish native owner extents.
+The configuration bank and all 35 newly declared views remain unowned.
+A conservative existing-owner search finds no containing owner candidate for these new view addresses.
+
+Each private executable passes a Windows/compiler import gate.
+The final producer checks imports before execution. The original passing private executables also pass the later static import scan.
+No runtime test was repeated for that reporting change.
+
+#### Evidence and remaining frontier
+
+`native.json` records every complete code range, instruction, canonical target, and derived row-end addend.
+The static audit checks six complete emitted scaffolds, all seven native-reference bodies, every required field, and both tables.
+The frame ledger checks all 338 native instructions, stack joins, returns, pending words, and bounded switch destinations.
+Normal checks also verify the exact current archive payload for every actual origin.
+
+The private 169-object component changes from 1,012 to 1,046 unresolved symbols in both configurations.
+The configuration query and full frame selector resolve. Thirty-five genuine views and one real row provider become visible.
+The expected LNK1120 result is not a complete component link.
+Normal Debug and Release checks pass 707 cases with 10 actual origins and all 12 x87 controls.
+All selected normal object payloads match the current archives.
+The combined normal component changes from 1,012 to 1,045 unresolved symbols: six resolve and 39 become visible.
+The new frontier contains one real row function and 38 genuine data views.
+This combined result includes the coordinated controller providers; it differs from the private 1,046 frontier.
+Both component links retain the expected LNK1120 failure. No complete component link is claimed.
+
+The remaining `006C522A` math entry is a ten-byte frontend into the generic binary intrinsic dispatcher.
+It remains undefined. No host fmod function replaces it.
+`next-crt-frontier.json` retains the fresh dispatcher, classifier, postprocessor, remainder kernel, and Pentium fallback extracts.
+It also records the type map, sixteen descriptor target words, six distinct targets, and the additional `006CE426` fallback dependency.
+The existing `006D7209` error dispatcher can be reused in that future graph.
+Descriptor ownership and the full shared special-case fragments still need proof.
+
+
+Normal commands and detailed limits are in `.local/network/transport-model-frame-selection-v1/CONTRACT.md`.
+The three graphics source files are frozen. Both shared library builds and all normal checks pass.
+
+
+### Binary intrinsic dependency behind model rendering
+
+Eleven complete Main CRT bodies cover 1,384 native bytes and 406 instructions.
+All eleven bodies receive core credit. Networking receives no new body credit.
+Fourteen data owners cover 202 bytes. No import cell is added.
+
+| Address | Bytes | Function |
+|---|---:|---|
+| 006C522A | 10 | Existing renderer binary-math entry |
+| 006C5234 | 30 | Remainder kernel |
+| 006CD7E0 | 62 | Binary intrinsic dispatcher |
+| 006CDAB7 | 140 | Binary class dispatcher |
+| 006CD8AA | 305 | Result and error dispatcher |
+| 006CDB54 | 7 | Zero result |
+| 006CDB8D | 42 | Swapped NaN handling |
+| 006CDBB7 | 63 | Paired NaN handling |
+| 006CDBF6 | 29 | Indefinite result and shared error entry |
+| 006CE62C | 178 | Pentium remainder wrapper |
+| 006CE426 | 518 | Pentium remainder fallback |
+
+Entries 006CDB8F and 006CDC09 share complete bodies above. They receive no extra credit.
+The source retains the original x87 instructions and shared stack frame.
+The frontend consumes two extended x87 operands and returns one extended result.
+The classifier retains the descriptor in EDX and the caller's EBP frame.
+
+The result dispatcher publishes the original saved-control and error-record addresses to actual 006D7209.
+The fallback retains its caller's temporary words and its FNSTENV packet.
+No host remainder function replaces these paths.
+
+#### Data
+
+The writable descriptor at 0075CBC0 has 16 metadata bytes and sixteen code pointers.
+Its exact 80-byte end meets the independently referenced double at 0075CC10.
+Two sixteen-byte maps retain the original masked indices.
+Other owners retain exact eight-byte or ten-byte x87 operand widths.
+The six post-dispatch constants retain read-only permissions. Other new data remains writable.
+
+No alignment padding receives ownership credit.
+Both immutable baseline archives have 2,287 members and 2,106 address-named data definitions.
+The conservative owner-overlap scan finds no candidate overlap for these fourteen owners.
+Existing NaN storage, arithmetic flags, and error-dispatch data remain canonical providers.
+
+#### Checks
+
+Both private configurations pass 16,227 groups with fifteen actual provider objects.
+The matrix covers thirteen input patterns, twelve masked floating controls, two fast modes, two fallback modes, and two error selectors.
+It compares extended result bytes, status, control, EAX, a deeper stack value, errno, and LastError.
+Three directed cases also check positive remainder, negative remainder, and invalid-input errno.
+The native references and all eleven production bodies retain all original bytes and required bindings.
+The frame ledger reaches all 406 instructions and checks every stack join and return.
+
+Actual error dispatch, masked handling, status, errno, and seeded TLS providers run in these checks.
+The seeded TLS path uses real Windows TLS functions.
+The two allocation/fatal TLS branches are explicit failing boundaries and remain unentered.
+The real RaiseException import is linked but remains unentered under the tested masked controls.
+Each fixture passes its import gate before execution.
+No original executable, device, or network service runs.
+
+The private 169-object component changes from 1,045 to 1,044 unresolved symbols in both configurations.
+Only the real 006C522A provider resolves. No new unresolved symbol appears.
+LNK1120 remains expected; the whole component still does not link.
+
+#### Limits and normal commands
+
+The complete binary intrinsic graph is supplied. Other generic unary and conventional stack-argument dispatcher entries are outside this batch.
+Runtime checks cover the stated masked controls and patterns. They do not qualify all unmasked hardware faults or exception callbacks.
+
+Original instruction addresses, fault-register identity, and arbitrary asynchronous data mutation are not claimed.
+No complete renderer, game startup, or transport execution claim is made.
+Normal checks must use the final coordinated archives and record their actual component frontier.
+
+```text
+python .local/network/transport-crt-binary-dispatch-v1/check.py --normal
+python .local/network/transport-crt-binary-dispatch-v1/audit.py --normal
+python .local/network/transport-crt-binary-dispatch-v1/frame-ledger.py --normal
+python .local/network/transport-crt-binary-dispatch-v1/component.py --normal
+```
+
+Production sources remain frozen.
+Normal Debug and Release checks pass 16,227 groups through fifteen current archive origins.
+The actual 169-object component retains 1,044 unresolved symbols.
+Complete transport linkage remains unqualified.
+
+
+### Session-view transfer queue integration
+
+Five complete Main functions cover 419 native bytes and 142 instructions.
+All five receive core credit. Networking receives no new body credit.
+The batch adds no storage owners or import cells.
+
+| Address | Bytes | Operation |
+|---|---:|---|
+| 00625E40 | 74 | Pending query |
+| 00625E90 | 108 | Request enqueue |
+| 00625F30 | 63 | Received-data copy |
+| 00625F70 | 118 | Output publication |
+| 00625FF0 | 56 | Finish and clear |
+
+Existing 00625F00 marking and 0061F420 active-view queries remain canonical providers.
+Fresh full-image inspection finds seven direct call sites for the five new functions.
+All Boolean and byte results use AL. The received-data caller ignores its return value.
+Readable source retains these actual interfaces. It does not claim incidental upper EAX or flags.
+
+#### Ordered behavior
+
+Record address arithmetic wraps at 32 bits with a 796-byte stride.
+All fields reuse the existing 00F78B84 view through explicit addends.
+The queue reads the original argument homes after the real active-view query.
+It rejects zero, negative, and greater-than-256 request sizes before copying.
+
+The forward copy transfers DWORDs first, then remaining bytes.
+Overlapping copies retain this order.
+The queue reads the sequence after copying.
+Both record stores precede the global sequence store.
+
+Received-data copying keeps the native absence of a size check.
+
+The output reader captures the record index before any output write.
+It captures the error condition before the first output can change the record.
+It reads each later output pointer from its original public argument word after the preceding store.
+An earlier output can therefore redirect the later byte-count or error output.
+
+The final error decision uses the captured byte count.
+After it clears readiness, it reads the descriptor pointer again before clearing the descriptor's busy word.
+The finish function captures its descriptor before both record stores.
+
+#### Evidence and checks
+
+Both private configurations pass 9,512 native-reference comparison groups with three actual provider origins.
+The actual origins supply the five new functions, existing marking, and the active-view query.
+The fixtures cover signed sequence comparisons, wrapped indices, overlapping copies, request-size boundaries, and sequence overflow.
+They also cover record aliases, descriptor redirection, and guarded null output pointers.
+
+An assembly caller places output destinations inside the original argument area.
+Both configurations retain the expected later argument-word redirection.
+The emitted Debug and Release objects derive both public areas from the original return-address location.
+No private parameter copy substitutes for those words.
+
+The complete references match all 419 original bytes and every required field or call binding.
+The native frame ledger reaches all 142 instructions and checks every stack join and return.
+All seven direct-caller contracts and the two reused providers remain recorded.
+A real enqueue/mark/copy/read/finish sequence also runs with fixture-staged backend output.
+
+The backend staging is explicit test preparation.
+No background worker or transport executes.
+The three backing views remain unowned; fixture record extents do not establish original table bounds.
+No original executable, device, or network service runs.
+
+Each fixture passes an import check before execution.
+
+The private 169-object component changes from 1,044 to 1,041 unresolved symbols in both configurations.
+The pending, output, and finish providers resolve. No new unresolved symbol appears.
+The expected LNK1120 result remains; this is not a complete component link.
+
+#### Limits and normal commands
+
+The source qualifies ordered ordinary accesses and the actual consumed return interfaces.
+It does not qualify incidental registers, flags, private frames, hardware-fault state, or arbitrary concurrent changes.
+Forward copying uses the ordinary cdecl contract with a clear direction flag.
+Storage ownership, backend execution, the whole status sender, and complete game startup remain outside this batch.
+The final normal component frontier must come from the coordinated current archives.
+
+```text
+python .local/network/transport-session-view-transfer-v1/check.py --normal
+python .local/network/transport-session-view-transfer-v1/audit.py --normal
+python .local/network/transport-session-view-transfer-v1/frame-ledger.py --normal
+python .local/network/transport-session-view-transfer-v1/component.py --normal
+```
+
+Normal Debug and Release pass 9,512 groups through three exact current archive origins.
+All complete references, consumed caller interfaces, and frame ledgers pass.
+
+The combined 169-object component still fails to link, with 1,078 unresolved symbols in both configurations.
+Four old symbols resolve: the row refresh and three transfer providers.
+The newly entered row graph exposes 33 unowned row views and five existing lookup views.
+Those 38 unresolved storage views replace no missing storage with invented owners.
+
+### Model-data receive and readiness
+
+Packet `.local/network/transport-model-receive-ready-v1` supplies Main 004F8800 and 004FA3C0.
+These two CORE functions contain 477 native bytes and 178 instructions.
+Networking receives no duplicate credit.
+The receive function connects transfer-dispatch case 45 to the actual request queue and model report frame.
+
+The readiness function connects the existing status checks to the actual lap-count provider across 48 rows.
+Both original frames preserve the published 80-byte output, original public accumulator and pending index word.
+The model virtual slot 30 leaves that word for the lap-count method and returns without argument cleanup.
+The packet also supplies the exact 42-byte writable diagnostic string at 007487B4.
+
+Its next independent string starts at 007487DE.
+No adjacent padding receives owner credit.
+
+Both private configurations pass 86 groups with 12 actual object origins.
+Full-byte checks cover both bodies and all 27 code/data bindings.
+The frame ledger covers all 178 instructions and stack joins.
+The actual queue, context, timing, state, model-record and report providers compose together.
+
+Final formatting, transport submission, error lookup, diagnostic writing and the model virtual callback remain explicit controlled boundaries.
+Fixture backing arrays establish no additional native storage extent.
+The private 169-object component frontier changes from 1078 to 1076, with precisely two references removed and none added.
+The component remains incomplete.
+
+No original executable or network device runs.
+
+Normal Debug and Release each pass 86 groups through twelve exact current archive origins.
+All 477 native bytes, 27 bindings, frame ledgers, and the 42-byte writable literal pass.
+The combined 169-object component remains unlinked with 1,047 unresolved symbols.
+Two receive/readiness functions and 29 row scalar owners resolve. No new unresolved symbol appears.
+### Server status sender and context ratio
+
+Packet `.local/network/transport-server-status-update-v1` supplies Main 00547750 and 005C3320.
+The sender counts as CORE work: 648 bytes and 178 instructions.
+The ratio getter counts as networking work: 129 bytes and 46 instructions.
+No new owner or import cell is supplied.
+
+Both complete native frames preserve the original iterator words, public getter word and x87 store boundaries.
+All 777 bytes and 47 relocation fields match both private production objects.
+The control-flow ledger covers all 224 instructions, stack joins and x87 joins.
+
+Both configurations pass 7,250 groups across 12 masked floating-point controls and zero through six pending x87 values.
+Thirteen actual object origins compose the iterator, context, timing, queue, latency, FTOL and canonical constant providers.
+Only the socket interval callback and final transfer submission remain explicit controlled boundaries.
+The tests check signed timer wrap, 48-entry status construction, original-home aliases and fresh post-submission timestamps.
+
+The canonical statistics view at 00BEF2EA remains unresolved storage. fixture backing establishes no owner extent.
+The backend worker at 00626030 and real transport submission remain outside this qualification.
+
+The private 169-object frontier changes from 1047 to 1046, with the sender reference removed and no additions.
+No original executable or network device runs.
+
+Normal Debug and Release each pass 7,250 groups through thirteen exact current archive origins.
+All 777 native bytes and 47 bindings pass.
+The combined 169-object transport component remains unlinked with 1,044 unresolved symbols.
+This batch resolves 3 previous symbols and adds none.
+
+## Server view selection and model-mask broadcast
+
+The packet `transport-server-view-selection-v1` adds three complete CORE functions: Main004FADD0, Main004F7F20, and Main0056E170. They total 924 native bytes and 277 instructions. Networking receives no function credit. No new data owner or import cell is claimed.
+
+The selector preserves both 44-word arrays, signed cooldowns, expiry iteration, actual RNG, extended x87 multiplication, and canonical integer conversion. Removal still skips the shifted entry. The broadcast retains original public arguments and ordered mask stores, including overlapping masks. The readable wait query returns signed EAX and resets negative values to zero.
+
+Private Debug and Release each pass 921 groups with 14 actual provider objects. All 12 masked floating controls and pending depths zero through six pass. Native-byte, binding, caller, and stack/x87 control-flow audits pass. No controlled function enters these fixtures. The private 169-object frontier changes from 1,044 to 1,045: one function closes and two unowned data views appear.
+
+The views at 00B6E950 and 0074EE8C retain unknown complete extents. Worker00626030 remains unrecovered because its real exception and protocol graph is incomplete. Normal shared archives and their combined frontier await the shared build. The packet CONTRACT records addresses, frame contracts, provider evidence, limits, and normal commands.
+
+Normal Debug and Release each pass 921 groups through fourteen exact current archive origins.
+All 924 native bytes retain their stated frame or readable qualification.
+The actual 169-object transport component remains unlinked with 1,047 unresolved symbols.
+It resolves the selector and exposes four genuine unowned views.
+Two views belong to server timing, and two belong to the newly supplied material readers.
+
+## Chat target parser and intercepted input
+
+The packet `transport-server-chat-target-v1` adds complete Main004FB0A0 and Main005AF770. Both belong to CORE. They total 1,055 native bytes and 385 instructions. A four-byte readonly owner supplies the terminated `!!!` token at 006F71E8.
+
+The parser retains its numeric-format scratch, pending words, original iterator argument, output aliases, and name comparison order. The interceptor uses the actual tokenizer twice through its original public word. Its full EAX result retains the native upper bits. Existing timestamp formats, input buffer, and mode use canonical providers and aliases.
+
+Private Debug and Release each pass 2,126 groups with 25 actual object origins. The graph includes the actual formatter engine, integer output, tokenizer, model iterator, comparison, and copy. Real Windows TLS uses a seeded slot. Non-default locale, refill, wide/float format, and TLS failure branches have explicit unentered failing boundaries. No original image, socket, or device runs.
+
+All native bytes, 22 operand fields, caller windows, and 385 stack/control-flow instruction boundaries pass static checks. The private component remains at 1,047 unresolved symbols: two functions close and two unowned initial-value views appear. The views at 00B6E954 and 00B6E955 receive no owner credit. Worker00626030 retains its unresolved exception/protocol graph. Shared normal results remain pending.
+
+Normal Debug and Release each pass 2,126 groups through 25 exact current archive origins.
+Both complete chat frames, their 22 bindings, and the four-byte literal pass.
+The actual formatter, tokenizer, copy, comparison, and iterator providers compose.
+The larger worker remains unrecovered.
+
+
+## Discovery advertisement preparation and publication
+
+This investigation supplies seven complete Main functions. CORE receives six functions, 1,743 native bytes, and 586 instructions. PHYSICS receives getter 005443E0, with 15 bytes and five instructions. Networking receives no function credit. Seven writable format strings supply 119 CORE owner bytes. The separate 24-byte switch receives no owner credit.
+
+Preparation 00547350 clears the discovery payload. Update 00547360 builds the advertisement through complete formatters 005469C0, 00546C20, and 00546EA0. Publisher 00624940 retains atomic locking and ordered copy epochs. The exact native frames preserve the 96-byte format packet and pending lap output word. Getter 005443E0 consumes that word with RET 4. The proof covers every native byte, all 87 operand fields, and all 591 instruction boundaries.
+
+Both private configurations pass 4,670 groups with 38 actual object origins. Actual formatting, version-cache, atomic, context, and clock providers compose with the complete new graph. The model slot-30 callback remains controlled. The fixture checks all 12 masked floating-point controls and pending x87 depths zero through six. Wide, floating-format, flushing, and cold-version paths remain unentered boundaries.
+
+The private whole-object link changes from 1,047 to 1,051 unresolved entries. It removes two discovery functions and exposes six genuine storage views. These views remain unowned; fixture storage receives no credit. Worker 00626030 and its exception/protocol graph remain unrecovered. Normal qualification will report the current shared-archive result separately.
+
+Evidence and limits: `.local/network/transport-discovery-advertisement-v1/CONTRACT.md`, `native.json`, `audit.json`, `frame-ledger.json`, `owner-proof.json`, `private-result.json`, and `private-component.json`.
+
+Normal Debug and Release each pass 4,670 groups through 38 exact current archive origins.
+All seven native bodies, 87 bindings, and seven writable string owners pass.
+The actual 169-object transport component remains unlinked with 1,051 unresolved symbols.
+Two discovery functions resolve and six genuine data views remain unowned.
+The larger worker and full discovery startup remain unrecovered.
+
+
+## Discovery storage and lock lifetime
+
+This investigation supplies four complete CORE functions, with 237 bytes and 63 instructions. Preparation 004F8D90 and end-view 006248E0 now bind their existing callers. Getter 00625DC0 and acknowledgement 00625E20 complete the locked discovery-output pair. Networking receives no function credit. Nine writable CORE owners supply 486 loader-zero bytes. Native byte 00F9CD87 remains uncredited alignment.
+
+The limits record at 00BEBDF9 contains exactly 77 bytes. A native nineteen-DWORD copy plus one BYTE establishes its full span. The payload at 00F786D8 contains 384 bytes; the adjacent snapshot contains four DWORDs. Six scalar owners retain original metadata offsets from 00F9CD85 through 00F9CD8E. Full physical operand scans and both baseline archive scans support these bounds. The proof distinguishes incidental opcode bytes from genuine address operands.
+
+Both private configurations pass 172 groups with seven actual object origins. They compose the actual publisher, task rate, interrupt getter, task data, and Windows atomic providers. Tests retain the lock across successful acquisition until acknowledgement. They check original argument-home aliases, late pointer reads, selective reset writes, and the payload/snapshot boundary. No function callback requires a controlled substitute. No original image or network device executes.
+
+Directory startup remains unqualified: its native length-minus-one expression can read snapshot byte 15 before the unbound directory view. The preceding session base also remains unbound; its C1 offset must reuse the owned limits record. The new owners do not supply guessed preceding storage. Worker 00626030 remains unrecovered. Both actual private component links change from 1,051 to 1,042 unresolved entries, with nine removals and no additions. Normal qualification will report the final shared-archive frontier separately.
+
+Evidence: `.local/network/transport-discovery-storage-v1/CONTRACT.md`, `native.json`, `audit.json`, `owner-proof.json`, `frame-ledger.json`, `caller-proof.json`, `private-result.json`, and `private-component.json`.
+
+Normal Debug and Release each pass 172 groups through seven exact current archive origins.
+All four native bodies and nine bounded writable owners pass.
+The actual 169-object transport component remains unlinked with 1,042 unresolved symbols.
+It resolves nine former gaps and exposes no new gaps.
+Directory predecessor and session-base aliases remain outside this integration claim.
+
+
+## Worker reference acquisition and replacement
+
+Two complete networking methods now supply immediate dependencies of worker 00626030. Acquisition 00664AF0 contains 80 bytes and 33 instructions. Replacement 0066BED0 contains 145 bytes and 51 instructions. They add no storage owners or import cells. Complete native frames retain all five fields for four genuine Kernel32 imports. These imports use existing SDK bindings.
+
+Acquisition captures the current object under the actual critical section. It increments the count before it reads the original public output pointer. Replacement releases the old object before it retains the captured new object. Its flag read follows the deleting callback. Native argument homes, RET 4, RET 8, and equality-path EAX remain intact. No copied helper packet changes these addresses.
+
+Both private configurations pass 710 groups using one actual production origin. Actual Windows critical-section and interlocked services execute. Only the deleting virtual callback is controlled. Tests change original public words during that callback and alias an atomic counter with the getter's output word. Golden assertions check captured pointers, late reads, signed counter wrap, full state words, and neighboring bytes. Fixture records receive no owner credit.
+
+Worker 00626030 remains unrecovered, including its full exception and protocol graph. Decoder 0066C940 needs 391 executable bytes across four ranges, including the nine-byte catch-return block at 0066CA95. It is not a complete 328-byte decoder. The worker ledger retains its runtime, metadata, unwind, and native throw dependencies without body credit. Both actual private component links remain at 1,042 unresolved entries, with no changes. Normal qualification will record the final shared result separately.
+
+Evidence: `.local/network/transport-worker-reference-lifetime-v1/CONTRACT.md`, `native.json`, `audit.json`, `frame-ledger.json`, `caller-proof.json`, `worker-EH-obligations.json`, `private-result.json`, and `private-component.json`.
+
+Normal Debug and Release each pass 710 groups through one exact current archive origin.
+Both methods preserve 225 native bytes and 84 instructions through actual critical-section and atomic APIs.
+The shared 169-object component remains unlinked with 1,040 unresolved symbols.
+The two archive string owners resolve two former gaps; no new gap appears.
+
+## Protocol reader and native exception construction
+
+The connected reader graph adds 23 complete functions, with 2,183 native bytes and 833 instructions. Networking receives seven functions and 346 bytes. Core receives fifteen functions and 1,808 bytes. Menus receives one allocation wrapper and 29 bytes. No storage owner or import cell receives credit.
+
+Reader 006514F0 retains its complete 252-byte body, including RET 4. String growth 006335D0 retains 238 bytes, including its catch and continuation. The retained 249-byte and 89-byte exports were incomplete. Native argument words, partial EAX results, error construction, and exception registrations retain their original frames. The local continuation at 0063364A receives no data-owner credit.
+
+The existing 18-byte delete wrapper 00401CF0 now retains its conditional native tail. Old Debug publishes the free argument at entry minus eight bytes; native and old Release use plus four. The preserved Debug prefix fails before correction. Current complete checks use the corrected actual free chain. This correction receives no new function credit.
+
+Both private configurations pass 576 complete differential groups through fourteen actual production origins. Tests include original public-word aliases, allocation callback changes, shared string counts, and complete memory packets. Three error paths construct native exceptions and call real Windows RaiseException. A first-chance observer checks each record and message, then exits before unwind. These six prefixes per configuration receive zero complete-operation groups.
+
+Worker 00626030, decoder 0066C940, CxxFrameHandler, catches, and unwind execution remain unrecovered. Native metadata, tables, strings, and runtime state remain unowned views. Five registered handler thunks remain unresolved callable declarations. Their fixture controls fail if entered.
+
+The lowest memory dispatcher remains an explicit fixture control. The private 169-object component remains unlinked at 1,040 unresolved symbols, with no changes. Normal results remain pending.
+
+Evidence: `.local/network/transport-protocol-buffer-read-v1/CONTRACT.md`, `native.json`, `audit.json`, `frame-ledger.json`, `delete-baseline-regression.json`, `private-result.json`, and `private-component.json`.
+
+Both shared configurations pass 576 complete groups through fourteen actual archive origins.
+Twenty-three new bodies cover 2,183 native bytes and 833 instructions; the existing delete frame receives an eighteen-byte correction.
+Six exception probes per configuration exit before unwind and receive zero complete-operation credit.
+The worker, decoder, handler dispatch, catch execution, and unwind remain unproved.
+
+## Worker decoder and returned protocol paths
+
+Main `0066C940`, `0066C210`, `0066C490`, and `0066C7B0` now have complete source bodies.
+They contain 2,226 native bytes and 713 instructions, all credited to NETWORK.
+The decoder includes all 391 executable bytes through its catch body, reload block, and common return.
+The greeting, reply, and payload bodies contain 638, 800, and 397 bytes.
+This batch adds no data owner or import cell.
+
+The exact frame code preserves original public words, reference callbacks, and late argument reads.
+The reply constructor receives its full 4,276-byte argument packet with the native 4,288-byte cleanup.
+The actual reader, string, allocation, stack-probe, and Windows atomic providers compose.
+Missing lower protocol providers remain explicit declarations.
+Fixture controls receive their actual native argument homes.
+
+Private Debug and Release each pass 152 complete returned-operation groups with 17 actual origins.
+Four isolated first-chance checks per configuration inspect the real Windows exception record, then stop before unwind.
+Those prefixes have zero complete-operation groups.
+The static ledger checks every instruction boundary and stack join, including separate catch and catch-continuation roots.
+
+Both private 169-object component links remain unlinked at 1,040 unresolved symbols, with no removed or new symbols.
+The unrecovered 591-byte worker calls this decoder at `006261A8` but does not yet pull its new archive graph.
+Actual worker execution, C++ catch dispatch, unwind, handler metadata ownership, and missing lower backends remain unqualified.
+The full spans, bindings, caller evidence, and test limits are in `.local/network/transport-protocol-decoder-v1`.
+
+Both shared configurations pass 152 complete groups through seventeen actual archive origins.
+Four new bodies preserve 2,226 native bytes and 713 instructions without owners or glue.
+Four first-chance exception probes per configuration exit before unwind and receive zero complete-operation credit.
+The shared component remains at 1,040 unresolved symbols; the worker does not yet pull this decoder graph.
+
+## Complete worker scan and retained-channel status
+
+The complete 591-byte Main worker `00626030` now has source, with seven connected status and expiry providers.
+The eight NETWORK bodies contain 1,047 native bytes and 346 instructions.
+All 56 address fields, native public words, AL-only results, signed tests, and wrapped subtractions retain their native form.
+The canonical expiry predicate `0065F430` now binds the genuine reference from the prior protocol graph.
+No data owner or import cell is added.
+
+Private Debug and Release each pass 600 complete differential groups with 22 actual origins.
+The actual acquire, replace, decoder, reader/string, allocation, stack-probe, and Windows critical-section/atomic providers compose.
+A deletion callback changes the worker's pending replace words and input count.
+The checks prove captured replacement, fresh flag and count reads, and the copied final byte.
+A controlled clock callback also changes the deadline before its native late read.
+
+The worker scans 64 records at a 796-byte stride.
+The 11 record and manager views remain unowned.
+Fixture storage does not establish a constructor or native array owner.
+The clock and lower protocol operations remain explicit boundaries; exception dispatch and unwind remain unqualified.
+No network or device backend opens, and no original image executes.
+
+Both private 169-object component links remain unlinked at 1,040 unresolved symbols, with no removed or new symbols.
+Fresh executable scans establish the internal gate/status calls, but no direct E8 call or literal pointer to the worker.
+This packet does not establish application startup invocation.
+The full spans, ordinary-operation checks, and limits are in `.local/network/transport-worker-backend-v1`.
+
+Both shared configurations pass 600 complete groups through 22 actual archive origins.
+Eight new bodies preserve 1,047 native bytes and 346 instructions without owners or glue.
+The actual worker, status, decoder, reader, allocation, and reference graph uses real critical sections and atomic operations.
+Native application invocation, the clock, lower protocol backends, and unwind remain unproved.
+The component with 169 objects stays unlinked with 1,040 unresolved symbols.
+
+## Protocol stream and result lifetime
+
+The packet `.local/network/transport-protocol-stream-v1` adds 20 NETWORK bodies, totaling 1,111 native bytes and 409 instructions. Its complete graph covers stream growth, writes, finalization, and result ownership. Seven canonical definitions replace explicit decoder fixture controls. The audit checks all 20 complete bodies and 44 address fields. No data owner or import cell is added.
+
+Debug and Release each pass 792 paired fixture groups through 24 actual provider origins. These comprise 600 differential worker pairs and 192 paired stream assertion groups. Each stream pair checks current and reference calls against explicit expected results. The fixture preserves native prefix truncation, ownership failure leaks, and callback changes to original public words.
+
+The actual worker, decoder, reader, strings, reference methods, and allocation chain compose in this fixture. The lowest memory dispatcher and remaining lower protocol callbacks stay controlled. Exception handlers, C++ catch, unwind, the borrowed base virtual, and application invocation remain unqualified.
+
+Both private 169-object component links remain unlinked at 1,040 unresolved symbols, with no added or removed names. Current shared archive checks and independent review now pass. The packet CONTRACT records all native spans, ABI obligations, and explicit boundaries.
+
+Both shared configurations pass 792 paired fixture groups through 24 actual archive origins.
+These include 600 differential worker comparisons and 192 pairs of expected-result stream assertions.
+Twenty new bodies preserve 1,111 native bytes and 409 instructions without new owners.
+The independent physics review passes. The component with 169 objects remains unlinked at 1,040 unresolved symbols.
+Native exception handlers, safe-handler registration, unwind, and application invocation remain unqualified.
+
+## Native protocol key setup
+
+The packet `.local/network/transport-protocol-key-schedule-v1` adds the worker's actual key setup and block kernel. It also adds their two required string methods. The complete scope contains 1,283 bytes, 425 instructions, and 17 address fields. NETWORK receives two functions, with 986 bytes. CORE receives two functions, with 297 bytes. Seed ranges remain borrowed views, with no owner credit.
+
+Both private configurations pass 1,000 paired groups through 26 actual provider origins. These comprise 600 differential worker pairs, 208 differential key and string pairs, and 192 paired stream assertion groups. The new cases check key limits, ownership, output overlaps, original public words, and allocation callbacks. Two separate allocation-failure prefixes check partial native state before a genuine null write. They receive zero complete-operation credit.
+
+The string growth body includes all 231 bytes across its entry, catch, retry, and continuation code. The actual handler remains a genuine unresolved callable. Catch execution and unwind remain unqualified. Lowest allocation dispatch, the clock, and remaining lower protocol callbacks remain controlled.
+
+Both private 169-object links remain unlinked with 1,040 unresolved symbols and no symbol-list changes. Application invocation and a working network backend remain unqualified. Shared normal archive checks remain pending.
+
+Both shared configurations pass 1,000 paired groups through the actual worker, key schedule and string providers.
+These include 808 differential groups and 192 pairs of expected-result stream assertions.
+Two networking bodies and two core string bodies preserve 1,283 native bytes and 425 instructions.
+
+The key tables remain borrowed views without owner credit. Allocation-fault prefixes receive no complete-operation credit.
+The independent graphics review passes. The component with 169 objects remains unlinked at 1,040 unresolved symbols.
+Native exception handlers, safe-handler registration, unwind and application invocation remain unqualified.
+
+
+## Native server record storage behind the transport graph
+
+The networking investigation qualifies one core storage owner at native `00BE1018`. Its 44 records contain 1,004 bytes each, for 44,176 bytes total. The existing aliases at `00BE11A3` and `00BE11A7` share that allocation. No function or import receives new credit.
+
+Native context bounds, the complete record clear, and the independent counter at `00BEBCA8` establish the range. Complete operand mapping and typed-reader analysis resolve every address-like sequence. Both full archive scans show no prior owner overlap. Session storage remains unqualified and unchanged.
+
+Private Debug and Release fixtures pass 270 assertion groups each, with four actual object origins. The checks compose real validation, indexing, clearing, and iteration providers. Immutable baseline and fresh common-archive comparisons both measure 1,040 to 1,038 unresolved symbols after adding the private owner. Exactly two record aliases disappear, with no added symbols; the component remains unlinked.
+
+Shared Debug and Release builds now include this owner and both aliases. Each configuration passes 270 complete assertion groups through four actual providers. The common transport component now has 1,038 unresolved symbols and remains unlinked.
+
+The independent normal review checks the exact allocation, all address classifications, and the component comparison. The source inventory remains 5,922 bodies. No function, import glue, or session storage receives new credit.
+
+The proof and limits remain in `.local/network/transport-server-record-typed-annex-v1`. The shared checkpoint is in `.local/core/server-record-storage-v1`. Original modules never run. Complete network startup, exception unwinding, and application invocation remain unqualified.

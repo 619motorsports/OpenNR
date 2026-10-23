@@ -16,12 +16,40 @@ std::uint32_t __cdecl rts_archive_is_upper_1001699a(std::int32_t character) {
     return field<std::uint8_t>(table, static_cast<std::uint32_t>(character) * 2u) & 1u;
 }
 
-// rts.dll 10006760 and 100067E0, 27 bytes each. Only the full native result one succeeds.
-std::uint32_t __cdecl rts_archive_read_int16_10006760(void* file, void* output) {
-    return rts_profile_read_file_10006680(file, output, 2) == 1 ? 1u : 0u;
+// rts.dll 10006760, 27 bytes. Retain the original nested read packet and full status normalization.
+__declspec(naked) std::uint32_t __cdecl rts_archive_read_int16_10006760(void*, void*) {
+    __asm {
+        mov eax, dword ptr [esp + 08h]
+        mov ecx, dword ptr [esp + 04h]
+        push 02h
+        push eax
+        push ecx
+        call rts_profile_read_file_10006680
+        add esp, 0ch
+        dec eax
+        neg eax
+        sbb eax, eax
+        inc eax
+        ret
+    }
 }
-std::uint32_t __cdecl rts_archive_read_uint32_100067e0(void* file, void* output) {
-    return rts_profile_read_file_10006680(file, output, 4) == 1 ? 1u : 0u;
+
+// rts.dll 100067E0, 27 bytes. Retain the original nested read packet and full status normalization.
+__declspec(naked) std::uint32_t __cdecl rts_archive_read_uint32_100067e0(void*, void*) {
+    __asm {
+        mov eax, dword ptr [esp + 08h]
+        mov ecx, dword ptr [esp + 04h]
+        push 04h
+        push eax
+        push ecx
+        call rts_profile_read_file_10006680
+        add esp, 0ch
+        dec eax
+        neg eax
+        sbb eax, eax
+        inc eax
+        ret
+    }
 }
 
 // rts.dll 10009270, 40 bytes.

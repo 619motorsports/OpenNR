@@ -8,7 +8,7 @@ struct SerialDispatch { SocketDispatch prefix; const char* (__cdecl* name)(Socke
 static_assert(sizeof(SerialDispatch) == 84);
 static_assert(offsetof(SerialDispatch, name) == 0x50);
 extern SocketObject serial_objects_00f575b4[4];
-extern std::uint8_t serial_storage_00f575e8[];
+extern std::uint8_t serial_storage_00f575e8[4 * 0xACD];
 extern std::uint8_t serial_devices_00f5a120[4][0x31];
 extern char serial_name_buffer_00f5a1ec[];
 extern volatile std::uint8_t serial_started_00f5a20c;

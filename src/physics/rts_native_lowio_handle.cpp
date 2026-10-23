@@ -55,21 +55,59 @@ std::int32_t __cdecl rts_close_lk_1001aafc(std::uint32_t descriptor) {
     return 0;
 }
 
-// rts.dll 0x1001b057, 115 bytes (_lseek_lk). Do not clear LastError before the native API call.
-std::int32_t __cdecl rts_lseek_lk_1001b057(std::uint32_t descriptor, std::int32_t distance, std::uint32_t origin) {
-    const auto handle = rts_get_osfhandle_1001faba(descriptor);
-    if (handle == INVALID_HANDLE_VALUE) {
-        *rts_errno() = 9;
-        return -1;
+// rts.dll 0x1001b057, 115 bytes (_lseek_lk). Keep the captured descriptor and pending SetFilePointer packet.
+#pragma runtime_checks("", off)
+__declspec(naked) std::int32_t __cdecl rts_lseek_lk_1001b057(std::uint32_t descriptor, std::int32_t distance, std::uint32_t origin){
+    __asm {
+        push esi
+        mov esi, dword ptr [esp + 0x8]
+        push edi
+        push esi
+        call rts_get_osfhandle_1001faba
+        cmp eax, -0x1
+        pop ecx
+        jne native_1001b076
+        call rts_errno
+        mov dword ptr [eax], 0x9
+        jmp native_1001b0a3
+    native_1001b076:
+        push dword ptr [esp + 0x14]
+        push 0x0
+        push dword ptr [esp + 0x18]
+        push eax
+        call dword ptr [SetFilePointer]
+        mov edi, eax
+        cmp edi, -0x1
+        jne native_1001b096
+        call dword ptr [GetLastError]
+        jmp native_1001b098
+    native_1001b096:
+        xor eax, eax
+    native_1001b098:
+        test eax, eax
+        je native_1001b0a8
+        push eax
+        call rts_dosmaperr
+        pop ecx
+    native_1001b0a3:
+        or eax, -0x1
+        jmp native_1001b0c7
+    native_1001b0a8:
+        mov ecx, esi
+        and esi, 0x1f
+        sar ecx, 0x5
+        mov eax, esi
+        mov ecx, dword ptr [4*ecx + rts_lowio_pages_10059260]
+        lea eax, [eax + 8*eax]
+        and byte ptr [ecx + 4*eax + 0x4], -0x3
+        lea eax, [ecx + 4*eax + 0x4]
+        mov eax, edi
+    native_1001b0c7:
+        pop edi
+        pop esi
+        ret
     }
-    const DWORD position = SetFilePointer(handle, distance, nullptr, origin);
-    const DWORD error = position == INVALID_SET_FILE_POINTER ? GetLastError() : 0;
-    if (error != 0) {
-        rts_dosmaperr(error);
-        return -1;
-    }
-    rts_lowio_entry(descriptor)->flags &= 0xfd;
-    return static_cast<std::int32_t>(position);
 }
+#pragma runtime_checks("", restore)
 
 }

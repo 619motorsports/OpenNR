@@ -10,7 +10,8 @@ template<class T> T volatile& field(void* object, std::uint32_t offset) {
 }
 
 // rts.dll 10006CF0, 73 bytes. The prefix argument reload follows the actual string callback.
-RtsRawFileOpaque* RtsRawFileOpaque::construct_base_10006cf0(const char* text, std::uint32_t prefix) {
+// Inlining lets MSVC reuse the raw constructor's public argument words.
+__declspec(noinline) RtsRawFileOpaque* RtsRawFileOpaque::construct_base_10006cf0(const char* text, std::uint32_t prefix) {
     const auto* name = *reinterpret_cast<const char* volatile*>(&text);
     field<const std::uintptr_t*>(this, 0) = rts_file_base_table_100252b8;
     rts_strncpy(reinterpret_cast<char*>(this) + 4, name, 255);
@@ -56,13 +57,26 @@ RtsArchiveFileOpaque* RtsArchiveFileOpaque::construct_100085b0(const char* text,
     return this;
 }
 
-// rts.dll 10008660, 38 bytes. The original output word initially contains the receiver.
-void RtsArchiveFileOpaque::allocate_buffer_10008660() {
-    void* memory = this;
-    const auto result = rts_memory_allocate_1000c530(&memory, 1);
-    const auto value = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void* volatile*>(&memory));
-    const auto mask = 0u - static_cast<std::uint32_t>(result != 0);
-    field<std::uint32_t>(this, 0x11c) = mask & value;
+// RTS 10008660, 38 bytes. Keep the receiver in the published output word.
+__declspec(naked) void RtsArchiveFileOpaque::allocate_buffer_10008660() {
+    __asm {
+        push ecx
+        push esi
+        lea eax, [esp + 0x4]
+        push 0x1
+        push eax
+        mov esi, ecx
+        call rts_memory_allocate_1000c530
+        mov ecx, dword ptr [esp + 0xc]
+        add esp, 0x8
+        neg eax
+        sbb eax, eax
+        and eax, ecx
+        mov dword ptr [esi + 0x11c], eax
+        pop esi
+        pop ecx
+        ret
+    }
 }
 
 }

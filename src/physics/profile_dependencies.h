@@ -17,6 +17,7 @@ static_assert(offsetof(PitLaneRecord, values) == 4);
 extern const char* category_sections_0071e840[5];
 extern std::int32_t category_coefficient_indices_0074bc14[2];
 extern float category_coefficients_00bd79e0[5][2];
+extern char category_profile_filename_0074bcc8[12];
 extern CoefficientRecord pit_lane_parameters_00748d80[15];
 extern PitLaneRecord pit_lane_records_00b6f480[2];
 extern char pit_lane_sections_00b6f508[2][32];

@@ -1,17 +1,27 @@
 #include "rts_persistent_archive_lifecycle.h"
-#include "rts_persistent_fields.h"
 
 namespace nr::physics {
-using namespace persistent_detail;
-bool __cdecl release_persistent_10001ad0(void* object) {
-    if (object == nullptr) return true;
-    const auto count = word(object, 4) - 1u;
-    word(object, 4) = count;
-    if (count != 0) return false;
-    using Delete = void* (__thiscall*)(void*, std::uint32_t);
-    const auto table = word(object);
-    const auto target = word(pointer(table), 8);
-    reinterpret_cast<Delete>(target)(object, 1);
-    return true;
+// RTS 10001AD0: retain the nested deletion flag at original entry ESP-4.
+__declspec(naked) bool __cdecl release_persistent_10001ad0(void*) {
+    __asm {
+        mov ecx, [esp+4]
+        test ecx, ecx
+        jnz decrement
+        mov al, 1
+        ret
+    decrement:
+        mov eax, [ecx+4]
+        dec eax
+        mov [ecx+4], eax
+        jnz retained
+        mov eax, [ecx]
+        push 1
+        call dword ptr [eax+8]
+        mov al, 1
+        ret
+    retained:
+        xor al, al
+        ret
+    }
 }
 }

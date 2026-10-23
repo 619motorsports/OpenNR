@@ -87,45 +87,145 @@ __declspec(noinline) std::uint32_t __fastcall rts_options_save_1000d960(std::uin
     return 1;
 }
 
-// rts.dll 1000DF30, 195 bytes. Reload the head after save and after both allocator callbacks.
-__declspec(noinline) void __fastcall rts_runtime_release_options_1000df30(std::uint8_t* object, void*) {
-    std::uint8_t* volatile captured = object;
-    if (field<std::uint8_t>(captured, 0x10D) != 0) rts_options_save_1000d960(captured, nullptr, nullptr);
-    if (field<Link*>(captured, 0x105) == nullptr) return;
-    do {
-        auto* head = field<Link*>(captured, 0x105);
-        std::uint8_t* volatile entry = nullptr;
-        if (head != nullptr) {
-            auto* next = head->next;
-            entry = head->entry;
-            field<Link*>(captured, 0x109) = next;
-        }
-        auto* previous = field<Link*>(captured, 0x105);
-        if (previous != nullptr) {
-            if (previous->entry == entry) {
-                auto* cursor = field<Link*>(captured, 0x109);
-                if (cursor == previous) field<Link*>(captured, 0x109) = cursor->next;
-                auto* next = previous->next;
-                field<Link*>(captured, 0x105) = next;
-                nr::physics::rts_memory_free_1000c5b0(previous);
-            } else {
-                auto* node = previous->next;
-                while (node != nullptr && node->entry != entry) {
-                    previous = node;
-                    node = node->next;
-                }
-                if (node != nullptr) {
-                    auto* cursor = field<Link*>(captured, 0x109);
-                    if (cursor == node) field<Link*>(captured, 0x109) = cursor->next;
-                    auto* next = node->next;
-                    previous->next = next;
-                    nr::physics::rts_memory_free_1000c5b0(node);
-                }
-            }
-        }
-        if (entry != nullptr) nr::physics::rts_memory_free_1000c5b0(entry);
-    } while (field<Link*>(captured, 0x105) != nullptr);
+// RTS 1000DF30, 195 bytes. Keep native free packets and callback-driven reads.
+#pragma runtime_checks("", off)
+__declspec(naked) void __fastcall rts_runtime_release_options_1000df30(std::uint8_t* object, void*) {
+    __asm {
+    native_1000df30:
+        push	esi
+    native_1000df31:
+        mov	esi, ecx
+    native_1000df33:
+        mov	al, byte ptr [esi + 10dh]
+    native_1000df39:
+        test	al, al
+    native_1000df3b:
+        je	native_1000df44
+    native_1000df3d:
+        push	0h
+    native_1000df3f:
+        call	rts_options_save_1000d960
+    native_1000df44:
+        mov	eax, dword ptr [esi + 105h]
+    native_1000df4a:
+        test	eax, eax
+    native_1000df4c:
+        je	native_1000dff1
+    native_1000df52:
+        push	edi
+    native_1000df53:
+        mov	eax, dword ptr [esi + 105h]
+    native_1000df59:
+        test	eax, eax
+    native_1000df5b:
+        jne	native_1000df61
+    native_1000df5d:
+        xor	edi, edi
+    native_1000df5f:
+        jmp	native_1000df6c
+    native_1000df61:
+        mov	ecx, dword ptr [eax + 4h]
+    native_1000df64:
+        mov	edi, dword ptr [eax]
+    native_1000df66:
+        mov	dword ptr [esi + 109h], ecx
+    native_1000df6c:
+        mov	ecx, dword ptr [esi + 105h]
+    native_1000df72:
+        test	ecx, ecx
+    native_1000df74:
+        je	native_1000dfd5
+    native_1000df76:
+        cmp	dword ptr [ecx], edi
+    native_1000df78:
+        jne	native_1000df9d
+    native_1000df7a:
+        mov	eax, dword ptr [esi + 109h]
+    native_1000df80:
+        cmp	eax, ecx
+    native_1000df82:
+        jne	native_1000df8d
+    native_1000df84:
+        mov	edx, dword ptr [eax + 4h]
+    native_1000df87:
+        mov	dword ptr [esi + 109h], edx
+    native_1000df8d:
+        mov	eax, dword ptr [ecx + 4h]
+    native_1000df90:
+        test	ecx, ecx
+    native_1000df92:
+        mov	dword ptr [esi + 105h], eax
+    native_1000df98:
+        je	native_1000dfd5
+    native_1000df9a:
+        push	ecx
+    native_1000df9b:
+        jmp	native_1000dfcd
+    native_1000df9d:
+        mov	eax, dword ptr [ecx + 4h]
+    native_1000dfa0:
+        test	eax, eax
+    native_1000dfa2:
+        je	native_1000dfd5
+    native_1000dfa4:
+        cmp	dword ptr [eax], edi
+    native_1000dfa6:
+        je	native_1000dfb3
+    native_1000dfa8:
+        mov	ecx, eax
+    native_1000dfaa:
+        mov	eax, dword ptr [eax + 4h]
+    native_1000dfad:
+        test	eax, eax
+    native_1000dfaf:
+        jne	native_1000dfa4
+    native_1000dfb1:
+        jmp	native_1000dfd5
+    native_1000dfb3:
+        mov	edx, dword ptr [esi + 109h]
+    native_1000dfb9:
+        cmp	edx, eax
+    native_1000dfbb:
+        jne	native_1000dfc6
+    native_1000dfbd:
+        mov	edx, dword ptr [edx + 4h]
+    native_1000dfc0:
+        mov	dword ptr [esi + 109h], edx
+    native_1000dfc6:
+        mov	edx, dword ptr [eax + 4h]
+    native_1000dfc9:
+        push	eax
+    native_1000dfca:
+        mov	dword ptr [ecx + 4h], edx
+    native_1000dfcd:
+        call	nr::physics::rts_memory_free_1000c5b0
+    native_1000dfd2:
+        add	esp, 4h
+    native_1000dfd5:
+        test	edi, edi
+    native_1000dfd7:
+        je	native_1000dfe2
+    native_1000dfd9:
+        push	edi
+    native_1000dfda:
+        call	nr::physics::rts_memory_free_1000c5b0
+    native_1000dfdf:
+        add	esp, 4h
+    native_1000dfe2:
+        mov	eax, dword ptr [esi + 105h]
+    native_1000dfe8:
+        test	eax, eax
+    native_1000dfea:
+        jne	native_1000df53
+    native_1000dff0:
+        pop	edi
+    native_1000dff1:
+        pop	esi
+    native_1000dff2:
+        ret
+    }
 }
+#pragma runtime_checks("", restore)
 
 // rts.dll 1000DDE0, 323 bytes. Keep the original scratch layout and allocation-failure paths.
 __declspec(noinline) std::uint32_t __fastcall rts_options_parse_1000dde0(std::uint8_t* object, void*) {

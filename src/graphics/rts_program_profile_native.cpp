@@ -52,24 +52,67 @@ __declspec(noinline) std::uint8_t* __fastcall rts_program_profile_open_1000d8a0(
     return owner;
 }
 
-// rts.dll 1000D8E0..1000D92A. A free callback cannot replace the captured successor.
-__declspec(noinline) void __fastcall rts_program_profile_destroy_1000d8e0(std::uint8_t* object, void*) {
-    std::uint8_t* volatile owner = object;
-    field<const std::uint32_t*>(owner, 0) = rts_program_profile_table_100253b0;
-    rts_runtime_release_options_1000df30(owner, nullptr);
-    field<std::uint8_t>(owner, 4) = 0;
-    auto* node = field<Link*>(owner, 0x105);
-    if (node != nullptr) {
-        do {
-            Link* volatile next = node->next;
-            nr::physics::rts_memory_free_1000c5b0(node);
-            node = next;
-        } while (node != nullptr);
-        field<Link*>(owner, 0x105) = nullptr;
+// RTS 1000D8E0, 75 bytes. Keep native free packets and callback-driven reads.
+#pragma runtime_checks("", off)
+__declspec(naked) void __fastcall rts_program_profile_destroy_1000d8e0(std::uint8_t* object, void*) {
+    __asm {
+    native_1000d8e0:
+        push	ebx
+    native_1000d8e1:
+        push	edi
+    native_1000d8e2:
+        mov	edi, ecx
+    native_1000d8e4:
+        mov	dword ptr [edi], offset rts_program_profile_table_100253b0
+    native_1000d8ea:
+        call	rts_runtime_release_options_1000df30
+    native_1000d8ef:
+        xor	ebx, ebx
+    native_1000d8f1:
+        mov	byte ptr [edi + 4h], bl
+    native_1000d8f4:
+        mov	eax, dword ptr [edi + 105h]
+    native_1000d8fa:
+        cmp	eax, ebx
+    native_1000d8fc:
+        je	native_1000d91c
+    native_1000d8fe:
+        push	esi
+    native_1000d8ff:
+        mov	esi, dword ptr [eax + 4h]
+    native_1000d902:
+        cmp	eax, ebx
+    native_1000d904:
+        je	native_1000d90f
+    native_1000d906:
+        push	eax
+    native_1000d907:
+        call	nr::physics::rts_memory_free_1000c5b0
+    native_1000d90c:
+        add	esp, 4h
+    native_1000d90f:
+        cmp	esi, ebx
+    native_1000d911:
+        mov	eax, esi
+    native_1000d913:
+        jne	native_1000d8ff
+    native_1000d915:
+        mov	dword ptr [edi + 105h], ebx
+    native_1000d91b:
+        pop	esi
+    native_1000d91c:
+        mov	dword ptr [edi + 109h], ebx
+    native_1000d922:
+        mov	dword ptr [edi + 105h], ebx
+    native_1000d928:
+        pop	edi
+    native_1000d929:
+        pop	ebx
+    native_1000d92a:
+        ret
     }
-    field<Link*>(owner, 0x109) = nullptr;
-    field<Link*>(owner, 0x105) = nullptr;
 }
+#pragma runtime_checks("", restore)
 
 // rts.dll 1000FD30..1000FD51. Read the public deletion word after destruction.
 __declspec(noinline) std::uint8_t* __fastcall rts_program_profile_delete_1000fd30(std::uint8_t* object, void*, std::uint32_t flags) {

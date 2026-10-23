@@ -42,34 +42,80 @@ std::uint32_t __cdecl rts_file_create_10006df0(void** output, const char* name) 
     return 1;
 }
 
-// rts.dll 10006D60, 136 bytes. A failed fclose clears the stream but retains active state.
-std::uint32_t RtsRawFileOpaque::close_10006d60() {
-    const auto kind = field<std::uint32_t>(this, 0x10c);
-    if (kind != 0 && kind != 1 && kind != 2) return 0;
-    if (field<std::uint8_t>(this, 0x110) == 0) return 1;
-    auto* stream = field<RtsFile*>(this, 0x108);
-    if (stream != nullptr) {
-        const auto result = rts_fclose(stream);
-        field<RtsFile*>(this, 0x108) = nullptr;
-        if (result != 0) return 0;
+// RTS 10006D60, 136 bytes. Preserve the original public words and call packets.
+__declspec(naked) std::uint32_t RtsRawFileOpaque::close_10006d60() {
+    __asm {
+        push esi
+        mov esi, ecx
+        push edi
+        xor edi, edi
+        mov eax, dword ptr [esi + 010ch]
+        test eax, eax
+        je L10006d7f
+        cmp eax, 01h
+        je L10006d7f
+        cmp eax, 02h
+        je L10006d7f
+        pop edi
+        xor eax, eax
+        pop esi
+        ret
+    L10006d7f:
+        mov al, byte ptr [esi + 0110h]
+        test al, al
+        je L10006dde
+        mov eax, dword ptr [esi + 0108h]
+        test eax, eax
+        je L10006dae
+        push eax
+        call rts_fclose
+        add esp, 04h
+        mov dword ptr [esi + 0108h], 00h
+        neg eax
+        sbb eax, eax
+        test eax, eax
+        jne L10006de3
+    L10006dae:
+        call rts_file_log_enabled_10007a70
+        test al, al
+        je L10006dcc
+        mov eax, dword ptr [esi]
+        mov ecx, esi
+        call dword ptr [eax + 028h]
+        push eax
+        push offset rts_file_close_log_1002b2cc
+        call rts_file_log_10007a80
+        add esp, 08h
+    L10006dcc:
+        push esi
+        mov ecx, offset nr2003::network::rts_file_pool_1003bd80
+        call nr2003::network::RtsOpenFilePool::remove_100079d0
+        mov byte ptr [esi + 0110h], 00h
+    L10006dde:
+        mov edi, 01h
+    L10006de3:
+        mov eax, edi
+        pop edi
+        pop esi
+        ret
     }
-    if (rts_file_log_enabled_10007a70() != 0) {
-        using Name = const char* (__thiscall*)(void*);
-        auto* table = field<void**>(this, 0);
-        auto* name = reinterpret_cast<Name>(*reinterpret_cast<void* volatile*>(table + 10))(this);
-        rts_file_log_10007a80(rts_file_close_log_1002b2cc, name);
-    }
-    pool()->remove_100079d0(this);
-    field<std::uint8_t>(this, 0x110) = 0;
-    return 1;
 }
 
-// rts.dll 10006D40, 32 bytes. Capture active state before the first table transition.
-void RtsRawFileOpaque::destroy_10006d40() {
-    const auto active = field<std::uint8_t>(this, 0x110);
-    field<const std::uintptr_t*>(this, 0) = rts_file_stream_table_10025284;
-    if (active != 0) close_10006d60();
-    field<const std::uintptr_t*>(this, 0) = rts_file_base_table_100252b8;
+// RTS 10006D40, 32 bytes. Preserve the original public words and call packets.
+__declspec(naked) void RtsRawFileOpaque::destroy_10006d40() {
+    __asm {
+        push esi
+        mov esi, ecx
+        mov al, byte ptr [esi + 0110h]
+        mov dword ptr [esi], offset rts_file_stream_table_10025284
+        test al, al
+        je L10006d58
+        call RtsRawFileOpaque::close_10006d60
+    L10006d58:
+        mov dword ptr [esi], offset rts_file_base_table_100252b8
+        pop esi
+        ret
+    }
 }
 
 // rts.dll 10007B20, 32 bytes. Read the native flags BYTE before the table store.
@@ -80,12 +126,24 @@ RtsRawFileOpaque* RtsRawFileOpaque::delete_base_10007b20(std::uint32_t flags) {
     return this;
 }
 
-// rts.dll 10007B40, 34 bytes. Read the actual flags BYTE after the destructor callback.
-RtsRawFileOpaque* RtsRawFileOpaque::delete_stream_10007b40(std::uint32_t flags) {
-    destroy_10006d40();
-    const auto bits = *reinterpret_cast<volatile std::uint8_t*>(&flags);
-    if ((bits & 1u) != 0 && this != nullptr) rts_memory_free_1000c5b0(this);
-    return this;
+// RTS 10007B40, 34 bytes. Retain the late delete flag and original free word.
+__declspec(naked) RtsRawFileOpaque* RtsRawFileOpaque::delete_stream_10007b40(std::uint32_t) {
+    __asm {
+        push esi
+        mov esi, ecx
+        call RtsRawFileOpaque::destroy_10006d40
+        test byte ptr [esp + 08h], 01h
+        je L10007b5c
+        test esi, esi
+        je L10007b5c
+        push esi
+        call rts_memory_free_1000c5b0
+        add esp, 04h
+    L10007b5c:
+        mov eax, esi
+        pop esi
+        ret 04h
+    }
 }
 
 }

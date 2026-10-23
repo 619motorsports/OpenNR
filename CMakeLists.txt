@@ -20,8 +20,202 @@ add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/dinput_legacy.lib"
     DEPENDS src/runtime/dinput_legacy.def
     VERBATIM)
 add_custom_target(dinput_legacy_imports DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/dinput_legacy.lib")
+set_source_files_properties(src/physics/rts_persistent_service_startup.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
+set_source_files_properties(src/physics/rts_persistent_service_guards.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/physics/rts_cache_profile_table.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/physics/rts_memory_operation_frame.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/graphics/ogl_window_minimize.cpp PROPERTIES COMPILE_OPTIONS "/Oy-")
+set_source_files_properties(src/physics/rts_memory_profile_table.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(
+    src/graphics/ogl_perspective_factory.cpp
+    src/graphics/ogl_perspective_math.cpp
+    src/graphics/ogl_perspective_values.cpp
+    src/graphics/main_renderer_perspective.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-")
+set_source_files_properties(src/physics/rts_boolean_profile_table.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/network/rts_profile_collection.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
+set_source_files_properties(
+    src/graphics/ogl_perspective_projection_math.cpp
+    src/graphics/ogl_perspective_projection_values.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-")
+set_source_files_properties(src/graphics/main_model_render_selection_frames.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/menus/layout_row_append.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
+set_source_files_properties(src/core/model_frame_lookups.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:strict")
+set_source_files_properties(
+    src/graphics/ogl_perspective_apply.cpp
+    src/graphics/ogl_perspective_matrix_math.cpp
+    src/graphics/ogl_perspective_matrix_copy.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-"
+)
+set_source_files_properties(
+    src/core/crt_binary_dispatch.asm
+    src/core/crt_binary_dispatch_data.asm
+    PROPERTIES COMPILE_OPTIONS "/safeseh"
+)
+set_source_files_properties(src/core/model_row_condition_frames.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/core/model_row_condition_values.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:strict")
+set_source_files_properties(
+    src/graphics/ogl_perspective_region.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-"
+)
+set_source_files_properties(src/core/model_row_constants.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(
+    src/graphics/ogl_frustum_planes.cpp
+    src/graphics/ogl_frustum_plane_math.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-"
+)
+set_source_files_properties(src/core/game_server_model_receive_frames.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/physics/track_material_initialize.asm src/physics/track_material_tables.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(
+    src/graphics/ogl_frustum_stack.cpp
+    src/graphics/ogl_frustum_stack_math.cpp
+    src/graphics/ogl_frustum_stack_values.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-"
+)
+set_source_files_properties(
+    src/core/game_server_status_update_frames.asm
+    src/network/context_status_ratio_frames.asm
+    PROPERTIES COMPILE_OPTIONS "/safeseh"
+)
+set_source_files_properties(src/physics/model_material_force.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(
+    src/graphics/ogl_material_light.cpp
+    src/graphics/ogl_material_light_values.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-"
+)
+set_source_files_properties(
+    src/core/game_server_view_selection_frames.asm
+    PROPERTIES COMPILE_OPTIONS "/safeseh"
+)
+set_source_files_properties(
+    src/graphics/ogl_material_resource.cpp
+    src/graphics/ogl_material_effects.cpp
+    src/graphics/ogl_material_resource_tables.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
+)
+set_source_files_properties(
+    src/core/game_server_chat_target_frames.asm
+    PROPERTIES COMPILE_OPTIONS "/safeseh"
+)
+set_source_files_properties(
+    src/graphics/ogl_material_build.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
+)
+set_source_files_properties(
+  src/core/game_server_discovery_advertisement_frames.asm
+  src/physics/model_lap_discovery_value.asm
+  PROPERTIES COMPILE_OPTIONS "/safeseh"
+)
+set_source_files_properties(
+    src/graphics/ogl_material_orchestrator.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
+)
+set_source_files_properties(src/physics/rts_directory_operation_frame.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(
+  src/core/game_server_discovery_storage.asm
+  src/core/game_server_discovery_storage_data.asm
+  PROPERTIES COMPILE_OPTIONS "/safeseh"
+)
+set_source_files_properties(
+    src/graphics/ogl_material_factory.cpp
+    src/graphics/ogl_material_cache.cpp
+    src/graphics/ogl_material_choices.cpp
+    src/graphics/ogl_material_construct.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
+)
+set_source_files_properties(
+  src/network/worker_reference_lifetime.asm
+  PROPERTIES COMPILE_OPTIONS "/safeseh"
+)
+set_source_files_properties(
+    src/graphics/ogl_material_lifetime.cpp
+    src/graphics/ogl_material_lifetime_values.cpp
+    src/graphics/ogl_material_lifetime_table.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
+)
+set_source_files_properties(
+    src/network/protocol_buffer_reader_frames.cpp
+    src/core/native_protocol_string_frames.cpp
+    src/core/native_protocol_exception_frames.cpp
+    src/menus/audio_object_allocate.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
+)
+set_source_files_properties(
+    src/graphics/ogl_shader_cache.cpp
+    src/graphics/ogl_shader_cache_values.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
+)
+set_source_files_properties(
+    src/network/worker_packet_decode_frames.cpp
+    src/network/worker_packet_protocol_frames.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
+)
+set_source_files_properties(
+    src/network/worker_backend_frames.cpp
+    src/network/worker_channel_status_frames.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
+)
+set_source_files_properties(src/physics/track_path_file.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-")
+set_source_files_properties(
+    src/graphics/ogl_material_passes.cpp
+    src/graphics/ogl_material_passes_values.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
+)
+set_source_files_properties(
+    src/network/protocol_stream_frames.cpp
+    src/network/protocol_stream_result_frames.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
+)
+set_source_files_properties(
+    src/physics/track_paths.cpp
+    src/physics/track_path_scratch.cpp
+    src/physics/track_path_spline_lifetime.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
+)
+set_source_files_properties(
+    src/graphics/ogl_scene_light_math.cpp
+    src/graphics/ogl_scene_light_math_runtime.cpp
+    src/graphics/ogl_scene_lighting.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
+)
+set_source_files_properties(
+    src/network/protocol_cipher_key_frames.cpp
+    src/core/native_protocol_key_string_frames.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
+)
+set_source_files_properties(
+    src/graphics/ogl_material_draw_dispatch.cpp
+    src/graphics/ogl_material_draw_environment.cpp
+    src/graphics/ogl_material_draw_geometry.cpp
+    src/graphics/ogl_material_draw_multitexture.cpp
+    src/graphics/ogl_material_draw_tessellation.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
+)
+set_source_files_properties(
+    src/menus/lap_time_menu.cpp
+    src/menus/lap_time_format.cpp
+    src/menus/lap_time_localization.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-"
+)
+set_source_files_properties(src/core/game_server_record_storage.asm
+  PROPERTIES COMPILE_OPTIONS "/safeseh"
+)
+set_source_files_properties(src/physics/rts_file_short_name_import.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(
+    src/core/recorded_model_startup.cpp
+    src/core/recorded_model_lifetime.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
+)
 set_source_files_properties(src/core/crt_move.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/network/session_result_tables.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/network/transport_rts_import_bindings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/network/rts_pdevice_import_bindings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/network/transport_piff_import_bindings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/network/session_result_base_table.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/network/session_result_archive_jumps.asm src/network/session_result_archive_data.asm src/core/session_result_startup_storage.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/core/background_state_tree_lifecycle_data.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/core/background_state_tree_lifecycle.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
+set_source_files_properties(src/network/session_result_base_methods.cpp src/menus/session_result_base_empty.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
 set_source_files_properties(src/network/session_results_table_methods.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
 set_source_files_properties(src/core/crt_move_alternate.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/core/crt_seh_safe.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
@@ -35,12 +229,267 @@ set_source_files_properties(src/physics/rts_archive_lifecycle_bindings.asm src/p
 set_source_files_properties(src/physics/rts_persistent_class_lookup.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
 set_source_files_properties(src/physics/rts_profile_old_region_data.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/core/crt_error_heap_data.asm src/core/crt_error_strings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/runtime/rts_timestamp_binding.asm src/network/transport_directory_import_bindings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/core/embedded_car_table.asm src/network/transport_session_token_import.asm src/network/transport_file_scalar_import.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/menus/rts_streaming_source_startup.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
 set_source_files_properties(src/core/session_voice_source_read.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32")
 set_source_files_properties(src/menus/environment_volume.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32")
 set_source_files_properties(src/physics/track_model_group_profile.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32")
 
 add_library(nr2003_recovered STATIC
+    src/core/track_reset_range_data.cpp
+    src/graphics/ogl_gamma_control.cpp
+    src/graphics/ogl_gamma_control_data.cpp
+    src/graphics/main_renderer_gamma.cpp
+    src/physics/rts_file_scalar_read.cpp
+    src/network/transport_file_scalar_import.asm
+    src/menus/layout_file_list_selection.cpp
+    src/graphics/ogl_pow_kernel.cpp
+    src/graphics/ogl_pow_support.cpp
+    src/graphics/ogl_pow_special.cpp
+    src/graphics/ogl_pow_data.cpp
+    src/menus/layout_file_list_observers.cpp
+    src/core/crt_thread_shutdown.cpp
+    src/graphics/ogl_pow_errors.cpp
+    src/graphics/ogl_pow_exception.cpp
+    src/graphics/ogl_pow_exception_math.cpp
+    src/graphics/ogl_pow_errors_data.cpp
+    src/menus/layout_file_list_lifecycle.cpp
+    src/physics/rts_persistent_service_startup.cpp
+    src/physics/rts_persistent_service_guards.asm
+    src/core/game_server_track_frame_finish.cpp
+    src/core/game_server_track_frame_bank.cpp
+    src/core/game_server_track_frame_spacing.cpp
+    src/graphics/ogl_convex_region.cpp
+    src/graphics/ogl_convex_region_data.cpp
+    src/graphics/main_renderer_convex_region.cpp
+    src/physics/rts_cache_profile_startup.cpp
+    src/physics/rts_cache_profile_values.cpp
+    src/physics/rts_cache_profile_data.cpp
+    src/physics/rts_cache_profile_table.asm
+    src/physics/rts_archive_manager_startup.cpp
+    src/physics/rts_archive_manager_storage.cpp
+    src/menus/layout_file_list_input.cpp
+    src/core/game_server_track_controller.cpp
+    src/core/game_server_track_controller_query.cpp
+    src/graphics/ogl_texture_dimensions.cpp
+    src/graphics/main_renderer_texture_dimensions.cpp
+    src/physics/rts_custom_region_startup.cpp
+    src/physics/rts_custom_region_startup_data.cpp
+    src/physics/rts_memory_operation_frame.asm
+    src/menus/layout_row_list_construction.cpp
+    src/core/game_server_track_state.cpp
+    src/core/game_server_track_state_frames.cpp
+    src/graphics/ogl_window_minimize.cpp
+    src/physics/rts_memory_profile_startup.cpp
+    src/physics/rts_memory_profile_values.cpp
+    src/physics/rts_memory_profile_data.cpp
+    src/physics/rts_memory_profile_table.asm
+    src/network/rts_program_profile_startup.cpp
+    src/menus/layout_file_list_construction.cpp
+    src/core/game_server_track_step.cpp
+    src/graphics/ogl_perspective_factory.cpp
+    src/graphics/ogl_perspective_math.cpp
+    src/graphics/ogl_perspective_values.cpp
+    src/graphics/main_renderer_perspective.cpp
+    src/physics/rts_boolean_profile_startup.cpp
+    src/physics/rts_boolean_profile_values.cpp
+    src/physics/rts_boolean_profile_data.cpp
+    src/physics/rts_boolean_profile_table.asm
+    src/network/rts_profile_collection.cpp
+    src/network/rts_profile_collection_data.cpp
+    src/menus/layout_row_pointer_events.cpp
+    src/core/game_server_track_dependency_frames.cpp
+    src/core/game_server_track_dependency_values.cpp
+    src/graphics/ogl_perspective_projection_math.cpp
+    src/graphics/ogl_perspective_projection_values.cpp
+    src/physics/rts_typed_profile_constructors.cpp
+    src/graphics/main_model_render_selection.cpp
+    src/graphics/main_model_render_selection_frames.asm
+    src/menus/layout_row_append.cpp
+    src/core/model_frame_lookups.cpp
+    src/graphics/ogl_perspective_apply.cpp
+    src/graphics/ogl_perspective_matrix_math.cpp
+    src/graphics/ogl_perspective_matrix_copy.cpp
+    src/graphics/ogl_perspective_apply_data.cpp
+    src/physics/rts_profile_default_set.cpp
+    src/physics/profile_capacity_defaults.cpp
+    src/physics/profile_capacity_defaults_data.cpp
+    src/core/crt_binary_dispatch.asm
+    src/core/crt_binary_dispatch_data.asm
+    src/menus/layout_row_visibility.cpp
+    src/core/model_row_condition_frames.asm
+    src/core/model_row_condition_values.cpp
+    src/graphics/ogl_perspective_region.cpp
+    src/core/game_server_view_transfer.cpp
+    src/menus/layout_row_drawing.cpp
+    src/core/model_row_constants.asm
+    src/graphics/ogl_frustum_planes.cpp
+    src/graphics/ogl_frustum_plane_math.cpp
+    src/core/game_server_model_receive_data.cpp
+    src/core/game_server_model_receive_frames.asm
+    src/menus/layout_file_list_animation.cpp
+    src/menus/layout_file_list_animation_data.cpp
+    src/physics/track_material_initialize.asm
+    src/physics/track_material_tables.asm
+    src/graphics/ogl_frustum_stack.cpp
+    src/graphics/ogl_frustum_stack_math.cpp
+    src/graphics/ogl_frustum_stack_values.cpp
+    src/core/game_server_status_update_frames.asm
+    src/network/context_status_ratio_frames.asm
+    src/menus/layout_file_list_interface.cpp
+    src/menus/layout_file_list_interface_tables.cpp
+    src/physics/model_material_force.asm
+    src/physics/model_material_force_data.cpp
+    src/graphics/ogl_material_light.cpp
+    src/graphics/ogl_material_light_values.cpp
+    src/core/game_server_view_selection.cpp
+    src/core/game_server_view_selection_frames.asm
+    src/menus/layout_scroll_interface.cpp
+    src/menus/layout_scroll_interface_tables.cpp
+    src/core/track_graphics_profile.cpp
+    src/core/track_graphics_distance.cpp
+    src/core/track_graphics_profile_data.cpp
+    src/graphics/ogl_material_resource.cpp
+    src/graphics/ogl_material_effects.cpp
+    src/graphics/ogl_material_resource_tables.cpp
+    src/core/game_server_chat_target_frames.asm
+    src/core/game_server_chat_target_data.cpp
+    src/menus/layout_column_cells.cpp
+    src/core/track_graphics_profile_lifetime.cpp
+    src/core/track_graphics_profile_state.cpp
+    src/graphics/ogl_material_build.cpp
+    src/core/game_server_discovery_advertisement_frames.asm
+    src/core/game_server_discovery_advertisement_data.cpp
+    src/physics/model_lap_discovery_value.asm
+    src/menus/layout_column_row_remove.cpp
+    src/physics/float_profile_format.cpp
+    src/graphics/ogl_material_orchestrator.cpp
+    src/physics/rts_directory_operation_frame.asm
+    src/core/game_server_discovery_storage.asm
+    src/core/game_server_discovery_storage_data.asm
+    src/menus/layout_column_row_selection.cpp
+    src/graphics/ogl_material_factory.cpp
+    src/graphics/ogl_material_cache.cpp
+    src/graphics/ogl_material_choices.cpp
+    src/graphics/ogl_material_construct.cpp
+    src/physics/rts_archive_registration_data.cpp
+    src/network/worker_reference_lifetime.asm
+    src/menus/layout_column_row_insert.cpp
+    src/physics/category_profile_filename.cpp
+    src/graphics/ogl_material_lifetime.cpp
+    src/graphics/ogl_material_lifetime_values.cpp
+    src/graphics/ogl_material_lifetime_table.cpp
+    src/network/protocol_buffer_reader_frames.cpp
+    src/core/native_protocol_string_frames.cpp
+    src/core/native_protocol_exception_frames.cpp
+    src/menus/audio_object_allocate.cpp
+    src/menus/layout_column_byte_text.cpp
+    src/physics/ai_coefficient_strings.cpp
+    src/graphics/ogl_shader_cache.cpp
+    src/graphics/ogl_shader_cache_values.cpp
+    src/network/worker_packet_decode_frames.cpp
+    src/network/worker_packet_protocol_frames.cpp
+    src/menus/layout_column_selection.cpp
+    src/physics/pit_lane_strings.cpp
+    src/network/worker_backend_frames.cpp
+    src/network/worker_channel_status_frames.cpp
+    src/menus/layout_column_hover.cpp
+    src/physics/track_path_file.cpp
+    src/physics/track_path_imports.cpp
+    src/core/crt_floor.cpp
+    src/graphics/ogl_material_passes.cpp
+    src/graphics/ogl_material_passes_values.cpp
+    src/menus/layout_column_style.cpp
+    src/physics/rts_temporary_memory.cpp
+    src/network/protocol_stream_frames.cpp
+    src/network/protocol_stream_result_frames.cpp
+    src/physics/track_paths.cpp
+    src/physics/track_path_scratch.cpp
+    src/physics/track_path_spline_lifetime.cpp
+    src/graphics/ogl_scene_light_math.cpp
+    src/graphics/ogl_scene_light_math_runtime.cpp
+    src/graphics/ogl_scene_lighting.cpp
+    src/menus/menu_column_commands.cpp
+    src/physics/track_path_sample_density.cpp
+    src/physics/track_section_profiles.cpp
+    src/physics/track_section_lifetime.cpp
+    src/physics/track_section_load.cpp
+    src/physics/track_section_callbacks.cpp
+    src/physics/track_path_geometry_model.cpp
+    src/physics/track_path_geometry_interpolate.cpp
+    src/physics/track_path_geometry_response.cpp
+    src/physics/track_path_geometry_solve.cpp
+    src/physics/track_path_geometry_primary.cpp
+    src/physics/track_path_geometry_derive.cpp
+    src/physics/track_path_geometry_spline.cpp
+    src/network/protocol_cipher_key_frames.cpp
+    src/core/native_protocol_key_string_frames.cpp
+    src/graphics/ogl_material_draw_dispatch.cpp
+    src/graphics/ogl_material_draw_environment.cpp
+    src/graphics/ogl_material_draw_geometry.cpp
+    src/graphics/ogl_material_draw_multitexture.cpp
+    src/graphics/ogl_material_draw_tessellation.cpp
+    src/menus/lap_time_menu.cpp
+    src/menus/lap_time_format.cpp
+    src/menus/lap_time_localization.cpp
+    src/core/game_server_record_storage.asm
+    src/physics/rts_file_short_name.cpp
+    src/physics/rts_file_short_name_import.asm
+    src/core/car_packet_query_abi.cpp
+    src/core/car_packet_query_values.cpp
+    src/core/car_packet_query_data.cpp
+    src/graphics/ogl_texture_budget.cpp
+    src/graphics/ogl_texture_budget_data.cpp
+    src/graphics/main_renderer_texture_budget.cpp
+    src/network/rts_file_pool_startup.cpp
+    src/network/rts_file_pool_storage.cpp
+    src/menus/layout_scroll_notifications.cpp
+    src/core/embedded_car_abi.cpp
+    src/core/embedded_car_values.cpp
+    src/core/embedded_car_table.asm
+    src/graphics/ogl_basic_adapter.cpp
+    src/graphics/ogl_basic_adapter_data.cpp
+    src/graphics/main_renderer_basic_adapter.cpp
+    src/physics/rts_session_token.cpp
+    src/network/transport_session_token_import.asm
+    src/menus/layout_scroll_values.cpp
+    src/menus/layout_scroll_values_abi.cpp
+    src/core/background_snapshot_objects.cpp
+    src/core/background_double_initialize.cpp
+    src/core/background_double_pool_initialize.cpp
+    src/core/svcar_descriptor_abi.cpp
+    src/core/svcar_descriptor_data.cpp
+    src/core/background_car_tree.cpp
+    src/runtime/rts_timestamp.cpp
+    src/runtime/rts_timestamp_binding.asm
+    src/graphics/ogl_noise_overlay.cpp
+    src/graphics/main_renderer_noise_overlay.cpp
+    src/physics/track_model_spanning.cpp
+    src/physics/track_model_spanning_archive.cpp
+    src/physics/track_model_spanning_copy.cpp
+    src/physics/track_model_spanning_data.cpp
+    src/physics/track_model_spanning_graph.cpp
+    src/physics/track_model_spanning_startup.cpp
+    src/physics/rts_directory_enumeration.cpp
+    src/physics/rts_directory_finder_storage.cpp
+    src/network/transport_directory_import_bindings.asm
+    src/menus/layout_scroll_group.cpp
+    src/core/background_snapshot_abi.cpp
+    src/core/background_snapshot_data.cpp
+    src/core/background_snapshot_compare.cpp
+    src/core/background_double_pool_return.cpp
+    src/physics/track_model_state_morph.cpp
+    src/physics/track_model_state_morph_data.cpp
+    src/physics/track_model_state_morph_startup.cpp
+    src/menus/layout_repeat_values.cpp
+    src/network/transport_rts_import_bindings.asm
+    src/network/rts_pdevice.cpp
+    src/network/rts_wdevice.cpp
+    src/network/rts_pdevice_import_bindings.asm
+    src/physics/rts_piff_read.cpp
+    src/physics/rts_piff_read_dispatch.cpp
+    src/network/transport_piff_import_bindings.asm
     src/core/application.cpp
     src/core/random_seed.cpp
     src/core/random_integer.cpp
@@ -128,6 +577,28 @@ add_library(nr2003_recovered STATIC
     src/graphics/main_model_render_state.cpp
     src/graphics/main_model_render_transform.cpp
     src/graphics/main_model_render_adjustment.cpp
+    src/graphics/main_model_render_particles.cpp
+    src/graphics/main_model_render_particle_spawn.cpp
+    src/graphics/main_model_render_particle_pool.cpp
+    src/graphics/main_model_render_preparation_helpers.cpp
+    src/graphics/main_model_render_coefficients.cpp
+    src/graphics/main_model_render_preparation.cpp
+    src/graphics/main_model_render_edges.cpp
+    src/graphics/main_model_render_quad_codec.cpp
+    src/graphics/main_model_render_quad_queue.cpp
+    src/graphics/main_model_render_quad_queue_data.cpp
+    src/graphics/main_model_draw_banks.cpp
+    src/graphics/main_model_draw_bank_parents.cpp
+    src/graphics/main_model_draw_bank_pool.cpp
+    src/graphics/main_model_draw_bank_data.cpp
+    src/graphics/main_model_render_attenuation.cpp
+    src/graphics/main_model_sound_contribution.cpp
+    src/graphics/main_model_draw_voice.cpp
+    src/graphics/main_model_draw_queries.cpp
+    src/graphics/main_model_draw_record.cpp
+    src/graphics/main_model_draw_banks_build.cpp
+    src/graphics/main_model_draw_foreground.cpp
+    src/graphics/main_model_render_draw.cpp
     src/graphics/ogl_renderer_module.cpp
     src/graphics/ogl_renderer_module_allocate.cpp
     src/graphics/ogl_renderer_module_construct.cpp
@@ -448,6 +919,31 @@ add_library(nr2003_recovered STATIC
     src/physics/track_model_billboard_archive.cpp
     src/physics/track_model_billboard_data.cpp
     src/physics/track_model_billboard_startup.cpp
+    src/physics/track_model_self_lighting.cpp
+    src/physics/track_model_self_lighting_archive.cpp
+    src/physics/track_model_self_lighting_data.cpp
+    src/physics/track_model_self_lighting_startup.cpp
+    src/physics/track_model_texture_coordinates.cpp
+    src/physics/track_model_texture_coordinates_archive.cpp
+    src/physics/track_model_texture_coordinates_data.cpp
+    src/physics/track_model_texture_coordinates_startup.cpp
+    src/physics/track_model_morph_vertices.cpp
+    src/physics/track_model_morph_vertices_archive.cpp
+    src/physics/track_model_morph_vertices_data.cpp
+    src/physics/track_model_morph_vertices_startup.cpp
+    src/physics/track_model_morph_vertices_copy.cpp
+    src/physics/track_model_morph_vertices_graph.cpp
+    src/physics/track_model_morph_vertices_virtual_data.cpp
+    src/physics/track_model_region_morph.cpp
+    src/physics/track_model_region_morph_archive.cpp
+    src/physics/track_model_region_morph_copy.cpp
+    src/physics/track_model_region_morph_data.cpp
+    src/physics/track_model_region_morph_graph.cpp
+    src/physics/track_model_region_morph_records.cpp
+    src/physics/track_model_region_morph_startup.cpp
+    src/physics/track_model_lod_morph.cpp
+    src/physics/track_model_lod_morph_data.cpp
+    src/physics/track_model_lod_morph_startup.cpp
     src/physics/track_model_descriptor_startup_data.cpp
     src/physics/rts_archive_class_release.cpp
     src/physics/rts_archive_hash_release.cpp
@@ -512,6 +1008,25 @@ add_library(nr2003_recovered STATIC
     src/network/session_results_transfer_update.cpp
     src/network/session_results_table_methods.cpp
     src/network/session_result_tables.asm
+    src/network/session_result_native_construction.cpp
+    src/network/session_result_interface_copy.cpp
+    src/network/session_result_base_methods.cpp
+    src/core/session_result_native_startup.cpp
+    src/menus/session_result_base_empty.cpp
+    src/network/session_result_base_table.asm
+    src/network/session_result_archive.cpp
+    src/network/session_result_archive_jumps.asm
+    src/network/session_result_archive_data.asm
+    src/core/background_state_acquire.cpp
+    src/core/recorded_model_startup.cpp
+    src/core/recorded_model_lifetime.cpp
+    src/core/background_state_update.cpp
+    src/core/background_state_archive_update.cpp
+    src/core/background_state_archive_trees.cpp
+    src/core/background_state_tree_lifecycle.cpp
+    src/core/background_state_tree_lifecycle_data.asm
+    src/core/session_result_named_startup.cpp
+    src/core/session_result_startup_storage.asm
     src/core/session_result_clock_view.cpp
     src/menus/session_result_empty_slot.cpp
     src/core/session_result_ranks.cpp
@@ -626,6 +1141,7 @@ add_library(nr2003_recovered STATIC
     src/network/serial_exchange.cpp
     src/network/serial_selector.cpp
     src/network/serial_data.cpp
+    src/network/transport_record_storage.cpp
     src/network/discovery_api.cpp
     src/network/session_transfer_match.cpp
     src/network/discovery_startup_data.cpp
@@ -861,6 +1377,22 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_session_select.cpp
     src/core/game_server_session_engine.cpp
     src/core/game_server_session_engine_values.cpp
+    src/core/game_server_session_response.cpp
+    src/core/game_server_session_level.cpp
+    src/core/game_server_session_direction.cpp
+    src/core/game_server_session_advance.cpp
+    src/core/game_server_session_configure.cpp
+    src/core/game_server_session_configure_values.cpp
+    src/core/game_server_session_float_initialize.cpp
+    src/core/game_server_session_initialize.cpp
+    src/core/game_server_session_shutdown.cpp
+    src/core/game_server_session_float_release.cpp
+    src/core/protected_integer_pool.cpp
+    src/core/protected_integer_store.cpp
+    src/core/protected_integer_data.cpp
+    src/core/protected_integer_lifecycle.cpp
+    src/core/protected_integer_get.cpp
+    src/core/protected_integer_fields_release.cpp
     src/core/game_server_session_timing.cpp
     src/core/game_server_session_bank.cpp
     src/core/game_server_session_defaults.cpp
@@ -910,6 +1442,22 @@ add_library(nr2003_recovered STATIC
     src/menus/layout_button_shared_data.cpp
     src/menus/layout_button_tables.cpp
     src/menus/layout_composite_sprite.cpp
+    src/menus/layout_composite_sprite_methods.cpp
+    src/menus/layout_composite_sprite_table.cpp
+    src/menus/layout_selection_group.cpp
+    src/menus/layout_selection_group_abi.cpp
+    src/menus/layout_selection_group_table.cpp
+    src/menus/layout_slider.cpp
+    src/menus/layout_slider_sprite.cpp
+    src/menus/layout_slider_events.cpp
+    src/menus/layout_slider_abi.cpp
+    src/menus/layout_slider_tables.cpp
+    src/menus/layout_repeat_button.cpp
+    src/menus/layout_repeat_button_abi.cpp
+    src/menus/layout_repeat_button_tables.cpp
+    src/menus/layout_repeat_group.cpp
+    src/menus/layout_repeat_group_abi.cpp
+    src/menus/layout_repeat_group_tables.cpp
     src/menus/layout_composite_button.cpp
     src/menus/layout_composite_button_state.cpp
     src/menus/layout_composite_button_table.cpp
@@ -1385,6 +1933,8 @@ add_library(nr2003_recovered STATIC
     src/core/crt_float_producer_data.cpp
     src/core/crt_format.cpp
     src/core/crt_format_stream.cpp
+    src/core/crt_diagnostic_output.cpp
+    src/core/crt_diagnostic_output_data.cpp
     src/core/crt_flush_character.cpp
     src/core/crt_output_character.cpp
     src/core/crt_output_repeated.cpp
@@ -1528,6 +2078,8 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_adaptive_benchmark.cpp
     src/graphics/ogl_adaptive_benchmark_data.cpp
     src/graphics/ogl_configuration_warmup.cpp
+    src/graphics/ogl_configuration_filter.cpp
+    src/graphics/main_renderer_configuration.cpp
     src/graphics/ogl_configuration_warmup_data.cpp
     src/graphics/main_renderer_texture_warmup.cpp
     src/graphics/ogl_texture_cache_search.cpp
@@ -2104,6 +2656,44 @@ add_library(nr2003_recovered STATIC
     src/physics/suspension_condition.cpp
     src/physics/tire_condition.cpp
 )
+target_sources(nr2003_recovered PRIVATE
+    src/menus/lap_time_class_state.cpp
+    src/menus/lap_time_class_events.cpp
+    src/menus/lap_time_class_reports.cpp
+    src/menus/lap_time_class_html.cpp
+    src/menus/lap_time_class_formats.cpp
+    src/menus/lap_time_class_time.cpp
+    src/menus/lap_time_class_grid.cpp
+    src/menus/lap_time_class_calendar.cpp
+    src/menus/lap_time_class_conversion.cpp
+    src/menus/lap_time_class_locale.cpp
+    src/menus/lap_time_class_environment.cpp
+    src/core/background_configuration_file_frames.cpp
+    src/core/game_server_local_configuration_frames.cpp
+    src/core/player_profile_name_query.cpp
+    src/network/recording_configuration_restore_frames.cpp
+    src/network/recording_grid_archive_frames.cpp
+    src/physics/rts_piff_read_chunk.cpp)
+set_source_files_properties(
+    src/menus/lap_time_class_state.cpp
+    src/menus/lap_time_class_events.cpp
+    src/menus/lap_time_class_reports.cpp
+    src/menus/lap_time_class_html.cpp
+    src/menus/lap_time_class_formats.cpp
+    src/menus/lap_time_class_time.cpp
+    src/menus/lap_time_class_grid.cpp
+    src/menus/lap_time_class_calendar.cpp
+    src/menus/lap_time_class_conversion.cpp
+    src/menus/lap_time_class_locale.cpp
+    src/menus/lap_time_class_environment.cpp
+    src/core/background_configuration_file_frames.cpp
+    src/core/game_server_local_configuration_frames.cpp
+    src/core/player_profile_name_query.cpp
+    src/network/recording_configuration_restore_frames.cpp
+    src/network/recording_grid_archive_frames.cpp
+    src/physics/rts_piff_read_chunk.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-")
+
 target_include_directories(nr2003_recovered PUBLIC src)
 target_compile_features(nr2003_recovered PUBLIC cxx_std_17)
 target_compile_definitions(nr2003_recovered PUBLIC WIN32=1 WIN32_LEAN_AND_MEAN)

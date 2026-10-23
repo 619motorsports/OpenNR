@@ -10,22 +10,31 @@ __declspec(naked) std::uint32_t __cdecl quantize_track_reset_position_00516dfa(f
     }
 }
 
-// NR2003.exe 005BEAC0, 45 bytes. The bounds are signed integer words, not floats.
-__declspec(noinline) std::int32_t __cdecl pack_track_reset_value_005beac0(const void* descriptor, float value) {
-    std::int32_t packed;
+// Main 005BEAC0, 45 bytes. Keep native pending arguments and x87 operands.
+__declspec(naked) std::int32_t __cdecl pack_track_reset_value_005beac0(const void*, float) {
     __asm {
-        mov esi, descriptor
-        fld value
-        fmul dword ptr [esi]
+        fld	dword ptr [esp + 08h]
+        push	esi
+        mov	esi, dword ptr [esp + 08h]
+        fmul	dword ptr [esi]
         fld1
         fpatan
-        fmul dword ptr [esi + 4]
+        fmul	dword ptr [esi + 04h]
         call ftol_006c5018
-        mov packed, eax
+        mov	ecx, dword ptr [esi + 010h]
+        cmp	eax, ecx
+        jge loc_005beae2
+        mov	eax, ecx
+        pop	esi
+        ret
+    loc_005beae2:
+        mov	esi, dword ptr [esi + 014h]
+        cmp	eax, esi
+        jle loc_005beaeb
+        mov	eax, esi
+    loc_005beaeb:
+        pop	esi
+        ret
     }
-    const auto lower = track_reset_field<std::int32_t>(descriptor, 0x10);
-    if (packed < lower) return lower;
-    const auto upper = track_reset_field<std::int32_t>(descriptor, 0x14);
-    return packed > upper ? upper : packed;
 }
 }

@@ -25,6 +25,7 @@ void __cdecl reset_recorded_results_00593fc0(void*);
 void __cdecl reset_recorded_handlers_005ab420();
 void __cdecl release_recorded_handlers_005ab4b0();
 struct RecordedGridView {
+    RecordedGridView* __thiscall initialize_005433c0(void*, void*, void*, std::int32_t, std::int32_t);
     void __thiscall copy_rows_00543470(RecordedGridView*, std::uint32_t);
     double __thiscall earliest_time_00543ac0(std::int32_t*, std::uint32_t);
     double __thiscall gap_to_earliest_00543be0(std::uint32_t, std::uint32_t);

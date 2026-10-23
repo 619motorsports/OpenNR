@@ -8,24 +8,43 @@ const char* __cdecl rts_memory_start_directory_10008040() {
 }
 
 // rts.dll 10007EE0, 101 bytes in two ranges. The callback owns the uninitialized result slot.
-std::int32_t __cdecl rts_memory_change_directory_10007ee0(const char* path) {
-    if ((*reinterpret_cast<RtsMemoryPredicate volatile*>(&rts_memory_direct_enabled_1002bb9c))() == 1)
-        return rts_change_directory_direct_10007bb0(*reinterpret_cast<const char* volatile*>(&path));
-    if ((*reinterpret_cast<RtsMemoryPredicate volatile*>(&rts_memory_dispatch_enabled_1002bb98))() != 1) {
-        (*reinterpret_cast<RtsMemoryPredicate volatile*>(&rts_memory_unavailable_1002bb94))();
-        return 0;
+#pragma runtime_checks("", off)
+__declspec(naked) std::int32_t __cdecl rts_memory_change_directory_10007ee0(const char*) {
+    __asm {
+        call dword ptr [rts_memory_direct_enabled_1002bb9c]
+        cmp al, 1
+        jne dispatch_check
+        jmp rts_change_directory_direct_10007bb0
+    dispatch_check:
+        call dword ptr [rts_memory_dispatch_enabled_1002bb98]
+        cmp al, 1
+        jne unavailable
+        jmp dispatch
+    unavailable:
+        call dword ptr [rts_memory_unavailable_1002bb94]
+        xor eax, eax
+        ret
+    dispatch:
+        sub esp, 0x18
+        lea eax, [esp + 0x1c]
+        lea ecx, [esp + 4]
+        lea edx, [esp]
+        mov [esp + 4], eax
+        push ecx
+        xor eax, eax
+        push edx
+        push offset rts_directory_operation_10005290
+        mov dword ptr [esp + 0x20], 1
+        mov [esp + 0x14], eax
+        mov [esp + 0x18], eax
+        mov [esp + 0x1c], eax
+        call dword ptr [rts_memory_dispatch_1002bba0]
+        mov eax, [esp + 0xC]
+        add esp, 0x24
+        ret
     }
-    std::uint32_t arguments[5];
-    auto* words = reinterpret_cast<volatile std::uint32_t*>(arguments);
-    words[0] = reinterpret_cast<std::uintptr_t>(&path);
-    words[4] = 1;
-    words[1] = 0;
-    words[2] = 0;
-    words[3] = 0;
-    void* result;
-    (*reinterpret_cast<RtsMemoryDispatch volatile*>(&rts_memory_dispatch_1002bba0))(
-        rts_directory_operation_10005290, &result, arguments);
-    return static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(result));
 }
+#pragma runtime_checks("", restore)
+
 
 }

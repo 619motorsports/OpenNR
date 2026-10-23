@@ -63,31 +63,97 @@ std::uint32_t __cdecl rts_archive_enumerate_10008390(std::uint32_t output, std::
     return result;
 }
 
-// rts.dll 10009330, 246 bytes. The drive remains captured, while the output word stays a late read.
-__declspec(noinline) std::uint32_t __cdecl rts_archive_name_10009330(char*, std::uint32_t) {
-    volatile std::uint32_t* words;
+// RTS 10009330, 246 bytes. Preserve the original buffers and pending words.
+__declspec(naked) std::uint32_t __cdecl rts_archive_name_10009330(char*, std::uint32_t) {
     __asm {
-        lea eax, [ebp + 8]
-        mov words, eax
+        sub esp, 0404h
+        push esi
+        mov esi, dword ptr [esp + 0410h]
+        push edi
+        push esi
+        xor edi, edi
+        call rts_file_set_drive_10006980
+        add esp, 04h
+        cmp eax, 01h
+        jne L1000941b
+        lea eax, [esp + 08h]
+        push eax
+        call rts_file_get_directory_10006140
+        add esp, 04h
+        cmp eax, 01h
+        jne L1000941b
+        cmp esi, dword ptr [rts_file_primary_drive_1003deec]
+        jne L10009387
+        lea ecx, [esp + 08h]
+        push offset rts_start_directory_1003c608+2
+        push ecx
+        call rts_compare_profile_names_100180e0
+        add esp, 08h
+        test eax, eax
+        je L100093a5
+    L10009387:
+        cmp esi, dword ptr [rts_file_alternate_drive_1003def4]
+        jne L100093cb
+        lea edx, [esp + 08h]
+        push offset rts_directory_alternate_root_1003bdf8+2
+        push edx
+        call rts_compare_profile_names_100180e0
+        add esp, 08h
+        test eax, eax
+        jne L100093cb
+    L100093a5:
+        mov edx, dword ptr [esp + 0410h]
+        mov eax, offset rts_archive_main_name_1002b41c
+        sub edx, eax
+    L100093b3:
+        mov cl, byte ptr [eax]
+        mov byte ptr [edx + eax], cl
+        inc eax
+        test cl, cl
+        jne L100093b3
+        pop edi
+        mov eax, 01h
+        pop esi
+        add esp, 0404h
+        ret
+    L100093cb:
+        lea eax, [esp + 08h]
+        push 05ch
+        push eax
+        call nr2003::network::rts_file_find_last_character_100171e0
+        add esp, 08h
+        test eax, eax
+        je L1000941b
+        mov edi, dword ptr [esp + 0410h]
+        inc eax
+        mov edx, edi
+        sub edx, eax
+    L100093ea:
+        mov cl, byte ptr [eax]
+        mov byte ptr [edx + eax], cl
+        inc eax
+        test cl, cl
+        jne L100093ea
+        or ecx, -01h
+        xor eax, eax
+        repne scasb
+        mov ecx, dword ptr [rts_archive_name_suffix_1002b428]
+        mov dl, byte ptr [rts_archive_name_suffix_1002b428+4]
+        dec edi
+        mov eax, 01h
+        mov dword ptr [edi], ecx
+        mov byte ptr [edi + 04h], dl
+        pop edi
+        pop esi
+        add esp, 0404h
+        ret
+    L1000941b:
+        mov eax, edi
+        pop edi
+        pop esi
+        add esp, 0404h
+        ret
     }
-    const auto selected = words[1];
-    char directory[1028];
-    if (rts_file_set_drive_10006980(selected) != 1 || rts_file_get_directory_10006140(directory) != 1) return 0;
-    if ((selected == field<std::uint32_t>(rts_file_primary_drive_1003deec) && rts_compare_profile_names_100180e0(directory, static_cast<char*>(add(rts_start_directory_1003c608, 2))) == 0) ||
-        (selected == field<std::uint32_t>(rts_file_alternate_drive_1003def4) && rts_compare_profile_names_100180e0(directory, static_cast<char*>(add(rts_directory_alternate_root_1003bdf8, 2))) == 0)) {
-        copy_text(reinterpret_cast<void*>(words[0]), rts_archive_main_name_1002b41c);
-        return 1;
-    }
-    auto* separator = const_cast<char*>(nr2003::network::rts_file_find_last_character_100171e0(directory, '\\'));
-    if (separator == nullptr) return 0;
-    auto* destination = reinterpret_cast<char*>(words[0]);
-    copy_text(destination, separator + 1);
-    auto* tail = add(destination, length(destination));
-    const auto suffix = field<std::uint32_t>(rts_archive_name_suffix_1002b428);
-    const auto last = field<std::uint8_t>(rts_archive_name_suffix_1002b428, 4);
-    field<std::uint32_t>(tail) = suffix;
-    field<std::uint8_t>(tail, 4) = last;
-    return 1;
 }
 
 // rts.dll 10008740, 643 bytes. A successful archive result retains the selected drive and current iterator.

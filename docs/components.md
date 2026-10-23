@@ -197,3 +197,21 @@ The [mini and micro queries](networking.md#mini-and-micro-version-exports) now s
 Both preserve their original exported C++ names and reuse the existing four-DWORD version owner.
 The library additions do not publish these exports in a replacement DLL.
 Complete initialization, array lifetime, final mapping, and component compatibility remain unqualified.
+
+## Track-section and initialized track-path qualification
+
+The shared library now includes forty complete track-section bodies and two native density initializer entries.
+The existing RTS direct-file tail also retains its original five-byte frame-free jump.
+Normal byte, provider, callback, x87, file, and cleanup checks pass under the declared initialized fixture prerequisites.
+They add no module replacement target or new data owner.
+That checkpoint's 169-object transport component had 1,038 unresolved symbols in both configurations.
+It remains unlinked, and no component qualifies as a drop-in replacement.
+Evidence and limits are in `.local/core/track-section-normal-v1`.
+
+## Lap-time and session transfer qualification
+
+The accepted shared batch adds 138 complete native bodies and no storage owners or import cells. Both common builds and the import-gated Debug checker pass. Menus pass 1,153 normal groups per configuration. The session transfer packet passes 160 differential pairs and 49,504 assertions per configuration. Independent normal reviews pass.
+
+The current 169-object transport component has 1,060 unresolved names. One handler resolves, while 23 genuine data dependencies become visible. It remains unlinked. Full cold startup, remote receiving, source-built replacement modules, and cross-component compatibility remain open.
+
+Evidence and historical document mappings are in `.local/core/lap-time-session-shared-v1`.

@@ -91,37 +91,43 @@ std::uint32_t __cdecl ogl_strlen_1005d2d0(const char* source) {
 }
 
 // rend_ogl.dll 10059C00, 254 bytes.
-char* __cdecl ogl_strncpy_10059c00(char* destination, const char* source, std::uint32_t count) {
+// Public arguments remain live; native source and count cursors do not overwrite them.
+// shortcut: MSVC reuses live arguments under /O2; use the native frame if copy cost becomes material.
+#pragma optimize("", off)
+char* __cdecl ogl_strncpy_10059c00(char* volatile destination, const char* volatile source, std::uint32_t volatile count) {
+    auto remaining = count;
+    auto* input = source;
     char* cursor = destination;
-    while (count && !aligned(source)) {
-        const char byte = *reinterpret_cast<const volatile char*>(source++);
+    while (remaining && !aligned(input)) {
+        const char byte = *reinterpret_cast<const volatile char*>(input++);
         *reinterpret_cast<volatile char*>(cursor++) = byte;
-        --count;
-        if (!byte) { zero_tail(cursor, count); return destination; }
+        --remaining;
+        if (!byte) { zero_tail(cursor, remaining); return destination; }
     }
-    while (count >= 4) {
-        const auto candidate = read_word(source);
+    while (remaining >= 4) {
+        const auto candidate = read_word(input);
         const auto mask = possible_zero(candidate);
-        const auto word = read_word(source);
-        source += 4;
+        const auto word = read_word(input);
+        input += 4;
         const auto zero = mask ? first_zero(word) : 4;
         if (zero != 4) {
             const auto padded = zero == 0 ? 0u : word & ((1u << (zero * 8)) - 1);
             write_value(cursor, padded);
-            zero_tail(cursor + 4, count - 4);
+            zero_tail(cursor + 4, remaining - 4);
             return destination;
         }
         write_value(cursor, word);
         cursor += 4;
-        count -= 4;
+        remaining -= 4;
     }
-    while (count) {
-        const char byte = *reinterpret_cast<const volatile char*>(source++);
+    while (remaining) {
+        const char byte = *reinterpret_cast<const volatile char*>(input++);
         *reinterpret_cast<volatile char*>(cursor++) = byte;
-        --count;
-        if (!byte) { zero_tail(cursor, count); break; }
+        --remaining;
+        if (!byte) { zero_tail(cursor, remaining); break; }
     }
     return destination;
 }
+#pragma optimize("", on)
 
 }

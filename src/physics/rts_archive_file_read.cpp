@@ -137,62 +137,85 @@ std::uint32_t __thiscall RtsArchiveFileOpaque::size_10008dd0() {
     return field<std::uint32_t>(this, 0x124) == 1 ? field<std::uint32_t>(this, 0x10c) : 0;
 }
 
-// rts.dll 10008690, 108 bytes. Only the active value one triggers manager release.
-std::uint32_t __thiscall RtsArchiveFileOpaque::close_10008690() {
-    if (field<std::uint32_t>(this, 0x124) != 1) return 0;
-    if (field<std::uint8_t>(this, 0x128) == 1) {
-        const auto marker = field<void*>(this, 0x11c);
-        if (marker) rts_archive_release_compressed_10003a30(add(this, 0x108));
-        auto* file = field<void*>(this, 0x120);
-        archive_detail::manager()->release_file_10009c60(file);
-        field<std::uint8_t>(this, 0x128) = 0;
-        if (rts_file_log_enabled_10007a70()) {
-            using Name = const char* (__thiscall*)(void*);
-            auto* table = field<void*>(this);
-            const auto name = field<Name>(table, 0x28)(this);
-            rts_file_log_10007a80(rts_archive_close_log_1002b3e4, name);
-        }
+// RTS 10008690, 108 bytes. Keep the original cleanup and public argument words.
+__declspec(naked) std::uint32_t __thiscall RtsArchiveFileOpaque::close_10008690() {
+    __asm {
+        push esi
+        mov esi, ecx
+        cmp dword ptr [esi + 0x124], 0x1
+        je L100086a0
+        xor eax, eax
+        pop esi
+        ret
+    L100086a0:
+        cmp byte ptr [esi + 0x128], 0x1
+        jne L100086f5
+        mov ecx, dword ptr [esi + 0x11c]
+        test ecx, ecx
+        je L100086bf
+        lea eax, [esi + 0x108]
+        push eax
+        call rts_archive_release_compressed_10003a30
+    L100086bf:
+        mov ecx, dword ptr [esi + 0x120]
+        push ecx
+        mov ecx, offset rts_archive_manager_1003ca10
+        call RtsArchiveManagerOpaque::release_file_10009c60
+        mov byte ptr [esi + 0x128], 0x0
+        call rts_file_log_enabled_10007a70
+        test al, al
+        je L100086f5
+        mov edx, dword ptr [esi]
+        mov ecx, esi
+        call dword ptr [edx + 0x28]
+        push eax
+        push offset rts_archive_close_log_1002b3e4
+        call rts_file_log_10007a80
+        add esp, 0x8
+    L100086f5:
+        mov eax, 0x1
+        pop esi
+        ret
     }
-    return 1;
 }
 
-// rts.dll 10008630, 41 bytes. Both original table transitions surround complete cleanup.
-std::uint32_t __thiscall RtsArchiveFileOpaque::destroy_10008630() {
-    field<const std::uintptr_t*>(this) = rts_file_archive_table_100252ec;
-    std::uint32_t close_ecx, close_edx;
+// RTS 10008630, 41 bytes. Keep the original cleanup and public argument words.
+__declspec(naked) std::uint32_t __thiscall RtsArchiveFileOpaque::destroy_10008630() {
     __asm {
-        mov ecx, this
+        push esi
+        mov esi, ecx
+        mov dword ptr [esi], offset rts_file_archive_table_100252ec
         call RtsArchiveFileOpaque::close_10008690
-        mov close_ecx, ecx
-        mov close_edx, edx
+        mov eax, dword ptr [esi + 0x11c]
+        test eax, eax
+        je L10008651
+        push eax
+        call rts_memory_free_1000c5b0
+        add esp, 0x4
+    L10008651:
+        mov dword ptr [esi], offset rts_file_base_table_100252b8
+        pop esi
+        ret
     }
-    auto* marker = field<void*>(this, 0x11c);
-    std::uint32_t result = 0;
-    if (marker) {
-        // The new exists caller consumes the native destructor's full EAX.
-        __asm {
-            mov eax, marker
-            mov ecx, close_ecx
-            mov edx, close_edx
-            push eax
-            call rts_memory_free_1000c5b0
-            add esp, 4
-            mov result, eax
-        }
-    }
-    field<const std::uintptr_t*>(this) = rts_file_base_table_100252b8;
-    return result;
 }
 
-// rts.dll 1000A4E0, 34 bytes. The deleting flag reload follows destruction.
-__declspec(noinline) void* __thiscall RtsArchiveFileOpaque::delete_1000a4e0(std::uint32_t) {
-    volatile std::uint8_t* flags;
+// RTS 1000A4E0, 34 bytes. Keep the original cleanup and public argument words.
+__declspec(naked) void* __thiscall RtsArchiveFileOpaque::delete_1000a4e0(std::uint32_t) {
     __asm {
-        lea eax, [ebp + 8]
-        mov flags, eax
+        push esi
+        mov esi, ecx
+        call RtsArchiveFileOpaque::destroy_10008630
+        test byte ptr [esp + 0x8], 0x1
+        je L1000a4fc
+        test esi, esi
+        je L1000a4fc
+        push esi
+        call rts_memory_free_1000c5b0
+        add esp, 0x4
+    L1000a4fc:
+        mov eax, esi
+        pop esi
+        ret 0x4
     }
-    destroy_10008630();
-    if ((*flags & 1) && this) rts_memory_free_1000c5b0(this);
-    return this;
 }
 }

@@ -265,36 +265,168 @@ __declspec(noinline) Word small_body(State* state, volatile Word* packet) {
 }
 }
 
-// rts.dll 1000C5B0..1000C631. The helper selects the original true tail.
+// RTS 1000C5B0, complete native frame and outgoing argument homes.
+#pragma runtime_checks("", off)
 __declspec(naked) void __cdecl rts_memory_free_1000c5b0(void*) {
-    RTS_RAW_SAVE_PACKET
-    __asm call free_body
-    __asm lea esp, [esp+8]
-    __asm test eax, eax
-    RTS_RAW_RESTORE_PACKET
-    __asm jnz direct_tail
-    __asm ret
-direct_tail:
-    __asm jmp rts_memory_free_direct_1000c200
+    __asm {
+    native_1000c5b0:
+        call	dword ptr [rts_memory_direct_enabled_1002bb9c]
+    native_1000c5b6:
+        test	al, al
+    native_1000c5b8:
+        je	native_1000c5bf
+    native_1000c5ba:
+        jmp	rts_memory_free_direct_1000c200
+    native_1000c5bf:
+        call	dword ptr [rts_memory_dispatch_enabled_1002bb98]
+    native_1000c5c5:
+        test	al, al
+    native_1000c5c7:
+        je	native_1000c5ce
+    native_1000c5c9:
+        _emit 0e9h
+        _emit 022h
+        _emit 0
+        _emit 0
+        _emit 0
+    native_1000c5ce:
+        call	dword ptr [rts_memory_unavailable_1002bb94]
+    native_1000c5d4:
+        test	al, al
+    native_1000c5d6:
+        mov	eax, dword ptr [rts_custom_missing_provider_1004512c]
+    native_1000c5db:
+        test	eax, eax
+    native_1000c5dd:
+        jne	native_1000c5e9
+    native_1000c5df:
+        mov	dword ptr [rts_custom_missing_provider_1004512c], 1h
+    native_1000c5e9:
+        ret
+        _emit 090h
+        _emit 090h
+        _emit 090h
+        _emit 090h
+        _emit 090h
+        _emit 090h
+    native_1000c5f0:
+        sub	esp, 1ch
+    native_1000c5f3:
+        mov	eax, dword ptr [esp + 20h]
+    native_1000c5f7:
+        _emit 08dh
+        _emit 04ch
+        _emit 024h
+        _emit 0
+    native_1000c5fb:
+        lea	edx, [esp + 20h]
+    native_1000c5ff:
+        mov	dword ptr [esp + 4h], eax
+    native_1000c603:
+        push	ecx
+    native_1000c604:
+        xor	eax, eax
+    native_1000c606:
+        push	edx
+    native_1000c607:
+        push	rts_memory_operation_1000c110
+    native_1000c60c:
+        mov	dword ptr [esp + 0ch], 5h
+    native_1000c614:
+        mov	dword ptr [esp + 14h], eax
+    native_1000c618:
+        mov	dword ptr [esp + 18h], eax
+    native_1000c61c:
+        mov	dword ptr [esp + 1ch], eax
+    native_1000c620:
+        mov	dword ptr [esp + 20h], eax
+    native_1000c624:
+        mov	dword ptr [esp + 24h], eax
+    native_1000c628:
+        call	dword ptr [rts_memory_dispatch_1002bba0]
+    native_1000c62e:
+        add	esp, 28h
+    native_1000c631:
+        ret
+    }
 }
+#pragma runtime_checks("", restore)
 
-// rts.dll 1000C200..1000C26A. Both tails retain the actual rewritten argument word.
+// RTS 1000C200, complete native frame and outgoing argument homes.
+#pragma runtime_checks("", off)
 __declspec(naked) void __cdecl rts_memory_free_direct_1000c200(void*) {
-    RTS_RAW_SAVE_PACKET
-    __asm call direct_body
-    __asm lea esp, [esp+8]
-    __asm test eax, eax
-    __asm jz finished
-    __asm cmp eax, 1
-    RTS_RAW_RESTORE_PACKET
-    __asm jz large_tail
-    __asm jmp rts_custom_free_small_1000b710
-large_tail:
-    __asm jmp rts_custom_free_large_1000b500
-finished:
-    RTS_RAW_RESTORE_PACKET
-    __asm ret
+    __asm {
+    native_1000c200:
+        mov	eax, dword ptr [esp + 4h]
+    native_1000c204:
+        test	eax, eax
+    native_1000c206:
+        je	native_1000c21d
+    native_1000c208:
+        mov	cl, byte ptr [rts_custom_global_mode_10045110]
+    native_1000c20e:
+        test	cl, cl
+    native_1000c210:
+        je	native_1000c21e
+    native_1000c212:
+        push	0h
+    native_1000c214:
+        push	eax
+    native_1000c215:
+        call	rts_custom_global_free_1000cb10
+    native_1000c21a:
+        add	esp, 8h
+    native_1000c21d:
+        ret
+    native_1000c21e:
+        mov	edx, dword ptr [eax - 0ch]
+    native_1000c221:
+        lea	ecx, [eax - 0ch]
+    native_1000c224:
+        cmp	edx, 0beeff00dh
+    native_1000c22a:
+        jne	native_1000c24d
+    native_1000c22c:
+        mov	edx, dword ptr [eax - 4h]
+    native_1000c22f:
+        mov	eax, dword ptr [eax - 8h]
+    native_1000c232:
+        push	esi
+    native_1000c233:
+        mov	esi, dword ptr [rts_custom_global_bytes_1003ef7c]
+    native_1000c239:
+        sub	esi, edx
+    native_1000c23b:
+        push	eax
+    native_1000c23c:
+        push	ecx
+    native_1000c23d:
+        mov	dword ptr [rts_custom_global_bytes_1003ef7c], esi
+    native_1000c243:
+        call	rts_custom_global_free_1000cb10
+    native_1000c248:
+        add	esp, 8h
+    native_1000c24b:
+        pop	esi
+    native_1000c24c:
+        ret
+    native_1000c24d:
+        cmp	dword ptr [eax - 4h], 0abcdef0h
+    native_1000c254:
+        jne	native_1000c262
+    native_1000c256:
+        add	eax, -14h
+    native_1000c259:
+        mov	dword ptr [esp + 4h], eax
+    native_1000c25d:
+        jmp	rts_custom_free_large_1000b500
+    native_1000c262:
+        mov	dword ptr [esp + 4h], eax
+    native_1000c266:
+        jmp	rts_custom_free_small_1000b710
+    }
 }
+#pragma runtime_checks("", restore)
 
 // rts.dll 1000CB10/12B, 1000B500/85B, 1000B410/32B, 1000B710/133B.
 RTS_RAW_RETURN_ENTRY(rts_custom_global_free_1000cb10, (void*, Word), global_body)
@@ -309,5 +441,14 @@ __declspec(naked) RtsCustomRegion* __cdecl rts_custom_find_region_1000b860(RtsCu
     __asm lea esp, [esp+8]
     RTS_RAW_RESTORE_PACKET
     __asm ret
+}
+
+// Preserve an enclosing caller's actual free argument and dispatch output word.
+void __cdecl rts_memory_free_from_home(State* state, volatile Word* home) {
+    auto* packet = home - 1;
+    if (!free_body(state, packet)) return;
+    const auto tail = direct_body(state, packet);
+    if (tail == 1) large_body(state, packet);
+    else if (tail == 2) small_body(state, packet);
 }
 }

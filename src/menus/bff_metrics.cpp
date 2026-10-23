@@ -297,9 +297,26 @@ __declspec(naked) std::int32_t __fastcall text_position_005fa620(BffResource*, v
     }
 }
 
-void __cdecl widen_font_bytes_005faa60(std::uint16_t* output, const std::uint8_t* input) {
-    while (*input != 0) *output++ = *input++;
-    *output = 0;
+// Native cursors stay in registers because input can alias the public output word.
+__declspec(naked) void __cdecl widen_font_bytes_005faa60(std::uint16_t*, const std::uint8_t*) {
+    __asm {
+        mov edx, [esp + 8]
+        mov ecx, [esp + 4]
+        mov al, [edx]
+        test al, al
+        je widen_finish
+    widen_next:
+        movzx ax, al
+        mov [ecx], ax
+        mov al, [edx + 1]
+        add ecx, 2
+        inc edx
+        test al, al
+        jne widen_next
+    widen_finish:
+        mov word ptr [ecx], 0
+        _emit 0xC3
+    }
 }
 
 std::int32_t __fastcall byte_text_position_005fa760(BffResource* object, void*, const char* text, std::int32_t position) {

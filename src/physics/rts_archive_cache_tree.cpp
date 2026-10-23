@@ -133,78 +133,223 @@ __declspec(noinline) std::uint32_t __thiscall RtsArchiveCacheOpaque::activate_10
 }
 
 // rts.dll 10003F70, 532 bytes. This tree compares pointer keys and uses DWORD colors.
-__declspec(noinline) void** __thiscall RtsArchiveCacheTreeOpaque::insert_10003f70(void**, void**) {
-    volatile std::uint32_t* words;
+// RTS 10003F70: 532 bytes. Retain public query/output words and node-allocation packet.
+__declspec(naked) void** __thiscall RtsArchiveCacheTreeOpaque::insert_10003f70(void**, void**) {
     __asm {
-        lea eax, [ebp + 8]
-        mov words, eax
+        push ebx
+        push ebp
+        mov ebp, ecx
+        call rts_archive_cache_allocator_10004250
+        push offset rts_profile_node_name_1002b190
+        push 1h
+        push 14h
+        lea ecx, [eax + 14h]
+        call RtsProfileOpaque::allocate_node_100027c0
+        mov ebx, eax
+        test ebx, ebx
+        je allocation_failed
+        push esi
+        push edi
+        mov ecx, ebx
+        call RtsProfileOpaque::construct_tree_100027f0
+        mov eax, dword ptr [esp + 18h]
+        mov ecx, ebx
+        lea edi, [ebp + 4h]
+        mov dl, 1h
+        mov esi, dword ptr [eax]
+        mov eax, dword ptr [ebp + 0ch]
+        test eax, eax
+        mov dword ptr [ebx + 10h], esi
+        je branch_05f
+        mov esi, dword ptr [esi]
+    branch_046:
+        mov edx, dword ptr [eax + 10h]
+        mov edi, eax
+        cmp esi, dword ptr [edx]
+        jae branch_056
+        mov eax, dword ptr [eax + 8h]
+        mov dl, 1h
+        jmp branch_05b
+    branch_056:
+        mov eax, dword ptr [eax + 0ch]
+        xor dl, dl
+    branch_05b:
+        test eax, eax
+        jne branch_046
+    branch_05f:
+        lea eax, [ebx + 4h]
+        test dl, dl
+        mov dword ptr [eax], edi
+        je branch_06d
+        mov dword ptr [edi + 8h], ebx
+        jmp branch_070
+    branch_06d:
+        mov dword ptr [edi + 0ch], ebx
+    branch_070:
+        mov dword ptr [ebx], 1h
+        mov edx, dword ptr [eax]
+        lea edi, [ebp + 4h]
+        cmp edx, edi
+        je branch_1e9
+    branch_083:
+        mov edx, dword ptr [eax]
+        cmp dword ptr [edx], 1h
+        jne branch_1e9
+        mov esi, dword ptr [edx + 4h]
+        cmp edx, dword ptr [esi + 8h]
+        jne branch_14d
+        mov esi, dword ptr [esi + 0ch]
+        test esi, esi
+        je branch_0c7
+        cmp dword ptr [esi], 1h
+        jne branch_0c7
+    branch_0a6:
+        mov dword ptr [edx], 0h
+        mov dword ptr [esi], 0h
+        mov ecx, dword ptr [eax]
+        mov edx, dword ptr [ecx + 4h]
+        mov dword ptr [edx], 1h
+        mov eax, dword ptr [eax]
+        mov ecx, dword ptr [eax + 4h]
+        jmp branch_1db
+    branch_0c7:
+        cmp ecx, dword ptr [edx + 0ch]
+        jne branch_0fe
+        mov ecx, edx
+        mov edx, dword ptr [ecx + 0ch]
+        mov eax, dword ptr [edx + 8h]
+        mov dword ptr [ecx + 0ch], eax
+        mov eax, dword ptr [edx + 8h]
+        test eax, eax
+        je branch_0e1
+        mov dword ptr [eax + 4h], ecx
+    branch_0e1:
+        mov esi, dword ptr [ecx + 4h]
+        lea eax, [ecx + 4h]
+        mov dword ptr [edx + 4h], esi
+        mov esi, dword ptr [eax]
+        cmp ecx, dword ptr [esi + 8h]
+        jne branch_0f6
+        mov dword ptr [esi + 8h], edx
+        jmp branch_0f9
+    branch_0f6:
+        mov dword ptr [esi + 0ch], edx
+    branch_0f9:
+        mov dword ptr [edx + 8h], ecx
+        mov dword ptr [eax], edx
+    branch_0fe:
+        mov edx, dword ptr [eax]
+        mov dword ptr [edx], 0h
+        mov edx, dword ptr [eax]
+        mov edx, dword ptr [edx + 4h]
+        mov dword ptr [edx], 1h
+        mov eax, dword ptr [eax]
+        mov eax, dword ptr [eax + 4h]
+        mov edx, dword ptr [eax + 8h]
+        mov esi, dword ptr [edx + 0ch]
+        mov dword ptr [eax + 8h], esi
+        mov esi, dword ptr [edx + 0ch]
+        test esi, esi
+        je branch_129
+        mov dword ptr [esi + 4h], eax
+    branch_129:
+        mov esi, dword ptr [eax + 4h]
+        mov dword ptr [edx + 4h], esi
+        mov esi, dword ptr [eax + 4h]
+        cmp eax, dword ptr [esi + 8h]
+        jne branch_142
+        mov dword ptr [esi + 8h], edx
+        mov dword ptr [edx + 0ch], eax
+        jmp branch_1d8
+    branch_142:
+        mov dword ptr [esi + 0ch], edx
+        mov dword ptr [edx + 0ch], eax
+        jmp branch_1d8
+    branch_14d:
+        mov esi, dword ptr [esi + 8h]
+        test esi, esi
+        je branch_15d
+        cmp dword ptr [esi], 1h
+        je branch_0a6
+    branch_15d:
+        cmp ecx, dword ptr [edx + 8h]
+        jne branch_194
+        mov ecx, edx
+        mov edx, dword ptr [ecx + 8h]
+        mov eax, dword ptr [edx + 0ch]
+        mov dword ptr [ecx + 8h], eax
+        mov eax, dword ptr [edx + 0ch]
+        test eax, eax
+        je branch_177
+        mov dword ptr [eax + 4h], ecx
+    branch_177:
+        mov esi, dword ptr [ecx + 4h]
+        lea eax, [ecx + 4h]
+        mov dword ptr [edx + 4h], esi
+        mov esi, dword ptr [eax]
+        cmp ecx, dword ptr [esi + 8h]
+        jne branch_18c
+        mov dword ptr [esi + 8h], edx
+        jmp branch_18f
+    branch_18c:
+        mov dword ptr [esi + 0ch], edx
+    branch_18f:
+        mov dword ptr [edx + 0ch], ecx
+        mov dword ptr [eax], edx
+    branch_194:
+        mov edx, dword ptr [eax]
+        mov dword ptr [edx], 0h
+        mov edx, dword ptr [eax]
+        mov edx, dword ptr [edx + 4h]
+        mov dword ptr [edx], 1h
+        mov eax, dword ptr [eax]
+        mov eax, dword ptr [eax + 4h]
+        mov edx, dword ptr [eax + 0ch]
+        mov esi, dword ptr [edx + 8h]
+        mov dword ptr [eax + 0ch], esi
+        mov esi, dword ptr [edx + 8h]
+        test esi, esi
+        je branch_1bf
+        mov dword ptr [esi + 4h], eax
+    branch_1bf:
+        mov esi, dword ptr [eax + 4h]
+        mov dword ptr [edx + 4h], esi
+        mov esi, dword ptr [eax + 4h]
+        cmp eax, dword ptr [esi + 8h]
+        jne branch_1d2
+        mov dword ptr [esi + 8h], edx
+        jmp branch_1d5
+    branch_1d2:
+        mov dword ptr [esi + 0ch], edx
+    branch_1d5:
+        mov dword ptr [edx + 8h], eax
+    branch_1d8:
+        mov dword ptr [eax + 4h], edx
+    branch_1db:
+        mov edx, dword ptr [ecx + 4h]
+        lea eax, [ecx + 4h]
+        cmp edx, edi
+        jne branch_083
+    branch_1e9:
+        mov eax, dword ptr [ebp]
+        mov ecx, dword ptr [ebp + 0ch]
+        inc eax
+        pop edi
+        mov dword ptr [ebp], eax
+        mov eax, dword ptr [esp + 10h]
+        pop esi
+        pop ebp
+        mov dword ptr [eax], ebx
+        mov dword ptr [ecx], 0h
+        pop ebx
+        ret 8h
+    allocation_failed:
+        mov eax, dword ptr [esp + 0ch]
+        add ebp, 4h
+        mov dword ptr [eax], ebp
+        pop ebp
+        pop ebx
+        ret 8h
     }
-    auto* allocator = rts_archive_cache_allocator_10004250();
-    auto* node = reinterpret_cast<RtsProfileOpaque*>(add(allocator, 0x14))->allocate_node_100027c0(20, 1, rts_profile_node_name_1002b190);
-    if (!node) {
-        auto* output = reinterpret_cast<void**>(words[0]);
-        *reinterpret_cast<void* volatile*>(output) = add(this, 4);
-        return output;
-    }
-    reinterpret_cast<RtsProfileOpaque*>(node)->construct_tree_100027f0();
-    auto* reference = reinterpret_cast<void*>(words[1]);
-    auto* entry = field<void*>(reference);
-    auto* cursor = field<void*>(this, 12);
-    auto* parent = add(this, 4);
-    bool left = true;
-    field<void*>(node, 0x10) = entry;
-    if (cursor) {
-        const auto key = field<std::uint32_t>(entry);
-        do {
-            auto* current_entry = field<void*>(cursor, 0x10);
-            parent = cursor;
-            left = key < field<std::uint32_t>(current_entry);
-            cursor = field<void*>(cursor, left ? 8 : 12);
-        } while (cursor);
-    }
-    field<void*>(node, 4) = parent;
-    field<void*>(parent, left ? 8 : 12) = node;
-    field<std::uint32_t>(node) = 1;
-    auto* current = node;
-    auto* parent_word = add(node, 4);
-    auto* sentinel = add(this, 4);
-    while (field<void*>(parent_word) != sentinel) {
-        parent = field<void*>(parent_word);
-        if (field<std::uint32_t>(parent) != 1) break;
-        auto* grand = field<void*>(parent, 4);
-        const bool parent_left = parent == field<void*>(grand, 8);
-        auto* uncle = field<void*>(grand, parent_left ? 12 : 8);
-        if (uncle && field<std::uint32_t>(uncle) == 1) {
-            field<std::uint32_t>(parent) = 0;
-            field<std::uint32_t>(uncle) = 0;
-            auto* late_parent = field<void*>(parent_word);
-            auto* late_grand = field<void*>(late_parent, 4);
-            field<std::uint32_t>(late_grand) = 1;
-            late_parent = field<void*>(parent_word);
-            current = field<void*>(late_parent, 4);
-        } else {
-            if (current == field<void*>(parent, parent_left ? 12 : 8)) {
-                current = parent;
-                parent_word = add(current, 4);
-                rotate(current, parent_left ? 12 : 8, parent_left ? 8 : 12);
-            }
-            auto* late_parent = field<void*>(parent_word);
-            field<std::uint32_t>(late_parent) = 0;
-            late_parent = field<void*>(parent_word);
-            auto* late_grand = field<void*>(late_parent, 4);
-            field<std::uint32_t>(late_grand) = 1;
-            late_parent = field<void*>(parent_word);
-            late_grand = field<void*>(late_parent, 4);
-            rotate(late_grand, parent_left ? 8 : 12, parent_left ? 12 : 8);
-        }
-        parent_word = add(current, 4);
-    }
-    const auto count = field<std::uint32_t>(this);
-    auto* root = field<void*>(this, 12);
-    field<std::uint32_t>(this) = count + 1;
-    auto* output = reinterpret_cast<void**>(words[0]);
-    *reinterpret_cast<void* volatile*>(output) = node;
-    field<std::uint32_t>(root) = 0;
-    return output;
 }
 }

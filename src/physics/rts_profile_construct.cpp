@@ -2,24 +2,36 @@
 
 namespace nr::physics {
 
-// rts.dll 0x10012760, ProfileValue::ProfileValue with six native stack arguments.
-nr2003::core::SeriesProfileValue* __fastcall rts_ProfileValue_construct(
-    nr2003::core::SeriesProfileValue* value, void*, std::int32_t file,
-    const char* section, const char* key, const char* description,
-    std::int32_t valueOption, std::int32_t defaultOption) {
-    auto* bytes = reinterpret_cast<unsigned char*>(value);
-    *reinterpret_cast<std::int32_t*>(bytes + 0x04) = file;
-    *reinterpret_cast<const char**>(bytes + 0x08) = section;
-    *reinterpret_cast<const char**>(bytes + 0x0c) = key;
-    *reinterpret_cast<const char**>(bytes + 0x10) = description;
-    *reinterpret_cast<std::int32_t*>(bytes + 0x14) = valueOption;
-    *reinterpret_cast<std::int32_t*>(bytes + 0x18) = defaultOption;
-    bytes[0x1c] = 0;
-    bytes[0x1d] = 0;
-    *reinterpret_cast<nr2003::core::SeriesProfileValue**>(bytes + 0x1e) = nullptr;
-    value->table = reinterpret_cast<void**>(const_cast<std::uint32_t*>(rts_profile_value_table_100251e8));
-    rts_register_profile_10010500(value);
-    return value;
+// RTS 10012760: 77 bytes.
+__declspec(naked) nr2003::core::SeriesProfileValue* __fastcall rts_ProfileValue_construct(
+    nr2003::core::SeriesProfileValue*, void*, std::int32_t, const char*, const char*,
+    const char*, std::int32_t, std::int32_t) {
+    __asm {
+        mov eax, dword ptr [esp + 4h]
+        mov edx, dword ptr [esp + 0ch]
+        push esi
+        mov esi, ecx
+        mov ecx, dword ptr [esp + 0ch]
+        push esi
+        mov dword ptr [esi + 4h], eax
+        mov eax, dword ptr [esp + 18h]
+        mov dword ptr [esi + 8h], ecx
+        mov ecx, dword ptr [esp + 1ch]
+        mov dword ptr [esi + 0ch], edx
+        mov edx, dword ptr [esp + 20h]
+        mov dword ptr [esi + 10h], eax
+        xor eax, eax
+        mov dword ptr [esi + 14h], ecx
+        mov dword ptr [esi + 18h], edx
+        mov byte ptr [esi + 1ch], al
+        mov byte ptr [esi + 1dh], al
+        mov dword ptr [esi + 1eh], eax
+        mov dword ptr [esi], offset rts_profile_value_table_100251e8
+        call rts_register_profile_10010500
+        add esp, 4h
+        mov eax, esi
+        pop esi
+        ret 18h
+    }
 }
-
 }

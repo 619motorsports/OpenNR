@@ -9,7 +9,7 @@
 #include "physics/track_coordinates.h"
 
 namespace nr2003::core {
-extern std::uint8_t startup_model_0076f620[];
+extern std::uint8_t startup_model_0076f620[0x29456];
 extern std::uint8_t startup_session_007a7ef0[];
 extern std::uint8_t startup_simulation_007a6e28[];
 extern std::uint8_t startup_records_007bf3f0[];
@@ -25,7 +25,7 @@ extern std::uint8_t startup_named_007a6db0[];
 extern std::uint8_t startup_interface_007a68f8[];
 extern std::uint8_t startup_pair_source_007a67c0[];
 extern std::uint8_t startup_pair_source_007a6c60[];
-extern std::uint8_t startup_named_source_00798a78[];
+extern std::uint8_t startup_named_source_00798a78[0x3B36];
 extern std::uint8_t startup_named_source_007be430[];
 extern std::uint8_t startup_interface_slot_00be0e38[];
 extern std::uint8_t startup_interface_slot_00be0e3c[];

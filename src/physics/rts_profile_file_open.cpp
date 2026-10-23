@@ -1,196 +1,381 @@
 #include "rts_profile_file_open.h"
 
 namespace nr::physics {
-namespace {
 
-template<class T> T volatile& field(void* value, std::uint32_t offset = 0) {
-    return *reinterpret_cast<T volatile*>(reinterpret_cast<std::uintptr_t>(value) + offset);
-}
-
-// These fragments retain the native bounded scan and DWORD/BYTE copy access widths.
-std::uint32_t scan_bytes(const char* text) {
-    std::uint32_t count;
+// RTS 100073E0, 321 bytes. Preserve the original public words and call packets.
+__declspec(naked) std::uint32_t __cdecl rts_file_open_native_100073e0(void**, const char*) {
     __asm {
-        mov edi, text
-        or ecx, -1
+        sub esp, 040ch
+        lea eax, [esp + 04h]
+        push eax
+        call rts_file_get_directory_10006140
+        add esp, 04h
+        cmp eax, 01h
+        je L100073fd
+        mov byte ptr [esp + 04h], 00h
+    L100073fd:
+        push ebx
+        push ebp
+        push esi
+        push edi
+        lea edi, [esp + 014h]
+        or ecx, -01h
         xor eax, eax
+        mov ebx, dword ptr [esp + 0424h]
+        repne scasb
+        mov cx, word ptr [rts_file_path_separator_1002b30c]
+        lea edx, [esp + 014h]
+        mov word ptr [edi - 01h], cx
+        lea edi, [esp + 014h]
+        or ecx, -01h
+        push 0922h
         repne scasb
         not ecx
-        mov count, ecx
-    }
-    return count;
-}
-
-void copy_bytes(char* output, const char* input, std::uint32_t bytes) {
-    __asm {
-        mov edi, output
-        mov esi, input
-        mov edx, bytes
+        dec ecx
+        mov edi, ebx
+        mov ebp, ecx
+        or ecx, -01h
+        repne scasb
+        not ecx
+        sub edi, ecx
+        mov eax, ecx
+        mov esi, edi
+        mov edi, edx
+        mov edx, eax
+        or ecx, -01h
+        xor eax, eax
+        repne scasb
         mov ecx, edx
-        shr ecx, 2
+        dec edi
+        shr ecx, 02h
         rep movsd
         mov ecx, edx
-        and ecx, 3
+        lea eax, [esp + 014h]
+        and ecx, 03h
+        push eax
         rep movsb
+        call rts_memory_allocate_1000c530
+        add esp, 08h
+        test eax, eax
+        je L10007514
+        mov ecx, dword ptr [esp + 010h]
+        test ecx, ecx
+        je L10007514
+        lea edx, [esp + 014h]
+        push ebp
+        push edx
+        call RtsRawFileOpaque::construct_10007350
+        mov esi, eax
+        test esi, esi
+        je L10007514
+        push 00h
+        push 00h
+        push ebx
+        mov ecx, esi
+        call RtsRawFileOpaque::open_10006e80
+        mov edi, eax
+        cmp edi, 01h
+        jne L100074fb
+        mov byte ptr [esi + 0110h], al
+        lea eax, [esi + 011dh]
+        mov dword ptr [esi + 0115h], eax
+        mov dword ptr [esi + 0119h], eax
+        mov eax, dword ptr [esp + 0420h]
+        mov dword ptr [esi + 0111h], 00h
+        mov byte ptr [esi + 0921h], 00h
+        mov dword ptr [eax], esi
+        call rts_file_log_enabled_10007a70
+        test al, al
+        je L100074f0
+        push ebx
+        push offset rts_file_open_log_1002b310
+        call rts_file_log_10007a80
+        add esp, 08h
+    L100074f0:
+        push 00h
+        mov ecx, esi
+        call RtsRawFileOpaque::prepare_100078a0
+        mov edi, eax
+    L100074fb:
+        test edi, edi
+        jne L10007507
+        mov edx, dword ptr [esi]
+        push 01h
+        mov ecx, esi
+        call dword ptr [edx]
+    L10007507:
+        mov eax, edi
+        pop edi
+        pop esi
+        pop ebp
+        pop ebx
+        add esp, 040ch
+        ret
+    L10007514:
+        pop edi
+        pop esi
+        pop ebp
+        xor eax, eax
+        pop ebx
+        add esp, 040ch
+        ret
     }
 }
 
-void append_name(char* buffer, const char* name) {
-    const auto bytes = scan_bytes(name);
-    auto* end = buffer + scan_bytes(buffer) - 1u;
-    copy_bytes(end, name, bytes);
-}
-
-void* method(void* object, std::uint32_t offset) {
-    return field<void*>(field<void*>(object), offset);
-}
-
-}
-
-// rts.dll 100073E0, 321 bytes. Preserve partial output state and exact-zero deletion.
-std::uint32_t __cdecl rts_file_open_native_100073e0(void**, const char*) {
-    char buffer[0x408];
-    if (rts_file_get_directory_10006140(buffer) != 1) buffer[0] = 0;
-    const char* name;
-    // /GS can copy pointer parameters before the native directory callback.
+// RTS 10009430, 700 bytes. Keep the public scratch and nested call words.
+__declspec(naked) std::uint32_t __cdecl rts_profile_open_shared_10009430(void**, const char*) {
     __asm {
-        mov eax, dword ptr [ebp + 0x0c]
-        mov name, eax
+        sub esp, 0x424
+        push ebx
+        push ebp
+        push esi
+        lea eax, [esp + 0x10]
+        push edi
+        xor esi, esi
+        push eax
+        mov dword ptr [esp + 0x20], esi
+        mov byte ptr [esp + 0x17], 0x1
+        mov dword ptr [esp + 0x18], esi
+        call rts_file_get_failed_callback_100063d0
+        mov ebx, dword ptr [esp + 0x440]
+        add esp, 0x4
+        mov dword ptr [esp + 0x20], esi
+    L10009461:
+        lea ecx, [esp + 0x24]
+        push ecx
+        call rts_file_get_drive_100062c0
+        add esp, 0x4
+        cmp eax, 0x1
+        jne L100095ea
+        mov edx, dword ptr [rts_file_primary_drive_1003deec]
+        push edx
+        call rts_file_set_drive_10006980
+        add esp, 0x4
+        cmp eax, 0x1
+        jne L100094a5
+        mov eax, dword ptr [esp + 0x438]
+        push ebx
+        push eax
+        call rts_file_open_raw_100064c0
+        add esp, 0x8
+        cmp eax, 0x1
+        je L100096cf
+    L100094a5:
+        mov al, byte ptr [rts_file_alternate_enabled_1003def0]
+        test al, al
+        je L100094e5
+        mov al, byte ptr [rts_file_alternate_active_1003def8]
+        test al, al
+        je L100094e5
+        mov ecx, dword ptr [rts_file_alternate_drive_1003def4]
+        push ecx
+        call rts_file_set_drive_10006980
+        add esp, 0x4
+        cmp eax, 0x1
+        jne L100094e5
+        mov edx, dword ptr [esp + 0x438]
+        push ebx
+        push edx
+        call rts_file_open_raw_100064c0
+        add esp, 0x8
+        cmp eax, 0x1
+        je L100096cf
+    L100094e5:
+        lea eax, [esp + 0x2c]
+        push eax
+        call rts_file_get_directory_10006140
+        add esp, 0x4
+        cmp eax, 0x1
+        je L100094fc
+        mov byte ptr [esp + 0x2c], 0x0
+    L100094fc:
+        lea edi, [esp + 0x2c]
+        or ecx, -0x1
+        xor eax, eax
+        lea edx, [esp + 0x2c]
+        repne scasb
+        mov cx, word ptr [rts_archive_path_separator_1002b42e]
+        push 0x129
+        mov word ptr [edi - 0x1], cx
+        lea edi, [esp + 0x30]
+        or ecx, -0x1
+        repne scasb
+        not ecx
+        dec ecx
+        mov edi, ebx
+        mov ebp, ecx
+        or ecx, -0x1
+        repne scasb
+        not ecx
+        sub edi, ecx
+        mov eax, ecx
+        mov esi, edi
+        mov edi, edx
+        mov edx, eax
+        or ecx, -0x1
+        xor eax, eax
+        repne scasb
+        mov ecx, edx
+        dec edi
+        shr ecx, 0x2
+        rep movsd
+        mov ecx, edx
+        lea eax, [esp + 0x1c]
+        and ecx, 0x3
+        push eax
+        rep movsb
+        call rts_memory_allocate_1000c530
+        add esp, 0x8
+        test eax, eax
+        je L100095cc
+        mov ecx, dword ptr [esp + 0x18]
+        test ecx, ecx
+        je L100095cc
+        lea edx, [esp + 0x2c]
+        push ebp
+        push edx
+        call RtsArchiveFileOpaque::construct_100085b0
+        mov ebp, eax
+        test ebp, ebp
+        je L100095cc
+        mov ecx, dword ptr [rts_file_primary_drive_1003deec]
+        mov eax, dword ptr [esp + 0x438]
+        push ebx
+        push ecx
+        mov ecx, ebp
+        mov dword ptr [eax], ebp
+        call RtsArchiveFileOpaque::open_100092a0
+        cmp eax, 0x1
+        je L100096be
+        mov al, byte ptr [rts_file_alternate_enabled_1003def0]
+        test al, al
+        je L100095c3
+        mov al, byte ptr [rts_file_alternate_active_1003def8]
+        test al, al
+        je L100095c3
+        mov edx, dword ptr [rts_file_alternate_drive_1003def4]
+        push ebx
+        push edx
+        mov ecx, ebp
+        call RtsArchiveFileOpaque::open_100092a0
+        cmp eax, 0x1
+        je L10009640
+    L100095c3:
+        mov eax, dword ptr [ebp]
+        push 0x1
+        mov ecx, ebp
+        call dword ptr [eax]
+    L100095cc:
+        mov ecx, dword ptr [esp + 0x438]
+        mov edx, dword ptr [esp + 0x24]
+        push edx
+        mov dword ptr [ecx], 0x0
+        call rts_file_set_drive_10006980
+        mov esi, dword ptr [esp + 0x24]
+        add esp, 0x4
+    L100095ea:
+        mov eax, dword ptr [esp + 0x14]
+        test eax, eax
+        je L1000961a
+        mov al, byte ptr [esp + 0x13]
+        test al, al
+        je L10009604
+        mov byte ptr [esp + 0x13], 0x0
+        call rts_file_push_directory_10007f50
+    L10009604:
+        push esi
+        call dword ptr [esp + 0x18]
+        add esp, 0x4
+        inc esi
+        cmp eax, 0x1
+        mov dword ptr [esp + 0x1c], eax
+        je L10009604
+        mov dword ptr [esp + 0x20], esi
+    L1000961a:
+        mov eax, dword ptr [esp + 0x1c]
+        test eax, eax
+        jne L10009461
+        mov al, byte ptr [esp + 0x13]
+        test al, al
+        jne L10009633
+        call rts_file_pop_directory_10007fc0
+    L10009633:
+        pop edi
+        pop esi
+        pop ebp
+        xor eax, eax
+        pop ebx
+        add esp, 0x424
+        ret
+    L10009640:
+        lea eax, [esp + 0x2c]
+        push eax
+        call rts_file_get_directory_10006140
+        add esp, 0x4
+        cmp eax, 0x1
+        je L10009657
+        mov byte ptr [esp + 0x2c], 0x0
+    L10009657:
+        lea edi, [esp + 0x2c]
+        or ecx, -0x1
+        xor eax, eax
+        repne scasb
+        mov cx, word ptr [rts_archive_alternate_separator_1002b430]
+        mov word ptr [edi - 0x1], cx
+        lea edi, [esp + 0x2c]
+        or ecx, -0x1
+        repne scasb
+        not ecx
+        dec ecx
+        lea eax, [esp + 0x2c]
+        mov edx, ecx
+        mov dword ptr [esp + 0x18], eax
+        mov edi, ebx
+        or ecx, -0x1
+        xor eax, eax
+        push edx
+        repne scasb
+        mov eax, dword ptr [esp + 0x1c]
+        not ecx
+        sub edi, ecx
+        mov esi, edi
+        mov ebx, ecx
+        mov edi, eax
+        or ecx, -0x1
+        xor eax, eax
+        repne scasb
+        mov ecx, ebx
+        dec edi
+        shr ecx, 0x2
+        rep movsd
+        mov ecx, ebx
+        and ecx, 0x3
+        rep movsb
+        mov eax, dword ptr [ebp]
+        lea ecx, [esp + 0x30]
+        push ecx
+        mov ecx, ebp
+        call dword ptr [eax + 0x2c]
+    L100096be:
+        mov eax, dword ptr [ebp + 0x110]
+        test eax, eax
+        je L100096cf
+        mov ecx, ebp
+        call RtsArchiveFileOpaque::allocate_buffer_10008660
+    L100096cf:
+        mov al, byte ptr [esp + 0x13]
+        test al, al
+        jne L100096dc
+        call rts_file_pop_directory_10007fc0
+    L100096dc:
+        pop edi
+        pop esi
+        pop ebp
+        mov eax, 0x1
+        pop ebx
+        add esp, 0x424
+        ret
     }
-    auto* end = buffer + scan_bytes(buffer) - 1u;
-    field<std::uint16_t>(end) = field<std::uint16_t>(rts_file_path_separator_1002b30c);
-    const auto prefix = scan_bytes(buffer) - 1u;
-    append_name(buffer, name);
-    void* memory;
-    if (rts_memory_allocate_1000c530(&memory, 0x922) == 0 || field<void*>(&memory) == nullptr) return 0;
-    auto* file = reinterpret_cast<RtsRawFileOpaque*>(field<void*>(&memory))->construct_10007350(buffer, prefix);
-    if (file == nullptr) return 0;
-    auto result = file->open_10006e80(name, 0, 0);
-    if (result == 1) {
-        field<std::uint8_t>(file, 0x110) = static_cast<std::uint8_t>(result);
-        auto* storage = reinterpret_cast<std::uint8_t*>(file) + 0x11d;
-        field<void*>(file, 0x115) = storage;
-        field<void*>(file, 0x119) = storage;
-        void** slot;
-        __asm {
-            mov eax, dword ptr [ebp + 0x08]
-            mov slot, eax
-        }
-        field<std::uint32_t>(file, 0x111) = 0;
-        field<std::uint8_t>(file, 0x921) = 0;
-        field<void*>(slot) = file;
-        if (rts_file_log_enabled_10007a70() != 0) rts_file_log_10007a80(rts_file_open_log_1002b310, name);
-        result = file->prepare_100078a0(0);
-    }
-    if (result == 0) {
-        using Delete = void (__thiscall*)(void*, std::uint32_t);
-        reinterpret_cast<Delete>(method(file, 0))(file, 1);
-    }
-    return result;
-}
-
-// rts.dll 10009430, 700 bytes. The original callback controls retry and directory restoration.
-std::uint32_t __cdecl rts_profile_open_shared_10009430(void**, const char*) {
-    std::uint32_t attempt = 0;
-    volatile std::uint32_t callback_result = 0;
-    volatile std::uint8_t first_callback = 1;
-    RtsFailedLoadCallback volatile callback = nullptr;
-    rts_file_get_failed_callback_100063d0(const_cast<RtsFailedLoadCallback*>(&callback));
-    const char* name;
-    // Read the original x86 argument only after the actual callback getter.
-    __asm {
-        mov eax, dword ptr [ebp + 0x0c]
-        mov name, eax
-    }
-    volatile std::uint32_t saved_attempt = 0;
-    std::uint32_t drive;
-    void* memory;
-    char buffer[0x408];
-    for (;;) {
-        if (rts_file_get_drive_100062c0(&drive) == 1) {
-            if (rts_file_set_drive_10006980(field<std::uint32_t>(rts_file_primary_drive_1003deec)) == 1) {
-                void** slot;
-                __asm {
-                    mov eax, dword ptr [ebp + 0x08]
-                    mov slot, eax
-                }
-                if (rts_file_open_raw_100064c0(slot, name) == 1) break;
-            }
-            if (field<std::uint8_t>(rts_file_alternate_enabled_1003def0) != 0 &&
-                field<std::uint8_t>(rts_file_alternate_active_1003def8) != 0 &&
-                rts_file_set_drive_10006980(field<std::uint32_t>(rts_file_alternate_drive_1003def4)) == 1) {
-                void** slot;
-                __asm {
-                    mov eax, dword ptr [ebp + 0x08]
-                    mov slot, eax
-                }
-                if (rts_file_open_raw_100064c0(slot, name) == 1) break;
-            }
-            if (rts_file_get_directory_10006140(buffer) != 1) buffer[0] = 0;
-            auto* end = buffer + scan_bytes(buffer) - 1u;
-            field<std::uint16_t>(end) = field<std::uint16_t>(rts_archive_path_separator_1002b42e);
-            const auto prefix = scan_bytes(buffer) - 1u;
-            append_name(buffer, name);
-            if (rts_memory_allocate_1000c530(&memory, 0x129) != 0 && field<void*>(&memory) != nullptr) {
-                auto* file = reinterpret_cast<RtsArchiveFileOpaque*>(field<void*>(&memory))->construct_100085b0(buffer, prefix);
-                if (file != nullptr) {
-                    const auto primary = field<std::uint32_t>(rts_file_primary_drive_1003deec);
-                    void** slot;
-                    __asm {
-                        mov eax, dword ptr [ebp + 0x08]
-                        mov slot, eax
-                    }
-                    field<void*>(slot) = file;
-                    bool opened = file->open_100092a0(primary, name) == 1;
-                    if (!opened && field<std::uint8_t>(rts_file_alternate_enabled_1003def0) != 0 &&
-                        field<std::uint8_t>(rts_file_alternate_active_1003def8) != 0 &&
-                        file->open_100092a0(field<std::uint32_t>(rts_file_alternate_drive_1003def4), name) == 1) {
-                        if (rts_file_get_directory_10006140(buffer) != 1) buffer[0] = 0;
-                        end = buffer + scan_bytes(buffer) - 1u;
-                        field<std::uint16_t>(end) = field<std::uint16_t>(rts_archive_alternate_separator_1002b430);
-                        const auto alternate_prefix = scan_bytes(buffer) - 1u;
-                        append_name(buffer, name);
-                        using SetPath = void (__thiscall*)(void*, const char*, std::uint32_t);
-                        reinterpret_cast<SetPath>(method(file, 0x2c))(file, buffer, alternate_prefix);
-                        opened = true;
-                    }
-                    if (opened) {
-                        if (field<std::uint32_t>(file, 0x110) != 0) file->allocate_buffer_10008660();
-                        break;
-                    }
-                    using Delete = void (__thiscall*)(void*, std::uint32_t);
-                    reinterpret_cast<Delete>(method(file, 0))(file, 1);
-                }
-            }
-            void** slot;
-            __asm {
-                mov eax, dword ptr [ebp + 0x08]
-                mov slot, eax
-            }
-            const auto restore_drive = field<std::uint32_t>(&drive);
-            field<void*>(slot) = nullptr;
-            rts_file_set_drive_10006980(restore_drive);
-            attempt = saved_attempt;
-        }
-        if (callback != nullptr) {
-            if (first_callback != 0) {
-                first_callback = 0;
-                rts_file_push_directory_10007f50();
-            }
-            do {
-                const auto result = callback(attempt);
-                ++attempt;
-                callback_result = result;
-            } while (callback_result == 1);
-            saved_attempt = attempt;
-        }
-        if (callback_result == 0) {
-            if (first_callback == 0) rts_file_pop_directory_10007fc0();
-            return 0;
-        }
-    }
-    if (first_callback == 0) rts_file_pop_directory_10007fc0();
-    return 1;
 }
 
 }

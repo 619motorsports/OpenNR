@@ -10,24 +10,45 @@ void* method(void* file, std::uint32_t offset) {
 
 }
 
-// rts.dll 10005640, 32 bytes. Only the exact native result one permits the delete call.
-std::uint32_t __cdecl rts_profile_close_direct_10005640(void* file) {
-    using Close = std::uint32_t (__thiscall*)(void*);
-    using Delete = void (__thiscall*)(void*, std::uint32_t);
-    auto* input = *reinterpret_cast<void* volatile*>(&file);
-    const auto result = reinterpret_cast<Close>(method(input, 4))(input);
-    if (result == 1) reinterpret_cast<Delete>(method(input, 0))(input, result);
-    return result;
+// RTS 10005640, 32 bytes. The deleting flag remains at the original pending word.
+__declspec(naked) std::uint32_t __cdecl rts_profile_close_direct_10005640(void*) {
+    __asm {
+        push esi
+        mov esi, dword ptr [esp + 08h]
+        push edi
+        mov ecx, esi
+        mov eax, dword ptr [esi]
+        call dword ptr [eax + 04h]
+        mov edi, eax
+        cmp edi, 01h
+        jne L1000565b
+        mov edx, dword ptr [esi]
+        push eax
+        mov ecx, esi
+        call dword ptr [edx]
+    L1000565b:
+        mov eax, edi
+        pop edi
+        pop esi
+        ret
+    }
 }
 
-// rts.dll 10005AB0, 20 bytes. The size, file, and output argument slots load in native order.
-std::uint32_t __cdecl rts_profile_read_direct_10005ab0(void* file, void* output, std::uint32_t bytes) {
-    using Read = std::uint32_t (__thiscall*)(void*, void*, std::uint32_t);
-    const auto count = *reinterpret_cast<volatile std::uint32_t*>(&bytes);
-    auto* input = *reinterpret_cast<void* volatile*>(&file);
-    auto* buffer = *reinterpret_cast<void* volatile*>(&output);
-    return reinterpret_cast<Read>(method(input, 8))(input, buffer, count);
+#pragma runtime_checks("", off)
+// rts.dll 10005AB0, 20 bytes. The virtual read receives the original two pending words.
+__declspec(naked) std::uint32_t __cdecl rts_profile_read_direct_10005ab0(void*, void*, std::uint32_t) {
+    __asm {
+        mov	edx, dword ptr [esp + 0ch]
+        mov	ecx, dword ptr [esp + 04h]
+        push	edx
+        mov	edx, dword ptr [esp + 0ch]
+        mov	eax, dword ptr [ecx]
+        push	edx
+        call	dword ptr [eax + 08h]
+        ret
+    }
 }
+#pragma runtime_checks("", restore)
 
 // rts.dll 10005B20, 9 bytes. The actual size callback occupies virtual slot 0x24.
 std::uint32_t __cdecl rts_profile_size_direct_10005b20(void* file) {

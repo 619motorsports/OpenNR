@@ -9,11 +9,34 @@ T volatile& field(void* object, std::uint32_t offset) {
 }
 
 // rts.dll 100027C0, 43 bytes. ECX and the last two stack arguments are not read.
-void* __thiscall RtsProfileOpaque::allocate_node_100027c0(std::uint32_t bytes, std::uint32_t, const char*) {
-    void* memory = nullptr;
-    if (rts_memory_allocate_1000c530(&memory, bytes) == 0)
-        return nullptr;
-    return memory;
+// RTS 100027C0: 43 bytes. Preserve original public words and nested call packets.
+__declspec(naked) void* __thiscall RtsProfileOpaque::allocate_node_100027c0(std::uint32_t, std::uint32_t, const char*) {
+    __asm {
+        push ecx
+        mov eax, dword ptr [esp + 8h]
+        // lea ecx, [esp]; retain the native zero-displacement encoding.
+        _emit 08dh
+        _emit 04ch
+        _emit 024h
+        _emit 000h
+        push eax
+        push ecx
+        mov dword ptr [esp + 8h], 0h
+        call rts_memory_allocate_1000c530
+        add esp, 8h
+        test eax, eax
+        jne allocated
+        pop ecx
+        ret 0ch
+    allocated:
+        // mov eax, dword ptr [esp]; retain the native zero-displacement encoding.
+        _emit 08bh
+        _emit 044h
+        _emit 024h
+        _emit 000h
+        pop ecx
+        ret 0ch
+    }
 }
 
 // rts.dll 100027F0, 16 bytes. The native return is the original ECX pointer.
@@ -26,10 +49,20 @@ void* __thiscall RtsProfileOpaque::construct_tree_100027f0() {
 }
 
 // rts.dll 1000AB10, 29 bytes. The allocation output reuses the native first argument word.
-void* __cdecl rts_profile_allocate_1000ab10(std::uint32_t bytes, const char*, const char*) {
-    void* memory = reinterpret_cast<void*>(bytes);
-    const auto result = rts_memory_allocate_1000c530(&memory, bytes);
-    return result != 0 ? memory : nullptr;
+__declspec(naked) void* __cdecl rts_profile_allocate_1000ab10(std::uint32_t, const char*, const char*) {
+    __asm {
+        mov eax, dword ptr [esp + 4h]
+        lea ecx, [esp + 4h]
+        push eax
+        push ecx
+        call rts_memory_allocate_1000c530
+        mov ecx, dword ptr [esp + 0ch]
+        add esp, 8h
+        neg eax
+        sbb eax, eax
+        and eax, ecx
+        ret
+    }
 }
 
 // rts.dll 10011F20, 57 bytes. Child and parent links are reloaded after the preceding writes.

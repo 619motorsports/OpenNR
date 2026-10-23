@@ -42,12 +42,27 @@ void* RtsArchiveKeyOpaque::copy_key_1000a9e0(void* input) {
     return this;
 }
 
-// rts.dll 1000AB30, 41 bytes. Clear the pointer only after the native release callback.
-void RtsArchiveKeyOpaque::clear_key_1000ab30() {
-    field<std::uint32_t>(this) = 0;
-    auto* buffer = field<void*>(this, 4);
-    if (buffer != nullptr && --field<std::uint32_t>(buffer) == 0) rts_memory_free_1000c5b0(buffer);
-    field<void*>(this, 4) = nullptr;
+// rts.dll 1000AB30, 41 bytes. Keep the final-reference free argument at the original word.
+__declspec(naked) void RtsArchiveKeyOpaque::clear_key_1000ab30() {
+    __asm {
+        push esi
+        mov esi, ecx
+        mov dword ptr [esi], 00h
+        mov eax, dword ptr [esi + 04h]
+        test eax, eax
+        je L1000ab50
+        mov ecx, dword ptr [eax]
+        dec ecx
+        mov dword ptr [eax], ecx
+        jne L1000ab50
+        push eax
+        call rts_memory_free_1000c5b0
+        add esp, 04h
+    L1000ab50:
+        mov dword ptr [esi + 04h], 00h
+        pop esi
+        ret
+    }
 }
 
 // rts.dll 1000AB60, 20 bytes. The terminator store precedes the returned text pointer.
@@ -68,27 +83,75 @@ void* RtsArchiveKeyOpaque::copy_reference_1000ac30(void** input) {
     return this;
 }
 
-// rts.dll 1000AC50, 47 bytes. Capture the retained replacement across the old-buffer release.
-void* RtsArchiveKeyOpaque::assign_reference_1000ac50(void** input) {
-    auto* buffer = *reinterpret_cast<void* volatile*>(input);
-    if (buffer != nullptr) ++field<std::uint32_t>(buffer);
-    auto* old = field<void*>(this);
-    if (old != nullptr && --field<std::uint32_t>(old) == 0) rts_memory_free_1000c5b0(old);
-    field<void*>(this) = buffer;
-    return this;
+// rts.dll 1000AC50, 47 bytes. Retain the replacement across the original free argument home.
+__declspec(naked) void* RtsArchiveKeyOpaque::assign_reference_1000ac50(void**) {
+    __asm {
+        mov eax, dword ptr [esp + 04h]
+        push esi
+        push edi
+        mov esi, ecx
+        mov edi, dword ptr [eax]
+        test edi, edi
+        je L1000ac60
+        inc dword ptr [edi]
+    L1000ac60:
+        mov eax, dword ptr [esi]
+        test eax, eax
+        je L1000ac76
+        mov ecx, dword ptr [eax]
+        dec ecx
+        mov dword ptr [eax], ecx
+        jne L1000ac76
+        push eax
+        call rts_memory_free_1000c5b0
+        add esp, 04h
+    L1000ac76:
+        mov dword ptr [esi], edi
+        mov eax, esi
+        pop edi
+        pop esi
+        ret 04h
+    }
 }
 
 // rts.dll 1000AC80, 33 bytes.
-void RtsArchiveKeyOpaque::clear_reference_1000ac80() {
-    auto* buffer = field<void*>(this);
-    if (buffer != nullptr && --field<std::uint32_t>(buffer) == 0) rts_memory_free_1000c5b0(buffer);
-    field<void*>(this) = nullptr;
+__declspec(naked) void RtsArchiveKeyOpaque::clear_reference_1000ac80() {
+    __asm {
+        push esi
+        mov esi, ecx
+        mov eax, dword ptr [esi]
+        test eax, eax
+        je L1000ac99
+        mov ecx, dword ptr [eax]
+        dec ecx
+        mov dword ptr [eax], ecx
+        jne L1000ac99
+        push eax
+        call rts_memory_free_1000c5b0
+        add esp, 04h
+    L1000ac99:
+        mov dword ptr [esi], 00h
+        pop esi
+        ret
+    }
 }
 
-// rts.dll 1000ACB0, 25 bytes. The native callee pops its one stack incoming_word.
-void __stdcall rts_archive_release_buffer_1000acb0(void* buffer) {
-    auto* captured = *reinterpret_cast<void* volatile*>(&buffer);
-    if (captured != nullptr && --field<std::uint32_t>(captured) == 0) rts_memory_free_1000c5b0(captured);
+// rts.dll 1000ACB0, 25 bytes. Forward the final-reference free from the original pending word.
+__declspec(naked) void __stdcall rts_archive_release_buffer_1000acb0(void*) {
+    __asm {
+        mov eax, dword ptr [esp + 04h]
+        test eax, eax
+        je L1000acc6
+        mov ecx, dword ptr [eax]
+        dec ecx
+        mov dword ptr [eax], ecx
+        jne L1000acc6
+        push eax
+        call rts_memory_free_1000c5b0
+        pop ecx
+    L1000acc6:
+        ret 04h
+    }
 }
 
 // rts.dll 1000ACD0, one byte. This is the complete native hook.
@@ -132,90 +195,212 @@ void* RtsArchiveKeyOpaque::fill_buffer_1000aec0(std::int32_t capacity, const std
 }
 
 // rts.dll 1000AA00, 270 bytes. Keep the actual incoming fill BYTE and both adjacent reference words.
-__declspec(noinline) void* RtsArchiveKeyOpaque::construct_text_1000aa00(const char*) {
-    std::uint32_t* incoming_word;
+__declspec(naked) void* RtsArchiveKeyOpaque::construct_text_1000aa00(const char*) {
     __asm {
-        lea eax, dword ptr [ebp + 8]
-        mov incoming_word, eax
+        sub esp, 08h
+        push ebx
+        push ebp
+        push esi
+        mov esi, dword ptr [esp + 018h]
+        mov ebx, ecx
+        xor ebp, ebp
+        cmp esi, ebp
+        mov dword ptr [ebx], ebp
+        mov dword ptr [ebx + 04h], ebp
+        je L1000ab03
+        cmp byte ptr [esi], 00h
+        je L1000aa29
+    L1000aa20:
+        mov al, byte ptr [esi + ebp + 01h]
+        inc ebp
+        test al, al
+        jne L1000aa20
+    L1000aa29:
+        push edi
+        lea edi, [ebp + 010h]
+        and edi, -010h
+        push 012dh
+        push offset rts_archive_key_source_name_1002b488
+        push offset rts_archive_key_allocation_name_1002b478
+        lea eax, [edi + 08h]
+        push 01h
+        push eax
+        mov byte ptr [esp + 030h], 00h
+        call rts_profile_allocate_1000ab10
+        add esp, 014h
+        test eax, eax
+        je L1000aa66
+        lea ecx, [esp + 01ch]
+        push ecx
+        push edi
+        mov ecx, eax
+        call RtsArchiveKeyOpaque::fill_buffer_1000aec0
+        push eax
+        jmp L1000aa68
+    L1000aa66:
+        push 00h
+    L1000aa68:
+        lea ecx, [esp + 014h]
+        call RtsArchiveKeyOpaque::retain_buffer_1000aea0
+        mov eax, dword ptr [esp + 010h]
+        test eax, eax
+        je L1000aa90
+        test ebp, ebp
+        lea edi, [eax + 08h]
+        je L1000aa90
+        mov ecx, ebp
+        mov edx, ecx
+        shr ecx, 02h
+        rep movsd
+        mov ecx, edx
+        and ecx, 03h
+        rep movsb
+    L1000aa90:
+        lea eax, [esp + 010h]
+        lea ecx, [esp + 014h]
+        push eax
+        call RtsArchiveKeyOpaque::copy_reference_1000ac30
+        lea ecx, [esp + 010h]
+        call RtsArchiveKeyOpaque::clear_reference_1000ac80
+        mov eax, dword ptr [esp + 014h]
+        pop edi
+        test eax, eax
+        je L1000aab9
+        mov ecx, dword ptr [eax]
+        inc ecx
+        mov dword ptr [eax], ecx
+        mov eax, dword ptr [esp + 010h]
+    L1000aab9:
+        mov ecx, dword ptr [ebx + 04h]
+        test ecx, ecx
+        je L1000aad4
+        mov eax, dword ptr [ecx]
+        dec eax
+        mov dword ptr [ecx], eax
+        jne L1000aad0
+        push ecx
+        call rts_memory_free_1000c5b0
+        add esp, 04h
+    L1000aad0:
+        mov eax, dword ptr [esp + 010h]
+    L1000aad4:
+        test eax, eax
+        mov dword ptr [ebx + 04h], eax
+        je L1000aaef
+        mov edx, dword ptr [eax]
+        dec edx
+        mov dword ptr [eax], edx
+        mov ecx, dword ptr [eax]
+        test ecx, ecx
+        jne L1000aaef
+        push eax
+        call rts_memory_free_1000c5b0
+        add esp, 04h
+    L1000aaef:
+        mov eax, dword ptr [ebx + 04h]
+        test eax, eax
+        mov eax, ebx
+        je L1000ab05
+        mov dword ptr [ebx], ebp
+        pop esi
+        pop ebp
+        pop ebx
+        add esp, 08h
+        ret 04h
+    L1000ab03:
+        mov eax, ebx
+    L1000ab05:
+        pop esi
+        pop ebp
+        pop ebx
+        add esp, 08h
+        ret 04h
     }
-    auto* text = reinterpret_cast<const void*>(field<std::uint32_t>(incoming_word));
-    field<std::uint32_t>(this) = 0;
-    field<void*>(this, 4) = nullptr;
-    if (text == nullptr) return this;
-    std::uint32_t count = 0;
-    while (field<std::uint8_t>(const_cast<void*>(text), count) != 0) ++count;
-    const auto capacity = (count + 16u) & 0xfffffff0u;
-    field<std::uint8_t>(incoming_word) = 0;
-    using Allocate = void* (__cdecl*)(std::uint32_t, std::uint32_t, const char*, const char*, std::uint32_t);
-    auto* allocation = reinterpret_cast<Allocate>(&rts_profile_allocate_1000ab10)(capacity + 8u, 1,
-        rts_archive_key_allocation_name_1002b478, rts_archive_key_source_name_1002b488, 0x12d);
-    auto* buffer = allocation != nullptr ? reinterpret_cast<RtsArchiveKeyOpaque*>(allocation)->fill_buffer_1000aec0(
-        static_cast<std::int32_t>(capacity), reinterpret_cast<std::uint8_t*>(incoming_word)) : nullptr;
-    struct References { void* first; void* second; } references;
-    reinterpret_cast<RtsArchiveKeyOpaque*>(&references.first)->retain_buffer_1000aea0(buffer);
-    buffer = field<void*>(&references.first);
-    if (buffer != nullptr && count != 0) copy_forward(add(buffer, 8), text, count);
-    reinterpret_cast<RtsArchiveKeyOpaque*>(&references.second)->copy_reference_1000ac30(&references.first);
-    reinterpret_cast<RtsArchiveKeyOpaque*>(&references.first)->clear_reference_1000ac80();
-    auto* replacement = field<void*>(&references.second);
-    if (replacement != nullptr) {
-        ++field<std::uint32_t>(replacement);
-        replacement = field<void*>(&references.second);
-    }
-    auto* old = field<void*>(this, 4);
-    if (old != nullptr) {
-        if (--field<std::uint32_t>(old) == 0) rts_memory_free_1000c5b0(old);
-        replacement = field<void*>(&references.second);
-    }
-    field<void*>(this, 4) = replacement;
-    if (replacement != nullptr) {
-        --field<std::uint32_t>(replacement);
-        if (field<std::uint32_t>(replacement) == 0) rts_memory_free_1000c5b0(replacement);
-    }
-    if (field<void*>(this, 4) != nullptr) field<std::uint32_t>(this) = count;
-    return this;
 }
 
 // rts.dll 1000AD30, 186 bytes. The actual capacity argument becomes the shared-buffer reference word.
-__declspec(noinline) void** __cdecl rts_archive_allocate_text_1000ad30(void**, const void*, std::uint32_t, std::uint32_t) {
-    std::uint32_t* words;
+__declspec(naked) void** __cdecl rts_archive_allocate_text_1000ad30(void**, const void*, std::uint32_t, std::uint32_t) {
     __asm {
-        lea eax, dword ptr [ebp + 8]
-        mov words, eax
+        push ecx
+        push esi
+        mov esi, dword ptr [esp + 010h]
+        test esi, esi
+        je L1000addd
+        push edi
+        mov edi, dword ptr [esp + 01ch]
+        lea ecx, [esp + 08h]
+        mov byte ptr [esp + 014h], 00h
+        lea eax, [edi + 08h]
+        push eax
+        push ecx
+        call rts_memory_allocate_1000c530
+        add esp, 08h
+        test eax, eax
+        je L1000ad7c
+        mov ecx, dword ptr [esp + 08h]
+        test ecx, ecx
+        je L1000ad7c
+        lea edx, [esp + 014h]
+        push edx
+        push edi
+        call RtsArchiveKeyOpaque::fill_buffer_1000aec0
+        test eax, eax
+        mov dword ptr [esp + 01ch], eax
+        je L1000adac
+        inc dword ptr [eax]
+        jmp L1000ad87
+    L1000ad7c:
+        push 00h
+        lea ecx, [esp + 020h]
+        call RtsArchiveKeyOpaque::retain_buffer_1000aea0
+    L1000ad87:
+        mov eax, dword ptr [esp + 01ch]
+        test eax, eax
+        je L1000adac
+        mov ecx, dword ptr [esp + 018h]
+        lea edi, [eax + 08h]
+        test ecx, ecx
+        je L1000adac
+        mov eax, ecx
+        shr ecx, 02h
+        rep movsd
+        mov ecx, eax
+        and ecx, 03h
+        rep movsb
+        mov eax, dword ptr [esp + 01ch]
+    L1000adac:
+        mov esi, dword ptr [esp + 010h]
+        pop edi
+        test eax, eax
+        mov dword ptr [esi], eax
+        je L1000add8
+        mov ecx, dword ptr [eax]
+        inc ecx
+        mov dword ptr [eax], ecx
+        mov eax, dword ptr [esp + 018h]
+        test eax, eax
+        je L1000add8
+        mov edx, dword ptr [eax]
+        dec edx
+        mov dword ptr [eax], edx
+        mov ecx, dword ptr [eax]
+        test ecx, ecx
+        jne L1000add8
+        push eax
+        call rts_memory_free_1000c5b0
+        add esp, 04h
+    L1000add8:
+        mov eax, esi
+        pop esi
+        pop ecx
+        ret
+    L1000addd:
+        mov eax, dword ptr [esp + 0ch]
+        pop esi
+        mov dword ptr [eax], 00h
+        pop ecx
+        ret
     }
-    auto* input = reinterpret_cast<const void*>(field<std::uint32_t>(words, 4));
-    if (input == nullptr) {
-        auto** output = reinterpret_cast<void**>(field<std::uint32_t>(words));
-        *reinterpret_cast<void* volatile*>(output) = nullptr;
-        return output;
-    }
-    const auto capacity = field<std::uint32_t>(words, 12);
-    field<std::uint8_t>(words, 4) = 0;
-    void* allocation;
-    const auto allocated = rts_memory_allocate_1000c530(&allocation, capacity + 8u);
-    if (allocated != 0 && field<void*>(&allocation) != nullptr) {
-        auto* buffer = reinterpret_cast<RtsArchiveKeyOpaque*>(field<void*>(&allocation))->fill_buffer_1000aec0(
-            static_cast<std::int32_t>(capacity), reinterpret_cast<std::uint8_t*>(words) + 4);
-        field<void*>(words, 12) = buffer;
-        if (buffer != nullptr) ++field<std::uint32_t>(buffer);
-    } else reinterpret_cast<RtsArchiveKeyOpaque*>(reinterpret_cast<std::uint8_t*>(words) + 12)->retain_buffer_1000aea0(nullptr);
-    auto* buffer = field<void*>(words, 12);
-    if (buffer != nullptr) {
-        const auto count = field<std::uint32_t>(words, 8);
-        if (count != 0) copy_forward(add(buffer, 8), input, count);
-        buffer = field<void*>(words, 12);
-    }
-    auto** output = reinterpret_cast<void**>(field<std::uint32_t>(words));
-    *reinterpret_cast<void* volatile*>(output) = buffer;
-    if (buffer != nullptr) {
-        ++field<std::uint32_t>(buffer);
-        auto* released = field<void*>(words, 12);
-        if (released != nullptr) {
-            --field<std::uint32_t>(released);
-            if (field<std::uint32_t>(released) == 0) rts_memory_free_1000c5b0(released);
-        }
-    }
-    return output;
 }
 
 }

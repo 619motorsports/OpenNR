@@ -1,5 +1,1034 @@
 # Core game menus
 
+## Lap-time class, events, reports, and CRT dependencies
+
+The accepted class annex adds 94 complete Main bodies: 15,093 native bytes and 5,439 instructions. Ninety exact instruction bodies cover 15,043 bytes. Four readable bodies cover 50 native bytes. No data owner or import cell receives credit. The inherited getter at `004E2500` reads `receiver+4`; the rejected candidate and its wrong `+0xC` expectation remain historical evidence.
+
+Normal Debug and Release checks pass 1,153 groups each with 341 actual production object origins. Actual class tables, tree methods, text methods, memory providers, formatting, and RTS file writes compose. Cases cover initialization, prefix cleanup, navigation, session events, populated row updates, snapshots, and reports. Four complete native controls derive their fields from fresh PE instructions. Linked body, archive membership, import, logical extent, and native operand checks pass before execution. Independent private and normal reviews pass.
+
+Main and RTS DATA images remain fixture inputs with no ownership or startup credit. Original text ranges are inaccessible. Missing dialog construction, font drawing, arbitrary fatal paths, and whole-process startup remain unqualified. Readable contracts preserve declared returns, ordered memory effects, public argument words, and x87 state; incidental volatile registers remain outside that interface.
+
+Evidence: `.local/menus/lap-time-class-readable-correction-v1`, `.local/menus/lap-time-class-normal-v1`, and `.local/core/lap-time-class-normal-review-v1`. Earlier document versions retain their exact hashes through the shared aggregate's historical document map.
+
+## Lap-time menu initialization, updates, and localization
+
+Sixteen complete Main bodies add 2,321 bytes and 820 instructions. Thirteen instruction bodies preserve 2,202 native bytes with 100 named operands. Three readable bodies cover 119 native bytes. No data owner or import cell receives credit. `functions.json` records every complete address range.
+
+Initialization publishes five lookup results in native order and retains earlier results when a later lookup fails. The updater captures its loop bound and list epochs separately. Numeric formatting precedes the row-value capture. Text callbacks precede the fresh threshold and style reads. Reset captures the list after clearing and repeatedly removes its first row.
+
+Duration and speed formatting retain x87 operations, pending arguments, and wrapping integer results. Localization reaches the actual byte loader, bounded widening, and CRT formatting providers. The three Windows resource APIs are fixture controls. Their original output cells, argument addresses, captured values, and late capacity reads remain observable. Resource failure leaves the caller's wide output unchanged; message failure clears the captured output.
+
+The bounded widener captures separate cursors and preserves its original argument words. It reads the next byte before the current output store. Its raw return is the source cursor. Function-only optimization control prevents public argument reuse. Arbitrary aliases into added private C++ storage remain outside runtime qualification; performance is unmeasured.
+
+Private Debug and Release checks pass 754 completed groups each under twelve x87 control words. They use 174 actual runtime origins through 176 object pieces. The selected component contains 160 actual origins. Debug has 435 audit records; Release has 338. Audit records include static alternatives and do not represent executed origins.
+
+Archive membership, selected payloads, named bindings, reachable direct targets, and system imports are checked before execution. Executables, maps, run logs, and producer inputs are pinned. The whole unchanged CRT string object retains its shared branch tail. An earlier clipped selection failure remains separate historical evidence. No original executable was run.
+
+Checks cover failed initialization, signed bounds, allocation failures, partial publication, pending argument aliases, callback changes, and actual title updates. Lowest memory dispatch, adversarial observers, and Windows resource APIs are explicit controls. Fonts use an initialized empty context. Full menu tables, assets, cold resource loading, rendering, asynchronous changes, and arbitrary invalid-pointer faults remain unqualified. Existing views receive no new ownership claim.
+
+Production is frozen in `source-freeze.json`. `CMake-fragment.txt` adds three source files with `/Oy-`. Shared checks remain pending. Normal commands are `check.py --shared`, `static_check.py --shared`, `owner_audit.py --shared`, and `provider_proof.py --shared`.
+
+Evidence: `.local/menus/lap-time-menu-closure-v1`.
+
+## Lap-time list clear and style commands
+
+Four complete Main commands add 199 bytes and 86 instructions. Their addresses are `0048CDE0`, `0048CE20`, `0048CE50`, and `0048CE80`. Retained callers connect these commands to the lap-time list. No data owner or import cell receives credit.
+
+Clearing one row captures its list and signed row index before the count query. Both cell updates use those captured values. Clearing all rows reads the current list and count after each row. Callback changes can therefore stop or redirect the loop. Style commands keep their captured list across the count query and reach the actual style providers.
+
+Native instruction boundaries preserve the nested cell and allocator packets. A one-row entry at S reaches cell replacement at S minus 80. The replacement output remains at S minus 76. Raw EAX values remain branch dependent. The original two wide-space values stay separate external views.
+
+Private Debug and Release checks pass 287 completed cases each. Thirteen runtime origins compose the actual count, style, cell, text, tree, memory, and registry providers. Eighteen audit records include five original objects used for selection. Archive and system-import gates run before execution. Source and fixture builds have no warnings.
+
+The checks cover signed row limits, null lists, style modes, allocation failures, partial publication, and callback changes to the list and public row. The lowest memory dispatcher and observer are fixture controls. Direct custom heap and cold registry allocation fail if entered. Existing readable providers receive provenance checks without full native-byte equivalence claims. Larger lap-time menu callers and asynchronous changes remain unqualified. Shared checks remain pending.
+
+Evidence: `.local/menus/menu-column-commands-v1`. Normal commands: `check.py --shared`, `static_check.py --shared`, `owner_audit.py --shared`, and `provider_proof.py --shared`.
+
+## Column style records
+
+Three complete Main functions add 498 bytes and 185 instructions. Addresses `00608840`, `00607F90`, and `00608050` retain complete native instruction bodies. Native menu callers apply row styles through the outer method. No table, data owner, or import cell receives credit.
+
+The outer method publishes two eight-byte style records in its original 16-byte stack area. The mode selects a leading value or two indexed flag bytes. The original indexed writes have no added bounds guard. The child and second index are read again after the row update. Callback changes can therefore redirect the column update and replace its pending record.
+
+Each lower method compares a leading DWORD and four individual bytes. It captures the leading value before comparison. It also writes the destination-minus-source difference into its public record-pointer word. A source that aliases this word observes that write. Copying captures the second DWORD before the first destination store. Changed records invalidate only when the late signed index lies in the current visible interval.
+
+Private Debug and Release checks pass 1,907 completed cases each. Two null-child failure checks cover prefixes only. Four runtime origins compose the actual mode query, invalidation chain, and initialized registry. Five audit records include the original object used for selection. Archive and system-import gates run before execution.
+
+The fixture checks individual byte changes, overlapping copies, public argument aliases, and callback changes to the next child and index. Completed indexed-write cases use selectors from minus four through three. Cold allocation fails if entered. One adversarial virtual observer remains a fixture control. No asynchronous-write behavior or complete menu backend receives credit. Shared checks remain pending.
+
+Evidence: `.local/menus/layout-column-style-v1`. Normal commands: `check.py --shared`, `static_check.py --shared`, `owner_audit.py --shared`, and `provider_proof.py --shared`.
+
+## Column hover and hit testing
+
+Five complete Main functions add 479 bytes and 177 instructions. Addresses `00608980`, `00608A10`, `006085F0`, `00608610`, and `006094D0` retain complete native instruction bodies. No data owner or import cell receives credit. Native stack words and callback tails require these instruction boundaries.
+
+Hover updates capture the child for each coordinate separately. The row callback can replace the child before column testing. Each changed value reaches the current table after the corresponding field stores. Clear-hover uses the captured slot pointer and preserves its original callback tail. Raw EAX values remain branch dependent.
+
+Column testing uses signed inclusive bounds and the original alignment arithmetic. Centered odd widths retain their narrower native range. Unknown alignment values retain the native zero-to-zero range. Row testing keeps signed division, including its two fault conditions. Tree output can replace its own public pointer word without changing the returned pointer.
+
+Private Debug and Release checks pass 18,648 completed cases each across 12 floating-point controls. Two separate divide-fault checks cover prefixes only. Seven runtime origins compose the actual manager, coordinate scaling, integer conversion, tree, and guard providers. Ten audit records include the three source objects used for selection. Archive and system-import gates run before execution.
+
+Cold manager services fail if entered. Final observer callbacks and borrowed control storage are fixture controls. Existing readable providers receive provenance checks without native-byte equivalence claims. No table extent, asynchronous input behavior, or additional backend receives credit. Shared archive checks remain pending.
+
+Evidence: `.local/menus/layout-column-hover-v1`. Normal commands: `check.py --shared`, `static_check.py --shared`, `owner_audit.py --shared`, and `provider_proof.py --shared`.
+
+## Column selection and visibility closure
+
+Five complete Main functions add 348 bytes and 126 instructions. Four instruction boundaries preserve 327 native bytes. The enabled-child query accounts for 21 native bytes and uses readable C++. No data owner or import cell receives credit.
+
+The setter captures its child before the count query. It captures the row and column before it clears the old highlight. Callback changes to those public inputs do not replace these captured values. It publishes the new row before the new column, then applies the new highlight. The original low flag byte is read afterward. A changed selection then reaches the actual range and selection notifications.
+
+The flag can request visibility even when selection does not change. Signed negative rows retain the native behavior. Rows at or beyond the current count do not replace selection. Visibility can still use the existing selection afterward. No new index guard changes those branches.
+
+The setter's changed byte occupies original S-1. The late flag remains at S+12. Native instruction boundaries preserve these words and every pending highlight, visibility, and notification packet. Callback changes to saved scratch can suppress later notification. Raw EAX results retain the native partial-byte updates. No boolean normalization replaces them.
+
+The query stores the selected row through its first output. Only afterward does it load the original second output pointer. That pointer can therefore change through the first store. The selected column is also read after that store. Null second outputs retain the native return path. The enabled-child query performs three ordered volatile reads with a null-child branch.
+
+The visibility method uses signed comparisons and wrapping DWORD arithmetic. An outside row clears the scroll remainder before it publishes the new first row. The current table then receives invalidation. An already visible row retains the native raw result and does not invalidate. The genuine one-byte notification hook only returns. It claims no observer backend.
+
+| Main address | Complete bytes | Method |
+|---|---:|---|
+|00608BA0|190|Set selection and request visibility|
+|00608B70|44|Write selection outputs in native order|
+|00608520|92|Bring a row into view|
+|00608C60|21|Read the current child's selection mode|
+|00608D70|1|Return without changing EAX|
+
+Private Debug and Release each pass 1370 groups. Seven runtime origins compose actual highlight, count, tree, scroll-range, selection, and propagation providers. Twelve audit records include five unchanged selected-provider origins. Invalidation and final recipient callbacks are explicit controls. Every other table slot fails if entered. No original image executes.
+
+Cases check captured child and input values, late flags, changed tables, and public output-pointer aliases. They also check saved-byte changes, full EAX results, signed limits, wrapping arithmetic, and all direct return paths. Actual notifications follow fresh child and parent views. The existing readable tree minimum receives no native-byte equivalence claim. Five other provider spans match their complete native bytes. Two original virtual words remain borrowed table views.
+
+Complete native bounds, named COFF bindings, and every stack join pass. Both immutable archives contain no prior alias for the five new addresses. Original screen callers 0045A520 and 0046CFD0 supply retained call evidence. No enclosing screen or table receives credit. Normal qualification awaits common integration.
+
+The tests cover valid ordinary memory and the named callback aliases. They do not establish arbitrary hardware-fault behavior or asynchronous changes. The readable guard makes no claim for incidental ECX, EDX, or private compiler frames. Full control construction, real rendering, and final observer implementations remain unproved.
+
+## Column byte-text entry closure
+
+Two complete Main bodies add 184 bytes and 54 instructions. Entry 00608EA0 contains 88 bytes and returns with RET12. Entry 00608F00 contains 96 bytes and returns with RET16. Both assembly boundaries preserve complete native bytes and named calls. No owner or import cell receives credit.
+
+Both entries call the actual stack probe with size 4096. The temporary starts at original entry S-4096. They capture the receiver, then clear the first temporary word. A nonnull, nonempty byte string reaches the actual widening provider. Null or empty input still forwards the empty temporary to the landed cell writer.
+
+The default entry reloads the original row and column after conversion. The explicit-style entry also reloads its original style word. Pending arguments retain their native order and addresses. The landed default writer enters at S-4116. The explicit writer enters at S-4120. Both entries preserve the lower writer's complete EAX result.
+
+The widening provider reads unsigned bytes and writes zero-extended words. It has no bound check. This packet adds no bound, truncation, or exception. Oversized strings can overwrite the original frame. Their full fault behavior remains unqualified.
+
+Private Debug and Release each pass 148 groups. Seven runtime origins compose the actual probe, widening, text, tree lookup, cell writers, and Main/RTS allocation path. Nine audit records include two unchanged selected-provider origins. Free, invalidation, and the lowest memory dispatcher are explicit controls. Other allocation callbacks fail if entered. No original image executes.
+
+Cases check null and empty input, high bytes, full EAX allocation status, and unchanged text. They also check negative and end indices, callback changes, late text reads, and original public argument aliases. Input can alias the native temporary before its initial clear. A 2047-character input fills the exact temporary extent without crossing it. Raw return words and two invalidation epochs are checked.
+
+Complete native bytes, named COFF bindings, and every stack join pass. The existing 47-byte stack probe also matches native bytes. The corrected widening provider also preserves its complete 38 native bytes. The RTS allocator preserves its published output through its existing transport. Additional helper-private frames receive no native-frame claim. Both immutable baseline archives contain no prior alias for either new address.
+
+Original screen callers 004396F0 and 00459E00 supply retained call evidence. Neither screen body receives credit here. No table, string, enclosing state, or temporary buffer becomes a data owner. Normal qualification awaits common integration. Full construction, arbitrary invalid memory, asynchronous changes, and rendered output remain unproved.
+
+The existing widening provider receives a zero-credit correction at 005FAA60. Its 38 bytes and 14 instructions capture both public argument words in registers. Old Debug code changed those homes during conversion. Valid input can alias the pending output word. The immutable old executable demonstrates the wrong third output byte before this correction.
+
+At entry S=00110FFC, the temporary starts at B=0010FFFC. Widening enters at W=0010FFEC. Input W+4 addresses the pending output word, whose initial bytes are FC FF 10 00. Native output is 00FC, 00FF, 0010, 0000. Old Debug output contains 0011 instead of 0010. The exact native reconstruction and corrected provider pass both entry variants in both configurations.
+
+The original 148 groups still pass after correction. Two additional groups check that pending-word alias. A separate regression composes five actual BFF origins for glyph lookup, byte width, and byte position. All six Debug neighboring functions retain identical bytes and relocations. Four Release neighbors also remain identical. Two unchanged-source Release consumers now call the corrected provider instead of inlining the old loop.
+
+## Column-row insertion closure
+
+Three complete Main bodies add 547 bytes and 204 instructions. All three assembly boundaries preserve complete native bytes. They retain the allocation outputs, iterator output and pending state record at their native homes. No table, string, state owner or import cell receives new credit.
+
+The outer entry reads the current child cell. A null child returns with the native slot-pointer value. A present child receives the actual append call. The outer method then tail-calls the landed notification method with its original receiver. The original argument and return frame remains intact through this tail.
+
+The column walker captures each column count before growth. Spare capacity appends a null cell without allocation. Otherwise, growth uses the captured capacity plus increment. A zero allocator status leaves that column unchanged. A nonzero full EAX status publishes capacity before copying existing pointers. Negative nonzero status words follow that same native success path.
+
+Copying reads the current old base during each iteration. The method frees the current old base before it publishes the saved new pointer. It then appends a null pointer and increments the captured count. Every visited column invalidates, including a failed growth. Successor links are read after that callback. Earlier successful columns remain changed when a later column fails.
+
+The final row-state append runs after the column loop. It grows and copies eight-byte records when required. Each old record copies one DWORD and then four ordered bytes. A failed allocation publishes the old end through the original output pointer and leaves the state count unchanged. It does not undo column changes. A successful path reads the public input pointer after freeing the old array.
+
+The input record uses ordered word reads around its destination stores. Overlap can therefore change the second input word after the first store. The count is published before the final output pointer is sampled and written. Allocation and free callbacks can change these original homes. No copied helper argument or invented rollback changes those effects.
+
+| Main address | Complete bytes | Method |
+|---|---:|---|
+|00608F60|30|Append through the current child and notify|
+|00607B00|296|Append a null cell across the column tree|
+|006093E0|221|Grow, copy and append an eight-byte row state|
+
+At outer entry S, the column append enters at A=S-8. Its iterator output is A-16. Column growth publishes its allocation output at A-20 and allocator public home at A-44. The operation packet begins at A-76. The final state helper enters at T=A-40. Its output allocation word is T-4, public allocator home is T-28, and operation packet begins at T-60.
+
+The pending row-state result pointer refers to A-12. The pending input record refers to A-8. State free uses argument T-24 and packet T-56. Column free uses argument A-40 and packet A-72. The source-built RTS allocator preserves the original published homes through its existing transport. Its additional compiler-private helper frames receive no native-frame claim.
+
+Original Main IAT cells 006E96E4 and 006E96F4 name the real RTS allocation and free exports. They resolve to 1000C530 and 1000C5B0. The fixture composes the unchanged Main trampolines and actual RTS providers. It also composes the actual tree minima, landed removal and selection methods, and observer forwarding. Selected bytes, named bindings and local-label coordinates remain unchanged. Shared compiler helpers retain one equivalent canonical definition.
+
+Private Debug and Release each pass 319 groups. Ten runtime origins compose the actual graph. Fifteen audit records include five unchanged complete selection origins. The normal driver checks ten complete archive origins before selection, linking or execution. Receipts pin the executed file, map, imports and run log. The import check runs before each reconstructed executable.
+
+The cases cover all sixteen column and state failure masks with full EAX status words. They check spare and grown capacity, copy order, partial publication, changed bases, changed output homes and changed tree links. Other cases check late input pointers, forward overlap, notifications and append followed by actual row removal. Successful null outputs with zero old count retain the native count-one publication. No new null guard is added.
+
+Three controlled reconstructed faults check successful null outputs with positive old counts. They observe writes at addresses four or eight. They also check capacity, count, base and free effects before the fault. These cases do not establish arbitrary hardware-fault identity. No original executable runs.
+
+The lowest memory dispatcher, invalidation and final observer callbacks are explicit test controls. Direct custom-heap and memory-operation callbacks fail if entered. Real allocation and free providers execute above those boundaries. Real rendering, operating-system allocation, additional asynchronous changes and full enclosing control construction remain unproved. Normal results remain pending until both common builds complete.
+
+
+## Outer column-row removal closure
+
+Eleven complete Main bodies add 860 bytes and 342 instructions. Nine assembly boundaries preserve 826 native bytes. Two readable getters account for 34 native bytes. Each getter performs three ordered volatile loads. The visible-count getter retains its native null-child branch. Neither getter adds a callback or a public stack argument.
+
+The outer remover adjusts selection before it removes the row. A row before selection decrements selection. A row after selection clears selection to minus one. An equal row repeatedly lowers selection until it is below the current count minus one. Empty counts retain the original unusual negative result. No extra index guard changes this arithmetic.
+
+The method captures the child-slot address before it clears the old highlight. It reads that cell again after the callback. It then captures the new child for removal and the new highlight. Later count, visible-count and scroll queries read the current outer child cell. The original public row remains captured even when a callback changes its home. Selection publication follows the highlight callback.
+
+The highlight methods capture their style values before the first callback. They read the public column word after that callback. Row and column state use signed index tests and eight-byte strides. Each requested nonnegative side invalidates even when its cursor reaches the end. Fresh arrays, counts and tables follow the native read order. The clear method stores two zero words.
+
+The first-row setter composes the actual row-count query. Its second clamp branch rereads the visible count and row count. A negative clamped value becomes zero. A changed value clears the scroll remainder and invalidates. The return changes only AL after that callback. An unchanged value also preserves the native high bytes of EAX.
+
+The range writer captures the visible count before it calls the actual row-count query. It computes a wrapping difference and clamps signed nonpositive results to zero. It then reads the public output pointer and stores zero followed by the result. Output aliases can change receiver fields only after those captured reads. The first-row wrapper retains a true tail into the setter.
+
+The notification method publishes an eight-byte range buffer at its original N-8 address. Its slot-84 child entry is N-20. It copies the returned upper word before the lower word. Actual range forwarding then runs before a fresh slot-80 query. Actual selection forwarding, propagation, kind classification and child selection run afterward. No replacement observer implementation enters production.
+
+| Main address | Complete bytes | Method |
+|---|---:|---|
+|00608F80|199|Adjust selection and remove the row|
+|00607D00|195|Apply row and column highlight|
+|00607DD0|142|Clear row and column highlight|
+|00607AC0|61|Read the first column row count|
+|006090A0|20|Forward the outer row-count query|
+|006090C0|22|Read the visible-row count|
+|00608CA0|65|Publish range and selection notifications|
+|006088E0|13|Tail into the actual first-row setter|
+|00607920|84|Clamp and set the first row|
+|00608930|12|Read the first row|
+|00608940|47|Publish the scroll range|
+
+The original table at 006F9988 supplies three sampled virtual words at offsets 74, 80 and 84. They name 006088E0, 00608930 and 00608940. The table remains an unsized native view. No table, string, object state or import cell receives ownership credit. Fresh caller evidence retains an actual direct call from the 0048A940 path.
+
+At outer entry S, the landed row remover enters at S-24. Its column-cell remover enters at S-52. The actual Main and RTS free argument is S-68, and the operation packet is S-100. The lowest dispatcher enters at S-116. The landed iterator output is S-28. The standalone count query retains its own C-4 output word.
+
+Private Debug and Release each pass 404 groups. Eight runtime origins compose the new methods and actual removal, tree, free and observer providers. Thirteen audit records include five unchanged complete selection origins. Selected bytes, named bindings and local-label coordinates remain unchanged. Shared compiler helpers use one canonical definition only when complete bytes and bindings match. These helpers receive no native function credit.
+
+Cases check selection adjustment, empty counts, signed indices, highlight modes, changed public words, changed child cells and fresh tables. They check range-buffer addresses, output aliases, wrapping arithmetic and full EAX with partial AL changes. Actual parent propagation visits a sibling through the real kind classifier and first-row setter. Other cases check rejection returns and late parent state changes. All import checks run before execution.
+
+The lowest memory dispatcher, invalidation and final observer callbacks are explicit test controls. Direct custom-heap and operation callbacks fail if entered. Actual Main and RTS free providers execute through unchanged selected origins. Compiler-private aliases beyond the readable getter boundary remain unproved. Real rendering, operating-system memory release and hardware fault identity remain outside this qualification.
+
+Normal results remain pending until both common builds complete. The normal driver checks eight complete canonical archive origins before selecting functions, linking or execution. Receipts pin the executed file, map, imports and run log. No original executable runs. Production sources remain frozen.
+
+
+## Column-row removal closure
+
+Three complete Main bodies add 353 bytes and 149 instructions. All three assembly boundaries preserve complete native bytes. They retain the published iterator word and the two nested free packets. No table, string or state owner is added.
+
+The cell remover captures the requested row before either free call. Zero and negative indices select the first cell. A positive index stops at the captured end. An end selection performs no free or compaction. A selected record supplies its captured text pointer, then the captured record pointer, to two separate free calls.
+
+After the calls, the method reads the current count and array. It retains the previously selected cursor. Forward copies compact later pointers and decrement the live count. The last pointer slot is not cleared. Changes during free callbacks remain visible at the original read points. No invented repair reconciles a changed array with the captured cursor.
+
+The outer method captures the original public row before column callbacks. Actual tree minimum and successor providers visit each column. Each column receives that captured row even if a callback changes the public word. The method then reads the current row-state array and count. It copies each later eight-byte record forward, with a four-byte store followed by four ordered byte stores.
+
+The final invalidation uses the current control table. Its full EAX result remains the outer return value. The sentinel writer stores tree+4 through the original output pointer and returns that pointer. The actual enclosing caller at 00608F80 calls the new row remover. Its complete 199-byte span supplies caller evidence but receives no recovery credit.
+
+| Main address | Complete bytes | Method |
+|---|---:|---|
+|006074F0|136|Free and remove one column cell|
+|00607C30|205|Remove a row across columns and row states|
+|00609500|12|Publish the embedded tree sentinel|
+
+The outer iterator output is the original S-4 word. Its child removal entry is S-28. At child entry R, each free entry is R-20. The free argument is R-16, the dispatch packet is R-48, and the lowest dispatch entry is R-64. The outer path therefore reaches S-92. Complete native and emitted graphs check all 149 instructions, stack joins and RET4 boundaries.
+
+Original Main IAT cell 006E96F4 names rts.dll export ?_memFree@@YAXPAX@Z. That real export resolves to 1000C5B0. The fixture composes the unchanged canonical Main trampoline and complete 130-byte RTS free provider. It also composes actual tree minimum 0045B2B0 and successor 0045B280. Selected functions retain their complete generated bytes, named bindings and original local-label coordinates.
+
+Private Debug and Release each pass 96 groups. Four runtime origins comprise the new methods, actual tree methods and two selected free origins. Six audit records include both unchanged complete selection origins. Cases check empty trees, signed indices, null records, free ordering, public row changes, changed arrays, changed counts and changed tree links. Other cases check balanced trees, partial callback state, fresh row-state arrays and fresh invalidation tables.
+
+The lowest memory dispatcher and invalidation callback are explicit test controls. The dispatcher captures its three pending words before compiler code can reuse public argument homes. The direct custom-heap tail and memory-operation callback fail if entered. Actual Main and RTS free providers execute; no production free provider is replaced. The import gate runs before each reconstructed executable.
+
+Normal results remain pending until both common builds complete. The normal driver checks four complete canonical archive origins before linking or execution. Receipts pin the executable, map, imports and run log. No original executable runs. Real operating-system memory release, extra asynchronous mutations, malformed-pointer fault identity and the complete enclosing control remain unproved.
+
+
+## Column-cell update closure
+
+Six complete Main bodies add 544 bytes and 211 instructions. Four assembly boundaries preserve 431 native bytes. Two readable lookups account for the remaining 113 native bytes. Their memory effects follow sequential volatile reads. Added compiler-private frame aliases and incidental volatile-register values remain outside the readable contract.
+
+The outer methods use the actual control-cell pointer at offset 1B6. The default entry passes style four through a new four-word packet. The explicit entry retains the original four public words through its tail. A null child returns with the native EAX value. Neither path adds a success value or a new null-pointer guard.
+
+The update method performs a signed tree lookup before it reads the row cell. Tree lookup publishes its result into the original public column word at S+8. An existing cell with equal text and an equal style returns without invalidation or allocation. Otherwise, two separate invalidation calls surround replacement. The second call reads the current table. Public row, text and style words are sampled at their original native points.
+
+Replacement captures the selected vector cell before it frees the old text and record. It reads the public text word after those frees. Both allocator outputs reuse the original public row word at replacementS+4. The first allocator public packet begins at S-20; the second begins at S-24. Their lowest operation words are S-64 and S-68. The actual Main-to-RTS allocation path preserves these coordinates.
+
+A failed first allocation leaves the selected vector cell null. A failed second allocation leaves the new record published with a null text pointer. The method still reads and stores the late style word after that second failure. Styles zero through three remain unchanged; other signed values store four. Native EAX returns remain unchanged. No invented rollback frees the partially published record.
+
+The cell lookup retains signed index checks and wrapping four-byte address arithmetic. Invalid indices select the current end and return null. Tree lookup captures the wanted key only when the root exists. It uses signed ordering and rereads the candidate key before publication. An empty tree does not read the key pointer. Its missing-key result is the actual embedded sentinel at tree+4.
+
+| Main address | Complete bytes | Method |
+|---|---:|---|
+|00608E50|37|Update with default style|
+|00608E80|20|Forward explicit update packet|
+|00607A10|161|Compare and update cell|
+|006074C0|46|Read cell by signed index|
+|006073E0|213|Replace text and style record|
+|00609510|67|Find signed tree key|
+
+Private Debug and Release each pass 155 groups. Four runtime origins supply the new methods, actual text methods, the actual RTS allocator and the selected Main allocation boundary. Five audit records include the unchanged complete binding origin. Cases check null children, unchanged text, signed indices, public-home aliases, callback changes, allocation failures and partial publication. The import gate runs before execution. Retained private executable and log hashes were added without repeating the cases.
+
+The static check covers all six complete native spans, named bindings and 211 control-flow instructions. Fresh caller windows show actual three-word and four-word calls. The emitted lookup and address-helper graphs have balanced stacks and the correct return cleanup. Only generated address helpers and the known Debug CRT stack check are permitted callees there. Each helper receives zero native body credit. Normal archive results remain pending until the common build completes.
+
+The normal driver checks all four canonical archive origins before linking or execution. It checks the full binding origin before selection. Each normal receipt pins the executed executable and run log. No table, string, allocator state or enclosing object receives ownership credit. Existing canonical providers remain unchanged.
+
+Memory dispatch, memory free and invalidation use explicit fixture controls. These controls do not replace production providers. The actual text length, copy and equality functions run in the fixture. Missing constructors, complete table extents, real rendering, additional aliases and hardware fault identity remain unproved. No original executable or original asset runs.
+
+
+## Scroll-group interface closure
+
+Nine complete Main bodies add 298 bytes and 109 instructions. Eight assembly boundaries preserve 284 native bytes. The fourteen-byte selection-output wrapper uses readable C++. It composes the existing callback-free selection getter, then stores its full signed result. Ordinary Win32 volatile-register changes remain permitted.
+
+Range propagation captures the original lower and upper words before it calls the actual multiline provider. That provider retains its own three pending public words. Afterward, the new method uses the captured difference but reads the current child count and active flag. It skips the first child during enable and disable passes. Each later callback uses the current cell and table. The final collapsed flag follows the original ordered stores.
+
+The configuration method passes the current first child and two zero words through slot 90. Observer forwarding compares the captured source with the current file-list child. It selects event AAA4000 or AAA4001 from the signed delta. The callback receives the original group, event and delta packet. Unmatched events return the native receiver value.
+
+Suppression guards preserve EAX high bytes and change only AL before their native tails. The unused one-word action is the original RET4 body. Deletion calls the actual group and base disposers before it reads the public delete flag. The flag can change during a resource callback. The actual event-tree release runs before the optional group free.
+
+| Main address | Complete bytes | Method |
+|---|---:|---|
+|00607360|34|Dispose and optionally free group|
+|006072A0|24|Configure current first child|
+|00607350|5|Forward selection through existing setter|
+|00607160|14|Read selection and publish output|
+|00607210|16|Guard clear-state operation|
+|00607250|16|Guard enable-state operation|
+|00607120|55|Forward signed child event|
+|00607340|3|Native unused RET4 action|
+|00607170|131|Propagate range and update child states|
+
+The existing providers at 006070A0 and 006070B0 receive no new credit or duplicate definition. The existing two-slot link owner at 006F9874 remains unchanged. Two complete read-only table owners add exactly 156 bytes. The primary table at 006F9880 contains 37 function pointers. The temporary base at 006F9914 contains two purecall pointers. Separate constructor writes identify both bases.
+
+The completed concrete secondary table has the same two-method interface as the temporary base. The following zero word at 006F991C remains excluded. The next distinct primary table begins at 006F9920. The preceding zero word at 006F987C also remains excluded. The original image has stripped relocations, so native evidence uses fixed absolute words. Generated objects contain all 39 exact DIR32 bindings with read-only permissions.
+
+Private Debug and Release checks pass 231 groups each. Thirteen runtime origins compose the actual selection, range, classifier, state and disposal providers. Twenty audit records include seven unchanged selection origins. Cases check pending and original argument aliases, captured ranges, fresh counts, fresh flags, changed cells, partial returns and late delete flags. A negative case checks the native null-child enable fault. The import gate runs before each reconstructed executable.
+
+The static check covers all nine complete native spans and 109 control-flow instructions.
+It checks every named binding and unique canonical table provider.
+Selected functions keep their complete generated bytes and bindings.
+Local labels keep their original COFF section coordinates and relative offsets, including storage classes three and six.
+
+Canonical baseline scans find no conflicting owner.
+Normal Debug and Release each pass 231 groups through thirteen runtime origins and twenty audit records.
+All nine methods and both table owners pass current archive checks.
+The readable Debug wrapper adds the exact CRT stack-check sequence after its output store.
+
+Its balanced path preserves EAX and returns normally.
+Release retains the same nineteen-byte wrapper as the private build.
+No original native-frame credit is assigned to the CRT check.
+
+Observer callbacks, resource-manager lookup, resource release and memory free use explicit fixture controls. The unresolved control-base table has only a test identity. no production owner is invented. Unentered canonical methods fail immediately in the fixture. These checks do not establish real rendering, complete startup, extra private-frame aliases or hardware fault identity. No original executable runs.
+
+## File-list interface closure
+
+Eight complete Main bodies add 146 bytes and 50 instructions. Seven assembly boundaries preserve 134 native bytes. The twelve-byte first-row getter uses three ordered volatile loads in readable C++. It has no callback or public stack argument. Its contract permits ordinary Win32 volatile-register changes.
+
+The view binder captures the original public view before registration. It reads the current row cell after registration, calls the captured row table, and stores the captured view afterward. The first-row writer captures the table before its field store and retains the callback result. Range publication captures both row values before reading its output pointer. It performs wrapping subtraction and a signed positive clamp before two ordered stores.
+
+The state getter changes only AL. The link method preserves EAX and sets the native snapshot flag. The unused two-word action is the original RET8 body. The unsupported one-word action clears only AL. These native bodies do not supply a rendering backend.
+
+| Main address | Complete bytes | Method |
+|---|---:|---|
+|00606070|49|Bind view and register allocation|
+|00606920|23|Write first row and invalidate|
+|00606960|12|Read first row|
+|00606970|42|Publish row range|
+|006072F0|7|Read state byte with EAX residue|
+|00607300|5|Set linked snapshot flag|
+|00606950|3|Native unused RET8 action|
+|00605F70|5|Native unsupported AL-zero action|
+
+Six read-only owners cover exactly 276 bytes. Five complete tables contain 68 named function pointers. Their addresses are 006F9768, 006F97DC, 006F97E0, 006F9870, and 006F9874. Their slot counts are 28, one, 36, one, and two. The independently addressed scalar at 006F97D8 contains exactly 17.0f. Separate constructor writes prove the one-slot base and two-slot scroll-link table boundaries.
+
+The original Main image has stripped relocations. Native table evidence consists of fixed-image absolute words, not HIGHLOW records. Both generated data objects contain all 68 exact DIR32 target bindings and the scalar payload. Zero words at 006F9764 and 006F987C remain excluded. The next distinct scroll-group table begins at 006F9880. The canonical archive scan checks 2,310 immutable baseline members and finds no owner conflict.
+
+Private Debug and Release checks pass 1,231 groups each. Nine runtime origins compose actual view binding, registration, allocation events, row ordering, and Main-to-RTS allocation. Eleven audit records include both unchanged selection origins. The import gate runs before execution. Cases check failed allocations, callback rewrites, fresh child cells, public output aliases, wrapping ranges, and partial EAX returns.
+
+The static check covers all native spans, control-flow instructions, named bindings, and unique canonical providers for every table cell. Selected generated functions retain their complete bytes and external bindings. Compiler-private labels retain their original section coordinates and relative offsets.
+
+Normal Debug and Release checks also pass all 1,231 groups, nine runtime origins, and eleven audit records. Both current archives contain the unique providers and six intended owners. The normal archive scan checks 2,319 actual members with no conflicting owner. Independent graphics reviews pass against both immutable baseline archives and both current archives.
+
+Unentered canonical table methods fail immediately in this test fixture. Registry sorting, lower memory dispatch, and invalidation callbacks use explicit controls. The selected paths do not exercise every table target. Additional private-frame aliases, hardware fault frames, real rendering, and whole-game linkage remain unproved. No original executable runs.
+
+## File-list visibility animation and child clipping
+
+Two complete Main functions add 710 bytes and 211 instructions.
+`00606A30` supplies the 616-byte visibility animation method. `00605D60` supplies its 94-byte child clipping provider.
+Original file-list table word `006F9840` identifies the animation method.
+Both methods retain assembly because public scratch words, pending callback arguments, partial returns, and x87 operations are observable.
+See the file-list interface closure for the complete table owner.
+
+Animation captures its view before observer calls but reads the current row cell and observer at their native points.
+It captures the unsigned tick count, caps it at 72, and reuses the original public word as byte and coordinate scratch.
+The observer flag packet retains native EAX high bytes.
+Completion clears clipping before movement.
+
+intermediate movement publishes the original four-word clip packet.
+The clipping provider captures its array end but reads current cells and rectangle words between ordered stores.
+Its flag store precedes rectangle reads, including overlapping source and destination cases.
+
+Four read-only scalar owners add exactly 16 bytes at `006F9754`, `006F9758`, `006F975C`, and `006F9760`.
+Every physical address occurrence is a direct four-byte x87 operand, with no address escape or interior reference.
+Both compiled data objects contain the exact original payloads and read-only permissions.
+Canonical archive scans find no conflicting owner.
+
+they include the intended new definitions after the shared build.
+The neighboring zero word, padding, and tables receive no owner credit.
+The existing physics constant at `006E97D8` supplies the actual value one.
+
+Private and normal Debug and Release checks pass 2,964 groups per configuration under 12 x87 controls.
+Six actual runtime origins compose animation, clipping, scalar data, ftol, movement, the physics constant, and the selected group dispatcher.
+Seven audit records include the unchanged full dispatcher origin and its selected generated functions.
+Cases check raw EAX, public scratch, captured views, fresh row cells, observer changes, clipping overlaps, and partial state changes.
+
+The actual dispatcher reads the changed public tick word for its second child while it retains the captured child count.
+Full native caller spans show AL aggregation.
+the new methods also preserve the complete native EAX result.
+
+The byte audit checks both complete bodies, every named binding, all 211 control-flow instructions, and the unchanged dispatcher selection.
+The import gate runs before each reconstructed executable.
+receipts pin the consumed objects and executable inputs.
+Current normal archives contain the unique new providers and the four exact scalar definitions.
+
+Observer and invalidation callbacks remain explicit test-only controls.
+no original executable runs.
+Additional aliases, hardware fault-stack identity, rendered output, and whole-game linkage remain unproved.
+## Row-list drawing and viewport query
+
+Two complete Main functions cover 1,111 bytes and 369 instructions.
+`006050D0` supplies the 1,079-byte row drawing method.
+`005D43A0` supplies the 32-byte viewport query through renderer slot 54.
+Original row-table word `006F97BC` identifies the drawing method.
+Both bodies use assembly because callbacks can reach their native published frame words.
+
+The drawing method publishes four viewport outputs at S-60, S-64, S-68, and S-72.
+Its viewport getter enters at S-128 and copies the original four public pointers before the renderer callback.
+The method preserves native x87 operations, integer wrapping, clipping, and pending fill and color packets.
+It captures the text-array end but reads current row cells, selection, row height, and icon resources at their native points.
+The selected-row path clips its fill, while the normal path sends text through the actual font providers.
+Icon paths preserve the pending width argument and later viewport restoration words.
+
+Private Debug and Release checks pass 8,100 groups per configuration under 12 x87 control settings.
+The composition uses 17 actual source objects, including all ten existing direct providers.
+Actual glyph lookup, text drawing, color copying, bitmap scaling, viewport, fill, manager, and CRT math providers run in these checks.
+Cases check empty and clipped lists, selection, scrolling, scales, callback changes, published pointer aliases, and raw query returns.
+A reconstructed native reference checks callback traces and final state; it is test-only code.
+The full-byte audit checks every named binding and reaches all 369 instructions.
+
+Renderer virtual calls, unused resource services, allocation, and exceptional math remain explicit test-only boundaries.
+Unentered function controls fail immediately; unused borrowed data receives no owner credit.
+The fixture permits only system and CRT imports, checked before execution.
+The four-byte scrollbar scalar at `006F97D8` and the enclosing row table remain unowned views.
+Actual rendering output, exceptional inputs, additional aliases, and full game integration remain unproved.
+
+Normal Debug and Release each pass 8,100 groups against seventeen exact current archive origins.
+The full-byte, binding, native-frame, and zero-owner checks pass. Rendering output remains unproved.
+
+## Row visibility propagation
+
+Two complete Main functions cover 166 bytes and 64 instructions.
+`00604FD0` hides a row list and its captured child range.
+`00605000` shows a row list, positions its selected child, and can tail-call that child.
+Original table words at `006F977C` and `006F9780` identify these methods.
+The enclosing table remains an unsized view, and no storage receives owner credit.
+
+Hiding calls the actual base provider before it captures the array and end.
+Each iteration reads the current cell and child table, while the captured end remains unchanged.
+Showing calls the actual base provider before it reads the signed selection index.
+It captures the selected cell, sends wrapping coordinates, then reads that same cell again after the position callback.
+The fresh child count controls the final tail call through the fresh child table.
+Raw EAX and the original tail stack remain intact.
+
+Private Debug and Release checks pass 130 groups per configuration.
+These include 105 prior constructor and insertion groups, plus 25 visibility groups.
+The composition uses 19 actual runtime objects and one additional canonical allocator origin for static checks.
+Cases check callback changes to arrays, counts, selected cells, tables, flags, and coordinates.
+The position callback enters at S-24; the final child tail enters at the original S.
+The full-byte audit checks both bodies, named bindings, and all 64 control-flow instructions.
+
+Immutable baseline archives contain neither new provider.
+The fixture uses actual base show, hide, row construction, allocation, registry, and insertion providers.
+Resource, virtual, and memory callbacks remain explicit test-only boundaries; unentered reused methods fail immediately.
+The fixture permits only system and CRT imports.
+Drawing, complete table ownership, additional aliases, and full game integration remain unproved.
+
+Normal Debug and Release checks pass 130 groups through nineteen runtime origins and twenty audited object records.
+All 166 native bytes and named bindings match the current archive objects.
+
+## Wide row insertion and file-list refresh
+
+Six complete Main functions cover 694 bytes and 246 instructions.
+The 587-byte append body is `00605640`; `00606460` supplies its 56-byte file-list forwarder.
+The two 17-byte iterator-end writers are `00607390` and `006073B0`.
+`006073D0` is the native three-byte RET8, and `005FBCA0` supplies the 14-byte layout-refresh bridge.
+Fresh caller spans show real menu paths reaching the wide file-list forwarder.
+
+The append method captures the original text pointer, copies its current words, and grows both native arrays in forward order.
+The initial text-allocation output occupies S-12; that word later stores the constructed child.
+Vector growth and child allocation reuse the public text word at S+4.
+The initial allocator packet starts at S-32; later packets start at S-36, with nested row allocation reaching S-128.
+The parent order callback retains the captured child table, while later array publication reads the current public and saved words.
+
+Failed text-array growth keeps the original text count but can still create and append a child.
+Failed child-array growth leaves that count unchanged but still binds and hides the constructed child.
+The iterator-end writers return normally; they do not throw exceptions.
+The native RET8 does not destroy old elements, and no replacement cleanup is added.
+A successful null vector can retain a count with no base, or cause the native access fault when a nonzero destination is reached.
+
+Private Debug and Release checks pass 105 groups through 18 actual runtime objects per configuration.
+The audit also checks the canonical Main allocator origin, for 19 object records.
+These comprise 69 prior groups and 36 insertion groups through actual strings, row construction, sizing, order, hide, registry, allocation, and position providers.
+Cases check raw allocation status, partial growth, forward overlap, changed public text, captured tables, late saved children, and the native access fault.
+Every emitted byte and named binding matches its complete native span; the frame ledger reaches all 246 instructions.
+Both immutable baseline archives lack all six new providers.
+
+The two identical end-writer bodies remain separate physical entries in one non-COMDAT section; the fragment requires `/Gy-`.
+No storage receives owner credit, and enclosing tables remain borrowed views.
+Resource and virtual callbacks, memory dispatch, and release services remain explicit test-only boundaries; unentered reused methods fail immediately.
+The fixture permits only system and CRT imports, and the layout-refresh composition checks an empty real record list.
+Complete asset loading, callback behavior, additional frame aliases, and full game integration remain unproved.
+
+Normal Debug and Release checks pass the same 105 groups through 18 runtime objects and 19 audit records per configuration.
+Both current archives contain all six providers; the two 17-byte writers remain separate non-COMDAT entries.
+The owner check finds no new storage definitions.
+
+## Recursive row hit and hover
+
+Two complete Main functions cover 534 bytes and 192 instructions.
+`00605A80` supplies the 242-byte hit query, and `00605C30` supplies the 292-byte hover and edge-scroll method.
+The recovered input dispatcher calls the actual row slots at offsets 68 and 6C.
+Original table words at `006F97D0` and `006F97D4` identify these methods; the enclosing table remains unowned.
+
+Both methods capture coordinates before the recursive child callback.
+Changes to their public coordinate words do not replace those captures.
+The hit method reads the current popup index after a successful child result and returns its captured depth plus one with native wrapping.
+Its fallback checks current bounds, applies signed row division, and rejects populated child rows before selecting through `00605A30`.
+
+Hover captures its initial visibility decision and reads current bounds and row metrics after the child callback.
+It retains signed division, wrapping arithmetic, edge direction, and native scroll-rate calculation before calling the existing popup provider at `00605B80`.
+The inactive path changes only AL; skipped outer bounds retain the native raw result, including a preceding child callback result.
+Complete assembly retains public callback words, captured registers, recursive packets, and both RET8 boundaries.
+No new storage receives owner credit.
+
+Private Debug and Release checks pass 253 groups through four actual runtime objects per configuration.
+Actual input, selection, popup, and child-selection providers participate in the fixture.
+Cases check coordinate captures, fresh callback state, recursive depth, bounds, scroll edges, partial returns, and signed division faults.
+Every emitted byte and named binding matches its complete native span; the frame ledger reaches all 192 instructions.
+Both immutable baseline archives lack the new providers.
+
+Zero row height still causes the native division fault; no replacement result or validation is added.
+Virtual callbacks and borrowed table identities remain explicit test-only boundaries, and unentered reused methods fail immediately.
+An import gate permits only system and CRT modules before fixture execution.
+Complete table extents, external callback behavior, fault-stack identity, and full game integration remain unproved.
+
+Normal Debug and Release checks pass 253 groups through four actual runtime objects per configuration.
+The current archive audit checks all 534 native bytes, named bindings, and unique providers for both functions.
+The independent graphics review passes both configurations with no concrete mismatch.
+
+## Kind-16 file-list construction
+
+The complete constructor at `00605DC0` covers 422 bytes and 115 instructions.
+The actual kind-16 factory calls it, and its child uses the recovered row-list constructor at `00604B10`.
+It creates both observer arrays, the embedded link, and the owned row-list child.
+No new storage receives owner credit; all three table addresses remain genuine unsized views.
+
+The original public S+4 word first holds the cursor and then receives the child allocation result.
+The constructor reads the current cursor after both observer allocations and captures its record before child allocation.
+Its 20-byte style packet occupies S-20 through S-4 and remains visible to the child constructor.
+The outer allocator argument packet starts at S-44; the nested row allocator starts at S-92 and reaches S-136.
+Complete assembly retains these public and published words, pending arguments, captured registers, and raw allocation results.
+
+After child construction, the order callback runs before identity, ownership, and link publication.
+The constructor keeps its captured child while it reloads the current embedded child-slot pointer after that callback.
+Allocation failures preserve the native partial state, and a successful null child allocation skips construction.
+A null font still reaches the native divide-by-zero fault; no replacement success or cleanup is added.
+
+Private Debug and Release checks pass 106 groups through 13 actual runtime objects per configuration.
+The audit includes the canonical Main allocator origin, for 14 object records.
+These comprise 69 prior groups and 37 constructor groups through actual base, row-list, order, sizing, registry, and Main/RTS allocation providers.
+Cases check full EAX status, cursor replacement, captured records, changed public output words, style-packet changes, and fresh final child slots.
+Every emitted byte and named binding matches the full native span; the frame ledger reaches all 115 instructions and its RET4.
+Both immutable baseline archives lack the new provider.
+
+Resource, virtual-table, memory-dispatch, and release callbacks remain explicit test-only boundaries.
+Unentered reused methods fail immediately, and an import gate permits only system and CRT modules before fixture execution.
+Complete table extents, real asset loading, added private-frame aliases, and full game integration remain unproved.
+
+Normal Debug and Release each pass 8,100 groups against seventeen exact current archive origins.
+The full-byte, binding, native-frame, and zero-owner checks pass. Rendering output remains unproved.
+
+## Recursive row-list construction and lifetime
+
+Three complete Main functions cover 725 bytes and 230 instructions.
+`00604B10` initializes the recursive row list in 387 bytes.
+`00604CA0` releases its resources, text rows, and child lists in 304 bytes.
+`006072C0` supplies the complete 34-byte deleting destructor.
+The actual child-creation caller at `0060575A` calls this constructor, and the table word at `006F976C` names its deleting destructor.
+
+The constructor retains captured height, late public width and style reads, overlapping style-copy order, and fresh orientation reads.
+Its allocator output pointers address the actual fields at object+7B and object+BB.
+The pending allocator words start at constructor S-24; the lowest dispatcher word is S-68.
+Font and arrow names occupy native S-20 before each resource-manager callback.
+The native code leaves both arrow fields unchanged unless the initial post-font orientation equals one.
+
+Disposal captures the text range, reads each current text cell, and then repeatedly removes the first child.
+It reloads child count and base after callbacks and retains the native forward-copy direction.
+The deleting destructor reads its public flag after disposal and returns the original object.
+Complete assembly bodies retain these public and pending words, saved registers, raw results, and the native base-disposal tail.
+No new storage receives owner credit; the table and both arrow names remain genuine unsized views.
+
+Private Debug and Release checks pass 69 groups through nine actual runtime objects per configuration.
+The audit also checks the canonical Main allocator origin, for ten object records.
+Actual base, sizing, registry-removal, and Main/RTS allocation providers participate in the fixture.
+Cases check allocation failure and full EAX status, public-word changes, overlapping style copies, captured ranges, fresh child state, and late delete flags.
+Every complete emitted body and named binding matches its native span; the frame ledger reaches all 230 instructions.
+Both immutable baseline archives lack the three new providers.
+
+The native constructor divides by zero when its font result is null; the reconstructed fixture checks that fault without substituting success.
+Resource-manager, font, bitmap, virtual-table, memory-dispatch, and release callbacks remain explicit test-only boundaries.
+Unentered reused methods fail immediately, and the executable import gate permits only system and CRT modules.
+Complete resource loading, enclosing tables, faults outside the checked case, and full game integration remain unproved.
+
+Normal Debug and Release each pass 8,100 groups against seventeen exact current archive origins.
+The full-byte, binding, native-frame, and zero-owner checks pass. Rendering output remains unproved.
+
+## File-list input and scrolling
+
+Six complete Main functions cover 1,143 bytes and 419 instructions.
+The addresses are `006060B0`, `00604EF0`, `00605080`, `00605B80`, `00605F80`, and `00606940`.
+The complete input dispatcher covers 611 bytes through its final return at `00606312`.
+It handles mouse flags, tick events, and all native key branches.
+The other methods supply recursive scrolling, popup selection, range observers, and the actual scroll forwarder.
+
+The dispatcher captures its event pointer and reads packet fields at their original callback epochs.
+Later changes to the public pointer word do not replace that captured pointer.
+Initial mouse decisions use captured flags; later decisions read the current packet flags and coordinates.
+Popup selection captures its original row before callbacks, captures the hide range, and reads the current child cell.
+The range dispatcher reads its observer range after the parent callback and retains the captured end during notification.
+
+Recursive tick processing retains child order, signed counter comparisons, wrapping arithmetic, and partial AL results.
+The scroll method retains signed bounds and callback results above AL.
+Complete assembly bodies retain public words, pending virtual arguments, saved registers, and raw results without moved helper frames.
+The fixture checks the first mouse callback argument at native S-20.
+No new storage receives owner credit, and the surrounding control tables remain native views.
+
+Private Debug and Release checks pass 411 groups with 49 actual runtime objects per configuration.
+The audit includes one canonical allocator origin object, for 50 object records.
+These include 325 prior groups and 86 input groups.
+Cases cover key branches, mouse flags, recursive ticks, signed overflow, captured rows, changed public words, current cells, and actual range observers.
+Every complete emitted body and named relocation target matches its native span.
+The frame ledger covers all 419 instructions, stack joins, and native return and tail paths.
+
+The immutable baseline contains existing source, object, and library copies.
+Both baseline archives lack providers for all six new addresses; no existing correction receives new body credit.
+The executable import gate permits only system and CRT modules before execution.
+Virtual input callbacks, borrowed tables, and lower allocation and release services remain explicit test-only boundaries.
+Added private frame aliases and complete game integration remain unproved.
+
+Normal Debug and Release checks pass 411 groups through 49 runtime objects per configuration.
+The current archive audit checks 50 object records, all 1,143 bytes and named bindings, and unique providers for all six bodies.
+The independent graphics review also passes both configurations with no concrete mismatch.
+
+
+## File-list lifetime and sizing
+
+Seven complete Main functions cover 742 bytes and 264 instructions.
+The addresses are `00604DD0`, `00605510`, `005FECF0`, `00606320`, `006063B0`, `00607040`, and `00607310`.
+Both immutable baseline libraries lack code providers for all seven addresses.
+These are new bodies; existing registry, font, selection, observer, and base-disposal providers receive no new credit.
+No new storage receives owner credit; tables `006F97E0` and `006F97DC` remain unsized native views.
+
+Row cleanup retains the current element cell across callbacks and reads the current count and array boundary before each forward copy.
+Registry removal precedes a fresh child-cell read and virtual deletion.
+Sizing captures the original dimensions and text range, measures through the real font provider, and retains signed wrapping arithmetic.
+The sizing callback receives its original pending words, and the final notification reads the current link before its native tail call.
+Complete assembly bodies retain these stack coordinates and raw register results without moved helper frames.
+
+Disposal reads the ownership byte before it changes the tables.
+It releases the owned child, then the current selection array, then the current range array, before base disposal.
+A callback can change the later array pointer and prevent that cleanup branch.
+The deleting destructor reads its public flag after disposal; callbacks can change that flag before the final free.
+Null arrays retain their existing count and capacity fields, as in the original code.
+
+Private Debug and Release checks pass 325 groups with 48 actual runtime objects per configuration.
+The audit includes one canonical allocator origin object, for 49 object records.
+These include 279 prior groups and 46 lifetime and sizing groups.
+Cases cover live counts, changed cells, fresh array pointers, real registry removal, font measurement, pending sizing words, tail-entry coordinates, and public delete flags.
+Every complete emitted body and named relocation target matches its native span.
+The frame ledger covers all 264 instructions, stack joins, and native return and tail paths.
+
+The immutable baseline contains existing source, object, and library copies.
+The executable import gate permits only system and CRT modules before execution.
+Controlled callbacks, release operations, borrowed tables, and the lower allocator dispatcher remain explicit test-only boundaries.
+Added private frame aliases and complete game integration remain unproved.
+
+Normal Debug and Release checks pass the same 325 groups through 48 runtime objects per configuration.
+The current archive audit checks 49 object records, all 742 bytes and named bindings, and unique providers for all seven bodies.
+The independent physics review also passes both configurations with no concrete mismatch.
+
+
+## File-list observer arrays
+
+Four complete Main functions cover 658 bytes and 220 instructions.
+Registration methods `00606530` and `00606610` grow the range and selection observer arrays.
+Removal methods `006066F0` and `00606770` remove the first matching pointer with a forward copy.
+The actual selection dispatcher `00605FD0` consumes the second array.
+No new storage receives owner credit.
+
+Registration captures the original count, publishes capacity before release, and reads the current source pointer during each copied word.
+It reads the public observer word after allocation and release callbacks.
+The new pointer is published from the current allocator output word after release.
+Complete assembly bodies retain partial EAX results and overlapping forward-copy behavior.
+They also retain the native success path with a null output; no added guard changes that path.
+
+The allocator output remains at native S-4, and the Main allocation argument packet starts at S-24.
+The lowest native RTS dispatcher word remains at S-68.
+The composition uses the actual canonical Main allocation tail and RTS allocation dispatcher.
+The selected Main body and relocation remain unchanged from the canonical object.
+The test controls the lower dispatcher and release boundary; it does not replace production providers.
+
+Private Debug and Release checks pass 279 groups with 38 actual runtime objects per configuration.
+The audit also includes the canonical allocator origin object, for 39 object records.
+These include 218 prior groups and 61 observer-array groups.
+Cases cover allocation failure, high status bits, late public reads, current source pointers, changed output words, and actual notification after registration.
+Every complete emitted body and named relocation target matches its original native span.
+The frame ledger covers all 220 instructions, stack joins, and native RET4 exits.
+
+The immutable baseline contains existing source, object, and library copies.
+The executable import gate permits only system and CRT modules before execution.
+Borrowed tables, controlled callbacks, and the lower allocation dispatcher remain explicit test-only boundaries.
+Added private frame aliases and complete game integration remain unproved.
+Normal Debug and Release checks pass 279 groups per configuration against exact current archive members.
+
+
+## File-list selection
+
+Five complete Main functions cover 419 bytes and 149 instructions.
+The addresses are `00605A30`, `00605FD0`, `00606020`, `00606850`, and `006070B0`.
+The scroll-group forwarder uses its current list control and retains the public selection word at S+4.
+The packed setter selects the parent row before it reads the current row array and child cell.
+It captures both row components before callbacks; later changes to the public word do not change the captured child row.
+
+The row selector retains signed bounds, wrapping DWORD arithmetic, callback results above AL, and partial failure results.
+The refresh method publishes its eight-byte output at native S-8 and reads the current table again before the selection query.
+The observer method retains its pending event value at native S-12.
+It reads the observer range after the parent callback, captures the end, and reads each current observer cell.
+Complete assembly bodies retain these register results and exposed stack addresses without moved helper frames.
+
+The ledger is `native-proof.json`; `frame-ledger.json` covers every instruction and stack join.
+The immutable baseline contains existing source, object, and library copies.
+The composition uses the actual existing selection getter, selection table, and multiline range and selection providers.
+No new storage receives owner credit; unresolved scroll tables remain unsized views.
+
+Private and normal Debug and Release checks pass 218 groups with 35 actual provider objects per configuration.
+These include 185 prior groups and 33 selection groups.
+Cases cover signed and packed rows, current row storage, public argument mutation, captured observer ranges, and both published stack addresses.
+Every complete emitted body and named relocation target matches the original native span.
+The executable import gate permits only system and CRT modules before execution.
+All 35 normal provider objects match their current archive members. Native byte and binding checks pass.
+
+Controlled virtual callbacks and borrowed data remain explicit test-only boundaries.
+Added private frame aliases and complete game integration remain unproved.
+
+
+## Scroll notifications
+
+Five complete Main functions cover 232 bytes and 84 instructions.
+The addresses are `00606CA0`, `00606CF0`, `00607050`, `00607220`, and `00607260`.
+The complete assembly bodies retain partial EAX results, native tail calls, and the pending first-child word.
+The caller passes an embedded receiver at group offset `9C5` to both notification methods.
+The native ledger is `native-proof.json`; `baseline-inputs.json` pins immutable source, object, and library copies.
+
+The enable path activates the parent, enables the group, and focuses the first child before it reads the child count.
+The disable path clears the group before it reads that count and refreshes the parent after the child loop.
+Each loop captures its iteration count and reads each current child cell.
+The alternate enable path reads the current first child after the control callback.
+The focus helper publishes the first-child word at its native entry stack offset S-4.
+
+Private and normal Debug and Release checks pass 185 groups with 31 actual provider objects per configuration.
+These include 163 prior groups and 22 notification groups.
+Cases cover partial returns, signed counts, count changes, fresh child cells, parent null paths, and the native pending focus word.
+The composition uses the actual existing group-state and parent-refresh providers.
+The executable import gate permits only system and CRT modules before execution.
+
+No new storage receives owner credit.
+The table at `006F9874` remains an unsized native view because its complete interface extent is not proved.
+The primary and base tables also remain views.
+Controlled child callbacks, event registration, and borrowed data remain explicit test-only boundaries.
+Added private frame aliases and complete game integration remain unproved.
+All 31 normal provider objects match their current archive members. Native byte and binding checks pass.
+
+
+## Explicit scroll-group construction and child attachment
+
+Two source files recover two complete Main bodies: 310 bytes and 97 instructions.
+The readable constructor `00606EF0` covers 103 native bytes. The complete attachment method `00606F60` covers 207 native bytes.
+Fresh native calls link both methods to chat setup `004640D0`: two constructor calls and eight attachment calls.
+
+The ledger is `.local/menus/layout-scroll-values-v1/native-proof.json`.
+No new storage receives owner credit. Existing scroll-group tables remain genuine unsized views.
+
+The attachment method retains the original child argument at S+4 and its pending binding word at S-20.
+It captures the step before callbacks and retains the original child when callbacks change those words.
+Later event bindings and slider attachment read the current list pointer.
+The complete assembly body retains partial EAX results and clears only AL before return.
+A moved helper frame would change the pending argument address.
+The native null-child path still reaches classification without a guard; this packet adds no failure handling.
+
+Private Debug and Release fixtures pass 163 groups with 29 actual provider objects per configuration.
+These include 124 prior groups and 39 new constructor and attachment groups.
+Cases cover step defaults, signed wrapping, changed public and pending words, changed child kinds, current lists, and register results.
+They compose actual group initialization, classification, child append, step changes, event binding, resource names, state changes, and disposal.
+The emitted attachment body matches all 207 bytes after nine checked address bindings.
+Complete native control-flow checks cover stack joins and return cleanup for both bodies.
+
+Immutable copies retain the preceding scroll-group sources, six related objects per configuration, and both archives before source changes.
+The build fragment lists the two new source files.
+
+Normal Debug and Release fixtures pass all 163 groups with 29 actual provider objects per configuration.
+Both archive audits check current member payloads, unique providers, all native spans, and the complete 207-byte assembly body.
+They also check all nine address bindings, native stack joins, caller evidence, and unchanged preceding source and baseline copies.
+
+Child creation, event registration, borrowed data views, locale state, and observers remain explicit fixture boundaries.
+Unentered canonical methods fail immediately if a case reaches them. Original components never run.
+Private-frame aliases, null-pointer fault identity, complete chat setup, full table ownership, and game integration remain unproved.
+
+## Scroll-group construction and allocator output
+
+The kind-15 scroll-group chain adds three complete bodies: 466 bytes and 131 instructions.
+The readable constructor `00606D40` covers 432 native bytes.
+Two short assembly methods cover slider step `005FECE0` and list attachment `006063E0`, retaining their register results.
+The ledger is `.local/menus/layout-scroll-group-v1/native-proof.json`.
+No new storage receives owner credit. Three unsized table declarations remain genuine native views.
+
+Construction captures the receiver, depth, first slider, and child before callbacks.
+After each child completes, it reads the actual public cursor word again before advancing to the next record.
+Step changes use the current group step and the captured record kind.
+Event bindings read the current list before the second registration and again before slider attachment.
+Final flag writes follow those callbacks.
+
+Private Debug and Release fixtures pass 124 groups with 27 actual provider objects per configuration.
+These include 97 prior groups and 27 new scroll-group groups.
+They compose actual group initialization, classification, child binding, step setters, event binding, resource names, state changes, and disposal.
+Cases cover creation failure, changed public cursors, late step changes, signed depths, changed list receivers, and raw register results.
+Static checks cover all complete spans, both exact assembly methods, native stack joins, and current provider references.
+
+Normal Debug and Release scroll-group fixtures pass all 124 groups with 27 actual provider objects per configuration.
+Both archive checks cover 28 objects, including the existing factory caller checked without execution.
+They check current member payloads, unique providers, the complete native ledger, and both exact assembly methods.
+
+The existing allocator `0045BAA0` also receives a zero-credit correction: its complete 43-byte body now retains the native output at entry ESP minus four.
+Its pending Main allocation arguments start at entry ESP minus twelve. The native dispatcher packet extends to entry ESP minus 56.
+Immutable copies retain the preceding source, header, objects, and libraries.
+The correction ledger is `.local/menus/resource-allocator-public-home-v1/native-proof.json`.
+All five existing data payloads remain unchanged.
+
+Private Debug and Release allocator fixtures pass 288 groups through the actual Main tail and RTS allocation provider.
+They cover direct, dispatched, and disabled allocation; full status words; missing outputs; and aliases of the public size and output words.
+Copied manager-cleanup and command-registry fixtures also pass with the corrected actual allocator.
+The emitted member matches all 43 native bytes after its single checked address binding.
+
+Normal Debug and Release allocator fixtures pass all 288 groups with the actual Main tail and RTS provider.
+Both affected regressions pass against current archive members.
+The audit checks all 43 native bytes, the other four unchanged function bodies, and all five unchanged data payloads.
+
+Generic child creation, event registration, borrowed views, locale state, lower heap allocation, and dispatch controls remain explicit fixture boundaries.
+Original components never run. Complete scroll-group tables, private-frame aliases, native fault identity, and full-game linkage remain unproved.
+
+## Explicit-value repeat-button construction
+
+One source file recovers the complete constructor `005FF0B0`: 763 bytes and 245 instructions.
+Four native calls from chat setup `004640D0` use this constructor for scroll buttons.
+It reuses the existing repeat-button table and providers. No new storage receives owner credit.
+The ledger is `.local/menus/layout-repeat-values-v1/native-proof.json`.
+
+The assembly body retains all 14 public argument words and all pending argument addresses.
+It caches three later resources in the original name, kind, and flag words.
+The sixth public word holds each bitmap pointer and then the published allocation output.
+Later name loads and final coordinates read the current public words after callbacks.
+The first resource remains captured across later loads. Failure cleanup reads the current cached resource words.
+
+Private Debug and Release fixtures pass 400 groups with 36 actual provider objects per configuration.
+They include 329 prior groups and 71 new constructor groups.
+Cases cover all resource combinations, allocation failure, missing outputs, default steps, changed names, cached pointers, coordinates, and saved registers.
+They compose the actual value base, sprite constructor, bitmap dimensions, drawing, conversion, activation, and notification providers.
+The full emitted body matches all 763 native bytes after 36 checked address bindings.
+A complete 245-instruction control-flow ledger checks pending words, stack joins, return depth, and the native 56-byte argument cleanup.
+
+Immutable copies retain the preceding Debug and Release archives and all three repeat-button objects before source changes.
+Both final archive checks pass 400 groups with 36 actual objects. The shared build includes the new constructor.
+No existing source or CMake file changes in this packet.
+
+Allocation, bitmap loading, bitmap methods, and observers remain explicit fixture boundaries.
+Unentered canonical methods fail immediately if a case reaches them. Original components never run.
+Added private-frame aliases, complete chat setup, component linkage, and full-game behavior remain unproved.
+
+## Numeric repeat group
+
+Three source files recover nine complete Main bodies: 486 bytes and 163 instructions.
+They close kind-14 construction `005FF710`, label updates, child binding, step direction, enable and disable tails, and lifetime.
+The ledger is `.local/menus/layout-repeat-group-v1/native-proof.json`.
+The unused rounding method `005FF8C0` remains outside this recovery.
+
+Two readable bodies cover 212 native bytes. Seven exact assembly entries cover 274 native bytes.
+Construction changes its actual public cursor word into the signed group ID and reads that word again after callbacks.
+It retains the captured cursor and child while later calls read the current record pointer.
+The formatter retains the native 80-byte text buffer and pending arguments.
+
+The child binder retains partial EAX returns. Deletion reads the actual caller flag after base disposal.
+
+One complete read-only table owns 148 bytes at `006F9330`.
+All 37 slots bind genuine canonical providers.
+The preceding owned table ends at its start. An independent following table starts after the excluded zero word at `006F93C4`.
+The full original text scan finds one direct publication.
+The ownership scan checks 2,154 normal Debug objects and finds no conflicting or enclosing owner.
+
+The numeric format at `00755E74` remains a borrowed native view.
+
+Private Debug and Release fixtures pass 97 groups with 25 actual provider objects per configuration.
+They compose actual group initialization, child classification, binding, state changes, disposal, the format engine, and integer formatting helpers.
+Cases cover creation failure, changed records, signed group IDs, callback changes to the public word, step wrapping, formatting, and late deletion flags.
+The formatter callback receives the native buffer address. The actual RET 16 entry leaves EAX and EDX unchanged.
+
+Native and emitted checks cover all spans, seven exact assembly bodies, return cleanup, and all table relocations.
+Normal Debug and Release fixtures pass all 97 groups with 25 actual provider objects per configuration.
+Both archive checks cover 26 objects, including the existing factory caller checked without execution.
+They check current member payloads, unique providers, all 37 table targets, and all seven exact assembly bodies.
+The final ownership scan checks 2,166 current normal Debug objects and finds only the intended table.
+
+Generic child creation, borrowed data views, locale state, and observers remain controlled fixture boundaries.
+Unentered canonical methods fail immediately if a case reaches them. Original components never run.
+The original empty geometry entry provides no drawing behavior.
+Private-frame aliases, exceptional division behavior in existing providers, full component linkage, and full-game behavior remain unproved.
+
+## Repeat-button construction, state, and events
+
+Three source files recover 20 complete Main bodies: 1,711 bytes and 535 instructions.
+They close kind-13 construction `005FED90`, sprite construction `005FED20`, sizing, drawing, value changes, repeated input, and lifetime.
+The ledger is `.local/menus/layout-repeat-button-v1/native-proof.json`.
+That earlier batch excluded the separate 763-byte alternate constructor `005FF0B0`. The later recovery above supplies it.
+
+Four readable bodies cover 473 native bytes. Sixteen exact assembly entries cover 1,238 native bytes, including the complete 795-byte factory.
+The factory retains its exposed 16-byte frame, public height word, cached resource words, and saved register words.
+Nested allocation and bitmap calls publish their actual native argument addresses relative to that frame.
+Callbacks can change the public height, cached resources, and saved registers before later native reads.
+A conventional helper would move these published argument addresses.
+
+State changes retain partial EAX results and the captured receiver, table, and slot address across invalidation.
+Events capture flags before callbacks and read current sound fields afterward.
+Disposal reads each current resource after earlier release callbacks and reads the child before deletion.
+The internal four-cell switch data at `005FF5F4` receives no owner credit.
+
+Two complete read-only tables own 248 bytes: 26 sprite slots at `006F9238` and 36 control slots at `006F92A0`.
+All 62 slots bind genuine canonical providers.
+Adjacent tables, independent constructors, and four direct text references establish their complete extents.
+The preceding zero word receives no owner credit.
+The initial ownership scan checks 2,135 normal Debug objects and finds no conflicting or enclosing owner.
+
+Private Debug and Release fixtures pass 329 groups with 35 actual provider objects per configuration.
+These include 190 prior slider groups and 139 repeat-button groups.
+Cases cover resource failures, callback changes, exact nested argument addresses, saved register aliases, raw returns, state changes, and deletion.
+They compose actual slider bases, event allocation, bitmap dimensions, scaled drawing, conversion, activation, and notifications.
+Native and emitted checks cover all spans, return cleanup, all 16 exact assembly bodies, and all 62 table targets.
+
+Normal Debug and Release fixtures pass all 329 groups with 35 actual provider objects per configuration.
+Both archive checks cover 36 objects, including the existing factory caller checked without execution.
+They check current member payloads, unique providers, all 62 table targets, and all 16 exact assembly bodies.
+The final ownership scan checks 2,154 current normal Debug objects and finds only the two intended tables.
+
+Original components never run. Resource loading, allocation, bitmap methods, and observers remain explicit fixture boundaries.
+The sound call binds its genuine provider but does not execute in this fixture.
+Existing native empty bitmap services provide no working surface backend.
+Private-frame aliases, division faults, full component linkage, and full-game behavior remain unproved.
+
+## Slider factory, interaction, and tables
+
+Five source files recover 36 complete Main bodies: 3,222 bytes and 1,142 instructions.
+They close kind-12 construction `005FE3F0`, sprite construction `005FDF70`, sizing, drawing, lifetime, and slider interaction.
+The event path includes drag capture, hit tests, value conversion, keyboard changes, parent notifications, and activation.
+The full ledger is `.local/menus/layout-slider-v1/native-proof.json`.
+
+Six readable bodies cover 1,313 native bytes. Thirty exact ABI entries cover the remaining 1,909 bytes.
+Those entries retain native public words, pending arguments, partial EAX returns, signed division, and the exposed drawing packet.
+Construction retains the actual caller allocation word and the captured record and orientation across callbacks.
+
+Sprite loading reads current name arguments and retains the current first resource across later dimension callbacks.
+Disposal captures the bitmap or ownership byte before publishing its table, matching native access order.
+Events capture flags before callbacks and read current coordinates for later calls.
+Conversion retains DWORD wrapping, signed division, clamping, and native rounding order.
+
+Two complete read-only tables own 252 bytes: 26 sprite slots at `006F9138` and 37 control slots at `006F91A0`.
+All 63 targets bind genuine canonical providers. Independent adjacent tables and constructors establish the complete extents.
+The full original text scan finds five direct references. The two adjacent zero words receive no owner credit.
+The initial ownership scan checks 2,123 existing normal Debug objects and finds no conflicting or enclosing owner.
+
+Private Debug and Release fixtures pass 190 groups with 30 actual provider objects per configuration.
+They compose actual bases, bitmap dimensions, scaled drawing, color construction, floating-point conversion, activation, and notifications.
+Cases cover failed and missing resources, public arguments, changed names, callback pointer changes, signed wrapping, drag flags, and late deletion.
+Missing bitmap resources retain the original base readiness flag. No extra failure handling changes that native behavior.
+Native and emitted audits pass all spans, table relocations, return cleanup, and all 30 exact ABI entries.
+
+Normal Debug and Release fixtures pass all 190 groups with 30 actual provider objects per configuration.
+Both archive checks cover 31 actual objects, including the existing factory caller checked without execution.
+They check current member payloads, unique providers, all 63 table targets, and all 30 exact ABI entries.
+The final ownership scan checks 2,135 current normal Debug objects and finds only the two intended tables.
+Original components never run.
+
+The newly recovered bitmap resize `0061AA00` and release `0061AA10` services are actual one-byte RET bodies.
+They provide no working surface backend. Resource loading, memory, bitmap methods, and observers remain controlled fixture boundaries.
+Private-frame aliases, division faults, component linkage, and full-game behavior remain unproved.
+
+## Three-child selection group
+
+Three source files recover 15 complete Main bodies: 1,103 bytes and 333 instructions.
+They close kind-17 construction `0061B270`, event dispatch `0061B540`, opening, closing, child binding, and lifetime.
+Six required file-list helpers supply text binding, selection, focus, state clearing, and parent refresh.
+The full ledger is `.local/menus/layout-selection-group-v1/native-proof.json`.
+
+Construction retains the captured cursor and child record across factory callbacks, ordered bindings, and partial child publication.
+It captures the first record byte before clearing the two later child fields, including when that record aliases those fields.
+Events read the actual sender after readiness and capture the value before text lookup and callbacks.
+Later calls read current parents, child pointers, and tables.
+Twelve exact ABI bodies retain native partial EAX returns, caller words, tail calls, and the 20-byte focus packet.
+That packet retains its unwritten middle word. Its child receiver remains captured across parent callbacks and pointer conversion.
+Deletion reads the actual caller flag byte after group disposal.
+The one-byte empty entry uses an explicit opcode because MSVC otherwise emits a three-byte RET 0.
+
+One complete read-only table owns 128 bytes at `006FA9F0`.
+All 32 slots bind genuine canonical providers.
+The preceding observer owner, excluded zero word, and following independent bitmap-resource owner establish its boundaries.
+The full original text operand scan finds only the constructor reference. Padding receives no owner credit.
+
+Private Debug and Release fixtures pass 33 new groups and 49 prior radio-group groups with 24 actual provider objects.
+They compose actual group initialization, event binding, button state, text lookup, disposal, and pointer conversion providers.
+Cases cover failed and changed child creation, public arguments, changed senders, captured values, fresh parents, and late deletion flags.
+Native and emitted audits pass for all spans, 12 exact ABI bodies, the full table, and return cleanup.
+The initial owner scan checks 2,107 normal Debug objects and finds no conflicting owner.
+Normal Debug and Release fixtures pass all 82 groups with 24 actual provider objects.
+Both archive audits verify 25 actual members, all 32 table targets, and 12 exact ABI bodies.
+The final owner scan checks 2,123 current normal Debug objects and finds only the intended table.
+The record factory, allocator, manager singleton, external child resources, and callbacks retain explicit fixture boundaries.
+Unentered canonical targets fail immediately. Original components never run.
+Extra private frames, complete component linkage, and full-game behavior remain unproved.
+
+## Bitmap and text sprite table closure
+
+Two source files recover 11 complete Main bodies: 430 bytes and 155 instructions.
+They close disposal `0060A7E0`, drawing `0060A810`, position `0060D050`, readiness, ordering, visibility, and deletion.
+The full ledger is `.local/menus/layout-composite-sprite-table-v1/native-proof.json`.
+These providers complete the existing kind-2 bitmap and layered-text control chain.
+
+Calls retain the captured outer receiver and arguments while reading current embedded tables after callbacks.
+Position forwarding captures the text table, pushes Y, then reads the current X offset.
+Seven exact ABI bodies retain native tails, pending words, and full or partial EAX returns.
+Readiness consumes AL and returns zero or one. Deletion reads the caller flag byte after actual layered and view disposal.
+
+One complete read-only table owns 104 bytes at `006F9C28`.
+All 26 slots bind genuine canonical providers.
+The preceding radio owner, following tiled constructor, and independently owned tiled table establish both boundaries.
+The full original text operand scan finds only its constructor and destructor references. No padding receives owner credit.
+
+Private Debug and Release checks pass 90 groups.
+The main fixture composes 23 actual objects and passes 53 prior kind-2 groups plus 36 new groups.
+A separate stack-alias probe reuses two actual objects and checks the pending Y word against the current X offset.
+Its bounds callback is controlled; the main fixture composes the actual bounds provider.
+Native and emitted audits pass for all spans, seven exact bodies, and 26 table relocations.
+Normal Debug and Release fixtures pass all 90 groups against current shared objects.
+Archive audits verify 23 actual members, seven exact bodies, and all 26 canonical table targets per configuration.
+The final owner scan checks 2,094 normal Debug objects and finds only the intended 104-byte owner.
+Original components never run. The bitmap table remains a genuine external view, and native empty backend limits remain unchanged.
+Complete application linkage, private C++ frames, and full-game behavior remain unproved.
+
 ## Radio and group controls
 
 Four source files recover 18 complete Main bodies: 1,150 bytes and 395 instructions.
@@ -19,8 +1048,8 @@ All original text references, four explicit coordinate accesses, the preceding o
 
 Private Debug and Release fixtures pass 49 groups with 18 actual provider objects.
 Native and emitted audits pass for complete spans, nine exact ABI bodies, and all 94 table relocations.
-The initial owner scan checks 2,050 normal Debug objects and finds no conflicting owner.
-Normal archive checks remain pending until the shared build completes.
+Normal Debug and Release fixtures and audits pass against current archive members.
+The owner scan checks 2,063 normal Debug objects and finds only the five intended owners.
 The fixture controls allocation, child creation, exit registration, manager services, and external callbacks.
 The normal audit also checks the existing factory's actual constructor binding and unique archive providers.
 Original components never run. Full application linkage and full-game behavior remain unproved.
@@ -101,7 +1130,7 @@ The new read-only table owns exactly `006F9E90..006F9F1B`: 35 pointers and 140 b
 All targets have actual canonical providers. The trailing zero at `006F9F1C` is excluded.
 The next table and its constructor prove the upper boundary.
 The overlap scan checks 1,989 normal Debug objects and finds no conflicting address-named data owner.
-The embedded table `006F9C28` remains a borrowed view.
+The later bitmap and text sprite table closure supplies the complete owner at `006F9C28`.
 
 Private and normal Debug and Release fixtures pass 53 groups with 19 actual provider objects.
 Import checks precede reconstructed fixture execution.
@@ -7290,3 +8319,53 @@ This provider supplies the recording effect queue. It receives menus body credit
 Evidence and passing private and normal Debug/Release checks remain in `.local/network/recording-effect-queue-semantic-v1`.
 Existing voice, pool, and transport limits remain explicit. No original game component runs.
 
+
+Normal Debug and Release checks pass 69 groups each against nine runtime origins and ten audited origins. All three complete emitted spans and named bindings match. Independent review passes. Resource/backend controls and unowned table views remain explicit limits.
+
+Normal Debug and Release checks pass 106 groups each through thirteen runtime origins and fourteen audited origins. The complete 422-byte constructor and its bindings match. Independent review passes. Interface tables remain unowned views.
+
+Normal Debug and Release each pass 155 groups through four runtime origins and five audit records.
+Four native frames cover 431 bytes. Two readable lookups cover 113 native bytes.
+All current canonical archive members pass the gate before execution.
+Memory free and invalidation remain controlled boundaries. No new storage owner receives credit.
+
+Normal Debug and Release each pass 96 groups through four runtime origins and six audit records.
+All three complete native frames pass through the actual tree and free providers.
+Current archive members pass the gate before execution. Invalidation and the lowest memory dispatcher remain controlled.
+No menu storage owner receives credit.
+
+Normal Debug and Release each pass 404 groups through eight runtime origins and thirteen audit records.
+Nine native frames cover 826 bytes; two readable getters cover 34 native bytes.
+Actual row removal, tree, free, selection, range, and propagation providers compose.
+Invalidation and the lowest memory dispatcher remain controlled. No menu storage owner receives credit.
+
+Normal Debug and Release each pass 319 groups through ten runtime origins and fifteen audit records.
+All three append frames preserve 547 native bytes and 204 instructions without new storage owners.
+Actual tree, allocation, free, selection, and observer providers compose within the stated boundaries.
+Failure masks, public argument aliases, overlaps, and the stated null-output faults retain their checked behavior.
+
+Both shared configurations pass 148 base groups, two alias groups, and the focused BFF regression.
+Two new bodies preserve 184 native bytes and 54 instructions.
+The existing widening provider preserves all 38 native bytes after the independently reported argument-alias correction.
+Two Release consumers now call that provider; their unchanged source receives no additional recovery credit.
+
+Both shared configurations pass 1,370 groups through seven runtime origins and twelve audit records.
+Five new bodies cover 348 native bytes and 126 instructions without new owners.
+Four exact frames preserve 327 bytes; the enabled-child query uses readable source for 21 native bytes.
+Actual selection, count, range, tree, and propagation providers compose through the stated invalidation and recipient controls.
+
+Both shared configurations pass 18,648 groups through seven runtime origins and ten audit records.
+Five new bodies preserve 479 native bytes and 177 instructions without new owners.
+Actual scaling, float conversion, selection guards, tree traversal, and hover callers compose through the stated controls.
+Two signed-division fault prefixes per configuration receive zero complete-operation credit.
+
+Both shared configurations pass 1,907 expected-result groups through four actual runtime origins.
+Three new style bodies preserve 498 native bytes and 185 instructions without new owners.
+Two null-child fault prefixes remain separate from complete groups. The independent core review passes.
+
+Both shared configurations pass 287 expected-result groups through thirteen actual runtime origins.
+Four new lap-time column commands preserve 199 native bytes and 86 instructions without new owners.
+Checks cover signed row limits, list changes, style modes and partial allocation publication.
+
+The lowest memory dispatcher and final observer remain controls.
+The independent core review passes. Full menu dispatch remains unqualified.

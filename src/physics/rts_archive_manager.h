@@ -8,7 +8,7 @@
 
 namespace nr::physics {
 
-extern std::uint8_t rts_archive_manager_1003ca10[];
+extern std::uint8_t rts_archive_manager_1003ca10[1224];
 extern std::uint8_t rts_archive_iterator_1003dee0[];
 extern std::uint8_t rts_archive_current_1003dee4[];
 extern std::uint8_t rts_archive_directory_mode_1002b3c8[];

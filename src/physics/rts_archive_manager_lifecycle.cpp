@@ -41,25 +41,103 @@ void RtsArchiveManagerOpaque::release_all_100098b0() {
     }
 }
 
-// rts.dll 100098E0, 107 bytes. Reload each buffer after recursive and free callbacks.
-void RtsArchiveManagerOpaque::destroy_100098e0() {
-    for (std::uint32_t remaining = 20; remaining != 0; --remaining) {
-        auto* root = add(this, (remaining - 1u) * 61u + 56u);
-        auto* node = field<void*>(root);
-        if (node != nullptr) {
-            key(add(root, 0xfffffff4u))->clear_subtree_1000a8f0(node);
-            field<void*>(root) = nullptr;
-        }
-        field<void*>(root) = nullptr;
-        field<std::uint32_t>(root, 0xfffffff4u) = 0;
-        field<std::uint32_t>(root, 0xffffffecu) = 0;
-        auto* buffer = field<void*>(root, 0xfffffff0u);
-        if (buffer != nullptr && --field<std::uint32_t>(buffer) == 0) rts_memory_free_1000c5b0(buffer);
-        field<void*>(root, 0xfffffff0u) = nullptr;
-        field<std::uint32_t>(root, 0xffffffe4u) = 0;
-        buffer = field<void*>(root, 0xffffffe8u);
-        if (buffer != nullptr && --field<std::uint32_t>(buffer) == 0) rts_memory_free_1000c5b0(buffer);
-        field<void*>(root, 0xffffffe8u) = nullptr;
+// RTS 100098E0, complete native frame and outgoing argument homes.
+#pragma runtime_checks("", off)
+__declspec(naked) void RtsArchiveManagerOpaque::destroy_100098e0() {
+    __asm {
+    native_100098e0:
+        push	ebx
+    native_100098e1:
+        push	esi
+    native_100098e2:
+        push	edi
+    native_100098e3:
+        lea	esi, [ecx + 4fch]
+    native_100098e9:
+        mov	ebx, 14h
+    native_100098ee:
+        xor	edi, edi
+    native_100098f0:
+        mov	eax, dword ptr [esi - 3dh]
+    native_100098f3:
+        sub	esi, 3dh
+    native_100098f6:
+        cmp	eax, edi
+    native_100098f8:
+        je	native_10009905
+    native_100098fa:
+        push	eax
+    native_100098fb:
+        lea	ecx, [esi - 0ch]
+    native_100098fe:
+        call	RtsArchiveKeyOpaque::clear_subtree_1000a8f0
+    native_10009903:
+        mov	dword ptr [esi], edi
+    native_10009905:
+        mov	dword ptr [esi], edi
+    native_10009907:
+        mov	dword ptr [esi - 0ch], edi
+    native_1000990a:
+        mov	dword ptr [esi - 14h], edi
+    native_1000990d:
+        mov	eax, dword ptr [esi - 10h]
+    native_10009910:
+        cmp	eax, edi
+    native_10009912:
+        je	native_10009924
+    native_10009914:
+        mov	ecx, dword ptr [eax]
+    native_10009916:
+        dec	ecx
+    native_10009917:
+        mov	dword ptr [eax], ecx
+    native_10009919:
+        jne	native_10009924
+    native_1000991b:
+        push	eax
+    native_1000991c:
+        call	rts_memory_free_1000c5b0
+    native_10009921:
+        add	esp, 4h
+    native_10009924:
+        mov	dword ptr [esi - 10h], edi
+    native_10009927:
+        mov	dword ptr [esi - 1ch], edi
+    native_1000992a:
+        mov	eax, dword ptr [esi - 18h]
+    native_1000992d:
+        cmp	eax, edi
+    native_1000992f:
+        je	native_10009941
+    native_10009931:
+        mov	ecx, dword ptr [eax]
+    native_10009933:
+        dec	ecx
+    native_10009934:
+        mov	dword ptr [eax], ecx
+    native_10009936:
+        jne	native_10009941
+    native_10009938:
+        push	eax
+    native_10009939:
+        call	rts_memory_free_1000c5b0
+    native_1000993e:
+        add	esp, 4h
+    native_10009941:
+        dec	ebx
+    native_10009942:
+        mov	dword ptr [esi - 18h], edi
+    native_10009945:
+        jne	native_100098f0
+    native_10009947:
+        pop	edi
+    native_10009948:
+        pop	esi
+    native_10009949:
+        pop	ebx
+    native_1000994a:
+        ret
     }
 }
+#pragma runtime_checks("", restore)
 }

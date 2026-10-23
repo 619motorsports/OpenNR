@@ -21,25 +21,6 @@ void copy_forward(void* output, const void* input, std::uint32_t bytes) {
         rep movsb
     }
 }
-// Native exact-read samples the consumed word between its DWORD and BYTE copies.
-std::uint32_t copy_and_sample(void* object, void* output, const void* input, std::uint32_t bytes) {
-    std::uint32_t consumed;
-    __asm {
-        mov edi,output
-        mov esi,input
-        mov edx,bytes
-        mov ecx,edx
-        shr ecx,2
-        rep movsd
-        mov eax,object
-        mov eax,[eax+111h]
-        mov consumed,eax
-        mov ecx,edx
-        and ecx,3
-        rep movsb
-    }
-    return consumed;
-}
 }
 
 // RTS 10007390..100073D5, 70 bytes.
@@ -92,49 +73,127 @@ std::uint32_t RtsRawFileOpaque::read_buffered_10007530(std::uint32_t* volatile o
     return 1;
 }
 
-// RTS 10007660..100077AF, 336 bytes. The second public word becomes the output offset.
-std::uint32_t RtsRawFileOpaque::read_buffered_exact_10007660(void* volatile output,
-    std::uint32_t volatile bytes) {
-    const auto kind=field<std::uint32_t>(this,0x10c);
-    if (kind!=0 && kind!=1 && kind!=2) return 0;
-    auto result=prepare_100078a0(0);
-    if (result==1 && !field<std::uint8_t>(this,0x921)) {
-        const auto consumed=field<std::uint32_t>(this,0x111);
-        const auto end=field<std::uint32_t>(this,0x119);
-        auto remaining=bytes;
-        if (static_cast<std::int32_t>(end-consumed-address(this)-0x11d)>=static_cast<std::int32_t>(remaining)) {
-            copy_forward(output,pointer(address(this)+consumed+0x11d),remaining);
-            field<std::uint32_t>(this,0x111)=consumed+remaining;
-            result=1;
-        } else {
-            bytes=0;
-            while (remaining) {
-                const auto before=field<std::uint32_t>(this,0x111);
-                const auto limit=field<std::uint32_t>(this,0x119);
-                auto count=limit-before-address(this)-0x11d;
-                if (count>remaining) count=remaining;
-                const auto total=bytes;
-                const auto sampled=copy_and_sample(this,pointer(address(output)+total),pointer(address(this)+before+0x11d),count);
-                const auto previous=bytes;
-                field<std::uint32_t>(this,0x111)=sampled+count;
-                bytes=previous+count;
-                remaining-=count;
-                if (!remaining) break;
-                result=prepare_100078a0(0);
-                if (!result) break;
-                if (field<std::uint8_t>(this,0x921)) {
-                    const auto next_end=field<std::uint32_t>(this,0x119);
-                    const auto next_consumed=field<std::uint32_t>(this,0x111);
-                    if (static_cast<std::int32_t>(next_end-address(this)-next_consumed-0x11d)<static_cast<std::int32_t>(remaining)) {
-                        result=0;
-                        break;
-                    }
-                }
-            }
-        }
+// RTS 10007660..100077AF, 336 bytes. Keep the public offset and nested refill packet.
+#pragma runtime_checks("", off)
+__declspec(naked) std::uint32_t RtsRawFileOpaque::read_buffered_exact_10007660(void* volatile output,
+    std::uint32_t volatile bytes){
+    __asm {
+        push ecx
+        push ebx
+        mov ebx, ecx
+        mov eax, dword ptr [ebx + 0x10c]
+        test eax, eax
+        je native_1000767c
+        cmp eax, 0x1
+        je native_1000767c
+        cmp eax, 0x2
+        jne native_1000779b
+    native_1000767c:
+        push ebp
+        push esi
+        push edi
+        push 0x0
+        mov ecx, ebx
+        call RtsRawFileOpaque::prepare_100078a0
+        cmp eax, 0x1
+        mov dword ptr [esp + 0x10], eax
+        jne native_1000778e
+        mov cl, byte ptr [ebx + 0x921]
+        test cl, cl
+        jne native_1000778e
+        mov edx, dword ptr [ebx + 0x111]
+        mov ecx, dword ptr [ebx + 0x119]
+        mov ebp, dword ptr [esp + 0x1c]
+        sub ecx, edx
+        sub ecx, ebx
+        sub ecx, 0x11d
+        cmp ecx, ebp
+        jl native_100076ee
+        mov edi, dword ptr [esp + 0x18]
+        mov ecx, ebp
+        mov eax, ecx
+        lea esi, [edx + ebx + 0x11d]
+        shr ecx, 0x2
+        rep movsd
+        mov ecx, eax
+        mov eax, 0x1
+        and ecx, 0x3
+        add edx, ebp
+        rep movsb
+        mov dword ptr [ebx + 0x111], edx
+        jmp native_1000778e
+    native_100076ee:
+        test ebp, ebp
+        mov dword ptr [esp + 0x1c], 0x0
+        jbe native_1000778e
+    native_100076fe:
+        mov eax, dword ptr [ebx + 0x111]
+        mov edx, dword ptr [ebx + 0x119]
+        sub edx, eax
+        sub edx, ebx
+        sub edx, 0x11d
+        cmp edx, ebp
+        jbe native_1000771a
+        mov edx, ebp
+    native_1000771a:
+        mov edi, dword ptr [esp + 0x1c]
+        lea esi, [eax + ebx + 0x11d]
+        mov eax, dword ptr [esp + 0x18]
+        mov ecx, edx
+        add edi, eax
+        mov eax, ecx
+        shr ecx, 0x2
+        rep movsd
+        mov ecx, eax
+        mov eax, dword ptr [ebx + 0x111]
+        and ecx, 0x3
+        add eax, edx
+        rep movsb
+        mov ecx, dword ptr [esp + 0x1c]
+        mov dword ptr [ebx + 0x111], eax
+        add ecx, edx
+        sub ebp, edx
+        mov dword ptr [esp + 0x1c], ecx
+        je native_100077a2
+        push 0x0
+        mov ecx, ebx
+        call RtsRawFileOpaque::prepare_100078a0
+        test eax, eax
+        mov dword ptr [esp + 0x10], eax
+        je native_1000778e
+        mov cl, byte ptr [ebx + 0x921]
+        test cl, cl
+        je native_100077a6
+        mov ecx, dword ptr [ebx + 0x119]
+        mov edi, dword ptr [ebx + 0x111]
+        sub ecx, ebx
+        sub ecx, edi
+        sub ecx, 0x11d
+        cmp ecx, ebp
+        jge native_100077a6
+        xor eax, eax
+    native_1000778e:
+        mov cl, byte ptr [ebx + 0x921]
+        pop edi
+        pop esi
+        pop ebp
+        test cl, cl
+        je native_1000779d
+    native_1000779b:
+        xor eax, eax
+    native_1000779d:
+        pop ebx
+        pop ecx
+        ret 0x8
+    native_100077a2:
+        mov eax, dword ptr [esp + 0x10]
+    native_100077a6:
+        test ebp, ebp
+        ja native_100076fe
+        jmp native_1000778e
     }
-    return field<std::uint8_t>(this,0x921)?0:result;
 }
+#pragma runtime_checks("", restore)
 
 // RTS 100077B0..1000780E, 95 bytes.
 std::uint32_t RtsRawFileOpaque::seek_buffered_current_100077b0(std::uint32_t volatile distance) {
@@ -169,16 +228,33 @@ std::uint32_t RtsRawFileOpaque::seek_buffered_start_10007850(std::uint32_t volat
 // RTS 10007890..10007894, 5 bytes.
 std::uint32_t RtsRawFileOpaque::reject_buffered_write_10007890(const void*, std::uint32_t) { return 0; }
 
-// RTS 10005240..1000524A, 11 bytes.
-void RtsRawFileOpaque::destroy_buffered_10005240() {
-    field<const std::uintptr_t*>(this,0)=rts_file_raw_table_10025250;
-    destroy_10006d40();
+// RTS 10005240, 11 bytes. Preserve the original public words and call packets.
+__declspec(naked) void RtsRawFileOpaque::destroy_buffered_10005240() {
+    __asm {
+        mov dword ptr [ecx], offset rts_file_raw_table_10025250
+        jmp RtsRawFileOpaque::destroy_10006d40
+    }
 }
-// RTS 10007AF0..10007B11, 34 bytes.
-RtsRawFileOpaque* RtsRawFileOpaque::delete_buffered_10007af0(std::uint32_t volatile flags) {
-    destroy_buffered_10005240();
-    const auto bits=*reinterpret_cast<volatile std::uint8_t*>(&flags);
-    if ((bits&1) && this) rts_memory_free_1000c5b0(this);
-    return this;
+
+// RTS 10007AF0, 34 bytes. Preserve the original public words and call packets.
+__declspec(naked) RtsRawFileOpaque* RtsRawFileOpaque::delete_buffered_10007af0(std::uint32_t) {
+    __asm {
+        push esi
+        mov esi, ecx
+        call RtsRawFileOpaque::destroy_buffered_10005240
+        test byte ptr [esp + 08h], 01h
+        je L10007b0c
+        test esi, esi
+        je L10007b0c
+        push esi
+        call rts_memory_free_1000c5b0
+        add esp, 04h
+    L10007b0c:
+        mov eax, esi
+        pop esi
+        ret 04h
+    }
 }
+
+
 }

@@ -1,108 +1,310 @@
 #include "rts_archive_manager.h"
 
 namespace nr::physics {
-using namespace archive_detail;
-namespace {
-void assign_literal(void* length_word, void* buffer_word, const char* text, std::uint32_t count, void* temporary) {
-    auto* buffer = field<void*>(buffer_word);
-    const auto capacity = buffer != nullptr ? field<std::int32_t>(buffer, 4) : 0;
-    if (capacity > static_cast<std::int32_t>(count)) {
-        rts_archive_copy_bytes_1000ad00(add(field<void*>(buffer_word), 8), text, count);
-        field<std::uint32_t>(length_word) = count;
-    } else {
-        rts_archive_allocate_text_1000ad30(reinterpret_cast<void**>(temporary), text, count, (count + 16u) & ~15u);
-        if (field<void*>(temporary) != nullptr) {
-            field<std::uint32_t>(length_word) = count;
-            key(buffer_word)->assign_reference_1000ac50(reinterpret_cast<void**>(temporary));
-        }
-        key(temporary)->clear_reference_1000ac80();
-    }
-}
-}
-
-// rts.dll 10009950, 775 bytes. Keep the native slot selection and incoming drive/path scratch words.
-__declspec(noinline) std::uint32_t RtsArchiveManagerOpaque::register_file_10009950(void*, std::uint32_t, const char*, const char*) {
-    std::uint8_t* incoming;
+// RTS 10009950, 775 bytes. Retain original public and nested parser packets.
+__declspec(naked) std::uint32_t RtsArchiveManagerOpaque::register_file_10009950(void*, std::uint32_t, const char*, const char*) {
     __asm {
-        lea eax, dword ptr [ebp + 8]
-        mov incoming, eax
+        sub esp, 010h
+        mov eax, dword ptr [esp + 014h]
+        push ebp
+        push edi
+        mov ebp, ecx
+        push eax
+        mov dword ptr [esp + 010h], ebp
+        call RtsArchiveManagerOpaque::find_file_10009d80
+        xor edi, edi
+        cmp eax, edi
+        je L1000997f
+        mov ecx, dword ptr [eax + 04h]
+        pop edi
+        inc ecx
+        pop ebp
+        mov dword ptr [eax + 04h], ecx
+        mov eax, 01h
+        add esp, 010h
+        ret 010h
+    L1000997f:
+        push ebx
+        xor ebx, ebx
+        push esi
+        mov dword ptr [esp + 010h], ebx
+        lea eax, [ebp + 040h]
+    L1000998a:
+        cmp byte ptr [eax], 00h
+        je L10009998
+        inc ebx
+        add eax, 03dh
+        cmp ebx, 014h
+        jb L1000998a
+    L10009998:
+        cmp ebx, 014h
+        mov dword ptr [esp + 010h], ebx
+        jne L100099e1
+        mov edi, dword ptr [ebp + 04d0h]
+        xor esi, esi
+        mov eax, 01h
+        lea edx, [ebp + 049h]
+    L100099b1:
+        mov ecx, dword ptr [edx]
+        cmp ecx, edi
+        jge L100099bb
+        mov esi, eax
+        mov edi, ecx
+    L100099bb:
+        inc eax
+        add edx, 03dh
+        cmp eax, 014h
+        jb L100099b1
+        lea eax, [esi + 2*esi]
+        lea edx, [esi + ebp]
+        lea ecx, [eax + 4*eax]
+        mov eax, dword ptr [edx + 4*ecx + 010h]
+        mov ecx, ebp
+        push eax
+        call RtsArchiveManagerOpaque::release_file_10009c60
+        mov dword ptr [esp + 010h], esi
+        mov ebx, esi
+        xor edi, edi
+    L100099e1:
+        lea eax, [ebx + 2*ebx]
+        add ebp, ebx
+        mov edx, dword ptr [esp + 028h]
+        lea ecx, [eax + 4*eax]
+        mov eax, dword ptr [esp + 024h]
+        lea esi, [ebp + 4*ecx]
+        mov dword ptr [esi + 010h], eax
+        mov eax, dword ptr [esp + 02ch]
+        cmp eax, edi
+        mov byte ptr [esi + 040h], 01h
+        mov dword ptr [esi + 04h], edx
+        mov dword ptr [esi + 08h], 02h
+        mov dword ptr [esi + 018h], edi
+        jne L10009a9a
+        mov al, byte ptr [rts_archive_unspecified_path_1002b434]
+        test al, al
+        je L10009a29
+    L10009a1e:
+        mov al, byte ptr [edi + rts_archive_unspecified_path_1002b434+1]
+        inc edi
+        test al, al
+        jne L10009a1e
+    L10009a29:
+        mov eax, dword ptr [esi + 020h]
+        lea ebp, [esi + 020h]
+        test eax, eax
+        je L10009a38
+        mov eax, dword ptr [eax + 04h]
+        jmp L10009a3a
+    L10009a38:
+        xor eax, eax
+    L10009a3a:
+        cmp eax, edi
+        jle L10009a5b
+        mov ecx, dword ptr [ebp]
+        push edi
+        add ecx, 08h
+        push offset rts_archive_unspecified_path_1002b434
+        push ecx
+        call rts_archive_copy_bytes_1000ad00
+        add esp, 0ch
+        mov dword ptr [esi + 01ch], edi
+        jmp L10009b50
+    L10009a5b:
+        lea edx, [edi + 010h]
+        lea eax, [esp + 028h]
+        and edx, -010h
+        push edx
+        push edi
+        push offset rts_archive_unspecified_path_1002b434
+        push eax
+        call rts_archive_allocate_text_1000ad30
+        mov eax, dword ptr [esp + 038h]
+        add esp, 010h
+        test eax, eax
+        je L10009a8c
+        lea ecx, [esp + 028h]
+        mov dword ptr [esi + 01ch], edi
+        push ecx
+        mov ecx, ebp
+        call RtsArchiveKeyOpaque::assign_reference_1000ac50
+    L10009a8c:
+        lea ecx, [esp + 028h]
+        call RtsArchiveKeyOpaque::clear_reference_1000ac80
+        jmp L10009b50
+    L10009a9a:
+        mov cl, byte ptr [eax]
+        mov dword ptr [esp + 018h], edi
+        test cl, cl
+        mov dword ptr [esp + 01ch], edi
+        je L10009ab1
+    L10009aa8:
+        mov cl, byte ptr [edi + eax + 01h]
+        inc edi
+        test cl, cl
+        jne L10009aa8
+    L10009ab1:
+        lea edx, [edi + 010h]
+        and edx, -010h
+        push edx
+        push edi
+        push eax
+        lea eax, [esp + 034h]
+        push eax
+        call rts_archive_allocate_text_1000ad30
+        add esp, 010h
+        lea ecx, [esp + 01ch]
+        push eax
+        call RtsArchiveKeyOpaque::assign_reference_1000ac50
+        lea ecx, [esp + 028h]
+        call RtsArchiveKeyOpaque::clear_reference_1000ac80
+        mov eax, dword ptr [esp + 01ch]
+        test eax, eax
+        je L10009ae8
+        mov dword ptr [esp + 018h], edi
+        jmp L10009aec
+    L10009ae8:
+        mov edi, dword ptr [esp + 018h]
+    L10009aec:
+        test edi, edi
+        lea ebp, [eax + 08h]
+        jle L10009b22
+        mov ebx, edi
+    L10009af5:
+        movsx edi, byte ptr [ebp]
+        push edi
+        call rts_archive_is_upper_1001699a
+        add esp, 04h
+        test eax, eax
+        je L10009b12
+        push edi
+        call rts_tolower_10017968
+        add esp, 04h
+        mov byte ptr [ebp], al
+    L10009b12:
+        inc ebp
+        dec ebx
+        jne L10009af5
+        mov eax, dword ptr [esp + 01ch]
+        mov edi, dword ptr [esp + 018h]
+        mov ebx, dword ptr [esp + 010h]
+    L10009b22:
+        mov dword ptr [esi + 01ch], edi
+        lea edi, [esi + 020h]
+        test eax, eax
+        je L10009b2e
+        inc dword ptr [eax]
+    L10009b2e:
+        mov ecx, dword ptr [edi]
+        push ecx
+        mov ecx, edi
+        call rts_archive_release_buffer_1000acb0
+        mov eax, dword ptr [esp + 01ch]
+        lea ecx, [esp + 01ch]
+        push eax
+        mov dword ptr [edi], eax
+        mov dword ptr [esp + 01ch], 00h
+        call rts_archive_release_buffer_1000acb0
+    L10009b50:
+        mov eax, dword ptr [esp + 030h]
+        test eax, eax
+        jne L10009bd4
+        push offset rts_archive_unspecified_name_1002b448
+        call rts_archive_text_length_1000ace0
+        lea ebp, [esi + 028h]
+        mov edi, eax
+        add esp, 04h
+        mov eax, dword ptr [ebp]
+        test eax, eax
+        je L10009b76
+        mov eax, dword ptr [eax + 04h]
+        jmp L10009b78
+    L10009b76:
+        xor eax, eax
+    L10009b78:
+        cmp eax, edi
+        jle L10009b99
+        mov edx, dword ptr [ebp]
+        push edi
+        add edx, 08h
+        push offset rts_archive_unspecified_name_1002b448
+        push edx
+        call rts_archive_copy_bytes_1000ad00
+        add esp, 0ch
+        mov dword ptr [esi + 024h], edi
+        jmp L10009c39
+    L10009b99:
+        lea eax, [edi + 010h]
+        lea ecx, [esp + 028h]
+        and al, -010h
+        push eax
+        push edi
+        push offset rts_archive_unspecified_name_1002b448
+        push ecx
+        call rts_archive_allocate_text_1000ad30
+        mov eax, dword ptr [esp + 038h]
+        add esp, 010h
+        test eax, eax
+        je L10009bc9
+        lea edx, [esp + 028h]
+        mov ecx, ebp
+        push edx
+        mov dword ptr [esi + 024h], edi
+        call RtsArchiveKeyOpaque::assign_reference_1000ac50
+    L10009bc9:
+        lea ecx, [esp + 028h]
+        call RtsArchiveKeyOpaque::clear_reference_1000ac80
+        jmp L10009c39
+    L10009bd4:
+        push eax
+        lea ecx, [esp + 01ch]
+        call RtsArchiveKeyOpaque::construct_text_1000aa00
+        mov edi, dword ptr [eax + 04h]
+        mov ebp, dword ptr [eax]
+        lea ecx, [eax + 04h]
+        add edi, 08h
+        test ebp, ebp
+        mov dword ptr [esp + 02ch], ecx
+        jle L10009c24
+        mov dword ptr [esp + 028h], ebp
+    L10009bf5:
+        movsx ebx, byte ptr [edi]
+        push ebx
+        call rts_archive_is_upper_1001699a
+        add esp, 04h
+        test eax, eax
+        je L10009c10
+        push ebx
+        call rts_tolower_10017968
+        add esp, 04h
+        mov byte ptr [edi], al
+    L10009c10:
+        mov eax, dword ptr [esp + 028h]
+        inc edi
+        dec eax
+        mov dword ptr [esp + 028h], eax
+        jne L10009bf5
+        mov ecx, dword ptr [esp + 02ch]
+        mov ebx, dword ptr [esp + 010h]
+    L10009c24:
+        push ecx
+        lea ecx, [esi + 028h]
+        mov dword ptr [esi + 024h], ebp
+        call RtsArchiveKeyOpaque::assign_reference_1000ac50
+        lea ecx, [esp + 018h]
+        call RtsArchiveKeyOpaque::clear_key_1000ab30
+    L10009c39:
+        mov eax, dword ptr [esp + 024h]
+        mov ecx, dword ptr [esp + 014h]
+        push ebx
+        push eax
+        call RtsArchiveManagerOpaque::parse_1000a030
+        pop esi
+        pop ebx
+        pop edi
+        mov eax, 01h
+        pop ebp
+        add esp, 010h
+        ret 010h
     }
-    alignas(4) std::uint8_t scratch[16];
-    field<void*>(scratch, 4) = this;
-    auto* existing = find_file_10009d80(field<void*>(incoming));
-    if (existing != nullptr) { ++field<std::uint32_t>(existing, 4); return 1; }
-    std::uint32_t index = 0;
-    field<std::uint32_t>(scratch) = 0;
-    while (field<std::uint8_t>(this, index * 61u + 64u) != 0) if (++index == 20) break;
-    field<std::uint32_t>(scratch) = index;
-    if (index == 20) {
-        auto oldest = field<std::int32_t>(this, 0x4d0);
-        index = 0;
-        for (std::uint32_t candidate = 1; candidate < 20; ++candidate) {
-            const auto value = field<std::int32_t>(this, candidate * 61u + 12u);
-            if (value < oldest) { index = candidate; oldest = value; }
-        }
-        release_file_10009c60(field<void*>(this, index * 61u + 16u));
-        field<std::uint32_t>(scratch) = index;
-    }
-    auto* slot = add(this, index * 61u);
-    const auto drive = field<std::uint32_t>(incoming, 4);
-    field<void*>(slot, 16) = field<void*>(incoming);
-    auto* path = field<void*>(incoming, 8);
-    field<std::uint8_t>(slot, 64) = 1;
-    field<std::uint32_t>(slot, 4) = drive;
-    field<std::uint32_t>(slot, 8) = 2;
-    field<std::uint32_t>(slot, 24) = 0;
-    if (path == nullptr) {
-        assign_literal(add(slot, 28), add(slot, 32), rts_archive_unspecified_path_1002b434, length(rts_archive_unspecified_path_1002b434), incoming + 4);
-    } else {
-        field<std::uint32_t>(scratch, 8) = 0;
-        field<void*>(scratch, 12) = nullptr;
-        const auto count = length(path);
-        auto** reference = rts_archive_allocate_text_1000ad30(reinterpret_cast<void**>(incoming + 4), static_cast<char*>(path), count, (count + 16u) & ~15u);
-        key(scratch + 12)->assign_reference_1000ac50(reference);
-        key(incoming + 4)->clear_reference_1000ac80();
-        if (field<void*>(scratch, 12) != nullptr) field<std::uint32_t>(scratch, 8) = count;
-        const auto lower_count = field<std::uint32_t>(scratch, 8);
-        lower_text(add(field<void*>(scratch, 12), 8), lower_count);
-        if (static_cast<std::int32_t>(lower_count) > 0) index = field<std::uint32_t>(scratch);
-        field<std::uint32_t>(slot, 28) = field<std::uint32_t>(scratch, 8);
-        auto* replacement = field<void*>(scratch, 12);
-        if (replacement != nullptr) ++field<std::uint32_t>(replacement);
-        rts_archive_release_buffer_1000acb0(field<void*>(slot, 32));
-        replacement = field<void*>(scratch, 12);
-        field<void*>(slot, 32) = replacement;
-        field<std::uint32_t>(scratch, 8) = 0;
-        rts_archive_release_buffer_1000acb0(replacement);
-    }
-    auto* name = field<void*>(incoming, 12);
-    if (name == nullptr) {
-        const auto count = rts_archive_text_length_1000ace0(rts_archive_unspecified_name_1002b448);
-        assign_literal(add(slot, 36), add(slot, 40), rts_archive_unspecified_name_1002b448, count, incoming + 4);
-    } else {
-        auto* text_key = key(scratch + 8)->construct_text_1000aa00(static_cast<char*>(name));
-        auto* cursor = add(field<void*>(text_key, 4), 8);
-        const auto count = field<std::uint32_t>(text_key);
-        auto* reference = add(text_key, 4);
-        field<void*>(incoming, 8) = reference;
-        if (static_cast<std::int32_t>(count) > 0) {
-            field<std::uint32_t>(incoming, 4) = count;
-            std::uint32_t remaining;
-            do {
-                const auto byte = field<std::int8_t>(cursor);
-                if (rts_archive_is_upper_1001699a(byte) != 0) field<std::uint8_t>(cursor) = static_cast<std::uint8_t>(rts_tolower_10017968(byte));
-                cursor = add(cursor, 1);
-                remaining = field<std::uint32_t>(incoming, 4) - 1u;
-                field<std::uint32_t>(incoming, 4) = remaining;
-            } while (remaining != 0);
-            reference = field<void*>(incoming, 8);
-            index = field<std::uint32_t>(scratch);
-        }
-        field<std::uint32_t>(slot, 36) = count;
-        key(add(slot, 40))->assign_reference_1000ac50(reinterpret_cast<void**>(reference));
-        key(scratch + 8)->clear_key_1000ab30();
-    }
-    reinterpret_cast<RtsArchiveManagerOpaque*>(field<void*>(scratch, 4))->parse_1000a030(field<void*>(incoming), index);
-    return 1;
 }
 }
