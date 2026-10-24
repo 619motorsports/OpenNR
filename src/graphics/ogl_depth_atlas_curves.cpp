@@ -15,6 +15,7 @@ __declspec(noinline) void __fastcall copy_ogl_curve_endpoints_100435a0(
 }
 
 // rend_ogl.dll 10043370, 271 bytes. Keep the phase in x87 through the loop.
+#pragma optimize("", off)
 __declspec(noinline) std::uint32_t __fastcall sample_ogl_polynomial_curve_10043370(
     void* object, void*, std::int32_t count, volatile std::uint32_t step_word,
     void* vertices, void* volatile parameters) {
@@ -87,6 +88,7 @@ __declspec(noinline) std::uint32_t __fastcall sample_ogl_polynomial_curve_100433
         points[i] = ogl_frame_field<std::uint32_t>(object, 0xB4 + i * 4);
     return static_cast<std::uint32_t>(samples) + 1;
 }
+#pragma optimize("", on)
 // BEGIN CLIPPED ENDPOINT DRAFTS
 // rend_ogl.dll 10043740, 362 bytes.
 __declspec(noinline) void __fastcall clip_ogl_curve_endpoints_10043740(
@@ -285,6 +287,7 @@ __declspec(noinline) void __fastcall clip_ogl_curve_endpoints_10044430(
 }
 // BEGIN CLIPPED SAMPLE DRAFTS
 // rend_ogl.dll 100439b0, 1245 bytes. Keep extended phases through each branch.
+#pragma optimize("", off)
 __declspec(noinline) std::uint32_t __fastcall sample_ogl_clipped_curve_100439b0(
     void* object, void*, std::uint32_t, volatile std::uint32_t step_word,
     void* volatile vertices, void* volatile parameters) {
@@ -742,8 +745,10 @@ next_phase:
     __asm fstp st(0)
     return samples;
 }
+#pragma optimize("", on)
 
 // rend_ogl.dll 100446a0, 1245 bytes. Keep extended phases through each branch.
+#pragma optimize("", off)
 __declspec(noinline) std::uint32_t __fastcall sample_ogl_clipped_curve_100446a0(
     void* object, void*, std::uint32_t, volatile std::uint32_t step_word,
     void* volatile vertices, void* volatile parameters) {
@@ -1201,4 +1206,5 @@ next_phase:
     __asm fstp st(0)
     return samples;
 }
+#pragma optimize("", on)
 }

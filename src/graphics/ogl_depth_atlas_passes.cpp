@@ -375,6 +375,7 @@ __declspec(noinline) void __fastcall collect_ogl_atlas_queue_10045a40(
     __asm fstp st(0)
 }
 // rend_ogl.dll 1004CD30, 272 bytes, RET8. Capture each admitted instance through its actual table.
+#pragma optimize("", off)
 __declspec(noinline) void __stdcall capture_ogl_atlas_tree_1004cd30(void* tree, volatile std::uint32_t flush) {
     auto* root = ogl_frame_field<void*>(tree, 0xC);
     auto* sentinel = static_cast<std::uint8_t*>(tree) + 4;
@@ -413,6 +414,7 @@ __declspec(noinline) void __stdcall capture_ogl_atlas_tree_1004cd30(void* tree, 
     ogl_frame_field<std::uint32_t>(ogl_depth_atlas_view_1017a91c, 0) = 0;
     ogl_frame_field<std::uint8_t>(ogl_depth_atlas_view_1017a920, 0) = 0;
 }
+#pragma optimize("", on)
 // rend_ogl.dll 1004D150, 207 bytes. Keep the original record while reloading the current instance.
 __declspec(noinline) void __fastcall capture_ogl_atlas_current_1004d150(void* resource, void*, volatile std::uint32_t flush) {
     auto* record = static_cast<std::uint8_t*>(ogl_frame_field<void*>(resource, 0x14)) + 0x478;
@@ -438,6 +440,7 @@ __declspec(noinline) void __fastcall capture_ogl_atlas_current_1004d150(void* re
     atlas_method<void (__thiscall*)(void*)>(view, 0x48)(view);
 }
 // rend_ogl.dll 100425E0, 274 bytes. Keep time in the original first public word.
+#pragma optimize("", off)
 __declspec(noinline) std::uint32_t __fastcall select_ogl_atlas_samples_100425e0(
     void* selector, void*, volatile std::uintptr_t state_word,
     volatile std::uint32_t before, volatile std::uint32_t after,
@@ -495,6 +498,7 @@ __declspec(noinline) std::uint32_t __fastcall select_ogl_atlas_samples_100425e0(
     ogl_frame_field<std::uint32_t>(index_word, 0) = chosen;
     return used;
 }
+#pragma optimize("", on)
 // BEGIN DETAIL MATH DRAFTS
 namespace {
 // Native A118..A21D: float stores and each unordered branch remain explicit.
@@ -936,7 +940,9 @@ __declspec(noinline) std::uint8_t __cdecl draw_ogl_atlas_texture_chain_10048ee0(
                 glBegin(GL_TRIANGLE_STRIP);
                 const auto end = first + elements;
                 for (auto i=first; static_cast<std::int32_t>(i)<static_cast<std::int32_t>(end); ++i) {
-                    auto volatile element = &glArrayElement;
+                    decltype(&glArrayElement) element;
+                    __asm { mov eax, glArrayElement
+                            mov element, eax }
                     element(i);
                 }
                 glEnd();

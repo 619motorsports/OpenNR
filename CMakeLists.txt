@@ -204,8 +204,35 @@ set_source_files_properties(src/physics/rts_file_short_name_import.asm PROPERTIE
 set_source_files_properties(
     src/core/recorded_model_startup.cpp
     src/core/recorded_model_lifetime.cpp
+    src/core/server_recorded_model_startup.cpp
+    src/core/session_model_lifetime.cpp
+    src/core/session_model_bounds.cpp
+    src/core/session_model_geometry.cpp
+    src/core/session_model_selected.cpp
+    src/core/session_model_generic.cpp
+    src/core/physical_model_startup.cpp
+    src/core/physical_model_bank_startup.cpp
+    src/core/physical_model_tree_cleanup.cpp
+    src/core/physical_model_bank_visit.cpp
     PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
 )
+set_source_files_properties(src/core/physical_model_tree_pool_data.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-;/Gw-"
+)
+set_source_files_properties(
+    src/core/recorded_model_activation.cpp
+    src/core/recorded_bank_startup.cpp
+    src/core/recorded_bank_configuration.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-"
+)
+set_source_files_properties(
+    src/physics/session_collision_helpers.cpp
+    src/physics/session_collision_variants.cpp
+    src/physics/session_collision_pool_startup.cpp
+    src/physics/session_collision_link_lifetime.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-;/arch:IA32;/fp:strict"
+)
+set_source_files_properties(src/physics/session_collision_primitive_delete.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-")
 set_source_files_properties(src/core/crt_move.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/network/session_result_tables.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/network/transport_rts_import_bindings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
@@ -1020,6 +1047,22 @@ add_library(nr2003_recovered STATIC
     src/core/background_state_acquire.cpp
     src/core/recorded_model_startup.cpp
     src/core/recorded_model_lifetime.cpp
+    src/core/server_recorded_model_startup.cpp
+    src/core/session_model_lifetime.cpp
+    src/core/session_model_bounds.cpp
+    src/core/session_model_geometry.cpp
+    src/core/session_model_selected.cpp
+    src/core/session_model_generic.cpp
+    src/core/physical_model_startup.cpp
+    src/core/physical_model_bank_startup.cpp
+    src/core/physical_model_tree_cleanup.cpp
+    src/core/physical_model_tree_pool_data.cpp
+    src/core/physical_model_bank_visit.cpp
+    src/core/physical_model_tree_pool_access.cpp
+    src/core/physical_model_tree_operations.cpp
+    src/core/recorded_model_activation.cpp
+    src/core/recorded_bank_startup.cpp
+    src/core/recorded_bank_configuration.cpp
     src/core/background_state_update.cpp
     src/core/background_state_archive_update.cpp
     src/core/background_state_archive_trees.cpp
@@ -2285,6 +2328,7 @@ add_library(nr2003_recovered STATIC
     src/menus/view_object_initialize.cpp
     src/menus/view_resource_initialize.cpp
     src/menus/view_resource_invalidate.cpp
+    src/menus/foreground_view_reset.cpp
     src/menus/view_selection.cpp
     src/menus/view_lifecycle.cpp
     src/menus/view_cleanup.cpp
@@ -2652,6 +2696,11 @@ add_library(nr2003_recovered STATIC
     src/physics/model_wear_state.cpp
     src/physics/model_data.cpp
     src/physics/model_damage_totals.cpp
+    src/physics/session_collision_helpers.cpp
+    src/physics/session_collision_variants.cpp
+    src/physics/session_collision_pool_startup.cpp
+    src/physics/session_collision_primitive_delete.cpp
+    src/physics/session_collision_link_lifetime.cpp
     src/physics/model_initialize.cpp
     src/physics/suspension_condition.cpp
     src/physics/tire_condition.cpp
@@ -2916,5 +2965,18 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/physics/suspension_condition_check.cpp
     src/physics/tire_condition_check.cpp
 )
+
+set_source_files_properties(
+    src/core/physical_model_tree_pool_access.cpp
+    src/core/physical_model_tree_operations.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gw-;$<$<CONFIG:Debug>:/Gy->;$<$<CONFIG:Release>:/Gy>"
+)
+
+set_source_files_properties(
+    src/menus/foreground_view_reset.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-"
+    VS_SETTINGS "BasicRuntimeChecks=Default"
+)
+
 target_link_libraries(recovery_check PRIVATE nr2003_recovered)
 target_link_options(recovery_check PRIVATE "/MAP:${CMAKE_CURRENT_BINARY_DIR}/recovery_check.map")

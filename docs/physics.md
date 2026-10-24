@@ -10968,3 +10968,53 @@ All 9,336 traced Windows calls preserved the incoming x87 state.
 Both common builds, the rebuilt checker, and independent normal review pass.
 Evidence is in `.local/physics/track-path-whole-composition-v1` and `.local/core/track-section-normal-v1`.
 Archive fallback, unknown cold pools, missing-file recovery in the whole parent, malformed files, and unwinding remain unqualified.
+
+## Collision construction and lifetime
+
+Twenty-one complete functions now compile through five readable C++ units.
+Their native spans contain 1,056 bytes, 344 instructions, and 40 address or call fields.
+They add no data owner or import cell.
+
+| Native entries | Bytes | Behavior |
+| --- | ---: | --- |
+| `00575780` | 136 | Construct a collision normal record |
+| `00575810`, `00575850` | 122 | Construct two variant records |
+| `00577520`, `00577580` | 136 | Construct and update bounds |
+| `00577B80`, `00577C80` | 188 | Construct and allocate a link |
+| `005F5FA0` | 119 | Initialize the packed link pool |
+| `00577AE0`, `00577AF0`, `00577B40`, `00577B50`, `00577B60`, `00577B70` | 108 | Initialize, publish, and register pool cleanup |
+| `005798A0`, `005798C0`, `005798E0`, `00579960` | 128 | Delete four primitive kinds |
+| `00577C30`, `00577CA0`, `00579980` | 119 | Release children, return a link, and apply its delete flag |
+
+The native callback at `00577B50` contains a real one-byte RET.
+Its empty source body represents that original callback.
+The two variant constructors now use readable C++ with actual public argument homes.
+They replace the earlier literal frames within the same fourteen-function packet.
+The old frame unit remains excluded from the shared build.
+
+The constructor packet passes 39,828 native/current pairs per configuration.
+It checks native read epochs, x87 values, public homes, and all 624 packed pool nodes.
+The primitive deletion packet passes 1,152 pairs per configuration.
+It uses the real Main allocator, RTS allocator, operating-system allocation, and genuine primitive constructors.
+Its external release observer checks table publication before the real memory release.
+
+The link packet passes 53,724 pairs per configuration.
+Each configuration includes 48 complete sequences through all 624 real pool nodes.
+It checks child callback epochs, fresh delete flags, public word aliases, and the complete pool backing.
+Explicit external-memory mutation controls remain distinct from ordinary memory release.
+The comparison retains the full floating-point status and all eight raw register values.
+Instruction and data pointer metadata remain excluded.
+
+Independent reviews check original bytes, named operands, private provider provenance, and retained operation pairs.
+All five shared objects match the qualified private loadable bytes, bindings, and external definitions.
+All 2,439 previous archive members retain identical loadable semantics.
+Both shared builds and the import-gated rebuilt Debug checker pass.
+The normal archives receive no repeated focused-runtime claim.
+
+The shared checkpoint is `.local/physics/session-collision-shared-v1/checkpoint.json`.
+Constructor evidence is in `.local/physics/session-collision-readable-variants-v1`.
+Deletion evidence is in `.local/physics/session-collision-primitive-delete-v1` and `.local/physics/session-collision-link-lifetime-v1`.
+Independent constructor and lifetime reviews are in the corresponding `.local/core/session-collision-*review-v1` packets.
+Full model admission, custom allocator modes, heap failure, contention, foreign callback tables, and fault-context identity remain unqualified.
+The separate physical startup candidates and core model builders remain outside this batch.
+

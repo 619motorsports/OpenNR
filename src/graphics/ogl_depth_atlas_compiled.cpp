@@ -1,4 +1,5 @@
 #include "ogl_depth_atlas.h"
+#include <intrin.h>
 
 namespace nr::graphics {
 namespace {
@@ -117,7 +118,8 @@ __declspec(noinline) std::uint32_t __fastcall read_ogl_scalar_interface_100215a0
     auto* tree = ogl_frame_field<void*>(ogl_shader_registry_1007a660, 0);
     if (!tree) tree = static_cast<std::uint8_t*>(registry) + 0xC;
     void* iterator;
-    auto* home = const_cast<void**>(&name_word);
+    auto* home = static_cast<void**>(_AddressOfReturnAddress()) + 1;
+    auto* output_home = reinterpret_cast<void** volatile*>(home + 1);
     if (ogl_frame_field<std::uint32_t>(tree, 0)) {
         auto* root = ogl_frame_field<void*>(tree, 0xC);
         ogl_strncpy_10059c00(key.name, name, 32);
@@ -129,11 +131,11 @@ __declspec(noinline) std::uint32_t __fastcall read_ogl_scalar_interface_100215a0
         auto* typed = ogl_frame_field<void*>(node, 0x30);
         if (ogl_frame_field<std::uint32_t>(typed, 4) == 1) {
             const auto identity = reinterpret_cast<std::uintptr_t>(typed) - 0x2Cu;
-            *output = identity ? reinterpret_cast<void*>(identity + 0x34u) : nullptr;
+            **output_home = identity ? reinterpret_cast<void*>(identity + 0x34u) : nullptr;
             return 1;
         }
     }
-    *output = nullptr;
+    **output_home = nullptr;
     return 0;
 }
 }

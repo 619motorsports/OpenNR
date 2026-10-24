@@ -124,7 +124,7 @@ __declspec(naked) double __cdecl floor_ogl_atlas_value_1005a15a(double) {
     }
 }
 // rend_ogl.dll 1005D3C0, 84 bytes. The error path publishes native public double homes to the actual handler chain.
-__declspec(naked) double __cdecl report_ogl_atlas_math_error_1005d3c0(std::uint32_t, double) {
+__declspec(naked) double __cdecl report_ogl_atlas_math_error_1005d3c0(std::uint32_t, double, std::uint32_t) {
     __asm {
         push ebp
         mov ebp, esp

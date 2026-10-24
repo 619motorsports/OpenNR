@@ -3,7 +3,7 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The integrated source inventory contains 6114 address-associated source bodies.
+The integrated source inventory contains 6175 address-associated source bodies.
 This inventory is not a count of qualified replacements. Some current bodies still fail native fidelity checks.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
@@ -15,9 +15,9 @@ No files from this work went to GitHub.
 | Area | Address-associated bodies | Source coverage | Evidence |
 | --- | --- | --- | --- |
 | Graphics | 1134 | Native window callback and initialization providers, resource-reader startup callbacks, resource-creation dispatcher, profile format-address helper, display-restoration and window-reset callbacks, whitespace classifier, byte getter and setter, profile export leaves and setters, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
-| Physics | 1114 | Native complete PIFF chunk reader, model profile metadata owners, model binding and group/text/key storage, 64-byte name-profile methods and vtable, profile-array lifetime, CPU-flag, current-allocation, and physical-memory exports, shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
-| Menus | 1569 | Native lap-time class, events, reports, CRT time and locale dependencies, window dialogs, constructors, control lookups, manager cleanup, recursive tree cleanup, session system-profile preparation, renderer queries for session profile setup, diagnostic file cleanup, audio volume getter, diagnostic configuration address, worker stop-event and join methods, child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
-| Core logic | 1398 | Native session configuration preparation, transfer and application, dialog character classifiers, model-session and renderer-resource startup/cleanup, player-directory formatting and session profile saving, background shutdown tail and release, game-main value leaves, raw game-server byte queries, native BGCar registration and wrapper, background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
+| Physics | 1135 | Collision construction, pool lifetime and deletion, native complete PIFF chunk reader, model profile metadata owners, model binding and group/text/key storage, 64-byte name-profile methods and vtable, profile-array lifetime, CPU-flag, current-allocation, and physical-memory exports, shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
+| Menus | 1570 | Native lap-time class, events, reports, CRT time and locale dependencies, window dialogs, constructors, control lookups, manager cleanup, recursive tree cleanup, session system-profile preparation, renderer queries for session profile setup, diagnostic file cleanup, audio volume getter, diagnostic configuration address, worker stop-event and join methods, child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
+| Core logic | 1437 | Session collision-model builders and geometry helpers, recorded-bank activation and lifecycle, server-model array construction and cleanup, native session configuration preparation, transfer and application, dialog character classifiers, model-session and renderer-resource startup/cleanup, player-directory formatting and session profile saving, background shutdown tail and release, game-main value leaves, raw game-server byte queries, native BGCar registration and wrapper, background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
 | Networking | 899 | Native configuration restoration and result-grid archive, recording event allocation and lifecycle, controller phase and position acceptance, record-controller preparation and reset, session-reference pool publisher, record-bank callers, version queries and recording backlink, static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md), [Shared profiles](graphics.md#shared-renderer-startup-profile-providers) |
 
 Recovery work covers these five areas.
@@ -28,6 +28,158 @@ The latest recovery also uses focused reconstructed-code checks. No original gam
 
 ## Latest recovery
 
+### Physical tree production and foreground restoration
+
+Nine complete functions add 1,171 native bytes, 394 instructions, and 48 fixed address fields.
+Seven core functions construct, access, populate, compare, and erase physical tree nodes.
+One core function resets the foreground view. One menu function restores its overlay.
+Two separate byte states start at one. No larger object size or new pool ownership receives credit.
+
+Both normal builds and the rebuilt Debug checker pass.
+The normal archives retain all 2,454 previous members and add three qualified translation units.
+Private node checks pass 120 native/rebuilt pairs across both configurations.
+All retained 76,317-byte projections match, including the native cold cleanup cycle.
+Private menu checks pass 768 comparisons across both configurations.
+Independent private and normal transfer reviews pass.
+
+Evidence: `.local/core/physical-tree-and-view-shared-v1`.
+Cold menu allocation, pending-one exceptions, continuous floating-point boundaries, and full startup remain unqualified.
+The complete game remains unrecovered.
+
+### Physical bank visitor and tree-pool ranges
+
+One complete core function now visits model payloads that differ from the current selected payload.
+Its native span contains 62 bytes and 28 instructions, with no fixed address fields.
+The function captures the callback and wrapped end address once. Each iteration reads the current item and selected payload again.
+An empty range returns the captured count. Otherwise, the final iteration returns its payload or callback result.
+The earlier void candidate never ran and receives no duplicate credit.
+
+Seventeen visitor pairs pass per configuration, including full return words, callback mutations, wrapped counts, and the actual car-restore callback.
+Separate aligned-storage fixtures pass 120 pairs per configuration: 24 natural empty lifecycles and 96 admitted finite tree cases.
+The retained storage projections include 672 floating-point phase states and 216 continuous boundary checks across both configurations.
+
+Three loader-zero ranges total 18,449 bytes: the byte guard, 18,432-byte cell array, and sixteen bytes of descriptor state.
+The cell array retains the original 32-byte alignment and ends exactly at the descriptor.
+Compiled padding receives no ownership credit. Other guard bytes remain outside this batch.
+The evidence does not establish the size of an original C++ class or its unused trailing padding.
+
+Both shared builds and the import-gated rebuilt Debug checker pass.
+The two new members match their qualified private loadable bytes and bindings.
+All 2,452 previous archive members retain identical loadable semantics.
+The checkpoint is `.local/core/physical-bank-visitor-and-pool-shared-v1/checkpoint.json`.
+No focused runtime matrix ran again for the normal archives.
+
+The full bank caller, native node-production workflow, physical admission, pending exception depth one, and full CRT shutdown remain unqualified.
+
+### Physical model lifecycle
+
+Twelve complete core functions now compile through three readable C++ units in both shared configurations.
+Their native spans contain 1,412 bytes, 438 instructions, and 104 address or call fields.
+The batch covers physical model construction, bank construction, exit registration, destruction, and tree-pool cleanup.
+That lifecycle batch adds no storage owner, table definition, or import cell. Its checkpoint excludes the pool data source.
+
+Both configurations pass 120 private differential pairs: 24 natural empty lifecycles and 96 finite tree cases.
+The comparisons cover all 48 records, 144 critical sections, protected cells, callback order, and floating-point state.
+The continuous cases preserve the actual floating-point state between phases.
+The corrected destructor preserves the native order of the second pool-return read.
+The earlier source and failed fixture versions remain historical and receive no extra credit.
+
+Both shared builds and the import-gated rebuilt Debug checker pass.
+All twelve functions match the qualified private loadable bytes and bindings.
+All 2,449 previous archive members retain identical loadable semantics.
+The checkpoint is `.local/core/physical-model-lifecycle-shared-v1/checkpoint.json`.
+
+That lifecycle-only checkpoint keeps the pool storage borrowed. Its private alignment does not qualify ownership or all consumers.
+Pending exception depth one, physical admission, native tree production, and full CRT shutdown remain unqualified.
+No focused runtime matrix ran again for the normal archives.
+
+### Session collision-model builders and helpers
+
+Seven complete core functions now compile through five readable C++ units in both shared configurations.
+Their native spans contain 5,454 bytes, 1,578 instructions, and 211 address or call fields.
+The batch includes selected and generic model construction, bounds, geometry rows, selected-model release, and bank attachment.
+It adds no storage owner or import cell.
+
+The bounds fixtures pass 6,337 expansion pairs and 6,337 initializer pairs per configuration.
+The geometry fixture passes 38,016 pairs per configuration.
+The builder fixtures retain separate selected, existing-model, type-tree failure, and generic output-alias comparisons.
+The initializer captures all eight inputs before output stores can overwrite public argument words.
+The earlier source with the argument-alias defect remains historical and excluded.
+
+All five shared objects match the qualified private loadable bytes and bindings.
+All 2,444 previous archive members retain identical loadable semantics.
+Both shared builds and the import-gated rebuilt Debug checker pass.
+No focused runtime matrix ran again for the normal archives.
+
+The checkpoint is `.local/core/session-model-core-shared-v1/checkpoint.json`.
+These initialized operations do not establish physical model admission or full game startup.
+The separate cold loopback matrix still leaves both builders unentered.
+Loaded racing configuration, other initialized banks, unsafe aliases, and unmasked exceptions remain unqualified.
+
+### Collision construction and lifetime
+
+Twenty-one complete physics functions now compile through five readable C++ units in both shared configurations.
+Their native spans contain 1,056 bytes, 344 instructions, and 40 address or call fields.
+The batch covers collision records, the 624-node link pool, primitive deletion, and link cleanup.
+It adds no storage owner or import cell.
+
+The constructor packet passes 39,828 pairs per configuration.
+The primitive deletion packet passes 1,152 pairs per configuration.
+The link-lifetime packet passes 53,724 pairs per configuration.
+These are separate focused comparisons, with declared allocator and floating-point limits.
+The two readable variant constructors replace their earlier literal frames within the fourteen-function constructor packet.
+They receive no duplicate function credit.
+
+All five shared objects match the loadable bytes and bindings of the qualified private objects.
+All 2,439 previous archive members retain identical loadable semantics.
+Both shared builds and the import-gated rebuilt Debug checker pass.
+No repeated focused runtime result is claimed for the shared archives.
+
+The evidence record is `.local/physics/session-collision-shared-v1/checkpoint.json`.
+Full model admission, custom allocator modes, allocation failure, contention, and full game startup remain unqualified.
+That collision batch excludes the separate physical lifecycle and renderer packets.
+
+### Recorded-bank activation and cold lifecycle
+
+Seven complete core functions now compile through three readable C++ units in both shared configurations.
+Their native spans contain 3,600 bytes, 1,084 instructions, and 263 address or call fields.
+They construct four banks, activate recorded models, configure selected banks, and run registered bank cleanup.
+They add no storage owner or import cell.
+
+The cold fixture passes 192 native/current pairs per configuration.
+Half retain continuous floating-point state across five lifecycle phases.
+The comparison includes active records, retired models and banks, decoded protected values, and 380 real lock lifetimes.
+Independent reviews pass the retained states, native references, named operands, selected providers, and linked source code.
+
+All three shared objects match the loadable bytes and bindings of their qualified private counterparts.
+All 2,436 previous archive members retain identical loadable semantics.
+Both shared builds and the import-gated rebuilt Debug checker pass.
+This transfer adds no repeated cold-runtime claim for the shared archives.
+
+The shared evidence record is `.local/core/recorded-bank-activation-shared-v1/checkpoint.json`.
+Physical model admission, positive holders, allocation failure, contention, and complete game startup remain unqualified.
+The linked physical builders remain unentered in this loopback fixture.
+At that checkpoint, nine physical startup candidates remain private. The later lifecycle batch below supersedes that status.
+
+### Server-model array construction and cleanup
+
+Four complete core bodies now compile through one readable C++ unit in both shared configurations.
+Their native spans contain 979 bytes, 298 instructions, and 87 address or call fields.
+They construct and destroy 48 server models with 144 real Win32 lock lifetimes.
+No storage owner or import cell is added.
+
+Both private configurations pass 48 complete native/current pairs through 111 production object origins.
+Independent review passes the native references, stack paths, provider bytes, address bindings, and complete linked source sections.
+The shared object matches every loadable byte and binding in that private qualification.
+All 2,435 prior archive members retain the same loadable semantics in each configuration.
+Debug records and discarded compiler checksums differ; no repeated runtime result is claimed for the new archives.
+Both shared builds and the import-gated rebuilt checker pass.
+
+At that checkpoint, the cold fixture still needed two model builders and their direct helpers.
+The later private builder and cold-lifecycle packets close that link.
+Physical builder consumer coverage and graphics integration remain separate.
+The accepted evidence record is `.local/core/server-model-array-shared-v1/checkpoint.json`.
+
 ### Evidence repair after a fixture path error
 
 A new server fixture used the frozen private Root11 output paths and overwrote 40 artifacts.
@@ -37,7 +189,7 @@ The private manifest now has 1,183 exact files and fifteen explicit losses. It n
 
 A fresh static review passes all 1,849 normal inputs, both current archives, and the linked native references.
 It also passes all 462 native instructions, 138 fields, and the retained 48 paired operations per configuration.
-This review runs no fixture or original component. The source inventory remains 6,114.
+This review runs no fixture or original component. That checkpoint retains a source inventory of 6,114.
 The replacement evidence record is `.local/core/recorded-model-evidence-recovery-v1/checkpoint.json`.
 The four new server bodies remain private candidates with no recovery credit.
 

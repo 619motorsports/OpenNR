@@ -1,5 +1,22 @@
 # Core game menus
 
+## Foreground overlay restoration
+
+The complete method at `006104D0` adds 58 native bytes, 16 instructions, and seven fixed address fields.
+It restores the overlay once, calls the genuine registry invalidator, and returns the final registry pointer in EAX.
+Two separate one-byte states at `007564D0` and `007564D1` start at one.
+These ranges do not establish a larger object's size.
+
+It composes with the complete core view reset at `00619970`.
+That reset captures the depth before the window callback, clears the active byte, and restores the captured depth.
+Private Debug and Release checks pass 384 comparisons each, including callback mutations and registry switches.
+The fixture compares all 18,692 state bytes, full EAX, stack balance, and preserved registers in process.
+Successful per-case raw projections were not retained.
+An internal stdcall fixture helper fixes caller stack coordinates without masking state or changing production logic.
+
+Normal archive transfer and independent review pass. Cold allocation and complete registry startup remain unqualified.
+Evidence: `.local/core/physical-tree-and-view-shared-v1` and `.local/core/foreground-reset-stdcall-runtime-v1`.
+
 ## Lap-time class, events, reports, and CRT dependencies
 
 The accepted class annex adds 94 complete Main bodies: 15,093 native bytes and 5,439 instructions. Ninety exact instruction bodies cover 15,043 bytes. Four readable bodies cover 50 native bytes. No data owner or import cell receives credit. The inherited getter at `004E2500` reads `receiver+4`; the rejected candidate and its wrong `+0xC` expectation remain historical evidence.

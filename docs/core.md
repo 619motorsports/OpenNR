@@ -1,5 +1,31 @@
 # Core game logic
 
+## Physical tree production and foreground view reset
+
+Eight complete core functions add the physical tree production path and foreground view reset.
+The seven tree functions cover 1,079 native bytes, 363 instructions, and 40 fixed address fields.
+Their addresses are `00519C00`, `00519C80`, `00519CA0`, `00519AF0`, `00519880`, `00519AC0`, and `00519B10`.
+The reset at `00619970` covers 34 bytes, 15 instructions, and one call field.
+
+The pool constructor preserves live stride reads. The payload copy preserves overlapping sequential writes.
+Insertion, comparison, and erasure preserve original argument-word reads and full EAX results.
+The existing removal provider supplies the genuine RTS body behind Main's import identity.
+This does not recover Main's six-byte import thunk or publish its original import cell.
+
+Private Debug and Release checks pass 60 native/rebuilt pairs each under twelve x87 control words.
+Each pair compares the complete retained 76,317-byte projection.
+Cases fill all 576 cells, test capacity failure, erase populated trees, and run actual bank cleanup.
+The native cold cleanup cycle remains unchanged. These cases do not reuse that torn-down pool.
+The fixture borrows original-address pool data. It adds no pool owner or allocation guard owner.
+
+The view reset composes with the menu overlay method documented in [Menus](menus.md).
+Normal archives preserve all 2,454 previous members and match the qualified objects' code, data, and relocation graphs.
+Compiler-local helper names change only where their complete target graphs agree.
+The rebuilt Debug checker and independent transfer review pass.
+
+Evidence: `.local/core/physical-tree-and-view-shared-v1` and `.local/network/physical-model-tree-production-runtime-v1`.
+Pending-one exceptions, continuous floating-point boundaries, full shutdown, and complete component startup remain unqualified.
+
 ## Server configuration preparation and local transfer
 
 Thirty-one complete core bodies now prepare configuration files, publish local and remote headers, and apply the local configuration transfer. They compose with actual parser, grid, profile, queue, context, allocation, and release providers. The connected 44-body packet also supplies twelve networking methods and the RTS chunk reader. Its normal checks pass 160 differential pairs and 49,504 assertions per configuration.
@@ -9614,7 +9640,211 @@ The seven activation bodies and graphics drafts remain outside this accepted bat
 The normal transport component remains unlinked at 1,060 unresolved names.
 Forcing both integrated objects exposes 1,078 names; this diagnostic receives no complete-operation credit.
 
-Private evidence remains unchanged in `.local/core/recorded-model-array-startup-v1`.
+The original private freeze lost fifteen artifacts after a fixture path error.
+The explicit repair record is `.local/core/recorded-model-evidence-recovery-v1`.
+It retains the old seals and identifies every unavailable hash.
 Normal evidence is in `.local/physics/recorded-model-array-normal-v1`.
 Independent normal review is in `.local/core/recorded-model-array-normal-review-v1`.
 Acceptance and historical path mappings are in `.local/core/recorded-model-array-shared-v1`.
+
+### Server-model array construction and cleanup
+
+Four complete readable functions now compile through `server_recorded_model_startup.cpp`.
+Their native spans contain 979 bytes, 298 instructions, and 87 address or call fields.
+
+| Address | Bytes | Behavior |
+| --- | --- | --- |
+| `00562520` | 10 | Construct the server models and register cleanup |
+| `00562530` | 457 | Construct 48 records and publish their derived table |
+| `00562700` | 12 | Register the actual server destructor |
+| `00562710` | 500 | Release holders, return protected cells, and delete locks |
+
+Original CRT cell `0071D828` names `00562520`.
+The records start at `00C12030` with stride `15B8`.
+The second float field refills its key through the actual native helper.
+The double field uses the existing complete 616-byte constructor at `004F6560`.
+Construction then publishes base table `006F5DEC`, constructs holders, and finally publishes derived table `006F5DC8`.
+Its first virtual target is `00562E80`; the abstract base table does not supply activation.
+The destructor preserves the distinct inline atomic return for the second float key.
+These are borrowed views, with no new storage or import ownership.
+
+Both private configurations pass 48 complete native/current operations through 111 production origins.
+The matrix covers twelve x87 controls, zero or seven pending values, and zero or A5 initial bytes.
+It checks all 144 real lock lifetimes, timestamp encoding, complete pool membership, and registered cleanup.
+Independent review decodes every native field and stack path and checks every selected provider and linked source section.
+The ordinary ABI comparison retains ESP, nonvolatile registers, x87 control, status, tags, and all raw register values.
+Instruction/data pointers, selectors, last-opcode metadata, sampled timestamps, and opaque lock internals have explicit exclusions.
+
+Both common builds and the rebuilt checker pass.
+Every loadable section and binding in the new canonical member matches the privately qualified object.
+All previous archive members retain identical loadable semantics.
+Only debug records and linker-discarded compiler checksums are excluded from this transfer check.
+The new archives do not receive a repeated runtime claim.
+
+Private runtime evidence is in `.local/physics/server-model-array-startup-v1`.
+Independent review is in `.local/core/server-model-array-review-v1`.
+Shared acceptance and exact historical path mappings are in `.local/core/server-model-array-shared-v1`.
+Positive holders, allocation failure, contention, exception context, activation, and full startup remain unqualified.
+
+### Recorded-bank activation and cold lifecycle
+
+Seven complete functions now compile through `recorded_model_activation.cpp`, `recorded_bank_startup.cpp`, and `recorded_bank_configuration.cpp`.
+Their native spans contain 3,600 bytes, 1,084 instructions, and 263 address or call fields.
+
+| Address | Bytes | Behavior |
+| --- | ---: | --- |
+| `00562E80` | 202 | Resolve geometry and activate a recorded model |
+| `00550BC0` | 128 | Configure banks for the selected model |
+| `0054BDD0` | 10 | Construct banks and register cleanup |
+| `0054BDE0` | 511 | Construct four bank records |
+| `0054BFE0` | 12 | Register the bank destructor |
+| `0054BFF0` | 456 | Release protected fields and delete locks |
+| `0054C1C0` | 2281 | Configure one bank from actual descriptor values |
+
+Original CRT cell `0071D5D4` names `0054BDD0`.
+The borrowed bank view starts at `00BF3A20`, with native stride `A39`.
+The source defines no new public storage object.
+Configuration retains native public argument homes, x87 operations, spill points, and actual protected-value providers.
+
+The cold fixture runs genuine constructors, a bounded CRT startup subset, loopback setup, virtual activation, transport close, and six registered callbacks.
+Both configurations pass 192 complete native/current pairs.
+The matrix covers twelve x87 controls, two pending-flag states, two memory patterns, and two model selections.
+Each configuration contains 96 continuous pairs and 96 pairs with separate phase seeds.
+Continuous phases retain the full status word and all eighty register bytes.
+The comparison excludes environment bytes 12 through 27.
+
+Each state contains 1,168,176 bytes.
+Active-state checks decode protected values and check timestamp ranges, checksums, unique cells, and complete pool partitions.
+Retired images include 96 complete model records and four banks, with declared protected regions excluded.
+All 380 real lock lifetimes balance.
+The comparison excludes complete retired contexts, auxiliary images, raw protected-region identity, and exact final free-chain order.
+The bounded callbacks do not establish complete CRT startup or termination.
+
+Both shared builds and the rebuilt Debug checker pass.
+Every loadable byte, binding, and external definition in the three new objects matches the qualified private objects.
+All 2,436 existing archive members retain identical loadable semantics.
+No repeated cold-runtime result is claimed for the shared archives.
+
+Cold runtime evidence is in `.local/core/recorded-model-activation-v1`.
+Independent cold reviews and source preflight are in the corresponding `.local/physics/recorded-model-*` packets.
+Shared acceptance and historical path mappings are in `.local/core/recorded-bank-activation-shared-v1`.
+The earlier activation exclusions apply to their historical checkpoints.
+Physical model admission, positive holders, allocation failure, contention, arbitrary receiver aliases, and full startup remain unqualified.
+Both physical builders remain linked but unentered in this loopback branch.
+
+### Session collision-model builders and helpers
+
+Seven complete functions now compile through five readable C++ units.
+Their native spans contain 5,454 bytes, 1,578 instructions, and 211 address or call fields.
+They add no storage owner or import cell.
+
+| Main entry | Bytes | Behavior |
+| --- | ---: | --- |
+| `00432D30` | 91 | Release the selected model and its parts |
+| `00432D90` | 2164 | Construct or replace the selected model |
+| `004339C0` | 288 | Expand bounds from contact rows |
+| `00433AE0` | 93 | Initialize bounds and expand them |
+| `00433B40` | 357 | Write four rows from genuine bank geometry |
+| `00433D80` | 2402 | Construct a generic model |
+| `00578E80` | 59 | Attach the selected model and parts to the bank |
+
+Construction retains native allocation, reference counts, output publication, failure branches, and cleanup order.
+The x87 kernels retain native arithmetic order, rounding points, spills, and live extended values.
+Readable C++ supplies the object construction and lifetime control flow.
+Existing collision primitives and deleting methods come from their actual qualified implementations.
+
+The bounds initializer uses the corrected eight-input capture before its first output store.
+The selected private lifetime and bounds objects come from `bounds-v4`.
+The geometry object comes from `core-helpers-v2`, as consumed by the final geometry fixture.
+The builder objects come from `selected-builder-v2` and `generic-builder-v2`.
+The earlier lifetime source with the public-word alias defect remains excluded.
+
+| Initialized operation | Complete pairs or sequences per configuration |
+| --- | ---: |
+| Bounds expansion | 6337 pairs |
+| Bounds initialization and expansion | 6337 pairs |
+| Geometry rows | 38016 pairs |
+| Two selected-model builds | 384 sequences |
+| Actual generic dispatch followed by two selected builds | 336 sequences |
+| Type-tree allocation failure boundaries and success | 528 sequences |
+| Generic builder with six output-alias modes | 1728 pairs |
+
+The existing-model operation creates its prior model through the actual dispatcher and selection setter.
+The type-tree operation obtains capacities through real pool pops and enters genuine preparation and failure paths.
+The generic operation checks fresh public-word reads around overlapping outputs and object fields.
+Native builder controls call independent native controls for the root helpers.
+The comparisons retain preserved registers, public words, constructed records, pools, auxiliary state, and all eight raw x87 values.
+Floating-point metadata bytes 12 through 27 remain excluded.
+
+Both shared builds and the import-gated rebuilt Debug checker pass.
+All five new shared objects match the qualified private loadable bytes, raw-index bindings, and external definitions.
+All 2,444 prior archive members retain identical loadable semantics.
+No focused runtime result is repeated for the normal archives.
+All five units retain only their qualified `/Oy-` and `/Gy-` source options.
+The collision-specific IA32 and strict floating-point options do not apply to these units.
+
+Private operation evidence is in `.local/core/session-model-construction-v1`.
+Independent preflight and normal transfer reviews are in the `.local/physics/session-model-core-*` packets.
+Shared acceptance and historical path mappings are in `.local/core/session-model-core-shared-v1`.
+Geometry runtime coverage uses the genuine default bank-zero constructor.
+Generic direct comparisons use model indices zero and one, with a separate static admitted-domain proof for zero through 47.
+Physical model admission, loaded racing configuration, unsafe aliases, foreign callbacks, unmasked exceptions, and complete startup remain unqualified.
+The cold loopback activation fixture still leaves both builders unentered.
+
+
+
+## Physical model construction and bounded cleanup
+
+Twelve complete functions now compile through three shared C++ units.
+Their native spans contain 1,412 bytes, 438 instructions, and 104 address or call fields.
+The startup wrappers construct 48 physical models and the bank, then register their actual exit callbacks.
+The cleanup path calls the recovered recursive tree cleanup and genuine one-byte exit callback.
+
+Both configurations pass 120 private differential pairs: 24 natural empty lifecycles and 96 admitted finite tree cases.
+The comparisons retain record bytes, protected cell partitions, lock order, callback order, and actual floating-point state.
+Both shared builds and the rebuilt Debug checker pass. All three private code objects transfer without loadable semantic changes.
+All 2,449 previous archive members retain their accepted loadable semantics.
+
+The lifecycle-only checkpoint keeps those storage views borrowed. The later range batch below supplies three exact pool ranges.
+The bank storage and bank table remain borrowed.
+The earlier private cells have different alignment from the original. That lifecycle-only batch grants no owner or all-consumer alignment credit.
+Pending exception depth one, physical admission, native tree production, and complete CRT shutdown remain unqualified.
+The separate 62-byte bank visitor remains a private compile candidate and receives no inventory credit.
+
+Evidence: `.local/core/physical-model-lifecycle-shared-v1/checkpoint.json`.
+Runtime evidence: `.local/network/physical-model-lifecycle-runtime-v2/inputs.json`.
+Independent runtime review: `.local/physics/physical-model-lifecycle-runtime-review-v2/evidence/review-seal.json`.
+
+
+## Physical bank visitor and aligned pool ranges
+
+Main `00578E20` contains 62 bytes and 28 instructions.
+Readable C++ now captures its callback and wrapped end address before the loop.
+Each iteration reads the current item, selected item, and their payloads in native order.
+The full return word preserves the raw empty count, matching payload, or callback result from the final iteration.
+No assembly wrapper implements this function.
+
+Seventeen private pairs pass per configuration. They include callback-home mutation, selected-item changes, wrapped counts, and the actual `005F6020` restore callback.
+The retained projections include full return words, stack cleanup, nonvolatile registers, events, and complete payload arrays.
+The earlier void declaration remains historical and unexecuted.
+
+The aligned storage contributes these exact loader-zero ranges:
+
+| Native address | Bytes | State |
+| --- | --- | --- |
+| `00FA9D1A` | 1 | Cleanup guard |
+| `00FA9D60` | 18432 | 576 cells with 32-byte stride |
+| `00FAE560` | 16 | Head, base, byte count, and stride |
+
+Both compiled contributions preserve 32-byte cell alignment and the exact cell-end/descriptor identity.
+Padding remains outside these ranges. The separate initialization guard at `00FA9D51` remains unrecovered.
+These bounds describe observable native state. They do not establish an original C++ class size or unused trailing padding.
+The generic four-word copy at `00519C80` handles node payloads and does not prove descriptor size.
+
+The aligned lifecycle fixtures pass 120 private pairs per configuration with real locks, protected values, callback order, and floating-point state.
+Finite external tree nodes remain admitted inputs. The native node-production workflow does not receive credit.
+Both normal builds and the rebuilt Debug checker pass. All 2,452 prior members retain their loadable semantics.
+The two new normal members match qualified private code and data. No focused normal runtime rerun is claimed.
+
+Evidence: `.local/core/physical-bank-visitor-and-pool-shared-v1/checkpoint.json`.
+The full bank caller, physical admission, pending exception depth one, and full CRT shutdown remain unqualified.

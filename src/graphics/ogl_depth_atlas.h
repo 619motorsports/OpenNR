@@ -151,7 +151,7 @@ bool __fastcall capture_ogl_depth_record_10014e9b(void*, void*, void*, void*, vo
 void __fastcall capture_ogl_plain_coordinates_10027380(void*, void*, void*);
 void __fastcall prepare_ogl_atlas_capture_1004fbe0(void*, void*, void*);
 double __cdecl floor_ogl_atlas_value_1005a15a(double);
-double __cdecl report_ogl_atlas_math_error_1005d3c0(std::uint32_t, double);
+double __cdecl report_ogl_atlas_math_error_1005d3c0(std::uint32_t, double, std::uint32_t);
 double __cdecl dispatch_ogl_atlas_math_error_1005d414(std::uint32_t, std::uint32_t, double, double, std::uint32_t);
 double __cdecl build_ogl_atlas_math_error_1005d976(std::uint32_t, std::uint32_t, double, double, double, std::uint32_t);
 void __fastcall build_ogl_depth_coordinates_10026f20(void*, void*, void*);

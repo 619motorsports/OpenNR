@@ -1,0 +1,199 @@
+#include "physical_model_tree_operations.h"
+#include "physical_model_tree_pool_access.h"
+#include "physical_model_tree_cleanup.h"
+#include "crt_startup.h"
+#include "menus/resource_manager.h"
+#include "menus/bff_tree.h"
+#include <intrin.h>
+
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
+namespace nr2003::core {
+namespace {
+using U=std::uint32_t;
+volatile U& word(U address,U offset=0) {
+    return *reinterpret_cast<volatile U*>(address+offset);
+}
+void rotate_left(U node) {
+    const U pivot=word(node,12);
+    word(node,12)=word(pivot,8);
+    const U child=word(pivot,8);
+    if(child)word(child,4)=node;
+    const U parent=word(node,4);
+    word(pivot,4)=parent;
+    const U parent_now=word(node,4);
+    if(node==word(parent_now,8))word(parent_now,8)=pivot;
+    else word(parent_now,12)=pivot;
+    word(pivot,8)=node;
+    word(node,4)=pivot;
+}
+void rotate_right(U node) {
+    const U pivot=word(node,8);
+    word(node,8)=word(pivot,12);
+    const U child=word(pivot,12);
+    if(child)word(child,4)=node;
+    const U parent=word(node,4);
+    word(pivot,4)=parent;
+    const U parent_now=word(node,4);
+    if(node==word(parent_now,8))word(parent_now,8)=pivot;
+    else word(parent_now,12)=pivot;
+    word(pivot,12)=node;
+    word(node,4)=pivot;
+}
+}
+
+// Main 00519AC0, 42 bytes. AL changes without clearing the upper result bytes.
+U __fastcall compare_physical_tree_payload_00519ac0(const void* left,void*,const void*) {
+    auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
+    U result=word(reinterpret_cast<U>(left));
+    const U right=home[0];
+    const U other=word(right);
+    if(result<other)return (result&0xffffff00u)|1u;
+    if(result>other)return result&0xffffff00u;
+    result=word(reinterpret_cast<U>(left),4);
+    const U second=word(right,4);
+    const U less=static_cast<std::int32_t>(result)<static_cast<std::int32_t>(second);
+    return (result&0xffffff00u)|less;
+}
+
+// Main 00519880, 574 bytes. Public words remain live across the actual helpers.
+void* __fastcall insert_physical_tree_node_00519880(void* object,void*,void**,const void*) {
+    auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
+    const U tree=reinterpret_cast<U>(object);
+    const U cells=reinterpret_cast<U>(acquire_tree_pool_storage_00519ca0());
+    const U node=reinterpret_cast<U>(pop_tree_pool_cell_00519af0(
+        reinterpret_cast<void*>(cells+0x4800),nullptr,0x20,1,
+        reinterpret_cast<U>(menus::node_allocation_name_0073473c)));
+    if(!node) {
+        const U output=home[0];
+        word(output)=tree+4;
+        return reinterpret_cast<void*>(output);
+    }
+    menus::initialize_node_base_0045b1f0(reinterpret_cast<menus::ResourceNodeBase*>(node));
+    const U source=home[1];
+    copy_tree_payload_00519c80(reinterpret_cast<void*>(node+16),nullptr,
+        reinterpret_cast<void*>(source));
+    U cursor=word(tree,12),parent=tree+4;
+    U current=node;
+    bool left=true;
+    while(cursor) {
+        const U existing_payload=cursor+16;
+        parent=cursor;
+        const U fresh_source=home[1];
+        if(compare_physical_tree_payload_00519ac0(reinterpret_cast<void*>(fresh_source),nullptr,
+                reinterpret_cast<void*>(existing_payload))&0xffu) {
+            cursor=word(cursor,8);
+            left=true;
+        }else {
+            cursor=word(cursor,12);
+            left=false;
+        }
+    }
+    U parent_slot=node+4;
+    word(parent_slot)=parent;
+    if(left)word(parent,8)=node;
+    else word(parent,12)=node;
+    word(node)=1;
+    const U sentinel=tree+4;
+    while(word(parent_slot)!=sentinel) {
+        U p=word(parent_slot);
+        if(word(p)!=1)break;
+        const U grandparent=word(p,4);
+        U uncle=word(grandparent,8);
+        const bool parent_is_left=p==uncle;
+        if(parent_is_left)uncle=word(grandparent,12);
+        if(uncle&&word(uncle)==1) {
+            word(p)=0;
+            word(uncle)=0;
+            p=word(parent_slot);
+            const U grandparent_again=word(p,4);
+            word(grandparent_again)=1;
+            current=word(word(parent_slot),4);
+        }else {
+            if(parent_is_left) {
+                if(current==word(p,12)) {
+                    current=p;
+                    parent_slot=current+4;
+                    rotate_left(current);
+                }
+            }else if(current==word(p,8)) {
+                current=p;
+                parent_slot=current+4;
+                rotate_right(current);
+            }
+            p=word(parent_slot);
+            word(p)=0;
+            p=word(parent_slot);
+            const U grandparent_again=word(p,4);
+            word(grandparent_again)=1;
+            const U rotate_node=word(word(parent_slot),4);
+            if(parent_is_left)rotate_right(rotate_node);
+            else rotate_left(rotate_node);
+        }
+        parent_slot=current+4;
+    }
+    const U root=word(tree,12);
+    word(root)=0;
+    const U count=word(tree);
+    word(tree)=count+1;
+    const U output=home[0];
+    word(output)=node;
+    return reinterpret_cast<void*>(output);
+}
+
+// Main 00519B10, 237 bytes. The node home is not read for an empty tree.
+void* __fastcall erase_physical_tree_node_00519b10(void* object,void*,void**,void*) {
+    auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
+    const U tree=reinterpret_cast<U>(object);
+    if(!word(tree)) {
+        const U output=home[0];
+        word(output)=tree+4;
+        return reinterpret_cast<void*>(output);
+    }
+    const U node=home[1];
+    U successor=word(node,12);
+    if(successor) {
+        successor=reinterpret_cast<U>(menus::bff_minimum_004712e0(
+            reinterpret_cast<menus::ResourceNodeBase*>(successor)));
+    }else {
+        successor=word(node,4);
+        U cursor=node;
+        while(cursor==word(successor,12)) {
+            cursor=successor;
+            successor=word(successor,4);
+        }
+    }
+    const U count=word(tree);
+    word(tree)=count-1;
+    reinterpret_cast<menus::ResourceNodeBase*>(tree+4)->remove_005cfe04(
+        reinterpret_cast<menus::ResourceNodeBase*>(node));
+    word(node,8)=0;
+    word(node,12)=0;
+    word(node,4)=0;
+    const auto first=tree_pool_allocation_guard_00fa9d51;
+    if(!(first&1u)) {
+        tree_pool_allocation_guard_00fa9d51=first|1u;
+        auto* pool=&physical_model_tree_pool_00fae560;
+        construct_tree_pool_00519c00(pool,nullptr,physical_model_tree_cells_00fa9d60,0x20);
+        register_exit_006c4f40(finish_physical_model_tree_pool_00519d10);
+        const auto second=tree_pool_allocation_guard_00fa9d51;
+        if(!(second&1u)) {
+            word(reinterpret_cast<U>(pool),4)=reinterpret_cast<U>(physical_model_tree_cells_00fa9d60);
+            tree_pool_allocation_guard_00fa9d51=second|1u;
+            word(reinterpret_cast<U>(pool),8)=0x4800;
+            word(reinterpret_cast<U>(pool),12)=0x20;
+            initialize_physical_model_tree_pool_00519c50(pool);
+            register_exit_006c4f40(finish_physical_model_tree_pool_00519d10);
+        }
+    }
+    auto* pool=&physical_model_tree_pool_00fae560;
+    const U previous=word(reinterpret_cast<U>(pool));
+    word(node)=previous;
+    const U output=home[0];
+    word(reinterpret_cast<U>(pool))=node;
+    word(output)=successor;
+    return reinterpret_cast<void*>(output);
+}
+}
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
