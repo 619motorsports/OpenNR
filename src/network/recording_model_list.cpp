@@ -1,4 +1,5 @@
 #include "recording_playback_reset.h"
+#include "core/background_configuration_file.h"
 #include "menus/audio_root_registry.h"
 #include "menus/audio_tick.h"
 
@@ -93,4 +94,38 @@ void __cdecl unlink_recorded_model_005aa570(void* volatile record) {
     // The native tail call shares this public argument word with cleanup.
     clear_reference_packet(const_cast<void**>(&record));
 }
+
+// Main 00563730..005637D8, 169 bytes. Cleanup shares the original record home.
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
+void __cdecl unlink_client_model_00563730(void* volatile record) {
+    const auto base = reinterpret_cast<std::uintptr_t>(record);
+    const auto initial_link = recording_word(reinterpret_cast<void*>(base + 4u));
+    const auto previous = initial_link == 0 ? 0 : initial_link - 4u;
+    if (previous == base) {
+        recording_word(core::background_configuration_view_00c08768) = 0;
+    } else {
+        if (base == recording_word(core::background_configuration_view_00c08768))
+            recording_word(core::background_configuration_view_00c08768) = initial_link == 0 ? 0 : initial_link - 4u;
+        const auto next_link = recording_word(reinterpret_cast<void*>(base + 8u));
+        const auto normalized_next = next_link == 0 || next_link == 4 ? 0 : next_link;
+        const auto fresh_previous = recording_word(reinterpret_cast<void*>(base + 4u));
+        const auto previous_base = fresh_previous == 0 ? 0 : fresh_previous - 4u;
+        recording_word(reinterpret_cast<void*>(previous_base + 8u)) = normalized_next;
+        const auto previous_link = recording_word(reinterpret_cast<void*>(base + 4u));
+        const auto normalized_previous = previous_link == 0 || previous_link == 4 ? 0 : previous_link;
+        const auto fresh_next = recording_word(reinterpret_cast<void*>(base + 8u));
+        const auto next_base = fresh_next == 0 ? 0 : fresh_next - 4u;
+        recording_word(reinterpret_cast<void*>(next_base + 4u)) = normalized_previous;
+    }
+    const auto count = recording_word(core::background_configuration_view_00c0876c);
+    record = reinterpret_cast<void*>(base);
+    recording_word(core::background_configuration_view_00c0876c) = count - 1u;
+    recording_word(reinterpret_cast<void*>(base + 4u)) = 0;
+    // The native tail call shares this public argument word with cleanup.
+    clear_reference_packet(const_cast<void**>(&record));
+}
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
+
 }

@@ -11,8 +11,10 @@ template<class T> volatile T& field(void* base, std::uint32_t offset) {
 }
 
 // Main 0059D4B0 and 0059D4C0: distinct native one-byte callbacks.
-__declspec(naked) void __cdecl background_tree_exit_0059d4b0() { __asm _emit 0xc3 }
-__declspec(naked) void __cdecl background_tree_exit_0059d4c0() { __asm _emit 0xc3 }
+#pragma optimize("gty", on)
+__declspec(noinline) void __cdecl background_tree_exit_0059d4b0() {}
+__declspec(noinline) void __cdecl background_tree_exit_0059d4c0() {}
+#pragma optimize("", off)
 
 // Main 0059D450, 41 bytes.
 void* __cdecl background_tree_pool_0059d450() {

@@ -73,247 +73,207 @@ __declspec(naked) std::uint32_t __fastcall set_ogl_secondary_view_parameters_100
 }
 // BEGIN SELECTED NATIVE FRAMES
 // rend_ogl.dll 10005760, 420 bytes. Aligned native viewport/projection scratch is published across actual callbacks.
-__declspec(naked) void __fastcall configure_ogl_atlas_view_10005760(void*, void*) {
+// rend_ogl.dll 1004B670, 290 bytes. Eight genuine DATA targets share packed x87 status branches and return paths.
+// END SELECTED NATIVE FRAMES
+}
+
+#include "ogl_depth_atlas.h"
+
+namespace nr::graphics {
+namespace {
+using ViewWord = std::uint32_t;
+using MatrixMode = void (__stdcall*)(ViewWord);
+using LoadIdentity = void (__stdcall*)();
+using MultiplyMatrix = void (__stdcall*)(const float*);
+
+ViewWord view_word(void* view, unsigned offset) {
+    return *reinterpret_cast<const volatile ViewWord*>(static_cast<const char*>(view)+offset);
+}
+
+// 100057AB..100057E1: six native x87 conversions directly into GL's call packet.
+__declspec(noinline) void apply_view_orthographic(void* view) {
     __asm {
-        push ebp
-        mov ebp, esp
-        and esp, -08h
-        sub esp, 080h
-        push ebx
-        mov ebx, ecx
-        push ebp
-        push esi
-        mov eax, dword ptr [ebx + 080h]
-        mov ebp, dword ptr [ebx + 078h]
-        mov ecx, dword ptr [ebx + 07ch]
-        mov edx, dword ptr [ebx + 074h]
-        sub eax, ebp
-        sub ecx, edx
-        inc eax
-        push edi
-        inc ecx
-        push eax
-        mov eax, dword ptr [ebx + 074h]
-        mov edx, ebp
-        push ecx
-        push edx
-        push eax
-        call glViewport
-        mov esi, glMatrixMode
-        push 01701h
-        call esi
-        mov edi, glLoadIdentity
-        call edi
-        fld dword ptr [ebx + 060h]
-        sub esp, 030h
-        fstp qword ptr [esp + 028h]
-        fld dword ptr [ebx + 05ch]
-        fstp qword ptr [esp + 020h]
-        fld dword ptr [ebx + 06ch]
+        mov ecx, view
+        fld dword ptr [ecx+60h]
+        sub esp, 30h
+        fstp qword ptr [esp+28h]
+        fld dword ptr [ecx+5Ch]
+        fstp qword ptr [esp+20h]
+        fld dword ptr [ecx+6Ch]
         fchs
-        fstp qword ptr [esp + 018h]
-        fld dword ptr [ebx + 070h]
+        fstp qword ptr [esp+18h]
+        fld dword ptr [ecx+70h]
         fchs
-        fstp qword ptr [esp + 010h]
-        fld dword ptr [ebx + 068h]
-        fstp qword ptr [esp + 08h]
-        fld dword ptr [ebx + 064h]
+        fstp qword ptr [esp+10h]
+        fld dword ptr [ecx+68h]
+        fstp qword ptr [esp+8]
+        fld dword ptr [ecx+64h]
         fstp qword ptr [esp]
         call glOrtho
-        push 01700h
-        call esi
-        call edi
-        mov ecx, 010h
-        xor eax, eax
-        lea edi, [esp + 010h]
-        mov ebp, glMultMatrixf
-        rep stosd
-        mov ecx, 010h
-        lea esi, [esp + 010h]
-        lea edi, [esp + 050h]
-        mov dword ptr [esp + 020h], 0bf800000h
-        mov dword ptr [esp + 034h], 03f800000h
-        mov dword ptr [esp + 018h], 0bf800000h
-        mov dword ptr [esp + 04ch], 03f800000h
-        rep movsd
-        lea ecx, [esp + 050h]
-        push ecx
-        call ebp
-        mov edx, dword ptr [ebx + 038h]
-        mov eax, dword ptr [ebx + 044h]
-        mov ecx, dword ptr [ebx + 050h]
-        mov dword ptr [esp + 010h], edx
-        mov edx, dword ptr [ebx + 03ch]
-        mov dword ptr [esp + 020h], eax
-        mov eax, dword ptr [ebx + 048h]
-        mov dword ptr [esp + 030h], ecx
-        mov ecx, dword ptr [ebx + 054h]
-        mov dword ptr [esp + 014h], edx
-        mov edx, dword ptr [ebx + 040h]
-        mov dword ptr [esp + 024h], eax
-        mov eax, dword ptr [ebx + 04ch]
-        mov dword ptr [esp + 034h], ecx
-        mov ecx, dword ptr [ebx + 058h]
-        mov dword ptr [esp + 040h], 00h
-        mov dword ptr [esp + 044h], 00h
-        mov dword ptr [esp + 018h], edx
-        mov dword ptr [esp + 028h], eax
-        mov dword ptr [esp + 038h], ecx
-        mov dword ptr [esp + 048h], 00h
-        mov ecx, 010h
-        lea esi, [esp + 010h]
-        lea edi, [esp + 050h]
-        lea edx, [esp + 050h]
-        mov dword ptr [esp + 01ch], 00h
-        mov dword ptr [esp + 02ch], 00h
-        mov dword ptr [esp + 03ch], 00h
-        mov dword ptr [esp + 04ch], 03f800000h
-        rep movsd
-        push edx
-        call ebp
-        fld dword ptr [ebx + 034h]
-        sub esp, 0ch
+    }
+}
+
+// 100058C0..100058E3: retain sign changes, single stores and argument order.
+__declspec(noinline) void apply_view_translation(void* view) {
+    __asm {
+        mov ecx, view
+        fld dword ptr [ecx+34h]
+        sub esp, 0Ch
         fchs
-        fstp dword ptr [esp + 08h]
-        fld dword ptr [ebx + 030h]
+        fstp dword ptr [esp+8]
+        fld dword ptr [ecx+30h]
         fchs
-        fstp dword ptr [esp + 04h]
-        fld dword ptr [ebx + 02ch]
+        fstp dword ptr [esp+4]
+        fld dword ptr [ecx+2Ch]
         fchs
         fstp dword ptr [esp]
         call glTranslatef
-        push 01h
-        push 05d4h
-        push offset ogl_depth_atlas_view_1006a3f0
-        call consume_ogl_error_100143b3
-        add esp, 0ch
-        neg al
-        sbb eax, eax
-        pop edi
-        inc eax
-        pop esi
-        pop ebp
-        pop ebx
-        mov esp, ebp
-        pop ebp
-        ret
     }
 }
-// rend_ogl.dll 1004B670, 290 bytes. Eight genuine DATA targets share packed x87 status branches and return paths.
-__declspec(naked) bool __fastcall test_ogl_atlas_bounds_1004b670(void*, void*, const void*) {
+struct alignas(8) ViewScratch {
+    ViewWord source[16];
+    ViewWord published[16];
+};
+}
+
+// 10005760..10005904, 420 native bytes. Return the native full-EAX Boolean word.
+__declspec(noinline) std::uint32_t __fastcall configure_ogl_atlas_view_10005760(void* view, void*) {
+    const ViewWord bottom = view_word(view,0x80);
+    const ViewWord top = view_word(view,0x78);
+    const ViewWord right = view_word(view,0x7c);
+    const ViewWord left = view_word(view,0x74);
+    const ViewWord height = bottom-top+1u;
+    const ViewWord width = right-left+1u;
+    const ViewWord viewport_x = view_word(view,0x74);
+    reinterpret_cast<void (__stdcall*)(ViewWord,ViewWord,ViewWord,ViewWord)>(&glViewport)(viewport_x,top,width,height);
+
+    MatrixMode mode;
+    __asm { mov eax,glMatrixMode }
+    __asm { mov mode,eax }
+    mode(0x1701);
+    LoadIdentity identity;
+    __asm { mov eax,glLoadIdentity }
+    __asm { mov identity,eax }
+    identity();
+    apply_view_orthographic(view);
+    mode(0x1700);
+    identity();
+
+    ViewScratch scratch;
+    MultiplyMatrix multiply;
+    __asm { mov eax,glMultMatrixf }
+    __asm { mov multiply,eax }
+    for (unsigned i=0; i!=16; ++i) scratch.source[i]=0;
+    scratch.source[4]=0xbf800000;
+    scratch.source[9]=0x3f800000;
+    scratch.source[2]=0xbf800000;
+    scratch.source[15]=0x3f800000;
+    for (unsigned i=0; i!=16; ++i) scratch.published[i]=scratch.source[i];
+    multiply(reinterpret_cast<const float*>(scratch.published));
+
+    // Read the view again after the callback, in the original source order.
+    const ViewWord m0=view_word(view,0x38), m4=view_word(view,0x44), m8=view_word(view,0x50);
+    scratch.source[0]=m0;
+    const ViewWord m1=view_word(view,0x3c);
+    scratch.source[4]=m4;
+    const ViewWord m5=view_word(view,0x48);
+    scratch.source[8]=m8;
+    const ViewWord m9=view_word(view,0x54);
+    scratch.source[1]=m1;
+    const ViewWord m2=view_word(view,0x40);
+    scratch.source[5]=m5;
+    const ViewWord m6=view_word(view,0x4c);
+    scratch.source[9]=m9;
+    const ViewWord m10=view_word(view,0x58);
+    scratch.source[12]=0; scratch.source[13]=0;
+    scratch.source[2]=m2; scratch.source[6]=m6; scratch.source[10]=m10;
+    scratch.source[14]=0; scratch.source[3]=0; scratch.source[7]=0; scratch.source[11]=0;
+    scratch.source[15]=0x3f800000;
+    for (unsigned i=0; i!=16; ++i) scratch.published[i]=scratch.source[i];
+    multiply(reinterpret_cast<const float*>(scratch.published));
+    apply_view_translation(view);
+    return consume_ogl_error_100143b3(reinterpret_cast<const char*>(ogl_depth_atlas_view_1006a3f0),0x5d4,1) ? 0u : 1u;
+}
+}
+
+#include "ogl_depth_atlas.h"
+
+namespace nr::graphics {
+namespace {
+using BoundsWord=std::uint32_t;
+
+// Keep the chosen multiply/add order and compare -distance with the live dot sum.
+__declspec(noinline) BoundsWord plane_status(const BoundsWord* a,const BoundsWord* na,
+    const BoundsWord* b,const BoundsWord* nb,const BoundsWord* c,const BoundsWord* nc,
+    const BoundsWord* distance) {
+    BoundsWord status;
     __asm {
-        mov edx, dword ptr [esp + 04h]
-        push esi
-        push edi
-        mov al, byte ptr [edx + 018h]
-        test al, al
-        je atlas_loc_1004b784
-        mov al, byte ptr [ecx + 0186ah]
-        test al, al
-        jne atlas_loc_1004b784
-        mov ecx, dword ptr [ecx + 01804h]
-        add ecx, 060h
-        xor esi, esi
-    atlas_loc_1004b69a:
-        mov eax, dword ptr [ecx + 04h]
-        mov edi, dword ptr [ecx + 08h]
-        and eax, 0bfffffffh
-        shr edi, 1
-        or eax, edi
-        mov edi, dword ptr [ecx]
-        shr eax, 1
-        and edi, 09fffffffh
-        or eax, edi
-        shr eax, 01dh
-        cmp eax, 07h
-        ja atlas_loc_1004b777
-        jmp dword ptr [4*eax + ogl_depth_atlas_switch_1004b794]
-        fld dword ptr [edx + 08h]
-        fmul dword ptr [ecx + 08h]
-        fld dword ptr [edx + 04h]
-        fmul dword ptr [ecx + 04h]
-        faddp st(1), st(0)
-        fld dword ptr [edx]
+        mov eax,a
+        mov ecx,na
+        fld dword ptr [eax]
         fmul dword ptr [ecx]
-        jmp atlas_loc_1004b767
-        fld dword ptr [edx + 014h]
-        fmul dword ptr [ecx + 08h]
-        fld dword ptr [edx + 04h]
-        fmul dword ptr [ecx + 04h]
-        faddp st(1), st(0)
-        fld dword ptr [edx]
+        mov eax,b
+        mov ecx,nb
+        fld dword ptr [eax]
         fmul dword ptr [ecx]
-        jmp atlas_loc_1004b767
-        fld dword ptr [edx + 010h]
-        fmul dword ptr [ecx + 04h]
-        fld dword ptr [edx + 08h]
-        fmul dword ptr [ecx + 08h]
-        faddp st(1), st(0)
-        fld dword ptr [edx]
+        faddp st(1),st(0)
+        mov eax,c
+        mov ecx,nc
+        fld dword ptr [eax]
         fmul dword ptr [ecx]
-        jmp atlas_loc_1004b767
-        fld dword ptr [edx + 014h]
-        fmul dword ptr [ecx + 08h]
-        fld dword ptr [edx + 010h]
-        fmul dword ptr [ecx + 04h]
-        faddp st(1), st(0)
-        fld dword ptr [edx]
-        fmul dword ptr [ecx]
-        jmp atlas_loc_1004b767
-        fld dword ptr [edx + 0ch]
-        fmul dword ptr [ecx]
-        fld dword ptr [edx + 08h]
-        fmul dword ptr [ecx + 08h]
-        faddp st(1), st(0)
-        fld dword ptr [edx + 04h]
-        jmp atlas_loc_1004b764
-        fld dword ptr [edx + 0ch]
-        fmul dword ptr [ecx]
-        fld dword ptr [edx + 014h]
-        fmul dword ptr [ecx + 08h]
-        faddp st(1), st(0)
-        fld dword ptr [edx + 04h]
-        jmp atlas_loc_1004b764
-        fld dword ptr [edx + 0ch]
-        fmul dword ptr [ecx]
-        fld dword ptr [edx + 010h]
-        fmul dword ptr [ecx + 04h]
-        faddp st(1), st(0)
-        fld dword ptr [edx + 08h]
-        fmul dword ptr [ecx + 08h]
-        jmp atlas_loc_1004b767
-        fld dword ptr [edx + 0ch]
-        fmul dword ptr [ecx]
-        fld dword ptr [edx + 014h]
-        fmul dword ptr [ecx + 08h]
-        faddp st(1), st(0)
-        fld dword ptr [edx + 010h]
-    atlas_loc_1004b764:
-        fmul dword ptr [ecx + 04h]
-    atlas_loc_1004b767:
-        faddp st(1), st(0)
-        fld dword ptr [ecx + 0ch]
+        faddp st(1),st(0)
+        mov eax,distance
+        fld dword ptr [eax]
         fchs
         fcompp
         fnstsw ax
-        test ah, 05h
-        jnp atlas_loc_1004b78b
-    atlas_loc_1004b777:
-        inc esi
-        add ecx, 010h
-        cmp esi, 06h
-        jl atlas_loc_1004b69a
-    atlas_loc_1004b784:
-        pop edi
-        mov al, 01h
-        pop esi
-        ret 04h
-    atlas_loc_1004b78b:
-        pop edi
-        xor al, al
-        pop esi
-        ret 04h
+        movzx eax,ax
+        mov status,eax
+    }
+    return status;
+}
+
+// Full native EAX is retained for the two published forwarding methods.
+__declspec(noinline) BoundsWord __fastcall bounds_worker(void* manager,void*,const void* bounds,BoundsWord incoming) {
+    auto* bytes=static_cast<const volatile unsigned char*>(bounds);
+    if(!bytes[0x18])return (incoming&0xffffff00u)|1u;
+    if(*(static_cast<const volatile unsigned char*>(manager)+0x186A))return (incoming&0xffffff00u)|1u;
+    auto* frame=*reinterpret_cast<const BoundsWord* const volatile*>(static_cast<const char*>(manager)+0x1804);
+    const auto* plane=frame+0x60/4;
+    const auto* box=static_cast<const BoundsWord*>(bounds);
+    BoundsWord result=incoming;
+    for(unsigned i=0;i!=6;++i,plane+=4) {
+        // The native masks/shifts select precisely these three sign bits.
+        const BoundsWord y=*reinterpret_cast<const volatile BoundsWord*>(plane+1);
+        const BoundsWord z=*reinterpret_cast<const volatile BoundsWord*>(plane+2);
+        const BoundsWord x=*reinterpret_cast<const volatile BoundsWord*>(plane);
+        const unsigned selector=((x>>31)<<2)|((y>>31)<<1)|(z>>31);
+        result=selector;
+        switch(selector) {
+        case 0:result=plane_status(box+2,plane+2,box+1,plane+1,box,plane,plane+3);break;
+        case 1:result=plane_status(box+5,plane+2,box+1,plane+1,box,plane,plane+3);break;
+        case 2:result=plane_status(box+4,plane+1,box+2,plane+2,box,plane,plane+3);break;
+        case 3:result=plane_status(box+5,plane+2,box+4,plane+1,box,plane,plane+3);break;
+        case 4:result=plane_status(box+3,plane,box+2,plane+2,box+1,plane+1,plane+3);break;
+        case 5:result=plane_status(box+3,plane,box+5,plane+2,box+1,plane+1,plane+3);break;
+        case 6:result=plane_status(box+3,plane,box+4,plane+1,box+2,plane+2,plane+3);break;
+        case 7:result=plane_status(box+3,plane,box+5,plane+2,box+4,plane+1,plane+3);break;
+        default:continue;
+        }
+        const unsigned condition=(result>>8)&5u;
+        if(condition==1||condition==4)return result&0xffffff00u;
+    }
+    return (result&0xffffff00u)|1u;
+}
+}
+
+// 1004B670..1004B792, 290 native bytes. Only incoming EAX and RET4 need this bridge.
+__declspec(naked) bool __fastcall test_ogl_atlas_bounds_1004b670(void*,void*,const void*) {
+    __asm {
+        push eax
+        push dword ptr [esp+8]
+        call bounds_worker
+        ret 4
     }
 }
-// END SELECTED NATIVE FRAMES
 }

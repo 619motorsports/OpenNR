@@ -1,13 +1,46 @@
 #include "physical_model_startup.h"
 #include "crt_startup.h"
 #include "game_server_session_transition.h"
+#include "physical_model_bank_visit.h"
+#include "physical_model_contact_pass.h"
 #include "protected_integer_lifecycle_internal.h"
+#include <cstddef>
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
 namespace nr2003::core {
 using U=std::uint32_t;
 using integer_lifecycle_detail::word;
+
+struct PhysicalModelBankDispatchStorage {
+    decltype(&ServerModelBank::begin_session_00578610) begin;
+    decltype(&ServerModelBank::end_session_00578630) end;
+    decltype(&begin_physical_contact_pass_005789c0) start_pass;
+    decltype(&prepare_physical_contacts_00578a60) prepare;
+    decltype(&solve_physical_contact_links_00578da0) solve;
+    decltype(&apply_physical_contact_links_00578de0) apply;
+    decltype(&visit_other_model_payloads_00578e20) visit;
+    decltype(&collect_physical_neighbors_005792d0) neighbors;
+    std::uint32_t trailing_word;
+};
+static_assert(sizeof(PhysicalModelBankDispatchStorage)==36);
+static_assert(offsetof(PhysicalModelBankDispatchStorage,begin)==0);
+static_assert(offsetof(PhysicalModelBankDispatchStorage,end)==4);
+static_assert(offsetof(PhysicalModelBankDispatchStorage,start_pass)==8);
+static_assert(offsetof(PhysicalModelBankDispatchStorage,prepare)==12);
+static_assert(offsetof(PhysicalModelBankDispatchStorage,solve)==16);
+static_assert(offsetof(PhysicalModelBankDispatchStorage,apply)==20);
+static_assert(offsetof(PhysicalModelBankDispatchStorage,visit)==24);
+static_assert(offsetof(PhysicalModelBankDispatchStorage,neighbors)==28);
+static_assert(offsetof(PhysicalModelBankDispatchStorage,trailing_word)==32);
+
+// Main 006F611C..006F613F. The final zero's semantic role is unknown.
+const PhysicalModelBankDispatchStorage physical_model_bank_table_006f611c={
+    &ServerModelBank::begin_session_00578610,&ServerModelBank::end_session_00578630,
+    &begin_physical_contact_pass_005789c0,&prepare_physical_contacts_00578a60,
+    &solve_physical_contact_links_00578da0,&apply_physical_contact_links_00578de0,
+    &visit_other_model_payloads_00578e20,&collect_physical_neighbors_005792d0,0
+};
 
 // Main 00579750, 10 bytes; original CRT slot 0071DB08.
 void __cdecl initialize_physical_model_bank_00579750() {
@@ -36,7 +69,7 @@ void* __fastcall construct_physical_model_bank_00578590(void* object) {
     word(object,0x9930)=0;
     word(object,0x9934)=0;
     word<std::uint8_t>(object,0x995c)=0;
-    word(object)=reinterpret_cast<U>(physical_model_bank_table_006f611c);
+    word(object)=reinterpret_cast<U>(&physical_model_bank_table_006f611c);
     for(U index=0;index<48;++index)word(object,0x9870+index*4)=0;
     return object;
 }
@@ -51,7 +84,7 @@ void __cdecl destroy_physical_model_bank_00579780() {
     auto* object=server_model_bank_00c74e20;
     word(object,0x9940)=0;
     word(object,0x9944)=0;
-    word(object)=reinterpret_cast<U>(physical_model_bank_table_006f611c);
+    word(object)=reinterpret_cast<U>(&physical_model_bank_table_006f611c);
     word(object,0x9948)=0;
     word(object,0x993c)=0;
     word(object,0x994c)=0;

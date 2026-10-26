@@ -14,32 +14,28 @@ float model_task_step_00b32e18 = 0.0f;
 float model_task_rate_00b32e1c = 0.0f;
 static const float one = 1.0f;
 
-// NR2003.exe 0x005f5f80.
-__declspec(naked) void __cdecl set_model_aux_value_005f5f80(void* object) {
-    __asm {
-        mov eax, [esp + 4]
-        mov dword ptr [eax + 01a0h], 1
-        ret
-    }
+#pragma runtime_checks("", off)
+
+// Main 005F5F80, 15 bytes. Retain the complete receiver word in EAX.
+__declspec(noinline) std::uint32_t __cdecl set_model_aux_value_005f5f80(void* object) {
+    const auto address=reinterpret_cast<std::uint32_t>(object);
+    *reinterpret_cast<volatile std::uint32_t*>(address+0x1a0u)=1;
+    return address;
 }
 
-// NR2003.exe 0x0059fa90.
-__declspec(naked) void __fastcall initialize_model_aux_0059fa90(void* record) {
-    __asm {
-        xor eax, eax
-        mov dword ptr [ecx + 0278h], 03f800000h
-        mov [ecx + 0c8h], eax
-        mov [ecx + 0320h], eax
-        mov [ecx + 031ch], eax
-        mov [ecx + 0324h], eax
-        mov [ecx + 0268h], eax
-        add ecx, 0cch
-        push ecx
-        call set_model_aux_value_005f5f80
-        pop ecx
-        ret
-    }
+// Main 0059FA90, 56 bytes. All six stores precede the actual setter call.
+__declspec(noinline) std::uint32_t __fastcall initialize_model_aux_0059fa90(void* record) {
+    const auto address=reinterpret_cast<std::uint32_t>(record);
+    *reinterpret_cast<volatile std::uint32_t*>(address+0x278u)=0x3f800000u;
+    *reinterpret_cast<volatile std::uint32_t*>(address+0xc8u)=0;
+    *reinterpret_cast<volatile std::uint32_t*>(address+0x320u)=0;
+    *reinterpret_cast<volatile std::uint32_t*>(address+0x31cu)=0;
+    *reinterpret_cast<volatile std::uint32_t*>(address+0x324u)=0;
+    *reinterpret_cast<volatile std::uint32_t*>(address+0x268u)=0;
+    return set_model_aux_value_005f5f80(reinterpret_cast<void*>(address+0xccu));
 }
+
+#pragma runtime_checks("", restore)
 
 // NR2003.exe 0x004f5990.
 __declspec(naked) void __cdecl initialize_model_records_004f5990() {

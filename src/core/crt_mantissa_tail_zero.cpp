@@ -2,48 +2,23 @@
 
 namespace nr2003::core {
 
-__declspec(naked) std::uint32_t __cdecl crt_mantissa_tail_zero_006d6af5(const std::uint32_t*, std::int32_t) {
-    __asm {
-            MOV EAX,dword ptr [ESP + 0x8]
-            PUSH ESI
-            PUSH 0x20
-            CDQ
-            POP ECX
-            IDIV ECX
-            PUSH 0x1f
-            MOV ESI,EAX
-            MOV EAX,dword ptr [ESP + 0x10]
-            CDQ
-            IDIV ECX
-            POP ECX
-            MOV EAX,dword ptr [ESP + 0x8]
-            SUB ECX,EDX
-            OR EDX,0xffffffff
-            SHL EDX,CL
-            NOT EDX
-            TEST dword ptr [EAX + ESI*0x4],EDX
-            JNZ loc_006d6b3a
-            INC ESI
-            CMP ESI,0x3
-            JGE loc_006d6b35
-            LEA EAX,[EAX + ESI*0x4]
-        loc_006d6b27:
-            CMP dword ptr [EAX],0x0
-            JNZ loc_006d6b3a
-            INC ESI
-            ADD EAX,0x4
-            CMP ESI,0x3
-            JL loc_006d6b27
-        loc_006d6b35:
-            PUSH 0x1
-            POP EAX
-            POP ESI
-            RET
-        loc_006d6b3a:
-            XOR EAX,EAX
-            POP ESI
-            RET
+#pragma optimize("", off)
+// NR2003.exe 006D6AF5..006D6B3D, 73 bytes. Keep both index-home reads before the pointer capture.
+__declspec(noinline) std::uint32_t __cdecl crt_mantissa_tail_zero_006d6af5(
+    const std::uint32_t* volatile value_home, std::int32_t volatile bit_home) {
+    const auto quotient = bit_home / 32;
+    const auto remainder = bit_home % 32;
+    const auto base = reinterpret_cast<std::uint32_t>(value_home);
+    const auto shift = static_cast<std::uint32_t>(31 - remainder) & 31u;
+    const auto mask = ~(0xFFFFFFFFu << shift);
+    auto cursor = base + static_cast<std::uint32_t>(quotient) * 4u;
+    if ((*reinterpret_cast<const volatile std::uint32_t*>(cursor) & mask) != 0) return 0;
+    for (auto index = quotient + 1; index < 3; ++index) {
+        cursor = base + static_cast<std::uint32_t>(index) * 4u;
+        if (*reinterpret_cast<const volatile std::uint32_t*>(cursor) != 0) return 0;
     }
+    return 1;
 }
+#pragma optimize("", on)
 
 }

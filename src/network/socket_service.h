@@ -37,7 +37,7 @@ static_assert(offsetof(SocketAddressList, entries) == 8, "Socket address list of
 
 int __cdecl open_socket_list_005c6d40(SocketAddressList*);
 int __cdecl open_socket_005c6dd0(SOCKET*, SocketAddressEntry*);
-void __cdecl close_socket_list_005c6ed0(SocketAddressList*);
+std::uint32_t __cdecl close_socket_list_005c6ed0(SocketAddressList*);
 void __cdecl close_socket_005c6f20(SOCKET);
 void __cdecl make_socket_address_005c6bb0(sockaddr*, SocketAddressEntry*, u_short);
 u_short __cdecl socket_port_005c7ff0();

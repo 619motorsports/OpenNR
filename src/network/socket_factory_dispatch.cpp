@@ -4,7 +4,7 @@ namespace nr2003::network {
 
 SocketDispatch socket_dispatch_00753118{
     {reinterpret_cast<void*>(socket_parameter_005c53f0), reinterpret_cast<void*>(socket_parameter_005c5400)},
-    socket_progress_005c5410,
+    reinterpret_cast<SocketPredicate>(socket_progress_005c5410),
     socket_state_005c5450,
     socket_send_capacity_005c5460,
     socket_receive_size_005c5480,

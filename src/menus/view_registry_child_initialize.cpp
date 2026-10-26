@@ -1,79 +1,43 @@
 #include "menus/view_registry_geometry.h"
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
+#include "menus/view_manager_pump.h"
+#include <intrin.h>
 
 namespace nr2003::menus {
 
-__declspec(naked) ViewRegistry* __fastcall initialize_child_registry_00610c30(ViewRegistry*, void*, std::int32_t, std::int32_t, std::int32_t, std::int32_t) {
-    __asm {
-        sub esp, 0x10
-        push ebx
-        push ebp
-        push esi
-        push edi
-        mov esi, ecx
-        xor eax, eax
-        sub esp, 0x10
-        xor ecx, ecx
-        mov dword ptr [esi + 0x8], eax
-        mov eax, dword ptr [esp + 0x34]
-        mov ebx, esp
-        xor edx, edx
-        mov dword ptr [esi], edx
-        mov edx, dword ptr [esp + 0x3c]
-        mov dword ptr [esi + 0xc], ecx
-        mov ecx, dword ptr [esp + 0x38]
-        mov dword ptr [ebx], eax
-        xor edi, edi
-        mov dword ptr [esi + 0x4], edi
-        mov edi, dword ptr [esp + 0x40]
-        mov dword ptr [ebx + 0x4], ecx
-        lea edx, [eax + edx - 0x1]
-        lea edi, [ecx + edi - 0x1]
-        mov ecx, esi
-        mov dword ptr [ebx + 0x8], edx
-        mov dword ptr [ebx + 0xc], edi
-        call set_registry_rectangle_00610a70
-        mov byte ptr [esi + 0x10], 0x0
-        call get_view_registry_00610890
-        mov edx, dword ptr [eax + 0x8]
-        mov ecx, dword ptr [eax]
-        mov edi, dword ptr [eax + 0x4]
-        mov eax, dword ptr [eax + 0xc]
-        mov ebx, esi
-        mov dword ptr [esp + 0x18], edx
-        mov dword ptr [esp + 0x1c], eax
-        mov edx, dword ptr [ebx]
-        cmp ecx, edx
-        mov ebp, dword ptr [ebx + 0x4]
-        mov eax, dword ptr [ebx + 0x8]
-        mov ebx, dword ptr [ebx + 0xc]
-        jne viewgeom_610cbc
-        cmp edi, ebp
-        jne viewgeom_610cbc
-        cmp dword ptr [esp + 0x18], eax
-        jne viewgeom_610cbc
-        cmp dword ptr [esp + 0x1c], ebx
-        jne viewgeom_610cbc
-        mov byte ptr [esi + 0x10], 0x1
-    viewgeom_610cbc:
-        xor eax, eax
-        mov byte ptr [esi + 0x241d], 0x1
-        mov dword ptr [esi + 0xc11], eax
-        mov dword ptr [esi + 0x1815], eax
-        mov dword ptr [esi + 0x2419], eax
-        mov dword ptr [esi + 0x2424], eax
-        mov eax, esi
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp, 0x10
-        ret 0x10
-    }
+// Main 00610C30..00610CE8 preserves public-word reads among rectangle clears.
+__declspec(noinline) ViewRegistry* __fastcall initialize_child_registry_00610c30(ViewRegistry* registry, void*,
+    std::int32_t, std::int32_t, std::int32_t, std::int32_t) {
+    using pump_detail::field;
+    using U = std::uint32_t;
+    auto* home = reinterpret_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
+    field<U>(registry, 8) = 0;
+    const U x = home[0];
+    field<U>(registry, 0) = 0;
+    const U width = home[2];
+    field<U>(registry, 12) = 0;
+    const U y = home[1];
+    field<U>(registry, 4) = 0;
+    const U height = home[3];
+    set_registry_rectangle_00610a70(registry, nullptr, static_cast<std::int32_t>(x), static_cast<std::int32_t>(y),
+        static_cast<std::int32_t>(x + width - 1u), static_cast<std::int32_t>(y + height - 1u));
+    field<std::uint8_t>(registry, 0x10) = 0;
+    auto* primary = get_view_registry_00610890();
+    const U primary_right = field<U>(primary, 8);
+    const U primary_left = field<U>(primary, 0);
+    const U primary_top = field<U>(primary, 4);
+    const U primary_bottom = field<U>(primary, 12);
+    const U left = field<U>(registry, 0);
+    const U top = field<U>(registry, 4);
+    const U right = field<U>(registry, 8);
+    const U bottom = field<U>(registry, 12);
+    if (primary_left == left && primary_top == top && primary_right == right && primary_bottom == bottom)
+        field<std::uint8_t>(registry, 0x10) = 1;
+    field<std::uint8_t>(registry, 0x241D) = 1;
+    field<U>(registry, 0xC11) = 0;
+    field<U>(registry, 0x1815) = 0;
+    field<U>(registry, 0x2419) = 0;
+    field<U>(registry, 0x2424) = 0;
+    return registry;
 }
 
 }
-

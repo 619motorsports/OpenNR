@@ -1,31 +1,32 @@
 #include "crt_formatted_output.h"
 
 namespace nr2003::core {
+namespace {
+#pragma pack(push, 1)
+struct StreamBufferWords {
+    volatile std::uint32_t current, remaining, buffer, flags, descriptor, small, capacity;
+};
+#pragma pack(pop)
+}
 
-__declspec(naked) void __cdecl crt_allocate_stream_buffer_006d646f(CrtStream*) {
-    __asm {
-        INC dword ptr [crt_stream_buffer_requests_00f9f240]
-        PUSH 0x1000
-        CALL crt_allocate_006c683a
-        POP ECX
-        MOV ECX,dword ptr [ESP + 0x4]
-        TEST EAX,EAX
-        MOV dword ptr [ECX + 0x8],EAX
-        JZ output_006d6498
-        OR dword ptr [ECX + 0xc],0x8
-        MOV dword ptr [ECX + 0x18],0x1000
-        JMP output_006d64a9
-    output_006d6498:
-        OR dword ptr [ECX + 0xc],0x4
-        LEA EAX,[ECX + 0x14]
-        MOV dword ptr [ECX + 0x8],EAX
-        MOV dword ptr [ECX + 0x18],0x2
-    output_006d64a9:
-        MOV EAX,dword ptr [ECX + 0x8]
-        AND dword ptr [ECX + 0x4],0x0
-        MOV dword ptr [ECX],EAX
-        RET
+// Main 006D646F. Capture the stream home only after allocation returns.
+void __cdecl crt_allocate_stream_buffer_006d646f(CrtStream* volatile stream) {
+    auto& requests = static_cast<volatile std::uint32_t&>(crt_stream_buffer_requests_00f9f240);
+    requests = requests + 1u;
+    const auto allocation = reinterpret_cast<std::uint32_t>(crt_allocate_006c683a(0x1000));
+    auto* const state = reinterpret_cast<StreamBufferWords*>(stream);
+    state->buffer = allocation;
+    if (allocation != 0) {
+        state->flags |= 8u;
+        state->capacity = 0x1000;
+    } else {
+        state->flags |= 4u;
+        state->buffer = reinterpret_cast<std::uint32_t>(state) + 0x14u;
+        state->capacity = 2;
     }
+    const auto buffer = state->buffer;
+    state->remaining &= 0u;
+    state->current = buffer;
 }
 
 }

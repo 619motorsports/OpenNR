@@ -12,7 +12,7 @@ EXTERN ?discovery_minimum_interval_006e9804@network@nr2003@@3MB:BYTE
 EXTERN ?emit_model_render_dust_00583590@network@nr2003@@YAIPAX0II@Z:PROC
 EXTERN ?emit_model_render_sparks_00583a20@network@nr2003@@YAIPAX0II@Z:PROC
 EXTERN ?input_span_threshold_006e9824@core@nr2003@@3IB:BYTE
-EXTERN ?load_session_float_0054fb50@core@nr2003@@YIXPAX@Z:PROC
+EXTERN ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z:PROC
 EXTERN ?lock_protected_005f5890@network@nr2003@@YAXPAX@Z:PROC
 EXTERN ?model_frame_channel_00579e80@core@nr2003@@YAMII@Z:PROC
 EXTERN ?model_frame_offset_00579ee0@core@nr2003@@YAMI@Z:PROC
@@ -92,7 +92,7 @@ EXTERN ?track_zero_006ea454@physics@nr@@3MB:BYTE
 EXTERN ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z:PROC
 EXTERN ?update_model_render_edge_0054d580@network@nr2003@@YAXPAXI0000II@Z:PROC
 EXTERN ?write_model_render_edge_0054d400@network@nr2003@@YAXPAXI0000I@Z:PROC
-EXTERN ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z:PROC
+EXTERN ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z:PROC
 
 .code
 
@@ -163,17 +163,17 @@ native_0054d6d9:
     push eax
     push ecx
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     push edi
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
     mov edx, dword ptr [esp + 018h]
     add esp, 04h
     lea ecx, [ebp + 023ch]
     mov dword ptr [esp + 028h], edx
-    call ?load_session_float_0054fb50@core@nr2003@@YIXPAX@Z
+    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
     fstp dword ptr [esp + 03ch]
     lea ecx, [ebp + 0210h]
-    call ?load_session_float_0054fb50@core@nr2003@@YIXPAX@Z
+    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
     fadd dword ptr [esp + 03ch]
     fadd dword ptr [esp + 028h]
     fmul dword ptr [?model_row_view_006f5938@core@nr2003@@3PAEA]
@@ -216,7 +216,7 @@ native_0054d78f:
     push ecx
     push edx
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     push edi
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
     fld dword ptr [ebp + 08h]
@@ -229,10 +229,10 @@ native_0054d78f:
     fmul dword ptr [?track_finish_floor_006ed020@core@nr2003@@3QBEB]
     fadd dword ptr [?audio_fade_step_006ea4cc@menus@nr2003@@3IB]
     fstp dword ptr [esp + 044h]
-    call ?load_session_float_0054fb50@core@nr2003@@YIXPAX@Z
+    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
     fstp dword ptr [esp + 03ch]
     mov ecx, edi
-    call ?load_session_float_0054fb50@core@nr2003@@YIXPAX@Z
+    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
     fadd dword ptr [esp + 03ch]
     mov eax, dword ptr [ebp + 02c0h]
     mov ecx, dword ptr [ebp + 0298h]
@@ -479,7 +479,7 @@ native_0054db5c:
     push eax
     push ecx
     mov ecx, edi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     push ebx
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
     mov edx, dword ptr [esp + 018h]
@@ -487,24 +487,24 @@ native_0054db5c:
     add esp, 04h
     mov ecx, edi
     mov dword ptr [esp + 010h], edx
-    call ?load_session_float_0054fb50@core@nr2003@@YIXPAX@Z
+    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
     fcomp dword ptr [esp + 010h]
     fnstsw ax
     and eax, 04100h
     jne SHORT native_0054dbfc
     mov ecx, edi
-    call ?load_session_float_0054fb50@core@nr2003@@YIXPAX@Z
+    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
     fstp dword ptr [esp + 010h]
 native_0054dbfc:
     lea edi, [ebp + 01b8h]
     mov ecx, edi
-    call ?load_session_float_0054fb50@core@nr2003@@YIXPAX@Z
+    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
     fcomp dword ptr [esp + 010h]
     fnstsw ax
     and eax, 04100h
     jne SHORT native_0054dc21
     mov ecx, edi
-    call ?load_session_float_0054fb50@core@nr2003@@YIXPAX@Z
+    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
     fstp dword ptr [esp + 010h]
 native_0054dc21:
     lea edi, [esi + 0ch]
@@ -519,7 +519,7 @@ native_0054dc21:
     push ecx
     push edx
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     push edi
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
     mov ecx, dword ptr [ebp + 054h]
@@ -528,10 +528,10 @@ native_0054dc21:
     add esp, 04h
     lea ecx, [ebp + 0210h]
     mov dword ptr [esp + 024h], eax
-    call ?load_session_float_0054fb50@core@nr2003@@YIXPAX@Z
+    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
     fstp dword ptr [esp + 044h]
     lea ecx, [ebp + 023ch]
-    call ?load_session_float_0054fb50@core@nr2003@@YIXPAX@Z
+    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
     fadd dword ptr [esp + 044h]
     fadd dword ptr [esp + 024h]
     fmul dword ptr [?model_row_view_006f5938@core@nr2003@@3PAEA]
@@ -705,7 +705,7 @@ native_0054de2d:
     push eax
     push ecx
     mov ecx, edi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     lea eax, [edi + 0ch]
     push eax
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
@@ -734,7 +734,7 @@ native_0054de2d:
     push ecx
     push edx
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     lea eax, [esi + 0ch]
     push eax
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
@@ -779,7 +779,7 @@ native_0054de2d:
     push eax
     push ecx
     mov ecx, edi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     lea eax, [edi + 0ch]
     push eax
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
@@ -821,7 +821,7 @@ native_0054de2d:
     push edx
     push eax
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     lea eax, [esi + 0ch]
     push eax
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
@@ -892,7 +892,7 @@ native_0054e0fd:
     mov eax, dword ptr [esi]
     push eax
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     mov ecx, dword ptr [esi]
     mov edx, dword ptr [esi + 04h]
     push 04h
@@ -900,7 +900,7 @@ native_0054e0fd:
     push OFFSET ?protected_mask_00f72118@network@nr2003@@3IA
     push edx
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     call ?rdtsc_005cfcfc@core@nr2003@@YA_KXZ
     and eax, 03ffh
     xor edx, edx
@@ -1027,7 +1027,7 @@ native_0054e26c:
     push eax
     push edx
     mov ecx, edi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     mov eax, dword ptr [edi]
     mov ecx, dword ptr [edi + 04h]
     push 04h
@@ -1035,7 +1035,7 @@ native_0054e26c:
     push OFFSET ?protected_mask_00f72118@network@nr2003@@3IA
     push ecx
     mov ecx, edi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     call ?rdtsc_005cfcfc@core@nr2003@@YA_KXZ
     and eax, 03ffh
     xor edx, edx
@@ -1119,7 +1119,7 @@ native_0054e2f6:
     push eax
     push ecx
     mov ecx, edi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     push esi
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
     fld dword ptr [esp + 01ch]
@@ -1143,7 +1143,7 @@ native_0054e2f6:
     push ecx
     push edx
     mov ecx, ebx
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     push esi
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
     fld dword ptr [esp + 01ch]
@@ -1167,7 +1167,7 @@ native_0054e2f6:
     push edx
     push eax
     mov ecx, edi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     push esi
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
     mov ecx, dword ptr [esp + 01ch]
@@ -1185,7 +1185,7 @@ native_0054e2f6:
     push eax
     push ecx
     mov ecx, ebx
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     push esi
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
     fld dword ptr [esp + 034h]
@@ -1207,7 +1207,7 @@ native_0054e2f6:
     push eax
     push ecx
     mov ecx, edi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     push esi
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
     fld dword ptr [esp + 01ch]
@@ -1231,7 +1231,7 @@ native_0054e2f6:
     push ecx
     push edx
     mov ecx, ebx
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     push esi
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
     fld dword ptr [esp + 01ch]
@@ -1465,7 +1465,7 @@ native_0054e78f:
     push eax
     push ecx
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     push edi
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
     fld dword ptr [esp + 020h]
@@ -1582,7 +1582,7 @@ native_0054e92c:
     push OFFSET ?protected_mask_00f72118@network@nr2003@@3IA
     push edx
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     call ?rdtsc_005cfcfc@core@nr2003@@YA_KXZ
     and eax, 03ffh
     xor edx, edx
@@ -1684,28 +1684,28 @@ native_0054ea65:
     fmul dword ptr [?model_row_view_006ea680@core@nr2003@@3PAEA]
     fsubr dword ptr [edi + 054h]
     fstp dword ptr [esp + 014h]
-    call ?load_session_float_0054fb50@core@nr2003@@YIXPAX@Z
+    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
     fstp dword ptr [esp + 0ch]
     lea esi, [edi + 018ch]
     mov ecx, esi
-    call ?load_session_float_0054fb50@core@nr2003@@YIXPAX@Z
+    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
     fcomp dword ptr [esp + 0ch]
     fnstsw ax
     and eax, 04100h
     jne SHORT native_0054eab3
     mov ecx, esi
-    call ?load_session_float_0054fb50@core@nr2003@@YIXPAX@Z
+    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
     fstp dword ptr [esp + 0ch]
 native_0054eab3:
     lea esi, [edi + 01b8h]
     mov ecx, esi
-    call ?load_session_float_0054fb50@core@nr2003@@YIXPAX@Z
+    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
     fcomp dword ptr [esp + 0ch]
     fnstsw ax
     and eax, 04100h
     jne SHORT native_0054ead8
     mov ecx, esi
-    call ?load_session_float_0054fb50@core@nr2003@@YIXPAX@Z
+    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
     fstp dword ptr [esp + 0ch]
 native_0054ead8:
     fld dword ptr [esp + 0ch]
@@ -1748,7 +1748,7 @@ native_0054eb35:
     lea esi, [edi + 074h]
     push ebp
     mov ecx, esi
-    call ?load_session_float_0054fb50@core@nr2003@@YIXPAX@Z
+    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
     fadd dword ptr [esp + 018h]
     lea ecx, [esp + 014h]
     push ecx
@@ -1768,7 +1768,7 @@ native_0054eb35:
     push eax
     push ecx
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     push ebp
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
     fld dword ptr [esp + 01ch]
@@ -1789,7 +1789,7 @@ native_0054eb35:
     push eax
     push ecx
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     push ebp
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
     fld dword ptr [esp + 01ch]
@@ -1831,7 +1831,7 @@ native_0054ec40:
     push OFFSET ?protected_mask_00f72118@network@nr2003@@3IA
     push edx
     push eax
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     mov ecx, dword ptr [esi]
     lea edx, [esp + 028h]
     mov eax, dword ptr [edx]
@@ -1863,7 +1863,7 @@ native_0054ecbb:
     push eax
     push ecx
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     mov edx, dword ptr [esi]
     mov eax, dword ptr [esi + 04h]
     push 04h
@@ -1871,7 +1871,7 @@ native_0054ecbb:
     push OFFSET ?protected_mask_00f72118@network@nr2003@@3IA
     push eax
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     call ?rdtsc_005cfcfc@core@nr2003@@YA_KXZ
     and eax, 03ffh
     xor edx, edx
@@ -1921,7 +1921,7 @@ native_0054ed46:
     push edx
     push eax
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     push ebx
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
     fld dword ptr [esp + 02ch]
@@ -1962,7 +1962,7 @@ native_0054edc2:
     push ecx
     push edx
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     push ebx
     call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
     mov eax, dword ptr [esp + 028h]
@@ -1990,7 +1990,7 @@ native_0054ee05:
     push ecx
     push edx
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     mov eax, dword ptr [esi]
     lea ecx, [esp + 024h]
     mov edx, dword ptr [ecx]
@@ -2022,7 +2022,7 @@ native_0054ee70:
     push edx
     push eax
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     mov ecx, dword ptr [esi]
     mov edx, dword ptr [esi + 04h]
     push 04h
@@ -2030,7 +2030,7 @@ native_0054ee70:
     push OFFSET ?protected_mask_00f72118@network@nr2003@@3IA
     push edx
     mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
     call ?rdtsc_005cfcfc@core@nr2003@@YA_KXZ
     and eax, 03ffh
     xor edx, edx

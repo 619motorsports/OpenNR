@@ -2,76 +2,54 @@
 
 namespace nr2003::menus {
 
-__declspec(naked) WaveBuffer* __fastcall copy_wave_buffer_004ee120(WaveBuffer*, void*, const WaveBuffer*) {
-    __asm {
-        mov eax, ecx
-        mov ecx, [esp + 4]
-        mov edx, [ecx]
-        test edx, edx
-        mov [eax], edx
-        jz copy_done
-        inc dword ptr [edx]
-    copy_done:
-        ret 4
+// Main 004EE120..004EE132 captures the block before publishing the copy.
+__declspec(noinline) WaveBuffer* __fastcall copy_wave_buffer_004ee120(WaveBuffer* target, void*, const WaveBuffer* source) {
+    auto* block = static_cast<const volatile WaveBuffer*>(source)->block;
+    static_cast<volatile WaveBuffer*>(target)->block = block;
+    if (block) {
+        volatile auto* owned = block;
+        owned->references = owned->references + 1u;
     }
+    return target;
 }
-__declspec(naked) WaveBuffer* __fastcall copy_wave_buffer_004ee190(WaveBuffer*, void*, const WaveBuffer*) {
-    __asm {
-        mov eax, ecx
-        mov ecx, [esp + 4]
-        mov edx, [ecx]
-        test edx, edx
-        mov [eax], edx
-        jz decoded_copy_done
-        inc dword ptr [edx]
-    decoded_copy_done:
-        ret 4
+
+// Main 004EE190..004EE1A2 retains the same reference-count operation.
+__declspec(noinline) WaveBuffer* __fastcall copy_wave_buffer_004ee190(WaveBuffer* target, void*, const WaveBuffer* source) {
+    auto* block = static_cast<const volatile WaveBuffer*>(source)->block;
+    static_cast<volatile WaveBuffer*>(target)->block = block;
+    if (block) {
+        volatile auto* owned = block;
+        owned->references = owned->references + 1u;
     }
+    return target;
 }
-__declspec(naked) WaveBuffer* __fastcall initialize_wave_buffer_004ee1b0(WaveBuffer*, void*, WaveBlock*) {
-    __asm {
-        mov edx, [esp + 4]
-        mov eax, ecx
-        test edx, edx
-        mov [eax], edx
-        jz initialize_done
-        inc dword ptr [edx]
-    initialize_done:
-        ret 4
+
+// Main 004EE1B0..004EE1C0 publishes the block before its reference increment.
+__declspec(noinline) WaveBuffer* __fastcall initialize_wave_buffer_004ee1b0(WaveBuffer* target, void*, WaveBlock* block) {
+    static_cast<volatile WaveBuffer*>(target)->block = block;
+    if (block) {
+        volatile auto* owned = block;
+        owned->references = owned->references + 1u;
     }
+    return target;
 }
-__declspec(naked) WaveBlock* __fastcall initialize_wave_block_004ee1d0(WaveBlock*, void*,
-    std::int32_t, const std::uint8_t*) {
-    __asm {
-        push edi
-        mov edi, [esp + 8]
-        mov eax, ecx
-        test edi, edi
-        mov dword ptr [eax], 0
-        mov [eax + 4], edi
-        jle block_done
-        push ebp
-        mov ebp, [esp + 010h]
-        push esi
-        mov esi, -8
-        lea edx, [eax + 8]
-        sub esi, eax
-    fill_byte:
-        test edx, edx
-        jz next_byte
-        mov cl, [ebp]
-        mov [edx], cl
-    next_byte:
-        inc edx
-        lea ecx, [esi + edx]
-        cmp ecx, edi
-        jl fill_byte
-        pop esi
-        pop ebp
-    block_done:
-        pop edi
-        ret 8
+
+// Main 004EE1D0..004EE20A repeats one source byte, including overlapping reads.
+__declspec(noinline) WaveBlock* __fastcall initialize_wave_block_004ee1d0(WaveBlock* block, void*,
+    std::int32_t size, const std::uint8_t* source) {
+    volatile auto* header = block;
+    header->references = 0;
+    header->size = size;
+    if (size > 0) {
+        const auto begin = reinterpret_cast<std::uint32_t>(block) + 8u;
+        auto cursor = begin;
+        do {
+            if (cursor != 0)
+                *reinterpret_cast<volatile std::uint8_t*>(cursor) = *static_cast<const volatile std::uint8_t*>(source);
+            ++cursor;
+        } while (static_cast<std::int32_t>(cursor - begin) < size);
     }
+    return block;
 }
 
 }

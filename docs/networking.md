@@ -1,5 +1,396 @@
 # Networking
 
+## Two-word session copy
+
+Main `005C1F00..005C1F14` now has a readable C++ body in `session_result_interface_copy.cpp`.
+The native span contains 21 bytes and seven instructions.
+It copies the DWORD at offset four before it reads and copies the DWORD at offset eight.
+Volatile accesses preserve this order for overlapping records.
+The full return value is the receiver, and the function removes its four-byte argument.
+The method name `pair_005c1f00` describes these observed fields. It is not an original symbol.
+
+Static byte checks and private Debug and Release compilation pass with `/W4 /WX`.
+The compiled methods preserve both access order and the return contract.
+Retained direct callers `005BFEE0` and `005C0270` remain unrecovered.
+This adds one complete body without a storage owner or caller-integration claim.
+No native or rebuilt function ran for this change.
+Evidence: `.local/network/session-pair-copy-readable-v1`, including the executable digest, native bytes, caller listings, and compiled disassembly.
+
+## Session interface copy in C++
+
+Main `005C1BC0..005C1BFE` now uses nine explicit C++ assignments instead of a naked assembly body.
+The 63-byte native span contains 21 instructions.
+Each DWORD store precedes the next source read at offsets four through 36.
+Volatile accesses preserve forward overlap, and offset zero remains unchanged.
+The corrected return type preserves the full receiver address in EAX.
+The original four-byte argument cleanup remains unchanged.
+
+The recovered caller `005BF760` compiles against the corrected member declaration.
+Its next instruction overwrites EAX with the next source field.
+The other retained native caller, `005BFA00`, remains unrecovered.
+Private Debug and Release compilation passes for both provider and caller with `/W4 /WX`.
+Static inspection retains all nine ordered load/store pairs and the receiver return.
+This replaces an existing body without a new body or storage owner.
+No native or rebuilt function ran for this change.
+Evidence: `.local/network/session-word-copy-readable-v1`, including native bytes, both caller listings, and compiled symbol checks.
+
+## Simulation interface copy in C++
+
+Main `005C14C0..005C16CD` now uses readable C++ loops instead of its naked assembly body.
+The native span contains 526 bytes and 172 instructions.
+The method retains separate byte and DWORD accesses, forward overlap, and both sparse arrays with 48 rows each.
+Each sparse row copies two DWORDs and skips the third.
+Later byte copies retain their original coverage of the final gap.
+Offset zero and the DWORD at offset `0x430` remain unchanged.
+
+The static access schedules match for all 2,247 load/store pairs and 3,900 copied bytes.
+The corrected return type preserves the receiver address, and argument cleanup remains four bytes.
+Private Debug and Release compilation passes for the provider and recovered caller `005BF760` with `/W4 /WX`.
+The other retained native caller, `005BFA00`, remains unrecovered.
+This replaces an existing body without a new body or storage owner.
+The former assembly body's execution results do not qualify this C++ replacement.
+No native or rebuilt function ran for this change.
+Evidence: `.local/network/simulation-copy-readable-v1`, including native bytes, access schedules, caller listings, and compiled symbol checks.
+
+## Race interface copy in C++
+
+Main `005C16D0..005C19B1` now uses readable C++ loops instead of its naked assembly body.
+The native span contains 738 bytes and 221 instructions.
+The method retains each byte, WORD, and DWORD access in native order.
+Twelve sparse rows retain their third-DWORD gaps, including the later overwrite of the final gap.
+Offsets zero, `0x25`, and `0xBD` retain their original four-byte gaps.
+
+The static schedules match for all 6,044 load/store pairs and 16,152 copied bytes.
+The corrected return type preserves the receiver address, and argument cleanup remains four bytes.
+Private Debug and Release compilation passes for both provider and recovered caller `005BF760` with `/W4 /WX`.
+The other retained native caller, `005BFA00`, remains unrecovered.
+This replaces an existing body without a new body or storage owner.
+The former assembly body's execution results do not qualify this C++ replacement.
+No native or rebuilt function ran for this change.
+Evidence: `.local/network/race-copy-readable-v1`, including native bytes, access schedules, caller listings, and compiled symbol checks.
+
+## Named interface copy in C++
+
+Main `005C19C0..005C1A90` now uses readable C++ instead of its naked assembly body.
+The native span contains 209 bytes and 71 instructions.
+The method retains separate WORD and DWORD lanes, the byte field, and four skipped DWORDs.
+The sparse records retain their original order and the later overwrite of the final gap.
+The final 48 WORDs remain unaligned at offset `0x1E7`.
+
+The static schedules match for all 166 load/store pairs and 563 copied bytes.
+The corrected return type preserves the receiver address, and argument cleanup remains four bytes.
+Private Debug and Release compilation passes for the provider and recovered caller `005BF760` with `/W4 /WX`.
+The other retained native caller, `005BFA00`, remains unrecovered.
+This replaces an existing body without a new body or storage owner.
+The former assembly body's execution results do not qualify this C++ replacement.
+No native or rebuilt function ran for this change.
+Evidence: `.local/network/named-copy-readable-v1`, including native bytes, access schedules, caller listings, and compiled symbol checks.
+
+## Model interface copy in C++
+
+Main `005C1AA0..005C1BB8` now uses readable C++ instead of its naked assembly body.
+The native span contains 281 bytes and 83 instructions.
+The method captures the source pointer once, then reuses its actual argument home as the live chunk counter.
+The initial values are nine and 44. They are not fixed iteration limits.
+Each chunk copies 130 DWORDs before the method reloads, decrements, and stores the home word.
+The branch uses that decremented value, including unsigned wrap.
+
+The return-address intrinsic locates the argument home at entry ESP plus four.
+The method cannot inline, so this location remains its own caller boundary.
+The remaining mixed-width fields and byte tails retain their native order.
+The return value remains the receiver, and argument cleanup remains four bytes.
+
+Without an argument-home overlap, the static schedules match 45,634 data copies and 66,340 copied bytes.
+The two counter loops then perform 53 home reads and 55 home writes.
+Static recurrence checks cover zero, one, two, nine, 44, and `UINT32_MAX` home values.
+These checks do not establish runtime behavior for argument-home aliases or aliases to private implementation frames.
+
+Private Debug, Release, and Release with `/Oy` compile the provider and recovered caller `005BF760` with `/W4 /WX`.
+Compiled inspection retains the actual argument home and live counter transitions with both stack layouts.
+The native callers `005BFA00`, `005BFEE0`, and `005C0270` remain unrecovered.
+This replaces an existing body without a new body or storage owner.
+The former assembly body's execution results do not qualify this C++ replacement.
+No native or rebuilt function ran for this change.
+Evidence: `.local/network/model-copy-readable-v1`, including native bytes, counter checks, caller listings, and compiled home review.
+
+## Recorded grid initializer in C++
+
+Main `005433C0..00543400` now uses readable C++ in `session_result_native_construction.cpp`.
+The native span contains 65 bytes and 25 instructions.
+The initializer retains all six initial DWORD stores and the late reads from the actual argument homes.
+Positive sizes greater than one retain the native halving loop and final depth store.
+Sizes less than two retain zero depth without a second store.
+The member symbol, receiver return, and twenty-byte argument cleanup remain unchanged.
+
+Static checks cover 582 signed size values, including power-of-two boundaries and both signed limits.
+Private Debug and Release compilation passes for the provider and three caller units with `/W4 /WX`.
+The recorded-model caller needs suppression of its existing C4456 shadowed-variable warning.
+The menu constructors retain their actual linker alias to the unchanged member symbol.
+Emitted inspection retains argument-home read order, store widths, depth branches, and return behavior.
+
+Native callers include both menu constructors, recorded-model startup, snapshot construction, and default-results startup.
+Constructor `005C1F60` remains unrecovered.
+This replaces an existing body without a new body or storage owner.
+The former assembly body's execution results do not qualify this C++ replacement.
+No native or rebuilt function ran for this change.
+Argument-home aliases and aliases to private implementation frames remain unqualified by execution.
+Evidence: `.local/network/grid-initialize-readable-v1`, including native bytes, signed boundary checks, caller listings, and emitted review.
+
+## Snapshot constructor in C++
+
+Main `005BF660..005BF751` now uses readable C++ in `session_result_native_construction.cpp`.
+The native span contains 242 bytes and 59 instructions.
+The constructor retains 249 DWORD stores and one byte store around the actual grid initializer and snapshot capture calls.
+Its three value-table loops retain 48, 48, and twelve records.
+Its 26 named records retain four embedded table stores before each outer table store.
+The final snapshot table appears before the capture call.
+
+A static decoded trace matches all 250 constructor stores and both call epochs, including the grid arguments.
+This trace treats each actual callee as a boundary. It does not execute either callee.
+Private Debug and Release compilation passes with `/W4 /WX`.
+Emitted inspection retains all eleven table bindings, loop bounds, call order, and receiver return.
+The member symbol remains unchanged.
+
+No source caller or direct caller appears in the retained call index.
+The exact absolute address also does not occur as a carrier in the original image.
+Indirect or unrecognized callers remain unknown.
+This change adds no caller-integration claim, body, storage owner, or original class-size claim.
+The former assembly body's execution results do not qualify this C++ replacement.
+No native or rebuilt function ran for this change.
+Evidence: `.local/network/snapshot-construct-readable-v1`, including native bytes, the abstract store/call trace, and emitted review.
+
+## Snapshot capture in C++
+
+Main `005BF760..005BF9FD` now uses readable C++ in `session_result_native_construction.cpp`.
+The native span contains 670 bytes and 219 instructions.
+The method retains all thirty interface getter calls and thirty actual copy-method calls in native order.
+Each named getter remains inside the 26-record loop.
+Forward copies retain each byte, WORD, and DWORD width between these call epochs.
+The saved receiver remains a volatile local and reloads after the session getter.
+
+The decoded static trace matches 49,176 direct load/store pairs and 194,110 copied bytes.
+The trace treats actual callees as boundaries and does not execute their bodies.
+The corrected return type preserves the final named-copy result, rather than the snapshot receiver.
+The actual constructor caller compiles against this member declaration.
+Argument cleanup remains zero.
+
+Private Debug, Release, and Release with `/Oy` compile with `/W4 /WX`.
+Emitted checks retain the getter/copy order, receiver reload, final return, and eight-byte call-frame alignment.
+Compiler runtime checks remain disabled only for this frame because their Debug prologue changes that alignment.
+Both four-byte-aligned entry stack positions pass the static alignment checks.
+
+This replaces an existing body without a new body or storage owner.
+The former assembly body's execution results do not qualify this C++ replacement.
+No native or rebuilt function ran for this change.
+Private frame aliases, arbitrary callee effects, exception unwinding, and complete snapshot activation remain unqualified by execution.
+Evidence: `.local/network/snapshot-capture-readable-v1`, including native bytes, the abstract copy/call trace, and emitted alignment review.
+
+## Snapshot class name and delete method in C++
+
+Main `005C1490..005C1495` and `005C14A0..005C14BF` now use readable C++ in `session_result_archive.cpp`.
+Their native spans contain 38 bytes and fourteen instructions.
+The class-name method returns the existing 24-byte string owner.
+The delete method captures only the low flag byte before it restores the persistent-object table.
+Bit zero controls the actual free call. The full return value remains the original receiver address.
+Argument cleanup remains four bytes.
+
+Static flag checks cover all 256 low bytes and five values with upper bits set.
+The checks retain the captured flag when the table store overlaps its argument home.
+Private Debug and Release compilation passes with `/W4 /WX`.
+Emitted inspection retains the byte load, table publication, conditional free, and receiver return.
+Compiler runtime checks remain disabled only for the delete frame.
+
+The actual readonly callback table retains transfer, class-name, and delete slots at offsets zero, four, and eight.
+The original twelve bytes identify these three native entries.
+The compiled table references their unchanged member symbols.
+This replaces two existing bodies without a new body, storage owner, or lifetime activation claim.
+The transfer body remains assembly because its pending word must span service acquisition and the consuming setter.
+No native or rebuilt function ran for this change.
+The former assembly bodies' execution results do not qualify these C++ replacements.
+Allocator effects, private frame aliases, and complete deletion remain unqualified by execution.
+Evidence: `.local/network/snapshot-delete-readable-v1`, including native bytes, flag checks, and emitted callback-table review.
+
+## Protocol reader construction and reset in C++
+
+Main `006514B0..006514C9` and `006514D0..006514ED` now use readable C++ in `protocol_buffer_reader_frames.cpp`.
+Their native spans contain 56 bytes and nineteen instructions.
+The constructor captures the length home before the data home and calls the actual reset provider.
+Reset captures both DWORD homes before its four ordered stores.
+The data and length stores remain DWORDs. The two flag stores remain bytes.
+Reset then calls the genuine rewind body with the captured length in EDX.
+
+The corrected reset return type retains the original data pointer with only its low byte cleared.
+The constructor returns its original receiver. Both functions retain eight-byte argument cleanup.
+Static return checks cover 1,280 raw pointer values.
+The seven-byte rewind body remains assembly and retains its incoming EAX word.
+The remaining reader source, including its error and exception frames, remains unchanged.
+
+Private Debug and Release compilation passes for the provider and both actual worker caller units.
+The checks use `/W4 /WX` with existing C4102 and C4733 frame warnings suppressed.
+These warnings come from retained address labels and manual exception frames.
+Emitted inspection retains home-read order, field widths, actual calls, full return words, and argument cleanup.
+This does not qualify the complete SafeSEH table or a shared project build.
+
+This replaces two existing bodies without a new body or storage owner.
+The former assembly bodies' execution results do not qualify these C++ replacements.
+No native or rebuilt function ran for this change.
+Private frame aliases, error unwinding, other native callers, and complete packet decoding remain unqualified by execution.
+Evidence: `.local/network/protocol-reader-start-readable-v1`, including native bytes, return checks, caller listings, and emitted review.
+
+## Protected-pool initialization in C++
+
+Main `004F6A80..004F6B27` now uses readable C++ in `context_protected_pool_initialize.cpp`.
+The complete native span contains 168 bytes and 68 instructions.
+It reads the public byte-count word before the bucket-count word.
+Both reads precede the three pool-header stores: width four, count zero, then pointer zero.
+Only a positive signed remainder permits the later read of the actual backing-pointer argument home.
+The header-loop bound starts with the captured count and then reloads the pool count after each bucket.
+
+Each bucket receives plain DWORD stores in lock, head, then free-count order.
+Each store uses a fresh bucket-base read.
+After bucket setup, the function reads the current width and uses signed division to compute the fixed end address.
+Cell distribution keeps the head read, cell write, fresh-base head write, and fresh-base count update in native order.
+It reloads width and count after each cell and resets the bucket index only on equality.
+Cursor and end comparisons remain unsigned, and all address arithmetic retains 32-bit wrap behavior.
+
+The corrected return declaration preserves the full native EAX word.
+An early exit returns the raw remainder after the header stores, without reading the backing argument.
+The positive path returns the computed end address, including when it distributes no cells.
+Both emitted configurations retain twelve-byte argument cleanup and contain no calls or atomic operations.
+
+Private Debug and Release compilation passes with `/W4 /WX` for the provider and all eight direct production caller units.
+The nine retained native caller bodies contain 17 calls; each discards the initializer result.
+The existing C4456 warning is suppressed only for the private `recorded_model_startup.cpp` caller compilation.
+Static arithmetic checks cover 330,320 cases and classify 300 zero-divisor boundaries without execution.
+The canonical layout still has 1,521 cells, with bucket counts 305, 304, 304, 304, and 304.
+
+This converts one existing complete body and adds no body or storage owner.
+Historical assembly comparisons and fixture results do not qualify this C++ replacement.
+Concurrent execution, fault registers, and aliases with private compiler stack slots remain unqualified.
+No native or rebuilt function ran, and no shared project build ran.
+Evidence: `.local/network/protected-pool-initialize-readable-v1`, including complete native and caller listings, public-home checks, compiled disassembly, and source hashes.
+
+## Protected-cell return in C++
+
+Main `004F69A0..004F6A7F` now uses readable C++ in `context_protected_pool_free.cpp`.
+The complete native span contains 224 bytes and 88 instructions.
+LLVM prints 93 rows because it prints five `LOCK` prefixes separately.
+The scan retains the initial score `0x600`, strict signed comparisons, and the second score read after an improvement.
+It reloads the bucket base before each atomic operation and reloads the bucket count before scan continuation.
+The retry keeps the signed remainder from `IDIV`, without an added range guard.
+
+The public cell argument remains at its actual incoming stack address.
+The function reads that word only after acquiring a bucket and reading its head.
+It stores the old head into the cell, reloads the base, stores the new head, then increments the free count.
+It overwrites the public argument word with the final release address and reloads that word before atomic release.
+The corrected return declaration preserves this full address in EAX, with four-byte argument cleanup.
+No substitute argument slot or result wrapper is used.
+
+MSVC intrinsics supply the atomic operations.
+Both logical acquire paths test their own increment result rather than rereading the lock word.
+Release emits separate first and later retry sites with the same acquire and release order.
+Both configurations retain the late public reads, ordered DWORD stores, signed division, final return word, and `RET 4`.
+The emitted provider contains no calls.
+
+Private Debug and Release compilation passes with `/W4 /WX` for the provider and all nine production caller units.
+The seven retained native caller bodies contain 34 calls; each discards the returned EAX word.
+Every current source caller binds to the corrected declaration, including the retained inline assembly callers.
+Static checks cover 262,144 atomic value cases, 81 signed comparisons, and 71 signed remainder cases.
+The checks classify ten division-fault boundary cases without executing them.
+
+This converts one existing complete body and adds no body or storage owner.
+The former assembly body's byte comparisons and execution results do not qualify this C++ replacement.
+Concurrent execution, fault registers, and aliases with private compiler stack slots remain unqualified.
+No native or rebuilt function ran, and no shared project build ran.
+Evidence: `.local/network/protected-pool-free-readable-v1`, including complete native and caller listings, public-home checks, compiled disassembly, and source hashes.
+
+## Protected-cell allocation in C++
+
+Main `004F6900..004F699B` now uses readable C++ in `context_protected_pool_allocate.cpp`.
+The complete native span contains 156 bytes and 66 instructions.
+LLVM prints 69 rows because it prints three `LOCK` prefixes separately.
+The function retains its ECX pool receiver, full pointer return, and plain return instruction.
+The header and symbol remain unchanged.
+
+The scan keeps signed bucket-count comparisons and 32-bit index and offset arithmetic.
+It reloads the bucket base at the original read epochs, including before each release.
+Successful allocation keeps both head reads after the initial nonzero test.
+It reads the next link, stores the new head, reloads the base, and decrements the free count before release.
+The returned pointer comes from the captured head read.
+A failed scan returns a full zero word.
+
+MSVC intrinsics now supply the atomic operations.
+The emitted acquire uses `LOCK XADD` and tests its own updated-value zero result.
+It does not reread the lock word to decide whether acquisition succeeded.
+Both release paths emit `LOCK DEC` on the freshly loaded bucket address.
+The decompiler's later-memory-read interpretation does not establish this native flag contract.
+
+Private Debug and Release compilation passes with `/W4 /WX` for the provider and four actual networking caller units.
+The emitted bodies preserve the native read and store epochs and contain no calls.
+The 11 retained native caller bodies contain 52 calls that use the full returned pointer.
+Each caller resets ECX before it next uses that register.
+Static arithmetic checks cover 262,144 atomic value cases and 81 signed-branch boundary cases.
+These are arithmetic checks, not concurrent execution tests.
+
+This converts one existing complete body and adds no body or storage owner.
+The former assembly allocator's byte comparisons and execution results do not qualify this C++ replacement.
+Concurrent execution, fault registers, and aliases with private compiler stack slots remain unqualified.
+No native or rebuilt function ran, and no shared project build ran.
+Evidence: `.local/network/protected-pool-allocate-readable-v1`, including native bytes, caller value use, compiled disassembly, and source hashes.
+
+## Previous recording record in C++
+
+Main `00501EE0..00501F11` now uses readable C++ in `previous_record.cpp`.
+The native span contains 50 bytes and 18 instructions.
+A null address returns zero without reading the record.
+The function reads the WORD at offset two and returns zero when that distance is zero.
+Otherwise, it subtracts the distance before reading the recording base at `00B70DB0`.
+An unsigned comparison selects the direct result or a wrap through the end address at `00B70DB8`.
+All address arithmetic retains 32-bit wrap behavior.
+The end address is read only on the wrap path.
+
+Optimization is disabled only for this function to retain subtraction before the first boundary read.
+The emitted Debug and Release bodies preserve that order and leave the public argument home unchanged.
+They contain no calls and retain the full EAX result and caller argument cleanup.
+Private compilation passes with `/W4 /WX` for the provider and both existing recording caller units.
+The header and symbol remain unchanged.
+Static arithmetic checks cover all 65,536 WORD distances across 1,966,080 boundary cases.
+
+The eight retained native caller listings are in the evidence packet.
+The recovered callers `00501F20` and `00503480` receive new compiler checks through `recording_event_wrap.cpp` and `recording_playback.cpp`.
+The other six retained native callers remain outside this conversion.
+This converts one existing complete body and adds no body or storage owner.
+Register values at faults and aliases with private compiler stack slots remain unqualified.
+No native or rebuilt function ran, and no shared project build ran.
+Evidence: `.local/network/previous-record-readable-v1`, including native bytes, caller listings, arithmetic checks, emitted checks, and source hashes.
+
+## Protocol stream reset in C++
+
+Main `00658BD0..00658BF1` now uses readable C++ in `protocol_stream_frames.cpp`.
+The native span contains 34 bytes and 14 instructions.
+It reads the allocation at offset `0x14` and calls the actual delete provider `00401CF0`.
+After that call, it clears DWORDs at offsets `0x14`, `0x10`, `0x0C`, and `0x08`, in that order.
+It then clears the byte at offset `0x18` and returns a full zero word in EAX.
+Volatile stores preserve the widths and order after the delete callback.
+The vtable and flag bytes at offsets zero, four, and five remain unchanged.
+
+Private Debug and Release compilation passes for the provider and its retained worker caller unit with `/W4 /WX`.
+Emitted checks preserve the delete call, five stores, full return word, and plain return instruction.
+The delete call has the native stack alignment for both possible four-byte entry alignments.
+The symbol and header remain unchanged, and the retained detach tail jump still resolves to this provider.
+Existing assembly warnings C4102 and C4733 are suppressed only in these private checks.
+These checks do not qualify shared SafeSEH registration or error unwinding.
+
+The retained direct reset callers are `0063C3B0`, `00658C00`, `00658C10`, and `006B6890`.
+The packet retains their native listings and all 61 constructor edges from the call index.
+Only the existing provider and worker source unit receive new compiler checks.
+The constructor at `00658C10` remains assembly because its ordinary C++ frame changed the reset call alignment.
+All other bodies in this source unit remain unchanged.
+This converts one existing complete body and adds no body or storage owner.
+No native or rebuilt function ran, and no shared project build ran.
+Private frame aliases and arbitrary callback stack inspection remain unqualified.
+Evidence: `.local/network/protocol-stream-start-readable-v1`, including native bytes, caller listings, compiled disassembly, and source hashes.
+
 ## Session configuration transfer and result-grid archive
 
 The accepted connected packet adds twelve networking bodies, 31 core bodies, and one RTS physics body. Their complete native spans total 4,664 bytes and 1,564 instructions. All 237 call and address fields pass normal byte checks. The packet adds no storage owner or import cell.
@@ -1695,9 +2086,10 @@ The initial free counts are 305 for bucket zero and 304 for each other bucket.
 Each list uses the cell's own first DWORD as its next pointer.
 The source does not supply substitute cells, allocate a second pool, or use a host heap.
 
-Allocation preserves each original `LOCK INC` and `LOCK DEC` instruction.
-It uses the zero flag from the increment to identify an acquired bucket.
-It does not replace that flag with a later memory read or an atomic-library return value.
+The former assembly allocator preserved each original `LOCK INC` and `LOCK DEC` instruction.
+It used the increment zero flag to identify an acquired bucket, rather than a later memory read.
+The C++ replacement above retains the updated-value test through MSVC intrinsics.
+These historical byte comparisons and fixture results do not qualify the C++ replacements above.
 It scans each bucket once and returns null when no acquired bucket has a cell.
 On success, it removes the first cell, decreases the free count, releases the bucket, and returns the actual cell pointer.
 
@@ -10193,3 +10585,1632 @@ Shared Debug and Release builds now include this owner and both aliases. Each co
 The independent normal review checks the exact allocation, all address classifications, and the component comparison. The source inventory remains 5,922 bodies. No function, import glue, or session storage receives new credit.
 
 The proof and limits remain in `.local/network/transport-server-record-typed-annex-v1`. The shared checkpoint is in `.local/core/server-record-storage-v1`. Original modules never run. Complete network startup, exception unwinding, and application invocation remain unqualified.
+
+## Readable protected-context producer
+
+The complete producer `005C2060..005C2199` now uses C++ in `context_protected_producer.cpp`.
+This conversion covers 314 native bytes and adds no function or storage-owner count.
+It initializes the existing 44 records at stride `128D`.
+
+The inline allocator retains its own atomic acquisition, unconditional fresh bucket-base read, and signed live-count loop.
+Selection retains both head reads and the captured entry used for count update and lock release.
+The producer then calls the two actual cell allocators.
+It captures the timestamp target before publishing the second pointer and calling the clock.
+After the clock, it reloads the source before writing the captured target.
+The plain-pointer reload and value store precede the encoded-pointer reload and actual XOR call.
+
+The lock entry receives the observed two cdecl words `(record+0C, 20h)` through an explicit call carrier.
+The canonical one-argument lock declaration and implementation remain unchanged.
+No padding object, substitute lock, or assembly bridge was added.
+The two tail fields clear after the lock call.
+The canonical producer declaration now returns `uint32_t` and retains complete EAX zero after all records finish.
+The actual startup caller ignores this result and keeps exit registration after initialization.
+
+Private Debug and Release compilation passes for the actual producer, native assembly baseline, real lock, and actual startup caller.
+The complete baseline reconstructs all 314 original bytes after named bindings in both configurations.
+Complete readable-body, callback, lock-entry packet, and caller checks pass.
+Evidence is in `.local/network/protected-context-producer-readable-v1/evidence.json` and `audit.json` in the same directory.
+No original or reconstructed function ran, and no shared project was built or linked.
+
+The proof uses ordinary x86 ABI and canonical global records disjoint from the private stack.
+Debug uses standard compiler stack-check and pure address helpers.
+Caller cleanup occurs before the two tail stores; native cleanup follows those stores.
+The two-word lock entry packet matches; physical stack residence and alignment are not identical.
+Private-stack aliases, fault timing, asynchronous interference, incidental registers and flags, and backend behavior remain unqualified.
+Existing pool, context, mask, and lock ownership remain unchanged.
+
+
+### Protected context cleanup
+
+`context_protected_destroy.cpp` now uses C++ for `005C21B0..005C245A`.
+The complete existing body contains 683 bytes and 236 instructions.
+LLVM also prints 15 separate LOCK-prefix rows for those instructions.
+This conversion adds no recovered function or storage owner.
+The private helper has no native-function credit.
+
+The cleanup walks 44 contexts in reverse order.
+For each context, it captures and returns cell pointers at protected-record offsets `8`, `0`, and `4`.
+Each pointer read occurs after the preceding cell return completes.
+It then destroys the lock at protected-record offset `12`.
+The final native countdown leaves complete EAX zero, which the corrected declaration now returns.
+
+Each cell return preserves its own signed minimum-score scan and acquisition retry loop.
+The scan starts with score `0x600` and accepts only a strict signed improvement.
+It reads the score again after that comparison succeeds.
+The retry uses signed division for the next bucket index.
+Live bucket bases and counts retain their native read positions.
+Acquisition tests the current atomic increment result for zero.
+The cleanup reads the old head, stores the cell as head, and reads the old count.
+It then links the cell, stores the incremented count, and atomically releases the captured bucket.
+This order differs from the separate free-cell provider.
+
+Private evidence is in `.local/network/protected-context-destroy-readable-v1`.
+The raw executable-byte scan found no direct near transfers to the cleanup.
+The sole absolute address word is the exit-registration operand at `005C21A1`.
+The actual cleanup and exit-registration units compile with `/W4 /WX` in Debug and Release.
+Both exit objects bind the corrected canonical symbol.
+`static_check.py` checks the complete native bytes and pinned emitted instructions.
+It also checks all three native inline algorithms after private-slot and relative-branch normalization.
+Static arithmetic checks cover 262,144 atomic boundary values and signed remainder boundaries.
+
+The proof covers normal successful x86 calls and individual atomic operations.
+It does not qualify full concurrency, backend lock destruction, computed indirect callers, or division-fault behavior.
+Private helper frames, pending arguments, incidental registers, flags, and fault context remain outside the proof.
+No original or recovered function ran. No shared project build ran.
+
+
+### Protected storage lazy startup
+
+`context_protected_pool_startup.cpp` now uses C++ for `004F67D0..004F68B1`.
+The complete existing body contains 226 bytes and 62 instructions.
+It adds no recovered function or storage owner.
+The existing void declaration stays unchanged.
+
+A nonzero ready BYTE returns without pool initialization.
+Otherwise, the body stores cell width four, the backing pointer, and bucket count five, in that order.
+Each bucket receives lock `-1`, head zero, and count zero, in that order.
+The body reloads the bucket base before each store and reloads the count before each signed loop decision.
+It then captures the width and uses signed division to calculate the wrapping end address.
+The cell loop links 1,521 DWORD cells across five buckets.
+Each iteration reloads the head base, insertion base, count base, width, and bucket count at their native positions.
+The ready BYTE is set before the clock call.
+Only the low clock DWORD is stored in the mask.
+
+Private evidence is in `.local/network/protected-storage-startup-readable-v1`.
+The raw executable-byte scan found eight direct calls and no absolute pointer words.
+Every retained continuation reaches `004F6900` without an EAX, AX, AL, or AH read.
+That allocator overwrites EAX at `004F6906` before its first EAX read.
+Thus, those callers do not consume this void provider's incidental EAX residue.
+The already-ready path's complete EAX value remains unqualified.
+
+The actual startup and context-record caller compile with `/W4 /WX` in Debug and Release.
+`static_check.py` checks the full native span, actual objects, canonical caller binding, and residue contexts.
+`trace.py` compares ordered native and emitted memory accesses with an opaque clock summary.
+Nine cases per configuration cover ready values zero, one, and `0xFE`, with three clock words.
+Each initialization trace matches all 15,253 public-memory and call events, plus final storage, ready, and mask values.
+
+The proof uses normal successful x86 call rules and excludes external concurrent mutation.
+Private frames, incidental registers, flags, faults, and computed indirect callers remain outside the proof.
+No original or recovered function ran. No shared project build ran.
+
+
+### Protected integer-cell relocation
+
+`context_protected_relocate.cpp` now uses C++ for `0051C5D0..0051C849`.
+The complete existing body contains 634 bytes and 195 instructions.
+LLVM also prints eight separate LOCK-prefix rows for those instructions.
+This conversion adds no recovered function or storage owner.
+The canonical pointer-return declaration stays unchanged.
+
+The body retains its own lazy pool initialization and key-refill call.
+It reads the old-cell pointer from the actual public argument home after that call.
+It then captures the old DWORD value before any allocation or release operation.
+The inline allocator keeps its own bucket scans, three head reads on success, and late base/count reads.
+The release scan keeps signed strict score comparisons, a second score read, and signed retry division.
+Each atomic address is written to and read from the actual incoming argument home.
+
+The release path links the old cell before storing it as the bucket head.
+Its head, count, and release addresses retain their separate native base reads.
+The final atomic release occurs before the captured value is written into the replacement cell.
+The complete replacement pointer returns in EAX, and the function removes four argument bytes.
+An empty inline allocation still reaches that final replacement write.
+Its fault behavior is outside the normal-call proof.
+
+Private evidence is in `.local/network/protected-cell-relocation-readable-v1`.
+The raw executable-byte scan found 63 direct calls and no absolute pointer words.
+Every retained continuation immediately stores complete EAX into record offset zero, four, or eight.
+Nine linear native regions anchored at catalog entries confirm all call instruction alignments.
+Some caller function bounds are absent from the catalog and remain unqualified.
+The existing pointer-return symbols in C++, headers, and MASM stay unchanged.
+
+The actual provider and context-receive caller compile with `/W4 /WX` in Debug and Release.
+`static_check.py` checks the full native bytes, actual objects, fresh emitted code, and canonical caller bindings.
+The ordered static CFG traces match 290 cases per configuration.
+Cases include lazy key callbacks, public-home replacement, busy or empty first buckets, score ties, negative scores, and acquisition retries.
+They also include scheduled bucket-base changes, late count changes, old/new cell aliases, and different captured DWORD values.
+Public-home effects, atomic events, memory order, returned pointer, and returned value match in those cases.
+
+The trace uses opaque key-refill and address-helper summaries with normal successful x86 call rules.
+Scheduled atomic cases check read positions; they do not prove whole-system concurrency or backend behavior.
+Private frames, pending aliases, incidental registers, flags, fault context, and computed indirect callers remain outside the proof.
+No original or recovered function ran. No shared project build ran.
+
+## Readable protected-value XOR
+
+The existing `xor_bytes_00425e80` now uses C++ in `context_protected_xor.cpp`.
+Its complete Main span `00425E80..00425ED7` contains 88 bytes and 42 instructions.
+It captures the actual right, left, count, and output homes in native order before any copied store.
+A signed count comparison selects the original DWORD path; high-bit counts retain the byte-only path.
+Each loop reads left, reads right, then writes output at the native width.
+Unaligned and overlapping copies remain sequential, and all cursor arithmetic wraps as DWORD arithmetic.
+
+The declaration now returns the complete native end pointer: captured output plus count modulo `2^32` when execution completes.
+Argument cleanup remains 16 bytes.
+The current provider and established session XOR clone have identical 266-byte emitted bodies in both configurations.
+The two original 88-byte native bodies also match exactly.
+The clone remains a separate existing provider.
+
+Two MASM files now reference the corrected pointer-return symbol directly.
+The core file has 30 corrected call bindings; the graphics file has one.
+Their executable bytes and other bindings match private baseline assemblies.
+No adapter or new owner is added.
+All twelve real current C++ caller units compile against the corrected symbol in both configurations.
+
+Private evidence is in `.local/network/protected-xor-readable-v1`.
+It includes 38 private compilations, full native and actual bodies, caller objects, and baseline comparisons.
+C++ compilations use `/W4 /WX`; one existing local-shadow warning is suppressed only for the unchanged recorded-model startup caller.
+The ordered static checker covers 426 complete cases and three high-count prefixes per configuration.
+It checks zero length, mixed widths, overlaps, unaligned storage, public-home overwrites, and wrapped addresses.
+The all-count return argument uses the exact loop recurrence; high-count prefixes do not claim completed huge copies.
+
+The native scan records 108 direct transfers, twenty retained caller rows, and no absolute pointer-word references.
+Twenty catalog-anchored linear regions verify those call decodings and retain every continuation.
+Missing caller bounds in extended regions remain unqualified.
+This converts one complete existing body and adds no function, caller, or data owner credit.
+
+The proof requires normal MSVC x86 ABI and valid public memory disjoint from private frames.
+Fault context, asynchronous observation, concurrency, private aliases, incidental registers, and unseen callers remain unqualified.
+No original or recovered function ran. No shared project build, link, or upload ran.
+
+### Protected float store: 0051C3F0
+
+Recovered the complete 476-byte store in `context_protected_store_float.cpp` as readable C++. The return remains double in ST0 with RET4. The code preserves the cached input pointer, live argument-home reuse, callback reads and relocation publication order. Both actual objects use one late FLD DWORD after unlocking.
+
+Two narrow fault-loop fixes test the captured low clock result: `005C269C..005C26A9` and `005CDD0F..005CDD1C`. These fixes add no complete-body recovery credit. Their previous C++ loops reread the public fault global.
+
+Private evidence: `.local/network/protected-float-store-readable-v1/`. The complete 476-byte baseline matches native bytes after symbol relocation. Debug/Release objects contain 774/480 bytes. Ordered static checks pass 3,072 cases per configuration. All 45 scanned native calls discard ST0; their continuation paths do not explicitly consume inherited EAX before replacement or an ordinary ABI boundary. Nine catalog-anchored regions and seven actual caller units per configuration retain the genuine double contract.
+
+There are 34 final private objects and 36 performed compiler invocations, including two caller refreshes. The scoped CMake policy is IA32/precise with a frame pointer. Other floating policies remain unchanged. No target execution, shared build, link or upload occurred.
+
+The return uses the same FLD32 primitive on the same late bits. Numeric and exception-class claims assume an empty x87 stack, masked exceptions and no pending unmasked exception. Private frames, complete FPU status, faults, asynchronous state, allocation failure and concurrency remain outside this proof. The packet records the full scope and caller-boundary limits.
+
+### Protocol reader values: 00651630, 00651640, 00651650
+
+Converted three complete wrappers in `protocol_buffer_reader_frames.cpp` to readable C++: 10, 11 and 10 native bytes. Each calls the genuine byte-taking provider, then performs one volatile BYTE, WORD or DWORD read. Byte and word returns preserve the pointer's upper 24 or 16 bits. The existing DWORD declarations remain unchanged.
+
+Private evidence: `.local/network/protocol-reader-values-readable-v1/`. Baseline objects match all 31 native bytes. Other functions in the actual unit retain identical code and relocations. The complete retained take provider also matches its 252 native bytes. Debug emits 54/56/37 bytes; Release emits 20/21/10 bytes.
+
+Eight final private objects cover provider, baseline and two real caller units. The final commands retain the existing frame-pointer and function-section policy. There were 18 compiler attempts, including warning-only failures and initial objects before explicit policy alignment. No source policy or CMake change was required.
+
+Static per-bit checks prove the full result for every pointer and loaded-data bit. They also check original ECX/EDX forwarding, the size packet and the post-call read width. All 381 scanned native direct sites decode in 41 catalog-anchored regions. Eight actual caller bindings per configuration retain the canonical declarations.
+
+The proof assumes ordinary successful x86 calls and valid memory. Private frames, fault timing, exception context, concurrency and asynchronous state remain outside its scope. The retained take provider keeps its genuine exception implementation. No game or recovered function ran. No shared build, link or upload occurred.
+
+### Protocol stream growth: 00658D10
+
+Converted the complete 91-byte growth provider to readable C++ in `protocol_stream_frames.cpp`. It captures requested size before capacity. After allocation, it reads the live count and source. It copies sequential DWORDs, then BYTEs, with unsigned address wrap. Forward overlap keeps its native behavior.
+
+The code reads the old allocation after copying. After deletion, it reloads the actual public size home. It publishes allocation, data pointer and capacity in that order. The complete DWORD return uses this late size; the no-growth path returns the initial requested size.
+
+Private evidence: `.local/network/protocol-stream-grow-readable-v1/`. Baseline objects match all 91 bytes and 38 native instructions. Actual Debug/Release bodies contain 314/143 bytes. Other functions in the edited unit retain identical code and relocations. Genuine ensure48/append59 and allocator29/delete18 dependencies match their native spans.
+
+Ten private compilations pass. Ordered static checks pass 719 cases per configuration, including overlap, callback changes, public-home overwrite and wrapped addresses. An unsigned count decomposition and per-iteration argument cover the complete copy loops. Eight raw native transfers decode in six catalog-anchored regions.
+
+The proof assumes normal successful x86 calls, clear DF and valid memory. Incidental ECX/EDX/flags, private frames, pending allocator-packet residence, alignment identity, faults, concurrency and asynchronous state are excluded. No header, CMake or floating policy changed. No game or recovered function ran. No shared build, link or upload occurred.
+
+### Protocol stream append: 00658DB0
+
+Converted the complete 59-byte append provider to readable C++ in `protocol_stream_frames.cpp`. It captures count before ensuring capacity. After that call, it reads data, length and the actual source-pointer home in native order. Sequential DWORD and BYTE copies preserve forward overlap and unsigned address wrap.
+
+After copying, it reloads length, adds the cached count and publishes the full DWORD result. EAX and RET8 retain the existing contract. Copies can overwrite either argument home or the length field without losing the required captures and reloads.
+
+Private evidence: `.local/network/protocol-stream-append-readable-v1/`. Both baselines match all 59 bytes and 27 native instructions. Debug/Release bodies contain 259/94 bytes. Thirteen other functions retain identical code and relocations, including the recovered growth provider. Genuine ensure and scalar-write wrappers retain their native bindings.
+
+Ten private compilations pass under the existing source policy. Ordered static checks pass 1,446 cases per configuration. A count decomposition and per-step argument cover the complete copy loops. Thirty-six raw native calls decode in twenty-four catalog-anchored regions. Six actual caller bindings per configuration retain the canonical declaration. Five unbound private PDB files were removed from this packet.
+
+The scope assumes normal successful flat x86 calls, clear DF and valid memory. Incidental registers/flags, private frames, pending packets, faults, timing, concurrency and asynchronous state remain excluded. This conversion keeps the existing headers and compiler policies. No original or recovered function ran. No shared build, archive, link, upload or commit occurred.
+
+### Scalar stream writers: 00658E40, 00658E70, 00658E80, 00658EA0
+
+Converted three 15-byte scalar writers and the complete 59-byte width dispatcher to readable C++. Each scalar writer passes its actual incoming value-home address to the recovered append provider. One, two or four bytes remain available for reading after capacity growth. Full EAX results and RET4 remain intact.
+
+The dispatcher captures the full selector DWORD before masking its low byte. Supported widths one, two and four then read the value home and call the genuine scalar writer. The two-byte branch also forwards that value in EDX. Unsupported widths read no value and return the low byte minus four with DWORD wrapping and RET8.
+
+Private evidence: `.local/network/protocol-stream-scalars-readable-v1/`. Baselines match all 104 native bytes. Debug emits 44/44/44/190 bytes and Release emits 21/21/21/98 bytes. Ten other unit bodies keep identical code and relocations, including append and growth.
+
+Static checks pass 240 cases per scalar and 2,768 dispatcher cases per configuration. All 256 low selectors are covered, along with full return values, callback packets and live source-home mutations. Twenty compiler invocations produced ten final objects after correcting a narrowed Release selector read. Five unbound private PDB files were removed from this packet.
+
+The native scan records 319 direct transfers in sixty catalog-anchored regions. Headers, root CMake policies and existing owners remain unchanged by this conversion. Ordinary successful x86 calls and valid memory are assumed. Private frames, pending packets, incidental registers/flags, faults, timing and concurrency remain excluded.
+
+### Protocol string writer at 00658EE0
+
+The complete Main function `00658EE0..00658F14` now uses readable C++ in `protocol_stream_frames.cpp`. This converts one existing 53-byte body and adds no owner. The writer captures the selector home before the string home, then reads the first length DWORD.
+
+The genuine width dispatcher publishes that length. The writer then reloads length and data from the captured string pointer. A null data pointer selects the existing fallback at `006FC5F8`. The genuine append provider returns the complete DWORD result, with RET8.
+
+Six private Debug and Release compilations pass. Both baseline bodies match all 53 native bytes after canonical relocation. Actual bodies contain 139 and 68 bytes. Thirteen other unit bodies and the complete retained caller preserve their code and relocations. All 57 native direct call sites decode from 21 catalog anchors.
+
+Static comparison passes 2,208 cases per configuration, including callback mutations, public-home aliases, null data and raw DWORD values. Native append inherits different incidental EDX bits, but its genuine ensure provider overwrites EDX before functional use. Private frames, pending packets, alignment, faults, concurrency and backend closure remain outside the proof. Evidence is in `.local/network/protocol-stream-string-readable-v1/evidence.json`. No target code ran, and no shared build, link, upload or commit occurred.
+
+### Protocol result constructors at 0064DEF0 and 0064DFA0
+
+Two complete Main constructors now use readable C++ in `protocol_stream_result_frames.cpp`. Their spans are `0064DEF0..0064DF7F` and `0064DFA0..0064DFCD`, with 144 and 46 bytes. This adds two existing conversions and no owner. The base constructor preserves raw mode bytes, public input order and field publication order.
+
+Copy mode captures length before allocation and reloads source after publishing data and length. It preserves forward DWORD copies followed by BYTE copies. The owned wrapper preserves home capture order, wrapping data arithmetic and its observed EDX packet. Both constructors return the complete original receiver with RET12.
+
+Native unwind metadata leads through `006DEB60` to the table-only cleanup at `0062BF40`. An active scope guard restores the same base table during unwinding, then disarms on normal completion. Both compiled configurations have one unwind state and no catch handlers. Private registration layouts, structured faults and exception runtime internals remain unqualified.
+
+Ten private compilations produced eight final Debug and Release objects. Baseline constructors match all 190 native bytes. Four sibling bodies and the complete retained caller preserve their code and relocations. Static comparison passes 3,850 base cases and 256 owned cases per configuration. The native audit binds 28 direct transfers across 21 catalog entries.
+
+Evidence is in `.local/network/protocol-result-constructors-readable-v1/evidence.json`. The proof uses normal ABI and genuine allocator and exception runtime contracts. Private frames, pending packets, alignment, faults, concurrency and backend closure remain outside the proof. No target code ran, and no shared build, link, upload or commit occurred.
+
+### Protocol result lifetime at 0064DF80 and related entries
+
+Four complete lifetime methods now use readable C++ in `protocol_stream_result_frames.cpp`. Their spans are `0064DF80..0064DF9C`, `0064DFF0..0064E013`, `0064DFD0..0064DFED`, and `0064DE40..0064DE5D`. This adds 125 native bytes and four existing conversions. The two constructors and their three private compiler helpers preserve their code and relocations.
+
+The base destructor preserves its full raw EAX result from the genuine 18-byte free helper. A local typed view is incompatible with the shared void declaration and pins the verified MSVC x86 call boundary. Compiler, flags, helper or backend changes require that proof again. The owned destructor clears data after releasing its captured allocation, then returns the base null-free result zero.
+
+Deleting wrappers read the actual flag BYTE after destruction and return the complete receiver with RET4. The lifetime methods add no catches or unwind cleanup. Eight private Debug and Release compilations pass. All 125 native baseline bytes match after canonical relocation. The whole current stream caller remains unchanged.
+
+Static comparison passes 3,072 cases per method and configuration, including raw returns, late flag mutations, public-home aliases and exceptional prefixes. The audit binds three internal direct transfers and two original deleting-table pointer cells. Backend closure, private frames, pending packets, alignment, faults and concurrency remain unqualified. Evidence is in `.local/network/protocol-result-lifetime-readable-v1/evidence.json`. No target code ran, and no shared build, link, upload or commit occurred.
+
+### Protocol stream result finalizer at 00659070
+
+The complete Main function `00659070..0065919E` now uses readable C++ in `protocol_stream_frames.cpp`. This converts 303 native bytes and one existing body, without a new owner. Prefix handling preserves raw BYTE, WORD and DWORD stores. The long width-two sentinel store precedes its include-flag read.
+
+The actual second public home first supplies the mode BYTE, then receives the allocator result DWORD. Owned mode captures the original allocation before detaching stream storage. Genuine result constructors receive the captured prefix data and length. A nonnull result receives the real atomic import call. The function reloads the first home, publishes the result and returns that complete output pointer with RET8.
+
+Both native unwind states free the late allocation DWORD from the second public home. One C++ scope guard preserves that action with no catch interception. It arms after allocation publication, disarms after normal output publication, and uses `noexcept(false)`. Secondary exceptions and runtime internals remain unqualified.
+
+Fourteen private compilations produced twelve final Debug and Release objects. All 303 baseline bytes match native after canonical relocation. Actual bodies contain 646 and 372 bytes. Thirteen neighboring providers and the complete result and worker units preserve code and relocations. Static comparison passes 6,096 cases per configuration and the audit binds 58 native direct sites.
+
+Evidence is in `.local/network/protocol-stream-finalize-readable-v1/evidence.json`. Existing backend contracts, private frames, pending packets, faults, asynchronous state and concurrency remain outside the proof. No target code ran, and no shared build, link, upload or commit occurred.
+
+### Protocol stream lifetime at 00658C00 and related entries
+
+Four complete stream lifetime methods now use readable C++ in `protocol_stream_frames.cpp`. Their spans are `00658C00..00658C0C`, `00658C10..00658C3B`, `00658C60..00658C70`, and `00658C40..00658C5D`. This converts 104 native bytes and four existing bodies, without a new owner.
+
+Construction captures the second home BYTE before clearing ownership and data. It reads the first home BYTE afterward, then publishes include, table and width before the genuine reset. Raw BYTE values and the full receiver return remain intact. Detach clears ownership before data and invokes the same reset.
+
+Destruction captures allocation before publishing the table and returns the genuine free helper's full EAX. Its local typed view pins the verified MSVC x86 call despite the shared void declaration. Compiler, flags, helper or backend changes require renewed emitted proof. The deleting wrapper reads the actual flag BYTE after destruction and returns the full receiver with RET4.
+
+Eight private Debug and Release compilations pass. All 104 baseline bytes match native after canonical relocation. Thirteen neighboring bodies, existing finalizer unwind metadata and the complete worker caller preserve code and relocations. Static comparison passes 2,464 cases per body and configuration, including late home mutations and exceptional prefixes. The audit binds 354 native direct transfers and the original deleting-table entry.
+
+Evidence is in `.local/network/protocol-stream-lifetime-readable-v1/evidence.json`. The converted methods add no catches or cleanup actions. Reset call alignment differs from native and receives no identity claim. Backend closure, private frames, pending packets, incidental registers, faults, exception context and concurrency remain unqualified. No target code ran, and no shared build, link, upload or commit occurred.
+
+### Protocol cipher block at 0069F100
+
+The complete Main provider `0069F100..0069F1DE` now uses readable C++ in `protocol_cipher_key_frames.cpp`. This converts 223 native bytes and one existing body, without a new owner. It preserves sixteen integer rounds and raw DWORD wrapping.
+
+The original input homes become live right and left scratch words. Each half-round retains its native BYTE reads and asymmetric table access order. Both output homes are captured before the ordered DWORD stores. The final left word returns in full EAX with RET16. No callback, catch handler or cleanup action is added.
+
+Six private Debug and Release compilations pass. Both baseline bodies match all 223 native bytes after canonical relocation. Actual bodies contain 601 and 299 bytes. The genuine 763-byte key initializer and the complete worker unit preserve code and relocations. Its five native block calls retain the canonical return declaration.
+
+Static comparison passes 512 cases per configuration, including public-home aliases, table overlap, buffer overlap and wrapping addresses. All 69 native instructions and every functional emitted instruction are reached. Evidence is in `.local/network/protocol-cipher-block-readable-v1/evidence.json`. Private frames, pending packets, incidental registers, faults, asynchronous state, concurrency and dynamic closure remain unqualified. No target code ran, and no shared build, link, upload or commit occurred.
+
+### Protocol key initializer at 0069EE00
+
+The complete Main provider `0069EE00..0069F0FA` now uses readable C++ in `protocol_cipher_key_frames.cpp`. This converts 763 native bytes and one existing body, without a new owner. The initial signed length gate, forward seed copies and per-byte original-home reloads remain intact.
+
+Expansion calls the genuine cipher block 521 times and preserves the ordered key snapshot. The function reloads length before publishing ready, then retains the native string reference, capacity, reset, growth and copy paths. Copies remain forward BYTE operations with late input and data reloads. Failure returns full DWORD zero, while success preserves native upper24 bits and AL1 with RET8.
+
+Twelve private compilations pass, including the actual string, free and error providers. Both initializer baselines match all 763 native bytes. Actual bodies contain 1,455 and 683 bytes. The accepted cipher block and complete worker unit preserve code and relocations. The converted initializer adds no catch, unwind cleanup or noexcept promise.
+
+Static checks cover six invalid lengths and two complete valid expansions per configuration. Twenty-three exact continuation fixtures separately check late string states, overlapping copies, raw returns and exceptional prefixes. A reference-read probe checks a defensive branch without claiming physical path reachability or asynchronous behavior. All 244 native instructions are represented across these checks. The audit binds eight native direct sites.
+
+Evidence is in `.local/network/protocol-key-initialize-readable-v1/evidence.json`. The raw free return uses the existing pinned MSVC x86 typed view and requires renewed proof after compiler or helper changes. Existing backend contracts, private frames, pending packets, faults, secondary exceptions, concurrency and dynamic closure remain unqualified. No target code ran, and no shared build, link, upload or commit occurred.
+
+### Session send availability at 005C2E40
+
+The complete Main provider `005C2E40..005C2E94` now uses readable C++ in `session_queue_send.cpp`. This converts 85 native bytes and one existing body, without a new owner. It captures context before the state call and reads the pending DWORD afterward.
+
+Capacity, packet slots, ring usage and reserved slots retain their native call order and captured values. Used and reserved add with DWORD wrapping before the signed comparison. The selected subtraction also wraps and preserves every EAX bit, including possible negative signed results. Rejected gates return full zero with plain RET.
+
+Fourteen private Debug and Release compilations pass, including all four named external caller units and the current runtime bridge. Both baselines match all 85 native bytes. Actual bodies contain 184 and 91 bytes. The 165-byte enqueue sibling preserves code and relocations. The native audit binds eighteen direct sites in eight retained regions.
+
+Static comparison passes 4,860 cases per configuration, including late callback mutations and 324 exceptional prefixes. All 38 native instructions and every actual functional instruction are represented. Debug retains its standard balanced-stack RTC hook, whose implementation and failure path remain unqualified. Evidence is in `.local/network/session-send-available-readable-v1/evidence.json`.
+
+Existing helper contracts, runtime bridge internals, private frames, pending packets, faults, asynchronous state, concurrency and dynamic closure remain outside the proof. Opaque helper probes do not establish physical backend reachability. No target code ran, and no shared build, link, upload or commit occurred.
+
+### Receive-queue usage at 005C2EA0
+
+The complete Main provider `005C2EA0..005C2EB1` now uses readable C++ in `session_queue_receive.cpp`. This converts eighteen native bytes and one existing body, without a new owner. The original context home is read once and receives exactly one wrapping context plus 11F9 publication.
+
+The real original and current ring-used paths read descriptor capacity, tail and head in order. Their signed comparison and DWORD wrapping preserve the complete EAX result. Formal argument-value transport is normalized only after asserting the identical published ring pointer. Descriptor reads remain exact even when the descriptor head overlaps the original home.
+
+Physical argument residence and formal-read counts receive no identity claim. These backend paths expose no private argument address and contain no application callback or descriptor mutation after capture. This qualification does not extend to mutable-home tails such as `ensure_protocol_stream_00658ca0`. Debug uses the ordinary balanced-stack RTC hook contract, without a runtime implementation or failure-path claim.
+
+Sixteen private compilations produced twelve final objects, two archived superseded providers and two private parameter candidates. Both native baselines match all eighteen bytes. Final bodies contain 54 and 23 bytes. Three native siblings and ten original supporting snapshots remain unchanged. The audit binds twelve direct sites in three retained regions.
+
+Static comparison passes 1,080 cases per configuration with complete original and actual backend graphs and a scalar answer. Evidence is in `.local/network/session-receive-used-readable-v1/evidence.json`. Private frames, pending packets, faults, asynchronous state, concurrency, loader interposition and dynamic closure remain unqualified. No target code ran, and no shared build, link, upload or commit occurred.
+
+### Session-result grid queries at 00539D90 and 00539DB0
+
+The complete Main methods `00539D90..00539DAD` and `00539DB0..00539DC1` now use readable C++ in `session_results_table_methods.cpp`. This converts two existing bodies and 48 native bytes, without new bodies or owners. Both methods retain their existing pointer-return declarations.
+
+The indexed query reads the actual index home after the callback at table offset 0x34. A match returns the captured receiver plus 10332 with DWORD wrapping. A mismatch returns full zero and RET4. The current query captures the receiver table once before its first call. After that callback, it reads offset 0x2C from that captured table and forwards the complete index and pointer result.
+
+Both genuine result tables publish these methods and the existing session-index callback. Its native phase query overwrites incoming EAX before use, then the index provider loads its result. The known second callback also overwrites incoming EAX before use. Unknown dynamic callbacks retain ordinary calling-convention assumptions, without inherited-register or private-packet guarantees.
+
+Eight private compilations produced six C++ objects and two table objects, with no failed or superseded attempts. Both baselines match all 48 native bytes. Actual method sizes are 108 and 126 bytes in Debug, and 36 and 22 bytes in Release. Fifteen sibling bodies retain their code and relocations. Both complete 23-slot tables match native words after canonical symbol binding.
+
+Static comparison passes 720 cases per method and configuration, with a separate scalar oracle and complete functional instruction coverage. Abstract callback mutations check late homes, receiver-table replacement, captured-table cell changes, overlapping public words and complete pointer returns. These mutations do not claim reachability through the fixed session-index callback. Four native pointer cells provide integration evidence, without direct native call sites or named C++ callers.
+
+Evidence is in `.local/network/session-result-grid-readable-v1/evidence.json`. Debug RTC hooks use the normal balanced-stack contract, without an implementation or failure-path claim. Private frames, pending packets, physical argument residence, faults, asynchronous state, concurrency and unknown computed consumers remain unqualified. No target code ran, and no shared build, link, upload or commit occurred.
+
+### Session-result context flags at 00539DD0
+
+The complete Main method `00539DD0..00539DFD` now uses readable C++ in `session_results_table_methods.cpp`. This converts one existing body and 46 native bytes, without new bodies or owners. Its declaration now returns a pointer instead of void. Three decorated assembly references use the corrected symbol directly.
+
+The method reads the original index home once before any byte store. Receiver and index add with DWORD wrapping. Nine byte stores start at offset 0x29276 and advance by 0x30. Stores at offsets 0x29426 and 0x290C6 follow in that order. The complete EAX result is the wrapped receiver plus index plus 0x29426, with RET4.
+
+Six private compilations produced four C++ objects and two table objects, with no failed or superseded attempts. Both baselines match all 46 native bytes. Actual bodies contain 98 Debug bytes and 46 Release bytes. Sixteen sibling bodies retain their code and relocations. This includes both unchanged five-byte forwarding tails and the accepted grid methods.
+
+Both existing readonly 23-slot result tables retain every native word after canonical symbol binding. Their slot four publishes the corrected provider. Slots five and six retain the original forwarding tails, which preserve the receiver and original index home. Six original pointer cells connect these three entries, without direct native calls or named C++ callers. No extra tail or table recovery credit follows.
+
+Static comparison passes 288 cases per configuration with a separate eleven-store scalar oracle. Cases include high-bit indices, wrapped addresses and each store overlapping each byte of the original index home. Every native and actual functional instruction is represented. Recursive source and header hashes match before and after compilation. The changed method contains no call, callback, cleanup guard or catch.
+
+Evidence is in `.local/network/session-result-clear-flags-readable-v1/evidence.json`. Private frames, incidental registers and flags, faults, unwind context, asynchronous state, concurrency and unknown computed consumers remain unqualified. Synthetic wrapped addresses establish access order without physical mapping credit. No target code ran, and no shared build, link, upload or commit occurred.
+
+### Session-result archive transfer at 005BFCA0
+
+The complete Main method `005BFCA0..005BFD45` now uses readable C++ in `session_result_archive.cpp`. This converts one existing body and 166 native bytes, without a new owner or header change. It captures the archive home once before all five transfer calls. Each full DWORD result gates the next fixed range. Failure releases the captured receiver before acquiring the background service.
+
+The publication value is selected before acquire and remains live until the real setter. Success publishes the original receiver, while failure publishes null. The complete return is zero or one with RET4. Acquire itself does not read or address the older pending word. The setter reads its formal pointer once before the public store.
+
+Ordinary setter value transport crosses different private packets. Physical packet residence and alignment receive no identity claim. The allocator also receives a private output-cell address. Native acquire seeds that cell from ECX, while the current getter initializes it to zero. This proof assumes successful allocation publishes the cell and excludes backend observations of private addresses or prior contents.
+
+Debug acquire passes its frame base to the existing runtime guard helper. The pinned metadata describes one four-byte local and two negative guard locations. The retained helper's normal path reads those guards, not the older pending word. Guard corruption, runtime reporting and failure paths remain unqualified. No padding, adapter, catch or cleanup guard was added.
+
+Sixteen private compilations produced twelve C++ objects and four assembly objects, with no failed or superseded attempts. Both baselines match all 166 native bytes. Actual bodies contain 286 Debug bytes and 247 Release bytes. Two sibling bodies retain their code and relocations. The existing three-slot readonly table and 24-byte name match native data.
+
+Both six-byte import jumps match native after binding their original import slots. The real constructor publishes this table, and the compiled RTS driver retains its virtual callback packets. All 741 driver opcode bytes match outside relocations, and nineteen address-based targets match. Three string-copy aliases remain unqualified. These dependencies receive no new recovery credit.
+
+Coupled static checks pass 900 completed cases and 612 null-service prefixes per configuration. Each prefix stops before the attempted store at address 0x37 and makes no completion or fault-context claim. Every reachable transfer, acquire, initializer, setter and selected bridge instruction is represented. One dead Debug alignment instruction is excluded. A separate scalar oracle checks ordered public effects and the full return.
+
+Evidence is in `.local/network/session-result-archive-transfer-readable-v1/evidence.json`. Archive, release and allocator backends remain opaque ordinary API boundaries. Backend validity, private frames, pending packets, incidental registers, faults, unwind context, asynchronous state, concurrency and dynamic consumers remain unqualified. No target code ran, and no shared build, link, upload or commit occurred.
+
+### Recorded grid chunk at 005446F0
+
+The complete Main provider `005446F0..0054478D` now uses readable C++ in `recording_grid_archive_frames.cpp`. This converts one existing body and 158 native bytes, without new bodies, owners or declarations. Its four original argument homes remain output cells. The file value and initial row width are captured before the header call.
+
+Header outputs use homes zero, one and two. The integer read then overwrites home three with the row index. Payload, index and current descriptor count are read before the wrapped payload subtraction is published to home two. That store precedes the signed index gate. Negative indices retain the native signed behavior.
+
+The read size uses the signed minimum of remaining payload and captured row width. Fresh stride and base fields determine the destination with DWORD wrapping. After the read callback, home two is read again for the signed seek gate. Callback mutations and descriptor aliases remain observable. Every completed return is the full DWORD zero or one with RET16.
+
+Fourteen private compilations produced twelve C++ objects and two assembly objects, without failed, superseded or probe attempts. Both baselines match all 158 native bytes after original import binding. Actual providers contain 360 bytes in each configuration. Four sibling bodies and the genuine 30-byte callback wrapper retain their code and relocations. Recursive repository include hashes match before and after compilation.
+
+The existing RTS peek, header, parser and dispatcher bodies match their native bytes. Their five-word callback packets reach the retained wrapper. The native table cell at `0074C860` also points to that wrapper. Its table has an existing source declaration, without a recovered storage definition. No table owner, dependency or final-link credit follows.
+
+The existing seek provider contains 101 compiled bytes against 114 native bytes. Its 29 nonpadding instructions match after branch and encoding normalization. This is an instruction-graph claim, without byte identity. Original Main import tails and current direct RTS calls establish logical API identity only. Backend state, import interposition and physical argument residence remain unqualified.
+
+Static comparison passes 13,920 completed cases per configuration, with a separate scalar oracle. Every native and actual provider instruction is represented. Cases cover signed extremes, wrapped arithmetic, descriptor aliases and callback changes to public homes. All four original home addresses and public effects remain strict. Backend summaries do not establish complete file or parser behavior.
+
+Evidence is in `.local/network/recorded-grid-chunk-readable-v1/evidence.json`. The proof uses the pinned x86 compiler and original-home intrinsic, without a portable frame-layout claim. Private frames, incidental registers, faults, unwinding context, asynchronous state, concurrency and unknown computed consumers remain unqualified. No target code ran, and no shared build, link, upload or commit occurred.
+
+### Recorded grid read at 005445E0
+
+The complete Main provider `005445E0..00544660` now uses readable C++ in `recording_grid_archive_frames.cpp`. This converts one existing body and 129 native bytes, without new bodies, owners or declarations. It resets the grid before reading the original input home. The captured file-cell pointer remains fixed, while its file word is read twice on the successful path.
+
+The private peek cells retain the identifier, size and flags offsets. Successful peek projections publish the identifier before its comparison. Clear precedes the second file-word read and the parser call. Successful parsing triggers recompute. Every path then reads the original output home late and stores a complete DWORD zero or one.
+
+The canonical interface remains void, without incidental EAX equality. Both known unit callers retain native bytes. The direct wrapper overwrites EAX from its output cell. The action uses the genuine void scheduler callback contract. Its synchronous route reaches the wrapper overwrite, while queued service reaches a concrete full EAX definition.
+
+A raw scan also finds the native call at `00504138`. Its continuation immediately replaces EAX from a stack cell. Only this bounded context is recorded, without complete caller recovery credit. Known Debug and Release scheduler continuations are checked through real instructions. Calls alone never count as register definitions.
+
+Eighteen private compilations produced sixteen C++ objects and two assembly objects, without failed, superseded or probe attempts. Both baselines match all 129 native bytes after original import binding. Actual providers contain 237 bytes in each configuration. Four siblings remain unchanged, including the accepted 158-byte chunk reader. Existing peek, parser and dispatcher bodies match complete native bytes.
+
+The private array retains the compiler's security-cookie check. Existing Debug and Release cookie objects supply the normal success path. The proof requires stable cookie state and bounded output writes. Corruption, reporting, private frame observations and failure paths remain unqualified. No compiler flags were relaxed, and no runtime object was extracted.
+
+Static comparison passes 3,024 completed cases per configuration, with a separate scalar oracle. Every native and actual provider instruction is represented. Cases mutate public homes, the captured file cell and output aliases at each dependency call. Private output-base addresses and old contents are excluded from the ordinary API projection. All original application home and file-cell effects remain strict.
+
+Evidence is in `.local/network/recorded-grid-read-readable-v1/evidence.json`. Dependencies remain opaque normal API projections, without new helper or backend recovery credit. The borrowed native parser table still has no recovered source storage owner. Private packets, faults, unwind context, asynchronous state, concurrency and unknown computed consumers remain unqualified. No target code ran, and no shared build, link, upload or commit occurred.
+
+## Recorded grid dispatch pair
+
+Main `00544670..005446C8` and `005446D0..005446E4` contain 110 bytes and 38 instructions. Both complete bodies now use readable C++ in the existing archive unit. The wrapper returns its complete output DWORD with RET4. The action retains its void interface and cdecl return. No body, owner or backend was added.
+
+The foreground path forwards the actual original input-home address. The background path captures that home's value after the background predicate. Its private packet contains output, captured input and captured receiver in three adjacent DWORDs. The action reads its second home before its first home, then reads input before receiver. It passes the exact output pointer in EDX and on the stack.
+
+Both actual configurations contain a 150-byte wrapper and a 90-byte action. Eighteen C++ and two assembly compiles succeeded once each. All twenty objects remain final, with no failed or superseded compiles. Recursive repository headers match before and after compilation. Three sibling bodies and the genuine 77-byte caller remain unchanged.
+
+The decoded graphs match a separate scalar schedule for 672 completed cases per configuration. Every new native and current instruction is reached. The accepted read body supplies an opaque output-publication contract without new dependency credit. The normal request projection executes the actual action graph once. Scheduler global pointer bits, thread topology and physical private packets remain unqualified.
+
+The foreground dummy EDX differs only where the complete genuine body cannot observe it. Native reset overwrites EDX first, and the current body never reads or exposes its initial EDX spill. Concrete scheduler continuations close incidental action EAX, without claiming arbitrary callback closure. Stable cookie success and balanced-stack runtime checks remain assumptions. Faults, private frames, asynchronous effects and backend equivalence remain outside this proof.
+
+Evidence is in `.local/network/recorded-grid-dispatch-readable-v1/evidence.json`. No original or recovered function ran. No project build, archive, link, upload or commit occurred.
+
+## Context packet enqueue
+
+Main `005C2EC0..005C2F64` contains 165 bytes and 62 instructions. The complete existing provider now uses readable C++ in `session_queue_send.cpp`. Its void interface and cdecl return remain unchanged. No provider, helper or storage owner was added.
+
+The initial signed count gate precedes the context-home read. Each iteration reloads the packet-base home before wrapped index arithmetic. Type 32 reads its extra count before the capacity call. It rereads the packet WORD after the optional ring write before advancing the index. Other types retain two separate type calls, and every iteration ends with a fresh count-home read.
+
+Both actual configurations contain 309 bytes and 102 instructions. Twenty private C++ compiles succeeded, retaining eighteen final objects and two initial provider snapshots. The initial comment omitted the final RET from its stated span. Correcting that comment changed neither provider bytes nor relocation identities. Recursive repository headers remain unchanged across compilation.
+
+The instruction model passes 10,290 completed cases per configuration. Two large-count prefixes stop after 96 public events without completion credit. Every native and current root instruction is reached. All direct root home and WORD reads remain ordered public events. Packet-type, capacity and ring-write dependencies use explicit ordinary API summaries without new backend credit.
+
+The raw scan finds thirteen native calls and no target pointer words. Concrete caller paths either overwrite full EAX or return through three known void providers. Calls alone are not register kills. Four genuine caller units contain six Debug and eight Release canonical bindings. Existing Release inlining accounts for the extra bindings.
+
+The original ring import resolves RTS `ringbufWrite` at `10012C20`. The current source bridge reaches the existing provider through a different call graph. Debug packet-type code also uses memcpy and runtime checks. Physical dependency read widths, private frames, import topology, faults, asynchronous effects and backend equivalence remain unqualified. Evidence is in `.local/network/session-enqueue-readable-v1/evidence.json`.
+
+## Client model list removal
+
+Main `00563730..005637D8` contains 169 bytes and 57 instructions. The complete existing function now uses readable C++ in `recording_model_list.cpp`. Its definition moved from the existing restore unit to share the established cleanup helper. The canonical void interface remains unchanged. No function, storage owner or backend was added.
+
+The code retains the first link while it updates the list head. Neighbor stores use fresh link reads in their native order. Encoded links zero and four keep their distinct native normalization paths. The counter read precedes publication into the actual original argument home. The counter store and final link clear follow that publication before cleanup receives the same home address.
+
+Both baseline objects match all 169 native bytes. The current function contains 486 Debug bytes and 445 Release bytes. Seven existing model-list bodies and six restore bodies retain their code and relocation identities. The genuine 164-byte reset caller remains native-exact. Five native caller continuations reach full EAX definitions before using discarded cleanup residue.
+
+Eighteen private C++ compiles succeeded, retaining fourteen final objects and four initial snapshots. The destination unit has no extra frame-pointer or function-section flags in CMake. Four selective compiles removed those private template flags without changing source or CMake. Repository source and header hashes remain unchanged across that refresh. All unneeded private PDBs were removed.
+
+The model passes 5,880 completed cases per configuration and reaches every root instruction. It compares ordered public homes, links, head, counter and final public bytes against a separate scalar schedule. Cleanup remains an unchanged ordinary in-place dependency without new helper or backend credit. Its private frames, arbitrary callbacks, incidental registers and physical packet residence remain unqualified. Evidence is in `.local/network/client-model-unlink-readable-v1/evidence.json`.
+
+### Client and recorded model reset providers
+
+`reset_client_model_005631c0` now uses readable C++ for Main `005631C0..00563263`, 164 bytes.
+`reset_recorded_model_005aa3c0` now uses readable C++ for Main `005AA3C0..005AA411`, 82 bytes.
+Both bodies remain in `recording_configuration_restore_frames.cpp` with their existing void declarations.
+Each captures its original index home once and retains that value across helper calls.
+The active BYTE store precedes packet reset, and the client reset preserves every raw DWORD store in native order.
+The value `3F800000` remains an integer bit pattern without floating-point conversion.
+
+The native reset helper captures its model home and reads the flag BYTE before callbacks.
+The literal flag value passes through the ordinary function argument contract.
+This proof does not equate physical pending argument storage or extra formal read counts.
+Four unchanged native helpers retain all 356 bytes and their symbolic bindings.
+The model-list unit retains the accepted unlink bodies without changes.
+Existing client storage symbols remain borrowed address anchors without new owner or placement claims.
+
+The sole native caller is the unchanged 692-byte driver refresh body, with calls at `005741CD` and `005741DC`.
+The current caller preserves its native bytes and bindings.
+All three continuation paths replace EAX before use, including the path through the genuine model-interface getter.
+Ordinary calls are not treated as register definitions.
+The reset epilogues forward the final helper EAX, but no original-versus-current helper return identity is assumed.
+The public return contract remains void.
+
+Private evidence is in `.local/network/client-recorded-reset-readable-v1`.
+Ten successful private C++ compilations produced ten final objects without failed or superseded objects.
+Recursive local source and header hashes match before and after compilation.
+Each configuration passes 864 cases per body against native instructions and an independent scalar schedule.
+Every native and current root instruction is reached, including callback mutations of public homes and fields.
+No target execution, project build, link, archive, upload, or new runtime extraction occurred.
+
+Named helper effects remain opaque ABI contracts without backend reachability credit.
+Mapped public storage must remain separate from private frames and pending argument packets.
+Faults, unwind state, incidental registers, asynchronous writes, concurrency, and arbitrary dynamic consumers remain outside this proof.
+
+### Model packet reset and reference setter
+
+`reset_model_packet_00563080` now uses readable C++ for Main `00563080..005630FA`, 123 bytes.
+`set_model_reference_00563070` now uses readable C++ for Main `00563070..0056307E`, 15 bytes.
+Both complete bodies remain in `recording_configuration_restore_frames.cpp` without header, owner, or compiler-policy changes.
+The reset reads the original flag BYTE before the model DWORD home.
+It retains that captured model across constructor and writer calls.
+The setter returns its full original pointer, even when its zero store overlaps the original home.
+
+Packet lookup precedes the first model-identity read and constructor call.
+A second identity read precedes the zero stores at offsets `148F`, `1487`, and `148B`, in that order.
+The selected-model call follows those stores.
+Only a matching identity permits the fresh render-pointer read and conditional writer call.
+The writer receives the captured render pointer and a fresh packet lookup result.
+Constructor and writer behavior remain genuine opaque ABI boundaries without new floating-point or backend recovery credit.
+
+Seven native reset calls and two native setter calls have no associated entry words or exports.
+Five reset sites and one setter site have catalog function anchors.
+The other contexts provide bounded consumer evidence without invented source providers.
+Eleven native and current reset continuation routes replace EAX before use.
+The empty native cleanup path is followed through recorded reset to its real caller.
+No ordinary call is treated as a register definition, and the reset declaration remains void.
+
+The complete native setter and packet getter read only their own first homes without callbacks or address escapes.
+The proof normalizes their ordinary private argument values, including pending literal and render words.
+It does not equate physical argument residence or formal read counts.
+Original root-home reads, public fields, callback packets, and global read epochs remain ordered observable accesses.
+Four sibling bodies and the accepted model-list and model-helper units retain their code and relocation bindings.
+
+Private evidence is in `.local/network/model-packet-reset-readable-v1`.
+Twelve successful private C++ compilations produced twelve final objects without failed, superseded, or probe objects.
+Actual reset and setter sizes are 220 and 52 bytes in both configurations.
+Each configuration passes 1,088 reset cases and 18 setter cases against native instructions and separate scalar schedules.
+All 40 native and 84 current root instructions are reached.
+Recursive source and header hashes match before and after compilation.
+
+No target execution, project build, link, archive, upload, or runtime extraction occurred.
+The mapped observed cells must remain separate from private frames and pending argument storage.
+Faults, unwind context, asynchronous writes, concurrency, and unknown callback register observers remain outside this proof.
+
+ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â»ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿
+### Background model reset and recorded-model lookup
+
+`reset_background_model_interfaces_005392c0` now uses readable C++ for Main `005392C0..0053937C`, 189 bytes.
+`recorded_model_at_005aa360` now uses readable C++ for Main `005AA360..005AA37C`, 29 bytes.
+Both complete bodies remain in `recording_configuration_restore_frames.cpp`, which now has no assembly bodies.
+No header, storage owner, or CMake rule changes.
+The cleanup checks phase before capturing the original index home.
+It calls the first object getter before capturing that index and retains the captured value afterward.
+
+The cleanup calls seven single interfaces, two player interfaces, two named interfaces, and 26 record interfaces, in native order.
+Each call invokes a genuine getter and then reads the receiver table and target at byte offset `0x14`.
+Every callback receives the captured stack index, full EAX and ECX receiver values, and captured EDX table pointer.
+The source uses a local fastcall binary view, verified against both actual x86 objects.
+This view has no portable calling-convention or future compiler guarantee.
+
+The lookup reads its original DWORD home once and performs no public write.
+Its consumed factor `695 * index` produces the full pointer and the native ECX value.
+A private volatile factor produces the required natural compiler stack slot and return register values.
+A symbolic proof covers every DWORD input and preserves EDX and all nonvolatile registers.
+All 37 native consumers replace the changed arithmetic flags before observing them.
+The audit retains the registered callback escape and partial-CL path, which are safe because full ECX remains identical.
+
+Two earlier getter forms wrote the original argument home and were rejected.
+Those writes are not normalized, and all four rejected objects remain private evidence.
+Twenty-four successful private C++ compilations produced sixteen final objects and eight probe objects.
+No failed compilation, superseded object, or new runtime extraction occurred.
+The two actual body sizes are 222 and 29 bytes in both configurations.
+Four existing sibling bodies retain their code and relocation bindings.
+
+Private evidence is in `.local/network/background-model-reset-readable-v1`.
+The cleanup passes 1,024 completed cases and 592 callback-entry prefixes per configuration against native instructions and a separate scalar schedule.
+Every cleanup instruction is reached, and all callback targets, receiver registers, table words, and index values remain strict.
+The getter proof covers all input words separately.
+The final actual code and relocations match the modeled successful probes.
+Prefixes do not claim completed calls or exception-unwind equivalence.
+
+Ten genuine getter contracts are compiled and checked without new recovery credit.
+The phase getter remains its genuine borrowed native boundary.
+Dynamic object and table words remain live inputs without invented table owners or physical-object reachability claims.
+
+The cleanup declaration remains void. The all-zero native cleanup defines EAX at `005633D8` before its final test and return. Nonempty paths reach the holder definition at `004ED0C0`. Both current continuations replace EAX before use.
+No ordinary call is treated as a register definition.
+
+Source-local optimization settings preserve the observed binary packets and reset after each function.
+Recursive local source and header hashes match before and after final compilation.
+Private frame residence and callback alignment beyond the ordinary x86 ABI are not equated.
+Backend internals, faults, unwind context, asynchronous mutation, concurrency, and unknown register observers remain outside this proof.
+No target execution, project build, configure, link, archive, upload, or commit occurred.
+
+### Socket close and captured state pointer
+
+The socket close methods at `005C5680` and `005C56F0` now use readable C++ in `socket_lifecycle_close.cpp`.
+Their complete native bodies contain 112 and 89 bytes.
+The existing state setter at `005C6B70` also receives a 21-byte fidelity correction in `socket_state.cpp`.
+The primary-context query at `005C2D50` also receives a 15-byte correction.
+No function body or storage owner is added.
+
+Both close methods capture the original socket home once.
+Ordinary close maps the native close status to state zero or four, then reloads the detail pointer after the state callback.
+Forced close retains its initial detail pointer, clears both fields, reports when required, and sets state zero last.
+The handle and index stores remain DWORD operations at offsets eight and `E8`, in that order.
+The mode and logging gates retain their ordered BYTE reads and short circuit.
+
+The previous state setter reread the detail pointer after its state store.
+An overlapping store could change the pointer used for the phase store.
+The corrected setter captures the object home, state home, and detail pointer before either store.
+It returns the complete captured pointer through the corrected `SocketData*` declaration.
+Both actual configurations also preserve native ECX, EDX, nonvolatile registers, and flags.
+
+Local optimizer settings and disabled runtime checks apply only to the two corrected call-free leaves.
+Both settings reset immediately after each corrected leaf.
+The actual setter contains 26 Debug bytes and 22 Release bytes, without calls or extra public accesses.
+Two sibling methods remain unchanged.
+The complete public schedule and pointer result hold when either store overlaps an original home or the object pointer field.
+
+The primary-context query now tests the complete unaligned DWORD at offset one, including states above 255.
+It uses the existing direct array owner and returns its full base pointer or zero.
+Both actual configurations match all 15 native bytes after canonical binding.
+Six sibling methods retain their code and relocations.
+The existing state-256 assertion now expects the base pointer, without a test execution claim.
+
+The two close declarations remain void.
+Seven native continuation paths reach concrete full EAX definitions through their genuine context handlers, communication ticks, and registered task callbacks.
+Six compiled context call continuations retain the corresponding void boundary or define EAX before use.
+The five task registration words place the second primary tick at offset `40`, followed by the query callback.
+No ordinary call is assumed to define a register.
+
+Private evidence is in `.local/network/socket-close-readable-v1`.
+The close proof compares 2,430 synthetic cases and 192 genuine-setter compositions per method and configuration.
+The setter proof covers 2,445 cases per configuration and all input words through its ordered capture and store proof.
+Every native and current instruction is reached.
+Native assembly baselines and the complete 20-word socket table match their original bytes after canonical binding.
+
+Fifty-three private compilations comprise 50 successes and three retained failures before object production.
+Forty final objects and ten historical objects are retained.
+The failures concern existing support warnings, with scoped private warning controls on unchanged support units.
+All named setter consumers are compiled against the corrected declaration.
+
+Earlier unrelated support objects retain their exact historical header witness and an explicit unused-declaration proof.
+No historical object is relabeled as compiled against the new header.
+The native socket import thunk remains an original API boundary, without replacement backend or final symbol-resolution credit.
+
+Private frames and call packets need ordinary ABI transport and remain disjoint from observed public cells.
+The proof does not equate their physical addresses or stronger alignment.
+Exceptions, memory faults, asynchronous mutation, concurrency, arbitrary replacement callbacks, and unknown register observers remain outside the proof.
+No target execution, configure, project build, archive, link, upload, or commit occurred.
+
+### Socket begin, progress, and list lifetime
+
+The complete socket begin and progress bodies now use readable C++ at `005C55C0` and `005C5410`.
+They contain 178 and 55 native bytes.
+The existing list methods at `005C6D40` and `005C6ED0` receive complete 131-byte and 74-byte fidelity corrections.
+No function body or storage owner is added.
+
+Begin captures its original object home once and holds the detail pointer obtained after the first state call.
+The logging BYTE is read before the EC-field DWORD clear, so overlapping storage keeps its native effect.
+Failure retains the error, state-four, and report order.
+The other path clears EC, sets phase one, and reports.
+
+Progress returns the complete native zero-or-one EAX word through its corrected `uint32_t` declaration.
+Only its table initializer uses the existing Boolean callback view, with one pointer argument and the guaranteed AL value.
+The table retains all twenty native words and its original layout.
+This view is checked for the pinned MSVC x86 object policy, without a portable function-type or future compiler guarantee.
+
+Open-list captures its original address home once and retains both descriptor-count reads, including the empty path.
+Both list methods use DWORD address arithmetic without an eight-entry clamp.
+They read cleanup import targets freshly through the complete eleven-byte close helper.
+That helper forwards only its first formal word to the one-word socket API.
+The extra native entry-address word remains private and unobserved, without packet-residence identity.
+
+Close-list reads its original home only when the initial signed count is positive.
+The volatile read remains even though its private cursor value is not observed by the close helper.
+Each iteration stores the invalid handle before reading the global count again.
+It clears the global count after capturing the last value and returns that complete DWORD, including negative bit patterns.
+The declaration and sole assembly caller use the corrected return symbol.
+
+Local optimization controls apply only to the two corrected list methods and reset after each function.
+Other helper bodies retain their code and relocations.
+The progress helper contracts normalize only private argument-value transport before any callback or store.
+Public descriptor reads, root homes, fields, globals, import reads, and observed return words remain strict.
+
+Private evidence is in `.local/network/socket-begin-progress-readable-v1`.
+The root matrix includes 3,720 begin cases and 2,016 progress cases per stream.
+It retires 744 constructed begin cases that overlap descendant private frames, with their earlier results retained as history.
+A separate shared-memory composition covers 2,880 complete begin-to-open-list cases per stream.
+The open and close list matrices cover 4,800 and 280 complete cases per stream, with one high-count prefix each.
+Every selected native and current instruction is reached.
+
+Forty successful private compilations produced twenty-eight final objects and twelve historical objects.
+No failed compilation, private probe, new runtime extraction, target execution, configure, shared build, archive, link, upload, or commit occurred.
+Old header and source witnesses preserve every compilation contract without retrospective claims.
+The original import and current imported symbol establish API identity, without final linkage, backend, or component-topology equivalence.
+Private frames, stronger alignment, faults, unwind context, asynchronous mutation, concurrency, and unknown register observers remain outside the proof.
+
+### Socket pool acquisition and release
+
+The complete pool bodies at `005C6CA0` and `005C53B0` now use readable C++.
+They contain 69 and 47 native bytes.
+Acquisition reads up to 42 activity BYTEs in order and publishes one captured data pointer into the matching object.
+It returns that complete object pointer without changing its activity BYTE.
+Release captures its original object home and data pointer before clearing the activity BYTE.
+
+Release tests the active-pool result before the list-open result and closes the list only when both gates permit it.
+It retains the captured data pointer across those calls, including callback mutations of the original home or pointer field.
+Local optimization controls prevent a Release tail call from adding a public argument-home store.
+The earlier source and both earlier objects remain private evidence.
+No declaration, storage owner, or CMake policy changes.
+
+Private evidence is in `.local/network/socket-pool-lifetime-readable-v1`.
+Five instruction streams compare 129 acquisition cases and 320 release cases each.
+The handshake supplement corrects five negative-count release compositions while retaining the other 315 release cases.
+Every native instruction and every reachable current instruction is entered, with one unreachable Debug jump proved separately.
+Thirty-four successful private compilations produced thirty final objects and four historical objects.
+No target execution, configure, shared build, archive, link, upload, or commit occurred.
+
+Both native acquisition callers consume full EAX and replace the arithmetic flags before branching.
+Known success paths define ECX and EDX in the genuine packet helper before use.
+Known failure paths can forward incidental register values through declared callback boundaries, so those values remain outside the proof.
+The release visitor reaches a concrete full EAX definition before its next query consumes a result.
+Public homes, field accesses, and declared values remain strict, while private frames and hidden register observers remain unqualified.
+
+### Socket handshake lookup and queue
+
+The complete handshake lookup and queue bodies now use readable C++ at `005C7050` and `005C7330`.
+They contain 95 and 83 native bytes.
+The lookup captures length before address and keeps the ordered activity, mode, signed-state, and signed-phase gates across 42 records.
+It compares each stored BYTE before the corresponding incoming BYTE, with no fixed address-length clamp.
+A zero length matches an eligible record without reading its address bytes.
+
+The queue retains the signed count-below-four gate, including negative DWORD patterns.
+It uses modular DWORD addresses and writes the captured socket index first.
+It reads the first address DWORD before publishing the incremented count, then performs the four ordered address stores.
+The source retains forward-copy overlap effects and returns the complete native DWORD one.
+No header, storage owner, or CMake policy changes.
+
+Private evidence is in `.local/network/socket-handshake-decisions-readable-v1`.
+Five instruction streams match separate scalar schedules for 1,080 lookup cases and 288 queue cases each.
+Two large lookup lengths have entered 180-event read prefixes without completed-return credit.
+Every native and current instruction is reached.
+Twenty-two private C++ compilations passed, with twenty-two final objects and no historical or probe objects.
+
+The supplement also corrects a prior composition summary for the existing fourteen-byte list query.
+The genuine query tests whether the signed count is positive, rather than whether its bits are nonzero.
+The immutable earlier packet mislabeled five negative-count compositions, while its production code and opaque-gate comparisons remain correct.
+New traces correct those five layouts and add ten negative boundary cases across five streams.
+The complete query body also proves zero for every negative DWORD.
+This correction adds no recovered function or native-byte credit.
+
+The lookup keeps its declared Boolean AL result, and its sole native caller tests AL after stack cleanup.
+The queue returns full EAX, while concrete caller instructions replace the arithmetic flags before their next decisions.
+Incidental upper EAX, ECX, EDX, hidden observers, and wider caller-return closure remain unqualified.
+The byte comparison requires the ordinary clear direction flag.
+Private frame identity, fault context, asynchronous mutation, concurrency, and unknown backend observers remain outside the proof.
+No target execution, configure, project build, archive, link, upload, or commit occurred.
+
+### Socket adapter lookup
+
+Main 005C5130..005C51D3 is now readable C++ in the existing address lookup unit.
+The complete native function contains 164 bytes and 72 instructions.
+The declaration still returns a Boolean in AL.
+The source captures the original address word before reading its DWORD family.
+IPv4 reads the signed count once, then compares each stored DWORD before the incoming DWORD.
+Zero and negative counts skip all records.
+
+IPX also captures its signed count once.
+For a positive count, it publishes address plus four into the original address argument home.
+It reloads that home before each record and compares five ordered WORD pairs.
+Each pair reads the stored word before the incoming word and stops at the first mismatch.
+The output pointer comes from its original home after the scan.
+The output receives the first matching index or a complete zero DWORD.
+
+Raw address arithmetic preserves DWORD wrapping and does not clamp either count to the declared array extent.
+Positive loop indices cannot exceed the captured signed count, so their increments cannot overflow a signed DWORD.
+Native repeated WORD comparisons require the ordinary clear direction flag.
+The source reuses the existing field accessor and data owners.
+Headers, CMake rules, and owner extents remain unchanged.
+
+Twelve private compiler attempts produced twelve final objects without failures, archives, or probes.
+The selected source has no per-source frame or function-section override in CMake.
+Both complete assembly baselines match all 164 native bytes.
+The current receive caller matches all 1,917 native bytes after canonical bindings.
+The current client unit matches its accepted earlier compiled code and relocations.
+Six owned Debug PDB files were removed after their hashes were recorded.
+
+The static model compares five instruction streams with a separate scalar schedule.
+Each stream completes 2,048 fixtures and enters two 160-event prefixes for very large positive counts.
+Those prefixes do not claim completed long scans.
+All 72 native, 168 Debug, and 63 reachable Release instructions are entered.
+Two unreferenced Release accessor copies receive no coverage credit.
+Fixtures include negative counts, duplicate matches, ordered mismatches, unaligned words, wrapping addresses, and original-home aliases.
+
+Both known native call sites clean their arguments and test AL before taking a branch.
+This proves the Boolean consumer gate and replaces incoming arithmetic flags through actual instructions.
+It does not prove equality of upper EAX bits, incidental volatile registers, or hidden callback inputs.
+Normal Debug stack checks use the retained balanced-stack success witness.
+Private frames, control-word corruption, memory faults, asynchronous mutation, and concurrent accesses remain outside the comparison.
+No original or recovered function ran.
+
+Two initial model attempts failed during proof authoring.
+One lacked private initialization support, and one placed a global count inside saved registers.
+The rejected layouts remain recorded and receive no completion credit.
+The production source and objects did not change after their first compilation.
+Evidence is in `.local/network/socket-adapter-lookup-readable-v1/evidence.json`.
+
+### Socket object factory
+
+Main 005C51F0..005C53A9 is now readable C++ in the existing socket factory unit.
+The complete native function contains 442 bytes and 129 instructions.
+It clears the captured output before reading the original configuration home.
+A negative signed count fails, but zero entries still permit object acquisition.
+Positive counts inspect every family without an eight-entry clamp.
+Availability checks use the actual low-byte result from the genuine providers.
+
+After acquisition, the source captures the data pointer and retains each ordered initialization store.
+It calls the real packet-count provider with count 17.
+It then preserves the BYTE, WORD, and DWORD configuration reads and each packet bit-field update.
+The original configuration home is read again immediately before the last packet updates and forward copy.
+The copy performs exactly 37 sequential DWORD read and write pairs.
+It copies 148 bytes, rather than the complete 152-byte declared address list.
+
+The real state setter receives the acquired object and zero.
+The factory then reloads the object's data pointer before clearing twelve DWORD fields.
+It captures the original output home after the first eight zero stores.
+The ninth zero store precedes output publication, and three more zero stores follow it.
+Both return paths preserve the complete DWORD result of zero or one.
+No header, CMake rule, data owner, or helper implementation changed.
+
+Twenty-two private compiler attempts produced twenty-two final objects without failures, archives, or probes.
+Both complete factory assembly baselines match all 442 native bytes.
+The genuine availability providers and existing dispatch and configuration data match their native bindings.
+The original 72-byte transport selector uses a jump table, while its current 79-byte source uses conditional branches.
+The factory path publishes the same updated configuration home and forwards the complete result through the same target.
+The higher caller's current compiled DWORD capture and zero test are also bound.
+
+The static proof completes 1,036 cases in each of five instruction streams against a separate scalar schedule.
+Three large-count cases enter 160-event prefixes and receive no completion credit.
+Two of those cases obtain their large count through a public-home alias after the initial output store.
+The composed native, Debug, and Release graphs enter 182, 471, and 178 reachable instructions respectively.
+A structurally unreachable Debug acquisition jump and unused Release accessor copies receive no coverage credit.
+The fixtures include negative counts, all-busy pools, overlapping forward copies, late-home changes, and packet-field mutations.
+
+The packet-count call remains an explicit ordinary callee boundary.
+Its actual Debug implementation includes existing CRT copying and runtime checks.
+The proof uses shared logical effects and synthetic mutations without claiming that backend's native access widths or runtime behavior.
+Other availability, acquisition, and state-setter instruction graphs are interpreted directly.
+Existing helper arguments are compared as transported values, without equating their physical private homes or read counts.
+Normal Debug stack checks use the retained balanced-stack success witness.
+
+The native repeated copy requires the ordinary clear direction flag.
+Complete outer and nested return-address words, nonvolatile registers, and balanced stacks are checked.
+Public memory must remain disjoint from the selected and opaque callee private control storage.
+Incidental volatile registers, final status flags, hidden observers, faults, and concurrent mutation remain outside the equivalence claim.
+No original or recovered function ran.
+Evidence is in `.local/network/socket-factory-readable-v1/evidence.json`.
+
+### Native socket address decoding
+
+Main 005C84B0..005C8521 is now readable C++ in the existing socket address decoder.
+The complete native function contains 114 bytes and 39 instructions.
+It captures the original source home once and accepts null without reading source fields.
+A single WORD family read selects IPv4 family two or IPX family six.
+Other families perform no output capture or public store.
+The genuine declaration remains void.
+
+Both supported paths call the real host-order port conversion before capturing the original output home.
+IPv4 captures the source address DWORD before storing the port WORD and zero family DWORD.
+It then calls the real host-order address conversion and stores that returned DWORD.
+IPX stores the port before capturing its source network and node DWORDs.
+It stores the family and network before reading the final source WORD.
+The node DWORD and final WORD stores retain that exact overlap-sensitive order.
+
+The two existing six-byte import thunks still load their import cell on each call.
+The original image imports `ntohs` and `ntohl` from WSOCK32.
+Current object symbols bind the same API names and declare four-byte stack argument cleanup.
+The short conversion uses the meaningful low argument WORD and AX result.
+Native upper argument padding, hidden backend observers, final DLL topology, and actual import placement are not equated.
+The proof does not claim a recovered Windows socket backend.
+
+Twelve private compiler attempts produced twelve final objects without failures, archives, or probes.
+Both assembly baselines match all 114 native bytes.
+The complete current receive caller and formatter match their 1,917-byte and 157-byte native bodies after canonical bindings.
+The sole known caller replaces EDX immediately and defines arithmetic flags before the formatter call.
+That formatter captures a nonnull caller buffer and replaces EAX before reading its incoming value.
+Each formatter family path also replaces ECX before use.
+
+The static model completes 5,239 fixtures in each of five instruction streams without incomplete prefixes.
+It enters all 41 native, 176 Debug, and 45 reachable Release graph instructions, including both import thunks.
+Two unreferenced Release accessor copies receive no coverage credit.
+A separate scalar schedule checks each public read, store, API argument, and fresh import-cell load.
+Fixtures include unaligned data, wrapped addresses, overlapping fields, original-home aliases, and synthetic source or import-cell mutations.
+The callback effects test ordering without claiming real backend reachability.
+
+Explicit examples retain current EAX differences from native void residue.
+No return value is invented to hide those differences.
+Complete outer and nested return-address words, nonvolatile registers, and balanced stacks are checked.
+Public caller buffers and the original argument homes remain visible.
+Data must remain disjoint from selected callee spills, saved control cells, and opaque backend private storage.
+Faults, hidden observers, asynchronous changes, concurrent access, and runtime failure behavior remain outside the proof.
+
+The selected units keep their existing default compiler flags.
+A later CMake change adds core startup source and floating-point options for core and graphics files.
+The exact old project witness and new project hash are bound with an unchanged networking flag projection.
+No networking recompilation was needed for that metadata update.
+Six owned Debug PDB files were removed after their hashes were recorded.
+Evidence is in `.local/network/socket-address-decode-readable-v1/evidence.json`.
+
+### Native socket address text formatting
+
+The complete function at `005C8410..005C84AC` now uses C++ in `socket_address_format.cpp`.
+It contains 157 native bytes and retains its `void` interface.
+The current body contains 344 Debug bytes or 199 Release bytes.
+The Debug object also retains 45 bytes of separate runtime-check metadata.
+No header, data owner, compiler property, or helper function changed.
+
+The function captures the source home once and reads its DWORD family once.
+The IPv4 path reads the network DWORD, port WORD, then bytes at offsets six, five, and seven.
+It captures the output home after those reads and passes five complete integer values to the formatter.
+The IPX path formats two private strings before reading the port and output home.
+Null or unsupported sources publish one zero byte through the late output home.
+
+The proof composes the genuine native and current IPX, hexadecimal-byte, and hexadecimal-digit instruction graphs.
+It compares the private string contents at the ordinary fixed-format string boundary.
+It does not require identical private buffer addresses or identical backend frames.
+The 82-byte formatted-output front end and the sole 1,917-byte native caller match their original code after canonical bindings.
+Both format strings retain their original bytes.
+
+The proof keeps both format strings fixed to their recorded bytes.
+It excludes valid output-format aliases and mutated `%p` formats that can expose private buffer addresses.
+
+Five instruction streams and a separate scalar schedule agree on 762 completed cases per stream.
+All 59 native, 118 Debug, and 76 Release root instructions are reached.
+Helper failure branches remain outside coverage because fixed byte counts and byte nibbles cannot enter them.
+Synthetic IPX-return effects test late home and port reads without claiming that those effects occur in the real helper.
+Four Debug buffer guards and complete return words remain intact.
+
+The known caller invokes the phase setter before it can use the formatter's incoming EAX or ECX values.
+Concrete setter instructions replace those registers, and the caller later replaces arithmetic flags.
+Broader volatile-register outputs remain subject to the declared interface, including the Release setter's unchanged EDX.
+No call instruction is treated as a register kill.
+
+Fourteen private compilations passed and leave fourteen final objects, with no failed, historical, or probe objects.
+Existing runtime objects support normal cookie and stack-check assumptions without new extraction or recovery credit.
+Public storage must remain disjoint from live private frames, complete return words, and both writable format strings.
+Faults, asynchronous changes, unwinding, runtime failure, hidden private observers, and complete integration remain unqualified.
+No original or recovered function ran.
+Evidence: `.local/network/socket-address-format-readable-v1/evidence.json`.
+
+### Native socket header negotiation
+
+Two complete functions now use C++ in `socket_dispatch_headers.cpp`.
+The export method spans `005C54E0..005C5507`, with 40 native bytes.
+The import method spans `005C5510..005C559F`, with 144 native bytes.
+Both retain their existing `void` declarations and dispatch slots eight and nine.
+No header, data owner, compiler property, or helper function changed.
+
+The export captures both original argument homes before reading the detail pointer.
+It copies four DWORDs forward, with each store before the next read.
+Overlapping input and output ranges therefore retain native propagation.
+All address calculations retain DWORD wrapping.
+
+The import reads the packet WORD before its current interval BYTE.
+It reads the minimum interval BYTE only when the interval differs.
+An accepted interval changes only bits eight through eleven of the destination WORD.
+The later packet capacity WORD is read after that possible update.
+Current and maximum capacities use complete DWORD reads before their low halves are compared.
+The maximum read and capacity WORD store retain their original conditional gates.
+
+The first Release object narrowed those two DWORD reads to WORD reads.
+That source and both initial provider objects remain archived.
+Two captured volatile DWORD locals restore the native read widths without changing compiler options.
+Only the two provider objects needed a selective refresh.
+A retained counterexample distinguishes the rejected read events from the native events.
+
+Five instruction streams and a separate scalar schedule agree on 4,261 completed cases per function.
+All 54 native, 118 Debug, and 56 Release selected instructions are reached.
+The import also preserves all six arithmetic flags from its final capacity comparison.
+No scalar return is invented for either method.
+Known caller gates are bound without treating a call as a register kill.
+A void tail can still forward incidental EAX, so complete volatile-register output identity remains unqualified.
+
+The complete existing 80-byte dispatch record matches every native word after canonical symbol binding.
+Four real consumer units provide current call evidence without whole-body native-equivalence claims.
+The genuine version-string provider supplies a separate concrete EAX definition for one export continuation.
+Those dependencies receive no additional recovery credit.
+
+Eighteen private compilations passed, leaving sixteen final objects and two historical objects.
+Nine owned Debug PDB versions were removed from eight distinct paths after their hashes were recorded.
+The packet binds exact historical inputs and current quoted-header closures separately.
+Public storage must remain disjoint from live private frames and complete return words.
+Faults, asynchronous changes, unwinding, hidden register observers, and complete integration remain unqualified.
+No original or recovered function ran.
+
+Evidence: `.local/network/socket-header-negotiation-readable-v1/evidence.json`.
+
+## Native socket handshake polling
+
+The complete poll method at `005C6F30..005C704D` now uses C++ in `socket_handshake_poll.cpp`.
+Its 286 native bytes contain 76 instructions.
+The existing Boolean return and all declarations remain unchanged.
+No new helper, data owner, header, or compiler property was added.
+
+The entry gate retains the signed-positive count check.
+The first clock result precedes the last-interrupt read.
+The initial index and count retain their capture order.
+Socket descriptor addresses use DWORD wrapping without an eight-element bound.
+Each selected socket remains captured across callbacks.
+
+The ioctl output and received packet use separate private storage.
+The receive call and CRC check share the packet start.
+Capacity and address-size accesses retain their callback order.
+An unrecognized accepted address returns before loop-state publication.
+Continuing paths reread index and count, increment with wrapping, then publish the index.
+Completion publishes a fresh clock result before clearing the index.
+
+The first source incorrectly shared the ioctl output with the packet.
+The instruction model found the pending-push displacement difference.
+That source and both initial provider objects remain archived.
+Twenty-two private compilations passed, leaving twenty current objects and two historical objects.
+No unrelated object needed a refresh.
+
+Five instruction streams and a separate scalar schedule agree on 1,972 completed cases per stream.
+All native and current selected instructions are reached.
+The genuine count gate is composed directly.
+Other genuine dependencies use ordinary callback summaries with explicit synthetic mutations.
+Both API adapters fetch their current import cell on every call.
+Logical API binding does not establish complete backend or final-image equivalence.
+
+Both complete native caller bodies remain exact after canonical relocation binding.
+All three polling call sites immediately test AL.
+Incidental upper EAX, ECX, EDX, and void-tail outputs remain unqualified.
+No call is treated as a generic register kill.
+The proof excludes public storage from the selected live frame and complete return word.
+Faults, escaped private pointers, asynchronous changes, runtime failures, and unwinding remain unqualified.
+
+Ten final Debug PDB files were hashed before removal.
+One superseded PDB version was overwritten before hashing and remains explicitly unretained.
+No original or recovered function ran.
+
+Evidence: `.local/network/socket-handshake-poll-readable-v1/evidence.json`.
+
+## Native socket handshake advancement
+
+The complete stage at `005C70B0..005C732E` now uses C++ in `socket_handshake_advance.cpp`.
+The connected port-token method at `005C6B30..005C6B4A` now uses C++ in `socket_tick_tokens.cpp`.
+Together, they contain 666 native bytes.
+Both retain their original full DWORD return contracts.
+No header, owner, compiler property, or CMake entry changed.
+
+The stage captures the socket index before scanning the existing pool.
+It captures the original object home after that scan.
+Record addresses and signed limit checks retain DWORD wrapping.
+Socket creation retains each family, mode, and detail-pointer reload.
+Failure paths retain their original cleanup gates and fresh handle reads.
+
+Socket options overwrite the actual original argument home with one.
+Both option calls receive that same public home address.
+Callback changes to that word remain visible to the second call.
+The nonblocking calls share a separate private DWORD.
+Only that private pointer role is normalized in the model.
+All seven API adapters fetch their current import on every call.
+
+The final address copy retains forward DWORD writes before its BYTE tail.
+The socket index is captured between those two copy phases.
+Overlap therefore retains native propagation and index timing.
+Successful completion publishes the captured index and returns one.
+Failure and queued paths return the complete DWORD zero.
+
+The port-token audit found a connected high-word discrepancy.
+The native AX-only getter preserves the incoming index high half.
+The current typed getter clears that half, although its AX value is correct.
+The new token method reconstructs the consumed native carrier before the wrapped addition.
+Negative and distant object addresses therefore retain their complete native token.
+The getter receives no full-word recovery credit.
+
+The stage preserves the full token argument passed to the genuine `htons` thunk.
+A local x86 function view retains that DWORD packet and consumes only returned AX.
+This compiler-bound view adds no adapter or backend recovery claim.
+The ordinary API contract still observes the low sixteen input bits.
+All five native token consumers and the sole stage caller are recorded.
+No call is treated as a generic register kill.
+
+Thirty-two private compilations passed, leaving thirty current objects and two historical token objects.
+The native stage and token witnesses match their complete original bodies.
+The existing index method and two complete caller bodies remain unchanged.
+The stage model covers 639 completed cases and two entered long-copy prefixes per stream.
+The token model covers 2,664 completed cases per stream.
+Each model uses five instruction streams and a separate scalar schedule.
+
+All native and reachable current selected instructions are reached.
+Six additional Debug jumps have no incoming path and remain separately recorded.
+The long-copy prefixes receive no completion credit.
+Opaque callback effects remain synthetic schedules rather than backend reachability claims.
+Private frame observers, faults, asynchronous changes, runtime failures, and unwinding remain unqualified.
+No original or recovered function ran.
+
+Fifteen current Debug PDB files were hashed before removal.
+One additional version was hashed before its path was reused.
+All sixteen recorded versions across fifteen paths are now absent.
+
+Evidence: `.local/network/socket-handshake-advance-readable-v1/evidence.json`.
+
+## Native socket handshake sender
+
+The complete method at `005C61A0..005C6333` now uses C++ in `socket_tick_sender.cpp`.
+Its 404 native bytes contain 131 instructions.
+The original void return and all declarations remain unchanged.
+No new helper, owner, header, or compiler property was added.
+
+The method captures its original object argument before the phase query.
+It accepts only phases one and two.
+Mode is captured before the countdown read, wrapped decrement, and public store.
+A nonnegative decremented word stops the send path.
+Readiness callbacks cannot change the captured mode choice.
+The packet output pointer is captured after readiness.
+
+The client identity uses a forward BYTE copy through its first zero BYTE.
+It keeps the native fixed send length of 25, regardless of copied string length.
+The formatted path passes the public output, live format pointer, low token word, and public server identity.
+Its scan includes the terminating BYTE in the send length.
+All pointer additions and scan counts retain DWORD wrapping.
+The method rereads the send table after copying or scanning.
+
+A successful low-BYTE send result permits a fresh detail-pointer read.
+The method then reads the interval BYTE, keeps its low four bits, and publishes a DWORD.
+The complete existing dispatch record still binds all twenty words.
+Readiness and send slots retain their genuine targets.
+Known input definitions are recorded without treating a call as a register kill.
+
+Five instruction streams and a separate scalar schedule agree on 1,050 completed cases each.
+Two entered 200-event copy and scan prefixes receive no completion credit.
+All native and Debug selected instructions are reached.
+Release reaches 78 of 79 instructions.
+The remaining jump handles exhaustion after FFFFFFFF nonzero BYTE reads.
+A separate loop invariant proves that retained exit without seeded counters or invented test completions.
+
+The genuine first-tick caller still matches all 201 native bytes.
+Two known context dispatch paths replace EAX before a status decision.
+The caller proof does not establish universal volatile-register identity or complete dynamic reachability.
+No scalar value is invented for the void method.
+
+Both format cells and both identity arrays remain writable.
+Formatting effects are opaque callback projections, not a numerical formatter reconstruction.
+Private pending-argument residence and escaped variable-argument observers remain unqualified.
+The earlier address formatter's fixed-content and disjoint-output limits remain unchanged.
+Faults, asynchronous changes, runtime failures, unwind behavior, and hidden observers remain unqualified.
+
+Twenty-eight private compilations passed, leaving twenty-eight current objects.
+There were no failed compilations, historical objects, or private probes.
+Fourteen owned Debug PDB versions were hashed before removal from fourteen paths.
+No original or recovered function ran.
+
+Evidence: `.local/network/socket-send-phase-readable-v1/evidence.json`.
+
+### Native socket tick coordinators
+
+`socket_first_tick_005c60d0` covers Main `005C60D0..005C6198`, with 201 native bytes.
+`socket_second_tick_005c6340` covers Main `005C6340..005C639A`, with 91 native bytes.
+Both complete functions now use readable C++ in their existing files.
+Both declarations retain the original `void` contract.
+This packet adds no function, helper, storage owner, header, or build rule.
+
+The first tick captures the object and data before it reads the mode byte.
+A positive signed pending count starts the raw address loop.
+Each iteration formats the low port word, scans the reply bytes, appends a CRC, and sends the packet.
+The socket index and handle reads follow the returned length read.
+The next count read occurs after the send call.
+The function clears the count, updates the captured data countdown, and reads the original object home again only before its sender call.
+
+The second tick captures the object once and retains its data across callbacks.
+It calls the clock before it reads the previous interrupt value.
+Its predicate and polling gates use only AL.
+The queue loop can continue without a finite bound.
+A fresh clock result precedes interrupt publication and the captured data phase read.
+The receiver call uses the original captured object.
+
+The private reply and length pointers have logical argument roles in the comparison.
+Their numerical stack addresses are not equal across implementations.
+The writable format bytes remain the recorded `%d:FULL` string, and compatible output plus CRC must fit the 32-byte reply.
+Escaped private pointers, changed format observers, deeper helper frames, and exceptional returns remain outside this proof.
+Public argument homes, descriptor fields, mutable counts, and callback writes retain their actual order.
+The send helper reads its genuine import cell again for each call.
+
+Five instruction graphs and a separate scalar description complete 528 first-tick cases and 464 second-tick cases each.
+They also enter 32 pending-loop prefixes and 16 polling-loop prefixes each.
+Each prefix stops after 200 events and receives no return credit.
+All 99 native, 186 Debug, and 109 Release instructions are entered.
+The private control exclusions include every return-word byte and the actual deepest call entry.
+The original argument home remains observable.
+
+All 22 private compiler invocations succeed, with 20 current objects and two rejected historical objects.
+The rejected Debug object reread its argument home after callbacks.
+An explicit consumed capture corrects that read, and a retained counterexample rejects the old object.
+Sixteen unchanged support objects receive no new compilation credit.
+Eleven compiler PDB versions across ten paths are hashed and removed.
+No target, project, archive, or linked image is built or run.
+
+The complete 80-byte dispatch table still binds the two tick slots.
+Four known context routes replace EAX before their status decisions, without a generic call-as-kill assumption.
+General volatile registers, returned flags, dynamic consumers, faults, concurrency, and physical private frames remain unqualified.
+Evidence is in `.local/network/socket-tick-pair-readable-v1/evidence.json`.
+### Worker channel availability at 006234D0 and 006234F0
+
+The 27-byte enabled query and 257-byte remaining query now use readable C++ in the existing worker status unit. They preserve AL-only gates, signed DWORD tests, and complete DWORD returns. The manager read precedes the cached decrement import. Normal releases retain that target, while unwind cleanup reads the import afresh.
+
+The held reference is published after increment returns. The temporary output is then read again before its release. A local guard preserves the native held-reference unwind action without a catch. It becomes inactive before normal held release. Native state one is never published, so the source adds no temporary unwind guard.
+
+Ten CPP and two MASM private compiles passed with the current source policies. Each provider matches 932 completed cases and 40 exception projections per decoded stream. Separate native and current guard graphs match 932 cases each. Exception projections assume ordinary C++ dispatch, nonthrowing Win32 imports, and one successful cleanup. They do not prove runtime dispatch, secondary exceptions, private frame identity, or hidden register observers.
+
+The complete worker caller, acquisition helper, ready helpers, clock, and unchanged siblings have native byte and operand evidence. No helper, backend, owner, or new body receives recovery credit. The borrowed manager cell remains unowned. Evidence is in `.local/network/worker-channel-availability-readable-v1`.
+
+### Socket receive and CRC word at 005C63A0 and 005C5A00
+
+The complete 1,917-byte receive function now uses readable C++ in its existing unit. The existing 222-byte CRC reader now returns its genuine DWORD result. Success retains the updated cycle-high word with AL one. Failure retains the updated rejection-high word with AL zero. Three production predicates and four test assertions select AL explicitly.
+
+Receive preserves phase dispatch, late original argument reads, address copies, and configuration publications. The CRC upper 16 bits remain in digit accumulation and the full DWORD htons packet. The API result is consumed through AX. Both configuration branches read their limit before publishing A6. Earlier objects with the reversed order remain as rejected witnesses.
+
+Five receive instruction graphs each match 551 completed cases and five entered prefixes against a separate scalar description. All native and Release root instructions are entered. All Debug root instructions are also entered. The separate CRC proof matches 579 completed cases and five entered prefixes in each of five graphs. Prefixes receive no return or runtime exception credit.
+
+Native CRC table storage is writable, while the existing constexpr table remains read-only. Its polynomial summary requires unchanged recorded table contents. Mutable table behavior and output aliases into the table remain unqualified. Error format cells are also writable. Formatting assumes their recorded percent-d contents and disjoint output cells.
+
+Thirty-five private compiler attempts produce 28 current objects and six historical objects. One attempt fails before object production. All 101 source property blocks are checked, and selected unit flags remain unchanged. Seventeen successful Debug PDB versions across fourteen paths are hashed and removed. No target, project, archive, or linked image is built or run.
+
+The sole receiver caller forwards incidental EAX through the second tick. Two canonical context routes replace it before status decisions through concrete current definitions. No call is treated as a register kill. Ordinary API summaries do not prove backend reachability, hidden register observers, private address identity, faults, or concurrency. Evidence is in `.local/network/socket-receive-phase-readable-v1/evidence.json`.
+
+### Ring copy and transfer bodies at 10012E50, 10012C20, and 10012C80
+
+Three existing C++ providers now preserve the complete 313-byte native ring-transfer group. The remaining forward-copy assembly fragment is removed. Copy reads and updates its original count home after every segment. Later segments reload all five native argument homes in order. Read and write preserve their distinct descriptor captures and late input or output homes.
+
+Copies remain forward DWORD operations followed by BYTE operations, including overlap. Address arithmetic wraps as DWORDs. Signed repeated subtraction retains negative indices and nonpositive capacities. No clamp, progress guard, or memory-copy substitution is added. An old count-four copy leaves its count home unchanged, while native and current code publish zero.
+
+Each of five decoded streams matches 745 completed copy cases, 429 read cases, and 402 write cases against a separate scalar description. They also enter 84 copy prefixes, 116 read prefixes, and 143 write prefixes each. All 142 native, 359 Debug, and 183 Release root instructions are entered. Prefixes receive no completion, fault, exception, or termination credit.
+
+Standalone copy homes remain public. Composed private argument packets match by role and full value within the measured 168-byte private and control domain. Physical private addresses and private observers remain unqualified. DF must be clear. Void return contracts remain unchanged, and unresolved volatile-register or flag consumers remain explicit frontiers.
+
+Thirty-one private compiler attempts produce 30 final objects and one baseline-label rejection before object production. The rejected source, log, command, input map, and PDB hash remain retained. Fifteen other functions retain identical code and relocation maps in each configuration. All 101 source property blocks are checked. Sixteen observed PDB versions across fifteen paths are hashed and removed.
+
+Original import thunks and current source bridges have logical target bindings. No complete DLL, final export placement, mutable-import behavior, or physical import-topology equivalence is claimed. No target or test is run, and no project, archive, or linked image is built. Evidence is in `.local/network/rts-ring-transfer-readable-v1/evidence.json`.
+
+## Worker-channel pump in C++
+
+The complete worker pump at `00626030..0062627E` now uses C++ in its existing unit. It retains the signed 64-record gate and ordered record updates. Both copies preserve forward DWORD and BYTE accesses, including overlap behavior.
+
+Two scope guards implement the original unwind actions without catches. Replacement cleanup reads the current acquired slot. Reply cleanup stays armed during its normal release and reads the current slot during unwinding. Each nonnull release reads the current atomic-import target.
+
+Private Debug and Release objects bind the genuine acquisition, replacement, decoder, and view providers. The decoder remains assembly with its original typed-exception frontier. The proof adds no backend, storage-owner, final-link, or exception-runtime credit.
+
+Finite instruction comparisons include normal returns and selected escaping cleanup actions. Large copies and private collisions retain entered-prefix limits. Physical frames, arbitrary hidden-register observers, secondary-exception handling, and void EAX residues remain qualified.
+
+The packet is `.local/network/worker-channel-pump-readable-v1/evidence.json`. It records all private compiler attempts, current objects, native addresses, cleanup metadata, and observed PDB versions.
+
+## Worker payload handler in C++
+
+The complete handler at `0066C7B0..0066C93C` now uses C++ in its existing protocol unit. The greeting and reply siblings keep their complete code and relocation maps. No header, data owner, or build rule changes.
+
+The original reader argument home becomes the output-reference slot. Normal and exceptional cleanup preserve its required reloads. The second argument stays late until successful key initialization. Ordered BYTE comparisons retain first-mismatch and zero-count behavior.
+
+The handler preserves full DWORD status returns and the AL-only key gate. One unwind guard adds no catch and no new `noexcept` promise. The decoder remains assembly with its genuine typed-exception frontier. The 1,101-byte decode dependency remains unrecovered.
+
+Static comparisons cover normal returns, selected cleanup actions, and entered-prefix limits. Private frames, hidden callback registers, backend reachability, and exception-runtime behavior remain qualified. The packet is `.local/network/worker-payload-readable-v1/evidence.json`.
+
+## Worker tree constructors in C++
+
+Four complete constructors now have readable definitions in the existing protocol unit. Their native spans start at `0066F490`, `0066F500`, `0066F630`, and `0066F6A0`. Each span has 106 bytes. Pointer-home captures, pointed BYTE reads, node publications, and fresh DWORD reloads preserve native order. Only `0066F500` allocates 48-byte nodes. The other three allocate 24-byte nodes.
+
+The constructors preserve full receiver returns and add no cleanup or null guard. Static comparisons include the genuine 29-byte allocator and explicit opaque allocation effects. Each of five instruction graphs and a scalar schedule passes 636 returns and 540 entered prefixes. Private frames, physical output-pointer residence, arbitrary backend behavior, faults, and exception-runtime behavior remain qualified.
+
+The greeting remains native because its actual private input bytes lack preceding definitions. No fabricated initialization or partial greeting recovery is claimed. The packet records 12 successful compiler invocations, ten current objects, and two rejected initial objects. It also records all six hashed PDB versions and the node-size correction. Evidence is in `.local/network/worker-tree-constructors-readable-v1/evidence.json`.
+
+## Worker packet copy constructor in C++
+
+The complete constructor at `0066A5E0..0066A856` now has a readable definition in the existing protocol unit. Its five forward copy runs retain paired DWORD accesses and overlap behavior. String flags, padding, and later members keep their native publication order. The original source argument home becomes a length cell. Its post-reserve reload remains at the original public address.
+
+One unwind guard restores the native first-string cleanup action without adding a catch. Full receiver returns and RET4 remain intact. Five instruction streams and a scalar schedule each pass 105 returns, 19 cleanup projections, and 23 entered prefixes. Native cold branches, unused emitted helpers, physical frames, hidden registers, opaque backends, and fault behavior keep explicit limits.
+
+The two native callers construct directly into the pending packet at this function's entry ESP plus eight. Their true output address is preserved. The greeting's undefined private inputs and the earlier null-route EDX frontier remain unresolved. No fabricated initialization, partial reply conversion, or dependency credit is added. Evidence is in `.local/network/worker-packet-copy-readable-v1/evidence.json`.
+
+## Packet consumer constructor at 00665CB0
+
+The complete 624-byte constructor now has readable C++ in the existing protocol unit.
+It keeps the by-value packet at its original address and returns the full receiver pointer.
+Its last argument supplies a flag byte, then receives the payload pointer.
+Cleanup reads that same pointer home again when required.
+The four native cleanup states retain their original order without a catch handler.
+Normal release keeps the original field-write schedule.
+
+The static proof compares five instruction streams with a separate scalar schedule.
+Each stream has 62 returns, 41 cleanup projections, and nine entered prefixes.
+The cleanup projections require ordinary exception dispatch and the stated API effects.
+Private frames, secondary exception behavior, hidden register observers, and deeper backends remain outside the proof.
+The initial tail-copy ordering defect and both superseded objects remain in private history.
+No complete reply or greeting recovery is claimed.
+
+Evidence: `.local/network/worker-packet-consumer-readable-v1/evidence.json`.
+
+## Protocol reply at 0066C490
+
+The complete 800-byte reply now has readable C++ in the existing protocol unit.
+It preserves both original argument slots, full status results, and all six cleanup states.
+The first slot becomes a live reference output, and cleanup reloads it when required.
+The code adds no catch handler or padding initialization.
+The packet ledger proves publication of every structurally consumed byte before the consumer call.
+
+The proof has 141 ordinary model returns, one logical-only return, thirteen cleanup projections, and thirteen entered prefixes per stream.
+The logical-only return earns no native return equivalence credit.
+Private frames, hidden observers, indirect invalid buffers, deeper backends, and operating-system exception dispatch remain qualified.
+The greeting and typed decoder frontiers remain native.
+
+Evidence: `.local/network/worker-reply-readable-v1/evidence.json`.
+## Protected lock wrappers in C++
+
+The existing lock lifetime unit now uses direct C++ calls instead of naked inline assembly.
+`initialize_protected_lock_005f5870` covers the native twelve bytes at `0x005F5870..0x005F587B`.
+`destroy_protected_lock_005f5880` covers the native twelve bytes at `0x005F5880..0x005F588B`.
+Both functions pass the first argument to one Windows API and return without stack cleanup.
+The native imports at `0x006E92EC` and `0x006E92F0` identify `InitializeCriticalSection` and `DeleteCriticalSection`.
+The C++ functions retain their void results and cdecl declarations.
+
+The retained native text contains twenty-one direct references to initialization and forty-four to destruction.
+Existing source callers and declarations remain unchanged, including callers that pass an unused second cdecl argument.
+Private Debug and Release objects compile successfully.
+Each body calls its expected stdcall import. Debug also adds compiler checks for stack balance.
+The compiler emits a caller-owned return in both configurations.
+
+This evidence does not prove private stack layout, caller-saved register values, API fault behavior, or indirect calls.
+No component build, linker, original executable, or original DLL ran.
+Evidence: `.local/network/protected-lock-readable-v1/evidence.json`.
+
+## Protected-context shutdown registration in C++
+
+The existing `register_protected_context_exit_005c21a0` now uses a direct C++ call.
+Main `005C21A0..005C21AB` contains its complete twelve-byte body.
+The function registers `destroy_protected_contexts_005c21b0` with the recovered CRT provider `register_exit_006c4f40`.
+The callback address remains unchanged through the existing void callback type.
+The code does not add a host CRT call or a new callback adapter.
+Its existing void declaration and startup caller remain unchanged.
+
+Static image evidence confirms the CRT slot at `0071E48C` points to startup at `005C2050`.
+That startup calls context initialization at `005C2060` and then transfers to the registration function.
+Private MSVC x86 Debug and Release object compilations pass with warnings treated as errors.
+The compilations use `/Od` and `/O2`, respectively, with `/Oy-` and without runtime instrumentation.
+Both objects retain the callback relocation, the CRT call relocation, stack balance, and the provider result in EAX.
+After relocation, the Release body matches all twelve native bytes.
+Debug adds a frame pointer and uses an ADD instruction to discard the callback argument.
+
+Private evidence remains in `.local/network/protected-exit-readable-v1`.
+It includes the source and compiler hashes, object hashes, native and compiled disassembly, and static comparison results.
+Both new object files were removed after their hashes and disassembly were recorded.
+The proof treats the CRT provider and cleanup body as opaque dependencies.
+It does not prove callback execution, faults, exception contexts, or private stack identity.
+No original or recovered function ran.
+No component, archive, or check executable was built.
+
+## Readable socket-object index calculation
+
+`socket_object_index_005c6b50` now uses C++ signed division in its existing source unit.
+Main `005C6B50..005C6B6C` contains its complete 29-byte body.
+The function subtracts the socket storage address with unsigned DWORD arithmetic.
+It then treats the wrapped difference as signed and divides by twelve with truncation toward zero.
+This preserves negative offsets and misaligned addresses without a pointer-subtraction assumption.
+It adds no pool bounds or alignment guard.
+The existing declaration, port-token caller, and build entries remain unchanged.
+
+The native sequence multiplies by `0x2AAAAAAB`, shifts the high product, and corrects negative rounding.
+A private arithmetic proof uses twelve remainder intervals for each sign.
+The intervals cover every signed DWORD difference, including both signed limits.
+The proof bounds the multiplier error for every quotient in each interval.
+This proves the native rounding rule matches signed division by twelve.
+
+Private MSVC x86 Debug and Release object compilations pass with warnings treated as errors.
+The compilations use `/Od` and `/O2`, respectively, with `/Oy-` and without runtime instrumentation.
+Debug emits signed IDIV by twelve.
+Release emits the multiply-and-shift form with the correct storage relocation.
+The static comparison contains 10,240 emitted-body fixtures across both configurations and four relocated storage addresses.
+The fixtures cover signed boundaries, remainder boundaries, pool indices, negative differences, and pointer wrap.
+Both emitted bodies retain the signed result, stack balance, and frame pointer.
+The existing socket-token check source remains unchanged and was not run.
+
+Private evidence remains in `.local/network/socket-index-readable-v1`.
+It contains the retained before-source, native and compiled disassembly, compiler commands, hashes, arithmetic proof, and comparison results.
+Both new object files were removed after their hashes and disassembly were recorded.
+The arithmetic proof covers all signed differences, but the emitted-body comparisons use finite fixtures.
+Faults, flags, private stack aliases, caller-saved register residue, and asynchronous effects remain unqualified.
+No original or recovered function ran.
+No component, archive, or check executable was built.
+
+## Readable socket-pool predicates
+
+Both existing socket-pool scans now use C++ in the same source unit.
+Main `005C6CF0..005C6D1E` contains the complete 47-byte state-1 predicate.
+Main `005C6D20..005C6D3B` contains the complete 28-byte active-socket predicate.
+Their bool declarations, callers, storage owner, and build entries remain unchanged.
+These functions already had recovery credit.
+
+The state-1 scan reads the active byte, mode byte, and state DWORD in that order.
+A failed earlier condition suppresses each later read for that slot.
+The active-socket scan reads only the active byte.
+Both scans visit the first slot before the signed address comparison.
+The C++ versions retain the modular address increment, signed bound, and early return.
+They add no fixed-count replacement, pointer guard, or state write.
+
+Private evidence remains in `.local/network/socket-pool-predicates-readable-v1`.
+Fresh LLVM disassembly matches all 75 native bytes in the original image.
+Native callers at `005C53BF` and `005C6360` consume the result with `TEST AL,AL`.
+The current C++ callers also use the existing bool declarations.
+The high EAX bits remain outside this verified return contract.
+
+Private MSVC x86 Debug and Release object compilations pass with warnings treated as errors.
+The compilations use `/Od` and `/O2`, respectively, with `/Oy-` and without runtime instrumentation.
+The byte-memory comparison contains 2,768 native-versus-compiled cases.
+The fixtures place successful matches at every slot and include absent flags, absent modes, and other states.
+Four storage addresses cover ordinary placement, zero, signed-bound crossing, and address wrap.
+Every selected native and compiled instruction enters the comparison.
+Public access sequences, unchanged bytes, AL results, stack balance, and nonvolatile registers match.
+The existing socket-pool check source remains unchanged and was not run.
+Both new object files were removed after their hashes and disassembly were recorded.
+
+These finite comparisons do not prove every input.
+The comparison keeps public byte memory separate from the private stack.
+High EAX bits, other caller-saved residue, flags, faults, exceptions, asynchronous effects, and complete socket integration remain unqualified.
+No original or recovered function ran.
+No component, archive, or check executable was built.
+
+## Worker channel status chain
+
+Main `00665820..00665848` checks channel readiness in 41 bytes.
+Main `00665880..006658B1` computes remaining time in 50 bytes.
+Relative expiry at `006657E0..006657F9` has 26 bytes.
+The byte predicate at `006A0690..006A0696` has seven bytes.
+Lower expiry at `0065F430..0065F45F` has 48 bytes.
+These five existing functions now use C++ in the existing status unit.
+
+Readiness retains its complete zero-or-one DWORD result.
+Remaining time retains its complete wrapped DWORD result.
+The three byte-result functions promise only AL.
+The two corrected declarations no longer promise incidental upper EAX bits.
+Known callers inspect AL or capture the complete time result.
+The native sibling at `00665800` remains unchanged and receives no recovery credit.
+
+Relative expiry publishes its adjusted offset in the original argument home.
+The later deadline check reads that same home after the clock callback.
+A private implementation receives the genuine home address.
+It does not replace the home with a copied formal value.
+The native and compiled access schedules include callback mutations and descriptor aliases.
+
+Eight private Debug and Release object compilations passed.
+The static comparison has 602 fixtures per function in five separate instruction streams.
+Each stream has 2796 returns and 214 entered prefixes across the five functions.
+A separate scalar schedule checks their public accesses and meaningful results.
+All selected native and compiled root instructions enter the comparison.
+The unchanged 220-byte clock is a genuine opaque dependency.
+
+Private-frame collisions, unpublished reads, and clock exceptions receive only entered-prefix credit.
+Physical private frames, hidden observers, faults, volatile register residues, and universal flags remain unqualified.
+The evidence does not qualify clock backend behavior or final linked placement.
+No original, recovered, or test target ran.
+Evidence remains in `.local/network/worker-channel-status-chain-readable-v1`.
+
+## Readable socket dispatch getters
+
+Ten existing socket dispatch functions now use C++ in the same source unit.
+Their declarations, table entries, callers, and build entries remain unchanged.
+
+| Native entry | Final byte | Bytes | Result |
+| --- | --- | --- | --- |
+| `005C53F0` | `005C53F6` | 7 | First float parameter |
+| `005C5400` | `005C5406` | 7 | Second float parameter |
+| `005C5450` | `005C5459` | 10 | Socket state |
+| `005C5460` | `005C5472` | 19 | Send capacity |
+| `005C5480` | `005C5490` | 17 | Receive size |
+| `005C54A0` | `005C54B0` | 17 | Send interval |
+| `005C54C0` | `005C54D5` | 22 | Receive interval |
+| `005C55A0` | `005C55AC` | 13 | Send buffer |
+| `005C55B0` | `005C55BC` | 13 | Receive buffer |
+| `005C5750` | `005C5762` | 19 | Readiness in AL |
+
+Both float functions retain the native constant load into ST0.
+The integer functions capture the detail pointer once and retain the native field widths.
+Send capacity reads a DWORD before the low-word mask.
+A volatile local preserves that full read in the compiled Release body.
+Receive size reads a word, send interval reads a byte, and receive interval reads a word.
+Both buffer functions add the same `0x127` offset with DWORD wrap.
+Readiness compares the signed cooldown against zero and returns the result in AL.
+The code adds no pointer guard, state write, or alternative buffer.
+These functions already had recovery credit.
+
+Private evidence remains in `.local/network/socket-dispatch-getters-readable-v1`.
+Fresh LLVM disassembly matches all 144 native bytes in the original image.
+The static comparison also confirms all ten addresses in the native table at `00753118`.
+Private MSVC x86 Debug and Release object compilations pass with warnings treated as errors.
+The current compilations use the project Windows definitions, `/Oy-`, and `/Od` or `/O2`, without runtime instrumentation.
+
+The byte-memory comparison contains 20,800 integer cases.
+Five detail addresses cover ordinary, unaligned, zero, overlapping, and wrapped placement.
+The values cover all repeated-byte patterns, signed limits, and mixed header words.
+Every selected integer instruction enters the comparison.
+Public read widths and sequences, unchanged data bytes, integer results, stack balance, and nonvolatile registers match.
+Readiness comparisons qualify only AL.
+Four separate float contracts confirm one native FLD instruction and the correct constant relocation, with no additional float operation.
+The existing socket dispatch check source remains unchanged and was not run.
+Both current object files were removed after their hashes and disassembly were recorded.
+
+These finite comparisons do not prove every input.
+The comparison separates public data from stack frames and incoming argument homes.
+The Release capacity function reuses its dead argument home for the volatile local.
+Argument-home contents and private stack identity remain unqualified.
+High EAX bits for readiness, flags, faults, exceptional x87 state, asynchronous effects, and complete socket integration also remain unqualified.
+No original or recovered function ran.
+No component, archive, or check executable was built.
+
+## Readable context receive-queue wrappers
+
+Three existing receive-queue wrappers now use C++ in their original source unit.
+Their declarations, callers, queue bindings, and build entries remain unchanged.
+
+| Function | Main image range | Bytes |
+| --- | --- | --- |
+| `read_context_received_005c2f70` | `005C2F70..005C2F8C` | 29 |
+| `context_receive_head_005c2f90` | `005C2F90..005C2FA8` | 25 |
+| `clear_context_received_005c2fb0` | `005C2FB0..005C2FCC` | 29 |
+
+The read wrapper captures all three argument values before the queue call.
+It passes the output pointer, count, and wrapped ring address in the native order.
+The head wrapper reads its output argument home after the head callback, then publishes the returned pointer.
+The clear wrapper captures the context before the used-count callback and retains that context afterward.
+It forwards every used-count result, including zero and negative words, without a new guard.
+These functions already had recovery credit.
+
+Private evidence remains in `.local/network/session-receive-wrappers-readable-v1`.
+Fresh LLVM disassembly matches all 83 converted native bytes in the original image.
+The static comparison also composes the unchanged eighteen-byte native used-count provider and its current C++ body.
+That dependency receives no new recovery credit.
+
+Private MSVC x86 Debug and Release object compilations pass with warnings treated as errors.
+The current compilations use the project Windows definitions, `/Oy-`, and `/Od` or `/O2`, without runtime instrumentation.
+The static comparison contains 360 callback-flow cases across the two configurations.
+The fixtures cover wrapped contexts, signed count limits, zero counts, callback register changes, and selected incoming-home mutations.
+Every selected wrapper and composed used-count instruction enters the comparison.
+The queue targets, argument words, callback order, output writes, stack balance, and nonvolatile registers match.
+The used-count source body remains unchanged.
+Both current object files were removed after their hashes and disassembly were recorded.
+
+The queue callbacks remain opaque typed boundaries.
+Their bindings still target the original RTS interfaces and do not qualify as recovered queue providers.
+Release forwards the read through a tail call that reuses its incoming argument homes.
+Release clear retains the pending argument word, but Debug uses a different temporary stack arrangement.
+Incoming-home contents, private stack identity, and pending-word residence remain unqualified.
+The model does not prove genuine queue internals, arbitrary callback observers, void-return EAX, faults, exceptions, asynchronous effects, or complete session integration.
+No original or recovered function ran.
+No component, archive, or check executable was built.
+
+## Readable socket availability and list predicates
+
+Three existing predicates now use C++ in their two original source units.
+Their declarations, callers, global fields, and build entries remain unchanged.
+
+| Function | Main image range | Bytes |
+| --- | --- | --- |
+| `ipv4_available_005c7d30` | `005C7D30..005C7D53` | 36 |
+| `ipx_available_005c7e70` | `005C7E70..005C7E93` | 36 |
+| `socket_list_open_005c6ec0` | `005C6EC0..005C6ECD` | 14 |
+
+Each availability function reads the network-started byte before the family-ready byte.
+It reads the family count only after both flags pass.
+A signed positive count returns the complete integer one.
+Every other path returns the complete integer zero.
+The list predicate reads its signed count once and returns the positive comparison in AL.
+The code adds no startup call, count normalization, retry, or state write.
+These functions already had recovery credit.
+
+Private evidence remains in `.local/network/socket-availability-readable-v1`.
+Fresh LLVM disassembly matches all 86 native bytes in the original image.
+Four private MSVC x86 Debug and Release object compilations pass with warnings treated as errors.
+The compilations use `/Od` and `/O2`, respectively, with `/Oy-` and without runtime instrumentation.
+
+The byte-memory comparison contains 396 native-versus-compiled cases.
+The fixtures include zero and nonzero byte flags, negative counts, zero counts, positive counts, and both signed limits.
+Every selected native and compiled instruction enters the comparison.
+The public read sequence matches the separate scalar condition, including suppressed reads after a failed flag.
+The resulting integer words, list AL result, unchanged global bytes, stack balance, and nonvolatile registers match.
+All four executable-section direct-call candidates for the list predicate immediately use `TEST AL,AL`.
+The existing availability and lifecycle check sources remain unchanged and were not run.
+All four current object files were removed after their hashes and disassembly were recorded.
+
+These finite comparisons do not prove every input.
+The list predicate does not qualify high EAX bits.
+Other caller-saved residue, flags, faults, exceptions, asynchronous effects, and complete socket startup remain unqualified.
+No original or recovered function ran.
+No component, archive, or check executable was built.
+
+## Readable context socket and report interfaces
+
+Two existing context interface functions now use C++ in their original source units.
+Their declarations, callers, and build entries remain unchanged.
+`context_socket_005c2e30` covers all eight native bytes at `005C2E30..005C2E37`.
+`read_context_report_005c2fd0` covers all 31 native bytes at `005C2FD0..005C2FEE`.
+These functions already had recovery credit.
+
+The socket getter reads the unaligned DWORD at context offset nine and returns the complete pointer word.
+Its address calculation retains DWORD wrap and adds no null guard.
+The report wrapper captures capacity, output, and context in the native order.
+It passes the actual incoming capacity home as the queue's type-output pointer.
+It also forwards that pointer in EDX, as the native call does.
+The separately captured capacity remains the signed size argument, even when the callback changes the original home.
+The message queue receives the wrapped context offset `0x86`.
+
+Private evidence remains in `.local/network/context-interface-readable-v1`.
+Fresh LLVM disassembly matches all 39 native bytes in the original image.
+Four private MSVC x86 Debug and Release object compilations pass with warnings treated as errors.
+The compilations use the project Windows definitions, `/Oy-`, and `/Od` or `/O2`, without runtime instrumentation.
+The static comparison contains 606 cases across both configurations.
+Every selected native and compiled instruction enters the comparison.
+The getter cases retain its read width, address, and pointer result.
+The report cases retain incoming-home read order, callback arguments, EDX, output writes, AL, stack balance, and nonvolatile registers.
+They include output buffers that alias the published capacity home.
+The check also confirms that the callback's separate size argument does not occupy that home.
+All four current object files were removed after their hashes and disassembly were recorded.
+
+The message queue remains an opaque typed callback boundary.
+Its original RTS binding does not qualify as a recovered queue provider.
+The byte-memory model does not establish host mapping, fault behavior, or actual queue execution.
+High EAX bits for the report, private frame identity, exceptions, asynchronous effects, and complete session integration remain unqualified.
+No original or recovered function ran.
+No component, archive, or check executable was built.

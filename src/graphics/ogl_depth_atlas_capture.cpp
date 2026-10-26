@@ -3,478 +3,8 @@
 namespace nr::graphics {
 // BEGIN SELECTED NATIVE FRAMES
 // rend_ogl.dll 10014D2E, 365 bytes. Native projector workgroup addresses cross the capture callbacks.
-__declspec(naked) bool __fastcall project_ogl_depth_record_10014d2e(void*, void*, void*, void*, void*) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        sub esp, 060h
-        push ebx
-        mov dword ptr [ebp - 048h], ecx
-        mov eax, dword ptr [ebp + 0ch]
-        add eax, 01ch
-        mov ecx, dword ptr [eax]
-        mov dword ptr [ebp - 038h], ecx
-        mov edx, dword ptr [eax + 04h]
-        mov dword ptr [ebp - 034h], edx
-        mov eax, dword ptr [eax + 08h]
-        mov dword ptr [ebp - 030h], eax
-        cmp dword ptr [ebp + 010h], 01h
-        jne atlas_loc_10014d5e
-        mov dword ptr [ebp - 038h], 0bf800000h
-        jmp atlas_loc_10014d65
-    atlas_loc_10014d5e:
-        mov dword ptr [ebp - 038h], 0c1a00000h
-    atlas_loc_10014d65:
-        mov ecx, dword ptr [ebp - 048h]
-        mov edx, dword ptr [ecx + 06e2h]
-        mov dword ptr [ebp - 050h], edx
-        mov dword ptr [ebp - 04ch], 00h
-        fild qword ptr [ebp - 050h]
-        mov eax, dword ptr [ebp + 0ch]
-        fdivr dword ptr [eax + 014h]
-        fstp dword ptr [ebp - 01ch]
-        mov ecx, dword ptr [ebp - 048h]
-        mov edx, dword ptr [ecx + 06e2h]
-        mov dword ptr [ebp - 058h], edx
-        mov dword ptr [ebp - 054h], 00h
-        fild qword ptr [ebp - 058h]
-        mov eax, dword ptr [ebp + 0ch]
-        fdivr dword ptr [eax + 018h]
-        fstp dword ptr [ebp - 024h]
-        mov ecx, dword ptr [ebp + 08h]
-        call read_ogl_instance_bounds_10015be0
-        mov dword ptr [ebp - 08h], eax
-        mov ecx, dword ptr [ebp - 08h]
-        push ecx
-        mov edx, dword ptr [ebp + 0ch]
-        add edx, 034h
-        push edx
-        lea eax, [ebp - 014h]
-        push eax
-        call transform_ogl_transposed_vector_100581a0
-        add esp, 0ch
-        fld dword ptr [ebp - 010h]
-        fadd dword ptr [ebp - 034h]
-        mov ecx, dword ptr [ebp + 0ch]
-        fld dword ptr [ecx + 014h]
-        fdiv dword ptr [ogl_region_extent_pad_10065f48]
-        faddp st(1), st(0)
-        fstp dword ptr [ebp - 03ch]
-        fld dword ptr [ebp - 0ch]
-        fadd dword ptr [ebp - 030h]
-        mov edx, dword ptr [ebp + 0ch]
-        fld dword ptr [edx + 018h]
-        fdiv dword ptr [ogl_region_extent_pad_10065f48]
-        faddp st(1), st(0)
-        fstp dword ptr [ebp - 02ch]
-        fld dword ptr [ebp - 03ch]
-        fdiv dword ptr [ebp - 01ch]
-        fst dword ptr [ebp - 020h]
-        sub esp, 08h
-        fstp qword ptr [esp]
-        call floor_ogl_atlas_value_1005a15a
-        add esp, 08h
-        fst dword ptr [ebp - 05ch]
-        fsubr dword ptr [ebp - 020h]
-        fstp dword ptr [ebp - 028h]
-        fld dword ptr [ebp - 02ch]
-        fdiv dword ptr [ebp - 024h]
-        fst dword ptr [ebp - 018h]
-        sub esp, 08h
-        fstp qword ptr [esp]
-        call floor_ogl_atlas_value_1005a15a
-        add esp, 08h
-        fst dword ptr [ebp - 060h]
-        fsubr dword ptr [ebp - 018h]
-        fstp dword ptr [ebp - 04h]
-        fld dword ptr [ebp - 028h]
-        fmul dword ptr [ebp - 01ch]
-        fsubr dword ptr [ebp - 034h]
-        fstp dword ptr [ebp - 034h]
-        fld dword ptr [ebp - 04h]
-        fmul dword ptr [ebp - 024h]
-        fsubr dword ptr [ebp - 030h]
-        fstp dword ptr [ebp - 030h]
-        lea eax, [ebp - 038h]
-        push eax
-        mov ecx, dword ptr [ebp + 0ch]
-        add ecx, 034h
-        push ecx
-        lea edx, [ebp - 014h]
-        push edx
-        call transform_ogl_vector_10058100
-        add esp, 0ch
-        lea eax, [ebp - 014h]
-        mov dword ptr [ebp - 044h], eax
-        mov ecx, dword ptr [ebp + 0ch]
-        add ecx, 028h
-        mov dword ptr [ebp - 040h], ecx
-        mov eax, dword ptr [ebp - 040h]
-        mov ebx, dword ptr [ebp - 08h]
-        mov ecx, dword ptr [ebp - 044h]
-        fld dword ptr [ebx]
-        fadd dword ptr [ecx]
-        fld dword ptr [ebx + 04h]
-        fadd dword ptr [ecx + 04h]
-        fld dword ptr [ebx + 08h]
-        fadd dword ptr [ecx + 08h]
-        fxch st(2)
-        fstp dword ptr [eax]
-        fstp dword ptr [eax + 04h]
-        fstp dword ptr [eax + 08h]
-        pop ebx
-        mov esp, ebp
-        pop ebp
-        ret 0ch
-    }
-}
 // rend_ogl.dll 10014E9B, 1089 bytes. Native capture workgroups and their aliases are published to the capture operation.
-__declspec(naked) bool __fastcall capture_ogl_depth_record_10014e9b(void*, void*, void*, void*, void*) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        sub esp, 013ch
-        push esi
-        push edi
-        mov dword ptr [ebp - 012ch], ecx
-        cmp dword ptr [ebp + 010h], 00h
-        je atlas_loc_100152d2
-        cmp dword ptr [ebp + 08h], 00h
-        je atlas_loc_100152d2
-        cmp dword ptr [ebp + 0ch], 00h
-        je atlas_loc_100152d2
-        mov ecx, dword ptr [ebp + 08h]
-        call read_ogl_instance_geometry_bounds_10015c40
-        mov ecx, 07h
-        mov esi, eax
-        lea edi, [ebp - 020h]
-        rep movsd
-        lea ecx, [ebp - 020h]
-        call read_ogl_instance_x_10015bf0
-        fstp dword ptr [ebp - 0128h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_instance_y_10015c00
-        fstp dword ptr [ebp - 0124h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_instance_z_10015c10
-        fstp dword ptr [ebp - 0120h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_instance_x_10015bf0
-        fstp dword ptr [ebp - 011ch]
-        lea ecx, [ebp - 020h]
-        call read_ogl_instance_y_10015c00
-        fstp dword ptr [ebp - 0118h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_instance_height_10015c20
-        fstp dword ptr [ebp - 0114h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_instance_x_10015bf0
-        fstp dword ptr [ebp - 0110h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_bound_y_10005b40
-        fstp dword ptr [ebp - 010ch]
-        lea ecx, [ebp - 020h]
-        call read_ogl_instance_height_10015c20
-        fstp dword ptr [ebp - 0108h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_instance_x_10015bf0
-        fstp dword ptr [ebp - 0104h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_bound_y_10005b40
-        fstp dword ptr [ebp - 0100h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_instance_z_10015c10
-        fstp dword ptr [ebp - 0fch]
-        lea ecx, [ebp - 020h]
-        call read_ogl_bound_x_10005b30
-        fstp dword ptr [ebp - 0f8h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_instance_y_10015c00
-        fstp dword ptr [ebp - 0f4h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_instance_z_10015c10
-        fstp dword ptr [ebp - 0f0h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_bound_x_10005b30
-        fstp dword ptr [ebp - 0ech]
-        lea ecx, [ebp - 020h]
-        call read_ogl_instance_y_10015c00
-        fstp dword ptr [ebp - 0e8h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_instance_height_10015c20
-        fstp dword ptr [ebp - 0e4h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_bound_x_10005b30
-        fstp dword ptr [ebp - 0e0h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_bound_y_10005b40
-        fstp dword ptr [ebp - 0dch]
-        lea ecx, [ebp - 020h]
-        call read_ogl_instance_height_10015c20
-        fstp dword ptr [ebp - 0d8h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_bound_x_10005b30
-        fstp dword ptr [ebp - 0d4h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_bound_y_10005b40
-        fstp dword ptr [ebp - 0d0h]
-        lea ecx, [ebp - 020h]
-        call read_ogl_instance_z_10015c10
-        fstp dword ptr [ebp - 0cch]
-        mov dword ptr [ebp - 08ch], 0497423f0h
-        mov dword ptr [ebp - 09ch], 0c97423f0h
-        mov dword ptr [ebp - 094h], 0497423f0h
-        mov dword ptr [ebp - 0c4h], 0c7c34f80h
-        mov ecx, dword ptr [ebp + 08h]
-        call read_ogl_instance_state_10015c50
-        mov dword ptr [ebp - 04h], eax
-        cmp dword ptr [ebp - 04h], 00h
-        je atlas_loc_10015088
-        mov eax, dword ptr [ebp + 010h]
-        add eax, 034h
-        push eax
-        mov ecx, dword ptr [ebp - 04h]
-        call read_ogl_instance_matrix_10015c30
-        push eax
-        lea ecx, [ebp - 0c0h]
-        push ecx
-        call multiply_ogl_atlas_matrix_10058070
-        add esp, 0ch
-        jmp atlas_loc_1001509b
-    atlas_loc_10015088:
-        mov esi, dword ptr [ebp + 010h]
-        add esi, 034h
-        mov ecx, 09h
-        lea edi, [ebp - 0c0h]
-        rep movsd
-    atlas_loc_1001509b:
-        mov dword ptr [ebp - 090h], 00h
-        jmp atlas_loc_100150b6
-    atlas_loc_100150a7:
-        mov edx, dword ptr [ebp - 090h]
-        add edx, 01h
-        mov dword ptr [ebp - 090h], edx
-    atlas_loc_100150b6:
-        cmp dword ptr [ebp - 090h], 08h
-        jge atlas_loc_100151bd
-        mov eax, dword ptr [ebp - 090h]
-        imul eax, eax, 0ch
-        lea ecx, [ebp + eax - 0128h]
-        push ecx
-        lea edx, [ebp - 0c0h]
-        push edx
-        mov eax, dword ptr [ebp - 090h]
-        imul eax, eax, 0ch
-        lea ecx, [ebp + eax - 088h]
-        push ecx
-        call transform_ogl_transposed_vector_100581a0
-        add esp, 0ch
-        mov edx, dword ptr [ebp - 090h]
-        imul edx, edx, 0ch
-        fld dword ptr [ebp + edx - 084h]
-        fcomp dword ptr [ebp - 09ch]
-        fnstsw ax
-        and eax, 04100h
-        jne atlas_loc_10015129
-        mov eax, dword ptr [ebp - 090h]
-        imul eax, eax, 0ch
-        mov ecx, dword ptr [ebp + eax - 084h]
-        mov dword ptr [ebp - 09ch], ecx
-    atlas_loc_10015129:
-        mov edx, dword ptr [ebp - 090h]
-        imul edx, edx, 0ch
-        fld dword ptr [ebp + edx - 084h]
-        fcomp dword ptr [ebp - 08ch]
-        fnstsw ax
-        test ah, 05h
-        jp atlas_loc_1001515c
-        mov eax, dword ptr [ebp - 090h]
-        imul eax, eax, 0ch
-        mov ecx, dword ptr [ebp + eax - 084h]
-        mov dword ptr [ebp - 08ch], ecx
-    atlas_loc_1001515c:
-        mov edx, dword ptr [ebp - 090h]
-        imul edx, edx, 0ch
-        fld dword ptr [ebp + edx - 080h]
-        fcomp dword ptr [ebp - 0c4h]
-        fnstsw ax
-        and eax, 04100h
-        jne atlas_loc_1001518b
-        mov eax, dword ptr [ebp - 090h]
-        imul eax, eax, 0ch
-        mov ecx, dword ptr [ebp + eax - 080h]
-        mov dword ptr [ebp - 0c4h], ecx
-    atlas_loc_1001518b:
-        mov edx, dword ptr [ebp - 090h]
-        imul edx, edx, 0ch
-        fld dword ptr [ebp + edx - 080h]
-        fcomp dword ptr [ebp - 094h]
-        fnstsw ax
-        test ah, 05h
-        jp atlas_loc_100151b8
-        mov eax, dword ptr [ebp - 090h]
-        imul eax, eax, 0ch
-        mov ecx, dword ptr [ebp + eax - 080h]
-        mov dword ptr [ebp - 094h], ecx
-    atlas_loc_100151b8:
-        jmp atlas_loc_100150a7
-    atlas_loc_100151bd:
-        fld dword ptr [ebp - 09ch]
-        fsub dword ptr [ebp - 08ch]
-        mov edx, dword ptr [ebp + 010h]
-        fstp dword ptr [edx + 014h]
-        fld dword ptr [ebp - 0c4h]
-        fsub dword ptr [ebp - 094h]
-        mov eax, dword ptr [ebp + 010h]
-        fstp dword ptr [eax + 018h]
-        mov ecx, dword ptr [ebp + 010h]
-        mov edx, dword ptr [ecx + 0ch]
-        sub edx, 01h
-        mov dword ptr [ebp - 0134h], edx
-        mov dword ptr [ebp - 0130h], 00h
-        fild qword ptr [ebp - 0134h]
-        mov eax, dword ptr [ebp + 010h]
-        fdivr dword ptr [eax + 014h]
-        fstp dword ptr [ebp - 098h]
-        mov ecx, dword ptr [ebp + 010h]
-        mov edx, dword ptr [ecx + 010h]
-        sub edx, 01h
-        mov dword ptr [ebp - 013ch], edx
-        mov dword ptr [ebp - 0138h], 00h
-        fild qword ptr [ebp - 013ch]
-        mov eax, dword ptr [ebp + 010h]
-        fdivr dword ptr [eax + 018h]
-        fstp dword ptr [ebp - 028h]
-        fld dword ptr [ebp - 098h]
-        fadd st(0), st(0)
-        mov ecx, dword ptr [ebp + 010h]
-        fadd dword ptr [ecx + 014h]
-        mov edx, dword ptr [ebp + 010h]
-        fstp dword ptr [edx + 014h]
-        fld dword ptr [ebp - 028h]
-        fadd st(0), st(0)
-        mov eax, dword ptr [ebp + 010h]
-        fadd dword ptr [eax + 018h]
-        mov ecx, dword ptr [ebp + 010h]
-        fstp dword ptr [ecx + 018h]
-        fld dword ptr [ebp - 09ch]
-        fadd dword ptr [ebp - 08ch]
-        fdiv dword ptr [ogl_region_extent_pad_10065f48]
-        mov edx, dword ptr [ebp + 010h]
-        fstp dword ptr [edx + 020h]
-        fld dword ptr [ebp - 0c4h]
-        fadd dword ptr [ebp - 094h]
-        fdiv dword ptr [ogl_region_extent_pad_10065f48]
-        mov eax, dword ptr [ebp + 010h]
-        fstp dword ptr [eax + 024h]
-        mov ecx, dword ptr [ebp - 012ch]
-        mov edx, dword ptr [ecx + 06c9h]
-        push edx
-        mov eax, dword ptr [ebp + 010h]
-        push eax
-        mov ecx, dword ptr [ebp + 08h]
-        push ecx
-        mov ecx, dword ptr [ebp - 012ch]
-        call project_ogl_depth_record_10014d2e
-        mov edx, dword ptr [ebp + 010h]
-        mov eax, dword ptr [ebp - 012ch]
-        mov ecx, dword ptr [eax + 06c1h]
-        mov dword ptr [edx], ecx
-        mov edx, dword ptr [ebp + 08h]
-        push edx
-        mov eax, dword ptr [ebp + 010h]
-        push eax
-        mov ecx, dword ptr [ebp + 0ch]
-        call execute_ogl_atlas_capture_1004fcb0
-        mov byte ptr [ebp - 021h], al
-        mov al, byte ptr [ebp - 021h]
-        jmp atlas_loc_100152d4
-    atlas_loc_100152d2:
-        xor al, al
-    atlas_loc_100152d4:
-        pop edi
-        pop esi
-        mov esp, ebp
-        pop ebp
-        ret 0ch
-    }
-}
 // rend_ogl.dll 1004FBE0, 195 bytes. The getter observes a pending16-byte packet later extended to a24-byte setter packet.
-__declspec(naked) void __fastcall prepare_ogl_atlas_capture_1004fbe0(void*, void*, void*) {
-    __asm {
-        push ebx
-        push esi
-        mov esi, dword ptr [esp + 0ch]
-        push edi
-        mov edi, ecx
-        mov edx, dword ptr [esi + 030h]
-        mov ecx, dword ptr [edi + 0ch]
-        push edx
-        mov edx, dword ptr [esi + 02ch]
-        mov eax, dword ptr [ecx]
-        push edx
-        mov edx, dword ptr [esi + 028h]
-        push edx
-        call dword ptr [eax + 08h]
-        mov ecx, dword ptr [edi + 0ch]
-        lea edx, [esi + 034h]
-        push edx
-        mov eax, dword ptr [ecx]
-        call dword ptr [eax + 014h]
-        fld dword ptr [esi + 018h]
-        fmul dword ptr [ogl_depth_atlas_view_10066e6c]
-        sub esp, 010h
-        mov ecx, dword ptr [ogl_renderer_interface_10079e64]
-        mov eax, dword ptr [edi + 0ch]
-        fstp dword ptr [esp + 0ch]
-        fld dword ptr [esi + 018h]
-        fmul dword ptr [ogl_region_offset_scale_10065558]
-        mov edx, dword ptr [ecx]
-        mov ebx, dword ptr [eax]
-        fstp dword ptr [esp + 08h]
-        fld dword ptr [esi + 014h]
-        fmul dword ptr [ogl_region_offset_scale_10065558]
-        fstp dword ptr [esp + 04h]
-        fld dword ptr [esi + 014h]
-        fmul dword ptr [ogl_depth_atlas_view_10066e6c]
-        fstp dword ptr [esp]
-        call dword ptr [edx + 020ch]
-        push ecx
-        mov ecx, dword ptr [edi + 0ch]
-        fstp dword ptr [esp]
-        push 03a83126fh
-        call dword ptr [ebx + 020h]
-        mov edx, dword ptr [esi + 010h]
-        mov ecx, dword ptr [edi + 0ch]
-        push edx
-        mov edx, dword ptr [esi + 0ch]
-        mov eax, dword ptr [ecx]
-        push edx
-        mov edx, dword ptr [esi + 08h]
-        push edx
-        mov edx, dword ptr [esi + 04h]
-        push edx
-        call dword ptr [eax + 01ch]
-        mov edi, dword ptr [edi + 0ch]
-        test edi, edi
-        je atlas_loc_1004fc85
-        lea ecx, [edi + 04h]
-        jmp atlas_loc_1004fc87
-    atlas_loc_1004fc85:
-        xor ecx, ecx
-    atlas_loc_1004fc87:
-        mov eax, dword ptr [ecx]
-        mov dword ptr [ogl_material_draw_view_1017a90c], ecx
-        call dword ptr [eax + 0ch]
-        mov ecx, dword ptr [ogl_material_draw_view_1017a90c]
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx + 038h]
-        pop edi
-        pop esi
-        pop ebx
-        ret 04h
-    }
-}
 // END SELECTED NATIVE FRAMES
 namespace {
 template<class Method> Method capture_method(void* object, std::size_t slot) {
@@ -660,5 +190,416 @@ __declspec(noinline) std::uint8_t __fastcall execute_ogl_atlas_capture_1004fcb0(
     glEnable(GL_DEPTH_TEST);
     glFrontFace(GL_CCW);
     return result;
+}
+}
+
+#include "ogl_depth_atlas.h"
+#include <intrin.h>
+
+namespace nr::graphics {
+namespace {
+using Word = std::uint32_t;
+using BoundReader = float (__fastcall*)(void*);
+
+// Each native getter leaves ST0; consume it without a compiler float spill.
+__declspec(noinline) Word bound_word(void* bounds, BoundReader reader) {
+    Word result;
+    __asm {
+        mov ecx, bounds
+        call reader
+        fstp dword ptr [result]
+    }
+    return result;
+}
+
+// Preserve native unordered comparisons and the final x87 status word.
+__declspec(noinline) bool above(const Word* value, const Word* limit) {
+    Word status;
+    __asm {
+        mov ecx, value
+        mov edx, limit
+        fld dword ptr [ecx]
+        fcomp dword ptr [edx]
+        fnstsw ax
+        movzx eax, ax
+        mov status, eax
+    }
+    return (status & 0x4100) == 0;
+}
+
+__declspec(noinline) bool below(const Word* value, const Word* limit) {
+    Word status;
+    __asm {
+        mov ecx, value
+        mov edx, limit
+        fld dword ptr [ecx]
+        fcomp dword ptr [edx]
+        fnstsw ax
+        movzx eax, ax
+        mov status, eax
+    }
+    return (status & 0x0500) == 0x0100 || (status & 0x0500) == 0x0400;
+}
+
+struct Extrema { Word high_y, low_y, high_z, low_z; };
+
+// Native 100151BD..10015286: ordered x87 stores and actual public-home reloads.
+__declspec(noinline) void store_extents(void* volatile* homes, const Extrema* extrema) {
+    std::uint64_t divisor;
+    Word step_y, step_z;
+    __asm {
+        mov ecx, homes
+        mov edx, extrema
+        fld dword ptr [edx]
+        fsub dword ptr [edx+4]
+        mov eax, dword ptr [ecx+8]
+        fstp dword ptr [eax+14h]
+        fld dword ptr [edx+8]
+        fsub dword ptr [edx+12]
+        mov eax, dword ptr [ecx+8]
+        fstp dword ptr [eax+18h]
+
+        mov eax, dword ptr [ecx+8]
+        mov eax, dword ptr [eax+0Ch]
+        sub eax, 1
+        mov dword ptr [divisor], eax
+        mov dword ptr [divisor+4], 0
+        fild qword ptr [divisor]
+        mov eax, dword ptr [ecx+8]
+        fdivr dword ptr [eax+14h]
+        fstp dword ptr [step_y]
+        mov eax, dword ptr [ecx+8]
+        mov eax, dword ptr [eax+10h]
+        sub eax, 1
+        mov dword ptr [divisor], eax
+        mov dword ptr [divisor+4], 0
+        fild qword ptr [divisor]
+        mov eax, dword ptr [ecx+8]
+        fdivr dword ptr [eax+18h]
+        fstp dword ptr [step_z]
+
+        fld dword ptr [step_y]
+        fadd st(0), st(0)
+        mov eax, dword ptr [ecx+8]
+        fadd dword ptr [eax+14h]
+        mov eax, dword ptr [ecx+8]
+        fstp dword ptr [eax+14h]
+        fld dword ptr [step_z]
+        fadd st(0), st(0)
+        mov eax, dword ptr [ecx+8]
+        fadd dword ptr [eax+18h]
+        mov eax, dword ptr [ecx+8]
+        fstp dword ptr [eax+18h]
+
+        fld dword ptr [edx]
+        fadd dword ptr [edx+4]
+        fdiv dword ptr [ogl_region_extent_pad_10065f48]
+        mov eax, dword ptr [ecx+8]
+        fstp dword ptr [eax+20h]
+        fld dword ptr [edx+8]
+        fadd dword ptr [edx+12]
+        fdiv dword ptr [ogl_region_extent_pad_10065f48]
+        mov eax, dword ptr [ecx+8]
+        fstp dword ptr [eax+24h]
+    }
+}
+}
+
+// 10014E9B..100152DC, 1089 native bytes. Private readability candidate only.
+__declspec(noinline) bool __fastcall capture_ogl_depth_record_10014e9b(
+    void* renderer, void*, void*, void*, void*) {
+    auto homes = reinterpret_cast<void* volatile*>(_AddressOfReturnAddress()) + 1;
+    if (!homes[2] || !homes[0] || !homes[1]) return false;
+
+    Word bounds[7];
+    auto source = static_cast<const Word*>(read_ogl_instance_geometry_bounds_10015c40(homes[0]));
+    for (unsigned i = 0; i != 7; ++i) bounds[i] = source[i];
+
+    const BoundReader readers[6] = {
+        read_ogl_instance_x_10015bf0, read_ogl_instance_y_10015c00,
+        read_ogl_instance_z_10015c10, read_ogl_bound_x_10005b30,
+        read_ogl_bound_y_10005b40, read_ogl_instance_height_10015c20
+    };
+    const unsigned corner_readers[8][3] = {
+        {0,1,2}, {0,1,5}, {0,4,5}, {0,4,2},
+        {3,1,2}, {3,1,5}, {3,4,5}, {3,4,2}
+    };
+    Word corners[8][3];
+    for (unsigned corner = 0; corner != 8; ++corner)
+        for (unsigned axis = 0; axis != 3; ++axis)
+            corners[corner][axis] = bound_word(bounds, readers[corner_readers[corner][axis]]);
+
+    Extrema extrema = {0xc97423f0, 0x497423f0, 0xc7c34f80, 0x497423f0};
+    Word matrix[9];
+    void* state = read_ogl_instance_state_10015c50(homes[0]);
+    if (state) {
+        // The native code latches the record matrix before calling the state getter.
+        auto record_matrix = static_cast<const Word*>(homes[2]) + 13;
+        void* state_matrix = read_ogl_instance_matrix_10015c30(state);
+        multiply_ogl_atlas_matrix_10058070(matrix, state_matrix, record_matrix);
+    } else {
+        auto record_matrix = static_cast<const Word*>(homes[2]) + 13;
+        for (unsigned i = 0; i != 9; ++i) matrix[i] = record_matrix[i];
+    }
+
+    Word transformed[8][3];
+    for (unsigned corner = 0; corner != 8; ++corner) {
+        auto value = transformed[corner];
+        transform_ogl_transposed_vector_100581a0(value, matrix, corners[corner]);
+        if (above(value+1, &extrema.high_y)) extrema.high_y = value[1];
+        if (below(value+1, &extrema.low_y)) extrema.low_y = value[1];
+        if (above(value+2, &extrema.high_z)) extrema.high_z = value[2];
+        if (below(value+2, &extrema.low_z)) extrema.low_z = value[2];
+    }
+    store_extents(homes, &extrema);
+
+    Word mode = *reinterpret_cast<const Word*>(static_cast<char*>(renderer)+0x6c9);
+    void* record = homes[2];
+    void* instance = homes[0];
+    project_ogl_depth_record_10014d2e(renderer, nullptr, instance, record, reinterpret_cast<void*>(mode));
+
+    record = homes[2];
+    *static_cast<Word*>(record) = *reinterpret_cast<const Word*>(static_cast<char*>(renderer)+0x6c1);
+    // This store can change an incoming home. Reload in native push order.
+    instance = homes[0];
+    record = homes[2];
+    void* resource = homes[1];
+    return execute_ogl_atlas_capture_1004fcb0(resource, nullptr, record, instance) != 0;
+}
+}
+
+#include "ogl_depth_atlas.h"
+#include <intrin.h>
+
+namespace nr::graphics {
+namespace {
+using ProjectWord = std::uint32_t;
+
+// Zero-extend the native unsigned renderer dimension before each FILD.
+__declspec(noinline) void projection_steps(void* renderer, void* volatile* homes, ProjectWord* steps) {
+    std::uint64_t dimension;
+    __asm {
+        mov ecx,renderer
+        mov edx,homes
+        mov eax,dword ptr [ecx+6E2h]
+        mov dword ptr [dimension],eax
+        mov dword ptr [dimension+4],0
+        fild qword ptr [dimension]
+        mov eax,dword ptr [edx+4]
+        fdivr dword ptr [eax+14h]
+        mov eax,steps
+        fstp dword ptr [eax]
+        mov eax,dword ptr [ecx+6E2h]
+        mov dword ptr [dimension],eax
+        mov dword ptr [dimension+4],0
+        fild qword ptr [dimension]
+        mov eax,dword ptr [edx+4]
+        fdivr dword ptr [eax+18h]
+        mov eax,steps
+        fstp dword ptr [eax+4]
+    }
+}
+
+// Native sum order is (transformed+position)+(extent/pad).
+__declspec(noinline) void projection_centers(void* volatile* homes, const ProjectWord* transformed,
+    const ProjectWord* position, ProjectWord* centers) {
+    __asm {
+        mov ecx,transformed
+        mov edx,position
+        fld dword ptr [ecx+4]
+        fadd dword ptr [edx+4]
+        mov eax,homes
+        mov eax,dword ptr [eax+4]
+        fld dword ptr [eax+14h]
+        fdiv dword ptr [ogl_region_extent_pad_10065f48]
+        faddp st(1),st(0)
+        mov eax,centers
+        fstp dword ptr [eax]
+        fld dword ptr [ecx+8]
+        fadd dword ptr [edx+8]
+        mov eax,homes
+        mov eax,dword ptr [eax+4]
+        fld dword ptr [eax+18h]
+        fdiv dword ptr [ogl_region_extent_pad_10065f48]
+        faddp st(1),st(0)
+        mov eax,centers
+        fstp dword ptr [eax+4]
+    }
+}
+
+// Keep the single spill without popping ST0 before the double floor call packet.
+__declspec(noinline) ProjectWord projection_fraction(const ProjectWord* center, const ProjectWord* step) {
+    ProjectWord ratio, floor_spill, fraction;
+    __asm {
+        mov ecx,center
+        mov edx,step
+        fld dword ptr [ecx]
+        fdiv dword ptr [edx]
+        fst dword ptr [ratio]
+        sub esp,8
+        fstp qword ptr [esp]
+        call floor_ogl_atlas_value_1005a15a
+        add esp,8
+        fst dword ptr [floor_spill]
+        fsubr dword ptr [ratio]
+        fstp dword ptr [fraction]
+    }
+    return fraction;
+}
+
+__declspec(noinline) void align_projection_position(ProjectWord* position, const ProjectWord* fraction,
+    const ProjectWord* step) {
+    __asm {
+        mov ecx,position
+        mov edx,fraction
+        mov eax,step
+        fld dword ptr [edx]
+        fmul dword ptr [eax]
+        fsubr dword ptr [ecx+4]
+        fstp dword ptr [ecx+4]
+        fld dword ptr [edx+4]
+        fmul dword ptr [eax+4]
+        fsubr dword ptr [ecx+8]
+        fstp dword ptr [ecx+8]
+    }
+}
+
+// Load all three sums before storing: output may overlap bounds.
+__declspec(noinline) void store_projection_position(void* output, const void* bounds, const void* transformed) {
+    __asm {
+        mov eax,output
+        mov edx,bounds
+        mov ecx,transformed
+        fld dword ptr [edx]
+        fadd dword ptr [ecx]
+        fld dword ptr [edx+4]
+        fadd dword ptr [ecx+4]
+        fld dword ptr [edx+8]
+        fadd dword ptr [ecx+8]
+        fxch st(2)
+        fstp dword ptr [eax]
+        fstp dword ptr [eax+4]
+        fstp dword ptr [eax+8]
+    }
+}
+}
+
+// 10014D2E..10014E9B, 365 native bytes. Return the latched record+0x28 address.
+__declspec(noinline) std::uint32_t __fastcall project_ogl_depth_record_10014d2e(
+    void* renderer, void*, void*, void*, void*) {
+    auto homes=reinterpret_cast<void* volatile*>(_AddressOfReturnAddress())+1;
+    auto initial=static_cast<const volatile ProjectWord*>(homes[1])+7;
+    ProjectWord position[3]={initial[0],initial[1],initial[2]};
+    position[0]=reinterpret_cast<ProjectWord>(homes[2])==1 ? 0xbf800000 : 0xc1a00000;
+
+    ProjectWord steps[2];
+    projection_steps(renderer,homes,steps);
+    void* bounds=read_ogl_instance_bounds_10015be0(homes[0]);
+    ProjectWord transformed[3];
+    transform_ogl_transposed_vector_100581a0(transformed,static_cast<const char*>(homes[1])+0x34,bounds);
+
+    ProjectWord centers[2],fraction[2];
+    projection_centers(homes,transformed,position,centers);
+    fraction[0]=projection_fraction(centers,steps);
+    fraction[1]=projection_fraction(centers+1,steps+1);
+    align_projection_position(position,fraction,steps);
+    transform_ogl_vector_10058100(transformed,static_cast<const char*>(homes[1])+0x34,position);
+
+    void* output=static_cast<char*>(homes[1])+0x28;
+    store_projection_position(output,bounds,transformed);
+    return reinterpret_cast<ProjectWord>(output);
+}
+}
+
+#include "ogl_depth_atlas.h"
+
+namespace nr::graphics {
+namespace {
+using PrepareWord = std::uint32_t;
+
+PrepareWord prepare_word(const void* object, unsigned offset) {
+    return *reinterpret_cast<const volatile PrepareWord*>(static_cast<const char*>(object)+offset);
+}
+void* prepare_view(void* resource) {
+    return *reinterpret_cast<void* const volatile*>(static_cast<char*>(resource)+0xC);
+}
+const unsigned char* prepare_table(void* object) {
+    return *reinterpret_cast<const unsigned char* const volatile*>(object);
+}
+template<class Method> Method prepare_slot(const unsigned char* table, unsigned slot) {
+    return *reinterpret_cast<Method const volatile*>(table+slot);
+}
+
+// Four products remain pending during the real getter, then extend to six setter words.
+__declspec(noinline) void prepare_projection_parameters(void* resource, const void* record) {
+    __asm {
+        mov esi,record
+        fld dword ptr [esi+18h]
+        fmul dword ptr [ogl_depth_atlas_view_10066e6c]
+        sub esp,10h
+        mov ecx,dword ptr [ogl_renderer_interface_10079e64]
+        mov eax,resource
+        mov eax,dword ptr [eax+0Ch]
+        fstp dword ptr [esp+0Ch]
+        fld dword ptr [esi+18h]
+        fmul dword ptr [ogl_region_offset_scale_10065558]
+        mov edx,dword ptr [ecx]
+        mov ebx,dword ptr [eax]
+        fstp dword ptr [esp+8]
+        fld dword ptr [esi+14h]
+        fmul dword ptr [ogl_region_offset_scale_10065558]
+        fstp dword ptr [esp+4]
+        fld dword ptr [esi+14h]
+        fmul dword ptr [ogl_depth_atlas_view_10066e6c]
+        fstp dword ptr [esp]
+        call dword ptr [edx+20Ch]
+        push ecx
+        mov eax,resource
+        mov ecx,dword ptr [eax+0Ch]
+        fstp dword ptr [esp]
+        push 3A83126Fh
+        call dword ptr [ebx+20h]
+    }
+}
+}
+
+// 1004FBE0..1004FCA3, 195 native bytes. Forward the final actual callback's EAX.
+__declspec(noinline) std::uint32_t __fastcall prepare_ogl_atlas_capture_1004fbe0(
+    void* resource, void*, void* record) {
+    using Position = PrepareWord (__thiscall*)(void*,PrepareWord,PrepareWord,PrepareWord);
+    using Matrix = void (__thiscall*)(void*,const void*);
+    using Rectangle = PrepareWord (__thiscall*)(void*,PrepareWord,PrepareWord,PrepareWord,PrepareWord);
+    using Publish = PrepareWord (__thiscall*)(void*);
+
+    const PrepareWord z=prepare_word(record,0x30);
+    void* view=prepare_view(resource);
+    const PrepareWord y=prepare_word(record,0x2C);
+    const auto* table=prepare_table(view);
+    const PrepareWord x=prepare_word(record,0x28);
+    prepare_slot<Position>(table,8)(view,x,y,z);
+
+    view=prepare_view(resource);
+    const void* matrix=static_cast<const char*>(record)+0x34;
+    table=prepare_table(view);
+    prepare_slot<Matrix>(table,0x14)(view,matrix);
+    prepare_projection_parameters(resource,record);
+
+    const PrepareWord height=prepare_word(record,0x10);
+    view=prepare_view(resource);
+    const PrepareWord width=prepare_word(record,0xC);
+    table=prepare_table(view);
+    const PrepareWord row=prepare_word(record,8);
+    const PrepareWord column=prepare_word(record,4);
+    prepare_slot<Rectangle>(table,0x1C)(view,column,row,width,height);
+
+    view=prepare_view(resource);
+    void* secondary=view?static_cast<char*>(view)+4:nullptr;
+    table=prepare_table(secondary);
+    *reinterpret_cast<void* volatile*>(ogl_material_draw_view_1017a90c)=secondary;
+    prepare_slot<Publish>(table,0xC)(secondary);
+    // The actual view callback can change this global through its GL boundary.
+    secondary=*reinterpret_cast<void* volatile*>(ogl_material_draw_view_1017a90c);
+    table=prepare_table(secondary);
+    return prepare_slot<Publish>(table,0x38)(secondary);
 }
 }

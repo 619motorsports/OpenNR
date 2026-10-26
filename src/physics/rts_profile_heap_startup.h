@@ -16,10 +16,10 @@ extern std::uint32_t rts_profile_old_region_1002cf20[2056];
 extern std::uint32_t* rts_profile_old_current_1002ef40;
 }
 
-void __cdecl rts_profile_heap_image_version_1001c5bd(std::uint32_t*);
+std::uint32_t __cdecl rts_profile_heap_image_version_1001c5bd(std::uint32_t*);
 std::int32_t __cdecl rts_profile_select_heap_1001c5ea();
 std::int32_t __cdecl rts_profile_initialize_heap_1001c732(std::int32_t);
-void __cdecl rts_profile_destroy_heap_1001c78f();
+std::uint32_t __cdecl rts_profile_destroy_heap_1001c78f();
 std::int32_t __cdecl rts_profile_initialize_small_heap_1001ce5c(std::uint32_t);
 void* __cdecl rts_profile_initialize_old_region_1001ddc5();
 // The original stack probe takes its byte count in EAX.

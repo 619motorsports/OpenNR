@@ -1,256 +1,144 @@
-#include "renderer_texture_descriptor.h"
+#include "renderer_texture_cache.h"
 #include "menus/bff_input.h"
 #include "core/task_thread.h"
+#include <intrin.h>
 
 using nr2003::core::copy_n_006c4b00;
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#error This recovered function requires MSVC x86.
 #endif
 
 namespace nr2003::menus {
 
-// NR2003.exe 0x005e2b30. See docs/graphics.md.
-__declspec(naked) std::uint32_t __fastcall load_texture_descriptor_005e2b30(void*, void*, std::uint32_t, std::uint32_t) {
-    __asm {
-        SUB ESP,0210h
-        PUSH EBX
-        PUSH ESI
-        MOV ESI,ECX
-        MOV ECX,dword ptr [renderer_00f5e874]
-        XOR EBX,EBX
-        PUSH EDI
-        CMP ECX,EBX
-        JZ loc_005e2b5b
-        MOV EAX,dword ptr [ECX]
-        CALL dword ptr [EAX + 0104h]
-        TEST AL,AL
-        JNZ loc_005e2b5b
-        MOV byte ptr [ESP + 0224h],01h
-    loc_005e2b5b:
-        LEA ECX,[ESP + 014h]
-        PUSH 042h
-        PUSH ECX
-        CALL _memAlloc
-        ADD ESP,08h
-        TEST EAX,EAX
-        JZ loc_005e2baf
-        MOV EAX,dword ptr [ESP + 014h]
-        CMP EAX,EBX
-        JZ loc_005e2baf
-        MOV EDI,01h
-        MOV dword ptr [EAX + 08h],EBX
-        MOV dword ptr [EAX + 04h],EDI
-        MOV dword ptr [EAX + 0ch],EBX
-        MOV dword ptr [EAX + 010h],EBX
-        MOV dword ptr [EAX + 014h],EBX
-        MOV dword ptr [EAX + 018h],EBX
-        MOV word ptr [EAX + 024h],DI
-        MOV word ptr [EAX + 026h],DI
-        MOV dword ptr [EAX + 028h],EBX
-        MOV dword ptr [EAX + 030h],EBX
-        MOV byte ptr [EAX + 034h],BL
-        MOV dword ptr [EAX + 035h],EBX
-        MOV dword ptr [EAX + 03dh],EBX
-        MOV byte ptr [EAX + 041h],BL
-        MOV dword ptr [EAX],offset texture_image_table_006f85d8
-        JMP loc_005e2bb6
-    loc_005e2baf:
-        XOR EAX,EAX
-        MOV EDI,01h
-    loc_005e2bb6:
-        CMP EAX,EBX
-        MOV dword ptr [ESI + 0ch],EAX
-        JZ loc_005e2de2
-        MOV EDX,dword ptr [ESI + 010h]
-        LEA EAX,[ESP + 010h]
-        PUSH EDX
-        PUSH EAX
-        CALL libfileOpenRead
-        ADD ESP,08h
-        CMP EAX,EDI
-        JNZ loc_005e2de2
-        MOV ECX,dword ptr [ESI + 010h]
-        MOV EDX,dword ptr [ESP + 010h]
-        PUSH EBX
-        PUSH ECX
-        PUSH EDX
-        CALL read_texture_header_005e9740
-        MOV EDI,EAX
-        ADD ESP,0ch
-        CMP EDI,EBX
-        JZ loc_005e2dd5
-        PUSH EBP
-        PUSH 0100h
-        LEA EAX,[ESP + 0124h]
-        PUSH EDI
-        PUSH EAX
-        CALL copy_n_006c4b00
-        MOV ECX,dword ptr [ESP + 0234h]
-        MOV EDX,dword ptr [ESI + 010h]
-        MOV EAX,dword ptr [ESP + 020h]
-        ADD ESP,0ch
-        PUSH ECX
-        MOV ECX,dword ptr [ESI + 0ch]
-        PUSH EDX
-        PUSH EAX
-        CALL read_texture_image_005e9a00
-        PUSH EDI
-        MOV EBP,EAX
-        CALL _memFree
-        ADD ESP,04h
-        CMP EBP,01h
-        POP EBP
-        JNZ loc_005e2c8d
-        LEA ECX,[ESP + 011ch]
-        PUSH 0100h
-        LEA EDX,[ESP + 01ch]
-        PUSH ECX
-        PUSH EDX
-        CALL copy_n_006c4b00
-        MOV EAX,dword ptr [ESI + 0ch]
-        ADD ESP,0ch
-        LEA ECX,[ESP + 018h]
-        LEA EDX,[ESP + 014h]
-        PUSH ECX
-        PUSH EDX
-        MOV ECX,offset texture_cache_state_00f6e468
-        MOV dword ptr [ESP + 0120h],EAX
-        CALL texture_cache_insert_005e4630
-        MOV EAX,dword ptr [ESP + 010h]
-        PUSH EAX
-        CALL fileClose
-        ADD ESP,04h
-        MOV EAX,01h
-        POP EDI
-        POP ESI
-        POP EBX
-        ADD ESP,0210h
-        RET 08h
-    loc_005e2c8d:
-        MOV EAX,[texture_cache_state_00f6e468]
-        MOV byte ptr [ESP + 0fh],BL
-        CMP EAX,EBX
-        JZ loc_005e2cc8
-        MOV EAX,[texture_cache_state_00f6e468 + 0ch]
-        LEA ECX,[ESP + 011ch]
-        ADD EAX,0110h
-        PUSH EAX
-        PUSH ECX
-        LEA ECX,[ESP + 020h]
-        CALL texture_cache_key_005e4880
-        LEA EDX,[ESP + 014h]
-        PUSH EAX
-        PUSH EDX
-        MOV ECX,offset texture_cache_state_00f6e468
-        CALL texture_cache_find_005e45b0
-        JMP loc_005e2cd7
-    loc_005e2cc8:
-        LEA EAX,[ESP + 014h]
-        MOV ECX,offset texture_cache_state_00f6e468
-        PUSH EAX
-        CALL texture_cache_end_005e45a0
-    loc_005e2cd7:
-        MOV EDI,dword ptr [EAX]
-        CMP EDI,offset texture_cache_state_00f6e468 + 04h
-        JZ loc_005e2d3d
-        MOV ECX,dword ptr [ESI + 0ch]
-        MOV EDX,dword ptr [ECX + 04h]
-        DEC EDX
-        MOV EAX,EDX
-        MOV dword ptr [ECX + 04h],EDX
-        CMP EAX,EBX
-        JG loc_005e2cf7
-        MOV EDX,dword ptr [ECX]
-        PUSH 01h
-        CALL dword ptr [EDX]
-    loc_005e2cf7:
-        MOV EAX,dword ptr [EDI + 0110h]
-        MOV byte ptr [ESP + 0fh],01h
-        MOV dword ptr [ESI + 0ch],EAX
-        MOV ECX,dword ptr [EAX + 04h]
-        INC ECX
-        MOV dword ptr [EAX + 04h],ECX
-        MOV AL,byte ptr [ESP + 0224h]
-        CMP AL,BL
-        JZ loc_005e2d1f
-        MOV EAX,dword ptr [ESI + 0ch]
-        CMP dword ptr [EAX + 028h],EBX
-        JLE loc_005e2d3d
-    loc_005e2d1f:
-        MOV ECX,dword ptr [ESP + 010h]
-        PUSH ECX
-        CALL fileClose
-        ADD ESP,04h
-        MOV EAX,01h
-        POP EDI
-        POP ESI
-        POP EBX
-        ADD ESP,0210h
-        RET 08h
-    loc_005e2d3d:
-        MOV EDX,dword ptr [ESP + 0220h]
-        MOV EAX,dword ptr [ESP + 010h]
-        MOV ECX,dword ptr [ESI + 010h]
-        PUSH 01h
-        PUSH EBX
-        PUSH EDX
-        PUSH EAX
-        PUSH ECX
-        MOV ECX,dword ptr [ESI + 0ch]
-        CALL load_texture_image_005ea190
-        CMP EAX,01h
-        JNZ loc_005e2dd5
-        MOV EDX,dword ptr [ESP + 010h]
-        PUSH EDX
-        CALL fileClose
-        MOV AL,byte ptr [ESP + 0224h]
-        ADD ESP,04h
-        CMP AL,BL
-        JNZ loc_005e2d86
-        MOV EAX,dword ptr [ESP + 0224h]
-        MOV ECX,dword ptr [ESI + 0ch]
-        PUSH EAX
-        CALL finish_texture_image_005e9f60
-    loc_005e2d86:
-        CMP byte ptr [ESP + 0fh],BL
-        JNZ loc_005e2dc4
-        LEA ECX,[ESP + 011ch]
-        PUSH 0100h
-        LEA EDX,[ESP + 01ch]
-        PUSH ECX
-        PUSH EDX
-        CALL copy_n_006c4b00
-        MOV EAX,dword ptr [ESI + 0ch]
-        ADD ESP,0ch
-        LEA ECX,[ESP + 018h]
-        LEA EDX,[ESP + 014h]
-        PUSH ECX
-        PUSH EDX
-        MOV ECX,offset texture_cache_state_00f6e468
-        MOV dword ptr [ESP + 0120h],EAX
-        CALL texture_cache_insert_005e4630
-    loc_005e2dc4:
-        POP EDI
-        POP ESI
-        MOV EAX,01h
-        POP EBX
-        ADD ESP,0210h
-        RET 08h
-    loc_005e2dd5:
-        MOV EAX,dword ptr [ESP + 010h]
-        PUSH EAX
-        CALL fileClose
-        ADD ESP,04h
-    loc_005e2de2:
-        POP EDI
-        POP ESI
-        XOR EAX,EAX
-        POP EBX
-        ADD ESP,0210h
-        RET 08h
+#pragma runtime_checks("", off)
+// NR2003.exe 005E2B30..005E2DEF, 704 bytes. Keep actual flag homes and late cache payloads.
+__declspec(noinline) std::uint32_t __fastcall load_texture_descriptor_005e2b30(
+    void* object, void* inherited_edx, std::uint32_t, std::uint32_t) {
+    using Word = std::uint32_t;
+    using Byte = std::uint8_t;
+    auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    auto* base = static_cast<Byte*>(object);
+    auto* cache = reinterpret_cast<Byte*>(&texture_cache_state_00f6e468);
+    auto* renderer = *static_cast<void* volatile*>(&renderer_00f5e874);
+    if (renderer) {
+        auto* table = *reinterpret_cast<void** volatile*>(renderer);
+        using Query = Byte (__fastcall*)(void*, void*);
+        const auto query = *reinterpret_cast<Query volatile*>(reinterpret_cast<Byte*>(table) + 0x104);
+        if (query(renderer, inherited_edx) == 0)
+            *reinterpret_cast<volatile Byte*>(homes + 1) = 1;
     }
+    void* volatile temporary;
+    Byte* image = nullptr;
+    if (_memAlloc(const_cast<void**>(&temporary), 0x42) != 0) {
+        image = static_cast<Byte*>(temporary);
+        if (image) {
+            *reinterpret_cast<volatile Word*>(image + 8) = 0;
+            *reinterpret_cast<volatile Word*>(image + 4) = 1;
+            for (Word offset = 0xC; offset <= 0x18; offset += 4)
+                *reinterpret_cast<volatile Word*>(image + offset) = 0;
+            *reinterpret_cast<volatile std::uint16_t*>(image + 0x24) = 1;
+            *reinterpret_cast<volatile std::uint16_t*>(image + 0x26) = 1;
+            *reinterpret_cast<volatile Word*>(image + 0x28) = 0;
+            *reinterpret_cast<volatile Word*>(image + 0x30) = 0;
+            *reinterpret_cast<volatile Byte*>(image + 0x34) = 0;
+            *reinterpret_cast<volatile Word*>(image + 0x35) = 0;
+            *reinterpret_cast<volatile Word*>(image + 0x3D) = 0;
+            *reinterpret_cast<volatile Byte*>(image + 0x41) = 0;
+            *reinterpret_cast<void** volatile*>(image) = texture_image_table_006f85d8;
+        }
+    }
+    *reinterpret_cast<void* volatile*>(base + 0xC) = image;
+    if (!image) return 0;
+    const auto opening_name = *reinterpret_cast<const char* volatile*>(base + 0x10);
+    PapyFile* volatile file;
+    if (libfileOpenRead(reinterpret_cast<::PapyFile**>(const_cast<PapyFile**>(&file)), opening_name) != 1)
+        return 0;
+    const auto header_name = *reinterpret_cast<const char* volatile*>(base + 0x10);
+    auto* header_file = file;
+    auto* header = read_texture_header_005e9740(header_file, header_name, 0);
+    if (!header) {
+        fileClose(reinterpret_cast<::PapyFile*>(file));
+        return 0;
+    }
+    char copied_name[0x100];
+    RendererTextureCacheKey record;
+    static_assert(offsetof(RendererTextureCacheKey, image) == 0x100);
+    copy_n_006c4b00(copied_name, header, 0x100);
+    const Word read_flags = homes[1];
+    const auto read_name = *reinterpret_cast<const char* volatile*>(base + 0x10);
+    auto* read_file = file;
+    auto* read_image = *reinterpret_cast<void* volatile*>(base + 0xC);
+    const Word read_result = read_texture_image_005e9a00(read_image, const_cast<char*>(read_name),
+        read_file, read_name, read_flags);
+    _memFree(header);
+    if (read_result == 1) {
+        copy_n_006c4b00(record.filename, copied_name, 0x100);
+        record.image = *reinterpret_cast<void* volatile*>(base + 0xC);
+        texture_cache_insert_005e4630(cache, const_cast<void**>(&temporary),
+            const_cast<void**>(&temporary), &record);
+        fileClose(reinterpret_cast<::PapyFile*>(file));
+        return 1;
+    }
+    bool cached = false;
+    void* returned_cell;
+    if (*reinterpret_cast<const volatile Word*>(cache) != 0) {
+        auto* root = *reinterpret_cast<Byte* volatile*>(cache + 0xC);
+        auto* key = texture_cache_key_005e4880(&record, nullptr, copied_name, root + 0x110);
+        returned_cell = texture_cache_find_005e45b0(cache, const_cast<void**>(&temporary),
+            const_cast<void**>(&temporary), static_cast<const char*>(key));
+    } else {
+        returned_cell = texture_cache_end_005e45a0(cache, nullptr, const_cast<void**>(&temporary));
+    }
+    auto* selected = *static_cast<Byte* volatile*>(returned_cell);
+    if (selected != cache + 4) {
+        auto* old_image = *reinterpret_cast<Byte* volatile*>(base + 0xC);
+        const Word remaining = *reinterpret_cast<const volatile Word*>(old_image + 4) - 1u;
+        *reinterpret_cast<volatile Word*>(old_image + 4) = remaining;
+        if (static_cast<std::int32_t>(remaining) <= 0) {
+            auto* table = *reinterpret_cast<void** volatile*>(old_image);
+            using Destroy = void* (__fastcall*)(void*, void*, Word);
+            const auto destroy = *reinterpret_cast<Destroy volatile*>(table);
+            destroy(old_image, table, 1);
+        }
+        auto* replacement = *reinterpret_cast<Byte* volatile*>(selected + 0x110);
+        cached = true;
+        *reinterpret_cast<void* volatile*>(base + 0xC) = replacement;
+        const Word count = *reinterpret_cast<const volatile Word*>(replacement + 4);
+        *reinterpret_cast<volatile Word*>(replacement + 4) = count + 1u;
+        if (*reinterpret_cast<const volatile Byte*>(homes + 1) == 0) {
+            fileClose(reinterpret_cast<::PapyFile*>(file));
+            return 1;
+        }
+        auto* current = *reinterpret_cast<Byte* volatile*>(base + 0xC);
+        if (static_cast<std::int32_t>(*reinterpret_cast<const volatile Word*>(current + 0x28)) > 0) {
+            fileClose(reinterpret_cast<::PapyFile*>(file));
+            return 1;
+        }
+    }
+    const Word load_flags = homes[0];
+    auto* load_file = file;
+    const auto load_name = *reinterpret_cast<const char* volatile*>(base + 0x10);
+    auto* load_image = *reinterpret_cast<void* volatile*>(base + 0xC);
+    if (load_texture_image_005ea190(load_image, reinterpret_cast<void*>(load_flags), load_name,
+            load_file, load_flags, 0, 1) != 1) {
+        fileClose(reinterpret_cast<::PapyFile*>(file));
+        return 0;
+    }
+    fileClose(reinterpret_cast<::PapyFile*>(file));
+    if (*reinterpret_cast<const volatile Byte*>(homes) == 0) {
+        const Word flags = homes[1];
+        auto* current = *reinterpret_cast<void* volatile*>(base + 0xC);
+        finish_texture_image_005e9f60(current, nullptr, flags);
+    }
+    if (!cached) {
+        copy_n_006c4b00(record.filename, copied_name, 0x100);
+        record.image = *reinterpret_cast<void* volatile*>(base + 0xC);
+        texture_cache_insert_005e4630(cache, const_cast<void**>(&temporary),
+            const_cast<void**>(&temporary), &record);
+    }
+    return 1;
 }
+#pragma runtime_checks("", restore)
 
 }
-

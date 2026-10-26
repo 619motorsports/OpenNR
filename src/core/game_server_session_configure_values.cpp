@@ -3,30 +3,17 @@
 #include "game_server_session_configure.h"
 
 namespace nr2003::core {
-// Main 0054FB50, 46 bytes. Unlock can rewrite the actual native result word.
-__declspec(naked) void __fastcall load_session_float_0054fb50(void*) {
-    __asm {
-        push ecx
-        push esi
-        mov esi,ecx
-        push edi
-        lea edi,[esi+0Ch]
-        push edi
-        call network::lock_protected_005f5890
-        mov eax,[esi+8]
-        mov esi,[esi]
-        push edi
-        mov ecx,[esi]
-        mov edx,[eax]
-        xor ecx,edx
-        mov [esp+10h],ecx
-        call network::unlock_protected_005f58a0
-        fld dword ptr [esp+10h]
-        add esp,8
-        pop edi
-        pop esi
-        pop ecx
-        ret
-    }
+// Main 0054FB50, 46 bytes. Load the decoded FLOAT32 word after unlocking.
+__declspec(noinline) double __fastcall load_session_float_0054fb50(void* record) {
+    auto* view=static_cast<volatile std::uint32_t*>(record);
+    auto* lock_address=static_cast<std::uint8_t*>(record)+12;
+    network::lock_protected_005f5890(lock_address);
+    auto* key=reinterpret_cast<const volatile std::uint32_t*>(view[2]);
+    auto* encoded=reinterpret_cast<const volatile std::uint32_t*>(view[0]);
+    const auto encoded_word=*encoded;
+    const auto key_word=*key;
+    volatile std::uint32_t decoded=encoded_word^key_word;
+    network::unlock_protected_005f58a0(lock_address);
+    return *reinterpret_cast<const volatile float*>(&decoded);
 }
 }

@@ -1,60 +1,42 @@
 #include "ogl_text_wrappers.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
 namespace nr::graphics {
 
-// rend_ogl.dll 0x1005ffc0. See docs/graphics.md.
-__declspec(naked) void* __cdecl zero_ogl_memory_1005ffc0(void*, int, std::uint32_t) {
-    __asm {
-        MOV EDX,dword ptr [ESP + 0ch]
-        MOV ECX,dword ptr [ESP + 04h]
-        TEST EDX,EDX
-        JZ loc_10060013
-        XOR EAX,EAX
-        MOV AL,byte ptr [ESP + 08h]
-        PUSH EDI
-        MOV EDI,ECX
-        CMP EDX,04h
-        JC loc_10060007
-        NEG ECX
-        AND ECX,03h
-        JZ loc_1005ffe9
-        SUB EDX,ECX
-    loc_1005ffe3:
-        MOV byte ptr [EDI],AL
-        INC EDI
-        DEC ECX
-        JNZ loc_1005ffe3
-    loc_1005ffe9:
-        MOV ECX,EAX
-        SHL EAX,08h
-        ADD EAX,ECX
-        MOV ECX,EAX
-        SHL EAX,010h
-        ADD EAX,ECX
-        MOV ECX,EDX
-        AND EDX,03h
-        SHR ECX,02h
-        JZ loc_10060007
-        REP STOSD
-        TEST EDX,EDX
-        JZ loc_1006000d
-    loc_10060007:
-        MOV byte ptr [EDI],AL
-        INC EDI
-        DEC EDX
-        JNZ loc_10060007
-    loc_1006000d:
-        MOV EAX,dword ptr [ESP + 08h]
-        POP EDI
-        RET
-    loc_10060013:
-        MOV EAX,dword ptr [ESP + 04h]
-        RET
+// rend_ogl.dll 1005FFC0..10060017, 88 bytes. Return the public destination word after all writes.
+#pragma optimize("g",off)
+__declspec(noinline) void* __cdecl zero_ogl_memory_1005ffc0(
+    void* volatile destination_home, int volatile value_home, std::uint32_t volatile count_home) {
+    using U = std::uint32_t;
+    U remaining = count_home;
+    U cursor = reinterpret_cast<U>(destination_home);
+    if (remaining != 0) {
+        const U byte = *reinterpret_cast<const volatile std::uint8_t*>(&value_home);
+        if (remaining >= 4) {
+            U leading = (0u - cursor) & 3u;
+            remaining -= leading;
+            while (leading != 0) {
+                *reinterpret_cast<volatile std::uint8_t*>(cursor) = static_cast<std::uint8_t>(byte);
+                ++cursor;
+                --leading;
+            }
+            const U pair = (byte << 8) + byte;
+            const U pattern = (pair << 16) + pair;
+            U words = remaining >> 2;
+            remaining &= 3u;
+            while (words != 0) {
+                *reinterpret_cast<volatile U*>(cursor) = pattern;
+                cursor += 4;
+                --words;
+            }
+        }
+        while (remaining != 0) {
+            *reinterpret_cast<volatile std::uint8_t*>(cursor) = static_cast<std::uint8_t>(byte);
+            ++cursor;
+            --remaining;
+        }
     }
+    return destination_home;
 }
+#pragma optimize("",on)
 
 }

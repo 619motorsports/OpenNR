@@ -30,7 +30,7 @@ extern char rts_profile_manager_name_1002ba60[16];
 extern char rts_profile_source_name_1002ba70[51];
 extern char rts_profile_manager_name_1002baa4[16];
 
-// Original status occupies AL. The literal bodies also retain the upper EAX bits.
+// Original status occupies AL. Incidental upper EAX bits are not this API result.
 std::uint8_t __cdecl rts_register_profile_10010500(nr2003::core::SeriesProfileValue*);
 std::uint8_t __cdecl rts_unregister_profile_10010a20(nr2003::core::SeriesProfileValue*);
 

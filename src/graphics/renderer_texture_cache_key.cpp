@@ -1,6 +1,7 @@
 #include "renderer_texture_cache.h"
 #include "core/crt_strings.h"
 #include "core/task_thread.h"
+#include <intrin.h>
 
 using nr2003::core::compare_n_006c4fe0;
 using nr2003::core::copy_n_006c4b00;
@@ -11,45 +12,25 @@ using nr2003::core::copy_n_006c4b00;
 
 namespace nr2003::menus {
 
-// NR2003.exe 0x005e4880. See docs/graphics.md.
-__declspec(naked) void* __fastcall texture_cache_key_005e4880(void*, void*, const char*, void*) {
-    __asm {
-        MOV EAX,dword ptr [ESP + 04h]
-        PUSH ESI
-        MOV ESI,ECX
-        PUSH 0100h
-        PUSH EAX
-        PUSH ESI
-        CALL copy_n_006c4b00
-        MOV ECX,dword ptr [ESP + 018h]
-        ADD ESP,0ch
-        MOV EAX,ESI
-        MOV EDX,dword ptr [ECX]
-        MOV dword ptr [ESI + 0100h],EDX
-        POP ESI
-        RET 08h
-    }
+// NR2003.exe 005E4880..005E48A7. Read the payload home after copying.
+__declspec(noinline) void* __fastcall texture_cache_key_005e4880(void* output, void*, const char*, void*) {
+    auto* homes = reinterpret_cast<void* volatile*>(_AddressOfReturnAddress()) + 1;
+    const auto* source = static_cast<const char*>(homes[0]);
+    copy_n_006c4b00(static_cast<char*>(output), source, 0x100);
+    auto* payload = homes[1];
+    const auto image = *static_cast<void* volatile*>(payload);
+    *reinterpret_cast<void* volatile*>(static_cast<std::uint8_t*>(output) + 0x100) = image;
+    return output;
 }
 
-// NR2003.exe 0x005e48b0. See docs/graphics.md.
-__declspec(naked) void* __fastcall copy_texture_cache_key_005e48b0(void*, void*, const void*) {
-    __asm {
-        PUSH ESI
-        PUSH EDI
-        MOV EDI,dword ptr [ESP + 0ch]
-        MOV ESI,ECX
-        PUSH 0100h
-        PUSH EDI
-        PUSH ESI
-        CALL copy_n_006c4b00
-        MOV EAX,dword ptr [EDI + 0100h]
-        ADD ESP,0ch
-        MOV dword ptr [ESI + 0100h],EAX
-        MOV EAX,ESI
-        POP EDI
-        POP ESI
-        RET 04h
-    }
+// NR2003.exe 005E48B0..005E48D9. Keep the captured source through copying.
+__declspec(noinline) void* __fastcall copy_texture_cache_key_005e48b0(void* output, void*, const void*) {
+    auto* homes = reinterpret_cast<const void* volatile*>(_AddressOfReturnAddress()) + 1;
+    const auto* source = static_cast<const std::uint8_t*>(homes[0]);
+    copy_n_006c4b00(static_cast<char*>(output), reinterpret_cast<const char*>(source), 0x100);
+    auto* image = *reinterpret_cast<void* const volatile*>(source + 0x100);
+    *reinterpret_cast<void* volatile*>(static_cast<std::uint8_t*>(output) + 0x100) = image;
+    return output;
 }
 
 // NR2003.exe 0x005e49e0. See docs/graphics.md.

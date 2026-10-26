@@ -1,221 +1,137 @@
 #include "layout_column_style.h"
 #include "layout_column_selection.h"
+#include <intrin.h>
 
 namespace nr2003::menus {
-// Indexed style packets and source overlaps expose the original stack words.
-__declspec(naked) std::uint32_t __fastcall set_column_style_00608840(void*, void*, std::int32_t, std::int32_t, std::int32_t) {
-    __asm {
-        sub	esp, 010h
-        xor	eax, eax
-        push	esi
-        mov	esi, ecx
-        mov	dword ptr [esp + 04h], 0ffffffffh
-        mov	dword ptr [esp + 08h], eax
-        mov	dword ptr [esp + 0ch], 0ffffffffh
-        mov	dword ptr [esp + 010h], eax
-        call column_selection_enabled_00608c60
-        dec	eax
-        je	loc_0060887b
-        dec	eax
-        jne	loc_00608883
-        mov	eax, dword ptr [esp + 020h]
-        mov	cl, 01h
-        mov	byte ptr [esp + eax + 08h], cl
-        mov	byte ptr [esp + eax + 010h], cl
-        jmp	loc_00608883
-    loc_0060887b:
-        mov	eax, dword ptr [esp + 020h]
-        mov	dword ptr [esp + 04h], eax
-    loc_00608883:
-        mov	eax, dword ptr [esp + 018h]
-        cmp	eax, -01h
-        jle	loc_0060889f
-        mov	edx, dword ptr [esi + 01b6h]
-        lea	ecx, [esp + 04h]
-        push	ecx
-        push	eax
-        mov	ecx, dword ptr [edx]
-        call set_column_row_style_00607f90
-    loc_0060889f:
-        mov	eax, dword ptr [esp + 01ch]
-        cmp	eax, -01h
-        jle	loc_006088bb
-        mov	edx, dword ptr [esi + 01b6h]
-        lea	ecx, [esp + 0ch]
-        push	ecx
-        push	eax
-        mov	ecx, dword ptr [edx]
-        call set_column_column_style_00608050
-    loc_006088bb:
-        pop	esi
-        add	esp, 010h
-        ret	0ch
+#pragma runtime_checks("", off)
+// Main 00608840..006088C1. Indexed writes can reach original public homes.
+__declspec(noinline) __declspec(safebuffers) std::uint32_t __fastcall set_column_style_00608840(
+    void* control, void*, std::int32_t, std::int32_t, std::int32_t) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(control);
+    const Word entry = reinterpret_cast<Word>(_AddressOfReturnAddress());
+    auto* homes = reinterpret_cast<const volatile Word*>(entry + 4u);
+    volatile Word record[4];
+    record[0] = 0xFFFFFFFFu;
+    record[1] = 0;
+    record[2] = 0xFFFFFFFFu;
+    record[3] = 0;
+    const Word mode = column_selection_enabled_00608c60(control, nullptr);
+    if (mode == 1) {
+        record[0] = homes[2];
+    } else if (mode == 2) {
+        const Word index = homes[2];
+        Word target = entry - 12u + index;
+        for (Word remaining = 2; remaining != 0; --remaining, target += 8u) {
+            const Word offset = target - (entry - 16u);
+            if (offset < sizeof(record)) {
+                reinterpret_cast<volatile std::uint8_t*>(record)[offset] = 1;
+            } else {
+                *reinterpret_cast<volatile std::uint8_t*>(target) = 1;
+            }
+        }
     }
+    const Word row = homes[0];
+    if (static_cast<std::int32_t>(row) >= 0) {
+        const Word slot = *reinterpret_cast<const volatile Word*>(self + 0x1B6u);
+        const Word child = *reinterpret_cast<const volatile Word*>(slot);
+        set_column_row_style_00607f90(reinterpret_cast<void*>(child), nullptr,
+            static_cast<std::int32_t>(row), const_cast<const Word*>(record));
+    }
+    const Word column = homes[1];
+    if (static_cast<std::int32_t>(column) < 0) return column;
+    const Word slot = *reinterpret_cast<const volatile Word*>(self + 0x1B6u);
+    const Word child = *reinterpret_cast<const volatile Word*>(slot);
+    return set_column_column_style_00608050(reinterpret_cast<void*>(child), nullptr,
+        static_cast<std::int32_t>(column), const_cast<const Word*>(record + 2));
 }
-__declspec(naked) std::uint32_t __fastcall set_column_row_style_00607f90(void*, void*, std::int32_t, const void*) {
-    __asm {
-        sub	esp, 08h
-        push	ebp
-        mov	ebp, ecx
-        mov	ecx, dword ptr [esp + 010h]
-        push	esi
-        mov	eax, dword ptr [ebp + 067h]
-        test	ecx, ecx
-        jle	loc_00607fb4
-        mov	edx, dword ptr [ebp + 05bh]
-        mov	esi, eax
-        lea	edx, [esi + 8*edx]
-    loc_00607faa:
-        cmp	eax, edx
-        je	loc_00607fb1
-        add	eax, 08h
-    loc_00607fb1:
-        dec	ecx
-        jne	loc_00607faa
-    loc_00607fb4:
-        mov	ecx, dword ptr [ebp + 05bh]
-        mov	edx, dword ptr [ebp + 067h]
-        lea	ecx, [edx + 8*ecx]
-        cmp	eax, ecx
-        je	loc_00608040
-        mov	esi, dword ptr [esp + 018h]
-        mov	edx, dword ptr [eax]
-        mov	byte ptr [esp + 0bh], 01h
-        mov	ecx, dword ptr [esi]
-        cmp	ecx, edx
-        mov	dword ptr [esp + 0ch], ecx
-        je	loc_00607fdb
-        mov	byte ptr [esp + 0bh], 00h
-    loc_00607fdb:
-        push	ebx
-        push	edi
-        mov	edi, eax
-        lea	ecx, [esi + 04h]
-        sub	edi, esi
-        mov	edx, ecx
-        mov	dword ptr [esp + 020h], edi
-        mov	edi, 0fffffffch
-        sub	edi, esi
-    loc_00607ff1:
-        mov	esi, dword ptr [esp + 020h]
-        mov	bl, byte ptr [edx]
-        cmp	bl, byte ptr [esi + edx]
-        je	loc_00608001
-        mov	byte ptr [esp + 013h], 00h
-    loc_00608001:
-        inc	edx
-        lea	esi, [edi + edx]
-        cmp	esi, 04h
-        jl	loc_00607ff1
-        mov	dl, byte ptr [esp + 013h]
-        pop	edi
-        test	dl, dl
-        pop	ebx
-        jne	loc_00608040
-        mov	edx, dword ptr [esp + 0ch]
-        mov	ecx, dword ptr [ecx]
-        mov	dword ptr [eax], edx
-        add	eax, 04h
-        mov	dword ptr [eax], ecx
-        mov	eax, dword ptr [ebp + 07bh]
-        mov	ecx, dword ptr [esp + 014h]
-        cmp	ecx, eax
-        jl	loc_00608040
-        mov	edx, dword ptr [ebp + 083h]
-        add	edx, eax
-        cmp	ecx, edx
-        jge	loc_00608040
-        mov	eax, dword ptr [ebp]
-        mov	ecx, ebp
-        call	dword ptr [eax + 08h]
-    loc_00608040:
-        pop	esi
-        pop	ebp
-        add	esp, 08h
-        ret	08h
+#pragma runtime_checks("", restore)
+// Main 00607F90, 184 bytes. Capture the first source word and reload the index after stores.
+__declspec(noinline) std::uint32_t __fastcall set_column_row_style_00607f90(void* control, void*, std::int32_t, const void*) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(control);
+    auto* homes = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    Word remaining = homes[0];
+    Word cursor = *reinterpret_cast<const volatile Word*>(self + 0x67u);
+    if (static_cast<std::int32_t>(remaining) > 0) {
+        const Word count = *reinterpret_cast<const volatile Word*>(self + 0x5Bu);
+        const Word end = cursor + count * 8u;
+        do {
+            if (cursor != end) cursor += 8u;
+            --remaining;
+        } while (remaining != 0);
     }
+    const Word current_count = *reinterpret_cast<const volatile Word*>(self + 0x5Bu);
+    const Word current_begin = *reinterpret_cast<const volatile Word*>(self + 0x67u);
+    if (cursor == current_begin + current_count * 8u) return cursor;
+    const Word source = homes[1];
+    const Word previous = *reinterpret_cast<const volatile Word*>(cursor);
+    const Word first = *reinterpret_cast<const volatile Word*>(source);
+    bool equal = first == previous;
+    homes[1] = cursor - source;
+    for (Word offset = 4; offset != 8; ++offset) {
+        const Word delta = homes[1];
+        const auto source_byte = *reinterpret_cast<const volatile std::uint8_t*>(source + offset);
+        const auto destination_byte = *reinterpret_cast<const volatile std::uint8_t*>(delta + source + offset);
+        if (source_byte != destination_byte) equal = false;
+    }
+    if (equal) return cursor;
+    const Word second = *reinterpret_cast<const volatile Word*>(source + 4u);
+    *reinterpret_cast<volatile Word*>(cursor) = first;
+    *reinterpret_cast<volatile Word*>(cursor + 4u) = second;
+    const Word first_row = *reinterpret_cast<const volatile Word*>(self + 0x7Bu);
+    const Word index = homes[0];
+    if (static_cast<std::int32_t>(index) < static_cast<std::int32_t>(first_row)) return first_row;
+    const Word visible = *reinterpret_cast<const volatile Word*>(self + 0x83u);
+    const Word end_row = first_row + visible;
+    if (static_cast<std::int32_t>(index) >= static_cast<std::int32_t>(end_row)) return first_row;
+    const Word table = *reinterpret_cast<const volatile Word*>(self);
+    const Word method = *reinterpret_cast<const volatile Word*>(table + 8u);
+    using Invalidate = Word (__fastcall*)(void*, void*);
+    return reinterpret_cast<Invalidate>(method)(control, reinterpret_cast<void*>(end_row));
 }
-__declspec(naked) std::uint32_t __fastcall set_column_column_style_00608050(void*, void*, std::int32_t, const void*) {
-    __asm {
-        sub	esp, 08h
-        push	ebp
-        mov	ebp, ecx
-        mov	ecx, dword ptr [esp + 010h]
-        push	esi
-        mov	eax, dword ptr [ebp + 077h]
-        test	ecx, ecx
-        jle	loc_00608074
-        mov	edx, dword ptr [ebp + 06bh]
-        mov	esi, eax
-        lea	edx, [esi + 8*edx]
-    loc_0060806a:
-        cmp	eax, edx
-        je	loc_00608071
-        add	eax, 08h
-    loc_00608071:
-        dec	ecx
-        jne	loc_0060806a
-    loc_00608074:
-        mov	ecx, dword ptr [ebp + 06bh]
-        mov	edx, dword ptr [ebp + 077h]
-        lea	ecx, [edx + 8*ecx]
-        cmp	eax, ecx
-        je	loc_00608100
-        mov	esi, dword ptr [esp + 018h]
-        mov	edx, dword ptr [eax]
-        mov	byte ptr [esp + 0bh], 01h
-        mov	ecx, dword ptr [esi]
-        cmp	ecx, edx
-        mov	dword ptr [esp + 0ch], ecx
-        je	loc_0060809b
-        mov	byte ptr [esp + 0bh], 00h
-    loc_0060809b:
-        push	ebx
-        push	edi
-        mov	edi, eax
-        lea	ecx, [esi + 04h]
-        sub	edi, esi
-        mov	edx, ecx
-        mov	dword ptr [esp + 020h], edi
-        mov	edi, 0fffffffch
-        sub	edi, esi
-    loc_006080b1:
-        mov	esi, dword ptr [esp + 020h]
-        mov	bl, byte ptr [edx]
-        cmp	bl, byte ptr [esi + edx]
-        je	loc_006080c1
-        mov	byte ptr [esp + 013h], 00h
-    loc_006080c1:
-        inc	edx
-        lea	esi, [edi + edx]
-        cmp	esi, 04h
-        jl	loc_006080b1
-        mov	dl, byte ptr [esp + 013h]
-        pop	edi
-        test	dl, dl
-        pop	ebx
-        jne	loc_00608100
-        mov	edx, dword ptr [esp + 0ch]
-        mov	ecx, dword ptr [ecx]
-        mov	dword ptr [eax], edx
-        add	eax, 04h
-        mov	dword ptr [eax], ecx
-        mov	eax, dword ptr [ebp + 07bh]
-        mov	ecx, dword ptr [esp + 014h]
-        cmp	ecx, eax
-        jl	loc_00608100
-        mov	edx, dword ptr [ebp + 083h]
-        add	edx, eax
-        cmp	ecx, edx
-        jge	loc_00608100
-        mov	eax, dword ptr [ebp]
-        mov	ecx, ebp
-        call	dword ptr [eax + 08h]
-    loc_00608100:
-        pop	esi
-        pop	ebp
-        add	esp, 08h
-        ret	08h
+// Main 00608050, 184 bytes. Capture the first source word and reload the index after stores.
+__declspec(noinline) std::uint32_t __fastcall set_column_column_style_00608050(void* control, void*, std::int32_t, const void*) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(control);
+    auto* homes = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    Word remaining = homes[0];
+    Word cursor = *reinterpret_cast<const volatile Word*>(self + 0x77u);
+    if (static_cast<std::int32_t>(remaining) > 0) {
+        const Word count = *reinterpret_cast<const volatile Word*>(self + 0x6Bu);
+        const Word end = cursor + count * 8u;
+        do {
+            if (cursor != end) cursor += 8u;
+            --remaining;
+        } while (remaining != 0);
     }
+    const Word current_count = *reinterpret_cast<const volatile Word*>(self + 0x6Bu);
+    const Word current_begin = *reinterpret_cast<const volatile Word*>(self + 0x77u);
+    if (cursor == current_begin + current_count * 8u) return cursor;
+    const Word source = homes[1];
+    const Word previous = *reinterpret_cast<const volatile Word*>(cursor);
+    const Word first = *reinterpret_cast<const volatile Word*>(source);
+    bool equal = first == previous;
+    homes[1] = cursor - source;
+    for (Word offset = 4; offset != 8; ++offset) {
+        const Word delta = homes[1];
+        const auto source_byte = *reinterpret_cast<const volatile std::uint8_t*>(source + offset);
+        const auto destination_byte = *reinterpret_cast<const volatile std::uint8_t*>(delta + source + offset);
+        if (source_byte != destination_byte) equal = false;
+    }
+    if (equal) return cursor;
+    const Word second = *reinterpret_cast<const volatile Word*>(source + 4u);
+    *reinterpret_cast<volatile Word*>(cursor) = first;
+    *reinterpret_cast<volatile Word*>(cursor + 4u) = second;
+    const Word first_row = *reinterpret_cast<const volatile Word*>(self + 0x7Bu);
+    const Word index = homes[0];
+    if (static_cast<std::int32_t>(index) < static_cast<std::int32_t>(first_row)) return first_row;
+    const Word visible = *reinterpret_cast<const volatile Word*>(self + 0x83u);
+    const Word end_row = first_row + visible;
+    if (static_cast<std::int32_t>(index) >= static_cast<std::int32_t>(end_row)) return first_row;
+    const Word table = *reinterpret_cast<const volatile Word*>(self);
+    const Word method = *reinterpret_cast<const volatile Word*>(table + 8u);
+    using Invalidate = Word (__fastcall*)(void*, void*);
+    return reinterpret_cast<Invalidate>(method)(control, reinterpret_cast<void*>(end_row));
 }
 }

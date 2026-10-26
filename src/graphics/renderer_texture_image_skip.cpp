@@ -1,74 +1,35 @@
 #include "renderer_texture_image.h"
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#error These recovered functions require MSVC x86.
 #endif
 
 namespace nr2003::menus {
 
-// NR2003.exe 0x005ea460. See docs/graphics.md.
-__declspec(naked) std::uint32_t __stdcall skip_texture_surfaces_005ea460(PapyFile*) {
-    __asm {
-        SUB ESP,020h
-        MOV ECX,08h
-        XOR EAX,EAX
-        PUSH ESI
-        MOV ESI,dword ptr [ESP + 028h]
-        PUSH EDI
-        LEA EDI,[ESP + 08h]
-        REP STOSD
-        LEA EAX,[ESP + 08h]
-        PUSH 02h
-        PUSH EAX
-        PUSH ESI
-        CALL _fileReadExact
-        ADD ESP,0ch
-        CMP EAX,01h
-        JNZ loc_005ea4e4
-        MOV EAX,dword ptr [ESP + 08h]
-        CMP AX,02h
-        JZ loc_005ea4a1
-        CMP AX,03h
-        JZ loc_005ea4a1
-        CMP AX,04h
-        JNZ loc_005ea4e4
-    loc_005ea4a1:
-        LEA ECX,[ESP + 0ah]
-        PUSH 01eh
-        PUSH ECX
-        PUSH ESI
-        CALL _fileReadExact
-        ADD ESP,0ch
-        CMP EAX,01h
-        JNZ loc_005ea4e4
-        MOV EAX,dword ptr [ESP + 018h]
-        XOR EDI,EDI
-        TEST EAX,EAX
-        JLE loc_005ea4d7
-    loc_005ea4c0:
-        PUSH ESI
-        CALL skip_main_surface_005eb9c0
-        ADD ESP,04h
-        CMP EAX,01h
-        JNZ loc_005ea4e4
-        MOV EAX,dword ptr [ESP + 018h]
-        INC EDI
-        CMP EDI,EAX
-        JL loc_005ea4c0
-    loc_005ea4d7:
-        POP EDI
-        MOV EAX,01h
-        POP ESI
-        ADD ESP,020h
-        RET 04h
-    loc_005ea4e4:
-        POP EDI
-        XOR EAX,EAX
-        POP ESI
-        ADD ESP,020h
-        RET 04h
+#pragma runtime_checks("", off)
+// NR2003.exe 005EA460..005EA4ED, 142 bytes. Reload the count after each skip.
+__declspec(noinline) std::uint32_t __stdcall skip_texture_surfaces_005ea460(PapyFile* volatile file_home) {
+    auto* file = file_home;
+    volatile std::uint32_t header[8] = {};
+    auto* bytes = reinterpret_cast<volatile std::uint8_t*>(header);
+    if (::_fileReadExact(reinterpret_cast<::PapyFile*>(file),
+        const_cast<std::uint8_t*>(bytes), 2) != 1) return 0;
+    const auto version = *reinterpret_cast<const volatile std::uint16_t*>(bytes);
+    if (version != 2 && version != 3 && version != 4) return 0;
+    if (::_fileReadExact(reinterpret_cast<::PapyFile*>(file),
+        const_cast<std::uint8_t*>(bytes + 2), 30) != 1) return 0;
+    const auto count = header[4];
+    if (static_cast<std::int32_t>(count) > 0) {
+        std::uint32_t index = 0;
+        do {
+            if (skip_main_surface_005eb9c0(file) != 1) return 0;
+            const auto limit = header[4];
+            index += 1;
+            if (static_cast<std::int32_t>(index) >= static_cast<std::int32_t>(limit)) break;
+        } while (true);
     }
+    return 1;
 }
+#pragma runtime_checks("", restore)
 
 }
-

@@ -1,95 +1,58 @@
 #include "socket_address.h"
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
+#include "internet_client_fields.h"
+#include <intrin.h>
 
 namespace nr2003::network {
-
-// Preserve the original CMPSW prefix order and low-byte return.
-__declspec(naked) bool __cdecl find_socket_adapter_005c5130(std::int32_t*, const std::uint8_t*) {
-    __asm {
-        mov ecx, dword ptr [esp + 0x8]
-        push ebx
-        push ebp
-        push esi
-        mov eax, dword ptr [ecx]
-        push edi
-        test eax, eax
-        jne address_5c5181
-        mov edx, dword ptr [ipv4_count_00f542d0]
-        test edx, edx
-        jle address_5c5163
-        lea esi, [ecx + 0x4]
-        mov ecx, offset ipv4_records_00f48490
-    address_5c5150:
-        mov edi, dword ptr [ecx]
-        mov ebx, dword ptr [esi]
-        cmp edi, ebx
-        je address_5c5174
-        inc eax
-        add ecx, 0x119
-        cmp eax, edx
-        jl address_5c5150
-    address_5c5163:
-        mov ecx, dword ptr [esp + 0x14]
-        pop edi
-        pop esi
-        pop ebp
-        mov dword ptr [ecx], 0x0
-        xor al, al
-        pop ebx
-        ret
-    address_5c5174:
-        mov ecx, dword ptr [esp + 0x14]
-        pop edi
-        pop esi
-        pop ebp
-        mov dword ptr [ecx], eax
-        mov al, 0x1
-        pop ebx
-        ret
-    address_5c5181:
-        cmp eax, 0x1
-        jne address_5c5163
-        mov ebx, dword ptr [ipx_count_00f542d8]
-        xor edx, edx
-        test ebx, ebx
-        jle address_5c5163
-        add ecx, 0x4
-        mov eax, offset ipx_records_00f48b98
-        mov dword ptr [esp + 0x18], ecx
-    address_5c519e:
-        mov edi, dword ptr [esp + 0x18]
-        mov ecx, 0x5
-        mov esi, eax
-        xor ebp, ebp
-        _emit 0x66
-        _emit 0xF3
-        _emit 0xA7
-        je address_5c51c7
-        inc edx
-        add eax, 0x12b
-        cmp edx, ebx
-        jl address_5c519e
-        mov ecx, dword ptr [esp + 0x14]
-        pop edi
-        pop esi
-        xor al, al
-        mov dword ptr [ecx], ebp
-        pop ebp
-        pop ebx
-        ret
-    address_5c51c7:
-        mov eax, dword ptr [esp + 0x14]
-        pop edi
-        pop esi
-        pop ebp
-        mov dword ptr [eax], edx
-        mov al, 0x1
-        pop ebx
-        ret
+// Main 005C5130, 164 bytes. WORD comparisons require DF clear.
+bool __cdecl find_socket_adapter_005c5130(std::int32_t*, const std::uint8_t*) {
+    using Word = std::uint32_t;
+    auto* const home = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const auto address = home[1];
+    const auto family = client_field<Word>(reinterpret_cast<void*>(address), 0);
+    Word found = 0;
+    bool matched = false;
+    if (family == 0) {
+        const auto count = static_cast<std::int32_t>(
+            client_field<Word>(&ipv4_count_00f542d0, 0));
+        auto record = reinterpret_cast<Word>(ipv4_records_00f48490);
+        const auto incoming = address + 4u;
+        while (static_cast<std::int32_t>(found) < count) {
+            const auto stored = client_field<Word>(reinterpret_cast<void*>(record), 0);
+            const auto value = client_field<Word>(reinterpret_cast<void*>(incoming), 0);
+            if (stored == value) {
+                matched = true;
+                break;
+            }
+            ++found;
+            record += 0x119u;
+        }
+    } else if (family == 1) {
+        const auto count = static_cast<std::int32_t>(
+            client_field<Word>(&ipx_count_00f542d8, 0));
+        if (count > 0) {
+            home[1] = address + 4u;
+            auto record = reinterpret_cast<Word>(ipx_records_00f48b98);
+            do {
+                const auto incoming = home[1];
+                Word offset = 0;
+                do {
+                    const auto stored = client_field<std::uint16_t>(reinterpret_cast<void*>(record), offset);
+                    const auto value = client_field<std::uint16_t>(reinterpret_cast<void*>(incoming), offset);
+                    if (stored != value)
+                        break;
+                    offset += 2u;
+                } while (offset != 10u);
+                if (offset == 10u) {
+                    matched = true;
+                    break;
+                }
+                ++found;
+                record += 0x12bu;
+            } while (static_cast<std::int32_t>(found) < count);
+        }
     }
+    const auto output = home[0];
+    client_field<Word>(reinterpret_cast<void*>(output), 0) = matched ? found : 0u;
+    return matched;
 }
-
 }

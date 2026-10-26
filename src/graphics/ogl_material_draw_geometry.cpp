@@ -1,118 +1,9 @@
 #include "ogl_material_draw.h"
 #include <Windows.h>
 #include <GL/gl.h>
+#include <intrin.h>
+#include <cstring>
 namespace nr::graphics {
-// 10043200..10043370. Preserve native x87 and callback homes.
-__declspec(naked) void __fastcall prepare_ogl_material_coefficients_10043200(void*, void*, std::uint32_t, std::uint32_t) {
-    __asm {
-        sub esp, 030h
-        fld dword ptr [ecx + 04h]
-        push ebx
-        lea eax, [ecx + 0a4h]
-        fst dword ptr [ecx + 054h]
-        fld dword ptr [ecx + 08h]
-        lea edx, [ecx + 01e8h]
-        push esi
-        fst dword ptr [ecx + 058h]
-        fld dword ptr [ecx + 0ch]
-        push edi
-        mov edi, dword ptr [edx]
-        fst dword ptr [ecx + 05ch]
-        fld dword ptr [ecx + 018h]
-        mov esi, eax
-        fst dword ptr [esp + 018h]
-        fstp dword ptr [ecx + 068h]
-        fld dword ptr [ecx + 01ch]
-        mov dword ptr [esi], edi
-        mov edi, dword ptr [edx + 04h]
-        fst dword ptr [esp + 014h]
-        fstp dword ptr [ecx + 06ch]
-        fld dword ptr [ecx + 020h]
-        mov dword ptr [esi + 04h], edi
-        mov edi, dword ptr [edx + 08h]
-        fst dword ptr [esp + 010h]
-        fstp dword ptr [ecx + 070h]
-        fld dword ptr [ecx + 02ch]
-        mov edx, dword ptr [edx + 0ch]
-        mov dword ptr [esi + 08h], edi
-        fst dword ptr [esp + 028h]
-        fstp dword ptr [ecx + 07ch]
-        fld dword ptr [ecx + 030h]
-        mov dword ptr [esi + 0ch], edx
-        lea edx, [ecx + 0b4h]
-        fst dword ptr [esp + 024h]
-        fstp dword ptr [ecx + 080h]
-        fld dword ptr [ecx + 034h]
-        lea esi, [ecx + 0218h]
-        mov edi, edx
-        fst dword ptr [esp + 020h]
-        fstp dword ptr [ecx + 084h]
-        fld dword ptr [ecx + 040h]
-        mov ebx, dword ptr [esi]
-        fst dword ptr [esp + 038h]
-        fstp dword ptr [ecx + 090h]
-        fld dword ptr [ecx + 044h]
-        mov dword ptr [edi], ebx
-        mov ebx, dword ptr [esi + 04h]
-        fst dword ptr [esp + 034h]
-        fstp dword ptr [ecx + 094h]
-        fld dword ptr [ecx + 048h]
-        mov dword ptr [edi + 04h], ebx
-        mov ebx, dword ptr [esi + 08h]
-        fst dword ptr [esp + 030h]
-        fstp dword ptr [ecx + 098h]
-        fld dword ptr [eax]
-        fst dword ptr [ecx + 064h]
-        fld dword ptr [ecx + 0a8h]
-        fst dword ptr [esp + 0ch]
-        fstp dword ptr [ecx + 078h]
-        fld dword ptr [ecx + 0ach]
-        mov esi, dword ptr [esi + 0ch]
-        mov dword ptr [edi + 08h], ebx
-        fst dword ptr [esp + 01ch]
-        fstp dword ptr [ecx + 08ch]
-        fld dword ptr [ecx + 0b0h]
-        fst dword ptr [esp + 02ch]
-        fstp dword ptr [ecx + 0a0h]
-        mov dword ptr [edi + 0ch], esi
-        fld dword ptr [edx]
-        fxch st(1)
-        fadd st(0), st(2)
-        fadd st(0), st(3)
-        fadd st(0), st(4)
-        fsubp st(1), st(0)
-        fstp dword ptr [ecx + 060h]
-        pop edi
-        pop esi
-        fstp st(0)
-        fstp st(0)
-        fstp st(0)
-        fld dword ptr [ecx + 0b8h]
-        fld dword ptr [esp + 04h]
-        fadd dword ptr [esp + 08h]
-        pop ebx
-        fadd dword ptr [esp + 08h]
-        fadd dword ptr [esp + 0ch]
-        fsubp st(1), st(0)
-        fstp dword ptr [ecx + 074h]
-        fld dword ptr [ecx + 0bch]
-        fld dword ptr [esp + 010h]
-        fadd dword ptr [esp + 014h]
-        fadd dword ptr [esp + 018h]
-        fadd dword ptr [esp + 01ch]
-        fsubp st(1), st(0)
-        fstp dword ptr [ecx + 088h]
-        fld dword ptr [ecx + 0c0h]
-        fld dword ptr [esp + 020h]
-        fadd dword ptr [esp + 024h]
-        fadd dword ptr [esp + 028h]
-        fadd dword ptr [esp + 02ch]
-        fsubp st(1), st(0)
-        fstp dword ptr [ecx + 09ch]
-        add esp, 030h
-        ret 08h
-    }
-}
 // 10046390..10046971. Preserve native x87 and callback homes.
 __declspec(naked) void __cdecl submit_ogl_material_chain_10046390(void*, std::uint32_t) {
     __asm {
@@ -582,543 +473,344 @@ __declspec(naked) void __cdecl submit_ogl_material_chain_10046390(void*, std::ui
         ret
     }
 }
-// 100492C0..10049424. Preserve native x87 and callback homes.
-__declspec(naked) void __cdecl draw_ogl_material_polygon_100492c0(void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm {
-        push ebx
-        push ebp
-        push esi
-        mov esi, dword ptr [esp + 010h]
-        push edi
-        mov ebp, dword ptr [esi + 014h]
-        mov eax, dword ptr [esi + 010h]
-        mov eax, dword ptr [eax + 084h]
-        mov ecx, dword ptr [ebp + 084h]
-        cmp eax, ecx
-        mov dword ptr [esp + 014h], eax
-        je loc_1004930a
-        mov ebx, dword ptr [ebp + 014h]
-        test ebx, ebx
-        jle loc_10049304
-        mov edi, dword ptr [ebp + 018h]
-    loc_100492ec:
-        mov ecx, dword ptr [edi]
-        push 01h
-        push offset ogl_material_draw_view_1016fa80
-        call prepare_ogl_material_coefficients_10043200
-        add edi, 04h
-        dec ebx
-        jne loc_100492ec
-        mov eax, dword ptr [esp + 014h]
-    loc_10049304:
-        mov dword ptr [ebp + 084h], eax
-    loc_1004930a:
-        mov eax, dword ptr [esp + 020h]
-        push 06h
-        mov ecx, dword ptr [eax + 04h]
-        test ecx, ecx
-        jle loc_100493ad
-        mov ecx, dword ptr [eax + 0ch]
-        mov ebp, dword ptr [esi + 4*ecx + 018h]
-        call glBegin
-        mov al, byte ptr [esp + 024h]
-        test al, al
-        je loc_1004936c
-        mov edi, dword ptr [esi]
-        dec edi
-        js loc_100493a3
-        lea ebx, [edi + 2*edi]
-        lea ebp, [ebp + 8*edi]
-        shl ebx, 02h
-    loc_1004933f:
-        push ebp
-        call glTexCoord2fv
-        mov edx, dword ptr [esi + 04h]
-        mov eax, dword ptr [edx + 4*edi]
-        push eax
-        call glVertex4fv
-        mov ecx, dword ptr [esi + 08h]
-        add ecx, ebx
-        push ecx
-        call glNormal3fv
-        dec edi
-        sub ebp, 08h
-        sub ebx, 0ch
-        test edi, edi
-        jge loc_1004933f
-        jmp loc_100493a3
-    loc_1004936c:
-        mov eax, dword ptr [esi]
-        xor edi, edi
-        test eax, eax
-        jle loc_100493a3
-        xor ebx, ebx
-    loc_10049376:
-        push ebp
-        call glTexCoord2fv
-        mov edx, dword ptr [esi + 04h]
-        mov eax, dword ptr [edx + 4*edi]
-        push eax
-        call glVertex4fv
-        mov ecx, dword ptr [esi + 08h]
-        add ecx, ebx
-        push ecx
-        call glNormal3fv
-        mov eax, dword ptr [esi]
-        inc edi
-        add ebx, 0ch
-        add ebp, 08h
-        cmp edi, eax
-        jl loc_10049376
-    loc_100493a3:
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        jmp glEnd
-    loc_100493ad:
-        call glBegin
-        mov al, byte ptr [esp + 024h]
-        test al, al
-        je loc_100493eb
-        mov edi, dword ptr [esi]
-        dec edi
-        js loc_1004941a
-        mov ebp, glVertex4fv
-        lea ebx, [edi + 2*edi]
-        shl ebx, 02h
-    loc_100493cc:
-        mov edx, dword ptr [esi + 04h]
-        mov eax, dword ptr [edx + 4*edi]
-        push eax
-        call ebp
-        mov ecx, dword ptr [esi + 08h]
-        add ecx, ebx
-        push ecx
-        call glNormal3fv
-        dec edi
-        sub ebx, 0ch
-        test edi, edi
-        jge loc_100493cc
-        jmp loc_1004941a
-    loc_100493eb:
-        mov eax, dword ptr [esi]
-        xor edi, edi
-        test eax, eax
-        jle loc_1004941a
-        mov ebp, glVertex4fv
-        xor ebx, ebx
-    loc_100493fb:
-        mov edx, dword ptr [esi + 04h]
-        mov eax, dword ptr [edx + 4*edi]
-        push eax
-        call ebp
-        mov ecx, dword ptr [esi + 08h]
-        add ecx, ebx
-        push ecx
-        call glNormal3fv
-        mov eax, dword ptr [esi]
-        inc edi
-        add ebx, 0ch
-        cmp edi, eax
-        jl loc_100493fb
-    loc_1004941a:
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        jmp glEnd
+// rend_ogl.dll 100492C0..10049424. Keep the original stamp and reverse-flag homes.
+__declspec(noinline) void __cdecl draw_ogl_material_polygon_100492c0(void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
+    using Word = std::uint32_t;
+    using Byte = std::uint8_t;
+    auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word polygon = homes[0];
+    const Word material = *reinterpret_cast<const volatile Word*>(polygon + 0x14u);
+    const Word owner = *reinterpret_cast<const volatile Word*>(polygon + 0x10u);
+    Word stamp = *reinterpret_cast<const volatile Word*>(owner + 0x84u);
+    const Word previous = *reinterpret_cast<const volatile Word*>(material + 0x84u);
+    homes[0] = stamp;
+    if (stamp != previous) {
+        Word count = *reinterpret_cast<const volatile Word*>(material + 0x14u);
+        if (static_cast<std::int32_t>(count) > 0) {
+            Word list = *reinterpret_cast<const volatile Word*>(material + 0x18u);
+            do {
+                const Word coefficients = *reinterpret_cast<const volatile Word*>(list);
+                prepare_ogl_material_coefficients_10043200(reinterpret_cast<void*>(coefficients), nullptr,
+                    reinterpret_cast<Word>(ogl_material_draw_view_1016fa80), 1);
+                list += 4u;
+            } while (--count != 0);
+            stamp = homes[0];
+        }
+        *reinterpret_cast<volatile Word*>(material + 0x84u) = stamp;
     }
+    const Word descriptor = homes[3];
+    const Word textures = *reinterpret_cast<const volatile Word*>(descriptor + 4u);
+    if (static_cast<std::int32_t>(textures) > 0) {
+        const Word selector = *reinterpret_cast<const volatile Word*>(descriptor + 0xcu);
+        Word coordinates = *reinterpret_cast<const volatile Word*>(polygon + 0x18u + 4u * selector);
+        glBegin(6);
+        const Byte reverse = *reinterpret_cast<const volatile Byte*>(homes + 4);
+        if (reverse) {
+            Word index = *reinterpret_cast<const volatile Word*>(polygon) - 1u;
+            if (static_cast<std::int32_t>(index) >= 0) {
+                Word normal_offset = index * 12u;
+                coordinates += index * 8u;
+                do {
+                    glTexCoord2fv(reinterpret_cast<const GLfloat*>(coordinates));
+                    const Word vertices = *reinterpret_cast<const volatile Word*>(polygon + 4u);
+                    const Word vertex = *reinterpret_cast<const volatile Word*>(vertices + 4u * index);
+                    glVertex4fv(reinterpret_cast<const GLfloat*>(vertex));
+                    const Word normals = *reinterpret_cast<const volatile Word*>(polygon + 8u);
+                    glNormal3fv(reinterpret_cast<const GLfloat*>(normals + normal_offset));
+                    --index;
+                    coordinates -= 8u;
+                    normal_offset -= 12u;
+                } while (static_cast<std::int32_t>(index) >= 0);
+            }
+        } else {
+            Word count = *reinterpret_cast<const volatile Word*>(polygon);
+            if (static_cast<std::int32_t>(count) > 0) {
+                Word index = 0;
+                Word normal_offset = 0;
+                do {
+                    glTexCoord2fv(reinterpret_cast<const GLfloat*>(coordinates));
+                    const Word vertices = *reinterpret_cast<const volatile Word*>(polygon + 4u);
+                    const Word vertex = *reinterpret_cast<const volatile Word*>(vertices + 4u * index);
+                    glVertex4fv(reinterpret_cast<const GLfloat*>(vertex));
+                    const Word normals = *reinterpret_cast<const volatile Word*>(polygon + 8u);
+                    glNormal3fv(reinterpret_cast<const GLfloat*>(normals + normal_offset));
+                    count = *reinterpret_cast<const volatile Word*>(polygon);
+                    ++index;
+                    normal_offset += 12u;
+                    coordinates += 8u;
+                } while (static_cast<std::int32_t>(index) < static_cast<std::int32_t>(count));
+            }
+        }
+    } else {
+        glBegin(6);
+        const Byte reverse = *reinterpret_cast<const volatile Byte*>(homes + 4);
+        if (reverse) {
+            Word index = *reinterpret_cast<const volatile Word*>(polygon) - 1u;
+            if (static_cast<std::int32_t>(index) >= 0) {
+                auto volatile vertex_call = glVertex4fv;
+                Word normal_offset = index * 12u;
+                do {
+                    const Word vertices = *reinterpret_cast<const volatile Word*>(polygon + 4u);
+                    const Word vertex = *reinterpret_cast<const volatile Word*>(vertices + 4u * index);
+                    vertex_call(reinterpret_cast<const GLfloat*>(vertex));
+                    const Word normals = *reinterpret_cast<const volatile Word*>(polygon + 8u);
+                    glNormal3fv(reinterpret_cast<const GLfloat*>(normals + normal_offset));
+                    --index;
+                    normal_offset -= 12u;
+                } while (static_cast<std::int32_t>(index) >= 0);
+            }
+        } else {
+            Word count = *reinterpret_cast<const volatile Word*>(polygon);
+            if (static_cast<std::int32_t>(count) > 0) {
+                auto volatile vertex_call = glVertex4fv;
+                Word index = 0;
+                Word normal_offset = 0;
+                do {
+                    const Word vertices = *reinterpret_cast<const volatile Word*>(polygon + 4u);
+                    const Word vertex = *reinterpret_cast<const volatile Word*>(vertices + 4u * index);
+                    vertex_call(reinterpret_cast<const GLfloat*>(vertex));
+                    const Word normals = *reinterpret_cast<const volatile Word*>(polygon + 8u);
+                    glNormal3fv(reinterpret_cast<const GLfloat*>(normals + normal_offset));
+                    count = *reinterpret_cast<const volatile Word*>(polygon);
+                    ++index;
+                    normal_offset += 12u;
+                } while (static_cast<std::int32_t>(index) < static_cast<std::int32_t>(count));
+            }
+        }
+    }
+    glEnd();
 }
-// 10049430..1004981A. Preserve native x87 and callback homes.
-__declspec(naked) void __cdecl draw_ogl_effect_material_polygon_10049430(void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm {
-        sub esp, 018h
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 07fh]
-        // mov dword ptr [esp], 00h; keep the explicit zero ESP displacement.
-        _emit 0c7h
-        _emit 044h
-        _emit 024h
-        _emit 000h
-        _emit 000h
-        _emit 000h
-        _emit 000h
-        _emit 000h
-        cmp eax, 06h
-        mov dword ptr [esp + 04h], 01h
-        jne loc_10049460
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 03fh]
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 043h]
-        // mov dword ptr [esp], eax; keep the explicit zero ESP displacement.
-        _emit 089h
-        _emit 044h
-        _emit 024h
-        _emit 000h
-        mov dword ptr [esp + 04h], ecx
-    loc_10049460:
-        push ebx
-        push ebp
-        push esi
-        mov esi, dword ptr [esp + 028h]
-        push edi
-        mov ebp, dword ptr [esi + 014h]
-        mov edx, dword ptr [esi + 010h]
-        mov eax, dword ptr [edx + 084h]
-        mov ecx, dword ptr [ebp + 084h]
-        cmp eax, ecx
-        mov dword ptr [esp + 02ch], eax
-        je loc_100494aa
-        mov ebx, dword ptr [ebp + 014h]
-        test ebx, ebx
-        jle loc_100494a4
-        mov edi, dword ptr [ebp + 018h]
-    loc_1004948c:
-        mov ecx, dword ptr [edi]
-        push 01h
-        push offset ogl_material_draw_view_1016fa80
-        call prepare_ogl_material_coefficients_10043200
-        add edi, 04h
-        dec ebx
-        jne loc_1004948c
-        mov eax, dword ptr [esp + 02ch]
-    loc_100494a4:
-        mov dword ptr [ebp + 084h], eax
-    loc_100494aa:
-        mov eax, dword ptr [esp + 038h]
-        mov ecx, dword ptr [eax + 04h]
-        test ecx, ecx
-        jle loc_1004979e
-        mov ecx, dword ptr [eax + 0ch]
-        mov edx, dword ptr [eax + 010h]
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 07fh]
-        mov ebx, dword ptr [esi + 4*ecx + 018h]
-        mov ebp, dword ptr [esi + 4*edx + 018h]
-        cmp eax, 06h
-        mov dword ptr [esp + 02ch], ebx
-        jne loc_10049659
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 019h]
-        mov edi, dword ptr [esi + 0ch]
-        cmp eax, 01h
-        jle loc_10049525
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02fh]
-        test eax, eax
-        je loc_100494fe
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov edx, dword ptr [esp + 010h]
-        add ecx, edx
-        push ecx
-        call eax
-    loc_100494fe:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], 01h
-        jle loc_10049525
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        test eax, eax
-        je loc_10049525
-        mov ecx, dword ptr [esp + 010h]
-        mov edx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        add edx, ecx
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], ecx
-        push edx
-        call eax
-    loc_10049525:
-        test edi, edi
-        je loc_10049550
-        mov ecx, dword ptr [esi]
-        test ecx, ecx
-        jle loc_1004953e
-        lea eax, [edi + 0ch]
-    loc_10049532:
-        mov edx, dword ptr [esp + 03ch]
-        mov dword ptr [eax], edx
-        add eax, 010h
-        dec ecx
-        jne loc_10049532
-    loc_1004953e:
-        push edi
-        push 010h
-        push 01406h
-        push 04h
-        call glColorPointer
-        jmp loc_1004955b
-    loc_10049550:
-        push 08076h
-        call glDisableClientState
-    loc_1004955b:
-        push ebx
-        push 08h
-        push 01406h
-        push 02h
-        call glTexCoordPointer
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], 01h
-        jle loc_100495af
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02fh]
-        mov ebx, dword ptr [esp + 014h]
-        test eax, eax
-        je loc_1004958c
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        add ecx, ebx
-        push ecx
-        call eax
-    loc_1004958c:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], 01h
-        jle loc_100495af
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        test eax, eax
-        je loc_100495af
-        mov edx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], ebx
-        add edx, ebx
-        push edx
-        call eax
-    loc_100495af:
-        test edi, edi
-        je loc_100495c5
-        push edi
-        push 010h
-        push 01406h
-        push 04h
-        call glColorPointer
-        jmp loc_100495d0
-    loc_100495c5:
-        push 08076h
-        call glDisableClientState
-    loc_100495d0:
-        push ebp
-        push 08h
-        push 01406h
-        push 02h
-        call glTexCoordPointer
-        mov eax, dword ptr [esi]
-        mov ecx, dword ptr [esi + 08h]
-        mov edx, dword ptr [esi + 04h]
-        push eax
-        push ebp
-        push ecx
-        push edx
-        call build_ogl_material_indexed_reflection_uv_10045fe0
-        add esp, 010h
-        push 06h
-        call glBegin
-        mov al, byte ptr [esp + 040h]
-        test al, al
-        je loc_10049617
-        mov esi, dword ptr [esi]
-        dec esi
-        js loc_1004962f
-        mov edi, glArrayElement
-    loc_1004960f:
-        push esi
-        call edi
-        dec esi
-        jns loc_1004960f
-        jmp loc_1004962f
-    loc_10049617:
-        mov eax, dword ptr [esi]
-        xor edi, edi
-        test eax, eax
-        jle loc_1004962f
-        mov ebx, glArrayElement
-    loc_10049625:
-        push edi
-        call ebx
-        mov eax, dword ptr [esi]
-        inc edi
-        cmp edi, eax
-        jl loc_10049625
-    loc_1004962f:
-        call glEnd
-        mov eax, dword ptr [esp + 050h]
-        mov ecx, dword ptr [esp + 04ch]
-        mov edx, dword ptr [esp + 048h]
-        push eax
-        mov eax, dword ptr [esp + 048h]
-        push ecx
-        push edx
-        push eax
-        call begin_ogl_material_multitexture_1004a470
-        add esp, 010h
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp, 018h
-        ret
-    loc_10049659:
-        mov ecx, dword ptr [esp + 03ch]
-        push 06h
-        mov dword ptr [esp + 01ch], 03f800000h
-        mov dword ptr [esp + 020h], 03f800000h
-        mov dword ptr [esp + 024h], 03f800000h
-        mov dword ptr [esp + 028h], ecx
-        call glBegin
-        mov al, byte ptr [esp + 040h]
-        mov edx, dword ptr [esi]
-        mov ecx, dword ptr [esi + 04h]
-        push edx
-        test al, al
-        mov eax, dword ptr [esi + 08h]
-        push ebp
-        push eax
-        push ecx
-        je loc_10049714
-        call build_ogl_material_indexed_reflection_uv_10045fe0
-        mov edi, dword ptr [esi]
-        add esp, 010h
-        dec edi
-        js loc_10049791
-        mov ecx, dword ptr [esp + 02ch]
-        lea ebx, [ebp + 8*edi]
-        sub ecx, ebp
-        mov ebp, glColor4fv
-        mov dword ptr [esp + 040h], ecx
-        jmp loc_100496c0
-    loc_100496bc:
-        mov ecx, dword ptr [esp + 040h]
-    loc_100496c0:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], 01h
-        jle loc_100496f6
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 033h]
-        test eax, eax
-        je loc_100496e1
-        mov edx, dword ptr [esp + 010h]
-        add ecx, ebx
-        push ecx
-        push edx
-        call eax
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 033h]
-    loc_100496e1:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], 01h
-        jle loc_100496f6
-        test eax, eax
-        je loc_100496f6
-        mov ecx, dword ptr [esp + 014h]
-        push ebx
-        push ecx
-        call eax
-    loc_100496f6:
-        lea edx, [esp + 018h]
-        push edx
-        call ebp
-        mov eax, dword ptr [esi + 04h]
-        mov ecx, dword ptr [eax + 4*edi]
-        push ecx
-        call glVertex4fv
-        dec edi
-        sub ebx, 08h
-        test edi, edi
-        jge loc_100496bc
-        jmp loc_10049791
-    loc_10049714:
-        call build_ogl_material_indexed_reflection_uv_10045fe0
-        mov eax, dword ptr [esi]
-        add esp, 010h
-        xor ebx, ebx
-        test eax, eax
-        jle loc_10049791
-        mov ecx, dword ptr [esp + 02ch]
-        mov edi, ebp
-        sub ecx, ebp
-        mov ebp, glColor4fv
-        mov dword ptr [esp + 040h], ecx
-        jmp loc_1004973c
-    loc_10049738:
-        mov ecx, dword ptr [esp + 040h]
-    loc_1004973c:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], 01h
-        jle loc_10049773
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 033h]
-        test eax, eax
-        je loc_1004975e
-        lea edx, [edi + ecx]
-        mov ecx, dword ptr [esp + 010h]
-        push edx
-        push ecx
-        call eax
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 033h]
-    loc_1004975e:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], 01h
-        jle loc_10049773
-        test eax, eax
-        je loc_10049773
-        mov edx, dword ptr [esp + 014h]
-        push edi
-        push edx
-        call eax
-    loc_10049773:
-        lea eax, [esp + 018h]
-        push eax
-        call ebp
-        mov ecx, dword ptr [esi + 04h]
-        mov edx, dword ptr [ecx + 4*ebx]
-        push edx
-        call glVertex4fv
-        mov eax, dword ptr [esi]
-        inc ebx
-        add edi, 08h
-        cmp ebx, eax
-        jl loc_10049738
-    loc_10049791:
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp, 018h
-        jmp glEnd
-    loc_1004979e:
-        push 06h
-        call glBegin
-        mov al, byte ptr [esp + 040h]
-        test al, al
-        je loc_100497de
-        mov edi, dword ptr [esi]
-        dec edi
-        js loc_1004980d
-        mov ebp, glVertex4fv
-        lea ebx, [edi + 2*edi]
-        shl ebx, 02h
-    loc_100497bf:
-        mov eax, dword ptr [esi + 04h]
-        mov ecx, dword ptr [eax + 4*edi]
-        push ecx
-        call ebp
-        mov edx, dword ptr [esi + 08h]
-        add edx, ebx
-        push edx
-        call glNormal3fv
-        dec edi
-        sub ebx, 0ch
-        test edi, edi
-        jge loc_100497bf
-        jmp loc_1004980d
-    loc_100497de:
-        mov eax, dword ptr [esi]
-        xor edi, edi
-        test eax, eax
-        jle loc_1004980d
-        mov ebp, glVertex4fv
-        xor ebx, ebx
-    loc_100497ee:
-        mov eax, dword ptr [esi + 04h]
-        mov ecx, dword ptr [eax + 4*edi]
-        push ecx
-        call ebp
-        mov edx, dword ptr [esi + 08h]
-        add edx, ebx
-        push edx
-        call glNormal3fv
-        mov eax, dword ptr [esi]
-        inc edi
-        add ebx, 0ch
-        cmp edi, eax
-        jl loc_100497ee
-    loc_1004980d:
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp, 018h
-        jmp glEnd
+// rend_ogl.dll 10049430..10049819. Keep live homes and the two texture-unit epochs.
+__declspec(noinline) void __cdecl draw_ogl_effect_material_polygon_10049430(void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
+    using Word = std::uint32_t;
+    using Byte = std::uint8_t;
+    using Unit = void (APIENTRY*)(Word);
+    using Coordinate = void (APIENTRY*)(Word, const GLfloat*);
+    auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word capabilities = reinterpret_cast<Word>(ogl_capabilities_10075d60);
+    const Word initial_mode = *reinterpret_cast<const volatile Word*>(capabilities + 0x7fu);
+    Word first_unit = 0;
+    Word second_unit = 1;
+    if (initial_mode == 6) {
+        first_unit = *reinterpret_cast<const volatile Word*>(capabilities + 0x3fu);
+        second_unit = *reinterpret_cast<const volatile Word*>(capabilities + 0x43u);
     }
+    const Word polygon = homes[0];
+    const Word material = *reinterpret_cast<const volatile Word*>(polygon + 0x14u);
+    const Word owner = *reinterpret_cast<const volatile Word*>(polygon + 0x10u);
+    Word stamp = *reinterpret_cast<const volatile Word*>(owner + 0x84u);
+    const Word previous = *reinterpret_cast<const volatile Word*>(material + 0x84u);
+    homes[0] = stamp;
+    if (stamp != previous) {
+        Word count = *reinterpret_cast<const volatile Word*>(material + 0x14u);
+        if (static_cast<std::int32_t>(count) > 0) {
+            Word list = *reinterpret_cast<const volatile Word*>(material + 0x18u);
+            do {
+                const Word coefficients = *reinterpret_cast<const volatile Word*>(list);
+                prepare_ogl_material_coefficients_10043200(reinterpret_cast<void*>(coefficients), nullptr,
+                    reinterpret_cast<Word>(ogl_material_draw_view_1016fa80), 1);
+                list += 4u;
+            } while (--count != 0);
+            stamp = homes[0];
+        }
+        *reinterpret_cast<volatile Word*>(material + 0x84u) = stamp;
+    }
+    const Word descriptor = homes[3];
+    const Word textures = *reinterpret_cast<const volatile Word*>(descriptor + 4u);
+    if (static_cast<std::int32_t>(textures) > 0) {
+        const Word first_selector = *reinterpret_cast<const volatile Word*>(descriptor + 0xcu);
+        const Word second_selector = *reinterpret_cast<const volatile Word*>(descriptor + 0x10u);
+        const Word mode = *reinterpret_cast<const volatile Word*>(capabilities + 0x7fu);
+        const Word first = *reinterpret_cast<const volatile Word*>(polygon + 0x18u + first_selector * 4u);
+        const Word second = *reinterpret_cast<const volatile Word*>(polygon + 0x18u + second_selector * 4u);
+        homes[0] = first;
+        if (mode == 6) {
+            const Word units = *reinterpret_cast<const volatile Word*>(capabilities + 0x19u);
+            const Word colors = *reinterpret_cast<const volatile Word*>(polygon + 0xcu);
+            if (static_cast<std::int32_t>(units) > 1) {
+                const Word client = *reinterpret_cast<const volatile Word*>(capabilities + 0x2fu);
+                if (client) {
+                    const Word base = *reinterpret_cast<const volatile Word*>(capabilities + 0x27u);
+                    reinterpret_cast<Unit>(client)(base + first_unit);
+                }
+                if (static_cast<std::int32_t>(*reinterpret_cast<const volatile Word*>(capabilities + 0x19u)) > 1) {
+                    const Word select = *reinterpret_cast<const volatile Word*>(capabilities + 0x2bu);
+                    if (select) {
+                        const Word base = *reinterpret_cast<const volatile Word*>(capabilities + 0x27u);
+                        *reinterpret_cast<volatile Word*>(capabilities + 0xcu) = first_unit;
+                        reinterpret_cast<Unit>(select)(base + first_unit);
+                    }
+                }
+            }
+            if (colors) {
+                Word count = *reinterpret_cast<const volatile Word*>(polygon);
+                if (static_cast<std::int32_t>(count) > 0) {
+                    Word output = colors + 0xcu;
+                    do {
+                        const Word alpha = homes[4];
+                        *reinterpret_cast<volatile Word*>(output) = alpha;
+                        output += 16u;
+                    } while (--count != 0);
+                }
+                glColorPointer(4, GL_FLOAT, 16, reinterpret_cast<const void*>(colors));
+            } else glDisableClientState(0x8076);
+            glTexCoordPointer(2, GL_FLOAT, 8, reinterpret_cast<const void*>(first));
+            if (static_cast<std::int32_t>(*reinterpret_cast<const volatile Word*>(capabilities + 0x19u)) > 1) {
+                const Word client = *reinterpret_cast<const volatile Word*>(capabilities + 0x2fu);
+                if (client) {
+                    const Word base = *reinterpret_cast<const volatile Word*>(capabilities + 0x27u);
+                    reinterpret_cast<Unit>(client)(base + second_unit);
+                }
+                if (static_cast<std::int32_t>(*reinterpret_cast<const volatile Word*>(capabilities + 0x19u)) > 1) {
+                    const Word select = *reinterpret_cast<const volatile Word*>(capabilities + 0x2bu);
+                    if (select) {
+                        const Word base = *reinterpret_cast<const volatile Word*>(capabilities + 0x27u);
+                        *reinterpret_cast<volatile Word*>(capabilities + 0xcu) = second_unit;
+                        reinterpret_cast<Unit>(select)(base + second_unit);
+                    }
+                }
+            }
+            if (colors) glColorPointer(4, GL_FLOAT, 16, reinterpret_cast<const void*>(colors));
+            else glDisableClientState(0x8076);
+            glTexCoordPointer(2, GL_FLOAT, 8, reinterpret_cast<const void*>(second));
+            const Word count = *reinterpret_cast<const volatile Word*>(polygon);
+            const Word normals = *reinterpret_cast<const volatile Word*>(polygon + 8u);
+            const Word vertices = *reinterpret_cast<const volatile Word*>(polygon + 4u);
+            build_ogl_material_indexed_reflection_uv_10045fe0(reinterpret_cast<void*>(vertices),
+                reinterpret_cast<void*>(normals), reinterpret_cast<void*>(second), count);
+            glBegin(6);
+            const Byte reverse = *reinterpret_cast<const volatile Byte*>(homes + 5);
+            if (reverse) {
+                Word index = *reinterpret_cast<const volatile Word*>(polygon) - 1u;
+                if (static_cast<std::int32_t>(index) >= 0) {
+                    auto volatile element = glArrayElement;
+                    do { element(static_cast<GLint>(index)); } while (static_cast<std::int32_t>(--index) >= 0);
+                }
+            } else {
+                Word last = *reinterpret_cast<const volatile Word*>(polygon);
+                if (static_cast<std::int32_t>(last) > 0) {
+                    auto volatile element = glArrayElement;
+                    Word index = 0;
+                    do {
+                        element(static_cast<GLint>(index));
+                        last = *reinterpret_cast<const volatile Word*>(polygon);
+                    } while (static_cast<std::int32_t>(++index) < static_cast<std::int32_t>(last));
+                }
+            }
+            glEnd();
+            const Word fourth = homes[9];
+            const Word third = homes[8];
+            const Word next_second = homes[7];
+            const Word next_first = homes[6];
+            begin_ogl_material_multitexture_1004a470(reinterpret_cast<void*>(next_first),
+                reinterpret_cast<void*>(next_second), reinterpret_cast<void*>(third), reinterpret_cast<void*>(fourth));
+            return;
+        }
+        const Word alpha = homes[4];
+        float color[4] = {1.0f, 1.0f, 1.0f};
+        std::memcpy(color + 3, &alpha, sizeof(alpha));
+        glBegin(6);
+        const Byte reverse = *reinterpret_cast<const volatile Byte*>(homes + 5);
+        const Word count = *reinterpret_cast<const volatile Word*>(polygon);
+        const Word vertices = *reinterpret_cast<const volatile Word*>(polygon + 4u);
+        const Word normals = *reinterpret_cast<const volatile Word*>(polygon + 8u);
+        build_ogl_material_indexed_reflection_uv_10045fe0(reinterpret_cast<void*>(vertices),
+            reinterpret_cast<void*>(normals), reinterpret_cast<void*>(second), count);
+        if (reverse) {
+            Word index = *reinterpret_cast<const volatile Word*>(polygon) - 1u;
+            if (static_cast<std::int32_t>(index) >= 0) {
+                Word difference = homes[0] - second;
+                Word coordinates = second + index * 8u;
+                auto volatile color_call = glColor4fv;
+                homes[5] = difference;
+                for (;;) {
+                    if (static_cast<std::int32_t>(*reinterpret_cast<const volatile Word*>(capabilities + 0x19u)) > 1) {
+                        Word entry = *reinterpret_cast<const volatile Word*>(capabilities + 0x33u);
+                        if (entry) {
+                            reinterpret_cast<Coordinate>(entry)(first_unit, reinterpret_cast<const GLfloat*>(coordinates + difference));
+                            entry = *reinterpret_cast<const volatile Word*>(capabilities + 0x33u);
+                        }
+                        if (static_cast<std::int32_t>(*reinterpret_cast<const volatile Word*>(capabilities + 0x19u)) > 1 && entry)
+                            reinterpret_cast<Coordinate>(entry)(second_unit, reinterpret_cast<const GLfloat*>(coordinates));
+                    }
+                    color_call(color);
+                    const Word pointers = *reinterpret_cast<const volatile Word*>(polygon + 4u);
+                    const Word vertex = *reinterpret_cast<const volatile Word*>(pointers + index * 4u);
+                    glVertex4fv(reinterpret_cast<const GLfloat*>(vertex));
+                    --index;
+                    coordinates -= 8u;
+                    if (static_cast<std::int32_t>(index) < 0) break;
+                    difference = homes[5];
+                }
+            }
+        } else {
+            Word last = *reinterpret_cast<const volatile Word*>(polygon);
+            if (static_cast<std::int32_t>(last) > 0) {
+                Word difference = homes[0] - second;
+                Word coordinates = second;
+                auto volatile color_call = glColor4fv;
+                homes[5] = difference;
+                Word index = 0;
+                for (;;) {
+                    if (static_cast<std::int32_t>(*reinterpret_cast<const volatile Word*>(capabilities + 0x19u)) > 1) {
+                        Word entry = *reinterpret_cast<const volatile Word*>(capabilities + 0x33u);
+                        if (entry) {
+                            reinterpret_cast<Coordinate>(entry)(first_unit, reinterpret_cast<const GLfloat*>(coordinates + difference));
+                            entry = *reinterpret_cast<const volatile Word*>(capabilities + 0x33u);
+                        }
+                        if (static_cast<std::int32_t>(*reinterpret_cast<const volatile Word*>(capabilities + 0x19u)) > 1 && entry)
+                            reinterpret_cast<Coordinate>(entry)(second_unit, reinterpret_cast<const GLfloat*>(coordinates));
+                    }
+                    color_call(color);
+                    const Word pointers = *reinterpret_cast<const volatile Word*>(polygon + 4u);
+                    const Word vertex = *reinterpret_cast<const volatile Word*>(pointers + index * 4u);
+                    glVertex4fv(reinterpret_cast<const GLfloat*>(vertex));
+                    last = *reinterpret_cast<const volatile Word*>(polygon);
+                    ++index;
+                    coordinates += 8u;
+                    if (static_cast<std::int32_t>(index) >= static_cast<std::int32_t>(last)) break;
+                    difference = homes[5];
+                }
+            }
+        }
+    } else {
+        glBegin(6);
+        const Byte reverse = *reinterpret_cast<const volatile Byte*>(homes + 5);
+        if (reverse) {
+            Word index = *reinterpret_cast<const volatile Word*>(polygon) - 1u;
+            if (static_cast<std::int32_t>(index) >= 0) {
+                auto volatile vertex_call = glVertex4fv;
+                Word normal_offset = index * 12u;
+                do {
+                    const Word pointers = *reinterpret_cast<const volatile Word*>(polygon + 4u);
+                    const Word vertex = *reinterpret_cast<const volatile Word*>(pointers + index * 4u);
+                    vertex_call(reinterpret_cast<const GLfloat*>(vertex));
+                    const Word normals = *reinterpret_cast<const volatile Word*>(polygon + 8u);
+                    glNormal3fv(reinterpret_cast<const GLfloat*>(normals + normal_offset));
+                    --index;
+                    normal_offset -= 12u;
+                } while (static_cast<std::int32_t>(index) >= 0);
+            }
+        } else {
+            Word last = *reinterpret_cast<const volatile Word*>(polygon);
+            if (static_cast<std::int32_t>(last) > 0) {
+                auto volatile vertex_call = glVertex4fv;
+                Word index = 0;
+                Word normal_offset = 0;
+                do {
+                    const Word pointers = *reinterpret_cast<const volatile Word*>(polygon + 4u);
+                    const Word vertex = *reinterpret_cast<const volatile Word*>(pointers + index * 4u);
+                    vertex_call(reinterpret_cast<const GLfloat*>(vertex));
+                    const Word normals = *reinterpret_cast<const volatile Word*>(polygon + 8u);
+                    glNormal3fv(reinterpret_cast<const GLfloat*>(normals + normal_offset));
+                    last = *reinterpret_cast<const volatile Word*>(polygon);
+                    ++index;
+                    normal_offset += 12u;
+                } while (static_cast<std::int32_t>(index) < static_cast<std::int32_t>(last));
+            }
+        }
+    }
+    glEnd();
 }
 // 10058A20..10058A6F. Keep the five-register x87 normalization kernel.
 void* __fastcall normalize_ogl_material_vector_10058a20(void* receiver, void*) {

@@ -2,53 +2,28 @@
 
 namespace nr2003::core {
 
-// NR2003.exe 00469800..00469883.
-__declspec(naked) void __cdecl begin_00469800() {
-    __asm {
-        PUSH EBX
-        PUSH ESI
-        PUSH EDI
-        MOV dword ptr [filter_allocator_00747b0c],offset allocate_filter_004697b0
-        MOV dword ptr [filter_deallocator_00747b10],offset free_filter_004697d0
-        XOR ESI,ESI
-    filter_00469819:
-        MOV EAX,dword ptr [ESI + filter_names_00735828]
-        LEA EDI,[ESI + filters_008b82ac]
-        LEA EBX,[ESI + exclusion_filters_008b82e0]
-        PUSH EAX
-        PUSH EDI
-        MOV dword ptr [EDI],0x0
-        MOV dword ptr [EBX],0x0
-        CALL load_filter_00469890
-        ADD ESP,0x8
-        TEST EAX,EAX
-        JZ filter_00469859
-        MOV ECX,dword ptr [ESI + filter_exclusion_names_00735858]
-        PUSH ECX
-        PUSH EBX
-        CALL load_filter_00469890
-        ADD ESP,0x8
-        TEST EAX,EAX
-        JNZ filter_00469878
-    filter_00469859:
-        MOV EDX,dword ptr [EDI]
-        PUSH EDX
-        CALL release_filter_00469990
-        MOV EAX,dword ptr [EBX]
-        PUSH EAX
-        CALL release_filter_00469990
-        ADD ESP,0x8
-        MOV dword ptr [EDI],0x0
-        MOV dword ptr [EBX],0x0
-    filter_00469878:
-        ADD ESI,0x4
-        CMP ESI,0x8
-        JL filter_00469819
-        POP EDI
-        POP ESI
-        POP EBX
-        RET
+#pragma optimize("", off)
+// NR2003.exe 00469800..00469883, 132 bytes. Reload each name and output at its native epoch.
+__declspec(noinline) void __cdecl begin_00469800() {
+    using Word = std::uint32_t;
+    *reinterpret_cast<volatile FilterAllocator*>(&filter_allocator_00747b0c) = allocate_filter_004697b0;
+    *reinterpret_cast<volatile FilterDeallocator*>(&filter_deallocator_00747b10) = free_filter_004697d0;
+    auto* filters = reinterpret_cast<void* volatile*>(filters_008b82ac);
+    auto* exclusions = reinterpret_cast<void* volatile*>(exclusion_filters_008b82e0);
+    for (Word index = 0; index < 2; ++index) {
+        const auto name = *reinterpret_cast<const char* volatile*>(filter_names_00735828 + index);
+        filters[index] = nullptr;
+        exclusions[index] = nullptr;
+        if (load_filter_00469890(const_cast<void**>(filters + index), name) != 0) {
+            const auto excluded_name = *reinterpret_cast<const char* volatile*>(filter_exclusion_names_00735858 + index);
+            if (load_filter_00469890(const_cast<void**>(exclusions + index), excluded_name) != 0) continue;
+        }
+        release_filter_00469990(filters[index]);
+        release_filter_00469990(exclusions[index]);
+        filters[index] = nullptr;
+        exclusions[index] = nullptr;
     }
 }
+#pragma optimize("", on)
 
 }

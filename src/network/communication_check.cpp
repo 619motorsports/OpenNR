@@ -29,7 +29,7 @@ void check_communication_primitives() {
     contexts_initialized_00f45ed8 = 1;
     set_context_state_005c3480(primary_socket_context_00f0d698, 256);
     assert(context_state_005c2d40(primary_socket_context_00f0d698) == 256);
-    assert(primary_context_005c2d50() == nullptr && communication_query_005c3220() == 0);
+    assert(primary_context_005c2d50() == primary_socket_context_00f0d698 && communication_query_005c3220() == 0);
     set_context_state_005c3480(primary_socket_context_00f0d698, 1);
     assert(primary_context_005c2d50() == primary_socket_context_00f0d698);
     assert(communication_query_005c3220() == 0);

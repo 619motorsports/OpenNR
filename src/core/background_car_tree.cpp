@@ -1,145 +1,151 @@
-#pragma runtime_checks("", off)
-#pragma optimize("", off)
 #include "svcar_descriptor.h"
 #include "background_state_tree_lifecycle.h"
 #include "menus/resource_manager.h"
 
 namespace nr2003::core {
-namespace {
-using U=std::uint32_t;
-volatile U& field(U address,U offset=0) { return *reinterpret_cast<volatile U*>(address+offset); }
-void rotate_left(U node) {
-    const U pivot=field(node,12);
-    field(node,12)=field(pivot,8);
-    const U child=field(pivot,8);
-    if (child) field(child,4)=node;
-    const U parent=field(node,4);
-    field(pivot,4)=parent;
-    const U parent_now=field(node,4);
-    if (node==field(parent_now,8)) field(parent_now,8)=pivot;
-    else field(parent_now,12)=pivot;
-    field(pivot,8)=node;
-    field(node,4)=pivot;
-}
-void rotate_right(U node) {
-    const U pivot=field(node,8);
-    field(node,8)=field(pivot,12);
-    const U child=field(pivot,12);
-    if (child) field(child,4)=node;
-    const U parent=field(node,4);
-    field(pivot,4)=parent;
-    const U parent_now=field(node,4);
-    if (node==field(parent_now,8)) field(parent_now,8)=pivot;
-    else field(parent_now,12)=pivot;
-    field(pivot,12)=node;
-    field(node,4)=pivot;
-}
-U __cdecl insert_car_node(U tree,U node,const volatile U* key) {
-    const U sentinel=tree+4;
-    U parent=sentinel;
-    bool left=true;
-    field(node,16)=*key;
-    U cursor=field(tree,12);
+// Main 0059CF40..0059D155, 534 bytes. Keep public argument reads after the genuine allocation calls.
+__declspec(noinline) std::uint32_t* __fastcall insert_background_car_tree_0059cf40(
+    void* tree, void*, std::uint32_t* volatile output_home, const std::uint32_t* volatile key_home) {
+    using Node = volatile menus::ResourceNodeBase;
+    auto* base = static_cast<std::uint8_t*>(tree);
+    auto* allocator = static_cast<std::uint8_t*>(background_tree_pool_0059d450());
+    auto* inserted = static_cast<Node*>(reinterpret_cast<menus::ResourceNodeAllocator*>(allocator + 0x14)->allocate_0045baa0(
+        0x14, 1, menus::node_allocation_name_0073473c));
+    auto* sentinel = reinterpret_cast<menus::ResourceNodeBase*>(base + 4);
+    if (!inserted) {
+        auto* output = output_home;
+        *reinterpret_cast<menus::ResourceNodeBase* volatile*>(output) = sentinel;
+        return output;
+    }
+    menus::initialize_node_base_0045b1f0(const_cast<menus::ResourceNodeBase*>(inserted));
+    const auto* key = key_home;
+    const auto first_key = *reinterpret_cast<const volatile std::uint32_t*>(key);
+    *reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uint8_t*>(const_cast<menus::ResourceNodeBase*>(inserted)) + 16) = first_key;
+
+    auto* root_field = reinterpret_cast<menus::ResourceNodeBase* volatile*>(base + 0xC);
+    Node* cursor = *root_field;
+    Node* parent = sentinel;
+    bool left = true;
     if (cursor) {
-        const U value=*key;
+        const auto search_key = *reinterpret_cast<const volatile std::uint32_t*>(key);
         do {
-            const U current_key=field(cursor,16);
-            parent=cursor;
-            if (value<current_key) { cursor=field(cursor,8);left=true; }
-            else { cursor=field(cursor,12);left=false; }
+            const auto current_key = *reinterpret_cast<const volatile std::uint32_t*>(
+                reinterpret_cast<const volatile std::uint8_t*>(cursor) + 16);
+            parent = cursor;
+            left = search_key < current_key;
+            cursor = left ? cursor->left : cursor->right;
         } while (cursor);
     }
-    field(node,4)=parent;
-    if (left) field(parent,8)=node;
-    else field(parent,12)=node;
-    field(node)=1;
-    U current=node,parent_slot=node+4;
-    while (field(parent_slot)!=sentinel) {
-        U parent_now=field(parent_slot);
-        if (field(parent_now)!=1) break;
-        const U grandparent=field(parent_now,4);
-        U uncle=field(grandparent,8);
-        const bool parent_is_left=parent_now==uncle;
-        if (parent_is_left) uncle=field(grandparent,12);
-        if (uncle && field(uncle)==1) {
-            field(parent_now)=0;
-            field(uncle)=0;
-            const U parent_again=field(parent_slot);
-            const U grandparent_again=field(parent_again,4);
-            field(grandparent_again)=1;
-            current=field(field(parent_slot),4);
-        } else {
-            if (parent_is_left) {
-                if (current==field(parent_now,12)) {
-                    current=parent_now;
-                    parent_slot=current+4;
-                    rotate_left(current);
+    inserted->parent = const_cast<menus::ResourceNodeBase*>(parent);
+    if (left) parent->left = const_cast<menus::ResourceNodeBase*>(inserted);
+    else parent->right = const_cast<menus::ResourceNodeBase*>(inserted);
+    inserted->color = 1;
+
+    auto* parent_link = &inserted->parent;
+    Node* active = inserted;
+    parent = *parent_link;
+    if (parent != sentinel) {
+        for (;;) {
+            parent = *parent_link;
+            if (parent->color != 1) break;
+            Node* grandparent = parent->parent;
+            Node* uncle = grandparent->left;
+            const bool parent_is_left = parent == uncle;
+            if (parent_is_left) uncle = grandparent->right;
+            if (uncle && uncle->color == 1) {
+                parent->color = 0;
+                uncle->color = 0;
+                parent = *parent_link;
+                grandparent = parent->parent;
+                grandparent->color = 1;
+                parent = *parent_link;
+                active = parent->parent;
+            } else if (parent_is_left) {
+                if (active == parent->right) {
+                    active = parent;
+                    Node* child = active->right;
+                    Node* next = child->left;
+                    active->right = const_cast<menus::ResourceNodeBase*>(next);
+                    next = child->left;
+                    if (next) next->parent = const_cast<menus::ResourceNodeBase*>(active);
+                    grandparent = active->parent;
+                    parent_link = &active->parent;
+                    child->parent = const_cast<menus::ResourceNodeBase*>(grandparent);
+                    grandparent = *parent_link;
+                    if (active == grandparent->left) grandparent->left = const_cast<menus::ResourceNodeBase*>(child);
+                    else grandparent->right = const_cast<menus::ResourceNodeBase*>(child);
+                    child->left = const_cast<menus::ResourceNodeBase*>(active);
+                    *parent_link = const_cast<menus::ResourceNodeBase*>(child);
                 }
-            } else if (current==field(parent_now,8)) {
-                current=parent_now;
-                parent_slot=current+4;
-                rotate_right(current);
+                parent = *parent_link;
+                parent->color = 0;
+                parent = *parent_link;
+                grandparent = parent->parent;
+                grandparent->color = 1;
+                parent = *parent_link;
+                Node* rotated = parent->parent;
+                Node* child = rotated->left;
+                Node* next = child->right;
+                rotated->left = const_cast<menus::ResourceNodeBase*>(next);
+                next = child->right;
+                if (next) next->parent = const_cast<menus::ResourceNodeBase*>(rotated);
+                grandparent = rotated->parent;
+                child->parent = const_cast<menus::ResourceNodeBase*>(grandparent);
+                grandparent = rotated->parent;
+                if (rotated == grandparent->left) grandparent->left = const_cast<menus::ResourceNodeBase*>(child);
+                else grandparent->right = const_cast<menus::ResourceNodeBase*>(child);
+                child->right = const_cast<menus::ResourceNodeBase*>(rotated);
+                rotated->parent = const_cast<menus::ResourceNodeBase*>(child);
+            } else {
+                if (active == parent->left) {
+                    active = parent;
+                    Node* child = active->left;
+                    Node* next = child->right;
+                    active->left = const_cast<menus::ResourceNodeBase*>(next);
+                    next = child->right;
+                    if (next) next->parent = const_cast<menus::ResourceNodeBase*>(active);
+                    grandparent = active->parent;
+                    parent_link = &active->parent;
+                    child->parent = const_cast<menus::ResourceNodeBase*>(grandparent);
+                    grandparent = *parent_link;
+                    if (active == grandparent->left) grandparent->left = const_cast<menus::ResourceNodeBase*>(child);
+                    else grandparent->right = const_cast<menus::ResourceNodeBase*>(child);
+                    child->right = const_cast<menus::ResourceNodeBase*>(active);
+                    *parent_link = const_cast<menus::ResourceNodeBase*>(child);
+                }
+                parent = *parent_link;
+                parent->color = 0;
+                parent = *parent_link;
+                grandparent = parent->parent;
+                grandparent->color = 1;
+                parent = *parent_link;
+                Node* rotated = parent->parent;
+                Node* child = rotated->right;
+                Node* next = child->left;
+                rotated->right = const_cast<menus::ResourceNodeBase*>(next);
+                next = child->left;
+                if (next) next->parent = const_cast<menus::ResourceNodeBase*>(rotated);
+                grandparent = rotated->parent;
+                child->parent = const_cast<menus::ResourceNodeBase*>(grandparent);
+                grandparent = rotated->parent;
+                if (rotated == grandparent->left) grandparent->left = const_cast<menus::ResourceNodeBase*>(child);
+                else grandparent->right = const_cast<menus::ResourceNodeBase*>(child);
+                child->left = const_cast<menus::ResourceNodeBase*>(rotated);
+                rotated->parent = const_cast<menus::ResourceNodeBase*>(child);
             }
-            parent_now=field(parent_slot);
-            field(parent_now)=0;
-            const U parent_again=field(parent_slot);
-            const U grandparent_again=field(parent_again,4);
-            field(grandparent_again)=1;
-            const U rotate_node=field(field(parent_slot),4);
-            if (parent_is_left) rotate_right(rotate_node);
-            else rotate_left(rotate_node);
+            parent = active->parent;
+            parent_link = &active->parent;
+            if (parent == sentinel) break;
         }
-        parent_slot=current+4;
     }
-    return field(tree,12);
+    Node* root = *root_field;
+    root->color = 0;
+    auto* count = reinterpret_cast<volatile std::uint32_t*>(base);
+    const auto next_count = *count + 1u;
+    *count = next_count;
+    auto* output = output_home;
+    *reinterpret_cast<menus::ResourceNodeBase* volatile*>(output) = const_cast<menus::ResourceNodeBase*>(inserted);
+    return output;
 }
-}
-// Main 0059CF40, 534 bytes. Keep the caller homes and the original allocator packet.
-__declspec(naked) U* __fastcall insert_background_car_tree_0059cf40(void*,void*,U*,const U*) {
-    __asm {
-        push ebx
-        push ebp
-        mov ebp,ecx
-        call background_tree_pool_0059d450
-        push offset menus::node_allocation_name_0073473c
-        push 1
-        push 14h
-        lea ecx,[eax+14h]
-        call menus::ResourceNodeAllocator::allocate_0045baa0
-        mov ebx,eax
-        test ebx,ebx
-        jz failed
-        push esi
-        push edi
-        mov ecx,ebx
-        call menus::initialize_node_base_0045b1f0
-        mov edi,[esp+18h]
-        // The allocator's lowest published operation word is S-80.
-        sub esp,40h
-        push edi
-        push ebx
-        push ebp
-        call insert_car_node
-        add esp,4ch
-        mov ecx,eax
-        pop edi
-        pop esi
-        mov dword ptr [ecx],0
-        mov eax,[ebp]
-        inc eax
-        mov [ebp],eax
-        mov eax,[esp+0ch]
-        pop ebp
-        mov [eax],ebx
-        pop ebx
-        ret 8
-    failed:
-        mov eax,[esp+0ch]
-        add ebp,4
-        mov [eax],ebp
-        pop ebp
-        pop ebx
-        ret 8
-    }
-}
+
 }

@@ -1,26 +1,19 @@
 #include "menus/view_object_initialize.h"
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#error These recovered functions require MSVC x86.
 #endif
 
 namespace nr2003::menus {
 
-__declspec(naked) void __fastcall invalidate_view_resource_006150b0(void*, void*) {
-    __asm {
-        mov eax,ecx
-        mov cl,byte ptr [eax + 0x18]
-        test cl,cl
-        jz construct_006150c9
-        mov ecx,dword ptr [eax + 0x3f]
-        test ecx,ecx
-        jz construct_006150c9
-        add eax,0x8
-        push eax
-        call invalidate_registry_rectangle_00611940
-    construct_006150c9:
-        ret
-    }
+// Main 006150B0..006150C9 retains the full result on both early exits.
+__declspec(noinline) void* __fastcall invalidate_view_resource_006150b0(void* resource, void*) {
+    auto* bytes = static_cast<std::uint8_t*>(resource);
+    if (!*reinterpret_cast<volatile std::uint8_t*>(bytes + 0x18)) return resource;
+    auto* registry = *reinterpret_cast<ViewRegistry* volatile*>(bytes + 0x3F);
+    if (!registry) return resource;
+    return invalidate_registry_rectangle_00611940(
+        registry, nullptr, reinterpret_cast<const std::int32_t*>(bytes + 8));
 }
 
 __declspec(naked) void __fastcall view_object_noop_006136f0(void*, void*) {
@@ -30,19 +23,16 @@ __declspec(naked) void __fastcall view_object_noop_006136f0(void*, void*) {
     }
 }
 
-__declspec(naked) void __fastcall invalidate_registry_rectangle_00611940(ViewRegistry*, void*, const std::int32_t*) {
-    __asm {
-        call invalidate_primary_registry_00611930
-        ret 4
-    }
+// Main 00611940..00611947 ignores its receiver and rectangle.
+__declspec(noinline) ViewRegistry* __fastcall invalidate_registry_rectangle_00611940(ViewRegistry*, void*, const std::int32_t*) {
+    return invalidate_primary_registry_00611930();
 }
 
-__declspec(naked) void __fastcall invalidate_primary_registry_00611930() {
-    __asm {
-        call get_view_registry_00610890
-        mov byte ptr [eax + 0x241e], 0
-        ret
-    }
+// Main 00611930..0061193C returns the getter result after its BYTE clear.
+__declspec(noinline) ViewRegistry* __fastcall invalidate_primary_registry_00611930() {
+    auto* registry = get_view_registry_00610890();
+    static_cast<volatile ViewRegistry*>(registry)->unknown_241e = 0;
+    return registry;
 }
 
 }

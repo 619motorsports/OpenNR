@@ -1,45 +1,23 @@
 #include "ogl_texture_runtime.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
 namespace nr::graphics {
 
-// rend_ogl.dll 0x1005aea9. See docs/graphics.md.
-__declspec(naked) void* __cdecl allocate_ogl_crt_heap_1005aea9(std::uint32_t) {
-    __asm {
-        PUSH dword ptr [ogl_malloc_retry_1017ab5c]
-        PUSH dword ptr [ESP + 08h]
-        CALL allocate_ogl_with_retry_1005aebb
-        POP ECX
-        POP ECX
-        _emit 0c3h
-    }
+// rend_ogl.dll 1005AEA9..1005AEBA, 18 bytes. Capture retry policy before the public size word.
+__declspec(noinline) void* __cdecl allocate_ogl_crt_heap_1005aea9(std::uint32_t volatile size_home) {
+    const auto retry = *static_cast<volatile int*>(&ogl_malloc_retry_1017ab5c);
+    const auto size = size_home;
+    return allocate_ogl_with_retry_1005aebb(size, retry);
 }
 
-// rend_ogl.dll 0x1005aebb. See docs/graphics.md.
-__declspec(naked) void* __cdecl allocate_ogl_with_retry_1005aebb(std::uint32_t, int) {
-    __asm {
-        CMP dword ptr [ESP + 04h],-020h
-        JA loc_1005aee4
-    loc_1005aec2:
-        PUSH dword ptr [ESP + 04h]
-        CALL allocate_ogl_heap_block_1005aee7
-        TEST EAX,EAX
-        POP ECX
-        JNZ loc_1005aee6
-        CMP dword ptr [ESP + 08h],EAX
-        JZ loc_1005aee6
-        PUSH dword ptr [ESP + 04h]
-        CALL call_ogl_new_handler_10061572
-        TEST EAX,EAX
-        POP ECX
-        JNZ loc_1005aec2
-    loc_1005aee4:
-        XOR EAX,EAX
-    loc_1005aee6:
-        _emit 0c3h
+// rend_ogl.dll 1005AEBB..1005AEE6, 44 bytes. Callback changes remain visible through both public words.
+__declspec(noinline) void* __cdecl allocate_ogl_with_retry_1005aebb(
+    std::uint32_t volatile size_home, int volatile retry_home) {
+    if (size_home > 0xFFFFFFE0u) return nullptr;
+    for (;;) {
+        auto* allocated = allocate_ogl_heap_block_1005aee7(size_home);
+        if (allocated) return allocated;
+        if (retry_home == 0) return nullptr;
+        if (call_ogl_new_handler_10061572(size_home) == 0) return nullptr;
     }
 }
 

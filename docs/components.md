@@ -37,6 +37,16 @@ Another 116 external import descriptors remain unqualified.
 ## Current build and remaining requirements
 
 `CMakeLists.txt` defines `nr2003_recovered` as a static library, plus two focused check executables.
+All three stay outside the default build. Current recovery does not build these historical targets.
+
+The generated Ninja default graph has no build dependencies.
+This graph check forces toolchain metadata and does not qualify compiler setup or any replacement component.
+
+Its first configuration attempt fails after compiler identification. One host identification object remains as evidence.
+The second configuration generates the graph without project compilation or linking.
+Both attempts invoke host linker argument probes. No original or recovered game code runs.
+Evidence remains in `.local/core/component-build-default-v1/evidence.json`.
+
 It also defines opt-in Main timestamp and loading-head boundaries as separate object targets, without consumer links.
 The renderer now has its own [loading-head object target](graphics.md#renderer-loading-head-object-target), also without consumer links.
 Separate renderer targets also supply the [Archive close and free-table import jumps](graphics.md#archive-free-table-object-target).

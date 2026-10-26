@@ -1,23 +1,9 @@
 #include "game_server_session_engine.h"
-#include "random.h"
 #include <intrin.h>
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
 namespace nr2003::core {
-// Main 005A4670, 22 bytes. Keep the native extended return and late parameter reads.
-__declspec(naked) void __cdecl session_normal_value_005a4670(std::uint32_t,std::uint32_t,std::uint32_t) {
-    __asm {
-        mov eax,[esp+0ch]
-        push eax
-        call random_normal_005f56e0
-        fmul dword ptr [esp+0ch]
-        add esp,4
-        fadd dword ptr [esp+4]
-        ret
-    }
-}
-
 // Main 005A5820, 88 bytes. Capture all four words before any aliased output write.
 __declspec(noinline) void* __fastcall session_xor_bytes_005a5820(void*,void*,void*,const void*,const void*,std::uint32_t) {
     auto* homes=static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress())+1;

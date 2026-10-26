@@ -1,4 +1,11 @@
 #include "game_server_session_step.h"
+#include "physical_model_bank_visit.h"
+#include "physical_model_contact_pass.h"
+#include "embedded_car_interface.h"
+#include "task_scheduler.h"
+#include "network/context_protocol.h"
+#include "menus/audio_tick.h"
+#include <intrin.h>
 
 namespace nr2003::core {
 static std::uintptr_t model_from_link(std::uintptr_t link) { return link ? link - 4u : 0; }
@@ -68,6 +75,7 @@ static void sort_session_models() {
         current = next_outer;
     } while (current != *reinterpret_cast<volatile std::uintptr_t*>(server_active_model_head_00acca24));
 }
+
 
 static bool session_interface_due(void* object, std::uint32_t offset, const double& time) {
     const auto address = reinterpret_cast<std::uintptr_t>(object) + offset;
@@ -186,3 +194,128 @@ void __cdecl step_server_session_00545e80() {
     finish_session_step();
 }
 }
+
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
+namespace nr2003::core {
+// Main 00555140, six bytes.
+__declspec(noinline) std::uint32_t __cdecl session_contact_iteration_limit_00555140() {
+    return *reinterpret_cast<volatile std::uint32_t*>(session_contact_iteration_limit_00bf6e9c);
+}
+
+// Main 005B23F0 and 005B2410, 19 bytes each. Forward the native FLOAT bits.
+__declspec(noinline) void* __cdecl advance_contact_model_005b23f0(void* record) {
+    return advance_car_samples_005f60c0(record,0x3b638e39u);
+}
+__declspec(noinline) void* __cdecl apply_contact_model_005b2410(void* record) {
+    return apply_car_samples_005f6320(record,0x3b638e39u);
+}
+
+// Main 005B2190, 275 bytes. The counter is read after each limit call.
+#pragma optimize("gt", on)
+__declspec(noinline) std::uint32_t __cdecl visit_session_models_005b2190(
+    unsigned char* (__cdecl*)(int),bool (__cdecl*)(void**)) {
+    using U=std::uint32_t;
+    auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
+    const auto next=reinterpret_cast<PhysicalBankNext>(home[1]);
+    const auto lookup=reinterpret_cast<PhysicalBankLookup>(home[0]);
+    auto& iteration=*reinterpret_cast<volatile U*>(session_contact_iteration_00e8441c);
+    auto& phase=*reinterpret_cast<volatile std::uint8_t*>(session_contact_phase_00e843fc);
+    begin_physical_contact_pass_005789c0(server_model_bank_00c74e20,nullptr,lookup,next);
+    prepare_physical_contacts_00578a60(server_model_bank_00c74e20,nullptr);
+    visit_other_model_payloads_00578e20(server_model_bank_00c74e20,nullptr,prepare_contact_model_005b22b0);
+    prepare_session_contacts_00551e80();
+    iteration=0;
+    U limit=session_contact_iteration_limit_00555140();
+    U current=iteration;
+    while(static_cast<std::int32_t>(current)<static_cast<std::int32_t>(limit)) {
+        phase=1;
+        visit_other_model_payloads_00578e20(server_model_bank_00c74e20,nullptr,advance_contact_model_005b23f0);
+        solve_session_contacts_005539c0();
+        solve_physical_contact_links_00578da0(server_model_bank_00c74e20,nullptr);
+        visit_other_model_payloads_00578e20(server_model_bank_00c74e20,nullptr,update_contact_model_005b2430);
+        refresh_session_contacts_005544d0();
+        phase=0;
+        visit_other_model_payloads_00578e20(server_model_bank_00c74e20,nullptr,apply_contact_model_005b2410);
+        apply_session_contacts_005544e0();
+        apply_physical_contact_links_00578de0(server_model_bank_00c74e20,nullptr);
+        visit_other_model_payloads_00578e20(server_model_bank_00c74e20,nullptr,update_contact_model_005b2430);
+        refresh_session_contacts_005544d0();
+        visit_other_model_payloads_00578e20(server_model_bank_00c74e20,nullptr,restore_car_samples_005f6020);
+        restore_session_contacts_00554510();
+        update_contact_session_models_005548d0(lookup,next);
+        const U incremented=iteration+1u;
+        iteration=incremented;
+        limit=session_contact_iteration_limit_00555140();
+        current=iteration;
+    }
+    visit_other_model_payloads_00578e20(server_model_bank_00c74e20,nullptr,finish_contact_model_005b25a0);
+    return finish_session_contacts_00554520();
+}
+
+namespace {
+#pragma float_control(except, off, push)
+#pragma float_control(precise, on)
+#pragma optimize("gt", on)
+__declspec(noinline) void scale_contact_model(std::uint8_t* model,std::uint8_t* payload) {
+    const double input=*reinterpret_cast<const volatile float*>(payload+0x178);
+    // This exact binary64 spill retains the native multiplication order.
+    const volatile double factor=input*(*reinterpret_cast<const volatile float*>(contact_prepare_scale_006f73b8));
+    const double first=factor;
+    *reinterpret_cast<volatile float*>(model+0x1922)=static_cast<float>(first*(*reinterpret_cast<const volatile float*>(model+0x1916)));
+    const double second=factor;
+    *reinterpret_cast<volatile float*>(model+0x1926)=static_cast<float>(second*(*reinterpret_cast<const volatile float*>(model+0x191a)));
+    const double third=factor;
+    *reinterpret_cast<volatile float*>(model+0x192a)=static_cast<float>(third*(*reinterpret_cast<const volatile float*>(model+0x191e)));
+}
+__declspec(noinline) void calculate_contact_response(std::uint8_t* model,std::uint8_t* data,const volatile std::uint32_t* decoded) {
+    const double input=*reinterpret_cast<const volatile double*>(decoded);
+    const double first=input+(*reinterpret_cast<const volatile float*>(data+8));
+    const double second=first+(*reinterpret_cast<const volatile float*>(contact_prepare_bias_006f73a4));
+    const double third=second*(*reinterpret_cast<const volatile float*>(model+0x18b2));
+    const double fourth=third*(*reinterpret_cast<const volatile float*>(data+0x18));
+    *reinterpret_cast<volatile float*>(model+0x1936)=static_cast<float>(fourth*(*reinterpret_cast<const volatile float*>(contact_prepare_scale_006f73b8)));
+}
+#pragma float_control(pop)
+}
+#pragma optimize("", off)
+
+// Main 005B22B0, 312 bytes. Read the payload home only after the server query.
+__declspec(noinline) void* __cdecl prepare_contact_model_005b22b0(void*) {
+    using U=std::uint32_t;
+    using Query=U(__cdecl*)();
+    const U server=reinterpret_cast<Query>(reinterpret_cast<std::uintptr_t>(&in_server_005f8890))();
+    if(!(server&0xffu))return reinterpret_cast<void*>(server);
+    auto* payload=*(reinterpret_cast<std::uint8_t* volatile*>(_AddressOfReturnAddress())+1);
+    const U index=server_packet_field<U>(payload,0x1a4);
+    if(static_cast<std::int32_t>(index)<0)return reinterpret_cast<void*>(index);
+    auto* model=nr::physics::get_model_record_004f5970(static_cast<std::int32_t>(index));
+    if(!server_packet_field<std::uint8_t>(model,0x59b))return model;
+    const U current_index=server_packet_field<U>(payload,0x1a4);
+    model=nr::physics::get_model_record_004f5970(static_cast<std::int32_t>(current_index));
+    const U flags=server_packet_field<U>(model,0x139f)|0x10000000u;
+    server_packet_field<U>(model,0x139f)=flags;
+    scale_contact_model(model,payload);
+    server_packet_field<U>(model,0x1932)=0;
+    server_packet_field<U>(model,0x192e)=0;
+    network::lock_protected_005f5890(model+0x524);
+    const U right=server_packet_field<U>(model,0x520);
+    const U left=server_packet_field<U>(model,0x518);
+    volatile U decoded[2];
+    for(U offset=0;offset<2;++offset) {
+        const U first=*reinterpret_cast<const volatile U*>(left+offset*4u);
+        const U second=*reinterpret_cast<const volatile U*>(right+offset*4u);
+        decoded[offset]=first^second;
+    }
+    network::unlock_protected_005f58a0(model+0x524);
+    auto* data=server_packet_field<std::uint8_t*>(model,0x58a);
+    const U basis=server_packet_field<U>(model,0x5ae)+0x58u;
+    calculate_contact_response(model,data,decoded);
+    auto* output=reinterpret_cast<float*>(model+0x192e);
+    const U result=menus::transform_audio_voice_vector_005f6d20(output,reinterpret_cast<float*>(basis),output);
+    server_packet_field<U>(model,0x1946)=0;
+    return reinterpret_cast<void*>(result);
+}
+}
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)

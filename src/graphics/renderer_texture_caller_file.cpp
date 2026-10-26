@@ -1,213 +1,126 @@
 #include "renderer_texture_callers.h"
 #include "core/series_profiles.h"
+#include <intrin.h>
 
 using nr2003::core::format_006c4f81;
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#error This recovered function requires MSVC x86.
 #endif
 
 namespace nr2003::menus {
 
-static const char texture_file_position_format_00754660[] = "|%d";
+// NR2003.exe 00754660..63, existing writable four-byte format.
+static char texture_file_position_format_00754660[] = "|%d";
 
-// NR2003.exe 0x005d3bb0. See docs/graphics.md.
-__declspec(naked) std::uint32_t __cdecl load_texture_file_005d3bb0(PapyFile*, void**, std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm {
-        MOV EAX,dword ptr [ESP + 08h]
-        SUB ESP,020h
-        LEA ECX,[ESP + 04h]
-        PUSH EBX
-        PUSH EBP
-        PUSH ESI
-        PUSH EDI
-        XOR ESI,ESI
-        PUSH 042h
-        PUSH ECX
-        MOV dword ptr [EAX],ESI
-        CALL _memAlloc
-        ADD ESP,08h
-        TEST EAX,EAX
-        JZ loc_005d3c17
-        MOV EAX,dword ptr [ESP + 014h]
-        CMP EAX,ESI
-        JZ loc_005d3c17
-        MOV ECX,01h
-        MOV dword ptr [EAX + 08h],ESI
-        MOV dword ptr [EAX + 04h],ECX
-        MOV dword ptr [EAX + 0ch],ESI
-        MOV dword ptr [EAX + 010h],ESI
-        MOV dword ptr [EAX + 014h],ESI
-        MOV dword ptr [EAX + 018h],ESI
-        MOV word ptr [EAX + 024h],CX
-        MOV word ptr [EAX + 026h],CX
-        MOV dword ptr [EAX + 028h],ESI
-        MOV dword ptr [EAX + 030h],ESI
-        MOV byte ptr [EAX + 034h],00h
-        MOV dword ptr [EAX + 035h],ESI
-        MOV dword ptr [EAX + 03dh],ESI
-        MOV byte ptr [EAX + 041h],00h
-        MOV dword ptr [EAX],offset texture_image_table_006f85d8
-        MOV EBX,EAX
-        JMP loc_005d3c19
-    loc_005d3c17:
-        XOR EBX,EBX
-    loc_005d3c19:
-        MOV EDI,dword ptr [ESP + 034h]
-        PUSH EDI
-        CALL fileGetCurrentPosition
-        ADD ESP,04h
-        CMP EAX,ESI
-        MOV dword ptr [ESP + 01ch],EAX
-        PUSH EDI
-        JZ loc_005d3ce6
-        CALL fileShortName
-        MOV ESI,EAX
-        OR ECX,0ffffffffh
-        MOV EDI,ESI
-        XOR EAX,EAX
-        REPNE SCASB
-        NOT ECX
-        ADD ECX,0fh
-        LEA EDX,[ESP + 01ch]
-        PUSH ECX
-        PUSH EDX
-        CALL _memAlloc
-        MOV ECX,dword ptr [ESP + 024h]
-        MOV EBP,EAX
-        ADD ESP,0ch
-        NEG EBP
-        SBB EBP,EBP
-        AND EBP,ECX
-        TEST EBP,EBP
-        JZ loc_005d3cc3
-        MOV EDX,EBP
-        MOV EAX,ESI
-        SUB EDX,ESI
-    loc_005d3c6c:
-        MOV CL,byte ptr [EAX]
-        MOV byte ptr [EDX + EAX*01h],CL
-        INC EAX
-        TEST CL,CL
-        JNZ loc_005d3c6c
-        MOV EAX,dword ptr [ESP + 01ch]
-        LEA ECX,[ESP + 020h]
-        PUSH EAX
-        PUSH offset texture_file_position_format_00754660
-        PUSH ECX
-        CALL format_006c4f81
-        LEA EDI,[ESP + 02ch]
-        OR ECX,0ffffffffh
-        XOR EAX,EAX
-        ADD ESP,0ch
-        REPNE SCASB
-        NOT ECX
-        SUB EDI,ECX
-        MOV byte ptr [ESP + 013h],01h
-        MOV ESI,EDI
-        MOV EDX,ECX
-        MOV EDI,EBP
-        OR ECX,0ffffffffh
-        REPNE SCASB
-        MOV ECX,EDX
-        DEC EDI
-        SHR ECX,02h
-        REP MOVSD
-        MOV ECX,EDX
-        AND ECX,03h
-        REP MOVSB
-        MOV EDI,dword ptr [ESP + 034h]
-        XOR ESI,ESI
-        JMP loc_005d3cf5
-    loc_005d3cc3:
-        MOV ECX,dword ptr [EBX + 04h]
-        DEC ECX
-        MOV EAX,ECX
-        MOV dword ptr [EBX + 04h],ECX
-        TEST EAX,EAX
-        JG loc_005d3d6e
-        MOV EAX,dword ptr [EBX]
-        PUSH 01h
-        MOV ECX,EBX
-        CALL dword ptr [EAX]
-        POP EDI
-        POP ESI
-        POP EBP
-        XOR EAX,EAX
-        POP EBX
-        ADD ESP,020h
-        RET
-    loc_005d3ce6:
-        CALL fileShortName
-        ADD ESP,04h
-        MOV EBP,EAX
-        MOV byte ptr [ESP + 013h],00h
-    loc_005d3cf5:
-        CMP EBX,ESI
-        JZ loc_005d3d53
-        MOV ECX,dword ptr [ESP + 044h]
-        MOV EDX,dword ptr [ESP + 040h]
-        MOV EAX,dword ptr [ESP + 03ch]
-        PUSH ECX
-        PUSH EDX
-        PUSH EAX
-        PUSH EDI
-        PUSH EBP
-        MOV ECX,EBX
-        CALL load_texture_image_005ea190
-        CMP EAX,01h
-        JNZ loc_005d3d3e
-        MOV AL,byte ptr [ESP + 013h]
-        TEST AL,AL
-        JZ loc_005d3d2b
-        CMP EBP,ESI
-        JZ loc_005d3d2b
-        PUSH EBP
-        CALL _memFree
-        ADD ESP,04h
-    loc_005d3d2b:
-        MOV ECX,dword ptr [ESP + 038h]
-        POP EDI
-        POP ESI
-        POP EBP
-        MOV dword ptr [ECX],EBX
-        MOV EAX,01h
-        POP EBX
-        ADD ESP,020h
-        RET
-    loc_005d3d3e:
-        MOV ECX,dword ptr [EBX + 04h]
-        DEC ECX
-        MOV EAX,ECX
-        MOV dword ptr [EBX + 04h],ECX
-        CMP EAX,ESI
-        JG loc_005d3d53
-        MOV EDX,dword ptr [EBX]
-        PUSH 01h
-        MOV ECX,EBX
-        CALL dword ptr [EDX]
-    loc_005d3d53:
-        MOV AL,byte ptr [ESP + 013h]
-        TEST AL,AL
-        JZ loc_005d3d68
-        CMP EBP,ESI
-        JZ loc_005d3d68
-        PUSH EBP
-        CALL _memFree
-        ADD ESP,04h
-    loc_005d3d68:
-        MOV EAX,dword ptr [ESP + 038h]
-        MOV dword ptr [EAX],ESI
-    loc_005d3d6e:
-        POP EDI
-        POP ESI
-        POP EBP
-        XOR EAX,EAX
-        POP EBX
-        ADD ESP,020h
-        RET
+#pragma runtime_checks("", off)
+// NR2003.exe 005D3BB0..005D3D77, 456 bytes. Keep late homes and original copy widths.
+__declspec(noinline) std::uint32_t __cdecl load_texture_file_005d3bb0(
+    PapyFile*, void**, std::uint32_t, std::uint32_t, std::uint32_t) {
+    using Word = std::uint32_t;
+    using Byte = std::uint8_t;
+    auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    auto* initial_output = reinterpret_cast<void* volatile*>(homes[1]);
+    void* volatile allocation;
+    *initial_output = nullptr;
+    Byte* image = nullptr;
+    if (_memAlloc(const_cast<void**>(&allocation), 0x42) != 0) {
+        image = static_cast<Byte*>(allocation);
+        if (image) {
+            *reinterpret_cast<volatile Word*>(image + 8) = 0;
+            *reinterpret_cast<volatile Word*>(image + 4) = 1;
+            for (Word offset = 0xC; offset <= 0x18; offset += 4)
+                *reinterpret_cast<volatile Word*>(image + offset) = 0;
+            *reinterpret_cast<volatile std::uint16_t*>(image + 0x24) = 1;
+            *reinterpret_cast<volatile std::uint16_t*>(image + 0x26) = 1;
+            *reinterpret_cast<volatile Word*>(image + 0x28) = 0;
+            *reinterpret_cast<volatile Word*>(image + 0x30) = 0;
+            *reinterpret_cast<volatile Byte*>(image + 0x34) = 0;
+            *reinterpret_cast<volatile Word*>(image + 0x35) = 0;
+            *reinterpret_cast<volatile Word*>(image + 0x3D) = 0;
+            *reinterpret_cast<volatile Byte*>(image + 0x41) = 0;
+            *reinterpret_cast<void** volatile*>(image) = texture_image_table_006f85d8;
+        }
     }
+    auto* file = reinterpret_cast<PapyFile*>(homes[0]);
+    const Word position = fileGetCurrentPosition(reinterpret_cast<::PapyFile*>(file));
+    const auto short_name = reinterpret_cast<Word>(fileShortName(reinterpret_cast<::PapyFile*>(file)));
+    Word name = short_name;
+    bool owned = false;
+    if (position != 0) {
+        Word remaining = 0xFFFFFFFFu;
+        Word source = short_name;
+        do {
+            const Byte byte = *reinterpret_cast<const volatile Byte*>(source++);
+            --remaining;
+            if (byte == 0) break;
+        } while (remaining != 0);
+        void* volatile suffix_allocation;
+        const Word status = _memAlloc(const_cast<void**>(&suffix_allocation), ~remaining + 15u);
+        const Word candidate = reinterpret_cast<Word>(suffix_allocation);
+        name = candidate & (0u - static_cast<Word>(status != 0));
+        if (name == 0) {
+            const Word count = *reinterpret_cast<const volatile Word*>(image + 4) - 1u;
+            *reinterpret_cast<volatile Word*>(image + 4) = count;
+            if (static_cast<std::int32_t>(count) <= 0) {
+                auto* table = *reinterpret_cast<void** volatile*>(image);
+                using Destroy = void* (__thiscall*)(void*, Word);
+                const auto destroy = *reinterpret_cast<Destroy volatile*>(table);
+                destroy(image, 1);
+            }
+            return 0;
+        }
+        Word destination = name;
+        source = short_name;
+        for (;;) {
+            const Byte byte = *reinterpret_cast<const volatile Byte*>(source++);
+            *reinterpret_cast<volatile Byte*>(destination++) = byte;
+            if (byte == 0) break;
+        }
+        char formatted[16];
+        format_006c4f81(formatted, texture_file_position_format_00754660, position);
+        Word count = 0;
+        const Word suffix = reinterpret_cast<Word>(formatted);
+        while (*reinterpret_cast<const volatile Byte*>(suffix + count++) != 0) {}
+        destination = name;
+        while (*reinterpret_cast<const volatile Byte*>(destination) != 0) ++destination;
+        source = suffix;
+        for (Word words = count >> 2u; words != 0; --words) {
+            const Word word = *reinterpret_cast<const volatile Word*>(source);
+            *reinterpret_cast<volatile Word*>(destination) = word;
+            source += 4;
+            destination += 4;
+        }
+        for (Word bytes = count & 3u; bytes != 0; --bytes) {
+            const Byte byte = *reinterpret_cast<const volatile Byte*>(source++);
+            *reinterpret_cast<volatile Byte*>(destination++) = byte;
+        }
+        owned = true;
+        file = reinterpret_cast<PapyFile*>(homes[0]);
+    }
+    if (image) {
+        const Word last = homes[4];
+        const Word middle = homes[3];
+        const Word first = homes[2];
+        if (load_texture_image_005ea190(image, reinterpret_cast<void*>(middle),
+                reinterpret_cast<const char*>(name), file, first, middle, last) == 1) {
+            if (owned && name != 0) _memFree(reinterpret_cast<void*>(name));
+            *reinterpret_cast<void* volatile*>(homes[1]) = image;
+            return 1;
+        }
+        const Word count = *reinterpret_cast<const volatile Word*>(image + 4) - 1u;
+        *reinterpret_cast<volatile Word*>(image + 4) = count;
+        if (static_cast<std::int32_t>(count) <= 0) {
+            auto* table = *reinterpret_cast<void** volatile*>(image);
+            using Destroy = void* (__fastcall*)(void*, void*, Word);
+            const auto destroy = *reinterpret_cast<Destroy volatile*>(table);
+            destroy(image, table, 1);
+        }
+    }
+    if (owned && name != 0) _memFree(reinterpret_cast<void*>(name));
+    *reinterpret_cast<void* volatile*>(homes[1]) = nullptr;
+    return 0;
 }
+#pragma runtime_checks("", restore)
 
 }
-

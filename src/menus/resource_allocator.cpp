@@ -11,7 +11,8 @@ ResourceNodeAllocatorStorage pointer_node_allocator_state_00fae760{};
 ResourceNodeAllocatorStorage name_node_allocator_state_00fae740{};
 std::uint8_t pointer_node_allocator_guard_00fae779 = 0;
 std::uint8_t name_node_allocator_guard_00fae739 = 0;
-const char node_allocation_name_0073473c[] = "Node";
+#pragma section(".data$node_label", read, write)
+__declspec(allocate(".data$node_label")) const char node_allocation_name_0073473c[] = "Node";
 
 // Both original cleanup bodies contain only RET.
 void __cdecl cleanup_name_allocator_00613350() {}
@@ -33,33 +34,21 @@ void* __cdecl name_node_allocator_00613320() {
     return &name_node_allocator_state_00fae740;
 }
 
-// Keep the native S-4 output word and pending allocation arguments.
-__declspec(naked) void* __thiscall ResourceNodeAllocator::allocate_0045baa0(std::uint32_t, std::int32_t, const char*) {
-    __asm {
-        push ecx
-        mov eax, [esp+8]
-        _emit 0x8d
-        _emit 0x4c
-        _emit 0x24
-        _emit 0x00
-        push eax
-        push ecx
-        mov dword ptr [esp+8], 0
-        call mem_allocate_005cfce4
-        add esp, 8
-        test eax, eax
-        jnz allocated
-        pop ecx
-        ret 12
-    allocated:
-        _emit 0x8b
-        _emit 0x44
-        _emit 0x24
-        _emit 0x00
-        pop ecx
-        ret 12
-    }
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
+// Main 0045BAA0..0045BACA. Capture size before the genuine allocation call.
+__declspec(noinline) void* __thiscall ResourceNodeAllocator::allocate_0045baa0(
+    std::uint32_t volatile size_home, std::int32_t, const char*) {
+    void* volatile allocated = this;
+    const auto size = size_home;
+    allocated = nullptr;
+    const auto status = mem_allocate_005cfce4(const_cast<void**>(&allocated), size);
+    const auto result = allocated;
+    if (status != 0) return result;
+    return reinterpret_cast<void*>(static_cast<std::uintptr_t>(status));
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 
 }
 }

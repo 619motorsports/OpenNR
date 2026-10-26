@@ -1,5 +1,6 @@
 #pragma once
 #include "protected_integer_lifecycle.h"
+#include <intrin.h>
 
 namespace nr2003::core::integer_lifecycle_detail {
 using U=std::uint32_t;
@@ -8,22 +9,11 @@ template<class T=U> volatile T& word(void* p,U offset=0) {
 }
 inline bool acquire(void* address,volatile U* home) {
     if (home) {*home=reinterpret_cast<U>(address);address=reinterpret_cast<void*>(*home);}
-    unsigned char zero;
-    __asm {
-        mov eax,address
-        _emit 0f0h
-        inc dword ptr [eax]
-        setz zero
-    }
-    return zero!=0;
+    return _InterlockedIncrement(static_cast<volatile long*>(address))==0;
 }
 inline void release(void* address,volatile U* home) {
     if (home) {*home=reinterpret_cast<U>(address);address=reinterpret_cast<void*>(*home);}
-    __asm {
-        mov eax,address
-        _emit 0f0h
-        dec dword ptr [eax]
-    }
+    _InterlockedDecrement(static_cast<volatile long*>(address));
 }
 // The native inline copies keep the post-increment base through the empty-bucket path.
 inline U* allocate_cell(IntegerPool* pool,std::int32_t count,volatile U* home=nullptr) {

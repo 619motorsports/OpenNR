@@ -2,27 +2,17 @@
 #include "network/context_protocol.h"
 
 namespace nr2003::core {
-// Main 005A57F0, 38 bytes. Both lock words remain pending through unlock.
-__declspec(naked) std::uint32_t __fastcall load_integer_record_005a57f0(void*) {
-    __asm {
-        push esi
-        mov esi,ecx
-        push edi
-        lea edi,[esi+0ch]
-        push edi
-        call network::lock_protected_005f5890
-        mov eax,[esi+8]
-        mov esi,[esi]
-        push edi
-        mov esi,[esi]
-        mov edx,[eax]
-        xor esi,edx
-        call network::unlock_protected_005f58a0
-        add esp,8
-        mov eax,esi
-        pop edi
-        pop esi
-        ret
-    }
+// Main 005A57F0, 38 bytes. Capture the complete decoded word before unlocking.
+__declspec(noinline) std::uint32_t __fastcall load_integer_record_005a57f0(void* record) {
+    auto* view=static_cast<volatile std::uint32_t*>(record);
+    auto* lock_address=static_cast<std::uint8_t*>(record)+12;
+    network::lock_protected_005f5890(lock_address);
+    auto* key=reinterpret_cast<const volatile std::uint32_t*>(view[2]);
+    auto* encoded=reinterpret_cast<const volatile std::uint32_t*>(view[0]);
+    const auto encoded_word=*encoded;
+    const auto key_word=*key;
+    const auto decoded=encoded_word^key_word;
+    network::unlock_protected_005f58a0(lock_address);
+    return decoded;
 }
 }

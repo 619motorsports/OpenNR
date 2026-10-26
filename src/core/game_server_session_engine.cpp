@@ -20,8 +20,11 @@ void write_locked(void* record,std::uint32_t* decoded,const std::uint32_t* value
     const auto decoded_word=*static_cast<volatile std::uint32_t*>(decoded);
     const auto original=field<std::uint32_t>(actual);
     if (decoded_word!=original) {
-        do {network::protected_fault_00f7212c=static_cast<std::uint32_t>(rdtsc_005cfcfc());}
-        while (*static_cast<volatile std::uint32_t*>(&network::protected_fault_00f7212c)==0);
+        std::uint32_t stamp;
+        do {
+            stamp=static_cast<std::uint32_t>(rdtsc_005cfcfc());
+            network::protected_fault_00f7212c=stamp;
+        } while (stamp==0);
     }
     if ((static_cast<std::uint32_t>(rdtsc_005cfcfc())&0x3fu)==0)
         network::refill_key_004f68c0(record,nullptr,field<void*>(record,8),4);

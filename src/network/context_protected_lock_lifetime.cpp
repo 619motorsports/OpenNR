@@ -1,27 +1,15 @@
 #include "context_protected.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
 namespace nr2003::network {
 
-__declspec(naked) void __cdecl initialize_protected_lock_005f5870(void*) {
-    __asm {
-        mov eax, dword ptr [esp + 04h]
-        push eax
-        call InitializeCriticalSection
-        ret
-    }
+// Main 005F5870..005F587B, 12 bytes. The caller owns the argument.
+void __cdecl initialize_protected_lock_005f5870(void* lock) {
+    InitializeCriticalSection(static_cast<LPCRITICAL_SECTION>(lock));
 }
 
-__declspec(naked) void __cdecl destroy_protected_lock_005f5880(void*) {
-    __asm {
-        mov eax, dword ptr [esp + 04h]
-        push eax
-        call DeleteCriticalSection
-        ret
-    }
+// Main 005F5880..005F588B, 12 bytes. The caller owns the argument.
+void __cdecl destroy_protected_lock_005f5880(void* lock) {
+    DeleteCriticalSection(static_cast<LPCRITICAL_SECTION>(lock));
 }
 
 }

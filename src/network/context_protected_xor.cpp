@@ -1,62 +1,37 @@
 #include "context_protected.h"
+#include <intrin.h>
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
 namespace nr2003::network {
-
-__declspec(naked) void __fastcall xor_bytes_00425e80(void*, void*, void*, const void*, const void*, std::uint32_t) {
-    __asm {
-        mov ecx, dword ptr [esp + 0xc]
-        push ebx
-        push esi
-        mov esi, dword ptr [esp + 0x10]
-        push edi
-        mov edi, dword ptr [esp + 0x1c]
-        cmp edi, 0x4
-        jl producer_425ebc
-        mov edx, edi
-        push ebp
-        shr edx, 0x2
-        mov eax, edx
-        neg eax
-        lea edi, [edi + 4*eax]
-        mov eax, dword ptr [esp + 0x14]
-    producer_425ea5:
-        mov ebx, dword ptr [esi]
-        mov ebp, dword ptr [ecx]
-        xor ebx, ebp
-        add esi, 0x4
-        mov dword ptr [eax], ebx
-        add eax, 0x4
-        add ecx, 0x4
-        dec edx
-        jne producer_425ea5
-        pop ebp
-        jmp producer_425ec0
-    producer_425ebc:
-        mov eax, dword ptr [esp + 0x10]
-    producer_425ec0:
-        test edi, edi
-        je producer_425ed2
-    producer_425ec4:
-        mov dl, byte ptr [esi]
-        mov bl, byte ptr [ecx]
-        xor dl, bl
-        mov byte ptr [eax], dl
-        inc eax
-        inc ecx
-        inc esi
-        dec edi
-        jne producer_425ec4
-    producer_425ed2:
-        pop edi
-        pop esi
-        pop ebx
-        ret 0x10
+// Main 00425E80, 88 bytes. Retain ordered DWORD and byte XOR copies.
+__declspec(noinline) void* __fastcall xor_bytes_00425e80(void*,void*,void*,const void*,const void*,std::uint32_t) {
+    auto* homes=static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
+    volatile auto right=homes[2];
+    volatile auto left=homes[1];
+    volatile auto remaining=homes[3];
+    volatile auto output=homes[0];
+    if (static_cast<std::int32_t>(remaining)>=4) {
+        auto words=remaining>>2;
+        remaining=remaining-words*4u;
+        do {
+            const auto a=*reinterpret_cast<volatile std::uint32_t*>(left);
+            const auto b=*reinterpret_cast<volatile std::uint32_t*>(right);
+            left=left+4u;
+            *reinterpret_cast<volatile std::uint32_t*>(output)=a^b;
+            output=output+4u;
+            right=right+4u;
+        } while (--words);
     }
+    while (remaining) {
+        const auto a=*reinterpret_cast<volatile std::uint8_t*>(left);
+        const auto b=*reinterpret_cast<volatile std::uint8_t*>(right);
+        *reinterpret_cast<volatile std::uint8_t*>(output)=a^b;
+        output=output+1u;
+        right=right+1u;
+        left=left+1u;
+        remaining=remaining-1u;
+    }
+    return reinterpret_cast<void*>(output);
 }
-
 }
-

@@ -11,14 +11,12 @@ void* ogl_texture_key_table_10066ee4[1] = {
     reinterpret_cast<void*>(&destroy_ogl_texture_key_10036ca0),
 };
 
-// rend_ogl.dll 0x100369d0. See docs/graphics.md.
-__declspec(naked) void* __fastcall initialize_ogl_texture_key_100369d0(void*) {
-    __asm {
-        MOV EAX,ECX
-        MOV dword ptr [EAX + 04h],00h
-        MOV dword ptr [EAX],offset ogl_texture_key_table_10066ee4
-        RET
-    }
+// rend_ogl.dll 100369D0..100369DF, 16 bytes. Clear text before publishing the table.
+__declspec(noinline) void* __fastcall initialize_ogl_texture_key_100369d0(void* object) {
+    auto* key = static_cast<volatile OglTextureKey*>(object);
+    key->text = nullptr;
+    key->table = ogl_texture_key_table_10066ee4;
+    return object;
 }
 
 // rend_ogl.dll 0x100369e0. See docs/graphics.md.
@@ -31,111 +29,65 @@ __declspec(naked) std::uint32_t __fastcall set_ogl_texture_image_key_100369e0(vo
     }
 }
 
-// rend_ogl.dll 0x10036a00. See docs/graphics.md.
-__declspec(naked) std::uint32_t __fastcall set_ogl_texture_key_10036a00(void*, void*, const char*) {
-    __asm {
-        PUSH EBX
-        PUSH ESI
-        MOV ESI,dword ptr [ESP + 0ch]
-        PUSH EDI
-        MOV EBX,ECX
-        MOV EDI,ESI
-        OR ECX,0ffffffffh
-        XOR EAX,EAX
-        REPNE SCASB
-        NOT ECX
-        LEA EAX,[ESP + 010h]
-        PUSH ECX
-        PUSH EAX
-        CALL ogl_mem_allocate_10057d0e
-        MOV EDX,dword ptr [ESP + 018h]
-        ADD ESP,08h
-        NEG EAX
-        SBB EAX,EAX
-        AND EAX,EDX
-        TEST EAX,EAX
-        MOV dword ptr [EBX + 04h],EAX
-        JZ loc_10036a4c
-        MOV ECX,ESI
-        SUB EAX,ESI
-    loc_10036a37:
-        MOV DL,byte ptr [ECX]
-        MOV byte ptr [EAX + ECX*01h],DL
-        INC ECX
-        TEST DL,DL
-        JNZ loc_10036a37
-        POP EDI
-        POP ESI
-        MOV EAX,01h
-        POP EBX
-        RET 04h
-    loc_10036a4c:
-        POP EDI
-        POP ESI
-        XOR EAX,EAX
-        POP EBX
-        RET 04h
+// rend_ogl.dll 10036A00..10036A53, 84 bytes. Allocate through the original public text word.
+__declspec(noinline) std::uint32_t __fastcall set_ogl_texture_key_10036a00(void* object, void*, const char* volatile text_home) {
+    auto* source = reinterpret_cast<const volatile std::uint8_t*>(text_home);
+    auto* scan = source;
+    std::uint32_t remaining = 0xFFFFFFFFu;
+    do {
+        const auto byte = *scan;
+        ++scan;
+        --remaining;
+        if (byte == 0) break;
+    } while (remaining != 0);
+    const auto allocated = ogl_mem_allocate_10057d0e(
+        reinterpret_cast<void**>(const_cast<char**>(&text_home)), ~remaining);
+    const auto candidate = text_home;
+    auto* destination = allocated != 0 ? const_cast<char*>(candidate) : nullptr;
+    static_cast<volatile OglTextureKey*>(object)->text = destination;
+    if (!destination) return 0;
+    auto* written = reinterpret_cast<volatile std::uint8_t*>(destination);
+    for (;;) {
+        const auto byte = *source;
+        *written = byte;
+        ++source;
+        ++written;
+        if (byte == 0) break;
     }
+    return 1;
 }
 
-// rend_ogl.dll 0x10036aa0. See docs/graphics.md.
-__declspec(naked) void __fastcall dispose_ogl_texture_key_10036aa0(void*) {
-    __asm {
-        PUSH ESI
-        MOV ESI,ECX
-        MOV EAX,dword ptr [ESI + 04h]
-        MOV dword ptr [ESI],offset ogl_texture_key_table_10066ee4
-        TEST EAX,EAX
-        JZ loc_10036ab9
-        PUSH EAX
-        CALL ogl_mem_free_10057d08
-        ADD ESP,04h
-    loc_10036ab9:
-        MOV dword ptr [ESI + 04h],00h
-        POP ESI
-        RET
-    }
+// rend_ogl.dll 10036AA0..10036AC1, 34 bytes. Free the captured text, then clear the field.
+__declspec(noinline) void __fastcall dispose_ogl_texture_key_10036aa0(void* object) {
+    auto* key = static_cast<volatile OglTextureKey*>(object);
+    auto* text = key->text;
+    key->table = ogl_texture_key_table_10066ee4;
+    if (text) ogl_mem_free_10057d08(text);
+    key->text = nullptr;
 }
 
-// rend_ogl.dll 0x10037100. See docs/graphics.md.
-__declspec(naked) void* __fastcall copy_ogl_texture_record_10037100(void*, void*, const void*, const void*) {
-    __asm {
-        MOV EAX,dword ptr [ESP + 04h]
-        PUSH ESI
-        MOV ESI,ECX
-        MOV ECX,dword ptr [EAX + 04h]
-        PUSH ECX
-        MOV ECX,ESI
-        MOV dword ptr [ESI + 04h],00h
-        MOV dword ptr [ESI],offset ogl_texture_key_table_10066ee4
-        CALL set_ogl_texture_key_10036a00
-        MOV EDX,dword ptr [ESP + 0ch]
-        MOV EAX,dword ptr [EDX]
-        MOV dword ptr [ESI + 08h],EAX
-        MOV EAX,ESI
-        POP ESI
-        RET 08h
-    }
+// rend_ogl.dll 10037100..1003712D, 46 bytes. Read the public payload word after the setter.
+void* __fastcall copy_ogl_texture_record_10037100(void* destination, void*,
+    const void* source, const void* volatile payload_home) {
+    const auto text = static_cast<const volatile OglTextureKey*>(source)->text;
+    auto* record = static_cast<volatile OglTextureRecord*>(destination);
+    record->key.text = nullptr;
+    record->key.table = ogl_texture_key_table_10066ee4;
+    set_ogl_texture_key_10036a00(destination, nullptr, text);
+    const auto payload = payload_home;
+    record->texture = *reinterpret_cast<void* const volatile*>(payload);
+    return destination;
 }
 
-// rend_ogl.dll 0x10036ca0. See docs/graphics.md.
-__declspec(naked) void* __fastcall destroy_ogl_texture_key_10036ca0(void*, void*, std::uint32_t) {
-    __asm {
-        PUSH ESI
-        MOV ESI,ECX
-        CALL dispose_ogl_texture_key_10036aa0
-        TEST byte ptr [ESP + 08h],01h
-        JZ loc_10036cbc
-        TEST ESI,ESI
-        JZ loc_10036cbc
-        PUSH ESI
-        CALL ogl_mem_free_10057d08
-        ADD ESP,04h
-    loc_10036cbc:
-        MOV EAX,ESI
-        POP ESI
-        RET 04h
-    }
+// rend_ogl.dll 10036CA0..10036CC1, 34 bytes. Read the deleting flag only after disposal.
+#pragma optimize("g",off)
+__declspec(noinline) void* __fastcall destroy_ogl_texture_key_10036ca0(
+    void* object, void*, std::uint32_t volatile flags_home) {
+    dispose_ogl_texture_key_10036aa0(object);
+    const auto flags = *reinterpret_cast<const volatile std::uint8_t*>(&flags_home);
+    if ((flags & 1u) != 0 && object) ogl_mem_free_10057d08(object);
+    return object;
 }
+#pragma optimize("",on)
 
 }

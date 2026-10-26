@@ -1,158 +1,58 @@
 #include "socket_ticks.h"
 #include "crc32.h"
 #include "core/series_profiles.h"
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
+#include <intrin.h>
 
 namespace nr2003::network {
 
 using nr2003::core::format_006c4f81;
 
-__declspec(naked) void __cdecl socket_send_phase_005c61a0(SocketObject*) {
-    __asm {
-        push esi
-        mov esi, dword ptr [esp + 0x8]
-        push edi
-        push esi
-        call socket_phase_005c6ba0
-        add esp, 0x4
-        dec eax
-        je tick_5c626e
-        dec eax
-        jne tick_5c6331
-        mov eax, dword ptr [esi + 0x8]
-        mov cl, byte ptr [eax + 0xf5]
-        test cl, cl
-        mov ecx, dword ptr [eax + 0xec]
-        je tick_5c6230
-        dec ecx
-        mov dword ptr [eax + 0xec], ecx
-        jns tick_5c6331
-        mov eax, dword ptr [esi + 0x4]
-        push esi
-        call dword ptr [eax + 0x3c]
-        add esp, 0x4
-        test al, al
-        je tick_5c6331
-        mov edi, dword ptr [esi + 0x8]
-        push offset server_identity_007530dc
-        push esi
-        add edi, 0x127
-        call socket_port_token_005c6b30
-        add esp, 0x4
-        and eax, 0xffff
-        push eax
-        push offset server_reply_format_0075379c
-        push edi
-        call format_006c4f81
-        or ecx, -0x1
-        xor eax, eax
-        repne scasb
-        mov edx, dword ptr [esi + 0x4]
-        not ecx
-        push ecx
-        push esi
-        call dword ptr [edx + 0x40]
-        add esp, 0x18
-        jmp tick_5c631b
-    tick_5c6230:
-        dec ecx
-        mov dword ptr [eax + 0xec], ecx
-        jns tick_5c6331
-        mov ecx, dword ptr [esi + 0x4]
-        push esi
-        call dword ptr [ecx + 0x3c]
-        add esp, 0x4
-        test al, al
-        je tick_5c6331
-        mov ecx, dword ptr [esi + 0x8]
-        mov eax, offset client_identity_007530f8
-        lea edx, [ecx + 0x127]
-        sub edx, eax
-    tick_5c625f:
-        mov cl, byte ptr [eax]
-        mov byte ptr [edx + eax], cl
-        inc eax
-        test cl, cl
-        jne tick_5c625f
-        jmp tick_5c630f
-    tick_5c626e:
-        mov eax, dword ptr [esi + 0x8]
-        mov cl, byte ptr [eax + 0xf5]
-        test cl, cl
-        mov ecx, dword ptr [eax + 0xec]
-        je tick_5c62de
-        dec ecx
-        mov dword ptr [eax + 0xec], ecx
-        jns tick_5c6331
-        mov ecx, dword ptr [esi + 0x4]
-        push esi
-        call dword ptr [ecx + 0x3c]
-        add esp, 0x4
-        test al, al
-        je tick_5c6331
-        mov edi, dword ptr [esi + 0x8]
-        push offset server_identity_007530dc
-        push esi
-        add edi, 0x127
-        call socket_port_token_005c6b30
-        add esp, 0x4
-        and eax, 0xffff
-        push eax
-        push offset client_reply_format_007537a4
-        push edi
-        call format_006c4f81
-        or ecx, -0x1
-        xor eax, eax
-        repne scasb
-        mov edx, dword ptr [esi + 0x4]
-        not ecx
-        push ecx
-        push esi
-        call dword ptr [edx + 0x40]
-        add esp, 0x18
-        jmp tick_5c631b
-    tick_5c62de:
-        dec ecx
-        mov dword ptr [eax + 0xec], ecx
-        jns tick_5c6331
-        mov ecx, dword ptr [esi + 0x4]
-        push esi
-        call dword ptr [ecx + 0x3c]
-        add esp, 0x4
-        test al, al
-        je tick_5c6331
-        mov ecx, dword ptr [esi + 0x8]
-        mov eax, offset client_identity_007530f8
-        lea edx, [ecx + 0x127]
-        sub edx, eax
-    tick_5c6305:
-        mov cl, byte ptr [eax]
-        mov byte ptr [edx + eax], cl
-        inc eax
-        test cl, cl
-        jne tick_5c6305
-    tick_5c630f:
-        mov edx, dword ptr [esi + 0x4]
-        push 0x19
-        push esi
-        call dword ptr [edx + 0x40]
-        add esp, 0x8
-    tick_5c631b:
-        test al, al
-        je tick_5c6331
-        mov esi, dword ptr [esi + 0x8]
-        mov al, byte ptr [esi + 0xa5]
-        and eax, 0xf
-        mov dword ptr [esi + 0xec], eax
-    tick_5c6331:
-        pop edi
-        pop esi
-        ret
+// Main 005C61A0..005C6333. Keep mode captured across readiness callbacks.
+void __cdecl socket_send_phase_005c61a0(SocketObject*) {
+    using Word = std::uint32_t;
+    const auto* home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word object = *home;
+    const Word phase = static_cast<Word>(socket_phase_005c6ba0(reinterpret_cast<SocketObject*>(object)));
+    if (phase != 1 && phase != 2) return;
+    const Word data = *reinterpret_cast<const volatile Word*>(object + 8u);
+    const Word mode = *reinterpret_cast<const volatile std::uint8_t*>(data + 0xF5u);
+    const Word remaining = *reinterpret_cast<const volatile Word*>(data + 0xECu) - 1u;
+    *reinterpret_cast<volatile Word*>(data + 0xECu) = remaining;
+    if (static_cast<std::int32_t>(remaining) >= 0) return;
+
+    const Word ready_table = *reinterpret_cast<const volatile Word*>(object + 4u);
+    const Word ready_target = *reinterpret_cast<const volatile Word*>(ready_table + 0x3Cu);
+    if (!reinterpret_cast<SocketPredicate>(ready_target)(reinterpret_cast<SocketObject*>(object))) return;
+    const Word output = *reinterpret_cast<const volatile Word*>(object + 8u) + 0x127u;
+    Word length = 25;
+    if (mode != 0) {
+        const Word token = socket_port_token_005c6b30(reinterpret_cast<SocketObject*>(object)) & 0xFFFFu;
+        const char* format = phase == 1 ? client_reply_format_007537a4 : server_reply_format_0075379c;
+        format_006c4f81(reinterpret_cast<char*>(output), format, token, server_identity_007530dc);
+        length = 0;
+        while (length != 0xFFFFFFFFu) {
+            const auto byte = *reinterpret_cast<const volatile std::uint8_t*>(output + length);
+            ++length;
+            if (byte == 0) break;
+        }
+    } else {
+        Word input = reinterpret_cast<Word>(client_identity_007530f8);
+        Word destination = output;
+        std::uint8_t byte;
+        do {
+            byte = *reinterpret_cast<const volatile std::uint8_t*>(input);
+            *reinterpret_cast<volatile std::uint8_t*>(destination) = byte;
+            ++input;
+            ++destination;
+        } while (byte != 0);
+    }
+    const Word send_table = *reinterpret_cast<const volatile Word*>(object + 4u);
+    const Word send_target = *reinterpret_cast<const volatile Word*>(send_table + 0x40u);
+    if (reinterpret_cast<SocketSender>(send_target)(reinterpret_cast<SocketObject*>(object), length)) {
+        const Word current = *reinterpret_cast<const volatile Word*>(object + 8u);
+        const Word interval = *reinterpret_cast<const volatile std::uint8_t*>(current + 0xA5u) & 15u;
+        *reinterpret_cast<volatile Word*>(current + 0xECu) = interval;
     }
 }
 
 }
-

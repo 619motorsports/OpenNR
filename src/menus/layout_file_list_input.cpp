@@ -1,450 +1,267 @@
 #include "layout_file_list_input.h"
 #include "application_profile.h"
+#include <intrin.h>
 
 namespace nr2003::menus {
-// Preserve native event packets, callback epochs, and partial register results.
-__declspec(naked) std::uint32_t __fastcall dispatch_file_list_input_006060b0(void*, void*, const std::uint32_t*) {
-    __asm {
-        push	esi
-        push	edi
-        mov	edi, dword ptr [esp + 0ch]
-        mov	esi, ecx
-        mov	eax, dword ptr [edi]
-        cmp	eax, 0b0ch
-        jne loc_00606189
-        mov	cl, byte ptr [esi + 01d4h]
-        test	cl, cl
-        jne loc_00606189
-        push	ebx
-        mov	ebx, dword ptr [edi + 010h]
-        test	bl, 01h
-        je loc_006060f1
-        mov	eax, dword ptr [esi + 01b7h]
-        mov	ecx, dword ptr [eax]
-        mov	eax, dword ptr [edi + 08h]
-        push	eax
-        mov	eax, dword ptr [edi + 04h]
-        mov	edx, dword ptr [ecx]
-        push	eax
-        call	dword ptr [edx + 06ch]
-    loc_006060f1:
-        test	bl, 04h
-        je loc_00606135
-        mov	ecx, dword ptr [esi + 01b7h]
-        mov	ebx, dword ptr [edi + 08h]
-        mov	eax, dword ptr [edi + 04h]
-        push	ebp
-        mov	ebp, dword ptr [ecx]
-        push	ebx
-        push	eax
-        mov	ecx, ebp
-        mov	edx, dword ptr [ebp]
-        call	dword ptr [edx + 06ch]
-        mov	eax, dword ptr [edi + 04h]
-        mov	edx, dword ptr [ebp]
-        push	ebx
-        push	eax
-        mov	ecx, ebp
-        call	dword ptr [edx + 068h]
-        test	eax, eax
-        pop	ebp
-        jl loc_00606135
-        mov	ecx, esi
-        mov	dword ptr [esi + 01bbh], eax
-        call refresh_file_list_range_00606020
-        mov	ecx, esi
-        call notify_file_list_range_observers_00605f80
-    loc_00606135:
-        mov	ebx, dword ptr [edi + 010h]
-        test	bl, 020h
-        je loc_0060615b
-        mov	eax, dword ptr [esi]
-        push	-01h
-        mov	ecx, esi
-        call	dword ptr [eax + 078h]
-        mov	ecx, dword ptr [esi + 01b7h]
-        mov	eax, dword ptr [edi + 08h]
-        push	eax
-        mov	eax, dword ptr [edi + 04h]
-        mov	ecx, dword ptr [ecx]
-        push	eax
-        mov	edx, dword ptr [ecx]
-        call	dword ptr [edx + 06ch]
-    loc_0060615b:
-        test	bl, 040h
-        pop	ebx
-        je loc_0060617f
-        mov	edx, dword ptr [esi]
-        push	01h
-        mov	ecx, esi
-        call	dword ptr [edx + 078h]
-        mov	eax, dword ptr [esi + 01b7h]
-        mov	ecx, dword ptr [eax]
-        mov	eax, dword ptr [edi + 08h]
-        push	eax
-        mov	eax, dword ptr [edi + 04h]
-        mov	edx, dword ptr [ecx]
-        push	eax
-        call	dword ptr [edx + 06ch]
-    loc_0060617f:
-        pop	edi
-        mov	eax, 0f00dh
-        pop	esi
-        ret	04h
-    loc_00606189:
-        cmp	eax, 0b0eh
-        jne loc_006061e7
-        mov	al, byte ptr [esi + 09h]
-        test	al, al
-        je loc_006061dd
-        mov	al, byte ptr [esi + 01b6h]
-        test	al, al
-        jne loc_006061ba
-        mov	ecx, dword ptr [esi + 01b7h]
-        pop	edi
-        mov	eax, 0f00dh
-        pop	esi
-        mov	edx, dword ptr [ecx]
-        mov	dword ptr [edx + 047h], 00h
-        ret	04h
-    loc_006061ba:
-        mov	eax, dword ptr [esi + 01b7h]
-        mov	ecx, dword ptr [eax]
-        call tick_file_list_rows_00604ef0
-        test	al, al
-        je loc_006061dd
-        mov	edx, dword ptr [esi]
-        mov	ecx, esi
-        call	dword ptr [edx + 080h]
-        push	eax
-        mov	ecx, esi
-        call notify_multiline_selection_005fdc00
-    loc_006061dd:
-        pop	edi
-        mov	eax, 0f00dh
-        pop	esi
-        ret	04h
-    loc_006061e7:
-        cmp	eax, 0b0bh
-        jne loc_00606309
-        mov	al, byte ptr [esi + 09h]
-        test	al, al
-        je loc_00606309
-        mov	al, byte ptr [esi + 01b6h]
-        test	al, al
-        jne loc_00606309
-        mov	edi, dword ptr [edi + 04h]
-        cmp	edi, 02300h
-        jg loc_006062a7
-        je loc_00606298
-        cmp	edi, 02100h
-        jg loc_0060626d
-        je loc_0060624c
-        cmp	edi, 0ah
-        je loc_00606234
-        cmp	edi, 020h
-        jne loc_00606309
-    loc_00606234:
-        mov	ecx, esi
-        call refresh_file_list_range_00606020
-        mov	ecx, esi
-        call notify_file_list_range_observers_00605f80
-        pop	edi
-        mov	eax, 0f00dh
-        pop	esi
-        ret	04h
-    loc_0060624c:
-        mov	eax, dword ptr [esi + 01b7h]
-        xor	edx, edx
-        mov	ecx, dword ptr [eax]
-        mov	eax, dword ptr [ecx + 057h]
-        mov	edi, dword ptr [ecx + 063h]
-        sub	eax, edi
-        inc	eax
-        test	eax, eax
-        setle	dl
-        dec	edx
-        and	eax, edx
-        push	eax
-        jmp loc_006062f3
-    loc_0060626d:
-        cmp	edi, 02200h
-        jne loc_00606309
-        mov	eax, dword ptr [esi + 01b7h]
-        mov	ecx, dword ptr [eax]
-        mov	edx, dword ptr [ecx + 063h]
-        mov	edi, dword ptr [ecx + 057h]
-        mov	eax, dword ptr [ecx + 06fh]
-        dec	eax
-        lea	edx, [edx + edi - 01h]
-        cmp	edx, eax
-        jge loc_00606295
-        mov	eax, edx
-    loc_00606295:
-        push	eax
-        jmp loc_006062f3
-    loc_00606298:
-        mov	eax, dword ptr [esi + 01b7h]
-        mov	ecx, dword ptr [eax]
-        mov	edx, dword ptr [ecx + 06fh]
-        dec	edx
-        push	edx
-        jmp loc_006062f3
-    loc_006062a7:
-        cmp	edi, 02400h
-        je loc_006062e9
-        cmp	edi, 02600h
-        je loc_006062d6
-        cmp	edi, 02800h
-        jne loc_00606309
-        mov	eax, dword ptr [esi + 01b7h]
-        mov	ecx, dword ptr [eax]
-        mov	edx, dword ptr [ecx + 06fh]
-        mov	eax, dword ptr [ecx + 057h]
-        dec	edx
-        cmp	eax, edx
-        jge loc_006062f8
-        inc	eax
-        push	eax
-        jmp loc_006062f3
-    loc_006062d6:
-        mov	eax, dword ptr [esi + 01b7h]
-        mov	ecx, dword ptr [eax]
-        mov	eax, dword ptr [ecx + 057h]
-        test	eax, eax
-        jle loc_006062f8
-        dec	eax
-        push	eax
-        jmp loc_006062f3
-    loc_006062e9:
-        mov	ecx, dword ptr [esi + 01b7h]
-        push	00h
-        mov	ecx, dword ptr [ecx]
-    loc_006062f3:
-        call select_file_list_row_00605a30
-    loc_006062f8:
-        mov	ecx, esi
-        call refresh_file_list_range_00606020
-        pop	edi
-        mov	eax, 0f00dh
-        pop	esi
-        ret	04h
-    loc_00606309:
-        pop	edi
-        mov	eax, 0f00eh
-        pop	esi
-        ret	04h
+#pragma runtime_checks("", off)
+// Main 006060B0..00606312 keeps the event pointer captured across all callbacks.
+__declspec(noinline) std::uint32_t __fastcall dispatch_file_list_input_006060b0(void* control, void*, const std::uint32_t*) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(control);
+    const Word event = *(reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
+    const Word kind = *reinterpret_cast<const volatile Word*>(event);
+    using Point = Word (__fastcall*)(void*, Word, Word, Word);
+    using Step = Word (__thiscall*)(void*, Word);
+    using Query = Word (__thiscall*)(void*);
+    if (kind == 0xB0Cu && *reinterpret_cast<const volatile std::uint8_t*>(self + 0x1D4u) == 0) {
+        Word flags = *reinterpret_cast<const volatile Word*>(event + 0x10u);
+        if (flags & 1u) {
+            const Word slot = *reinterpret_cast<const volatile Word*>(self + 0x1B7u);
+            const Word child = *reinterpret_cast<const volatile Word*>(slot);
+            const Word y = *reinterpret_cast<const volatile Word*>(event + 8u);
+            const Word x = *reinterpret_cast<const volatile Word*>(event + 4u);
+            const Word table = *reinterpret_cast<const volatile Word*>(child);
+            const Word entry = *reinterpret_cast<const volatile Word*>(table + 0x6Cu);
+            reinterpret_cast<Point>(entry)(reinterpret_cast<void*>(child), table, x, y);
+        }
+        if (flags & 4u) {
+            const Word slot = *reinterpret_cast<const volatile Word*>(self + 0x1B7u);
+            const Word y = *reinterpret_cast<const volatile Word*>(event + 8u);
+            const Word x = *reinterpret_cast<const volatile Word*>(event + 4u);
+            const Word child = *reinterpret_cast<const volatile Word*>(slot);
+            const Word table = *reinterpret_cast<const volatile Word*>(child);
+            const Word hover = *reinterpret_cast<const volatile Word*>(table + 0x6Cu);
+            reinterpret_cast<Point>(hover)(reinterpret_cast<void*>(child), table, x, y);
+            const Word current_x = *reinterpret_cast<const volatile Word*>(event + 4u);
+            const Word current_table = *reinterpret_cast<const volatile Word*>(child);
+            const Word hit = *reinterpret_cast<const volatile Word*>(current_table + 0x68u);
+            const Word row = reinterpret_cast<Point>(hit)(reinterpret_cast<void*>(child), current_table, current_x, y);
+            if (static_cast<std::int32_t>(row) >= 0) {
+                *reinterpret_cast<volatile Word*>(self + 0x1BBu) = row;
+                refresh_file_list_range_00606020(control, nullptr);
+                notify_file_list_range_observers_00605f80(control, nullptr);
+            }
+        }
+        flags = *reinterpret_cast<const volatile Word*>(event + 0x10u);
+        if (flags & 0x20u) {
+            const Word table = *reinterpret_cast<const volatile Word*>(self);
+            const Word step = *reinterpret_cast<const volatile Word*>(table + 0x78u);
+            reinterpret_cast<Step>(step)(control, 0xFFFFFFFFu);
+            const Word slot = *reinterpret_cast<const volatile Word*>(self + 0x1B7u);
+            const Word y = *reinterpret_cast<const volatile Word*>(event + 8u);
+            const Word x = *reinterpret_cast<const volatile Word*>(event + 4u);
+            const Word child = *reinterpret_cast<const volatile Word*>(slot);
+            const Word child_table = *reinterpret_cast<const volatile Word*>(child);
+            const Word hover = *reinterpret_cast<const volatile Word*>(child_table + 0x6Cu);
+            reinterpret_cast<Point>(hover)(reinterpret_cast<void*>(child), child_table, x, y);
+        }
+        if (flags & 0x40u) {
+            const Word table = *reinterpret_cast<const volatile Word*>(self);
+            const Word step = *reinterpret_cast<const volatile Word*>(table + 0x78u);
+            reinterpret_cast<Step>(step)(control, 1);
+            const Word slot = *reinterpret_cast<const volatile Word*>(self + 0x1B7u);
+            const Word child = *reinterpret_cast<const volatile Word*>(slot);
+            const Word y = *reinterpret_cast<const volatile Word*>(event + 8u);
+            const Word x = *reinterpret_cast<const volatile Word*>(event + 4u);
+            const Word child_table = *reinterpret_cast<const volatile Word*>(child);
+            const Word hover = *reinterpret_cast<const volatile Word*>(child_table + 0x6Cu);
+            reinterpret_cast<Point>(hover)(reinterpret_cast<void*>(child), child_table, x, y);
+        }
+        return 0xF00Du;
     }
-}
-__declspec(naked) std::uint32_t __fastcall tick_file_list_rows_00604ef0(void*, void*) {
-    __asm {
-        push	ecx
-        push	esi
-        mov	esi, ecx
-        mov	byte ptr [esp + 07h], 00h
-        mov	al, byte ptr [esi + 018h]
-        test	al, al
-        je loc_00604fc1
-        mov	eax, dword ptr [esi + 0afh]
-        push	ebx
-        push	ebp
-        push	edi
-        mov	edi, dword ptr [esi + 0bbh]
-        mov	ecx, edi
-        lea	ebp, [ecx + 4*eax]
-        cmp	edi, ebp
-        je loc_00604f33
-    loc_00604f1c:
-        mov	ecx, dword ptr [edi]
-        call tick_file_list_rows_00604ef0
-        test	al, al
-        je loc_00604f2c
-        mov	byte ptr [esp + 013h], 01h
-    loc_00604f2c:
-        add	edi, 04h
-        cmp	edi, ebp
-        jne loc_00604f1c
-    loc_00604f33:
-        mov	eax, dword ptr [esi + 047h]
-        dec	eax
-        je loc_00604f75
-        dec	eax
-        jne loc_00604fa6
-        mov	edx, dword ptr [esi + 067h]
-        mov	ecx, dword ptr [esi + 06bh]
-        inc	edx
-        mov	eax, edx
-        mov	dword ptr [esi + 067h], edx
-        cmp	eax, ecx
-        jle loc_00604fa6
-        push	01h
-        mov	ecx, esi
-        mov	dword ptr [esi + 067h], 00h
-        call offset_file_list_rows_00605080
-        mov	edx, dword ptr [esi + 063h]
-        mov	ecx, dword ptr [esi + 06fh]
-        mov	bl, al
-        mov	eax, dword ptr [esi + 05fh]
-        lea	eax, [edx + eax - 01h]
-        cmp	eax, ecx
-        jl loc_00604f72
-        lea	eax, [ecx - 01h]
-    loc_00604f72:
-        push	eax
-        jmp loc_00604f9b
-    loc_00604f75:
-        mov	edx, dword ptr [esi + 067h]
-        mov	ecx, dword ptr [esi + 06bh]
-        inc	edx
-        mov	eax, edx
-        mov	dword ptr [esi + 067h], edx
-        cmp	eax, ecx
-        jle loc_00604fa6
-        push	-01h
-        mov	ecx, esi
-        mov	dword ptr [esi + 067h], 00h
-        call offset_file_list_rows_00605080
-        mov	ecx, dword ptr [esi + 05fh]
-        mov	bl, al
-        push	ecx
-    loc_00604f9b:
-        mov	ecx, esi
-        call select_file_list_popup_00605b80
-        test	bl, bl
-        jne loc_00604fb6
-    loc_00604fa6:
-        mov	al, byte ptr [esp + 013h]
-        test	al, al
-        jne loc_00604fb6
-        pop	edi
-        pop	ebp
-        pop	ebx
-        xor	eax, eax
-        pop	esi
-        pop	ecx
-        _emit 0xc3
-    loc_00604fb6:
-        pop	edi
-        pop	ebp
-        pop	ebx
-        mov	eax, 01h
-        pop	esi
-        pop	ecx
-        _emit 0xc3
-    loc_00604fc1:
-        xor	al, al
-        pop	esi
-        pop	ecx
-        _emit 0xc3
+    if (kind == 0xB0Eu) {
+        if (*reinterpret_cast<const volatile std::uint8_t*>(self + 9u)) {
+            if (*reinterpret_cast<const volatile std::uint8_t*>(self + 0x1B6u) == 0) {
+                const Word slot = *reinterpret_cast<const volatile Word*>(self + 0x1B7u);
+                const Word child = *reinterpret_cast<const volatile Word*>(slot);
+                *reinterpret_cast<volatile Word*>(child + 0x47u) = 0;
+            } else {
+                const Word slot = *reinterpret_cast<const volatile Word*>(self + 0x1B7u);
+                const Word child = *reinterpret_cast<const volatile Word*>(slot);
+                const Word changed = tick_file_list_rows_00604ef0(reinterpret_cast<void*>(child), nullptr);
+                if ((changed & 0xFFu) != 0) {
+                    const Word table = *reinterpret_cast<const volatile Word*>(self);
+                    const Word query = *reinterpret_cast<const volatile Word*>(table + 0x80u);
+                    const Word row = reinterpret_cast<Query>(query)(control);
+                    notify_multiline_selection_005fdc00(control, nullptr, row);
+                }
+            }
+        }
+        return 0xF00Du;
     }
-}
-__declspec(naked) std::uint32_t __fastcall offset_file_list_rows_00605080(void*, void*, std::uint32_t) {
-    __asm {
-        mov	eax, dword ptr [ecx + 05fh]
-        push	esi
-        mov	esi, dword ptr [esp + 08h]
-        lea	edx, [eax + esi]
-        test	edx, edx
-        jge loc_00605098
-        mov	dword ptr [ecx + 05fh], 00h
-        jmp loc_006050ab
-    loc_00605098:
-        push	edi
-        mov	edi, dword ptr [ecx + 063h]
-        add	edi, eax
-        add	edi, esi
-        mov	esi, dword ptr [ecx + 06fh]
-        cmp	edi, esi
-        pop	edi
-        jg loc_006050ab
-        mov	dword ptr [ecx + 05fh], edx
-    loc_006050ab:
-        mov	edx, dword ptr [ecx + 05fh]
-        pop	esi
-        cmp	edx, eax
-        je loc_006050bd
-        mov	eax, dword ptr [ecx]
-        call	dword ptr [eax + 08h]
-        mov	al, 01h
-        ret	04h
-    loc_006050bd:
-        xor	al, al
-        ret	04h
+    if (kind != 0xB0Bu || *reinterpret_cast<const volatile std::uint8_t*>(self + 9u) == 0 ||
+        *reinterpret_cast<const volatile std::uint8_t*>(self + 0x1B6u) != 0) return 0xF00Eu;
+    const Word key = *reinterpret_cast<const volatile Word*>(event + 4u);
+    if (key == 10u || key == 0x20u) {
+        refresh_file_list_range_00606020(control, nullptr);
+        notify_file_list_range_observers_00605f80(control, nullptr);
+        return 0xF00Du;
     }
-}
-__declspec(naked) std::uint32_t __fastcall select_file_list_popup_00605b80(void*, void*, std::uint32_t) {
-    __asm {
-        push	ebp
-        mov	ebp, dword ptr [esp + 08h]
-        push	esi
-        mov	esi, ecx
-        cmp	ebp, dword ptr [esi + 05bh]
-        je loc_00605c28
-        mov	eax, dword ptr [esi + 0afh]
-        push	ebx
-        push	edi
-        mov	edi, dword ptr [esi + 0bbh]
-        mov	ecx, edi
-        lea	ebx, [ecx + 4*eax]
-        cmp	edi, ebx
-        je loc_00605bb6
-    loc_00605ba8:
-        mov	ecx, dword ptr [edi]
-        mov	edx, dword ptr [ecx]
-        call	dword ptr [edx + 014h]
-        add	edi, 04h
-        cmp	edi, ebx
-        jne loc_00605ba8
-    loc_00605bb6:
-        test	ebp, ebp
-        jl loc_00605bcd
-        cmp	ebp, dword ptr [esi + 0afh]
-        jge loc_00605bcd
-        mov	eax, dword ptr [esi + 0bbh]
-        lea	edi, [eax + 4*ebp]
-        jmp loc_00605bdc
-    loc_00605bcd:
-        mov	ecx, dword ptr [esi + 0afh]
-        mov	edx, dword ptr [esi + 0bbh]
-        lea	edi, [edx + 4*ecx]
-    loc_00605bdc:
-        mov	eax, dword ptr [esi + 0afh]
-        mov	ecx, dword ptr [esi + 0bbh]
-        lea	edx, [ecx + 4*eax]
-        cmp	edi, edx
-        je loc_00605c1c
-        mov	ebx, dword ptr [esi + 05fh]
-        mov	edx, ebp
-        sub	edx, ebx
-        mov	ebx, dword ptr [esi + 0ch]
-        imul	edx, dword ptr [esi + 053h]
-        mov	ecx, dword ptr [edi]
-        add	edx, ebx
-        push	edx
-        mov	edx, dword ptr [esi + 010h]
-        mov	eax, dword ptr [ecx]
-        add	edx, 05h
-        push	edx
-        call	dword ptr [eax + 01ch]
-        mov	ecx, dword ptr [edi]
-        mov	eax, dword ptr [ecx + 06fh]
-        test	eax, eax
-        jle loc_00605c1c
-        mov	eax, dword ptr [ecx]
-        call	dword ptr [eax + 018h]
-    loc_00605c1c:
-        mov	edx, dword ptr [esi]
-        mov	ecx, esi
-        mov	dword ptr [esi + 05bh], ebp
-        call	dword ptr [edx + 08h]
-        pop	edi
-        pop	ebx
-    loc_00605c28:
-        pop	esi
-        pop	ebp
-        ret	04h
+    if (key != 0x2100u && key != 0x2200u && key != 0x2300u && key != 0x2400u &&
+        key != 0x2600u && key != 0x2800u) return 0xF00Eu;
+    const Word slot = *reinterpret_cast<const volatile Word*>(self + 0x1B7u);
+    const Word child = *reinterpret_cast<const volatile Word*>(slot);
+    Word row = 0;
+    bool select = true;
+    if (key == 0x2100u) {
+        const Word current = *reinterpret_cast<const volatile Word*>(child + 0x57u);
+        const Word visible = *reinterpret_cast<const volatile Word*>(child + 0x63u);
+        row = current - visible + 1u;
+        if (static_cast<std::int32_t>(row) <= 0) row = 0;
+    } else if (key == 0x2200u) {
+        const Word visible = *reinterpret_cast<const volatile Word*>(child + 0x63u);
+        const Word current = *reinterpret_cast<const volatile Word*>(child + 0x57u);
+        const Word count = *reinterpret_cast<const volatile Word*>(child + 0x6Fu);
+        const Word requested = visible + current - 1u;
+        row = count - 1u;
+        if (static_cast<std::int32_t>(requested) < static_cast<std::int32_t>(row)) row = requested;
+    } else if (key == 0x2300u) {
+        row = *reinterpret_cast<const volatile Word*>(child + 0x6Fu) - 1u;
+    } else if (key == 0x2800u) {
+        const Word count = *reinterpret_cast<const volatile Word*>(child + 0x6Fu);
+        row = *reinterpret_cast<const volatile Word*>(child + 0x57u);
+        select = static_cast<std::int32_t>(row) < static_cast<std::int32_t>(count - 1u);
+        ++row;
+    } else if (key == 0x2600u) {
+        row = *reinterpret_cast<const volatile Word*>(child + 0x57u);
+        select = static_cast<std::int32_t>(row) > 0;
+        --row;
     }
+    if (select) select_file_list_row_00605a30(reinterpret_cast<void*>(child), nullptr, row);
+    refresh_file_list_range_00606020(control, nullptr);
+    return 0xF00Du;
 }
+#pragma runtime_checks("", restore)
+#pragma runtime_checks("", off)
+// Main 00604EF0..00604FC5 keeps the original captured end across recursive calls.
+__declspec(noinline) std::uint8_t __fastcall tick_file_list_rows_00604ef0(void* list, void*) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(list);
+    bool changed = false;
+    if (*reinterpret_cast<const volatile std::uint8_t*>(self + 0x18u) == 0) return 0;
+    const Word count = *reinterpret_cast<const volatile Word*>(self + 0xAFu);
+    const Word begin = *reinterpret_cast<const volatile Word*>(self + 0xBBu);
+    const Word end = begin + count * 4u;
+    Word cursor = begin;
+    while (cursor != end) {
+        const Word child = *reinterpret_cast<const volatile Word*>(cursor);
+        if (tick_file_list_rows_00604ef0(reinterpret_cast<void*>(child), nullptr) != 0) changed = true;
+        cursor += 4u;
+    }
+    const Word mode = *reinterpret_cast<const volatile Word*>(self + 0x47u);
+    if (mode == 1u || mode == 2u) {
+        const Word previous = *reinterpret_cast<const volatile Word*>(self + 0x67u);
+        const Word limit = *reinterpret_cast<const volatile Word*>(self + 0x6Bu);
+        const Word next = previous + 1u;
+        *reinterpret_cast<volatile Word*>(self + 0x67u) = next;
+        if (static_cast<std::int32_t>(next) > static_cast<std::int32_t>(limit)) {
+            *reinterpret_cast<volatile Word*>(self + 0x67u) = 0;
+            const Word result = offset_file_list_rows_00605080(list, nullptr, mode == 2u ? 1u : 0xFFFFFFFFu);
+            Word row;
+            if (mode == 2u) {
+                const Word visible = *reinterpret_cast<const volatile Word*>(self + 0x63u);
+                const Word total = *reinterpret_cast<const volatile Word*>(self + 0x6Fu);
+                const Word first = *reinterpret_cast<const volatile Word*>(self + 0x5Fu);
+                row = visible + first - 1u;
+                if (static_cast<std::int32_t>(row) >= static_cast<std::int32_t>(total)) row = total - 1u;
+            } else {
+                row = *reinterpret_cast<const volatile Word*>(self + 0x5Fu);
+            }
+            select_file_list_popup_00605b80(list, nullptr, row);
+            if ((result & 0xFFu) != 0) return 1;
+        }
+    }
+    return changed ? 1 : 0;
+}
+#pragma runtime_checks("", restore)
+#pragma runtime_checks("", off)
+// Main 00605080..006050C1. A byte store retains the callback's upper result bits and flags.
+__declspec(noinline) std::uint32_t __fastcall offset_file_list_rows_00605080(void* list, void*, std::uint32_t) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(list);
+    const Word previous = *reinterpret_cast<const volatile Word*>(self + 0x5Fu);
+    const Word delta = *(reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
+    const Word requested = previous + delta;
+    if (static_cast<std::int32_t>(requested) < 0) {
+        *reinterpret_cast<volatile Word*>(self + 0x5Fu) = 0;
+    } else {
+        const Word visible = *reinterpret_cast<const volatile Word*>(self + 0x63u);
+        const Word end = visible + previous + delta;
+        const Word count = *reinterpret_cast<const volatile Word*>(self + 0x6Fu);
+        if (static_cast<std::int32_t>(end) <= static_cast<std::int32_t>(count))
+            *reinterpret_cast<volatile Word*>(self + 0x5Fu) = requested;
+    }
+    const Word current = *reinterpret_cast<const volatile Word*>(self + 0x5Fu);
+    if (current != previous) {
+        const Word table = *reinterpret_cast<const volatile Word*>(self);
+        const Word method = *reinterpret_cast<const volatile Word*>(table + 8u);
+        using Invalidate = Word (__fastcall*)(void*, Word);
+        volatile Word result = reinterpret_cast<Invalidate>(method)(list, current);
+        *reinterpret_cast<volatile std::uint8_t*>(&result) = 1;
+        return result;
+    }
+    volatile Word result = previous;
+    *reinterpret_cast<volatile std::uint8_t*>(&result) = 0;
+    return result;
+}
+#pragma runtime_checks("", restore)
+#pragma runtime_checks("", off)
+// Main 00605B80..00605C2C preserves the requested row across all child callbacks.
+__declspec(noinline) void __fastcall select_file_list_popup_00605b80(void* list, void*, std::uint32_t) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(list);
+    const Word selected = *(reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
+    if (selected == *reinterpret_cast<const volatile Word*>(self + 0x5Bu)) return;
+    const Word count = *reinterpret_cast<const volatile Word*>(self + 0xAFu);
+    const Word begin = *reinterpret_cast<const volatile Word*>(self + 0xBBu);
+    const Word end = begin + count * 4u;
+    Word cursor = begin;
+    while (cursor != end) {
+        const Word child = *reinterpret_cast<const volatile Word*>(cursor);
+        const Word table = *reinterpret_cast<const volatile Word*>(child);
+        const Word method = *reinterpret_cast<const volatile Word*>(table + 0x14u);
+        using Hide = void (__fastcall*)(void*, Word);
+        reinterpret_cast<Hide>(method)(reinterpret_cast<void*>(child), table);
+        cursor += 4u;
+    }
+    Word slot;
+    if (static_cast<std::int32_t>(selected) < 0 || static_cast<std::int32_t>(selected) >= static_cast<std::int32_t>(*reinterpret_cast<const volatile Word*>(self + 0xAFu))) {
+        const Word current_count = *reinterpret_cast<const volatile Word*>(self + 0xAFu);
+        const Word current_begin = *reinterpret_cast<const volatile Word*>(self + 0xBBu);
+        slot = current_begin + current_count * 4u;
+    } else {
+        const Word current_begin = *reinterpret_cast<const volatile Word*>(self + 0xBBu);
+        slot = current_begin + selected * 4u;
+    }
+    const Word current_count = *reinterpret_cast<const volatile Word*>(self + 0xAFu);
+    const Word current_begin = *reinterpret_cast<const volatile Word*>(self + 0xBBu);
+    if (slot != current_begin + current_count * 4u) {
+        const Word first = *reinterpret_cast<const volatile Word*>(self + 0x5Fu);
+        const Word top = *reinterpret_cast<const volatile Word*>(self + 0xCu);
+        const Word height = *reinterpret_cast<const volatile Word*>(self + 0x53u);
+        const Word child = *reinterpret_cast<const volatile Word*>(slot);
+        const Word y = (selected - first) * height + top;
+        const Word right = *reinterpret_cast<const volatile Word*>(self + 0x10u);
+        const Word table = *reinterpret_cast<const volatile Word*>(child);
+        const Word x = right + 5u;
+        const Word move = *reinterpret_cast<const volatile Word*>(table + 0x1Cu);
+        using Move = void (__fastcall*)(void*, Word, Word, Word);
+        reinterpret_cast<Move>(move)(reinterpret_cast<void*>(child), x, x, y);
+        const Word current_child = *reinterpret_cast<const volatile Word*>(slot);
+        if (static_cast<std::int32_t>(*reinterpret_cast<const volatile Word*>(current_child + 0x6Fu)) > 0) {
+            const Word current_table = *reinterpret_cast<const volatile Word*>(current_child);
+            const Word show = *reinterpret_cast<const volatile Word*>(current_table + 0x18u);
+            using Show = void (__thiscall*)(void*);
+            reinterpret_cast<Show>(show)(reinterpret_cast<void*>(current_child));
+        }
+    }
+    const Word table = *reinterpret_cast<const volatile Word*>(self);
+    *reinterpret_cast<volatile Word*>(self + 0x5Bu) = selected;
+    const Word method = *reinterpret_cast<const volatile Word*>(table + 8u);
+    using Invalidate = void* (__fastcall*)(void*, void*);
+    reinterpret_cast<Invalidate>(method)(list, reinterpret_cast<void*>(table));
+}
+#pragma runtime_checks("", restore)
 __declspec(naked) std::uint32_t __fastcall notify_file_list_range_observers_00605f80(void*, void*) {
     __asm {
         push	esi

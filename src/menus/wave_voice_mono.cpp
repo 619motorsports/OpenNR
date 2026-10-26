@@ -9,25 +9,12 @@ namespace nr2003::menus {
 
 using nr2003::core::ftol_006c5018;
 
-__declspec(naked) std::int32_t __fastcall mono_voice_length_004f21d0(WaveVoice*) {
-    __asm {
-        mov al, byte ptr [ecx + 02dh]
-        test al, al
-        je mono_4f21db
-        or eax, -01h
-        ret
-    mono_4f21db:
-        mov eax, dword ptr [ecx + 010h]
-        test eax, eax
-        je mono_4f21e8
-        mov eax, dword ptr [eax + 04h]
-        add eax, eax
-        ret
-    mono_4f21e8:
-        xor eax, eax
-        mov eax, eax
-        ret
-    }
+// Main 004F21D0..004F21EC doubles the byte count with DWORD wrap.
+__declspec(noinline) std::int32_t __fastcall mono_voice_length_004f21d0(WaveVoice* voice) {
+    const volatile auto* state = voice;
+    if (state->argument_2d != 0) return -1;
+    const volatile auto* block = state->input.block;
+    return block ? static_cast<std::int32_t>(static_cast<std::uint32_t>(block->size) * 2u) : 0;
 }
 
 __declspec(naked) std::uint32_t __fastcall read_mono_voice_004f21f0(WaveVoice*, void*, std::uint16_t*, std::uint32_t, std::uint32_t) {

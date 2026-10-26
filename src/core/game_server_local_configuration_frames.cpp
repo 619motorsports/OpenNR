@@ -1,4 +1,5 @@
 #include "core/background_configuration_file.h"
+#include <intrin.h>
 #include "core/game_background.h"
 #include "core/game_server_configuration.h"
 #include "core/game_server_model_updates.h"
@@ -22,90 +23,50 @@
 
 #pragma runtime_checks("", off)
 
-// Main 0059CDD0, 111 bytes; retain native public and callback homes.
+// Main 0059CDD0..0059CE3E, 111 bytes. Keep header stores and output-home captures in order.
 namespace nr2003::core {
-__declspec(naked) void __cdecl publish_local_background_header_0059cdd0(void**,std::uint32_t*) {
- __asm {
- L0059cdd0:
-  mov ecx, dword ptr [nr2003::core::background_configuration_view_00da9adc]
- L0059cdd6:
-  mov eax, dword ptr [nr2003::core::background_configuration_view_00da9ad8]
- L0059cddb:
-  mov dword ptr [nr2003::core::background_configuration_view_00da3854], ecx
- L0059cde1:
-  mov ecx, dword ptr [nr2003::core::background_configuration_view_00da9ae4]
- L0059cde7:
-  mov edx, dword ptr [nr2003::core::background_configuration_view_00da9ae0]
- L0059cded:
-  mov dword ptr [nr2003::core::background_configuration_view_00da3850], eax
- L0059cdf2:
-  lea eax, [8*ecx]
- L0059cdf9:
-  mov dword ptr [nr2003::core::background_configuration_view_00da385c], ecx
- L0059cdff:
-  sub eax, ecx
- L0059ce01:
-  mov ecx, dword ptr [esp + 04h]
- L0059ce05:
-  mov dword ptr [nr2003::core::background_configuration_view_00da3858], edx
- L0059ce0b:
-  mov edx, dword ptr [esp + 08h]
- L0059ce0f:
-  lea eax, [eax + 4*eax]
- L0059ce12:
-  mov dword ptr [nr2003::core::background_configuration_view_00da3860], offset nr2003::core::background_configuration_view_00da9ae8
- L0059ce1c:
-  mov dword ptr [nr2003::core::background_configuration_view_00da3864], offset nr2003::core::background_configuration_view_00da9b95
- L0059ce26:
-  lea eax, [eax + 4*eax + nr2003::core::background_configuration_view_00da9b95]
- L0059ce2d:
-  mov dword ptr [nr2003::core::background_configuration_view_00da3868], eax
- L0059ce32:
-  mov dword ptr [ecx], offset nr2003::core::background_configuration_view_00da3850
- L0059ce38:
-  mov dword ptr [edx], 01ch
- L0059ce3e:
-  ret
- }
+// Main 00DA3850..00DA386B, bounded 28-byte header published by this provider.
+static std::uint32_t local_background_header_00da3850[7]{};
+
+#pragma optimize("", off)
+__declspec(noinline) void __cdecl publish_local_background_header_0059cdd0(void**, std::uint32_t*) {
+    using Word = std::uint32_t;
+    const auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    volatile Word* header = local_background_header_00da3850;
+    const Word players = *reinterpret_cast<const volatile Word*>(background_configuration_view_00da9adc);
+    const Word flags = *reinterpret_cast<const volatile Word*>(background_configuration_view_00da9ad8);
+    header[1] = players;
+    const Word drivers = *reinterpret_cast<const volatile Word*>(background_configuration_view_00da9ae4);
+    const Word opponents = *reinterpret_cast<const volatile Word*>(background_configuration_view_00da9ae0);
+    header[0] = flags;
+    header[3] = drivers;
+    const Word output = homes[0];
+    header[2] = opponents;
+    const Word size_output = homes[1];
+    header[4] = reinterpret_cast<Word>(background_configuration_view_00da9ae8);
+    header[5] = reinterpret_cast<Word>(background_configuration_view_00da9b95);
+    header[6] = reinterpret_cast<Word>(background_configuration_view_00da9b95) + drivers * 175u;
+    *reinterpret_cast<volatile Word*>(output) = reinterpret_cast<Word>(local_background_header_00da3850);
+    *reinterpret_cast<volatile Word*>(size_output) = 28;
 }
+#pragma optimize("", on)
 }
 
-// Main 0059CE40, 57 bytes; retain native public and callback homes.
+// Main 0059CE40..0059CE78, 57 bytes. The pointer store precedes count and size-home reads.
 namespace nr2003::core {
-__declspec(naked) void __cdecl publish_remote_background_payload_0059ce40(void**,std::uint32_t*) {
- __asm {
- L0059ce40:
-  mov eax, dword ptr [esp + 04h]
- L0059ce44:
-  mov dword ptr [eax], offset nr2003::core::background_configuration_view_00da9ad8
- L0059ce4a:
-  mov eax, dword ptr [nr2003::core::background_configuration_view_00da9adc]
- L0059ce4f:
-  mov ecx, dword ptr [nr2003::core::background_configuration_view_00da9ae4]
- L0059ce55:
-  mov edx, eax
- L0059ce57:
-  shl edx, 06h
- L0059ce5a:
-  add edx, eax
- L0059ce5c:
-  lea eax, [8*ecx]
- L0059ce63:
-  sub eax, ecx
- L0059ce65:
-  lea eax, [eax + 4*eax]
- L0059ce68:
-  lea eax, [eax + 4*eax]
- L0059ce6b:
-  lea ecx, [eax + 8*edx + 0bdh]
- L0059ce72:
-  mov edx, dword ptr [esp + 08h]
- L0059ce76:
-  mov dword ptr [edx], ecx
- L0059ce78:
-  ret
- }
+#pragma optimize("", off)
+__declspec(noinline) void __cdecl publish_remote_background_payload_0059ce40(void**, std::uint32_t*) {
+    using Word = std::uint32_t;
+    const auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word output = homes[0];
+    *reinterpret_cast<volatile Word*>(output) = reinterpret_cast<Word>(background_configuration_view_00da9ad8);
+    const Word players = *reinterpret_cast<const volatile Word*>(background_configuration_view_00da9adc);
+    const Word drivers = *reinterpret_cast<const volatile Word*>(background_configuration_view_00da9ae4);
+    const Word size = drivers * 175u + players * 520u + 189u;
+    const Word size_output = homes[1];
+    *reinterpret_cast<volatile Word*>(size_output) = size;
 }
+#pragma optimize("", on)
 }
 
 // Main 004FA350, 86 bytes; retain native public and callback homes.

@@ -24,23 +24,20 @@ __declspec(naked) void __thiscall SessionResultTransport::clear_mode_flags_00539
     }
 }
 
-// Main 00539DD0.
-__declspec(naked) void __thiscall SessionResultTransport::clear_context_flags_00539dd0(std::uint32_t) {
-    __asm {
-        push	esi
-        mov	esi, dword ptr [esp + 08h]
-        mov	edx, 09h
-        lea	eax, [esi + ecx + 029276h]
-    branch_00539de1:
-        mov	byte ptr [eax], 00h
-        add	eax, 030h
-        dec	edx
-        jne branch_00539de1
-        mov	byte ptr [esi + ecx + 029426h], 00h
-        mov	byte ptr [esi + ecx + 0290c6h], 00h
-        pop	esi
-        ret	04h
-    }
+// Main 00539DD0..00539DFD, 46 bytes. Capture the index before any overlapping byte store.
+__declspec(noinline) void* __thiscall SessionResultTransport::clear_context_flags_00539dd0(std::uint32_t volatile index_home) {
+    using Word = std::uint32_t;
+    const Word index = index_home;
+    const Word base = reinterpret_cast<Word>(this) + index;
+    Word field = base + 0x29276u;
+    Word remaining = 9;
+    do {
+        *reinterpret_cast<volatile std::uint8_t*>(field) = 0;
+        field += 0x30u;
+    } while (--remaining != 0);
+    *reinterpret_cast<volatile std::uint8_t*>(base + 0x29426u) = 0;
+    *reinterpret_cast<volatile std::uint8_t*>(base + 0x290C6u) = 0;
+    return reinterpret_cast<void*>(field);
 }
 
 // Main 00539E00.
@@ -66,40 +63,25 @@ __declspec(naked) void __thiscall SessionResultTransport::empty_00539e10(std::ui
     }
 }
 
-// Main 00539D90.
-__declspec(naked) void* __thiscall SessionResultTransport::grid_00539d90(std::uint32_t) {
-    __asm {
-        push	esi
-        mov	esi, ecx
-        mov	eax, dword ptr [esi]
-        call	dword ptr [eax + 034h]
-        cmp	dword ptr [esp + 08h], eax
-        je branch_00539da4
-        xor	eax, eax
-        pop	esi
-        ret	04h
-    branch_00539da4:
-        lea	eax, [esi + 010332h]
-        pop	esi
-        ret	04h
-    }
+// Main 00539D90..00539DAD, 30 bytes. Read the original index home after the query.
+__declspec(noinline) void* __thiscall SessionResultTransport::grid_00539d90(std::uint32_t volatile session) {
+    using Query = std::uint32_t (__thiscall*)(SessionResultTransport*);
+    const auto table = *reinterpret_cast<const volatile std::uint32_t*>(this);
+    const auto query = *reinterpret_cast<const volatile std::uint32_t*>(table + 0x34u);
+    const auto current = reinterpret_cast<Query>(query)(this);
+    if (session != current) return nullptr;
+    return reinterpret_cast<void*>(reinterpret_cast<std::uint32_t>(this) + 0x10332u);
 }
 
-// Main 00539DB0.
-__declspec(naked) void* __thiscall SessionResultTransport::current_grid_00539db0() {
-    __asm {
-        push	esi
-        mov	esi, ecx
-        push	edi
-        mov	edi, dword ptr [esi]
-        call	dword ptr [edi + 034h]
-        push	eax
-        mov	ecx, esi
-        call	dword ptr [edi + 02ch]
-        pop	edi
-        pop	esi
-        ret
-    }
+// Main 00539DB0..00539DC1, 18 bytes. Reuse the captured table after the query.
+__declspec(noinline) void* __thiscall SessionResultTransport::current_grid_00539db0() {
+    using Query = std::uint32_t (__thiscall*)(SessionResultTransport*);
+    using Grid = void* (__thiscall*)(SessionResultTransport*, std::uint32_t);
+    const auto table = *reinterpret_cast<const volatile std::uint32_t*>(this);
+    const auto query = *reinterpret_cast<const volatile std::uint32_t*>(table + 0x34u);
+    const auto current = reinterpret_cast<Query>(query)(this);
+    const auto grid = *reinterpret_cast<const volatile std::uint32_t*>(table + 0x2Cu);
+    return reinterpret_cast<Grid>(grid)(this, current);
 }
 
 // Main 00539610.

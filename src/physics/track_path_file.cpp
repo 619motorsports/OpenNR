@@ -1,177 +1,85 @@
 #include "track_path_file.h"
+#include <intrin.h>
 
 namespace nr::physics {
 using namespace nr2003::core;
 using nr2003::menus::mem_allocate_005cfce4;
 
-// Main 0050C630..0050C82E; temp allocation publishes the original filename word.
-__declspec(naked) void* __cdecl load_track_path_file_0050c630(const char*, std::int32_t) {
-    __asm {
-        sub esp, 0x10
-        mov eax, dword ptr [track_frame_row_00b8faa0]
-        push esi
-        lea edx, [esp + 0x4]
-        mov dword ptr [esp + 0x4], 0x0
-        lea ecx, [8*eax]
-        sub ecx, eax
-        lea eax, [4*ecx + 0x40]
-        push eax
-        push edx
-        call mem_allocate_005cfce4
-        add esp, 0x8
-        test eax, eax
-        je path_0050c7c8
-        mov eax, dword ptr [esp + 0x18]
-        lea ecx, [esp + 0x8]
-        push eax
-        push ecx
-        call file_open_read_005cfd0e
-        add esp, 0x8
-        test eax, eax
-        je path_0050c7cf
-        mov eax, dword ptr [esp + 0x8]
-        lea edx, [esp + 0xc]
-        push edx
-        push eax
-        mov dword ptr [esp + 0x14], 0x0
-        call file_read_int32_005cfd5c
-        add esp, 0x8
-        test eax, eax
-        je path_0050c7ae
-        cmp dword ptr [esp + 0xc], 0x10003
-        jne path_0050c7ae
-        mov edx, dword ptr [esp + 0x8]
-        lea ecx, [esp + 0x10]
-        push ecx
-        push edx
-        mov dword ptr [esp + 0x18], 0x0
-        call file_read_int32_005cfd5c
-        add esp, 0x8
-        test eax, eax
-        je path_0050c7ae
-        mov eax, dword ptr [track_frame_row_00b8faa0]
-        mov ecx, dword ptr [esp + 0x10]
-        cmp ecx, eax
-        jne path_0050c7ae
-        lea eax, [eax + 2*eax]
-        lea ecx, [esp + 0x18]
-        shl eax, 0x3
-        push eax
-        push ecx
-        call memory_allocate_temp_005cfeee
-        add esp, 0x8
-        test eax, eax
-        je path_0050c7ae
-        mov eax, dword ptr [track_frame_row_00b8faa0]
-        mov ecx, dword ptr [esp + 0x8]
-        lea edx, [eax + 2*eax]
-        mov eax, dword ptr [esp + 0x18]
-        shl edx, 0x3
-        push edx
-        push eax
-        push ecx
-        call file_read_exact_005cfdb6
-        add esp, 0xc
-        test eax, eax
-        je path_0050c7a1
-        mov eax, dword ptr [track_frame_row_00b8faa0]
-        xor edx, edx
-        test eax, eax
-        jle path_0050c773
-        xor ecx, ecx
-        xor eax, eax
-        push edi
-    path_0050c732:
-        mov esi, dword ptr [esp + 0x1c]
-        mov edi, dword ptr [esp + 0x8]
-        inc edx
-        add ecx, 0x1c
-        mov esi, dword ptr [eax + esi]
-        add eax, 0x18
-        mov dword ptr [ecx + edi - 0x14], esi
-        mov esi, dword ptr [esp + 0x1c]
-        mov edi, dword ptr [esp + 0x8]
-        mov esi, dword ptr [eax + esi - 0x14]
-        mov dword ptr [ecx + edi - 0x10], esi
-        mov esi, dword ptr [esp + 0x1c]
-        mov edi, dword ptr [esp + 0x8]
-        mov esi, dword ptr [eax + esi - 0x10]
-        mov dword ptr [ecx + edi - 0x8], esi
-        mov esi, dword ptr [track_frame_row_00b8faa0]
-        cmp edx, esi
-        jl path_0050c732
-        pop edi
-    path_0050c773:
-        mov edx, dword ptr [esp + 0x1c]
-        mov ecx, dword ptr [esp + 0x4]
-        push edx
-        call TrackPathGeometry::derive_0050bfe0
-        mov eax, dword ptr [esp + 0x18]
-        push eax
-        call memory_free_temp_005cfee8
-        mov ecx, dword ptr [esp + 0xc]
-        push ecx
-        call file_close_005cfd08
-        mov eax, dword ptr [esp + 0xc]
-        add esp, 0x8
-        pop esi
-        add esp, 0x10
-        ret
-    path_0050c7a1:
-        mov edx, dword ptr [esp + 0x18]
-        push edx
-        call memory_free_temp_005cfee8
-        add esp, 0x4
-    path_0050c7ae:
-        mov eax, dword ptr [esp + 0x8]
-        push eax
-        call file_close_005cfd08
-        add esp, 0x4
-    path_0050c7bb:
-        mov edx, dword ptr [esp + 0x4]
-        push edx
-        call memory_free_005cfccc
-        add esp, 0x4
-    path_0050c7c8:
-        xor eax, eax
-        pop esi
-        add esp, 0x10
-        ret
-    path_0050c7cf:
-        mov esi, dword ptr [esp + 0x1c]
-        cmp dword ptr [4*esi + track_path_options_0071e7f4], 0x2
-        je path_0050c7bb
-        mov al, byte ptr [track_path_loaded_00b8fa7c]
-        test al, al
-        je path_0050c80f
-        mov ecx, dword ptr [track_notify_rows_00749378]
-        mov eax, dword ptr [esp + 0x4]
-        mov edx, dword ptr [ecx]
-        push edx
-        push eax
-        call copy_track_path_rows_0050c830
-        mov ecx, dword ptr [esp + 0xc]
-        add esp, 0x8
-        push esi
-        call TrackPathGeometry::derive_0050bfe0
-        mov eax, dword ptr [esp + 0x4]
-        pop esi
-        add esp, 0x10
-        ret
-    path_0050c80f:
-        mov ecx, dword ptr [esp + 0x4]
-        push ecx
-        call seed_track_path_rows_0050c870
-        mov ecx, dword ptr [esp + 0x8]
-        add esp, 0x4
-        push esi
-        call TrackPathGeometry::derive_0050bfe0
-        mov eax, dword ptr [esp + 0x4]
-        pop esi
-        add esp, 0x10
-        ret
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
+// Main 0050C630, 511 bytes. Temporary allocation replaces the public filename word.
+void* __cdecl load_track_path_file_0050c630(const char*, std::int32_t) {
+    using U=std::uint32_t;
+    using File=nr2003::core::PapyFile;
+    auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
+    void* volatile output=nullptr;
+    File* volatile file;
+    volatile U version,rows;
+    U count=*reinterpret_cast<volatile U*>(track_frame_row_00b8faa0);
+    if(mem_allocate_005cfce4(const_cast<void**>(&output),count*28u+64u)==0)return nullptr;
+    if(file_open_read_005cfd0e(const_cast<File**>(&file),reinterpret_cast<const char*>(home[0]))==0) {
+        const U mode=home[1];
+        if(*reinterpret_cast<volatile U*>(reinterpret_cast<U>(track_path_options_0071e7f4)+mode*4u)==2)goto free_output;
+        if(*reinterpret_cast<volatile std::uint8_t*>(track_path_loaded_00b8fa7c)) {
+            const U table=*reinterpret_cast<volatile U*>(track_notify_rows_00749378);
+            void* const target=output;
+            const void* const source=*reinterpret_cast<void* volatile*>(table);
+            copy_track_path_rows_0050c830(target,source);
+        } else {
+            seed_track_path_rows_0050c870(output);
+        }
+        reinterpret_cast<TrackPathGeometry*>(output)->derive_0050bfe0(static_cast<std::int32_t>(mode));
+        return output;
     }
+    version=0;
+    if(file_read_int32_005cfd5c(file,const_cast<U*>(&version))==0||version!=0x10003u)goto close_file;
+    rows=0;
+    if(file_read_int32_005cfd5c(file,const_cast<U*>(&rows))==0)goto close_file;
+    count=*reinterpret_cast<volatile U*>(track_frame_row_00b8faa0);
+    if(rows!=count)goto close_file;
+    if(memory_allocate_temp_005cfeee(reinterpret_cast<void**>(const_cast<U*>(home)),count*24u)==0)goto close_file;
+    count=*reinterpret_cast<volatile U*>(track_frame_row_00b8faa0);
+    {
+        File* const current_file=file;
+        void* const temporary=reinterpret_cast<void*>(home[0]);
+        if(file_read_exact_005cfdb6(current_file,temporary,count*24u)==0)goto free_temporary;
+    }
+    count=*reinterpret_cast<volatile U*>(track_frame_row_00b8faa0);
+    if(static_cast<std::int32_t>(count)>0) {
+        U row=0,source_offset=0,destination_offset=8;
+        do {
+            U source=home[0];
+            U destination=reinterpret_cast<U>(output);
+            U value=*reinterpret_cast<volatile U*>(source+source_offset);
+            *reinterpret_cast<volatile U*>(destination+destination_offset)=value;
+            source=home[0];destination=reinterpret_cast<U>(output);
+            value=*reinterpret_cast<volatile U*>(source+source_offset+4u);
+            *reinterpret_cast<volatile U*>(destination+destination_offset+4u)=value;
+            source=home[0];destination=reinterpret_cast<U>(output);
+            value=*reinterpret_cast<volatile U*>(source+source_offset+8u);
+            *reinterpret_cast<volatile U*>(destination+destination_offset+12u)=value;
+            ++row;source_offset+=24u;destination_offset+=28u;
+            count=*reinterpret_cast<volatile U*>(track_frame_row_00b8faa0);
+        } while(static_cast<std::int32_t>(row)<static_cast<std::int32_t>(count));
+    }
+    {
+        const U mode=home[1];
+        reinterpret_cast<TrackPathGeometry*>(output)->derive_0050bfe0(static_cast<std::int32_t>(mode));
+    }
+    memory_free_temp_005cfee8(reinterpret_cast<void*>(home[0]));
+    file_close_005cfd08(file);
+    return output;
+
+free_temporary:
+    memory_free_temp_005cfee8(reinterpret_cast<void*>(home[0]));
+close_file:
+    file_close_005cfd08(file);
+free_output:
+    memory_free_005cfccc(output);
+    return nullptr;
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 // Main 0050C830..0050C868; copy seven words forward, including overlapping rows.
 void __cdecl copy_track_path_rows_0050c830(void* output, const void* source) {
     auto* dst = static_cast<volatile std::uint32_t*>(output) + 2;

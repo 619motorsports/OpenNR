@@ -16,35 +16,19 @@ The [component status](docs/components.md) records the current inventory and rem
 The current static-only workflow does not establish runtime compatibility.
 Do not run original game executables or load original game DLLs during recovery.
 
-## Build recovered source
+## Build status
 
-Use the 32-bit MSVC compiler from Visual Studio 2026.
-With LLVM tools on the command path, run `powershell -File tools\make-rts-import-library.ps1`.
-This command reads the local runtime exports and creates an import library in `.local/runtime`.
-Run `cmake -S . -B build -G "Visual Studio 18 2026" -A Win32`.
-Run `cmake --build build --config Debug`.
+The project does not yet define complete replacement EXE or DLL targets.
+The default build excludes the historical recovered archive, focused checks, and separate boundary objects.
+They remain available as explicit targets for historical analysis.
+They do not match the required game structure.
 
-The build produces `nr2003_recovered.lib`, a library of recovered functions.
-It does not produce a playable game.
-Some source bodies still reference unrecovered functions and state.
-Calls to these bodies cannot link until their dependencies exist.
-Runtime bindings use the original `rts.dll` exports, including archive-aware file access.
-These bindings do not replace runtime source recovery.
-Do not run an executable that imports the original DLL during static recovery.
-The physics source uses x87 instructions to retain the original arithmetic precision.
-The tire wear calculation calls the recovered original power intrinsic.
-The focused checks do not prove complete runtime equivalence.
-
-Run `cmake --build build --config Debug --target nr2003_main_timestamp_boundary` to build the opt-in Main timestamp boundary.
-Use `--config Release` for its optimized build.
-This object target stays outside the recovered archive and focused checks. It does not produce a replacement executable.
-The eventual Main link must select it instead of the intrinsic counter, not combine both providers.
-
-For checks of recovered behavior, run `cmake --build build --config Debug --target pixels_check recovery_check`.
-Run `build\Debug\pixels_check.exe`.
-Run `build\Debug\recovery_check.exe`.
-These checks use synthetic data and execute only the recovered source.
-Their import tables contain no original game DLL.
+Current recovery uses private 32-bit compiler objects and static instruction checks.
+It does not build or run the historical archive or check executables.
+Complete component builds require recovered entry points, exports, state, initialization, shutdown, and dependencies.
+Some current bindings still require the original `rts.dll` import library.
+These bindings do not qualify as recovered RTS providers.
+The [component status](docs/components.md#current-build-and-remaining-requirements) records the remaining requirements.
 
 Original game files stay in `NR_stock`.
 The main Ghidra project stays in `analysis-local`.

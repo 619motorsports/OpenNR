@@ -1,497 +1,189 @@
 #include "ogl_material_factory.h"
+#include <intrin.h>
 namespace nr::graphics {
-// rend_ogl.dll 1002E460..1002E4BC; retain the original published frame.
-__declspec(naked) void** __fastcall find_ogl_material_cache_1002e460(void*, void*, void**, const void*) {
-    __asm {
-    loc_1002e460:
-        push ebx
-    loc_1002e461:
-        mov ebx, ecx
-    loc_1002e463:
-        push esi
-    loc_1002e464:
-        push edi
-    loc_1002e465:
-        mov esi, dword ptr [ebx + 0ch]
-    loc_1002e468:
-        xor edi, edi
-    loc_1002e46a:
-        test esi, esi
-    loc_1002e46c:
-        je loc_1002e4ae
-    loc_1002e46e:
-        mov eax, dword ptr [esp + 014h]
-    loc_1002e472:
-        lea ecx, [esi + 010h]
-    loc_1002e475:
-        push eax
-    loc_1002e476:
-        call less_ogl_materials_10028c70
-    loc_1002e47b:
-        test al, al
-    loc_1002e47d:
-        je loc_1002e484
-    loc_1002e47f:
-        mov esi, dword ptr [esi + 0ch]
-    loc_1002e482:
-        jmp loc_1002e489
-    loc_1002e484:
-        mov edi, esi
-    loc_1002e486:
-        mov esi, dword ptr [esi + 08h]
-    loc_1002e489:
-        test esi, esi
-    loc_1002e48b:
-        jne loc_1002e46e
-    loc_1002e48d:
-        test edi, edi
-    loc_1002e48f:
-        je loc_1002e4ae
-    loc_1002e491:
-        lea ecx, [edi + 010h]
-    loc_1002e494:
-        push ecx
-    loc_1002e495:
-        mov ecx, dword ptr [esp + 018h]
-    loc_1002e499:
-        call less_ogl_materials_10028c70
-    loc_1002e49e:
-        test al, al
-    loc_1002e4a0:
-        jne loc_1002e4ae
-    loc_1002e4a2:
-        mov eax, dword ptr [esp + 010h]
-    loc_1002e4a6:
-        mov dword ptr [eax], edi
-    loc_1002e4a8:
-        pop edi
-    loc_1002e4a9:
-        pop esi
-    loc_1002e4aa:
-        pop ebx
-    loc_1002e4ab:
-        ret 08h
-    loc_1002e4ae:
-        mov eax, dword ptr [esp + 010h]
-    loc_1002e4b2:
-        add ebx, 04h
-    loc_1002e4b5:
-        pop edi
-    loc_1002e4b6:
-        pop esi
-    loc_1002e4b7:
-        mov dword ptr [eax], ebx
-    loc_1002e4b9:
-        pop ebx
-    loc_1002e4ba:
-        ret 08h
+// rend_ogl.dll 1002E460..1002E4BC. Reload original homes after each comparison.
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
+void** __fastcall find_ogl_material_cache_1002e460(void* tree, void*, void**, const void*) {
+    using Word = std::uint32_t;
+    const auto* const homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const auto base = reinterpret_cast<Word>(tree);
+    auto node = *reinterpret_cast<const volatile Word*>(base + 12u);
+    Word candidate = 0;
+    while (node != 0) {
+        const auto key = homes[1];
+        const auto compared = less_ogl_materials_10028c70(reinterpret_cast<const void*>(node + 16u),
+            nullptr, reinterpret_cast<const void*>(key));
+        if (static_cast<std::uint8_t>(compared) != 0) {
+            node = *reinterpret_cast<const volatile Word*>(node + 12u);
+        } else {
+            candidate = node;
+            node = *reinterpret_cast<const volatile Word*>(node + 8u);
+        }
     }
-}
-// rend_ogl.dll 1002E4C0..1002E703; retain the original published frame.
-__declspec(naked) void** __fastcall insert_ogl_material_cache_1002e4c0(void*, void*, void**, const void*) {
-    __asm {
-    loc_1002e4c0:
-        sub esp, 08h
-    loc_1002e4c3:
-        push ebp
-    loc_1002e4c4:
-        push edi
-    loc_1002e4c5:
-        mov edi, ecx
-    loc_1002e4c7:
-        mov dword ptr [esp + 08h], edi
-    loc_1002e4cb:
-        call get_ogl_material_allocator_1002e7a0
-    loc_1002e4d0:
-        push offset ogl_node_label_1006a434
-    loc_1002e4d5:
-        push 01h
-    loc_1002e4d7:
-        push 018h
-    loc_1002e4d9:
-        lea ecx, [eax + 018h]
-    loc_1002e4dc:
-        call allocate_ogl_texture_node_100063e0
-    loc_1002e4e1:
-        mov ebp, eax
-    loc_1002e4e3:
-        test ebp, ebp
-    loc_1002e4e5:
-        mov dword ptr [esp + 0ch], ebp
-    loc_1002e4e9:
-        je loc_1002e6f3
-    loc_1002e4ef:
-        push ebx
-    loc_1002e4f0:
-        push esi
-    loc_1002e4f1:
-        mov ecx, ebp
-    loc_1002e4f3:
-        call initialize_ogl_texture_node_10006410
-    loc_1002e4f8:
-        mov ebx, dword ptr [esp + 020h]
-    loc_1002e4fc:
-        mov edx, dword ptr [esp + 010h]
-    loc_1002e500:
-        mov edi, dword ptr [edi + 0ch]
-    loc_1002e503:
-        mov esi, ebp
-    loc_1002e505:
-        mov eax, dword ptr [ebx]
-    loc_1002e507:
-        mov ecx, dword ptr [ebx + 04h]
-    loc_1002e50a:
-        mov dword ptr [ebp + 010h], eax
-    loc_1002e50d:
-        lea eax, [edx + 04h]
-    loc_1002e510:
-        mov dword ptr [ebp + 014h], ecx
-    loc_1002e513:
-        mov edx, eax
-    loc_1002e515:
-        test edi, edi
-    loc_1002e517:
-        mov cl, 01h
-    loc_1002e519:
-        je loc_1002e546
-    loc_1002e51b:
-        lea eax, [edi + 010h]
-    loc_1002e51e:
-        mov ecx, ebx
-    loc_1002e520:
-        push eax
-    loc_1002e521:
-        mov dword ptr [esp + 024h], edi
-    loc_1002e525:
-        call less_ogl_materials_10028c70
-    loc_1002e52a:
-        test al, al
-    loc_1002e52c:
-        je loc_1002e535
-    loc_1002e52e:
-        mov edi, dword ptr [edi + 08h]
-    loc_1002e531:
-        mov cl, 01h
-    loc_1002e533:
-        jmp loc_1002e53a
-    loc_1002e535:
-        mov edi, dword ptr [edi + 0ch]
-    loc_1002e538:
-        xor cl, cl
-    loc_1002e53a:
-        test edi, edi
-    loc_1002e53c:
-        jne loc_1002e51b
-    loc_1002e53e:
-        mov edx, dword ptr [esp + 020h]
-    loc_1002e542:
-        mov ebp, dword ptr [esp + 014h]
-    loc_1002e546:
-        lea eax, [ebp + 04h]
-    loc_1002e549:
-        test cl, cl
-    loc_1002e54b:
-        mov dword ptr [eax], edx
-    loc_1002e54d:
-        je loc_1002e554
-    loc_1002e54f:
-        mov dword ptr [edx + 08h], ebp
-    loc_1002e552:
-        jmp loc_1002e557
-    loc_1002e554:
-        mov dword ptr [edx + 0ch], ebp
-    loc_1002e557:
-        mov ebx, dword ptr [esp + 010h]
-    loc_1002e55b:
-        mov dword ptr [ebp], 01h
-    loc_1002e562:
-        mov ecx, dword ptr [eax]
-    loc_1002e564:
-        lea edi, [ebx + 04h]
-    loc_1002e567:
-        cmp ecx, edi
-    loc_1002e569:
-        je loc_1002e6d5
-    loc_1002e56f:
-        mov ecx, dword ptr [eax]
-    loc_1002e571:
-        cmp dword ptr [ecx], 01h
-    loc_1002e574:
-        jne loc_1002e6d5
-    loc_1002e57a:
-        mov edx, dword ptr [ecx + 04h]
-    loc_1002e57d:
-        cmp ecx, dword ptr [edx + 08h]
-    loc_1002e580:
-        jne loc_1002e639
-    loc_1002e586:
-        mov edx, dword ptr [edx + 0ch]
-    loc_1002e589:
-        test edx, edx
-    loc_1002e58b:
-        je loc_1002e5b3
-    loc_1002e58d:
-        cmp dword ptr [edx], 01h
-    loc_1002e590:
-        jne loc_1002e5b3
-    loc_1002e592:
-        mov dword ptr [ecx], 00h
-    loc_1002e598:
-        mov dword ptr [edx], 00h
-    loc_1002e59e:
-        mov ecx, dword ptr [eax]
-    loc_1002e5a0:
-        mov edx, dword ptr [ecx + 04h]
-    loc_1002e5a3:
-        mov dword ptr [edx], 01h
-    loc_1002e5a9:
-        mov eax, dword ptr [eax]
-    loc_1002e5ab:
-        mov esi, dword ptr [eax + 04h]
-    loc_1002e5ae:
-        jmp loc_1002e6c7
-    loc_1002e5b3:
-        cmp esi, dword ptr [ecx + 0ch]
-    loc_1002e5b6:
-        jne loc_1002e5ea
-    loc_1002e5b8:
-        mov esi, ecx
-    loc_1002e5ba:
-        mov ecx, dword ptr [esi + 0ch]
-    loc_1002e5bd:
-        mov edx, dword ptr [ecx + 08h]
-    loc_1002e5c0:
-        mov dword ptr [esi + 0ch], edx
-    loc_1002e5c3:
-        mov eax, dword ptr [ecx + 08h]
-    loc_1002e5c6:
-        test eax, eax
-    loc_1002e5c8:
-        je loc_1002e5cd
-    loc_1002e5ca:
-        mov dword ptr [eax + 04h], esi
-    loc_1002e5cd:
-        mov edx, dword ptr [esi + 04h]
-    loc_1002e5d0:
-        lea eax, [esi + 04h]
-    loc_1002e5d3:
-        mov dword ptr [ecx + 04h], edx
-    loc_1002e5d6:
-        mov edx, dword ptr [eax]
-    loc_1002e5d8:
-        cmp esi, dword ptr [edx + 08h]
-    loc_1002e5db:
-        jne loc_1002e5e2
-    loc_1002e5dd:
-        mov dword ptr [edx + 08h], ecx
-    loc_1002e5e0:
-        jmp loc_1002e5e5
-    loc_1002e5e2:
-        mov dword ptr [edx + 0ch], ecx
-    loc_1002e5e5:
-        mov dword ptr [ecx + 08h], esi
-    loc_1002e5e8:
-        mov dword ptr [eax], ecx
-    loc_1002e5ea:
-        mov ecx, dword ptr [eax]
-    loc_1002e5ec:
-        mov dword ptr [ecx], 00h
-    loc_1002e5f2:
-        mov edx, dword ptr [eax]
-    loc_1002e5f4:
-        mov ecx, dword ptr [edx + 04h]
-    loc_1002e5f7:
-        mov dword ptr [ecx], 01h
-    loc_1002e5fd:
-        mov edx, dword ptr [eax]
-    loc_1002e5ff:
-        mov eax, dword ptr [edx + 04h]
-    loc_1002e602:
-        mov ecx, dword ptr [eax + 08h]
-    loc_1002e605:
-        mov edx, dword ptr [ecx + 0ch]
-    loc_1002e608:
-        mov dword ptr [eax + 08h], edx
-    loc_1002e60b:
-        mov edx, dword ptr [ecx + 0ch]
-    loc_1002e60e:
-        test edx, edx
-    loc_1002e610:
-        je loc_1002e615
-    loc_1002e612:
-        mov dword ptr [edx + 04h], eax
-    loc_1002e615:
-        mov edx, dword ptr [eax + 04h]
-    loc_1002e618:
-        mov dword ptr [ecx + 04h], edx
-    loc_1002e61b:
-        mov edx, dword ptr [eax + 04h]
-    loc_1002e61e:
-        cmp eax, dword ptr [edx + 08h]
-    loc_1002e621:
-        jne loc_1002e62e
-    loc_1002e623:
-        mov dword ptr [edx + 08h], ecx
-    loc_1002e626:
-        mov dword ptr [ecx + 0ch], eax
-    loc_1002e629:
-        jmp loc_1002e6c4
-    loc_1002e62e:
-        mov dword ptr [edx + 0ch], ecx
-    loc_1002e631:
-        mov dword ptr [ecx + 0ch], eax
-    loc_1002e634:
-        jmp loc_1002e6c4
-    loc_1002e639:
-        mov edx, dword ptr [edx + 08h]
-    loc_1002e63c:
-        test edx, edx
-    loc_1002e63e:
-        je loc_1002e649
-    loc_1002e640:
-        cmp dword ptr [edx], 01h
-    loc_1002e643:
-        je loc_1002e592
-    loc_1002e649:
-        cmp esi, dword ptr [ecx + 08h]
-    loc_1002e64c:
-        jne loc_1002e680
-    loc_1002e64e:
-        mov esi, ecx
-    loc_1002e650:
-        mov ecx, dword ptr [esi + 08h]
-    loc_1002e653:
-        mov edx, dword ptr [ecx + 0ch]
-    loc_1002e656:
-        mov dword ptr [esi + 08h], edx
-    loc_1002e659:
-        mov eax, dword ptr [ecx + 0ch]
-    loc_1002e65c:
-        test eax, eax
-    loc_1002e65e:
-        je loc_1002e663
-    loc_1002e660:
-        mov dword ptr [eax + 04h], esi
-    loc_1002e663:
-        mov edx, dword ptr [esi + 04h]
-    loc_1002e666:
-        lea eax, [esi + 04h]
-    loc_1002e669:
-        mov dword ptr [ecx + 04h], edx
-    loc_1002e66c:
-        mov edx, dword ptr [eax]
-    loc_1002e66e:
-        cmp esi, dword ptr [edx + 08h]
-    loc_1002e671:
-        jne loc_1002e678
-    loc_1002e673:
-        mov dword ptr [edx + 08h], ecx
-    loc_1002e676:
-        jmp loc_1002e67b
-    loc_1002e678:
-        mov dword ptr [edx + 0ch], ecx
-    loc_1002e67b:
-        mov dword ptr [ecx + 0ch], esi
-    loc_1002e67e:
-        mov dword ptr [eax], ecx
-    loc_1002e680:
-        mov ecx, dword ptr [eax]
-    loc_1002e682:
-        mov dword ptr [ecx], 00h
-    loc_1002e688:
-        mov edx, dword ptr [eax]
-    loc_1002e68a:
-        mov ecx, dword ptr [edx + 04h]
-    loc_1002e68d:
-        mov dword ptr [ecx], 01h
-    loc_1002e693:
-        mov edx, dword ptr [eax]
-    loc_1002e695:
-        mov eax, dword ptr [edx + 04h]
-    loc_1002e698:
-        mov ecx, dword ptr [eax + 0ch]
-    loc_1002e69b:
-        mov edx, dword ptr [ecx + 08h]
-    loc_1002e69e:
-        mov dword ptr [eax + 0ch], edx
-    loc_1002e6a1:
-        mov edx, dword ptr [ecx + 08h]
-    loc_1002e6a4:
-        test edx, edx
-    loc_1002e6a6:
-        je loc_1002e6ab
-    loc_1002e6a8:
-        mov dword ptr [edx + 04h], eax
-    loc_1002e6ab:
-        mov edx, dword ptr [eax + 04h]
-    loc_1002e6ae:
-        mov dword ptr [ecx + 04h], edx
-    loc_1002e6b1:
-        mov edx, dword ptr [eax + 04h]
-    loc_1002e6b4:
-        cmp eax, dword ptr [edx + 08h]
-    loc_1002e6b7:
-        jne loc_1002e6be
-    loc_1002e6b9:
-        mov dword ptr [edx + 08h], ecx
-    loc_1002e6bc:
-        jmp loc_1002e6c1
-    loc_1002e6be:
-        mov dword ptr [edx + 0ch], ecx
-    loc_1002e6c1:
-        mov dword ptr [ecx + 08h], eax
-    loc_1002e6c4:
-        mov dword ptr [eax + 04h], ecx
-    loc_1002e6c7:
-        mov ecx, dword ptr [esi + 04h]
-    loc_1002e6ca:
-        lea eax, [esi + 04h]
-    loc_1002e6cd:
-        cmp ecx, edi
-    loc_1002e6cf:
-        jne loc_1002e56f
-    loc_1002e6d5:
-        mov eax, dword ptr [ebx + 0ch]
-    loc_1002e6d8:
-        pop esi
-    loc_1002e6d9:
-        mov dword ptr [eax], 00h
-    loc_1002e6df:
-        mov eax, dword ptr [ebx]
-    loc_1002e6e1:
-        inc eax
-    loc_1002e6e2:
-        mov dword ptr [ebx], eax
-    loc_1002e6e4:
-        mov eax, dword ptr [esp + 018h]
-    loc_1002e6e8:
-        pop ebx
-    loc_1002e6e9:
-        pop edi
-    loc_1002e6ea:
-        mov dword ptr [eax], ebp
-    loc_1002e6ec:
-        pop ebp
-    loc_1002e6ed:
-        add esp, 08h
-    loc_1002e6f0:
-        ret 08h
-    loc_1002e6f3:
-        mov eax, dword ptr [esp + 014h]
-    loc_1002e6f7:
-        add edi, 04h
-    loc_1002e6fa:
-        mov dword ptr [eax], edi
-    loc_1002e6fc:
-        pop edi
-    loc_1002e6fd:
-        pop ebp
-    loc_1002e6fe:
-        add esp, 08h
-    loc_1002e701:
-        ret 08h
+    Word selected = base + 4u;
+    if (candidate != 0) {
+        const auto key = homes[1];
+        const auto compared = less_ogl_materials_10028c70(reinterpret_cast<const void*>(key),
+            nullptr, reinterpret_cast<const void*>(candidate + 16u));
+        if (static_cast<std::uint8_t>(compared) == 0)
+            selected = candidate;
     }
+    auto* const output = reinterpret_cast<Word*>(homes[0]);
+    *reinterpret_cast<volatile Word*>(output) = selected;
+    return reinterpret_cast<void**>(output);
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
+#pragma runtime_checks("", off)
+// rend_ogl.dll 1002E4C0..1002E703.
+__declspec(noinline) void** __fastcall insert_ogl_material_cache_1002e4c0(void* tree, void*, void**, const void*) {
+    using Node = volatile OglTextureNode;
+    using Word = std::uint32_t;
+    const auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    auto* base = static_cast<std::uint8_t*>(tree);
+    auto* allocator = static_cast<std::uint8_t*>(get_ogl_material_allocator_1002e7a0());
+    auto* inserted = static_cast<Node*>(allocate_ogl_texture_node_100063e0(
+        allocator + 0x18, nullptr, 0x18, 1, ogl_node_label_1006a434));
+    auto* sentinel = reinterpret_cast<OglTextureNode*>(base + 4);
+    if (!inserted) {
+        auto* output = reinterpret_cast<void*>(homes[0]);
+        *reinterpret_cast<OglTextureNode* volatile*>(output) = sentinel;
+        return reinterpret_cast<void**>(output);
+    }
+    initialize_ogl_texture_node_10006410(const_cast<OglTextureNode*>(inserted));
+    const auto key_address = homes[1];
+    auto* root_field = reinterpret_cast<OglTextureNode* volatile*>(base + 0xc);
+    Node* cursor = *root_field;
+    const bool had_root = cursor != nullptr;
+    const auto* key = reinterpret_cast<const volatile Word*>(key_address);
+    const auto first = key[0];
+    const auto second = key[1];
+    auto* copied_key = reinterpret_cast<volatile Word*>(reinterpret_cast<Word>(inserted) + 0x10);
+    copied_key[0] = first;
+    copied_key[1] = second;
+    Node* parent = sentinel;
+    bool left = true;
+    while (cursor) {
+        parent = cursor;
+        const_cast<volatile Word*>(homes)[1] = reinterpret_cast<Word>(cursor);
+        left = static_cast<std::uint8_t>(less_ogl_materials_10028c70(
+            reinterpret_cast<const void*>(key_address), nullptr,
+            const_cast<OglTextureKey*>(&cursor->record.key))) != 0;
+        cursor = left ? cursor->left : cursor->right;
+    }
+    if (had_root) parent = reinterpret_cast<Node*>(homes[1]);
+    inserted->parent = const_cast<OglTextureNode*>(parent);
+    if (left) parent->left = const_cast<OglTextureNode*>(inserted);
+    else parent->right = const_cast<OglTextureNode*>(inserted);
+    inserted->color = 1;
+
+    auto* parent_link = &inserted->parent;
+    Node* active = inserted;
+    parent = *parent_link;
+    if (parent != sentinel) {
+        for (;;) {
+            parent = *parent_link;
+            if (parent->color != 1) break;
+            Node* grandparent = parent->parent;
+            const bool parent_is_left = parent == grandparent->left;
+            Node* uncle = parent_is_left ? grandparent->right : grandparent->left;
+            if (uncle && uncle->color == 1) {
+                parent->color = 0;
+                uncle->color = 0;
+                parent = *parent_link;
+                grandparent = parent->parent;
+                grandparent->color = 1;
+                parent = *parent_link;
+                active = parent->parent;
+            } else if (parent_is_left) {
+                if (active == parent->right) {
+                    active = parent;
+                    Node* child = active->right;
+                    Node* next = child->left;
+                    active->right = const_cast<OglTextureNode*>(next);
+                    next = child->left;
+                    if (next) next->parent = const_cast<OglTextureNode*>(active);
+                    grandparent = active->parent;
+                    parent_link = &active->parent;
+                    child->parent = const_cast<OglTextureNode*>(grandparent);
+                    grandparent = *parent_link;
+                    if (active == grandparent->left) grandparent->left = const_cast<OglTextureNode*>(child);
+                    else grandparent->right = const_cast<OglTextureNode*>(child);
+                    child->left = const_cast<OglTextureNode*>(active);
+                    *parent_link = const_cast<OglTextureNode*>(child);
+                }
+                parent = *parent_link;
+                parent->color = 0;
+                parent = *parent_link;
+                grandparent = parent->parent;
+                grandparent->color = 1;
+                parent = *parent_link;
+                Node* rotated = parent->parent;
+                Node* child = rotated->left;
+                Node* next = child->right;
+                rotated->left = const_cast<OglTextureNode*>(next);
+                next = child->right;
+                if (next) next->parent = const_cast<OglTextureNode*>(rotated);
+                grandparent = rotated->parent;
+                child->parent = const_cast<OglTextureNode*>(grandparent);
+                grandparent = rotated->parent;
+                if (rotated == grandparent->left) grandparent->left = const_cast<OglTextureNode*>(child);
+                else grandparent->right = const_cast<OglTextureNode*>(child);
+                child->right = const_cast<OglTextureNode*>(rotated);
+                rotated->parent = const_cast<OglTextureNode*>(child);
+            } else {
+                if (active == parent->left) {
+                    active = parent;
+                    Node* child = active->left;
+                    Node* next = child->right;
+                    active->left = const_cast<OglTextureNode*>(next);
+                    next = child->right;
+                    if (next) next->parent = const_cast<OglTextureNode*>(active);
+                    grandparent = active->parent;
+                    parent_link = &active->parent;
+                    child->parent = const_cast<OglTextureNode*>(grandparent);
+                    grandparent = *parent_link;
+                    if (active == grandparent->left) grandparent->left = const_cast<OglTextureNode*>(child);
+                    else grandparent->right = const_cast<OglTextureNode*>(child);
+                    child->right = const_cast<OglTextureNode*>(active);
+                    *parent_link = const_cast<OglTextureNode*>(child);
+                }
+                parent = *parent_link;
+                parent->color = 0;
+                parent = *parent_link;
+                grandparent = parent->parent;
+                grandparent->color = 1;
+                parent = *parent_link;
+                Node* rotated = parent->parent;
+                Node* child = rotated->right;
+                Node* next = child->left;
+                rotated->right = const_cast<OglTextureNode*>(next);
+                next = child->left;
+                if (next) next->parent = const_cast<OglTextureNode*>(rotated);
+                grandparent = rotated->parent;
+                child->parent = const_cast<OglTextureNode*>(grandparent);
+                grandparent = rotated->parent;
+                if (rotated == grandparent->left) grandparent->left = const_cast<OglTextureNode*>(child);
+                else grandparent->right = const_cast<OglTextureNode*>(child);
+                child->left = const_cast<OglTextureNode*>(rotated);
+                rotated->parent = const_cast<OglTextureNode*>(child);
+            }
+            parent = active->parent;
+            parent_link = &active->parent;
+            if (parent == sentinel) break;
+        }
+    }
+    Node* root = *root_field;
+    root->color = 0;
+    auto* count = reinterpret_cast<volatile std::uint32_t*>(base);
+    const auto next_count = *count + 1u;
+    *count = next_count;
+    auto* output = reinterpret_cast<void*>(homes[0]);
+    *reinterpret_cast<OglTextureNode* volatile*>(output) = const_cast<OglTextureNode*>(inserted);
+    return reinterpret_cast<void**>(output);
+}
+#pragma runtime_checks("", restore)
 // rend_ogl.dll 10028B70..10028C6D; retain the original published frame.
 __declspec(naked) std::uint32_t __fastcall equal_ogl_materials_10028b70(const void*, void*, const void*) {
     __asm {

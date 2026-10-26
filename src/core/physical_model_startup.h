@@ -13,7 +13,8 @@ void* __fastcall construct_physical_model_bank_00578590(void*);
 std::int32_t __cdecl register_physical_model_bank_exit_00579770();
 void __cdecl destroy_physical_model_bank_00579780();
 
-// Genuine missing cleanup edge and borrowed native table.
+// Bank tree cleanup and observed dispatch storage.
 void __fastcall destroy_physical_model_bank_tree_00579ab0(void*,void*,void*);
-extern const std::uint8_t physical_model_bank_table_006f611c[];
+struct PhysicalModelBankDispatchStorage;
+extern const PhysicalModelBankDispatchStorage physical_model_bank_table_006f611c;
 }

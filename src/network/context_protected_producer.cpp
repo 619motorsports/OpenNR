@@ -1,133 +1,73 @@
 #include "context_protected.h"
+#include "internet_client_fields.h"
 #include "core/game_main.h"
+#include <intrin.h>
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
+#pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
 
 namespace nr2003::network {
 
-using nr2003::core::rdtsc_005cfcfc;
-
-__declspec(naked) void __cdecl initialize_protected_contexts_005c2060() {
-    __asm {
-        push ebp
-        mov ebp, esp
-        sub esp, 0xc
-        push ebx
-        push esi
-        push edi
-        mov esi, offset socket_context_storage_00f0d698 + 0x5A
-        mov dword ptr [ebp - 0x4], 0x2c
-        xor ebx, ebx
-    producer_5c2077:
-        cmp byte ptr [protected_pool_ready_00f7212a], bl
-        jne producer_5c20aa
-        push 0x5
-        push 0x1800
-        push offset protected_pool_storage_00f70918
-        mov ecx, offset protected_pool_00f6eafc
-        call initialize_protected_pool_004f6a80
-        push 0x4
-        push offset protected_mask_00f72118
-        mov ecx, esi
-        mov byte ptr [protected_pool_ready_00f7212a], 0x1
-        call refill_key_004f68c0
-    producer_5c20aa:
-        mov eax, dword ptr [protected_pool_00f6eafc + 0x4]
-        xor edx, edx
-        cmp eax, ebx
-        jle producer_5c2100
-        xor ecx, ecx
-    producer_5c20b7:
-        mov eax, dword ptr [protected_pool_00f6eafc + 0x8]
-        add eax, ecx
-        mov dword ptr [ebp - 0x8], eax
-        mov eax, dword ptr [ebp - 0x8]
-        _emit 0xF0
-        inc dword ptr [eax]
-        mov eax, 0x1
-        je producer_5c20cf
-        dec eax
-    producer_5c20cf:
-        mov dword ptr [ebp - 0xc], eax
-        mov eax, dword ptr [ebp - 0xc]
-        cmp eax, ebx
-        mov eax, dword ptr [protected_pool_00f6eafc + 0x8]
-        je producer_5c20e8
-        cmp dword ptr [ecx + eax + 0x8], ebx
-        jne producer_5c2172
-    producer_5c20e8:
-        add eax, ecx
-        mov dword ptr [ebp - 0x8], eax
-        mov eax, dword ptr [ebp - 0x8]
-        _emit 0xF0
-        dec dword ptr [eax]
-        mov eax, dword ptr [protected_pool_00f6eafc + 0x4]
-        inc edx
-        add ecx, 0xc
-        cmp edx, eax
-        jl producer_5c20b7
-    producer_5c2100:
-        xor eax, eax
-    producer_5c2102:
-        mov ecx, offset protected_pool_00f6eafc
-        mov dword ptr [esi + 0x8], eax
-        call allocate_protected_cell_004f6900
-        mov ecx, offset protected_pool_00f6eafc
-        mov dword ptr [esi], eax
-        call allocate_protected_cell_004f6900
-        mov edi, dword ptr [esi + 0x8]
-        mov dword ptr [esi + 0x4], eax
-        call rdtsc_005cfcfc
-        mov ecx, dword ptr [esi + 0x8]
-        mov dword ptr [edi], eax
-        mov eax, dword ptr [esi]
-        push 0x4
-        mov edx, dword ptr [ecx]
-        push offset protected_mask_00f72118
-        mov dword ptr [eax], edx
-        push eax
-        mov eax, dword ptr [esi + 0x4]
-        mov ecx, esi
-        push eax
-        call xor_bytes_00425e80
-        lea ecx, [esi + 0xc]
-        push 0x20
-        push ecx
-        call initialize_protected_lock_005f5870
-        mov eax, dword ptr [ebp - 0x4]
-        mov dword ptr [esi + 0x2c], ebx
-        mov dword ptr [esi + 0x30], ebx
-        add esp, 0x8
-        add esi, 0x128d
-        dec eax
-        mov dword ptr [ebp - 0x4], eax
-        jne producer_5c2077
-        pop edi
-        pop esi
-        pop ebx
-        mov esp, ebp
-        pop ebp
-        ret
-    producer_5c2172:
-        lea ecx, [edx + 2*edx]
-        lea eax, [eax + 4*ecx]
-        mov dword ptr [ebp - 0x8], eax
-        mov ecx, dword ptr [eax + 0x8]
-        mov edx, dword ptr [eax + 0x8]
-        mov edx, dword ptr [edx]
-        mov dword ptr [eax + 0x8], edx
-        mov edx, dword ptr [eax + 0x4]
-        dec edx
-        mov dword ptr [eax + 0x4], edx
-        mov eax, dword ptr [ebp - 0x8]
-        _emit 0xF0
-        dec dword ptr [eax]
-        mov eax, ecx
-        jmp producer_5c2102
+// Main 005C2060..005C2199, 314 bytes. Keep the inline allocator's own bucket epochs.
+std::uint32_t __cdecl initialize_protected_contexts_005c2060() {
+    using U = std::uint32_t;
+    using InitializeLock = void (__cdecl*)(void*, U);
+    auto* pool = static_cast<volatile ProtectedPool*>(&protected_pool_00f6eafc);
+    auto& ready = *static_cast<volatile std::uint8_t*>(&protected_pool_ready_00f7212a);
+    U address = reinterpret_cast<U>(socket_context_storage_00f0d698) + 0x5Au;
+    for (U remaining = 44; remaining != 0; --remaining, address += 0x128Du) {
+        auto* record = reinterpret_cast<void*>(address);
+        if (ready == 0) {
+            initialize_protected_pool_004f6a80(&protected_pool_00f6eafc, nullptr,
+                protected_pool_storage_00f70918, 0x1800, 5);
+            ready = 1;
+            refill_key_004f68c0(record, nullptr, &protected_mask_00f72118, 4);
+        }
+        U result = 0;
+        U index = 0, offset = 0;
+        std::int32_t count = pool->bucket_count;
+        if (count > 0) {
+            do {
+                const U lock = reinterpret_cast<U>(pool->buckets) + offset;
+                const bool acquired = _InterlockedIncrement(reinterpret_cast<volatile long*>(lock)) == 0;
+                const U base = reinterpret_cast<U>(pool->buckets);
+                if (acquired && client_field<U>(reinterpret_cast<void*>(base), offset + 8u) != 0) {
+                    auto* bucket = reinterpret_cast<volatile ProtectedPoolBucket*>(base + index * 12u);
+                    result = reinterpret_cast<U>(bucket->first);
+                    const U current = reinterpret_cast<U>(bucket->first);
+                    const U next = *reinterpret_cast<const volatile U*>(current);
+                    bucket->first = reinterpret_cast<U*>(next);
+                    const U available = static_cast<U>(bucket->free_count) - 1u;
+                    bucket->free_count = static_cast<std::int32_t>(available);
+                    _InterlockedDecrement(&bucket->lock);
+                    break;
+                }
+                _InterlockedDecrement(reinterpret_cast<volatile long*>(base + offset));
+                count = pool->bucket_count;
+                ++index;
+                offset += 12u;
+            } while (static_cast<std::int32_t>(index) < count);
+        }
+        client_field<U>(record, 8) = result;
+        auto* first = allocate_protected_cell_004f6900(&protected_pool_00f6eafc);
+        client_field<U*>(record, 0) = first;
+        auto* second = allocate_protected_cell_004f6900(&protected_pool_00f6eafc);
+        auto* target = client_field<U*>(record, 8);
+        client_field<U*>(record, 4) = second;
+        const U stamp = static_cast<U>(nr2003::core::rdtsc_005cfcfc());
+        auto* source = client_field<U*>(record, 8);
+        *reinterpret_cast<volatile U*>(target) = stamp;
+        auto* plain = client_field<U*>(record, 0);
+        const U value = *reinterpret_cast<const volatile U*>(source);
+        *reinterpret_cast<volatile U*>(plain) = value;
+        auto* encoded = client_field<U*>(record, 4);
+        xor_bytes_00425e80(record, nullptr, encoded, plain, &protected_mask_00f72118, 4);
+        // Keep the observed second cdecl word at the lock entry.
+        reinterpret_cast<InitializeLock>(reinterpret_cast<std::uintptr_t>(
+            &initialize_protected_lock_005f5870))(reinterpret_cast<void*>(address + 12u), 0x20u);
+        client_field<U>(record, 0x2C) = 0;
+        client_field<U>(record, 0x30) = 0;
     }
+    return 0;
 }
 
 }
-

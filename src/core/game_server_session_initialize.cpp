@@ -22,20 +22,14 @@ void initialize_integer(void* record) {
     refill_integer_key_005a5bf0(key,4);
     key=word<void*>(record,8);
     auto* encoded=word<void*>(record);
-    __asm {push 4
-        push offset integer_mask_00f7211c}
     word(encoded)=word(key);
     encoded=word<void*>(record);
     auto* check=word<void*>(record,4);
-    __asm {push encoded
-        push check
-        mov ecx,record
-        call session_xor_bytes_005a5820}
+    session_xor_bytes_005a5820(record,nullptr,check,encoded,&integer_mask_00f7211c,4);
     auto* lock_address=static_cast<std::uint8_t*>(record)+12;
-    __asm {push 20h
-        push lock_address
-        call network::initialize_protected_lock_005f5870
-        add esp,8}
+    using InitializeLock=void (__cdecl*)(void*,U);
+    reinterpret_cast<InitializeLock>(reinterpret_cast<std::uintptr_t>(
+        &network::initialize_protected_lock_005f5870))(lock_address,0x20u);
 }
 void initialize_float(void* record) {
     network::initialize_protected_storage_004f67d0(record);
@@ -46,20 +40,14 @@ void initialize_float(void* record) {
     network::refill_key_004f68c0(record,nullptr,key,4);
     key=word<void*>(record,8);
     auto* encoded=word<void*>(record);
-    __asm {push 4
-        push offset network::protected_mask_00f72118}
     word(encoded)=word(key);
     encoded=word<void*>(record);
     auto* check=word<void*>(record,4);
-    __asm {push encoded
-        push check
-        mov ecx,record
-        call network::xor_bytes_00425e80}
+    network::xor_bytes_00425e80(record,nullptr,check,encoded,&network::protected_mask_00f72118,4);
     auto* lock_address=static_cast<std::uint8_t*>(record)+12;
-    __asm {push 20h
-        push lock_address
-        call network::initialize_protected_lock_005f5870
-        add esp,8}
+    using InitializeLock=void (__cdecl*)(void*,U);
+    reinterpret_cast<InitializeLock>(reinterpret_cast<std::uintptr_t>(
+        &network::initialize_protected_lock_005f5870))(lock_address,0x20u);
 }
 }
 
@@ -84,63 +72,31 @@ __declspec(noinline) void* ServerSessionInitializer::construct_005a38b0(U) {
     initialize_session_float_record_004f6320(object+0x28c);
     word(object,0x2b8)=*home;
     initialize_integer_record_005a5110(object+0x2bc);
-    __asm {mov eax,home
-        push eax}
     word(object,0x108)=0x41d55555;
     word(object,0x10c)=0x425aaaab;
     word(object,0x110)=0;
     word(object,0x114)=0;
     *home=0x3e99999a;
-    __asm {mov ecx,object
-        call network::store_protected_float_0051c3f0
-        fstp st(0)
-        mov eax,home
-        push eax}
+    network::store_protected_float_0051c3f0(object,nullptr,reinterpret_cast<const float*>(const_cast<U*>(home)));
     *home=0x41ef5c29;
-    __asm {mov ecx,object
-        add ecx,2Ch
-        call network::store_protected_float_0051c3f0
-        fstp st(0)
-        mov eax,home
-        push eax}
+    network::store_protected_float_0051c3f0(object+0x2c,nullptr,reinterpret_cast<const float*>(const_cast<U*>(home)));
     *home=0;
-    __asm {mov ecx,object
-        add ecx,58h
-        call network::store_protected_float_0051c3f0}
+    network::store_protected_float_0051c3f0(object+0x58,nullptr,reinterpret_cast<const float*>(const_cast<U*>(home)));
     *home=1;
-    __asm {mov eax,home
-        push eax
-        mov ecx,object
-        add ecx,0B0h
-        fstp st(0)
-        call SessionEngineInteger::store_005a5620
-        mov eax,home
-        push eax}
+    reinterpret_cast<SessionEngineInteger*>(object+0xb0)->store_005a5620(const_cast<const U*>(home));
     *home=0;
-    __asm {mov ecx,object
-        add ecx,84h
-        call SessionEngineInteger::store_005a5620
-        mov eax,home
-        push eax}
+    reinterpret_cast<SessionEngineInteger*>(object+0x84)->store_005a5620(const_cast<const U*>(home));
     *home=0;
-    __asm {mov ecx,object
-        add ecx,2BCh
-        call SessionEngineInteger::store_005a5620}
+    reinterpret_cast<SessionEngineInteger*>(object+0x2bc)->store_005a5620(const_cast<const U*>(home));
     return object;
 }
 
 // Main 005A33F0, 13 bytes.
-__declspec(naked) void __cdecl initialize_alternate_session_engine_005a33f0() {
-    __asm {push 1
-        mov ecx,offset alternate_session_engine_00e0b728
-        call ServerSessionInitializer::construct_005a38b0
-        ret}
+void __cdecl initialize_alternate_session_engine_005a33f0() {
+    reinterpret_cast<ServerSessionInitializer*>(alternate_session_engine_00e0b728)->construct_005a38b0(1);
 }
 // Main 005A3640, 13 bytes.
-__declspec(naked) void __cdecl initialize_primary_session_engine_005a3640() {
-    __asm {push 0
-        mov ecx,offset server_session_engine_00e0ba38
-        call ServerSessionInitializer::construct_005a38b0
-        ret}
+void __cdecl initialize_primary_session_engine_005a3640() {
+    reinterpret_cast<ServerSessionInitializer*>(server_session_engine_00e0ba38)->construct_005a38b0(0);
 }
 }

@@ -1,183 +1,107 @@
 #include "ogl_material_draw.h"
 #include <Windows.h>
 #include <GL/gl.h>
+#include <intrin.h>
 namespace nr::graphics {
-// 10046180..10046388. Preserve native x87 and callback homes.
-__declspec(naked) void __cdecl flush_ogl_material_queue_10046180(std::uint32_t) {
-    __asm {
-        mov al, byte ptr [ogl_material_draw_view_10072400]
-        sub esp, 08h
-        push edi
-        xor edi, edi
-        test al, al
-        mov dword ptr [ogl_material_draw_view_1017a748], edi
-        je loc_100461b6
-        mov eax, dword ptr [ogl_renderer_interface_10079e64]
-        mov cl, byte ptr [eax + 049h]
-        test cl, cl
-        je loc_100461b6
-        mov cl, byte ptr [eax + 048h]
-        test cl, cl
-        je loc_100461b6
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 07fh]
-        mov byte ptr [esp + 07h], 01h
-        cmp eax, edi
-        jne loc_100461bb
-    loc_100461b6:
-        mov byte ptr [esp + 07h], 00h
-    loc_100461bb:
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 019h]
-        push ebp
-        mov ebp, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        cmp eax, 01h
-        push esi
-        jle loc_100461e5
-        cmp ebp, edi
-        je loc_100461e5
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], edi
-        push eax
-        call ebp
-        mov ebp, dword ptr [ogl_capabilities_10075d60 + 02bh]
-    loc_100461e5:
-        mov esi, dword ptr [ogl_material_draw_view_1017a754]
-        mov byte ptr [esp + 0eh], 00h
-        cmp esi, edi
-        je loc_10046358
-        mov edi, dword ptr [esp + 018h]
-        push ebx
-        lea ecx, [8*edi]
-        sub ecx, edi
-        shl ecx, 02h
-        mov dword ptr [esp + 014h], ecx
-        jmp loc_10046217
-    loc_1004620f:
-        mov ecx, dword ptr [esp + 014h]
-        mov edi, dword ptr [esp + 01ch]
-    loc_10046217:
-        mov edx, dword ptr [esi + 038h]
-        mov eax, dword ptr [edx]
-        mov edx, dword ptr [eax + 05ch]
-        mov ebx, dword ptr [edx + ecx + 028h]
-        lea ecx, [edx + ecx + 024h]
-        mov dl, byte ptr [esp + 013h]
-        cmp ebx, 02h
-        sete bl
-        test dl, dl
-        je loc_100462e1
-        test bl, bl
-        je loc_100462cb
-        mov ecx, dword ptr [ecx + 010h]
-        xor edi, edi
-        cmp dword ptr [eax + 4*ecx + 038h], edi
-        je loc_1004632f
-        mov al, byte ptr [esp + 012h]
-        test al, al
-        jne loc_1004627f
-        push offset ogl_material_draw_view_10172cd0
-        push offset ogl_material_draw_view_101726d0
-        push offset ogl_material_draw_view_10179e48
-        push offset ogl_material_draw_view_1016fac0
-        call begin_ogl_material_multitexture_1004a470
-        mov ebp, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        add esp, 010h
-        mov byte ptr [esp + 012h], 01h
-    loc_1004627f:
-        cmp dword ptr [ogl_capabilities_10075d60 + 07fh], 06h
-        jne loc_100462ae
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 019h]
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 03fh]
-        cmp ecx, 01h
-        jle loc_100462e3
-        cmp ebp, edi
-        je loc_100462e3
-        mov edx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], eax
-        add edx, eax
-        push edx
-        call ebp
-        jmp loc_100462e3
-    loc_100462ae:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], 01h
-        jle loc_100462e3
-        cmp ebp, edi
-        je loc_100462e3
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], edi
-        push eax
-        call ebp
-        jmp loc_100462e3
-    loc_100462cb:
-        mov al, byte ptr [esp + 012h]
-        test al, al
-        je loc_100462e1
-        push edi
-        mov byte ptr [esp + 016h], 00h
-        call end_ogl_material_multitexture_1004a7a0
-        add esp, 04h
-    loc_100462e1:
-        xor edi, edi
-    loc_100462e3:
-        mov ecx, dword ptr [esi + 08ch]
-        mov edx, dword ptr [4*ecx + ogl_material_draw_view_1016d9d0]
-        push edx
-        push 0de1h
-        call glBindTexture
-        test bl, bl
-        je loc_10046318
-        mov al, byte ptr [esp + 013h]
-        test al, al
-        je loc_10046329
-        mov eax, dword ptr [esp + 01ch]
-        mov ecx, dword ptr [esi + 038h]
-        push eax
-        push ecx
-        call submit_ogl_effect_material_chain_10048a00
-        jmp loc_10046326
-    loc_10046318:
-        mov edx, dword ptr [esp + 01ch]
-        mov eax, dword ptr [esi + 038h]
-        push edx
-        push eax
-        call submit_ogl_material_chain_10046390
-    loc_10046326:
-        add esp, 08h
-    loc_10046329:
-        mov ebp, dword ptr [ogl_capabilities_10075d60 + 02bh]
-    loc_1004632f:
-        mov dword ptr [esi + 03ch], edi
-        mov dword ptr [esi + 038h], edi
-        mov esi, dword ptr [esi + 040h]
-        cmp esi, edi
-        jne loc_1004620f
-        mov al, byte ptr [esp + 012h]
-        pop ebx
-        test al, al
-        je loc_10046356
-        mov ecx, dword ptr [esp + 018h]
-        push ecx
-        call end_ogl_material_multitexture_1004a7a0
-        add esp, 04h
-    loc_10046356:
-        xor edi, edi
-    loc_10046358:
-        mov eax, dword ptr [ogl_material_draw_view_1017a74c]
-        pop esi
-        cmp eax, edi
-        mov dword ptr [ogl_material_draw_view_1017a754], edi
-        pop ebp
-        je loc_10046383
-        mov edx, dword ptr [esp + 010h]
-        push edx
-        push eax
-        call submit_ogl_material_chain_10046390
-        add esp, 08h
-        mov dword ptr [ogl_material_draw_view_1017a74c], edi
-        mov dword ptr [ogl_material_draw_view_1017a750], edi
-    loc_10046383:
-        pop edi
-        add esp, 08h
-        ret
+// rend_ogl.dll 10046180..10046387. Keep the cached offset and later original-home reads.
+__declspec(noinline) void __cdecl flush_ogl_material_queue_10046180(std::uint32_t) {
+    using Word = std::uint32_t;
+    const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const auto enabled = ogl_frame_field<std::uint8_t>(ogl_material_draw_view_10072400, 0);
+    ogl_frame_field<Word>(ogl_material_draw_view_1017a748, 0) = 0;
+    bool use_multitexture = false;
+    if (enabled) {
+        const Word renderer = reinterpret_cast<const volatile Word&>(ogl_renderer_interface_10079e64);
+        if (ogl_frame_field<std::uint8_t>(reinterpret_cast<void*>(renderer), 0x49) &&
+            ogl_frame_field<std::uint8_t>(reinterpret_cast<void*>(renderer), 0x48)) {
+            use_multitexture = ogl_frame_field<Word>(ogl_capabilities_10075d60, 0x7f) != 0;
+        }
+    }
+    const auto units = ogl_frame_field<std::int32_t>(ogl_capabilities_10075d60, 0x19);
+    auto select = ogl_frame_field<OglTextureUnit>(ogl_capabilities_10075d60, 0x2b);
+    if (units > 1 && select) {
+        const Word first = ogl_frame_field<Word>(ogl_capabilities_10075d60, 0x27);
+        ogl_frame_field<Word>(ogl_capabilities_10075d60, 0x0c) = 0;
+        select(first);
+        select = ogl_frame_field<OglTextureUnit>(ogl_capabilities_10075d60, 0x2b);
+    }
+    Word node = ogl_frame_field<Word>(ogl_material_draw_view_1017a754, 0);
+    bool active = false;
+    if (node) {
+        Word pass = *home;
+        const Word offset = pass * 28u;
+        bool first_node = true;
+        do {
+            if (!first_node) pass = *home;
+            first_node = false;
+            const Word chain = ogl_frame_field<Word>(reinterpret_cast<void*>(node), 0x38);
+            const Word material = ogl_frame_field<Word>(reinterpret_cast<void*>(chain), 0);
+            const Word record = ogl_frame_field<Word>(reinterpret_cast<void*>(material), 0x5c);
+            const Word kind = ogl_frame_field<Word>(reinterpret_cast<void*>(record + offset), 0x28);
+            const Word group = record + offset + 0x24u;
+            const bool effect = kind == 2u;
+            bool skip = false;
+            if (use_multitexture) {
+                if (effect) {
+                    const Word index = ogl_frame_field<Word>(reinterpret_cast<void*>(group), 0x10);
+                    if (ogl_frame_field<Word>(reinterpret_cast<void*>(material + index * 4u), 0x38) == 0) {
+                        skip = true;
+                    } else {
+                        if (!active) {
+                            begin_ogl_material_multitexture_1004a470(ogl_material_draw_view_1016fac0,
+                                ogl_material_draw_view_10179e48, ogl_material_draw_view_101726d0,
+                                ogl_material_draw_view_10172cd0);
+                            select = ogl_frame_field<OglTextureUnit>(ogl_capabilities_10075d60, 0x2b);
+                            active = true;
+                        }
+                        const Word mode = ogl_frame_field<Word>(ogl_capabilities_10075d60, 0x7f);
+                        if (mode == 6u) {
+                            const auto count = ogl_frame_field<std::int32_t>(ogl_capabilities_10075d60, 0x19);
+                            const Word last = ogl_frame_field<Word>(ogl_capabilities_10075d60, 0x3f);
+                            if (count > 1 && select) {
+                                const Word base = ogl_frame_field<Word>(ogl_capabilities_10075d60, 0x27);
+                                ogl_frame_field<Word>(ogl_capabilities_10075d60, 0x0c) = last;
+                                select(base + last);
+                            }
+                        } else {
+                            const auto count = ogl_frame_field<std::int32_t>(ogl_capabilities_10075d60, 0x19);
+                            if (count > 1 && select) {
+                                const Word base = ogl_frame_field<Word>(ogl_capabilities_10075d60, 0x27);
+                                ogl_frame_field<Word>(ogl_capabilities_10075d60, 0x0c) = 0;
+                                select(base);
+                            }
+                        }
+                    }
+                } else if (active) {
+                    end_ogl_material_multitexture_1004a7a0(pass);
+                    active = false;
+                }
+            }
+            if (!skip) {
+                const Word texture_index = ogl_frame_field<Word>(reinterpret_cast<void*>(node), 0x8c);
+                const Word texture = ogl_frame_field<Word>(ogl_material_draw_view_1016d9d0, texture_index * 4u);
+                glBindTexture(0x0de1, texture);
+                if (!effect || use_multitexture) {
+                    const Word current_pass = *home;
+                    const Word current_chain = ogl_frame_field<Word>(reinterpret_cast<void*>(node), 0x38);
+                    if (effect) submit_ogl_effect_material_chain_10048a00(reinterpret_cast<void*>(current_chain), current_pass);
+                    else submit_ogl_material_chain_10046390(reinterpret_cast<void*>(current_chain), current_pass);
+                }
+                select = ogl_frame_field<OglTextureUnit>(ogl_capabilities_10075d60, 0x2b);
+            }
+            ogl_frame_field<Word>(reinterpret_cast<void*>(node), 0x3c) = 0;
+            ogl_frame_field<Word>(reinterpret_cast<void*>(node), 0x38) = 0;
+            node = ogl_frame_field<Word>(reinterpret_cast<void*>(node), 0x40);
+        } while (node);
+        if (active) end_ogl_material_multitexture_1004a7a0(*home);
+    }
+    const Word pending = ogl_frame_field<Word>(ogl_material_draw_view_1017a74c, 0);
+    ogl_frame_field<Word>(ogl_material_draw_view_1017a754, 0) = 0;
+    if (pending) {
+        const Word current_pass = *home;
+        submit_ogl_material_chain_10046390(reinterpret_cast<void*>(pending), current_pass);
+        ogl_frame_field<Word>(ogl_material_draw_view_1017a74c, 0) = 0;
+        ogl_frame_field<Word>(ogl_material_draw_view_1017a750, 0) = 0;
     }
 }
 // 1004A3F0..1004A46F. No public local homes escape this setup entry.

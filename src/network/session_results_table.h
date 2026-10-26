@@ -5,7 +5,7 @@ struct SessionResultTransport {
     void __thiscall update_0053b040();
     void __thiscall release_00539b70();
     void __thiscall clear_mode_flags_005397d0();
-    void __thiscall clear_context_flags_00539dd0(std::uint32_t index);
+    void* __thiscall clear_context_flags_00539dd0(std::uint32_t index);
     void __thiscall forward_clear_00539e00(std::uint32_t index);
     void __thiscall forward_clear_00539e20(std::uint32_t index);
     void __thiscall empty_00539e10(std::uint32_t);

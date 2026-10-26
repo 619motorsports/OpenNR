@@ -15,7 +15,7 @@ void __cdecl rts_construct_cache_profile_10003060();
 void __cdecl rts_register_cache_exit_100030b0();
 void __cdecl rts_cache_profile_exit_100030c0();
 void __fastcall rts_integer_set_10003e70(SeriesIntegerProfile*, void*, char*, bool);
-void __fastcall rts_integer_restore_10003eb0(SeriesIntegerProfile*, void*);
+void* __fastcall rts_integer_restore_10003eb0(SeriesIntegerProfile*, void*);
 std::uint32_t __fastcall rts_integer_equals_default_10003ec0(SeriesIntegerProfile*, void*);
 const char* __fastcall rts_integer_value_string_10003ee0(SeriesIntegerProfile*, void*, char*, std::uint32_t);
 const char* __fastcall rts_integer_default_string_10003f10(SeriesIntegerProfile*, void*, char*, std::uint32_t);
@@ -23,5 +23,5 @@ const char* __fastcall rts_integer_parsed_string_10003f40(SeriesIntegerProfile*,
 SeriesIntegerProfile* __fastcall rts_integer_delete_10004190(SeriesIntegerProfile*, void*, std::uint8_t);
 void __fastcall rts_integer_initialize_10003e20(SeriesIntegerProfile*, void*, std::int32_t,
     const char*, const char*, const char*, std::uint32_t*, std::int32_t, std::int32_t);
-void __fastcall rts_integer_reset_default_10003e60(SeriesIntegerProfile*, void*);
+void* __fastcall rts_integer_reset_default_10003e60(SeriesIntegerProfile*, void*);
 }

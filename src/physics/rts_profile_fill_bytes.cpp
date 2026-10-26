@@ -1,56 +1,38 @@
 #include "rts_profile_heap_startup.h"
+#include <intrin.h>
 
 namespace nr::physics {
-
-// rts.dll 0x1001e930, complete original body.
-__declspec(naked) void* __cdecl rts_profile_fill_bytes_1001e930(void*, std::int32_t, std::uint32_t) {
-    __asm {
-        MOV EDX,dword ptr [ESP + 0xc]
-        MOV ECX,dword ptr [ESP + 0x4]
-        TEST EDX,EDX
-        JZ L1001e983
-        XOR EAX,EAX
-        MOV AL,byte ptr [ESP + 0x8]
-        PUSH EDI
-        MOV EDI,ECX
-        CMP EDX,0x4
-        JC L1001e977
-        NEG ECX
-        AND ECX,0x3
-        JZ L1001e959
-        SUB EDX,ECX
-    L1001e953:
-        MOV byte ptr [EDI],AL
-        INC EDI
-        DEC ECX
-        JNZ L1001e953
-    L1001e959:
-        MOV ECX,EAX
-        SHL EAX,0x8
-        ADD EAX,ECX
-        MOV ECX,EAX
-        SHL EAX,0x10
-        ADD EAX,ECX
-        MOV ECX,EDX
-        AND EDX,0x3
-        SHR ECX,0x2
-        JZ L1001e977
-        REP STOSD
-        TEST EDX,EDX
-        JZ L1001e97d
-    L1001e977:
-        MOV byte ptr [EDI],AL
-        INC EDI
-        DEC EDX
-        JNZ L1001e977
-    L1001e97d:
-        MOV EAX,dword ptr [ESP + 0x8]
-        POP EDI
-        RET
-    L1001e983:
-        MOV EAX,dword ptr [ESP + 0x4]
-        RET
+// RTS 1001E930..1001E987, 88 bytes. Read the fill BYTE only for a nonzero count.
+__declspec(noinline) void* __cdecl rts_profile_fill_bytes_1001e930(void*, std::int32_t, std::uint32_t) {
+    using Word = std::uint32_t;
+    auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    Word remaining = homes[2];
+    Word destination = homes[0];
+    if (remaining) {
+        const auto byte = *reinterpret_cast<const volatile std::uint8_t*>(homes + 1);
+        if (remaining >= 4) {
+            Word alignment = (0u - destination) & 3u;
+            remaining -= alignment;
+            while (alignment) {
+                *reinterpret_cast<volatile std::uint8_t*>(destination) = byte;
+                ++destination;
+                --alignment;
+            }
+            const Word value = static_cast<Word>(byte) * 0x01010101u;
+            Word words = remaining >> 2;
+            while (words) {
+                *reinterpret_cast<volatile Word*>(destination) = value;
+                destination += 4u;
+                --words;
+            }
+            remaining &= 3u;
+        }
+        while (remaining) {
+            *reinterpret_cast<volatile std::uint8_t*>(destination) = byte;
+            ++destination;
+            --remaining;
+        }
     }
+    return reinterpret_cast<void*>(homes[0]);
 }
-
 }

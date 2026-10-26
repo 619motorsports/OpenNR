@@ -21,8 +21,11 @@ void __fastcall initialize_context_record_005c2610(std::uint8_t* context) {
     auto* plain = context_load<std::uint32_t*>(context, 0x5A);
     const auto decoded = *encoded ^ mask;
     if (decoded != *plain) {
-        do { protected_fault_00f7212c = static_cast<std::uint32_t>(core::rdtsc_005cfcfc()); }
-        while (protected_fault_00f7212c == 0);
+        std::uint32_t stamp;
+        do {
+            stamp = static_cast<std::uint32_t>(core::rdtsc_005cfcfc());
+            protected_fault_00f7212c = stamp;
+        } while (stamp == 0);
     }
     if ((core::rdtsc_005cfcfc() & 0x3FULL) == 0) {
         const auto bits = static_cast<std::uint32_t>(core::rdtsc_005cfcfc());

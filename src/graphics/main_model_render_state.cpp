@@ -14,40 +14,6 @@ template<class T> volatile T& field(const void* p, std::uint32_t offset) {
 }
 using model_render_detail::field;
 
-// NR2003.exe 00565770..005657D8. Compare the extended value after its float store.
-void __cdecl update_model_render_blend_00565770(void* model_home) {
-    void* volatile model = model_home;
-    std::uint16_t status;
-    const auto flags = field<std::uint32_t>(model, 0x14FC);
-    if ((flags & 0x18u) == 8) {
-        __asm {
-            mov ecx, model
-            fld dword ptr [ecx + 1590h]
-            fadd dword ptr [surface_eighth_006f4614]
-            fst dword ptr [ecx + 1590h]
-            fcomp dword ptr [track_one_006e97d8]
-            fnstsw ax
-            mov status, ax
-        }
-        if ((status & 0x4100u) == 0) field<std::uint32_t>(model, 0x1590) = 0x3F800000;
-    } else {
-        __asm {
-            mov ecx, model
-            fld dword ptr [ecx + 1590h]
-            fsub dword ptr [model_render_constant_006ee398]
-            fst dword ptr [ecx + 1590h]
-            fcomp dword ptr [track_zero_006ea454]
-            fnstsw ax
-            mov status, ax
-        }
-        if ((status & 0x500u) == 0x100u) {
-            field<std::uint32_t>(model, 0x1590) = 0;
-            return;
-        }
-    }
-    update_model_render_offsets_00565c30(model);
-}
-
 // NR2003.exe 00562F50..00562F64. Only ECX carries the model.
 void* __fastcall model_render_offset_00562f50(void* model_home) {
     void* volatile model = model_home;
@@ -91,32 +57,5 @@ void __cdecl model_render_style_pair_00565840(void* first, void* volatile second
     }
 }
 
-// NR2003.exe 00565C30..00565CBB. Keep the repeated negative-branch store.
-void __cdecl update_model_render_offsets_00565c30(void* model_home) {
-    void* volatile model = model_home;
-    auto* configuration = model_render_configuration_004284f0(
-        reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(model) + 0x58E));
-    field<std::uint32_t>(model, 0x1594) = 0x3EEB851F;
-    field<std::uint32_t>(model, 0x159C) = 0x3EE147AE;
-    std::uint16_t status;
-    __asm {
-        mov eax, configuration
-        fld dword ptr [eax + 1b4h]
-        fcomp dword ptr [track_zero_006ea454]
-        fnstsw ax
-        mov status, ax
-    }
-    field<std::uint32_t>(model, 0x15A8) = 0;
-    if ((status & 0x500u) == 0x100u) {
-        field<std::uint32_t>(model, 0x1598) = 0xBE4CCCCD;
-        field<std::uint32_t>(model, 0x15A4) = 0xBFA66666;
-        field<std::uint32_t>(model, 0x15A0) = 0x3DCCCCCD;
-        field<std::uint32_t>(model, 0x15A4) = 0xBFA66666;
-    } else {
-        field<std::uint32_t>(model, 0x1598) = 0x3E4CCCCD;
-        field<std::uint32_t>(model, 0x15A0) = 0xBDCCCCCD;
-        field<std::uint32_t>(model, 0x15A4) = 0xBFA66666;
-    }
-}
 }
 #pragma optimize("", on)

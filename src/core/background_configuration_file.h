@@ -44,7 +44,7 @@ extern std::uint8_t background_configuration_view_00be0e60[];
 extern std::uint8_t background_configuration_view_00be0e50[];
 extern std::uint8_t background_configuration_view_00be0e54[];
 extern std::uint8_t background_configuration_view_00be0e5c[];
-void __cdecl prepare_background_transfer_005bc0f0(void*);
+std::uint32_t __cdecl prepare_background_transfer_005bc0f0(void*);
 std::uint32_t __cdecl prepare_named_background_file_0059c7d0(const char*);
 std::uint32_t __cdecl prepare_named_background_replay_0059c820(const char*);
 void __cdecl read_background_file_action_0059c630(void*,void*);
@@ -53,7 +53,7 @@ void __cdecl build_background_replay_names_0059ca90(char*,char*,std::int32_t,std
 std::uint32_t __cdecl read_background_header_0059cbc0(void*,void*);
 std::uint32_t __cdecl read_background_player_records_0059cc60(void*,std::int32_t,void*,void*);
 std::uint32_t __cdecl read_background_result_records_0059cd30(void*,std::int32_t,void*,void*);
-void __cdecl refresh_background_driver_records_0059ce80();
+std::uint32_t __cdecl refresh_background_driver_records_0059ce80();
 void __cdecl publish_local_background_header_0059cdd0(void**,std::uint32_t*);
 void __cdecl publish_remote_background_payload_0059ce40(void**,std::uint32_t*);
 std::uint32_t __cdecl read_weekend_configuration_0056e700(void*,void*);

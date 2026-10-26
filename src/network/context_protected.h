@@ -26,17 +26,17 @@ std::int32_t __cdecl acquire_primary_context_005c2860(std::uint8_t**);
 void check_context_protected_data();
 void check_context_protected_pool();
 void check_context_protected_xor();
-void __cdecl initialize_protected_contexts_005c2060();
-void __cdecl destroy_protected_contexts_005c21b0();
+std::uint32_t __cdecl initialize_protected_contexts_005c2060();
+std::uint32_t __cdecl destroy_protected_contexts_005c21b0();
 void __cdecl register_protected_context_exit_005c21a0();
 void __cdecl initialize_protected_lock_005f5870(void*);
 void __cdecl destroy_protected_lock_005f5880(void*);
 
 // The original providers retain the ECX receiver and stack cleanup.
-void __fastcall initialize_protected_pool_004f6a80(
+std::uint32_t __fastcall initialize_protected_pool_004f6a80(
     ProtectedPool*, void*, void*, std::int32_t, std::int32_t);
 std::uint32_t* __fastcall allocate_protected_cell_004f6900(ProtectedPool*);
-void __fastcall free_protected_cell_004f69a0(ProtectedPool*, void*, std::uint32_t*);
+std::uint32_t __fastcall free_protected_cell_004f69a0(ProtectedPool*, void*, std::uint32_t*);
 void __fastcall initialize_protected_storage_004f67d0(void*);
 
 }

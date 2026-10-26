@@ -42,6 +42,69 @@ void rotate_right(U node) {
 }
 }
 
+// Main 005196B0 and 005196D0, 19 bytes each. Copies remain sequential under overlap.
+void* __fastcall copy_physical_tree_value_005196b0(void* object,void*,const void* source) {
+    const U input=reinterpret_cast<U>(source),output=reinterpret_cast<U>(object);
+    word(output)=word(input);
+    word(output,4)=word(input,4);
+    return object;
+}
+void* __fastcall copy_physical_tree_key_005196d0(void* object,void*,const void* source) {
+    const U input=reinterpret_cast<U>(source),output=reinterpret_cast<U>(object);
+    word(output)=word(input);
+    word(output,4)=word(input,4);
+    return object;
+}
+
+// Main 005197F0 and 00519800, 12 bytes each. Return the actual output pointer.
+void* __fastcall physical_tree_end_005197f0(void* object,void*,void* output) {
+    word(reinterpret_cast<U>(output))=reinterpret_cast<U>(object)+4u;
+    return output;
+}
+void* __fastcall physical_tree_end_00519800(void* object,void*,void* output) {
+    word(reinterpret_cast<U>(output))=reinterpret_cast<U>(object)+4u;
+    return output;
+}
+
+// Main 00519810, 103 bytes. The second key word uses a signed comparison.
+void* __fastcall find_physical_tree_node_00519810(void* object,void*,void*,const void*) {
+    auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
+    const U tree=reinterpret_cast<U>(object);
+    U cursor=word(tree,12),found=0;
+    if(cursor) {
+        const U key=home[1];
+        const U first=word(key);
+        do {
+            const U candidate=word(cursor,16);
+            bool less=candidate<first;
+            if(candidate==first) {
+                const auto second=static_cast<std::int32_t>(word(cursor,20));
+                const auto wanted=static_cast<std::int32_t>(word(key,4));
+                less=second<wanted;
+            }
+            if(less)cursor=word(cursor,12);
+            else {found=cursor;cursor=word(cursor,8);}
+        } while(cursor);
+        if(found) {
+            const U candidate=word(found,16);
+            bool accept=first>candidate;
+            if(first==candidate) {
+                const auto wanted=static_cast<std::int32_t>(word(key,4));
+                const auto second=static_cast<std::int32_t>(word(found,20));
+                accept=wanted>=second;
+            }
+            if(accept) {
+                const U output=home[0];
+                word(output)=found;
+                return reinterpret_cast<void*>(output);
+            }
+        }
+    }
+    const U output=home[0];
+    word(output)=tree+4u;
+    return reinterpret_cast<void*>(output);
+}
+
 // Main 00519AC0, 42 bytes. AL changes without clearing the upper result bytes.
 U __fastcall compare_physical_tree_payload_00519ac0(const void* left,void*,const void*) {
     auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;

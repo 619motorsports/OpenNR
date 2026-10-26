@@ -1,85 +1,50 @@
 #include "rts_profile.h"
+#include <intrin.h>
 
 namespace nr::physics {
-
-// rts.dll 0x100108b0, complete original body.
-__declspec(naked) std::uint8_t __cdecl rts_valid_profile_name_100108b0(const char*) {
-    __asm {
-        PUSH EBX
-        PUSH EBP
-        MOV EBP,dword ptr [ESP + 0xc]
-        PUSH ESI
-        TEST EBP,EBP
-        PUSH EDI
-        JZ L1001094c
-        MOV DL,byte ptr [EBP]
-        TEST DL,DL
-        JZ L1001094c
-        MOV EDI,EBP
-        OR ECX,0xffffffff
-        XOR EAX,EAX
-        REPNE SCASB
-        NOT ECX
-        MOVSX EAX,DL
-        DEC ECX
-        PUSH EAX
-        MOV ESI,ECX
-        MOV dword ptr [ESP + 0x18],ESI
-        CALL rts_profile_isspace_10016a3f
-        ADD ESP,0x4
-        TEST EAX,EAX
-        JNZ L1001094c
-        MOVSX ECX,byte ptr [ESI + EBP*0x1 + -0x1]
-        PUSH ECX
-        CALL rts_profile_isspace_10016a3f
-        ADD ESP,0x4
-        TEST EAX,EAX
-        JNZ L1001094c
-        XOR EDI,EDI
-        TEST ESI,ESI
-        JLE L10010945
-    L10010905:
-        MOV BL,byte ptr [EDI + EBP*0x1]
-        MOVSX ESI,BL
-        PUSH ESI
-        CALL rts_profile_ispunct_10016a67
-        ADD ESP,0x4
-        TEST EAX,EAX
-        JZ L1001091d
-        CMP BL,0x5f
-        JNZ L1001094c
-    L1001091d:
-        PUSH ESI
-        CALL rts_profile_iscntrl_10016b19
-        ADD ESP,0x4
-        TEST EAX,EAX
-        JNZ L1001094c
-        PUSH ESI
-        CALL rts_profile_isprint_10016abd
-        ADD ESP,0x4
-        TEST EAX,EAX
-        JZ L1001094c
-        CMP BL,0x3b
-        JZ L1001094c
-        MOV EAX,dword ptr [ESP + 0x14]
-        INC EDI
-        CMP EDI,EAX
-        JL L10010905
-    L10010945:
-        POP EDI
-        POP ESI
-        POP EBP
-        MOV AL,0x1
-        POP EBX
-        RET
-    L1001094c:
-        POP EDI
-        POP ESI
-        POP EBP
-        XOR AL,AL
-        POP EBX
-        RET
-    }
+// RTS 100108B0: the original name home becomes the live signed loop bound.
+std::uint8_t __cdecl rts_valid_profile_name_100108b0(const char*) {
+    auto* const homes = static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    const auto name = homes[0];
+    if (name == 0)
+        return 0;
+    const auto first = *reinterpret_cast<const volatile std::uint8_t*>(name);
+    if (first == 0)
+        return 0;
+    auto cursor = name;
+    auto remaining = 0xffffffffu;
+    do {
+        const auto character = *reinterpret_cast<const volatile std::uint8_t*>(cursor);
+        ++cursor;
+        --remaining;
+        if (character == 0)
+            break;
+    } while (remaining != 0);
+    const auto length = 0xffffffffu - remaining - 1u;
+    homes[0] = length;
+    if (rts_profile_isspace_10016a3f(static_cast<std::int8_t>(first)) != 0)
+        return 0;
+    const auto last = *reinterpret_cast<const volatile std::uint8_t*>(name + length - 1u);
+    if (rts_profile_isspace_10016a3f(static_cast<std::int8_t>(last)) != 0)
+        return 0;
+    if (static_cast<std::int32_t>(length) <= 0)
+        return 1;
+    std::uint32_t offset = 0;
+    do {
+        const auto character = *reinterpret_cast<const volatile std::uint8_t*>(name + offset);
+        const auto signed_character = static_cast<std::int8_t>(character);
+        if (rts_profile_ispunct_10016a67(signed_character) != 0 && character != '_')
+            return 0;
+        if (rts_profile_iscntrl_10016b19(signed_character) != 0)
+            return 0;
+        if (rts_profile_isprint_10016abd(signed_character) == 0)
+            return 0;
+        if (character == ';')
+            return 0;
+        const auto bound = homes[0];
+        ++offset;
+        if (static_cast<std::int32_t>(offset) >= static_cast<std::int32_t>(bound))
+            return 1;
+    } while (true);
 }
-
 }

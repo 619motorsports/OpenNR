@@ -1,4 +1,5 @@
 #include "session_collision_helpers.h"
+#include "session_collision_primitive_delete.h"
 #include "track_coordinates.h"
 #include "core/game_server_session_transition.h"
 #include <intrin.h>
@@ -147,6 +148,104 @@ __declspec(noinline) void* __cdecl take_collision_link_00577c80(U) {
         word(pool)=next;
     }
     return reinterpret_cast<void*>(result);
+}
+
+// Main 00517C2A, 20 bytes. The native size argument is unused.
+void* __cdecl take_collision_query_record_00517c2a(U) {
+    auto* pool=word<void*>(collision_query_pool_00bb3f58);
+    const U result=word(pool);
+    if(result) {
+        const U next=word(reinterpret_cast<void*>(result));
+        word(pool)=next;
+    }
+    return reinterpret_cast<void*>(result);
+}
+
+// Main 0051715A, 20 bytes. The descriptor has no new storage owner.
+void* __cdecl take_collision_query_record_0051715a(U) {
+    auto* pool=word<void*>(collision_query_pool_00bad930);
+    const U result=word(pool);
+    if(result) {
+        const U next=word(reinterpret_cast<void*>(result));
+        word(pool)=next;
+    }
+    return reinterpret_cast<void*>(result);
+}
+
+// Main 005171FA, 20 bytes. The descriptor has no new storage owner.
+void* __cdecl take_collision_query_record_005171fa(U) {
+    auto* pool=word<void*>(collision_query_pool_00bba5ac);
+    const U result=word(pool);
+    if(result) {
+        const U next=word(reinterpret_cast<void*>(result));
+        word(pool)=next;
+    }
+    return reinterpret_cast<void*>(result);
+}
+
+// Main 00517E0A, 20 bytes. The descriptor has no new storage owner.
+void* __cdecl take_collision_query_record_00517e0a(U) {
+    auto* pool=word<void*>(collision_query_pool_00bc4ba8);
+    const U result=word(pool);
+    if(result) {
+        const U next=word(reinterpret_cast<void*>(result));
+        word(pool)=next;
+    }
+    return reinterpret_cast<void*>(result);
+}
+
+// Main 005173DA, 20 bytes. The descriptor has no new storage owner.
+void* __cdecl take_collision_query_record_005173da(U) {
+    auto* pool=word<void*>(collision_query_pool_00bc4ba4);
+    const U result=word(pool);
+    if(result) {
+        const U next=word(reinterpret_cast<void*>(result));
+        word(pool)=next;
+    }
+    return reinterpret_cast<void*>(result);
+}
+
+// Main 005174AA, 20 bytes. The descriptor has no new storage owner.
+void* __cdecl take_collision_query_record_005174aa(U) {
+    auto* pool=word<void*>(collision_query_pool_00ba71c0);
+    const U result=word(pool);
+    if(result) {
+        const U next=word(reinterpret_cast<void*>(result));
+        word(pool)=next;
+    }
+    return reinterpret_cast<void*>(result);
+}
+
+// Main 0051757A, 20 bytes. The descriptor has no new storage owner.
+void* __cdecl take_collision_query_record_0051757a(U) {
+    auto* pool=word<void*>(collision_query_pool_00bcf6f4);
+    const U result=word(pool);
+    if(result) {
+        const U next=word(reinterpret_cast<void*>(result));
+        word(pool)=next;
+    }
+    return reinterpret_cast<void*>(result);
+}
+
+// Main 0051764A, 20 bytes. The descriptor has no new storage owner.
+void* __cdecl take_collision_query_record_0051764a(U) {
+    auto* pool=word<void*>(collision_query_pool_00bb3f50);
+    const U result=word(pool);
+    if(result) {
+        const U next=word(reinterpret_cast<void*>(result));
+        word(pool)=next;
+    }
+    return reinterpret_cast<void*>(result);
+}
+
+// Main 00519690, 26 bytes. Publish the base table after the owner and zero fields.
+void* __fastcall initialize_collision_record_00519690(void* object,void*,U) {
+    auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
+    word(object,4)=home[0];
+    word(object,8)=0;
+    word(object,12)=0;
+    word(object)=reinterpret_cast<U>(collision_base_table_006ee630);
+    return object;
 }
 
 // Main 005F5FA0, 119 bytes. Each reciprocal rereads its original public float word.

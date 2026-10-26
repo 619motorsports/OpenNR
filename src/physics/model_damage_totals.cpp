@@ -1,5 +1,7 @@
 #include "model_damage_totals.h"
 
+#include <cstdint>
+
 #if !defined(_MSC_VER) || !defined(_M_IX86)
 #error This recovered function requires MSVC x86 inline assembly.
 #endif
@@ -9,35 +11,24 @@ namespace nr::physics {
 static const float minimum_scale = 0.5f;
 static const float secondary_value = 2.0f;
 
-// NR2003.exe 0x004f5970.
-__declspec(naked) unsigned char* __cdecl get_model_record_004f5970(int index) {
-    __asm {
-        mov eax, [esp + 4]
-        mov ecx, eax
-        shl ecx, 4
-        add ecx, eax
-        shl ecx, 5
-        add ecx, eax
-        lea edx, [eax + ecx * 4]
-        lea eax, model_records_00acca30[edx * 4]
-        ret
-    }
+#pragma runtime_checks("", off)
+
+// Main 004F5970, 27 bytes. Address arithmetic wraps at 32 bits.
+__declspec(noinline) unsigned char* __cdecl get_model_record_004f5970(int index) {
+    const auto base=reinterpret_cast<std::uint32_t>(model_records_00acca30);
+    return reinterpret_cast<unsigned char*>(base+static_cast<std::uint32_t>(index)*0x2214u);
 }
 
-// NR2003.exe 0x00567610.
-__declspec(naked) unsigned char* __cdecl get_model_damage_00567610(int index) {
-    __asm {
-        mov eax, [esp + 4]
-        push eax
-        call get_model_record_004f5970
-        add esp, 4
-        add eax, 01327h
-        ret
-    }
+// Main 00567610, 19 bytes. Keep the actual record lookup call.
+__declspec(noinline) unsigned char* __cdecl get_model_damage_00567610(int index) {
+    const auto record=reinterpret_cast<std::uint32_t>(get_model_record_004f5970(index));
+    return reinterpret_cast<unsigned char*>(record+0x1327u);
 }
+
+#pragma runtime_checks("", restore)
 
 // NR2003.exe 0x004101c0. Each iteration stores both totals as floats.
-__declspec(naked) void __cdecl model_damage_totals_004101c0(void* car, float* first, float* second) {
+__declspec(naked) void __cdecl model_damage_totals_004101c0(void*, float*, float*) {
     __asm {
         push ebx
         push ebp

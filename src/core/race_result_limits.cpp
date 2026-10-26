@@ -10,6 +10,17 @@ template<class T> volatile T& field(void* base,std::uint32_t offset) {
     return *reinterpret_cast<volatile T*>(reinterpret_cast<std::uintptr_t>(base)+offset);
 }
 }
+// Main 004F8D90, 43 bytes. The other result-limit fields remain unchanged.
+void __cdecl prepare_game_server_004f8d90() {
+    field<std::uint8_t>(race_result_limits_00bebdf9,0)=0;
+    field<std::uint32_t>(race_result_limits_00bebdf9,64)=0;
+    for (std::uint32_t i=0;i<4;++i) {
+        field<std::uint8_t>(race_result_limits_00bebdf9,68+i)=0xff;
+        field<std::uint8_t>(race_result_limits_00bebdf9,72+i)=0xff;
+    }
+    field<std::uint8_t>(race_result_limits_00bebdf9,76)=0;
+}
+
 // Main 004F8F50, six bytes. The full manager extent remains unresolved.
 void* __cdecl race_result_limits_004f8f50() { return race_result_limits_00bebdf9; }
 

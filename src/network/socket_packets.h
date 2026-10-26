@@ -98,7 +98,7 @@ void __cdecl report_socket_005c2ff0(SocketObject*, int, const char*);
 void __cdecl set_socket_error_005c3170(SocketObject*, int);
 void __cdecl service_socket_005c5cc0(SocketObject*);
 int __cdecl compare_packet_text_006d8090(const std::uint8_t*, const char*, std::uint32_t);
-void __cdecl set_socket_state_005c6b70(SocketObject*, std::int32_t);
+SocketData* __cdecl set_socket_state_005c6b70(SocketObject*, std::int32_t);
 void __cdecl set_socket_phase_005c6b90(SocketObject*, std::int32_t);
 std::int32_t __cdecl socket_phase_005c6ba0(SocketObject*);
 bool __cdecl send_packet_005c5770(SocketObject*, std::uint32_t);

@@ -1,52 +1,30 @@
 #include "rts_profile_locale.h"
+#include <intrin.h>
+
+extern "C" decltype(&::InitializeCriticalSection) volatile rts_lock_initialize_import;
+#pragma comment(linker, "/alternatename:_rts_lock_initialize_import=__imp__InitializeCriticalSection@4")
+extern "C" decltype(&::EnterCriticalSection) volatile rts_lock_enter_import;
+#pragma comment(linker, "/alternatename:_rts_lock_enter_import=__imp__EnterCriticalSection@4")
 
 namespace nr::physics {
 
-// rts.dll 0x1001a7ec, complete original body.
-__declspec(naked) void __cdecl rts_profile_lock_1001a7ec(std::int32_t) {
-    __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        MOV EAX,dword ptr [EBP + 0x8]
-        PUSH ESI
-        CMP dword ptr [EAX*0x4 + rts_profile_lock_table_1002cae0],0x0
-        LEA ESI,[EAX*0x4 + rts_profile_lock_table_1002cae0]
-        JNZ L1001a842
-        PUSH EDI
-        PUSH 0x18
-        CALL rts_profile_crt_malloc_100191be
-        MOV EDI,EAX
-        POP ECX
-        TEST EDI,EDI
-        JNZ L1001a81b
-        PUSH 0x11
-        CALL rts_profile_crt_fatal_10017da5
-        POP ECX
-    L1001a81b:
-        PUSH 0x11
-        CALL rts_profile_lock_1001a7ec
-        CMP dword ptr [ESI],0x0
-        POP ECX
-        PUSH EDI
-        JNZ L1001a833
-        CALL dword ptr [InitializeCriticalSection]
-        MOV dword ptr [ESI],EDI
-        JMP L1001a839
-    L1001a833:
-        CALL rts_profile_crt_free_1001a9b6
-        POP ECX
-    L1001a839:
-        PUSH 0x11
-        CALL rts_profile_unlock_1001a84d
-        POP ECX
-        POP EDI
-    L1001a842:
-        PUSH dword ptr [ESI]
-        CALL dword ptr [EnterCriticalSection]
-        POP ESI
-        POP EBP
-        RET
+// RTS 1001A7EC, 97 bytes. Keep the captured slot across allocation and recursive locking.
+void __cdecl rts_profile_lock_1001a7ec(std::int32_t) {
+    using Word = std::uint32_t;
+    const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
+    const Word slot = reinterpret_cast<Word>(rts_profile_lock_table_1002cae0) + index * 4u;
+    if (*reinterpret_cast<CRITICAL_SECTION* volatile*>(slot) == nullptr) {
+        auto* allocation = static_cast<CRITICAL_SECTION*>(rts_profile_crt_malloc_100191be(24));
+        if (!allocation) rts_profile_crt_fatal_10017da5(17);
+        rts_profile_lock_1001a7ec(17);
+        if (*reinterpret_cast<CRITICAL_SECTION* volatile*>(slot) == nullptr) {
+            rts_lock_initialize_import(allocation);
+            *reinterpret_cast<CRITICAL_SECTION* volatile*>(slot) = allocation;
+        } else rts_profile_crt_free_1001a9b6(allocation);
+        rts_profile_unlock_1001a84d(17);
     }
+    auto* entry = *reinterpret_cast<CRITICAL_SECTION* volatile*>(slot);
+    rts_lock_enter_import(entry);
 }
 
 }

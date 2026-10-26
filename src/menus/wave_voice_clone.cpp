@@ -1,60 +1,52 @@
 #include "wave_voice_methods.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
+#pragma runtime_checks("", off)
 namespace nr2003::menus {
 
-__declspec(naked) WaveVoice* __fastcall clone_mono_voice_004f2110(WaveVoice*) {
-    __asm {
-        push esi
-        push 02eh
-        mov esi, ecx
-        call allocate_wave_voice_004f2190
-        add esp, 04h
-        test eax, eax
-        je mono_4f2187
-        mov ecx, dword ptr [esi + 04h]
-        mov edx, dword ptr [esi + 08h]
-        mov dword ptr [eax + 04h], ecx
-        mov ecx, dword ptr [esi + 0ch]
-        mov dword ptr [eax + 0ch], ecx
-        mov ecx, dword ptr [esi + 010h]
-        mov dword ptr [eax + 08h], edx
-        mov dword ptr [eax], offset wave_voice_table_006f3938
-        test ecx, ecx
-        mov dword ptr [eax + 010h], ecx
-        je mono_4f2145
-        inc dword ptr [ecx]
-    mono_4f2145:
-        mov edx, dword ptr [esi + 014h]
-        mov ecx, dword ptr [esi + 018h]
-        mov dword ptr [eax + 014h], edx
-        mov edx, dword ptr [esi + 01ch]
-        mov dword ptr [eax + 018h], ecx
-        mov ecx, dword ptr [esi + 020h]
-        mov dword ptr [eax + 01ch], edx
-        mov edx, dword ptr [esi + 024h]
-        mov dword ptr [eax + 020h], ecx
-        mov cl, byte ptr [esi + 028h]
-        mov dword ptr [eax + 024h], edx
-        mov dx, word ptr [esi + 029h]
-        mov byte ptr [eax + 028h], cl
-        mov cx, word ptr [esi + 02bh]
-        mov word ptr [eax + 029h], dx
-        mov dl, byte ptr [esi + 02dh]
-        mov word ptr [eax + 02bh], cx
-        mov byte ptr [eax + 02dh], dl
-        mov dword ptr [eax], offset mono_11025_voice_table_006f3b3c
-        pop esi
-        ret
-    mono_4f2187:
-        xor eax, eax
-        pop esi
-        ret
+// Main 004F2110..004F218A. Capture each lane at its native copy epoch.
+__declspec(noinline) WaveVoice* __fastcall clone_mono_voice_004f2110(WaveVoice* voice) {
+    using Word = std::uint32_t;
+    auto* const result = allocate_wave_voice_004f2190(0x2eu);
+    if (result == nullptr) return nullptr;
+    auto* const source = reinterpret_cast<const volatile Word*>(voice);
+    auto* const target = reinterpret_cast<volatile Word*>(result);
+    Word first = source[1];
+    Word second = source[2];
+    target[1] = first;
+    first = source[3];
+    target[3] = first;
+    first = source[4];
+    target[2] = second;
+    target[0] = reinterpret_cast<Word>(wave_voice_table_006f3938);
+    target[4] = first;
+    if (first != 0) {
+        auto* const references = reinterpret_cast<volatile Word*>(first);
+        *references = *references + 1u;
     }
+    first = source[5];
+    second = source[6];
+    target[5] = first;
+    first = source[7];
+    target[6] = second;
+    second = source[8];
+    target[7] = first;
+    first = source[9];
+    target[8] = second;
+    const auto source_address = reinterpret_cast<Word>(voice);
+    const auto target_address = reinterpret_cast<Word>(result);
+    const auto flag = *reinterpret_cast<const volatile std::uint8_t*>(source_address + 0x28u);
+    target[9] = first;
+    const auto first_word = *reinterpret_cast<const volatile std::uint16_t*>(source_address + 0x29u);
+    *reinterpret_cast<volatile std::uint8_t*>(target_address + 0x28u) = flag;
+    const auto second_word = *reinterpret_cast<const volatile std::uint16_t*>(source_address + 0x2bu);
+    *reinterpret_cast<volatile std::uint16_t*>(target_address + 0x29u) = first_word;
+    const auto final_byte = *reinterpret_cast<const volatile std::uint8_t*>(source_address + 0x2du);
+    *reinterpret_cast<volatile std::uint16_t*>(target_address + 0x2bu) = second_word;
+    *reinterpret_cast<volatile std::uint8_t*>(target_address + 0x2du) = final_byte;
+    target[0] = reinterpret_cast<Word>(mono_11025_voice_table_006f3b3c);
+    return result;
 }
+#pragma runtime_checks("", restore)
 
 }
 

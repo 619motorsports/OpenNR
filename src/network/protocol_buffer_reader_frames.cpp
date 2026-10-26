@@ -7,62 +7,38 @@
 #include "core/crt_memory.h"
 #include "core/crt_error_text.h"
 #include <windows.h>
+#include <intrin.h>
 
 using namespace nr2003::core;
 using namespace nr2003::network;
 using namespace nr2003::menus;
 #pragma runtime_checks("", off)
 namespace nr2003::network {
-// Main 006514B0, 26 bytes; retain published native homes.
-__declspec(naked) void* __fastcall construct_protocol_reader_006514b0(void*, void*, const void*, std::uint32_t) {
-    __asm {
-    loc_006514b0:
-        mov eax, dword ptr [esp + 08h]
-    loc_006514b4:
-        push esi
-    loc_006514b5:
-        mov esi, ecx
-    loc_006514b7:
-        mov ecx, dword ptr [esp + 08h]
-    loc_006514bb:
-        push eax
-    loc_006514bc:
-        push ecx
-    loc_006514bd:
-        mov ecx, esi
-    loc_006514bf:
-        call reset_protocol_reader_006514d0
-    loc_006514c4:
-        mov eax, esi
-    loc_006514c6:
-        pop esi
-    loc_006514c7:
-        ret 08h
-    }
+// Main 006514B0, 26 bytes. Capture length before data, as the native frame does.
+__declspec(noinline) void* __fastcall construct_protocol_reader_006514b0(
+    void* object,void*,const void*,std::uint32_t) {
+    auto* home=reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
+    const auto length=home[1];
+    const auto data=home[0];
+    reset_protocol_reader_006514d0(object,nullptr,reinterpret_cast<void*>(data),length);
+    return object;
 }
-// Main 006514D0, 30 bytes; retain published native homes.
-__declspec(naked) void __fastcall reset_protocol_reader_006514d0(void*, void*, const void*, std::uint32_t) {
-    __asm {
-    loc_006514d0:
-        mov eax, dword ptr [esp + 04h]
-    loc_006514d4:
-        mov edx, dword ptr [esp + 08h]
-    loc_006514d8:
-        mov dword ptr [ecx + 04h], eax
-    loc_006514db:
-        xor al, al
-    loc_006514dd:
-        mov dword ptr [ecx + 08h], edx
-    loc_006514e0:
-        mov byte ptr [ecx + 0ch], al
-    loc_006514e3:
-        mov byte ptr [ecx + 0dh], al
-    loc_006514e6:
-        call rewind_protocol_reader_006519a0
-    loc_006514eb:
-        ret 08h
-    }
+
+// Main 006514D0, 30 bytes. The full result clears only the data pointer's low byte.
+__declspec(noinline) std::uint32_t __fastcall reset_protocol_reader_006514d0(
+    void* object,void*,const void*,std::uint32_t) {
+    auto* home=reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
+    const auto data=home[0];
+    const auto length=home[1];
+    const auto base=reinterpret_cast<std::uintptr_t>(object);
+    *reinterpret_cast<volatile std::uint32_t*>(base+4)=data;
+    *reinterpret_cast<volatile std::uint32_t*>(base+8)=length;
+    *reinterpret_cast<volatile std::uint8_t*>(base+12)=0;
+    *reinterpret_cast<volatile std::uint8_t*>(base+13)=0;
+    rewind_protocol_reader_006519a0(object,reinterpret_cast<void*>(length));
+    return data&0xffffff00u;
 }
+
 // Main 006514F0, 252 bytes; retain published native homes.
 __declspec(naked) void* __fastcall take_protocol_bytes_006514f0(void*, void*, std::uint32_t) {
     __asm {
@@ -230,44 +206,22 @@ __declspec(naked) void* __fastcall take_protocol_bytes_006514f0(void*, void*, st
         ret 04h
     }
 }
-// Main 00651630, 10 bytes; retain published native homes.
-__declspec(naked) std::uint32_t __fastcall read_protocol_byte_00651630(void*, void*) {
-    __asm {
-    loc_00651630:
-        push 01h
-    loc_00651632:
-        call take_protocol_bytes_006514f0
-    loc_00651637:
-        mov al, byte ptr [eax]
-    loc_00651639:
-        ret
-    }
+// Main 00651630, 10 bytes. Only AL replaces the returned pointer bits.
+__declspec(noinline) std::uint32_t __fastcall read_protocol_byte_00651630(void* object, void* secondary) {
+    const auto address = reinterpret_cast<std::uint32_t>(take_protocol_bytes_006514f0(object, secondary, 1));
+    const auto value = *reinterpret_cast<const volatile std::uint8_t*>(address);
+    return (address & 0xffffff00u) | value;
 }
-// Main 00651640, 11 bytes; retain published native homes.
-__declspec(naked) std::uint32_t __fastcall read_protocol_word_00651640(void*, void*) {
-    __asm {
-    loc_00651640:
-        push 02h
-    loc_00651642:
-        call take_protocol_bytes_006514f0
-    loc_00651647:
-        mov ax, word ptr [eax]
-    loc_0065164a:
-        ret
-    }
+// Main 00651640, 11 bytes. Only AX replaces the returned pointer bits.
+__declspec(noinline) std::uint32_t __fastcall read_protocol_word_00651640(void* object, void* secondary) {
+    const auto address = reinterpret_cast<std::uint32_t>(take_protocol_bytes_006514f0(object, secondary, 2));
+    const auto value = *reinterpret_cast<const volatile std::uint16_t*>(address);
+    return (address & 0xffff0000u) | value;
 }
-// Main 00651650, 10 bytes; retain published native homes.
-__declspec(naked) std::uint32_t __fastcall read_protocol_dword_00651650(void*, void*) {
-    __asm {
-    loc_00651650:
-        push 04h
-    loc_00651652:
-        call take_protocol_bytes_006514f0
-    loc_00651657:
-        mov eax, dword ptr [eax]
-    loc_00651659:
-        ret
-    }
+// Main 00651650, 10 bytes. Load the complete DWORD after advancing the reader.
+__declspec(noinline) std::uint32_t __fastcall read_protocol_dword_00651650(void* object, void* secondary) {
+    auto* address = take_protocol_bytes_006514f0(object, secondary, 4);
+    return *static_cast<const volatile std::uint32_t*>(address);
 }
 // Main 006519A0, 7 bytes; retain published native homes.
 __declspec(naked) void __fastcall rewind_protocol_reader_006519a0(void*, void*) {

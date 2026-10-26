@@ -22,6 +22,8 @@ void* __fastcall get_ogl_bound_drawable_10012df0(OglRendererStorage*);
 void* __fastcall get_ogl_scissor_drawable_10015760(OglRendererStorage*);
 bool __fastcall has_ogl_drawable_window_10012e00(void*, void*, void*, HWND);
 void __fastcall dispatch_ogl_drawable_10012e20(void*, void*, void*, std::uint32_t);
+std::uint32_t __fastcall set_ogl_viewport_10012c80(OglRendererStorage*, void*,
+    volatile std::uint32_t, volatile std::uint32_t, volatile std::uint32_t, volatile std::uint32_t);
 void __fastcall get_ogl_viewport_10012cf0(OglRendererStorage*, void*, std::int32_t*, std::int32_t*, std::int32_t*, std::int32_t*);
 void __fastcall set_ogl_scissor_origin_10012d20(OglRendererStorage*, void*, std::int32_t, std::int32_t);
 void __fastcall get_ogl_zero_origin_10012d40(void*, void*, std::int32_t*);

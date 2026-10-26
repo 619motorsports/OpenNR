@@ -1,110 +1,68 @@
 #include "layout_row_pointer_events.h"
+#include <intrin.h>
 namespace nr2003::menus {
 // Preserve captured coordinates, public callback words, signed division, and partial results.
-__declspec(naked) std::int32_t __fastcall hit_row_list_00605a80(void*, void*, std::uint32_t, std::uint32_t) {
-    __asm {
-        push	ebx
-        push	ebp
-        push	esi
-        mov	esi, ecx
-        push	edi
-        mov	eax, dword ptr [esi + 05bh]
-        test	eax, eax
-        jl loc_00605aa0
-        cmp	eax, dword ptr [esi + 0afh]
-        jge loc_00605aa0
-        mov	ecx, dword ptr [esi + 0bbh]
-        lea	eax, [ecx + 4*eax]
-        jmp loc_00605aaf
-    loc_00605aa0:
-        mov	edx, dword ptr [esi + 0afh]
-        mov	eax, dword ptr [esi + 0bbh]
-        lea	eax, [eax + 4*edx]
-    loc_00605aaf:
-        mov	ecx, dword ptr [esi + 0afh]
-        mov	edx, dword ptr [esi + 0bbh]
-        mov	ebx, dword ptr [esp + 018h]
-        mov	ebp, dword ptr [esp + 014h]
-        lea	ecx, [edx + 4*ecx]
-        cmp	eax, ecx
-        je loc_00605aee
-        mov	ecx, dword ptr [eax]
-        push	ebx
-        push	ebp
-        mov	edx, dword ptr [ecx]
-        call	dword ptr [edx + 068h]
-        mov	edi, eax
-        test	edi, edi
-        jl loc_00605aee
-        mov	eax, dword ptr [esi + 05bh]
-        mov	ecx, esi
-        push	eax
-        call select_file_list_row_00605a30
-        lea	eax, [edi + 01h]
-        pop	edi
-        pop	esi
-        pop	ebp
-        pop	ebx
-        ret	08h
-    loc_00605aee:
-        cmp	ebp, dword ptr [esi + 08h]
-        jl loc_00605b68
-        cmp	ebp, dword ptr [esi + 010h]
-        jg loc_00605b68
-        mov	ecx, dword ptr [esi + 0ch]
-        cmp	ebx, ecx
-        jl loc_00605b68
-        cmp	ebx, dword ptr [esi + 014h]
-        jg loc_00605b68
-        mov	eax, ebx
-        sub	eax, ecx
-        mov	ecx, dword ptr [esi + 05fh]
-        dec	eax
-        cdq
-        idiv	dword ptr [esi + 053h]
-        add	eax, ecx
-        js loc_00605b27
-        cmp	eax, dword ptr [esi + 0afh]
-        jge loc_00605b27
-        mov	ecx, dword ptr [esi + 0bbh]
-        lea	ecx, [ecx + 4*eax]
-        jmp loc_00605b36
-    loc_00605b27:
-        mov	edx, dword ptr [esi + 0afh]
-        mov	ecx, dword ptr [esi + 0bbh]
-        lea	ecx, [ecx + 4*edx]
-    loc_00605b36:
-        mov	edx, dword ptr [esi + 0afh]
-        mov	edi, dword ptr [esi + 0bbh]
-        lea	edx, [edi + 4*edx]
-        cmp	ecx, edx
-        je loc_00605b52
-        mov	ecx, dword ptr [ecx]
-        mov	edx, dword ptr [ecx + 06fh]
-        test	edx, edx
-        jg loc_00605b68
-    loc_00605b52:
-        cmp	eax, dword ptr [esi + 057h]
-        je loc_00605b5f
-        push	eax
-        mov	ecx, esi
-        call select_file_list_row_00605a30
-    loc_00605b5f:
-        pop	edi
-        pop	esi
-        pop	ebp
-        xor	eax, eax
-        pop	ebx
-        ret	08h
-    loc_00605b68:
-        pop	edi
-        pop	esi
-        pop	ebp
-        or	eax, -01h
-        pop	ebx
-        ret	08h
+#pragma runtime_checks("", off)
+// Main 00605A80..00605B71. Capture Y before X, then retain both through the child query.
+__declspec(noinline) std::int32_t __fastcall hit_row_list_00605a80(void* rows, void*, std::uint32_t, std::uint32_t) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(rows);
+    Word selected = *reinterpret_cast<const volatile Word*>(self + 0x5Bu);
+    Word candidate;
+    if (static_cast<std::int32_t>(selected) >= 0 &&
+        static_cast<std::int32_t>(selected) < static_cast<std::int32_t>(*reinterpret_cast<const volatile Word*>(self + 0xAFu))) {
+        const Word buffer = *reinterpret_cast<const volatile Word*>(self + 0xBBu);
+        candidate = buffer + selected * 4u;
+    } else {
+        const Word count = *reinterpret_cast<const volatile Word*>(self + 0xAFu);
+        const Word buffer = *reinterpret_cast<const volatile Word*>(self + 0xBBu);
+        candidate = buffer + count * 4u;
     }
+    const Word count = *reinterpret_cast<const volatile Word*>(self + 0xAFu);
+    const Word buffer = *reinterpret_cast<const volatile Word*>(self + 0xBBu);
+    const auto* home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word y = home[1];
+    const Word x = home[0];
+    if (candidate != buffer + count * 4u) {
+        const Word child = *reinterpret_cast<const volatile Word*>(candidate);
+        const Word table = *reinterpret_cast<const volatile Word*>(child);
+        const Word method = *reinterpret_cast<const volatile Word*>(table + 0x68u);
+        using Query = Word (__fastcall*)(void*, Word, Word, Word);
+        const Word result = reinterpret_cast<Query>(method)(reinterpret_cast<void*>(child), table, x, y);
+        if (static_cast<std::int32_t>(result) >= 0) {
+            selected = *reinterpret_cast<const volatile Word*>(self + 0x5Bu);
+            select_file_list_row_00605a30(rows, nullptr, selected);
+            return static_cast<std::int32_t>(result + 1u);
+        }
+    }
+    if (static_cast<std::int32_t>(x) < static_cast<std::int32_t>(*reinterpret_cast<const volatile Word*>(self + 8u))) return -1;
+    if (static_cast<std::int32_t>(x) > static_cast<std::int32_t>(*reinterpret_cast<const volatile Word*>(self + 0x10u))) return -1;
+    const Word top = *reinterpret_cast<const volatile Word*>(self + 0xCu);
+    if (static_cast<std::int32_t>(y) < static_cast<std::int32_t>(top)) return -1;
+    if (static_cast<std::int32_t>(y) > static_cast<std::int32_t>(*reinterpret_cast<const volatile Word*>(self + 0x14u))) return -1;
+    const Word first = *reinterpret_cast<const volatile Word*>(self + 0x5Fu);
+    const Word height = *reinterpret_cast<const volatile Word*>(self + 0x53u);
+    const Word quotient = static_cast<Word>(static_cast<std::int32_t>(y - top - 1u) / static_cast<std::int32_t>(height));
+    const Word row = quotient + first;
+    if (static_cast<std::int32_t>(row) >= 0 &&
+        static_cast<std::int32_t>(row) < static_cast<std::int32_t>(*reinterpret_cast<const volatile Word*>(self + 0xAFu))) {
+        const Word current = *reinterpret_cast<const volatile Word*>(self + 0xBBu);
+        candidate = current + row * 4u;
+    } else {
+        const Word current_count = *reinterpret_cast<const volatile Word*>(self + 0xAFu);
+        const Word current = *reinterpret_cast<const volatile Word*>(self + 0xBBu);
+        candidate = current + current_count * 4u;
+    }
+    const Word current_count = *reinterpret_cast<const volatile Word*>(self + 0xAFu);
+    const Word current = *reinterpret_cast<const volatile Word*>(self + 0xBBu);
+    if (candidate != current + current_count * 4u) {
+        const Word child = *reinterpret_cast<const volatile Word*>(candidate);
+        if (static_cast<std::int32_t>(*reinterpret_cast<const volatile Word*>(child + 0x6Fu)) > 0) return -1;
+    }
+    if (row != *reinterpret_cast<const volatile Word*>(self + 0x57u)) select_file_list_row_00605a30(rows, nullptr, row);
+    return 0;
 }
+#pragma runtime_checks("", restore)
 __declspec(naked) std::uint32_t __fastcall hover_row_list_00605c30(void*, void*, std::uint32_t, std::uint32_t) {
     __asm {
         push	ebx

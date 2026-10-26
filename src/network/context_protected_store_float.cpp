@@ -1,173 +1,99 @@
 #include "context_protected_values.h"
+#include "internet_client_fields.h"
 #include "core/game_main.h"
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
+#include <intrin.h>
 
 namespace nr2003::network {
-
 using nr2003::core::rdtsc_005cfcfc;
 
-__declspec(naked) double __fastcall store_protected_float_0051c3f0(void*, void*, const float*) {
-    __asm {
-        sub esp, 0x8
-        push ebx
-        push ebp
-        push esi
-        mov esi, ecx
-        push edi
-        lea eax, [esi + 0xc]
-        push eax
-        mov dword ptr [esp + 0x18], eax
-        call lock_protected_005f5890
-        mov eax, dword ptr [esi + 0x4]
-        mov edi, dword ptr [protected_mask_00f72118]
-        mov ecx, dword ptr [esi]
-        lea edx, [esp + 0x14]
-        mov eax, dword ptr [eax]
-        add esp, 0x4
-        xor eax, edi
-        mov dword ptr [esp + 0x10], eax
-        mov eax, dword ptr [edx]
-        cmp eax, dword ptr [ecx]
-        je protected_51c434
-    protected_51c426:
-        call rdtsc_005cfcfc
-        test eax, eax
-        mov dword ptr [protected_fault_00f7212c], eax
-        je protected_51c426
-    protected_51c434:
-        call rdtsc_005cfcfc
-        and eax, 0x3f
-        xor edx, edx
-        or eax, edx
-        jne protected_51c44c
-        mov edi, dword ptr [esi + 0x8]
-        call rdtsc_005cfcfc
-        mov dword ptr [edi], eax
-    protected_51c44c:
-        mov eax, dword ptr [esi + 0x8]
-        mov ebp, dword ptr [esp + 0x1c]
-        mov ecx, dword ptr [esi]
-        mov edx, dword ptr [eax]
-        mov edi, dword ptr [ebp]
-        xor edx, edi
-        mov dword ptr [ecx], edx
-        mov eax, dword ptr [esi]
-        mov edx, dword ptr [protected_mask_00f72118]
-        mov ecx, dword ptr [esi + 0x4]
-        mov eax, dword ptr [eax]
-        xor eax, edx
-        mov dword ptr [ecx], eax
-        call rdtsc_005cfcfc
-        and eax, 0x3ff
-        xor edx, edx
-        or eax, edx
-        jne protected_51c4dc
-        mov al, byte ptr [protected_pool_ready_00f7212a]
-        mov ebx, dword ptr [esi + 0x8]
-        test al, al
-        jne protected_51c4b6
-        push 0x5
-        push 0x1800
-        push offset protected_pool_storage_00f70918
-        mov ecx, offset protected_pool_00f6eafc
-        call initialize_protected_pool_004f6a80
-        push 0x4
-        push offset protected_mask_00f72118
-        mov ecx, esi
-        mov byte ptr [protected_pool_ready_00f7212a], 0x1
-        call refill_key_004f68c0
-    protected_51c4b6:
-        mov ecx, dword ptr [ebx]
-        mov dword ptr [esp + 0x1c], ecx
-        mov ecx, offset protected_pool_00f6eafc
-        call allocate_protected_cell_004f6900
-        push ebx
-        mov ecx, offset protected_pool_00f6eafc
-        mov edi, eax
-        call free_protected_cell_004f69a0
-        mov edx, dword ptr [esp + 0x1c]
-        mov dword ptr [edi], edx
-        mov dword ptr [esi + 0x8], edi
-    protected_51c4dc:
-        call rdtsc_005cfcfc
-        and eax, 0x1ff
-        xor edx, edx
-        or eax, edx
-        jne protected_51c547
-        mov al, byte ptr [protected_pool_ready_00f7212a]
-        mov ebx, dword ptr [esi]
-        test al, al
-        jne protected_51c522
-        push 0x5
-        push 0x1800
-        push offset protected_pool_storage_00f70918
-        mov ecx, offset protected_pool_00f6eafc
-        call initialize_protected_pool_004f6a80
-        push 0x4
-        push offset protected_mask_00f72118
-        mov ecx, esi
-        mov byte ptr [protected_pool_ready_00f7212a], 0x1
-        call refill_key_004f68c0
-    protected_51c522:
-        mov eax, dword ptr [ebx]
-        mov ecx, offset protected_pool_00f6eafc
-        mov dword ptr [esp + 0x1c], eax
-        call allocate_protected_cell_004f6900
-        push ebx
-        mov ecx, offset protected_pool_00f6eafc
-        mov edi, eax
-        call free_protected_cell_004f69a0
-        mov ecx, dword ptr [esp + 0x1c]
-        mov dword ptr [edi], ecx
-        mov dword ptr [esi], edi
-    protected_51c547:
-        call rdtsc_005cfcfc
-        and eax, 0x7ff
-        xor edx, edx
-        or eax, edx
-        jne protected_51c5b2
-        mov al, byte ptr [protected_pool_ready_00f7212a]
-        mov edi, dword ptr [esi + 0x4]
-        test al, al
-        jne protected_51c58a
-        push 0x5
-        push 0x1800
-        push offset protected_pool_storage_00f70918
-        mov ecx, offset protected_pool_00f6eafc
-        call initialize_protected_pool_004f6a80
-        mov byte ptr [protected_pool_ready_00f7212a], 0x1
-        call rdtsc_005cfcfc
-        mov dword ptr [protected_mask_00f72118], eax
-    protected_51c58a:
-        mov edx, dword ptr [edi]
-        mov ecx, offset protected_pool_00f6eafc
-        mov dword ptr [esp + 0x1c], edx
-        mov ebx, edi
-        call allocate_protected_cell_004f6900
-        push ebx
-        mov ecx, offset protected_pool_00f6eafc
-        mov edi, eax
-        call free_protected_cell_004f69a0
-        mov eax, dword ptr [esp + 0x1c]
-        mov dword ptr [edi], eax
-        mov dword ptr [esi + 0x4], edi
-    protected_51c5b2:
-        mov ecx, dword ptr [esp + 0x14]
-        push ecx
-        call unlock_protected_005f58a0
-        fld dword ptr [ebp]
-        add esp, 0x4
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp, 0x8
-        ret 0x4
+// Main 0051C3F0, 476 bytes. Keep the cached input pointer and live relocation home distinct.
+#pragma runtime_checks("", off)
+#pragma optimize("gt", on)
+__declspec(noinline) double __fastcall store_protected_float_0051c3f0(void* receiver, void*, const float*) {
+    using U = std::uint32_t;
+    auto* home = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
+    const U self = reinterpret_cast<U>(receiver);
+    auto* lock = reinterpret_cast<void*>(self + 12u);
+    lock_protected_005f5890(lock);
+    U encoded = client_field<U>(receiver, 4);
+    U mask = *static_cast<const volatile U*>(&protected_mask_00f72118);
+    U plain = client_field<U>(receiver, 0);
+    volatile U decoded = client_field<U>(reinterpret_cast<void*>(encoded), 0) ^ mask;
+    if (decoded != client_field<U>(reinterpret_cast<void*>(plain), 0)) {
+        U stamp;
+        do {
+            stamp = static_cast<U>(rdtsc_005cfcfc());
+            *static_cast<volatile U*>(&protected_fault_00f7212c) = stamp;
+        } while (stamp == 0);
     }
+    if ((static_cast<U>(rdtsc_005cfcfc()) & 0x3fu) == 0) {
+        const U key = client_field<U>(receiver, 8);
+        const U stamp = static_cast<U>(rdtsc_005cfcfc());
+        client_field<U>(reinterpret_cast<void*>(key), 0) = stamp;
+    }
+    const U key = client_field<U>(receiver, 8);
+    const U input = home[0];
+    plain = client_field<U>(receiver, 0);
+    const U key_value = client_field<U>(reinterpret_cast<void*>(key), 0);
+    const U input_value = client_field<U>(reinterpret_cast<void*>(input), 0);
+    client_field<U>(reinterpret_cast<void*>(plain), 0) = key_value ^ input_value;
+    plain = client_field<U>(receiver, 0);
+    mask = *static_cast<const volatile U*>(&protected_mask_00f72118);
+    encoded = client_field<U>(receiver, 4);
+    const U current = client_field<U>(reinterpret_cast<void*>(plain), 0);
+    client_field<U>(reinterpret_cast<void*>(encoded), 0) = current ^ mask;
+    if ((static_cast<U>(rdtsc_005cfcfc()) & 0x3ffu) == 0) {
+        const auto ready = *static_cast<const volatile std::uint8_t*>(&protected_pool_ready_00f7212a);
+        const U old = client_field<U>(receiver, 8);
+        if (!ready) {
+            initialize_protected_pool_004f6a80(&protected_pool_00f6eafc, nullptr,
+                protected_pool_storage_00f70918, 0x1800, 5);
+            *static_cast<volatile std::uint8_t*>(&protected_pool_ready_00f7212a) = 1;
+            refill_key_004f68c0(receiver, nullptr, &protected_mask_00f72118, 4);
+        }
+        home[0] = client_field<U>(reinterpret_cast<void*>(old), 0);
+        auto* replacement = allocate_protected_cell_004f6900(&protected_pool_00f6eafc);
+        free_protected_cell_004f69a0(&protected_pool_00f6eafc, nullptr, reinterpret_cast<U*>(old));
+        const U saved = home[0];
+        client_field<U>(replacement, 0) = saved;
+        client_field<U*>(receiver, 8) = replacement;
+    }
+    if ((static_cast<U>(rdtsc_005cfcfc()) & 0x1ffu) == 0) {
+        const auto ready = *static_cast<const volatile std::uint8_t*>(&protected_pool_ready_00f7212a);
+        const U old = client_field<U>(receiver, 0);
+        if (!ready) {
+            initialize_protected_pool_004f6a80(&protected_pool_00f6eafc, nullptr,
+                protected_pool_storage_00f70918, 0x1800, 5);
+            *static_cast<volatile std::uint8_t*>(&protected_pool_ready_00f7212a) = 1;
+            refill_key_004f68c0(receiver, nullptr, &protected_mask_00f72118, 4);
+        }
+        home[0] = client_field<U>(reinterpret_cast<void*>(old), 0);
+        auto* replacement = allocate_protected_cell_004f6900(&protected_pool_00f6eafc);
+        free_protected_cell_004f69a0(&protected_pool_00f6eafc, nullptr, reinterpret_cast<U*>(old));
+        const U saved = home[0];
+        client_field<U>(replacement, 0) = saved;
+        client_field<U*>(receiver, 0) = replacement;
+    }
+    if ((static_cast<U>(rdtsc_005cfcfc()) & 0x7ffu) == 0) {
+        const auto ready = *static_cast<const volatile std::uint8_t*>(&protected_pool_ready_00f7212a);
+        const U old = client_field<U>(receiver, 4);
+        if (!ready) {
+            initialize_protected_pool_004f6a80(&protected_pool_00f6eafc, nullptr,
+                protected_pool_storage_00f70918, 0x1800, 5);
+            *static_cast<volatile std::uint8_t*>(&protected_pool_ready_00f7212a) = 1;
+            const U stamp = static_cast<U>(rdtsc_005cfcfc());
+            *static_cast<volatile U*>(&protected_mask_00f72118) = stamp;
+        }
+        home[0] = client_field<U>(reinterpret_cast<void*>(old), 0);
+        auto* replacement = allocate_protected_cell_004f6900(&protected_pool_00f6eafc);
+        free_protected_cell_004f69a0(&protected_pool_00f6eafc, nullptr, reinterpret_cast<U*>(old));
+        const U saved = home[0];
+        client_field<U>(replacement, 0) = saved;
+        client_field<U*>(receiver, 4) = replacement;
+    }
+    unlock_protected_005f58a0(lock);
+    return *reinterpret_cast<const volatile float*>(input);
 }
-
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 }
-

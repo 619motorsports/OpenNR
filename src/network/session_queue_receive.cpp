@@ -1,63 +1,43 @@
 #include "session_queues.h"
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
+#include <intrin.h>
 
 namespace nr2003::network {
 
-__declspec(naked) std::int32_t __cdecl context_receive_used_005c2ea0(std::uint8_t*) {
-    __asm {
-        mov eax, dword ptr [esp + 0x4]
-        add eax, 0x11f9
-        mov dword ptr [esp + 0x4], eax
-        jmp ring_used_005cfcde
-    }
+// Main 005C2EA0..005C2EB1, 18 bytes. Publish the ring pointer in the original home.
+__declspec(noinline) std::int32_t __cdecl context_receive_used_005c2ea0(std::uint8_t* volatile context_home) {
+    const auto ring = reinterpret_cast<std::uint32_t>(context_home) + 0x11F9u;
+    context_home = reinterpret_cast<std::uint8_t*>(ring);
+    return ring_used_005cfcde(context_home);
 }
 
-__declspec(naked) void __cdecl read_context_received_005c2f70(std::uint8_t*, std::int32_t, void*) {
-    __asm {
-        mov eax, dword ptr [esp + 0x4]
-        mov ecx, dword ptr [esp + 0x8]
-        mov edx, dword ptr [esp + 0xc]
-        add eax, 0x11f9
-        push eax
-        push ecx
-        push edx
-        call ring_read_005cff60
-        add esp, 0xc
-        ret
-    }
+// Main 005C2F70..005C2F8C captures all three homes before the queue call.
+__declspec(noinline) void __cdecl read_context_received_005c2f70(std::uint8_t*, std::int32_t, void*) {
+    using Word = std::uint32_t;
+    const auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word context = homes[0];
+    const Word count = homes[1];
+    const Word output = homes[2];
+    ring_read_005cff60(reinterpret_cast<void*>(output), static_cast<std::int32_t>(count),
+        reinterpret_cast<void*>(context + 0x11F9u));
 }
 
-__declspec(naked) void __cdecl context_receive_head_005c2f90(std::uint8_t*, void**) {
-    __asm {
-        mov eax, dword ptr [esp + 0x4]
-        add eax, 0x11f9
-        push eax
-        call ring_head_005cff66
-        mov ecx, dword ptr [esp + 0xc]
-        add esp, 0x4
-        mov dword ptr [ecx], eax
-        ret
-    }
+// Main 005C2F90..005C2FA8 reads the output home after the queue callback.
+__declspec(noinline) void __cdecl context_receive_head_005c2f90(std::uint8_t*, void**) {
+    using Word = std::uint32_t;
+    const auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word context = homes[0];
+    void* head = ring_head_005cff66(reinterpret_cast<void*>(context + 0x11F9u));
+    const Word output = homes[1];
+    *reinterpret_cast<void* volatile*>(output) = head;
 }
 
-__declspec(naked) void __cdecl clear_context_received_005c2fb0(std::uint8_t*) {
-    __asm {
-        push esi
-        mov esi, dword ptr [esp + 0x8]
-        push esi
-        call context_receive_used_005c2ea0
-        add esi, 0x11f9
-        push eax
-        push esi
-        call ring_advance_tail_005cff6c
-        add esp, 0xc
-        pop esi
-        ret
-    }
+// Main 005C2FB0..005C2FCC keeps the captured context across the used-count call.
+__declspec(noinline) void __cdecl clear_context_received_005c2fb0(std::uint8_t*) {
+    using Word = std::uint32_t;
+    const auto* home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word context = home[0];
+    const auto used = context_receive_used_005c2ea0(reinterpret_cast<std::uint8_t*>(context));
+    ring_advance_tail_005cff6c(reinterpret_cast<void*>(context + 0x11F9u), used);
 }
 
 }
-

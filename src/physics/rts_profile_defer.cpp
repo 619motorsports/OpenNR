@@ -1,103 +1,66 @@
 #include "rts_profile.h"
+#include "rts_persistent_fields.h"
+#include <intrin.h>
 
 namespace nr::physics {
-
-// rts.dll 0x10010960, complete original body.
-__declspec(naked) std::uint8_t __cdecl rts_defer_profile_10010960(nr2003::core::SeriesProfileValue*) {
-    __asm {
-        PUSH EBX
-        MOV EBX,dword ptr [ESP + 0x8]
-        PUSH EBP
-        PUSH ESI
-        TEST EBX,EBX
-        JZ L10010a19
-        MOV EBP,dword ptr [EBX + 0x8]
-        MOV ESI,dword ptr [EBX + 0xc]
-        PUSH EBP
-        CALL rts_valid_profile_name_100108b0
-        ADD ESP,0x4
-        TEST AL,AL
-        JZ L10010a19
-        PUSH ESI
-        CALL rts_valid_profile_name_100108b0
-        ADD ESP,0x4
-        TEST AL,AL
-        JZ L10010a19
-        PUSH EDI
-        XOR EDI,EDI
-        CALL rts_profile_deferred_head_10010340
-        MOV ESI,dword ptr [EAX]
-        MOV dword ptr [ESP + 0x14],EAX
-        TEST ESI,ESI
-        JZ L100109fb
-    L100109a9:
-        MOV EAX,dword ptr [ESI + 0x4]
-        MOV ECX,dword ptr [EBX + 0x4]
-        SUB EAX,ECX
-        JNS L100109b7
-        MOV EDI,ESI
-        JMP L100109ec
-    L100109b7:
-        TEST EAX,EAX
-        JG L100109f3
-        MOV EAX,dword ptr [ESI + 0x8]
-        PUSH EBP
-        PUSH EAX
-        CALL rts_compare_profile_names_100180e0
-        ADD ESP,0x8
-        TEST EAX,EAX
-        JGE L100109d0
-        MOV EDI,ESI
-        JMP L100109ec
-    L100109d0:
-        JG L100109f3
-        MOV EAX,dword ptr [EBX + 0xc]
-        MOV ECX,dword ptr [ESI + 0xc]
-        PUSH EAX
-        PUSH ECX
-        CALL rts_compare_profile_names_100180e0
-        ADD ESP,0x8
-        TEST EAX,EAX
-        JGE L100109ea
-        MOV EDI,ESI
-        JMP L100109ec
-    L100109ea:
-        JG L100109f3
-    L100109ec:
-        MOV ESI,dword ptr [ESI + 0x1e]
-        TEST ESI,ESI
-        JNZ L100109a9
-    L100109f3:
-        TEST EDI,EDI
-        JNZ L10010a09
-        MOV EAX,dword ptr [ESP + 0x14]
-    L100109fb:
-        MOV EDX,dword ptr [EAX]
-        POP EDI
-        MOV dword ptr [EBX + 0x1e],EDX
-        POP ESI
-        MOV dword ptr [EAX],EBX
-        POP EBP
-        MOV AL,0x1
-        POP EBX
-        RET
-    L10010a09:
-        MOV EAX,dword ptr [EDI + 0x1e]
-        MOV dword ptr [EDI + 0x1e],EBX
-        POP EDI
-        POP ESI
-        MOV dword ptr [EBX + 0x1e],EAX
-        POP EBP
-        MOV AL,0x1
-        POP EBX
-        RET
-    L10010a19:
-        POP ESI
-        POP EBP
-        XOR AL,AL
-        POP EBX
-        RET
+// RTS 10010960: the original public profile word becomes the saved head anchor.
+std::uint8_t __cdecl rts_defer_profile_10010960(nr2003::core::SeriesProfileValue*) {
+    using persistent_detail::Word;
+    auto* const homes = static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    const auto profile = homes[0];
+    if (profile == 0)
+        return 0;
+    const auto section = reinterpret_cast<const Word*>(profile + 8u)->value;
+    const auto name = reinterpret_cast<const Word*>(profile + 12u)->value;
+    if (rts_valid_profile_name_100108b0(reinterpret_cast<const char*>(section)) == 0)
+        return 0;
+    if (rts_valid_profile_name_100108b0(reinterpret_cast<const char*>(name)) == 0)
+        return 0;
+    auto anchor = reinterpret_cast<std::uintptr_t>(rts_profile_deferred_head_10010340());
+    auto node = reinterpret_cast<const Word*>(anchor)->value;
+    homes[0] = anchor;
+    std::uint32_t previous = 0;
+    if (node != 0) {
+        do {
+            const auto node_id = reinterpret_cast<const Word*>(node + 4u)->value;
+            const auto profile_id = reinterpret_cast<const Word*>(profile + 4u)->value;
+            const auto difference = node_id - profile_id;
+            bool before = (difference & 0x80000000u) != 0;
+            if (!before) {
+                if (difference != 0)
+                    break;
+                const auto current_section = reinterpret_cast<const Word*>(node + 8u)->value;
+                auto order = rts_compare_profile_names_100180e0(
+                    reinterpret_cast<const char*>(current_section), reinterpret_cast<const char*>(section));
+                before = order < 0;
+                if (!before) {
+                    if (order > 0)
+                        break;
+                    const auto current_name = reinterpret_cast<const Word*>(profile + 12u)->value;
+                    const auto node_name = reinterpret_cast<const Word*>(node + 12u)->value;
+                    order = rts_compare_profile_names_100180e0(
+                        reinterpret_cast<const char*>(node_name), reinterpret_cast<const char*>(current_name));
+                    before = order < 0;
+                    if (order > 0)
+                        break;
+                }
+            }
+            if (before)
+                previous = node;
+            node = reinterpret_cast<const Word*>(node + 30u)->value;
+        } while (node != 0);
+        if (previous == 0)
+            anchor = homes[0];
     }
+    if (previous == 0) {
+        const auto next = reinterpret_cast<const Word*>(anchor)->value;
+        reinterpret_cast<Word*>(profile + 30u)->value = next;
+        reinterpret_cast<Word*>(anchor)->value = profile;
+    } else {
+        const auto next = reinterpret_cast<const Word*>(previous + 30u)->value;
+        reinterpret_cast<Word*>(previous + 30u)->value = profile;
+        reinterpret_cast<Word*>(profile + 30u)->value = next;
+    }
+    return 1;
 }
-
 }

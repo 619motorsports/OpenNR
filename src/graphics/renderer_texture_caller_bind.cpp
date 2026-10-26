@@ -1,62 +1,51 @@
 #include "renderer_texture_callers.h"
 #include "menus/bff_input.h"
+#include <intrin.h>
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#error This recovered function requires MSVC x86.
 #endif
 
 namespace nr2003::menus {
 
-// NR2003.exe 0x005d39d0. See docs/graphics.md.
-__declspec(naked) bool __cdecl bind_texture_image_005d39d0(void*, void**, std::uint32_t) {
-    __asm {
-        PUSH ESI
-        MOV ESI,dword ptr [ESP + 08h]
-        PUSH EDI
-        MOV EDI,01h
-        MOV ECX,dword ptr [ESI + 018h]
-        TEST ECX,ECX
-        JZ loc_005d39ee
-        MOV EAX,dword ptr [ESP + 010h]
-        MOV dword ptr [EAX],ECX
-        MOV EDX,dword ptr [ECX]
-        CALL dword ptr [EDX]
-        JMP loc_005d3a11
-    loc_005d39ee:
-        MOV ECX,dword ptr [renderer_00f5e874]
-        TEST ECX,ECX
-        JZ loc_005d3a0f
-        MOV EDX,dword ptr [ESP + 014h]
-        MOV EAX,dword ptr [ECX]
-        PUSH EDX
-        MOV EDX,dword ptr [ESP + 014h]
-        PUSH ESI
-        PUSH EDX
-        CALL dword ptr [EAX + 0f4h]
-        MOV EDI,EAX
-        JMP loc_005d3a11
-    loc_005d3a0f:
-        XOR EDI,EDI
-    loc_005d3a11:
-        MOV ECX,dword ptr [ESI + 04h]
-        DEC ECX
-        MOV EAX,ECX
-        MOV dword ptr [ESI + 04h],ECX
-        TEST EAX,EAX
-        JG loc_005d3a26
-        MOV EAX,dword ptr [ESI]
-        PUSH 01h
-        MOV ECX,ESI
-        CALL dword ptr [EAX]
-    loc_005d3a26:
-        XOR EAX,EAX
-        CMP EDI,01h
-        POP EDI
-        POP ESI
-        SETZ AL
-        RET
+#pragma runtime_checks("", off)
+// NR2003.exe 005D39D0..005D3A30, 97 bytes. Keep current output homes and both callback packets.
+__declspec(noinline) std::uint32_t __cdecl bind_texture_image_005d39d0(void*, void**, std::uint32_t) {
+    using Word = std::uint32_t;
+    auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    auto* image = reinterpret_cast<std::uint8_t*>(homes[0]);
+    Word result = 1;
+    auto* view = *reinterpret_cast<void* volatile*>(image + 0x18);
+    if (view) {
+        auto* output = reinterpret_cast<void* volatile*>(homes[1]);
+        *output = view;
+        auto* table = *reinterpret_cast<void** volatile*>(view);
+        using Retain = void (__fastcall*)(void*, void*);
+        const auto retain = *reinterpret_cast<Retain volatile*>(table);
+        retain(view, table);
+    } else {
+        auto* renderer = *static_cast<void* volatile*>(&renderer_00f5e874);
+        if (renderer) {
+            const Word flags = homes[2];
+            auto* table = *reinterpret_cast<void** volatile*>(renderer);
+            auto* output = reinterpret_cast<void**>(homes[1]);
+            using Bind = Word (__fastcall*)(void*, void*, void**, void*, Word);
+            const auto bind = *reinterpret_cast<Bind volatile*>(reinterpret_cast<std::uint8_t*>(table) + 0xF4);
+            result = bind(renderer, output, output, image, flags);
+        } else {
+            result = 0;
+        }
     }
+    const Word count = *reinterpret_cast<const volatile Word*>(image + 4) - 1u;
+    *reinterpret_cast<volatile Word*>(image + 4) = count;
+    if (static_cast<std::int32_t>(count) <= 0) {
+        auto* table = *reinterpret_cast<void** volatile*>(image);
+        using Destroy = void* (__thiscall*)(void*, Word);
+        const auto destroy = *reinterpret_cast<Destroy volatile*>(table);
+        destroy(image, 1);
+    }
+    return result == 1 ? 1u : 0u;
 }
+#pragma runtime_checks("", restore)
 
 }
-

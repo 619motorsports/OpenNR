@@ -6,6 +6,7 @@
 #include "graphics/renderer_clone_methods.h"
 #include "game_server_phases.h"
 #include "physics/model_damage_totals.h"
+#include "runtime/main_loading_head.h"
 
 namespace nr2003::core {
 namespace {
@@ -52,4 +53,38 @@ const char* __fastcall session_descriptor_class_005c13e0(void*) { return session
 // Main 0059BD30 and 0059BD40, ten bytes each.
 void __fastcall publish_weekend_descriptor_0059bd30(void* service,void*,void* object) { field<void*>(service,7)=object; }
 void __fastcall publish_session_descriptor_0059bd40(void* service,void*,void* object) { field<void*>(service,11)=object; }
+
+#pragma optimize("gty", on)
+// Main 005BF370..005BF397. Link the node before publishing the new head.
+__declspec(noinline) void** __cdecl initialize_weekend_loading_005bf370() {
+    static_cast<volatile U*>(weekend_loading_info_00ee1070)[1] = reinterpret_cast<U>(weekend_loading_name_00752f44);
+    static_cast<volatile U*>(weekend_loading_info_00ee1070)[2] = reinterpret_cast<U>(create_background_track_005bf320);
+    auto* const head = loading_info_head_005cfcea();
+    const auto previous = *static_cast<void* volatile*>(head);
+    static_cast<volatile U*>(weekend_loading_info_00ee1070)[0] = reinterpret_cast<U>(previous);
+    *static_cast<void* volatile*>(head) = weekend_loading_info_00ee1070;
+    return head;
+}
+
+// Main 005BF360..005BF364.
+void** __cdecl begin_weekend_loading_005bf360() {
+    return initialize_weekend_loading_005bf370();
+}
+
+// Main 005BF480..005BF4A7.
+__declspec(noinline) void** __cdecl initialize_session_loading_005bf480() {
+    static_cast<volatile U*>(session_loading_info_00ee1044)[1] = reinterpret_cast<U>(session_loading_name_00752f5c);
+    static_cast<volatile U*>(session_loading_info_00ee1044)[2] = reinterpret_cast<U>(create_background_session_005bf440);
+    auto* const head = loading_info_head_005cfcea();
+    const auto previous = *static_cast<void* volatile*>(head);
+    static_cast<volatile U*>(session_loading_info_00ee1044)[0] = reinterpret_cast<U>(previous);
+    *static_cast<void* volatile*>(head) = session_loading_info_00ee1044;
+    return head;
+}
+
+// Main 005BF470..005BF474.
+void** __cdecl begin_session_loading_005bf470() {
+    return initialize_session_loading_005bf480();
+}
+#pragma optimize("", off)
 }

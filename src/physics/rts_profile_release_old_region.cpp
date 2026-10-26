@@ -2,39 +2,36 @@
 
 namespace nr::physics {
 
-// rts.dll 0x1001df09, complete original body.
-__declspec(naked) void __cdecl rts_profile_release_old_region_1001df09(void*) {
-    __asm {
-        PUSH ESI
-        MOV ESI,dword ptr [ESP + 0x8]
-        PUSH 0x8000
-        PUSH 0x0
-        PUSH dword ptr [ESI + 0x10]
-        CALL dword ptr [VirtualFree]
-        CMP dword ptr [rts_profile_old_current_1002ef40],ESI
-        JNZ L1001df2e
-        MOV EAX,dword ptr [ESI + 0x4]
-        MOV [rts_profile_old_current_1002ef40],EAX
-    L1001df2e:
-        CMP ESI,offset rts_profile_old_region_1002cf20
-        JZ L1001df56
-        MOV EAX,dword ptr [ESI + 0x4]
-        MOV ECX,dword ptr [ESI]
-        PUSH ESI
-        PUSH 0x0
-        MOV dword ptr [EAX],ECX
-        MOV EAX,dword ptr [ESI]
-        MOV ECX,dword ptr [ESI + 0x4]
-        MOV dword ptr [EAX + 0x4],ECX
-        PUSH dword ptr [rts_profile_heap_handle_10059248]
-        CALL dword ptr [HeapFree]
-        POP ESI
-        RET
-    L1001df56:
-        OR dword ptr [rts_profile_old_region_1002cf20 + 0x10],0xffffffff
-        POP ESI
-        RET
+#pragma optimize("", off)
+// RTS 1001DF09..1001DF5E, 86 bytes. Reload links after the release callback.
+__declspec(noinline) std::uint32_t __cdecl rts_profile_release_old_region_1001df09(void* region) {
+    using Word = std::uint32_t;
+    const Word node = reinterpret_cast<Word>(region);
+    const Word memory = *reinterpret_cast<const volatile Word*>(node + 0x10u);
+    Word result = static_cast<Word>(VirtualFree(reinterpret_cast<void*>(memory), 0, 0x8000u));
+    const Word current = reinterpret_cast<Word>(
+        *reinterpret_cast<std::uint32_t* volatile*>(&rts_profile_old_current_1002ef40));
+    if (current == node) {
+        result = *reinterpret_cast<const volatile Word*>(node + 4u);
+        *reinterpret_cast<std::uint32_t* volatile*>(&rts_profile_old_current_1002ef40) =
+            reinterpret_cast<std::uint32_t*>(result);
     }
+    const Word sentinel = reinterpret_cast<Word>(rts_profile_old_region_1002cf20);
+    if (node != sentinel) {
+        const Word previous = *reinterpret_cast<const volatile Word*>(node + 4u);
+        const Word next = *reinterpret_cast<const volatile Word*>(node);
+        *reinterpret_cast<volatile Word*>(previous) = next;
+        const Word current_next = *reinterpret_cast<const volatile Word*>(node);
+        const Word current_previous = *reinterpret_cast<const volatile Word*>(node + 4u);
+        *reinterpret_cast<volatile Word*>(current_next + 4u) = current_previous;
+        const HANDLE heap = *reinterpret_cast<HANDLE volatile*>(&rts_profile_heap_handle_10059248);
+        return static_cast<Word>(HeapFree(heap, 0, reinterpret_cast<void*>(node)));
+    }
+    auto* memory_field = reinterpret_cast<volatile Word*>(sentinel + 0x10u);
+    const Word original = *memory_field;
+    *memory_field = original | 0xFFFFFFFFu;
+    return result;
 }
+#pragma optimize("", on)
 
 }

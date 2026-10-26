@@ -1,104 +1,53 @@
 #include "ogl_texture_interface.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
 namespace nr::graphics {
 
-// rend_ogl.dll 0x10036c70. See docs/graphics.md.
-__declspec(naked) void* __fastcall copy_ogl_texture_key_10036c70(void*, void*, const void*) {
-    __asm {
-        MOV EAX,dword ptr [ESP + 04h]
-        PUSH ESI
-        MOV ESI,ECX
-        MOV ECX,dword ptr [EAX + 04h]
-        PUSH ECX
-        MOV ECX,ESI
-        MOV dword ptr [ESI + 04h],00h
-        MOV dword ptr [ESI],offset ogl_texture_key_table_10066ee4
-        CALL set_ogl_texture_key_10036a00
-        MOV EAX,ESI
-        POP ESI
-        RET 04h
-    }
+// rend_ogl.dll 10036C70..10036C94, 37 bytes. Capture source text before destination stores.
+void* __fastcall copy_ogl_texture_key_10036c70(void* destination, void*, const void* source) {
+    const auto text = static_cast<const volatile OglTextureKey*>(source)->text;
+    auto* key = static_cast<volatile OglTextureKey*>(destination);
+    key->text = nullptr;
+    key->table = ogl_texture_key_table_10066ee4;
+    set_ogl_texture_key_10036a00(destination, nullptr, text);
+    return destination;
 }
 
-// rend_ogl.dll 0x10036a80. See docs/graphics.md.
-__declspec(naked) bool __fastcall less_ogl_texture_key_10036a80(void*, void*, const void*) {
-    __asm {
-        MOV EAX,dword ptr [ESP + 04h]
-        MOV EDX,dword ptr [EAX + 04h]
-        MOV EAX,dword ptr [ECX + 04h]
-        PUSH EDX
-        PUSH EAX
-        CALL compare_ogl_name_100641f0
-        ADD ESP,08h
-        TEST EAX,EAX
-        SETL AL
-        RET 04h
-    }
+// rend_ogl.dll 10036A80..10036A9B, 28 bytes. Retain the comparison bytes above AL.
+__declspec(noinline) std::uint32_t __fastcall less_ogl_texture_key_10036a80(void* left, void*, const void* right) {
+    const auto right_text = static_cast<const volatile OglTextureKey*>(right)->text;
+    const auto left_text = static_cast<volatile OglTextureKey*>(left)->text;
+    const auto compared = compare_ogl_name_100641f0(left_text, right_text);
+    return (static_cast<std::uint32_t>(compared) & 0xFFFFFF00u) |
+        static_cast<std::uint32_t>(compared < 0);
 }
 
-// rend_ogl.dll 0x10036d90. See docs/graphics.md.
-__declspec(naked) void* __fastcall find_ogl_texture_cache_10036d90(void*, void*, void*, const void*) {
-    __asm {
-        PUSH EBX
-        MOV EBX,ECX
-        PUSH ESI
-        PUSH EDI
-        MOV ESI,dword ptr [EBX + 0ch]
-        XOR EDI,EDI
-        TEST ESI,ESI
-        JZ loc_10036dde
-    loc_10036d9e:
-        MOV EAX,dword ptr [ESP + 014h]
-        LEA ECX,[ESI + 010h]
-        PUSH EAX
-        CALL less_ogl_texture_key_10036a80
-        TEST AL,AL
-        JZ loc_10036db4
-        MOV ESI,dword ptr [ESI + 0ch]
-        JMP loc_10036db9
-    loc_10036db4:
-        MOV EDI,ESI
-        MOV ESI,dword ptr [ESI + 08h]
-    loc_10036db9:
-        TEST ESI,ESI
-        JNZ loc_10036d9e
-        TEST EDI,EDI
-        JZ loc_10036dde
-        LEA ECX,[EDI + 010h]
-        PUSH ECX
-        MOV ECX,dword ptr [ESP + 018h]
-        CALL less_ogl_texture_key_10036a80
-        TEST AL,AL
-        JNZ loc_10036dde
-        MOV EAX,dword ptr [ESP + 010h]
-        MOV dword ptr [EAX],EDI
-        POP EDI
-        POP ESI
-        POP EBX
-        RET 08h
-    loc_10036dde:
-        MOV EAX,dword ptr [ESP + 010h]
-        ADD EBX,04h
-        POP EDI
-        POP ESI
-        MOV dword ptr [EAX],EBX
-        POP EBX
-        RET 08h
+// rend_ogl.dll 10036D90..10036DEC, 93 bytes. Reload public words after comparisons.
+void* __fastcall find_ogl_texture_cache_10036d90(void* tree, void*,
+    void* volatile output_home, const void* volatile key_home) {
+    auto* base = static_cast<std::uint8_t*>(tree);
+    auto* node = *reinterpret_cast<OglTextureNode* volatile*>(base + 0xC);
+    OglTextureNode* candidate = nullptr;
+    while (node) {
+        if (static_cast<std::uint8_t>(less_ogl_texture_key_10036a80(&node->record.key, nullptr, key_home))) {
+            node = static_cast<volatile OglTextureNode*>(node)->right;
+        } else {
+            candidate = node;
+            node = static_cast<volatile OglTextureNode*>(node)->left;
+        }
     }
+    void* selected = base + 4;
+    if (candidate && !static_cast<std::uint8_t>(less_ogl_texture_key_10036a80(
+            const_cast<void*>(key_home), nullptr, &candidate->record.key))) selected = candidate;
+    auto* output = output_home;
+    *reinterpret_cast<void* volatile*>(output) = selected;
+    return output;
 }
 
-// rend_ogl.dll 0x10006140. See docs/graphics.md.
-__declspec(naked) void* __fastcall end_ogl_texture_cache_10006140(void*, void*, void*) {
-    __asm {
-        MOV EAX,dword ptr [ESP + 04h]
-        ADD ECX,04h
-        MOV dword ptr [EAX],ECX
-        RET 04h
-    }
+// rend_ogl.dll 10006140..1000614B, 12 bytes. Return the captured output address after its store.
+void* __fastcall end_ogl_texture_cache_10006140(void* tree, void*, void* output) {
+    auto* captured = output;
+    *reinterpret_cast<void* volatile*>(captured) = static_cast<std::uint8_t*>(tree) + 4;
+    return captured;
 }
 
 }

@@ -1,6 +1,7 @@
 #include "layout_file_list_animation.h"
 #include "core/task_clock_math.h"
 #include "physics/track_coordinates.h"
+#include <intrin.h>
 namespace nr2003::menus {
 // Native public tick scratch, observer packets, and partial returns remain observable.
 __declspec(naked) std::uint32_t __fastcall advance_file_list_visibility_00606a30(void*, void*, std::uint32_t) {
@@ -195,50 +196,34 @@ __declspec(naked) std::uint32_t __fastcall advance_file_list_visibility_00606a30
         ret	04h
     }
 }
-__declspec(naked) std::uint32_t __fastcall clip_row_list_children_00605d60(void*, void*, const std::uint32_t*) {
-    __asm {
-        push	ecx
-        mov	eax, dword ptr [ecx + 0afh]
-        push	ebx
-        mov	ebx, dword ptr [ecx + 0bbh]
-        mov	ecx, ebx
-        lea	ecx, [ecx + 4*eax]
-        cmp	ebx, ecx
-        mov	dword ptr [esp + 04h], ecx
-        je loc_00605db9
-        push	ebp
-        mov	ebp, dword ptr [esp + 010h]
-        push	esi
-        push	edi
-    loc_00605d82:
-        mov	eax, dword ptr [ebx]
-        test	ebp, ebp
-        je loc_00605dab
-        mov	edi, ebp
-        mov	byte ptr [eax + 029h], 01h
-        mov	ecx, dword ptr [edi]
-        mov	dword ptr [eax + 019h], ecx
-        mov	ecx, dword ptr [esp + 010h]
-        mov	edx, dword ptr [edi + 04h]
-        mov	dword ptr [eax + 01dh], edx
-        mov	esi, dword ptr [edi + 08h]
-        mov	dword ptr [eax + 021h], esi
-        mov	edi, dword ptr [edi + 0ch]
-        mov	dword ptr [eax + 025h], edi
-        jmp loc_00605daf
-    loc_00605dab:
-        mov	byte ptr [eax + 029h], 00h
-    loc_00605daf:
-        add	ebx, 04h
-        cmp	ebx, ecx
-        jne loc_00605d82
-        pop	edi
-        pop	esi
-        pop	ebp
-    loc_00605db9:
-        pop	ebx
-        pop	ecx
-        ret	04h
-    }
+#pragma runtime_checks("", off)
+// Main 00605D60..00605DBD. Each rectangle word is read after the preceding child store.
+__declspec(noinline) std::uint32_t __fastcall clip_row_list_children_00605d60(void* list, void*, const std::uint32_t*) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(list);
+    Word result = *reinterpret_cast<const volatile Word*>(self + 0xAFu);
+    Word cursor = *reinterpret_cast<const volatile Word*>(self + 0xBBu);
+    const Word end = cursor + result * 4u;
+    if (cursor == end) return result;
+    const Word rectangle = *(reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
+    do {
+        result = *reinterpret_cast<const volatile Word*>(cursor);
+        if (rectangle) {
+            *reinterpret_cast<volatile std::uint8_t*>(result + 0x29u) = 1;
+            const Word left = *reinterpret_cast<const volatile Word*>(rectangle);
+            *reinterpret_cast<volatile Word*>(result + 0x19u) = left;
+            const Word top = *reinterpret_cast<const volatile Word*>(rectangle + 4u);
+            *reinterpret_cast<volatile Word*>(result + 0x1Du) = top;
+            const Word right = *reinterpret_cast<const volatile Word*>(rectangle + 8u);
+            *reinterpret_cast<volatile Word*>(result + 0x21u) = right;
+            const Word bottom = *reinterpret_cast<const volatile Word*>(rectangle + 0xCu);
+            *reinterpret_cast<volatile Word*>(result + 0x25u) = bottom;
+        } else {
+            *reinterpret_cast<volatile std::uint8_t*>(result + 0x29u) = 0;
+        }
+        cursor += 4u;
+    } while (cursor != end);
+    return result;
 }
+#pragma runtime_checks("", restore)
 }

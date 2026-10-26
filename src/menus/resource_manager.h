@@ -100,7 +100,7 @@ void* __cdecl name_node_allocator_00613320();
 void __fastcall rotate_left_0045bad0(ResourceNodeBase* node);
 void __fastcall rotate_right_0045bb10(ResourceNodeBase* node);
 ResourceNodeBase* __fastcall successor_100024c0(ResourceNodeBase* node);
-void __fastcall initialize_node_base_0045b1f0(ResourceNodeBase* node);
+ResourceNodeBase* __fastcall initialize_node_base_0045b1f0(ResourceNodeBase* node);
 void check_resource_tree();
 
 }

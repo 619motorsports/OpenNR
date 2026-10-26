@@ -1,121 +1,77 @@
 #include "menus/view_object_initialize.h"
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
+#include "menus/view_manager_pump.h"
+#include <cstddef>
+#include <intrin.h>
 
 namespace nr2003::menus {
 
-__declspec(naked) void* __fastcall initialize_view_object_006134b0(void*, void*, void*) {
-    __asm {
-        sub esp,0x14
-        xor eax,eax
-        push ebx
-        push ebp
-        push esi
-        mov esi,dword ptr [esp + 0x24]
-        push edi
-        mov edi,ecx
-        mov ecx,dword ptr [esi + 0x29]
-        mov byte ptr [edi + 0x8],0x0
-        mov dword ptr [edi + 0xe],eax
-        mov dword ptr [edi + 0x12],eax
-        cmp ecx,eax
-        mov dword ptr [edi + 0x1b],esi
-        mov dword ptr [edi], offset view_object_table_006fa028
-        jz construct_006134de
-        cmp dword ptr [esi + 0x2d],eax
-        jnz construct_0061351a
-    construct_006134de:
-        call get_view_registry_00610890
-        mov ecx,dword ptr [eax + 0x4]
-        mov edx,dword ptr [eax]
-        mov dword ptr [esp + 0x18],ecx
-        mov ecx,dword ptr [eax + 0x8]
-        mov eax,dword ptr [eax + 0xc]
-        sub ecx,edx
-        inc ecx
-        mov dword ptr [esp + 0x20],eax
-        mov dword ptr [esi + 0x29],ecx
-        call get_view_registry_00610890
-        mov ecx,dword ptr [eax]
-        mov edx,dword ptr [eax + 0x8]
-        mov dword ptr [esp + 0x14],ecx
-        mov ecx,dword ptr [eax + 0x4]
-        mov eax,dword ptr [eax + 0xc]
-        mov dword ptr [esp + 0x1c],edx
-        sub eax,ecx
-        inc eax
-        mov dword ptr [esi + 0x2d],eax
-    construct_0061351a:
-        call get_view_registry_00610890
-        mov eax,dword ptr [esi + 0x2d]
-        mov ecx,dword ptr [esi + 0x29]
-        mov ebp,dword ptr [esi + 0x25]
-        mov ebx,dword ptr [esi + 0x21]
-        push eax
-        push ecx
-        push ebp
-        push ebx
-        call create_child_registry_006108d0
-        mov dword ptr [esp + 0x38],eax
-        mov dword ptr [edi + 0x17],eax
-        lea eax,[esp + 0x20]
-        push 0x4f
-        push eax
-        call mem_allocate_005cfce4
-        add esp,0x18
-        test eax,eax
-        jz construct_00613570
-        mov ecx,dword ptr [esp + 0x10]
-        test ecx,ecx
-        jz construct_00613570
-        mov edx,dword ptr [esi + 0x7c]
-        mov eax,dword ptr [esp + 0x28]
-        push edx
-        push eax
-        mov eax,dword ptr [esi + 0x2d]
-        push eax
-        mov eax,dword ptr [esi + 0x29]
-        push eax
-        push ebp
-        push ebx
-        call initialize_view_resource_00613840
-        jmp construct_00613572
-    construct_00613570:
-        xor eax,eax
-    construct_00613572:
-        mov dl,byte ptr [esi + 0x7b]
-        mov dword ptr [edi + 0x4],eax
-        test dl,dl
-        mov edx,dword ptr [esi + 0x7c]
-        mov dword ptr [edi + 0xe],ebx
-        setnz cl
-        mov dword ptr [edi + 0xa],edx
-        mov edx,dword ptr [eax]
-        mov byte ptr [edi + 0x16],cl
-        mov ecx,eax
-        mov dword ptr [edi + 0x12],ebp
-        call dword ptr [edx + 0x28]
-        test al,al
-        jz construct_006135b4
-        mov eax,dword ptr [esp + 0x28]
-        mov cl,byte ptr [eax + 0x241d]
-        test cl,cl
-        jz construct_006135b4
-        mov ecx,edi
-        call view_object_noop_006136f0
-        mov byte ptr [edi + 0x8],0x1
-        mov byte ptr [edi + 0x9],0x0
-    construct_006135b4:
-        mov eax,edi
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp,0x14
-        ret 0x4
+// Main 006134B0..006135BF reuses its actual public word for the child registry.
+__declspec(noinline) void* __fastcall initialize_view_object_006134b0(void* view, void*, void*) {
+    using pump_detail::field;
+    using U = std::uint32_t;
+    struct Scratch { void* allocation; U rectangle[4]; };
+    static_assert(offsetof(Scratch, rectangle) == 4 && sizeof(Scratch) == 20);
+    volatile Scratch scratch;
+    auto* home = reinterpret_cast<void* volatile*>(_AddressOfReturnAddress()) + 1;
+    auto* header = *home;
+    const U initial_width = field<U>(header, 0x29);
+    field<std::uint8_t>(view, 8) = 0;
+    field<U>(view, 0xE) = 0;
+    field<U>(view, 0x12) = 0;
+    field<void*>(view, 0x1B) = header;
+    field<void* const*>(view, 0) = view_object_table_006fa028;
+    if (!initial_width || !field<U>(header, 0x2D)) {
+        auto* registry = get_view_registry_00610890();
+        const U top = field<U>(registry, 4), left = field<U>(registry, 0);
+        scratch.rectangle[1] = top;
+        const U right = field<U>(registry, 8), bottom = field<U>(registry, 12);
+        scratch.rectangle[3] = bottom;
+        field<U>(header, 0x29) = right - left + 1u;
+        registry = get_view_registry_00610890();
+        const U current_left = field<U>(registry, 0), current_right = field<U>(registry, 8);
+        scratch.rectangle[0] = current_left;
+        const U current_top = field<U>(registry, 4), current_bottom = field<U>(registry, 12);
+        scratch.rectangle[2] = current_right;
+        field<U>(header, 0x2D) = current_bottom - current_top + 1u;
     }
+    get_view_registry_00610890();
+    const auto height = field<std::int32_t>(header, 0x2D);
+    const auto width = field<std::int32_t>(header, 0x29);
+    const auto y = field<std::int32_t>(header, 0x25), x = field<std::int32_t>(header, 0x21);
+    auto* registry = create_child_registry_006108d0(x, y, width, height);
+    *home = registry;
+    field<ViewRegistry*>(view, 0x17) = registry;
+    void* child = nullptr;
+    if (mem_allocate_005cfce4(const_cast<void**>(&scratch.allocation), 0x4F)) {
+        auto* allocation = scratch.allocation;
+        if (allocation) {
+            auto* parent = field<void*>(header, 0x7C);
+            auto* current_registry = *home;
+            const auto current_height = field<std::int32_t>(header, 0x2D);
+            const auto current_width = field<std::int32_t>(header, 0x29);
+            child = initialize_view_resource_00613840(allocation, nullptr, x, y,
+                current_width, current_height, current_registry, parent);
+        }
+    }
+    const auto header_flag = field<std::uint8_t>(header, 0x7B);
+    field<void*>(view, 4) = child;
+    auto* parent = field<void*>(header, 0x7C);
+    field<std::int32_t>(view, 0xE) = x;
+    field<void*>(view, 0xA) = parent;
+    // Native allocation failure still reaches this child dereference.
+    auto* table = field<const volatile std::uintptr_t*>(child, 0);
+    field<std::uint8_t>(view, 0x16) = header_flag != 0;
+    field<std::int32_t>(view, 0x12) = y;
+    const auto live = reinterpret_cast<std::uint8_t(__thiscall*)(void*)>(table[10])(child);
+    if (live) {
+        auto* current_registry = *home;
+        if (field<std::uint8_t>(current_registry, 0x241D)) {
+            view_object_noop_006136f0(view, nullptr);
+            field<std::uint8_t>(view, 8) = 1;
+            field<std::uint8_t>(view, 9) = 0;
+        }
+    }
+    return view;
 }
 
 }

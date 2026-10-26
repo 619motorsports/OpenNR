@@ -32,8 +32,11 @@ void __cdecl context_second_state2_005cdbe0(std::uint8_t* context) {
             bits = *context_load<std::uint32_t*>(context, 0x5E) ^ protected_mask_00f72118;
             // The original comparison is a DWORD comparison, not a float comparison.
             if (bits != *context_load<std::uint32_t*>(context, 0x5A)) {
-                do { protected_fault_00f7212c = static_cast<std::uint32_t>(core::rdtsc_005cfcfc()); }
-                while (protected_fault_00f7212c == 0);
+                std::uint32_t stamp;
+                do {
+                    stamp = static_cast<std::uint32_t>(core::rdtsc_005cfcfc());
+                    protected_fault_00f7212c = stamp;
+                } while (stamp == 0);
             }
             if ((core::rdtsc_005cfcfc() & 0x3F) == 0)
                 refill_key_004f68c0(protected_record, nullptr, context_load<void*>(context, 0x62), 4);

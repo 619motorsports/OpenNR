@@ -1,4 +1,5 @@
 #include "session_queues.h"
+#include <intrin.h>
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
 #error These recovered functions require MSVC x86 inline assembly.
@@ -6,122 +7,53 @@
 
 namespace nr2003::network {
 
-__declspec(naked) std::int32_t __cdecl context_send_available_005c2e40(std::uint8_t*) {
-    __asm {
-        push ebx
-        push esi
-        push edi
-        mov edi, dword ptr [esp + 0x10]
-        push edi
-        call context_state_005c2d40
-        add esp, 0x4
-        cmp eax, 0x2
-        jne session_5c2e8f
-        mov eax, dword ptr [edi + 0x2e]
-        test eax, eax
-        jg session_5c2e8f
-        push edi
-        call context_send_capacity_005c31a0
-        push eax
-        call packet_slots_005c34b0
-        mov ebx, eax
-        lea eax, [edi + 0xa2]
-        push eax
-        call ring_used_005cfcde
-        push edi
-        mov esi, eax
-        call reserve_context_slots_005c3ec0
-        add esi, eax
-        add esp, 0x10
-        cmp ebx, esi
-        jle session_5c2e8f
-        mov eax, ebx
-        pop edi
-        sub eax, esi
-        pop esi
-        pop ebx
-        ret
-    session_5c2e8f:
-        pop edi
-        pop esi
-        xor eax, eax
-        pop ebx
-        ret
-    }
+// Main 005C2E40..005C2E94, 85 bytes. Compare captured DWORDs after wrapping addition.
+__declspec(noinline) std::int32_t __cdecl context_send_available_005c2e40(std::uint8_t* context) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(context);
+    if (context_state_005c2d40(reinterpret_cast<const std::uint8_t*>(self)) != 2) return 0;
+    const Word pending = *reinterpret_cast<const volatile Word*>(self + 0x2Eu);
+    if (static_cast<std::int32_t>(pending) > 0) return 0;
+    const Word bytes = context_send_capacity_005c31a0(reinterpret_cast<std::uint8_t*>(self));
+    const Word slots = packet_slots_005c34b0(bytes);
+    const Word used = static_cast<Word>(ring_used_005cfcde(reinterpret_cast<void*>(self + 0xA2u)));
+    const Word reserved = reserve_context_slots_005c3ec0(reinterpret_cast<std::uint8_t*>(self));
+    const Word occupied = used + reserved;
+    if (static_cast<std::int32_t>(slots) <= static_cast<std::int32_t>(occupied)) return 0;
+    return static_cast<std::int32_t>(slots - occupied);
 }
 
-__declspec(naked) void __cdecl enqueue_context_packets_005c2ec0(std::uint8_t*, std::int32_t, const std::uint8_t*) {
-    __asm {
-        mov eax, dword ptr [esp + 0x8]
-        push ebx
-        xor ebx, ebx
-        test eax, eax
-        jle session_5c2f63
-        push ebp
-        mov ebp, dword ptr [esp + 0xc]
-        push esi
-        push edi
-    session_5c2ed6:
-        mov ecx, dword ptr [esp + 0x1c]
-        mov eax, ebx
-        shl eax, 0x4
-        lea edi, [eax + ecx]
-        push edi
-        call packet_type_005c3650
-        add esp, 0x4
-        cmp eax, 0x20
-        jne session_5c2f27
-        mov si, word ptr [edi]
-        push ebp
-        shr esi, 0x6
-        and esi, 0xf
-        call context_send_available_005c2e40
-        add esp, 0x4
-        cmp eax, esi
-        jle session_5c2f18
-        inc esi
-        push edi
-        lea edx, [ebp + 0xa2]
-        push esi
-        push edx
-        call ring_write_005cff2a
-        add esp, 0xc
-    session_5c2f18:
-        mov ax, word ptr [edi]
-        shr eax, 0x6
-        and eax, 0xf
-        lea ebx, [ebx + eax + 0x1]
-        jmp session_5c2f56
-    session_5c2f27:
-        push edi
-        call packet_type_005c3650
-        add esp, 0x4
-        cmp eax, 0x1
-        je session_5c2f55
-        push ebp
-        call context_send_available_005c2e40
-        add esp, 0x4
-        cmp eax, 0x1
-        jl session_5c2f55
-        push edi
-        lea ecx, [ebp + 0xa2]
-        push 0x1
-        push ecx
-        call ring_write_005cff2a
-        add esp, 0xc
-    session_5c2f55:
-        inc ebx
-    session_5c2f56:
-        cmp ebx, dword ptr [esp + 0x18]
-        jl session_5c2ed6
-        pop edi
-        pop esi
-        pop ebp
-    session_5c2f63:
-        pop ebx
-        ret
-    }
+// Main 005C2EC0..005C2F64, 165 bytes. Reload packet and count homes at their native epochs.
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
+__declspec(noinline) void __cdecl enqueue_context_packets_005c2ec0(std::uint8_t*, std::int32_t, const std::uint8_t*) {
+    using Word = std::uint32_t;
+    const auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word initial_count = homes[1];
+    if (static_cast<std::int32_t>(initial_count) <= 0) return;
+    const Word context = homes[0];
+    Word index = 0;
+    do {
+        const Word packets = homes[2];
+        const Word packet = packets + (index << 4);
+        auto* const bytes = reinterpret_cast<const std::uint8_t*>(packet);
+        if (packet_type_005c3650(bytes) == 0x20) {
+            const Word header = *reinterpret_cast<const volatile std::uint16_t*>(packet);
+            const Word extra = (header >> 6) & 0xFu;
+            if (context_send_available_005c2e40(reinterpret_cast<std::uint8_t*>(context)) > static_cast<std::int32_t>(extra))
+                ring_write_005cff2a(reinterpret_cast<void*>(context + 0xA2u), static_cast<std::int32_t>(extra + 1u), bytes);
+            const Word current_header = *reinterpret_cast<const volatile std::uint16_t*>(packet);
+            index += ((current_header >> 6) & 0xFu) + 1u;
+        } else {
+            if (packet_type_005c3650(bytes) != 1 &&
+                context_send_available_005c2e40(reinterpret_cast<std::uint8_t*>(context)) >= 1)
+                ring_write_005cff2a(reinterpret_cast<void*>(context + 0xA2u), 1, bytes);
+            ++index;
+        }
+    } while (static_cast<std::int32_t>(index) < static_cast<std::int32_t>(homes[1]));
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 
 }
 

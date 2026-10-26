@@ -1,36 +1,34 @@
 #include "rts_profile.h"
+#include <intrin.h>
 
 namespace nr2003::core {
 using namespace nr::physics;
 
-// rts.dll 0x100127B0, complete original body.
-__declspec(naked) void __thiscall SeriesProfileValue::initialize_rts_100127b0(std::int32_t, const char*, const char*, const char*, std::int32_t, std::int32_t) {
-    __asm {
-        PUSH ESI
-        MOV ESI,ECX
-        PUSH ESI
-        CALL rts_unregister_profile_10010a20
-        MOV EAX,dword ptr [ESP + 0xc]
-        MOV ECX,dword ptr [ESP + 0x10]
-        MOV EDX,dword ptr [ESP + 0x14]
-        MOV dword ptr [ESI + 0x4],EAX
-        MOV EAX,dword ptr [ESP + 0x18]
-        MOV dword ptr [ESI + 0x8],ECX
-        MOV ECX,dword ptr [ESP + 0x1c]
-        MOV dword ptr [ESI + 0xc],EDX
-        MOV EDX,dword ptr [ESP + 0x20]
-        MOV dword ptr [ESI + 0x10],EAX
-        XOR EAX,EAX
-        PUSH ESI
-        MOV dword ptr [ESI + 0x14],ECX
-        MOV dword ptr [ESI + 0x18],EDX
-        MOV byte ptr [ESI + 0x1c],AL
-        MOV dword ptr [ESI + 0x1e],EAX
-        CALL rts_register_profile_10010500
-        ADD ESP,0x8
-        POP ESI
-        RET 0x18
-    }
+// RTS 100127B0, 72 bytes. Read public words after unregister; preserve byte1D.
+#pragma runtime_checks("", off)
+#pragma optimize("gt", on)
+__declspec(noinline) void __thiscall SeriesProfileValue::initialize_rts_100127b0(
+    std::int32_t, const char*, const char*, const char*, std::int32_t, std::int32_t) {
+    using U = std::uint32_t;
+    auto* home = reinterpret_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
+    const U address = reinterpret_cast<U>(this);
+    rts_unregister_profile_10010a20(this);
+    const U file = home[0];
+    const U section = home[1];
+    const U key = home[2];
+    *reinterpret_cast<volatile U*>(address + 4u) = file;
+    const U description = home[3];
+    *reinterpret_cast<volatile U*>(address + 8u) = section;
+    const U first = home[4];
+    *reinterpret_cast<volatile U*>(address + 12u) = key;
+    const U second = home[5];
+    *reinterpret_cast<volatile U*>(address + 16u) = description;
+    *reinterpret_cast<volatile U*>(address + 20u) = first;
+    *reinterpret_cast<volatile U*>(address + 24u) = second;
+    *reinterpret_cast<volatile std::uint8_t*>(address + 28u) = 0;
+    *reinterpret_cast<volatile U*>(address + 30u) = 0;
+    rts_register_profile_10010500(this);
 }
-
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 }

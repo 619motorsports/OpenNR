@@ -1,22 +1,16 @@
 #include "ogl_renderer_module.h"
+#include <intrin.h>
 
 namespace nr::graphics {
 
-// rend_ogl.dll 10001000..1000101C uses the actual incoming size word as its output.
-__declspec(naked) void* __cdecl allocate_ogl_renderer_10001000(std::uint32_t, ...) {
-    __asm {
-        mov eax, dword ptr [esp + 4]
-        lea ecx, [esp + 4]
-        push eax
-        push ecx
-        call ogl_mem_allocate_10057d0e
-        mov ecx, dword ptr [esp + 0ch]
-        add esp, 8
-        neg eax
-        sbb eax, eax
-        and eax, ecx
-        ret
-    }
+// rend_ogl.dll 10001000..1000101C, 29 bytes. Allocation overwrites the actual incoming size word.
+void* __cdecl allocate_ogl_renderer_10001000(std::uint32_t, ...) {
+    auto* const home = reinterpret_cast<volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    const auto size = *home;
+    const auto status = ogl_mem_allocate_10057d0e(reinterpret_cast<void**>(
+        const_cast<std::uint32_t*>(home)), size);
+    const auto allocated = *home;
+    return status != 0 ? reinterpret_cast<void*>(allocated) : nullptr;
 }
 
 }

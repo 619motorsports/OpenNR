@@ -41,39 +41,26 @@ void __cdecl restart_server_model_clock_00546590(std::uint8_t* context) {
     const auto delta=field(game_server_packet_value_00be1010);
     field<ServerSessionControlModel*>(record)->shift_ticks_005a1920(delta);
 }
+#pragma runtime_checks("", off)
 // Main 005465E0, 104 bytes. Capture the clock delta across both phase providers.
 void __cdecl restart_server_clock_005465e0() {
     const auto now=static_cast<std::uint32_t>(network::server_count_005f7cc0());
     const auto delta=now+1u-field(game_server_packet_count_00bebca8);
     field(game_server_packet_value_00be1010)=delta;
-    __asm {
-        push 2
-        call set_game_server_phase_00544e70
-        push 1
-        call set_server_phase_count_00544ea0
-        add esp,8
-    }
+    set_game_server_phase_00544e70(2);
+    set_server_phase_count_00544ea0(1);
     for (std::uint32_t index=0;index<48;++index)
         reinterpret_cast<ServerSessionAuxiliary*>(nr::physics::model_aux_records_00b32e20[index])->shift_ticks_005a0b20(delta);
-    __asm {
-        push offset set_server_pending_packet_00546500
-        call visit_server_state_contexts_00544de0
-        push offset restart_server_model_clock_00546590
-        call visit_server_state_contexts_00544de0
-        add esp,8
-    }
+    visit_server_state_contexts_00544de0(set_server_pending_packet_00546500);
+    visit_server_state_contexts_00544de0(restart_server_model_clock_00546590);
 }
 // Main 00546820, nine bytes; 00546830, nine bytes.
-__declspec(naked) void __cdecl wait_server_phase_00546820() {
-    __asm {push 3
-        call set_server_phase_count_00544ea0
-        pop ecx
-        ret}
+std::uint32_t __cdecl wait_server_phase_00546820() {
+    set_server_phase_count_00544ea0(3);
+    return 3;
 }
-__declspec(naked) void __cdecl resume_server_phase_00546830() {
-    __asm {push 2
-        call set_server_phase_count_00544ea0
-        pop ecx
-        ret}
+std::uint32_t __cdecl resume_server_phase_00546830() {
+    set_server_phase_count_00544ea0(2);
+    return 2;
 }
 }

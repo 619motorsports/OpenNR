@@ -1,305 +1,180 @@
 #include "ogl_texture_interface.h"
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#error These recovered functions require MSVC x86.
 #endif
 
 namespace nr::graphics {
 
 char ogl_node_label_1006a434[5] = "Node";
 
-// rend_ogl.dll 0x10036df0. See docs/graphics.md.
-__declspec(naked) void* __fastcall insert_ogl_texture_cache_10036df0(void*, void*, void*, const void*) {
-    __asm {
-        SUB ESP,08h
-        PUSH EBX
-        MOV EBX,ECX
-        PUSH EBP
-        MOV dword ptr [ESP + 0ch],EBX
-        CALL get_ogl_cache_allocator_10037200
-        PUSH offset ogl_node_label_1006a434
-        PUSH 01h
-        PUSH 01ch
-        LEA ECX,[EAX + 01ch]
-        CALL allocate_ogl_texture_node_100063e0
-        MOV EBP,EAX
-        TEST EBP,EBP
-        MOV dword ptr [ESP + 08h],EBP
-        JZ loc_10037017
-        PUSH ESI
-        PUSH EDI
-        MOV ECX,EBP
-        CALL initialize_ogl_texture_node_10006410
-        MOV EAX,dword ptr [ESP + 020h]
-        LEA ECX,[EBP + 010h]
-        PUSH EAX
-        CALL copy_ogl_texture_node_record_100371d0
-        MOV EDI,dword ptr [EBX + 0ch]
-        ADD EBX,04h
-        TEST EDI,EDI
-        MOV ESI,EBP
-        MOV CL,01h
-        JZ loc_10036e6a
-    loc_10036e43:
-        LEA ECX,[EDI + 010h]
-        MOV EBX,EDI
-        PUSH ECX
-        MOV ECX,dword ptr [ESP + 024h]
-        CALL less_ogl_texture_key_10036a80
-        TEST AL,AL
-        JZ loc_10036e5d
-        MOV EDI,dword ptr [EDI + 08h]
-        MOV CL,01h
-        JMP loc_10036e62
-    loc_10036e5d:
-        MOV EDI,dword ptr [EDI + 0ch]
-        XOR CL,CL
-    loc_10036e62:
-        TEST EDI,EDI
-        JNZ loc_10036e43
-        MOV EBP,dword ptr [ESP + 010h]
-    loc_10036e6a:
-        LEA EAX,[EBP + 04h]
-        TEST CL,CL
-        MOV dword ptr [EAX],EBX
-        JZ loc_10036e78
-        MOV dword ptr [EBX + 08h],EBP
-        JMP loc_10036e7b
-    loc_10036e78:
-        MOV dword ptr [EBX + 0ch],EBP
-    loc_10036e7b:
-        MOV EBX,dword ptr [ESP + 014h]
-        MOV dword ptr [EBP],01h
-        MOV ECX,dword ptr [EAX]
-        LEA EDI,[EBX + 04h]
-        CMP ECX,EDI
-        JZ loc_10036ff9
-    loc_10036e93:
-        MOV ECX,dword ptr [EAX]
-        CMP dword ptr [ECX],01h
-        JNZ loc_10036ff9
-        MOV EDX,dword ptr [ECX + 04h]
-        CMP ECX,dword ptr [EDX + 08h]
-        JNZ loc_10036f5d
-        MOV EDX,dword ptr [EDX + 0ch]
-        TEST EDX,EDX
-        JZ loc_10036ed7
-        CMP dword ptr [EDX],01h
-        JNZ loc_10036ed7
-    loc_10036eb6:
-        MOV dword ptr [ECX],00h
-        MOV dword ptr [EDX],00h
-        MOV ECX,dword ptr [EAX]
-        MOV EDX,dword ptr [ECX + 04h]
-        MOV dword ptr [EDX],01h
-        MOV EAX,dword ptr [EAX]
-        MOV ESI,dword ptr [EAX + 04h]
-        JMP loc_10036feb
-    loc_10036ed7:
-        CMP ESI,dword ptr [ECX + 0ch]
-        JNZ loc_10036f0e
-        MOV ESI,ECX
-        MOV ECX,dword ptr [ESI + 0ch]
-        MOV EDX,dword ptr [ECX + 08h]
-        MOV dword ptr [ESI + 0ch],EDX
-        MOV EAX,dword ptr [ECX + 08h]
-        TEST EAX,EAX
-        JZ loc_10036ef1
-        MOV dword ptr [EAX + 04h],ESI
-    loc_10036ef1:
-        MOV EDX,dword ptr [ESI + 04h]
-        LEA EAX,[ESI + 04h]
-        MOV dword ptr [ECX + 04h],EDX
-        MOV EDX,dword ptr [EAX]
-        CMP ESI,dword ptr [EDX + 08h]
-        JNZ loc_10036f06
-        MOV dword ptr [EDX + 08h],ECX
-        JMP loc_10036f09
-    loc_10036f06:
-        MOV dword ptr [EDX + 0ch],ECX
-    loc_10036f09:
-        MOV dword ptr [ECX + 08h],ESI
-        MOV dword ptr [EAX],ECX
-    loc_10036f0e:
-        MOV ECX,dword ptr [EAX]
-        MOV dword ptr [ECX],00h
-        MOV EDX,dword ptr [EAX]
-        MOV ECX,dword ptr [EDX + 04h]
-        MOV dword ptr [ECX],01h
-        MOV EDX,dword ptr [EAX]
-        MOV EAX,dword ptr [EDX + 04h]
-        MOV ECX,dword ptr [EAX + 08h]
-        MOV EDX,dword ptr [ECX + 0ch]
-        MOV dword ptr [EAX + 08h],EDX
-        MOV EDX,dword ptr [ECX + 0ch]
-        TEST EDX,EDX
-        JZ loc_10036f39
-        MOV dword ptr [EDX + 04h],EAX
-    loc_10036f39:
-        MOV EDX,dword ptr [EAX + 04h]
-        MOV dword ptr [ECX + 04h],EDX
-        MOV EDX,dword ptr [EAX + 04h]
-        CMP EAX,dword ptr [EDX + 08h]
-        JNZ loc_10036f52
-        MOV dword ptr [EDX + 08h],ECX
-        MOV dword ptr [ECX + 0ch],EAX
-        JMP loc_10036fe8
-    loc_10036f52:
-        MOV dword ptr [EDX + 0ch],ECX
-        MOV dword ptr [ECX + 0ch],EAX
-        JMP loc_10036fe8
-    loc_10036f5d:
-        MOV EDX,dword ptr [EDX + 08h]
-        TEST EDX,EDX
-        JZ loc_10036f6d
-        CMP dword ptr [EDX],01h
-        JZ loc_10036eb6
-    loc_10036f6d:
-        CMP ESI,dword ptr [ECX + 08h]
-        JNZ loc_10036fa4
-        MOV ESI,ECX
-        MOV ECX,dword ptr [ESI + 08h]
-        MOV EDX,dword ptr [ECX + 0ch]
-        MOV dword ptr [ESI + 08h],EDX
-        MOV EAX,dword ptr [ECX + 0ch]
-        TEST EAX,EAX
-        JZ loc_10036f87
-        MOV dword ptr [EAX + 04h],ESI
-    loc_10036f87:
-        MOV EDX,dword ptr [ESI + 04h]
-        LEA EAX,[ESI + 04h]
-        MOV dword ptr [ECX + 04h],EDX
-        MOV EDX,dword ptr [EAX]
-        CMP ESI,dword ptr [EDX + 08h]
-        JNZ loc_10036f9c
-        MOV dword ptr [EDX + 08h],ECX
-        JMP loc_10036f9f
-    loc_10036f9c:
-        MOV dword ptr [EDX + 0ch],ECX
-    loc_10036f9f:
-        MOV dword ptr [ECX + 0ch],ESI
-        MOV dword ptr [EAX],ECX
-    loc_10036fa4:
-        MOV ECX,dword ptr [EAX]
-        MOV dword ptr [ECX],00h
-        MOV EDX,dword ptr [EAX]
-        MOV ECX,dword ptr [EDX + 04h]
-        MOV dword ptr [ECX],01h
-        MOV EDX,dword ptr [EAX]
-        MOV EAX,dword ptr [EDX + 04h]
-        MOV ECX,dword ptr [EAX + 0ch]
-        MOV EDX,dword ptr [ECX + 08h]
-        MOV dword ptr [EAX + 0ch],EDX
-        MOV EDX,dword ptr [ECX + 08h]
-        TEST EDX,EDX
-        JZ loc_10036fcf
-        MOV dword ptr [EDX + 04h],EAX
-    loc_10036fcf:
-        MOV EDX,dword ptr [EAX + 04h]
-        MOV dword ptr [ECX + 04h],EDX
-        MOV EDX,dword ptr [EAX + 04h]
-        CMP EAX,dword ptr [EDX + 08h]
-        JNZ loc_10036fe2
-        MOV dword ptr [EDX + 08h],ECX
-        JMP loc_10036fe5
-    loc_10036fe2:
-        MOV dword ptr [EDX + 0ch],ECX
-    loc_10036fe5:
-        MOV dword ptr [ECX + 08h],EAX
-    loc_10036fe8:
-        MOV dword ptr [EAX + 04h],ECX
-    loc_10036feb:
-        MOV ECX,dword ptr [ESI + 04h]
-        LEA EAX,[ESI + 04h]
-        CMP ECX,EDI
-        JNZ loc_10036e93
-    loc_10036ff9:
-        MOV EAX,dword ptr [EBX + 0ch]
-        POP EDI
-        POP ESI
-        MOV dword ptr [EAX],00h
-        MOV EAX,dword ptr [EBX]
-        INC EAX
-        MOV dword ptr [EBX],EAX
-        MOV EAX,dword ptr [ESP + 014h]
-        MOV dword ptr [EAX],EBP
-        POP EBP
-        POP EBX
-        ADD ESP,08h
-        RET 08h
-    loc_10037017:
-        MOV EAX,dword ptr [ESP + 014h]
-        ADD EBX,04h
-        POP EBP
-        MOV dword ptr [EAX],EBX
-        POP EBX
-        ADD ESP,08h
-        RET 08h
+// rend_ogl.dll 10036DF0..10037027, 568 bytes. Keep each parent and child reload in native order.
+__declspec(noinline) void* __fastcall insert_ogl_texture_cache_10036df0(
+    void* tree, void*, void* volatile output_home, const void* volatile record_home) {
+    using Node = volatile OglTextureNode;
+    auto* base = static_cast<std::uint8_t*>(tree);
+    auto* allocator = static_cast<std::uint8_t*>(get_ogl_cache_allocator_10037200());
+    auto* inserted = static_cast<Node*>(allocate_ogl_texture_node_100063e0(
+        allocator + 0x1C, nullptr, 0x1C, 1, ogl_node_label_1006a434));
+    auto* sentinel = reinterpret_cast<OglTextureNode*>(base + 4);
+    if (!inserted) {
+        auto* output = output_home;
+        *reinterpret_cast<OglTextureNode* volatile*>(output) = sentinel;
+        return output;
     }
+    initialize_ogl_texture_node_10006410(const_cast<OglTextureNode*>(inserted));
+    copy_ogl_texture_node_record_100371d0(
+        const_cast<OglTextureRecord*>(&inserted->record), nullptr, record_home);
+
+    auto* root_field = reinterpret_cast<OglTextureNode* volatile*>(base + 0xC);
+    Node* cursor = *root_field;
+    Node* parent = sentinel;
+    bool left = true;
+    while (cursor) {
+        parent = cursor;
+        left = static_cast<std::uint8_t>(less_ogl_texture_key_10036a80(
+            const_cast<void*>(record_home), nullptr, const_cast<OglTextureKey*>(&cursor->record.key))) != 0;
+        cursor = left ? cursor->left : cursor->right;
+    }
+    inserted->parent = const_cast<OglTextureNode*>(parent);
+    if (left) parent->left = const_cast<OglTextureNode*>(inserted);
+    else parent->right = const_cast<OglTextureNode*>(inserted);
+    inserted->color = 1;
+
+    auto* parent_link = &inserted->parent;
+    Node* active = inserted;
+    parent = *parent_link;
+    if (parent != sentinel) {
+        for (;;) {
+            parent = *parent_link;
+            if (parent->color != 1) break;
+            Node* grandparent = parent->parent;
+            const bool parent_is_left = parent == grandparent->left;
+            Node* uncle = parent_is_left ? grandparent->right : grandparent->left;
+            if (uncle && uncle->color == 1) {
+                parent->color = 0;
+                uncle->color = 0;
+                parent = *parent_link;
+                grandparent = parent->parent;
+                grandparent->color = 1;
+                parent = *parent_link;
+                active = parent->parent;
+            } else if (parent_is_left) {
+                if (active == parent->right) {
+                    active = parent;
+                    Node* child = active->right;
+                    Node* next = child->left;
+                    active->right = const_cast<OglTextureNode*>(next);
+                    next = child->left;
+                    if (next) next->parent = const_cast<OglTextureNode*>(active);
+                    grandparent = active->parent;
+                    parent_link = &active->parent;
+                    child->parent = const_cast<OglTextureNode*>(grandparent);
+                    grandparent = *parent_link;
+                    if (active == grandparent->left) grandparent->left = const_cast<OglTextureNode*>(child);
+                    else grandparent->right = const_cast<OglTextureNode*>(child);
+                    child->left = const_cast<OglTextureNode*>(active);
+                    *parent_link = const_cast<OglTextureNode*>(child);
+                }
+                parent = *parent_link;
+                parent->color = 0;
+                parent = *parent_link;
+                grandparent = parent->parent;
+                grandparent->color = 1;
+                parent = *parent_link;
+                Node* rotated = parent->parent;
+                Node* child = rotated->left;
+                Node* next = child->right;
+                rotated->left = const_cast<OglTextureNode*>(next);
+                next = child->right;
+                if (next) next->parent = const_cast<OglTextureNode*>(rotated);
+                grandparent = rotated->parent;
+                child->parent = const_cast<OglTextureNode*>(grandparent);
+                grandparent = rotated->parent;
+                if (rotated == grandparent->left) grandparent->left = const_cast<OglTextureNode*>(child);
+                else grandparent->right = const_cast<OglTextureNode*>(child);
+                child->right = const_cast<OglTextureNode*>(rotated);
+                rotated->parent = const_cast<OglTextureNode*>(child);
+            } else {
+                if (active == parent->left) {
+                    active = parent;
+                    Node* child = active->left;
+                    Node* next = child->right;
+                    active->left = const_cast<OglTextureNode*>(next);
+                    next = child->right;
+                    if (next) next->parent = const_cast<OglTextureNode*>(active);
+                    grandparent = active->parent;
+                    parent_link = &active->parent;
+                    child->parent = const_cast<OglTextureNode*>(grandparent);
+                    grandparent = *parent_link;
+                    if (active == grandparent->left) grandparent->left = const_cast<OglTextureNode*>(child);
+                    else grandparent->right = const_cast<OglTextureNode*>(child);
+                    child->right = const_cast<OglTextureNode*>(active);
+                    *parent_link = const_cast<OglTextureNode*>(child);
+                }
+                parent = *parent_link;
+                parent->color = 0;
+                parent = *parent_link;
+                grandparent = parent->parent;
+                grandparent->color = 1;
+                parent = *parent_link;
+                Node* rotated = parent->parent;
+                Node* child = rotated->right;
+                Node* next = child->left;
+                rotated->right = const_cast<OglTextureNode*>(next);
+                next = child->left;
+                if (next) next->parent = const_cast<OglTextureNode*>(rotated);
+                grandparent = rotated->parent;
+                child->parent = const_cast<OglTextureNode*>(grandparent);
+                grandparent = rotated->parent;
+                if (rotated == grandparent->left) grandparent->left = const_cast<OglTextureNode*>(child);
+                else grandparent->right = const_cast<OglTextureNode*>(child);
+                child->left = const_cast<OglTextureNode*>(rotated);
+                rotated->parent = const_cast<OglTextureNode*>(child);
+            }
+            parent = active->parent;
+            parent_link = &active->parent;
+            if (parent == sentinel) break;
+        }
+    }
+    Node* root = *root_field;
+    root->color = 0;
+    auto* count = reinterpret_cast<volatile std::uint32_t*>(base);
+    const auto next_count = *count + 1u;
+    *count = next_count;
+    auto* output = output_home;
+    *reinterpret_cast<OglTextureNode* volatile*>(output) = const_cast<OglTextureNode*>(inserted);
+    return output;
 }
 
-// rend_ogl.dll 0x100371d0. See docs/graphics.md.
-__declspec(naked) void* __fastcall copy_ogl_texture_node_record_100371d0(void*, void*, const void*) {
-    __asm {
-        PUSH ESI
-        PUSH EDI
-        MOV EDI,dword ptr [ESP + 0ch]
-        MOV ESI,ECX
-        MOV EAX,dword ptr [EDI + 04h]
-        MOV dword ptr [ESI + 04h],00h
-        PUSH EAX
-        MOV dword ptr [ESI],offset ogl_texture_key_table_10066ee4
-        CALL set_ogl_texture_key_10036a00
-        MOV ECX,dword ptr [EDI + 08h]
-        MOV EAX,ESI
-        MOV dword ptr [ESI + 08h],ECX
-        POP EDI
-        POP ESI
-        RET 04h
-    }
+// rend_ogl.dll 100371D0..100371FA, 43 bytes. Retain the source pointer for the late payload read.
+__declspec(noinline) void* __fastcall copy_ogl_texture_node_record_100371d0(void* destination, void*, const void* source) {
+    auto* input = static_cast<const volatile OglTextureRecord*>(source);
+    const auto text = input->key.text;
+    auto* record = static_cast<volatile OglTextureRecord*>(destination);
+    record->key.text = nullptr;
+    record->key.table = ogl_texture_key_table_10066ee4;
+    set_ogl_texture_key_10036a00(destination, nullptr, text);
+    record->texture = input->texture;
+    return destination;
 }
 
-// rend_ogl.dll 0x100063e0. See docs/graphics.md.
-__declspec(naked) void* __fastcall allocate_ogl_texture_node_100063e0(void*, void*, std::uint32_t, std::uint32_t, const char*) {
-    __asm {
-        PUSH ECX
-        MOV EAX,dword ptr [ESP + 08h]
-        // LEA ECX,[ESP+0]: retain the original displacement byte.
-        _emit 08dh
-        _emit 04ch
-        _emit 024h
-        _emit 000h
-        PUSH EAX
-        PUSH ECX
-        MOV dword ptr [ESP + 08h],00h
-        CALL ogl_mem_allocate_10057d0e
-        ADD ESP,08h
-        TEST EAX,EAX
-        JNZ loc_10006403
-        POP ECX
-        RET 0ch
-    loc_10006403:
-        // MOV EAX,[ESP+0]: retain the original displacement byte.
-        _emit 08bh
-        _emit 044h
-        _emit 024h
-        _emit 000h
-        POP ECX
-        RET 0ch
-    }
+// rend_ogl.dll 100063E0..1000640A, 43 bytes. Metadata does not reach the allocator.
+__declspec(noinline) void* __fastcall allocate_ogl_texture_node_100063e0(
+    void*, void*, std::uint32_t size, std::uint32_t, const char*) {
+    void* volatile allocated = nullptr;
+    const auto status = ogl_mem_allocate_10057d0e(const_cast<void**>(&allocated), size);
+    return status != 0 ? allocated : nullptr;
 }
 
-// rend_ogl.dll 0x10006410. See docs/graphics.md.
-__declspec(naked) void* __fastcall initialize_ogl_texture_node_10006410(void*) {
-    __asm {
-        MOV EAX,ECX
-        XOR ECX,ECX
-        MOV dword ptr [EAX],ECX
-        MOV dword ptr [EAX + 04h],ECX
-        MOV dword ptr [EAX + 08h],ECX
-        MOV dword ptr [EAX + 0ch],ECX
-        RET
-    }
+// rend_ogl.dll 10006410..1000641F, 16 bytes. The record payload remains untouched.
+__declspec(noinline) void* __fastcall initialize_ogl_texture_node_10006410(void* object) {
+    auto* node = static_cast<volatile OglTextureNode*>(object);
+    node->color = 0;
+    node->parent = nullptr;
+    node->left = nullptr;
+    node->right = nullptr;
+    return object;
 }
 
 }

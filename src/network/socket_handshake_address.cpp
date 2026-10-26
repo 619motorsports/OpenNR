@@ -1,59 +1,33 @@
 #include "socket_handshake.h"
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
+#include <intrin.h>
 
 namespace nr2003::network {
 
-__declspec(naked) bool __cdecl socket_address_exists_005c7050(const sockaddr*, std::uint32_t) {
-    __asm {
-        mov edx, dword ptr [esp + 0x8]
-        push ebx
-        mov ebx, dword ptr [esp + 0x8]
-        push ebp
-        push esi
-        push edi
-        mov eax, offset socket_data_storage_00f48eb8
-    handshake_5c7061:
-        mov cl, byte ptr [eax + 0xf4]
-        test cl, cl
-        je handshake_5c7095
-        mov cl, byte ptr [eax + 0xf5]
-        test cl, cl
-        je handshake_5c7095
-        mov ecx, dword ptr [eax]
-        cmp ecx, 0x1
-        jg handshake_5c7085
-        jne handshake_5c7095
-        mov ecx, dword ptr [eax + 0x4]
-        test ecx, ecx
-        jle handshake_5c7095
-    handshake_5c7085:
-        mov ecx, edx
-        mov edi, ebx
-        lea esi, [eax + 0xc8]
-        xor ebp, ebp
-        repe cmpsb
-        je handshake_5c70a8
-    handshake_5c7095:
-        add eax, 0x42f
-        cmp eax, offset socket_data_storage_00f48eb8 + 0xAFB6
-        jl handshake_5c7061
-        pop edi
-        pop esi
-        pop ebp
-        xor al, al
-        pop ebx
-        ret
-    handshake_5c70a8:
-        pop edi
-        pop esi
-        pop ebp
-        mov al, 0x1
-        pop ebx
-        ret
+// NR2003.exe 005C7050, 95 bytes. Native byte comparison requires DF clear.
+bool __cdecl socket_address_exists_005c7050(const sockaddr*, std::uint32_t) {
+    using Word = std::uint32_t;
+    const auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word length = homes[1];
+    const Word address = homes[0];
+    const Word base = reinterpret_cast<Word>(socket_data_storage_00f48eb8);
+    for (Word index = 0; index < 42; ++index) {
+        const Word data = base + index * 0x42fu;
+        if (*reinterpret_cast<const volatile std::uint8_t*>(data + 0xf4u) == 0) continue;
+        if (*reinterpret_cast<const volatile std::uint8_t*>(data + 0xf5u) == 0) continue;
+        const auto state = *reinterpret_cast<const volatile std::int32_t*>(data);
+        if (state <= 1) {
+            if (state != 1) continue;
+            if (*reinterpret_cast<const volatile std::int32_t*>(data + 4u) <= 0) continue;
+        }
+        bool equal = true;
+        for (Word offset = 0; offset != length; ++offset) {
+            const auto stored = *reinterpret_cast<const volatile std::uint8_t*>(data + 0xc8u + offset);
+            const auto incoming = *reinterpret_cast<const volatile std::uint8_t*>(address + offset);
+            if (stored != incoming) { equal = false; break; }
+        }
+        if (equal) return true;
     }
+    return false;
 }
 
 }

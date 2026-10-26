@@ -1,59 +1,38 @@
 #include "crt_heap.h"
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
+#include <intrin.h>
 
 namespace nr2003::core {
-
-__declspec(naked) void* __cdecl crt_fill_006d5d40(void*, std::int32_t, std::uint32_t) {
-    __asm {
-        mov edx, dword ptr [esp + 0Ch]
-        mov ecx, dword ptr [esp + 4]
-        test edx, edx
-        je fill_empty
-        xor eax, eax
-        mov al, byte ptr [esp + 8]
-        push edi
-        mov edi, ecx
-        cmp edx, 4
-        jb fill_tail
-        neg ecx
-        and ecx, 3
-        je fill_words
-        sub edx, ecx
-    fill_align:
-        mov byte ptr [edi], al
-        inc edi
-        dec ecx
-        jne fill_align
-    fill_words:
-        mov ecx, eax
-        shl eax, 8
-        add eax, ecx
-        mov ecx, eax
-        shl eax, 10h
-        add eax, ecx
-        mov ecx, edx
-        and edx, 3
-        shr ecx, 2
-        je fill_tail
-        rep stosd
-        test edx, edx
-        je fill_done
-    fill_tail:
-        mov byte ptr [edi], al
-        inc edi
-        dec edx
-        jne fill_tail
-    fill_done:
-        mov eax, dword ptr [esp + 8]
-        pop edi
-        ret
-    fill_empty:
-        mov eax, dword ptr [esp + 4]
-        ret
+// Main 006D5D40..006D5D97, 88 bytes. Read the fill BYTE only for a nonzero count.
+__declspec(noinline) void* __cdecl crt_fill_006d5d40(void*, std::int32_t, std::uint32_t) {
+    using Word = std::uint32_t;
+    auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    Word remaining = homes[2];
+    Word destination = homes[0];
+    if (remaining) {
+        const auto byte = *reinterpret_cast<const volatile std::uint8_t*>(homes + 1);
+        if (remaining >= 4) {
+            Word alignment = (0u - destination) & 3u;
+            remaining -= alignment;
+            while (alignment) {
+                *reinterpret_cast<volatile std::uint8_t*>(destination) = byte;
+                ++destination;
+                --alignment;
+            }
+            const Word value = static_cast<Word>(byte) * 0x01010101u;
+            Word words = remaining >> 2;
+            while (words) {
+                *reinterpret_cast<volatile Word*>(destination) = value;
+                destination += 4u;
+                --words;
+            }
+            remaining &= 3u;
+        }
+        while (remaining) {
+            *reinterpret_cast<volatile std::uint8_t*>(destination) = byte;
+            ++destination;
+            --remaining;
+        }
     }
+    return reinterpret_cast<void*>(homes[0]);
 }
-
 }

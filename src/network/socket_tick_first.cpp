@@ -1,91 +1,50 @@
 #include "socket_ticks.h"
 #include "crc32.h"
 #include "core/series_profiles.h"
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
+#include <intrin.h>
 
 namespace nr2003::network {
 
-using nr2003::core::format_006c4f81;
-
-__declspec(naked) void __cdecl socket_first_tick_005c60d0(SocketObject*) {
-    __asm {
-        mov eax, dword ptr [esp + 0x4]
-        sub esp, 0x24
-        push ebp
-        mov ebp, dword ptr [eax + 0x8]
-        mov al, byte ptr [ebp + 0xf5]
-        test al, al
-        je tick_5c6174
-        mov eax, dword ptr [network_counter_00f48e98]
-        push ebx
-        xor ebx, ebx
-        test eax, eax
-        jle tick_5c6169
-        push esi
-        push edi
-        mov esi, offset pending_socket_addresses_00f48418
-    tick_5c60fc:
-        call socket_port_005c7ff0
-        and eax, 0xffff
-        lea ecx, [esp + 0x14]
-        push eax
-        push offset full_reply_format_00753794
-        push ecx
-        call format_006c4f81
-        lea edi, [esp + 0x20]
-        or ecx, -0x1
-        xor eax, eax
-        lea edx, [esp + 0x1c]
-        repne scasb
-        lea eax, [esp + 0x20]
-        push edx
-        not ecx
-        push eax
-        mov dword ptr [esp + 0x24], ecx
-        call append_packet_crc_005c5890
-        mov edx, dword ptr [esp + 0x24]
-        add esp, 0x14
-        lea ecx, [esi + 0x4]
-        lea eax, [esp + 0x14]
-        push 0x10
-        push ecx
-        mov ecx, dword ptr [esi]
-        push 0x0
-        push edx
-        push eax
-        mov edx, dword ptr [4*ecx + sockets_00f48b60]
-        push edx
-        call send_native_datagram_006c37a0
-        mov eax, dword ptr [network_counter_00f48e98]
-        inc ebx
-        add esi, 0x14
-        cmp ebx, eax
-        jl tick_5c60fc
-        pop edi
-        pop esi
-    tick_5c6169:
-        mov dword ptr [network_counter_00f48e98], 0x0
-        pop ebx
-    tick_5c6174:
-        mov edx, dword ptr [ebp + 0xb4]
-        dec edx
-        mov dword ptr [ebp + 0xb4], edx
-        mov eax, dword ptr [ebp]
-        dec eax
-        pop ebp
-        jne tick_5c6195
-        mov eax, dword ptr [esp + 0x28]
-        push eax
-        call socket_send_phase_005c61a0
-        add esp, 0x4
-    tick_5c6195:
-        add esp, 0x24
-        ret
+// Main 005C60D0, 201 bytes. Keep the captured data across callbacks.
+void __cdecl socket_first_tick_005c60d0(SocketObject*) {
+    using Word = std::uint32_t;
+    const auto home = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word object = *home;
+    const Word data = *reinterpret_cast<const volatile Word*>(object + 8u);
+    if (*reinterpret_cast<const volatile std::uint8_t*>(data + 0xf5u)) {
+        auto& count = reinterpret_cast<volatile Word&>(network_counter_00f48e98);
+        Word remaining = count;
+        Word index = 0;
+        if (static_cast<std::int32_t>(remaining) > 0) {
+            Word entry = reinterpret_cast<Word>(pending_socket_addresses_00f48418);
+            char reply[32];
+            Word length;
+            do {
+                const Word port = socket_port_005c7ff0();
+                nr2003::core::format_006c4f81(reply, full_reply_format_00753794, port);
+                length = 0;
+                while (length != 0xffffffffu) {
+                    const auto value = *reinterpret_cast<const volatile std::uint8_t*>(reinterpret_cast<Word>(reply) + length);
+                    ++length;
+                    if (!value) break;
+                }
+                append_packet_crc_005c5890(reinterpret_cast<std::uint8_t*>(reply), &length);
+                const Word bytes = reinterpret_cast<const volatile Word&>(length);
+                const Word slot = *reinterpret_cast<const volatile Word*>(entry);
+                const Word socket = *reinterpret_cast<const volatile Word*>(reinterpret_cast<Word>(sockets_00f48b60) + slot * 4u);
+                send_native_datagram_006c37a0(socket, reply, static_cast<int>(bytes), 0,
+                    reinterpret_cast<const sockaddr*>(entry + 4u), 16);
+                remaining = count;
+                ++index;
+                entry += 20u;
+            } while (static_cast<std::int32_t>(index) < static_cast<std::int32_t>(remaining));
+        }
+        count = 0;
     }
+    const Word countdown = *reinterpret_cast<const volatile Word*>(data + 0xb4u);
+    *reinterpret_cast<volatile Word*>(data + 0xb4u) = countdown - 1u;
+    if (*reinterpret_cast<const volatile Word*>(data) == 1u)
+        socket_send_phase_005c61a0(reinterpret_cast<SocketObject*>(*home));
 }
 
 }
-

@@ -1,39 +1,25 @@
 #include "previous_record.h"
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
-#error This native ABI leaf requires MSVC x86 inline assembly.
+#error This recovered leaf requires MSVC x86.
 #endif
 
 #pragma runtime_checks("", off)
-#pragma optimize("gty", on)
+// Keep subtraction before the boundary read in both build modes.
+#pragma optimize("", off)
 namespace nr2003::network {
 using nr::physics::default_model_word_00b70db0;
 
-// NR2003.exe 00501EE0..00501F11.
-__declspec(naked) std::uint32_t __cdecl previous_record_00501ee0(std::uint32_t) {
-    __asm {
-        mov ecx, dword ptr [esp + 4]
-        test ecx, ecx
-        jz short previous_zero
-        mov ax, word ptr [ecx + 2]
-        test ax, ax
-        jz short previous_zero
-        and eax, 0xffff
-        // Keep the subtraction before the base read for native fault state.
-        sub ecx, eax
-        mov eax, ecx
-        mov ecx, dword ptr [default_model_word_00b70db0]
-        cmp eax, ecx
-        jnc short previous_return
-        mov edx, dword ptr [recording_end_address_00b70db8]
-        sub edx, ecx
-        add eax, edx
-        ret
-    previous_zero:
-        xor eax, eax
-    previous_return:
-        ret
-    }
+// Main 00501EE0, 50 bytes. Subtract before reading the wrap boundaries.
+__declspec(noinline) std::uint32_t __cdecl previous_record_00501ee0(std::uint32_t address) {
+    if (address==0) return 0;
+    const auto distance=*reinterpret_cast<const volatile std::uint16_t*>(address+2u);
+    if (distance==0) return 0;
+    const auto previous=address-distance;
+    const auto begin=*static_cast<const volatile std::uint32_t*>(&default_model_word_00b70db0);
+    if (previous>=begin) return previous;
+    const auto end=*static_cast<const volatile std::uint32_t*>(&recording_end_address_00b70db8);
+    return previous+(end-begin);
 }
 }
 #pragma optimize("", on)

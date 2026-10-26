@@ -1,38 +1,27 @@
 #include "ogl_text_wrappers.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
 namespace nr::graphics {
 
-// rend_ogl.dll 0x10063458; includes all original inline SEH entries.
-__declspec(naked) std::uint32_t __cdecl ogl_text_length_10063458(const char*, std::uint32_t) {
-    __asm {
-        MOV EDX,dword ptr [ESP + 08h]
-        MOV EAX,dword ptr [ESP + 04h]
-        TEST EDX,EDX
-        PUSH ESI
-        LEA ECX,[EDX + -01h]
-        JZ loc_10063475
-    loc_10063468:
-        CMP byte ptr [EAX],00h
-        JZ loc_10063475
-        INC EAX
-        MOV ESI,ECX
-        DEC ECX
-        TEST ESI,ESI
-        JNZ loc_10063468
-    loc_10063475:
-        CMP byte ptr [EAX],00h
-        POP ESI
-        JNZ loc_10063480
-        SUB EAX,dword ptr [ESP + 04h]
-        RET
-    loc_10063480:
-        MOV EAX,EDX
-        RET
+// rend_ogl.dll 10063458..10063482, 43 bytes. The final BYTE read also occurs for a zero bound.
+#pragma optimize("g",off)
+__declspec(noinline) std::uint32_t __cdecl ogl_text_length_10063458(
+    const char* volatile text_home, std::uint32_t volatile bound_home) {
+    using U = std::uint32_t;
+    const U bound = bound_home;
+    U cursor = reinterpret_cast<U>(text_home);
+    if (bound != 0) {
+        U remaining = bound - 1;
+        for (;;) {
+            if (*reinterpret_cast<const volatile std::uint8_t*>(cursor) == 0) break;
+            ++cursor;
+            const U previous = remaining;
+            --remaining;
+            if (previous == 0) break;
+        }
     }
+    if (*reinterpret_cast<const volatile std::uint8_t*>(cursor) != 0) return bound;
+    return cursor - reinterpret_cast<U>(text_home);
 }
+#pragma optimize("",on)
 
 }

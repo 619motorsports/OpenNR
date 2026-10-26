@@ -1,295 +1,198 @@
 #include "layout_row_append.h"
-namespace nr2003::menus {
-// Preserve published allocation words, partial growth state, and the native child packets.
-__declspec(naked) std::int32_t __fastcall append_row_list_text_00605640(void*, void*, const std::uint16_t*) {
-    __asm {
-        sub	esp, 0ch
-        push	ebx
-        push	esi
-        mov	esi, dword ptr [esp + 018h]
-        mov	ebx, ecx
-        test	esi, esi
-        mov	dword ptr [esp + 0ch], ebx
-        jne loc_0060565f
-        mov	eax, dword ptr [ebx + 06fh]
-        pop	esi
-        dec	eax
-        pop	ebx
-        add	esp, 0ch
-        ret	04h
-    loc_0060565f:
-        push	esi
-        call layout_text_length_005fa9d0
-        lea	eax, [eax + eax + 02h]
-        push	eax
-        lea	eax, [esp + 010h]
-        push	eax
-        call mem_allocate_005cfce4
-        add	esp, 0ch
-        test	eax, eax
-        je loc_00605880
-        mov	eax, dword ptr [esp + 08h]
-        test	eax, eax
-        je loc_00605880
-        push	ebp
-        push	edi
-        push	esi
-        push	eax
-        call copy_layout_text_005fa9f0
-        mov	edi, dword ptr [ebx + 06fh]
-        mov	eax, dword ptr [ebx + 073h]
-        lea	ebp, [ebx + 06fh]
-        add	esp, 08h
-        cmp	edi, eax
-        jl loc_00605707
-        mov	ecx, dword ptr [ebp + 08h]
-        mov	dword ptr [esp + 020h], 00h
-        lea	esi, [ecx + eax]
-        lea	eax, [esp + 020h]
-        lea	edx, [4*esi]
-        push	edx
-        push	eax
-        call mem_allocate_005cfce4
-        add	esp, 08h
-        test	eax, eax
-        je loc_00605807
-        xor	eax, eax
-        mov	dword ptr [ebp + 04h], esi
-        test	edi, edi
-        jle loc_006056f0
-    loc_006056d8:
-        mov	ecx, dword ptr [esp + 020h]
-        lea	ecx, [ecx + 4*eax]
-        test	ecx, ecx
-        je loc_006056eb
-        mov	edx, dword ptr [ebp + 0ch]
-        mov	edx, dword ptr [edx + 4*eax]
-        mov	dword ptr [ecx], edx
-    loc_006056eb:
-        inc	eax
-        cmp	eax, edi
-        jl loc_006056d8
-    loc_006056f0:
-        mov	eax, dword ptr [ebp + 0ch]
-        test	eax, eax
-        je loc_00605700
-        push	eax
-        call mem_free_005cfccc
-        add	esp, 04h
-    loc_00605700:
-        mov	eax, dword ptr [esp + 020h]
-        mov	dword ptr [ebp + 0ch], eax
-    loc_00605707:
-        mov	edx, dword ptr [ebp + 0ch]
-        lea	eax, [edx + 4*edi]
-        test	eax, eax
-        je loc_00605717
-        mov	ecx, dword ptr [esp + 010h]
-        mov	dword ptr [eax], ecx
-    loc_00605717:
-        inc	edi
-        mov	dword ptr [ebp], edi
-    loc_0060571b:
-        lea	edx, [esp + 020h]
-        push	0cfh
-        push	edx
-        call mem_allocate_005cfce4
-        add	esp, 08h
-        test	eax, eax
-        je loc_00605864
-        mov	ecx, dword ptr [esp + 020h]
-        test	ecx, ecx
-        je loc_00605864
-        mov	eax, dword ptr [ebx + 0bfh]
-        lea	edx, [ebx + 07fh]
-        push	eax
-        mov	eax, dword ptr [ebx + 04fh]
-        push	01h
-        push	edx
-        mov	edx, dword ptr [ebx + 04bh]
-        push	eax
-        push	edx
-        push	00h
-        push	00h
-        call initialize_row_list_00604b10
-        mov	edi, eax
-        test	edi, edi
-        mov	dword ptr [esp + 010h], edi
-        je loc_00605864
-        mov	eax, dword ptr [ebx]
-        mov	esi, dword ptr [edi]
-        mov	ecx, ebx
-        call	dword ptr [eax + 010h]
-        push	eax
-        mov	ecx, edi
-        call	dword ptr [esi + 0ch]
-        mov	eax, dword ptr [ebx + 0b3h]
-        lea	esi, [ebx + 0afh]
-        mov	ebx, dword ptr [ebx + 0afh]
-        cmp	ebx, eax
-        jl loc_0060582a
-        mov	ecx, dword ptr [esi + 08h]
-        mov	dword ptr [esp + 020h], 00h
-        lea	edi, [ecx + eax]
-        lea	eax, [esp + 020h]
-        lea	edx, [4*edi]
-        push	edx
-        push	eax
-        call mem_allocate_005cfce4
-        add	esp, 08h
-        test	eax, eax
-        je loc_00605818
-        xor	eax, eax
-        mov	dword ptr [esi + 04h], edi
-        test	ebx, ebx
-        jle loc_006057de
-    loc_006057c6:
-        mov	ecx, dword ptr [esp + 020h]
-        lea	ecx, [ecx + 4*eax]
-        test	ecx, ecx
-        je loc_006057d9
-        mov	edx, dword ptr [esi + 0ch]
-        mov	edx, dword ptr [edx + 4*eax]
-        mov	dword ptr [ecx], edx
-    loc_006057d9:
-        inc	eax
-        cmp	eax, ebx
-        jl loc_006057c6
-    loc_006057de:
-        mov	eax, dword ptr [esi + 0ch]
-        push	ebx
-        push	eax
-        mov	ecx, esi
-        call discard_row_elements_006073d0
-        mov	eax, dword ptr [esi + 0ch]
-        test	eax, eax
-        je loc_006057fa
-        push	eax
-        call mem_free_005cfccc
-        add	esp, 04h
-    loc_006057fa:
-        mov	ecx, dword ptr [esp + 020h]
-        mov	edi, dword ptr [esp + 010h]
-        mov	dword ptr [esi + 0ch], ecx
-        jmp loc_0060582a
-    loc_00605807:
-        lea	ecx, [esp + 018h]
-        push	ecx
-        mov	ecx, ebp
-        call row_text_end_00607390
-        jmp loc_0060571b
-    loc_00605818:
-        lea	edx, [esp + 018h]
-        mov	ecx, esi
-        push	edx
-        call row_child_end_006073b0
-        mov	edi, dword ptr [esp + 010h]
-        jmp loc_0060583b
-    loc_0060582a:
-        mov	ecx, dword ptr [esi]
-        mov	eax, dword ptr [esi + 0ch]
-        lea	eax, [eax + 4*ecx]
-        test	eax, eax
-        je loc_00605838
-        mov	dword ptr [eax], edi
-    loc_00605838:
-        inc	ecx
-        mov	dword ptr [esi], ecx
-    loc_0060583b:
-        mov	esi, dword ptr [esp + 014h]
-        mov	ecx, dword ptr [esi + 0bfh]
-        test	ecx, ecx
-        je loc_00605853
-        mov	edx, dword ptr [esi + 043h]
-        push	edx
-        push	edi
-        call bind_view_identity_00613780
-    loc_00605853:
-        mov	eax, dword ptr [esi + 043h]
-        mov	edx, dword ptr [edi]
-        mov	ecx, edi
-        mov	dword ptr [edi + 043h], eax
-        call	dword ptr [edx + 014h]
-        mov	ebx, dword ptr [esp + 014h]
-    loc_00605864:
-        mov	ecx, ebx
-        call resize_file_list_rows_00604dd0
-        mov	eax, dword ptr [ebx]
-        mov	ecx, ebx
-        call	dword ptr [eax + 08h]
-        mov	eax, dword ptr [ebp]
-        pop	edi
-        pop	ebp
-        pop	esi
-        dec	eax
-        pop	ebx
-        add	esp, 0ch
-        ret	04h
-    loc_00605880:
-        pop	esi
-        or	eax, -01h
-        pop	ebx
-        add	esp, 0ch
-        ret	04h
+#include <intrin.h>
+namespace nr2003::menus {
+// Preserve published allocation words, partial growth state, and the native child packets.
+#pragma runtime_checks("", off)
+// Main 00605640..0060588A keeps the original text home as later allocation output.
+__declspec(noinline) std::int32_t __fastcall append_row_list_text_00605640(void* list, void*, const std::uint16_t*) {
+    using Word = std::uint32_t;
+    using pump_detail::field;
+    const Word self = reinterpret_cast<Word>(list);
+    auto* const home = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word text = home[0];
+    if (text == 0) return static_cast<std::int32_t>(field<Word>(list, 0x6F) - 1u);
+    const Word length = layout_text_length_005fa9d0(reinterpret_cast<const std::uint16_t*>(text));
+    volatile Word copied;
+    const Word copied_status = static_cast<Word>(mem_allocate_005cfce4(
+        reinterpret_cast<void**>(const_cast<Word*>(&copied)), length * 2u + 2u));
+    if (copied_status == 0) return -1;
+    const Word text_buffer = copied;
+    if (text_buffer == 0) return -1;
+    copy_layout_text_005fa9f0(reinterpret_cast<std::uint16_t*>(text_buffer),
+        reinterpret_cast<const std::uint16_t*>(text));
+    const Word count = field<Word>(list, 0x6F);
+    const Word capacity = field<Word>(list, 0x73);
+    if (static_cast<std::int32_t>(count) >= static_cast<std::int32_t>(capacity)) {
+        const Word growth = field<Word>(list, 0x77);
+        const Word next_capacity = growth + capacity;
+        home[0] = 0;
+        const Word status = static_cast<Word>(mem_allocate_005cfce4(
+            reinterpret_cast<void**>(const_cast<Word*>(home)), next_capacity * 4u));
+        if (status == 0) {
+            void* ignored;
+            row_text_end_00607390(reinterpret_cast<void*>(self + 0x6Fu), nullptr, &ignored);
+            goto allocate_child;
+        }
+        field<Word>(list, 0x73) = next_capacity;
+        if (static_cast<std::int32_t>(count) > 0) {
+            Word index = 0;
+            do {
+                const Word destination = home[0] + index * 4u;
+                if (destination != 0) {
+                    const Word begin = field<Word>(list, 0x7B);
+                    const Word value = field<Word>(reinterpret_cast<void*>(begin + index * 4u), 0);
+                    field<Word>(reinterpret_cast<void*>(destination), 0) = value;
+                }
+                ++index;
+            } while (static_cast<std::int32_t>(index) < static_cast<std::int32_t>(count));
+        }
+        const Word old = field<Word>(list, 0x7B);
+        if (old != 0) mem_free_005cfccc(reinterpret_cast<void*>(old));
+        field<Word>(list, 0x7B) = home[0];
     }
-}
-__declspec(naked) void* __fastcall row_text_end_00607390(void*, void*, void**) {
-    __asm {
-        mov	eax, dword ptr [ecx]
-        mov	ecx, dword ptr [ecx + 0ch]
-        lea	edx, [ecx + 4*eax]
-        mov	eax, dword ptr [esp + 04h]
-        mov	dword ptr [eax], edx
-        ret	04h
+    {
+        const Word begin = field<Word>(list, 0x7B);
+        const Word destination = begin + count * 4u;
+        if (destination != 0) field<Word>(reinterpret_cast<void*>(destination), 0) = copied;
+        field<Word>(list, 0x6F) = count + 1u;
     }
-}
-__declspec(naked) void* __fastcall row_child_end_006073b0(void*, void*, void**) {
-    __asm {
-        mov	eax, dword ptr [ecx]
-        mov	ecx, dword ptr [ecx + 0ch]
-        lea	edx, [ecx + 4*eax]
-        mov	eax, dword ptr [esp + 04h]
-        mov	dword ptr [eax], edx
-        ret	04h
+allocate_child:
+    const Word child_status = static_cast<Word>(mem_allocate_005cfce4(
+        reinterpret_cast<void**>(const_cast<Word*>(home)), 0xCFu));
+    if (child_status != 0) {
+        const Word allocated = home[0];
+        if (allocated != 0) {
+            const Word view = field<Word>(list, 0xBF);
+            const Word bottom = field<Word>(list, 0x4F);
+            const Word right = field<Word>(list, 0x4B);
+            const Word child = reinterpret_cast<Word>(initialize_row_list_00604b10(
+                reinterpret_cast<void*>(allocated), reinterpret_cast<void*>(right), 0, 0,
+                static_cast<std::int32_t>(right), static_cast<std::int32_t>(bottom),
+                reinterpret_cast<const Word*>(self + 0x7Fu), 1, reinterpret_cast<void*>(view)));
+            if (child != 0) {
+                const Word parent_table = field<Word>(list, 0);
+                const Word child_table = field<Word>(reinterpret_cast<void*>(child), 0);
+                const Word getter = field<Word>(reinterpret_cast<void*>(parent_table), 0x10);
+                using Order = std::int32_t (__thiscall*)(void*);
+                const auto order = reinterpret_cast<Order>(getter)(list);
+                const Word setter = field<Word>(reinterpret_cast<void*>(child_table), 0xC);
+                using SetOrder = void (__thiscall*)(void*, std::int32_t);
+                reinterpret_cast<SetOrder>(setter)(reinterpret_cast<void*>(child), order);
+                const Word child_capacity = field<Word>(list, 0xB3);
+                const Word children = field<Word>(list, 0xAF);
+                if (static_cast<std::int32_t>(children) >= static_cast<std::int32_t>(child_capacity)) {
+                    const Word growth = field<Word>(list, 0xB7);
+                    const Word next_capacity = growth + child_capacity;
+                    home[0] = 0;
+                    const Word status = static_cast<Word>(mem_allocate_005cfce4(
+                        reinterpret_cast<void**>(const_cast<Word*>(home)), next_capacity * 4u));
+                    if (status == 0) {
+                        void* ignored;
+                        row_child_end_006073b0(reinterpret_cast<void*>(self + 0xAFu), nullptr, &ignored);
+                        goto bind_child;
+                    }
+                    field<Word>(list, 0xB3) = next_capacity;
+                    if (static_cast<std::int32_t>(children) > 0) {
+                        Word index = 0;
+                        do {
+                            const Word destination = home[0] + index * 4u;
+                            if (destination != 0) {
+                                const Word begin = field<Word>(list, 0xBB);
+                                const Word value = field<Word>(reinterpret_cast<void*>(begin + index * 4u), 0);
+                                field<Word>(reinterpret_cast<void*>(destination), 0) = value;
+                            }
+                            ++index;
+                        } while (static_cast<std::int32_t>(index) < static_cast<std::int32_t>(children));
+                    }
+                    const Word discarded = field<Word>(list, 0xBB);
+                    discard_row_elements_006073d0(reinterpret_cast<void*>(self + 0xAFu), nullptr,
+                        reinterpret_cast<void*>(discarded), children);
+                    const Word old = field<Word>(list, 0xBB);
+                    if (old != 0) mem_free_005cfccc(reinterpret_cast<void*>(old));
+                    field<Word>(list, 0xBB) = home[0];
+                }
+                {
+                    const Word current = field<Word>(list, 0xAF);
+                    const Word begin = field<Word>(list, 0xBB);
+                    const Word destination = begin + current * 4u;
+                    if (destination != 0) field<Word>(reinterpret_cast<void*>(destination), 0) = child;
+                    field<Word>(list, 0xAF) = current + 1u;
+                }
+bind_child:
+                const Word current_view = field<Word>(list, 0xBF);
+                if (current_view != 0) {
+                    const Word identity = field<Word>(list, 0x43);
+                    bind_view_identity_00613780(reinterpret_cast<void*>(current_view), reinterpret_cast<void*>(identity),
+                        reinterpret_cast<void*>(child), reinterpret_cast<void*>(identity));
+                }
+                const Word identity = field<Word>(list, 0x43);
+                const Word table = field<Word>(reinterpret_cast<void*>(child), 0);
+                field<Word>(reinterpret_cast<void*>(child), 0x43) = identity;
+                const Word method = field<Word>(reinterpret_cast<void*>(table), 0x14);
+                using Hide = Word (__fastcall*)(void*, Word);
+                reinterpret_cast<Hide>(method)(reinterpret_cast<void*>(child), table);
+            }
+        }
     }
+    resize_file_list_rows_00604dd0(list, nullptr);
+    const Word table = field<Word>(list, 0);
+    const Word method = field<Word>(reinterpret_cast<void*>(table), 8);
+    using Invalidate = void* (__thiscall*)(void*);
+    reinterpret_cast<Invalidate>(method)(list);
+    return static_cast<std::int32_t>(field<Word>(list, 0x6F) - 1u);
 }
-__declspec(naked) void __fastcall discard_row_elements_006073d0(void*, void*, void*, std::uint32_t) {
-    __asm {
-        ret	08h
-    }
+#pragma runtime_checks("", restore)
+
+__declspec(naked) void* __fastcall row_text_end_00607390(void*, void*, void**) {
+    __asm {
+        mov	eax, dword ptr [ecx]
+        mov	ecx, dword ptr [ecx + 0ch]
+        lea	edx, [ecx + 4*eax]
+        mov	eax, dword ptr [esp + 04h]
+        mov	dword ptr [eax], edx
+        ret	04h
+    }
+}
+__declspec(naked) void* __fastcall row_child_end_006073b0(void*, void*, void**) {
+    __asm {
+        mov	eax, dword ptr [ecx]
+        mov	ecx, dword ptr [ecx + 0ch]
+        lea	edx, [ecx + 4*eax]
+        mov	eax, dword ptr [esp + 04h]
+        mov	dword ptr [eax], edx
+        ret	04h
+    }
+}
+__declspec(naked) void __fastcall discard_row_elements_006073d0(void*, void*, void*, std::uint32_t) {
+    __asm {
+        ret	08h
+    }
+}
+#pragma runtime_checks("", off)
+// Main 00606460..00606497 returns a full zero or one after the child append.
+__declspec(noinline) std::uint32_t __fastcall append_file_list_text_00606460(void* list, void*, const std::uint16_t*) {
+    using Word = std::uint32_t;
+    using pump_detail::field;
+    const Word text = *(reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
+    const Word slot = field<Word>(list, 0x1B7);
+    const Word child = field<Word>(reinterpret_cast<void*>(slot), 0);
+    const auto result = append_row_list_text_00605640(reinterpret_cast<void*>(child), nullptr,
+        reinterpret_cast<const std::uint16_t*>(text));
+    if (result == -1) return 0;
+    refresh_file_list_range_00606020(list, nullptr);
+    const Word parent = field<Word>(list, 0xA);
+    refresh_cached_layout_005fbca0(reinterpret_cast<void*>(parent), nullptr);
+    return 1;
 }
-__declspec(naked) std::uint32_t __fastcall append_file_list_text_00606460(void*, void*, const std::uint16_t*) {
-    __asm {
-        mov	eax, dword ptr [esp + 04h]
-        push	esi
-        mov	esi, ecx
-        push	eax
-        mov	ecx, dword ptr [esi + 01b7h]
-        mov	ecx, dword ptr [ecx]
-        call append_row_list_text_00605640
-        cmp	eax, -01h
-        je loc_00606492
-        mov	ecx, esi
-        call refresh_file_list_range_00606020
-        mov	ecx, dword ptr [esi + 0ah]
-        call refresh_cached_layout_005fbca0
-        mov	eax, 01h
-        pop	esi
-        ret	04h
-    loc_00606492:
-        xor	eax, eax
-        pop	esi
-        ret	04h
-    }
-}
-__declspec(naked) void __fastcall refresh_cached_layout_005fbca0(void*, void*) {
-    __asm {
-        mov	eax, dword ptr [ecx + 029h]
-        push	ecx
-        push	eax
-        call position_layout_0060d4d0
-        add	esp, 08h
-        _emit 0c3h
-    }
-}
-}
+#pragma runtime_checks("", restore)
+__declspec(naked) void __fastcall refresh_cached_layout_005fbca0(void*, void*) {
+    __asm {
+        mov	eax, dword ptr [ecx + 029h]
+        push	ecx
+        push	eax
+        call position_layout_0060d4d0
+        add	esp, 08h
+        _emit 0c3h
+    }
+}
+}

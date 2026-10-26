@@ -2,26 +2,18 @@
 
 namespace nr2003::core {
 
-__declspec(naked) std::uint32_t __cdecl crt_add_mantissa_word_006d8546(std::uint32_t, std::uint32_t, std::uint32_t*) {
-    __asm {
-            MOV EDX,dword ptr [ESP + 0x4]
-            PUSH ESI
-            MOV ESI,dword ptr [ESP + 0xc]
-            XOR EAX,EAX
-            LEA ECX,[EDX + ESI*0x1]
-            CMP ECX,EDX
-            JC loc_006d855c
-            CMP ECX,ESI
-            JNC loc_006d855f
-        loc_006d855c:
-            PUSH 0x1
-            POP EAX
-        loc_006d855f:
-            MOV EDX,dword ptr [ESP + 0x10]
-            POP ESI
-            MOV dword ptr [EDX],ECX
-            RET
-    }
+#pragma optimize("", off)
+// NR2003.exe 006D8546..006D8566, 33 bytes. Capture both values before the output home.
+__declspec(noinline) std::uint32_t __cdecl crt_add_mantissa_word_006d8546(
+    std::uint32_t volatile first_home, std::uint32_t volatile second_home, std::uint32_t* volatile output_home) {
+    const auto first = first_home;
+    const auto second = second_home;
+    const auto sum = first + second;
+    const std::uint32_t carry = sum < first || sum < second;
+    auto* output = static_cast<volatile std::uint32_t*>(output_home);
+    *output = sum;
+    return carry;
 }
+#pragma optimize("", on)
 
 }

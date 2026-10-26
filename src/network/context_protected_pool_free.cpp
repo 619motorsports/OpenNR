@@ -1,114 +1,61 @@
 #include "context_protected.h"
+#include <intrin.h>
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#error This recovered provider requires MSVC x86 intrinsics.
 #endif
 
 namespace nr2003::network {
 
-__declspec(naked) void __fastcall free_protected_cell_004f69a0(ProtectedPool*, void*, std::uint32_t*) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        sub esp, 0x8
-        mov eax, dword ptr [ecx + 0x4]
-        push ebx
-        push esi
-        push edi
-        xor edi, edi
-        xor edx, edx
-        test eax, eax
-        mov ebx, 0x600
-        jle pool_4f6a05
-        xor esi, esi
-    pool_4f69bb:
-        mov eax, dword ptr [ecx + 0x8]
-        add eax, esi
-        mov dword ptr [ebp - 0x4], eax
-        mov eax, dword ptr [ebp - 0x4]
-        _emit 0xF0
-        inc dword ptr [eax]
-        mov eax, 0x1
-        je pool_4f69d1
-        dec eax
-    pool_4f69d1:
-        mov dword ptr [ebp - 0x8], eax
-        mov eax, dword ptr [ebp - 0x8]
-        test eax, eax
-        je pool_4f69ec
-        mov eax, dword ptr [ecx + 0x8]
-        cmp dword ptr [eax + esi + 0x4], ebx
-        lea eax, [eax + esi + 0x4]
-        jge pool_4f69ec
-        mov ebx, dword ptr [eax]
-        mov edx, edi
-    pool_4f69ec:
-        mov eax, dword ptr [ecx + 0x8]
-        add eax, esi
-        mov dword ptr [ebp - 0x4], eax
-        mov eax, dword ptr [ebp - 0x4]
-        _emit 0xF0
-        dec dword ptr [eax]
-        mov eax, dword ptr [ecx + 0x4]
-        inc edi
-        add esi, 0xc
-        cmp edi, eax
-        jl pool_4f69bb
-    pool_4f6a05:
-        mov eax, dword ptr [ecx + 0x8]
-        lea esi, [edx + 2*edx]
-        shl esi, 0x2
-        add eax, esi
-        mov dword ptr [ebp - 0x8], eax
-        mov eax, dword ptr [ebp - 0x8]
-        _emit 0xF0
-        inc dword ptr [eax]
-        mov eax, 0x1
-        je pool_4f6a21
-        dec eax
-    pool_4f6a21:
-        mov dword ptr [ebp - 0x4], eax
-        mov eax, dword ptr [ebp - 0x4]
-        test eax, eax
-        jne pool_4f6a42
-        mov eax, dword ptr [ecx + 0x8]
-        add eax, esi
-        mov dword ptr [ebp - 0x8], eax
-        mov eax, dword ptr [ebp - 0x8]
-        _emit 0xF0
-        dec dword ptr [eax]
-        lea eax, [edx + 0x1]
-        cdq
-        idiv dword ptr [ecx + 0x4]
-        jmp pool_4f6a05
-    pool_4f6a42:
-        lea eax, [edx + 2*edx]
-        mov edx, dword ptr [ecx + 0x8]
-        shl eax, 0x2
-        mov esi, dword ptr [edx + eax + 0x8]
-        mov edx, dword ptr [ebp + 0x8]
-        mov dword ptr [edx], esi
-        mov esi, dword ptr [ecx + 0x8]
-        mov dword ptr [esi + eax + 0x8], edx
-        mov edx, dword ptr [ecx + 0x8]
-        mov esi, dword ptr [edx + eax + 0x4]
-        lea edx, [edx + eax + 0x4]
-        inc esi
-        mov dword ptr [edx], esi
-        mov ecx, dword ptr [ecx + 0x8]
-        add ecx, eax
-        mov dword ptr [ebp + 0x8], ecx
-        mov eax, dword ptr [ebp + 0x8]
-        _emit 0xF0
-        dec dword ptr [eax]
-        pop edi
-        pop esi
-        pop ebx
-        mov esp, ebp
-        pop ebp
-        ret 0x4
+// Main 004F69A0, 224 bytes. The public cell home is read late and reused for release.
+__declspec(noinline) std::uint32_t __fastcall free_protected_cell_004f69a0(
+    ProtectedPool* pool,void*,std::uint32_t*) {
+    using U=std::uint32_t;
+    auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
+    auto* state=static_cast<volatile ProtectedPool*>(pool);
+    U index=0,selected=0,offset=0;
+    std::int32_t best=0x600;
+    std::int32_t count=state->bucket_count;
+    if(count>0) {
+        do {
+            const U lock=reinterpret_cast<U>(state->buckets)+offset;
+            if(_InterlockedIncrement(reinterpret_cast<volatile long*>(lock))==0) {
+                const U base=reinterpret_cast<U>(state->buckets);
+                auto* score=reinterpret_cast<const volatile std::int32_t*>(base+offset+4u);
+                if(*score<best) {
+                    best=*score;
+                    selected=index;
+                }
+            }
+            const U release=reinterpret_cast<U>(state->buckets)+offset;
+            _InterlockedDecrement(reinterpret_cast<volatile long*>(release));
+            count=state->bucket_count;
+            ++index;offset+=12u;
+        } while(static_cast<std::int32_t>(index)<count);
     }
+    for(;;) {
+        const U base=reinterpret_cast<U>(state->buckets);
+        offset=selected*12u;
+        if(_InterlockedIncrement(reinterpret_cast<volatile long*>(base+offset))==0)break;
+        const U release=reinterpret_cast<U>(state->buckets)+offset;
+        _InterlockedDecrement(reinterpret_cast<volatile long*>(release));
+        selected=static_cast<U>(static_cast<std::int32_t>(selected+1u)%state->bucket_count);
+    }
+    offset=selected*12u;
+    const U base=reinterpret_cast<U>(state->buckets);
+    const U head=*reinterpret_cast<const volatile U*>(base+offset+8u);
+    const U cell=home[0];
+    *reinterpret_cast<volatile U*>(cell)=head;
+    const U insert_base=reinterpret_cast<U>(state->buckets);
+    *reinterpret_cast<volatile U*>(insert_base+offset+8u)=cell;
+    const U count_base=reinterpret_cast<U>(state->buckets);
+    const U next_count=*reinterpret_cast<const volatile U*>(count_base+offset+4u)+1u;
+    *reinterpret_cast<volatile U*>(count_base+offset+4u)=next_count;
+    const U release=reinterpret_cast<U>(state->buckets)+offset;
+    home[0]=release;
+    const U result=home[0];
+    _InterlockedDecrement(reinterpret_cast<volatile long*>(result));
+    return result;
 }
 
 }
-

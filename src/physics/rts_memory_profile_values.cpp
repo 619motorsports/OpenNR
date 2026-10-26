@@ -2,131 +2,79 @@
 #include "rts_profile_native_error.h"
 #include "rts_native_scan.h"
 #include "network/rts_message_format.h"
+#include <intrin.h>
 
 namespace nr::physics {
 using namespace nr2003::core;
 using nr2003::network::rts_format_buffer_100166e0;
 
 // RTS 1000CC10: 54 bytes.
-__declspec(naked) void __fastcall rts_unsigned_set_1000cc10(RtsUnsignedProfile*, void*, char*, bool) {
-    __asm {
-        mov eax, dword ptr [esp + 4h]
-        push esi
-        mov esi, ecx
-        push edi
-        mov edi, dword ptr [esi + 22h]
-        push edi
-        push offset rts_unsigned_format_1002b60c
-        push eax
-        call rts_sscanf_10016938
-        add esp, 0ch
-        cmp eax, 1h
-        je branch_cc34
-        mov ecx, dword ptr [esi + 26h]
-        mov dword ptr [edi], ecx
-    branch_cc34:
-        mov al, byte ptr [esp + 10h]
-        test al, al
-        je branch_cc41
-        mov edx, dword ptr [edi]
-        mov dword ptr [esi + 2ah], edx
-    branch_cc41:
-        pop edi
-        pop esi
-        ret 8h
+__declspec(noinline) void __fastcall rts_unsigned_set_1000cc10(RtsUnsignedProfile* value, void*, char*, bool) {
+    auto* homes = reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    const auto input = homes[0];
+    auto* view = static_cast<volatile RtsUnsignedProfile*>(value);
+    auto* destination = view->destination;
+    if (rts_sscanf_10016938(reinterpret_cast<const char*>(input), rts_unsigned_format_1002b60c, destination) != 1) {
+        const std::uint32_t fallback = view->default_value;
+        *static_cast<volatile std::uint32_t*>(destination) = fallback;
+    }
+    const auto parsed = *reinterpret_cast<const volatile std::uint8_t*>(homes + 1);
+    if (parsed != 0) {
+        const std::uint32_t current = *static_cast<const volatile std::uint32_t*>(destination);
+        view->current_value = current;
     }
 }
 
 // RTS 1000CC50: 9 bytes.
-__declspec(naked) void __fastcall rts_unsigned_restore_1000cc50(RtsUnsignedProfile*, void*) {
-    __asm {
-        mov eax, dword ptr [ecx + 22h]
-        mov ecx, dword ptr [ecx + 26h]
-        mov dword ptr [eax], ecx
-        _emit 0c3h
-    }
+__declspec(noinline) void* __fastcall rts_unsigned_restore_1000cc50(RtsUnsignedProfile* value, void*) {
+    auto* view = static_cast<volatile RtsUnsignedProfile*>(value);
+    auto* destination = view->destination;
+    const std::uint32_t current = view->default_value;
+    *static_cast<volatile std::uint32_t*>(destination) = current;
+    return destination;
 }
 
 // RTS 1000CC60: 18 bytes.
-__declspec(naked) std::uint32_t __fastcall rts_unsigned_equals_default_1000cc60(RtsUnsignedProfile*, void*) {
-    __asm {
-        mov eax, dword ptr [ecx + 22h]
-        push esi
-        mov esi, dword ptr [ecx + 26h]
-        mov edx, dword ptr [eax]
-        xor eax, eax
-        cmp edx, esi
-        pop esi
-        sete al
-        _emit 0c3h
-    }
+__declspec(noinline) std::uint32_t __fastcall rts_unsigned_equals_default_1000cc60(RtsUnsignedProfile* value, void*) {
+    auto* view = static_cast<volatile RtsUnsignedProfile*>(value);
+    auto* destination = view->destination;
+    const std::uint32_t expected = view->default_value;
+    const std::uint32_t current = *static_cast<const volatile std::uint32_t*>(destination);
+    return current == expected;
 }
 
 // RTS 1000CC80: 43 bytes.
-__declspec(naked) const char* __fastcall rts_unsigned_value_string_1000cc80(RtsUnsignedProfile*, void*, char*, std::uint32_t) {
-    __asm {
-        cmp dword ptr [esp + 8h], 14h
-        jb branch_cca6
-        mov eax, dword ptr [ecx + 22h]
-        push esi
-        mov esi, dword ptr [esp + 8h]
-        mov ecx, dword ptr [eax]
-        push ecx
-        push offset rts_unsigned_format_1002b60c
-        push esi
-        call rts_format_buffer_100166e0
-        add esp, 0ch
-        mov eax, esi
-        pop esi
-        ret 8h
-    branch_cca6:
-        xor eax, eax
-        ret 8h
-    }
+__declspec(noinline) const char* __fastcall rts_unsigned_value_string_1000cc80(RtsUnsignedProfile* value, void*, char*, std::uint32_t) {
+    auto* homes = reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    if (homes[1] < 20u) return nullptr;
+    auto* view = static_cast<volatile RtsUnsignedProfile*>(value);
+    auto* destination = view->destination;
+    const auto output = homes[0];
+    const std::uint32_t current = *static_cast<const volatile std::uint32_t*>(destination);
+    rts_format_buffer_100166e0(reinterpret_cast<char*>(output), rts_unsigned_format_1002b60c, static_cast<long>(current));
+    return reinterpret_cast<const char*>(output);
 }
 
 // RTS 1000CCB0: 41 bytes.
-__declspec(naked) const char* __fastcall rts_unsigned_default_string_1000ccb0(RtsUnsignedProfile*, void*, char*, std::uint32_t) {
-    __asm {
-        cmp dword ptr [esp + 8h], 14h
-        jb branch_ccd4
-        mov eax, dword ptr [ecx + 26h]
-        push esi
-        mov esi, dword ptr [esp + 8h]
-        push eax
-        push offset rts_unsigned_format_1002b60c
-        push esi
-        call rts_format_buffer_100166e0
-        add esp, 0ch
-        mov eax, esi
-        pop esi
-        ret 8h
-    branch_ccd4:
-        xor eax, eax
-        ret 8h
-    }
+__declspec(noinline) const char* __fastcall rts_unsigned_default_string_1000ccb0(RtsUnsignedProfile* value, void*, char*, std::uint32_t) {
+    auto* homes = reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    if (homes[1] < 20u) return nullptr;
+    auto* view = static_cast<volatile RtsUnsignedProfile*>(value);
+    const std::uint32_t current = view->default_value;
+    const auto output = homes[0];
+    rts_format_buffer_100166e0(reinterpret_cast<char*>(output), rts_unsigned_format_1002b60c, static_cast<long>(current));
+    return reinterpret_cast<const char*>(output);
 }
 
 // RTS 1000CCE0: 41 bytes.
-__declspec(naked) const char* __fastcall rts_unsigned_parsed_string_1000cce0(RtsUnsignedProfile*, void*, char*, std::uint32_t) {
-    __asm {
-        cmp dword ptr [esp + 8h], 14h
-        jb branch_cd04
-        mov eax, dword ptr [ecx + 2ah]
-        push esi
-        mov esi, dword ptr [esp + 8h]
-        push eax
-        push offset rts_unsigned_format_1002b60c
-        push esi
-        call rts_format_buffer_100166e0
-        add esp, 0ch
-        mov eax, esi
-        pop esi
-        ret 8h
-    branch_cd04:
-        xor eax, eax
-        ret 8h
-    }
+__declspec(noinline) const char* __fastcall rts_unsigned_parsed_string_1000cce0(RtsUnsignedProfile* value, void*, char*, std::uint32_t) {
+    auto* homes = reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    if (homes[1] < 20u) return nullptr;
+    auto* view = static_cast<volatile RtsUnsignedProfile*>(value);
+    const std::uint32_t current = view->current_value;
+    const auto output = homes[0];
+    rts_format_buffer_100166e0(reinterpret_cast<char*>(output), rts_unsigned_format_1002b60c, static_cast<long>(current));
+    return reinterpret_cast<const char*>(output);
 }
 
 // RTS 1000CD40: 34 bytes.
@@ -150,43 +98,34 @@ __declspec(naked) RtsUnsignedProfile* __fastcall rts_unsigned_delete_1000cd40(Rt
 }
 
 // RTS 1000CBC0: 59 bytes.
-__declspec(naked) void __fastcall rts_unsigned_initialize_1000cbc0(RtsUnsignedProfile*, void*, std::int32_t,
+__declspec(noinline) void __fastcall rts_unsigned_initialize_1000cbc0(RtsUnsignedProfile* value, void*, std::int32_t,
     const char*, const char*, const char*, std::uint32_t*, std::int32_t, std::int32_t) {
-    __asm {
-        mov eax, dword ptr [esp + 1ch]
-        mov edx, dword ptr [esp + 10h]
-        push esi
-        mov esi, ecx
-        mov ecx, dword ptr [esp + 1ch]
-        push eax
-        mov eax, dword ptr [esp + 14h]
-        push ecx
-        mov ecx, dword ptr [esp + 14h]
-        push edx
-        mov edx, dword ptr [esp + 14h]
-        push eax
-        push ecx
-        push edx
-        mov ecx, esi
-        call SeriesProfileValue::initialize_rts_100127b0
-        mov ecx, dword ptr [esp + 18h]
-        mov dword ptr [esi + 22h], ecx
-        mov eax, dword ptr [ecx]
-        mov dword ptr [esi + 26h], eax
-        mov dword ptr [esi + 2ah], eax
-        pop esi
-        ret 1ch
-    }
+    using U = std::uint32_t;
+    auto* homes = reinterpret_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
+    const U last = homes[6];
+    const U description = homes[3];
+    const U first = homes[5];
+    const U key = homes[2];
+    const U section = homes[1];
+    const U file = homes[0];
+    reinterpret_cast<SeriesProfileValue*>(value)->initialize_rts_100127b0(static_cast<std::int32_t>(file),
+        reinterpret_cast<const char*>(section), reinterpret_cast<const char*>(key), reinterpret_cast<const char*>(description),
+        static_cast<std::int32_t>(first), static_cast<std::int32_t>(last));
+    const U destination = homes[4];
+    auto* view = static_cast<volatile RtsUnsignedProfile*>(value);
+    view->destination = reinterpret_cast<U*>(destination);
+    const U current = *reinterpret_cast<const volatile U*>(destination);
+    view->default_value = current;
+    view->current_value = current;
 }
 
 // RTS 1000CC00: 9 bytes.
-__declspec(naked) void __fastcall rts_unsigned_reset_default_1000cc00(RtsUnsignedProfile*, void*) {
-    __asm {
-        mov eax, dword ptr [ecx + 22h]
-        mov edx, dword ptr [eax]
-        mov dword ptr [ecx + 26h], edx
-        _emit 0c3h
-    }
+__declspec(noinline) void* __fastcall rts_unsigned_reset_default_1000cc00(RtsUnsignedProfile* value, void*) {
+    auto* view = static_cast<volatile RtsUnsignedProfile*>(value);
+    auto* destination = view->destination;
+    const std::uint32_t current = *static_cast<const volatile std::uint32_t*>(destination);
+    view->default_value = current;
+    return destination;
 }
 }
 

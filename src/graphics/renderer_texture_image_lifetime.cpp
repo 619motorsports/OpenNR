@@ -4,126 +4,78 @@
 using nr2003::core::copy_n_006c4b00;
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#error These recovered functions require MSVC x86.
 #endif
 
 namespace nr2003::menus {
 
 // NR2003.exe 0x006f85d8; the next object table starts at 0x006f85dc.
-void* texture_image_table_006f85d8[1] = {
+#pragma section(".rdata$texture_image", read)
+__declspec(allocate(".rdata$texture_image")) void* texture_image_table_006f85d8[1] = {
     reinterpret_cast<void*>(&destroy_texture_image_005d5360),
 };
 
-// NR2003.exe 0x005d5360. See docs/graphics.md.
-__declspec(naked) void* __fastcall destroy_texture_image_005d5360(void*, void*, std::uint32_t) {
-    __asm {
-        PUSH ESI
-        MOV ESI,ECX
-        CALL dispose_texture_image_005e91a0
-        TEST byte ptr [ESP + 08h],01h
-        JZ loc_005d537c
-        TEST ESI,ESI
-        JZ loc_005d537c
-        PUSH ESI
-        CALL _memFree
-        ADD ESP,04h
-    loc_005d537c:
-        MOV EAX,ESI
-        POP ESI
-        RET 04h
+#pragma optimize("", off)
+// NR2003.exe 005D5360..005D5381, 34 bytes. Read the actual late deletion flag.
+__declspec(noinline) void* __fastcall destroy_texture_image_005d5360(
+    void* object, void*, std::uint32_t volatile flags_home) {
+    dispose_texture_image_005e91a0(object);
+    const auto flags = *reinterpret_cast<const volatile std::uint8_t*>(&flags_home);
+    if ((flags & 1u) != 0 && object) _memFree(object);
+    return object;
+}
+#pragma optimize("", on)
+
+#pragma runtime_checks("", off)
+#pragma optimize("gt", on)
+// NR2003.exe 005E91A0..005E929F, 256 bytes. Keep late fields and the genuine clear call.
+__declspec(noinline) void __fastcall dispose_texture_image_005e91a0(void* object) {
+    auto* base = static_cast<std::uint8_t*>(object);
+    auto* name = *reinterpret_cast<const char* volatile*>(base + 8);
+    *reinterpret_cast<void** volatile*>(base) = texture_image_table_006f85d8;
+    if (name) {
+        char copied_name[0x100];
+        copy_n_006c4b00(copied_name, name, 0x100);
+        ResourceNodeBase* volatile found;
+        ResourceNodeBase* volatile temporary;
+        const auto count = *reinterpret_cast<const volatile std::uint32_t*>(&texture_cache_state_00f6e468);
+        if (count != 0) {
+            auto* root = *reinterpret_cast<void* volatile*>(reinterpret_cast<std::uint8_t*>(&texture_cache_state_00f6e468) + 0x0C);
+            RendererTextureCacheKey volatile key;
+            copy_n_006c4b00(const_cast<char*>(key.filename), copied_name, 0x100);
+            key.image = *reinterpret_cast<void* volatile*>(static_cast<std::uint8_t*>(root) + 0x110);
+            auto* output = const_cast<ResourceNodeBase**>(&temporary);
+            auto* cell = texture_cache_find_005e45b0(&texture_cache_state_00f6e468,
+                output, output, const_cast<const char*>(key.filename));
+            found = *static_cast<ResourceNodeBase* volatile*>(cell);
+        } else {
+            texture_image_cache_end_005ea8b0(&texture_cache_state_00f6e468, nullptr,
+                const_cast<ResourceNodeBase**>(&found));
+        }
+        auto* selected = found;
+        auto* end = reinterpret_cast<ResourceNodeBase*>(reinterpret_cast<std::uint8_t*>(&texture_cache_state_00f6e468) + 4);
+        if (selected != end) {
+            texture_image_cache_erase_005ea8c0(&texture_cache_state_00f6e468, nullptr,
+                const_cast<ResourceNodeBase**>(&temporary), selected);
+        }
+        auto* current_name = *reinterpret_cast<void* volatile*>(base + 8);
+        if (current_name) _memFree(current_name);
     }
-}
-
-// NR2003.exe 0x005e91a0. See docs/graphics.md.
-__declspec(naked) void __fastcall dispose_texture_image_005e91a0(void*) {
-    __asm {
-        SUB ESP,020ch
-        PUSH ESI
-        MOV ESI,ECX
-        MOV EAX,dword ptr [ESI + 08h]
-        MOV dword ptr [ESI],offset texture_image_table_006f85d8
-        TEST EAX,EAX
-        JZ loc_005e925e
-        PUSH 0100h
-        PUSH EAX
-        LEA EAX,[ESP + 0118h]
-        PUSH EAX
-        CALL copy_n_006c4b00
-        MOV EAX,[texture_cache_state_00f6e468]
-        ADD ESP,0ch
-        TEST EAX,EAX
-        JZ loc_005e9224
-        PUSH EDI
-        MOV EDI,dword ptr [texture_cache_state_00f6e468 + 0ch]
-        LEA ECX,[ESP + 0114h]
-        PUSH 0100h
-        LEA EDX,[ESP + 014h]
-        PUSH ECX
-        PUSH EDX
-        CALL copy_n_006c4b00
-        MOV EAX,dword ptr [EDI + 0110h]
-        ADD ESP,0ch
-        LEA ECX,[ESP + 010h]
-        LEA EDX,[ESP + 0ch]
-        PUSH ECX
-        PUSH EDX
-        MOV ECX,offset texture_cache_state_00f6e468
-        MOV dword ptr [ESP + 0118h],EAX
-        CALL texture_cache_find_005e45b0
-        MOV EAX,dword ptr [EAX]
-        POP EDI
-        MOV dword ptr [ESP + 04h],EAX
-        JMP loc_005e9237
-    loc_005e9224:
-        LEA EAX,[ESP + 04h]
-        MOV ECX,offset texture_cache_state_00f6e468
-        PUSH EAX
-        CALL texture_image_cache_end_005ea8b0
-        MOV EAX,dword ptr [ESP + 04h]
-    loc_005e9237:
-        CMP EAX,offset texture_cache_state_00f6e468 + 04h
-        JZ loc_005e924e
-        LEA ECX,[ESP + 08h]
-        PUSH EAX
-        PUSH ECX
-        MOV ECX,offset texture_cache_state_00f6e468
-        CALL texture_image_cache_erase_005ea8c0
-    loc_005e924e:
-        MOV EAX,dword ptr [ESI + 08h]
-        TEST EAX,EAX
-        JZ loc_005e925e
-        PUSH EAX
-        CALL _memFree
-        ADD ESP,04h
-    loc_005e925e:
-        MOV EAX,dword ptr [ESI + 010h]
-        TEST EAX,EAX
-        JZ loc_005e926e
-        PUSH EAX
-        CALL _memFree
-        ADD ESP,04h
-    loc_005e926e:
-        MOV EAX,dword ptr [ESI + 014h]
-        TEST EAX,EAX
-        JZ loc_005e927e
-        PUSH EAX
-        CALL _memFree
-        ADD ESP,04h
-    loc_005e927e:
-        MOV ECX,dword ptr [ESI + 018h]
-        TEST ECX,ECX
-        JZ loc_005e928a
-        MOV EDX,dword ptr [ECX]
-        CALL dword ptr [EDX + 04h]
-    loc_005e928a:
-        MOV ECX,ESI
-        MOV dword ptr [ESI + 018h],00h
-        CALL clear_texture_image_surfaces_005e92a0
-        POP ESI
-        ADD ESP,020ch
-        RET
+    auto* secondary_name = *reinterpret_cast<void* volatile*>(base + 0x10);
+    if (secondary_name) _memFree(secondary_name);
+    auto* directory = *reinterpret_cast<void* volatile*>(base + 0x14);
+    if (directory) _memFree(directory);
+    auto* renderer_object = *reinterpret_cast<void* volatile*>(base + 0x18);
+    if (renderer_object) {
+        auto* table = *reinterpret_cast<void** volatile*>(renderer_object);
+        using Release = void (__fastcall*)(void*, void*);
+        auto release = *reinterpret_cast<Release volatile*>(reinterpret_cast<std::uint8_t*>(table) + 4);
+        release(renderer_object, table);
     }
+    *reinterpret_cast<void* volatile*>(base + 0x18) = nullptr;
+    clear_texture_image_surfaces_005e92a0(object);
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 
 }
-

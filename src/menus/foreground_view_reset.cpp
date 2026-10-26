@@ -17,15 +17,8 @@ __declspec(noinline) std::uint32_t __cdecl restore_view_overlay_006104d0() {
             SendMessageA(core::main_window_005f50b0(), 0xD81, 1, 0);
         *reinterpret_cast<volatile std::uint8_t*>(registry_overlay_guard_007564d1) = 1;
     }
-    auto* registry = get_view_registry_00610890();
-    std::uint32_t result;
-    // The existing void provider preserves the native EAX result.
-    __asm {
-        mov ecx, registry
-        call invalidate_primary_registry_00611930
-        mov result, eax
-    }
-    return result;
+    get_view_registry_00610890();
+    return reinterpret_cast<std::uint32_t>(invalidate_primary_registry_00611930());
 }
 }
 

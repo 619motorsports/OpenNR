@@ -1,224 +1,81 @@
 #include "ogl_material_lifetime.h"
+#include <intrin.h>
 namespace nr::graphics {
-// rend_ogl.dll 10028910, 261 bytes; retain original public words and callback frames.
-__declspec(naked) void __fastcall destroy_ogl_material_10028910(void*, void*) {
-    __asm {
-    loc_10028910:
-        sub esp, 010h
-    loc_10028913:
-        push ebx
-    loc_10028914:
-        push ebp
-    loc_10028915:
-        push esi
-    loc_10028916:
-        push edi
-    loc_10028917:
-        mov edi, ecx
-    loc_10028919:
-        mov ebx, 09h
-    loc_1002891e:
-        xor ebp, ebp
-    loc_10028920:
-        mov dword ptr [edi], offset ogl_material_table_10066760
-    loc_10028926:
-        mov dword ptr [edi + 08h], offset ogl_material_link_table_10066758
-    loc_1002892d:
-        mov dword ptr [edi + 02ch], offset ogl_material_shader_table_10066754
-    loc_10028934:
-        mov dword ptr [edi + 034h], offset ogl_material_property_table_1006673c
-    loc_1002893b:
-        lea esi, [edi + 038h]
-    loc_1002893e:
-        mov eax, dword ptr [esi]
-    loc_10028940:
-        push eax
-    loc_10028941:
-        call release_ogl_object_100060a0
-    loc_10028946:
-        mov dword ptr [esi], ebp
-    loc_10028948:
-        add esp, 04h
-    loc_1002894b:
-        add esi, 04h
-    loc_1002894e:
-        dec ebx
-    loc_1002894f:
-        jne loc_1002893e
-    loc_10028951:
-        mov eax, dword ptr [edi + 05ch]
-    loc_10028954:
-        cmp eax, ebp
-    loc_10028956:
-        je loc_100289fd
-    loc_1002895c:
-        cmp dword ptr [eax + 04h], 01h
-    loc_10028960:
-        jne loc_100289f5
-    loc_10028966:
-        cmp dword ptr [ogl_material_cache_100dc384], ebp
-    loc_1002896c:
-        je loc_100289f5
-    loc_10028972:
-        mov ecx, dword ptr [ogl_material_cache_100dc384 + 12]
-    loc_10028978:
-        mov dword ptr [esp + 018h], eax
-    loc_1002897c:
-        lea eax, [esp + 018h]
-    loc_10028980:
-        mov edx, dword ptr [ecx + 014h]
-    loc_10028983:
-        lea ecx, [esp + 010h]
-    loc_10028987:
-        push eax
-    loc_10028988:
-        push ecx
-    loc_10028989:
-        mov ecx, offset ogl_material_cache_100dc384
-    loc_1002898e:
-        mov dword ptr [esp + 024h], edx
-    loc_10028992:
-        call find_ogl_material_cache_1002e460
-    loc_10028997:
-        mov esi, dword ptr [eax]
-    loc_10028999:
-        cmp esi, offset ogl_material_cache_100dc384 + 4
-    loc_1002899f:
-        je loc_100289f5
-    loc_100289a1:
-        cmp dword ptr [ogl_material_cache_100dc384], ebp
-    loc_100289a7:
-        je loc_100289e6
-    loc_100289a9:
-        mov ecx, esi
-    loc_100289ab:
-        call next_ogl_named_node_1002ddc0
-    loc_100289b0:
-        mov ebx, dword ptr [ogl_material_cache_100dc384]
-    loc_100289b6:
-        push esi
-    loc_100289b7:
-        dec ebx
-    loc_100289b8:
-        mov ecx, offset ogl_material_cache_100dc384 + 4
-    loc_100289bd:
-        mov dword ptr [ogl_material_cache_100dc384], ebx
-    loc_100289c3:
-        call remove_ogl_node_10057dce
-    loc_100289c8:
-        mov dword ptr [esi + 08h], ebp
-    loc_100289cb:
-        mov dword ptr [esi + 0ch], ebp
-    loc_100289ce:
-        mov dword ptr [esi + 04h], ebp
-    loc_100289d1:
-        call get_ogl_material_allocator_1002e7a0
-    loc_100289d6:
-        call get_ogl_material_allocator_1002e7a0
-    loc_100289db:
-        push esi
-    loc_100289dc:
-        call ogl_mem_free_10057d08
-    loc_100289e1:
-        add esp, 04h
-    loc_100289e4:
-        jmp loc_100289f5
-    loc_100289e6:
-        lea edx, [esp + 014h]
-    loc_100289ea:
-        mov ecx, offset ogl_material_cache_100dc384
-    loc_100289ef:
-        push edx
-    loc_100289f0:
-        call end_ogl_texture_cache_10006140
-    loc_100289f5:
-        mov ecx, dword ptr [edi + 05ch]
-    loc_100289f8:
-        mov eax, dword ptr [ecx]
-    loc_100289fa:
-        call dword ptr [eax + 04h]
-    loc_100289fd:
-        mov dword ptr [edi + 05ch], ebp
-    loc_10028a00:
-        mov dword ptr [edi + 02ch], offset ogl_pool_table_10065ef4
-    loc_10028a07:
-        mov dword ptr [edi], offset ogl_pool_table_100658bc
-    loc_10028a0d:
-        pop edi
-    loc_10028a0e:
-        pop esi
-    loc_10028a0f:
-        pop ebp
-    loc_10028a10:
-        pop ebx
-    loc_10028a11:
-        add esp, 010h
-    loc_10028a14:
-        _emit 0c3h
+// rend_ogl.dll 10028910..10028A14.
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
+void __fastcall destroy_ogl_material_10028910(void* self, void*) {
+    using Word = std::uint32_t;
+    auto* const object = static_cast<volatile Word*>(self);
+    object[0] = reinterpret_cast<Word>(ogl_material_table_10066760);
+    object[2] = reinterpret_cast<Word>(ogl_material_link_table_10066758);
+    object[11] = reinterpret_cast<Word>(ogl_material_shader_table_10066754);
+    object[13] = reinterpret_cast<Word>(ogl_material_property_table_1006673c);
+    for (unsigned i = 14; i != 23; ++i) {
+        release_ogl_object_100060a0(reinterpret_cast<void*>(object[i]));
+        object[i] = 0;
     }
-}
-// rend_ogl.dll 1002DD60, 34 bytes; retain original public words and callback frames.
-__declspec(naked) void* __fastcall delete_ogl_material_aux_1002dd60(void*, void*, std::uint32_t) {
-    __asm {
-    loc_1002dd60:
-        push esi
-    loc_1002dd61:
-        mov esi, ecx
-    loc_1002dd63:
-        call destroy_ogl_material_aux_10028a20
-    loc_1002dd68:
-        test byte ptr [esp + 08h], 01h
-    loc_1002dd6d:
-        je loc_1002dd7c
-    loc_1002dd6f:
-        test esi, esi
-    loc_1002dd71:
-        je loc_1002dd7c
-    loc_1002dd73:
-        push esi
-    loc_1002dd74:
-        call ogl_mem_free_10057d08
-    loc_1002dd79:
-        add esp, 04h
-    loc_1002dd7c:
-        mov eax, esi
-    loc_1002dd7e:
-        pop esi
-    loc_1002dd7f:
-        ret 04h
+    const auto auxiliary = object[23];
+    if (auxiliary != 0) {
+        if (*reinterpret_cast<const volatile Word*>(auxiliary + 4u) == 1u &&
+            *reinterpret_cast<const volatile Word*>(ogl_material_cache_100dc384) != 0) {
+            const auto root = *reinterpret_cast<const volatile Word*>(ogl_material_cache_100dc384 + 12);
+            Word key[2];
+            key[0] = auxiliary;
+            const auto payload = *reinterpret_cast<const volatile Word*>(root + 20u);
+            key[1] = payload;
+            void* output;
+            auto* const node = *find_ogl_material_cache_1002e460(ogl_material_cache_100dc384,
+                reinterpret_cast<void*>(payload), &output, key);
+            if (node != ogl_material_cache_100dc384 + 4) {
+                if (*reinterpret_cast<const volatile Word*>(ogl_material_cache_100dc384) != 0) {
+                    next_ogl_named_node_1002ddc0(node);
+                    const auto count = *reinterpret_cast<const volatile Word*>(ogl_material_cache_100dc384);
+                    *reinterpret_cast<volatile Word*>(ogl_material_cache_100dc384) = count - 1u;
+                    remove_ogl_node_10057dce(ogl_material_cache_100dc384 + 4, nullptr, node);
+                    auto* const fields = static_cast<volatile Word*>(node);
+                    fields[2] = 0;
+                    fields[3] = 0;
+                    fields[1] = 0;
+                    get_ogl_material_allocator_1002e7a0();
+                    get_ogl_material_allocator_1002e7a0();
+                    ogl_mem_free_10057d08(node);
+                } else {
+                    void* end;
+                    end_ogl_texture_cache_10006140(ogl_material_cache_100dc384, nullptr, &end);
+                }
+            }
+        }
+        auto* const live_auxiliary = reinterpret_cast<void*>(object[23]);
+        const auto table = *static_cast<const volatile Word*>(live_auxiliary);
+        using Release = void (__thiscall*)(void*);
+        const auto release = reinterpret_cast<Release>(*reinterpret_cast<const volatile Word*>(table + 4u));
+        release(live_auxiliary);
     }
+    object[23] = 0;
+    object[11] = reinterpret_cast<Word>(ogl_pool_table_10065ef4);
+    object[0] = reinterpret_cast<Word>(ogl_pool_table_100658bc);
 }
-// rend_ogl.dll 1002DD90, 34 bytes; retain original public words and callback frames.
-__declspec(naked) void* __fastcall delete_ogl_material_1002dd90(void*, void*, std::uint32_t) {
-    __asm {
-    loc_1002dd90:
-        push esi
-    loc_1002dd91:
-        mov esi, ecx
-    loc_1002dd93:
-        call destroy_ogl_material_10028910
-    loc_1002dd98:
-        test byte ptr [esp + 08h], 01h
-    loc_1002dd9d:
-        je loc_1002ddac
-    loc_1002dd9f:
-        test esi, esi
-    loc_1002dda1:
-        je loc_1002ddac
-    loc_1002dda3:
-        push esi
-    loc_1002dda4:
-        call ogl_mem_free_10057d08
-    loc_1002dda9:
-        add esp, 04h
-    loc_1002ddac:
-        mov eax, esi
-    loc_1002ddae:
-        pop esi
-    loc_1002ddaf:
-        ret 04h
-    }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
+// rend_ogl.dll 1002DD60..1002DD81.
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
+void* __fastcall delete_ogl_material_aux_1002dd60(void* self, void*, std::uint32_t) {
+    const auto* flag = static_cast<const volatile std::uint8_t*>(_AddressOfReturnAddress()) + 4;
+    destroy_ogl_material_aux_10028a20(self, nullptr);
+    if ((*flag & 1u) != 0 && self != nullptr) ogl_mem_free_10057d08(self);
+    return self;
 }
+// rend_ogl.dll 1002DD90..1002DDB1.
+void* __fastcall delete_ogl_material_1002dd90(void* self, void*, std::uint32_t) {
+    const auto* flag = static_cast<const volatile std::uint8_t*>(_AddressOfReturnAddress()) + 4;
+    destroy_ogl_material_10028910(self, nullptr);
+    if ((*flag & 1u) != 0 && self != nullptr) ogl_mem_free_10057d08(self);
+    return self;
+}
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 // rend_ogl.dll 1002DA00, 21 bytes; retain original public words and callback frames.
 __declspec(naked) void* __cdecl create_ogl_material_reader_1002da00(void*, std::uint32_t, std::uint32_t) {
     __asm {
@@ -234,63 +91,36 @@ __declspec(naked) void* __cdecl create_ogl_material_reader_1002da00(void*, std::
         jmp create_ogl_material_100282e0
     }
 }
-// rend_ogl.dll 10028A20, 68 bytes; retain original public words and callback frames.
-__declspec(naked) void __fastcall destroy_ogl_material_aux_10028a20(void*, void*) {
-    __asm {
-    loc_10028a20:
-        push ebx
-    loc_10028a21:
-        push edi
-    loc_10028a22:
-        mov edi, ecx
-    loc_10028a24:
-        xor ebx, ebx
-    loc_10028a26:
-        mov eax, dword ptr [edi + 01ch]
-    loc_10028a29:
-        mov dword ptr [edi], offset ogl_material_aux_table_10066730
-    loc_10028a2f:
-        test eax, eax
-    loc_10028a31:
-        jle loc_10028a54
-    loc_10028a33:
-        push esi
-    loc_10028a34:
-        lea esi, [edi + 08h]
-    loc_10028a37:
-        mov ecx, dword ptr [esi]
-    loc_10028a39:
-        test ecx, ecx
-    loc_10028a3b:
-        je loc_10028a48
-    loc_10028a3d:
-        mov eax, dword ptr [ecx]
-    loc_10028a3f:
-        call dword ptr [eax + 04h]
-    loc_10028a42:
-        mov dword ptr [esi], 00h
-    loc_10028a48:
-        mov eax, dword ptr [edi + 01ch]
-    loc_10028a4b:
-        inc ebx
-    loc_10028a4c:
-        add esi, 04h
-    loc_10028a4f:
-        cmp ebx, eax
-    loc_10028a51:
-        jl loc_10028a37
-    loc_10028a53:
-        pop esi
-    loc_10028a54:
-        mov dword ptr [edi + 01ch], 00h
-    loc_10028a5b:
-        mov ecx, edi
-    loc_10028a5d:
-        pop edi
-    loc_10028a5e:
-        pop ebx
-    loc_10028a5f:
-        jmp destroy_ogl_named_base_10005f60
+// rend_ogl.dll 10028A20..10028A63.
+#pragma runtime_checks("", off)
+#pragma optimize("gs", on)
+void __fastcall destroy_ogl_material_aux_10028a20(void* self, void*) {
+    using Word = std::uint32_t;
+    const Word base = reinterpret_cast<Word>(self);
+    const Word initial_count = *reinterpret_cast<const volatile Word*>(base + 0x1cu);
+    *reinterpret_cast<volatile Word*>(base) = reinterpret_cast<Word>(ogl_material_aux_table_10066730);
+    if (static_cast<std::int32_t>(initial_count) > 0) {
+        Word index = 0;
+        Word cursor = base + 8u;
+        Word limit;
+        do {
+            const Word child = *reinterpret_cast<const volatile Word*>(cursor);
+            if (child != 0) {
+                const Word table = *reinterpret_cast<const volatile Word*>(child);
+                using Release = void (__thiscall*)(void*);
+                const auto release = reinterpret_cast<Release>(
+                    *reinterpret_cast<const volatile Word*>(table + 4u));
+                release(reinterpret_cast<void*>(child));
+                *reinterpret_cast<volatile Word*>(cursor) = 0;
+            }
+            limit = *reinterpret_cast<const volatile Word*>(base + 0x1cu);
+            index += 1u;
+            cursor += 4u;
+        } while (static_cast<std::int32_t>(index) < static_cast<std::int32_t>(limit));
     }
+    *reinterpret_cast<volatile Word*>(base + 0x1cu) = 0;
+    destroy_ogl_named_base_10005f60(self);
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 }

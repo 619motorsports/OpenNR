@@ -65,7 +65,7 @@ void __cdecl service_socket_005c5cc0(SocketObject* object) {
         report_socket_005c2ff0(object, 0x40E, "recvfrom on icmp_socket returned 0 bytes.");
         return;
     }
-    if (!accept_packet_crc_005c5a00(packet, &length)) {
+    if ((accept_packet_crc_005c5a00(packet, &length) & 0xFFu) == 0) {
         if (data->mode == 0 || connection_log_flag_00f45ed9 != 0) {
             report_socket_005c2ff0(object, 0x3FA, nullptr);
         }

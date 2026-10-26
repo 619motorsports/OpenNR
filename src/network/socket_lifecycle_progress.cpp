@@ -1,38 +1,20 @@
 #include "socket_lifecycle.h"
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
+#include <intrin.h>
 
 namespace nr2003::network {
-
-__declspec(naked) bool __cdecl socket_progress_005c5410(SocketObject*) {
-    __asm {
-        push esi
-        mov esi, dword ptr [esp + 0x8]
-        mov eax, dword ptr [esi + 0x8]
-        mov cl, byte ptr [eax + 0xf5]
-        test cl, cl
-        je socklife_5c5440
-        mov ecx, dword ptr [esi + 0x4]
-        push esi
-        call dword ptr [ecx + 0xc]
-        add esp, 0x4
-        cmp eax, 0x1
-        jne socklife_5c5440
-        push esi
-        call socket_phase_005c6ba0
-        add esp, 0x4
-        test eax, eax
-        jne socklife_5c5440
-        pop esi
-        ret
-    socklife_5c5440:
-        mov eax, 0x1
-        pop esi
-        ret
-    }
+// Main 005C5410..005C5446. Return the complete native zero or one word.
+__declspec(noinline) std::uint32_t __cdecl socket_progress_005c5410(SocketObject*) {
+    using Word = std::uint32_t;
+    const auto* home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word object = home[0];
+    const Word data = *reinterpret_cast<const volatile Word*>(object + 8u);
+    const auto mode = *reinterpret_cast<const volatile std::uint8_t*>(data + 0xf5u);
+    if (mode == 0) return 1;
+    const Word table = *reinterpret_cast<const volatile Word*>(object + 4u);
+    const Word target = *reinterpret_cast<const volatile Word*>(table + 0xcu);
+    const auto query = reinterpret_cast<SocketStateGetter>(target);
+    if (query(reinterpret_cast<SocketObject*>(object)) != 1) return 1;
+    if (socket_phase_005c6ba0(reinterpret_cast<SocketObject*>(object)) != 0) return 1;
+    return 0;
 }
-
 }
-

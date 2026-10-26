@@ -7,10 +7,19 @@ namespace menus {
 
 std::int32_t __cdecl mem_allocate_005cfce4(void** result, std::uint32_t size);
 
-void __fastcall initialize_node_base_0045b1f0(ResourceNodeBase* node) {
-    node->color = 0;
-    node->parent = node->left = node->right = nullptr;
+#pragma runtime_checks("", off)
+#pragma optimize("gs", on)
+// Main 0045B1F0..0045B1FF. Preserve all four DWORD stores and the complete pointer return.
+__declspec(noinline) ResourceNodeBase* __fastcall initialize_node_base_0045b1f0(ResourceNodeBase* volatile node) {
+    auto* fields = static_cast<volatile ResourceNodeBase*>(node);
+    fields->color = 0;
+    fields->parent = nullptr;
+    fields->left = nullptr;
+    fields->right = nullptr;
+    return node;
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 
 ResourceKey* __thiscall ResourceKey::initialize_00612b50(const char* source, Resource* object) {
     resource = object;

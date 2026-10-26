@@ -31,10 +31,20 @@ struct ServerModelBank {
     void* __thiscall attach_model_00578e60(std::uint32_t, void*);
     void __thiscall detach_model_00578f20(std::uint32_t);
 };
-struct ServerSessionLink { void __thiscall release_00577ee0(); };
-struct ServerSessionPayload { void __thiscall release_00577860(); };
+struct ServerSessionLink {
+    ServerSessionLink* __thiscall construct_00577e40(std::uint32_t,std::uint32_t,std::uint32_t);
+    void __thiscall release_00577ee0();
+};
+struct ServerSessionPayload {
+    ServerSessionPayload* __thiscall construct_00577830(std::uint32_t,std::uint32_t);
+    void __thiscall release_00577860();
+};
+std::uint32_t __cdecl create_physical_contact_link_00578450(std::uint32_t,std::uint32_t,std::uint32_t);
+ServerSessionLink* __cdecl allocate_session_link_00578530(std::uint32_t);
+ServerSessionPayload* __cdecl create_session_payload_00577a80(std::uint32_t,std::uint32_t);
+ServerSessionPayload* __cdecl allocate_session_payload_00577ab0(std::uint32_t);
 void __cdecl recycle_session_link_00578550(std::uint8_t*);
-void __cdecl recycle_session_payload_00577ad0(ServerSessionPayload*);
+void* __cdecl recycle_session_payload_00577ad0(ServerSessionPayload*);
 void* __cdecl server_session_interface_00538ac0();
 void* __cdecl server_named_interface_00538af0(std::uint32_t);
 void __cdecl end_session_interfaces_00538d20();

@@ -427,130 +427,40 @@ __declspec(naked) std::uint32_t __cdecl load_track_paths_0050c8d0(const char*) {
     }
 }
 
-// Main 0050D050, 374 bytes; retain public argument and callback homes.
-__declspec(naked) void __cdecl release_track_paths_0050d050() {
-    __asm {
-        push ebx
-        push esi
-        call release_track_path_scratch_0050d370
-        mov ecx, offset track_pair_default_00bd7954
-        call TrackPathSpline::release_00526b70
-        mov ecx, offset track_path_field_00bd78bc
-        call TrackPathSpline::release_00526b70
-        mov ecx, offset track_path_field_00bd78a0
-        call TrackPathSpline::release_00526b70
-        mov ecx, offset track_path_field_00bd7878
-        call TrackPathSpline::release_00526b70
-        mov ecx, offset track_path_field_00bd7988
-        call TrackPathSpline::release_00526b70
-        mov eax, dword ptr [track_path_field_00b8faa4]
-        xor ebx, ebx
-        cmp eax, ebx
-        je path_0050d09d
-        push eax
-        call memory_free_005cfccc
-        add esp, 0x4
-    path_0050d09d:
-        mov eax, dword ptr [track_path_field_00b8faa8]
-        mov dword ptr [track_path_field_00b8faa4], ebx
-        cmp eax, ebx
-        je path_0050d0b5
-        push eax
-        call memory_free_005cfccc
-        add esp, 0x4
-    path_0050d0b5:
-        mov eax, dword ptr [track_path_field_00b8faac]
-        mov dword ptr [track_path_field_00b8faa8], ebx
-        cmp eax, ebx
-        je path_0050d0cd
-        push eax
-        call memory_free_005cfccc
-        add esp, 0x4
-    path_0050d0cd:
-        mov eax, dword ptr [track_path_field_00b8fab0]
-        mov dword ptr [track_path_field_00b8faac], ebx
-        cmp eax, ebx
-        je path_0050d0e5
-        push eax
-        call memory_free_005cfccc
-        add esp, 0x4
-    path_0050d0e5:
-        mov eax, dword ptr [track_path_field_00b8fab4]
-        mov dword ptr [track_path_field_00b8fab0], ebx
-        cmp eax, ebx
-        je path_0050d0fd
-        push eax
-        call memory_free_005cfccc
-        add esp, 0x4
-    path_0050d0fd:
-        mov eax, dword ptr [track_path_field_00b8fab8]
-        mov dword ptr [track_path_field_00b8fab4], ebx
-        cmp eax, ebx
-        je path_0050d115
-        push eax
-        call memory_free_005cfccc
-        add esp, 0x4
-    path_0050d115:
-        mov eax, dword ptr [track_path_field_00b8fabc]
-        mov dword ptr [track_path_field_00b8fab8], ebx
-        cmp eax, ebx
-        je path_0050d12d
-        push eax
-        call memory_free_005cfccc
-        add esp, 0x4
-    path_0050d12d:
-        mov eax, dword ptr [track_path_field_00b8fac0]
-        mov dword ptr [track_path_field_00b8fabc], ebx
-        cmp eax, ebx
-        je path_0050d145
-        push eax
-        call memory_free_005cfccc
-        add esp, 0x4
-    path_0050d145:
-        mov eax, dword ptr [track_path_field_00b8fae4]
-        mov dword ptr [track_path_field_00b8fac0], ebx
-        cmp eax, ebx
-        je path_0050d15d
-        push eax
-        call memory_free_005cfccc
-        add esp, 0x4
-    path_0050d15d:
-        mov eax, dword ptr [track_path_field_00b8fae8]
-        mov dword ptr [track_path_field_00b8fae4], ebx
-        cmp eax, ebx
-        je path_0050d175
-        push eax
-        call memory_free_005cfccc
-        add esp, 0x4
-    path_0050d175:
-        mov eax, dword ptr [track_path_field_00b8faec]
-        mov dword ptr [track_path_field_00b8fae8], ebx
-        cmp eax, ebx
-        je path_0050d18d
-        push eax
-        call memory_free_005cfccc
-        add esp, 0x4
-    path_0050d18d:
-        mov dword ptr [track_path_field_00b8faec], ebx
-        mov esi, 0xc
-    path_0050d198:
-        cmp byte ptr [esi + track_path_loaded_00b8fa7c], bl
-        je path_0050d1c0
-        mov eax, dword ptr [track_notify_rows_00749378]
-        mov ecx, dword ptr [eax + 4*esi]
-        push ecx
-        call delete_track_path_0050c8b0
-        mov edx, dword ptr [track_notify_rows_00749378]
-        mov byte ptr [esi + track_path_loaded_00b8fa7c], bl
-        add esp, 0x4
-        mov dword ptr [edx + 4*esi], ebx
-    path_0050d1c0:
-        dec esi
-        jns path_0050d198
-        pop esi
-        pop ebx
-        ret
+#pragma runtime_checks("", off)
+// Main 0050D050, 374 bytes. Read each next buffer before clearing the previous field.
+void __cdecl release_track_paths_0050d050() {
+    using U=std::uint32_t;
+    release_track_path_scratch_0050d370();
+    reinterpret_cast<TrackPathSpline*>(track_pair_default_00bd7954)->release_00526b70();
+    reinterpret_cast<TrackPathSpline*>(track_path_field_00bd78bc)->release_00526b70();
+    reinterpret_cast<TrackPathSpline*>(track_path_field_00bd78a0)->release_00526b70();
+    reinterpret_cast<TrackPathSpline*>(track_path_field_00bd7878)->release_00526b70();
+    reinterpret_cast<TrackPathSpline*>(track_path_field_00bd7988)->release_00526b70();
+    std::uint8_t* const fields[]={track_path_field_00b8faa4,track_path_field_00b8faa8,
+        track_path_field_00b8faac,track_path_field_00b8fab0,track_path_field_00b8fab4,
+        track_path_field_00b8fab8,track_path_field_00b8fabc,track_path_field_00b8fac0,
+        track_path_field_00b8fae4,track_path_field_00b8fae8,track_path_field_00b8faec};
+    void* current=*reinterpret_cast<void* volatile*>(fields[0]);
+    for(U index=0;index<11;++index) {
+        if(current)memory_free_005cfccc(current);
+        void* next=nullptr;
+        if(index+1u<11u)next=*reinterpret_cast<void* volatile*>(fields[index+1u]);
+        *reinterpret_cast<volatile U*>(fields[index])=0;
+        current=next;
+    }
+    for(std::int32_t index=12;index>=0;--index) {
+        if(*reinterpret_cast<volatile std::uint8_t*>(track_path_loaded_00b8fa7c+index)) {
+            const U rows=*reinterpret_cast<volatile U*>(track_notify_rows_00749378);
+            void* path=*reinterpret_cast<void* volatile*>(rows+static_cast<U>(index)*4u);
+            delete_track_path_0050c8b0(path);
+            const U updated_rows=*reinterpret_cast<volatile U*>(track_notify_rows_00749378);
+            *reinterpret_cast<volatile std::uint8_t*>(track_path_loaded_00b8fa7c+index)=0;
+            *reinterpret_cast<volatile U*>(updated_rows+static_cast<U>(index)*4u)=0;
+        }
     }
 }
+
+#pragma runtime_checks("", restore)
 
 }

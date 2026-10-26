@@ -16,6 +16,9 @@ std::uint32_t __cdecl car_context_004233a0();
 void* __cdecl map_car_configuration_00432cf0(const void*);
 std::uint32_t __fastcall configure_embedded_car_0051a730(void*,void*,void*,std::uint32_t,std::uint32_t);
 void* __cdecl restore_car_samples_005f6020(void*);
+// Native FLOAT arguments use raw DWORD carriers.
+void* __cdecl advance_car_samples_005f60c0(void*,std::uint32_t);
+void* __cdecl apply_car_samples_005f6320(void*,std::uint32_t);
 void* __fastcall car_aux_position_005a1430(void*);
 void* __fastcall car_aux_motion_005a1440(void*);
 std::uint32_t __cdecl build_embedded_car_packet_005a2040(void*);

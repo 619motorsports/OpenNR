@@ -1,87 +1,52 @@
 #include "renderer_texture_cache.h"
 #include "core/crt_strings.h"
+#include <intrin.h>
 
 using nr2003::core::compare_n_006c4fe0;
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#error These recovered functions require MSVC x86.
 #endif
 
 namespace nr2003::menus {
 
-// NR2003.exe 0x005e45a0. See docs/graphics.md.
-__declspec(naked) void* __fastcall texture_cache_end_005e45a0(void*, void*, void*) {
-    __asm {
-        MOV EAX,dword ptr [ESP + 04h]
-        ADD ECX,04h
-        MOV dword ptr [EAX],ECX
-        RET 04h
+// NR2003.exe 005E45A0..005E45AB. See docs/graphics.md.
+__declspec(noinline) void* __fastcall texture_cache_end_005e45a0(void* tree, void*, void*) {
+    auto* homes = reinterpret_cast<void* volatile*>(_AddressOfReturnAddress()) + 1;
+    auto* output = *homes;
+    *static_cast<void* volatile*>(output) = static_cast<std::uint8_t*>(tree) + 4;
+    return output;
+}
+
+// NR2003.exe 005E45B0..005E4625. Keep the late output home.
+__declspec(noinline) void* __fastcall texture_cache_find_005e45b0(void* tree, void*, void*, const char*) {
+    auto* homes = reinterpret_cast<void* volatile*>(_AddressOfReturnAddress()) + 1;
+    auto* base = static_cast<std::uint8_t*>(tree);
+    std::uint8_t* candidate = nullptr;
+    auto* node = *reinterpret_cast<std::uint8_t* volatile*>(base + 0x0c);
+    if (node) {
+        const auto* query = static_cast<const char*>(homes[1]);
+        do {
+            auto* name = reinterpret_cast<const char*>(node + 0x10);
+            if (name == query || compare_n_006c4fe0(name, query, 0x100) < 0) {
+                node = *reinterpret_cast<std::uint8_t* volatile*>(node + 0x0c);
+            } else {
+                candidate = node;
+                node = *reinterpret_cast<std::uint8_t* volatile*>(node + 8);
+            }
+        } while (node);
+        if (candidate) {
+            auto* name = reinterpret_cast<const char*>(candidate + 0x10);
+            if (query != name && compare_n_006c4fe0(query, name, 0x100) >= 0) {
+                auto* output = homes[0];
+                *static_cast<void* volatile*>(output) = candidate;
+                return output;
+            }
+        }
     }
-}
-
-// NR2003.exe 0x005e45b0. See docs/graphics.md.
-__declspec(naked) void* __fastcall texture_cache_find_005e45b0(void*, void*, void*, const char*) {
-    __asm {
-        PUSH EBX
-        PUSH EBP
-        MOV EBP,ECX
-        PUSH ESI
-        XOR EBX,EBX
-        PUSH EDI
-        MOV ESI,dword ptr [EBP + 0ch]
-        TEST ESI,ESI
-        JZ loc_005e4616
-        MOV EDI,dword ptr [ESP + 018h]
-    loc_005e45c3:
-        LEA EAX,[ESI + 010h]
-        CMP EAX,EDI
-        JZ loc_005e45dd
-        PUSH 0100h
-        PUSH EDI
-        PUSH EAX
-        CALL compare_n_006c4fe0
-        ADD ESP,0ch
-        TEST EAX,EAX
-        JGE loc_005e45e2
-    loc_005e45dd:
-        MOV ESI,dword ptr [ESI + 0ch]
-        JMP loc_005e45e7
-    loc_005e45e2:
-        MOV EBX,ESI
-        MOV ESI,dword ptr [ESI + 08h]
-    loc_005e45e7:
-        TEST ESI,ESI
-        JNZ loc_005e45c3
-        TEST EBX,EBX
-        JZ loc_005e4616
-        LEA EAX,[EBX + 010h]
-        CMP EDI,EAX
-        JZ loc_005e4616
-        PUSH 0100h
-        PUSH EAX
-        PUSH EDI
-        CALL compare_n_006c4fe0
-        ADD ESP,0ch
-        TEST EAX,EAX
-        JL loc_005e4616
-        MOV EAX,dword ptr [ESP + 014h]
-        POP EDI
-        POP ESI
-        POP EBP
-        MOV dword ptr [EAX],EBX
-        POP EBX
-        RET 08h
-    loc_005e4616:
-        MOV EAX,dword ptr [ESP + 014h]
-        ADD EBP,04h
-        POP EDI
-        POP ESI
-        MOV dword ptr [EAX],EBP
-        POP EBP
-        POP EBX
-        RET 08h
-    }
+    auto* output = homes[0];
+    *static_cast<void* volatile*>(output) = base + 4;
+    return output;
 }
 
 }
-

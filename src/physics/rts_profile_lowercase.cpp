@@ -1,98 +1,57 @@
 #include "rts_profile_locale.h"
+#include <intrin.h>
 
 namespace nr::physics {
-
-// rts.dll 0x100179d7, complete original body.
-__declspec(naked) std::int32_t __cdecl rts_profile_tolower_100179d7(std::int32_t) {
-    __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        PUSH ECX
-        CMP dword ptr [rts_profile_locale_ids_10058c1c + 0x8],0x0
-        PUSH EBX
-        PUSH ESI
-        PUSH EDI
-        JNZ L10017a04
-        MOV EAX,dword ptr [EBP + 0x8]
-        CMP EAX,0x41
-        JL L10017a9d
-        CMP EAX,0x5a
-        JG L10017a9d
-        ADD EAX,0x20
-        JMP L10017a9d
-    L10017a04:
-        MOV EBX,dword ptr [EBP + 0x8]
-        MOV EDI,0x100
-        PUSH 0x1
-        CMP EBX,EDI
-        POP ESI
-        JGE L10017a38
-        CMP dword ptr [rts_profile_multibyte_width_1002c83c],ESI
-        JLE L10017a26
-        PUSH ESI
-        PUSH EBX
-        CALL rts_isctype
-        POP ECX
-        POP ECX
-        JMP L10017a30
-    L10017a26:
-        MOV EAX,[rts_profile_character_pointer_1002c630]
-        MOV AL,byte ptr [EAX + EBX*0x2]
-        AND EAX,ESI
-    L10017a30:
-        TEST EAX,EAX
-        JNZ L10017a38
-    L10017a34:
-        MOV EAX,EBX
-        JMP L10017a9d
-    L10017a38:
-        MOV EDX,dword ptr [rts_profile_character_pointer_1002c630]
-        MOV EAX,EBX
-        SAR EAX,0x8
-        MOVZX ECX,AL
-        TEST byte ptr [EDX + ECX*0x2 + 0x1],0x80
-        JZ L10017a5c
-        AND byte ptr [EBP + 0xa],0x0
-        PUSH 0x2
-        MOV byte ptr [EBP + 0x8],AL
-        MOV byte ptr [EBP + 0x9],BL
-        POP EAX
-        JMP L10017a65
-    L10017a5c:
-        AND byte ptr [EBP + 0x9],0x0
-        MOV byte ptr [EBP + 0x8],BL
-        MOV EAX,ESI
-    L10017a65:
-        PUSH ESI
-        PUSH 0x0
-        LEA ECX,[EBP + -0x4]
-        PUSH 0x3
-        PUSH ECX
-        PUSH EAX
-        LEA EAX,[EBP + 0x8]
-        PUSH EAX
-        PUSH EDI
-        PUSH dword ptr [rts_profile_locale_ids_10058c1c + 0x8]
-        CALL rts_crtLCMapStringA
-        ADD ESP,0x20
-        TEST EAX,EAX
-        JZ L10017a34
-        CMP EAX,ESI
-        JNZ L10017a90
-        MOVZX EAX,byte ptr [EBP + -0x4]
-        JMP L10017a9d
-    L10017a90:
-        MOVZX EAX,byte ptr [EBP + -0x3]
-        MOVZX ECX,byte ptr [EBP + -0x4]
-        SHL EAX,0x8
-        OR EAX,ECX
-    L10017a9d:
-        POP EDI
-        POP ESI
-        POP EBX
-        LEAVE
-        RET
+// RTS 100179D7: the original argument slot also holds the mapping input bytes.
+std::int32_t __cdecl rts_profile_tolower_100179d7(std::int32_t) {
+    using U = std::uint32_t;
+    auto* const home = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
+    const U locale = *reinterpret_cast<const volatile U*>(&rts_profile_locale_ids_10058c1c[2]);
+    const U input = home[0];
+    const auto signed_input = static_cast<std::int32_t>(input);
+    if (locale == 0) {
+        if (signed_input >= 'A' && signed_input <= 'Z')
+            return signed_input + 32;
+        return signed_input;
     }
+    if (signed_input < 256) {
+        const auto width = *reinterpret_cast<const volatile std::int32_t*>(&rts_profile_multibyte_width_1002c83c);
+        if (width > 1) {
+            if (rts_isctype(signed_input, 1) == 0)
+                return signed_input;
+        } else {
+            const U table = *reinterpret_cast<const volatile U*>(&rts_profile_character_pointer_1002c630);
+            const auto flags = *reinterpret_cast<const volatile std::uint8_t*>(table + input * 2u);
+            if ((flags & 1u) == 0)
+                return signed_input;
+        }
+    }
+    const U table = *reinterpret_cast<const volatile U*>(&rts_profile_character_pointer_1002c630);
+    const U high = (input >> 8u) & 0xffu;
+    const auto flags = *reinterpret_cast<const volatile std::uint8_t*>(table + high * 2u + 1u);
+    auto* const input_bytes = reinterpret_cast<volatile std::uint8_t*>(home);
+    std::int32_t count;
+    if ((flags & 0x80u) != 0) {
+        input_bytes[2] = input_bytes[2] & 0u;
+        input_bytes[0] = static_cast<std::uint8_t>(high);
+        input_bytes[1] = static_cast<std::uint8_t>(input);
+        count = 2;
+    } else {
+        input_bytes[1] = input_bytes[1] & 0u;
+        input_bytes[0] = static_cast<std::uint8_t>(input);
+        count = 1;
+    }
+    char output[4];
+    const U current_locale = *reinterpret_cast<const volatile U*>(&rts_profile_locale_ids_10058c1c[2]);
+    const auto mapped = rts_crtLCMapStringA(current_locale, 0x100u,
+        reinterpret_cast<const char*>(const_cast<const U*>(home)), count, output, 3, 0, 1);
+    if (mapped == 0)
+        return signed_input;
+    const auto* const output_bytes = reinterpret_cast<const volatile std::uint8_t*>(output);
+    if (mapped == 1)
+        return output_bytes[0];
+    const U output_high = output_bytes[1];
+    const U output_low = output_bytes[0];
+    return static_cast<std::int32_t>((output_high << 8u) | output_low);
 }
-
 }

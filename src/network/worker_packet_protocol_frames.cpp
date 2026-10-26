@@ -1,7 +1,13 @@
 #include "worker_packet_protocol.h"
+#include "internet_client_fields.h"
+#include <intrin.h>
 #include "worker_packet_protocol_dependencies.h"
 #include "protocol_buffer_reader.h"
+#include "protocol_stream.h"
+#include "worker_backend_frames.h"
+#include "menus/audio_backend_two.h"
 #include "core/native_protocol_strings.h"
+#include "core/native_protocol_key_string.h"
 #include "menus/audio_object_allocate.h"
 #include "core/crt_heap_startup.h"
 #include <windows.h>
@@ -402,784 +408,558 @@ __declspec(naked) std::uint32_t __fastcall accept_worker_greeting_0066c210(void*
         ret 08h
     }
 }
-// Main 0066C490, 800 bytes; retain native public and exception frames.
-__declspec(naked) std::uint32_t __fastcall finish_worker_protocol_reply_0066c490(void*, void*, std::uint32_t, std::uint32_t) {
-    __asm {
-    loc_0066c490:
-        push -01h
-    loc_0066c492:
-        push offset worker_protocol_handler_006e13f3
-    loc_0066c497:
-        mov eax, dword ptr fs:[00h]
-    loc_0066c49d:
-        push eax
-    loc_0066c49e:
-        mov dword ptr fs:[00h], esp
-    loc_0066c4a5:
-        sub esp, 040h
-    loc_0066c4a8:
-        push ebp
-    loc_0066c4a9:
-        push esi
-    loc_0066c4aa:
-        mov esi, ecx
-    loc_0066c4ac:
-        push edi
-    loc_0066c4ad:
-        push 01h
-    loc_0066c4af:
-        lea ecx, [esp + 034h]
-    loc_0066c4b3:
-        mov al, byte ptr [esi + 02170h]
-    loc_0066c4b9:
-        mov dword ptr [esi + 02180h], 00h
-    loc_0066c4c3:
-        push eax
-    loc_0066c4c4:
-        call lower_protocol_00658c10
-    loc_0066c4c9:
-        push 0cbh
-    loc_0066c4ce:
-        lea ecx, [esp + 034h]
-    loc_0066c4d2:
-        mov dword ptr [esp + 058h], 00h
-    loc_0066c4da:
-        call lower_protocol_00658e80
-    loc_0066c4df:
-        push 035h
-    loc_0066c4e1:
-        lea ecx, [esp + 034h]
-    loc_0066c4e5:
-        call lower_protocol_00658e80
-    loc_0066c4ea:
-        mov edi, dword ptr [esp + 05ch]
-    loc_0066c4ee:
-        lea ecx, [esp + 030h]
-    loc_0066c4f2:
-        test edi, edi
-    loc_0066c4f4:
-        je loc_0066c567
-    loc_0066c4f6:
-        push -04h
-    loc_0066c4f8:
-        call lower_protocol_00658e70
-    loc_0066c4fd:
-        push 01h
-    loc_0066c4ff:
-        lea ecx, [esp + 034h]
-    loc_0066c503:
-        call lower_protocol_00658e70
-    loc_0066c508:
-        push edi
-    loc_0066c509:
-        call lower_protocol_00696800
-    loc_0066c50e:
-        mov cl, byte ptr [esp + 060h]
-    loc_0066c512:
-        add esp, 04h
-    loc_0066c515:
-        mov byte ptr [esp + 014h], cl
-    loc_0066c519:
-        lea ecx, [esp + 014h]
-    loc_0066c51d:
-        push 00h
-    loc_0066c51f:
-        mov esi, eax
-    loc_0066c521:
-        call reset_native_string_0062e250
-    loc_0066c526:
-        mov edi, esi
-    loc_0066c528:
-        or ecx, -01h
-    loc_0066c52b:
-        xor eax, eax
-    loc_0066c52d:
-        repne scasb
-    loc_0066c52f:
-        not ecx
-    loc_0066c531:
-        dec ecx
-    loc_0066c532:
-        push ecx
-    loc_0066c533:
-        push esi
-    loc_0066c534:
-        lea ecx, [esp + 01ch]
-    loc_0066c538:
-        call assign_native_text_00630d80
-    loc_0066c53d:
-        lea edx, [esp + 014h]
-    loc_0066c541:
-        push 02h
-    loc_0066c543:
-        push edx
-    loc_0066c544:
-        lea ecx, [esp + 038h]
-    loc_0066c548:
-        mov byte ptr [esp + 05ch], 01h
-    loc_0066c54d:
-        call lower_protocol_00658ee0
-    loc_0066c552:
-        push 01h
-    loc_0066c554:
-        lea ecx, [esp + 018h]
-    loc_0066c558:
-        mov byte ptr [esp + 058h], 00h
-    loc_0066c55d:
-        call reset_native_string_0062e250
-    loc_0066c562:
-        jmp loc_0066c70d
-    loc_0066c567:
-        push 00h
-    loc_0066c569:
-        call lower_protocol_00658e70
-    loc_0066c56e:
-        push 01h
-    loc_0066c570:
-        push 00h
-    loc_0066c572:
-        lea ecx, [esp + 01ch]
-    loc_0066c576:
-        call lower_protocol_00658c10
-    loc_0066c57b:
-        mov eax, dword ptr [esi + 01068h]
-    loc_0066c581:
-        lea ecx, [esp + 014h]
-    loc_0066c585:
-        push eax
-    loc_0066c586:
-        mov byte ptr [esp + 058h], 02h
-    loc_0066c58b:
-        call lower_protocol_00658e70
-    loc_0066c590:
-        mov eax, dword ptr [esi + 01064h]
-    loc_0066c596:
-        mov ecx, dword ptr [esi + 01068h]
-    loc_0066c59c:
-        test eax, eax
-    loc_0066c59e:
-        jne loc_0066c5a5
-    loc_0066c5a0:
-        mov eax, offset worker_protocol_view_006fc618
-    loc_0066c5a5:
-        push ecx
-    loc_0066c5a6:
-        push eax
-    loc_0066c5a7:
-        lea ecx, [esp + 01ch]
-    loc_0066c5ab:
-        call lower_protocol_00658db0
-    loc_0066c5b0:
-        mov ecx, dword ptr [esp + 020h]
-    loc_0066c5b4:
-        mov edx, dword ptr [esp + 024h]
-    loc_0066c5b8:
-        mov eax, dword ptr [esi + 02174h]
-    loc_0066c5be:
-        push ecx
-    loc_0066c5bf:
-        lea ecx, [esp + 060h]
-    loc_0066c5c3:
-        push edx
-    loc_0066c5c4:
-        push ecx
-    loc_0066c5c5:
-        lea ecx, [eax + 020h]
-    loc_0066c5c8:
-        call lower_protocol_006a0bf0
-    loc_0066c5cd:
-        mov eax, dword ptr [esp + 05ch]
-    loc_0066c5d1:
-        mov byte ptr [esp + 054h], 03h
-    loc_0066c5d6:
-        test eax, eax
-    loc_0066c5d8:
-        jne loc_0066c611
-    loc_0066c5da:
-        lea ecx, [esp + 014h]
-    loc_0066c5de:
-        mov byte ptr [esp + 054h], al
-    loc_0066c5e2:
-        call lower_protocol_00658c60
-    loc_0066c5e7:
-        lea ecx, [esp + 030h]
-    loc_0066c5eb:
-        mov dword ptr [esp + 054h], 0ffffffffh
-    loc_0066c5f3:
-        call lower_protocol_00658c60
-    loc_0066c5f8:
-        mov eax, 0186d2h
-    loc_0066c5fd:
-        mov ecx, dword ptr [esp + 04ch]
-    loc_0066c601:
-        mov dword ptr fs:[00h], ecx
-    loc_0066c608:
-        pop edi
-    loc_0066c609:
-        pop esi
-    loc_0066c60a:
-        pop ebp
-    loc_0066c60b:
-        add esp, 04ch
-    loc_0066c60e:
-        ret 08h
-    loc_0066c611:
-        mov dx, word ptr [eax + 0ch]
-    loc_0066c615:
-        lea ecx, [esp + 030h]
-    loc_0066c619:
-        push edx
-    loc_0066c61a:
-        call lower_protocol_00658e70
-    loc_0066c61f:
-        mov eax, dword ptr [esp + 05ch]
-    loc_0066c623:
-        test eax, eax
-    loc_0066c625:
-        je loc_0066c62f
-    loc_0066c627:
-        mov ecx, dword ptr [eax + 0ch]
-    loc_0066c62a:
-        mov eax, dword ptr [eax + 08h]
-    loc_0066c62d:
-        jmp loc_0066c633
-    loc_0066c62f:
-        xor ecx, ecx
-    loc_0066c631:
-        xor eax, eax
-    loc_0066c633:
-        push ecx
-    loc_0066c634:
-        push eax
-    loc_0066c635:
-        lea ecx, [esp + 038h]
-    loc_0066c639:
-        call lower_protocol_00658db0
-    loc_0066c63e:
-        push 010cch
-    loc_0066c643:
-        call allocate_no_track_object_00401d10
-    loc_0066c648:
-        mov edi, eax
-    loc_0066c64a:
-        add esp, 04h
-    loc_0066c64d:
-        mov dword ptr [esp + 0ch], edi
-    loc_0066c651:
-        test edi, edi
-    loc_0066c653:
-        mov byte ptr [esp + 054h], 04h
-    loc_0066c658:
-        je loc_0066c691
-    loc_0066c65a:
-        mov al, byte ptr [esi + 02170h]
-    loc_0066c660:
-        lea edx, [esi + 010bch]
-    loc_0066c666:
-        push eax
-    loc_0066c667:
-        mov eax, 010b4h
-    loc_0066c66c:
-        call crt_stack_probe_006c5af0
-    loc_0066c671:
-        mov ecx, esp
-    loc_0066c673:
-        mov dword ptr [esp + 010c8h], esp
-    loc_0066c67a:
-        push edx
-    loc_0066c67b:
-        call lower_protocol_0066a5e0
-    loc_0066c680:
-        mov eax, dword ptr [esi + 04h]
-    loc_0066c683:
-        push 00h
-    loc_0066c685:
-        push eax
-    loc_0066c686:
-        mov ecx, edi
-    loc_0066c688:
-        call lower_protocol_00665cb0
-    loc_0066c68d:
-        mov ebp, eax
-    loc_0066c68f:
-        jmp loc_0066c693
-    loc_0066c691:
-        xor ebp, ebp
-    loc_0066c693:
-        mov edi, dword ptr [esi + 02178h]
-    loc_0066c699:
-        mov byte ptr [esp + 054h], 03h
-    loc_0066c69e:
-        cmp edi, ebp
-    loc_0066c6a0:
-        je loc_0066c6d8
-    loc_0066c6a2:
-        test edi, edi
-    loc_0066c6a4:
-        je loc_0066c6c0
-    loc_0066c6a6:
-        lea ecx, [edi + 04h]
-    loc_0066c6a9:
-        push ecx
-    loc_0066c6aa:
-        call dword ptr [InterlockedDecrement]
-    loc_0066c6b0:
-        test eax, eax
-    loc_0066c6b2:
-        jg loc_0066c6c0
-    loc_0066c6b4:
-        test edi, edi
-    loc_0066c6b6:
-        je loc_0066c6c0
-    loc_0066c6b8:
-        mov edx, dword ptr [edi]
-    loc_0066c6ba:
-        push 01h
-    loc_0066c6bc:
-        mov ecx, edi
-    loc_0066c6be:
-        call dword ptr [edx]
-    loc_0066c6c0:
-        test ebp, ebp
-    loc_0066c6c2:
-        je loc_0066c6d0
-    loc_0066c6c4:
-        lea eax, [ebp + 04h]
-    loc_0066c6c7:
-        push eax
-    loc_0066c6c8:
-        call dword ptr [InterlockedIncrement]
-    loc_0066c6ce:
-        jmp loc_0066c6d2
-    loc_0066c6d0:
-        xor ebp, ebp
-    loc_0066c6d2:
-        mov dword ptr [esi + 02178h], ebp
-    loc_0066c6d8:
-        mov esi, dword ptr [esp + 05ch]
-    loc_0066c6dc:
-        mov byte ptr [esp + 054h], 02h
-    loc_0066c6e1:
-        test esi, esi
-    loc_0066c6e3:
-        je loc_0066c6ff
-    loc_0066c6e5:
-        lea ecx, [esi + 04h]
-    loc_0066c6e8:
-        push ecx
-    loc_0066c6e9:
-        call dword ptr [InterlockedDecrement]
-    loc_0066c6ef:
-        test eax, eax
-    loc_0066c6f1:
-        jg loc_0066c6ff
-    loc_0066c6f3:
-        test esi, esi
-    loc_0066c6f5:
-        je loc_0066c6ff
-    loc_0066c6f7:
-        mov edx, dword ptr [esi]
-    loc_0066c6f9:
-        push 01h
-    loc_0066c6fb:
-        mov ecx, esi
-    loc_0066c6fd:
-        call dword ptr [edx]
-    loc_0066c6ff:
-        lea ecx, [esp + 014h]
-    loc_0066c703:
-        mov byte ptr [esp + 054h], 00h
-    loc_0066c708:
-        call lower_protocol_00658c60
-    loc_0066c70d:
-        lea eax, [esp + 0ch]
-    loc_0066c711:
-        push 01h
-    loc_0066c713:
-        push eax
-    loc_0066c714:
-        lea ecx, [esp + 038h]
-    loc_0066c718:
-        call lower_protocol_00659070
-    loc_0066c71d:
-        mov ebp, dword ptr [esp + 060h]
-    loc_0066c721:
-        mov edi, dword ptr [eax]
-    loc_0066c723:
-        mov byte ptr [esp + 054h], 05h
-    loc_0066c728:
-        mov esi, dword ptr [ebp]
-    loc_0066c72b:
-        cmp esi, edi
-    loc_0066c72d:
-        je loc_0066c762
-    loc_0066c72f:
-        test esi, esi
-    loc_0066c731:
-        je loc_0066c74d
-    loc_0066c733:
-        lea ecx, [esi + 04h]
-    loc_0066c736:
-        push ecx
-    loc_0066c737:
-        call dword ptr [InterlockedDecrement]
-    loc_0066c73d:
-        test eax, eax
-    loc_0066c73f:
-        jg loc_0066c74d
-    loc_0066c741:
-        test esi, esi
-    loc_0066c743:
-        je loc_0066c74d
-    loc_0066c745:
-        mov edx, dword ptr [esi]
-    loc_0066c747:
-        push 01h
-    loc_0066c749:
-        mov ecx, esi
-    loc_0066c74b:
-        call dword ptr [edx]
-    loc_0066c74d:
-        test edi, edi
-    loc_0066c74f:
-        je loc_0066c75d
-    loc_0066c751:
-        lea eax, [edi + 04h]
-    loc_0066c754:
-        push eax
-    loc_0066c755:
-        call dword ptr [InterlockedIncrement]
-    loc_0066c75b:
-        jmp loc_0066c75f
-    loc_0066c75d:
-        xor edi, edi
-    loc_0066c75f:
-        mov dword ptr [ebp], edi
-    loc_0066c762:
-        mov esi, dword ptr [esp + 0ch]
-    loc_0066c766:
-        mov byte ptr [esp + 054h], 00h
-    loc_0066c76b:
-        test esi, esi
-    loc_0066c76d:
-        je loc_0066c789
-    loc_0066c76f:
-        lea ecx, [esi + 04h]
-    loc_0066c772:
-        push ecx
-    loc_0066c773:
-        call dword ptr [InterlockedDecrement]
-    loc_0066c779:
-        test eax, eax
-    loc_0066c77b:
-        jg loc_0066c789
-    loc_0066c77d:
-        test esi, esi
-    loc_0066c77f:
-        je loc_0066c789
-    loc_0066c781:
-        mov edx, dword ptr [esi]
-    loc_0066c783:
-        push 01h
-    loc_0066c785:
-        mov ecx, esi
-    loc_0066c787:
-        call dword ptr [edx]
-    loc_0066c789:
-        lea ecx, [esp + 030h]
-    loc_0066c78d:
-        mov dword ptr [esp + 054h], 0ffffffffh
-    loc_0066c795:
-        call lower_protocol_00658c60
-    loc_0066c79a:
-        mov ecx, dword ptr [esp + 04ch]
-    loc_0066c79e:
-        pop edi
-    loc_0066c79f:
-        pop esi
-    loc_0066c7a0:
-        xor eax, eax
-    loc_0066c7a2:
-        mov dword ptr fs:[00h], ecx
-    loc_0066c7a9:
-        pop ebp
-    loc_0066c7aa:
-        add esp, 04ch
-    loc_0066c7ad:
-        ret 08h
+namespace {
+using PayloadWord = std::uint32_t;
+using PayloadDecrement = LONG (WINAPI*)(volatile LONG*);
+using PayloadDestroy = void (__thiscall*)(void*, PayloadWord);
+
+void release_payload_reference(PayloadWord reference) {
+    if (reference == 0) return;
+    PayloadDecrement const volatile decrement = InterlockedDecrement;
+    if (decrement(reinterpret_cast<volatile LONG*>(reference + 4u)) <= 0) {
+        const auto table = client_field<PayloadWord>(reinterpret_cast<void*>(reference), 0);
+        const auto method = client_field<PayloadWord>(reinterpret_cast<void*>(table), 0);
+        reinterpret_cast<PayloadDestroy>(method)(reinterpret_cast<void*>(reference), 1u);
     }
 }
-// Main 0066C7B0, 397 bytes; retain native public and exception frames.
-__declspec(naked) std::uint32_t __fastcall accept_worker_payload_0066c7b0(void*, void*, std::uint32_t, std::uint32_t) {
-    __asm {
-    loc_0066c7b0:
-        push -01h
-    loc_0066c7b2:
-        push offset worker_protocol_handler_006e1408
-    loc_0066c7b7:
-        mov eax, dword ptr fs:[00h]
-    loc_0066c7bd:
-        push eax
-    loc_0066c7be:
-        mov dword ptr fs:[00h], esp
-    loc_0066c7c5:
-        sub esp, 010h
-    loc_0066c7c8:
-        push ebx
-    loc_0066c7c9:
-        push ebp
-    loc_0066c7ca:
-        push esi
-    loc_0066c7cb:
-        mov esi, dword ptr [esp + 02ch]
-    loc_0066c7cf:
-        mov ebx, ecx
-    loc_0066c7d1:
-        push edi
-    loc_0066c7d2:
-        mov ecx, esi
-    loc_0066c7d4:
-        call read_protocol_word_00651640
-    loc_0066c7d9:
-        mov edi, dword ptr [ebx]
-    loc_0066c7db:
-        and eax, 0ffffh
-    loc_0066c7e0:
-        push eax
-    loc_0066c7e1:
-        push eax
-    loc_0066c7e2:
-        mov ecx, esi
-    loc_0066c7e4:
-        call take_protocol_bytes_006514f0
-    loc_0066c7e9:
-        push eax
-    loc_0066c7ea:
-        lea eax, [esp + 038h]
-    loc_0066c7ee:
-        push eax
-    loc_0066c7ef:
-        lea ecx, [edi + 018h]
-    loc_0066c7f2:
-        call lower_protocol_006a1040
-    loc_0066c7f7:
-        mov eax, dword ptr [esp + 030h]
-    loc_0066c7fb:
-        mov dword ptr [esp + 028h], 00h
-    loc_0066c803:
-        test eax, eax
-    loc_0066c805:
-        jne loc_0066c811
-    loc_0066c807:
-        mov eax, 0186d3h
-    loc_0066c80c:
-        jmp loc_0066c928
-    loc_0066c811:
-        mov ecx, dword ptr [eax + 0ch]
-    loc_0066c814:
-        mov edx, dword ptr [eax + 08h]
-    loc_0066c817:
-        push ecx
-    loc_0066c818:
-        push edx
-    loc_0066c819:
-        lea ecx, [esp + 018h]
-    loc_0066c81d:
-        call construct_protocol_reader_006514b0
-    loc_0066c822:
-        lea ecx, [esp + 010h]
-    loc_0066c826:
-        call read_protocol_word_00651640
-    loc_0066c82b:
-        mov ecx, dword ptr [ebx + 0211ch]
-    loc_0066c831:
-        mov ebp, eax
-    loc_0066c833:
-        and ebp, 0ffffh
-    loc_0066c839:
-        cmp ebp, ecx
-    loc_0066c83b:
-        jne loc_0066c8f9
-    loc_0066c841:
-        mov eax, dword ptr [ebx + 02118h]
-    loc_0066c847:
-        mov esi, offset worker_protocol_view_006fc618
-    loc_0066c84c:
-        test eax, eax
-    loc_0066c84e:
-        je loc_0066c852
-    loc_0066c850:
-        mov esi, eax
-    loc_0066c852:
-        push ebp
-    loc_0066c853:
-        lea ecx, [esp + 014h]
-    loc_0066c857:
-        call take_protocol_bytes_006514f0
-    loc_0066c85c:
-        mov edi, eax
-    loc_0066c85e:
-        mov ecx, ebp
-    loc_0066c860:
-        xor eax, eax
-    loc_0066c862:
-        rep cmpsb
-    loc_0066c864:
-        jne loc_0066c8f9
-    loc_0066c86a:
-        mov ecx, dword ptr [esp + 018h]
-    loc_0066c86e:
-        mov eax, dword ptr [esp + 010h]
-    loc_0066c872:
-        mov edx, dword ptr [esp + 014h]
-    loc_0066c876:
-        sub ecx, eax
-    loc_0066c878:
-        add edx, eax
-    loc_0066c87a:
-        push ecx
-    loc_0066c87b:
-        push edx
-    loc_0066c87c:
-        lea ecx, [ebx + 08h]
-    loc_0066c87f:
-        call lower_protocol_0069ee00
-    loc_0066c884:
-        test al, al
-    loc_0066c886:
-        jne loc_0066c8b9
-    loc_0066c888:
-        mov esi, dword ptr [esp + 030h]
-    loc_0066c88c:
-        mov dword ptr [esp + 028h], 0ffffffffh
-    loc_0066c894:
-        test esi, esi
-    loc_0066c896:
-        je loc_0066c8b2
-    loc_0066c898:
-        lea eax, [esi + 04h]
-    loc_0066c89b:
-        push eax
-    loc_0066c89c:
-        call dword ptr [InterlockedDecrement]
-    loc_0066c8a2:
-        test eax, eax
-    loc_0066c8a4:
-        jg loc_0066c8b2
-    loc_0066c8a6:
-        test esi, esi
-    loc_0066c8a8:
-        je loc_0066c8b2
-    loc_0066c8aa:
-        mov edx, dword ptr [esi]
-    loc_0066c8ac:
-        push 01h
-    loc_0066c8ae:
-        mov ecx, esi
-    loc_0066c8b0:
-        call dword ptr [edx]
-    loc_0066c8b2:
-        mov eax, 0186d4h
-    loc_0066c8b7:
-        jmp loc_0066c928
-    loc_0066c8b9:
-        mov eax, dword ptr [esp + 034h]
-    loc_0066c8bd:
-        mov ecx, ebx
-    loc_0066c8bf:
-        push eax
-    loc_0066c8c0:
-        push 00h
-    loc_0066c8c2:
-        call finish_worker_protocol_reply_0066c490
-    loc_0066c8c7:
-        mov edi, eax
-    loc_0066c8c9:
-        mov eax, dword ptr [esp + 030h]
-    loc_0066c8cd:
-        test eax, eax
-    loc_0066c8cf:
-        mov dword ptr [esp + 028h], 0ffffffffh
-    loc_0066c8d7:
-        je loc_0066c8f5
-    loc_0066c8d9:
-        mov esi, eax
-    loc_0066c8db:
-        add eax, 04h
-    loc_0066c8de:
-        push eax
-    loc_0066c8df:
-        call dword ptr [InterlockedDecrement]
-    loc_0066c8e5:
-        test eax, eax
-    loc_0066c8e7:
-        jg loc_0066c8f5
-    loc_0066c8e9:
-        test esi, esi
-    loc_0066c8eb:
-        je loc_0066c8f5
-    loc_0066c8ed:
-        mov edx, dword ptr [esi]
-    loc_0066c8ef:
-        push 01h
-    loc_0066c8f1:
-        mov ecx, esi
-    loc_0066c8f3:
-        call dword ptr [edx]
-    loc_0066c8f5:
-        mov eax, edi
-    loc_0066c8f7:
-        jmp loc_0066c928
-    loc_0066c8f9:
-        mov esi, dword ptr [esp + 030h]
-    loc_0066c8fd:
-        mov dword ptr [esp + 028h], 0ffffffffh
-    loc_0066c905:
-        test esi, esi
-    loc_0066c907:
-        je loc_0066c923
-    loc_0066c909:
-        lea eax, [esi + 04h]
-    loc_0066c90c:
-        push eax
-    loc_0066c90d:
-        call dword ptr [InterlockedDecrement]
-    loc_0066c913:
-        test eax, eax
-    loc_0066c915:
-        jg loc_0066c923
-    loc_0066c917:
-        test esi, esi
-    loc_0066c919:
-        je loc_0066c923
-    loc_0066c91b:
-        mov edx, dword ptr [esi]
-    loc_0066c91d:
-        push 01h
-    loc_0066c91f:
-        mov ecx, esi
-    loc_0066c921:
-        call dword ptr [edx]
-    loc_0066c923:
-        mov eax, 0186d5h
-    loc_0066c928:
-        mov ecx, dword ptr [esp + 020h]
-    loc_0066c92c:
-        pop edi
-    loc_0066c92d:
-        pop esi
-    loc_0066c92e:
-        pop ebp
-    loc_0066c92f:
-        pop ebx
-    loc_0066c930:
-        mov dword ptr fs:[00h], ecx
-    loc_0066c937:
-        add esp, 01ch
-    loc_0066c93a:
-        ret 08h
+
+struct PayloadReference {
+    volatile PayloadWord* slot;
+    bool armed;
+    ~PayloadReference() noexcept(false) {
+        if (armed) release_payload_reference(*slot);
     }
+};
 }
+
+// Main 0066C7B0..0066C93C. The original reader home becomes the output slot.
+__declspec(noinline) std::uint32_t __fastcall accept_worker_payload_0066c7b0(
+    void* object, void*, std::uint32_t, std::uint32_t) {
+    using U = PayloadWord;
+    const U self = reinterpret_cast<U>(object);
+    auto* home = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
+    const U reader = home[0];
+    const U first_word = read_protocol_word_00651640(reinterpret_cast<void*>(reader), nullptr);
+    const U model = client_field<U>(object, 0);
+    const U length = first_word & 0xffffu;
+    const U input = reinterpret_cast<U>(take_protocol_bytes_006514f0(reinterpret_cast<void*>(reader), nullptr, length));
+    lower_protocol_006a1040(reinterpret_cast<void*>(model + 0x18u), nullptr,
+        reinterpret_cast<U>(home), input, length);
+    const U reference = home[0];
+    PayloadReference held{home, true};
+    if (reference == 0) {
+        held.armed = false;
+        return 0x186d3u;
+    }
+    const U bytes = client_field<U>(reinterpret_cast<void*>(reference), 12);
+    const U buffer = client_field<U>(reinterpret_cast<void*>(reference), 8);
+    volatile U decoded[4];
+    construct_protocol_reader_006514b0(const_cast<U*>(decoded), nullptr,
+        reinterpret_cast<const void*>(buffer), bytes);
+    const U second_word = read_protocol_word_00651640(const_cast<U*>(decoded), nullptr);
+    const U expected_length = client_field<U>(object, 0x211c);
+    const U compare_length = second_word & 0xffffu;
+    U result = 0x186d5u;
+    if (compare_length == expected_length) {
+        U expected = reinterpret_cast<U>(worker_protocol_view_006fc618);
+        const U configured = client_field<U>(object, 0x2118);
+        if (configured != 0) expected = configured;
+        const U actual = reinterpret_cast<U>(take_protocol_bytes_006514f0(const_cast<U*>(decoded), nullptr, compare_length));
+        bool equal = true;
+        for (U index = 0; index != compare_length; ++index) {
+            const auto left = client_field<std::uint8_t>(reinterpret_cast<void*>(expected + index), 0);
+            const auto right = client_field<std::uint8_t>(reinterpret_cast<void*>(actual + index), 0);
+            if (left != right) {
+                equal = false;
+                break;
+            }
+        }
+        if (equal) {
+            const U total = decoded[2];
+            const U cursor = decoded[0];
+            const U base = decoded[1];
+            const U accepted = lower_protocol_0069ee00(reinterpret_cast<void*>(self + 8u), nullptr,
+                base + cursor, total - cursor);
+            if ((accepted & 0xffu) == 0) result = 0x186d4u;
+            else {
+                const U output = home[1];
+                result = finish_worker_protocol_reply_0066c490(object, nullptr, 0, output);
+            }
+        }
+    }
+    const U temporary = home[0];
+    held.armed = false;
+    release_payload_reference(temporary);
+    return result;
+}
+
+namespace {
+std::uint32_t construct_worker_tree(std::uint32_t self, std::uint32_t first,
+    std::uint32_t second, std::uint32_t node_bytes) {
+    using U = std::uint32_t;
+    const auto second_byte = client_field<std::uint8_t>(reinterpret_cast<void*>(second), 0);
+    client_field<std::uint8_t>(reinterpret_cast<void*>(self), 0) = second_byte;
+    const auto first_byte = client_field<std::uint8_t>(reinterpret_cast<void*>(first), 0);
+    client_field<std::uint8_t>(reinterpret_cast<void*>(self), 1) = first_byte;
+    client_field<std::uint8_t>(reinterpret_cast<void*>(self), 12) = 0;
+    const U sentinel = reinterpret_cast<U>(allocate_no_track_object_00401d10(node_bytes));
+    client_field<U>(reinterpret_cast<void*>(sentinel), 4) = 0;
+    client_field<std::uint8_t>(reinterpret_cast<void*>(sentinel), node_bytes - 4u) = 1;
+    client_field<std::uint8_t>(reinterpret_cast<void*>(sentinel), node_bytes - 3u) = 0;
+    client_field<U>(reinterpret_cast<void*>(self), 8) = sentinel;
+    client_field<std::uint8_t>(reinterpret_cast<void*>(sentinel), node_bytes - 3u) = 1;
+    const U first_link = client_field<U>(reinterpret_cast<void*>(self), 8);
+    client_field<U>(reinterpret_cast<void*>(first_link), 0) = 0;
+    const U second_link = client_field<U>(reinterpret_cast<void*>(self), 8);
+    client_field<U>(reinterpret_cast<void*>(second_link), 8) = 0;
+    const U parent = client_field<U>(reinterpret_cast<void*>(self), 8);
+    const U head = reinterpret_cast<U>(allocate_no_track_object_00401d10(node_bytes));
+    client_field<U>(reinterpret_cast<void*>(head), 4) = parent;
+    client_field<std::uint8_t>(reinterpret_cast<void*>(head), node_bytes - 4u) = 0;
+    client_field<std::uint8_t>(reinterpret_cast<void*>(head), node_bytes - 3u) = 0;
+    client_field<U>(reinterpret_cast<void*>(self), 4) = head;
+    client_field<U>(reinterpret_cast<void*>(head), 0) = head;
+    const U current_head = client_field<U>(reinterpret_cast<void*>(self), 4);
+    client_field<U>(reinterpret_cast<void*>(current_head), 8) = current_head;
+    client_field<U>(reinterpret_cast<void*>(self), 16) = 0;
+    return self;
+}
+}
+
+// Main 0066F490..0066F4F9. Capture both pointer homes before publishing bytes.
+__declspec(noinline) std::uint32_t __fastcall lower_protocol_0066f490(
+    void* object, void*, std::uint32_t, std::uint32_t) {
+    const auto* home = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    const auto second = home[1];
+    const auto first = home[0];
+    return construct_worker_tree(reinterpret_cast<std::uint32_t>(object), first, second, 0x18u);
+}
+
+// Main 0066F500..0066F569 uses the larger node flags at2C and2D.
+__declspec(noinline) std::uint32_t __fastcall lower_protocol_0066f500(
+    void* object, void*, std::uint32_t, std::uint32_t) {
+    const auto* home = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    const auto second = home[1];
+    const auto first = home[0];
+    return construct_worker_tree(reinterpret_cast<std::uint32_t>(object), first, second, 0x30u);
+}
+
+// Main 0066F630..0066F699 retains the small-node publication order.
+__declspec(noinline) std::uint32_t __fastcall lower_protocol_0066f630(
+    void* object, void*, std::uint32_t, std::uint32_t) {
+    const auto* home = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    const auto second = home[1];
+    const auto first = home[0];
+    return construct_worker_tree(reinterpret_cast<std::uint32_t>(object), first, second, 0x18u);
+}
+
+// Main 0066F6A0..0066F709 retains the small-node publication order.
+__declspec(noinline) std::uint32_t __fastcall lower_protocol_0066f6a0(
+    void* object, void*, std::uint32_t, std::uint32_t) {
+    const auto* home = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    const auto second = home[1];
+    const auto first = home[0];
+    return construct_worker_tree(reinterpret_cast<std::uint32_t>(object), first, second, 0x18u);
+}
+
+// Genuine binary dependencies. Their implementations remain unrecovered.
+void __fastcall lower_protocol_0062d5b0(void*, void*);
+void __fastcall lower_protocol_0062e470(void*, void*, std::uint32_t);
+std::uint8_t __fastcall lower_protocol_0062e490(void*, void*, std::uint32_t, std::uint32_t);
+std::uint32_t __cdecl lower_protocol_00630d50(std::uint32_t, std::uint32_t, std::uint32_t);
+std::uint32_t __fastcall lower_protocol_0066f350(void*, void*, std::uint32_t, std::uint32_t);
+std::uint32_t __fastcall lower_protocol_00670590(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
+
+namespace {
+struct PacketCopyTextGuard {
+    std::uint32_t text;
+    bool armed;
+    ~PacketCopyTextGuard() noexcept(false) {
+        if (armed) lower_protocol_0062d5b0(reinterpret_cast<void*>(text), nullptr);
+    }
+};
+}
+
+// Main 0066A5E0..0066A856. Forward copies retain every paired read and write.
+__declspec(noinline) std::uint32_t __fastcall lower_protocol_0066a5e0(
+    void* object, void*, std::uint32_t) {
+    using U = std::uint32_t;
+    auto* const home = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
+    const U source = home[0];
+    const U self = reinterpret_cast<U>(object);
+    for (U block = 0; block != 4; ++block) {
+        for (U word = 0; word != 0x100u; ++word) {
+            const U offset = block * 0x400u + word * 4u;
+            const U value = client_field<U>(reinterpret_cast<void*>(source + offset), 0);
+            client_field<U>(reinterpret_cast<void*>(self + offset), 0) = value;
+        }
+    }
+    for (U word = 0; word != 0x12u; ++word) {
+        const U offset = 0x1000u + word * 4u;
+        const U value = client_field<U>(reinterpret_cast<void*>(source + offset), 0);
+        client_field<U>(reinterpret_cast<void*>(self + offset), 0) = value;
+    }
+    const auto first_flag = client_field<std::uint8_t>(reinterpret_cast<void*>(source + 0x1048u), 0);
+    client_field<std::uint8_t>(reinterpret_cast<void*>(self + 0x1048u), 0) = first_flag;
+    client_field<U>(reinterpret_cast<void*>(self + 0x104cu), 0) = 0;
+    client_field<U>(reinterpret_cast<void*>(self + 0x1050u), 0) = 0;
+    client_field<U>(reinterpret_cast<void*>(self + 0x1054u), 0) = 0;
+    const U count = client_field<U>(reinterpret_cast<void*>(source + 0x1050u), 0);
+    home[0] = count;
+    void* const first_text = reinterpret_cast<void*>(self + 0x1048u);
+    if (self == source) {
+        lower_protocol_0066f350(first_text, nullptr, count, 0xffffffffu);
+        lower_protocol_0066f350(first_text, nullptr, 0, 0);
+    } else {
+        bool shared = false;
+        if (count != 0) {
+            U bytes = client_field<U>(reinterpret_cast<void*>(source + 0x104cu), 0);
+            if (bytes == 0) bytes = reinterpret_cast<U>(worker_protocol_view_006fc618);
+            const U references = client_field<std::uint8_t>(reinterpret_cast<void*>(bytes - 1u), 0);
+            // Native zero extension makes this sharing branch unreachable.
+            if (static_cast<std::int32_t>(references) < -1) {
+                reset_protocol_key_string_0062e5b0(first_text, nullptr, 1);
+                bytes = client_field<U>(reinterpret_cast<void*>(source + 0x104cu), 0);
+                if (bytes == 0) bytes = reinterpret_cast<U>(worker_protocol_view_006fc618);
+                client_field<U>(reinterpret_cast<void*>(self + 0x104cu), 0) = bytes;
+                const U length = client_field<U>(reinterpret_cast<void*>(source + 0x1050u), 0);
+                client_field<U>(reinterpret_cast<void*>(self + 0x1050u), 0) = length;
+                const U capacity = client_field<U>(reinterpret_cast<void*>(source + 0x1054u), 0);
+                client_field<U>(reinterpret_cast<void*>(self + 0x1054u), 0) = capacity;
+                const auto prior = client_field<std::uint8_t>(reinterpret_cast<void*>(bytes - 1u), 0);
+                client_field<std::uint8_t>(reinterpret_cast<void*>(bytes - 1u), 0) = static_cast<std::uint8_t>(prior + 1u);
+                shared = true;
+            }
+        }
+        if (!shared && lower_protocol_0062e490(first_text, nullptr, count, 1) != 0) {
+            U bytes = client_field<U>(reinterpret_cast<void*>(source + 0x104cu), 0);
+            if (bytes == 0) bytes = reinterpret_cast<U>(worker_protocol_view_006fc618);
+            const U copied = home[0];
+            const U output = client_field<U>(reinterpret_cast<void*>(self + 0x104cu), 0);
+            lower_protocol_00630d50(output, bytes, copied);
+            lower_protocol_0062e470(first_text, nullptr, copied);
+        }
+    }
+    const auto second_flag = client_field<std::uint8_t>(reinterpret_cast<void*>(source + 0x1058u), 0);
+    PacketCopyTextGuard cleanup{self + 0x1048u, true};
+    client_field<std::uint8_t>(reinterpret_cast<void*>(self + 0x1058u), 0) = second_flag;
+    client_field<U>(reinterpret_cast<void*>(self + 0x105cu), 0) = 0;
+    client_field<U>(reinterpret_cast<void*>(self + 0x1060u), 0) = 0;
+    client_field<U>(reinterpret_cast<void*>(self + 0x1064u), 0) = 0;
+    lower_protocol_00670590(reinterpret_cast<void*>(self + 0x1058u), nullptr,
+        source + 0x1058u, 0, 0xffffffffu);
+    for (U offset = 0x1068u; offset != 0x10b0u; offset += 4u) {
+        const U value = client_field<U>(reinterpret_cast<void*>(source + offset), 0);
+        client_field<U>(reinterpret_cast<void*>(self + offset), 0) = value;
+    }
+    const auto final_flag = client_field<std::uint8_t>(reinterpret_cast<void*>(source + 0x10b0u), 0);
+    client_field<std::uint8_t>(reinterpret_cast<void*>(self + 0x10b0u), 0) = final_flag;
+    cleanup.armed = false;
+    return self;
+}
+
+void __fastcall lower_protocol_0062c420(void*, void*);
+extern "C" std::uint8_t worker_protocol_view_006fcc9c[];
+
+namespace {
+struct PacketConsumerGuard {
+    std::uint32_t receiver;
+    volatile std::uint32_t* final_home;
+    std::uint32_t argument;
+    volatile std::uint32_t stage;
+    ~PacketConsumerGuard() noexcept(false) {
+        using U = std::uint32_t;
+        U current = stage;
+        if (current == 3) {
+            stage = 0xffffffffu;
+            lower_protocol_0062d5b0(reinterpret_cast<void*>(argument + 0x1048u), nullptr);
+            return;
+        }
+        if (current == 2) {
+            stage = 1;
+            const U payload = *final_home;
+            lower_protocol_0062d5b0(reinterpret_cast<void*>(payload + 0x1048u), nullptr);
+            current = 1;
+        }
+        if (current == 1) {
+            stage = 0;
+            client_field<U>(reinterpret_cast<void*>(receiver), 0) =
+                reinterpret_cast<U>(protocol_stream_view_006fc674);
+            current = 0;
+        }
+        if (current == 0) {
+            stage = 0xffffffffu;
+            lower_protocol_0062c420(reinterpret_cast<void*>(argument), nullptr);
+        }
+    }
+};
+}
+
+// Main 00665CB0..00665F1F. The by-value packet keeps its original argument address.
+__declspec(noinline) std::uint32_t __fastcall lower_protocol_00665cb0(
+    void* object, void*, std::uint32_t, std::uint32_t, ProtocolNativePacket10b4, std::uint32_t) {
+    using U = std::uint32_t;
+    const U self = reinterpret_cast<U>(object);
+    auto* const homes = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
+    const U argument = reinterpret_cast<U>(homes) + 8u;
+    auto* const final_home = reinterpret_cast<volatile U*>(reinterpret_cast<U>(homes) + 0x10bcu);
+    const U payload = self + 0x14u;
+    PacketConsumerGuard cleanup{self, final_home, argument, 0xffffffffu};
+    client_field<U>(object, 0) = reinterpret_cast<U>(protocol_stream_view_006fc674);
+    cleanup.stage = 0;
+    client_field<U>(object, 4) = 0;
+    const U input = homes[0];
+    const auto flag = *reinterpret_cast<const volatile std::uint8_t*>(final_home);
+    client_field<U>(object, 8) = input;
+    const auto kind = *reinterpret_cast<const volatile std::uint16_t*>(homes + 1);
+    client_field<std::uint16_t>(object, 0xe) = kind;
+    client_field<std::uint8_t>(object, 0xc) = flag;
+    client_field<std::uint16_t>(object, 0x10) = 0;
+    client_field<std::uint16_t>(object, 0x12) = 0;
+    for (U word = 0; word != 0x100u; ++word) {
+        const U value = client_field<U>(reinterpret_cast<void*>(argument + word * 4u), 0);
+        client_field<U>(reinterpret_cast<void*>(payload + word * 4u), 0) = value;
+    }
+    const auto first_flag = client_field<std::uint8_t>(reinterpret_cast<void*>(argument + 0x1048u), 0);
+    for (U block = 1; block != 4; ++block) {
+        for (U word = 0; word != 0x100u; ++word) {
+            const U offset = block * 0x400u + word * 4u;
+            const U value = client_field<U>(reinterpret_cast<void*>(argument + offset), 0);
+            client_field<U>(reinterpret_cast<void*>(payload + offset), 0) = value;
+        }
+        if (block == 2) cleanup.stage = 1;
+    }
+    *final_home = payload;
+    for (U word = 0; word != 0x12u; ++word) {
+        const U offset = 0x1000u + word * 4u;
+        const U value = client_field<U>(reinterpret_cast<void*>(argument + offset), 0);
+        client_field<U>(reinterpret_cast<void*>(payload + offset), 0) = value;
+    }
+    void* const first_text = reinterpret_cast<void*>(payload + 0x1048u);
+    client_field<std::uint8_t>(first_text, 0) = first_flag;
+    reset_protocol_key_string_0062e5b0(first_text, nullptr, 0);
+    lower_protocol_00670590(first_text, nullptr, argument + 0x1048u, 0, 0xffffffffu);
+    const auto second_flag = client_field<std::uint8_t>(reinterpret_cast<void*>(argument + 0x1058u), 0);
+    cleanup.stage = 2;
+    client_field<std::uint8_t>(reinterpret_cast<void*>(payload + 0x1058u), 0) = second_flag;
+    client_field<U>(reinterpret_cast<void*>(payload + 0x105cu), 0) = 0;
+    client_field<U>(reinterpret_cast<void*>(payload + 0x1060u), 0) = 0;
+    client_field<U>(reinterpret_cast<void*>(payload + 0x1064u), 0) = 0;
+    lower_protocol_00670590(reinterpret_cast<void*>(payload + 0x1058u), nullptr,
+        argument + 0x1058u, 0, 0xffffffffu);
+    U first = client_field<U>(reinterpret_cast<void*>(argument + 0x1068u), 0);
+    U second = client_field<U>(reinterpret_cast<void*>(argument + 0x106cu), 0);
+    U third = client_field<U>(reinterpret_cast<void*>(argument + 0x1070u), 0);
+    {
+        const U offset = 0x1068u;
+        client_field<U>(reinterpret_cast<void*>(payload + offset), 0) = first;
+        first = client_field<U>(reinterpret_cast<void*>(argument + offset + 12u), 0);
+        client_field<U>(reinterpret_cast<void*>(payload + offset + 4u), 0) = second;
+        second = client_field<U>(reinterpret_cast<void*>(argument + offset + 16u), 0);
+        client_field<U>(reinterpret_cast<void*>(payload + offset + 8u), 0) = third;
+        third = client_field<U>(reinterpret_cast<void*>(argument + offset + 20u), 0);
+    }
+    client_field<U>(reinterpret_cast<void*>(payload + 0x1074u), 0) = first;
+    client_field<U>(reinterpret_cast<void*>(payload + 0x1078u), 0) = second;
+    client_field<U>(reinterpret_cast<void*>(payload + 0x107cu), 0) = third;
+    first = client_field<U>(reinterpret_cast<void*>(argument + 0x1080u), 0);
+    second = client_field<U>(reinterpret_cast<void*>(argument + 0x1084u), 0);
+    third = client_field<U>(reinterpret_cast<void*>(argument + 0x1088u), 0);
+    for (U offset = 0x1080u; offset != 0x10a4u; offset += 12u) {
+        client_field<U>(reinterpret_cast<void*>(payload + offset), 0) = first;
+        first = client_field<U>(reinterpret_cast<void*>(argument + offset + 12u), 0);
+        client_field<U>(reinterpret_cast<void*>(payload + offset + 4u), 0) = second;
+        second = client_field<U>(reinterpret_cast<void*>(argument + offset + 16u), 0);
+        client_field<U>(reinterpret_cast<void*>(payload + offset + 8u), 0) = third;
+        third = client_field<U>(reinterpret_cast<void*>(argument + offset + 20u), 0);
+    }
+    client_field<U>(reinterpret_cast<void*>(payload + 0x10a4u), 0) = first;
+    const auto final_flag = client_field<std::uint8_t>(reinterpret_cast<void*>(argument + 0x10b0u), 0);
+    client_field<U>(reinterpret_cast<void*>(payload + 0x10a8u), 0) = second;
+    client_field<U>(reinterpret_cast<void*>(payload + 0x10acu), 0) = third;
+    client_field<std::uint8_t>(reinterpret_cast<void*>(payload + 0x10b0u), 0) = final_flag;
+    client_field<U>(object, 0) = reinterpret_cast<U>(worker_protocol_view_006fcc9c);
+    const U clock = worker_clock_006c5825(nullptr);
+    client_field<U>(object, 0x10c8u) = clock;
+    cleanup.stage = 3;
+    reset_protocol_key_string_0062e5b0(reinterpret_cast<void*>(argument + 0x1058u), nullptr, 1);
+    const U buffer = client_field<U>(reinterpret_cast<void*>(argument + 0x104cu), 0);
+    if (buffer != 0) {
+        const auto references = client_field<std::uint8_t>(reinterpret_cast<void*>(buffer - 1u), 0);
+        if (references == 0) delete_no_track_object_00401cf0(reinterpret_cast<void*>(buffer - 1u));
+        else client_field<std::uint8_t>(reinterpret_cast<void*>(buffer - 1u), 0) =
+            static_cast<std::uint8_t>(references - 1u);
+    }
+    cleanup.stage = 0xffffffffu;
+    return self;
+}
+
+
+void __fastcall lower_protocol_0062d470(void*, void*);
+
+namespace {
+struct ReplyCleanup {
+    const volatile std::uint32_t* homes;
+    void* outer;
+    void* secondary;
+    volatile std::uint32_t* slot;
+    volatile std::uint32_t stage;
+    ~ReplyCleanup() noexcept(false) {
+        std::uint32_t current = stage;
+        if (current == 5) {
+            stage = 0;
+            release_payload_reference(*slot);
+            current = 0;
+        }
+        if (current == 4) {
+            stage = 3;
+            delete_no_track_object_00401cf0(reinterpret_cast<void*>(*slot));
+            current = 3;
+        }
+        if (current == 3) {
+            stage = 2;
+            release_payload_reference(homes[0]);
+            current = 2;
+        }
+        if (current == 2) {
+            stage = 0;
+            lower_protocol_00658c60(secondary, nullptr);
+            current = 0;
+        }
+        if (current == 1) {
+            stage = 0;
+            lower_protocol_0062d470(secondary, nullptr);
+            current = 0;
+        }
+        if (current == 0) {
+            stage = 0xffffffffu;
+            lower_protocol_00658c60(outer, nullptr);
+        }
+    }
+};
+}
+
+// Main 0066C490..0066C7AF. The first argument later holds an owned reference.
+__declspec(noinline) std::uint32_t __fastcall finish_worker_protocol_reply_0066c490(
+    void* object, void*, std::uint32_t, std::uint32_t) {
+    using U = std::uint32_t;
+    const U self = reinterpret_cast<U>(object);
+    auto* const homes = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
+    alignas(4) std::uint8_t outer[28];
+    alignas(4) std::uint8_t secondary[28];
+    volatile U slot;
+    ReplyCleanup cleanup{homes, outer, secondary, &slot, 0xffffffffu};
+    const auto width = client_field<std::uint8_t>(object, 0x2170);
+    client_field<U>(object, 0x2180) = 0;
+    lower_protocol_00658c10(outer, nullptr, width, 1);
+    cleanup.stage = 0;
+    lower_protocol_00658e80(outer, nullptr, 0xcbu);
+    lower_protocol_00658e80(outer, nullptr, 0x35u);
+    const U status = homes[0];
+    if (status != 0) {
+        lower_protocol_00658e70(outer, nullptr, 0xfffffffcu);
+        lower_protocol_00658e70(outer, nullptr, 1);
+        const U text = lower_protocol_00696800(status);
+        const auto flag = *reinterpret_cast<const volatile std::uint8_t*>(homes);
+        client_field<std::uint8_t>(secondary, 0) = flag;
+        reset_native_string_0062e250(secondary, nullptr, 0);
+        U cursor = text;
+        U remaining = 0xffffffffu;
+        while (remaining != 0) {
+            const auto value = client_field<std::uint8_t>(reinterpret_cast<void*>(cursor), 0);
+            ++cursor;
+            --remaining;
+            if (value == 0) break;
+        }
+        const U length = ~remaining - 1u;
+        assign_native_text_00630d80(secondary, nullptr, reinterpret_cast<const char*>(text), length);
+        cleanup.stage = 1;
+        lower_protocol_00658ee0(outer, nullptr, reinterpret_cast<U>(secondary), 2);
+        cleanup.stage = 0;
+        reset_native_string_0062e250(secondary, nullptr, 1);
+    } else {
+        lower_protocol_00658e70(outer, nullptr, 0);
+        lower_protocol_00658c10(secondary, nullptr, 0, 1);
+        const U initial_length = client_field<U>(object, 0x1068);
+        cleanup.stage = 2;
+        lower_protocol_00658e70(secondary, nullptr, initial_length);
+        U data = client_field<U>(object, 0x1064);
+        const U length = client_field<U>(object, 0x1068);
+        if (data == 0) data = reinterpret_cast<U>(worker_protocol_view_006fc618);
+        lower_protocol_00658db0(secondary, nullptr, data, length);
+        const U packet_length = client_field<U>(secondary, 0xc);
+        const U packet_data = client_field<U>(secondary, 0x10);
+        const U provider = client_field<U>(object, 0x2174);
+        lower_protocol_006a0bf0(reinterpret_cast<void*>(provider + 0x20u),
+            reinterpret_cast<void*>(packet_data), reinterpret_cast<U>(homes), packet_data, packet_length);
+        const U reference = homes[0];
+        cleanup.stage = 3;
+        if (reference == 0) {
+            cleanup.stage = 0;
+            lower_protocol_00658c60(secondary, nullptr);
+            cleanup.stage = 0xffffffffu;
+            lower_protocol_00658c60(outer, nullptr);
+            return 0x186d2u;
+        }
+        const auto port = client_field<std::uint16_t>(reinterpret_cast<void*>(reference), 0xc);
+        lower_protocol_00658e70(outer, nullptr, port);
+        const U held = homes[0];
+        U held_length = 0;
+        U held_data = 0;
+        if (held != 0) {
+            held_length = client_field<U>(reinterpret_cast<void*>(held), 0xc);
+            held_data = client_field<U>(reinterpret_cast<void*>(held), 8);
+        }
+        lower_protocol_00658db0(outer, nullptr, held_data, held_length);
+        const U allocation = reinterpret_cast<U>(allocate_no_track_object_00401d10(0x10ccu));
+        slot = allocation;
+        cleanup.stage = 4;
+        U constructed = 0;
+        if (allocation != 0) {
+            const auto flag = client_field<std::uint8_t>(object, 0x2170);
+            ProtocolNativePacket10b4 packet;
+            lower_protocol_0066a5e0(&packet, nullptr, self + 0x10bcu);
+            const U input = client_field<U>(object, 4);
+            constructed = lower_protocol_00665cb0(reinterpret_cast<void*>(allocation), nullptr,
+                input, 0, packet, flag);
+        }
+        const U prior = client_field<U>(object, 0x2178);
+        cleanup.stage = 3;
+        if (prior != constructed) {
+            release_payload_reference(prior);
+            if (constructed != 0) {
+                PayloadDecrement const volatile increment = InterlockedIncrement;
+                increment(reinterpret_cast<volatile LONG*>(constructed + 4u));
+            }
+            client_field<U>(object, 0x2178) = constructed;
+        }
+        const U temporary = homes[0];
+        cleanup.stage = 2;
+        release_payload_reference(temporary);
+        cleanup.stage = 0;
+        lower_protocol_00658c60(secondary, nullptr);
+    }
+    const U returned = lower_protocol_00659070(outer, nullptr, reinterpret_cast<U>(&slot), 1);
+    const U output = homes[1];
+    const U result = client_field<U>(reinterpret_cast<void*>(returned), 0);
+    cleanup.stage = 5;
+    const U prior = client_field<U>(reinterpret_cast<void*>(output), 0);
+    if (prior != result) {
+        release_payload_reference(prior);
+        if (result != 0) {
+            PayloadDecrement const volatile increment = InterlockedIncrement;
+            increment(reinterpret_cast<volatile LONG*>(result + 4u));
+        }
+        client_field<U>(reinterpret_cast<void*>(output), 0) = result;
+    }
+    const U temporary = slot;
+    cleanup.stage = 0;
+    release_payload_reference(temporary);
+    cleanup.stage = 0xffffffffu;
+    lower_protocol_00658c60(outer, nullptr);
+    return 0;
+}
+
 }
 #pragma runtime_checks("", restore)
 

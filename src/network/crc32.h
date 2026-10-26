@@ -21,7 +21,7 @@ std::uint64_t rdtsc_10012f00();
 std::uint32_t crc32_005f75c0(const std::uint8_t* bytes, std::uint32_t length,
                            std::uint32_t seed);
 void append_packet_crc_005c5890(std::uint8_t* bytes, std::uint32_t* length);
-bool accept_packet_crc_005c5a00(const std::uint8_t* bytes, std::uint32_t* length);
+std::uint32_t accept_packet_crc_005c5a00(const std::uint8_t* bytes, std::uint32_t* length);
 void check_crc32();
 
 }

@@ -23,7 +23,7 @@ std::int32_t __cdecl server_count_005f7cc0();
 using nr2003::core::random_uniform_005f56b0;
 void __cdecl lock_protected_005f5890(void*);
 void __cdecl unlock_protected_005f58a0(void*);
-void __fastcall xor_bytes_00425e80(void*, void*, void*, const void*, const void*, std::uint32_t);
+void* __fastcall xor_bytes_00425e80(void*, void*, void*, const void*, const void*, std::uint32_t);
 void __fastcall refill_key_004f68c0(void*, void*, void*, std::uint32_t);
 void* __fastcall relocate_protected_0051c5d0(void*, void*, void*);
 double __fastcall store_protected_float_0051c3f0(void*, void*, const float*);

@@ -1,6 +1,7 @@
 #include "ogl_material_build.h"
 #include <Windows.h>
 #include <GL/gl.h>
+#include <intrin.h>
 namespace nr::graphics {
 // rend_ogl.dll 10029490..100296DE. Preserve native public and pending words.
 __declspec(naked) std::uint32_t __fastcall build_ogl_effect_material_10029490(void*, void*) {
@@ -335,420 +336,163 @@ __declspec(naked) std::uint32_t __fastcall build_ogl_effect_material_10029490(vo
         _emit 0C3h
     }
 }
-// rend_ogl.dll 10029840..1002997A. Preserve native public and pending words.
-__declspec(naked) std::uint32_t __fastcall finish_ogl_material_10029840(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm {
-    loc_10029840:
-        push ecx
-    loc_10029841:
-        mov eax, dword ptr [ogl_material_state_100dc330 + 010h]
-    loc_10029846:
-        push ebx
-    loc_10029847:
-        mov ebx, dword ptr [ogl_capabilities_10075d60 + 019h]
-    loc_1002984d:
-        push ebp
-    loc_1002984e:
-        push esi
-    loc_1002984f:
-        mov esi, 01h
-    loc_10029854:
-        xor ebp, ebp
-    loc_10029856:
-        cmp ebx, esi
-    loc_10029858:
-        mov dword ptr [esp + 0ch], ecx
-    loc_1002985c:
-        jle loc_100298bb
-    loc_1002985e:
-        push edi
-    loc_1002985f:
-        mov edi, glDisable
-    loc_10029865:
-        cmp esi, eax
-    loc_10029867:
-        je loc_10029893
-    loc_10029869:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], 01h
-    loc_10029870:
-        jle loc_1002988c
-    loc_10029872:
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-    loc_10029877:
-        cmp eax, ebp
-    loc_10029879:
-        je loc_1002988c
-    loc_1002987b:
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-    loc_10029881:
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], esi
-    loc_10029887:
-        add ecx, esi
-    loc_10029889:
-        push ecx
-    loc_1002988a:
-        call eax
-    loc_1002988c:
-        mov eax, esi
-    loc_1002988e:
-        mov dword ptr [ogl_material_state_100dc330 + 010h], eax
-    loc_10029893:
-        cmp dword ptr [4*eax + ogl_material_state_100dc330 + 01ch], ebp
-    loc_1002989a:
-        je loc_100298b5
-    loc_1002989c:
-        push 0de1h
-    loc_100298a1:
-        call edi
-    loc_100298a3:
-        mov edx, dword ptr [ogl_material_state_100dc330 + 010h]
-    loc_100298a9:
-        mov dword ptr [4*edx + ogl_material_state_100dc330 + 01ch], ebp
-    loc_100298b0:
-        mov eax, dword ptr [ogl_material_state_100dc330 + 010h]
-    loc_100298b5:
-        inc esi
-    loc_100298b6:
-        cmp esi, ebx
-    loc_100298b8:
-        jl loc_10029865
-    loc_100298ba:
-        pop edi
-    loc_100298bb:
-        cmp eax, ebp
-    loc_100298bd:
-        je loc_100298e6
-    loc_100298bf:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], 01h
-    loc_100298c6:
-        jle loc_100298e0
-    loc_100298c8:
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-    loc_100298cd:
-        cmp eax, ebp
-    loc_100298cf:
-        je loc_100298e0
-    loc_100298d1:
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-    loc_100298d7:
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], ebp
-    loc_100298dd:
-        push ecx
-    loc_100298de:
-        call eax
-    loc_100298e0:
-        mov dword ptr [ogl_material_state_100dc330 + 010h], ebp
-    loc_100298e6:
-        call glEndList
-    loc_100298ec:
-        push 01h
-    loc_100298ee:
-        push 01021h
-    loc_100298f3:
-        push offset ogl_material_finish_path_10071c88
-    loc_100298f8:
-        call consume_ogl_error_100143b3
-    loc_100298fd:
-        add esp, 0ch
-    loc_10029900:
-        test al, al
-    loc_10029902:
-        jne loc_10029953
-    loc_10029904:
-        mov edx, dword ptr [esp + 0ch]
-    loc_10029908:
-        mov esi, dword ptr [ogl_material_state_100dc330 + 01ch]
-    loc_1002990e:
-        mov eax, dword ptr [edx + 05ch]
-    loc_10029911:
-        mov ecx, dword ptr [eax + 01ch]
-    loc_10029914:
-        lea edx, [8*ecx]
-    loc_1002991b:
-        sub edx, ecx
-    loc_1002991d:
-        lea ecx, [eax + 4*edx + 024h]
-    loc_10029921:
-        xor edx, edx
-    loc_10029923:
-        cmp esi, 01h
-    loc_10029926:
-        pop esi
-    loc_10029927:
-        sete dl
-    loc_1002992a:
-        mov dword ptr [ecx + 04h], edx
-    loc_1002992d:
-        mov dl, byte ptr [esp + 018h]
-    loc_10029931:
-        mov byte ptr [ecx + 08h], dl
-    loc_10029934:
-        mov edx, dword ptr [esp + 014h]
-    loc_10029938:
-        mov dword ptr [ecx], edx
-    loc_1002993a:
-        mov edx, dword ptr [esp + 010h]
-    loc_1002993e:
-        mov dword ptr [ecx + 0ch], edx
-    loc_10029941:
-        mov ecx, dword ptr [eax + 01ch]
-    loc_10029944:
-        inc ecx
-    loc_10029945:
-        pop ebp
-    loc_10029946:
-        mov dword ptr [eax + 01ch], ecx
-    loc_10029949:
-        mov eax, 01h
-    loc_1002994e:
-        pop ebx
-    loc_1002994f:
-        pop ecx
-    loc_10029950:
-        ret 0ch
-    loc_10029953:
-        mov esi, dword ptr [esp + 0ch]
-    loc_10029957:
-        mov eax, dword ptr [esi + 05ch]
-    loc_1002995a:
-        mov ecx, dword ptr [eax + 01ch]
-    loc_1002995d:
-        mov eax, dword ptr [eax + 4*ecx + 08h]
-    loc_10029961:
-        mov ecx, eax
-    loc_10029963:
-        mov edx, dword ptr [eax]
-    loc_10029965:
-        call dword ptr [edx + 04h]
-    loc_10029968:
-        mov eax, dword ptr [esi + 05ch]
-    loc_1002996b:
-        pop esi
-    loc_1002996c:
-        mov ecx, dword ptr [eax + 01ch]
-    loc_1002996f:
-        mov dword ptr [eax + 4*ecx + 08h], ebp
-    loc_10029973:
-        pop ebp
-    loc_10029974:
-        xor eax, eax
-    loc_10029976:
-        pop ebx
-    loc_10029977:
-        pop ecx
-    loc_10029978:
-        ret 0ch
+// rend_ogl.dll 10029840..1002997A.
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
+std::uint32_t __fastcall finish_ogl_material_10029840(void* self, void*, std::uint32_t, std::uint32_t, std::uint32_t) {
+    using Word = std::uint32_t;
+    using Active = void (APIENTRY*)(GLenum);
+    const Word object = reinterpret_cast<Word>(self);
+    const Word state = reinterpret_cast<Word>(ogl_material_state_100dc330);
+    const Word capability = reinterpret_cast<Word>(ogl_capabilities_10075d60);
+    const auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    Word selected = *reinterpret_cast<const volatile Word*>(state + 0x10u);
+    const Word limit = *reinterpret_cast<const volatile Word*>(capability + 0x19u);
+    if (static_cast<std::int32_t>(limit) > 1) {
+        decltype(&glDisable) const volatile disable = glDisable;
+        Word unit = 1;
+        do {
+            if (unit != selected) {
+                if (*reinterpret_cast<const volatile std::int32_t*>(capability + 0x19u) > 1) {
+                    const Word active = *reinterpret_cast<const volatile Word*>(capability + 0x2bu);
+                    if (active != 0) {
+                        const Word first = *reinterpret_cast<const volatile Word*>(capability + 0x27u);
+                        *reinterpret_cast<volatile Word*>(capability + 0x0cu) = unit;
+                        reinterpret_cast<Active>(active)(first + unit);
+                    }
+                }
+                selected = unit;
+                *reinterpret_cast<volatile Word*>(state + 0x10u) = selected;
+            }
+            if (*reinterpret_cast<const volatile Word*>(state + selected * 4u + 0x1cu) != 0) {
+                disable(GL_TEXTURE_2D);
+                const Word current = *reinterpret_cast<const volatile Word*>(state + 0x10u);
+                *reinterpret_cast<volatile Word*>(state + current * 4u + 0x1cu) = 0;
+                selected = *reinterpret_cast<const volatile Word*>(state + 0x10u);
+            }
+            unit += 1u;
+        } while (static_cast<std::int32_t>(unit) < static_cast<std::int32_t>(limit));
     }
-}
-// rend_ogl.dll 10029980..10029AC0. Preserve native public and pending words.
-__declspec(naked) std::uint32_t __fastcall finish_ogl_effect_material_10029980(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm {
-    loc_10029980:
-        push ecx
-    loc_10029981:
-        mov eax, dword ptr [ogl_material_state_100dc330 + 010h]
-    loc_10029986:
-        push ebx
-    loc_10029987:
-        mov ebx, dword ptr [ogl_capabilities_10075d60 + 019h]
-    loc_1002998d:
-        push ebp
-    loc_1002998e:
-        push esi
-    loc_1002998f:
-        xor ebp, ebp
-    loc_10029991:
-        xor esi, esi
-    loc_10029993:
-        cmp ebx, ebp
-    loc_10029995:
-        mov dword ptr [esp + 0ch], ecx
-    loc_10029999:
-        jle loc_10029a04
-    loc_1002999b:
-        push edi
-    loc_1002999c:
-        mov edi, glDisable
-    loc_100299a2:
-        cmp esi, dword ptr [esp + 028h]
-    loc_100299a6:
-        je loc_100299fe
-    loc_100299a8:
-        cmp esi, dword ptr [esp + 02ch]
-    loc_100299ac:
-        je loc_100299fe
-    loc_100299ae:
-        cmp esi, eax
-    loc_100299b0:
-        je loc_100299dc
-    loc_100299b2:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], 01h
-    loc_100299b9:
-        jle loc_100299d5
-    loc_100299bb:
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-    loc_100299c0:
-        cmp eax, ebp
-    loc_100299c2:
-        je loc_100299d5
-    loc_100299c4:
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-    loc_100299ca:
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], esi
-    loc_100299d0:
-        add ecx, esi
-    loc_100299d2:
-        push ecx
-    loc_100299d3:
-        call eax
-    loc_100299d5:
-        mov eax, esi
-    loc_100299d7:
-        mov dword ptr [ogl_material_state_100dc330 + 010h], eax
-    loc_100299dc:
-        cmp dword ptr [4*eax + ogl_material_state_100dc330 + 01ch], ebp
-    loc_100299e3:
-        je loc_100299fe
-    loc_100299e5:
-        push 0de1h
-    loc_100299ea:
-        call edi
-    loc_100299ec:
-        mov edx, dword ptr [ogl_material_state_100dc330 + 010h]
-    loc_100299f2:
-        mov dword ptr [4*edx + ogl_material_state_100dc330 + 01ch], ebp
-    loc_100299f9:
-        mov eax, dword ptr [ogl_material_state_100dc330 + 010h]
-    loc_100299fe:
-        inc esi
-    loc_100299ff:
-        cmp esi, ebx
-    loc_10029a01:
-        jl loc_100299a2
-    loc_10029a03:
-        pop edi
-    loc_10029a04:
-        cmp eax, ebp
-    loc_10029a06:
-        je loc_10029a2f
-    loc_10029a08:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], 01h
-    loc_10029a0f:
-        jle loc_10029a29
-    loc_10029a11:
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-    loc_10029a16:
-        cmp eax, ebp
-    loc_10029a18:
-        je loc_10029a29
-    loc_10029a1a:
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-    loc_10029a20:
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], ebp
-    loc_10029a26:
-        push ecx
-    loc_10029a27:
-        call eax
-    loc_10029a29:
-        mov dword ptr [ogl_material_state_100dc330 + 010h], ebp
-    loc_10029a2f:
-        call glEndList
-    loc_10029a35:
-        push 01h
-    loc_10029a37:
-        push 01067h
-    loc_10029a3c:
-        push offset ogl_effect_finish_path_10071cc8
-    loc_10029a41:
-        call consume_ogl_error_100143b3
-    loc_10029a46:
-        add esp, 0ch
-    loc_10029a49:
-        test al, al
-    loc_10029a4b:
-        jne loc_10029a99
-    loc_10029a4d:
-        mov edx, dword ptr [esp + 0ch]
-    loc_10029a51:
-        pop esi
-    loc_10029a52:
-        pop ebp
-    loc_10029a53:
-        pop ebx
-    loc_10029a54:
-        mov ecx, dword ptr [edx + 05ch]
-    loc_10029a57:
-        mov eax, dword ptr [ecx + 01ch]
-    loc_10029a5a:
-        lea edx, [8*eax]
-    loc_10029a61:
-        sub edx, eax
-    loc_10029a63:
-        lea eax, [ecx + 4*edx + 024h]
-    loc_10029a67:
-        mov dl, byte ptr [esp + 014h]
-    loc_10029a6b:
-        mov byte ptr [eax + 08h], dl
-    loc_10029a6e:
-        mov edx, dword ptr [esp + 010h]
-    loc_10029a72:
-        mov dword ptr [eax], edx
-    loc_10029a74:
-        mov edx, dword ptr [esp + 08h]
-    loc_10029a78:
-        mov dword ptr [eax + 04h], 02h
-    loc_10029a7f:
-        mov dword ptr [eax + 0ch], edx
-    loc_10029a82:
-        mov edx, dword ptr [esp + 0ch]
-    loc_10029a86:
-        mov dword ptr [eax + 010h], edx
-    loc_10029a89:
-        mov eax, dword ptr [ecx + 01ch]
-    loc_10029a8c:
-        inc eax
-    loc_10029a8d:
-        mov dword ptr [ecx + 01ch], eax
-    loc_10029a90:
-        mov eax, 01h
-    loc_10029a95:
-        pop ecx
-    loc_10029a96:
-        ret 018h
-    loc_10029a99:
-        mov esi, dword ptr [esp + 0ch]
-    loc_10029a9d:
-        mov eax, dword ptr [esi + 05ch]
-    loc_10029aa0:
-        mov ecx, dword ptr [eax + 01ch]
-    loc_10029aa3:
-        mov eax, dword ptr [eax + 4*ecx + 08h]
-    loc_10029aa7:
-        mov ecx, eax
-    loc_10029aa9:
-        mov edx, dword ptr [eax]
-    loc_10029aab:
-        call dword ptr [edx + 04h]
-    loc_10029aae:
-        mov eax, dword ptr [esi + 05ch]
-    loc_10029ab1:
-        pop esi
-    loc_10029ab2:
-        mov ecx, dword ptr [eax + 01ch]
-    loc_10029ab5:
-        mov dword ptr [eax + 4*ecx + 08h], ebp
-    loc_10029ab9:
-        pop ebp
-    loc_10029aba:
-        xor eax, eax
-    loc_10029abc:
-        pop ebx
-    loc_10029abd:
-        pop ecx
-    loc_10029abe:
-        ret 018h
+    if (selected != 0) {
+        if (*reinterpret_cast<const volatile std::int32_t*>(capability + 0x19u) > 1) {
+            const Word active = *reinterpret_cast<const volatile Word*>(capability + 0x2bu);
+            if (active != 0) {
+                const Word first = *reinterpret_cast<const volatile Word*>(capability + 0x27u);
+                *reinterpret_cast<volatile Word*>(capability + 0x0cu) = 0;
+                reinterpret_cast<Active>(active)(first);
+            }
+        }
+        *reinterpret_cast<volatile Word*>(state + 0x10u) = 0;
     }
+    glEndList();
+    if (!consume_ogl_error_100143b3(ogl_material_finish_path_10071c88, 0x1021u, 1)) {
+        const Word texture = *reinterpret_cast<const volatile Word*>(state + 0x1cu);
+        const Word auxiliary = *reinterpret_cast<const volatile Word*>(object + 0x5cu);
+        const Word count = *reinterpret_cast<const volatile Word*>(auxiliary + 0x1cu);
+        const Word record = auxiliary + count * 28u + 0x24u;
+        *reinterpret_cast<volatile Word*>(record + 4u) = texture == 1u ? 1u : 0u;
+        const auto flag = *reinterpret_cast<const volatile std::uint8_t*>(homes + 2);
+        *reinterpret_cast<volatile std::uint8_t*>(record + 8u) = flag;
+        const Word second = homes[1];
+        *reinterpret_cast<volatile Word*>(record) = second;
+        const Word first = homes[0];
+        *reinterpret_cast<volatile Word*>(record + 0x0cu) = first;
+        const Word current = *reinterpret_cast<const volatile Word*>(auxiliary + 0x1cu);
+        *reinterpret_cast<volatile Word*>(auxiliary + 0x1cu) = current + 1u;
+        return 1;
+    }
+    const Word auxiliary = *reinterpret_cast<const volatile Word*>(object + 0x5cu);
+    const Word count = *reinterpret_cast<const volatile Word*>(auxiliary + 0x1cu);
+    const Word node = *reinterpret_cast<const volatile Word*>(auxiliary + count * 4u + 8u);
+    const Word table = *reinterpret_cast<const volatile Word*>(node);
+    using Release = void (__thiscall*)(void*);
+    const Word release = *reinterpret_cast<const volatile Word*>(table + 4u);
+    reinterpret_cast<Release>(release)(reinterpret_cast<void*>(node));
+    const Word current_auxiliary = *reinterpret_cast<const volatile Word*>(object + 0x5cu);
+    const Word current = *reinterpret_cast<const volatile Word*>(current_auxiliary + 0x1cu);
+    *reinterpret_cast<volatile Word*>(current_auxiliary + current * 4u + 8u) = 0;
+    return 0;
 }
+// rend_ogl.dll 10029980..10029AC0.
+std::uint32_t __fastcall finish_ogl_effect_material_10029980(void* self, void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
+    using Word = std::uint32_t;
+    using Active = void (APIENTRY*)(GLenum);
+    const Word object = reinterpret_cast<Word>(self);
+    const Word state = reinterpret_cast<Word>(ogl_material_state_100dc330);
+    const Word capability = reinterpret_cast<Word>(ogl_capabilities_10075d60);
+    const auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    Word selected = *reinterpret_cast<const volatile Word*>(state + 0x10u);
+    const Word limit = *reinterpret_cast<const volatile Word*>(capability + 0x19u);
+    if (static_cast<std::int32_t>(limit) > 0) {
+        decltype(&glDisable) const volatile disable = glDisable;
+        Word unit = 0;
+        do {
+            if (unit != homes[4] && unit != homes[5]) {
+                if (unit != selected) {
+                    if (*reinterpret_cast<const volatile std::int32_t*>(capability + 0x19u) > 1) {
+                        const Word active = *reinterpret_cast<const volatile Word*>(capability + 0x2bu);
+                        if (active != 0) {
+                            const Word first = *reinterpret_cast<const volatile Word*>(capability + 0x27u);
+                            *reinterpret_cast<volatile Word*>(capability + 0x0cu) = unit;
+                            reinterpret_cast<Active>(active)(first + unit);
+                        }
+                    }
+                    selected = unit;
+                    *reinterpret_cast<volatile Word*>(state + 0x10u) = selected;
+                }
+                if (*reinterpret_cast<const volatile Word*>(state + selected * 4u + 0x1cu) != 0) {
+                    disable(GL_TEXTURE_2D);
+                    const Word current = *reinterpret_cast<const volatile Word*>(state + 0x10u);
+                    *reinterpret_cast<volatile Word*>(state + current * 4u + 0x1cu) = 0;
+                    selected = *reinterpret_cast<const volatile Word*>(state + 0x10u);
+                }
+            }
+            unit += 1u;
+        } while (static_cast<std::int32_t>(unit) < static_cast<std::int32_t>(limit));
+    }
+    if (selected != 0) {
+        if (*reinterpret_cast<const volatile std::int32_t*>(capability + 0x19u) > 1) {
+            const Word active = *reinterpret_cast<const volatile Word*>(capability + 0x2bu);
+            if (active != 0) {
+                const Word first = *reinterpret_cast<const volatile Word*>(capability + 0x27u);
+                *reinterpret_cast<volatile Word*>(capability + 0x0cu) = 0;
+                reinterpret_cast<Active>(active)(first);
+            }
+        }
+        *reinterpret_cast<volatile Word*>(state + 0x10u) = 0;
+    }
+    glEndList();
+    if (!consume_ogl_error_100143b3(ogl_effect_finish_path_10071cc8, 0x1067u, 1)) {
+        const Word auxiliary = *reinterpret_cast<const volatile Word*>(object + 0x5cu);
+        const Word count = *reinterpret_cast<const volatile Word*>(auxiliary + 0x1cu);
+        const Word record = auxiliary + count * 28u + 0x24u;
+        const auto flag = *reinterpret_cast<const volatile std::uint8_t*>(homes + 3);
+        *reinterpret_cast<volatile std::uint8_t*>(record + 8u) = flag;
+        const Word third = homes[2];
+        *reinterpret_cast<volatile Word*>(record) = third;
+        const Word first = homes[0];
+        *reinterpret_cast<volatile Word*>(record + 4u) = 2;
+        *reinterpret_cast<volatile Word*>(record + 0x0cu) = first;
+        const Word second = homes[1];
+        *reinterpret_cast<volatile Word*>(record + 0x10u) = second;
+        const Word current = *reinterpret_cast<const volatile Word*>(auxiliary + 0x1cu);
+        *reinterpret_cast<volatile Word*>(auxiliary + 0x1cu) = current + 1u;
+        return 1;
+    }
+    const Word auxiliary = *reinterpret_cast<const volatile Word*>(object + 0x5cu);
+    const Word count = *reinterpret_cast<const volatile Word*>(auxiliary + 0x1cu);
+    const Word node = *reinterpret_cast<const volatile Word*>(auxiliary + count * 4u + 8u);
+    const Word table = *reinterpret_cast<const volatile Word*>(node);
+    using Release = void (__thiscall*)(void*);
+    const Word release = *reinterpret_cast<const volatile Word*>(table + 4u);
+    reinterpret_cast<Release>(release)(reinterpret_cast<void*>(node));
+    const Word current_auxiliary = *reinterpret_cast<const volatile Word*>(object + 0x5cu);
+    const Word current = *reinterpret_cast<const volatile Word*>(current_auxiliary + 0x1cu);
+    *reinterpret_cast<volatile Word*>(current_auxiliary + current * 4u + 8u) = 0;
+    return 0;
+}
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 // rend_ogl.dll 10029AD0..10029C43. Preserve native public and pending words.
 __declspec(naked) std::uint32_t __fastcall build_ogl_base_material_10029ad0(void*, void*) {
     __asm {

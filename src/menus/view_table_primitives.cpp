@@ -1,4 +1,5 @@
 #include "menus/view_tables.h"
+#include <intrin.h>
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
 #error These recovered functions require MSVC x86 inline assembly.
@@ -119,32 +120,17 @@ __declspec(naked) void __fastcall view_resource_entry_20_005fc8a0(void*, void*, 
     }
 }
 
-__declspec(naked) std::uint32_t __fastcall view_resource_contains_005fc8b0(void*, void*, std::int32_t, std::int32_t) {
-    __asm {
-        mov al, byte ptr [ecx + 0x18]
-        push esi
-        test al, al
-        je table_005fc8e1
-        mov edx, dword ptr [esp + 0x8]
-        mov eax, dword ptr [ecx + 0x8]
-        cmp eax, edx
-        jg table_005fc8e1
-        mov eax, dword ptr [esp + 0xc]
-        mov esi, dword ptr [ecx + 0xc]
-        cmp esi, eax
-        jg table_005fc8e1
-        cmp dword ptr [ecx + 0x10], edx
-        jl table_005fc8e1
-        cmp dword ptr [ecx + 0x14], eax
-        jl table_005fc8e1
-        mov eax, 0x1
-        pop esi
-        ret 0x8
-    table_005fc8e1:
-        xor eax, eax
-        pop esi
-        ret 0x8
-    }
+// Main 005FC8B0..005FC8E6 reads coordinates only after their preceding gates.
+__declspec(noinline) std::uint32_t __fastcall view_resource_contains_005fc8b0(void* resource, void*, std::int32_t, std::int32_t) {
+    auto* bytes = static_cast<std::uint8_t*>(resource);
+    if (!*reinterpret_cast<const volatile std::uint8_t*>(bytes + 0x18)) return 0;
+    auto* homes = reinterpret_cast<const volatile std::int32_t*>(_AddressOfReturnAddress()) + 1;
+    const auto x = homes[0];
+    if (*reinterpret_cast<const volatile std::int32_t*>(bytes + 8) > x) return 0;
+    const auto y = homes[1];
+    if (*reinterpret_cast<const volatile std::int32_t*>(bytes + 0xC) > y) return 0;
+    if (*reinterpret_cast<const volatile std::int32_t*>(bytes + 0x10) < x) return 0;
+    return *reinterpret_cast<const volatile std::int32_t*>(bytes + 0x14) >= y;
 }
 
 __declspec(naked) bool __fastcall view_resource_entry_24_005fc8f0(void*, void*) {

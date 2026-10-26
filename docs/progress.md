@@ -3,7 +3,8 @@
 The complete game remains unrecovered.
 The final target is [drop-in replacements for all original game components](../README.md#final-compatibility-target).
 The current recovered library does not meet that target.
-The integrated source inventory contains 6175 address-associated source bodies.
+The latest reviewed source snapshots contain 6383 address-associated source bodies.
+These snapshots do not qualify the concurrent live source tree.
 This inventory is not a count of qualified replacements. Some current bodies still fail native fidelity checks.
 Several bodies still require unresolved function and state dependencies before they can link into an executable.
 It does not produce the game executable.
@@ -14,19 +15,2944 @@ No files from this work went to GitHub.
 
 | Area | Address-associated bodies | Source coverage | Evidence |
 | --- | --- | --- | --- |
-| Graphics | 1134 | Native window callback and initialization providers, resource-reader startup callbacks, resource-creation dispatcher, profile format-address helper, display-restoration and window-reset callbacks, whitespace classifier, byte getter and setter, profile export leaves and setters, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
-| Physics | 1135 | Collision construction, pool lifetime and deletion, native complete PIFF chunk reader, model profile metadata owners, model binding and group/text/key storage, 64-byte name-profile methods and vtable, profile-array lifetime, CPU-flag, current-allocation, and physical-memory exports, shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
-| Menus | 1570 | Native lap-time class, events, reports, CRT time and locale dependencies, window dialogs, constructors, control lookups, manager cleanup, recursive tree cleanup, session system-profile preparation, renderer queries for session profile setup, diagnostic file cleanup, audio volume getter, diagnostic configuration address, worker stop-event and join methods, child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
-| Core logic | 1437 | Session collision-model builders and geometry helpers, recorded-bank activation and lifecycle, server-model array construction and cleanup, native session configuration preparation, transfer and application, dialog character classifiers, model-session and renderer-resource startup/cleanup, player-directory formatting and session profile saving, background shutdown tail and release, game-main value leaves, raw game-server byte queries, native BGCar registration and wrapper, background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
-| Networking | 899 | Native configuration restoration and result-grid archive, recording event allocation and lifecycle, controller phase and position acceptance, record-controller preparation and reset, session-reference pool publisher, record-bank callers, version queries and recording backlink, static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md), [Shared profiles](graphics.md#shared-renderer-startup-profile-providers) |
+| Graphics | 1134 | Extended-precision material coefficients, bitmap pixel formats and color copy, effect and material polygon rendering, multitexture setup and teardown, material queue flush and display-list completion, native window callback and initialization providers, resource-reader startup callbacks, resource-creation dispatcher, profile format-address helper, display-restoration and window-reset callbacks, whitespace classifier, byte getter and setter, profile export leaves and setters, configuration callback, archive mip-flag query and setter, factory-list population, resource partition rebuilding and transforms, hierarchy, reader cache, formatter engine and output, effects textures, resource construction, views, pbuffer lifecycle, bitmap-font drawing, screenshots, surfaces, and renderer providers | [Graphics](graphics.md) |
+| Physics | 1138 | Reallocation and protected cleanup, heap-size query, allocation wrappers, heap-mode selection, CRT free and lock lifecycle, locale mapping and string counts, wide and narrow locale API wrappers, collision construction, pool lifetime and deletion, native complete PIFF chunk reader, model profile metadata owners, model binding and group/text/key storage, 64-byte name-profile methods and vtable, profile-array lifetime, CPU-flag, current-allocation, and physical-memory exports, shared loading-head address, native scalar writes, compressed writes, PIFF chunks, compression, compressed reads, archive lifecycle, file reads, decompression, streams, models, and damage | [Physics](physics.md) |
+| Menus | 1571 | Row-list tick and popup transitions, file-list input dispatch, row-text append, file-list clear controls and range refresh, file-list and row-list disposal and deletion, row-list and file-list initialization, native column selection query, lap-time class, events, reports, CRT time and locale dependencies, window dialogs, constructors, control lookups, manager cleanup, recursive tree cleanup, session system-profile preparation, renderer queries for session profile setup, diagnostic file cleanup, audio volume getter, diagnostic configuration address, worker stop-event and join methods, child invalidation relay, control identifier, group construction, multiline selection, focus, events, interaction, geometry, drawing and disposal, layout controls, profile activation, input, audio, and views | [Menus](menus.md) |
+| Core logic | 1635 | Activity history, aggregate and relative queries, switch initialization, stop, and accumulator reset, switch sample and activity providers, auxiliary packet and status, value controls, command dispatch and switch activation, parameter readers, auxiliary setters and group output, auxiliary mode lifecycle, descriptor registrations and startup tails, CRT initializer dispatch, session collision-model builders and geometry helpers, recorded-bank activation and lifecycle, server-model array construction and cleanup, native session configuration preparation, transfer and application, dialog character classifiers, model-session and renderer-resource startup/cleanup, player-directory formatting and session profile saving, background shutdown tail and release, game-main value leaves, raw game-server byte queries, native BGCar registration and wrapper, background wake queries and writes, index writes, interface, phase, and request queries, window and keyboard input lifecycle, interface startup and shutdown, short-model reset targets, decode and prediction, coordinate conversion, packet builders, frame updates, and game entry | [Core logic](core.md), [Application](application.md) |
+| Networking | 905 | Worker protocol reply and cleanup, packet-consuming construction, packet copy construction, worker tree construction, payload handling and channel pump, ring transfers, socket receive phases and full-word CRC results, native configuration restoration and result-grid archive, recording event allocation and lifecycle, controller phase and position acceptance, record-controller preparation and reset, session-reference pool publisher, record-bank callers, version queries and recording backlink, static queue initialization and lifetime wrappers, three queue addresses, scene free-cell initialization, default-transition address, selected session mode, protected-double initialization and relocation, session transitions, client callbacks, server attachment, activation, adapter discovery, transports, transfers, sockets, and protocols | [Networking](networking.md), [Shared profiles](graphics.md#shared-renderer-startup-profile-providers) |
 
 Recovery work covers these five areas.
-The latest shared MSVC Win32 Debug and optimized Release library builds pass.
-That archive does not prove Release runtime equivalence or produce the game executable.
-The rebuilt Debug `recovery_check.exe` passes. The `pixels_check.exe` result remains from an earlier checkpoint.
-The latest recovery also uses focused reconstructed-code checks. No original game component ran.
+Earlier shared MSVC Win32 Debug and optimized Release library builds passed.
+Those historical builds do not verify the current source tree or produce the game executable.
+The last accepted Debug `recovery_check.exe` execution passed. The `pixels_check.exe` result remains from an earlier checkpoint.
+The current batch uses static and compilation checks. No original game component ran.
 
 ## Latest recovery
+
+The activity, coefficient, reply, and reallocation batch covers 2,665 native bytes across five subsystems.
+Four new core bodies account for 295 bytes.
+Five assembly conversions account for 2,370 bytes.
+Two original core storage owners add 112 bytes. One obsolete 24-byte physics cleanup table was removed.
+
+Core adds activity history, aggregate, relative, and total queries.
+The queries retain extended arithmetic, mutable thresholds, live reference reads, and the actual total-backend calling convention.
+The 970-byte total backend remains unrecovered.
+Graphics converts the complete material coefficient provider through a shared 80-bit floating-point source unit.
+Its new compiler rule follows the existing extended-precision pattern.
+
+Menus converts row-list tick and popup transitions and corrects their return declarations.
+The proof includes recursive callers and the affected input dispatcher.
+Physics converts the complete reallocator with both protected cleanup paths and late global reads.
+Networking converts the complete worker reply with all six cleanup states and the original output argument slot.
+Its packet initialization ledger separates 4,267 initialized bytes from nine unwritten padding bytes.
+
+Five independent reviews pass for their recorded input versions within their stated limits.
+Native private outputs and padding remain unseeded.
+Entered prefixes receive no completion credit.
+Excluded private-address fixtures and cold instructions receive no execution credit.
+One networking fixture returns only in the logical model and receives no credit for native return equivalence.
+Full floating-point state, physical private frames, hidden register observers, deeper backends, and complete exception dispatch remain unproven.
+
+Concurrent recovery changed source files during final sealing.
+The exact reviewed production and document inputs remain preserved in one private archive.
+This checkpoint qualifies those snapshots. It does not qualify the concurrent live source tree.
+Newer work remains outside this checkpoint.
+
+The selected packets change seven existing production units and three existing headers. One shared graphics production unit was added.
+The previous 101 CMake property blocks remain byte-identical. One generated external-object property block was added.
+46 private compiler attempts produced 46 successful object snapshots for their recorded source versions.
+All 21 observed PDB versions were hash-recorded before removal at 21 paths.
+
+No original or rebuilt target ran.
+Full EXE/DLL integration and complete game replacement remain unfinished.
+
+Evidence: `.local/core/activity-coefficients-reply-batch-v1/batch-evidence.json`.
+
+## Previous accepted recovery
+
+The lifecycle, input, pixel, and packet batch covers 2,542 native bytes across five subsystems.
+Four new core and networking bodies account for 785 bytes.
+Eleven assembly conversions account for 1,757 bytes.
+One obsolete 24-byte native cleanup table was removed. No storage owner was added.
+
+Core adds switch initialization, switch stop, and the complete accumulator reset entry.
+The original argument slots retain their alias and read order.
+Physics converts the heap-size provider with both protected heap paths and their cleanup handlers.
+The reallocator's cleanup table remains unchanged.
+
+Menus converts the complete file-list input dispatcher with live event reads and full status results.
+Its default callback providers retain the meaningful table and coordinate packets.
+Graphics converts all nine bitmap pixel bodies, including the complete format dispatcher.
+Independent review found and corrected the color-copy helper's pointer return contract.
+Networking adds the complete packet-consuming constructor with its four cleanup states and live final argument slot.
+
+Five independent reviews pass within their recorded limits.
+Excluded private-address fixtures receive no return or coverage credit.
+Native output buffers remain unseeded where the native code does not initialize them.
+Hidden register observers, physical private frames, deeper backends, and complete exception dispatch remain unproven.
+
+Six existing production units and three existing headers changed.
+All 101 CMake property blocks remain byte-identical.
+54 private compiler attempts produced 54 successful snapshots.
+The evidence retains 46 current objects and eight historical objects.
+All 26 observed PDB versions were hash-recorded before removal at 22 paths.
+Historical objects retain the heap cleanup revision and the corrected graphics return and packet-copy schedule.
+
+No original or rebuilt target ran.
+Full EXE/DLL integration and complete game replacement remain unfinished.
+
+Evidence: `.local/core/lifecycle-input-pixel-batch-v1/batch-evidence.json`.
+
+The switch, effect, copy, and allocation batch covers 2,805 native bytes across five subsystems.
+Four new core and networking bodies account for 1,098 bytes.
+Five assembly conversions account for 1,707 bytes.
+No storage owner was added or removed.
+
+Core adds the complete switch sample, indexed predicate, and aggregate query providers.
+Its original index slot stays live across the descriptor callback.
+Native extended addition and ordered comparisons preserve the indexed predicate.
+The proof also composes both earlier activation entries with the complete providers, without extra recovery credit.
+
+Graphics converts the complete effect-polygon routine with its live argument slots and import-pointer reads.
+Its private four-float color packet preserves the raw alpha bits.
+Menus converts row-text append and its file-list wrapper, including buffer growth, child creation, and partial failures.
+Networking adds the complete packet copy constructor with its original argument-slot reuse and one-state cleanup.
+Physics converts both allocation wrappers with their late retry arguments and one-time size guard.
+
+Five independent reviews pass within their recorded limits.
+No default seed hides uninitialized native outputs.
+The contact updater and known allocator register boundaries remain pending their required context proofs.
+Physical private pointers, unmasked floating-point faults, hidden register observers, and deeper backend behavior remain unproven.
+
+Seven existing production units and one existing header changed.
+All 101 CMake property blocks remain byte-identical.
+52 private compiler attempts produced 52 successful snapshots.
+The evidence retains 50 current objects and two historical networking objects from the corrected argument-slot handling.
+All 25 observed PDB versions were hash-recorded before removal at 24 paths.
+
+No original or rebuilt target ran.
+Full EXE/DLL integration and complete game replacement remain unfinished.
+
+Evidence: `.local/core/switch-effect-copy-batch-v1/batch-evidence.json`.
+
+The packet, status, and construction batch covers 1,703 native bytes across five subsystems.
+Six new core and networking bodies account for 910 bytes.
+Five assembly conversions account for 793 bytes.
+No storage owner was added or removed.
+
+Core adds packet serialization and the complete auxiliary status predicate.
+The packet writer preserves overlapping output and argument slots.
+The status predicate preserves the native unordered comparison and BYTE return contract.
+Its 64-bit floating-point input follows the original lock, read, and unlock order.
+
+Physics converts the complete heap-mode selector.
+Menus converts two clear controls and their range refresh function.
+Graphics converts the complete material polygon routine with live argument, count, and import-pointer reads.
+Networking adds four complete tree constructors with their genuine pointer inputs and allocation sizes.
+One private shared implementation receives no recovered-function credit.
+
+Five independent reviews pass within their recorded limits.
+The renderer's trailing alignment byte receives no recovery credit.
+Its coefficient helper has 368 executable bytes and receives no new recovery credit.
+Networking retains the unchanged greeting caller's eight undefined private bytes as an explicit limit.
+The evidence also retains later register observers, unknown callbacks, floating-point contexts, and undefined API failure buffers.
+
+Six existing production units and one existing header changed.
+All 101 CMake property blocks remain byte-identical.
+52 private compiler attempts produced 52 successful snapshots.
+The evidence retains 50 current objects and two historical objects from the corrected networking source.
+All 17 observed PDB versions were hash-recorded before removal at 16 paths.
+
+No original or rebuilt target was executed.
+Full EXE/DLL integration and complete game replacement remain unfinished.
+
+Evidence: `.local/core/packet-status-construction-batch-v1/batch-evidence.json`.
+
+## Earlier accepted recovery
+
+The value-control and dispatch batch covers 2,299 native bytes across five subsystems.
+Six new core bodies account for 692 bytes.
+Five assembly conversions account for 1,607 bytes.
+No storage owner was added.
+One obsolete 24-byte exception scope table was removed.
+
+Core preserves the original activation argument slot through 27 sample callbacks and one activity callback.
+The six bodies cover integer clamps, ordered floating-point clamping, activation, and seven-command dispatch.
+One private shared implementation and one ordered-comparison primitive receive no recovered-function credit.
+
+Physics converts the complete CRT free routine and retires its old scope table.
+Menus converts file-list disposal and its deleting wrapper.
+Graphics converts complete multitexture setup.
+Networking converts the full worker payload handler with one unwind state and no catches.
+
+Five independent reviews pass within their recorded limits.
+Core matches 1,650 returns and 163 selected partial paths per instruction stream and scalar model.
+Its proof includes original-slot mutations, signaling-NaN transport, and selected invalid status.
+Complete floating-point contexts and physical call frames remain outside that proof.
+Physics retains an explicit limit for legacy debugger notification writes.
+
+Seven existing production units and three existing headers changed.
+All 101 CMake property blocks remain byte-identical.
+104 private compiler attempts produced 102 successful snapshots.
+The evidence retains 66 current and 36 historical C++ objects.
+All 43 observed PDB versions were hash-recorded before removal at 26 paths.
+
+No original or rebuilt target was executed.
+Full EXE/DLL integration and complete game replacement remain unfinished.
+
+Evidence: `.local/core/value-controls-dispatch-batch-v1/batch-evidence.json`.
+
+## Earlier accepted recovery
+
+The parameter and lifetime batch covers 1,947 native bytes across five subsystems.
+Six new parameter readers account for 258 bytes.
+Eight assembly conversions account for 1,689 bytes.
+No new storage owner was added.
+
+The parameter reader now has a genuine `float` return type.
+Its C++ body preserves the original argument-slot stores and extended arithmetic.
+One native `FISTP` instruction preserves conversion under the current x87 rounding mode.
+The old private void-symbol return view was removed.
+
+Physics converts four connected lock lifecycle functions.
+Menus converts row-list disposal and its deleting wrapper.
+Graphics converts the full multitexture teardown function.
+Networking converts the complete worker-channel pump with its two unwind states and no catch handlers.
+
+These changes use nine existing production units and two existing headers.
+All 101 CMake property blocks remain byte-identical.
+88 private compiler attempts produced 86 successful snapshots.
+The evidence retains 74 current C++ objects, ten historical C++ objects, and two current assembly support objects.
+All 33 observed PDB versions were hash-recorded before removal at 28 paths.
+
+Five independent reviews pass within their recorded limits.
+The parameter, lock, graphics, menu, and worker proofs preserve their selected public-memory and callback order.
+The evidence records partial paths, arithmetic exclusions, cleanup projections, and unresolved register or backend observers.
+No original or rebuilt target was executed.
+Full EXE/DLL integration and complete game replacement remain unfinished.
+
+Evidence: `.local/core/parameter-lifetime-batch-v1/batch-evidence.json`.
+
+## Earlier accepted recovery
+
+The auxiliary output batch covers 3,185 native bytes across five subsystems.
+Thirteen new core functions account for 1,374 bytes.
+Two assembly conversions account for 907 bytes.
+Five existing C++ functions receive fidelity corrections covering 904 bytes.
+Two writable menu names add 44 bytes.
+
+These changes use seven existing production source units and two existing headers.
+All 101 CMake property blocks remain byte-identical.
+106 private compiler attempts produced 104 successful snapshots.
+The evidence retains 86 current snapshots and 18 historical snapshots.
+No original or rebuilt target was executed.
+
+The core setters preserve original argument-slot reads and writes, including rounded angle bounds and blend factors.
+Exact fractions model native 64-bit arithmetic precision and separate 32-bit stores.
+The graphics queue preserves late callback, capability, texture, and list reads.
+The menu initializer preserves division order, original argument reads, and writable name storage.
+Locale mapping and ring transfers preserve fresh input reads and native overlap behavior.
+
+Each subsystem has an independent static review.
+The evidence records native addresses, source hashes, compiler commands, objects, and rejected attempts.
+All 35 observed PDB versions were hash-recorded before removal at 33 paths.
+No new source unit, header file, runtime extraction, or storage table was added.
+
+These proofs have explicit arithmetic, private-frame, exception, callback, and backend limits.
+Finite angle loops can stop making progress and remain unbounded.
+Opaque child calls receive no body-recovery credit from their callers.
+The source inventory is not a qualified replacement count.
+The complete game and executable integration remain unfinished.
+
+Evidence: `.local/core/auxiliary-output-batch-v1/batch-evidence.json`.
+
+## Earlier accepted recovery
+
+The auxiliary lifecycle batch covers 5,286 native bytes across five subsystems.
+Seven new functions account for 2,089 bytes.
+Four assembly conversions account for 2,975 bytes.
+One existing CRC reader receives a 222-byte correction.
+Two separate locale cache words add eight bytes.
+
+These changes use existing production source units and headers.
+All 101 CMake property blocks remain byte-identical.
+94 private C++ compiler attempts produced 92 successful snapshots.
+The evidence retains 82 current snapshots and 10 superseded snapshots.
+No original or rebuilt target was executed.
+
+The core lifecycle preserves its native field order and three distinct floating-point conditions, including NaN behavior.
+The menu initializer preserves the original argument slot used for its final allocation output.
+The graphics functions preserve their late argument reads and display-list completion order.
+The locale wrappers preserve fresh API import reads and separate cache words.
+The receive routine preserves the CRC result's upper bits and the original unbounded scan behavior.
+
+The CRC proof requires unchanged initial table contents.
+The native table is writable, while its existing C++ owner is constant.
+Table mutation and ownership equivalence remain outside this checkpoint.
+One historical physics PDB version lacks its original hash.
+Its source, object, command, and diagnostics remain available, without an invented hash.
+
+Network cleanup verifies 17 successful compiler PDB versions.
+The failed network compile has no separate PDB-version record.
+
+The source inventory is a count of address-associated bodies, not qualified game replacements.
+The 42 existing core method tables remain undefined.
+No complete game or component replacement is claimed.
+There was no project configuration, library build, archive, link, upload, or commit.
+
+Evidence: `.local/core/auxiliary-lifecycle-batch-v1/batch-evidence.json`.
+
+## Earlier accepted recovery
+
+This checkpoint adds five functions and converts six assembly bodies to readable C++.
+The scope covers 1887 native bytes: 1179 new bytes and 708 converted bytes.
+One eight-byte locale scratch owner is supplied. The source inventory contains 6333 address-associated bodies.
+These counts do not establish complete component replacements.
+
+Core supplies all three garage fast callbacks and the complete 700-byte model refresh function.
+The refresh retains protected-value checks, timing branches, key relocation, history resets, and damage operations.
+Five instruction streams and a separate field ledger complete 628 modeled returns each.
+Each enters two bounded clock-loop prefixes and one low-address prefix. Two private collisions are excluded.
+The floating-point proof uses exact symbolic rounded expressions, including zero and subnormal inputs.
+
+The core proof requires normal x87 completion, an empty stack, masked exceptions, and finite input operands.
+Specific register differences and four known return continuations have concrete native and compiled helper evidence.
+Private payload addresses, saved floating-point contexts, raw hidden observers, and exceptional backend behavior remain unqualified.
+All ninety earlier functions preserve their reachable bytes and relocations. One gains thirteen unreachable alignment bytes.
+
+Physics supplies the complete 312-byte locale-info dependency and its exact eight-byte numeric scratch buffer.
+Each stream completes 1613 returns and separately records ten escaping API boundaries and one invalid private-free frontier.
+The proof retains original argument-home updates, word-copy behavior, allocation paths, and the numeric byte recurrence.
+The missing 581-byte caller remains unresolved. Its cold error path consumes uninitialized private pointer words that cannot be replaced with zeros.
+
+Menus converts the complete 288-byte row resize function.
+Its genuine void declaration replaces the earlier unsigned-return view. All four known caller continuations have concrete return-register gates.
+Each stream completes 1045 returns and separately checks thirteen loop, ninety-six low-address, and thirty-two private-collision prefixes.
+Unknown callback, deeper frame, and returned-flag behavior remain unqualified.
+
+Networking converts both worker availability functions, covering 284 native bytes.
+Each provider completes 932 returns and forty separate exception-action projections in each stream.
+The proof retains cached normal-release imports, fresh unwind imports, and exact guard arming.
+These projections do not establish physical exception dispatch or complete backend behavior.
+
+Graphics converts three complete material teardown functions, covering 136 native bytes.
+The auxiliary destructor retains its true tail transfer. Both deleting wrappers retain their late original flag-byte read and full pointer return.
+The three routines complete 1990 modeled returns and enter 341 bounded prefixes per stream.
+Raw private observers, optional free-call residue, and physical fault behavior remain unqualified.
+
+Seventy final private compiler invocations succeeded: sixty-eight C++ objects and two assembler objects.
+Four earlier setup attempts failed and remain in the record. No rejected object receives current compiler credit.
+Independent reviews cover all five subsystem packets. Eight core helper compilations support the separate register review.
+
+No new production source unit or header was added. Three existing headers changed.
+
+All 101 source-property blocks remain byte identical.
+Only the existing vehicle-state x87 command gains a source include path and header dependency tracking.
+No project configuration, build, archive, link, target execution, upload, or commit occurred.
+The game, complete method-table owners, remaining callbacks, and final EXE/DLL integration remain unfinished.
+Evidence: `.local/core/garage-refresh-batch-v1/batch-evidence.json`.
+
+## Earlier accepted recovery
+
+This checkpoint supplies four new core functions, converts four assembly bodies, and corrects one existing C++ function.
+The scope contains 1327 native bytes: 236 new bytes, 762 converted bytes, and 329 corrected bytes.
+The source inventory contains 6328 address-associated bodies, including 1589 core bodies.
+These inventory counts do not establish complete component replacements.
+
+Core supplies all three garage slow callbacks and the auxiliary stop method.
+The first callback retains extended x87 arithmetic through integer conversion.
+Five instruction streams and a separate scalar description pass 5878 modeled returns and 864 entered low-address prefixes each.
+The floating-point region uses a separate opcode-backed symbolic proof. Its counts do not describe floating-point instruction execution.
+
+Concrete native and compiled helper paths close the register dependency for canonical initialized model tables.
+The adopted normal boundary requires an empty x87 stack and masked exceptions.
+Pending unmasked exceptions, saved processor contexts, and arbitrary table mutation remain unqualified.
+
+Physics corrects the complete 329-byte string-type backend.
+Each stream completes 2228 returns, including twelve caught exceptions, and separately checks twenty-nine escaping API exception boundaries.
+The native filter, handler, allocation helpers, and original public argument homes remain part of the evidence.
+Only concrete stack-probe accesses receive the stated normal stack-commit qualification. Wider fault and physical exception-dispatch identity remain unqualified.
+
+Menus converts the complete 209-byte row-list clear function.
+Each stream completes 384 returns and checks bounded loop, low-address, and private-collision prefixes separately.
+The corrected record states that low-address prefixes include the entered mathematical access.
+The negative registry-count path retains an explicit inherited-register frontier.
+
+Networking converts both tick coordinators, covering 292 native bytes.
+The proof retains original argument captures, live pending counts, full packet calls, and the fresh send interface.
+Each stream completes 528 first-tick cases and 464 second-tick cases. Bounded pending-count and polling loops receive prefix credit separately.
+
+Graphics converts the complete 261-byte material destructor. Each stream completes 511 returns and sixteen entered call-bound prefixes.
+Both subsystems retain their stated backend, private-storage, and register limits.
+
+All eighty-two new private compiler invocations succeeded.
+Seventy-six current snapshots and six rejected snapshots remain. Reused objects and copied runtime members receive no new compiler credit.
+Independent reviews cover all five subsystem packets. The separate register review includes six current-policy helper compilations.
+
+One new core source unit and one existing header change support the callback group.
+All earlier one hundred source-property blocks remain unchanged. One generated-object metadata block brings the total to 101.
+
+No original or recovered target ran. No project configuration, build, archive, link, upload, or commit occurred.
+The full game, complete initialization owners, method tables, and remaining providers remain unfinished.
+Evidence: `.local/core/garage-state-batch-v1/batch-evidence.json`.
+
+## Earlier accepted recovery
+
+This checkpoint supplies two new core functions, converts three existing assembly bodies, and corrects one existing C++ function.
+The scope contains 1524 native bytes: 181 new bytes, 1226 converted bytes, and 117 corrected bytes.
+The source inventory now contains 6324 address-associated bodies, including 1585 core bodies.
+No complete game component receives replacement credit.
+
+Core supplies the complete 166-byte auxiliary-control method and fifteen-byte clear provider.
+The method captures the enabled byte once and reloads the model pointer and index after the first setter.
+It reuses both genuine banks and returns the second setter's full pointer word. The clear provider matches every native byte in both configurations.
+Five composed instruction streams and a separate scalar description complete 280 cases and enter forty low-address prefixes each.
+
+All earlier startup functions and storage owners retain their maps. The separate garage callback group remains unfinished.
+
+The complete method ends at `00521F85`, including its return operand.
+This corrects an earlier 164-byte planning window that stopped two bytes early. That window received no recovery credit.
+The receiver view supplies no complete class or method table. Forty-two earlier method tables remain genuine unresolved dependencies.
+
+Physics corrects the complete 117-byte classifier.
+The wide branch reads one byte for the lead flag and exposes the original input home at offset two as the output location.
+A second output word can change the following mask. The function reads that full mask again after the call.
+Each stream completes 2520 ordinary cases and 376 synthetic interference cases, with eight constructed control overlaps excluded.
+
+The four-byte private input buffer starts with zeros. All bytes consumed by the normal one-byte or two-byte interface receive their native values before the call.
+The original hidden scratch value and unused private bytes remain unqualified. No classifier or backend reachability claim follows from synthetic interference.
+
+Menus converts the complete 242-byte row hit test.
+The proof retains the original Y-then-X capture, live field reads, full query packet, wrapped row arithmetic, and signed division.
+Each stream completes 876 cases and enters 116 division-fault prefixes and forty-two low-address prefixes.
+Division faults receive no return or unwind credit. Known callers replace the meaningful flags before branching.
+
+Networking converts the complete 404-byte sender.
+It retains the void result, full public argument packets, forward copies, captured mode, and late interval reload.
+Each stream completes 1050 cases and enters two bounded copy or scan prefixes.
+The scan-exhaustion edge remains present. An invariant covers that edge after `FFFFFFFF` nonzero bytes, without a claimed completed fixture.
+
+Graphics converts the complete 580-byte material-cache insertion.
+The code preserves both key-word reads before their stores, cursor publication through the original argument home, and the later parent reload.
+Each of five actual instruction graphs completes 4321 static fixtures. All decoded operations are reached.
+The proof uses genuine helper-call congruence. It supplies no independent full-tree scalar oracle or raw-key rank reachability proof.
+
+The graphics fixture observer excludes 64 KB near the stack, beyond the measured native and current frames.
+That additional excluded interval has no model equivalence proof. Physical frames, hidden backend observers, and wider address aliases remain unqualified.
+All other packets also retain their stated interface, register, fault, and private-storage limits.
+
+All ninety-two new private compiler invocations succeeded.
+Eighty-eight current snapshots and four rejected graphics snapshots remain. Two earlier classifier objects are reused as historical evidence without new compiler credit.
+Four independent reviews retain the source, object, native, and compiler-policy evidence.
+No new source unit, storage owner, or header was added. One existing core header changed, while all one hundred source-property blocks remain unchanged.
+
+No original or recovered target ran. No project configuration, build, archive, link, upload, or commit occurred.
+Evidence: `.local/core/vehicle-auxiliary-batch-v1/batch-evidence.json`.
+
+## Earlier accepted recovery
+
+This checkpoint converts six existing assembly bodies to readable C++, covering 1226 native bytes.
+It also corrects the complete 111-byte physics wrapper. The combined scope contains 1337 native bytes.
+
+No function, storage owner, source unit, or header was added. The project settings remain unchanged.
+The source inventory remains 6322 address-associated bodies. No component qualifies as a complete replacement.
+
+Physics converts the 203-byte locale helper and repairs its 111-byte wrapper.
+The helper retains full signed inputs, packed output words, original argument bytes, and ordered mapping calls.
+The wrapper retains the late input read, result publication before cleanup, final argument reload, and captured import target.
+Each helper stream completes 5760 ordinary cases and 672 synthetic interference cases.
+Each wrapper stream completes 1080 ordinary cases and 225 synthetic interference cases. These records do not establish backend reachability or concurrency.
+
+The separate classifier at `10019E2B` remains unfinished on its wide branch.
+Its current word read differs from the native byte read. Its output word also occupies a different location.
+The native direct path covers EOF and byte values. Its existing word read matches that path.
+The new helper and wrapper proofs use standalone ordinary interfaces, without complete classifier or nested-frame equivalence.
+
+Menus converts the complete 205-byte encoded selection pair.
+The proof retains the original argument capture, late count and buffer reads, child gates, full return word, and defined final flags.
+Each entry completes 1273 cases and enters 314 low-address prefixes per instruction stream.
+The wrapper uses a captured argument value. Private packet identity and arbitrary replacement callbacks remain unqualified.
+
+Networking converts the 639-byte handshake stage and 27-byte port token.
+The stage exposes its actual argument home to the socket option call and retains ordered address copies and cleanup.
+The token retains the original upper sixteen bits before the full-word addition. The port getter receives no full-word recovery credit.
+Each stage stream completes 639 cases and enters two copy prefixes. Each token stream completes 2664 cases.
+
+Graphics converts the complete 152-byte material-pass coordinator.
+It retains fifteen ordered state writes, the late argument byte, the late object gate, and the full effect result.
+Each stream completes 11164 cases and enters 13028 child-exception projections.
+Those projections receive no return or unwind credit. Known caller definitions and ordinary API boundaries retain explicit register limits.
+
+Core analysis traces the garage controller initializer and its `Stop` callback.
+Two C++ candidates preserve copied values but change outgoing registers. Both candidates remain withdrawn, with the source and header restored.
+Extended x87 compiler probes also leave native wait and register details unresolved. No core function receives new recovery credit.
+
+All eighty-two private compiler invocations succeeded.
+Sixty-eight current recovery snapshots and six historical snapshots cover the four subsystems.
+Core analysis adds four rejected candidates, two native witnesses, and two compiler probes. Those eight objects add no recovery credit.
+Four independent reviews retain the current source, object, native, and compiler-policy evidence.
+
+The project settings and all one hundred source-property blocks remain unchanged.
+No original or recovered target ran. No project configuration, build, link, upload, or commit occurred.
+Evidence: `.local/core/garage-dependencies-batch-v1/batch-evidence.json`.
+
+## Earlier accepted recovery
+
+### Vehicle-state publications, packed character comparison, observer removal, handshake polling, and material allocation
+
+Eighty-four new startup functions cover 1512 native bytes. Six existing assembly conversions cover another 1071 bytes.
+The batch covers 2583 native bytes and adds eighty-four storage owners containing 1128 bytes.
+The accepted inventory now contains 6322 address-associated source bodies. This inventory does not count qualified executable or DLL replacements.
+
+Core supplies forty-two startup tails and forty-two complete publication bodies at `0071B078..0071B11C`.
+Each body writes the name, identifier, and method-table pointer in native order. All 1512 instruction bytes match both compiled configurations after named address binding.
+Forty-two descriptor word views contain 504 bytes. Forty-two writable name arrays contain 624 bytes.
+
+The owners retain exact initial bytes and permissions, with distinct intervals. The twelve-byte views do not claim complete class layouts or larger borrowed storage.
+
+The actual unit has exactly forty-two undefined method-table symbols. Those tables remain genuine dependencies, with no definition, stub, zero-filled substitute, or provider credit.
+The recorded native prefix now contains seventy-one nonzero targets. The full 3564-slot initializer owner and game-component link remain unfinished.
+The project adds one code unit, one header, and one source-list line. All one hundred earlier source-property blocks remain unchanged.
+
+Physics converts the complete 208-byte locale-aware profile comparator at `100180E0` in `RTS.dll`.
+Both character words retain their packed helper results. Initial upper bytes are zero, while later results preserve only the proven upper sixteen-bit invariant.
+The proof retains the full signed result, reader increments and decrements, lock paths, byte-read order, and result capture before cleanup.
+Each instruction stream completes 4,732 cases and enters two 180-event long-string prefixes. All decoded nodes are reached, with lock prefixes paired into atomic operations.
+
+Thirty-one native caller sites and forty current continuations retain full-word result gates.
+The genuine lowercasing, lock, and unlock bodies retain 203, 97, and 21 native bytes. Three existing writable owners remain unchanged.
+Separate folding and ordering algebra rows add no execution-fixture credit. Synthetic locale responses do not prove backend reachability.
+
+Broad unchanged supports use their recorded warning policy. Selected provider and baseline objects pass unsuppressed stricter warning checks.
+
+Menus converts both complete observer-removal methods at `006066F0` and `00606770`, covering 238 native bytes.
+The source unit now contains four C++ methods. Both earlier observer-add functions retain their complete code and relocation maps.
+Each removal completes 619 cases and enters 105 bounded 96-event copy prefixes per stream.
+The proof retains captured counts, live buffers, wrapped addresses, forward copies, the full return word, and defined final flags.
+
+The native zero-count test leaves the auxiliary carry flag undefined. Loop prefixes receive no completion or termination credit.
+Four call contexts in the complete native 1489-byte caller remain recorded, without an invented current caller implementation.
+
+Networking converts the complete 286-byte handshake poller at `005C6F30`.
+It retains signed list gates, two clock epochs, cached sockets, callback effects, and fresh index/count reads before wrapped increment and publication.
+The ioctl output word and receive packet occupy separate logical storage. The CRC input uses the receive packet start.
+The initial provider confused those roles. Two rejected objects and their source remain preserved after the correction.
+
+Each of five instruction streams completes 1,972 cases, with every selected instruction reached.
+The complete 91-byte and 1917-byte callers, signed gate, and fresh import tails retain their recorded instructions and bindings.
+All three caller sites test the returned low byte. Private pointer roles, bounded receive writes, normal runtime checks, and volatile-output limits remain explicit.
+
+Graphics converts the complete 120-byte and 219-byte material-list allocation functions at `100296E0` and `10029760` in `rend_ogl.dll`.
+The allocator output starts with the receiver word, matching the original saved stack cell.
+Record writes, capability capture, late auxiliary counts, existing method-table pointers, and full zero-or-one results retain their native order.
+The source uses the genuine OpenGL return types, including the final void API call.
+The two proofs complete 3,304 and 3,316 cases per graph. They enter 224 and 212 low-address prefixes, with no physical-fault or return credit.
+
+Eleven caller walks and fifteen indirect OpenGL targets retain concrete register definitions and ordinary stack-parameter boundaries.
+Calls do not erase live registers. Native output-cell reloads and current volatile register values retain their stated observation limits.
+Three sibling functions, sixteen complete caller functions, and three existing read-only tables retain their recorded bindings.
+
+Seventy-four private compiler invocations passed, producing seventy-two current objects and two rejected historical objects.
+Five independent reviews passed. Thirty-four owned PDB files were removed after hash recording.
+One superseded poller PDB version was overwritten before its hash was captured. That version remains explicitly unretained, without an invented hash.
+Full debug-metadata reproduction remains unqualified.
+
+All original assets and private evidence remain local. No original or recovered code ran.
+No configuration, project build, link, upload, or commit occurred. The source inventory remains separate from executable or DLL qualification.
+The method tables, remaining callbacks, state behaviors, raw image layout, physical contexts, broader observers, and future compiler output remain unfinished or unqualified.
+
+Evidence: `.local/core/vehicle-state-publication-batch-v1/batch-evidence.json`.
+
+### Second startup arithmetic, observer registration, profile removal, socket negotiation, and material lookup
+
+Twenty-eight new startup bodies cover 392 native bytes. Six existing assembly conversions cover another 1000 bytes.
+The batch covers 1392 native bytes and adds twenty-seven data owners containing 108 bytes.
+The accepted inventory now contains 6238 address-associated source bodies. This inventory does not count qualified executable or DLL replacements.
+
+Core supplies the complete fourteen-callback arithmetic group at `0071B040..0071B074`.
+All 392 new instruction bytes match Debug and Release after named address binding.
+Thirty earlier functions retain 408 native bytes and complete relocation maps. Thirty-nine earlier data owners remain unchanged.
+Eleven new read-only floats and sixteen new writable floats retain their initial bits and permissions.
+
+Both direct header consumers compile against the new declarations. The source adds no helper or automatic CRT registration.
+
+The recorded initial table prefix now contains twenty-nine nonzero targets.
+The following vehicle-state family contains forty-two publication entries in a planning census. These entries receive no recovery credit.
+Their function tables, providers, and the complete 3564-slot initializer table remain unfinished.
+A raw word matching `00402E00` crosses double data at `0074C7E5`. The audit retains it as a raw candidate.
+
+Menus converts both complete observer-add methods at `00606530` and `00606610`, covering 420 native bytes.
+Each method completes 2,844 cases and enters three 96-event copy prefixes per stream.
+The proof retains signed capacity growth, copy and free order, late observer-home capture, the full return word, and six comparison flags.
+Two removal siblings remain unchanged. Eight call contexts in the complete native 3878-byte caller retain concrete register definitions and comparisons.
+The original import thunks and current RTS bridges retain an explicit ordinary API boundary.
+
+Private output words have a logical zero seed, without an invented physical address or private escape contract.
+
+Physics converts the complete profile-unregistration function at `10010A20` in `RTS.dll`.
+The function covers 303 bytes, followed by one padding byte. Each stream completes 2,240 cases and enters two 180-event cyclic prefixes.
+All selected instructions are reached. The source retains live tree reads, both guard tests, link clears, and ordered node and payload frees.
+
+The genuine interface qualifies the low result byte. Three void parent routes retain explicit register and flag limits.
+One header comment changes after compilation. Its exact old witness and unchanged declaration tokens remain recorded, without a new compilation claim.
+
+A separate native trace resolves the locale comparator's initial character words.
+Their initial upper bytes are zero. Later helper results retain genuine packed character values, so only the upper sixteen bits remain provably zero.
+This trace supports the next full-word C++ recovery. It adds no current conversion credit.
+
+Networking converts the complete socket-header write and read pair at `005C54E0` and `005C5510`, covering 184 native bytes.
+Each provider completes 4,261 cases per stream, without prefixes. Every selected instruction is reached, including all final read-comparison flags.
+The proof retains sequential overlapping copies, genuine DWORD reads, conditional byte and word gates, and late parameter-home reads.
+The complete twenty-word dispatch table remains exact. Concrete consumers and the real version-string return definition retain their recorded boundaries.
+
+Two initial provider objects narrowed native DWORD reads. Those objects remain rejected historical witnesses.
+
+Graphics converts the complete material-cache lookup at `1002E460`, covering 93 native bytes.
+The proof retains original key and output homes, child reads after comparison callbacks, and the full returned pointer.
+The comparison helper and both complete native callers retain their recorded instructions and bindings.
+The evaluated graphs complete 3,720 cases and enter 482 finite 160-event prefixes each.
+Finite prefixes receive no termination or completion credit. Concrete caller register definitions and ordinary external API limits remain explicit.
+
+Sixty private compiler invocations passed, producing fifty-eight current objects and two rejected historical objects.
+Twenty-seven owned PDB versions were removed after hash recording, across twenty-six paths.
+
+Five independent reviews passed. CMake remains unchanged, and no source unit or header was added.
+One existing startup header adds declarations, and one physics header changes a comment.
+All original assets and private evidence remain local. No original or recovered code ran.
+No configuration, project build, link, upload, or commit occurred.
+
+The source inventory remains separate from executable or DLL qualification.
+The original table, state providers, physical frame identities, fault contexts, broader observers, and future compiler output remain unqualified.
+Evidence: `.local/core/startup-second-math-batch-v1/batch-evidence.json`.
+
+### Startup geometry, matrix capture, row selection, deferred profiles, and address formatting
+
+Fourteen new startup bodies cover 216 native bytes. Four existing assembly conversions cover another 579 bytes.
+The batch covers 795 native bytes and adds fifteen data owners containing sixty bytes.
+The accepted inventory now contains 6210 address-associated source bodies. This inventory does not count qualified executable or DLL replacements.
+
+Core completes the first fifteen nonzero startup slots at `0071B004..0071B03C`.
+The seven new pairs supply reciprocals, angle conversions, a square, linked geometry calculations, and the selected-model reset.
+All 216 new code bytes match Debug and Release after named address binding, including `FSQRT` and the intermediate float store and reload.
+Sixteen earlier functions retain 192 native bytes and complete relocation maps. Twenty-four earlier data owners remain unchanged.
+
+Seven new read-only words and eight new writable words retain their initial bits and permissions.
+The complete 3564-slot initializer table remains absent.
+
+Graphics converts the complete 162-byte perspective-matrix capture function at `10004750` in `rend_ogl.dll`.
+Both current configurations contain 358 bytes. The native baseline and three floating-point helper bodies retain exact instructions and named bindings.
+The transport comparison covers 1,200 cases per configuration. It checks cached import sampling, matrix views, late output capture, and the full returned pointer.
+
+The floating-point proof uses identical genuine helper instructions.
+The ordinary pointer contract excludes incidental volatile-register and flag results, private observers, faults, and runtime failure paths.
+
+Menus converts the complete 69-byte row-selection function at `00605A30`.
+The comparison covers 24,330 completed cases per stream, with every selected instruction reached and no prefixes.
+It retains signed gates, wrapped range arithmetic, public read and write order, the callback carrier, the full return word, and defined flags.
+Four sibling functions and three complete native callers retain their instructions and bindings.
+One rejected fixture overlapped the return word. Its diagnosis remains recorded, and no source or compiled object changed.
+
+Physics converts the complete 191-byte deferred-profile insertion function at `10010960` in `RTS.dll`.
+Each stream completes 8,444 cases and enters two cyclic prefixes with a 160-event limit.
+The proof retains wrapped identifier differences, callback read epochs, the public anchor home, and distinct insertion store orders.
+The genuine head getter and complete comparison and registration callers remain exact.
+
+The native interface qualifies the low result byte. Recorded upper-register differences remain outside that contract.
+Setup and audit failures remain preserved, without source or object changes.
+
+Networking converts the complete 157-byte address formatter at `005C8410`.
+Its comparison completes 762 cases per stream and reaches every selected root instruction.
+Genuine IPX, hexadecimal-byte, and digit helpers form the composed graphs. Fixed lengths and nibble bounds exclude their unused failure branches.
+
+The proof retains source reads, late output-home capture, private string contents, formatter arguments, and normal stack checks.
+The sole complete caller and formatted-output front end remain exact. Ordinary void-return and hidden volatile-output limits remain explicit.
+Both native format strings remain writable, as do their current data owners.
+The proof assumes their recorded format bytes remain unchanged and excludes output buffers that overlap the format storage.
+
+Seventy-six private compiler invocations passed, with sixty-four current objects and twelve rejected historical objects.
+The two historical startup objects reversed multiplication operands. Their original commands, source, objects, and listings remain recorded.
+
+Ten initial graphics objects omitted required frame-pointer settings. The corrected snapshots and affected comparisons use the actual source properties.
+Five independent reviews passed. CMake remains unchanged, and no source unit or header was added.
+One existing startup header adds declarations, and both direct consumers compile against it.
+
+All original assets and private evidence remain local. No original or recovered code ran.
+No configuration, project build, link, upload, or commit occurred.
+
+The source inventory remains separate from executable or DLL qualification.
+Future linked addresses, raw image layout, saved x87 pointers, broader callbacks, fault contexts, and future compiler output remain unqualified.
+Evidence: `.local/core/startup-geometry-batch-v1/batch-evidence.json`.
+
+### Startup ratios, convex bounds, row ranges, profile names, and address decoding
+
+Sixteen new native bodies cover 192 bytes. Ten existing assembly conversions cover another 450 bytes.
+The batch covers 642 native bytes and adds fifteen data owners containing sixty bytes.
+The accepted inventory now contains 6196 address-associated source bodies. This inventory does not count qualified executable or DLL replacements.
+
+Core supplies eight startup tails and their eight ratio initializers. Their original CRT slots occupy `0071B004..0071B020`.
+Two existing track-reset initializers and their tails also use C++, covering 48 native bytes.
+All 240 selected code bytes match both actual configurations and the native witnesses after named address binding.
+The comparison retains the actual x87 operations. No precomputed division result or numerical simulator replaces those instructions.
+
+Seven new read-only words retain their exact initial bytes. Eight new writable words start at zero.
+Five existing read-only inputs remain exact, and nine existing storage owners remain unchanged.
+Current writable zeros use uninitialized COFF storage. The original words are file-backed, so raw image layout receives no identity claim.
+The existing descriptor initializer retains all 176 native bytes.
+
+Four initial core objects added integer copies, double temporaries, and local constant substitutions.
+They remain rejected historical witnesses. Separate data definitions and deliberate local compiler controls produce the required current instructions.
+The new header has two compiled direct consumers. No automatic CRT registration or partial initializer table was added.
+
+Graphics converts the complete 40-byte convex-bounds method and 20-byte Main factory wrapper.
+The bounds method retains four ordered float loads and four complete double stores.
+Its balanced frame preserves the original public homes, index capture, registers, and defined flags.
+The proof uses the same x87 primitives across all float encodings and stated control-word modes.
+
+The graphics floating-point boundary requires masked exceptions, no pending unmasked exception, and one free x87 slot.
+Saved physical floating-point pointers, fault contexts, and private-storage aliases remain outside the claim.
+The wrapper completes 1152 cases per stream. Its conservative fixture window does not represent an exact private-frame extent.
+Ten earlier producer and helper maps retain their code and relocations under the new source policy.
+
+Menus converts the 23-byte row-position setter and 42-byte row-range query.
+The setter captures the table before row publication, then reads its method cell afterward. Requested register input and the complete callback result remain strict.
+The query retains wrapping subtraction, signed clamping, late output capture, two DWORD stores, and the complete returned pointer.
+
+Each method completes 185 cases per stream, with every selected instruction entered and defined flags preserved.
+Two initial objects used a flag-changing clamp lowering. They remain historical and receive no current fidelity credit.
+
+Physics converts the complete 163-byte profile-name validator.
+It preserves the first-byte capture, native string-scan count, original argument-home length store, signed classifier inputs, and later live length reads.
+Its genuine return contract uses AL. The 2879 completed cases with different upper return-register values remain explicitly recorded.
+
+Each validator stream completes 6534 cases and enters 186 prefixes. Native and Release instructions are fully entered.
+Debug enters 139 of 141 instructions. Two cold return instructions have a separate symbolic scan-invariant proof and no entered-case credit.
+No scan of two gigabytes or more receives completion credit. Classifier backends, physical faults, and broader hidden observers remain unqualified.
+
+Networking converts the complete 114-byte socket-address decoder.
+It retains its null and family gates, genuine byte-order imports, late output-home capture, and ordered WORD and DWORD stores.
+Each stream completes 5239 cases, with every reachable selected and thunk instruction entered.
+The complete 1917-byte caller and 157-byte formatter retain native code and relocation identities.
+Concrete caller definitions bound the void return residues. No call alone receives register-overwrite credit.
+
+The byte-order API contract uses the meaningful unsigned-short argument and AX result with four-byte stack cleanup.
+Original padding, backend internals, and altered thunk topology retain their stated limits.
+All public memory comparisons retain their mapped-storage and private-control disjointness conditions.
+
+The project adds one core code unit and one source-property line affecting two core units and the graphics convex-region unit.
+Other subsystem source-policy projections remain unchanged. Their project-hash updates required metadata refreshes, without recompilation.
+The compiled and current root project witnesses also have identical root source-policy projections.
+One new production header was added. Existing production headers remain unchanged.
+
+Five primary packets and five independent reviews bind this batch.
+All 72 private compiler attempts passed, producing 64 current C++ objects and eight historical objects.
+No probes, MASM compilations, or new runtime extractions occurred. Thirty-one owned compiler database paths were removed with hash records.
+One overwritten initial graphics database version lacks its own retained hash. Complete historical debug metadata remains unqualified.
+
+The full 3564-slot C++ initializer owner and the remaining callbacks remain unfinished.
+Current compiled source coverage does not produce complete game executable or DLL replacements.
+No project build, configuration, link, original or recovered code execution, upload, or commit occurred.
+
+
+### Descriptor handles, region factories, row scrolling, hash insertion, and socket construction
+
+Twelve existing assembly functions now use readable C++, covering 1156 native bytes.
+No native body, implementation helper, or data owner was added. The accepted source inventory remains 6180 address-associated bodies.
+That inventory does not count qualified executable or DLL replacements.
+
+Core converts four complete descriptor handle and lock providers, covering 322 native bytes.
+Lookup and clear retain the unsigned bound, signed block index, wrapped addresses, and complete pointer or integer result.
+Clear rereads the block after `SetStdHandle`. Lock initializes the captured record, then rereads the block before critical-section entry.
+Error-pointer calls retain their ordered read and write effects.
+
+Each stream completes 1728 lookup cases, 1728 clear cases, 2016 lock cases, and 672 unlock cases.
+Every selected instruction is entered. The exact selected private and control union extends 64 bytes below entry through the complete return word.
+
+Descriptor 2048 aliases the block slot with the count owner. That native alias remains in the matrix.
+Six unchanged consumers retain all 878 native bytes. Void lock results, helper internal frames, and hidden register observers retain their limits.
+
+Graphics converts the complete 106-byte convex-region factory and three integer state methods covering 55 bytes.
+The factory retains the genuine five-word allocator packet, overwritten size home, constructor, late output-home read, and complete zero-or-one result.
+The setters retain ordered public reads and stores, complete register results, and defined flags.
+The original float bounds and deletion providers remain native.
+
+The factory has 179 completed cases and 45 entered output prefixes per stream.
+The setters have 2048, 2048, and 1536 completed cases per stream. Every selected instruction is entered.
+Another 512 constructed inputs overlap private storage and receive no completion or prefix credit.
+Ordered prefixes establish no completed fault or return behavior. Genuine allocator boundaries retain their private-frame and backend limits.
+
+The graphics numerical proof compares five decoded streams. It has no separate scalar oracle.
+Manual source review and exact setter instruction checks provide separate evidence.
+
+Menus converts the complete 66-byte row-list scrolling provider.
+It captures the original first row, preserves wrapping sums and signed bounds, and rereads the row after its store.
+The returned upper bytes and low result byte retain their distinct sources. Defined return flags remain strict.
+
+Each stream completes 6916 cases with all instructions entered. Two invalid private or control layouts remain excluded and recorded.
+Five existing siblings retain their complete native code and relocation maps.
+
+Physics converts both complete archive hash insertion providers, covering 165 native bytes.
+Allocator outputs use the original argument homes. Captured keys survive allocation, and the other home is read after the bucket head.
+The bucket publication precedes all three node DWORD stores. The complete result remains zero or one.
+
+Each hash provider completes 4608 cases per stream, with all instructions entered and no prefix credit.
+Two 21-byte publishers and the 741-byte transfer caller retain complete native bytes and relocations.
+The allocator remains a genuine ordinary dependency. This conversion establishes no new allocator backend, pool owner, or component linkage.
+
+Networking converts the complete 442-byte socket construction factory.
+A signed negative address count fails. Zero continues to genuine pool acquisition.
+The provider retains ordered configuration bits, 37 forward DWORD copies, the real setter, and twelve zero DWORD stores.
+Its output publication retains its original position among those stores.
+
+Each stream completes 1036 cases and enters three large-event prefixes. Every reachable selected instruction is entered.
+The original selector uses a jump table. Its current source uses a branch chain, so only the concrete factory route receives continuation credit.
+
+The actual downstream caller retains its complete result test through the recorded current lowering.
+The packet helper remains an ordinary interface boundary. No complete backend, selector, or transport replacement follows from this evidence.
+
+Five primary packets and five independent reviews bind this batch.
+All 68 private compiler attempts passed and produced 68 final C++ objects. No historical, probe, or assembly objects receive compiler credit.
+Owned compiler databases were removed with hash records. Earlier model failures and coverage refinements remain retained without production-source corrections.
+
+CMake and production headers remain unchanged. Some snapshots omit Debug metadata.
+No complete SDK reproduction or future configured component emission is claimed.
+No project build, link, original or recovered code execution, upload, or commit occurred.
+Complete startup ownership, unresolved dependencies, and final executable and DLL replacements remain unfinished.
+
+A planning search covers address-suffix identifiers in production C++, header, and assembly sources.
+It finds mentions for 111 of the 3563 distinct nonzero C++ startup targets. The other 3452 have no matching identifier mention.
+Mentions are not recovered bodies or qualified link targets. The complete 3564-slot initializer owner remains missing, and no partial table was created.
+
+
+### CRT buffers, renderer state, row clipping, persistent pools, and adapter lookup
+
+Ten existing assembly functions now use readable C++, covering 563 native bytes.
+No native body, implementation helper, or data owner was added. The accepted source inventory remains 6180 address-associated bodies.
+That inventory does not count qualified executable or DLL replacements.
+
+Core converts the complete 49-byte classifier, 41-byte terminal query, and 68-byte stream-buffer allocator.
+The classifier preserves byte reads, both mask-home reads, and the table gates. Its complete result remains zero or one.
+The terminal query preserves its unsigned bound, signed block index, wrapped addresses, and zero-or-64 result.
+The allocator captures the stream home after allocation and retains every public store and read order.
+
+Each native, baseline, and current stream completes 2112 classifier cases, 772 terminal cases, and 704 allocator cases.
+All selected instructions are entered. Twelve constructed private-input fixtures receive no completion or prefix credit.
+Five existing owners retain 1035 native bytes. The unchanged lead-byte and character-output callers retain seventeen and 280 native bytes.
+
+The allocator has a void return contract. Its incidental return register and genuine allocator internals remain unqualified.
+
+Graphics converts three renderer-state providers covering 65 native bytes.
+The draw-settings forwarder and two texture setters retain their original argument capture, receiver, and backend calls.
+The setters preserve the duplicated register argument and complete return values.
+Their native backend entries establish the recorded incoming-register boundaries. Callback and physical-frame limits remain explicit.
+This work touches no bitmap decoder or previous bitmap proof.
+
+Each stream completes 1152 cases per renderer provider. All selected instructions are entered.
+Its conservative private-memory exclusion does not establish the full valid public alias domain.
+
+Menus converts the complete 94-byte row-list clipping provider.
+The flag byte precedes four ordered DWORD reads and stores. The captured end and later pointer-home reads remain distinct.
+The complete return value and final defined comparison flags remain strict.
+
+Each stream completes 218 cases and enters two high-count prefixes and three private-collision event prefixes.
+Those prefixes receive no completed return, final-state, or fault credit. The complete 616-byte animation caller remains native-exact.
+
+Physics converts the complete 41-byte name-pool and 41-byte identifier-pool accessors.
+Both publish the guard bit before registering the genuine exit callback. Both retain their complete constant-pointer return.
+The existing registrar and insertion callers retain their recorded complete native bodies.
+Borrowed pool anchors remain unresolved external storage views. This conversion adds no pool owner or link closure.
+
+Each pool provider completes 6400 cases per stream. Another 180 two-call compositions retain the guard and callback order.
+The normal Debug stack-check path remains the stated runtime contract.
+Current pool providers retain their configured `/Gy-` setting. Private assembly baselines omit it and serve only as native byte witnesses.
+
+Networking converts the complete 164-byte socket adapter lookup.
+The IPv4 and IPX paths preserve signed counts, ordered comparisons, original argument-home publication, and late output capture.
+The result contract uses the low Boolean byte. The output store remains a complete DWORD.
+
+Each stream completes 2048 cases and enters two large-count prefixes. Every reachable selected instruction is entered.
+The complete 1917-byte receive caller remains native-exact. The other current caller retains its earlier complete code and relocation map.
+
+Five primary packets and five independent reviews bind this batch.
+All 68 private compiler attempts passed, producing 68 final C++ objects. No failed, historical, probe, or assembly objects receive compiler credit.
+Owned compiler databases were removed with hash records. Proof-authoring failures and excluded fixtures remain retained separately from production results.
+
+CMake and all production headers remain unchanged.
+Some snapshots omit debug metadata. No complete SDK reproduction or future configured component emission is claimed.
+No project build, link, original or recovered code execution, upload, or commit occurred.
+
+Complete startup ownership, unresolved dependencies, and final component linkage remain unfinished.
+These static and compilation checks do not qualify complete executable or DLL replacements.
+
+
+### Descriptor registration, bitmap decoding, column styles, and socket decisions
+
+Four new native bodies and six existing assembly conversions cover 1165 native bytes.
+The new bodies cover 90 bytes. The conversions cover 1075 bytes.
+Four new data owners add 68 bytes. No implementation helper was added.
+
+The accepted source inventory now contains 6180 address-associated bodies. This inventory does not count qualified replacements.
+
+Core adds the two descriptor registration initializers and their startup tails, covering 90 bytes.
+Their two twelve-byte nodes use loader zero-fill storage. Two writable names add 44 bytes.
+The existing 45-byte CRT initializer dispatcher now uses C++.
+All 135 selected native bytes match both compiled configurations after named relocation binding.
+Existing owner, object, lifetime, caller, and shared-head witnesses retain their recorded code and relocation maps.
+
+The termination walker has 529 completed cases and one wrapping prefix per stream.
+Its exact private frame remains separate from public tables below the caller stack.
+The complete C++ initializer table remains missing, with 3564 slots and 3563 distinct nonzero callbacks.
+The shared loading-head target also lacks a consumer link. These gaps prevent a complete startup replacement claim.
+
+Graphics converts the complete 689-byte uncompressed 24-bit bitmap decoder.
+Saved checks cover 1879 completed cases and 142 entered prefixes per stream.
+The numerical comparison excludes a conservative 64-kilobyte stack window. That window does not represent the actual private frame.
+A separate manual argument covers public destinations outside actual private storage, subject to mapped memory and ordinary output-only API contracts.
+
+Review rejected the saved checker's claim of 96 independent incoming register bits.
+Its 32-bit color proof remains valid with zero incoming registers. Independent manual width and liveness checks establish the remaining register independence.
+
+An automatic security check stopped the graphics worker after it produced source, objects, and reports.
+Root packaged those saved artifacts with independent manual review. No blocked operation, compiler, or model was retried.
+No full configured debug-metadata or linked-component claim follows from these objects.
+
+Menus converts the complete 130-byte column-style packet function.
+Guarded byte accesses preserve public destinations and map only the logical private record into its local storage.
+Checks cover signed index wrap, late argument reads, both helper pointer differences, and the complete return word.
+Each stream completes 3240 cases and enters four prefixes. The private and control envelope spans 216 bytes below entry through the return word.
+Invalid writes remain frontiers, without completion or fault credit.
+
+Physics converts the complete 33-byte persistent release helper under its exported Boolean return contract.
+The low result byte remains strict. Native upper return-register values receive no identity claim.
+Each stream completes 2028 cases. The real track caller retains its complete 255-byte body and full return-register overwrite.
+
+The import audit covers 27 components and 321 sites: 91 configuration, 115 Main, and 115 server sites.
+The earlier report's 118 Main sites were a counting error. Its sealed evidence remains unchanged.
+Typed callbacks, forwarded returns, and external consumers retain their stated boundaries.
+
+Networking converts the complete 95-byte address decision and 83-byte queue insertion functions.
+The queue preserves signed negative counts, wrapped destinations, and the first source read before count publication.
+Each stream completes 1080 address cases and 288 queue cases, with two entered large-length prefixes.
+Three complete caller bodies retain their native code and relocation maps.
+
+A supplemental review corrects five negative-count compositions in the earlier socket lifetime proof.
+The real list helper tests signed count greater than zero. Its negative-domain result follows from the complete fourteen-byte body.
+Of the earlier 320 cases, 315 remain unchanged and five use the corrected composition. Ten additional boundary fixtures receive separate credit.
+
+Production code and earlier opaque-helper comparisons required no correction. The old packet remains immutable.
+
+Five primary packets and five independent reviews bind this batch.
+There were 73 private compiler attempts: 72 succeeded and one failed before object creation.
+The retained outputs contain 70 final C++ objects and two historical C++ objects. Retained support objects receive no new compiler credit.
+
+No probes, assembly compiles, or new runtime extractions were needed. All owned private compiler databases were removed with recorded hashes.
+CMake remained unchanged. No project build, link, original or recovered code execution, upload, or commit occurred.
+The whole-game objective remains incomplete.
+
+
+### Descriptor lifetime, bitmap palettes, byte text, and persistent factories
+
+Thirteen existing assembly providers now use readable C++, covering 954 native bytes.
+No native function, implementation helper, or data owner was added. The accepted inventory remains 6176 address-associated bodies.
+That inventory does not count qualified component replacements.
+
+Core converts six descriptor factory, archive, and delete methods covering 340 native bytes.
+Factories read their allocation outputs only after nonzero status, then increment the constructed object's DWORD reference count with unsigned wrap.
+Weekend failure publishes null before release. Session failure releases before service acquisition and null publication.
+Both delete methods capture the original flag byte before replacing the table and preserve the full returned object pointer.
+The existing source unit now contains no assembly.
+
+Native instructions, current instructions, and a separate scalar schedule match 2206 completed cases per configuration.
+Every selected instruction is entered. Logical allocator-output observations, public aliases, full EAX results, nonvolatile registers, and argument cleanup remain strict.
+The allocator contract writes its output before a successful-path read. Observers of its previous uninitialized private value remain unqualified.
+Private restore pops and physical output-cell addresses receive no identity claim.
+
+The two descriptor tables retain their exact three native words and relocation targets.
+Earlier factory and release snapshots, plus the unchanged archive dispatcher, match complete 94-byte, 33-byte, and 741-byte native bodies.
+These existing consumer witnesses receive no new recovery credit.
+Two historical dispatcher objects omit the configured `/Gy-` setting. They receive no configured-policy or current-production emission claim.
+The earlier consumer sources remain bound separately from current production.
+
+The source audit found missing descriptor factory registrations and their startup tails.
+Static evidence places their initializer pointers at `0071E46C` and `0071E470`.
+Their twelve-byte nodes occupy PE loader zero-fill storage at `00EE1070` and `00EE1044`.
+The new registration packet supplies those bodies, nodes, names, and initializer slot evidence. The complete initializer table remains missing.
+The current six-function conversion does not qualify a complete descriptor-loading replacement.
+
+Graphics converts the complete 154-byte color reader and 66-byte palette reader.
+Color captures count and output before its alpha write, then captures the file home later.
+Palette retains its count gate, output and width capture, and fresh file-home read on each iteration.
+The color declaration now returns the complete zero-or-one DWORD required by genuine callers.
+All four functions in the existing bitmap-header unit now use C++.
+
+Graphics checks cover 2268 completed cases per configuration, including 1512 ordinary cases and 756 synthetic cases.
+Four color prefixes and twelve palette prefixes remain entered prefixes.
+The earlier 671-byte provider pair retains its complete code and relocation maps.
+Both caller units retain their instruction bytes, with only the documented color return-target binding change.
+Concrete continuation checks retain partial DX values through the seven-way switch and final WORD store, without transitive failure-return claims.
+
+Menus converts the complete 88-byte and 96-byte byte-text adapters in their existing source unit.
+Both retain the WORD-only initial zero, captured input, and genuine byte-widening loop.
+Later row, column, and style homes retain their distinct read order. The logical private output buffer remains 4096 bytes.
+Checks compose the genuine converter and cell wrappers across 776 completed cases and two entered unterminated-input prefixes per stream.
+Full results and argument cleanup remain intact.
+
+The menu caller audit records 65 raw call sites. Forty-nine lie in eighteen complete catalog spans.
+Sixteen sites remain bounded contexts in catalog gaps, without invented function ownership or complete caller proofs.
+Private buffer addresses, invalid overflow, opaque updater behavior, and complete transitive register contracts remain unqualified.
+
+Physics converts the complete 94-byte persistent factory dispatcher.
+It obtains the loading head before reading the original public name home, and skips that name read when the head is empty.
+Ordered BYTE comparisons retain paired reads, zero termination, wrapped addresses, and linked-list traversal.
+The selected zero-argument factory retains its complete pointer result.
+The release helper now uses C++ under its Boolean contract. The new audit corrects the earlier count to 115 Main sites.
+
+Physics checks cover 5600 completed cases and one entered cyclic prefix in each of five instruction streams.
+The genuine loading-head helper and 741-byte archive caller remain exact native-byte witnesses.
+Current providers use the configured `/Gy-` policy. Earlier provider objects and their commands remain historical, with explicit graph remapping.
+Factory incoming volatile registers and flags remain an ordinary calling-convention boundary, without hidden-observer identity claims.
+
+Networking converts the complete 69-byte socket acquisition and 47-byte release methods.
+Acquisition scans all 42 activity bytes and publishes the selected data pointer in native order.
+Release captures its object and data, clears the activity byte, then retains the original active, list, and close gates.
+A local optimization setting prevents a compiler tail call from writing the public argument home.
+Checks cover 129 acquisition cases and 320 release cases in each of five instruction streams.
+
+All native network instructions and reachable current instructions are entered. One unreachable Debug jump has an explicit predecessor proof.
+The factory and genuine active/list helpers retain native instruction identity.
+Two earlier Internet-client witnesses used an extra frame-pointer setting. Their corrected compiler snapshots now follow the existing source policy.
+
+Known visitor paths define full EAX before use. Unobserved failure registers and dynamic callback observers remain unqualified.
+
+The batch records 84 private compiler invocations: 82 passed and two corrected authoring attempts failed before object emission.
+There are 72 final objects and ten historical objects from these invocations. Two older graphics support objects remain outside those counts.
+All five subsystem packets have independent static reviews. Exact inputs, bytes, models, objects, and limits remain local.
+No project build, link, original or recovered execution, upload, or commit occurred.
+
+Synthetic interface changes establish no actual backend, callback, asynchronous, or concurrency reachability.
+The whole game remains incomplete. Private frame identity, physical faults, runtime failure paths, and complete component replacements remain unqualified.
+Evidence: `.local/core/background-descriptor-batch-v1/batch-evidence.json`.
+
+### Archive updates, bitmap headers, selection, heap allocation, and socket lists
+
+Ten existing assembly providers now use readable C++. Three existing C++ providers also gain corrected native behavior.
+These changes cover 2092 native bytes, including 224 bytes in the corrected C++ providers.
+The accepted inventory remains 6176 address-associated bodies. It does not count qualified complete replacements.
+No native function, source helper, or data owner was added.
+
+Core converts the 491-byte archive updater, its 29-byte phase wrapper, and two one-byte tree exit callbacks.
+The updater captures its write flag before initialization, then reads the filename after the two genuine tree initializers.
+A packed archive preserves its adjacent object word. Six ordered header stores precede 4096 DWORD zero stores.
+Open and transfer continuation require the complete DWORD value one. The read loop reuses and clears the same adjacent word.
+
+Done, close, late track reads, submission context reads, and tree cleanup retain their native order.
+
+Native instructions, current instructions, and a separate scalar schedule match 1319 completed cases and fifteen entered prefixes per configuration.
+A separate decoded loop traversal checks all eleven loop instructions and all 4096 ordered stores.
+The root comparison uses that proven range summary, without a fault claim inside the loop.
+The empty callbacks preserve registers, flags, and zero-argument cleanup. Distinct object symbols establish no final image address claim.
+Both existing source units now contain no assembly.
+
+One scheduler dependency also gains a forced DWORD read before its volatile running-byte read.
+Only its two compiler objects were refreshed. Other function maps remain unchanged.
+This limited repair receives no whole-function or native-byte credit.
+
+Concrete caller checks preserve defined boolean result lanes. Calls alone receive no register-overwrite credit.
+The stack probe, cookie helper, ordinary API arguments, and private frame behavior retain their stated limits.
+
+Graphics converts complete bitmap header providers of 109 and 562 native bytes.
+The first captures output before file. The second captures file before output and retains signed WORD scratch behavior.
+Ten zero stores, captured format checks, later size checks, and fresh import reads retain their native order.
+Both declarations now return the complete zero-or-one DWORD. The genuine bitmap caller observes the complete result.
+
+Checks cover 5566 completed cases per configuration, including 1020 ordinary cases and 4546 synthetic cases.
+Five header prefixes and seventeen information prefixes remain entered prefixes.
+
+Menus converts the 190-byte column selection setter and corrects the existing nineteen-byte tree minimum helper.
+The setter preserves complete DWORD residues on unchanged paths and the complete notifier result on changed paths.
+Its genuine hook receives the original receiver and complete EAX value. The setter retains twelve-byte argument cleanup.
+
+The minimum helper performs one volatile left-link read per step, preserving terminal registers and defined flags.
+Checks cover 4649 completed cases and two entered cyclic prefixes per instruction stream.
+Four retained helper objects support these checks and receive no new compiler-invocation credit.
+
+Physics converts the complete 252-byte heap allocation dispatcher with genuine compiler exception cleanup.
+Its two cleanup regions activate after locking and disarm before unlocking. Exceptions propagate through their original cleanup order.
+Mode two captures the aligned fallback. Other modes retain later argument-home reads.
+
+An abnormal-only volatile read preserves the original cleanup handler's public argument observation.
+Checks cover 12672 completed cases in each of five instruction streams, including normal and exception routes.
+
+The obsolete two-entry, 24-byte allocation scope owner and its declaration were removed after reference checks.
+Compiler scope tables and cleanup fragments replace their internal role, with no new native function or owner credit.
+Private result initialization satisfies compiler assignment checks. Every normal allocation path still assigns the genuine allocator result.
+The original assignment warning and four earlier successful objects remain in the private history.
+Physical exception delivery, private frame identity, and complete allocator replacement remain unqualified.
+
+Networking converts the 178-byte socket begin provider and 55-byte progress provider.
+It also corrects the existing 131-byte open-list and 74-byte close-list providers.
+Begin retains captured detail pointers, ordered state writes, and its late report gates. Progress returns the complete zero-or-one DWORD.
+The factory retains its binary predicate view and original slot. No adapter or layout change was added.
+
+Both list providers preserve fresh import reads, wrapped unsigned addresses, and count reads after callbacks.
+
+Open captures its original public argument home once. Close retains its positive-count argument read and returns the final captured count before clearing it.
+The close-list declaration now exposes that complete return value. Its genuine release caller retains the forwarded result.
+Earlier compiler snapshots remain bound to exact historical header witnesses where the changed declaration was unused.
+Those records make no retroactive current-header compilation claim.
+
+The revised begin model excludes 744 historical synthetic fixtures that overlapped live private frames outside its declared storage contract.
+Those fixtures receive no completion credit. Valid begin checks cover 3720 completed cases per stream, while progress covers 2016.
+Begin and open compose across 2880 completed cases per stream. Standalone open covers 4800 completed cases and one entered high-count prefix.
+
+Close-list checks cover 280 completed cases and one entered high-count prefix per stream.
+Concrete caller checks follow the forwarded result to its next genuine full-register overwrite.
+Synthetic helper effects establish no real backend, callback, asynchronous, or concurrency reachability.
+
+The batch records 101 private compiler invocations: 100 passed and one retained assignment-warning attempt failed.
+They produced eighty final objects and twenty historical objects. No private probe object or runtime extraction was added.
+
+Each subsystem has an independent static review. Exact addresses, compiler inputs, models, object hashes, and review limits remain local.
+No original or recovered code ran. No project build, link, upload, or commit occurred.
+
+The whole game remains incomplete. Private addresses, physical faults, hidden register observers, and complete component replacements remain unqualified.
+Evidence: `.local/core/background-archive-batch-v1/batch-evidence.json`.
+
+### Snapshot writing, image-cache erase, cell clearing, and socket closing
+
+Eight existing assembly providers now use readable C++. Three existing C++ providers also gain corrected native behavior.
+These changes cover 1232 native bytes, including 55 bytes in the corrected C++ providers.
+No function, private implementation helper, or data owner was added. The accepted source inventory remains 6176 address-associated bodies, without complete replacement credit.
+
+Core converts the complete 214-byte snapshot writer and thirteen-byte opponent wrapper.
+The writer captures its archive after track creation, then reuses the original public argument slot for persistent-object outputs.
+Failed track and session transfers reread the receiver field before release. Failed car transfers release the held car pointer.
+All 48 slots retain short-circuited flag reads, indexed copying, output publication, and early exits.
+Checks pass 2210 completed cases and sixteen entered prefixes per configuration, using native instructions and a separate scalar schedule.
+
+The wrapper emits its exact thirteen native bytes and relocation target in both configurations.
+Its original public argument slots, complete registers, flags, tail transport, and reader result remain intact.
+The existing configuration unit now contains no assembly. Twenty-one emitted sibling bodies and existing data remain unchanged.
+The writer retains two unchanged assembly siblings and only the documented same-import call normalization.
+
+Concrete closer paths overwrite the writer's unused EAX residue. Genuine transfer entry paths replace incoming EDX before value use.
+The release path can forward incidental EDX into a dynamic destructor. Only its ordinary receiver and deletion-flag interface is qualified.
+Named stack-only file and memory APIs retain their explicit backend limits.
+
+Graphics converts the complete 179-byte image-cache erase function and corrects the existing nineteen-byte minimum helper.
+Erase retains successor capture before removal, count publication, node clearing, two registration guard epochs, and the late output argument read after free.
+Checks pass 922 completed cases and four opaque-entry prefixes per configuration.
+The corrected helper reads each link once and preserves complete registers and defined final flags for every finite mapped chain.
+Both emitted helper graphs now execute within the comparison. The earlier value-only projection is historical evidence.
+
+Four graphics object snapshots remain archived. Two retain duplicate reads, and two retain an incorrect ECX result.
+The accepted helper preserves the terminal pointer in EAX and zero in ECX. Its seventeen-byte layout receives no native byte-identity claim.
+Three other shared helper bodies remain unchanged.
+
+Menus converts the complete 142-byte column selection clearer.
+It retains ordered tree traversal, selection-byte writes, the original count/output packet, invalidation gates, and callback arguments.
+Checks pass 2007 completed cases per configuration against native instructions and a separate scalar schedule.
+Both original and current caller routes establish unused return residue before the declaration changes to void.
+Only two helper snapshots were refreshed after the graphics sibling correction. Ten other objects and their original model inputs remain unchanged.
+
+Physics converts the complete 177-byte region creator and 251-byte group commit helper.
+The routines retain late public argument reads, captured pointers, publication order, read-modify-write accesses, 63 list heads, and full pointer or group results.
+Checks pass 3850 completed traces across five instruction streams, plus twenty entered prefixes.
+The zero-bitmap shift loop and wrapped page loop retain their native nontermination domains. No fixed page count or new guard replaces them.
+The streams share an interpreter, without an independent scalar oracle.
+
+Six physics object snapshots remain archived because they inherited an extra frame-pointer flag.
+Their six replacements use the existing source policy and retain identical function code and relocations.
+The original model graphs map explicitly to those replacements, without a model rerun.
+Four native assembly baselines remain byte evidence, without a current provider-policy claim.
+
+Networking converts the complete 112-byte socket close and 89-byte forced close routines.
+It also corrects the existing 21-byte state setter to capture the data pointer once before its ordered stores.
+The setter returns that complete captured pointer. Its declaration now matches the native pointer result.
+The close paths retain their different pointer capture timing and late state reads.
+
+Each close body and configuration passes 2430 interface-effect cases and 192 cases that execute the genuine setter graph.
+The setter separately passes 2445 cases per configuration. Every native and emitted instruction in these bodies is entered.
+
+The setter preserves complete EAX and ECX results, EDX, nonvolatile registers, and defined arithmetic flags.
+Its local compiler directives restore the surrounding policy immediately after the leaf.
+The close review follows the actual five-word task registration. Every concrete tick route reaches a genuine full EAX overwrite before scheduler return.
+A mistaken later-slot mapping remains recorded as audit history. Deeper service and exported sleep-tail checks remain auxiliary evidence.
+
+The same audit found a fifteen-byte context getter that checked only one byte of the original DWORD state.
+Its correction retains the complete state read and null-or-context pointer result, including states above 255.
+Both configurations emit its exact native bytes after owner bindings, preserving complete registers and defined flags for every DWORD state.
+The existing test now expects the full-state result. That single assertion change receives no current test compilation or execution claim.
+
+Ten networking snapshots retain earlier provider and header bindings, rejected setter shapes, and the getter's extra legacy pointer loads.
+Three warning failures remain recorded before object creation. Successful compilation alone gives no native fidelity credit.
+
+The two declaration changes retain complete consumer and foreign-header audits.
+Historical headers remain exact witnesses. Unused declarations receive no retroactive current-header compilation claim.
+Only actual affected consumers and helpers were selectively refreshed.
+
+All five independent reviews passed. There were 124 private compiler attempts, with 118 successes and six failures before object creation.
+The checkpoint retains 92 final C++ objects, 22 archived objects, and four private probe objects.
+Two core probes receive no exact register credit. The successful formal-slot probes match the final wrapper exactly.
+The CMake policy remains unchanged.
+
+Only private object compilation and static interpretation ran. No project build, link, original execution, recovered execution, upload, or commit occurred.
+Entered prefixes receive no completion, physical fault, or unwind claim.
+Each packet retains its mapped-storage, private-frame, ordinary API, runtime-success, opaque-backend, and concrete-caller limits.
+Complete EXE/DLL replacements and the whole-game objective remain unfinished.
+
+### Filename builders, cache initialization, cell updates, and small-heap allocation
+
+Ten existing assembly providers now use readable C++, covering 1944 native bytes.
+No native function or data owner was added. The accepted source inventory remains 6176 address-associated bodies, without complete replacement credit.
+
+Core converts both complete 250-byte background filename builders.
+They preserve signed capacity checks after DWORD wrapping, ordered BYTE/WORD/DWORD accesses, late argument reads, and separate writable literal anchors.
+Overlapping buffers, argument slots, and mutable literals retain the native access schedule.
+Four decoded private C++ helpers receive no native function credit.
+
+Each root and configuration passes 377 ordinary cases, eight synthetic interference cases, and 44 entered prefixes.
+A static counter invariant covers the native scan limit. No completed four-billion-read fixture is claimed.
+Synthetic query-boundary writes establish no actual backend, callback, or concurrency reachability.
+Eight native and four current caller routes establish unused return residue through concrete full register definitions.
+
+Graphics converts the complete 33-byte cache initializer, 41-byte allocator, and one-byte empty cleanup.
+Initialization preserves native bytes, general registers, and defined flags after address resolution.
+The cleanup's RET-zero encoding preserves its zero-argument behavior. The allocator returns the complete borrowed anchor pointer.
+Checks pass 4096 allocator cases and 4916 composed completed cases per configuration, plus 131 exception-entry prefixes.
+One guarded Debug helper branch retains its unchanged standalone proof, without new composed coverage credit.
+
+Menus converts the complete 213-byte cell replacement and 161-byte updater.
+Both allocation outputs use the original row argument slot, including allocation failure.
+UTF-16 text capture follows old-buffer releases. Style capture follows copying.
+Late argument reads, slot aliases, callback words, and byte lanes retain their native order.
+Checks pass 1670 replacement cases and 924 updater cases per configuration.
+
+The replacement declaration now returns void. Its sole original caller and current callers replace EAX before use.
+The header audit records foreign include closures and the single declaration change.
+Ten initial object snapshots remain archived because their commands omitted existing configuration flags.
+Ten final objects use those flags, with runtime checks disabled locally only for the two converted providers.
+
+Physics converts the complete 777-byte small-heap allocator.
+It preserves the live public work slot, high-byte snapshot, signed bin calculations, masked shifts, callback epochs, ordered byte counters, and full pointer result.
+Checks pass 2523 fixtures across five instruction streams, totaling 12615 completed traces. Every native and emitted provider instruction is entered.
+The streams share an interpreter, without an independent scalar oracle.
+
+Three actual callers consume complete pointers. Their remaining masked exception and runtime operands remain unqualified.
+
+Networking converts the complete 189-byte background reset and 29-byte recorded-model lookup.
+The reset preserves all 37 callbacks, including receiver values in EAX and ECX, captured table in EDX, and stack index.
+Checks pass 1024 completed cases and 592 callback-entry prefixes per configuration.
+The lookup preserves EAX, ECX, EDX, one original argument-slot read, and no public writes for every DWORD input.
+All 37 original lookup callers separately overwrite arithmetic flags before observation, including partial-register and return-continuation paths.
+
+Four getter probe objects remain rejected because they wrote the public argument slot.
+The final getter uses consumed private arithmetic and matches the accepted probe's emitted bytes and relocations.
+Two current core caller snapshots match the current core packet. Original caller contexts receive no reconstructed-provider credit.
+
+The networking review corrected return-path wording. Its existing instruction ledger already stopped at the genuine EAX overwrite.
+
+All five independent reviews passed. There were 84 successful private C++ compiler invocations and no failed compiler invocations.
+The checkpoint retains 66 final objects, ten archived menu policy objects, and eight networking probe objects.
+The eight probes include four rejected getter objects. Successful compilation alone gives no native fidelity credit.
+The shared CMake policy remains unchanged.
+
+Only private object compilation and static interpretation ran. No project build, link, original execution, recovered execution, upload, or commit occurred.
+Entered prefixes receive no completion, fault, or unwind claim.
+Each packet retains its mapped-storage, private-frame, ordinary API, runtime-success, opaque-backend, and concrete-caller limits.
+Complete EXE/DLL replacements and the whole-game objective remain unfinished.
+
+### Driver refresh, cache shutdown, row append, and small-heap release
+
+Six existing assembly providers now use readable C++, covering 2075 native bytes.
+No function or data owner was added. The accepted source inventory remains 6176 address-associated bodies, without complete replacement credit.
+
+Core converts the complete 692-byte background driver refresh function.
+It preserves the public phase slot, initial client index, ordered descriptor checks, forward 175-byte copy, virtual targets, late index reads, and final flags.
+Each configuration passes 2033 ordinary cases, 144 synthetic interference cases, and 38 entered prefixes against native instructions and a separate scalar schedule.
+Synthetic writes at pure query boundaries claim no actual backend or callback reachability.
+Four native and two compiled caller routes establish unused EAX residue, including two exact byte-only setter boundaries.
+
+Graphics converts the complete 140-byte outer cache disposer, connecting the existing recursive disposer and node allocator to the registered exit callback.
+The routine preserves sentinel capture, child disposal and clearing, live guard reads, registration order, free, and final root/count zero stores.
+Checks pass 4916 composed completed cases and 131 exception-entry prefixes per configuration.
+The guarded composition omits one Debug null-input helper branch. Its unchanged standalone proof covers that branch.
+Native schedule comparison retains only the documented same-import free-call normalization and commuted TEST operands.
+
+Menus converts the complete 296-byte row append function.
+It preserves tree traversal, allocation-status gates, count and capacity captures, late buffer reads, callback inputs, and final state publication.
+Checks pass 3291 completed cases and 73 entered 200-event prefixes per configuration.
+A volatile state pair preserves the required two input words. Two earlier objects with an incorrect Release state packet remain archived.
+
+The current private state and output can share storage because the genuine state helper consumes both inputs before publishing output.
+Its failure path skips those inputs, and it never reads the initial output value.
+The original scalar return remains entry stack address minus twelve. This establishes no valid current object at that address.
+The sole wrapper discards that word before the notifier's genuine full EAX definition.
+
+Physics converts the complete 809-byte small-heap release helper.
+It preserves public work slots, byte counters, list and bitmap writes, cached VirtualFree target, fresh globals, and late compaction updates.
+Checks pass 2697 fixtures across five instruction streams, totaling 13485 completed traces. Every native and emitted provider instruction is entered.
+The streams share an interpreter, without an independent scalar oracle.
+
+Three concrete caller paths establish unused EAX residue through genuine unlock or allocation definitions. Other masked exception and runtime operands remain unqualified.
+
+Networking converts the complete 123-byte packet reset and 15-byte reference setter.
+The reset preserves the initial flag byte, captured model, late identity reads, zero-store order, selected query, captured render pointer, and writer arguments.
+The setter preserves its complete pointer return, including an output store that overwrites its original argument slot.
+Checks pass 1088 reset cases and eighteen setter cases per configuration against native instructions and a separate scalar schedule.
+Seven native and four compiled reset-consumer routes retain concrete return-use gates.
+
+All five independent reviews passed. The checkpoint retains 54 final C++ objects from 59 compiler attempts.
+One namespace error failed before producing an object. Four superseded objects retain the menu state correction and refreshed networking support history.
+Only the two changed support objects were recompiled after the networking helper conversion. Core provider graphs and original model inputs remain separately bound.
+
+Only private object compilation and static interpretation ran. No project build, link, original execution, recovered execution, upload, or commit occurred.
+Entered prefixes receive no completion, fault, or unwind claim.
+Each packet retains its mapped-storage, private-frame, ordinary API, runtime-success, and concrete-caller limits.
+Complete EXE/DLL replacements and the whole-game objective remain unfinished.
+
+### Background readers, cache disposal, row-state growth, and model resets
+
+Eight existing assembly providers now use readable C++, covering 1658 native bytes.
+No function or data owner was added. The accepted source inventory remains 6176 address-associated bodies, without complete replacement credit.
+
+Core converts the complete 126-byte weekend reader, 77-byte result reader, and 91-byte opponent reader.
+The weekend reader preserves peek's tag write into the actual file argument slot and retains the earlier captured file value.
+Its strict peek status, ordered tag/version/length checks, late destination, and two byte writes remain intact.
+The result reader rereads its public limit each iteration. The opponent reader reads its optional flag byte after all counted records.
+Checks pass 1499 completed cases and 23 entered prefixes per configuration, plus 312 cases and eight prefixes for the unchanged tail wrapper.
+
+Graphics converts the complete 139-byte recursive texture-cache disposer.
+It captures the node once, preserves child capture and clearing order, rereads the guard between registrations, and reloads the count after free.
+Checks pass 1760 completed cases and 73 exception-entry prefixes per configuration.
+
+Independent review corrected a check that hid caller bytes above the argument slot. Another 240 alias cases then passed without production changes.
+The original proof remains archived. Native baseline and caller schedules retain only the documented same-import call normalization and commuted TEST operands.
+
+Menus converts the complete 221-byte row-state append provider.
+It retains the full allocation-status gate, capacity publication before copying, ordered DWORD and byte accesses, and late source and output argument reads.
+The output pointer retains all bits on success and allocation failure.
+Checks pass 4978 completed cases and two entered 200-event copy prefixes per configuration.
+Four initial objects remain archived because their private frame-pointer flag differed from the existing unit policy.
+
+Physics converts the complete 758-byte small-block resize provider.
+It preserves public argument slots used as work storage, byte counters, bitmap updates, linked-list writes, signed comparisons, and masked shift counts.
+Checks pass 774 fixtures across five native, baseline, and emitted streams, totaling 3870 completed traces.
+
+Every native and emitted provider instruction is entered. These streams share an interpreter, without an independent scalar oracle.
+The genuine caller's resize call and full EAX test are resolved. Other masked exception and runtime operands remain unqualified.
+
+Networking converts the complete 164-byte client reset and 82-byte recorded-model reset providers.
+Both retain their captured index, active byte, ordered zero and raw floating-point bit stores, and genuine helper calls.
+Checks pass 864 completed cases per provider and configuration. Concrete caller routes replace the unused return word before reading it.
+The helpers remain named opaque dependencies and receive no new recovery credit.
+
+Independent reviews cover all five areas. The checkpoint retains 42 final C++ objects from 50 compiler attempts.
+Two attempts failed before producing objects. Six superseded objects preserve the graphics argument-slot correction and menu compiler-policy history.
+Only private object compilation and static interpretation ran. No project build, link, original execution, recovered execution, upload, or commit occurred.
+
+Entered prefixes receive no completion, fault, or unwind claim.
+Mapped storage, private-frame exclusions, opaque API boundaries, runtime success, and concrete caller limits remain explicit in each packet.
+Complete EXE/DLL replacements and the whole-game objective remain unfinished.
+
+### Background files, resource nodes, row removal, client unlinking, and heap allocation
+
+Eight existing assembly providers now use readable C++. One existing C++ initializer also gains corrected native behavior.
+These changes cover 1647 native bytes across nine providers. No native function or data owner was added.
+The accepted source inventory remains 6176 address-associated bodies, without complete replacement credit.
+
+Core converts two 75-byte file request wrappers and the complete 408-byte file action.
+The wrappers retain the two name buffers, status word, context pointer, and their relative positions within a private 136-byte packet.
+The action retains late public argument reads, file-cell reloads, ordered state publication, and the second close after a failed final close.
+
+The opponent reader observes only the low flag byte. Complete native wrapper and reader evidence bounds the unchanged upper bits.
+Checks cover 680 completed cases and 43 entered API prefixes per configuration. Twelve concrete return routes bind the action's unused EAX result.
+
+Graphics corrects the existing 16-byte node initializer and converts the 43-byte node allocator.
+The initializer now preserves native store order, full pointer return, all general registers, and defined arithmetic flags.
+The allocator preserves its public size argument, distinct private output word, unconditional output read, and complete pointer result.
+
+Its emitted code preserves post-API EDX and returns with native stack cleanup. Pre-API EDX and physical private frames remain outside this qualification.
+The independent review compares 576 allocator cases with fresh listings from all 26 final graphics objects.
+The genuine allocation API remains an opaque dependency with its named stack arguments.
+
+Menus converts the complete 136-byte cell remover and 205-byte row remover.
+Checks cover 1904 completed cases and ten entered loop prefixes per configuration. Each prefix stops after 200 events.
+The routines retain late argument reads, full cursor and invalidator results, cached counts, and the final byte of each shifted record.
+
+The ten menu objects used the exact earlier shared header. A separate closure check proves the later initializer return declaration has no consumer there.
+No menu recompilation against the later header is claimed.
+
+Networking converts the complete 169-byte client-model unlinker within the existing model-list unit.
+It passes the actual public argument home into the unchanged cleanup helper and retains counter, neighbor, and link publication order.
+Checks cover 5880 completed cases per configuration and five concrete return routes.
+Four initial objects remain archived because their private compiler flags differed from the destination unit's existing policy.
+The final objects use that existing policy.
+
+Physics converts the complete 520-byte old-small-heap allocator.
+Checks cover 229 fixtures across five native, baseline, and emitted instruction streams. These streams share an interpreter, without an independent scalar oracle.
+The allocator retains size-home reloads, region limits, callback mutation effects, and full pointer words.
+
+Its unusual fill call still passes a zero count. The change does not invent page clearing.
+Caller checks resolve the allocator call and pointer continuation. Other masked exception and runtime operands remain unqualified.
+
+Independent reviews cover all five areas. The final checkpoint retains compiler failures, rejected objects, historical input maps, and current source bindings separately.
+Only private object compilation and static instruction interpretation ran. No project build, link, original execution, recovered execution, upload, or commit occurred.
+Opaque dependencies, private frame identity, runtime failures, faults, concurrency, and complete component replacements remain unresolved.
+
+### Driver parsing, cache insertion, row removal, and heap resizing
+
+Seven existing providers now use readable C++, covering 1534 native bytes.
+One typed eight-byte parse table gains source storage. An existing five-byte allocation label also gains its native writable protection.
+No native function was added. The accepted source inventory remains 6176 address-associated bodies, without complete replacement credit.
+
+Core converts the complete 121-byte driver-list reader, 103-byte action, and 200-byte record parser.
+The list captures packet inputs before dispatch and passes its actual second home for status publication.
+It captures its count-output home after dispatch, publishes the count, and rereads its return slot.
+The action preserves the tag overwrite of its actual second home and the captured packet pointer across that overwrite.
+The parser preserves header outputs through public homes, signed gates, 43 DWORD writes, a WORD write, a BYTE write, and the final count reread.
+
+The original parser supplies one entry. Its complete writable eight-byte table contains the native tag and the genuine converted callback.
+Both objects retain the callback relocation, initial values, alignment, and storage protection without larger-allocation or final-placement credit.
+Core checks pass 1282 completed cases and eight entered API prefixes per configuration, with every provider instruction entered.
+Fifteen private-stack-overlap fixtures are explicitly excluded. Twelve concrete action-return routes bind EAX deadness.
+
+Graphics converts the complete 577-byte texture-cache insertion provider.
+It retains late public homes, AL-only comparison results, ordered parent and child reloads, recoloring, rotations, wrapped count publication, and full output-cell returns.
+The shared declaration now returns the complete pointer word. Both genuine loader consumers still discard that result.
+The complete loader unit changes only the intended return-symbol references, while its code and other relocation targets remain unchanged.
+
+Graphics checks compare 4671 ordinary fixtures and two synthetic interference graphs per configuration.
+Every native and emitted instruction is entered. The synthetic writes supply no physical callback, backend, or concurrency reachability claim.
+The existing node initializer remains an opaque final-zero-state dependency with a known internal store-order and return-declaration mismatch.
+It receives no new recovery or ordered-helper credit. Its native result is immediately overwritten by insertion.
+
+The existing five-byte Node allocation label keeps its type, symbol, and initial bytes.
+Its source section now has the original writable protection. Seventy native immediate references and fourteen source mentions remain bound.
+The two earlier allocator objects and source remain archived before this protection correction.
+No neighboring label extent or additional owner credit is claimed.
+
+Menus converts the complete 199-byte control-row remover.
+It preserves the null-child slot-pointer result, captured request, late selection and table reads, retained child, explicit setter EDX, and complete notifier result.
+Checks pass 4332 completed cases and two entered 32-event loop prefixes per configuration.
+Every native and emitted provider instruction is entered. The visible-count getter is composed where Release inlines it.
+Ten siblings and the native clear, row-removal, and LapTime caller anchors remain unchanged.
+
+Fourteen original call sites retain bounded return and status evidence.
+Ten have catalog anchors. Four receive only bounded context credit, without missing-source recovery claims.
+The unchanged clear-selection provider retains its unresolved entry-EAX frontier.
+
+Physics converts the complete 169-byte old small-block resize helper.
+It retains pointer and BYTE captures, signed metadata indexing, repeated DWORD and BYTE size-home reads, partial writes, scans, and full zero-or-one returns.
+An initial translation missed the native DWORD read at `1001E475` before clearing the cached cursor.
+The corrected source and both final objects retain that read. Both rejected earlier objects, their source, and the counterexample remain archived.
+
+Physics checks complete 5880 fixtures separately in native, both assembly baselines, and both current configurations, plus an independent scalar schedule.
+Every native and current provider instruction is entered.
+The genuine 815-byte caller matches outside enumerated relocation fields. The helper call and following full-EAX test are fully bound.
+Other SEH and CRT operands remain masked, without complete caller operand-identity credit.
+
+Networking converts the complete 165-byte context enqueue provider, including its final native return.
+It retains the signed initial gate, late context and packet homes, WORD metadata reads, ring-call epochs, live count rereads, and canonical void interface.
+Checks pass 10290 completed cases and two entered 96-event prefixes per configuration, with every provider instruction entered.
+Thirteen native EAX routes include three concrete void parents. Four actual caller units retain their six Debug and eight Release bindings.
+Packet-type, availability, ring, and runtime effects remain explicit dependency contracts without transitive backend or image-topology credit.
+
+The batch retains sixty final private C++ objects.
+There are 69 compiler invocations: 68 successes and one retained caller warning failure.
+Only private caller snapshots suppress that existing C4733 warning. No production workaround was added.
+Eight earlier objects retain ownership, protection, span-comment, and missing-read lineage. No probe or new runtime extraction enters this batch.
+
+Five independent reviews pass within each packet's stated qualification limits. Source, include closures, final objects, and historical remaps remain bound.
+No project build, link, original or recovered function execution, upload, or commit occurred. Complete EXE and DLL replacements remain unfinished.
+
+### Background transfer, cache search, selection, and byte filling
+
+Ten existing providers now use readable C++, covering 813 native bytes.
+No native function or storage owner was added. The accepted source inventory remains 6176 address-associated bodies, without complete replacement credit.
+
+Core converts the complete 162-byte background transfer preparer and 46-byte driver refresh.
+The two shared declarations now return complete DWORDs, matching native EAX on early and submitted returns.
+The transfer retains its original input capture, unconditional refresh, exact preparation and mode gates, and original input home's size publication.
+Payload capture precedes late size and context reads. The refresh retains live count reloads, signed comparisons, and wrapped index and record arithmetic.
+
+Core checks pass 946 completed cases and seven entered prefixes per configuration, composing both complete publishers.
+Every native and emitted graph instruction is entered. Sixteen siblings and the complete publisher unit retain code and relocation identity.
+The unchanged 75-byte file preparer, 75-byte replay preparer, and 692-byte driver callback remain native-exact dependency anchors.
+The observed transfer entry word at `00752684` gains no enclosing-table or transitive-dispatch credit.
+
+Graphics converts four complete cache providers: end, find, key construction, and key copy, totaling 212 native bytes.
+They preserve comparison direction, pointer-equality branches, late output homes, post-copy payload reads, full pointer returns, and native cleanup.
+Three complete caller units and the partial-EAX comparator remain unchanged.
+The archive remains native because its private flag DWORD has unresolved upper bytes.
+
+Graphics checks pass 1644 completed returns, 24 invalid prefixes, and 357 opaque-exception prefixes per configuration.
+Every native and emitted provider instruction is entered. Copy projections test caller ordering without backend overlap, fault, or exception-handling claims.
+
+Menus converts the complete 195-byte column selection marker.
+It retains mode arithmetic, captured payloads, saturated traversal, empty-vector callbacks, explicit EDX packets, and the column-home read after the row callback.
+Checks pass 2043 completed cases per configuration with every native and emitted instruction entered.
+Ten siblings, the genuine 199-byte and 190-byte callers, and the default callback unit retain their established code and relocation targets.
+The clear-selection sibling remains native because its both-skipped path forwards entry EAX.
+
+Physics converts the complete 88-byte RTS byte fill.
+It retains count-before-destination reads, the optional fill BYTE, alignment BYTE stores, aligned DWORD stores, tails, and the late original destination-home return.
+Checks pass 699 completed cases and two entered high-count prefixes per configuration. All provider instructions are entered.
+A separate byte-footprint oracle checks completed writes, including all BYTE values and actual 4K and 64K clear sizes.
+
+Nine native caller contexts retain bounded return and status-flag evidence under the clear-direction-flag ABI condition.
+The complete old allocator remains native-exact. The region initializer retains its accepted current body.
+The existing Main fill clone matches native and freshly compiled code, without new Main recovery credit.
+High-count prefixes stop after 48 public events without completion claims or a production guard.
+
+Networking converts the complete 89-byte recorded-grid wrapper and 21-byte action.
+Foreground dispatch passes the original home address. Background dispatch captures its value into the bounded callback packet.
+The action preserves home and payload read order, and the wrapper returns the complete published output word.
+Checks pass 672 completed cases per configuration with every wrapper and action instruction entered.
+
+Three siblings, the complete 77-byte caller, and current task dependencies retain their code and relocation targets.
+The normal request projection binds logical packet roles and output publication, without scheduler-global, thread-topology, or physical-frame credit.
+The existing 129-byte reader and 158-byte chunk body receive no new recovery credit.
+
+The batch retains 58 final private objects: 56 C++ objects and two MASM objects.
+All 58 compiler invocations succeeded on their first attempt. There are no superseded objects, probes, or new runtime extractions.
+
+Five independent reviews pass within each packet's qualification limits. Current source, local include closures, and final object hashes remain bound.
+No project build, link, original or recovered function execution, upload, or commit occurred. Complete EXE and DLL replacements remain unfinished.
+
+### Background publication, descriptor loading, styles, and heap slots
+
+Seven existing providers now use readable C++, covering 1661 native bytes.
+The source also gains one bounded 28-byte header object. No native function was added.
+The accepted source inventory remains 6176 address-associated bodies, not a count of qualified component replacements.
+
+Core converts the complete 111-byte local and 57-byte remote background publishers.
+They retain ordered input reads and header stores, late output-home captures, pointer publication, and wrapped size arithmetic.
+The local packet now has one typed seven-DWORD source owner with the native initial zero state and writable storage.
+Its published size and complete field stores establish 28 bytes, without larger containing-allocation or final-placement credit.
+
+Checks pass 4362 completed cases per configuration, including 270 composed calls through the real 162-byte transfer caller.
+Five API-entry prefixes compare public effects without completion claims. Every native and emitted graph instruction is entered.
+Six concrete caller ledgers overwrite EAX, ECX, and EDX after the two void publishers.
+Eight sibling bodies and the complete compiled caller unit remain unchanged.
+
+Graphics converts the complete 704-byte texture-descriptor loader.
+It retains the slot104 query's inherited EDX and AL result, the second flag home's BYTE-only update, and later complete flag words.
+Allocation and cache iteration share the same logical four-byte output cell. The copied name and cache-key record retain their bounded private roles.
+Cache-root capture, post-destruction payload reads, and late file, name, and image reads retain native order.
+The existing archive, eight-slot table, and cache helpers remain bounded dependency evidence without new recovery credit.
+
+The native final BYTE test occurs while fileClose's argument remains pending, so it reads the first original flag home.
+After cleanup, the full finish argument reads the second home. The initial C++ used the second home for both.
+The corrected source and both current objects retain those distinct reads. Two earlier provider objects remain archived with the counterexample.
+
+That counterexample exposes a missing finish call even though both paths return one.
+The preliminary review that missed this detail is explicitly historical and withdrawn for this defect.
+
+Graphics checks pass 1263 completed returns per configuration, plus 189 invalid-access or target prefixes and sixteen exception prefixes.
+All native and emitted root instructions are entered. Prefixes do not prove completed results, physical faults, or unwind behavior.
+The original four-byte query is a borrowed backend anchor, without a missing getter implementation or new owner claim.
+Runtime evidence covers only retained normal-success paths, with no new extraction.
+
+Menus converts two complete 184-byte vector style setters, covering 368 native bytes.
+Both preserve the actual second argument home's cursor-source delta publication and four strict reloads during BYTE comparisons.
+The captured first source DWORD, late second source DWORD, overlapping writes, late index-home read, gates, and full callback results remain ordered.
+Checks pass 2650 completed cases per provider and configuration. The genuine 130-byte caller and default callback remain unchanged.
+Two initial actual objects remain archived before the public-home correction.
+
+Physics converts the complete 292-byte old-heap slot allocator.
+It retains original end-home publication, requested-home updates, BYTE cursor semantics, ordered allocation marks, and the complete encoded pointer result.
+Checks pass 131 completed cases and compare three entered prefixes of 96 public events per configuration.
+Two long wrapped walks and one zero-run prefix receive no termination or completed-return claim. No production guard was added.
+The genuine 520-byte allocator caller remains native-exact.
+
+A separate comparison proof excludes six native cold fallback instructions, 28 Debug instructions, and four Release instructions.
+The same wrapped candidate word cannot be both below and at-or-above an unchanged end through a read-only scan.
+The proof applies to the complete DWORD domain under normal private-frame disjointness and no asynchronous writes.
+Both fallback branches remain in the source and objects. Every other native and current instruction is entered.
+Interrupted exploratory model runs remain recorded without completion credit.
+
+Networking converts the complete 129-byte recorded-grid body under its canonical void return and eight-byte cleanup.
+It preserves late actual input and output homes, both reads through the captured file cell, and three bounded private peek outputs.
+Checks pass 3024 completed cases per configuration, with every native and emitted root instruction entered.
+Thirteen concrete EAX routes cover known direct, synchronous, and queued consumers through real overwrites.
+An additional original caller receives only a bounded packet and continuation inspection, without missing-source recovery credit.
+The observed native table still has no compiled storage owner.
+
+The batch retains 52 final private objects: fifty C++ objects and two MASM objects.
+There are 57 compiler invocations, with 56 successes and one initial missing-include failure before object production.
+Four earlier provider objects remain archived after the graphics flag-home and menus public-home corrections.
+No probe object, new runtime extraction, project build, link, original or recovered function execution, upload, or commit enters the batch.
+Five independent reviews pass within their stated qualification limits. Local include closures and all final source and object hashes remain bound.
+
+Ordinary API summaries and private logical roles do not prove backend reachability, physical frames, mapping, faults, or unwind behavior.
+Incidental state, concurrency, dynamic consumers, import topology where different, final image placement, and complete EXE/DLL replacements remain unqualified.
+Evidence remains in `.local/core/background-publish-batch-v1/batch-evidence.json` and the linked subsystem documentation.
+
+### Background record reads, texture paths, hover updates, and old regions
+
+Nine existing providers now use readable C++, covering 1038 native bytes.
+One existing caller also receives a corrected named import. No native function or storage owner was added.
+The accepted source inventory remains 6176 address-associated bodies, not a count of qualified component replacements.
+
+Core converts three background header and player-record readers for 188 native bytes.
+The leaves capture file before destination and return full zero or one.
+The player loop retains its captured header and signed limit, late file and count reads, and fresh optional-record base.
+Checks pass 2601 completed cases and compare four entered prefixes per configuration against an independent scalar model.
+All native and emitted root instructions are entered. Fourteen siblings remain unchanged.
+
+The native file-action caller uses `fileOpenRead`, while its prior source incorrectly uses the different `libfileOpenRead` import.
+The corrected caller uses the original named API through a local import declaration.
+Its complete instruction schedule matches after import and branch binding. Its emitted size changes from 408 to 409 bytes.
+The existing RTS import library exposes both required named symbols, without a new link or replacement-DLL claim.
+
+Graphics converts three connected texture bind and path providers for 237 native bytes.
+The binder preserves both callback packets and returns complete zero or one after cleanup.
+The path loader retains the original second public home as file-open output and reloads it after file loading for close.
+The wrapper retains late output reads and the complete bind result. Its private image cell remains a logical opaque-output role.
+The binder declaration changes from bool to DWORD to match its full native return.
+
+Graphics checks pass 2991 completed returns per configuration, with 432 invalid-access or target prefixes and eight opaque exception prefixes.
+All native and emitted instructions are entered. Thirty-five native continuation windows reach their next ordinary call or return without explicit inherited-state use.
+The existing file loader and reference helpers remain unchanged. The real track-section consumer retains its provider aliases.
+The checks retain canonical callback-table and ordinary nested-call limits, without new renderer or helper recovery credit.
+
+Menus converts the complete 131-byte hover-update method.
+It captures each coordinate's child separately, allowing the row callback to replace the child before column testing.
+Late field and table reads, stores, explicit callback EDX, and full index-or-callback returns retain native order.
+Checks pass 6480 cases per configuration, including the genuine eight-byte callback tail.
+Five sibling bodies, the getter unit, native table cell, and table publications remain bounded unchanged evidence.
+
+Physics converts the complete 324-byte old-region initializer.
+It retains failure cleanup, sentinel and list updates, 1024 metadata pairs, the genuine zero fill, and live page-bound reads.
+The emitted-object audit catches an optimized-build change that reads VirtualAlloc's import cell twice.
+A private volatile capture restores the native single read and cached call target, including callback changes to that import cell.
+Checks pass 105 completed cases per configuration, with full pointer returns and every native and emitted instruction entered.
+The earlier two provider objects remain archived.
+
+Networking converts the complete 158-byte recorded-grid chunk reader.
+All four original public homes remain backend output cells. Cached file and row width coexist with fresh payload, descriptor, and post-read remaining-length reads.
+Signed bounds, minimum selection, wrapped destination arithmetic, and full zero-or-one return with sixteen-byte cleanup retain native order.
+
+Checks pass 13920 completed cases per configuration against an independent scalar model.
+The genuine wrapper and selected parser dependencies remain bounded unchanged evidence.
+The seek dependency retains an equal 29-instruction graph, with 101 emitted bytes against 114 native bytes, without byte-identity credit.
+
+The batch retains 54 final private objects: 52 C++ objects and two MASM objects.
+All 58 compiler invocations succeed. Four earlier provider objects remain archived after the core import and physics cached-pointer corrections.
+No probe object, new runtime extraction, project build, link, original or recovered function execution, upload, or commit enters the batch.
+Conservative local include closures remain bound to each packet.
+
+Original imports and current direct source providers retain different topology where documented.
+Ordinary API summaries and synthetic aliases do not prove backend reachability, private-frame identity, physical mappings, faults, or unwind behavior.
+The native grid table has no compiled source owner, so its observed callback cell adds no owner or placement credit.
+Incidental state, concurrency, transitive consumers, complete component boundaries, and full EXE/DLL replacements remain unqualified.
+
+Five independent reviews pass within their recorded qualification limits.
+
+Evidence remains in `.local/core/background-records-batch-v1/batch-evidence.json` and the linked subsystem documentation.
+
+### Filter lifecycle, texture files, hover clearing, and archive publication
+
+Seven existing providers now use readable C++, covering 1108 native bytes.
+No native function or storage owner was added. The accepted source inventory remains 6176 bodies.
+This inventory remains an address-associated source count, not a count of qualified component replacements.
+
+Core converts startup, shutdown, and the allocation callback for 217 native bytes.
+Startup retains function-pointer publication, captured main names, conditional exclusion-name reads, and ordered output clearing.
+Both lifecycle methods sample the second release pointer after the first release.
+The allocator uses its actual public size home as the output cell and returns the complete status-masked pointer.
+Checks pass 5976 completed cases and compare three API-entry prefixes per configuration against an independent scalar model.
+All root and composed helper instructions are entered.
+
+Six original and current Main continuation checks qualify EAX deadness after the two void lifecycle calls.
+They do not establish whole Main identity or raw lifecycle EAX equivalence.
+
+Graphics converts the complete 456-byte texture-file loader.
+It retains inline image initialization, file-position suffix formatting, forward copies, late homes, and reference-count cleanup.
+Late cleanup supplies the loaded table in EDX. Early incidental registers remain qualified only through the known deleting target and named nested contracts.
+Arbitrary replacement vtables remain unqualified.
+
+Checks pass 542 completed returns per configuration, plus 300 first-invalid-access prefixes and eight opaque exception prefixes.
+All native and current instructions are entered. An existing four-byte format owner now retains native writable protection.
+
+Menus converts the complete 75-byte hover-clear method.
+It retains the enabled gate, both hover stores, late parent-table lookup, and the complete callback return.
+The callback receives the captured control table in EDX and forwards it through the genuine parent tail.
+Checks pass 1728 cases per configuration. Five siblings, the getter, two callback tails, and bounded table cells remain unchanged.
+
+Physics converts the complete 194-byte old-page collector under its existing void declaration.
+It retains live count-home updates, prefetched next pointers, global counters, late VirtualFree import reads, and head updates.
+Checks pass 61 completed cases and compare three entered inactive-node prefixes per configuration.
+The native inactive-node path does not advance. The conversion retains that loop without an added guard or termination claim.
+The accepted free caller and region-release bodies remain unchanged, without new helper credit.
+
+Networking converts the complete 166-byte snapshot archive transfer.
+Five archive-byte transfers short-circuit on full DWORD zero, then publish either the released null value or the retained snapshot.
+The publication value remains captured before service acquisition and passes through one setter formal read.
+Checks pass 900 completed cases and compare 612 null-service store prefixes per configuration.
+The actual acquisition, initialization, setter, import jumps, and Debug stack-guard success path remain bounded evidence.
+Private allocation-cell residence, seed values, and backend dispatch remain unqualified.
+
+The batch retains 70 final private objects: 66 C++ objects and four MASM objects.
+There were 73 compiler invocations: 72 succeeded and one failed because a collector cursor name was shadowed.
+The corrected collector compiles. Two earlier graphics provider objects remain archived after the format-protection correction.
+No probe object or new runtime extraction enters the batch. Conservative local include hashes remain bound to each packet.
+
+The native baselines, selected callers, bounded owners, and ordinary API boundaries remain explicit in local evidence.
+Original Main imports and current source-provider tails retain different topology where documented.
+Opaque summaries and synthetic mutations do not prove backend reachability, private frame identity, physical faults, or unwind behavior.
+Incidental state, concurrency, transitive consumers, final image placement, and complete EXE/DLL replacements remain unqualified.
+No project build, link, game-code execution, upload, or commit occurred.
+
+Five independent reviews pass within their recorded qualification limits.
+
+Evidence remains in `.local/core/filter-lifecycle-batch-v1/batch-evidence.json` and the linked subsystem documentation.
+
+### Filter files, texture loading, and row visibility
+
+Five existing providers now use readable C++, covering 674 native bytes.
+No native function or storage owner was added. The accepted source inventory remains 6176 bodies.
+This inventory remains an address-associated source count, not a count of qualified component replacements.
+
+Core converts the complete 254-byte filter loader used by startup.
+Its actual first and second argument homes remain the file-open and allocation output cells.
+Captured inputs, live file reads, duplicate zero stores, signed size and count handling, payload XOR, and pointer fixing retain their native order.
+Checks pass 3,783 completed cases per configuration and compare 24 additional prefixes of 40 public events.
+Those prefixes make no completion claim. The genuine pointer fixer and eight current bridge graphs receive no new recovery credit.
+
+Original import names and RTS exports agree with the current bridge target identities.
+Current direct source-provider tails still differ from the original Main import topology.
+The size and exact-read import jumps retain canonical native bytes. Backend state, real alias reachability, and final component boundaries remain unqualified.
+
+Graphics converts the complete 213-byte texture-image loader.
+It retains initial captures, late flag BYTE reads, signed position storage, and the full fallback carrier with only AL replaced.
+The renderer callback receives its actual ECX, hidden EDX, three stack words, and twelve-byte cleanup through a typed fastcall view.
+Checks pass 2,423 completed returns and thirteen opaque exception prefixes per configuration.
+All native and current instructions are entered. Three actual callers retain their native or accepted canonical bindings.
+
+Menus converts the complete 92-byte row-visibility method.
+It captures the requested row before the first-row read and keeps that value across the count callback.
+The branches retain their distinct table-read and row-store order, with complete captured-row or callback EAX results.
+Checks pass 5,880 ordered cases per configuration. Four siblings and the genuine 190-byte control-selection caller remain unchanged.
+
+Physics converts the complete 69-byte old-heap free method under its existing void ABI.
+Checks pass 9,072 ordered cases per configuration. Byte and DWORD updates, page indexing, empty-page counting, and optional collection retain their native order.
+Three concrete caller routes reach an unlock entry that overwrites EAX before use.
+Raw EAX identity remains unqualified. The complete collector and caller bodies retain their native bindings without new recovery credit.
+
+Networking converts the complete 46-byte context-flag clear method.
+It captures the original index once, performs eleven ordered BYTE stores, and returns the complete wrapped final address with callee stack cleanup.
+Checks pass 288 cases per configuration, including overlaps with each input-home byte.
+One return declaration and three MASM symbol references change together.
+Both complete read-only 23-slot tables, sixteen siblings, and two native forwarding tails retain their canonical bindings.
+
+Fifty final private C++ objects and two existing-table MASM objects compile across Debug and Release.
+Of 56 compiler invocations, 54 succeed and two initial failures remain recorded.
+The failures comprise a corrected graphics type error and a SEH warning in an unchanged physics caller.
+That warning is suppressed only for unchanged physics caller units.
+Two earlier physics objects remain archived outside the final count. No separate probe or runtime extraction enters this batch.
+
+Five independent reviews pass, including native spans, current objects, actual homes, raw returns, callback packets, tables, and real caller continuations.
+The physics return qualification remains void-only. Backend behavior, private frames, faults, unwind paths, concurrency, computed callers, and final component links retain explicit limits.
+Unneeded compiler databases were removed. Required evidence remains local, and CMake remains unchanged.
+
+The complete game remains unrecovered. Project builds, links, game-code execution, uploads, and commits remain outside this batch.
+Evidence is recorded in `.local/core/filter-load-batch-v1/batch-evidence.json`.
+
+### Control decoding, texture names, and result grids
+
+Seven existing providers now use readable C++, covering 804 native bytes.
+No native function or storage owner was added. The accepted source inventory remains 6176 bodies.
+This inventory remains an address-associated source count, not a count of qualified component replacements.
+
+Core converts the 146-byte control-word decoder and 22-byte mask wrapper.
+The wrapper retains the actual mask-home read before the value-home read and returns the complete controller result.
+The decoder passes 71,680 cases per configuration, including all 65,536 low-word inputs and 6,144 high-word probes.
+Composed checks pass 3,630 controller cases, 3,630 wrapper cases, and 30 initializer cases per configuration.
+All five native and current graphs are reached. Existing controller, initializer, and encoder bodies receive no new conversion credit.
+
+The x87 model compares normal instruction operands only.
+WAIT assumes normal completion, FNSTCW supplies a synthetic word, and FLDCW compares its exact operand.
+Hardware reserved-bit changes, pending exceptions, traps, and later FPU behavior remain unqualified.
+The retained Debug stack-check success prefix supplies no future runtime-selection or failure-path proof.
+
+Graphics converts the complete 418-byte texture-name preparation provider.
+It retains late file and path reads, ordered frees, one reused allocator output cell, and the full unsigned pointer difference.
+Unconditional copy attempts remain part of the native failure path, without added guards or physical-fault qualification.
+The existing two-byte directory fallback now matches native writable storage, without new owner or final placement credit.
+The accepted 267-byte header body and canonical relocation targets remain unchanged.
+
+Graphics checks pass 953 completed returns, 138 first-null-write prefixes, and six opaque exception prefixes per configuration.
+All 165 native, 324 Debug, and 208 Release preparation instructions are reached.
+Coverage includes entered prefix paths, without physical fault or unwind equivalence.
+Retained runtime success prefixes remain conditional. The search helper receives no new compilation or recovery credit.
+
+Menus converts the complete 84-byte first-row setter.
+It retains visible-count captures, the late requested-row home, signed clamping, and the complete result with only AL replaced.
+Checks pass 2,520 ordered cases per configuration. Ten sibling methods remain unchanged.
+The real child callback overwrites incoming EAX. Dynamic callbacks retain ordinary ABI limits.
+
+Physics converts the complete 86-byte old-region release provider.
+Checks pass 2,880 cases per configuration, including link aliases, callback mutation, and live global reads.
+The sentinel path returns the full VirtualFree result or captured previous link, according to its fresh current-region comparison.
+Other paths return full HeapFree EAX after the ordered unlink.
+One declaration now exposes this DWORD return. The genuine 194-byte collector retains its native call binding.
+
+Networking converts the 30-byte indexed grid and 18-byte current-grid query.
+They retain the late public index home and the captured table's second callback cell after the first query.
+Checks pass 720 cases per body and configuration, including table and home mutation probes.
+Both complete 23-slot tables retain their native words and read-only protection after relocation binding.
+Fifteen siblings remain unchanged. No table owner or complete dynamic-caller closure is added.
+
+Forty-four final private C++ objects and two existing-table MASM objects compile across Debug and Release.
+All 46 compiler invocations succeed. No superseded object, private candidate, or new runtime extraction enters this batch.
+Two existing return declarations change, with genuine callers rebuilt and canonically bound.
+
+Unneeded compiler databases were removed. Required evidence remains local.
+CMake and its excluded default build policy remain unchanged.
+
+Independent reviews pass all five groups, including native spans, current objects, real callers, tables, public homes, and runtime success boundaries.
+The checks retain explicit ABI, storage, private-frame, incidental-state, fault, unwind, concurrency, computed-caller, and final-link limits.
+
+The complete game remains unrecovered. Project builds, links, game-code execution, uploads, and commits remain outside this batch.
+Evidence is recorded in `.local/core/x87-control-batch-v1/batch-evidence.json`.
+
+### Control flags, image paths, and heap teardown
+
+Five existing providers now use readable C++, covering 612 native bytes.
+No native function or storage owner was added. The accepted source inventory remains 6176 bodies.
+This inventory remains an address-associated source count, not a count of qualified component replacements.
+
+Core converts the complete 137-byte x87 control encoder through integer operations.
+Checks pass 8,192 cases per configuration across all 2,048 relevant flag combinations and four ignored-bit patterns.
+All native and current instructions are reached. The genuine 53-byte caller retains its native bytes and bindings.
+Finite coverage does not establish symbolic equivalence for every 32-bit input.
+
+Graphics converts the complete 267-byte image-header path provider.
+It retains actual public argument homes, ordered prefix reads, genuine allocation and search calls, and DWORD-then-BYTE suffix copying.
+The existing two-byte path fallback now matches native writable storage, without new owner or final placement credit.
+The retained Release compiler-shadow candidate demonstrates the early-read defect that the final source corrects.
+
+Checks pass 1,044 completed returns and three opaque-call prefixes per configuration.
+One Debug fallback store remains unreachable within valid private-buffer bounds. Runtime success conditions remain bounded by retained prefix evidence.
+
+Menus converts the complete 22-byte signed row projection.
+Checks retain the original public Y-home read, origin read, wrapping numerator, late divisor, full quotient, and callee stack cleanup.
+Each configuration covers 894 returns and 130 emitted divide-error projections.
+These error projections do not qualify C++ behavior or physical exception context.
+The late header metadata refresh records its conservative include graph without retroactive preprocessing claims.
+
+Physics converts the complete 168-byte heap teardown provider.
+Checks pass 2,880 ordered cases per configuration and reach every native and current instruction.
+Cached mode-three imports, fresh mode-two imports, live counts and links, and the full HeapDestroy return retain their native order.
+One declaration now exposes that DWORD return. The genuine CRT caller retains its bounded relevant call evidence.
+
+Networking converts the complete 18-byte receive-used provider.
+Checks pass 1,080 cases per configuration through the original and current read-only ring backend graphs.
+The original argument-home read and ring-pointer publication each occur once. Descriptor reads remain ordered, including aliases with that home.
+Only validated logical formal-argument value transport is normalized.
+Physical argument residence and read-count identity remain unqualified.
+
+The historical archive now stays outside the default build, alongside existing excluded checks and boundary objects.
+The README no longer prescribes archive builds or check execution.
+A generated Ninja graph confirms an empty default target with all historical targets retained.
+Forced toolchain metadata limits this graph check. Two configuration attempts retain one host identification object and host linker argument probes.
+No complete replacement EXE or DLL target follows from this policy correction.
+
+Forty-two final private C++ objects compile across Debug and Release.
+All 48 private compiler invocations succeed, including four superseded objects and two private candidates.
+These extra six objects receive no final-provider or recovery credit. The CMake identification object stays outside these counts.
+No runtime member was newly extracted. Unneeded compiler databases were removed, while required evidence remains local.
+
+Independent reviews pass all five conversion groups and the default build policy.
+They cover native spans, current objects, real callers, descriptor reads, storage protection, and retained runtime success prefixes.
+Normal ABI, valid storage, private frames, incidental state, faults, unwind paths, concurrency, dynamic callers, and final component links retain explicit limits.
+
+The complete game remains unrecovered. Project builds, project links, game-code execution, uploads, and commits remain outside this batch.
+Evidence is recorded in `.local/core/component-build-default-v1/batch-evidence.json`.
+
+### Extended conversion, surface validation, and heap startup
+
+Eleven existing providers now use readable C++, covering 1,232 native bytes.
+No native function or storage owner was added. The accepted source inventory remains 6176 bodies.
+This inventory remains an address-associated source count, not a count of fully qualified replacements.
+
+Core converts the extended-format converter and three bridges with 590 native bytes.
+They retain live sign homes, ordered raw input reads, genuine mantissa calls, late format fields, output ordering, and complete EAX results.
+One declaration now exposes the unpacker's full destination return instead of void.
+Checks pass 21,042 whole calls per configuration, including logical private buffers and an independent integer oracle for ten-byte unpacking.
+All new provider instructions are reached. Existing helper cold paths retain separate earlier proofs without new recovery credit.
+
+The two existing 24-byte format tables now match native writable storage instead of read-only const storage.
+Their values remain unchanged, and both declarations and definitions are mutable.
+Native flags `C0000040` and current COFF flags `C0300040` preserve the observed protection.
+All bridge references retain their canonical native targets. No final image placement is qualified.
+
+Graphics converts the complete 327-byte surface-validation group.
+The dispatcher and both callbacks retain their actual file homes as chunk-identifier outputs while preserving captured file pointers.
+Header and data callbacks keep their distinct late gate order, captured context, and full raw seek return.
+Checks pass 4,518 completed returns and six opaque-call prefixes per configuration.
+The genuine parser stays opaque, with both callbacks checked as separate complete entries.
+The existing writable 24-byte callback table and both actual callers retain their bindings.
+
+Menus converts the complete 65-byte scroll notifier.
+It forwards range high before low, reloads the later table, and preserves the complete selection-notifier EAX.
+Checks pass 96 cases per configuration and reach every native and current instruction.
+Both concrete callback cells retain their actual providers. Ten sibling methods remain unchanged.
+
+Physics converts two complete heap startup methods with 165 native bytes.
+They retain API-result publication before gates, late threshold reads, global read/AND/write zeroing, and the fresh destruction handle.
+Checks pass 720 main-heap cases and 96 small-heap cases per configuration.
+The genuine selector and old-region allocator remain native exact after canonical relocation.
+The CRT startup consumer's relevant call is bound without qualifying its unrelated relocations.
+A private missing-caller object receives no production-source credit.
+
+Networking converts the complete 85-byte send-availability gate.
+It retains captured context, the late signed pending gate, five genuine call packets, wrapping occupied-count arithmetic, and the full difference.
+Checks cover 4,536 completed returns and 324 opaque-call prefixes per configuration.
+The enqueue sibling remains native exact, and all four external caller units retain their canonical bindings.
+Ring-backend, Debug-hook, wide-return probe, and later caller limits remain explicit.
+
+Ninety-six final private C++ objects compile across Debug and Release. All 96 compiler invocations succeed.
+No probe, superseded object, or new runtime extraction enters this batch.
+Existing compiler-runtime members and helper objects receive no new compilation or native recovery credit.
+Unused private compiler databases were removed. Required evidence remains local.
+
+Independent reviews cover all five groups, including native spans, current objects, genuine callers, helpers, imports, tables, or descriptor storage.
+Header changes cover one return and two mutable data declarations. Build policies remain unchanged.
+The checks retain their stated normal ABI, format, valid-storage, private-frame, runtime, backend, incidental-state, fault, concurrency, and dynamic-caller limits.
+No shared build, link, original execution, recovered-function execution, upload, or commit enters this batch.
+The complete game remains unrecovered.
+
+Evidence is recorded in `.local/core/extended-conversion-readable-v1/batch-evidence.json`.
+
+### Mantissa control, image input, and key initialization
+
+Twelve existing providers now use readable C++, covering 1,778 native bytes.
+No native function or storage owner was added. The accepted source inventory remains 6176 bodies.
+This inventory remains an address-associated source count, not a count of fully qualified replacements.
+
+Core converts five mantissa control providers with 534 native bytes.
+They preserve signed division, masked shifts, genuine carry propagation, live argument homes, ordered transfers, and complete native EAX results.
+Two declarations now expose those full returns instead of void.
+Checks pass 52,963 completed cases per configuration and reach all 252 native provider instructions.
+The genuine word-add helper is composed without new recovery credit.
+
+Nine comparisons stop at fixed public-event limits. Seven stop before an indirect access enters private stack storage.
+Their explicit ledger claims no completed return, physical mapping, or fault context.
+The native audit records twelve direct calls across five regions and no entry words.
+Eleven later ordinary-call boundaries retain their input-contract limits.
+
+Graphics converts complete image read and surface skip providers with 308 native bytes.
+Read preserves path-before-file capture, late flags, the slot-F8 register packet, exact success gating, and ordered failure cleanup.
+Skip retains the captured file, logical private header, version gates, signed count, and limit reload after each skip.
+Checks pass 2,176 completed cases and six opaque-call prefixes per configuration.
+Both complete genuine caller schedules retain native instructions and canonical bindings.
+Compiler-runtime success paths, private buffer widths, and the emitted target ISA retain explicit limits.
+
+Menus converts three complete row-count, control-wrapper, and scroll-range providers with 128 native bytes.
+They preserve genuine tree queries, full counts, null-child zero, visible-row capture, ordered output stores, and the complete output-pointer return.
+Checks pass twenty count, ten wrapper, and 108 range cases per configuration.
+All 123 observed direct caller prefixes show no inherited ECX read before their stated boundary.
+Later transitive consumers remain unclosed. Eight sibling methods remain unchanged.
+
+Physics converts the complete 45-byte heap image-version query.
+It retains output read/AND/write zeroing, the genuine module-handle import, DOS WORD and PE-offset DWORD reads, and ordered version BYTE writes.
+Its full return keeps the native upper bits and final low-byte replacement.
+Checks pass 360 ordered scalar-oracle cases per configuration.
+The genuine 328-byte selector remains native exact after relocation.
+A private 179-byte missing-caller object supports static binding checks and receives no production-source credit.
+
+Networking converts the complete 763-byte key initializer.
+It retains forward seed copies, fresh input and length homes for signed division, genuine block expansion, late string paths, and raw EAX.
+Six rejected lengths and two whole 521-block-call expansions pass per configuration.
+Twenty-three separate continuation fixtures test late paths without claiming physical reachability or asynchronous equivalence.
+The accepted cipher block and complete worker unit remain unchanged.
+The raw-free view and genuine error boundary retain their compiler and backend limits.
+
+Seventy-four final private C++ objects pass their checks across Debug and Release.
+Seventy-nine compiler attempts include 78 successes and one recorded graphics type-error failure.
+Four superseded objects remain separate evidence and receive no current qualification credit.
+Only changed units were refreshed after corrections.
+Retained compiler-runtime objects receive no new compilation or native recovery credit.
+
+Independent reviews cover all five groups, including current and archived objects, native spans, genuine callers, helpers, imports, or table references.
+Header changes cover two core returns and one physics return. Build policies remain unchanged.
+Unused private compiler databases and a superseded draft were removed. Required evidence remains local.
+
+The checks retain normal ABI, valid-storage, private-frame, compiler-runtime, backend, incidental-state, fault, concurrency, and dynamic-caller limits.
+No shared build, link, original execution, recovered-function execution, upload, or commit enters this batch.
+The complete game remains unrecovered.
+
+Evidence is recorded in `.local/core/mantissa-control-readable-v1/batch-evidence.json`.
+
+### Mantissa helpers, image cleanup, and cipher rounds
+
+Twelve existing providers now use readable C++, covering 877 native bytes.
+No native function or storage owner was added. The accepted source inventory remains 6176 bodies.
+This inventory remains an address-associated source count, not a count of fully qualified replacements.
+
+Core converts six floating-point integer helpers with 190 native bytes.
+They retain forward word overlap, zero short-circuiting, full carry, ordered 96-bit shifts, and complete native EAX results.
+Four declarations now expose those full returns instead of void.
+All six genuine floating-point caller bodies match native bytes after relocation.
+Static comparisons pass 28,704 cases per configuration and reach all 91 native and 203 current instructions.
+
+The native audit records 24 direct calls across six regions and no absolute pointer words.
+Three conservative flag reports resolve through their actual DEC, POP, and JNE sequences.
+Twenty-eight later ordinary-call boundaries retain explicit input-contract limits.
+
+Graphics converts image disposal and deletion with 290 native bytes.
+It preserves both logical name buffers, cache-key publication, the actual returned-cell read, late frees, and the slot-four callback packet.
+The genuine surface-clear call retains its complete raw EAX through the pinned compiler cookie check and return sequence.
+Checks pass 2,464 completed cases and twelve opaque-call prefixes per configuration.
+The descriptor caller unit and existing read-only four-byte table remain unchanged.
+Existing tree-removal and copy backends receive no new recovery credit.
+
+Menus converts the complete 44-byte control selection query.
+It retains the genuine mode getter, full zero or late output-pointer return, and row store before the second output-home reload.
+Checks pass 192 cases per configuration. Four sibling methods and the existing native table reference retain their bindings.
+No missing table owner or dynamic caller was invented.
+
+Physics converts two complete CRT heap lookups with 130 native bytes.
+They preserve live pointer-home reads, unsigned entry bounds, strict region bounds, alignment gates, and late output-pointer captures.
+Checks pass sixty small-heap cases and 180 old-heap cases per configuration.
+All three genuine free, size, and reallocate callers retain native instruction schedules and all seven full-EAX uses.
+Existing heap storage remains with its current owners.
+
+Networking converts the complete 223-byte cipher block.
+Its sixteen rounds retain live public scratch homes, asymmetric BYTE and table reads, wrapping arithmetic, both output captures, and full EAX.
+Checks pass 512 cases per configuration and reach every functional native and emitted instruction.
+The complete 763-byte key initializer, its five block calls, and the worker unit remain unchanged.
+No key table or helper backend receives new recovery credit.
+
+Seventy-four final private C++ objects pass their checks across Debug and Release.
+Seventy-seven compiler attempts include 76 successes and one failed unchanged physics caller.
+A private caller-only warning suppression resolves that failure without changing production policy.
+Two successful graphics probes are recorded separately and removed after integration.
+Two extracted compiler-runtime objects and two retained copy-helper objects add no compilation or native recovery credit.
+
+Independent reviews cover all five groups and their native spans, current objects, genuine callers, imports, or table references.
+Header changes cover only four core return declarations. Build policies remain unchanged.
+Unused private compiler databases and superseded probes were removed. Required evidence remains local.
+
+The checks retain normal ABI, valid-storage, private-frame, compiler-runtime, backend, incidental-state, fault, concurrency, and dynamic-caller limits.
+No shared build, link, original execution, recovered-function execution, upload, or commit enters this batch.
+The complete game remains unrecovered.
+
+Evidence is recorded in `.local/core/mantissa-integer-readable-v1/batch-evidence.json`.
+
+### CRT leaves, descriptor lifetime, and column selection
+
+This batch adds one genuine missing provider and converts sixteen existing assembly providers to C++.
+Their complete native spans cover 664 bytes. No storage owner was added.
+The accepted source inventory increases by one to 6176 bodies, with the new query recorded under menus.
+This remains an address-associated source count, not a count of fully qualified replacements.
+
+Core converts memory fill, bounded comparison, and reverse character search with 183 native bytes.
+They preserve raw BYTE and DWORD access order, original home captures, repeated reads, alignment, full results, and the clear direction-flag contract.
+Static checks pass 1,469 fill, 777 comparison, and 93 reverse-search completed cases per configuration, plus five bounded prefixes.
+All 94 native and every current instruction are reached. The immediate native caller audit covers 61 sites in 52 anchored regions.
+
+Graphics converts the filename setter, descriptor disposal, and deleting wrapper with 214 native bytes.
+It preserves the exposed filename home, signed decrement branch, callback register packet, late flag BYTE, and genuine cleanup calls.
+The disposal path retains the final tail transfer to the real base and its complete raw EAX.
+Checks pass 5,334 completed cases and 24 exception prefixes per configuration.
+The existing four-byte image table receives native read-only protection without changing its symbol, type, or target.
+
+Menus adds the complete missing 109-byte column selection query at `00608580` in an existing source unit.
+It preserves the column result's upper 24 bits, low-byte status, real row division, and two output-pointer captures before either store.
+Checks pass 1,920 cases per configuration, including aliases and callback changes.
+The sole original caller's complete 262-byte private object supports static binding checks and receives no production-source credit.
+Independent review supports the new-body credit and inventory increase.
+
+Physics converts six complete reset and restore methods with 54 native bytes across three existing value units.
+They retain raw BYTE or DWORD transfers and return the complete captured destination pointer.
+Six declarations and the existing table symbols change to preserve that full result.
+All six Release bodies match native bytes. Other value methods and the real restore-defaults consumer remain unchanged.
+Known exports and table slots are recorded without invented dynamic caller closure.
+
+Networking converts four complete stream lifetime methods with 104 native bytes.
+They preserve constructor home-read order, detachment, the genuine free helper's raw EAX, and the late deleting flag.
+Checks pass 2,464 cases per method and configuration, including aliases, callback changes, and exception prefixes.
+Existing stream providers, the finalizer, and the actual worker remain unchanged.
+Private constructor alignment and the compiler-specific raw-return view remain explicit limits.
+
+Fifty-eight final private C++ object snapshots and six MASM snapshots pass their checks.
+Independent reviews cover all five groups and their relevant native spans, current objects, callers, exports, imports, or table bindings.
+Header changes cover the new query and six transfer declarations. Build policies remain unchanged.
+Unneeded private compiler databases were removed. Required evidence remains local.
+
+Checks retain their stated ABI, valid-storage, backend, private-frame, incidental-state, fault, concurrency, and dynamic-caller limits.
+No shared build, link, original execution, recovered-function execution, upload, or commit enters this batch.
+The complete game remains unrecovered.
+
+Evidence is recorded in `.local/core/crt-leaves-readable-v1/batch-evidence.json`.
+
+### Bounded copy, column traversal, and stream finalization
+
+Ten existing providers now use C++, covering 1,111 native bytes.
+No native provider or storage owner was added. The source inventory remains unchanged.
+
+Core converts the complete 254-byte bounded string copy.
+It retains count-first capture, two ordered DWORD reads, original masking, forward overlap, padding widths, and the late destination-home return.
+Static comparisons pass 4,193 completed cases and sixteen large-count prefix projections per configuration.
+All 109 native instructions are reached. Four Release instructions are range-unreachable because the byte tail has fewer than four bytes.
+
+The native audit decodes 682 direct sites across 360 regions, with explicit immediate register and status checks.
+Private frames, synthetic page mapping, large-prefix completion, and full transitive caller closure remain unqualified.
+
+Graphics converts the texture graph, factory, and initializer with 157 native bytes.
+The graph retains inherited query EDX, late registration-table EDX, and full cached, created, or null pointer returns.
+Checks pass 673 completed cases and 83 exception prefixes per configuration.
+The accepted texture-copy code remains unchanged.
+The existing descriptor table also receives native read-only protection while retaining its eight words, type, and symbol.
+The base copy stays native because one caller retains its incoming EAX bits.
+
+Menus converts column traversal and its two iterator providers with 263 native bytes.
+It preserves returned-cell reads, captured sentinel, packed payload modes, signed bounds, wrapping arithmetic, and the late x home.
+Composed checks pass 2,101 hit cases and twelve cases per iterator per configuration.
+Physics converts two typed profile constructors with 134 native bytes.
+They preserve six captured homes, genuine base construction, late destination capture, table publication, raw initial values, and full receiver returns.
+Checks pass 360 cases per constructor and configuration, with existing exports and tables recorded without invented dynamic callers.
+
+Networking converts the complete 303-byte stream finalizer.
+It retains prefix widths, ordered public-home reuse, constructor packets, genuine atomic import, ownership transfer, and full output-pointer return.
+Its unwind-only guard reads the late allocation home and preserves allocation-versus-constructor cleanup state.
+The guard uses no catch handler or new noexcept promise.
+Static checks pass 6,096 cases per configuration, including callback changes, aliases, and exception prefixes.
+Existing stream, result, and worker code remains unchanged.
+
+Fifty-eight final private C++ object snapshots and four MASM snapshots pass their checks.
+Independent reviews cover all five conversion groups and their relevant native spans, current objects, callers, imports, or table bindings.
+Headers and build policies remain unchanged. Required evidence remains local.
+Unneeded private compiler databases and redundant diagnostic windows were removed.
+
+The checks retain their stated ABI, valid-storage, backend, private-frame, register, fault, concurrency, and dynamic-caller limits.
+No shared build, link, original execution, recovered-function execution, upload, or commit enters this batch.
+The complete game remains unrecovered.
+
+Evidence is recorded in `.local/core/bounded-copy-readable-v1/batch-evidence.json`.
+
+### Background service, texture copy, and result lifetime
+
+Fourteen existing providers now use C++, covering 983 native bytes.
+No function or storage owner was added. The source inventory remains unchanged.
+
+Core converts initialization, lazy acquisition, snapshot storage, and car publication with 227 native bytes.
+Initialization preserves its ordered BYTE and DWORD stores and leaves both trailing snapshot words untouched.
+Acquisition retains full allocation status, the genuine initializer, and final global publication.
+The car publisher retains unsigned search, the original key home, its observed EDX packet, and full returned-cell use.
+Static checks cover 12 initializer, 102 acquisition, seven snapshot, and 520 publisher cases per configuration.
+The allocator's initial private output word and the unresolved global owner remain explicit limits.
+
+Graphics converts the complete 310-byte texture descriptor copy.
+It preserves the two exposed argument homes, raw result BYTE, inherited base-copy EDX, filename EDX, and genuine cleanup calls.
+The canonical return declaration changes from bool to an unsigned BYTE to retain callback-written noncanonical results.
+Static checks pass 872 cases per configuration and reach every native and current instruction.
+Retained caller and base schedules account for direct-thunk calls lowered to calls through the same import slot.
+That comparison gives no raw byte-identity credit across the different encodings.
+
+Menus converts two complete vertical metrics providers with 190 native bytes.
+Their integer calculations retain signed WORD maxima, raw DWORD defaults, duplicate character reads, and the full character argument carrier.
+Checks pass 288 cases per body and configuration.
+Physics converts three Boolean formatters with 131 native bytes.
+They preserve capacity gates, raw BYTE values, field and output-home order, native formatting, and full pointer returns.
+Checks pass 480 cases per formatter and configuration, with existing exports, table slots, and serializer bindings.
+
+Networking converts four result lifetime methods with 125 native bytes. The existing result unit now uses C++ throughout.
+
+The base destructor retains the genuine free helper's full raw EAX through a local typed view of its existing symbol.
+Deleting wrappers read the original flag BYTE after destruction and return the complete receiver.
+Static checks pass 3,072 cases per method and configuration, including callback changes and exception prefixes.
+The typed return view requires the recorded x86 compiler behavior and another check before compiler upgrades.
+Earlier constructors, unwind cleanup, and stream caller code remain unchanged.
+
+Forty-eight final private C++ object snapshots and two MASM snapshots pass their checks.
+Independent reviews cover all five conversion groups and their relevant callers, exports, or table bindings.
+Only the texture-copy return declaration changes. Build policies remain unchanged.
+Seventeen unneeded private compiler databases were removed. Required evidence and the unconverted window setter's hidden-register finding remain local.
+
+Checks retain normal ABI, valid-storage, allocator, formatter, private-frame, incidental-register, fault, concurrency, and computed-caller limits.
+No shared build, link, original execution, recovered-function execution, upload, or commit enters this batch.
+The complete game remains unrecovered.
+
+Evidence is recorded in `.local/core/background-service-readable-v1/batch-evidence.json`.
+
+### Texture binding, background-car insertion, and result construction
+
+Six existing providers now use C++, covering 1,421 native bytes.
+No function or storage owner was added. The source inventory remains unchanged.
+
+Core converts the complete 534-byte background-car tree insertion.
+It retains the genuine allocator packet, late public homes, unsigned search, ordered rotations, count update, and complete output-pointer return.
+Its complete 97-byte publishing caller remains identical to native bytes after relocation.
+Static comparison passes 4,453 cases per configuration and reaches every native and current instruction.
+Two explicit topology probes test relink alternatives without a concurrency claim.
+
+Graphics converts the complete 583-byte texture-binding frontend.
+Lookup and allocation use the original image home, while both insertion calls use the original flags home as their output cell.
+The early image capture, raw flag widths, callback order, process gates, and failure cleanup remain intact.
+Static checks cover 3,530 completed-return cases per configuration and one null-payload prefix ending before the invalid table read.
+That prefix gives no successful-return or physical fault-context credit.
+
+Menus converts the 55-byte resource hit test, preserving visibility gating, ordered coordinate reads, inclusive signed bounds, and full DWORD results.
+Physics converts the 59-byte Boolean profile initializer, retaining original home capture order and the late destination pointer before raw BYTE publication.
+Their static checks pass 1,200 and 162 cases per configuration.
+Existing callers, exports, and table bindings receive checks without new owner credit or invented dynamic caller closure.
+
+Networking converts two complete result constructors with 190 native bytes.
+They preserve raw mode bytes, field publication, forward copying, argument capture, full receiver returns, and the owned wrapper's observed EDX packet.
+The allocating path retains the native table-only cleanup during exception unwinding.
+Static checks cover 3,850 base cases and 256 owned cases per configuration, with separate checks for cleanup metadata and actions.
+Exception registration layouts and runtime internals remain unqualified.
+
+Fifty-two final private C++ object snapshots and two MASM snapshots pass their checks.
+Independent reviews cover all five conversion groups and their relevant native spans, current objects, callers, or table bindings.
+Headers and build policies remain unchanged.
+Unused private compiler databases, preparation scripts, and a superseded mismatch record were removed.
+Required evidence remains local.
+
+Checks retain their normal ABI, valid-storage, backend, and recorded compiler limits.
+Private frames, pending packets, incidental state, faults, concurrency, and complete computed caller closure remain unqualified.
+No shared build, link, original execution, recovered-function execution, upload, or commit enters this batch.
+The complete game remains unrecovered.
+
+Evidence is recorded in `.local/core/background-car-insert-readable-v1/batch-evidence.json`.
+
+### Uniform samples, cache insertion, and invalidation
+
+Eight existing assembly providers now use C++, covering 794 native bytes.
+No function or storage owner was added. The source inventory remains unchanged.
+
+Core converts the 35-byte uniform sampler and 22-byte scaled normal wrapper.
+The uniform sampler preserves the integer mask, argument-home write, signed reload, and extended precision multiplication.
+The scaled wrapper retains the genuine normal sampler and reads scale and mean after that call.
+Actual composed normal calls require four free x87 stack slots. The isolated arithmetic check does not widen that limit.
+
+Graphics converts the complete 568-byte cache insertion, including allocation failure, comparisons, rotations, recoloring, count, and output publication.
+The complete 583-byte binding caller still matches native bytes and retains both insertion calls.
+Menus converts three invalidation providers with 47 native bytes.
+Their full pointer returns also required a declaration correction and a direct return in the existing overlay caller.
+That caller correction receives no additional complete-body credit.
+
+Physics converts the 69-byte Boolean profile setter, retaining scanner output in the original input home and late destination capture.
+Networking converts the 53-byte string writer, preserving field reloads after length publication and the complete append result.
+
+Seventy-six new private C++ object snapshots and two MASM snapshots pass their checks.
+Four retained core objects, four retained networking objects, and one retained graphics runtime object provide supporting evidence.
+Independent reviews check source, native spans, current objects, real callers, and table bindings within their stated limits.
+Static traces cover 4,673 graphics cases, 96 cases per menu body, 1,440 physics cases, and 2,208 networking cases per configuration.
+Core uses symbolic integer and floating-point operations without a numerical substitute.
+Eleven unneeded private compiler databases and two integrated probe files were removed.
+
+Only the uniform unit receives a new compiler rule. The existing session math unit also contains the scaled normal wrapper.
+Private frames, incidental state, faults, concurrency, and complete dynamic or backend closure remain unqualified.
+No shared build, link, original execution, recovered-function execution, or upload enters this batch.
+The complete game remains unrecovered.
+
+Evidence is recorded in `.local/core/session-normal-readable-v1/batch-evidence.json`.
+
+### Random state, texture lookup, and profile initialization
+
+Core converts the 32-byte seed function and 57-byte integer random generator to C++.
+Two source-specific Clang rules keep EDX intact for the native normal sampler and avoid introducing conditional moves.
+Their unsigned state transitions match every seed word and index class. The genuine uniform and normal helpers retain their native bytes.
+The caller audit covers 203 decoded sites in 70 anchored regions, with explicit limits for incidental registers and dynamic callers.
+
+Graphics converts the complete 267-byte texture lookup, retaining the public name home as the search-output cell.
+It keeps output publication, late callback-slot and flag reads, repeated texture reloads, signed count gates, and full refresh results.
+Menus converts the complete 35-byte registry attachment, preserving the two getter calls, captured resource, and Boolean result.
+Physics converts two complete profile initializers with 118 bytes, preserving captured base arguments and the late destination-home read.
+Networking converts three scalar writers and their width dispatcher with 104 bytes, retaining actual source homes and full DWORD returns.
+
+These ten existing assembly providers cover 613 native bytes. No function or storage owner was added.
+The last accepted source inventory remains unchanged.
+Private Debug and Release objects and independent reviews cover every conversion group and its actual callers, exports, or table bindings.
+Only the two random-state units receive new compiler rules. The earlier extended-precision rule and other source policies remain unchanged.
+
+Graphics checks 1,832 static cases per configuration. Menus checks 108 attachment cases per configuration.
+Each physics initializer checks 162 cases per configuration. Each scalar writer checks 240 cases, and the dispatcher checks 2,768 per configuration.
+The dispatcher retains a full DWORD selector read before using its low byte and preserves the native word-branch EDX packet.
+The random-state proof uses symbolic seed words and the exact recurrence modulo `2^32`, without a numerical substitute.
+
+Fourteen unneeded private compiler database files were removed.
+Obsolete local probes and diagnostics were also removed. Required evidence remains local.
+
+Checks retain their normal calling-convention, valid-storage, backend, and compiler limits.
+Private frames, argument residence, incidental registers, faults, concurrency, and complete computed caller closure remain unqualified.
+No shared project build, link, original execution, recovered-function execution, or upload enters this batch.
+The complete game remains unrecovered.
+
+Evidence is recorded in `.local/core/random-state-readable-v1/batch-evidence.json`.
+
+### Session response, registry insertion, and stream append
+
+Core converts the complete 54-byte session response to C++ with an 80-bit ST0 result.
+The existing Clang object now supplies response and polynomial functions. Its normal MSVC source-list entry is removed.
+An opaque call retains the polynomial argument that a direct-call compiler probe omitted.
+The actual code keeps all 18 arithmetic operations with the genuine polynomial callee and the required 32-bit rounding store.
+
+Graphics converts the key initializer, disposer, and deleting destructor, covering 84 native bytes.
+The destructor retains a local optimization guard for its late public flag read.
+Menus converts the complete 249-byte registry insertion function, retaining signed ordering, callback reads, and late count reloads.
+Physics converts two integer profile setters with 108 bytes, retaining native formats, captured destinations, scan-result gates, and late BYTE flags.
+Networking converts the complete 59-byte append function, retaining captured counts, forward overlapping copies, and the final length reload.
+
+These eight existing assembly providers cover 554 native bytes. No function or storage owner was added.
+The last accepted source inventory remains unchanged.
+Private Debug and Release objects cover every conversion group. Core reuses eight pinned earlier provider and caller objects.
+Independent reviews pass for each conversion group and its actual callers or table bindings.
+
+Core compares raw arithmetic graphs across entry depths zero through six, requiring two free x87 slots.
+Graphics checks 256 static cases per provider and configuration. Menus checks 1,923 insertion cases per configuration.
+Each physics setter checks 1,050 cases per configuration. Networking checks 1,446 append cases per configuration.
+The results retain their stated normal calling conventions, valid-storage conditions, backend summaries, and floating-point limits.
+
+Nine unneeded private compiler database files and two integrated core probe files were removed. Required evidence remains local.
+Private frames, argument residence, FPU metadata and status, incidental registers, faults, concurrency, and complete computed caller closure remain unqualified.
+No shared project build, link, original execution, recovered-function execution, or upload enters this batch.
+The complete game remains unrecovered.
+
+Evidence is recorded in `.local/core/session-response-readable-v1/batch-evidence.json`.
+
+### Extended polynomial, stream growth, and resource helpers
+
+Core converts the complete 29-byte session polynomial and retains its 80-bit accumulator in ST0.
+An isolated installed-Clang rule produces its object. The existing response provider remains unchanged under MSVC.
+The actual object retains the native nine arithmetic operations, raw operand order, and one-slot x87 requirement.
+Native caller continuations discard or overwrite the changed incidental EAX residue before use.
+
+Graphics converts the complete 88-byte memory fill and 43-byte bounded text-length providers.
+Menus converts the complete 39-byte resource binder, retaining insertion results and the callback's late function-cell read.
+Physics converts two parsed-value formatters with 82 bytes, retaining current-value reads, captured output pointers, and native formats.
+Networking converts the complete 91-byte stream-growth provider, retaining forward DWORD/BYTE copies and late public reads around allocation and deletion.
+
+These seven existing assembly providers cover 372 native bytes. No function or storage owner was added.
+The last accepted inventory count remains unchanged. Private Debug and Release objects and independent reviews cover every conversion group.
+The compiler rule adds an installed Clang requirement for one polynomial object. All existing source policies remain unchanged.
+
+Graphics checks 1,183 fill cases and 960 text-length cases per configuration.
+Menus checks 96 binder cases per configuration. Each parsed formatter checks 525 cases per configuration.
+Networking checks 719 growth cases per configuration, including aliases, late public argument changes, and wrapped sizes.
+Core compares arithmetic operand graphs across all eight valid x87 entry depths without a host numerical approximation.
+
+Checks retain their stated calling-convention, valid-storage, backend, and floating-point limits.
+Private frames, FPU metadata, fault context, incidental registers, flags, concurrency, and complete computed caller closure remain unqualified.
+No shared project build, link, original execution, recovered-function execution, or upload enters this batch.
+The complete game remains unrecovered.
+
+Evidence is recorded in `.local/core/x87-source-probe-v1/batch-evidence.json`.
+
+### Protected getters, registry binding, and default formatting
+
+Core converts the 38-byte integer getter and 46-byte float getter, retaining their public read and lock order.
+The float getter now declares its native ST0 result. Seventeen assembly symbol references use that declaration directly.
+
+Graphics converts the complete 208-byte locale-aware name comparator, including its raw DWORD state and signed writer-count gate.
+Menus converts the complete 115-byte registry identity binder, retaining callback reloads and the late count read after appending.
+Physics converts two saved-default formatters with 82 bytes, retaining native `%d` and `%ld` formats.
+Networking converts three reader wrappers with 31 bytes, including pointer upper bits in byte and word results.
+
+These nine existing assembly providers cover 520 native bytes. No function or storage owner was added.
+All production work uses existing source units. The last accepted inventory count remains unchanged.
+Private Debug/Release compilation and independent reviews cover every conversion group, actual callers, and existing table or import bindings.
+The getter's assembly caller code stays unchanged after direct symbol substitution, with debug metadata excluded.
+
+Core checks 864 integer and 3,456 float getter traces per configuration, plus four private result-word epoch cases.
+The float getter emits one late `FLD32` and preserves earlier x87 entries when one stack slot is available.
+Release moves the integer XOR after unlocking, using the same two pre-unlock words.
+Two native scratch pushes are overwritten before their values can be read on the successful path.
+
+The comparator passes 1,120 static cases per configuration. Registry binding passes 578 cases per configuration, including a count-cell overwrite.
+Each default formatter passes 525 cases per configuration. Reader proof covers every pointer and payload bit in all six emitted variants.
+One getter unit receives the required IA32 and precise floating-point policy. All earlier source policies remain unchanged.
+
+Five unneeded core compiler PDB files were removed. Required objects and evidence remain local.
+Normal calling conventions, valid storage, backend summaries, and the stated x87 limits still bound these results.
+Private frames, argument residence, FPU metadata, fault context, flags, concurrency, and complete dynamic caller closure remain unqualified.
+No shared project build, link, original execution, recovered-function execution, or upload enters this batch.
+The complete game remains unrecovered.
+
+Evidence is recorded in `.local/core/protected-value-getters-readable-v1/batch-evidence.json`.
+
+### Session construction, storage, and value formatting
+
+Core converts the complete session-engine constructor and its two initializer wrappers, covering 771 native bytes.
+The constructor retains its actual public argument word, record initialization order, six setters, and complete receiver return.
+Graphics converts the complete 203-byte lowercase provider. Menus converts the 39-byte primary-registry cleanup provider.
+Physics converts two value formatters with 86 bytes, retaining the native signed `%ld` format for the unsigned profile.
+Networking converts the complete 476-byte protected-float setter.
+
+These eight existing assembly providers cover 1,575 native bytes. No function or storage owner was added.
+All production work uses existing source units. The last accepted inventory count remains unchanged.
+
+Core also corrects one shared clock test at three native sites in the session-begin function.
+Networking corrects two more captured-clock tests. These narrow fixes receive no complete-function recovery credit.
+
+Private Debug/Release compilation covers current providers, baselines, callers, import boundaries, and existing virtual tables.
+Independent reviews cover every conversion group and the narrow clock fixes.
+Core compares 64 complete constructor traces per configuration. Networking compares 3,072 setter traces per configuration.
+
+The constructor emits three direct x87 result discards. The setter emits one late `FLD32` after unlocking.
+The setter's existing unit now uses IA32 and precise floating-point options. Other source policies remain unchanged.
+
+The third constructor discard moves before one public argument store. Exact FPU-event timing remains unqualified.
+Checks retain their normal calling-convention, empty x87, masked-exception, valid-storage, and opaque-backend limits.
+Private frames, FPU metadata, arbitrary callback behavior, faults, flags, concurrency, and full runtime compatibility remain unqualified.
+
+Five unneeded core compiler PDB files were removed. Required objects and evidence remain local.
+No shared project build, link, original execution, recovered-function execution, or upload enters this batch.
+The complete game remains unrecovered.
+
+Evidence is recorded in `.local/core/session-engine-initialize-readable-v1/batch-evidence.json`.
+
+### Integer storage, character classification, and profile comparisons
+
+Core converts the complete 453-byte protected-integer setter and corrects its fault loop's extra global reads.
+Networking converts the complete 88-byte XOR provider and declares its full pointer result.
+Both assembly units now reference the corrected symbol directly.
+Graphics converts the 117-byte character classifier and nine-byte error-pointer wrapper.
+Menus converts the complete 115-byte child-registry removal provider, including its native missing-child path.
+Physics converts three integer or byte comparisons with 54 bytes total.
+
+These eight existing spans cover 836 native bytes. No function or storage owner was added.
+The last accepted inventory count remains unchanged. All production work uses existing source units.
+Private Debug/Release compilation covers actual providers, baselines, callers, import bindings, and existing virtual tables.
+
+Independent reviews cover each conversion group. Source, native spans, current objects, and dependency bindings remain pinned in local evidence.
+
+Core checks 1,024 ordered static cases per configuration and a regression for the prior fault-loop reads.
+Networking checks complete overlap cases and bounded large-count prefixes, with a separate argument for the complete return value.
+Menus retains the native search-miss behavior. Its abstract memory boundaries do not prove OS fault behavior.
+Physics retains raw byte equality and complete DWORD results, without floating-point arithmetic.
+
+Five unneeded core compiler PDB files were removed. Required objects and evidence remain local.
+
+Checks assume normal calling conventions and the stated backend contracts.
+Complete game replacements, private stack identity, exact clock timing, arbitrary callback behavior, faults, flags, and concurrency remain unqualified.
+No shared project build, link, original execution, recovered-function execution, or upload enters this batch.
+The complete game remains unrecovered.
+
+Evidence is recorded in `.local/core/protected-integer-store-readable-v1/batch-evidence.json`.
+
+### Session cleanup, locale conversion, and registry disposal
+
+Core converts both session-engine cleanup callbacks and four startup or exit-registration wrappers, covering 1,112 native bytes.
+The callbacks keep their ordered cell releases, lock deletes, late field reads, and final base cleanup.
+The four startup and registration wrappers preserve the complete CRT result.
+Graphics converts both locale-uppercase providers, covering 315 bytes, including their public argument writes and eight-word mapper call.
+Menus converts the 172-byte registry disposal provider. Physics converts the complete 72-byte RTS profile initializer.
+
+These ten existing spans cover 1,671 native bytes. No function or storage owner was added.
+All production changes use existing source units. The last accepted inventory count remains unchanged.
+Thirty-four private C++ compilations and two private table assemblies pass across Debug and Release.
+Independent reviews cover each conversion group. Current objects, original spans, source files, and dependency bindings remain pinned in local evidence.
+Menus checks 336 static cases per configuration. Physics checks 150 callback and overlap cases per configuration.
+
+The menus audit verifies default and known installed memory predicates under normal no-argument WinAPI contracts.
+Saved or external register-dependent predicates and indirect writers remain outside that claim.
+Complete startup-table owners, engine storage extents, backend behavior, private stack residence, faults, concurrency, and runtime compatibility remain unqualified.
+No shared project build, link, original execution, recovered-function execution, or upload enters this batch.
+The complete game remains unrecovered.
+
+Four unneeded core compiler PDB files were removed. Required objects and evidence remain local.
+
+Evidence is recorded in `.local/core/session-engine-lifetime-readable-v1/batch-evidence.json`.
+
+### Integer-pool contracts, parsing, and relocation
+
+Core converts integer-pool allocation and release to C++ atomics and corrects the existing initializer's result, covering 548 native bytes.
+Release now reloads its overwritten public pointer word and returns the captured atomic address.
+Graphics converts the integer-parser core and entry with 540 bytes. Menus converts the 117-byte registry-geometry refresh provider.
+Physics converts the 77-byte RTS profile constructor. Networking converts the complete 634-byte protected-cell relocation provider.
+
+The changed spans cover 1,916 native bytes across eight existing functions.
+Seven assembly providers now use C++. The existing C++ pool initializer also returns its native result.
+The release provider's corrected return is included in its conversion. No function or storage owner was added.
+All production work uses existing source units.
+
+Private Debug/Release provider, baseline, actual-caller, and dependency compilation passes across all five areas.
+Core checks all five actual caller units and preserves the key-refill body and equivalent helper bindings.
+Independent reviews cover the pool contracts, parser, geometry refresh, RTS constructor, and relocation.
+The RTS review binds the complete registration provider and genuine Main import alias.
+The relocation review checks 63 full-pointer consumers within catalog-anchored native regions.
+
+Seven unbound core compiler PDB files were removed. Required private objects and evidence remain local.
+No shared project archive, executable, or DLL build enters this batch. No original or recovered function runs.
+Untranslated providers, complete storage extents, geometry dependencies, and complete game replacements remain unfinished.
+Private frames, argument-slot residence, fault context, incidental machine state, backend behavior, concurrency, and runtime compatibility remain unqualified.
+
+Evidence is recorded in `.local/core/integer-pool-readable-v1/batch-evidence.json`.
+
+### Protected records, registry creation, and formatters
+
+Core converts both protected-record initializers, covering 1,128 native bytes, and replaces their shared assembly atomics with compiler intrinsics.
+The initializers retain their own allocation epochs, captured clock target, raw check writes, lock-entry words, and receiver returns.
+Graphics converts the 128-byte substring provider. Menus converts the 230-byte child-registry creator and preserves its public height-word reuse.
+Physics converts three formatting methods with 140 bytes. Networking converts the 226-byte protected-storage startup provider.
+
+Eight existing bodies now use C++, covering 1,852 native bytes. This batch adds no function or storage owner.
+All production work uses existing source units. Shared helpers receive no native-function credit.
+
+Forty-eight core compilations cover both baselines, all 20 shared-header consumers, and additional actual callers.
+Other consumers receive compilation evidence without new native fidelity credit. Twenty-four unbound compiler PDB files were removed.
+
+Private Debug/Release compilation and bounded static checks pass across all five areas.
+Independent reviews cover both core initializers and atomic variants, the registry creator, the formatting methods, and storage startup.
+The formatter proof retains exact FLOAT32 promotion and its native double argument packet under the documented masked-x87 boundary.
+Networking retains its void declaration after inspecting all eight original direct callers and their next EAX definition.
+
+No shared project archive, executable, or DLL build enters this batch. No original or recovered function runs.
+Untranslated providers, complete storage extents, geometry dependencies, and complete game replacements remain unfinished.
+Private frames, argument-slot residence, fault context, FPU metadata and status, incidental machine state, backend behavior, concurrency, and runtime compatibility remain unqualified.
+That checkpoint's evidence is recorded in `.local/core/protected-record-initialize-readable-v1/batch-evidence.json`.
+
+### Clock requests, heap selection, and protected-context cleanup
+
+Core converts clock restart and both phase requests in the existing clock unit, covering 122 native bytes.
+The phase requests now retain their complete native three and two return words.
+Graphics converts heap selection and its bounded prefix comparator with 384 bytes.
+Menus converts the 185-byte child-registry initializer, preserving argument-read epochs and all eight coordinate snapshots.
+Physics converts the 59-byte coefficient-profile initializer. Networking converts the complete 683-byte protected-context cleanup.
+
+Eight existing bodies now use C++, covering 1,433 native bytes. This batch adds no function or storage owner.
+The networking helper preserves the cleanup's own scan, retry, insertion, and release order across all three cell returns.
+It receives no native-function credit.
+All production changes use existing source units. Unbound core compiler files and duplicate caller listings were removed.
+
+Private Debug/Release provider, baseline, actual-caller, and relevant setter compilation passes.
+Core compares 1,872 bounded native and emitted traces, including both native setter contracts.
+Its five earlier typed functions retain their bytes and bindings.
+Independent reviews cover the clock requests, menu initializer, networking cleanup, and physics conversion proof.
+
+The physics proof covers every FLOAT32 value through exact binary64 promotion, including signed zeros, subnormals, and NaN quieting and payloads.
+It assumes an empty x87 stack, masked exceptions, no pending unmasked exception, and valid precision and rounding modes.
+The unit now has explicit IA32 and strict-FP source options.
+That policy changes emitted code for three existing Release methods. Separate comparisons record those changes without additional recovery credit.
+
+No shared project archive, executable, or DLL build enters this batch. No original or recovered function runs.
+Untranslated providers, complete storage extents, geometry dependencies, and complete game replacements remain unfinished.
+Private frames, fault context, FPU metadata and status, incidental machine state, backend behavior, concurrency, and runtime compatibility remain unqualified.
+That checkpoint's evidence is recorded in `.local/core/session-clock-requests-readable-v1/batch-evidence.json`.
+
+### Session requests and connected startup conversions
+
+Core converts the idle-context query and clock-resume request to readable C++ in the existing request unit.
+Their complete native bodies cover 204 bytes and preserve cursor reloads, call order, wrapped arithmetic, and all 48 auxiliary updates.
+The idle query retains its complete zero-or-one result independently of the iterator result.
+
+Graphics converts the heap initializer and linker-version reader with 138 native bytes.
+Menus converts four forwarding and notification methods with 46 bytes. Its dispatch unit now contains no assembly.
+Physics converts the 54-byte coefficient-profile parser, including raw flag handling, late argument reads, and the complete return word.
+
+Networking converts the 314-byte protected-context initializer, including its own atomic allocator scan and the observed lock-call argument packet.
+Ten existing bodies now use C++, covering 756 native bytes. This batch adds no function or storage owner.
+
+Private Debug/Release provider and actual-caller compilation passes. Menus also checks Debug runtime instrumentation.
+Core compares 2,388 bounded native and emitted traces, including cursor mutation and tick/index boundaries.
+Physics checks 2,304 raw-return combinations and the actual profile table and virtual caller.
+Independent reviews cover the core request functions and protected-context producer.
+
+No shared project archive, executable, or DLL build enters this batch. No original or recovered function runs.
+Untranslated providers, complete storage extents, geometry dependencies, and complete game replacements remain unfinished.
+Private frames, fault context, incidental machine state, backend behavior, concurrency, and runtime compatibility remain unqualified.
+That checkpoint's evidence is recorded in `.local/core/session-context-requests-readable-v1/batch-evidence.json`.
+
+### Contact-model preparation and connected lifecycle conversions
+
+Core adds the complete 312-byte contact-model preparation callback at `005B22B0` as readable C++.
+It preserves early return words, late payload capture, repeated model reads, protected decoding, force writes, and the actual shared transform.
+The ordered FP proof permits one lossless binary64 factor spill. The response retains its seven-operation native sequence.
+Independent source, native, and emitted-code review found no defect under the stated x87 assumptions.
+
+Graphics converts two lock lifecycle functions with 149 native bytes.
+Physics converts three flagger cleanup providers with 483 bytes.
+Menus converts move and enable/disable dispatch with 95 bytes, and corrects two existing five-byte forwarding returns.
+Networking converts the 168-byte protected-pool initializer and its complete return declaration.
+This batch covers 1,217 native code bytes: one new body, nine assembly conversions, and two forwarding-return corrections.
+
+Actual private Debug/Release compilation and bounded static checks pass across all five areas.
+The session-step unit's fourteen earlier typed functions retain their emitted bytes and bindings.
+Physics checks 2,624 ordered cleanup traces and real caller return use.
+Menus checks overlapping-coordinate reads, flag snapshots, canonical table bindings, and full returns through Debug runtime checks.
+All eight networking caller units compile after the declaration correction. Its existing shadow warning is suppressed only in that private caller check.
+
+No shared project archive, executable, or DLL build enters this batch. No original or recovered function runs.
+Untranslated providers, complete storage extents, geometry dependencies, and complete game replacements remain unfinished.
+Private frames, fault context, FPU status and metadata, exception unwinding, backend behavior, concurrency, and runtime compatibility remain unqualified.
+That checkpoint's evidence is recorded in `.local/core/contact-model-prepare-readable-v1/batch-evidence.json`.
+
+### Session contact driver and connected provider conversions
+
+Core adds four source bodies covering 319 native bytes and 74 instructions in the existing session-step unit.
+They supply the session contact driver, its limit getter, and two callback adapters.
+The driver retains its live state checks, signed comparisons, phase writes, and final tail jump in both configurations.
+The adapters forward raw FLOAT words without extra floating-point instructions.
+
+Actual and baseline Debug/Release compilation passes. Ten earlier typed functions retain their emitted behavior and bindings.
+Static native and emitted traces match across 512 cases. Independent instruction and COFF review found no defect.
+Untranslated stages, callbacks, math kernels, and state owners remain explicit dependencies.
+
+Graphics converts three heap-retry providers with 89 native bytes.
+Physics converts the complete track-path file loader with 511 bytes, including argument replacement and partial cleanup paths.
+Menus converts the 272-byte view-object initializer, including its live public-word reuse and late callback gates.
+Networking converts the 224-byte protected-cell return provider, preserving signed retries, atomic operations, and its complete return address.
+This batch covers 1,415 native code bytes: four new bodies and six existing-body conversions, without new storage.
+
+Private compilation and bounded static checks pass across all five areas.
+All nine production networking caller units compile in both configurations after the return declaration correction.
+The menus initializer also passes an independent source and native review with current object-listing checks.
+
+No shared project archive, executable, or DLL build enters this batch. No original or recovered function runs.
+Untranslated providers, complete storage extents, geometry dependencies, and complete game replacements remain unfinished.
+Private frames, fault context, exception unwinding, backend behavior, concurrency, and runtime compatibility remain unqualified.
+That checkpoint's evidence is recorded in `.local/core/session-contact-driver-readable-v1/batch-evidence.json`.
+
+### Bank dispatch storage and connected provider conversions
+
+The bank startup unit now owns the observed 36-byte dispatch window at `006F611C..006F613F`.
+Eight direct function relocations bind to the canonical providers. The following raw zero retains no assigned semantic role.
+The constructor and destructor publish this source-owned address without dynamic initialization or added CRT registration.
+
+All nine affected and provider units compile in both configurations. Independent review checks all 18 objects and both actual publication instructions.
+The complete semantic table boundary remains unresolved.
+
+Graphics converts the 118-byte locale-lock pair while retaining allocation, recursive locking, and native Windows calls.
+Physics converts the 354-byte scratch initializer with ordered buffer writes, callback reloads, and allocation-result handling.
+Networking converts the 156-byte protected-cell allocator with its actual atomic-result test and complete pointer return.
+Menus converts disposal and its deleting wrapper with 115 native bytes.
+These six existing-body conversions cover 743 native code bytes. The dispatch definition adds 36 native data bytes and no function body.
+
+Private Debug/Release compilation and bounded static checks pass across all five areas.
+Physics retains the native memory order and proves its sole direct caller overwrites incidental return bits.
+The menus direct-call and tail-call audit finds no consumed disposal return bits. Computed and external callers remain unproved.
+Networking checks all 52 native call sites and compiles four actual caller units alongside the provider.
+
+The next geometry investigation records the native FLOAT angle round and single combined trig instruction.
+Three private C++ patterns emit separate trig instructions. They receive no recovery credit and do not enter production source.
+That bounded result does not exclude other C++ patterns.
+
+No shared project archive, executable, or DLL build enters this batch. No original or recovered function runs.
+Complete table boundaries, pool owners, geometry dependencies, and complete game replacements remain unfinished.
+Private frames, fault context, exception unwinding, backend behavior, concurrency, and runtime compatibility remain unqualified.
+That checkpoint's source and private-object evidence is recorded in `.local/core/bank-dispatch-storage-v1/batch-evidence.json`.
+
+### Contact preparation and connected cleanup providers
+
+Core preparation at `00578A60` adds 826 native bytes and 258 instructions as readable C++.
+It retains five category scans, endpoint activation, recursive argument values, and a queue cursor shared by two expansion rounds.
+Independent source, native, and emitted-code review found no defect.
+All 21 earlier address-associated providers retain identical emitted bytes and symbolic relocations in both private configurations.
+
+Graphics converts the 126-byte exit-list append provider and both nine-byte lock wrappers.
+Physics converts three connected track-path cleanup providers with 454 native bytes.
+Networking converts the 50-byte previous-record lookup while retaining conditional reads and unsigned wrap.
+Menus converts the 167-byte base view initializer, including seven public reads and 24 ordered receiver stores.
+This batch covers 1,641 native bytes: one new core body and eight existing-body conversions, without a new storage owner.
+
+Private Debug/Release compilation and bounded static checks pass across all five areas.
+The core check compares native address arithmetic and preserves full return words.
+The menus check compares memory addresses, widths, and read stages. It does not prove all arithmetic values.
+
+The physics check compares ordered cleanup events with opaque callback summaries. It does not execute an allocator or callback.
+All eleven native direct call sites discard or overwrite the three cleanup providers' incidental return bits before use.
+The graphics and networking checks retain their native return and conditional-read contracts.
+
+No shared project archive, executable, or DLL build enters this batch. No original or recovered function runs.
+Complete table boundaries, pool owners, geometry dependencies, and complete game replacements remain unfinished.
+Private frames, fault context, exception unwinding, backend behavior, and runtime compatibility remain unqualified.
+That checkpoint's source and private-object evidence is recorded in `.local/core/contact-preparation-readable-v1/batch-evidence.json`.
+
+### Contact traversal, expansion, and connected conversions
+
+Two core providers add 890 native bytes and 277 instructions as readable C++.
+Traversal at `00578140` preserves recursive argument values, activation gates, callback reloads, and complete return words.
+Expansion at `00578F80` retains live count and end reads, link orientation, queue publication, and ordered floating-point calculations.
+Private Debug/Release compilation and independent source, native, and emitted-code review pass.
+
+Graphics converts two cache allocator providers with 59 native bytes.
+Physics converts two auxiliary model initializers with 71 bytes and checks all eight direct caller units in both configurations.
+Networking converts the 34-byte protocol stream reset. Its constructor remains assembly because the attempted conversion changed call alignment.
+Menus converts the 60-byte view resource initializer while retaining both pointer reads after base construction.
+This batch covers 1,114 native bytes: two new bodies and six existing-body conversions, without a new storage owner.
+
+All five areas pass private compilation and bounded static checks.
+No shared project archive, executable, or DLL build enters this batch. No original or recovered function runs.
+Preparation at `00578A60`, complete tables, pool owners, and complete game replacements remain unfinished.
+Private frames, fault context, exception unwinding, callbacks, and runtime compatibility remain unqualified.
+That checkpoint's evidence is recorded in `.local/core/contact-traversal-expansion-readable-v1/batch-evidence.json`.
+
+### Contact-bank dependencies and connected provider conversions
+
+Eleven additional contact-bank providers add 456 native bytes and 168 instructions as readable C++.
+They cover payload validation, contact query, iterator construction, active-model linking, and queue publication.
+The predicate preserves the native return bits outside AL. The query retains its two distinct model-read routes.
+Head and count reads retain their native order when storage overlaps.
+
+Both private configurations and independent source and emitted-code review pass. Eight earlier providers retain identical emitted bodies.
+
+Graphics converts node allocation and initialization with 59 native bytes. Existing insertion and copy bodies remain unchanged.
+Physics converts two model-record lookup methods with 46 bytes and proves their address calculations for every DWORD index.
+Networking converts reader construction and reset with 56 bytes, preserving argument captures, write widths, and complete return words.
+Menus converts the sixty-byte resource initializer and retains its public-pointer reloads after base construction.
+Together, these changes cover 677 native bytes in existing source units without a new storage owner.
+
+Private Debug/Release compilation and static checks pass across all five areas.
+Networking suppresses only existing address-label and manual exception-handler warnings during its stricter private compilation.
+No project archive, executable, or DLL build enters this batch. No original or recovered function runs.
+The bank preparation method, further traversal dependencies, complete tables, pool owners, and complete game replacements remain unfinished.
+Private frames, fault context, exception unwinding, callbacks, and runtime compatibility remain unqualified.
+
+That checkpoint's source and private-object hashes are recorded in `.local/core/contact-bank-dependencies-readable-v1/batch-evidence.json`.
+
+### Shared vector transforms and connected lifecycle conversions
+
+Main `005F6D20` and `005F6DC0` now use readable C++ for 281 native bytes and 109 instructions.
+The in-place voice kernel retains the native Y, Z, X calculation and final X, Y, Z stores without intermediate spills.
+All three arithmetic paths retain their original ordered operand roles and memory epochs in both compiled configurations.
+Canonical declarations retain the complete EAX returns, including the listener's raw first-word result on exact input aliasing.
+The core frame caller now consumes the canonical return directly.
+
+Fourteen provider and caller source units pass 28 private compilations.
+Independent source and emitted-code review confirms alias selection, arithmetic, copy order, and return behavior.
+The unchanged assertion fixture suppresses its existing unused-variable warning during the stricter compilation.
+The shared arithmetic helper receives no recovered-function credit.
+
+Graphics converts two texture-record copies with 89 native bytes and retains the setter's emitted body unchanged.
+Physics converts the 199-byte track-startup operation, including all failure unwinds and late public-word reads.
+Networking converts snapshot class-name and delete methods with 38 bytes and retains their actual table bindings.
+Menus converts the remaining seventeen-byte child invalidation method. Its existing source unit now contains no assembly bodies.
+The batch converts eight existing bodies with 624 native bytes and adds no storage owner or source unit.
+
+Private Debug/Release compilation and static checks pass.
+No project archive, executable, or DLL build enters this batch. No original or recovered function runs.
+Private frames, fault context, floating-point metadata, callback execution, startup, and full game compatibility remain unqualified.
+
+Current source and private-object hashes match `.local/menus/shared-vector-readable-v1/batch-evidence.json`.
+Redundant pre-integration vector probes are removed. Final native and compiled evidence remains local.
+
+### Matrix composition and connected frame conversions
+
+Main `005F6C90` now has its complete readable C++ matrix-composition body with 143 native bytes and 56 instructions.
+It retains the original pointer captures, equality-only scratch selection, nine sequential results, forward copy, and complete return word.
+A shared scalar helper retains the native multiply and addition operand order without intermediate spills.
+Both production configurations pass exact ordered graph checks for all nine results.
+Independent review confirms pointer captures, alias paths, raw copy order, and complete EAX return.
+The seven earlier bank providers retain identical emitted bodies.
+
+Seven existing assembly bodies now use readable C++ in their existing source units.
+Graphics converts the 84-byte texture-key setter, including allocation through its original public argument word.
+Physics converts the 61-byte track-allocation wrapper and retains its captured request and failure cleanup.
+Menus converts four child-resource providers with 99 native bytes and preserves coordinate captures across callbacks.
+Networking converts the 670-byte snapshot capture with its mixed-width forward copies and actual getter/copy calls.
+Together, these changes cover 1,057 native bytes without a new storage owner or source unit.
+
+Private Debug/Release compilation and static checks pass.
+The snapshot capture also passes its frame-pointer-omission and native call-alignment checks.
+No project archive, executable, or DLL build enters this batch. No original or recovered function runs.
+The earlier rejected matrix expressions remain historical evidence and receive no recovery credit.
+Private frames, floating-point metadata, callbacks, complete storage ownership, startup, and full game compatibility remain unqualified.
+
+Current source and private-object hashes match `.local/core/contact-matrix-readable-v1/batch-evidence.json`.
+The redundant pre-integration matrix prototype folder is removed. Final native and compiled evidence remains local.
+
+### Contact frame and solve recovery
+
+Main `00577FA0` and `00578050` add two complete readable C++ bodies with 358 native bytes.
+They retain model reloads, relative transforms, forward DWORD copies, both solve routes, frame publication, and the full return words.
+Private Debug/Release compilation, ordered x87 checks, and independent static review pass.
+The five previously recovered bank providers retain identical emitted bodies in both configurations.
+
+At that checkpoint, the matrix composition provider at `005F6C90` remained a genuine undefined dependency.
+Four private probes fail its ordered arithmetic check. None receives recovery credit.
+The later staged implementation supplies the actual matrix body and passes all nine ordered graphs.
+
+Nine existing assembly bodies now use readable C++ in their existing source units.
+Graphics converts three cache-key helpers with 77 native bytes.
+Its comparator now retains the complete EAX result, and both actual callers still use the low byte.
+Physics converts three RTS default-set lifetime providers with 73 bytes.
+Networking converts the 242-byte snapshot constructor and retains all 250 stores and both real call epochs.
+Menus converts movement and resizing with 206 bytes, including captured coordinates and post-callback bounds reads.
+
+The batch covers 956 native bytes without a new storage owner or source unit.
+Private Debug/Release compilation and emitted-code checks pass across all five areas.
+No project archive, executable, or DLL build enters this batch. No original or recovered function runs.
+Arithmetic checks retain the native operand order and store timing under their recorded admission.
+Private frames, callback execution, complete storage ownership, startup, and full game compatibility remain unqualified.
+Current source and private-object hashes match `.local/core/contact-frame-solve-readable-v1/batch-evidence.json`.
+
+### Recursive contact update and connected assembly conversions
+
+Main `005778A0` and `00578110` add two complete readable C++ bodies with 408 native bytes.
+They retain child allocation, recursive sibling reloads, rejected-child cleanup, leaf transformation, frame publication, and complete return words.
+The existing sixteen-byte recycler at `00577AD0` now returns its actual pool descriptor.
+Both private builds retain the previous solve and apply loop bodies without emitted changes.
+
+The leaf addition helper retains the native ten-instruction x87 sequence, ordered operands, six reads, and three stores.
+It adds no floating-point spill or narrowing store. Its admission requires an empty x87 stack and masked exceptions.
+Independent review covers the complete source paths and both compiled configurations.
+Frame layouts, floating-point metadata, callback execution, and complete startup remain unqualified.
+
+Eight existing assembly bodies now use readable C++ in their existing source files.
+Graphics converts the 93-byte texture-cache search. Physics converts three track-release bodies with 241 bytes.
+Menus converts order, hide, and show methods with 77 bytes.
+Networking converts the 65-byte recorded-grid initializer and retains its late argument-home reads and signed size calculation.
+These changes and the core work cover 900 native bytes without a new storage owner.
+
+Private Debug/Release compilation and static emitted-code checks pass.
+One networking caller suppresses its existing shadowed-variable warning during the stricter private compilation.
+No project archive, executable, or DLL build enters this batch. No original or recovered function runs.
+At that checkpoint, the geometry gatherer, contact frame and solve providers, complete bank tables, and pool owners remained open.
+The later frame work supplies both providers. The later composition work supplies their matrix dependency.
+Complete executable and DLL replacements remain unfinished.
+Current source and private-object hashes match `.local/core/contact-payload-update-readable-v1/batch-evidence.json`.
+
+### Contact solve passes and readable provider conversions
+
+Main `00578DA0` and `00578DE0` add two complete contact-link passes with 98 native bytes.
+Both retain the captured wrapped range, fresh link reads after frame callbacks, and full native return values.
+The independent physics review covers source and emitted Debug/Release control flow.
+The frame, solve, and apply callees remain genuine undefined dependencies.
+
+Ten existing bodies now use readable C++ instead of assembly.
+Four gamma accessors contain 38 native bytes. Two material-array initializers contain 86 bytes.
+Three menu-disposal providers contain 109 bytes.
+The model-interface copy at `005C1AA0` contributes another 281 bytes.
+
+Its chunk loops reload their public counter after each chunk and retain unsigned wrap.
+The array stores retain their sparse packed fields. Menu disposal retains registry reloads and late delete-flag reads.
+
+All changes use existing source units and add no storage owner.
+Private Debug/Release compilation and static emitted-code checks pass.
+The model copy and its recovered caller also compile with frame-pointer omission.
+No project archive, executable, or DLL build enters this batch. No original or recovered function runs.
+The evidence does not qualify private-frame aliases, fault timing, device behavior, or complete game compatibility.
+
+The geometry gatherer at `005155BA` remains untranslated.
+Fresh evidence identifies its 3,636-byte body, 925 instructions, 342 floating-point instructions, and 21 status captures.
+Its single `FSINCOS` and extended polynomial paths require a dedicated arithmetic analysis.
+No simplified geometry model or recovery credit enters this batch.
+The area documents record addresses, evidence, and remaining dependencies.
+The current source and private-object hashes match `.local/core/physical-contact-solve-passes-v1/batch-evidence.json`.
+
+### Virtual collector, view tables, viewport, and named copy
+
+Main `005792D0` now uses readable C++ for its complete 1,028-byte body and 316 instructions.
+It retains both linked scans, the visited map, callback boundaries, output-pointer reads, and fallback count reads.
+Its distance call reuses the actual provider at `00516D3A` and retains the extended x87 result without a narrowing store.
+The position helper retains the ordered arithmetic, including NaN operand order.
+Its static proof requires an empty x87 stack and masked floating-point exceptions.
+
+Unmasked exceptions, floating-point metadata, and runtime behavior remain unqualified.
+
+Menus adds nine actual native bodies with 62 bytes and two complete read-only tables with 256 bytes.
+All 64 table slots bind their actual providers.
+Graphics adds the 107-byte viewport method at `10012C80` with its native cache, call, and return paths.
+Networking converts the 209-byte named copy at `005C19C0` to readable C++.
+Its static schedule retains 166 ordered copies, 563 copied bytes, mixed access widths, and sparse gaps.
+All changes use existing source units.
+
+Private compilation, independent collector review, both shared builds, and both normal archive checks pass.
+Each archive defines each of the twelve checked changed functions once.
+The table checks cover read-only storage and all 64 canonical bindings.
+Both normal builds pass the arithmetic checks. Eight small Release menu bodies match their native bytes exactly.
+No original or recovered function runs. Earlier runtime results do not qualify these changes.
+
+The geometry gatherer at `005155BA`, both radius views, complete bank tables, and pool owners remain open.
+The recovered library does not provide complete executable or DLL replacements.
+Evidence: `.local/core/physical-virtual-collector-readable-v1/normal-Debug-Release.json` and the linked area documents.
+
+### Main contact lists and query destruction
+
+Main contact-list construction at `00578700` and cache cleanup at `0051887A` now use readable C++.
+Their complete spans contain 871 native bytes and 285 instructions.
+The list builder retains callback snapshots, pair ordering, buffer transfer, packed clears, and its full cursor return.
+Both arithmetic helpers use C++ expressions with narrowly scoped MSVC x87 settings.
+Their emitted arithmetic retains extended intermediates, one FLOAT snapshot, and the native ordered-greater predicate.
+The contact-pass source contains no inline assembly or naked body.
+
+Physics adds eighteen actual query cleanup, deleting-callback, and pool-return bodies with 542 native bytes.
+Menus adds nine-image disposal and its deleting wrapper with 314 native bytes.
+Graphics adds four connected rate and capability-limit providers with 86 native bytes.
+Networking converts the 738-byte race-copy body to readable loops with the original access widths and sparse gaps.
+Its static schedule retains 6,044 ordered copies.
+All changes use existing source units and add no global storage owner.
+
+Independent static control-flow reviews pass within their recorded boundaries.
+Private compilation, both shared builds, and both normal arithmetic/symbol checks pass.
+Each archive defines each of the 27 checked changed providers once.
+The emitted C++ arithmetic gate passes in both configurations. Existing exception-handler warnings remain in older files.
+At that checkpoint, the geometric provider, virtual collector, complete tables, and pool owners remained open.
+The later collector work supplies `005792D0`. The other dependencies remain open.
+No original or recovered function runs. No prior runtime result transfers to these new C++ bodies.
+The area documents retain binary addresses and local evidence.
+
+### Contact query, disposal, and simulation copy
+
+The complete contact query at `00517E9A` now uses readable C++.
+Five cache-tree helpers and nine actual record-pool/base providers support its lookup and construction paths.
+The query and tree helpers contain 2,661 native bytes and 761 instructions.
+The pool and base providers contain another 186 bytes and 80 instructions.
+Independent static review corrected a late owner reload and one vector/scalar read order.
+The corrected source passes private Debug/Release compilation with warnings as errors.
+Both corrected shared library builds pass. Each archive defines each of the 21 checked changed providers once.
+The archive scan retains eighteen genuine unresolved geometry, table, pool, and main-list dependencies without placeholder definitions.
+The checker executables remain at the previous build checkpoint. No runtime check result transfers to these new bodies.
+
+Menus adds both actual disposal providers above its linked-resource clear method.
+Graphics completes the six capability queries used by the session-profile class selector.
+Networking replaces the 526-byte simulation-copy assembly body with readable C++ loops.
+Its static schedule retains 2,247 ordered copies, the two sparse arrays, and the original gaps.
+These changes use existing source units and add no global data owner.
+
+At that checkpoint, the geometric provider, record tables, pool-pointer owners, main list builder, and virtual collector remained unresolved.
+No original or recovered code runs in this batch. Complete contact, renderer, and application startup behavior remain unproved.
+The area documents record binary addresses, local evidence, and the static review limits.
+
+### Selected contacts and readable dependency paths
+
+Eight new contact providers add selected-contact construction, candidate collection, pair lookup, and payload/link allocation and construction.
+Their native spans contain 1,048 bytes and 393 instructions.
+The existing contact-pass wrapper now compiles in the shared archive.
+At that checkpoint, the query, main contact-list builder, bank table, and pool ownership remained unresolved.
+The virtual collector at `005792D0` has a fresh read-only Ghidra export with a 1,028-byte body.
+That export receives no C++ recovery credit.
+
+Menus adds the actual getter and caller around its value setter.
+Graphics adds three capability getters and converts the existing draw-settings getter to C++.
+Physics converts material publication to ordered C++ stores and its original twenty-word copy loop.
+Networking converts the session copy to nine ordered C++ stores and preserves the receiver return.
+These changes use existing source units and add no data owner.
+
+Fresh native-byte checks and private Debug/Release compilation pass.
+The graphics Release getters also pass complete native-byte and named-relocation comparisons.
+Both current shared library builds pass. Each archive defines each of the seventeen checked entries once.
+That checkpoint supplied no placeholder for the missing query or main contact-list builder.
+The query's corrected Ghidra stack analysis now resolves its receiver and ten public argument words.
+Existing exception-handler warnings remain in older source. The checker executables are not rebuilt for this batch.
+No native or recovered function runs in this batch.
+The area documents record exact addresses and remaining limits.
+
+### Readable leaves and depth-atlas link checks
+
+Two existing assembly bodies now use readable C++: core `004F8D90` and physics `005443E0`.
+They preserve partial initialization and alias-sensitive access order without new storage owners.
+Menus adds the ten-byte setter at `006138C0`.
+Networking adds the 21-byte sequential copy at `005C1F00`.
+The two new bodies remain outside the accepted inventory above.
+Their enclosing native callers remain unrecovered.
+Fresh native-byte checks pass. The core, physics, and networking private compilations pass in both configurations.
+Both shared library builds pass. Each archive defines each of the four changed functions exactly once.
+Both checker links pass without execution. Existing exception-handler warnings remain in older source.
+The Release checker also emits existing uninitialized-variable warnings in `crt_descriptor_native_check.cpp`.
+
+The pending 97-entry depth-atlas adoption passes sealed Debug and Release link checks.
+Release requires `/OPT:NOREF` in the separate link fixture to retain unused helper definitions.
+These checks grant no behavior or new recovery credit.
+The four pending behavior matrices and full renderer remain unqualified.
+The area documents record exact addresses, private evidence, and remaining limits.
+This batch does not run original components or upload assets.
 
 ### Physical tree production and foreground restoration
 
@@ -6678,3 +9604,162 @@ Recover and compile the runtime library and dedicated server from their static e
 
 The game loop, full menus, full physics, graphics integration, and network sessions remain incomplete.
 The final executable also requires recovered data layouts, imports, resources, and module interfaces.
+
+## Auxiliary publication and assembly conversions
+
+This batch recovers the 80-byte auxiliary publication entry at `005210F0` in the existing core startup unit.
+The static comparison covers 144 supplied callback scenarios for the native and compiled Release instruction streams.
+The slot provider at `00520AF0` remains external.
+
+Eight existing functions now use readable C++ instead of assembly.
+The functions cover one graphics flag, one physics flag, four compressed-wave primitives, and two network lock wrappers.
+These conversions add no new recovery credit.
+All changed source units pass private x86 Debug and Release compilation.
+The remaining graphics assembly also passes its SafeSEH assembly check.
+The subsystem documents record the addresses, evidence, and comparison limits.
+
+No new source file or build rule is necessary.
+Private compiler objects are temporary evidence and do not constitute replacement game components.
+The complete EXE and DLL replacements remain incomplete.
+No original game code ran, and no original assets or private evidence left the workspace.
+
+## Auxiliary damage dependencies
+
+The next complete dispatcher at `00520AF0` now uses readable C++ in the existing core extended unit.
+Its 655 native code bytes route all 27 switch kinds and preserve the live argument slots.
+The dispatcher connects two new physics providers at `0054B9B0` and `0054BA50`, with 121 native bytes in total.
+The remaining floating-point damage providers still need recovery or assembly conversion.
+
+The core comparison passes 4,140 cases per native or compiler instruction stream.
+The physics comparison passes 11,198 cases per provider and stream.
+The checks qualify public memory operations, callback arguments, return conventions, and normal stack balance within their stated limits.
+
+Four existing functions also move from assembly to C++.
+They cover the lateral graphics selector, two compressed-wave pool operations, and protected-context exit registration.
+Private x86 Debug and Release compilations pass, and the remaining graphics assembly passes its SafeSEH check.
+No new source file or build rule is necessary.
+Temporary compiler objects are removed after their hashes and disassembly are recorded.
+
+The original binaries remain unchanged and local.
+No original game code, replacement component, or historical check executable ran.
+Complete replacement EXE and DLL targets remain unfinished.
+
+## Auxiliary sample startup path
+
+The refresh, idle cleanup, and startup entries at `00521000`, `00520860`, and `00520260` now have C++ definitions in the existing extended unit.
+Their 469 native bytes retain sample publication order, live reads, callback packets, and byte counters.
+Startup composes the actual new refresh and cleanup bodies in the static comparison.
+Both private compiler configurations pass 61 cases per entry and stream.
+All selected executable instructions enter the comparison, with padding recorded separately.
+
+Physics evidence records both mutable refresh tables, the getter's true ST0 behavior, and the bounded cleanup return-lane audit.
+The tables still lack proven enclosing storage owners.
+The new getter binding is only a declaration and adds no helper function.
+
+Six existing functions also move from assembly to C++.
+They cover convex-region deletion, two mono voice clones, and three socket availability predicates.
+Their private compilations and focused static comparisons pass.
+Temporary compiler objects are removed after evidence capture.
+No source file or build rule is added.
+No original game code ran, and no original assets or private evidence left the workspace.
+Complete replacement EXE and DLL targets remain unfinished.
+
+## Auxiliary scoring and selection
+
+The score at `00520440` and selector at `005203D0` now have C++ definitions in the existing extended unit.
+Their 337 native code bytes retain live table reads, argument-slot reuse, extended scoring, and the 27-index selection loop.
+The selector retains its counter write when an enabled scan finds no positive winner.
+Both private compiler configurations pass 904 score cases and 39 composed selector cases per stream.
+The numerical and memory comparison limits remain explicit in the core document.
+
+Physics evidence records the exact mutable byte-limit and FLOAT-weight read views.
+These views and the activity scale still lack proven enclosing storage owners.
+The existing minus-one owner remains shared.
+
+Nine existing functions also move from assembly to C++.
+They cover the shader-key comparator, five voice-pool providers, and three receive-queue wrappers.
+Their private compilations and focused static comparisons pass.
+The temporary compiler objects are removed after evidence capture.
+No source file or build rule is added.
+No original game code ran, and no original assets or private evidence left the workspace.
+Complete replacement EXE and DLL targets remain unfinished.
+
+## Ratio writer and subsystem conversions
+
+Seventeen existing functions now use readable C++ in their existing units.
+The damage ratio writer at `0054B5A0` moves from its assembly unit into the extended C++ unit.
+The shader-key copy, two physics getters, three voice-pool operations, and ten socket dispatch getters complete this batch.
+These conversions add no new recovered-function or storage-owner credit.
+
+The ratio writer passes 7,032 static cases per stream, and its updated dispatcher passes 4,140 cases per stream.
+The subsystem documents record the other focused static comparisons and their limits.
+Both affected core units and all changed subsystem units pass private Debug and Release compilation.
+Current core objects preserve a concurrent relay update while retaining proof only for the selected ratio writer and dispatcher.
+The temporary compiler objects are removed after hashes and disassembly are retained.
+
+No source file or build rule is added.
+No original game code ran, and no original assets or private evidence left the workspace.
+Complete replacement EXE and DLL targets remain unfinished.
+
+## Scalar damage providers and resource lifetimes
+
+Five scalar damage writers now have C++ definitions in the existing extended unit.
+Their addresses are `0054B800`, `0054B840`, `0054B880`, `0054B8C0`, and `0054B900`, with 249 native bytes in total.
+They preserve the native x87 conversion and field access order in the checked compiler outputs.
+Each writer passes 6,912 static comparisons per instruction stream.
+The dispatcher also passes its 4,140-case comparison after its five calls receive actual stack-packet preservation.
+The current source contains an explicit limit for invalid casts when the compiler changes.
+
+Six existing functions also move from assembly to C++.
+They cover OpenGL material reference deletion, four wave-buffer primitives, and socket index calculation.
+Private x86 Debug and Release compilations pass.
+The subsystem documents record the focused static comparisons and their limits.
+Temporary compiler objects are removed after evidence capture.
+
+Physics evidence now records the complete indexed writer at `0054B6C0`, its conversion helper, and eleven descriptor read views.
+That evidence packet contains no writer or descriptor owner definition.
+At that checkpoint, the indexed writer at `0054B9F0` and the existing ratio assembly remained further dependencies.
+No new source file or build rule is necessary for this batch.
+No original game code ran, and no original assets or private evidence left the workspace.
+Complete replacement EXE and DLL targets remain unfinished.
+
+## Indexed damage and descriptor consumers
+
+The complete indexed damage writers at `0054B6C0` and `0054B9F0` now have C++ definitions in the existing extended unit.
+Their 353 native bytes preserve descriptor reads, extended conversion, NaN branches, and packed field publication.
+The dispatcher retains actual stack arguments through both new method calls.
+Private Debug and Release compilations pass after three small repairs to existing SDK integration in the extended unit.
+The static comparisons pass 1,276 and 3,312 cases per writer stream, plus 4,140 cases per dispatcher stream.
+
+Physics also recovers the descriptor vector reader at `00548760` and the component bit writer at `0054B7D0`.
+These two providers add 82 native bytes in existing source files.
+Their static comparisons cover public operation order, full return values, preserved registers, and normal stack cleanup.
+The descriptor remains borrowed. Its allocation boundary and storage owner remain unresolved.
+
+Six existing functions move from assembly to C++ in the graphics, menus, and networking units.
+They cover basic-adapter deletion, three mono voice length queries, and two socket-pool predicates.
+Their private compilations and focused static comparisons pass.
+No new source file is necessary. Temporary compiler objects are removed after evidence capture.
+No original game code ran, and no original assets or private evidence left the workspace.
+Complete replacement EXE and DLL targets remain unfinished.
+
+## Auxiliary update and complete shader insertion
+
+Two new core functions now implement auxiliary update and pending total, covering 301 native bytes.
+The existing damage accumulator also moves from assembly to C++ in the extended unit.
+Each of these three entries passes 74 static cases per native or compiler stream.
+Four private core compilations pass, with one accumulator definition across the two affected units.
+
+The complete 568-byte OpenGL shader-cache insertion function now uses C++.
+The shader-cache unit contains no assembly.
+Its 2,072 cases compare public operations and final state, with separate tree-balance, ordering, count, and parent-link checks.
+Three native instructions remain outside case coverage; their alternate stores remain in source and compiler output.
+Four existing mono lifetime functions also move from assembly to C++, covering 86 native bytes.
+Their checks retain the incoming delete-flag read after the disposal callback.
+The context socket getter and report wrapper also move from assembly to C++, covering 39 native bytes.
+Their 606 static comparisons retain the incoming capacity home as queue output storage.
+The subsystem documents record the compiler checks and remaining limits.
+
+No new source unit or build rule is necessary.
+No original game code runs, and no original assets or private evidence leave the workspace.
+Complete replacement EXE and DLL targets remain unfinished.

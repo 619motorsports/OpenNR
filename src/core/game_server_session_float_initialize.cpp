@@ -8,7 +8,7 @@
 namespace nr2003::core {
 using namespace integer_lifecycle_detail;
 
-// Main 004F6320, 564 bytes. The lock initializer receives the pending 20h word.
+// Main 004F6320, 564 bytes. Keep the observed second lock-call word.
 void* __fastcall initialize_session_float_record_004f6320(void* object) {
     if (!*static_cast<volatile std::uint8_t*>(&network::protected_pool_ready_00f7212a)) {
         network::initialize_protected_pool_004f6a80(&network::protected_pool_00f6eafc,nullptr,network::protected_pool_storage_00f70918,0x1800,5);
@@ -27,7 +27,6 @@ void* __fastcall initialize_session_float_record_004f6320(void* object) {
     word(key)=static_cast<U>(rdtsc_005cfcfc());
     key=reinterpret_cast<void*>(word<U>(object,8));
     auto* encoded=reinterpret_cast<void*>(word<U>(object));
-    __asm push 20h
     word(encoded)=word<U>(key);
     encoded=reinterpret_cast<void*>(word<U>(object));
     const U mask=*static_cast<volatile U*>(&network::protected_mask_00f72118);
@@ -35,12 +34,10 @@ void* __fastcall initialize_session_float_record_004f6320(void* object) {
     const U value=word<U>(encoded);
     auto* lock_address=reinterpret_cast<std::uint8_t*>(object)+0xc;
     const U secondary=value^mask;
-    __asm push lock_address
     word(check)=secondary;
-    __asm {
-        call network::initialize_protected_lock_005f5870
-        add esp,8
-    }
+    using InitializeLock=void (__cdecl*)(void*,U);
+    reinterpret_cast<InitializeLock>(reinterpret_cast<std::uintptr_t>(
+        &network::initialize_protected_lock_005f5870))(lock_address,0x20u);
     return object;
 }
 

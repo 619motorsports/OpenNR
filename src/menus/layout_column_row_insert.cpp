@@ -3,6 +3,7 @@
 #include "layout_column_row_remove.h"
 #include "bff_tree.h"
 #include "view_tables.h"
+#include <intrin.h>
 
 namespace nr2003::menus {
 #pragma runtime_checks("", off)
@@ -25,229 +26,144 @@ __declspec(naked) std::uint32_t __fastcall append_column_control_row_00608f60(vo
     }
 }
 
-__declspec(naked) std::uint32_t __fastcall append_column_row_00607b00(void*, void*) {
-    __asm {
-        sub	esp, 14h
-        push	ebp
-        push	edi
-        mov	edi, ecx
-        mov	ecx, dword ptr [edi + 53h]
-        test	ecx, ecx
-        lea	eax, [edi + 47h]
-        mov	dword ptr [esp + 10h], edi
-        je loc_00607b20
-        call bff_minimum_0045b2b0
-        mov	dword ptr [esp + 0ch], eax
-        jmp loc_00607b30
-    loc_00607b20:
-        lea	ecx, [esp + 0ch]
-        push	ecx
-        mov	ecx, eax
-        call column_tree_end_00609500
-        mov	eax, dword ptr [esp + 0ch]
-    loc_00607b30:
-        lea	ecx, [edi + 4bh]
-        mov	ebp, eax
-        cmp	eax, ecx
-        je loc_00607c00
-        push	ebx
-        push	esi
-    loc_00607b3f:
-        mov	esi, dword ptr [ebp + 14h]
-        add	esi, 0ch
-        mov	ebx, dword ptr [esi]
-        mov	eax, dword ptr [esi + 4h]
-        cmp	ebx, eax
-        jl loc_00607bb1
-        mov	edx, dword ptr [esi + 8h]
-        lea	ecx, [esp + 10h]
-        mov	dword ptr [esp + 10h], 0h
-        lea	edi, [edx + eax]
-        lea	eax, [4*edi]
-        push	eax
-        push	ecx
-        call mem_allocate_005cfce4
-        add	esp, 8h
-        test	eax, eax
-        je loc_00607bc6
-        xor	eax, eax
-        mov	dword ptr [esi + 4h], edi
-        test	ebx, ebx
-        jle loc_00607b96
-    loc_00607b7e:
-        mov	edx, dword ptr [esp + 10h]
-        lea	ecx, [edx + 4*eax]
-        test	ecx, ecx
-        je loc_00607b91
-        mov	edx, dword ptr [esi + 0ch]
-        mov	edx, dword ptr [edx + 4*eax]
-        mov	dword ptr [ecx], edx
-    loc_00607b91:
-        inc	eax
-        cmp	eax, ebx
-        jl loc_00607b7e
-    loc_00607b96:
-        mov	eax, dword ptr [esi + 0ch]
-        test	eax, eax
-        je loc_00607ba6
-        push	eax
-        call mem_free_005cfccc
-        add	esp, 4h
-    loc_00607ba6:
-        mov	eax, dword ptr [esp + 10h]
-        mov	edi, dword ptr [esp + 18h]
-        mov	dword ptr [esi + 0ch], eax
-    loc_00607bb1:
-        mov	ecx, dword ptr [esi + 0ch]
-        lea	eax, [ecx + 4*ebx]
-        test	eax, eax
-        je loc_00607bc1
-        mov	dword ptr [eax], 0h
-    loc_00607bc1:
-        inc	ebx
-        mov	dword ptr [esi], ebx
-        jmp loc_00607bca
-    loc_00607bc6:
-        mov	edi, dword ptr [esp + 18h]
-    loc_00607bca:
-        mov	edx, dword ptr [edi]
-        mov	ecx, edi
-        call	dword ptr [edx + 8h]
-        mov	ecx, dword ptr [ebp + 0ch]
-        test	ecx, ecx
-        je loc_00607bdf
-        call bff_minimum_004712e0
-        jmp loc_00607bf1
-    loc_00607bdf:
-        mov	eax, dword ptr [ebp + 4h]
-        cmp	ebp, dword ptr [eax + 0ch]
-        jne loc_00607bf1
-    loc_00607be7:
-        mov	ecx, eax
-        mov	eax, dword ptr [eax + 4h]
-        cmp	ecx, dword ptr [eax + 0ch]
-        je loc_00607be7
-    loc_00607bf1:
-        lea	ecx, [edi + 4bh]
-        mov	ebp, eax
-        cmp	eax, ecx
-        jne loc_00607b3f
-        pop	esi
-        pop	ebx
-    loc_00607c00:
-        lea	eax, [esp + 14h]
-        lea	ecx, [esp + 10h]
-        push	eax
-        push	ecx
-        lea	ecx, [edi + 5bh]
-        mov	dword ptr [esp + 1ch], 0ffffffffh
-        mov	dword ptr [esp + 20h], 0h
-        call append_column_row_state_006093e0
-        pop	edi
-        pop	ebp
-        add	esp, 14h
-        ret
+// Main 00607B00..00607C27, 296 bytes. The native scalar result is entry ESP minus 12.
+__declspec(noinline) std::uint32_t __fastcall append_column_row_00607b00(void* column, void*) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(column);
+    const Word root = *reinterpret_cast<const volatile Word*>(self + 0x53u);
+    Word node;
+    if (root) {
+        node = reinterpret_cast<Word>(bff_minimum_0045b2b0(reinterpret_cast<ResourceNodeBase*>(root)));
+    } else {
+        volatile Word output;
+        column_tree_end_00609500(reinterpret_cast<void*>(self + 0x47u), nullptr,
+            reinterpret_cast<void**>(const_cast<Word*>(&output)));
+        node = output;
     }
+    volatile Word allocation;
+    if (node != self + 0x4Bu) {
+        do {
+            const Word payload = *reinterpret_cast<const volatile Word*>(node + 0x14u);
+            const Word vector = payload + 0xCu;
+            const Word count = *reinterpret_cast<const volatile Word*>(vector);
+            const Word capacity = *reinterpret_cast<const volatile Word*>(vector + 4u);
+            bool append = true;
+            if (static_cast<std::int32_t>(count) >= static_cast<std::int32_t>(capacity)) {
+                const Word growth = *reinterpret_cast<const volatile Word*>(vector + 8u);
+                allocation = 0;
+                const Word next_capacity = growth + capacity;
+                const Word status = static_cast<Word>(mem_allocate_005cfce4(
+                    reinterpret_cast<void**>(const_cast<Word*>(&allocation)), next_capacity * 4u));
+                if (status) {
+                    *reinterpret_cast<volatile Word*>(vector + 4u) = next_capacity;
+                    if (static_cast<std::int32_t>(count) > 0) {
+                        Word index = 0;
+                        do {
+                            const Word destination = allocation + index * 4u;
+                            if (destination) {
+                                const Word begin = *reinterpret_cast<const volatile Word*>(vector + 0xCu);
+                                const Word value = *reinterpret_cast<const volatile Word*>(begin + index * 4u);
+                                *reinterpret_cast<volatile Word*>(destination) = value;
+                            }
+                            ++index;
+                        } while (static_cast<std::int32_t>(index) < static_cast<std::int32_t>(count));
+                    }
+                    const Word old = *reinterpret_cast<const volatile Word*>(vector + 0xCu);
+                    if (old) mem_free_005cfccc(reinterpret_cast<void*>(old));
+                    *reinterpret_cast<volatile Word*>(vector + 0xCu) = allocation;
+                } else {
+                    append = false;
+                }
+            }
+            if (append) {
+                const Word begin = *reinterpret_cast<const volatile Word*>(vector + 0xCu);
+                const Word destination = begin + count * 4u;
+                if (destination) *reinterpret_cast<volatile Word*>(destination) = 0;
+                *reinterpret_cast<volatile Word*>(vector) = count + 1u;
+            }
+            const Word table = *reinterpret_cast<const volatile Word*>(self);
+            const Word method = *reinterpret_cast<const volatile Word*>(table + 8u);
+            using Invalidate = Word (__fastcall*)(void*, void*);
+            reinterpret_cast<Invalidate>(method)(column, reinterpret_cast<void*>(table));
+            const Word right = *reinterpret_cast<const volatile Word*>(node + 0xCu);
+            if (right) {
+                node = reinterpret_cast<Word>(bff_minimum_004712e0(reinterpret_cast<ResourceNodeBase*>(right)));
+            } else {
+                Word parent = *reinterpret_cast<const volatile Word*>(node + 4u);
+                if (node == *reinterpret_cast<const volatile Word*>(parent + 0xCu)) {
+                    do {
+                        const Word previous = parent;
+                        parent = *reinterpret_cast<const volatile Word*>(parent + 4u);
+                        if (previous != *reinterpret_cast<const volatile Word*>(parent + 0xCu)) break;
+                    } while (true);
+                }
+                node = parent;
+            }
+        } while (node != self + 0x4Bu);
+    }
+    volatile Word output = self;
+    volatile Word state[2] = {0xFFFFFFFFu, 0};
+    append_column_row_state_006093e0(reinterpret_cast<void*>(self + 0x5Bu), nullptr,
+        reinterpret_cast<void**>(const_cast<Word*>(&output)), const_cast<const Word*>(state));
+    // Preserve the native address-valued word, not a current output-cell address.
+    return reinterpret_cast<Word>(_AddressOfReturnAddress()) - 12u;
 }
 
-__declspec(naked) void** __fastcall append_column_row_state_006093e0(void*, void*, void**, const std::uint32_t*) {
-    __asm {
-        push	ecx
-        push	ebx
-        push	ebp
-        push	esi
-        push	edi
-        mov	edi, ecx
-        mov	ebx, dword ptr [edi]
-        mov	eax, dword ptr [edi + 4h]
-        cmp	ebx, eax
-        jl loc_00609475
-        mov	ecx, dword ptr [edi + 8h]
-        xor	ebp, ebp
-        mov	dword ptr [esp + 10h], ebp
-        lea	esi, [ecx + eax]
-        lea	eax, [esp + 10h]
-        lea	edx, [8*esi]
-        push	edx
-        push	eax
-        call mem_allocate_005cfce4
-        add	esp, 8h
-        test	eax, eax
-        je loc_006094a9
-        test	ebx, ebx
-        mov	dword ptr [edi + 4h], esi
-        jle loc_0060945e
-    loc_00609424:
-        mov	edx, dword ptr [esp + 10h]
-        lea	ecx, [8*ebp]
-        lea	eax, [ecx + edx]
-        test	eax, eax
-        je loc_00609459
-        mov	edx, dword ptr [edi + 0ch]
-        mov	esi, 0fffffffch
-        add	edx, ecx
-        mov	ecx, dword ptr [edx]
-        sub	edx, eax
-        mov	dword ptr [eax], ecx
-        lea	ecx, [eax + 4h]
-        sub	esi, eax
-    loc_0060944b:
-        mov	al, byte ptr [edx + ecx]
-        mov	byte ptr [ecx], al
-        inc	ecx
-        lea	eax, [esi + ecx]
-        cmp	eax, 4h
-        jl loc_0060944b
-    loc_00609459:
-        inc	ebp
-        cmp	ebp, ebx
-        jl loc_00609424
-    loc_0060945e:
-        mov	eax, dword ptr [edi + 0ch]
-        test	eax, eax
-        je loc_0060946e
-        push	eax
-        call mem_free_005cfccc
-        add	esp, 4h
-    loc_0060946e:
-        mov	ecx, dword ptr [esp + 10h]
-        mov	dword ptr [edi + 0ch], ecx
-    loc_00609475:
-        mov	ecx, dword ptr [edi + 0ch]
-        lea	eax, [ecx + 8*ebx]
-        test	eax, eax
-        je loc_00609492
-        mov	edx, dword ptr [esp + 1ch]
-        add	eax, 4h
-        mov	esi, dword ptr [edx]
-        add	edx, 4h
-        mov	dword ptr [eax - 4h], esi
-        mov	edx, dword ptr [edx]
-        mov	dword ptr [eax], edx
-    loc_00609492:
-        lea	eax, [ebx + 1h]
-        mov	dword ptr [edi], eax
-        pop	edi
-        lea	ecx, [ecx + 8*eax - 8h]
-        mov	eax, dword ptr [esp + 14h]
-        pop	esi
-        pop	ebp
-        mov	dword ptr [eax], ecx
-        pop	ebx
-        pop	ecx
-        ret	8h
-    loc_006094a9:
-        mov	edx, dword ptr [edi + 0ch]
-        mov	eax, dword ptr [esp + 18h]
-        pop	edi
-        pop	esi
-        lea	ecx, [edx + 8*ebx]
-        pop	ebp
-        mov	dword ptr [eax], ecx
-        pop	ebx
-        pop	ecx
-        ret	8h
+// Main 006093E0..006094BC, 221 bytes. Publish the output after the final count store.
+__declspec(noinline) void** __fastcall append_column_row_state_006093e0(void* vector, void*, void**, const std::uint32_t*) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(vector);
+    const Word count = *reinterpret_cast<const volatile Word*>(self);
+    const Word capacity = *reinterpret_cast<const volatile Word*>(self + 4u);
+    auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    if (static_cast<std::int32_t>(count) >= static_cast<std::int32_t>(capacity)) {
+        const Word growth = *reinterpret_cast<const volatile Word*>(self + 8u);
+        const Word next_capacity = growth + capacity;
+        volatile Word allocation = 0;
+        const Word status = static_cast<Word>(mem_allocate_005cfce4(
+            reinterpret_cast<void**>(const_cast<Word*>(&allocation)), next_capacity * 8u));
+        if (status == 0) {
+            const Word begin = *reinterpret_cast<const volatile Word*>(self + 0xCu);
+            const Word output = homes[0];
+            *reinterpret_cast<volatile Word*>(output) = begin + count * 8u;
+            return reinterpret_cast<void**>(output);
+        }
+        *reinterpret_cast<volatile Word*>(self + 4u) = next_capacity;
+        if (static_cast<std::int32_t>(count) > 0) {
+            Word index = 0;
+            do {
+                const Word destination = allocation + index * 8u;
+                if (destination) {
+                    const Word begin = *reinterpret_cast<const volatile Word*>(self + 0xCu);
+                    const Word source = begin + index * 8u;
+                    const Word value = *reinterpret_cast<const volatile Word*>(source);
+                    *reinterpret_cast<volatile Word*>(destination) = value;
+                    Word offset = 0;
+                    do {
+                        const auto byte = *reinterpret_cast<const volatile std::uint8_t*>(source + 4u + offset);
+                        *reinterpret_cast<volatile std::uint8_t*>(destination + 4u + offset) = byte;
+                    } while (++offset < 4u);
+                }
+                ++index;
+            } while (static_cast<std::int32_t>(index) < static_cast<std::int32_t>(count));
+        }
+        const Word old = *reinterpret_cast<const volatile Word*>(self + 0xCu);
+        if (old) mem_free_005cfccc(reinterpret_cast<void*>(old));
+        *reinterpret_cast<volatile Word*>(self + 0xCu) = allocation;
     }
+    const Word begin = *reinterpret_cast<const volatile Word*>(self + 0xCu);
+    const Word destination = begin + count * 8u;
+    if (destination) {
+        const Word source = homes[1];
+        const Word first = *reinterpret_cast<const volatile Word*>(source);
+        *reinterpret_cast<volatile Word*>(destination) = first;
+        const Word second = *reinterpret_cast<const volatile Word*>(source + 4u);
+        *reinterpret_cast<volatile Word*>(destination + 4u) = second;
+    }
+    *reinterpret_cast<volatile Word*>(self) = count + 1u;
+    const Word output = homes[0];
+    *reinterpret_cast<volatile Word*>(output) = destination;
+    return reinterpret_cast<void**>(output);
 }
 
 #pragma runtime_checks("", restore)

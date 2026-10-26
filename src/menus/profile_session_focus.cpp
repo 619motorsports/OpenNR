@@ -179,10 +179,10 @@ __declspec(noinline) std::uint8_t __fastcall select_profile_point_0061a330(void*
 }
 
 // NR2003.exe 005FB890..005FB894.
-__declspec(noinline) void __fastcall enable_cached_view_005fb890(void* view, void*) { enable_view_object_006136b0(view, nullptr); }
+__declspec(noinline) std::uint32_t __fastcall enable_cached_view_005fb890(void* view, void*) { return enable_view_object_006136b0(view, nullptr); }
 
 // NR2003.exe 005FB8A0..005FB8A4.
-__declspec(noinline) void __fastcall disable_cached_view_005fb8a0(void* view, void*) { disable_view_object_006136d0(view, nullptr); }
+__declspec(noinline) std::uint32_t __fastcall disable_cached_view_005fb8a0(void* view, void*) { return disable_view_object_006136d0(view, nullptr); }
 
 // NR2003.exe 00619DD0..00619DE4.
 __declspec(noinline) void __fastcall enter_profile_focus_00619dd0(void* view, void*) {

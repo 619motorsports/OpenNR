@@ -1,3 +1,108 @@
+
+
+# Complete 24-bit bitmap decoder in C++
+
+The complete decoder at `005D68A0..005D6B50` now uses C++ in `bmp_uncompressed.cpp`.
+Its original span contains 689 bytes. The other three assembly decoders retain their complete code and relocation maps.
+No function, helper, header, or data owner was added. The genuine bitmap caller remains unchanged.
+
+The decoder captures the surface, width, and height before pixel processing.
+Each successful color read copies four bytes into the original public surface-argument home.
+The captured surface pointer survives that overwrite. The orientation flag is read as a late byte after the color read.
+File homes and seek imports remain fresh. Each pixel case rereads its stride and data fields before writing.
+
+All seven format cases preserve their byte or word stores and native channel order.
+Signed row padding retains the original width remainder modulo four, including negative widths.
+The format partition and loop invariants cover the complete 32-bit arithmetic domains under their stated memory assumptions.
+Full zero-or-one results remain intact. The caller resets flags and tests complete EAX.
+
+Saved instruction comparisons cover five streams and a separate scalar schedule.
+Each stream completes 1879 cases, including 1596 ordinary cases and 283 completed synthetic cases.
+Another 57 API or loop prefixes, 56 window-collision prefixes, and 29 null-surface or output prefixes remain incomplete.
+The 56 collision cases use a conservative 64 KB window below entry, not the decoded extent of actual private frames.
+These numerical results alone do not establish equivalence for every destination outside the real frames.
+
+Independent manual review supplies a separate conditional address argument for those destinations.
+It relates captured inputs, row and column counters, public memory, and two logical four-byte buffers.
+It checks all seven store sequences, late field reads, aliases, and callback epochs through row and pixel induction.
+Its premises require mapped writable public ranges disjoint from actual frames and control storage, immutable code, and ordinary output-only API effects.
+Private pointer escape and numerical buffer-address observers remain excluded. This argument is manual reasoning, not a new model execution.
+
+The saved polynomial checker reuses the same symbolic initial register bits across EAX, ECX, and EDX.
+Its claim of 96 independent register variables is rejected.
+Independent width and definition analysis establishes that inherited register bits cannot reach the stored low sixteen bits.
+That manual result combines with the saved 32-color-bit polynomial proof at zero initial registers.
+The record does not relabel the saved checker as an independent-register proof.
+
+The old assembly baseline occupies 754 bytes because of its import and switch transport.
+Only the documented same-import binding and seven-way flags-preserving dispatcher receive canonical normalization.
+The actual decoder occupies 1066 bytes in both saved configurations. The 31-byte copy helper remains native-exact.
+The color helper's fixed width of three makes its other width paths unreachable in this composition.
+Whole caller and color-provider instruction and relocation maps remain unchanged.
+
+Ten private compilations passed, producing ten final objects without historical objects or probes.
+Their recorded code-generation settings and local function options remain explicit. Debug symbol metadata was not requested.
+These objects do not establish future component emission or complete configured debug metadata.
+
+An automatic security check stopped the graphics agent before final packaging.
+The final record uses existing artifacts and independent read-only review. No blocked operation, compiler, or worker model was retried.
+
+No original or recovered code ran. No project build, link, upload, or commit occurred.
+Backend reachability, hidden registers, private frame identity, physical faults, runtime failure, and complete component replacements remain unqualified.
+Evidence: `.local/graphics/bitmap-24-decode-readable-v1/evidence.json`.
+
+
+# Renderer configuration getters
+
+The missing viewport method at `10012C80` adds 107 native bytes in the existing framebuffer bindings.
+Renderer slot `0C`, Main `005D43C0`, and the existing display analyzer at `1001A5F0` establish its consumers.
+It retains four short-circuit cached comparisons and the native store/read order around the drawable's bottom coordinate.
+Coordinate arithmetic retains DWORD wrapping.
+The unchanged path returns the complete height word. The changed path calls the actual viewport and gamma providers, then returns the gamma result.
+Private Debug/Release compilation and emitted field/call checks pass.
+No storage owner or runtime result enters this batch.
+Private frames, stack aliases, asynchronous changes, and hardware behavior remain unqualified.
+Evidence: `.local/graphics/renderer-viewport-v1/result.json` and `audit.json` in that directory.
+
+Four further functions supply the profile rate and capability-limit paths.
+They contain 86 native bytes at `10014B55`, `10015B80`, `10014B1C`, and `10015B70`.
+Renderer slot `190` supplies the rate query consumed through Main `005D4FA0` by the existing session-profile calculation at `00454DB0`.
+Its float reader uses the configuration word at offset `1C`, which the existing adaptive benchmark writes.
+Slot `18C` supplies the capability-limit predicate through the reader at `10015B70`.
+The predicate retains its full masked return word, including unordered results.
+
+Private Debug/Release compilation and static instruction checks pass.
+Both float readers match their complete four-byte native bodies.
+The wrappers retain the actual provider calls and no additional x87 store.
+They add no data owner. Private frames, fault timing, and full renderer behavior remain unproved.
+Evidence: `.local/graphics/renderer-profile-rate-v1/result.json` and `audit.json` in that directory.
+
+Four OGL getters now use readable C++ in the existing configuration-filter unit.
+The draw-settings getter at `1001A410` replaces its six-byte assembly body.
+The three new DWORD getters at `1001A520`, `1001A530`, and `1001A570` add eighteen native bytes.
+Their renderer table slots are `C8`, `CC`, and `DC`.
+They read capability words at `10075D79`, `10075D7D`, and `10075D83` through the existing native view.
+The draw-settings getter returns the configuration view at `10079EF0` through slot `AC`.
+These functions add no data owner.
+
+Private Debug and Release compilation pass.
+All four complete Release bodies match their native six-byte spans after each named relocation resolves.
+Debug uses ordinary compiler frames and helper calls.
+No original or recovered function runs. Full renderer integration remains unproved.
+Evidence: `.local/graphics/renderer-configuration-getters-v1/result.json` and `release-audit.json` in that directory.
+
+Three further methods add 23 native bytes at `1001A540`, `1001A550`, and `1001A560`.
+Their renderer slots are `D0`, `D4`, and `D8`.
+Together with the earlier getters, they supply all six queries in Main `00454DB0` for session-profile class selection.
+Native Main wrappers `005D3510..005D356D` and the renderer slots establish this chain.
+The integer method calls the actual x87 truncation provider at `10059614` and retains its full EDX:EAX result.
+The byte methods expose their AL results.
+Private Debug/Release compilation and Release instruction checks pass.
+The byte bodies match their six native bytes after each capability binding resolves.
+The integer method uses a compiler frame instead of the native tail.
+Fault identity, unmasked x87 exceptions, and complete renderer integration remain unproved.
+Evidence: `.local/graphics/renderer-configuration-getters-v2/result.json` and `release-audit.json` in that directory.
+
 # Material lighting and fog composition
 
 Five complete OGL functions add 684 native bytes and 176 instructions. No storage receives owner credit.
@@ -78,7 +183,7 @@ Full rendering, the large manager consumer, and the whole game remain incomplete
 Evidence and reproducible scripts are in `.local/graphics/renderer-frustum-stack-v1`.
 Normal commands: `python .local/graphics/renderer-frustum-stack-v1/check.py --normal`, then `python .local/graphics/renderer-frustum-stack-v1/audit.py --normal`.
 
-﻿# Frustum plane publication qualification
+ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¾ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¾ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¾ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¾ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¾ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¾ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¾ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â»ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¾ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¾ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¾ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¿# Frustum plane publication qualification
 
 Six complete OGL functions add 1,309 native bytes and 421 instructions. No storage receives owner credit.
 
@@ -10150,3 +10255,2205 @@ GL, camera position, and consumed geometry interfaces remain controls.
 The independent physics review passes; no owner or import glue is added.
 Consumer 1004D440 and hardware rendering remain unqualified.
 Evidence is in `.local/graphics/renderer-draw-queue-flush-v1/CONTRACT.md`.
+
+## Depth-atlas source adoption checks
+
+The pending depth-atlas source covers 97 entries in eleven C++ units.
+Its ledger records 18,531 native bytes and 5,785 instructions.
+This adoption adds no complete storage owner.
+It retains two short native tails and scoped arithmetic kernels.
+The complete address ledger remains in `.local/graphics/renderer-depth-atlas-v1/connected-scope-final.json`.
+
+The existing whole-link driver linked the sealed Debug providers and passed its static gate.
+The gate checks 97 source entries, 97 native references, 55 tables per lane, and all eleven source objects.
+It also checks raw relocation indices, helper bodies, reachable data, and section permissions.
+The Release link succeeded, but its first gate failed because the linker removed an unused integer-field template.
+The same retained inputs pass the complete gate after a separate link adds `/OPT:NOREF`.
+The old attempts remain unchanged.
+
+Debug evidence is in `.local/graphics/renderer-depth-atlas-handoff-v1/private/Debug-normal-whole-link-v3-link/attempt-01/before-execution-gate.json`.
+Release evidence is in `.local/graphics/renderer-depth-atlas-handoff-v1/private/Release-no-ref-link-v1/gate.json`.
+These checks use sealed provider objects from the prior shared archives.
+They do not establish preservation of later changes to other shared members.
+Neither fixture ran, and this check grants no new recovery credit.
+The four pending normal behavior matrices still require fresh sealed drivers with `/OPT:NOREF` and their import gates.
+The complete renderer and hardware behavior remain unqualified.
+
+## Readable gamma accessors
+
+Four existing gamma accessors now use readable C++ in `ogl_gamma_control.cpp`.
+This conversion covers 38 native bytes and adds no recovered-function count or storage owner.
+
+| Native entry | Bytes | Renderer slot | Function |
+| --- | ---: | --- | --- |
+| `100157E0` | 4 | `164` | Read gamma from receiver offset `73` |
+| `100157F0` | 15 | `168` | Store gamma and apply the actual gamma provider |
+| `10015800` | 4 | `16C` | Read brightness from receiver offset `77` |
+| `10015810` | 15 | `170` | Store brightness and apply the actual gamma provider |
+
+The existing Main consumers are `005D4F10`, `005D4F30`, `005D4F40`, and `005D4F60`.
+Both setters retain the complete incoming DWORD and the full result from `apply_ogl_gamma_1001497b`.
+Both getters return the native float through ST0.
+The gamma provider, its existing helpers, and the power boundary retain their previous source.
+
+Private Debug and Release compilation passes.
+Both Release getters match all four native instruction bytes.
+The complete Release setter graphs contain one raw DWORD store, the actual gamma call, and `RET4`.
+The setters use saved EBP frames that differ from the native private frames.
+Debug uses ordinary compiler frames and field helpers.
+
+Evidence is in `.local/graphics/renderer-gamma-readable-v1/result.json` and `audit.json` in the same directory.
+No shared build, link, original component, or recovered function ran for this conversion.
+Fault timing, stack aliases, device gamma, and complete renderer behavior remain unqualified.
+
+## Readable texture-cache search
+
+The existing search at `10036D90..10036DEC` now uses readable C++ in `ogl_texture_cache_search.cpp`.
+This conversion covers all 93 native bytes and adds no recovered-function count or storage owner.
+Texture binding at `100341E0`, texture lookup at `10034430`, and white-resource lifetime use this provider.
+
+The traversal reads the root at tree offset `0C` and retains the current lower-bound candidate.
+Each comparison uses the actual `less_ogl_texture_key_10036a80` provider and consumes only AL.
+Child links reload after comparison.
+The final comparison reverses the key operands.
+Failure publishes the sentinel at tree offset four.
+Success publishes the candidate.
+
+The source reloads the public key before each comparison and the output word after all comparisons.
+The captured output address returns in EAX after its store.
+Private Debug and Release compilation passes.
+The complete emitted Release body retains these reads, branches, bindings, and `RET8` cleanup.
+The following section records the later conversion of the remaining entries.
+
+Evidence is in `.local/graphics/renderer-cache-search-readable-v1/result.json` and `audit.json` in the same directory.
+The conversion uses compiler-private frames, and Debug includes compiler stack-check instrumentation.
+No shared build, link, original component, or recovered function ran for this conversion.
+Fault timing, private-frame aliases, asynchronous mutation, and renderer behavior remain unqualified.
+
+## Readable texture-key allocation and copy
+
+The complete setter at `10036A00..10036A53` now uses readable C++ in `ogl_texture_key.cpp`.
+This conversion covers 84 native bytes and adds no recovered-function count or storage owner.
+The existing image-key, key-copy, record-copy, and cache-node paths call this provider.
+
+The source captures the original text cursor before allocation.
+Its bounded forward scan includes the terminator in the allocation size.
+The allocator writes through the original incoming text argument word.
+Both private configurations pass that actual word at entry stack address `S+4`.
+The candidate reloads from that word after the actual allocation bridge returns.
+
+Every nonzero complete allocation status can select the candidate.
+The key text field stores the selected pointer before the null test.
+Successful copy reads and writes one byte at a time, including the terminator, from the original captured cursor.
+The complete EAX result remains zero or one, with four-byte stack cleanup.
+
+Private Debug and Release compilation and emitted checks pass.
+The complete Release graph retains the public-home address, count, callback, store, byte-copy, and return contracts.
+The later record-copy conversion leaves the emitted setter body and existing data owner unchanged.
+Evidence is in `.local/graphics/renderer-key-set-readable-v1/result.json` and `audit.json` in the same directory.
+
+Compiler-private frames and incidental registers differ, and Debug includes compiler stack-check instrumentation.
+No shared build, link, original component, or recovered function ran for this conversion.
+Fault timing, private-frame aliases, asynchronous mutation, and the allocator backend remain unqualified.
+
+## Readable texture-record copies
+
+Two complete record-copy methods now use readable C++ in the existing key and cache-insertion source units.
+This conversion covers 89 native bytes and adds no recovered-function count or storage owner.
+
+| Native entry | Bytes | Payload contract |
+| --- | ---: | --- |
+| `10037100..1003712D` | 46 | Reload the second public argument after the setter, then read its payload word |
+| `100371D0..100371FA` | 43 | Retain the source pointer and read its payload at offset eight after the setter |
+
+Texture binding and white-resource lifetime use the first method.
+Cache insertion uses the second method.
+Both methods capture source text before the destination text clear and existing table store.
+Both call the actual key setter and copy payload after that call, including setter failure.
+Both return the complete captured destination pointer and retain their native stack cleanup.
+
+The key setter keeps its actual call boundary through a scoped `noinline` restriction.
+Its complete emitted body and named bindings remain unchanged in both private configurations.
+This restriction prevents the new C++ caller from replacing the setter's published argument home with an inline temporary.
+
+Private Debug and Release compilation passes for both source units.
+Complete Release graph checks retain both distinct payload-read contracts, stores, providers, and return values.
+Both configurations reload the first method's actual public payload word only after the setter call.
+Evidence is in `.local/graphics/renderer-record-copy-readable-v1/result.json` and `audit.json` in the same directory.
+
+Compiler-private frames and incidental registers differ, and Debug includes compiler stack-check instrumentation.
+No shared build, link, original component, or recovered function ran for this conversion.
+Fault timing, private-frame aliases, asynchronous mutation, and renderer behavior remain unqualified.
+
+## Readable texture-cache keys and sentinel
+
+The remaining three entries in `ogl_texture_cache_search.cpp` now use readable C++.
+The source unit contains no assembly.
+This conversion covers 77 native bytes and adds no recovered-function count or storage owner.
+
+| Native entry | Bytes | Function |
+| --- | ---: | --- |
+| `10036C70..10036C94` | 37 | Copy a texture key through its actual setter |
+| `10036A80..10036A9B` | 28 | Compare keys and retain the complete physical EAX result |
+| `10006140..1000614B` | 12 | Publish the end sentinel and return the captured output address |
+
+Copy reads the source text before either destination store, including self-copy.
+It clears the destination text, installs the existing table, and calls `set_ogl_texture_key_10036a00`.
+It returns the captured destination even when the setter reports failure.
+End publishes the sentinel at tree offset four through its captured output address.
+
+The comparison declaration now returns `uint32_t` to describe the complete native register result.
+The C++ expression retains the name comparison above AL and replaces AL with its sign predicate.
+The two readable search decisions explicitly consume the low byte.
+The existing insertion caller still uses `TEST AL`.
+The predicate keeps its own entry so the actual caller bindings remain visible in optimized code.
+
+Private Debug and Release compilation passes for the search and insertion source units.
+The complete Release bodies retain the native operand order, actual providers, return values, and four-byte cleanup.
+The emitted comparator projects all 32 result bits exactly as native `TEST` and `SETL AL` do.
+Both configurations bind the actual search and insertion calls to the updated declaration.
+
+Evidence is in `.local/graphics/renderer-cache-keys-readable-v1/result.json` and `audit.json` in the same directory.
+Compiler-private frames and flags differ from native, and Debug includes compiler stack-check instrumentation.
+No shared build, link, original component, or recovered function ran for this conversion.
+Fault timing, private-frame aliases, asynchronous mutation, and renderer behavior remain unqualified.
+
+## Readable cache-node allocation and initialization
+
+Two complete providers in `ogl_texture_cache_insert.cpp` now use readable C++.
+This conversion covers 59 native bytes and adds no function count or storage owner.
+
+| Native entry | Bytes | Contract |
+| --- | ---: | --- |
+| `100063E0..1000640A` | 43 | Allocate through a zeroed local output cell and return the selected complete pointer |
+| `10006410..1000641F` | 16 | Clear four node-header words in order and return the captured node |
+
+Texture, material, shader, named-resource, and reader-cache insertion use these providers.
+Resource construction also uses the initializer.
+The actual allocation bridge remains `ogl_mem_allocate_10057d0e`.
+Only the requested size reaches this bridge; the object, metadata word, and label remain unused.
+
+Zero allocation status returns zero, including when the allocator writes a nonzero output value.
+Any nonzero complete status selects the cell value, including a null value.
+Both private configurations initialize the actual local cell before the call and read it only on the nonzero branch.
+The initializer writes zero at offsets zero, four, eight, and twelve, in that order.
+It leaves the record payload untouched.
+Both methods retain their complete EAX results and original stack cleanup.
+
+Private Debug and Release compilation and complete emitted graph checks pass.
+The existing insertion and record-copy bodies retain their complete emitted bytes and named bindings in both configurations.
+Canonical declarations and caller source bindings remain unchanged.
+Scoped `noinline` restrictions retain both provider entries for their existing callers.
+Evidence is in `.local/graphics/renderer-node-allocation-readable-v1/result.json` and `audit.json` in the same directory.
+
+Compiler-private frames, incidental registers, and flags differ from native.
+Debug includes stack checks and compiler metadata after the allocator's executable return.
+No shared build, link, original component, or recovered function ran for this conversion.
+Fault timing, private-frame aliases, asynchronous mutation, and allocator backend behavior remain unqualified.
+
+## Readable cache-allocator registration
+
+The complete allocator getter and callback-registration adapter now use C++ in `ogl_texture_allocator_provider.cpp`.
+The source unit contains no assembly.
+This conversion covers 59 native bytes and adds no function count or storage owner.
+
+| Native entry | Bytes | Contract |
+| --- | ---: | --- |
+| `10037200..10037228` | 41 | Register once through guard bit zero, then return the existing allocator anchor |
+| `100595D3..100595E4` | 18 | Forward the callback to the actual exit list and return complete zero or minus one |
+
+Texture-cache insertion calls the getter before the node allocator.
+Renderer configuration, capabilities, image caches, material caches, and resource construction also use the registration adapter.
+The getter reads the guard byte once and preserves its other seven bits.
+It sets bit zero before the actual registration call.
+Registration failure does not clear this bit or change the returned anchor.
+The existing guard and anchor remain external declarations.
+
+The adapter forwards the captured public callback word to `append_ogl_exit_callback_10059555`.
+Every nonnull append result returns complete EAX zero.
+A null result returns complete EAX `FFFFFFFF`.
+The optimized body retains the native negate, subtract-with-borrow, negate, and decrement result sequence.
+Both methods retain their canonical declarations and caller stack cleanup.
+
+Private Debug and Release compilation and complete emitted graph checks pass.
+These checks cover guard reads and stores, callback and anchor bindings, actual append calls, branches, and complete returns.
+Evidence is in `.local/graphics/renderer-cache-allocator-readable-v1/result.json` and `audit.json` in the same directory.
+No source callers or data owners changed.
+
+Compiler-private frames, incidental registers, and flags differ from native.
+Debug includes compiler stack-check instrumentation.
+No shared build, link, original component, or recovered function ran for this conversion.
+Fault timing, private-frame aliases, concurrent access, and callback or allocator backend behavior remain unqualified.
+
+## Readable renderer exit-list append
+
+The complete exit-list append provider now uses readable C++ in `ogl_texture_exit_list.cpp`.
+Native `10059555..100595D2` contains 126 bytes.
+This conversion adds no function count or storage owner.
+The callback-registration adapter calls this provider during renderer and cache initialization.
+
+Append locks the actual exit list and queries the actual renderer heap.
+It reloads the begin and current pointers after the first size query.
+Its capacity comparison and growth calculation retain unsigned 32-bit wraparound.
+Growth repeats the size query on the captured begin pointer, then reloads begin for the actual resize call.
+Successful resize reloads current and begin before it publishes replacement pointers.
+The cursor calculation retains the native signed-shift and scaled-address result, including misaligned offsets.
+
+Resize failure unlocks and returns null without reading the callback or publishing list state.
+Other paths read the actual incoming callback word only after heap callbacks and pointer replacement.
+Both private configurations read this public word at entry stack address `S+4`.
+Append publishes the callback before it reloads and advances the global current pointer.
+This order retains aliases between the callback destination and that pointer cell.
+The captured callback survives unlock and returns through complete EAX.
+The canonical declaration, caller stack cleanup, locale-lock providers, and external data owners remain unchanged.
+
+Private Debug and Release compilation and complete emitted graph checks pass.
+The emitted append bodies contain 251 and 146 bytes, respectively.
+The checks cover both heap branches, pointer arithmetic, ordered reads and stores, actual provider bindings, and complete returns.
+Evidence is in `.local/graphics/renderer-exit-append-readable-v1/result.json` and `audit.json` in the same directory.
+The packet also contains the native instruction listing and REA provider status.
+REA confirms the renderer binary identity; its instruction provider is unavailable.
+Direct PE bytes and `llvm-objdump` supply the native instruction evidence.
+
+Compiler-private frames, pending call packets, incidental registers, and flags differ from native.
+Debug includes compiler stack-check instrumentation.
+No shared build, link, original component, or recovered function ran for this conversion.
+Fault timing, private-frame aliases, concurrent mutation, and heap or lock backend behavior remain unqualified.
+
+### Readable exit-list lock wrappers
+
+The same source unit now contains no assembly.
+Complete wrappers `10059A2E..10059A36` and `10059A37..10059A3F` also use C++, adding 18 converted native bytes.
+Both pass argument 13 to their actual locale-lock providers and retain the canonical `void` calling contract.
+Append `10059555` and termination `10059989` discard the wrapper results.
+Release emits each exact native nine-byte body after its actual call binding.
+This also preserves the incidental helper EAX value without adding a return bridge.
+Debug emits ordinary frames and compiler stack checks.
+
+Scoped `noinline` restrictions retain the actual wrapper calls.
+The complete append body and named bindings remain unchanged in both private configurations.
+The refreshed packet checks all three C++ bodies, totaling 144 converted native bytes.
+The prior append-only receipts remain in the same packet with `-append-only` file suffixes.
+No canonical caller, data owner, shared build, or execution changed.
+The existing limits on private frames, fault timing, concurrency, and backend behavior still apply.
+
+## Readable locale-lock providers
+
+The complete locale-lock providers now use readable C++ in `ogl_texture_locale_locks.cpp`.
+This source unit contains no assembly.
+The exit-list wrappers call these providers with lock index 13.
+Heap, text, stream, and low-level I/O paths also use the same providers.
+
+| Native entry | Bytes | Contract |
+| --- | ---: | --- |
+| `1005B7E6..1005B846` | 97 | Allocate and publish a missing lock, then enter the actual slot |
+| `1005B847..1005B85B` | 21 | Read the actual slot, then leave its critical section |
+
+Both methods capture the incoming index before callbacks.
+Slot addressing retains the native unsigned DWORD calculation, including index multiplication wraparound.
+The lock table remains an external declaration with its existing owner.
+
+Acquire first checks the slot and allocates 24 bytes when it is empty.
+A null allocation calls the actual error provider with argument 17.
+The source retains continuation when that provider returns.
+Acquire then recursively locks index 17 and checks the slot again.
+An empty slot initializes the captured allocation before publication.
+An occupied slot frees that captured allocation through the actual renderer heap provider.
+Acquire releases lock 17, reloads the slot, and calls the actual Windows enter provider.
+Unlock reloads the slot and calls the actual Windows leave provider.
+No host lock, heap replacement, or new data owner was added.
+
+Private Debug and Release compilation and complete emitted graph checks pass for both methods.
+The checks retain both publication branches, allocation failure continuation, recursive calls, slot access order, and actual imports.
+Canonical declarations remain `void` with caller stack cleanup.
+Release epilogues also leave the final Windows provider's incidental EAX value untouched.
+Evidence is in `.local/graphics/renderer-locale-locks-readable-v1/result.json` and `audit.json` in the same directory.
+The packet includes the complete native instruction listing and checks each actual Windows import address.
+This conversion covers 118 native bytes and adds no function count or storage owner.
+
+Compiler-private frames, pending call packets, incidental registers, and flags differ from native.
+Debug includes compiler stack-check instrumentation.
+No shared build, link, original component, or recovered function ran for this conversion.
+Fault timing, private-frame aliases, concurrent mutation, heap or error providers, and Windows backend behavior remain unqualified.
+
+## Readable renderer heap retry and handler chain
+
+The complete allocation entry, retry loop, and handler adapter now use readable C++ in two existing source units.
+Both `ogl_heap_retry.cpp` and `ogl_new_handler.cpp` contain no assembly.
+These providers connect the locale-lock allocation path to the actual renderer heap backend.
+
+| Native entry | Bytes | Contract |
+| --- | ---: | --- |
+| `1005AEA9..1005AEBA` | 18 | Capture retry policy before the public size word and call the retry provider |
+| `1005AEBB..1005AEE6` | 44 | Allocate, then retry through the actual handler while live public arguments permit it |
+| `10061572..1006158C` | 27 | Capture the actual handler and return complete zero or one |
+
+The allocation entry reads the global retry policy before its actual incoming size word at `S+4`.
+The retry loop checks the unsigned `FFFFFFE0` size limit only at entry.
+It reads the actual size word again for every allocation and handler call.
+It reads its actual retry word at `S+8` only after a null allocation.
+Callback changes to either word therefore remain visible.
+Later size changes do not repeat the initial limit check.
+A successful allocation returns its complete pointer unchanged.
+A disabled retry or zero handler result returns complete null.
+
+The handler adapter captures the global handler before it reads its public size word.
+An absent handler returns zero without reading that word.
+A captured handler receives the actual size value and runs once.
+Every nonzero complete callback result becomes complete EAX one; zero becomes zero.
+Scoped `noinline` restrictions retain the actual provider boundaries and public argument words.
+Canonical declarations, caller stack cleanup, data owners, and the heap backend remain unchanged.
+
+Private Debug and Release compilation and complete emitted graph checks pass for all three bodies.
+Release places the first allocation before its retry loop while retaining the native read and callback order.
+The existing locale-lock caller retains the complete allocation pointer and tests it for null.
+The existing calloc and realloc callers test the complete handler result at four production call sites.
+These caller checks use current source and the unchanged locale-lock emission; no fixture ran.
+Evidence is in `.local/graphics/renderer-heap-retry-readable-v1/result.json` and `audit.json` in the same directory.
+The packet also contains both native instruction listings.
+This conversion covers 89 native bytes and adds no function count or storage owner.
+
+Compiler-private frames, pending call packets, incidental registers, and flags differ from native.
+Debug includes compiler stack-check instrumentation.
+No shared build, link, original component, or recovered function ran for this conversion.
+Fault timing, private-frame aliases, concurrent mutation, heap exception handling, and backend or handler behavior remain unqualified.
+
+## Readable lock initialization and teardown
+
+The complete lock lifecycle now uses readable C++ in `ogl_lock_lifetime.cpp`.
+The source unit contains no assembly.
+These methods initialize and delete the locks used by the locale-lock and heap paths.
+The existing thread-runtime initialization and teardown call them directly.
+
+| Native entry | Bytes | Contract |
+| --- | ---: | --- |
+| `1005B751..1005B779` | 41 | Capture the Windows initializer and call it on live slots 17, 13, 9, and 1 |
+| `1005B77A..1005B7E5` | 108 | Delete dynamic slots, free their reloaded pointers, then delete the four static slots |
+
+Initialization captures the actual API pointer before its first table read.
+A volatile local snapshot retains that read order in both private configurations.
+Each table pointer reload occurs after the preceding callback.
+
+Teardown captures the actual Windows delete pointer once.
+It reads each slot before the null and static-slot checks.
+The static slots at indices 17, 13, 9, and 1 skip the dynamic deletion route.
+Other nonnull slots pass their captured pointer to the delete callback.
+The actual renderer free provider then receives a fresh read of the same slot.
+The method does not clear that slot.
+The cursor advances by four bytes and retains the native signed comparison against the table end.
+Final unconditional deletes reload slots 9, 13, 17, and 1 in that order.
+
+Private Debug and Release compilation and complete emitted graph checks pass for both methods and their actual caller unit.
+The thread-runtime callers discard the lifecycle return registers and continue with their own TLS operations.
+Canonical `void` declarations, caller stack cleanup, actual Windows imports, and the existing 48-cell owner remain unchanged.
+Evidence is in `.local/graphics/renderer-lock-lifetime-readable-v1/result.json` and `audit.json` in the same directory.
+The packet includes the native listing and the rejected initial capture order.
+This conversion covers 149 native bytes and adds no function count or storage owner.
+
+Compiler-private frames, the local API snapshot cell, pending call packets, incidental registers, and flags differ from native.
+Debug includes compiler stack-check instrumentation.
+No shared build, link, original component, or recovered function ran for this conversion.
+Fault timing, private-frame aliases, concurrent table or import mutation, and heap or Windows backend behavior remain unqualified.
+The heap backend and its inline exception scopes remain native.
+
+## Readable heap startup and linker-version reader
+
+Two complete connected providers now use C++ in the existing heap startup and linker-version source units.
+Both units contain no assembly.
+This conversion covers 138 native bytes and adds no function count or storage owner.
+
+| Native entry | Bytes | Contract |
+| --- | ---: | --- |
+| `1005F423..1005F47F` | 93 | Create and publish the heap, select its mode, initialize it, and return complete zero or one |
+| `1005F2AE..1005F2DA` | 45 | Clear the captured output word, then read linker-version bytes from the actual module |
+
+Heap creation receives options one when the actual incoming word is zero, and zero otherwise.
+Its other arguments remain 4096 and zero.
+The captured handle publishes before the creation-failure branch.
+Creation failure leaves the mode unchanged.
+The actual selector result publishes before mode-specific initialization.
+Mode three calls the actual small-heap initializer with `3F8`; mode two calls the actual legacy initializer.
+Other modes return one without either initializer.
+Any nonzero complete initializer result returns one.
+Failed mode initialization reloads the global handle for `HeapDestroy`, ignores its result, and returns zero.
+The published handle and mode do not receive an added reset.
+
+The linker reader captures the actual output pointer before its initial DWORD read and zero store.
+Both operations precede the actual `GetModuleHandleA` call.
+The reader then checks the DOS signature and the nonzero header offset.
+Header address arithmetic retains DWORD wraparound.
+The major-byte store occurs before the minor-byte read, including aliases between the output and module header.
+The actual selector caller ignores reader EAX and uses its output byte to select mode two or three.
+The actual CRT dispatcher tests the complete heap-initializer EAX result.
+Canonical declarations, calling conventions, actual providers, and existing owners remain unchanged.
+
+Private Debug and Release compilation passes for both providers and both actual caller units.
+Complete emitted graph checks pass for all branches, public reads and stores, callback bindings, and declared returns.
+Evidence is in `.local/graphics/renderer-heap-startup-readable-v1/result.json` and `audit.json` in the same directory.
+The packet also contains both complete native instruction listings.
+
+Compiler-private frames, pending call packets, incidental registers and flags, and void-reader EAX differ from native.
+Debug includes compiler stack-check instrumentation.
+No shared build, link, original component, or recovered function ran for this conversion.
+Fault timing, concurrent or MMIO read-modify-write atomicity, private-frame aliases, asynchronous mutation, and backend behavior remain unqualified.
+The heap backend and its fixed inline exception scopes remain native.
+
+
+## Readable heap selection and prefix comparison
+
+Two complete bodies now use C++ in the existing heap selector source units.
+The conversion covers 384 native bytes and adds no function or storage owner.
+
+| Native entry | Bytes | Contract |
+| --- | ---: | --- |
+| `1005F2DB..1005F422` | 328 | Select the heap mode from the OS, environment, module name, or linker version |
+| `10059DB0..10059DE7` | 56 | Scan the left prefix, compare ordered bytes, and return complete minus one, zero, or one |
+
+The selector keeps the actual OS calls and their order.
+A successful version query selects mode one only for platform two and an unsigned major version of at least five.
+A nonzero environment-query result enters the original string path.
+Both uppercase loops change only ASCII lowercase bytes.
+The prefix comparison still receives count 22.
+Its failure path reads the actual module name, ignores the API result, and calls the existing substring provider.
+The selected text must contain a comma before parsing.
+The first semicolon becomes zero before the actual decimal parser receives the number pointer, null, and ten.
+Only complete parser results two, three, and one select a mode directly.
+Other paths call the actual linker reader and select two for a low byte below six, or three otherwise.
+
+The four scratch fields retain their native relative offsets and total extent `122C`.
+They contain the environment buffer, module buffer, OS version structure, and linker word.
+No padding or added buffer initialization supplies invented data.
+The two existing read-only string owners retain their complete native bytes.
+
+The comparator reads the count first.
+Count zero returns zero without reading either pointer argument.
+Otherwise, it scans the left string through its zero byte or the count limit before reading the right pointer argument.
+Each comparison reads right then left, and stops at a mismatch or the scanned limit.
+It then reads the final right and left bytes again.
+Unsigned right-greater returns minus one; right-less returns one; equality returns zero.
+Public argument captures, byte reads, DWORD address arithmetic, and complete signed returns remain explicit.
+The native string instructions require the ordinary ABI condition that the direction flag is clear.
+
+Private Debug and Release compilation passes for both changed units, both assembly baselines, and the actual heap initializer caller.
+Binding each baseline relocation to the DLL reproduces all 384 native bytes in both configurations.
+The caller's complete emitted body and relocations remain unchanged from the earlier heap startup packet.
+The existing substring body and relocations also remain unchanged.
+Static review covers the complete native and emitted control flow, argument order, read order, stores, and declared returns.
+Debug executable spans exclude the following compiler scratch descriptor.
+Evidence is in `.local/graphics/renderer-heap-selector-readable-v1/result.json`, `audit.json`, and `evidence.json`.
+The packet contains both complete native listings and all ten private object listings.
+
+Compiler stack probes, security cookies, Debug checks, physical frames, incidental registers, and flags differ from native.
+Private stack aliases, fault timing, asynchronous mutation, and backend behavior remain unqualified.
+Insufficient API output or missing termination does not gain a defined initialized-data guarantee.
+No shared build, link, original component, or recovered function ran.
+The substring, character search, numeric parser, and heap backend remain at their existing recovery boundaries.
+
+
+## Readable selector substring provider
+
+The complete `10059D00..10059D7F` substring provider now uses C++ in `ogl_heap_selector_strings.cpp`.
+This conversion covers 128 native bytes and adds no function or storage owner.
+The existing prefix comparator remains unchanged, and the source unit now contains no assembly.
+
+The provider reads the needle argument, its first byte, and then the text argument in that order.
+An empty needle returns the captured text pointer.
+The second needle byte is read only for a nonempty needle.
+The one-character path reloads the public text argument and calls the existing character provider with the captured character.
+The remaining path preserves the native candidate scan and paired comparisons.
+It reloads the public needle argument at each candidate restart.
+Each zero test, byte read, pointer increment, overlapping restart, and full pointer return follows the native control flow.
+Address arithmetic retains DWORD wraparound.
+
+The original one-character path jumps to the character provider at entry plus six.
+That path supplies a zero-extended character in EAX and reads the public text argument again.
+The C++ calls the genuine canonical entry with the same character and current text pointer.
+The canonical six-byte prefix creates the same EAX before entering the unchanged scanner.
+Static inspection confirms that the scanner consumes the text value and character, rather than their argument-home addresses.
+The new call has a different private frame and return address; those details are not claimed identical.
+The complete returned pointer remains preserved.
+Scoped global optimization control prevents the compiler from rewriting incoming argument slots for this call.
+Both emitted configurations contain no writes to those slots.
+
+Private Debug and Release compilation passes for the actual unit, its assembly baseline, and three actual caller units.
+Binding the baseline relocation reproduces all 128 native bytes in both configurations.
+Static review covers the complete native and emitted control flow and ordered public reads.
+The prior prefix comparator remains identical in complete bytes and relocations.
+The heap selector caller also remains identical in complete bytes and relocations.
+The selector, capability probe, and texture binder contain eleven canonical calls per configuration.
+Their emitted callers retain the complete pointer result or test complete EAX for null.
+Evidence is in `.local/graphics/renderer-substring-readable-v1/result.json`, `audit.json`, and `evidence.json`.
+The packet contains native substring and character-context listings and all ten private object listings.
+
+Compiler-private storage, Debug stack checks, incidental registers and flags, fault timing, and asynchronous observations remain unqualified.
+Private stack aliases and backend behavior remain outside this static claim.
+No shared build, link, original component, recovered function, or fixture ran.
+The actual character scanner and numeric parser retain their existing recovery boundaries.
+
+
+## Readable heap integer parser
+
+The complete heap parser and its entry now use C++ in their existing source units.
+Both units contain no assembly.
+This conversion covers 540 native bytes and adds no function or storage owner.
+
+| Native entry | Bytes | Contract |
+| --- | ---: | --- |
+| `10062FA6..100631AA` | 517 | Parse the actual locale-aware integer with live argument words and complete signed DWORD result |
+| `10062F8F..10062FA5` | 23 | Capture radix, end, and text arguments, then call the genuine core with flags zero |
+
+The core retains the actual locale-width checks, character table, classifier, uppercase provider, and renderer TLS error pointer.
+It does not call a host parser or host errno provider.
+Whitespace classification uses mask eight and a byte table read.
+Digit classification uses mask four and a byte read.
+The alphabetic path checks mask `103` with a word read before the actual uppercase call.
+The uppercase argument retains the native signed-byte interpretation.
+Each classifier result is tested as a complete DWORD.
+
+The radix and flags remain actual public argument words.
+Invalid signed radix values return zero and write the initially captured input through the current end pointer when present.
+Automatic radix selection publishes ten, eight, or sixteen to the radix argument.
+Hexadecimal prefix handling retains the repeated lookahead read.
+The unsigned cutoff is captured once from the live radix.
+Digit comparisons, remainder calculation, and multiplication reload the radix at their native points.
+Unsigned arithmetic retains DWORD wraparound.
+The existing incoming flag bits keep their native effects.
+
+The core keeps the native no-digit, unsigned overflow, signed range, and saturation branches.
+Its actual error callback occurs before the unsigned-result flag capture and error-code store of 34.
+That flag capture reads one byte before the error store.
+Signed saturation then reloads the full flags DWORD.
+The captured end pointer receives the cursor before the final sign test reads one byte again.
+This order retains changes caused by aliases among public argument and output storage.
+Private stack aliases remain outside the claim.
+The core and entry preserve their complete EAX results and canonical declarations.
+
+Private Debug and Release compilation passes for both actual units, both assembly baselines, and the actual selector caller.
+Binding the baseline relocations reproduces every native byte in both configurations.
+Static review covers the complete native and emitted branches, public reads and writes, callback packets, arithmetic, and full returns.
+Both unsigned division sites still read the actual radix argument.
+The actual heap selector remains identical in complete emitted bytes and relocation bindings.
+It retains the full parser result before comparing modes two, three, and one.
+Evidence is in `.local/graphics/renderer-integer-parser-readable-v1/result.json`, `audit.json`, and `evidence.json`.
+The packet contains both complete native listings and all ten private object listings.
+
+Compiler-private frames, pending call packets, Debug stack checks, incidental registers, and flags differ from native.
+The numeric claim requires a nonzero live radix at each unsigned division.
+Divide faults, instruction faults, concurrent changes, asynchronous observations, and backend behavior remain unqualified.
+The scalar read and write order does not claim concurrent atomicity for nonlocked flag updates.
+No shared build, link, fixture, original component, recovered function, or upload ran.
+The fixed heap exception scopes and locale/TLS backend providers retain their existing recovery boundaries.
+
+
+## Readable locale uppercase providers
+
+Both complete uppercase providers now use C++ in the existing `ogl_integer_upper.cpp` unit.
+The unit contains no assembly.
+The conversion covers 315 native bytes and adds no function or storage owner.
+
+| Native entry | Bytes | Contract |
+| --- | ---: | --- |
+| `10063FDE..1006404C` | 111 | Protect locale access, publish the complete result, release protection, and reload the public result word |
+| `1006404D..10064118` | 204 | Classify and pack the actual public input word, then call the genuine character mapper |
+
+Each provider first reads the actual locale identifier.
+Locale zero uses signed ASCII comparisons and changes only values from lowercase a through z.
+Other complete input values return unchanged on that path.
+The outer provider calls the actual imported reader increment.
+It reads the writers word before capturing the decrement import pointer once.
+A nonzero writers word causes a call through that captured pointer followed by locale lock 19.
+The other path retains the reader count until completion.
+The actual public input word is read after these operations for the private call.
+The complete returned value publishes to that public word before unlock or decrement.
+The final return reloads the public word after the callback.
+Neither path substitutes a compiler atomic intrinsic for the imported API.
+
+The private provider captures its original complete input.
+Its signed input gate, live locale width, byte classification read, and full classifier result test retain their native order.
+The table pointer reloads before testing the high input byte's lead-byte flag.
+A two-byte input clears public byte two with a byte read and store, then writes the high and low bytes to positions zero and one.
+The one-byte path clears public byte one with a byte read and store, then writes the original low byte to position zero.
+Public byte three remains untouched.
+The actual public word supplies the mapper's input buffer.
+No separate input buffer or padding replaces it.
+
+The genuine mapper receives the current locale, `200`, actual input address, count, private four-byte output address, three, zero, and one.
+A zero result returns the original captured input.
+A result of one returns the first output byte.
+Any other nonzero result reads output byte one before byte zero and returns their packed word.
+All returns preserve the complete declared integer result.
+The private output object has the native four-byte extent and no added initialization.
+
+Six private Debug and Release compilations pass for the actual unit, its assembly baseline, and the actual integer parser caller.
+Binding the baseline code and import relocations reproduces all 315 native bytes in both configurations.
+Static review covers each complete native and emitted branch, public read and store width, import capture, callback packet, and return.
+The actual parser's complete emitted bytes and relocation bindings remain unchanged.
+The Debug private executable span ends before its following compiler scratch descriptor.
+Evidence is in `.local/graphics/renderer-integer-upper-readable-v1/result.json`, `audit.json`, and `evidence.json`.
+The packet contains both native listings and all six private object listings.
+
+Compiler-private frames, mapper output addresses, call packets, Debug checks, incidental registers and flags, and fault timing differ from native.
+Concurrent or asynchronous changes, nonlocked byte-update atomicity, and locale or mapping backend behavior remain unqualified.
+The mapper must initialize the output bytes consumed after a nonzero result.
+Undefined output on backend failure does not gain invented data.
+No shared build, link, fixture, original component, recovered function, or upload ran.
+The genuine classifier, mapper, and fixed heap exception scopes retain their existing recovery boundaries.
+
+
+## Readable integer classifier and error pointer
+
+Two existing units now contain no assembly: `ogl_texture_character_classify.cpp` and `ogl_integer_error.cpp`.
+They cover `1005D34B..1005D3BF` (117 bytes) and `100626B5..100626BD` (9 bytes).
+No function or storage owner is added.
+
+The classifier keeps the wrapped unsigned gate for EOF minus one and bytes zero through 255.
+It reads the actual table word on that path.
+The slow path packs the native four-byte scratch buffer and calls the genuine text classifier with seven argument words.
+The result address remains the actual public character argument plus two bytes.
+Failure returns zero without reading the mask argument.
+Success reads the public result word before reloading the complete mask argument and applying it.
+This preserves backend changes to those argument words.
+The error provider calls the genuine module TLS producer and returns its address plus eight with DWORD wraparound.
+
+Twelve private Debug and Release compilations pass for both units, both baselines, and the actual parser and uppercase caller units.
+The baselines reproduce all 126 native bytes after relocation binding.
+All three caller bodies and their bindings remain unchanged.
+Complete static evidence is in `.local/graphics/renderer-integer-classify-readable-v1/evidence.json` and the adjacent result, audit, and native listings.
+
+Private frames, buffer addresses, compiler checks, fault timing, incidental registers and flags, concurrency, and backend behavior remain unqualified.
+The native private scratch zero operation also reads an unused byte; C++ stores the same zero without that private read.
+No shared build, link, fixture, original or recovered function, or upload ran.
+The fixed exception scopes and classification/TLS backends retain their existing boundaries.
+
+
+### Lowercase character provider
+
+`lower_ogl_character_1005f889` now uses readable C++ in `ogl_texture_name_compare.cpp`.
+The complete native span is `1005F889..1005F953`, 203 bytes.
+It retains signed ASCII checks, fresh table reads and the actual public argument's BYTE updates.
+The genuine mapper receives the same eight argument values. The complete integer result remains intact.
+The fixed SEH mapper remains unchanged.
+
+Eight private Debug/Release compilations pass. Original baseline bytes match the native span in both configurations.
+The replacement emits 458 Debug bytes and 414 Release bytes, excluding Debug array metadata.
+The existing comparator's code and bindings remain unchanged. The accepted classifier dependency also remains unchanged.
+Actual comparator and float-wrapper callers retain three canonical calls. Native evidence records five sites across three callers.
+The bounded native comparator at `100642C0` remains untranslated.
+
+Evidence: `.local/graphics/renderer-integer-lower-readable-v1/`.
+`audit.json` and `proof.md` record addresses, ordered reads, argument packets and full returns.
+Private frames, fault timing, incidental state, concurrency and opaque mapper behavior remain outside the claim.
+No game or recovered function was run. No project build or link was performed.
+
+
+### Texture-name comparator
+
+`compare_ogl_name_100641f0` now uses readable C++ in the existing name-comparison unit.
+The complete native span is `100641F0..100642BF`, 208 bytes. The whole unit now has no inline assembly.
+It retains second-pointer capture first, BYTE read order and signed `writers > 0` lock selection.
+The locale loop retains full raw words across genuine lowercase calls. It preserves a nonzero full result when its low byte becomes zero.
+Reader updates remain direct locked DWORD operations. Lock and unlock arguments remain 19.
+
+Six private compilations pass. The comparator emits 618 Debug bytes and 591 Release bytes.
+The old baseline has one documented extra LEA. Removing only that address workaround gives the exact original 208 bytes.
+The accepted lowercase provider and all four cache-search functions retain their code and bindings.
+The actual less-key caller keeps the comparison's upper result bytes.
+Static instruction checks pass 1,120 cases per configuration, including callback changes and raw result bits.
+
+Evidence: `.local/graphics/renderer-name-compare-readable-v1/`.
+`proof.md` describes the full paths and the baseline adjustment. `audit.json` and `trace-result.json` bind the emitted checks.
+Private frames, incidental state, fault timing, concurrency and complete locale-backend behavior remain outside the claim.
+No target function was run. No project build or link was performed.
+
+
+### Text-wrapper memory and length providers
+
+Two existing units now use complete readable C++: memory fill at `1005FFC0..10060017` (88 bytes) and length at `10063458..10063482` (43 bytes).
+The fill retains count-first captures, a BYTE-only value read and aligned BYTE/DWORD/BYTE stores.
+It reloads the actual destination argument after writing, including argument-home overlap.
+The length retains its final BYTE read, even with zero bound, and rereads a detected terminator.
+When the final byte is zero, it subtracts a fresh public text-pointer word. No host memory or string helper replaces these paths.
+
+Sixteen private Debug/Release compilations pass. Baselines match all 131 native bytes without normalization.
+The new bodies emit 216 and 104 bytes in each configuration, without helper calls.
+Static instruction checks pass 1,183 fill cases and 960 length cases per configuration.
+Four actual caller units retain canonical calls. Their fixed SEH carriers and source remain unchanged.
+No additional caller-body or storage recovery credit is assigned.
+
+Evidence: `.local/graphics/renderer-text-memory-readable-v1/`.
+`proof.md`, `audit.json` and `trace-result.json` record spans, store widths, argument epochs and full returns.
+Private frames, incidental state, faults, REP timing, concurrency and complete backend behavior remain outside the claim.
+No target function was run. No project build or link was performed.
+
+
+### Texture-key lifecycle
+
+The key initializer (`100369D0`, 16 bytes), disposer (`10036AA0`, 34 bytes) and deleting destructor (`10036CA0`, 34 bytes) now use readable C++.
+They retain text capture before table publication, captured-pointer free, final text clear and the deleting flag's late BYTE read.
+The constructor and deleting destructor return the complete original receiver. The disposer keeps its existing void contract.
+The one-slot table remains unchanged. No owner or dynamic initializer was added.
+
+Eight private compilations pass. Baselines match all 84 native bytes.
+Actual Debug sizes are 41/96/93 bytes. Release sizes are 16/34/62 bytes.
+
+Static instruction checks pass 256 cases per provider and configuration, including flag-home aliases and callback changes.
+The image-key tail wrapper, setter and record-copy code and bindings remain unchanged.
+Actual bind and lookup callers retain their canonical calls and do not consume the disposer's incidental EAX locally.
+
+Evidence: `.local/graphics/renderer-key-lifecycle-readable-v1/`.
+`proof.md`, `audit.json` and `trace-result.json` record the complete spans, call order, table binding and full returns.
+Private frames, incidental state, faults, timing, concurrency and complete free-backend behavior remain outside the claim.
+No target function was run. No project build or link was performed.
+
+
+### Texture lookup in readable C++
+
+The existing lookup provider now uses readable C++ for rend_ogl.dll `10034430..1003453A`, with 267 native bytes.
+It retains the actual name argument home as the cache-search output cell.
+It preserves the root capture, late payload read, temporary-key disposal and full DWORD returns.
+No new function or storage owner was added.
+
+On a hit, the provider captures the interface table before it writes the public output.
+It reads the first callback slot after that write.
+The callback precedes the BYTE flags read from the actual public argument home.
+Texture payload reads remain separate before both flag stores and the signed refresh gate.
+The complete refresh result survives final key disposal.
+
+Eight private compilations pass, including two real Main caller units in both configurations.
+Baselines match all 267 native bytes.
+Actual Debug and Release sizes are 426 and 272 bytes.
+Static instruction checks pass 1,832 cases per configuration, including callback changes and public-home aliases.
+The borrowed renderer table word at `10065AF0` binds lookup through slot `F8` without an added owner.
+Both actual Main caller windows retain the three-word packet and full EAX comparison.
+
+Evidence: `.local/graphics/renderer-texture-lookup-readable-v1/`.
+`proof.md`, `audit.json` and `trace-result.json` record the native spans, access order, callback binding and returns.
+Private frames, incidental state, invalid-memory faults, timing, concurrency and complete backend behavior remain outside the claim.
+No target function was run. No shared project build or link was performed.
+
+
+### Cache insertion in readable C++
+
+The existing insertion provider now uses readable C++ for rend_ogl.dll `10036DF0..10037027`, with 568 native bytes.
+It retains the allocation packet, failure sentinel, fresh public record-home reads and AL comparison tests.
+All recoloring paths and four rotations preserve their ordered parent and child accesses.
+The final root clear and count update precede the late output-pointer read.
+Both paths return the full output-cell address with RET8.
+
+Six private compilations pass, including the actual binding caller in both configurations.
+Baselines match all 568 native bytes.
+Actual Debug and Release sizes are 1,341 and 574 bytes.
+Static instruction checks pass 4,673 cases per configuration and reach all 196 native instructions.
+They also reach every emitted instruction, including two topology probes for otherwise unreachable valid-tree branches.
+The probes test access order without a concurrency claim.
+
+Three sibling provider bodies and their bindings remain unchanged.
+The record-copy definition has a noinline attribute to preserve its genuine call boundary in Release.
+The existing five-byte Node label keeps its bytes and section flags.
+The complete binding caller at `100341E0..10034426` matches all 583 native bytes after relocation.
+Its two insertion calls retain their full pointer-result behavior.
+No function or storage owner was added.
+
+Evidence: `.local/graphics/renderer-cache-insert-readable-v1/`.
+`proof.md`, `audit.json` and `trace-result.json` record native spans, rotations, public epochs, genuine calls and complete returns.
+Private frames, incidental state, faults, timing, concurrency and complete backend behavior remain outside the claim.
+No target function was run. No shared project build or link was performed.
+
+
+### Texture binding frontend in readable C++
+
+The existing binding frontend now uses readable C++ for rend_ogl.dll `100341E0..10034426`, with 583 native bytes.
+Search, end and allocation results use the actual image argument home.
+Both insertion results use the actual flags argument home.
+The early captured image remains independent of those writes.
+The native image-key tail wrapper remains unchanged.
+
+The hit path preserves output publication, callback-slot capture, late BYTE flags and repeated texture loads.
+The new-texture path preserves full DWORD population flags, both insertions and distinct failure cleanup.
+Both processing gates keep their original read order.
+All normal paths return full DWORD zero or one with RET12.
+The existing nine-byte cup tag keeps its bytes and section flags.
+No function or storage owner was added.
+
+Eight final private compilations pass, including two real Main caller units in both configurations.
+The packet records all twenty compiler invocations separately.
+Baselines match all 583 native bytes.
+Actual Debug and Release sizes are 953 and 575 bytes.
+Both complete Main caller bodies match native bytes and bindings.
+
+Static checks pass 3,530 completed-return cases per configuration and one separate null-read prefix.
+The prefix claims no return or physical fault behavior.
+All 177 native instructions and all reachable emitted instructions are covered.
+Five extra Debug jumps are unreachable compiler output, as recorded by the control-flow check.
+
+Evidence: `.local/graphics/renderer-texture-bind-readable-v1/`.
+`proof.md`, `audit.json`, `trace-result.json` and `compile-attempts.json` record public homes, callback order, genuine bindings and attempt accounting.
+Private frames, incidental state, faults, timing, concurrency and complete backend behavior remain outside the claim.
+No target function was run. No shared project build or link was performed.
+
+
+### Texture descriptor copy in readable C++
+
+The existing Main provider now uses readable C++ for `005DEBA0..005DECD5`, with 310 native bytes.
+It retains the genuine base copy, allocation, file and image-loading calls.
+Both public argument homes keep their native writes and late reads.
+The return declaration uses `std::uint8_t` to preserve raw AL with RET8.
+No function or storage owner was added.
+
+Eight final private objects compile across Debug and Release.
+The packet records twenty-four compiler invocations separately.
+Actual body sizes are 793 and 709 bytes.
+Scoped optimization prevents an extra failure-path public read.
+The native graph caller and descriptor table retain their bindings.
+Native thunk calls and direct IAT calls match through explicit instruction normalization.
+
+Static checks pass 872 completed cases per configuration.
+All 121 native instructions and all emitted body instructions are covered.
+Cases include allocation failures, file errors, source aliasing and raw result-byte mutation.
+Debug allocation guards remain intact.
+
+Evidence: `.local/graphics/renderer-texture-copy-readable-v1/`.
+`proof.md`, `audit-result.json`, `trace-result.json` and `compile-attempts.json` record spans, ordered effects, genuine callers and compiler accounting.
+Private frames, incidental state, faults, timing, concurrency and complete backend behavior remain outside the claim.
+No target function was run. No shared project build or link was performed.
+
+
+### Texture graph and creation chain in readable C++
+
+Three existing Main providers now use readable C++ for 157 native bytes.
+Their spans are `005DECE0..005DED2F`, `005D8700..005D872D` and `005DEAC0..005DEADE`.
+The graph retains both callback register packets and its complete pointer return.
+The factory and initializer retain allocation gates, ordered stores and the final reference-count increment.
+The accepted copy provider and three lifetime siblings keep their emitted code and bindings.
+No header, CMake rule, function or storage owner was added.
+
+
+The existing 32-byte descriptor table now has read-only storage, matching its native section.
+Its pointer type, symbol and eight canonical words remain unchanged.
+Source references only declare, define or publish its address.
+Only two table objects were refreshed, preserving all twelve other snapshots.
+This protection correction adds no owner credit.
+
+Fourteen final private objects compile across Debug and Release.
+The packet records seventeen compiler invocations, including one initial pointer-cast error.
+Actual graph sizes are 236 and 178 bytes.
+Factory sizes are 152 and 91 bytes.
+Initializer sizes are 97 and 73 bytes.
+Native instruction schedules match with explicit import-call and stack-encoding normalization.
+
+Static checks pass 673 completed cases and 83 exception prefixes per configuration.
+Every native and emitted body instruction is covered.
+Five native factory callers and the existing descriptor table retain their declared return behavior.
+Known incidental-register continuations are checked separately.
+The base copy at `005D8CF0` remains native because a genuine caller forwards its incoming EAX residue.
+
+Evidence: `.local/graphics/renderer-copy-graph-readable-v1/`.
+`proof.md`, `audit-result.json`, `caller-result.json` and `trace-result.json` record spans, hidden packets, native callers and the retained EAX frontier.
+Private frames, incidental state, faults, timing, concurrency and complete dynamic caller coverage remain outside the claim.
+No target function was run. No shared project build or link was performed.
+
+
+### Descriptor lifetime in readable C++
+
+Three remaining descriptor lifetime bodies now use readable C++ for 214 native bytes.
+Their spans are `005DEAE0..005DEB4A`, `005DEB50..005DEB98` and `005E4370..005E4391`.
+The setter retains its actual text home, late source capture and forward BYTE copy.
+The disposer keeps the callback's raw decremented EDX count and its genuine final base jump.
+The deleting wrapper reads the actual late flag BYTE and returns the full original pointer.
+No header, CMake rule, function or storage owner was added.
+
+The existing four-byte image table now has read-only protection matching native flags `40000040`.
+Its pointer type, symbol and target remain unchanged.
+Its two consumer bodies retain all code bytes and bindings.
+The adjacent native anchor bounds the corrected window without a complete semantic table-extent claim.
+This protection correction adds no owner credit.
+
+Twelve final private objects compile in Debug and Release.
+Setter sizes are 305 and 256 bytes.
+The disposer has 74 bytes in both configurations and ends with the real base JMP.
+Deleting-wrapper sizes are 106 and 63 bytes.
+Native import-thunk calls match direct IAT calls through explicit instruction normalization.
+
+Static checks pass 5,334 completed cases and 24 exception prefixes per configuration.
+All 85 converted native instructions and all emitted provider instructions are covered.
+The base dependency retains its full raw EAX result and the actual caller return frame.
+The earlier initializer, factory, graph and copy bodies keep their emitted code and bindings.
+The hidden incoming-EAX base-copy frontier remains native.
+
+Evidence: `.local/graphics/renderer-descriptor-lifetime-readable-v1/`.
+`proof.md`, `audit-result.json`, `owner-result.json` and `trace-result.json` record complete spans, tail frames, public homes and existing-owner protection.
+Private frames, packet alignment, incidental state, physical exceptions, concurrency and complete dynamic consumer coverage remain unqualified.
+No target function was run. No shared project build or link was performed.
+
+
+### Texture image lifetime in readable C++
+
+Two image lifetime bodies now use readable C++ for 290 native bytes.
+Their spans are `005E91A0..005E929F` and `005D5360..005D5381`.
+The disposer preserves both private string buffers, cache output aliases and late pointer reloads.
+The renderer callback keeps its original ECX object and EDX table packet.
+The deleting wrapper reads the actual late flag BYTE and returns the full original pointer.
+No header, CMake rule, function or storage owner was added.
+
+The genuine surface-clear call retains its complete raw EAX result.
+The emitted cookie-success helper preserves that word through the disposer epilogue.
+Private frame identity and cookie failure behavior remain unqualified.
+The descriptor caller and existing read-only image table retain their code and bindings.
+The earlier hidden incoming-EAX base-copy frontier remains native.
+
+Fourteen final private objects compile in Debug and Release.
+Sixteen successful compiler invocations include two superseded probes.
+The packet also retains two extracted runtime members and two earlier bounded-copy objects.
+The disposer has 294 bytes in both configurations.
+Deleting-wrapper sizes are 106 and 63 bytes.
+
+Static checks pass 2,464 completed cases and twelve exception prefixes per configuration.
+All converted native and emitted instructions are reached.
+The genuine clear dependency is composed without additional recovery credit.
+Evidence: `.local/graphics/renderer-image-lifetime-readable-v1/`.
+`proof.md`, `audit-result.json` and `trace-result.json` record private aliases, full returns, native spans and genuine caller bindings.
+
+The proof assumes valid storage, stable loader imports and ordinary backend behavior.
+Physical exceptions, private packets, incidental state, timing, concurrency and complete dynamic consumer coverage remain outside the claim.
+No target function was run. No shared project build or link was performed.
+
+
+### Texture image read and skip in readable C++
+
+Two connected image providers now use readable C++ for 308 native bytes.
+Their spans are `005E9A00..005E9AA5` and `005EA460..005EA4ED`.
+Image dispatch preserves path-before-file capture, late flags and the renderer callback's full ECX, EDX and stack packet.
+Failure cleanup retains fresh pointer reads and the original clear order.
+Surface skip keeps its private header, exact success tests and signed count reload after each backend call.
+No header, CMake rule, function or storage owner was added.
+
+Twelve final private objects compile across Debug and Release.
+Thirteen compiler invocations include one recorded initial type-error failure.
+Image-dispatch sizes are 401 and 180 bytes.
+Surface-skip sizes are 273 and 193 bytes.
+The packet retains three earlier runtime objects without additional compilation or extraction.
+
+Static checks pass 2,176 completed cases and six exception prefixes per configuration.
+All native and emitted provider instructions are reached.
+Both complete caller schedules retain canonical native bindings, including the two direct calls.
+Genuine name, header and surface backends remain dependencies without new recovery credit.
+Evidence: `.local/graphics/renderer-image-read-readable-v1/`.
+`proof.md`, `audit-result.json` and `trace-result.json` record native spans, public homes, callback packets and compiler attempts.
+
+The proof assumes valid storage, ordinary x86 calling conventions and stable loader imports.
+Private frames, runtime failures, physical exceptions, incidental state, timing and concurrency remain unqualified.
+The existing raw-EAX clear dependency and hidden-EAX base-copy frontier remain unchanged.
+No target function was run. No shared project build or link was performed.
+
+
+### Surface validation in readable C++
+
+Three connected surface-validation bodies now use readable C++ for 327 native bytes.
+Their spans are `005EB9C0..005EBA31`, `005EBB30..005EBBA6` and `005EBCE0..005EBD3D`.
+Each body preserves its actual file home as the chunk-identifier output.
+The callbacks retain their different late comparison orders and the header's late context capture.
+The data callback returns the full genuine seek EAX.
+No header, CMake rule, function or storage owner was added.
+
+The dispatcher retains its twenty-byte private context and initializes only the original tail fields.
+Its genuine parser receives the existing three-record table and cached file pointer.
+That table keeps its native words and writable section protection.
+The accepted texture-skip caller and complete native surface-read caller retain their bindings.
+The parser remains an opaque dependency, with both converted callbacks checked separately.
+
+Ten successful private compiler invocations produce ten final objects.
+Debug provider sizes are 222, 263 and 207 bytes.
+Release sizes are 141, 117 and 95 bytes.
+The packet retains two earlier cookie-runtime objects without new extraction or compilation.
+Static checks pass 4,518 completed cases and six exception prefixes per configuration.
+All native and emitted provider instructions are reached.
+
+Evidence: `.local/graphics/renderer-surface-validation-readable-v1/`.
+`proof.md`, `audit-result.json` and `trace-result.json` record public-home aliases, raw returns, native spans, table protection and genuine import packets.
+Valid storage, ordinary x86 calling conventions and stable loader imports are required.
+Private frames, initial uninitialized bytes, physical exceptions, incidental state, timing and concurrency remain unqualified.
+No target function was run. No shared project build or link was performed.
+
+
+### Image header path in readable C++
+
+The complete provider `005E9740..005E984A` now uses readable C++ for 267 native bytes.
+It retains its private 1,028-byte name copy, native allocation size and actual late path home.
+The genuine last-character helper precedes the original forward DWORD-then-BYTE suffix copy.
+The full result remains the captured allocation pointer or zero.
+The sibling name preparer remains native and unchanged.
+
+The existing two-byte fallback at `007553D4..007553D5` now matches native writable `.data` protection.
+Its bytes remain `5C00` and its original address-word reference is `005E97BA`.
+The adjacent literal remains unchanged, with no new extent, owner or final-image claim.
+This graphics change edits no header or CMake rule.
+The receipt binds current root-owned CMake metadata.
+
+MSVC GS shadowed the first candidate's named path parameter before its required late read.
+The final source reads both actual homes through `_AddressOfReturnAddress`.
+Both superseded objects and their source remain bound as regression evidence.
+Fourteen successful compiler invocations produced twelve final objects and two superseded snapshots.
+Final header sizes are 1,024 Debug bytes and 437 Release bytes.
+
+Static comparisons pass 1,044 completed cases and three exception prefixes per configuration.
+The genuine search helper is composed without additional recovery credit.
+All native header and Release instructions are reached.
+Debug's sole unreached fallback store requires invalid private-buffer pointer wrapping.
+Three direct callers retain their canonical return bindings.
+
+Evidence: `.local/graphics/renderer-image-header-readable-v1/`.
+`proof.md`, `audit-result.json` and `trace-result.json` record original homes, GS regression, copy widths and the existing fallback correction.
+Three retained runtime COFF objects support normal balanced-stack and cookie-success conditions.
+Physical frames, runtime failures, faults, incidental state, timing, concurrency and complete dynamic caller coverage remain unqualified.
+No target function was run. No shared project build or link was performed.
+
+
+### Texture name preparation in readable C++
+
+The complete provider `005E9850..005E99F1` now uses readable C++ for 418 native bytes.
+It retains late actual argument homes, the private filename copy and one shared allocation output cell.
+The second free reads its field after the first callback.
+The captured path survives both allocation calls.
+The full unsigned result remains the masked name address minus the captured path address.
+Both actual callers discard this result and use the corrected canonical declaration.
+
+The existing two-byte directory fallback at `007553D6..007553D7` now matches native writable data protection.
+Its bytes remain `5C00` and its original address-word reference is `005E9975`.
+The adjacent fallback and accepted header267 code retain their exact bytes and bindings.
+No new owner, larger extent or final-image placement is claimed.
+This graphics change edits no CMake rule and binds current root-owned build metadata.
+
+Eight successful private compiler invocations produced eight final objects without probes or superseded objects.
+Provider sizes are 1,508 Debug bytes and 614 Release bytes.
+Two earlier search objects and three runtime objects remain retained without new extraction or compilation.
+Static comparisons pass 953 completed returns, 138 null-write prefixes and six opaque exception prefixes per configuration.
+All native and current provider instructions are reached, including entered prefix instructions.
+The genuine last-character helper is composed without new recovery credit.
+
+Evidence: `.local/graphics/renderer-image-names-readable-v1/`.
+`proof.md`, `audit-result.json` and `trace-result.json` record shared output cells, callback epochs, actual homes, full returns and caller bindings.
+Null-write cases claim preceding ordered effects without physical fault or EH equivalence.
+Valid bounded storage and normal balanced-stack and cookie-success conditions are required.
+Private frames, runtime failures, incidental state, timing, concurrency and complete dynamic caller coverage remain unqualified.
+No target function was run, and no shared build or link was performed.
+
+
+### Texture image loader in readable C++
+
+The complete consumer `005EA190..005EA264` now uses readable C++ for 213 native bytes.
+It joins the genuine name, header, renderer, surface-read, skip and clear providers.
+The source retains captured file and name inputs, late flag homes and current object-field reads.
+The renderer callback keeps ECX, hidden EDX and all three stack words.
+Fallback changes only AL while retaining the upper 24 bits of the preceding raw result.
+The complete unsigned result remains zero or one with `RET20`.
+
+Ten successful private compiler invocations produced ten final objects.
+One initial pointer-type compile error produced no object and remains recorded.
+Provider sizes are 554 Debug bytes and 260 Release bytes.
+Two earlier clear-provider objects, four caller references and one runtime object remain retained without new compilation or extraction.
+No header, CMake rule or data owner changes.
+The native clear return frontier remains unchanged.
+
+Static comparisons pass 2,423 completed cases and thirteen exception prefixes per configuration.
+All native and emitted provider instructions are entered.
+The complete native file caller and accepted descriptor-load and copy callers retain their code and canonical bindings.
+The raw scan finds three direct callers and no absolute entry words.
+Evidence: `.local/graphics/renderer-image-load-readable-v1/`.
+
+`proof.md`, `audit-result.json` and `trace-result.json` record actual homes, raw fallback words, callback packets and genuine dependency bindings.
+Ordinary x86 ABI, valid public storage and normal balanced-stack RTC success are required.
+Dependencies remain opaque boundaries without transitive backend or final-link proof.
+Private frames, physical faults and EH, incidental state, timing, concurrency and complete dynamic caller coverage remain unqualified.
+No target function was run, and no shared build or link was performed.
+
+
+### Texture file loader in readable C++
+
+The complete consumer `005D3BB0..005D3D77` now uses readable C++ for 456 native bytes.
+It retains the initial output clear, image allocation and native field initialization order.
+Names at nonzero positions use the genuine formatter and original forward DWORD-then-BYTE suffix append.
+The source retains late file, flag and output homes, reference count cleanup and full returns of zero or one.
+The image-load packet keeps ECX, hidden EDX and all five stack words.
+
+The genuine deleting target has no semantic incoming EAX or EDX dependency under its named nested ABI contracts.
+Its complete native body has 34 bytes, with 256 bytes for disposal and 65 bytes for clear.
+The early callback's incidental register values remain unqualified, with arbitrary replacement vtables excluded.
+The late callback retains EDX as the loaded table.
+The existing clear-return frontier remains native and unchanged.
+
+The existing four-byte format at `00754660..00754663` now matches native writable data protection.
+Its bytes remain `7C256400` and its original address-word reference is `005D3C80`.
+No new owner, adjacent extent or final-image placement is claimed.
+Eight successful compiler invocations produced six final objects and two superseded snapshots, with no failures or probes.
+The superseded readonly objects and their source remain bound.
+Final provider sizes are 1,162 Debug bytes and 578 Release bytes.
+
+Static comparisons pass 542 completed cases, 300 invalid-access prefixes and eight exception prefixes per configuration.
+All native and emitted provider instructions are entered.
+The native baseline and both complete path callers retain canonical schedules.
+Six raw native direct callers have no explicit inherited ECX, EDX or flag use before their next ordinary call or return.
+Six earlier genuine provider objects and three runtime objects remain retained without new compilation or extraction.
+
+Evidence: `.local/graphics/renderer-file-load-readable-v1/`.
+`proof.md`, `trace-result.json`, `audit-result.json` and callback and caller records describe raw packets, actual homes, copy widths and limits.
+Canonical successful allocator outputs, bounded formatter output and normal stack and cookie success are required.
+Private frames, arbitrary replacement vtables, physical faults and EH, incidental state, timing, concurrency and complete dynamic closure remain unqualified.
+No header or CMake rule changed, and no target execution, shared build or link was performed.
+
+
+### Texture path and image binding in readable C++
+
+Three complete providers now use readable C++ in two existing source units.
+Spans `005D39D0..005D3A30`, `005D3B60..005D3BA8` and `005D3D80..005D3DC2` total 237 native bytes.
+Image binding retains output publication before table lookup, callback register packets and the fresh reference count.
+Path loading uses the original second public home as its file output and reads it again before close.
+The bind wrapper retains its late output home and complete result.
+
+The image-bind return declaration now uses `std::uint32_t` to preserve native full EAX.
+Actual definitions and consumers use its new canonical symbol, with both header hashes retained.
+The accepted file loader code and all relocations remain identical despite this unused header declaration change.
+Known retain, renderer and deleting targets have explicit input proofs under their named ABI contracts.
+Arbitrary replacement targets, incidental callback inputs and complete transitive closure remain unqualified.
+
+Fourteen successful private compiler invocations produced fourteen final objects without failures, probes or superseded objects.
+Debug provider sizes are 307, 166 and 128 bytes.
+Release sizes are 106, 81 and 71 bytes.
+Static comparisons pass 2,991 completed cases, 432 invalid prefixes and eight exception prefixes per configuration.
+All native and emitted provider instructions are entered.
+The native scan finds 35 direct sites and no absolute entry words.
+
+Evidence: `.local/graphics/renderer-path-bind-readable-v1/`.
+`proof.md`, audit, trace and callback records describe actual homes, full returns, genuine targets and eight real track-caller bindings.
+Eight earlier provider or reference objects and three runtime objects remain retained without new compilation or extraction.
+Normal ABI, valid storage and stack and cookie success are required.
+Private frames, physical faults and EH, incidental state, timing, concurrency and complete backend behavior remain unqualified.
+No owner, CMake rule or progress log changed, and no target execution, shared build or link was performed.
+
+
+### Texture descriptor loader in readable C++
+
+The complete `005E2B30..005E2DEF` provider now uses readable C++ in its existing unit.
+Its 704 native bytes cover image allocation, file reading, cache reuse, force loading and cache insertion.
+The original homes retain partial BYTE changes and later full DWORD reads.
+The renderer query receives original EDX, and the image callbacks retain their genuine register packets.
+Cache reuse reads the selected payload after deleting the old image.
+
+The final BYTE test uses the first argument home before native pending-argument cleanup.
+The later full DWORD read uses the second home.
+The retained regression proves that the superseded version skipped a required finish callback.
+Only the two actual provider objects changed after this correction.
+No new owner, helper or source unit receives recovery credit.
+
+Nineteen compiler invocations produced eighteen successful objects and one missing-header failure.
+Sixteen final C++ objects and two superseded objects remain recorded.
+Actual Debug and Release sizes are 1,636 and 787 bytes.
+Ten earlier provider objects and three runtime objects remain retained without recompilation or new extraction.
+The read-only descriptor table, both archive consumers and genuine imports retain their checked bindings.
+
+Static comparisons pass 1,263 completed cases, 189 invalid prefixes and sixteen exception prefixes per configuration.
+All native and emitted provider instructions are entered.
+Evidence: `.local/graphics/renderer-descriptor-load-readable-v1/`.
+The proof records private output cells, callback contracts, query AL behavior and the corrected home regression.
+
+Canonical successful outputs, valid storage, ordinary ABI and normal stack and cookie success are required.
+Physical private frames, faults and EH, incidental state, arbitrary callbacks, asynchronous behavior and complete backend reachability remain unqualified.
+No header, CMake rule or progress log changed, and no target execution, shared build or link was performed.
+
+
+### Texture cache search and key transfer in readable C++
+
+Four complete providers now use readable C++ in two existing cache units.
+Spans `005E45A0..005E45AB`, `005E45B0..005E4625`, `005E4880..005E48A7` and `005E48B0..005E48D9` total 212 native bytes.
+Search preserves both comparison directions, pointer-equality branches and the late output-home read.
+Key construction reads its payload home after copying, while key copy retains its captured source.
+All four functions preserve complete EAX results and original stack cleanup.
+
+Fourteen first-pass private compiler invocations produced fourteen final C++ objects without failures, probes or superseded objects.
+Debug sizes are 49, 288, 138 and 122 bytes.
+Release sizes are 18, 146, 47 and 48 bytes.
+The loader, insertion and image-disposal callers retain complete code and relocation identity with accepted snapshots.
+The native less comparator remains unchanged.
+One retained runtime object requires no new extraction.
+
+Static comparisons pass 1,644 completed cases, 24 invalid prefixes and 357 exception prefixes per configuration.
+All native and emitted provider instructions are entered.
+The raw native scan finds five direct calls and no entry-pointer words.
+Evidence: `.local/graphics/renderer-texture-cache-search-readable-v1/`.
+The proof records actual homes, opaque copy outputs, known caller continuations and complete return values.
+
+The archive callback remains native because its partially written private DWORD exposes unresolved upper bytes.
+The base-copy and surface-clear return frontiers also remain native.
+Ordinary ABI, valid storage and normal balanced-stack runtime success are required.
+Private frames, physical faults and EH, incidental state, backend overlap behavior and asynchronous mutation reachability remain unqualified.
+No owner, header, CMake rule or progress log changed.
+No target execution, shared build, archive or link was performed.
+
+
+### Texture cache insertion in readable C++
+
+The complete `005E4630..005E4870` provider now uses readable C++ in its existing unit.
+Its 577 native bytes cover allocation, key copying, ordered tree balancing, count updates and output publication.
+Actual argument homes retain their late reads across genuine helper calls.
+Every rotation retains its native parent and child reloads.
+The return declaration now preserves the complete native output-cell pointer.
+
+Both loader calls use the new direct symbol and discard the result.
+Their code and all other bindings remain unchanged.
+The existing initializer remains a final-zero-state dependency with different internal store order and an unused void return.
+The proof does not claim transitive initializer order, fault or concurrency equivalence.
+Other genuine helpers retain explicit ordinary ABI and backend limits.
+
+The existing five-byte `Node` label now has writable protection, matching native `.data` at `0073473C`.
+Its C++ const type, symbol and bytes remain unchanged.
+Fourteen source mentions contain no write through the symbol.
+All seventy native address operands are immediate PUSH instructions.
+No new owner, larger extent or final placement receives credit.
+
+Sixteen successful private compiler invocations leave fourteen final C++ objects and two archived owner objects.
+There were no failures or separate probes.
+Actual Debug and Release sizes are 1,434 and 586 bytes.
+Four earlier reference objects and one runtime object remain retained without recompilation or new extraction.
+The owner-only refresh preserves function bodies and model inputs.
+
+Static comparisons pass 4,671 ordinary fixture completions and two synthetic interference graphs per configuration.
+Every native and emitted insertion instruction is entered.
+The synthetic graphs inject writes without a callback and do not prove physical interference or concurrency reachability.
+Evidence: `.local/graphics/renderer-texture-cache-insert-readable-v2/`.
+The proof records full returns, actual homes, callback packets, owner protection and complete attempt history.
+
+Valid mapped storage, ordinary ABI and normal stack-runtime success are required.
+Private frames, physical faults and EH, incidental state, asynchronous effects and complete backend behavior remain unqualified.
+No CMake rule or progress log changed.
+No target execution, shared build, archive or link was performed.
+
+
+### Resource node initialization and allocation in readable C++
+
+Main `0045B1F0..0045B1FF` is a 16-byte correction to an existing C++ initializer.
+It now writes four DWORD fields in native order and returns the complete node pointer.
+Both configurations emit 28 bytes and preserve native ECX, EDX and defined arithmetic flags.
+The declaration now returns `ResourceNodeBase*`.
+Seven actual caller units use the corrected symbol.
+
+Main `0045BAA0..0045BACA` is a complete 43-byte allocator conversion.
+Both configurations emit 73 bytes.
+The original size home stays distinct from the private output cell.
+The output cell is read on both status paths.
+Full EAX, ECX, post-API EDX preservation and RET12 match the native body.
+Six actual caller units retain the genuine allocator binding.
+
+Symbolic checks cover every mapped, private-frame-disjoint initializer pointer.
+An independent allocator evaluator passes 576 cases across native, Debug and Release bodies.
+The evidence contains 26 final C++ objects from 39 successful compiler calls and 13 superseded objects.
+No compiler call failed.
+The last refresh corrects one Release caller's function-section policy.
+Evidence: `.local/graphics/renderer-resource-node-readable-v1/`.
+
+The allocator API takes stack arguments and has no formal EDX input.
+Pre-API EDX, private output addresses and original import topology can differ.
+Post-API preservation does not prove equal EDX values from different opaque API invocations.
+Physical frames, faults, unwind behavior, asynchronous effects and complete backend behavior remain outside this proof.
+No target execution, shared build, archive or link was performed.
+
+
+### Recursive texture-cache node disposal in readable C++
+
+Main `005EA980..005EAA0A` is a complete 139-byte conversion in the existing cache-node unit.
+It preserves child capture and clearing order, recursive cache inputs and the repeated live guard check.
+The genuine free call precedes the late cache-count read and decrement.
+Both configurations keep RET4.
+Actual bodies contain 290 Debug bytes and 139 Release bytes.
+
+Static checks pass 1,760 completed fixtures and 73 opaque exception-entry prefixes per configuration.
+All native and emitted instructions are entered.
+Four native call sites have concrete void-return register-use checks.
+The baseline and unchanged outer caller match native schedules after the specific same-IAT free-call normalization.
+The baseline has 140 bytes and the outer caller has 141 current bytes.
+No new helper or owner is claimed.
+
+The public observation interval includes all caller bytes above the return address.
+Additional count aliases overlap the upper argument bytes and following caller storage.
+Node storage overlapping private frames remains excluded.
+
+Evidence: `.local/graphics/renderer-texture-cache-dispose-readable-v1/`.
+It records 13 compiler calls, with 12 successes, one include-path failure, ten final objects and two superseded objects.
+Valid mapped storage, private-frame disjointness, clear direction flag and normal balanced-stack runtime success are required.
+Physical frames, faults, unwind behavior, asynchronous effects and complete backend behavior remain outside this proof.
+No target execution, shared build, archive or link was performed.
+
+
+### Outer texture-cache disposal in readable C++
+
+Main `005E9110..005E919B` is a complete 140-byte conversion in the existing cache-clear unit.
+It captures the sentinel before guard publication and preserves both child-disposal epochs.
+The genuine allocator call precedes the live image-guard check.
+After the sentinel free, it clears the root and then the count.
+Actual bodies contain 307 Debug bytes and 151 Release bytes.
+
+Static checks compose the parent, recursive disposer and allocator bodies.
+They pass 4,916 completed fixtures and 131 opaque exception-entry prefixes per configuration.
+Every parent instruction is entered.
+The retained standalone helper proof covers its null-input jump, which the composed parent never reaches.
+Current helper code and relocations remain unchanged.
+All caller bytes above the return address remain public in the model.
+
+The genuine registration word and actual CRT callback-return prefix are bound.
+The zero-argument void callback ABI remains required without incidental register equality or arbitrary callback-entry closure.
+The baseline schedule uses only same-IAT free-call transport and defined TEST commutation normalizations.
+Evidence: `.local/graphics/renderer-texture-cache-clear-readable-v1/`.
+It records twelve first-pass compiler calls and twelve final objects.
+
+Mapped storage, private-frame disjointness, ordinary ABI and normal stack-runtime success are required.
+Physical frames, faults, unwind behavior, asynchronous effects and complete backend behavior remain outside this proof.
+No target execution, shared build, archive or link was performed.
+
+
+### Texture-cache initialization and allocator in readable C++
+
+Three complete existing bodies now use readable C++ in two existing units.
+Initializer `005E90D0..005E90F0` has 33 native bytes.
+Allocator `005E4990..005E49B8` has 41 native bytes.
+The empty registered cleanup at `005E49C0` has one native byte.
+No header, data owner or CMake rule changed.
+
+Both configurations retain all 33 initializer bytes after symbol relocation, including the native register and defined flag results.
+The allocator preserves its BYTE guard publication and genuine registration call.
+It always returns the complete borrowed anchor address without assigning any storage extent.
+Actual allocator bodies contain 88 Debug bytes and 35 Release bytes.
+The empty cleanup uses only RET0 and preserves the native register, flag and zero-argument stack behavior.
+
+Static checks pass 4,096 allocator cases per configuration and enter every allocator instruction.
+Full parent and recursive-disposer composition passes 4,916 completed fixtures and 131 exception-entry prefixes per configuration.
+The actual caller and callback-reference units compile privately in both configurations.
+Five unchanged consumer units retain their complete code and relocation targets.
+Evidence: `.local/graphics/renderer-texture-cache-bootstrap-readable-v1/`.
+It records eighteen successful first-pass compiler calls and eighteen final objects.
+
+All caller bytes above the return address remain public in the models.
+Ordinary API and callback contracts, mapped storage, private-frame disjointness and normal stack-runtime success remain required.
+Allocator incidental registers and flags are qualified through its two concrete consumers.
+Physical frames, faults, unwind behavior, asynchronous effects, backend behavior and final image placement remain outside this proof.
+No target execution, shared build, archive or link was performed.
+
+
+### Image-cache erase in readable C++
+
+The complete provider at `005EA8C0..005EA972` now uses readable C++ in its existing unit.
+Its 179 native bytes retain successor capture, count decrement and ordered node-field clears.
+Two separate BYTE guard epochs preserve both possible registration calls.
+The output home is read after the genuine free, and both paths return its full pointer.
+No header, owner or CMake rule changed.
+
+Static comparisons pass 922 completed fixtures and four opaque exception-entry prefixes.
+Every provider instruction is entered in native, Debug and Release graphs.
+All caller bytes above the return address remain public, including overlapping output and node fields.
+The actual minimum helper instructions now compose with strict single-DWORD left-link reads.
+Remove, registration and free remain genuine named formal-value boundaries.
+Private frames, physical faults, unwind behavior, asynchronous changes and complete backend behavior remain unqualified.
+
+Evidence: `.local/graphics/renderer-image-cache-erase-readable-v1/`.
+It records sixteen successful private compiles, twelve final objects and four archived helper objects.
+Actual erase bodies contain 376 Debug bytes and 183 Release bytes.
+The sole native caller and both current caller bindings retain the complete pointer declaration.
+No target execution, shared build, archive, link or upload occurred.
+
+The existing C++ minimum at `004712E0..004712F2` receives a separate 19-byte fidelity correction.
+Its 17-byte current loop preserves the native full pointer result, zero ECX, EDX and defined flags.
+Both configurations read each volatile left link once.
+The other three shared-unit functions retain exact code and relocations.
+The rejected loop and its two objects remain archived because it returned the wrong ECX value.
+
+
+### BMP header readers in readable C++
+
+The complete readers at `005D5AF0..005D5B5C` and `005D5B60..005D5D91` now use readable C++ in their existing unit.
+Their native spans contain 109 and 562 bytes.
+Both return declarations now preserve the complete zero-or-one EAX result.
+The file-header reader captures the output before the file home.
+The information reader captures the file before the output home and clears ten DWORD fields.
+
+Short width and height reads use the actual original second home as signed WORD scratch.
+Each size gate reloads the live output size after its genuine read.
+Unsigned consumed counts and the final seek difference retain their complete bits.
+Current import targets are read at each call, matching the original thunk epochs.
+The first optimized Release candidate cached targets and remains archived.
+No private scratch substitute, data owner or CMake change was added.
+
+Static comparisons pass 347 header fixtures and 5,219 information fixtures per configuration.
+They separate ordinary formal-status cases from synthetic boundary, raw-status and import-target cases.
+Five header and seventeen information exception-entry prefixes have no completed-return or physical exception claim.
+Every native and current provider instruction is entered.
+The sole native caller tests full EAX, and both current caller bindings retain that width.
+Twelve foreign header closures show unused declarations without a foreign recompilation claim.
+
+Evidence: `.local/graphics/bitmap-headers-readable-v1/`.
+It records ten successful private compiles, eight final objects and two archived provider objects.
+Current bodies contain 205 header bytes and 927 information bytes in both configurations.
+The two unchanged assembly siblings retain their complete code and relocations.
+Mapped public storage, clear direction flag and ordinary genuine backend formals remain required.
+Private frames, physical faults, unwind, asynchronous behavior, complete backends and final image placement remain unqualified.
+
+### BMP color and palette readers in readable C++
+
+The color reader at Main 005D5DA0 now uses readable C++ for its complete 154-byte native body.
+The palette reader at 005D5E40 replaces its complete 66-byte assembly body in the same existing unit.
+The color declaration now returns uint32_t to preserve the native full EAX result.
+The alpha store precedes the late file capture, while the palette reloads the original file home each iteration.
+Both readers retain genuine import calls and captured width, output, and count epochs.
+No new helper, data owner, or production file is added.
+
+Twelve first-pass private C++ compiles provide twelve final objects, with no failed, archived, or probe object.
+Debug and Release emit 258-byte color bodies and 165-byte palette bodies.
+Two retained historical provider objects prove unchanged code and relocations for the accepted 671-byte readers.
+Both actual caller units preserve code bytes and canonical bindings, apart from the required color return-symbol correction.
+Each configuration passes 2,268 completed cases and sixteen entered API prefixes against native instructions and an independent scalar schedule.
+All 113 native and 143 current instructions are entered.
+
+The cases include synthetic argument-home and import-target changes, without backend or concurrency reachability claims.
+The concrete caller audit tracks partial register lanes through the decoder and its genuine copy helper.
+Failure returns retain explicit incidental-register limits rather than a transitive caller closure claim.
+Physical frames, fault behavior, exception dispatch, opaque backends, and final image placement remain unqualified.
+The private packet is `.local/graphics/bitmap-palette-readable-v1/evidence.json`.
+No target function or linked artifact was executed.
+
+
+## Renderer state setters in readable C++
+
+Three existing Main setters now use C++ at `005D44A0`, `005D5160`, and `005D5180`. Their complete native spans total 65 bytes. They retain original argument-home read order, receiver capture, callback packets, and full DWORD results. The quantum caller uses the upper 24 result bits after a BYTE replacement.
+
+Twelve private Debug and Release object compiles pass. Native assembly baselines match after the genuine renderer-global relocation. Each setter passes 1,152 static instruction fixtures across five streams. The unchanged settings getter retains exact code and bindings. Evidence is in `.local/graphics/renderer-state-setters-readable-v1`.
+
+Genuine backend entries overwrite the changed incoming EAX value before use. Unknown callbacks that inspect undeclared registers remain outside this proof. Physical private frames, fault contexts, complete table ownership, and final image integration remain unqualified. No original or recovered function runs.
+
+
+## Convex-region factory and integer state in readable C++
+
+The factory at `100143D0` and state methods at `10015A30`, `10015A40`, and `10015A80` now use C++. Their complete native scope contains 161 bytes. They preserve allocation packets, late output-home reads, interleaved stores, and full results. The floating-point bounds and deletion methods remain unchanged.
+
+Ten private Debug and Release object compiles pass. Release setter bytes match the native bodies exactly. Debug adds balanced frame operations and retains full register and flag behavior. Composed instruction checks cover all selected native and current instructions. Evidence is in `.local/graphics/ogl-convex-state-readable-v1`.
+
+Factory checks retain 179 completed fixtures and 45 read-only-output prefixes per stream. Setter checks retain 5632 completed fixtures per stream. Another 512 private-input constructions receive no completion or prefix credit. The factory's incidental registers and flags, physical private frames, faults, opaque backend behavior, and final image integration remain unqualified. No original or recovered function runs.
+
+
+## Convex bounds and renderer entry in readable C++
+
+Convex bounds at `10015A50` and the Main factory entry at `005D4460` now use C++. Their complete native scope contains 60 bytes. Bounds retains four ordered x87 FLOAT loads and DOUBLE stores. The entry retains original-home capture, callback packets, and full results.
+
+The 39-byte bounds objects match native instructions after a balanced frame transformation. This proves all binary32 inputs under the stated normal floating-point boundary. The control word remains unchanged. The Main entry passes 1152 static fixtures across five streams. Ten other convex function and helper maps remain unchanged under the new compiler policy.
+
+Twelve compiler invocations produce ten final objects and two retained rejected objects. The rejected objects split public stores and read the first FLOAT too early. Only those two provider objects were refreshed. Evidence is in `.local/graphics/ogl-convex-bounds-readable-v1`.
+
+Root adds the coordinated IA32strict source property. Exact emitted instructions support the conversion proof. Physical private frames, floating-point metadata, unmasked exceptions, unknown callbacks, opaque backend behavior, and final integration remain unqualified. No original or recovered function runs.
+
+
+## Perspective matrix capture in readable C++
+
+The complete renderer method at `10004750..100047F1` now uses C++ in `ogl_perspective_region.cpp`.
+Its 162 native bytes capture projection and modelview matrices before publishing the transposed product.
+Five shared scratch views, cached GL import, late original output home, and full pointer return remain explicit.
+The three genuine FP children retain exact native code and bindings.
+No new function or owner receives credit.
+
+Twenty private CPP compilations pass, with ten final objects and ten archived policy witnesses.
+The actual Debug and Release bodies each contain 358 bytes and no FP instructions.
+Each configuration passes 1,200 native/current transport comparisons, with every selected root and integer-transfer instruction entered.
+The proof uses identical native FP children, rather than a numerical approximation.
+Ten owned PDB versions across five paths were hashed and removed.
+
+Physical private-frame addresses, unknown dynamic register observers, backend behavior, and floating metadata remain unqualified.
+The proof requires ordinary API contracts, intact private/control storage, valid x87 controls, and masked exceptions.
+The borrowed read-only reference at `1006542C` does not establish table ownership.
+Evidence is in `.local/graphics/ogl-perspective-capture-readable-v1`.
+No target function, project build, archive, or linker ran.
+
+
+## Material cache search in readable C++
+
+The complete search at `1002E460..1002E4BC` now uses C++ in `ogl_material_cache.cpp`.
+Its 93 native bytes retain late original key and output homes, child reads, and the full output-pointer result.
+The genuine 504-byte comparator and three sibling functions remain unchanged.
+Both real caller bodies retain exact native code and canonical bindings.
+No new function or owner receives credit.
+
+Eight first-pass private CPP compilations pass with the required `/Oy-` and `/Gy-` flags.
+Both actual bodies contain 222 bytes.
+Five evaluated instruction graphs and a scalar schedule pass 3,720 returns and enter 482 finite prefixes each.
+Every selected native and actual instruction is entered.
+Four owned PDB versions across four paths were hashed and removed.
+
+Synthetic comparison effects test ordered reads without proving backend or concurrent reachability.
+Finite cyclic prefixes receive no return credit.
+Physical private frames, faults, hidden register observers, and transitive backend behavior remain unqualified.
+The earlier perspective-reset return frontier stays native without recovery credit.
+Evidence is in `.local/graphics/ogl-material-cache-search-readable-v1`.
+
+## Material list allocation in readable C++
+
+Two complete functions now use C++ in `ogl_material_resource.cpp`.
+The native spans are `100296E0..10029757` and `10029760..1002983A`.
+They contain 120 and 219 bytes.
+They create display lists, allocate reference records, and publish each record through the material auxiliary array.
+The complete DWORD result remains zero or one.
+
+The allocation output starts with the captured object pointer, as in the native private cell.
+The basic path reads the auxiliary count after its first two record stores.
+The effect path captures the capability DWORD before allocation and reads the auxiliary pointer after record initialization.
+All record stores retain their native widths and order.
+No failed allocation receives an added cleanup call.
+
+Twelve first-pass private compilations passed under the current source policies.
+Twelve current objects cover both configurations, both native baselines, three genuine caller units, and the existing tables.
+There are no failed compilations, historical objects, or compiler probes.
+Six private PDB files were hashed and removed.
+No headers, owners, or CMake properties changed.
+
+Five instruction graphs per function match an independent scalar schedule.
+The basic function passes 3,304 completed cases and 224 entered low-address prefixes per graph.
+The effect function passes 3,316 completed cases and 212 entered prefixes per graph.
+All 117 native instructions and 181 current instructions are reached.
+Prefixes receive no return, physical fault, or exception equivalence credit.
+
+The eleven original call sites compare the full result before any branch that uses returned flags.
+A bounded register analysis retains live ECX and EDX across calls.
+Concrete OpenGL targets use their genuine stack argument contracts.
+Native ECX restoration and current incidental volatile values are not generally equal.
+Returned volatile residue and replacement backends remain outside the proof.
+
+The private output cell corresponds by role and value, without physical frame identity.
+Public storage must not overlap the selected private and control region from entry ESP minus 64 bytes through ESP plus three.
+Every caller byte from ESP plus four remains public.
+Synthetic API mutations check instruction order, without claiming actual OpenGL side effects or asynchronous behavior.
+No game function, recovered function, or shared build was run.
+
+Evidence: `.local/graphics/ogl-material-list-allocation-readable-v1/evidence.json`.
+
+## Material pass coordination in readable C++
+
+The complete `10029010..100290A7` coordinator now uses C++ in `ogl_material_orchestrator.cpp`.
+The native body contains 152 bytes and 47 instructions.
+Its 15 state DWORD stores retain their original order and bit patterns.
+The opaque, optional effect, and optional base calls keep their native sequence.
+The full effect result remains unchanged unless a required builder fails.
+
+The effect gate reads the low byte from the original third argument home after the opaque call.
+The base gate reads the live object field at offset 48 hexadecimal after the optional effect call.
+The first two stack arguments remain unread.
+Original flag-home and field aliases are included in the instruction checks.
+The stack cleanup remains 12 bytes.
+
+Ten first-pass private compilations passed under the current source policies.
+There are ten final objects, without failed compilations, historical objects, or compiler probes.
+Five private PDB files were hashed and removed.
+The native baseline, unchanged sibling, three genuine children, complete caller, and accepted allocation unit retain their checked bindings.
+No headers, owners, or CMake properties changed.
+
+Five instruction graphs match an independent scalar schedule.
+Each graph passes 11,164 completed cases and 13,028 entered exception projections.
+All 47 native, 82 Debug, and 51 Release instructions are reached.
+Exception projections stop at the declared child boundary and receive no physical unwind or return credit.
+Synthetic child effects check root instruction order, without proving actual backend side effects or alias reachability.
+
+The first child receives the original EDX packet.
+Later child input boundaries exclude incidental register inputs through their genuine OpenGL argument contracts.
+Calls are not treated as register kills.
+The sole native caller replaces EAX, ECX, and EDX before their next use.
+Its next genuine function defines flags before its first call or branch.
+Unknown hidden observers and replacement backends remain unqualified.
+
+The selected root private and control region spans entry ESP minus 64 bytes through ESP plus three.
+All bytes from ESP plus four remain public.
+The model does not assign physical addresses to deeper child frames.
+Whole return words, nonvolatile registers, and complete declared EAX results remain strict.
+No target execution, shared build, or upload occurred.
+
+Evidence: `.local/graphics/ogl-material-pass-coordinator-readable-v1/evidence.json`.
+
+## Material cache insertion in readable C++
+
+The complete `1002E4C0..1002E703` insertion function now uses C++ in `ogl_material_cache.cpp`.
+The native body contains 580 bytes and 200 instructions.
+The function allocates a 24-byte node, copies two key DWORDs, links the node, and balances the tree.
+It returns the full address read from the original output argument home.
+No new node layout, owner, or helper receives credit.
+
+The key pointer is captured after node initialization.
+The root is read before both key DWORDs, and both key reads precede their copy stores.
+Each search comparison first publishes its cursor through the original second argument home.
+After a nonempty search, the parent is reloaded from that same public home.
+Tree fields and the final output home retain their individual native read and write order.
+
+Fourteen private compilations passed, producing ten final objects and four historical provider objects.
+Two rejected candidates omitted the public cursor store and parent reload.
+Their sources, objects, commands, and counterexamples remain preserved.
+Only the two provider objects were refreshed after each correction.
+Seven private PDB versions across five original paths were hashed and removed.
+
+Five decoded instruction graphs pass 4,321 completed static fixtures each.
+All 200 native, 477 Debug, and 218 Release instructions are reached.
+Comparison decisions use the genuine helper contract, without implementing substitute floating-point or string comparisons.
+Synthetic API effects and two topology probes check ordering, without proving callback, concurrent, or malformed-tree reachability.
+An independent symbolic check proves the existing initializer's four ordered zero stores and complete pointer result.
+
+The complete native baseline, unchanged siblings, genuine comparison, and complete factory caller retain their checked bytes and bindings.
+Every compiled source is checked against all 100 source-property blocks.
+The helper unit has no property override and uses the genuine default policy.
+Original argument homes remain public, including aliases with copied keys and unaligned output storage.
+No headers, owners, or CMake properties changed.
+
+The model's conservative private observer is distinct from the actual frame bounds recorded in the packet.
+Every caller byte from entry ESP plus four remains public.
+The complete outer return word, nonvolatile registers, and eight-byte stack cleanup are checked.
+Ordinary allocator and runtime success contracts remain explicit.
+Physical frames, unknown hidden register observers, faults, unwind behavior, and asynchronous effects remain unqualified.
+
+Evidence: `.local/graphics/ogl-material-cache-insert-readable-v1/evidence.json`.
+
+
+## Material destruction in readable C++
+
+`destroy_ogl_material_10028910` now uses readable C++ in the existing lifetime unit.
+The complete native span is `10028910..10028A14`, with 261 bytes and 76 instructions.
+Both private configurations emit 549 bytes and 148 instructions.
+Nine reference releases retain their field reads, callback order, and later zero stores.
+Cache removal preserves the repeated count reads, both allocator calls, and the late auxiliary pointer read.
+
+The existing void result contract remains unchanged.
+The sole native deleting caller defines the complete returned pointer after this call.
+The genuine auxiliary release entry defines its unused incoming volatile lanes before use.
+No callback result, hidden register carrier, helper recovery, or new owner is invented.
+The existing twelve-byte auxiliary table retains its native words and read-only protection.
+
+Five decoded graphs match an independent scalar description for 511 completed fixtures and sixteen entered call prefixes each.
+Every selected instruction is reached.
+The model uses the exact selected root frame union, including complete return words.
+All caller bytes above the entry return word remain public.
+Private formal roles, opaque backends, synthetic effects, and physical unwind limits remain explicit.
+Insertion580's deeper allocator-frame observer frontier stays unresolved and is recorded separately.
+
+Eighteen private compiler invocations succeeded, producing sixteen final objects and two archived provider objects.
+All compiled sources are checked against all 101 source-property blocks.
+Four unchanged siblings, the deleting caller, and retained cache and constructor code maps pass static checks.
+No header, CMake property, or data owner changed.
+No original or recovered function was executed.
+
+Evidence: `.local/graphics/ogl-material-lifetime-readable-v1/evidence.json`.
+
+
+## Material auxiliary teardown in readable C++
+
+Three complete native bodies now use readable C++ in the existing lifetime unit.
+Auxiliary destruction covers `10028A20..10028A63`, with 68 bytes.
+The deleting wrappers cover `1002DD60..1002DD81` and `1002DD90..1002DDB1`, with 34 bytes each.
+The group has 136 native bytes and adds no helper, function, or data owner.
+
+The auxiliary loop retains its signed count gates, one child read per iteration, and the count reload after each callback.
+It clears only nonnull child fields after their release calls.
+The current body restores its frame before the genuine base tail jump.
+Both deleting wrappers read the original flag BYTE after destruction and return the complete captured pointer.
+Each selected body emits 70 bytes in both private configurations.
+
+Five decoded streams match a scalar description over 2,331 fixtures.
+Completed returns and entered prefixes are counted separately for each function.
+Every selected root instruction is reached.
+The prior material destructor, reader, and existing helper code maps remain unchanged.
+Existing auxiliary and reference tables retain their native words and read-only protection.
+
+Twelve first-pass private compilations succeed without failures, rejected objects, or probes.
+All 101 source-property blocks remain unchanged across the unrelated core command update.
+The packet retains both CMake snapshots and the exact compile-time policy.
+Private helper frames, opaque backends, synthetic effects, and physical fault or unwind behavior remain explicitly bounded.
+No original or recovered function was executed.
+
+Evidence: `.local/graphics/ogl-material-aux-lifetime-readable-v1/evidence.json`.
+
+## Material display-list completion in readable C++
+
+Two complete material finish functions now use readable C++ in the existing build unit.
+Their native addresses are `10029840..1002997A` and `10029980..10029AC0`.
+They cover 636 native bytes and retain full DWORD zero or one results.
+No helper, owner, header, or CMake rule was added.
+
+Both functions retain the cached disable target and fresh capability reads.
+They preserve the original argument homes, including late BYTE loads and the effect loop's two live skip words.
+Successful publication retains every field store and the final fresh count read.
+Failure retains the release callback and both later auxiliary and count reads.
+
+Sixteen private compiler snapshots passed on their first attempts.
+Four sibling bodies, the complete caller units, and the accepted begin functions preserve code and relocations.
+The existing sixty-byte reference tables remain read-only and unchanged.
+Debug and Release bodies contain 644 and 679 bytes for the two functions.
+
+Five instruction streams match a separate scalar ledger.
+Each function has 1,493 completed returns and 111 entered exception or low-address prefixes per stream.
+Four private-control collisions per function are excluded.
+All selected native and current instructions are reached.
+
+The known caller windows preserve EAX without reading the other volatile registers or flags.
+Some restore ECX, while others forward it through RET.
+These windows do not prove transitive register or flag deadness.
+The selected frame interval extends from 160 bytes below entry through the complete return word.
+Deeper child frames, hidden observers, physical faults, unwind, concurrency, and backend behavior remain unqualified.
+
+Evidence: `.local/graphics/ogl-material-finish-readable-v1/evidence.json`.
+
+
+## Material queue submission in readable C++
+
+The queue flush at `10046180..10046387` now uses readable C++ in `ogl_material_draw_dispatch.cpp`.
+The complete native body contains 520 bytes.
+The following byte at `10046388` is alignment padding and receives no recovery credit.
+The evidence packet is `.local/graphics/ogl-material-queue-readable-v1`.
+
+The function keeps the cached initial pass offset and the later original argument-home reads.
+It preserves callback reloads, texture binding, chain submission, and node-clear order.
+GL calls retain their genuine void interfaces and complete argument words.
+Borrowed data views remain declarations, with no new owner or storage extent claim.
+
+Ten first-pass private compiles passed under the existing source flags.
+Debug emits 1,353 bytes, and Release emits 635 bytes.
+Both assembly baselines match all 520 native bytes after genuine relocation binding.
+The existing array-reset function and its prior template bodies keep their exact code and relocation maps.
+Five owned PDB versions were hashed before removal.
+
+Five decoded streams and a separate scalar schedule each pass 422 completed cases and 50 entered prefixes.
+Every selected root instruction is covered.
+One private-control collision is excluded.
+The excluded region contains the measured 172-byte private depth and the full four-byte return word.
+Prefixes include cyclic lists and synthetic escaping callbacks, with no return, fault, or unwind credit.
+Physical private frames, deeper backends, hidden register observers, and asynchronous behavior remain outside this proof.
+
+Four genuine native caller windows are bound without invented C++ caller fixtures.
+Their concrete load and flag gates have explicit limits at ordinary API boundaries.
+No CALL or RET is treated as a register definition.
+CMake, shared headers, and existing owners remain unchanged.
+
+
+## Material multitexture teardown in readable C++
+
+The complete function at 1004A7A0 through 1004A98C now uses readable C++. Its native span contains 493 bytes. The following alignment byte receives no credit. The source preserves mode branches, cached imports and the late original argument-home read.
+
+Both native baselines match all 493 bytes after real relocations. Three assembly siblings keep their complete code and relocation maps. The current queue caller also keeps its maps. The model compares five decoded graphs and a separate scalar ledger. Each graph has 1,132 returns and 44 entered API exception prefixes.
+
+All root instructions and selected reset-helper instructions are covered. The private input interval includes 228 bytes below entry and the complete return word. Two readonly compiler literal cells provide exact float argument bits. Physical literal reads, deeper GL frames, arbitrary callbacks and broader register effects remain unqualified. Prefixes receive no return or unwind identity credit.
+
+Ten private compiler invocations produced eight current objects and two historical objects. The rejected Debug object retains an extra capacity read that the corrected branch removes. Its Release counterpart already had equivalent code. Five PDB versions were hashed before removal across four owned paths. No header, CMake, data owner or inventory count changed.
+
+Evidence remains in `.local/graphics/ogl-material-multitexture-end-readable-v1`. No original or recovered function ran. No project build, archive or link occurred.
+
+
+## Material multitexture setup in readable C++
+
+The complete function at 1004A470 through 1004A79D now uses readable C++. Its native span contains 814 bytes. It preserves nested capacity checks, cached imports and all four original pointer homes. The polygon-offset arguments retain their exact 32-bit representations through genuine float API parameters.
+
+Both native baselines match all 814 bytes after real relocations. Three neighboring functions and their existing field helpers keep complete code and relocation maps. The unchanged 51-byte lighting dependency receives no new recovery credit. Five decoded graphs and a separate scalar ledger pass 2,200 fixtures. Each graph has 2,168 returns and 32 entered API exception prefixes.
+
+Every selected root, lighting and reached field-helper instruction is covered. The private input interval includes 240 bytes below entry and the complete return word. All caller argument bytes remain public. Deeper GL behavior, physical frames, arbitrary callbacks and wider register effects remain unqualified. Prefixes receive no return or unwind identity credit.
+
+Ten private compiler invocations produced ten current objects without failures or rejected source versions. Five PDB versions were hashed before removal across five owned paths. No header, CMake, data owner or inventory count changed. Evidence remains in `.local/graphics/ogl-material-multitexture-begin-readable-v1`.
+# Polygon draw conversion
+
+The complete polygon draw function at `100492C0..10049423` now uses readable C++.
+It covers 356 native bytes in the existing geometry unit.
+The following NOP at `10049424` is alignment and receives no recovery credit.
+
+The function writes the material stamp into the original first argument slot.
+It reloads that slot after a positive coefficient loop.
+The reverse flag remains a late BYTE read after `glBegin`.
+Reverse indexing preserves the native 32-bit wrap before its signed test.
+Forward loops reload the vertex count after the normal callback.
+
+Textured loops read the vertex import for each call.
+Untextured loops capture that import once after the positive count test.
+All other GL calls retain their native import-read order.
+The coefficient helper remains unchanged, with 368 native bytes and a two-word stack cleanup.
+Its incoming EDX value is overwritten before use.
+The helper receives no new function credit.
+
+Five instruction streams match an independent scalar model for 3,258 returns and 860 selected partial paths each.
+All 131 native, 313 Debug, and 165 Release instructions are entered.
+The conservative private exclusion range extends 512 bytes below the entry stack pointer.
+The observed maximum depths are 28 native bytes, 188 Debug bytes, and 40 Release bytes.
+
+Eight private compiler attempts produced eight current C++ objects without failures or historical replacements.
+Four PDB versions were hash-recorded before removal at four paths.
+Four geometry siblings and all current environment and dispatch function maps remain unchanged.
+No header, data owner, helper, source unit, or CMake rule was added.
+
+The proof covers the void function contracts and selected public memory and callback order.
+Physical tail calls, incidental return registers, floating-point state inside the helper, and complete GL backend behavior remain unproven.
+No original or rebuilt target ran.
+
+Evidence: `.local/graphics/ogl-material-polygon-readable-v1/evidence.json`.
+
+# Effect polygon conversion
+
+The complete effect polygon function at `10049430..10049819` now uses readable C++.
+It covers 1,002 native bytes in the existing geometry unit.
+The following NOP at `1004981A` is alignment and receives no recovery credit.
+
+The function preserves the initial texture-unit snapshots and later capability reads.
+It overwrites the original first argument slot with the material stamp, then the first coordinate pointer.
+One path overwrites the sixth argument slot with a coordinate difference.
+Only later loop iterations reload that slot.
+The second coordinate callback uses a fresh target only after the first callback returns.
+The final four pointer arguments remain late reads after `glEnd`.
+
+The private color object is a real array of four 32-bit floats.
+It contains three ones and the exact alpha bits from the original argument slot.
+The standard four-byte copy and compiled SSE moves preserve signaling-NaN patterns without arithmetic or conversion.
+The proof compares the sixteen input bytes and does not equate private pointer addresses.
+
+Five instruction streams match an independent scalar model for 3,362 returns and 1,178 selected partial paths each.
+All 339 native, 775 Debug, and 375 Release instructions are entered.
+Debug contains 2,958 code bytes, two alignment bytes, and 44 bytes of compiler metadata.
+Release contains 1,117 code bytes.
+The private exclusion range conservatively extends 1,024 bytes below the entry stack pointer.
+The observed maximum depths are 60 native bytes, 444 Debug bytes, and 80 Release bytes.
+
+Eight first-pass private compiler attempts produced eight current objects without failures or historical replacements.
+Four PDB versions were hash-recorded before removal at four paths.
+Four geometry siblings and all environment and dispatch function maps remain unchanged.
+No header, original data owner, helper, source unit, or CMake rule was added.
+The compiler creates one immutable white constant per configuration, with no original-owner credit.
+
+The 368-byte coefficient helper and 413-byte reflection helper remain genuine unchanged dependencies.
+The coefficient helper still needs a renderer compiler path for extended x87 arithmetic before its C++ conversion.
+Using ordinary MSVC double arithmetic would not preserve that precision.
+The existing 814-byte multitexture function remains the real final delegate.
+These dependencies receive no new recovery credit.
+
+Normal cookie and stack-guard checks use their genuine runtime contracts.
+Physical pointer identity, tail calls, incidental registers, helper floating-point state, and complete GL backend behavior remain unproven.
+No original or rebuilt target ran.
+
+Evidence: `.local/graphics/ogl-effect-material-polygon-readable-v1/evidence.json`.
+
+## Bitmap pixel writers in readable C++
+
+Nine complete native bodies now use readable C++ in the existing `bmp_pixels.cpp` unit.
+
+| Address | Native bytes | Purpose |
+| --- | --- | --- |
+| `00446E70` | 31 | Copy four color bytes and return the destination pointer |
+| `005D54C0` | 43 | Write a BGRA pixel |
+| `005D54F0` | 71 | Write an RGB565 pixel |
+| `005D5540` | 85 | Write an ARGB1555 pixel |
+| `005D55A0` | 82 | Write an ARGB4444 pixel |
+| `005D5600` | 27 | Write an alpha byte |
+| `005D74E0` | 27 | Write an intensity byte |
+| `005D7500` | 501 | Dispatch all seven bitmap formats |
+| `005D7720` | 41 | Write an RGB pixel |
+
+The bodies cover 908 native bytes. The dispatcher admits formats three through nine and retains the native invalid-format return.
+Its four-byte private color remains uninitialized until the complete copy helper writes every byte.
+The native and compiled dispatcher models use their respective complete helper bodies.
+The copy preserves its short forward overlap behavior and reads both final bytes before either final store.
+
+The copy helper always returns the destination pointer in EAX with four bytes of stack cleanup.
+The existing header now declares that pointer result. The eight writers return void with 12 bytes of stack cleanup.
+The first four compiler objects used the inherited void declaration; those objects and their complete input headers remain as history.
+The final comparison checks the full pointer result, without extra recovery credit for the type correction.
+
+The writers retain the exact public read and store widths, original argument slots, and unsigned address arithmetic.
+BGRA reads its high color word after the first two byte stores. RGB reads the complete color word after its first store.
+Those reads remain observable when pixel output overlaps the original color argument.
+Each format retains its native order for stride, buffer, and coordinate reads.
+
+Five instruction streams agree with the scalar model on 14,639 completed cases and 146 interrupted prefixes per stream.
+Nine public-receiver fixtures inside the private stack region remain excluded, with no return or coverage credit.
+Every executable instruction is entered: 295 native, 641 Debug, and 316 Release instructions.
+One Debug NOP after the final return is unreachable padding. It receives no executable coverage credit.
+The conservative private stack region is 512 bytes; observed depths are 40 native, 140 Debug, and 28 Release bytes.
+
+Eight compiler attempts succeed: four current objects and four historical objects from the corrected pointer declaration.
+Four observed PDB versions were hash-recorded before removal at two paths.
+One existing source unit and one existing header changed. No storage owner, helper, or production file was added.
+All 101 CMake property blocks remain unchanged. No target ran.
+
+The native dispatch table contains 28 immutable bytes and receives no storage-owner credit.
+The caller record retains 300 raw near references in 34 catalog regions, plus 23 unowned raw references.
+These byte scans do not prove complete control flow or all hidden register consumers.
+Physical private pointers, code aliases, fault contexts, and deeper caller behavior remain unproven.
+The renderer coefficient and material-chain bodies still need genuine extended-precision compiler integration.
+
+Evidence: `.local/graphics/bitmap-pixel-writers-readable-v1/evidence.json`.
+
+## Extended x87 material coefficients
+
+The complete coefficient helper at `10043200..1004336F` now uses readable C++.
+It covers 368 native bytes. The next function's three bytes at `10043370` receive no recovery credit.
+
+The shared `ogl_material_draw_extended.cpp` unit uses the existing Clang compiler with an 80-bit `long double`.
+A compile-time check requires a 64-bit significand and the extended exponent range.
+One custom CMake rule adds its generated object through the existing target pattern.
+The rule keeps the existing configuration runtime flags and dependency-file policy.
+The original 101 source-property blocks remain byte-identical; one generated-object block raises the count to 102.
+The new source does not enter the normal MSVC source list.
+
+The helper preserves every Float32 read, Float32 store, and raw DWORD copy in native order.
+Raw control words keep their original bits until a later floating-point load interprets them.
+Private 80-bit carriers force genuine floating-point transfers and preserve the ordered addition tree.
+Each result subtracts its four-term extended sum from a late bound-field read.
+The function keeps its existing fastcall receiver, void result, and eight-byte stack cleanup.
+Its incoming EDX and two stack arguments remain unused.
+
+Two static proofs pass for the native body, two native compiler baselines, and two current compiler outputs.
+The symbolic proof uses arbitrary data in 138 input words at one valid receiver.
+All five streams produce the same 56 public accesses, 28 stores, and ordered hardware-operation expressions.
+Raw DWORD copies remain distinct from Float32 loads and quieting.
+Only exact 80-bit round trips and reloads of already quieted, exact Float32 values are simplified.
+These expressions retain the hardware operations and input bits; they do not replace data with an unknown.
+
+The numeric proof completes 1,435 cases and 176 interrupted prefixes per stream.
+It retains all IEEE32 input classes, exact Fraction arithmetic under masked PC64 rounding, and the selected sticky invalid flag.
+Four initial public-object fixtures inside the private stack region remain excluded, with no return or coverage credit.
+The arithmetic case `2^60 + 1 - 2^60` retains one in the extended intermediate; a Float64 intermediate loses it.
+Every selected instruction is entered: 106 native instructions and 239 instructions in each current output.
+The conservative private region is 1,024 bytes; observed depths are 60 native bytes and 576 compiled bytes.
+
+Six private compiler attempts succeed on their first pass, with no historical or probe objects.
+The new helper contains 1,243 compiled bytes in each configuration.
+The four remaining geometry function maps and their private compiler constants stay unchanged.
+Two PDB versions were hash-recorded before removal at two paths.
+One existing unit, one shared new unit, and the CMake rule changed. No header, helper, or storage owner was added.
+
+The floating-point reference context uses [Intel's NaN rules](https://cdrdv2-public.intel.com/874241/253665-090-sdm-vol-1.pdf).
+The numeric tie convention also follows [QEMU's x87 implementation](https://qemu.googlesource.com/qemu/+/69562648f9c35382041d96dc267768cbcc008a41/fpu/softfloat-specialize.c.inc).
+Those references supply instruction semantics, with no claim that a game or runtime component ran.
+
+The proof covers masked PC64 completion and the selected public memory and invalid-flag observations.
+The complete FP environment, other status flags, saved instruction/data pointers, unmasked faults, and physical private aliases remain unproven.
+Five raw call sites in four native caller regions support the bounded caller audit.
+No target, CMake configuration, project build, archive, or linker ran.
+Full EXE/DLL integration and complete game replacement remain unfinished.
+
+Evidence: `.local/graphics/ogl-material-coefficients-readable-v1/evidence.json`.
+
+## Model frame flag in C++
+
+The existing selection unit now implements `model_frame_enabled_00551880` in C++.
+The native body at `0x00551880..0x00551885` reads one byte from `0x00BF6E04` and returns it in AL.
+The C++ function keeps the byte result, calling convention, and volatile read.
+The assembly caller now imports this function instead of defining a second body.
+
+The retained text disassembly contains nineteen direct calls to this address.
+Each caller first uses AL in a byte store or a byte test, after optional register pops.
+The audit does not cover indirect calls or uses of the caller result after that first observation.
+The Release compiler emits the same six instruction bytes, apart from the unresolved address relocation.
+The Debug compiler zero-extends the byte into EAX. The public byte return contract does not define the upper bits.
+
+Private Debug and Release C++ objects compile successfully. The remaining assembly also assembles with SafeSEH.
+No component build, link, original executable, or original DLL ran.
+The existing state view remains external. This change adds no recovered storage owner.
+Evidence: `.local/graphics/model-frame-enabled-readable-v1/evidence.json`.
+
+## Extended lateral selection in C++
+
+The lateral selector at `0x00551920..0x0055194A` now uses a C++ switch in the existing extended graphics unit.
+The function keeps its public symbol and returns one extended value in ST0.
+Indices zero, one, and two select the native Float32 views at `0x00BF6D84`, `0x00BF6D9C`, and `0x00BF6DB4`.
+All other unsigned indices select `0x00BF6DBC`.
+Each branch performs one volatile Float32 read with the same native FLD operation.
+
+Private Debug and Release compiler objects pass a static instruction and relocation check.
+The four branch partitions cover every unsigned 32-bit index and arbitrary bits in the four external Float32 values.
+The compiler uses a private address table for the first three indices. Its three relocations select the expected native views.
+All instructions for the existing material coefficient function remain unchanged in both configurations.
+The remaining selection assembly assembles with SafeSEH and imports the C++ selector.
+The existing dependency file tracks the added header. No CMake change is necessary.
+
+Five native direct calls first use ST0 through a Float32 store or multiplication.
+Indirect callers, private stack aliases, the complete floating-point environment, and unmasked fault timing remain unproven.
+The suspension and steering functions retain assembly. This change adds no recovered storage owner.
+No component build, link, original executable, or original DLL ran.
+Evidence: `.local/graphics/model-selection-extended-readable-v1/evidence.json`.
+
+## Material reference deletion in C++
+
+The existing material resource unit now implements `delete_ogl_material_reference_1002de60` without inline assembly.
+The native body covers fifty-seven bytes at `0x1002DE60..0x1002DE98` in `rend_ogl.dll`.
+The function reads the list identifier before it publishes the native reference table.
+Then it deletes the OpenGL list, clears the identifier, and destroys the named base.
+It reads the original caller flag byte after base destruction and frees the object when bit zero is set.
+The function returns the original receiver and removes one stack argument.
+
+Private Debug and Release objects compile successfully.
+A focused instruction evaluator compares both compiler outputs with the native instructions in 1,536 cases.
+The cases cover all 256 flag bytes, three list identifiers, and unchanged or adversarial callback mutations.
+The callbacks can change the object and caller flag between calls.
+All streams produce the same public reads, writes, call arguments, returned receiver, preserved registers, and stack cleanup.
+Debug compiler checks follow their successful stack-balance path in this comparison.
+
+Native entries at `0x100667C8`, `0x100667DC`, and `0x100667F0` point to the same destructor.
+The OpenGL import at `0x10065200` identifies `glDeleteLists`.
+The existing declarations, tables, and CMake rules remain unchanged.
+Private stack aliases, API exceptions, compiler check failures, caller-saved registers, and EFLAGS remain unproven.
+No component build, link, original executable, or original DLL ran.
+Evidence: `.local/graphics/material-reference-delete-readable-v1/evidence.json`.
+
+## Basic adapter deletion in C++
+
+The basic adapter unit now implements `delete_ogl_basic_adapter_1000a7e0` without inline assembly.
+The native body covers forty-seven bytes at `0x1000A7E0..0x1000A80E`.
+The function keeps the secondary receiver and computes the allocation with unsigned 32-bit subtraction of four.
+It passes a null receiver to base destruction when that allocation is zero.
+After base destruction, it reads bit zero from the original caller flag byte.
+It frees a nonzero allocation when that bit is set, then returns the allocation and removes one stack argument.
+
+Private Debug and Release objects compile successfully.
+A focused instruction evaluator compares both compiler outputs with the native instructions in 5,120 cases.
+The cases cover all 256 flag bytes, ten receiver values, and unchanged or adversarial late flags.
+Receiver values include zero, four, unsigned wrap boundaries, and the signed boundary.
+All streams produce the same public flag read, call packets, allocation result, preserved registers, and stack cleanup.
+Invalid receiver cases establish matching call packets only. They do not establish successful base destruction.
+
+The native table entry at `0x10065784` points to this deleting method.
+The existing declaration, tables, allocation helper, and CMake rules remain unchanged.
+Private stack aliases, API exceptions, caller-saved registers, and EFLAGS remain unproven.
+No component build, link, original executable, or original DLL ran.
+Evidence: `.local/graphics/basic-adapter-delete-readable-v1/evidence.json`.
+
+## Shader cache key copy in C++
+
+The shader cache unit now implements `copy_ogl_shader_key_10023490` without inline assembly.
+The native body covers thirty-three bytes at `0x10023490..0x100234B0`.
+It captures the source address, copies thirty-two text bytes through the existing recovered `strncpy` provider, then reads the source payload.
+It stores that payload at destination offset `0x20` and returns the destination.
+The native cache insertion calls this function at `0x10023200`.
+
+Private Debug and Release objects compile successfully.
+A focused instruction evaluator compares both compiler outputs with the native instructions in 108 cases.
+The cases cover nine source/destination offsets, six payload words, and unchanged or adversarial callback mutations.
+The offsets include equality and overlap. The callback can change both payloads and the original source argument home.
+All streams retain the captured source address and produce the same public reads, writes, copy packet, returned destination, and stack cleanup.
+Callee-preserved registers also match. Debug compiler checks follow their successful stack-balance path.
+
+The wrapper proof treats the shared `strncpy` provider as an external dependency.
+It does not establish that provider's internal copy behavior or general overlap safety.
+Private stack aliases, dependency exceptions, compiler check failures, caller-saved registers, and EFLAGS remain unproven.
+The copy conversion changes no declarations or CMake rules.
+No component build, link, original executable, or original DLL ran.
+Evidence: `.local/graphics/shader-key-copy-readable-v1/evidence.json`.
+
+## Shader cache key comparison in C++
+
+The shader cache unit now implements `less_ogl_shader_key_100234f0` without inline assembly.
+The native body covers thirty-nine bytes at `0x100234F0..0x10023516`.
+Identical input pointers return one in AL without a text comparison. The upper twenty-four bits come from the right pointer.
+Distinct pointers use the existing recovered text comparator with a length of thirty-two.
+AL becomes one for a negative signed comparison result, or zero otherwise. The upper twenty-four result bits remain unchanged.
+The C++ function preserves the complete DWORD return and captures the right pointer before either branch.
+
+Private Debug and Release objects compile successfully.
+A focused instruction evaluator compares both compiler outputs with native instructions in 13,824 cases.
+The cases cover every low-byte value across six upper-bit classes, equal pointers, distinct pointers, and both comparison signs.
+Additional cases change the original right argument home during the text comparison.
+All streams produce the same complete EAX result, public argument read, comparison packet, preserved registers, and stack cleanup.
+Debug compiler checks follow their successful stack-balance path.
+
+The native cache insertion calls this function at `0x1002321D` and tests AL at `0x10023222`.
+The shared text comparator remains an external dependency in this wrapper proof.
+Private stack aliases, dependency exceptions, compiler check failures, other caller-saved registers, and EFLAGS remain unproven.
+The comparison conversion changes no key copy, declarations, or CMake rules.
+No component build, link, original executable, or original DLL ran.
+Evidence: `.local/graphics/shader-key-compare-readable-v1/evidence.json`.
+
+## Convex region deletion in C++
+
+The convex region unit now implements `delete_ogl_convex_region_10015ab0` without inline assembly.
+The native body covers fifty-eight bytes at `0x10015AB0..0x10015AE9`.
+It publishes the secondary table at the receiver, then the primary table at receiver minus four.
+It retains unsigned address wrap, the base receiver translation, the late caller flag read, and the conditional free.
+The function returns the allocation and removes one stack argument.
+The private volatile allocation snapshot keeps the native zero-allocation guard after both table stores.
+
+Private Debug and Release objects compile successfully.
+A focused instruction evaluator compares both compiler outputs with native instructions in 5,120 cases.
+The cases cover all 256 flag bytes, ten receiver values, and unchanged or adversarial late flags.
+Receiver values include zero, four, unsigned wrap boundaries, and the signed boundary.
+All streams produce the same public table writes, flag read, call packets, allocation result, preserved registers, and stack cleanup.
+Invalid receiver cases compare abstract writes and call packets only. They do not establish successful memory access or base destruction.
+
+Fresh binary bytes and the native table entry at `0x10065F20` establish this function boundary.
+The initial full decompiler export contains no separate body at this address.
+Existing creation, setters, tables, declarations, and CMake rules remain unchanged.
+Private stack aliases, API exceptions, caller-saved registers, and EFLAGS remain unproven.
+No component build, link, original executable, or original DLL ran.
+Evidence: `.local/graphics/convex-region-delete-readable-v1/evidence.json`.
+
+## Shader cache insertion in C++
+
+The shader cache unit now implements `insert_ogl_shader_cache_100231c0` without inline assembly.
+The native body covers 568 bytes at `0x100231C0..0x100233F7`.
+It allocates a fifty-two-byte node, initializes its header, and copies its thirty-six-byte key through the existing helper.
+The first root read follows the key copy. Each comparison reloads the original public key argument.
+The function links the node, performs the native color changes and rotations, clears the root color, and increments the count.
+It reloads the output argument before publication and returns that output pointer. Allocation failure publishes the native sentinel.
+
+The C++ implementation reuses the existing material cache structure and retains the native field read and write order.
+Private Debug and Release objects compile successfully.
+A focused instruction evaluator compares both outputs with native instructions in 2,072 cases.
+The cases include all four-key permutations, sorted and reversed sequences, deeper random trees, callback argument changes, output aliases, and allocation failures.
+An independent check verifies tree ordering, parent links, node counts, root color, red-child rules, and equal black heights after normal insertions.
+All streams produce the same public access and call traces, public final memory, output pointer, preserved registers, and stack cleanup.
+
+The cases exercise 193 of 196 native instructions.
+Two alternate inner-rotation stores and their associated jump remain outside case coverage. Direct static checks retain the corresponding source branches and compiler stores.
+The cases exclude malformed graphs, private stack aliases, exceptions, other caller-saved registers, and EFLAGS.
+The five helper providers remain explicit dependencies in this proof.
+Current compiler instruction bytes and relocations for the earlier key copy and comparison remain unchanged in both configurations.
+The existing unit now contains only C++. No new source file, header change, or CMake change is necessary.
+
+No component build, link, original executable, or original DLL ran.
+Evidence: `.local/graphics/shader-cache-insert-readable-v1/evidence.json`.
+
+
+## Model blend and offsets in readable C++
+
+Main `00565770..005657D8` and `00565C30..00565CBB` now use the existing graphics extended-precision unit.
+These two existing C++ functions contained assembly blocks.
+The complete native spans total 245 bytes.
+This work completes those functions without adding bodies, headers, units, helpers, or owners.
+
+The blend function loads the value before its flag branch.
+It stores Float32 bits, then compares the retained extended value with the late memory operand.
+A true ordered x87 comparison retains NaN invalid behavior.
+Its tail publishes the captured pointer to the original argument home before restoring the frame and jumping to the offsets function.
+The lower clamp returns without that publication.
+
+The offsets function calls the genuine configuration provider.
+Two default stores occur before the configuration value load.
+The negative branch retains both writes to the same destination.
+All public reads, writes, widths, and original argument-home aliases remain observable.
+No readonly or mutable public read is removed from the model.
+
+Native and current instruction graphs match an ordered scalar ledger for 2,258 completed cases and four entered low-address prefixes per stream.
+Five decoded streams cover every selected instruction, including the real configuration provider.
+Two control-word overlaps are excluded.
+The selected private union covers 64 bytes below entry and the complete four-byte return word.
+All caller storage above that return word remains public.
+
+The rational operators cover three x87 precision controls and four rounding modes.
+Cases include signed zero, subnormals, infinities, NaNs, and retained values that round at the public Float32 store.
+Canonical extended spills preserve the value without further rounding.
+The scalar ledger shares those exact rational operators with the instruction evaluator.
+It is not an independent hardware floating-point oracle.
+
+The proof requires mapped storage, masked exceptions, no pending unmasked exception, and one available x87 stack slot.
+Other floating-point status, metadata, trap timing, physical private addresses, and asynchronous observations remain outside this proof.
+Listed real caller definitions close meaningful return observations.
+Wider hidden register observations and final flags remain bounded frontiers.
+No call or return is treated as a register definition.
+
+Private compilation made 27 attempts with 26 successes and one failure before object generation.
+The packet retains 16 current C++ objects, two current assembler objects, and eight historical C++ objects.
+Five remaining state functions and both earlier extended-precision functions retain their code and relocations.
+One sibling gains only five unreachable alignment bytes after its return.
+All 103 CMake property blocks and the current compiler rules are bound.
+
+PDB cleanup removed eight versions from six paths.
+Two removed versions have saved hashes.
+Six hashes were calculated in memory but lost when ledger serialization failed after deletion.
+The packet records that evidence gap without replacement hashes or compiler reruns.
+No original or recovered function, component build, archive, link, or executable ran.
+Evidence: `.local/graphics/model-render-blend-offsets-readable-v1/evidence.json`.

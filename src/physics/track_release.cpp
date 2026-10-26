@@ -2,14 +2,11 @@
 
 namespace nr::physics {
 
-// NR2003.exe 0x0050F7C0, complete original body.
-__declspec(naked) void __cdecl release_track_0050f7c0() {
-    __asm {
-        CALL free_track_surface_samples_00510a80
-        CALL free_track_segments_00510b00
-        MOV byte ptr [track_refresh_flag_00bcf730],0x0
-        RET
-    }
+// Main 0050F7C0, 18 bytes. Publish the refresh byte after both release calls.
+void __cdecl release_track_0050f7c0() {
+    free_track_surface_samples_00510a80();
+    free_track_segments_00510b00();
+    static_cast<volatile std::uint8_t&>(track_refresh_flag_00bcf730)=0;
 }
 
 }

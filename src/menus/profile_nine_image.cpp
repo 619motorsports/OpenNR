@@ -1,4 +1,5 @@
 #include "application_profile.h"
+#include "layout_slider.h"
 
 namespace nr2003::menus {
 using pump_detail::field;
@@ -189,5 +190,32 @@ __declspec(noinline) void* __fastcall initialize_nine_image_view_00614750(void* 
     height = bitmap_height_0061a8d0(saved.second_raw);
     if (height != saved.first_height) field<std::uint8_t>(saved.view, 0x87) = 0;
     return saved.view;
+}
+
+// Main 00614A30..00614B47 releases current cells in native order.
+__declspec(noinline) void __fastcall dispose_nine_image_view_00614a30(void* view, void*) {
+    const auto first = field<std::uint32_t>(view, 0x57);
+    field<void* const*>(view, 0) = nine_image_view_table_006fa440;
+    if (first) release_slider_bitmap_0061aa10(first);
+    const std::uint32_t bitmap_offsets[] = {0x63, 0x6F, 0x7B, 0x83};
+    for (auto offset : bitmap_offsets) {
+        const auto bitmap = field<std::uint32_t>(view, offset);
+        if (bitmap) release_slider_bitmap_0061aa10(bitmap);
+    }
+    const std::uint32_t resource_offsets[] = {0x4F, 0x53, 0x5B, 0x5F, 0x67, 0x6B, 0x73, 0x77, 0x7F};
+    // shortcut: pending-stack aliases differ; add an ABI bridge if callers require them.
+    for (auto offset : resource_offsets) {
+        auto* resource = field<void*>(view, offset);
+        if (resource) resource_manager_00611db0()->release_00612950(resource);
+    }
+    dispose_linked_view_resource_00614680(view, nullptr);
+}
+
+// Main 00614F90..00614FB1 reads the delete flag after resource teardown.
+__declspec(noinline) void* __fastcall destroy_nine_image_view_00614f90(void* view, void*, std::uint32_t flags) {
+    dispose_nine_image_view_00614a30(view, nullptr);
+    if ((*reinterpret_cast<volatile std::uint8_t*>(&flags) & 1) != 0 && view)
+        mem_free_005cfccc(view);
+    return view;
 }
 }

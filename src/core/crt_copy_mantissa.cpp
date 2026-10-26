@@ -2,23 +2,20 @@
 
 namespace nr2003::core {
 
-__declspec(naked) void __cdecl crt_copy_mantissa_006d6c20(std::uint32_t*, const std::uint32_t*) {
-    __asm {
-            MOV EAX,dword ptr [ESP + 0x8]
-            MOV ECX,dword ptr [ESP + 0x4]
-            PUSH ESI
-            PUSH 0x3
-            SUB ECX,EAX
-            POP EDX
-        loc_006d6c2e:
-            MOV ESI,dword ptr [EAX]
-            MOV dword ptr [ECX + EAX*0x1],ESI
-            ADD EAX,0x4
-            DEC EDX
-            JNZ loc_006d6c2e
-            POP ESI
-            RET
+#pragma optimize("", off)
+// NR2003.exe 006D6C20..006D6C3A, 27 bytes. Copy forward through overlapping words.
+__declspec(noinline) std::uint32_t __cdecl crt_copy_mantissa_006d6c20(
+    std::uint32_t* volatile destination_home, const std::uint32_t* volatile source_home) {
+    auto source = reinterpret_cast<std::uint32_t>(source_home);
+    auto destination = reinterpret_cast<std::uint32_t>(destination_home);
+    for (unsigned index = 0; index != 3; ++index) {
+        const auto word = *reinterpret_cast<const volatile std::uint32_t*>(source);
+        *reinterpret_cast<volatile std::uint32_t*>(destination) = word;
+        source += 4;
+        destination += 4;
     }
+    return source;
 }
+#pragma optimize("", on)
 
 }

@@ -1,4 +1,5 @@
 #include "rts_ring.h"
+#include <intrin.h>
 
 namespace {
 
@@ -36,33 +37,52 @@ std::int32_t __cdecl ring_available_indices_10012e30(std::int32_t head, std::int
     return head >= tail ? subtract_word(add_word(difference, capacity), 1) : subtract_word(difference, 1);
 }
 
-void __cdecl ring_copy_memory_10012e50(void* destination, void* destination_base, std::int32_t destination_bytes,
-    const void* source, const void* source_base, std::int32_t source_bytes, std::int32_t count) {
-    while (count > 0) {
-        const auto destination_left = static_cast<std::int32_t>(address_word(destination_base) +
-            static_cast<std::uint32_t>(destination_bytes) - address_word(destination));
-        const auto source_left = static_cast<std::int32_t>(address_word(source_base) +
-            static_cast<std::uint32_t>(source_bytes) - address_word(source));
-        auto amount = destination_left < source_left ? destination_left : source_left;
-        if (amount > count) amount = count;
-        // The original copies forward DWORDs, then bytes, including overlapping spans.
-        __asm {
-            mov edi, destination
-            mov esi, source
-            mov ecx, amount
-            shr ecx, 2
-            rep movsd
-            mov ecx, amount
-            and ecx, 3
-            rep movsb
+// rts.dll 10012E50..10012EDA. The original count home is part of the copy state.
+__declspec(noinline) void __cdecl ring_copy_memory_10012e50(void*, void*, std::int32_t,
+    const void*, const void*, std::int32_t, std::int32_t) {
+    using Word = std::uint32_t;
+    auto* const homes = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    Word remaining = homes[6];
+    if (static_cast<std::int32_t>(remaining) <= 0) return;
+    Word source_bytes = homes[5];
+    Word source_base = homes[4];
+    Word destination_bytes = homes[2];
+    Word destination_base = homes[1];
+    Word source = homes[3];
+    Word destination = homes[0];
+    do {
+        const Word destination_left = destination_base - destination + destination_bytes;
+        const Word source_left = source_base - source + source_bytes;
+        Word amount = static_cast<std::int32_t>(destination_left) < static_cast<std::int32_t>(source_left)
+            ? destination_left : source_left;
+        if (static_cast<std::int32_t>(amount) > static_cast<std::int32_t>(remaining)) amount = remaining;
+        Word input = source;
+        Word output = destination;
+        for (Word words = amount >> 2; words != 0; --words) {
+            const Word value = *reinterpret_cast<const volatile Word*>(input);
+            *reinterpret_cast<volatile Word*>(output) = value;
+            input += 4u;
+            output += 4u;
         }
-        count = subtract_word(count, amount);
-        if (count == 0) return;
-        destination = offset_pointer(destination, amount);
-        source = offset_pointer(source, amount);
-        if (destination == offset_pointer(destination_base, destination_bytes)) destination = destination_base;
-        if (source == offset_pointer(source_base, source_bytes)) source = source_base;
-    }
+        for (Word bytes = amount & 3u; bytes != 0; --bytes) {
+            const auto value = *reinterpret_cast<const volatile std::uint8_t*>(input);
+            *reinterpret_cast<volatile std::uint8_t*>(output) = value;
+            ++input;
+            ++output;
+        }
+        remaining = homes[6] - amount;
+        homes[6] = remaining;
+        if (remaining == 0) return;
+        destination_bytes = homes[2];
+        destination += amount;
+        source += amount;
+        destination_base = homes[1];
+        if (destination == destination_base + destination_bytes) destination = destination_base;
+        source_base = homes[4];
+        source_bytes = homes[5];
+        if (source == source_base + source_bytes) source = source_base;
+        remaining = homes[6];
+    } while (static_cast<std::int32_t>(remaining) > 0);
 }
 
 }
@@ -97,41 +117,54 @@ extern "C" int __cdecl ringbufAvail(void* descriptor) {
     return nr2003::network::ring_available_indices_10012e30(head, tail, capacity);
 }
 
-// rts.dll 10012C20.
-extern "C" void __cdecl ringbufWrite(void* descriptor, int count, const void* input) {
-    if (count <= 0) return;
-    auto& ring = *static_cast<volatile RtsRingDescriptor*>(descriptor);
-    static_cast<void>(ring.tail);
-    const auto item_size = ring.item_size;
-    const auto capacity = ring.capacity;
-    const auto bytes = multiply_word(item_size, count);
-    const auto storage = ring.storage;
-    const auto position = ring.head;
-    nr2003::network::ring_copy_memory_10012e50(offset_pointer(storage, multiply_word(position, item_size)),
-        storage, multiply_word(capacity, item_size), input, input, bytes, bytes);
-    auto head = add_word(ring.head, count);
-    if (capacity > 0)
-        while (head >= capacity) head = subtract_word(head, capacity);
-    ring.head = head;
+// rts.dll 10012C20..10012C74. Read the input home before storage and head.
+extern "C" __declspec(noinline) void __cdecl ringbufWrite(void*, int, const void*) {
+    using Word = std::uint32_t;
+    const auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word count = homes[1];
+    if (static_cast<std::int32_t>(count) <= 0) return;
+    const Word descriptor = homes[0];
+    auto* const ring = reinterpret_cast<volatile RtsRingDescriptor*>(descriptor);
+    static_cast<void>(ring->tail);
+    const Word item_size = static_cast<Word>(ring->item_size);
+    const Word capacity = static_cast<Word>(ring->capacity);
+    const Word bytes = item_size * count;
+    const Word input = homes[2];
+    const Word storage = reinterpret_cast<Word>(ring->storage);
+    const Word head = static_cast<Word>(ring->head);
+    nr2003::network::ring_copy_memory_10012e50(
+        reinterpret_cast<void*>(storage + head * item_size), reinterpret_cast<void*>(storage),
+        static_cast<std::int32_t>(capacity * item_size), reinterpret_cast<void*>(input),
+        reinterpret_cast<void*>(input), static_cast<std::int32_t>(bytes), static_cast<std::int32_t>(bytes));
+    Word next = static_cast<Word>(ring->head) + count;
+    if (static_cast<std::int32_t>(capacity) > 0)
+        while (static_cast<std::int32_t>(next) >= static_cast<std::int32_t>(capacity)) next -= capacity;
+    ring->head = static_cast<std::int32_t>(next);
 }
 
-// rts.dll 10012C80; the output precedes the descriptor.
-extern "C" void __cdecl ringbufRead(void* output, int count, void* descriptor) {
-    if (count <= 0) return;
-    auto& ring = *static_cast<volatile RtsRingDescriptor*>(descriptor);
-    static_cast<void>(ring.head);
-    const auto item_size = ring.item_size;
-    const auto capacity = ring.capacity;
-    const auto bytes = multiply_word(item_size, count);
-    const auto position = ring.tail;
-    const auto storage = ring.storage;
-    nr2003::network::ring_copy_memory_10012e50(output, output, bytes,
-        offset_pointer(storage, multiply_word(position, item_size)), storage,
-        multiply_word(capacity, item_size), bytes);
-    auto tail = add_word(ring.tail, count);
-    if (capacity > 0)
-        while (tail >= capacity) tail = subtract_word(tail, capacity);
-    ring.tail = tail;
+// rts.dll 10012C80..10012CD8. The output home stays after all descriptor captures.
+extern "C" __declspec(noinline) void __cdecl ringbufRead(void*, int, void*) {
+    using Word = std::uint32_t;
+    const auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word count = homes[1];
+    if (static_cast<std::int32_t>(count) <= 0) return;
+    const Word descriptor = homes[2];
+    auto* const ring = reinterpret_cast<volatile RtsRingDescriptor*>(descriptor);
+    static_cast<void>(ring->head);
+    const Word item_size = static_cast<Word>(ring->item_size);
+    const Word capacity = static_cast<Word>(ring->capacity);
+    const Word bytes = item_size * count;
+    const Word tail = static_cast<Word>(ring->tail);
+    const Word storage = reinterpret_cast<Word>(ring->storage);
+    const Word output = homes[0];
+    nr2003::network::ring_copy_memory_10012e50(reinterpret_cast<void*>(output),
+        reinterpret_cast<void*>(output), static_cast<std::int32_t>(bytes),
+        reinterpret_cast<void*>(storage + tail * item_size), reinterpret_cast<void*>(storage),
+        static_cast<std::int32_t>(capacity * item_size), static_cast<std::int32_t>(bytes));
+    Word next = static_cast<Word>(ring->tail) + count;
+    if (static_cast<std::int32_t>(capacity) > 0)
+        while (static_cast<std::int32_t>(next) >= static_cast<std::int32_t>(capacity)) next -= capacity;
+    ring->tail = static_cast<std::int32_t>(next);
 }
 
 // rts.dll 10012D30.

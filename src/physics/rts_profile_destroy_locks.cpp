@@ -1,47 +1,29 @@
 #include "rts_profile_locale.h"
 
+extern "C" decltype(&::DeleteCriticalSection) volatile rts_lock_delete_import;
+#pragma comment(linker, "/alternatename:_rts_lock_delete_import=__imp__DeleteCriticalSection@4")
+
 namespace nr::physics {
 
-// rts.dll 0x1001a780, complete original body.
-__declspec(naked) void __cdecl rts_profile_destroy_locks_1001a780() {
-    __asm {
-        PUSH ESI
-        PUSH EDI
-        MOV EDI,dword ptr [DeleteCriticalSection]
-        MOV ESI,offset rts_profile_lock_table_1002cae0
-    L1001a78d:
-        MOV EAX,dword ptr [ESI]
-        TEST EAX,EAX
-        JZ L1001a7be
-        CMP ESI,offset rts_profile_lock_table_1002cae0 + 0x44
-        JZ L1001a7be
-        CMP ESI,offset rts_profile_lock_table_1002cae0 + 0x34
-        JZ L1001a7be
-        CMP ESI,offset rts_profile_lock_table_1002cae0 + 0x24
-        JZ L1001a7be
-        CMP ESI,offset rts_profile_lock_table_1002cae0 + 0x4
-        JZ L1001a7be
-        PUSH EAX
-        CALL EDI
-        PUSH dword ptr [ESI]
-        CALL rts_profile_crt_free_1001a9b6
-        POP ECX
-    L1001a7be:
-        ADD ESI,0x4
-        CMP ESI,offset rts_profile_lock_table_1002cae0 + 0xc0
-        JL L1001a78d
-        PUSH dword ptr [rts_profile_lock_table_1002cae0 + 0x24]
-        CALL EDI
-        PUSH dword ptr [rts_profile_lock_table_1002cae0 + 0x34]
-        CALL EDI
-        PUSH dword ptr [rts_profile_lock_table_1002cae0 + 0x44]
-        CALL EDI
-        PUSH dword ptr [rts_profile_lock_table_1002cae0 + 0x4]
-        CALL EDI
-        POP EDI
-        POP ESI
-        RET
-    }
+// RTS 1001A780, 108 bytes. Read each allocation again after its delete callback.
+void __cdecl rts_profile_destroy_locks_1001a780() {
+    using Word = std::uint32_t;
+    const auto destroy = rts_lock_delete_import;
+    const Word table = reinterpret_cast<Word>(rts_profile_lock_table_1002cae0);
+    Word cursor = table;
+    do {
+        auto* entry = *reinterpret_cast<CRITICAL_SECTION* volatile*>(cursor);
+        if (entry && cursor != table + 0x44u && cursor != table + 0x34u
+            && cursor != table + 0x24u && cursor != table + 4u) {
+            destroy(entry);
+            rts_profile_crt_free_1001a9b6(*reinterpret_cast<void* volatile*>(cursor));
+        }
+        cursor += 4u;
+    } while (static_cast<std::int32_t>(cursor) < static_cast<std::int32_t>(table + 0xc0u));
+    destroy(*reinterpret_cast<CRITICAL_SECTION* volatile*>(table + 0x24u));
+    destroy(*reinterpret_cast<CRITICAL_SECTION* volatile*>(table + 0x34u));
+    destroy(*reinterpret_cast<CRITICAL_SECTION* volatile*>(table + 0x44u));
+    destroy(*reinterpret_cast<CRITICAL_SECTION* volatile*>(table + 4u));
 }
 
 }

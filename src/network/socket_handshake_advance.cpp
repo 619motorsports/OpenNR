@@ -1,247 +1,126 @@
 #include "socket_handshake.h"
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
+#include <intrin.h>
 
 namespace nr2003::network {
 
-// Preserve CMP AX's original accumulator-form encoding.
-__declspec(naked) int __cdecl advance_socket_handshake_005c70b0(SocketObject*) {
-    __asm {
-        push ecx
-        mov ecx, dword ptr [current_socket_index_00f48b94]
-        push ebx
-        push ebp
-        push esi
-        xor edx, edx
-        mov eax, offset socket_data_storage_00f48eb8 + 0xE8
-        push edi
-    handshake_5c70c2:
-        mov bl, byte ptr [eax + 0xc]
-        test bl, bl
-        je handshake_5c70ce
-        cmp dword ptr [eax], ecx
-        jne handshake_5c70ce
-        inc edx
-    handshake_5c70ce:
-        add eax, 0x42f
-        cmp eax, offset socket_data_storage_00f48eb8 + 0xB09E
-        jl handshake_5c70c2
-        mov ebx, dword ptr [esp + 0x18]
-        lea eax, [ecx + 8*ecx]
-        mov esi, dword ptr [ebx + 0x8]
-        lea edi, [esi + 2*eax]
-        mov eax, dword ptr [esi + 2*eax + 0x14]
-        cmp edx, eax
-        jl handshake_5c70fc
-        call queue_socket_handshake_005c7330
-        pop edi
-        pop esi
-        pop ebp
-        xor eax, eax
-        pop ebx
-        pop ecx
-        ret
-    handshake_5c70fc:
-        mov ax, word ptr [socket_received_address_00f48b80]
-        or ebp, -0x1
-        _emit 0x66
-        _emit 0x3D
-        _emit 0x02
-        _emit 0x00
-        mov dword ptr [esi + 0x8], ebp
-        jne handshake_5c716e
-        push 0x11
-        push 0x2
-        push 0x2
-        call create_native_socket_006c378e
-        mov dword ptr [esi + 0x8], eax
-        mov al, byte ptr [winsock2_00f542e0]
-        test al, al
-        je handshake_5c7135
-        push 0x1
-        push 0x3
-        push 0x2
-        call create_native_socket_006c378e
-        mov dword ptr [esi + 0xc], eax
-        jmp handshake_5c7138
-    handshake_5c7135:
-        mov dword ptr [esi + 0xc], ebp
-    handshake_5c7138:
-        push ebx
-        mov word ptr [esi + 0xb8], 0x2
-        call socket_port_token_005c6b30
-        add esp, 0x4
-        push eax
-        call network_native_short_006c37ca
-        mov word ptr [esi + 0xba], ax
-        mov ecx, dword ptr [edi + 0x1c]
-        push ecx
-        call network_native_long_006c37d6
-        mov dword ptr [esi + 0xbc], eax
-        mov ax, word ptr [socket_received_address_00f48b80]
-        jmp handshake_5c71d3
-    handshake_5c716e:
-        _emit 0x66
-        _emit 0x3D
-        _emit 0x06
-        _emit 0x00
-        jne handshake_5c71cd
-        push 0x3e8
-        push 0x2
-        push 0x6
-        call create_native_socket_006c378e
-        mov dword ptr [esi + 0x8], eax
-        mov dword ptr [esi + 0xc], ebp
-        mov word ptr [esi + 0xb8], 0x6
-        mov edx, dword ptr [edi + 0x1c]
-        add edi, 0x20
-        mov dword ptr [esi + 0xba], edx
-        lea eax, [esi + 0xbe]
-        push ebx
-        mov ecx, dword ptr [edi]
-        mov dword ptr [eax], ecx
-        mov dx, word ptr [edi + 0x4]
-        mov word ptr [eax + 0x4], dx
-        call socket_port_token_005c6b30
-        add esp, 0x4
-        push eax
-        call network_native_short_006c37ca
-        mov word ptr [esi + 0xc4], ax
-        mov ax, word ptr [socket_received_address_00f48b80]
-        jmp handshake_5c71d3
-    handshake_5c71cd:
-        mov dword ptr [esi + 0x8], ebp
-        mov dword ptr [esi + 0xc], ebp
-    handshake_5c71d3:
-        mov ebx, dword ptr [ebx + 0x8]
-        cmp dword ptr [ebx + 0x8], ebp
-        je handshake_5c7327
-        _emit 0x66
-        _emit 0x3D
-        _emit 0x02
-        _emit 0x00
-        jne handshake_5c71f8
-        mov cl, byte ptr [winsock2_00f542e0]
-        test cl, cl
-        je handshake_5c71f8
-        cmp dword ptr [ebx + 0xc], ebp
-        je handshake_5c7327
-    handshake_5c71f8:
-        _emit 0x66
-        _emit 0x3D
-        _emit 0x06
-        _emit 0x00
-        mov dword ptr [esp + 0x18], 0x1
-        je handshake_5c724d
-        mov ecx, dword ptr [ebx + 0x8]
-        lea eax, [esp + 0x18]
-        push 0x4
-        push eax
-        push 0x10
-        push 0xffff
-        push ecx
-        call set_native_socket_option_006c3788
-        test eax, eax
-        jne handshake_5c730b
-        mov al, byte ptr [winsock2_00f542e0]
-        test al, al
-        je handshake_5c724d
-        mov eax, dword ptr [ebx + 0xc]
-        lea edx, [esp + 0x18]
-        push 0x4
-        push edx
-        push 0x10
-        push 0xffff
-        push eax
-        call set_native_socket_option_006c3788
-        test eax, eax
-        jne handshake_5c730b
-    handshake_5c724d:
-        mov ecx, dword ptr [ebx + 0x8]
-        lea esi, [ebx + 0xb8]
-        push 0x10
-        push esi
-        push ecx
-        call bind_native_socket_006c3782
-        test eax, eax
-        jne handshake_5c730b
-        mov edi, 0x2
-        cmp word ptr [socket_received_address_00f48b80], di
-        jne handshake_5c728e
-        mov al, byte ptr [winsock2_00f542e0]
-        test al, al
-        je handshake_5c728e
-        mov edx, dword ptr [ebx + 0xc]
-        push 0x10
-        push esi
-        push edx
-        call bind_native_socket_006c3782
-        test eax, eax
-        jne handshake_5c730b
-    handshake_5c728e:
-        lea eax, [esp + 0x10]
-        mov dword ptr [esp + 0x10], 0x1
-        mov ecx, dword ptr [ebx + 0x8]
-        push eax
-        push 0x8004667e
-        push ecx
-        call ioctl_native_socket_006c377c
-        test eax, eax
-        jne handshake_5c730b
-        cmp word ptr [socket_received_address_00f48b80], di
-        jne handshake_5c72d6
-        mov al, byte ptr [winsock2_00f542e0]
-        test al, al
-        je handshake_5c72d6
-        mov eax, dword ptr [ebx + 0xc]
-        lea edx, [esp + 0x10]
-        push edx
-        push 0x8004667e
-        push eax
-        call ioctl_native_socket_006c377c
-        test eax, eax
-        jne handshake_5c730b
-    handshake_5c72d6:
-        mov ecx, dword ptr [socket_received_address_size_00f48b90]
-        mov esi, offset socket_received_address_00f48b80
-        mov edx, ecx
-        lea edi, [ebx + 0xc8]
-        shr ecx, 0x2
-        rep movsd
-        mov eax, dword ptr [current_socket_index_00f48b94]
-        mov ecx, edx
-        and ecx, 0x3
-        rep movsb
-        pop edi
-        pop esi
-        mov dword ptr [ebx + 0xe8], eax
-        pop ebp
-        mov eax, 0x1
-        pop ebx
-        pop ecx
-        ret
-    handshake_5c730b:
-        mov ecx, dword ptr [ebx + 0x8]
-        push ecx
-        call close_native_socket_006c3776
-        mov dword ptr [ebx + 0x8], ebp
-        mov eax, dword ptr [ebx + 0xc]
-        cmp eax, ebp
-        je handshake_5c7327
-        push eax
-        call close_native_socket_006c3776
-        mov dword ptr [ebx + 0xc], ebp
-    handshake_5c7327:
-        pop edi
-        pop esi
-        pop ebp
-        xor eax, eax
-        pop ebx
-        pop ecx
-        ret
+// Main 005C70B0..005C732E. Socket options reuse the original argument home.
+int __cdecl advance_socket_handshake_005c70b0(SocketObject*) {
+    using Word = std::uint32_t;
+    auto* const home = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word index = reinterpret_cast<const volatile Word&>(current_socket_index_00f48b94);
+    const Word pool = reinterpret_cast<Word>(socket_data_storage_00f48eb8);
+    Word cursor = pool + 0xE8u;
+    Word active = 0;
+    do {
+        if (*reinterpret_cast<const volatile std::uint8_t*>(cursor + 12u) != 0 &&
+            *reinterpret_cast<const volatile Word*>(cursor) == index) ++active;
+        cursor += 0x42Fu;
+    } while (static_cast<std::int32_t>(cursor) < static_cast<std::int32_t>(pool + 0xB09Eu));
+
+    const Word object = *home;
+    Word data = *reinterpret_cast<const volatile Word*>(object + 8u);
+    const Word record = data + index * 18u;
+    const Word limit = *reinterpret_cast<const volatile Word*>(record + 0x14u);
+    if (static_cast<std::int32_t>(active) >= static_cast<std::int32_t>(limit)) {
+        queue_socket_handshake_005c7330();
+        return 0;
     }
+    Word family = *reinterpret_cast<const volatile std::uint16_t*>(&socket_received_address_00f48b80);
+    *reinterpret_cast<volatile Word*>(data + 8u) = 0xFFFFFFFFu;
+    const auto native_short = reinterpret_cast<u_short (WSAAPI*)(Word)>(&network_native_short_006c37ca);
+    if (family == 2) {
+        const Word socket = create_native_socket_006c378e(2, 2, 17);
+        *reinterpret_cast<volatile Word*>(data + 8u) = socket;
+        if (reinterpret_cast<const volatile std::uint8_t&>(winsock2_00f542e0) != 0) {
+            const Word second = create_native_socket_006c378e(2, 3, 1);
+            *reinterpret_cast<volatile Word*>(data + 12u) = second;
+        } else {
+            *reinterpret_cast<volatile Word*>(data + 12u) = 0xFFFFFFFFu;
+        }
+        *reinterpret_cast<volatile std::uint16_t*>(data + 0xB8u) = 2;
+        const Word token = socket_port_token_005c6b30(reinterpret_cast<SocketObject*>(object));
+        const Word port = native_short(token);
+        *reinterpret_cast<volatile std::uint16_t*>(data + 0xBAu) = static_cast<std::uint16_t>(port);
+        const Word address = *reinterpret_cast<const volatile Word*>(record + 0x1Cu);
+        const Word network = network_native_long_006c37d6(address);
+        *reinterpret_cast<volatile Word*>(data + 0xBCu) = network;
+        family = *reinterpret_cast<const volatile std::uint16_t*>(&socket_received_address_00f48b80);
+    } else if (family == 6) {
+        const Word socket = create_native_socket_006c378e(6, 2, 1000);
+        *reinterpret_cast<volatile Word*>(data + 8u) = socket;
+        *reinterpret_cast<volatile Word*>(data + 12u) = 0xFFFFFFFFu;
+        *reinterpret_cast<volatile std::uint16_t*>(data + 0xB8u) = 6;
+        *reinterpret_cast<volatile Word*>(data + 0xBAu) = *reinterpret_cast<const volatile Word*>(record + 0x1Cu);
+        *reinterpret_cast<volatile Word*>(data + 0xBEu) = *reinterpret_cast<const volatile Word*>(record + 0x20u);
+        *reinterpret_cast<volatile std::uint16_t*>(data + 0xC2u) = *reinterpret_cast<const volatile std::uint16_t*>(record + 0x24u);
+        const Word token = socket_port_token_005c6b30(reinterpret_cast<SocketObject*>(object));
+        const Word port = native_short(token);
+        *reinterpret_cast<volatile std::uint16_t*>(data + 0xC4u) = static_cast<std::uint16_t>(port);
+        family = *reinterpret_cast<const volatile std::uint16_t*>(&socket_received_address_00f48b80);
+    } else {
+        *reinterpret_cast<volatile Word*>(data + 8u) = 0xFFFFFFFFu;
+        *reinterpret_cast<volatile Word*>(data + 12u) = 0xFFFFFFFFu;
+    }
+    data = *reinterpret_cast<const volatile Word*>(object + 8u);
+    if (*reinterpret_cast<const volatile Word*>(data + 8u) == 0xFFFFFFFFu) return 0;
+    if (family == 2 && reinterpret_cast<const volatile std::uint8_t&>(winsock2_00f542e0) != 0 &&
+        *reinterpret_cast<const volatile Word*>(data + 12u) == 0xFFFFFFFFu) return 0;
+
+    *home = 1;
+    if (family != 6) {
+        const SOCKET socket = *reinterpret_cast<const volatile Word*>(data + 8u);
+        if (set_native_socket_option_006c3788(socket, 0xFFFF, 16,
+                reinterpret_cast<const char*>(const_cast<Word*>(home)), 4) != 0) goto close_sockets;
+        if (reinterpret_cast<const volatile std::uint8_t&>(winsock2_00f542e0) != 0) {
+            const SOCKET second = *reinterpret_cast<const volatile Word*>(data + 12u);
+            if (set_native_socket_option_006c3788(second, 0xFFFF, 16,
+                    reinterpret_cast<const char*>(const_cast<Word*>(home)), 4) != 0) goto close_sockets;
+        }
+    }
+    {
+        const SOCKET socket = *reinterpret_cast<const volatile Word*>(data + 8u);
+        const Word address = data + 0xB8u;
+        if (bind_native_socket_006c3782(socket, reinterpret_cast<const sockaddr*>(address), 16) != 0) goto close_sockets;
+        const Word current_family = *reinterpret_cast<const volatile std::uint16_t*>(&socket_received_address_00f48b80);
+        if (current_family == 2 && reinterpret_cast<const volatile std::uint8_t&>(winsock2_00f542e0) != 0) {
+            const SOCKET second = *reinterpret_cast<const volatile Word*>(data + 12u);
+            if (bind_native_socket_006c3782(second, reinterpret_cast<const sockaddr*>(address), 16) != 0) goto close_sockets;
+        }
+        u_long nonblocking = 1;
+        const SOCKET first = *reinterpret_cast<const volatile Word*>(data + 8u);
+        if (ioctl_native_socket_006c377c(first, static_cast<long>(0x8004667E), &nonblocking) != 0) goto close_sockets;
+        const Word latest_family = *reinterpret_cast<const volatile std::uint16_t*>(&socket_received_address_00f48b80);
+        if (latest_family == 2 && reinterpret_cast<const volatile std::uint8_t&>(winsock2_00f542e0) != 0) {
+            const SOCKET second = *reinterpret_cast<const volatile Word*>(data + 12u);
+            if (ioctl_native_socket_006c377c(second, static_cast<long>(0x8004667E), &nonblocking) != 0) goto close_sockets;
+        }
+        const Word size = reinterpret_cast<const volatile Word&>(socket_received_address_size_00f48b90);
+        Word input = reinterpret_cast<Word>(&socket_received_address_00f48b80);
+        Word output = data + 0xC8u;
+        for (Word count = size >> 2; count != 0; --count) {
+            *reinterpret_cast<volatile Word*>(output) = *reinterpret_cast<const volatile Word*>(input);
+            input += 4u;
+            output += 4u;
+        }
+        const Word selected = reinterpret_cast<const volatile Word&>(current_socket_index_00f48b94);
+        for (Word count = size & 3u; count != 0; --count) {
+            *reinterpret_cast<volatile std::uint8_t*>(output) = *reinterpret_cast<const volatile std::uint8_t*>(input);
+            ++input;
+            ++output;
+        }
+        *reinterpret_cast<volatile Word*>(data + 0xE8u) = selected;
+        return 1;
+    }
+close_sockets:
+    const SOCKET first = *reinterpret_cast<const volatile Word*>(data + 8u);
+    close_native_socket_006c3776(first);
+    *reinterpret_cast<volatile Word*>(data + 8u) = 0xFFFFFFFFu;
+    const SOCKET second = *reinterpret_cast<const volatile Word*>(data + 12u);
+    if (second != 0xFFFFFFFFu) {
+        close_native_socket_006c3776(second);
+        *reinterpret_cast<volatile Word*>(data + 12u) = 0xFFFFFFFFu;
+    }
+    return 0;
 }
 
 }

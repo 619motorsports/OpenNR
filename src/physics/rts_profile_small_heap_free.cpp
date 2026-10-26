@@ -1,299 +1,170 @@
 #include "rts_profile_heap_backends.h"
+#include <intrin.h>
 
 namespace nr::physics {
 
-// rts.dll 0x1001cecf, complete original body.
-__declspec(naked) void __cdecl rts_profile_small_heap_free_1001cecf(void*, void*) {
-    __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        SUB ESP,0x10
-        MOV ECX,dword ptr [EBP + 0x8]
-        PUSH EBX
-        PUSH ESI
-        MOV ESI,dword ptr [EBP + 0xc]
-        MOV EAX,dword ptr [ECX + 0x10]
-        PUSH EDI
-        MOV EDI,ESI
-        ADD ESI,-0x4
-        SUB EDI,dword ptr [ECX + 0xc]
-        SHR EDI,0xf
-        MOV ECX,EDI
-        IMUL ECX,ECX,0x204
-        LEA ECX,[ECX + EAX*0x1 + 0x144]
-        MOV dword ptr [EBP + -0x10],ECX
-        MOV ECX,dword ptr [ESI]
-        DEC ECX
-        TEST CL,0x1
-        MOV dword ptr [EBP + -0x4],ECX
-        JNZ L1001d1f3
-        MOV EDX,dword ptr [ECX + ESI*0x1]
-        LEA EBX,[ECX + ESI*0x1]
-        MOV dword ptr [EBP + -0xc],EDX
-        MOV EDX,dword ptr [ESI + -0x4]
-        MOV dword ptr [EBP + -0x8],EDX
-        MOV EDX,dword ptr [EBP + -0xc]
-        TEST DL,0x1
-        MOV dword ptr [EBP + 0xc],EBX
-        JNZ L1001cfa5
-        SAR EDX,0x4
-        DEC EDX
-        CMP EDX,0x3f
-        JBE L1001cf33
-        PUSH 0x3f
-        POP EDX
-    L1001cf33:
-        MOV ECX,dword ptr [EBX + 0x4]
-        CMP ECX,dword ptr [EBX + 0x8]
-        JNZ L1001cf87
-        CMP EDX,0x20
-        JNC L1001cf5e
-        MOV EBX,0x80000000
-        MOV ECX,EDX
-        SHR EBX,CL
-        LEA ECX,[EDX + EAX*0x1 + 0x4]
-        NOT EBX
-        AND dword ptr [EAX + EDI*0x4 + 0x44],EBX
-        DEC byte ptr [ECX]
-        JNZ L1001cf7f
-        MOV ECX,dword ptr [EBP + 0x8]
-        AND dword ptr [ECX],EBX
-        JMP L1001cf7f
-    L1001cf5e:
-        LEA ECX,[EDX + -0x20]
-        MOV EBX,0x80000000
-        SHR EBX,CL
-        LEA ECX,[EDX + EAX*0x1 + 0x4]
-        NOT EBX
-        AND dword ptr [EAX + EDI*0x4 + 0xc4],EBX
-        DEC byte ptr [ECX]
-        JNZ L1001cf7f
-        MOV ECX,dword ptr [EBP + 0x8]
-        AND dword ptr [ECX + 0x4],EBX
-    L1001cf7f:
-        MOV ECX,dword ptr [EBP + -0x4]
-        MOV EBX,dword ptr [EBP + 0xc]
-        JMP L1001cf8a
-    L1001cf87:
-        MOV ECX,dword ptr [EBP + -0x4]
-    L1001cf8a:
-        MOV EDX,dword ptr [EBX + 0x8]
-        MOV EBX,dword ptr [EBX + 0x4]
-        ADD ECX,dword ptr [EBP + -0xc]
-        MOV dword ptr [EDX + 0x4],EBX
-        MOV EDX,dword ptr [EBP + 0xc]
-        MOV dword ptr [EBP + -0x4],ECX
-        MOV EBX,dword ptr [EDX + 0x4]
-        MOV EDX,dword ptr [EDX + 0x8]
-        MOV dword ptr [EBX + 0x8],EDX
-    L1001cfa5:
-        MOV EDX,ECX
-        SAR EDX,0x4
-        DEC EDX
-        CMP EDX,0x3f
-        JBE L1001cfb3
-        PUSH 0x3f
-        POP EDX
-    L1001cfb3:
-        MOV EBX,dword ptr [EBP + -0x8]
-        AND EBX,0x1
-        MOV dword ptr [EBP + -0xc],EBX
-        JNZ L1001d056
-        SUB ESI,dword ptr [EBP + -0x8]
-        MOV EBX,dword ptr [EBP + -0x8]
-        SAR EBX,0x4
-        PUSH 0x3f
-        MOV dword ptr [EBP + 0xc],ESI
-        DEC EBX
-        POP ESI
-        CMP EBX,ESI
-        JBE L1001cfd8
-        MOV EBX,ESI
-    L1001cfd8:
-        ADD ECX,dword ptr [EBP + -0x8]
-        MOV EDX,ECX
-        MOV dword ptr [EBP + -0x4],ECX
-        SAR EDX,0x4
-        DEC EDX
-        CMP EDX,ESI
-        JBE L1001cfea
-        MOV EDX,ESI
-    L1001cfea:
-        CMP EBX,EDX
-        JZ L1001d051
-        MOV ECX,dword ptr [EBP + 0xc]
-        MOV ESI,dword ptr [ECX + 0x4]
-        CMP ESI,dword ptr [ECX + 0x8]
-        JNZ L1001d039
-        CMP EBX,0x20
-        JNC L1001d01a
-        MOV ESI,0x80000000
-        MOV ECX,EBX
-        SHR ESI,CL
-        NOT ESI
-        AND dword ptr [EAX + EDI*0x4 + 0x44],ESI
-        DEC byte ptr [EBX + EAX*0x1 + 0x4]
-        JNZ L1001d039
-        MOV ECX,dword ptr [EBP + 0x8]
-        AND dword ptr [ECX],ESI
-        JMP L1001d039
-    L1001d01a:
-        LEA ECX,[EBX + -0x20]
-        MOV ESI,0x80000000
-        SHR ESI,CL
-        NOT ESI
-        AND dword ptr [EAX + EDI*0x4 + 0xc4],ESI
-        DEC byte ptr [EBX + EAX*0x1 + 0x4]
-        JNZ L1001d039
-        MOV ECX,dword ptr [EBP + 0x8]
-        AND dword ptr [ECX + 0x4],ESI
-    L1001d039:
-        MOV ECX,dword ptr [EBP + 0xc]
-        MOV ESI,dword ptr [ECX + 0x8]
-        MOV ECX,dword ptr [ECX + 0x4]
-        MOV dword ptr [ESI + 0x4],ECX
-        MOV ECX,dword ptr [EBP + 0xc]
-        MOV ESI,dword ptr [ECX + 0x4]
-        MOV ECX,dword ptr [ECX + 0x8]
-        MOV dword ptr [ESI + 0x8],ECX
-    L1001d051:
-        MOV ESI,dword ptr [EBP + 0xc]
-        JMP L1001d059
-    L1001d056:
-        MOV EBX,dword ptr [EBP + 0x8]
-    L1001d059:
-        CMP dword ptr [EBP + -0xc],0x0
-        JNZ L1001d067
-        CMP EBX,EDX
-        JZ L1001d0e8
-    L1001d067:
-        MOV ECX,dword ptr [EBP + -0x10]
-        MOV EBX,dword ptr [ECX + EDX*0x8 + 0x4]
-        LEA ECX,[ECX + EDX*0x8]
-        MOV dword ptr [ESI + 0x4],EBX
-        MOV dword ptr [ESI + 0x8],ECX
-        MOV dword ptr [ECX + 0x4],ESI
-        MOV ECX,dword ptr [ESI + 0x4]
-        MOV dword ptr [ECX + 0x8],ESI
-        MOV ECX,dword ptr [ESI + 0x4]
-        CMP ECX,dword ptr [ESI + 0x8]
-        JNZ L1001d0e8
-        MOV CL,byte ptr [EDX + EAX*0x1 + 0x4]
-        CMP EDX,0x20
-        MOV byte ptr [EBP + 0xf],CL
-        INC CL
-        MOV byte ptr [EDX + EAX*0x1 + 0x4],CL
-        JNC L1001d0bf
-        CMP byte ptr [EBP + 0xf],0x0
-        JNZ L1001d0ae
-        MOV EBX,0x80000000
-        MOV ECX,EDX
-        SHR EBX,CL
-        MOV ECX,dword ptr [EBP + 0x8]
-        OR dword ptr [ECX],EBX
-    L1001d0ae:
-        MOV EBX,0x80000000
-        MOV ECX,EDX
-        SHR EBX,CL
-        LEA EAX,[EAX + EDI*0x4 + 0x44]
-        OR dword ptr [EAX],EBX
-        JMP L1001d0e8
-    L1001d0bf:
-        CMP byte ptr [EBP + 0xf],0x0
-        JNZ L1001d0d5
-        LEA ECX,[EDX + -0x20]
-        MOV EBX,0x80000000
-        SHR EBX,CL
-        MOV ECX,dword ptr [EBP + 0x8]
-        OR dword ptr [ECX + 0x4],EBX
-    L1001d0d5:
-        LEA ECX,[EDX + -0x20]
-        MOV EDX,0x80000000
-        SHR EDX,CL
-        LEA EAX,[EAX + EDI*0x4 + 0xc4]
-        OR dword ptr [EAX],EDX
-    L1001d0e8:
-        MOV EAX,dword ptr [EBP + -0x4]
-        MOV dword ptr [ESI],EAX
-        MOV dword ptr [EAX + ESI*0x1 + -0x4],EAX
-        MOV EAX,dword ptr [EBP + -0x10]
-        DEC dword ptr [EAX]
-        JNZ L1001d1f3
-        MOV EAX,[rts_profile_small_heap_unused_10059238]
-        TEST EAX,EAX
-        JZ L1001d1e5
-        MOV ECX,dword ptr [rts_profile_small_heap_group_1005922c]
-        MOV ESI,dword ptr [VirtualFree]
-        SHL ECX,0xf
-        ADD ECX,dword ptr [EAX + 0xc]
-        MOV EBX,0x8000
-        PUSH 0x4000
-        PUSH EBX
-        PUSH ECX
-        CALL ESI
-        MOV ECX,dword ptr [rts_profile_small_heap_group_1005922c]
-        MOV EAX,[rts_profile_small_heap_unused_10059238]
-        MOV EDX,0x80000000
-        SHR EDX,CL
-        OR dword ptr [EAX + 0x8],EDX
-        MOV EAX,[rts_profile_small_heap_unused_10059238]
-        MOV ECX,dword ptr [rts_profile_small_heap_group_1005922c]
-        MOV EAX,dword ptr [EAX + 0x10]
-        AND dword ptr [EAX + ECX*0x4 + 0xc4],0x0
-        MOV EAX,[rts_profile_small_heap_unused_10059238]
-        MOV EAX,dword ptr [EAX + 0x10]
-        DEC byte ptr [EAX + 0x43]
-        MOV EAX,[rts_profile_small_heap_unused_10059238]
-        MOV ECX,dword ptr [EAX + 0x10]
-        CMP byte ptr [ECX + 0x43],0x0
-        JNZ L1001d176
-        AND dword ptr [EAX + 0x4],0xfffffffe
-        MOV EAX,[rts_profile_small_heap_unused_10059238]
-    L1001d176:
-        CMP dword ptr [EAX + 0x8],-0x1
-        JNZ L1001d1e5
-        PUSH EBX
-        PUSH 0x0
-        PUSH dword ptr [EAX + 0xc]
-        CALL ESI
-        MOV EAX,[rts_profile_small_heap_unused_10059238]
-        PUSH dword ptr [EAX + 0x10]
-        PUSH 0x0
-        PUSH dword ptr [rts_profile_heap_handle_10059248]
-        CALL dword ptr [HeapFree]
-        MOV EAX,[rts_profile_small_heap_count_1005923c]
-        MOV EDX,dword ptr [rts_profile_small_heap_entries_10059240]
-        LEA EAX,[EAX + EAX*0x4]
-        SHL EAX,0x2
-        MOV ECX,EAX
-        MOV EAX,[rts_profile_small_heap_unused_10059238]
-        SUB ECX,EAX
-        LEA ECX,[ECX + EDX*0x1 + -0x14]
-        PUSH ECX
-        LEA ECX,[EAX + 0x14]
-        PUSH ECX
-        PUSH EAX
-        CALL rts_profile_move_bytes_1001f3a0
-        MOV EAX,dword ptr [EBP + 0x8]
-        ADD ESP,0xc
-        DEC dword ptr [rts_profile_small_heap_count_1005923c]
-        CMP EAX,dword ptr [rts_profile_small_heap_unused_10059238]
-        JBE L1001d1db
-        SUB dword ptr [EBP + 0x8],0x14
-    L1001d1db:
-        MOV EAX,[rts_profile_small_heap_entries_10059240]
-        MOV [rts_profile_small_heap_cursor_10059230],EAX
-    L1001d1e5:
-        MOV EAX,dword ptr [EBP + 0x8]
-        MOV dword ptr [rts_profile_small_heap_group_1005922c],EDI
-        MOV [rts_profile_small_heap_unused_10059238],EAX
-    L1001d1f3:
-        POP EDI
-        POP ESI
-        POP EBX
-        LEAVE
-        RET
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
+// RTS 1001CECF, 809 bytes. Public pointer homes remain live through coalescing and compaction.
+void __cdecl rts_profile_small_heap_free_1001cecf(void*, void*) {
+    using U=std::uint32_t;
+    auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
+    const U captured_header=home[0];
+    const U block=home[1];
+    const U heap=*reinterpret_cast<volatile U*>(captured_header+0x10u);
+    const U memory=*reinterpret_cast<volatile U*>(captured_header+0xcu);
+    const U group=(block-memory)>>15;
+    const U bins=heap+group*0x204u+0x144u;
+    U free_block=block-4u;
+    U size=*reinterpret_cast<volatile U*>(free_block)-1u;
+    if(size&1u)return;
+    U next=free_block+size;
+    const U next_size=*reinterpret_cast<volatile U*>(next);
+    const U previous_size=*reinterpret_cast<volatile U*>(free_block-4u);
+    home[1]=next;
+    if((next_size&1u)==0) {
+        U old_bin=static_cast<U>(static_cast<std::int32_t>(next_size)>>4)-1u;
+        if(old_bin>0x3fu)old_bin=0x3fu;
+        const U previous=*reinterpret_cast<volatile U*>(next+4u);
+        if(previous==*reinterpret_cast<volatile U*>(next+8u)) {
+            const U mask=~(0x80000000u>>(old_bin&31u));
+            *reinterpret_cast<volatile U*>(heap+group*4u+(old_bin<32u?0x44u:0xc4u))&=mask;
+            auto* counter=reinterpret_cast<volatile std::uint8_t*>(heap+old_bin+4u);
+            const auto after=static_cast<std::uint8_t>(*counter-1u);
+            *counter=after;
+            if(after==0) {
+                const U header=home[0];
+                *reinterpret_cast<volatile U*>(header+(old_bin<32u?0u:4u))&=mask;
+            }
+            next=home[1];
+        }
+        U following=*reinterpret_cast<volatile U*>(next+8u);
+        U preceding=*reinterpret_cast<volatile U*>(next+4u);
+        size+=next_size;
+        *reinterpret_cast<volatile U*>(following+4u)=preceding;
+        next=home[1];
+        preceding=*reinterpret_cast<volatile U*>(next+4u);
+        following=*reinterpret_cast<volatile U*>(next+8u);
+        *reinterpret_cast<volatile U*>(preceding+8u)=following;
     }
+    U bin=static_cast<U>(static_cast<std::int32_t>(size)>>4)-1u;
+    if(bin>0x3fu)bin=0x3fu;
+    const U previous_flag=previous_size&1u;
+    U previous_bin;
+    if(previous_flag==0) {
+        free_block-=previous_size;
+        previous_bin=static_cast<U>(static_cast<std::int32_t>(previous_size)>>4)-1u;
+        home[1]=free_block;
+        if(previous_bin>0x3fu)previous_bin=0x3fu;
+        size+=previous_size;
+        bin=static_cast<U>(static_cast<std::int32_t>(size)>>4)-1u;
+        if(bin>0x3fu)bin=0x3fu;
+        if(previous_bin!=bin) {
+            const U old_bin=previous_bin;
+            U node=home[1];
+            const U previous=*reinterpret_cast<volatile U*>(node+4u);
+            if(previous==*reinterpret_cast<volatile U*>(node+8u)) {
+            const U mask=~(0x80000000u>>(old_bin&31u));
+            *reinterpret_cast<volatile U*>(heap+group*4u+(old_bin<32u?0x44u:0xc4u))&=mask;
+            auto* counter=reinterpret_cast<volatile std::uint8_t*>(heap+old_bin+4u);
+            const auto after=static_cast<std::uint8_t>(*counter-1u);
+            *counter=after;
+            if(after==0) {
+                const U header=home[0];
+                *reinterpret_cast<volatile U*>(header+(old_bin<32u?0u:4u))&=mask;
+            }
+            }
+            node=home[1];
+            U following=*reinterpret_cast<volatile U*>(node+8u);
+            U preceding=*reinterpret_cast<volatile U*>(node+4u);
+            *reinterpret_cast<volatile U*>(following+4u)=preceding;
+            node=home[1];
+            preceding=*reinterpret_cast<volatile U*>(node+4u);
+            following=*reinterpret_cast<volatile U*>(node+8u);
+            *reinterpret_cast<volatile U*>(preceding+8u)=following;
+        }
+        free_block=home[1];
+    } else {
+        previous_bin=home[0];
+    }
+    if(previous_flag!=0||previous_bin!=bin) {
+        const U list=bins+bin*8u;
+        const U first=*reinterpret_cast<volatile U*>(list+4u);
+        *reinterpret_cast<volatile U*>(free_block+4u)=first;
+        *reinterpret_cast<volatile U*>(free_block+8u)=list;
+        *reinterpret_cast<volatile U*>(list+4u)=free_block;
+        U first_again=*reinterpret_cast<volatile U*>(free_block+4u);
+        *reinterpret_cast<volatile U*>(first_again+8u)=free_block;
+        first_again=*reinterpret_cast<volatile U*>(free_block+4u);
+        if(first_again==*reinterpret_cast<volatile U*>(free_block+8u)) {
+            const auto before=*reinterpret_cast<volatile std::uint8_t*>(heap+bin+4u);
+            *reinterpret_cast<volatile std::uint8_t*>(reinterpret_cast<U>(home)+7u)=before;
+            *reinterpret_cast<volatile std::uint8_t*>(heap+bin+4u)=static_cast<std::uint8_t>(before+1u);
+            const U bit=0x80000000u>>(bin&31u);
+            if(*reinterpret_cast<volatile std::uint8_t*>(reinterpret_cast<U>(home)+7u)==0) {
+                const U header=home[0];
+                *reinterpret_cast<volatile U*>(header+(bin<32u?0u:4u))|=bit;
+            }
+            *reinterpret_cast<volatile U*>(heap+group*4u+(bin<32u?0x44u:0xc4u))|=bit;
+        }
+    }
+    *reinterpret_cast<volatile U*>(free_block)=size;
+    *reinterpret_cast<volatile U*>(free_block+size-4u)=size;
+    auto* live=reinterpret_cast<volatile U*>(bins);
+    const U after=*live-1u;
+    *live=after;
+    if(after!=0)return;
+    auto* unused_home=reinterpret_cast<volatile U*>(&rts_profile_small_heap_unused_10059238);
+    auto* group_home=reinterpret_cast<volatile U*>(&rts_profile_small_heap_group_1005922c);
+    auto* count_home=reinterpret_cast<volatile U*>(&rts_profile_small_heap_count_1005923c);
+    auto* entries_home=reinterpret_cast<volatile U*>(&rts_profile_small_heap_entries_10059240);
+    U unused=*unused_home;
+    if(unused!=0) {
+        U old_group=*group_home;
+        const auto release=VirtualFree;
+        const U address=(old_group<<15)+*reinterpret_cast<volatile U*>(unused+0xcu);
+        release(reinterpret_cast<void*>(address),0x8000u,0x4000u);
+        old_group=*group_home;
+        unused=*unused_home;
+        *reinterpret_cast<volatile U*>(unused+8u)|=0x80000000u>>(old_group&31u);
+        unused=*unused_home;
+        old_group=*group_home;
+        U old_heap=*reinterpret_cast<volatile U*>(unused+0x10u);
+        *reinterpret_cast<volatile U*>(old_heap+old_group*4u+0xc4u)&=0u;
+        unused=*unused_home;
+        old_heap=*reinterpret_cast<volatile U*>(unused+0x10u);
+        auto* counter=reinterpret_cast<volatile std::uint8_t*>(old_heap+0x43u);
+        *counter=static_cast<std::uint8_t>(*counter-1u);
+        unused=*unused_home;
+        old_heap=*reinterpret_cast<volatile U*>(unused+0x10u);
+        if(*reinterpret_cast<volatile std::uint8_t*>(old_heap+0x43u)==0) {
+            *reinterpret_cast<volatile U*>(unused+4u)&=0xfffffffeu;
+            unused=*unused_home;
+        }
+        if(*reinterpret_cast<volatile U*>(unused+8u)==0xffffffffu) {
+            const U reserved=*reinterpret_cast<volatile U*>(unused+0xcu);
+            release(reinterpret_cast<void*>(reserved),0,0x8000u);
+            unused=*unused_home;
+            const U old_memory=*reinterpret_cast<volatile U*>(unused+0x10u);
+            const HANDLE owner=*reinterpret_cast<HANDLE volatile*>(&rts_profile_heap_handle_10059248);
+            HeapFree(owner,0,reinterpret_cast<void*>(old_memory));
+            const U count=*count_home;
+            const U entries=*entries_home;
+            unused=*unused_home;
+            const U bytes=count*20u-unused+entries-20u;
+            rts_profile_move_bytes_1001f3a0(reinterpret_cast<void*>(unused),reinterpret_cast<const void*>(unused+20u),bytes);
+            const U original_header=home[0];
+            *count_home-=1u;
+            if(original_header>*unused_home)home[0]-=20u;
+            const U current_entries=*entries_home;
+            *reinterpret_cast<volatile U*>(&rts_profile_small_heap_cursor_10059230)=current_entries;
+        }
+    }
+    const U current_header=home[0];
+    *group_home=group;
+    *unused_home=current_header;
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 
 }

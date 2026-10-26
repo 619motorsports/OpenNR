@@ -23,7 +23,11 @@ void __cdecl initialize_audio_com_0061bb20();
 HRESULT __stdcall direct_sound_fallback_0061b830(const GUID*, IDirectSound**, IUnknown*);
 std::int32_t __cdecl current_listener_mode_004efd80();
 std::int32_t __cdecl convert_audio_volume_006c3b70(float);
-void __cdecl transform_listener_vector_005f6dc0(float*, const float*, const float*);
+std::uint32_t __cdecl transform_listener_vector_005f6dc0(float*, const float*, const float*);
+namespace audio_transform_detail {
+void __cdecl dot(float*,const volatile float*,const volatile float*,const volatile float*,
+    const volatile float*,const volatile float*,const volatile float*);
+}
 void* __cdecl allocate_backend_two_buffer_004f42b0(std::uint32_t);
 void* __fastcall initialize_backend_two_buffer_004f4270(void*, void*, IDirectSound*,
     std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);

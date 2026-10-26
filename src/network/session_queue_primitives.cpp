@@ -1,18 +1,11 @@
 #include "session_queues.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
 namespace nr2003::network {
 
-__declspec(naked) SocketObject* __cdecl context_socket_005c2e30(const std::uint8_t*) {
-    __asm {
-        mov eax, dword ptr [esp + 0x4]
-        mov eax, dword ptr [eax + 0x9]
-        ret
-    }
+// Main 005C2E30..005C2E37 reads the unaligned socket word.
+__declspec(noinline) SocketObject* __cdecl context_socket_005c2e30(const std::uint8_t* context) {
+    const auto address = reinterpret_cast<std::uint32_t>(context) + 9u;
+    return *reinterpret_cast<SocketObject* const volatile*>(address);
 }
 
 }
-

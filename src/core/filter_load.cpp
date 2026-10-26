@@ -1,108 +1,51 @@
 #include "filter_startup.h"
+#include <intrin.h>
 
 namespace nr2003::core {
 
-// NR2003.exe 00469890..0046998D.
-__declspec(naked) std::int32_t __cdecl load_filter_00469890(void**, const char*) {
-    __asm {
-        PUSH EBX
-        MOV EBX,dword ptr [ESP + 0x8]
-        PUSH ESI
-        PUSH EDI
-        TEST EBX,EBX
-        JZ filter_00469988
-        MOV ESI,dword ptr [ESP + 0x14]
-        TEST ESI,ESI
-        JZ filter_00469988
-        CALL file_home_directory_005cfd1a
-        PUSH EAX
-        CALL file_change_directory_005cfd14
-        ADD ESP,0x4
-        TEST EAX,EAX
-        JZ filter_00469982
-        PUSH offset filter_text_00735894
-        CALL file_change_directory_005cfd14
-        ADD ESP,0x4
-        TEST EAX,EAX
-        JZ filter_00469982
-        LEA EAX,[ESP + 0x10]
-        PUSH ESI
-        PUSH EAX
-        CALL file_open_read_005cfd0e
-        ADD ESP,0x8
-        TEST EAX,EAX
-        JZ filter_00469982
-        MOV ECX,dword ptr [ESP + 0x10]
-        PUSH ECX
-        CALL file_size_005cfe22
-        MOV EDI,EAX
-        ADD ESP,0x4
-        TEST EDI,EDI
-        JLE filter_00469975
-        LEA EDX,[ESP + 0x14]
-        PUSH EDI
-        PUSH EDX
-        CALL mem_allocate_005cfce4
-        MOV ECX,dword ptr [ESP + 0x1c]
-        MOV ESI,EAX
-        ADD ESP,0x8
-        NEG ESI
-        SBB ESI,ESI
-        AND ESI,ECX
-        TEST ESI,ESI
-        MOV dword ptr [EBX],ESI
-        JZ filter_00469975
-        MOV EAX,dword ptr [ESP + 0x10]
-        PUSH EDI
-        PUSH ESI
-        PUSH EAX
-        CALL file_read_exact_005cfdb6
-        ADD ESP,0xc
-        CMP EAX,0x1
-        JNZ filter_0046996c
-        MOV ECX,dword ptr [ESI + 0x4]
-        MOV EAX,0x8
-        CMP ECX,EAX
-        JLE filter_0046994d
-    filter_0046993f:
-        MOV BL,byte ptr [EAX + ESI*0x1]
-        XOR BL,0xba
-        MOV byte ptr [EAX + ESI*0x1],BL
-        INC EAX
-        CMP EAX,ECX
-        JL filter_0046993f
-    filter_0046994d:
-        ADD ECX,ESI
-        PUSH ECX
-        PUSH ESI
-        CALL fix_filter_pointers_004e34f0
-        MOV ECX,dword ptr [ESP + 0x18]
-        PUSH ECX
-        CALL file_close_005cfd08
-        ADD ESP,0xc
-        MOV EAX,0x1
-        POP EDI
-        POP ESI
-        POP EBX
-        RET
-    filter_0046996c:
-        PUSH ESI
-        CALL memory_free_005cfccc
-        ADD ESP,0x4
-    filter_00469975:
-        MOV EDX,dword ptr [ESP + 0x10]
-        PUSH EDX
-        CALL file_close_005cfd08
-        ADD ESP,0x4
-    filter_00469982:
-        MOV dword ptr [EBX],0x0
-    filter_00469988:
-        POP EDI
-        POP ESI
-        XOR EAX,EAX
-        POP EBX
-        RET
+#pragma optimize("", off)
+// NR2003.exe 00469890..0046998D, 254 bytes. Both original homes are backend output cells.
+__declspec(noinline) std::int32_t __cdecl load_filter_00469890(void**, const char*) {
+    using Word = std::uint32_t;
+    auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word output = homes[0];
+    if (output == 0) return 0;
+    const Word path = homes[1];
+    if (path == 0) return 0;
+    const auto home = file_home_directory_005cfd1a();
+    if (file_change_directory_005cfd14(home) == 0 || file_change_directory_005cfd14(filter_text_00735894) == 0) {
+        *reinterpret_cast<volatile Word*>(output) = 0;
+        return 0;
     }
+    if (file_open_read_005cfd0e(reinterpret_cast<PapyFile**>(const_cast<Word*>(homes)), reinterpret_cast<const char*>(path)) == 0) {
+        *reinterpret_cast<volatile Word*>(output) = 0;
+        return 0;
+    }
+    const Word size = file_size_005cfe22(reinterpret_cast<PapyFile*>(homes[0]));
+    if (static_cast<std::int32_t>(size) > 0) {
+        const auto status = mem_allocate_005cfce4(reinterpret_cast<void**>(const_cast<Word*>(homes + 1)), size);
+        const Word cell = homes[1];
+        const Word buffer = (0u - static_cast<Word>(status != 0)) & cell;
+        *reinterpret_cast<volatile Word*>(output) = buffer;
+        if (buffer != 0) {
+            if (file_read_exact_005cfdb6(reinterpret_cast<PapyFile*>(homes[0]), reinterpret_cast<void*>(buffer), size) == 1) {
+                const Word count = *reinterpret_cast<const volatile Word*>(buffer + 4u);
+                for (Word index = 8; static_cast<std::int32_t>(index) < static_cast<std::int32_t>(count); ++index) {
+                    auto* byte = reinterpret_cast<volatile std::uint8_t*>(buffer + index);
+                    const auto value = *byte;
+                    *byte = value ^ 0xBAu;
+                }
+                fix_filter_pointers_004e34f0(reinterpret_cast<void*>(buffer), reinterpret_cast<void*>(buffer + count));
+                file_close_005cfd08(reinterpret_cast<PapyFile*>(homes[0]));
+                return 1;
+            }
+            memory_free_005cfccc(reinterpret_cast<void*>(buffer));
+        }
+    }
+    file_close_005cfd08(reinterpret_cast<PapyFile*>(homes[0]));
+    *reinterpret_cast<volatile Word*>(output) = 0;
+    return 0;
 }
+#pragma optimize("", on)
 
 }

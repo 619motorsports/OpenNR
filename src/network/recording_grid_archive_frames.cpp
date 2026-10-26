@@ -1,4 +1,5 @@
 #include "core/background_configuration_file.h"
+#include <intrin.h>
 #include "core/game_background.h"
 #include "core/game_server_configuration.h"
 #include "core/game_server_model_updates.h"
@@ -22,194 +23,72 @@
 
 #pragma runtime_checks("", off)
 
-// Main 00544670, 89 bytes; retain native public and callback homes.
+// Main 00544670..005446C8, 89 bytes. Keep foreground home-address and background value packets distinct.
 namespace nr2003::network {
-__declspec(naked) std::uint32_t __fastcall read_recorded_grid_00544670(void*,void*,void*) {
- __asm {
- L00544670:
-  sub esp, 0ch
- L00544673:
-  push esi
- L00544674:
-  mov esi, ecx
- L00544676:
-  call nr2003::core::in_background_005f8870
- L0054467b:
-  test al, al
- L0054467d:
-  je L005446ad
- L0054467f:
-  mov eax, dword ptr [esp + 014h]
- L00544683:
-  lea ecx, [esp + 08h]
- L00544687:
-  lea edx, [esp + 04h]
- L0054468b:
-  push ecx
- L0054468c:
-  push edx
- L0054468d:
-  push offset nr2003::network::read_recorded_grid_action_005446d0
- L00544692:
-  mov dword ptr [esp + 018h], esi
- L00544696:
-  mov dword ptr [esp + 014h], eax
- L0054469a:
-  call nr2003::core::request_foreground_action_005f79a0
- L0054469f:
-  mov eax, dword ptr [esp + 010h]
- L005446a3:
-  add esp, 0ch
- L005446a6:
-  pop esi
- L005446a7:
-  add esp, 0ch
- L005446aa:
-  ret 04h
- L005446ad:
-  lea eax, [esp + 014h]
- L005446b1:
-  lea ecx, [esp + 04h]
- L005446b5:
-  push eax
- L005446b6:
-  push ecx
- L005446b7:
-  mov ecx, esi
- L005446b9:
-  call nr2003::network::read_recorded_grid_body_005445e0
- L005446be:
-  mov eax, dword ptr [esp + 04h]
- L005446c2:
-  pop esi
- L005446c3:
-  add esp, 0ch
- L005446c6:
-  ret 04h
- }
+#pragma optimize("", off)
+__declspec(noinline) std::uint32_t __fastcall read_recorded_grid_00544670(void* object, void*, void*) {
+    using Word = std::uint32_t;
+    auto* const home = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    Word packet[3];
+    if (core::in_background_005f8870()) {
+        const Word input = home[0];
+        packet[2] = reinterpret_cast<Word>(object);
+        packet[1] = input;
+        core::request_foreground_action_005f79a0(read_recorded_grid_action_005446d0, packet, packet + 1);
+    } else {
+        read_recorded_grid_body_005445e0(object, nullptr, packet, const_cast<Word*>(home));
+    }
+    return *reinterpret_cast<const volatile Word*>(packet);
 }
+#pragma optimize("", on)
 }
 
-// Main 005446D0, 21 bytes; retain native public and callback homes.
+// Main 005446D0..005446E4, 21 bytes. Read second home before first, then both payload words.
 namespace nr2003::network {
-__declspec(naked) void __cdecl read_recorded_grid_action_005446d0(void*,void*) {
- __asm {
- L005446d0:
-  mov eax, dword ptr [esp + 08h]
- L005446d4:
-  mov edx, dword ptr [esp + 04h]
- L005446d8:
-  mov ecx, dword ptr [eax]
- L005446da:
-  push ecx
- L005446db:
-  mov ecx, dword ptr [eax + 04h]
- L005446de:
-  push edx
- L005446df:
-  call nr2003::network::read_recorded_grid_body_005445e0
- L005446e4:
-  ret
- }
+#pragma optimize("", off)
+__declspec(noinline) void __cdecl read_recorded_grid_action_005446d0(void*, void*) {
+    using Word = std::uint32_t;
+    const auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word payload = homes[1];
+    const Word output = homes[0];
+    const Word input = *reinterpret_cast<const volatile Word*>(payload);
+    const Word object = *reinterpret_cast<const volatile Word*>(payload + 4u);
+    read_recorded_grid_body_005445e0(reinterpret_cast<void*>(object), reinterpret_cast<void*>(output),
+        reinterpret_cast<void*>(output), reinterpret_cast<void*>(input));
 }
+#pragma optimize("", on)
 }
 
-// Main 005445E0, 129 bytes; retain native public and callback homes.
+// Main 005445E0..00544660, 129 bytes. Reload the original output home after all callbacks.
 namespace nr2003::network {
-__declspec(naked) void __fastcall read_recorded_grid_body_005445e0(void*,void*,void*,void*) {
- __asm {
- L005445e0:
-  sub esp, 0ch
- L005445e3:
-  push esi
- L005445e4:
-  push edi
- L005445e5:
-  mov esi, ecx
- L005445e7:
-  call nr2003::network::RecordedGridView::reset_00544240
- L005445ec:
-  mov edi, dword ptr [esp + 01ch]
- L005445f0:
-  lea ecx, [esp + 0ch]
- L005445f4:
-  lea edx, [esp + 010h]
- L005445f8:
-  mov eax, dword ptr [edi]
- L005445fa:
-  push eax
- L005445fb:
-  push ecx
- L005445fc:
-  lea eax, [esp + 010h]
- L00544600:
-  push edx
- L00544601:
-  push eax
- L00544602:
-  call nr::physics::rts_piff_peek_1000d4c0
- L00544607:
-  add esp, 010h
- L0054460a:
-  test eax, eax
- L0054460c:
-  je L0054464f
- L0054460e:
-  cmp dword ptr [esp + 08h], 04c505442h
- L00544616:
-  jne L0054464f
- L00544618:
-  mov ecx, esi
- L0054461a:
-  call nr2003::network::RecordedGridView::clear_00543410
- L0054461f:
-  mov ecx, dword ptr [edi]
- L00544621:
-  push ecx
- L00544622:
-  push 01h
- L00544624:
-  push offset nr2003::core::background_configuration_view_0074c85c
- L00544629:
-  push esi
- L0054462a:
-  call nr::physics::rts_piff_parse_1000d630
- L0054462f:
-  add esp, 010h
- L00544632:
-  test eax, eax
- L00544634:
-  je L0054464f
- L00544636:
-  mov ecx, esi
- L00544638:
-  call nr2003::network::RecordedGridView::recompute_005442c0
- L0054463d:
-  mov edx, dword ptr [esp + 018h]
- L00544641:
-  pop edi
- L00544642:
-  pop esi
- L00544643:
-  mov dword ptr [edx], 01h
- L00544649:
-  add esp, 0ch
- L0054464c:
-  ret 08h
- L0054464f:
-  mov eax, dword ptr [esp + 018h]
- L00544653:
-  pop edi
- L00544654:
-  pop esi
- L00544655:
-  mov dword ptr [eax], 00h
- L0054465b:
-  add esp, 0ch
- L0054465e:
-  ret 08h
- }
+#pragma optimize("", off)
+__declspec(noinline) void __fastcall read_recorded_grid_body_005445e0(void* object, void*, void*, void*) {
+    using Word = std::uint32_t;
+    auto* const homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    auto* const view = static_cast<RecordedGridView*>(object);
+    view->reset_00544240();
+    const Word file_cell = homes[1];
+    volatile Word header[3];
+    const Word file = *reinterpret_cast<const volatile Word*>(file_cell);
+    if (nr::physics::rts_piff_peek_1000d4c0(
+            const_cast<Word*>(header), const_cast<Word*>(header + 2),
+            reinterpret_cast<std::int32_t*>(const_cast<Word*>(header + 1)),
+            reinterpret_cast<void*>(file)) != 0 && header[0] == 0x4C505442u) {
+        view->clear_00543410();
+        const Word current_file = *reinterpret_cast<const volatile Word*>(file_cell);
+        if (nr::physics::rts_piff_parse_1000d630(view,
+                reinterpret_cast<nr::physics::RtsPiffParseEntry*>(core::background_configuration_view_0074c85c),
+                1, reinterpret_cast<void*>(current_file)) != 0) {
+            view->recompute_005442c0();
+            const Word output = homes[0];
+            *reinterpret_cast<volatile Word*>(output) = 1;
+            return;
+        }
+    }
+    const Word output = homes[0];
+    *reinterpret_cast<volatile Word*>(output) = 0;
 }
+#pragma optimize("", on)
 }
 
 // Main 00544790, 30 bytes; retain native public and callback homes.
@@ -242,144 +121,42 @@ __declspec(naked) std::uint32_t __cdecl read_recorded_grid_chunk_00544790(void*,
 }
 }
 
-// Main 005446F0, 158 bytes; retain native public and callback homes.
+// Main 005446F0..0054478D, 158 bytes. The four original homes are backend output cells.
 namespace nr2003::network {
-__declspec(naked) std::uint32_t __fastcall read_recorded_grid_chunk_body_005446f0(void*,void*,std::uint32_t,std::uint32_t,std::int32_t,void*) {
- __asm {
- L005446f0:
-  push ebx
- L005446f1:
-  mov ebx, dword ptr [esp + 014h]
- L005446f5:
-  push esi
- L005446f6:
-  push edi
- L005446f7:
-  mov esi, ecx
- L005446f9:
-  lea eax, [esp + 018h]
- L005446fd:
-  push ebx
- L005446fe:
-  lea ecx, [esp + 018h]
- L00544702:
-  mov edi, dword ptr [esi + 04h]
- L00544705:
-  push eax
- L00544706:
-  lea edx, [esp + 018h]
- L0054470a:
-  push ecx
- L0054470b:
-  push edx
- L0054470c:
-  shl edi, 02h
- L0054470f:
-  call nr::physics::rts_piff_header_1000d530
- L00544714:
-  add esp, 010h
- L00544717:
-  test eax, eax
- L00544719:
-  je L00544786
- L0054471b:
-  lea eax, [esp + 01ch]
- L0054471f:
-  push eax
- L00544720:
-  push ebx
- L00544721:
-  call nr::physics::rts_file_read_int32_10006780
- L00544726:
-  add esp, 08h
- L00544729:
-  test eax, eax
- L0054472b:
-  je L00544786
- L0054472d:
-  mov eax, dword ptr [esp + 018h]
- L00544731:
-  mov ecx, dword ptr [esp + 01ch]
- L00544735:
-  mov edx, dword ptr [esi]
- L00544737:
-  sub eax, 04h
- L0054473a:
-  cmp ecx, edx
- L0054473c:
-  mov dword ptr [esp + 018h], eax
- L00544740:
-  jge L00544786
- L00544742:
-  cmp eax, edi
- L00544744:
-  jl L00544748
- L00544746:
-  mov eax, edi
- L00544748:
-  mov edx, dword ptr [esi + 04h]
- L0054474b:
-  push eax
- L0054474c:
-  imul edx, ecx
- L0054474f:
-  mov eax, dword ptr [esi + 0ch]
- L00544752:
-  lea ecx, [eax + 4*edx]
- L00544755:
-  push ecx
- L00544756:
-  push ebx
- L00544757:
-  call nr2003::core::file_read_exact_005cfdb6
- L0054475c:
-  add esp, 0ch
- L0054475f:
-  test eax, eax
- L00544761:
-  je L00544786
- L00544763:
-  mov eax, dword ptr [esp + 018h]
- L00544767:
-  cmp eax, edi
- L00544769:
-  jle L0054477b
- L0054476b:
-  sub eax, edi
- L0054476d:
-  push eax
- L0054476e:
-  push ebx
- L0054476f:
-  call nr::physics::rts_file_seek_current_10006800
- L00544774:
-  add esp, 08h
- L00544777:
-  test eax, eax
- L00544779:
-  je L00544786
- L0054477b:
-  pop edi
- L0054477c:
-  pop esi
- L0054477d:
-  mov eax, 01h
- L00544782:
-  pop ebx
- L00544783:
-  ret 010h
- L00544786:
-  pop edi
- L00544787:
-  pop esi
- L00544788:
-  xor eax, eax
- L0054478a:
-  pop ebx
- L0054478b:
-  ret 010h
- }
+#pragma optimize("", off)
+__declspec(noinline) std::uint32_t __fastcall read_recorded_grid_chunk_body_005446f0(
+    void* object, void*, std::uint32_t, std::uint32_t, std::int32_t, void*) {
+    using Word = std::uint32_t;
+    auto* const homes = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    void* const file = reinterpret_cast<void*>(homes[3]);
+    const Word self = reinterpret_cast<Word>(object);
+    const Word row_bytes = *reinterpret_cast<const volatile Word*>(self + 4u) << 2;
+    if (nr::physics::rts_piff_header_1000d530(
+            const_cast<Word*>(homes), const_cast<Word*>(homes + 1),
+            reinterpret_cast<std::int32_t*>(const_cast<Word*>(homes + 2)), file) == 0)
+        return 0;
+    if (nr::physics::rts_file_read_int32_10006780(file, const_cast<Word*>(homes + 3)) == 0)
+        return 0;
+    const Word payload = homes[2];
+    const Word index = homes[3];
+    const Word count = *reinterpret_cast<const volatile Word*>(self);
+    const Word remaining = payload - 4u;
+    homes[2] = remaining;
+    if (static_cast<std::int32_t>(index) >= static_cast<std::int32_t>(count)) return 0;
+    const Word bytes = static_cast<std::int32_t>(remaining) < static_cast<std::int32_t>(row_bytes)
+        ? remaining : row_bytes;
+    const Word stride = *reinterpret_cast<const volatile Word*>(self + 4u);
+    const Word base = *reinterpret_cast<const volatile Word*>(self + 12u);
+    const Word destination = base + 4u * (stride * index);
+    if (core::file_read_exact_005cfdb6(reinterpret_cast<core::PapyFile*>(file),
+            reinterpret_cast<void*>(destination), bytes) == 0) return 0;
+    const Word unread = homes[2];
+    if (static_cast<std::int32_t>(unread) > static_cast<std::int32_t>(row_bytes) &&
+        nr::physics::rts_file_seek_current_10006800(file,
+            static_cast<std::int32_t>(unread - row_bytes)) == 0) return 0;
+    return 1;
 }
+#pragma optimize("", on)
 }
 
 #pragma runtime_checks("", restore)

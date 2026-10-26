@@ -5,13 +5,17 @@
 #include "core/crt_floor.h"
 #include "core/crt_startup.h"
 #include "core/task_clock_math.h"
+#include <intrin.h>
+
+#pragma intrinsic(__stosd, _ReadWriteBarrier)
+// Keep bulk clears ordered with the native volatile field stores.
 
 namespace nr::physics {
 using namespace nr2003::core;
 using nr2003::menus::mem_allocate_005cfce4;
 
 // Main 0050D1D0..0050D1F6.
-void __cdecl reset_track_path_status_0050d1d0() {
+__declspec(noinline) void __cdecl reset_track_path_status_0050d1d0() {
     *reinterpret_cast<volatile std::uint32_t*>(track_path_field_00b8fa94) = 0;
     *reinterpret_cast<volatile std::uint32_t*>(track_path_field_00b8fa98) = 0;
     *reinterpret_cast<volatile std::uint32_t*>(track_path_field_00b8fa9c) = 0;
@@ -20,127 +24,79 @@ void __cdecl reset_track_path_status_0050d1d0() {
     }
 }
 
-// Main 0050D200, 354 bytes; retain public argument and callback homes.
-__declspec(naked) void __cdecl initialize_track_path_scratch_0050d200() {
-    __asm {
-        push ebx
-        push esi
-        xor ebx, ebx
-        push edi
-        mov byte ptr [track_path_field_00b8fac4], bl
-        mov byte ptr [server_step_selected_00b8fac5], bl
-        mov dword ptr [track_path_field_00b8fad8], ebx
-        mov dword ptr [track_path_field_00b8fad4], ebx
-        mov dword ptr [track_path_field_00b8fae0], ebx
-        mov dword ptr [track_path_field_00b8fadc], ebx
-        mov byte ptr [track_path_field_00b8fad2], bl
-        mov byte ptr [track_path_field_00b8fad1], bl
-        mov byte ptr [track_path_field_00b8fad0], bl
-        mov dword ptr [track_pending_second_00b8faf8], ebx
-        mov dword ptr [track_pending_first_00b8faf4], ebx
-        mov dword ptr [track_path_smooth_time_00749424], 0x40400000
-        mov dword ptr [track_path_selected_00749428], 0xffffffff
-        call reset_track_path_status_0050d1d0
-        mov eax, dword ptr [track_frame_row_00b8faa0]
-        mov edi, dword ptr [track_path_field_00b8fae4]
-        lea edx, [eax + 2*eax + 0x9]
-        xor eax, eax
-        shl edx, 0x3
-        mov ecx, edx
-        mov esi, ecx
-        shr ecx, 0x2
-        rep stosd
-        mov ecx, esi
-        and ecx, 0x3
-        rep stosb
-        mov edi, dword ptr [track_path_field_00b8fae8]
-        mov ecx, edx
-        xor eax, eax
-        shr ecx, 0x2
-        rep stosd
-        mov ecx, esi
-        and ecx, 0x3
-        rep stosb
-        mov edi, dword ptr [track_path_field_00b8faec]
-        mov ecx, edx
-        xor eax, eax
-        shr ecx, 0x2
-        rep stosd
-        mov ecx, edx
-        and ecx, 0x3
-        rep stosb
-        mov eax, dword ptr [track_path_field_00b8faf0]
-        cmp eax, ebx
-        je path_0050d2c8
-        push eax
-        call memory_free_005cfccc
-        add esp, 0x4
-        mov dword ptr [track_path_field_00b8faf0], ebx
-    path_0050d2c8:
-        mov eax, dword ptr [track_frame_row_00b8faa0]
-        lea ecx, [8*eax]
-        sub ecx, eax
-        lea esi, [4*ecx + 0x40]
-        push esi
-        push offset track_path_field_00b8faf0
-        call mem_allocate_005cfce4
-        add esp, 0x8
-        test eax, eax
-        je path_0050d312
-        mov edi, dword ptr [track_path_field_00b8faf0]
-        mov ecx, esi
-        mov edx, ecx
-        xor eax, eax
-        shr ecx, 0x2
-        rep stosd
-        mov ecx, edx
-        and ecx, 0x3
-        rep stosb
-        mov eax, dword ptr [track_path_field_00b8faf0]
-        mov dword ptr [eax], 0x64
-    path_0050d312:
-        mov ecx, 0x104
-        xor eax, eax
-        mov edi, offset track_pending_short_rows_00b8f3f0
-        mov word ptr [track_pending_slots_00b8f20c+0xd], bx
-        rep stosd
-        xor ecx, ecx
-        mov edi, offset track_pending_long_rows_00b8f930
-        mov dword ptr [track_pending_slots_00b8f20c], ecx
-        mov dword ptr [track_pending_slots_00b8f20c+0x4], ecx
-        mov dword ptr [track_pending_slots_00b8f20c+0x8], ecx
-        mov byte ptr [track_pending_slots_00b8f20c+0xc], cl
-        mov ecx, 0x4a
-        rep stosd
-        call format_track_path_status_0050ddb0
-        mov edx, dword ptr [track_surface_scale_0074c36c]
-        pop edi
-        pop esi
-        mov dword ptr [track_path_field_00b8fac8], edx
-        pop ebx
-        ret
+#pragma runtime_checks("", off)
+// Main 0050D200, 354 bytes. Buffer pointers reload between each ordered DWORD clear pass.
+void __cdecl initialize_track_path_scratch_0050d200() {
+    using U=std::uint32_t;
+    *reinterpret_cast<volatile std::uint8_t*>(track_path_field_00b8fac4)=0;
+    *reinterpret_cast<volatile std::uint8_t*>(server_step_selected_00b8fac5)=0;
+    *reinterpret_cast<volatile U*>(track_path_field_00b8fad8)=0;
+    *reinterpret_cast<volatile U*>(track_path_field_00b8fad4)=0;
+    *reinterpret_cast<volatile U*>(track_path_field_00b8fae0)=0;
+    *reinterpret_cast<volatile U*>(track_path_field_00b8fadc)=0;
+    *reinterpret_cast<volatile std::uint8_t*>(track_path_field_00b8fad2)=0;
+    *reinterpret_cast<volatile std::uint8_t*>(track_path_field_00b8fad1)=0;
+    *reinterpret_cast<volatile std::uint8_t*>(track_path_field_00b8fad0)=0;
+    *reinterpret_cast<volatile U*>(track_pending_second_00b8faf8)=0;
+    *reinterpret_cast<volatile U*>(track_pending_first_00b8faf4)=0;
+    *reinterpret_cast<volatile U*>(track_path_smooth_time_00749424)=0x40400000u;
+    *reinterpret_cast<volatile U*>(track_path_selected_00749428)=0xffffffffu;
+    reset_track_path_status_0050d1d0();
+    const U clear_size=(*reinterpret_cast<volatile U*>(track_frame_row_00b8faa0)*3u+9u)*8u;
+    U buffer=*reinterpret_cast<volatile U*>(track_path_field_00b8fae4);
+    _ReadWriteBarrier();
+    __stosd(reinterpret_cast<unsigned long*>(buffer),0,clear_size/4u);
+    _ReadWriteBarrier();
+    buffer=*reinterpret_cast<volatile U*>(track_path_field_00b8fae8);
+    _ReadWriteBarrier();
+    __stosd(reinterpret_cast<unsigned long*>(buffer),0,clear_size/4u);
+    _ReadWriteBarrier();
+    buffer=*reinterpret_cast<volatile U*>(track_path_field_00b8faec);
+    _ReadWriteBarrier();
+    __stosd(reinterpret_cast<unsigned long*>(buffer),0,clear_size/4u);
+    _ReadWriteBarrier();
+    void* const previous=*reinterpret_cast<void* volatile*>(track_path_field_00b8faf0);
+    if(previous) {
+        memory_free_005cfccc(previous);
+        *reinterpret_cast<volatile U*>(track_path_field_00b8faf0)=0;
     }
+    const U allocation_size=*reinterpret_cast<volatile U*>(track_frame_row_00b8faa0)*28u+64u;
+    if(mem_allocate_005cfce4(reinterpret_cast<void**>(track_path_field_00b8faf0),allocation_size)!=0) {
+        buffer=*reinterpret_cast<volatile U*>(track_path_field_00b8faf0);
+        _ReadWriteBarrier();
+        __stosd(reinterpret_cast<unsigned long*>(buffer),0,allocation_size/4u);
+        _ReadWriteBarrier();
+        buffer=*reinterpret_cast<volatile U*>(track_path_field_00b8faf0);
+        *reinterpret_cast<volatile U*>(buffer)=100;
+    }
+    *reinterpret_cast<volatile std::uint16_t*>(track_pending_slots_00b8f20c+13)=0;
+    _ReadWriteBarrier();
+    __stosd(reinterpret_cast<unsigned long*>(track_pending_short_rows_00b8f3f0),0,0x104);
+    _ReadWriteBarrier();
+    *reinterpret_cast<volatile U*>(track_pending_slots_00b8f20c)=0;
+    *reinterpret_cast<volatile U*>(track_pending_slots_00b8f20c+4)=0;
+    *reinterpret_cast<volatile U*>(track_pending_slots_00b8f20c+8)=0;
+    *reinterpret_cast<volatile std::uint8_t*>(track_pending_slots_00b8f20c+12)=0;
+    _ReadWriteBarrier();
+    __stosd(reinterpret_cast<unsigned long*>(track_pending_long_rows_00b8f930),0,0x4a);
+    _ReadWriteBarrier();
+    format_track_path_status_0050ddb0();
+    const U scale=*reinterpret_cast<volatile U*>(&track_surface_scale_0074c36c);
+    *reinterpret_cast<volatile U*>(track_path_field_00b8fac8)=scale;
+}
+#pragma runtime_checks("", restore)
+
+#pragma runtime_checks("", off)
+// Main 0050D370, 52 bytes. Reload the saved scale after the release callback.
+void __cdecl release_track_path_scratch_0050d370() {
+    void* const scratch=*reinterpret_cast<void* volatile*>(track_path_field_00b8faf0);
+    if(scratch)memory_free_005cfccc(scratch);
+    const auto scale=*reinterpret_cast<volatile std::uint32_t*>(track_path_field_00b8fac8);
+    if(scratch)*reinterpret_cast<volatile std::uint32_t*>(track_path_field_00b8faf0)=0;
+    *reinterpret_cast<volatile std::uint32_t*>(&track_surface_scale_0074c36c)=scale;
 }
 
-// Main 0050D370, 52 bytes; retain public argument and callback homes.
-__declspec(naked) void __cdecl release_track_path_scratch_0050d370() {
-    __asm {
-        mov eax, dword ptr [track_path_field_00b8faf0]
-        test eax, eax
-        je path_0050d397
-        push eax
-        call memory_free_005cfccc
-        mov eax, dword ptr [track_path_field_00b8fac8]
-        add esp, 0x4
-        mov dword ptr [track_path_field_00b8faf0], 0x0
-        mov dword ptr [track_surface_scale_0074c36c], eax
-        ret
-    path_0050d397:
-        mov ecx, dword ptr [track_path_field_00b8fac8]
-        mov dword ptr [track_surface_scale_0074c36c], ecx
-        ret
-    }
-}
+#pragma runtime_checks("", restore)
 
 // Main 0050DDB0, 152 bytes; retain public argument and callback homes.
 __declspec(naked) void __cdecl format_track_path_status_0050ddb0() {

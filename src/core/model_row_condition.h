@@ -7,6 +7,14 @@ struct ModelRowCondition {
     void __thiscall update_force_0054f260(std::uint32_t, std::uint32_t);
 };
 struct ModelDamageState {
+    // FLOAT arguments retain their native DWORD stack packets.
+    void __thiscall set_indexed_value_0054b6c0(std::uint32_t, std::uint32_t);
+    void __thiscall set_value_0054b800(std::uint32_t);
+    void __thiscall set_value_0054b840(std::uint32_t);
+    void __thiscall set_value_0054b880(std::uint32_t);
+    void __thiscall set_value_0054b8c0(std::uint32_t);
+    void __thiscall set_value_0054b900(std::uint32_t);
+    void __thiscall set_indexed_value_0054b9f0(std::uint32_t, std::uint32_t);
     void __thiscall set_surface_state_0054b970(std::uint32_t, std::uint32_t);
 };
 float __cdecl model_row_heat_00510090();

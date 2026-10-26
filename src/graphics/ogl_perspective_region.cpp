@@ -1,58 +1,27 @@
 #include "ogl_perspective_region.h"
+#include <intrin.h>
 namespace nr::graphics {
-// rend_ogl.dll 10004750..100047F1. Preserve original packets and x87 order.
-__declspec(naked) void* __fastcall capture_ogl_perspective_matrix_10004750(void*, void*, void*) {
-    __asm {
-        sub esp, 0140h
-        _emit 08dh
-        _emit 044h
-        _emit 024h
-        _emit 000h
-        push ebx
-        mov ebx, dword ptr [glGetFloatv]
-        push esi
-        push edi
-        push eax
-        push 0ba7h
-        call ebx
-        mov ecx, 010h
-        lea esi, [esp + 0ch]
-        lea edi, [esp + 0cch]
-        rep movsd
-        lea ecx, [esp + 0ch]
-        push ecx
-        push 0ba6h
-        call ebx
-        mov ecx, 010h
-        lea esi, [esp + 0ch]
-        lea edi, [esp + 04ch]
-        lea edx, [esp + 0cch]
-        rep movsd
-        lea eax, [esp + 04ch]
-        push edx
-        lea ecx, [esp + 090h]
-        push eax
-        push ecx
-        call multiply_ogl_perspective_matrices_100591c7
-        add esp, 0ch
-        lea edx, [esp + 08ch]
-        lea ecx, [esp + 010ch]
-        push edx
-        call transfer_ogl_float_matrix_10058b60
-        mov esi, dword ptr [esp + 0150h]
-        lea eax, [esp + 010ch]
-        push eax
-        mov ecx, esi
-        call transfer_ogl_word_matrix_10058d50
-        mov ecx, esi
-        call transpose_ogl_float_matrix_10058dc0
-        pop edi
-        pop esi
-        pop ebx
-        add esp, 0140h
-        ret 04h
-    }
+// rend_ogl.dll 10004750..100047F1. The five matrix views share one scratch block.
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
+void* __fastcall capture_ogl_perspective_matrix_10004750(void*, void*, void*) {
+    const auto* const homes = reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    volatile std::uint32_t scratch[80];
+    const auto capture = glGetFloatv;
+    capture(GL_PROJECTION_MATRIX, reinterpret_cast<float*>(const_cast<std::uint32_t*>(scratch)));
+    for (std::uint32_t i = 0; i != 16; ++i) scratch[48 + i] = scratch[i];
+    capture(GL_MODELVIEW_MATRIX, reinterpret_cast<float*>(const_cast<std::uint32_t*>(scratch)));
+    for (std::uint32_t i = 0; i != 16; ++i) scratch[16 + i] = scratch[i];
+    multiply_ogl_perspective_matrices_100591c7(const_cast<std::uint32_t*>(scratch + 32),
+        const_cast<std::uint32_t*>(scratch + 16), const_cast<std::uint32_t*>(scratch + 48));
+    transfer_ogl_float_matrix_10058b60(const_cast<std::uint32_t*>(scratch + 64), nullptr,
+        const_cast<std::uint32_t*>(scratch + 32));
+    auto* const output = reinterpret_cast<void*>(homes[0]);
+    transfer_ogl_word_matrix_10058d50(output, nullptr, scratch + 64);
+    return transpose_ogl_float_matrix_10058dc0(output);
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 // rend_ogl.dll 100048B0..1000491F. Preserve original packets and x87 order.
 __declspec(naked) std::uint32_t __fastcall reset_ogl_perspective_clip_100048b0(void*) {
     __asm {

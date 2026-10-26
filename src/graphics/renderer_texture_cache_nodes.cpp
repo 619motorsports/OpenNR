@@ -4,66 +4,38 @@
 using nr2003::core::register_exit_006c4f40;
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#error These recovered functions require MSVC x86.
 #endif
 
 namespace nr2003::menus {
 
-// NR2003.exe 0x005ea980. See docs/graphics.md.
-__declspec(naked) void __fastcall dispose_texture_cache_nodes_005ea980(void*, void*, ResourceNodeBase*) {
-    __asm {
-        PUSH EBX
-        PUSH ESI
-        MOV ESI,dword ptr [ESP + 0ch]
-        MOV EBX,ECX
-        TEST ESI,ESI
-        JZ loc_005eaa06
-        MOV EAX,dword ptr [ESI + 08h]
-        TEST EAX,EAX
-        JZ loc_005ea999
-        PUSH EAX
-        CALL dispose_texture_cache_nodes_005ea980
-    loc_005ea999:
-        MOV EAX,dword ptr [ESI + 0ch]
-        MOV dword ptr [ESI + 08h],00h
-        TEST EAX,EAX
-        JZ loc_005ea9af
-        PUSH EAX
-        MOV ECX,EBX
-        CALL dispose_texture_cache_nodes_005ea980
-    loc_005ea9af:
-        MOV dword ptr [ESI + 0ch],00h
-        MOV AL,[texture_image_cache_guard_00fae600]
-        TEST AL,01h
-        JNZ loc_005ea9f8
-        MOV DL,AL
-        PUSH offset cleanup_texture_node_allocator_005e49c0
-        OR DL,01h
-        MOV byte ptr [texture_image_cache_guard_00fae600],DL
-        CALL register_exit_006c4f40
-        MOV AL,[texture_image_cache_guard_00fae600]
-        ADD ESP,04h
-        TEST AL,01h
-        JNZ loc_005ea9f8
-        MOV DL,AL
-        PUSH offset cleanup_texture_node_allocator_005e49c0
-        OR DL,01h
-        MOV byte ptr [texture_image_cache_guard_00fae600],DL
-        CALL register_exit_006c4f40
-        ADD ESP,04h
-    loc_005ea9f8:
-        PUSH ESI
-        CALL _memFree
-        MOV EAX,dword ptr [EBX]
-        ADD ESP,04h
-        DEC EAX
-        MOV dword ptr [EBX],EAX
-    loc_005eaa06:
-        POP ESI
-        POP EBX
-        RET 04h
+// Main 005EA980..005EAA0A. Keep the guard reload after the first registration.
+__declspec(noinline) void __fastcall dispose_texture_cache_nodes_005ea980(
+    void* cache, void*, ResourceNodeBase* node) {
+    auto* const captured_node = node;
+    if (!captured_node) return;
+    auto* fields = static_cast<volatile ResourceNodeBase*>(captured_node);
+    auto* left = fields->left;
+    if (left) dispose_texture_cache_nodes_005ea980(cache, nullptr, left);
+    auto* right = fields->right;
+    fields->left = nullptr;
+    if (right) dispose_texture_cache_nodes_005ea980(cache, nullptr, right);
+    fields->right = nullptr;
+    auto& guard = static_cast<volatile std::uint8_t&>(texture_image_cache_guard_00fae600);
+    auto value = guard;
+    if ((value & 1u) == 0) {
+        guard = static_cast<std::uint8_t>(value | 1u);
+        register_exit_006c4f40(cleanup_texture_node_allocator_005e49c0);
+        value = guard;
+        if ((value & 1u) == 0) {
+            guard = static_cast<std::uint8_t>(value | 1u);
+            register_exit_006c4f40(cleanup_texture_node_allocator_005e49c0);
+        }
     }
+    _memFree(captured_node);
+    auto* count = static_cast<volatile std::uint32_t*>(cache);
+    const auto current = *count;
+    *count = current - 1u;
 }
 
 }
-

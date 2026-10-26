@@ -1,244 +1,113 @@
 #include "ogl_integer_runtime.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
 namespace nr::graphics {
 
-// rend_ogl.dll 0x10062fa6. See docs/graphics.md.
-__declspec(naked) std::int32_t __cdecl parse_ogl_integer_core_10062fa6(const char*, char**, int, std::uint32_t) {
-    __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        SUB ESP,0ch
-        PUSH EBX
-        AND dword ptr [EBP - 08h],00h
-        PUSH ESI
-        PUSH EDI
-        MOV EDI,dword ptr [EBP + 08h]
-        MOV BL,byte ptr [EDI]
-        LEA ESI,[EDI + 01h]
-        MOV dword ptr [EBP - 04h],ESI
-    loc_10062fbe:
-        CMP dword ptr [ogl_multibyte_width_10072bac],01h
-        JLE loc_10062fd6
-        MOVZX EAX,BL
-        PUSH 08h
-        PUSH EAX
-        CALL classify_ogl_character_1005d34b
-        POP ECX
-        POP ECX
-        JMP loc_10062fe5
-    loc_10062fd6:
-        MOV ECX,dword ptr [ogl_character_types_100729a0]
-        MOVZX EAX,BL
-        MOV AL,byte ptr [ECX + EAX*02h]
-        AND EAX,08h
-    loc_10062fe5:
-        TEST EAX,EAX
-        JZ loc_10062fee
-        MOV BL,byte ptr [ESI]
-        INC ESI
-        JMP loc_10062fbe
-    loc_10062fee:
-        CMP BL,02dh
-        MOV dword ptr [EBP - 04h],ESI
-        JNZ loc_10062ffc
-        OR dword ptr [EBP + 014h],02h
-        JMP loc_10063001
-    loc_10062ffc:
-        CMP BL,02bh
-        JNZ loc_10063007
-    loc_10063001:
-        MOV BL,byte ptr [ESI]
-        INC ESI
-        MOV dword ptr [EBP - 04h],ESI
-    loc_10063007:
-        MOV EAX,dword ptr [EBP + 010h]
-        TEST EAX,EAX
-        JL loc_1006319b
-        CMP EAX,01h
-        JZ loc_1006319b
-        CMP EAX,024h
-        JG loc_1006319b
-        PUSH 010h
-        TEST EAX,EAX
-        POP ECX
-        JNZ loc_1006304f
-        CMP BL,030h
-        JZ loc_10063039
-        MOV dword ptr [EBP + 010h],0ah
-        JMP loc_1006306b
-    loc_10063039:
-        MOV AL,byte ptr [ESI]
-        CMP AL,078h
-        JZ loc_1006304c
-        CMP AL,058h
-        JZ loc_1006304c
-        MOV dword ptr [EBP + 010h],08h
-        JMP loc_1006306b
-    loc_1006304c:
-        MOV dword ptr [EBP + 010h],ECX
-    loc_1006304f:
-        CMP dword ptr [EBP + 010h],ECX
-        JNZ loc_1006306b
-        CMP BL,030h
-        JNZ loc_1006306b
-        MOV AL,byte ptr [ESI]
-        CMP AL,078h
-        JZ loc_10063063
-        CMP AL,058h
-        JNZ loc_1006306b
-    loc_10063063:
-        MOV BL,byte ptr [ESI + 01h]
-        INC ESI
-        INC ESI
-        MOV dword ptr [EBP - 04h],ESI
-    loc_1006306b:
-        OR EAX,-01h
-        XOR EDX,EDX
-        DIV dword ptr [EBP + 010h]
-        MOV EDI,0103h
-        MOV dword ptr [EBP - 0ch],EAX
-    loc_1006307b:
-        CMP dword ptr [ogl_multibyte_width_10072bac],01h
-        MOVZX ESI,BL
-        JLE loc_10063093
-        PUSH 04h
-        PUSH ESI
-        CALL classify_ogl_character_1005d34b
-        POP ECX
-        POP ECX
-        JMP loc_1006309e
-    loc_10063093:
-        MOV EAX,dword ptr [ogl_character_types_100729a0]
-        MOV AL,byte ptr [EAX + ESI*02h]
-        AND EAX,04h
-    loc_1006309e:
-        TEST EAX,EAX
-        JZ loc_100630aa
-        MOVSX ECX,BL
-        SUB ECX,030h
-        JMP loc_100630dc
-    loc_100630aa:
-        CMP dword ptr [ogl_multibyte_width_10072bac],01h
-        JLE loc_100630be
-        PUSH EDI
-        PUSH ESI
-        CALL classify_ogl_character_1005d34b
-        POP ECX
-        POP ECX
-        JMP loc_100630c9
-    loc_100630be:
-        MOV EAX,dword ptr [ogl_character_types_100729a0]
-        MOV AX,word ptr [EAX + ESI*02h]
-        AND EAX,EDI
-    loc_100630c9:
-        TEST EAX,EAX
-        JZ loc_10063117
-        MOVSX EAX,BL
-        PUSH EAX
-        CALL upper_ogl_character_10063fde
-        POP ECX
-        MOV ECX,EAX
-        SUB ECX,037h
-    loc_100630dc:
-        CMP ECX,dword ptr [EBP + 010h]
-        JNC loc_10063117
-        MOV ESI,dword ptr [EBP - 08h]
-        OR dword ptr [EBP + 014h],08h
-        CMP ESI,dword ptr [EBP - 0ch]
-        JC loc_10063101
-        JNZ loc_100630fb
-        OR EAX,-01h
-        XOR EDX,EDX
-        DIV dword ptr [EBP + 010h]
-        CMP ECX,EDX
-        JBE loc_10063101
-    loc_100630fb:
-        OR dword ptr [EBP + 014h],04h
-        JMP loc_1006310a
-    loc_10063101:
-        IMUL ESI,dword ptr [EBP + 010h]
-        ADD ESI,ECX
-        MOV dword ptr [EBP - 08h],ESI
-    loc_1006310a:
-        MOV EAX,dword ptr [EBP - 04h]
-        INC dword ptr [EBP - 04h]
-        MOV BL,byte ptr [EAX]
-        JMP loc_1006307b
-    loc_10063117:
-        MOV EAX,dword ptr [EBP + 014h]
-        DEC dword ptr [EBP - 04h]
-        MOV EBX,dword ptr [EBP + 0ch]
-        TEST AL,08h
-        JNZ loc_10063134
-        TEST EBX,EBX
-        JZ loc_1006312e
-        MOV EAX,dword ptr [EBP + 08h]
-        MOV dword ptr [EBP - 04h],EAX
-    loc_1006312e:
-        AND dword ptr [EBP - 08h],00h
-        JMP loc_1006317f
-    loc_10063134:
-        TEST AL,04h
-        MOV ESI,07fffffffh
-        JNZ loc_10063158
-        TEST AL,01h
-        JNZ loc_1006317f
-        AND EAX,02h
-        JZ loc_1006314f
-        CMP dword ptr [EBP - 08h],080000000h
-        JA loc_10063158
-    loc_1006314f:
-        TEST EAX,EAX
-        JNZ loc_1006317f
-        CMP dword ptr [EBP - 08h],ESI
-        JBE loc_1006317f
-    loc_10063158:
-        CALL ogl_error_pointer_100626b5
-        TEST byte ptr [EBP + 014h],01h
-        MOV dword ptr [EAX],022h
-        JZ loc_1006316f
-        OR dword ptr [EBP - 08h],-01h
-        JMP loc_1006317f
-    loc_1006316f:
-        MOV EAX,dword ptr [EBP + 014h]
-        AND AL,02h
-        NEG AL
-        SBB EAX,EAX
-        NEG EAX
-        ADD EAX,ESI
-        MOV dword ptr [EBP - 08h],EAX
-    loc_1006317f:
-        TEST EBX,EBX
-        JZ loc_10063188
-        MOV EAX,dword ptr [EBP - 04h]
-        MOV dword ptr [EBX],EAX
-    loc_10063188:
-        TEST byte ptr [EBP + 014h],02h
-        JZ loc_10063196
-        MOV EAX,dword ptr [EBP - 08h]
-        NEG EAX
-        MOV dword ptr [EBP - 08h],EAX
-    loc_10063196:
-        MOV EAX,dword ptr [EBP - 08h]
-        JMP loc_100631a6
-    loc_1006319b:
-        MOV EAX,dword ptr [EBP + 0ch]
-        TEST EAX,EAX
-        JZ loc_100631a4
-        MOV dword ptr [EAX],EDI
-    loc_100631a4:
-        XOR EAX,EAX
-    loc_100631a6:
-        POP EDI
-        POP ESI
-        POP EBX
-        LEAVE
-        _emit 0c3h
+// rend_ogl.dll 10062FA6..100631AA, 517 bytes. Radix, flags and end remain live public words.
+#pragma optimize("g",off)
+__declspec(noinline) std::int32_t __cdecl parse_ogl_integer_core_10062fa6(
+    const char* volatile text_home, char** volatile end_home,
+    int volatile radix_home, std::uint32_t volatile flags_home) {
+    using U = std::uint32_t;
+    const U input = reinterpret_cast<U>(text_home);
+    auto byte = *reinterpret_cast<const volatile std::uint8_t*>(input);
+    U next = input + 1u;
+    U value = 0;
+    for (;;) {
+        U classified;
+        if (*static_cast<volatile int*>(&ogl_multibyte_width_10072bac) > 1) {
+            classified = classify_ogl_character_1005d34b(byte, 8);
+        } else {
+            const auto table = *static_cast<const unsigned short* volatile*>(&ogl_character_types_100729a0);
+            classified = *reinterpret_cast<const volatile std::uint8_t*>(reinterpret_cast<U>(table) + U(byte) * 2u) & 8u;
+        }
+        if (classified == 0) break;
+        byte = *reinterpret_cast<const volatile std::uint8_t*>(next);
+        ++next;
     }
+    if (byte == '-') flags_home |= 2u;
+    else if (byte != '+') goto radix;
+    byte = *reinterpret_cast<const volatile std::uint8_t*>(next);
+    ++next;
+radix:
+    const auto radix = radix_home;
+    if (radix < 0 || radix == 1 || radix > 36) {
+        auto* output = end_home;
+        if (output) *reinterpret_cast<volatile U*>(output) = input;
+        return 0;
+    }
+    if (radix == 0) {
+        if (byte != '0') {
+            radix_home = 10;
+            goto digits;
+        }
+        const auto following = *reinterpret_cast<const volatile std::uint8_t*>(next);
+        if (following != 'x' && following != 'X') {
+            radix_home = 8;
+            goto digits;
+        }
+        radix_home = 16;
+    }
+    if (radix_home == 16 && byte == '0') {
+        const auto following = *reinterpret_cast<const volatile std::uint8_t*>(next);
+        if (following == 'x' || following == 'X') {
+            byte = *reinterpret_cast<const volatile std::uint8_t*>(next + 1u);
+            next += 2u;
+        }
+    }
+digits:
+    const U cutoff = 0xffffffffu / static_cast<U>(radix_home);
+    for (;;) {
+        U classified;
+        U digit;
+        if (*static_cast<volatile int*>(&ogl_multibyte_width_10072bac) > 1) {
+            classified = classify_ogl_character_1005d34b(byte, 4);
+        } else {
+            const auto table = *static_cast<const unsigned short* volatile*>(&ogl_character_types_100729a0);
+            classified = *reinterpret_cast<const volatile std::uint8_t*>(reinterpret_cast<U>(table) + U(byte) * 2u) & 4u;
+        }
+        if (classified != 0) {
+            digit = static_cast<U>(static_cast<std::int32_t>(static_cast<std::int8_t>(byte))) - 0x30u;
+        } else {
+            if (*static_cast<volatile int*>(&ogl_multibyte_width_10072bac) > 1) {
+                classified = classify_ogl_character_1005d34b(byte, 0x103);
+            } else {
+                const auto table = *static_cast<const unsigned short* volatile*>(&ogl_character_types_100729a0);
+                classified = *reinterpret_cast<const volatile std::uint16_t*>(reinterpret_cast<U>(table) + U(byte) * 2u) & 0x103u;
+            }
+            if (classified == 0) break;
+            digit = static_cast<U>(upper_ogl_character_10063fde(static_cast<std::int8_t>(byte))) - 0x37u;
+        }
+        if (digit >= static_cast<U>(radix_home)) break;
+        const U previous = value;
+        flags_home |= 8u;
+        if (previous > cutoff || (previous == cutoff && digit > 0xffffffffu % static_cast<U>(radix_home))) {
+            flags_home |= 4u;
+        } else {
+            value = previous * static_cast<U>(radix_home) + digit;
+        }
+        const U address = next;
+        ++next;
+        byte = *reinterpret_cast<const volatile std::uint8_t*>(address);
+    }
+    const U flags = flags_home;
+    --next;
+    auto* output = end_home;
+    if ((flags & 8u) == 0) {
+        if (output) next = reinterpret_cast<U>(text_home);
+        value = 0;
+    } else if ((flags & 4u) != 0 || ((flags & 1u) == 0
+        && (((flags & 2u) != 0 && value > 0x80000000u)
+            || ((flags & 2u) == 0 && value > 0x7fffffffu)))) {
+        auto* error = ogl_error_pointer_100626b5();
+        const U unsigned_result = *reinterpret_cast<const volatile std::uint8_t*>(&flags_home) & 1u;
+        *static_cast<volatile std::int32_t*>(error) = 0x22;
+        if (unsigned_result != 0) value = 0xffffffffu;
+        else value = (flags_home & 2u) != 0 ? 0x80000000u : 0x7fffffffu;
+    }
+    if (output) *reinterpret_cast<volatile U*>(output) = next;
+    if ((*reinterpret_cast<const volatile std::uint8_t*>(&flags_home) & 2u) != 0) value = 0u - value;
+    return static_cast<std::int32_t>(value);
 }
+#pragma optimize("",on)
 
 }

@@ -1,4 +1,72 @@
+## Locale mapping and bounded text scan
+
+The complete mapping wrapper at `1001BD9E` covers 548 bytes. Its bounded scan helper at `1001BFC2` covers 43 bytes. This packet repairs both existing C++ functions. It adds no function body, storage owner, header or runtime helper.
+
+The wrapper preserves all eight original argument homes. It writes the bounded count back before the fresh API-cache read. Its sort-key decision reads one flag byte. Its signed capacity checks and outgoing packets use separate count reads.
+
+Both temporary allocations keep their separate exception scopes. Each filter returns one, and each handler clears its buffer pointer. Every Windows API call stays outside those scopes. Volatile import views preserve the native import-cell reads without new storage.
+
+The old Debug wrapper cleared the original destination home when its capacity was zero. Native code preserves that home and passes a null pointer only in the outgoing packet. The packet retains that complete before-change source and object witness.
+
+The scan helper reads count before source and rereads source on its null-byte return path. It also preserves the final byte read after the loop. Initial Release code removed that read despite volatile syntax. A compiler barrier now preserves the read without a runtime call or machine barrier instruction.
+
+All 24 private compiler attempts succeeded. Eighteen objects are final, and six are historical. Five runtime object copies add no compiler or recovery credit. Twelve private PDB versions across eleven paths have retained hashes from before deletion.
+
+The mapping proof has 4,926 fixtures in each of five decoded streams and a separate scalar specification. Each stream has 4,905 returns and 21 escaping API traces. The scan proof has 117 returns and three entered prefixes per stream. Every root instruction and both allocation filters have coverage.
+
+The proofs retain full result words and exact selected public reads, writes and call packets. Synthetic API results and mutations do not establish Windows or concurrent reachability. Private buffers use counted payload contracts. Their unused bytes and physical addresses remain outside the claim.
+
+Normal stack checks require valid commitment, balanced calls, intact guards, stable cookies and a clear direction flag. Native EH3 and compiler EH4 frames differ physically. Hardware faults and complete exception dispatch remain genuine runtime boundaries. Prefixes and escaping traces receive no normal-return or unwind credit.
+
+The earlier 561-byte locale wrappers and their data owners remain unchanged. The 581-byte initializer remains native-only because its early failure can free meaningful uninitialized private pointers. No project build, link or target execution occurred.
+
+Evidence is in `.local/physics/rts-locale-map-readable-v1`. The packet retains the complete native spans, six caller windows, compiler inputs, rejected objects, before-change witnesses and finite proofs. All 101 CMake property blocks remain unchanged.
+
+## Locale information API wrappers
+
+The W wrapper at `1002439A` covers 275 bytes. The A wrapper at `100244AD` covers 286 bytes. Both complete functions now use C++ in `rts_profile_string_type.cpp`. The existing 329-byte provider keeps its complete emitted code and relocations.
+
+Each function captures its API selection once. The first successful probe publishes the selected API. The fallback updates the original codepage argument when its value is zero. It reads the output count again before the conversion call.
+
+Four volatile import views preserve each native import-cell read. Their linker aliases name the genuine Windows imports. These views define no storage or helper bodies. Two separate loader-zero DWORD caches own eight bytes at `10058EBC` and `10058EC0`.
+
+Only the temporary allocation has an exception handler. Its filter returns one, and its handler clears the buffer pointer. Probe, query, fetch and conversion exceptions escape that scope. Native EH3 and compiler EH4 frames have different physical layouts.
+
+All 18 private compiler attempts succeeded. There are 16 final objects and two rejected objects that cached an import target. Five retained runtime objects add no compiler or recovery credit. The existing 312-byte caller keeps its complete emitted map.
+
+Each wrapper has 1,301 fixtures in each of five decoded streams and a separate scalar specification. W has 1,274 normal returns and 27 escaping API traces per stream. A has 1,272 normal returns and 29 escaping traces per stream. Every root instruction has coverage, including the constant-one filters.
+
+The API boundary requires valid counted output buffers and successful fetched strings with a null terminator. Conversion observes the fetched string, not unused temporary bytes. Private addresses, initial unused bytes and physical stack frames are outside this claim. Synthetic API mutations do not establish Windows or concurrent behavior.
+
+Normal runtime checks require balanced stacks, intact guards, a stable security cookie and a clear direction flag. Stack faults and complete Windows exception dispatch remain runtime boundaries. Four native caller sites consume full return words. Deeper volatile register and flag observations remain unqualified.
+
+Nine private PDB versions were deleted across eight paths. Eight versions have retained hashes. One historical hash was lost during a failed cleanup setup. The ledger records that gap explicitly.
+
+The 581-byte locale initializer remains native-only. Its early failure path can pass uninitialized private pointer values to free. This packet does not replace those values or claim that function.
+
+Evidence is in `.local/physics/rts-locale-api-wrappers-readable-v1`. The packet retains both full native spans, cache references, compiler inputs, rejected objects, finite proofs and cleanup history. The current header has one comment correction with an exact compiled-header witness. No project build, link or target execution occurred.
+
 # Physics recovery
+
+## Query record destruction and pool returns
+
+Eighteen additional bodies use readable C++ in the existing collision-link lifetime unit.
+Their complete native spans contain 542 bytes and 205 instructions.
+The two group cleanup bodies are `0051767A` and `00517C5A`.
+Eight deleting callbacks supply the actual slot-zero targets for the query's eight borrowed record tables.
+Eight pool-return bodies retain their original descriptor captures, public node reads, head writes, and full descriptor return values.
+
+The first group chain reloads through its captured anchor after each deletion callback.
+The second group chain captures its next pointer before deletion.
+Group delete flags reload after cleanup. Part delete flags capture before base-table publication.
+All flag reads retain byte width.
+
+Static checks cover all native bytes, eighteen compiled definitions, actual slot-zero table references, and private Debug/Release compilation.
+The existing group tables and eight pool-pointer views remain canonical borrowed data.
+The additional part-base table at `006EE620` remains an undefined unsized view.
+No table or pool owner enters this batch.
+No original or recovered code runs. Full table bounds, callback behavior, cold startup, and runtime equivalence remain unproved.
+Evidence: `.local/physics/collision-query-destruction-v1/evidence.json`.
 
 ## Complete PIFF chunk reader
 
@@ -11017,4 +11085,2707 @@ Deletion evidence is in `.local/physics/session-collision-primitive-delete-v1` a
 Independent constructor and lifetime reviews are in the corresponding `.local/core/session-collision-*review-v1` packets.
 Full model admission, custom allocator modes, heap failure, contention, foreign callback tables, and fault-context identity remain unqualified.
 The separate physical startup candidates and core model builders remain outside this batch.
+
+## Readable lap value query
+
+The existing Main body at `005443E0` now uses C++ instead of MASM.
+Its native span contains 15 bytes and five instructions.
+It stores the word at receiver offset `0x24` into the output before it reads the word at offset `0x20`.
+Volatile word access preserves this order when the output aliases the receiver.
+The existing fastcall symbol and four-byte argument cleanup remain unchanged.
+The advertisement caller at `005474F4` needs no change.
+
+Fresh static inspection checks the native PE span and both compiled objects.
+Both configurations compile without warnings under `/W4 /WX`.
+The optimized body retains five instructions and 15 bytes with different temporary registers.
+The Debug body uses a compiler frame and retains the same ordered accesses.
+Evidence is in `.local/physics/model-lap-discovery-readable-v1/evidence.json`.
+This source conversion adds no recovered function or data owner.
+It receives no runtime or full advertisement qualification.
+
+## Readable material record publication
+
+The existing Main body at `00510040` now uses C++ instead of a complete assembly frame.
+Its native span contains 61 bytes and 17 instructions.
+It publishes four raw scalar words before it copies twenty material words in forward order.
+Volatile integer access preserves raw floating-point bits and sequential overlapping copies.
+The function adds no floating-point operation, data owner, or dependency.
+
+Fresh static inspection checks the complete native span and both compiled objects.
+Both configurations compile without warnings under `/W4 /WX`.
+The objects retain all five named destinations in their original order.
+The optimized loop reads and writes one word per iteration with a twenty-word bound.
+Evidence is in `.local/physics/track-material-record-readable-v1/evidence.json`.
+The existing material-profile assertions cover all twenty copied words, four scalar words, and preserved floating-point state.
+This conversion does not add recovery credit or a new runtime qualification.
+
+## Contact pair construction providers
+
+Six connected Main bodies now compile as readable C++ in the existing session-bank unit.
+Their complete native spans contain 478 bytes and 200 instructions.
+
+| Native entry | Bytes | Behavior |
+| --- | ---: | --- |
+| `00578450` | 212 | Find an existing pair or construct a new contact link |
+| `00578530` | 20 | Take a link from the existing pool |
+| `00577E40` | 153 | Attach the payload and publish both owner links |
+| `00577A80` | 38 | Allocate and construct the payload |
+| `00577AB0` | 20 | Take a payload from the existing pool |
+| `00577830` | 35 | Construct the payload fields |
+
+The pair builder scans both owner lists and stamps existing pairs before it returns zero.
+New pairs retain the native payload arguments, link size, constructor result gate, and frame stamp.
+Allocation failure calls the existing payload release and recycle functions.
+The link constructor retains both reference increments, owner reloads, and packed next/backlink fields.
+Public argument access retains the native capture and reload order.
+
+The two pool descriptors remain borrowed fields at bank offsets `0x9974` and `0x9980`.
+This recovery adds no pool owner or replacement allocator.
+Fresh static inspection checks every native byte, all six compiled definitions, and the genuine cleanup bindings.
+Both configurations compile without warnings under `/W4 /WX` and the normal `WIN32_LEAN_AND_MEAN` definition.
+Evidence is in `.local/physics/physical-contact-link-builders-v1/evidence.json`.
+Runtime equivalence, complete pool ownership, cold startup, and full model admission remain unqualified.
+
+## Contact query record providers
+
+Nine connected Main bodies now compile in the existing collision-helper unit.
+Their complete native spans contain 186 bytes and 80 instructions.
+The eight pool-pop entries are `00517C2A`, `0051715A`, `005171FA`, `00517E0A`, `005173DA`, `005174AA`, `0051757A`, and `0051764A`.
+Each body captures its actual descriptor, reads the head, and publishes the captured next word for a nonempty list.
+The public size word does not affect these native pools.
+
+The base constructor at `00519690` stores its owner, clears two fields, and then publishes the existing table at `006EE630`.
+The established collision-link allocator and constructor remain the canonical providers at `00577C80` and `00577B80`.
+The eight descriptor-pointer declarations are borrowed unsized views with no new owner or backing storage.
+
+Fresh static inspection checks every native byte and the nine compiled definitions.
+Both configurations compile without warnings under `/W4 /WX` and the normal `WIN32_LEAN_AND_MEAN` definition.
+Each compiled pool function binds its original descriptor view.
+The base constructor binds its original table and retains four-byte argument cleanup.
+Evidence is in `.local/physics/collision-query-pools-v1/evidence.json`.
+Runtime equivalence, native pool ownership, cold initialization, and complete contact-query integration remain unqualified.
+
+## Readable material profile arrays
+
+The existing initializers at `0050F980` and `0050FB70` now use C++ instead of assembly frames.
+Their native spans contain 86 bytes and 28 instructions.
+Each loop initializes twenty packed records with a 46-byte stride.
+The code retains the seven ordered stores, their DWORD or BYTE widths, and the final table publication.
+The other fields, including the destination and default/current values, remain untouched.
+
+Both configurations compile without warnings under `/W4 /WX`.
+Static checks cover every native byte, the original array/table bindings, store widths, loop bounds, and untouched fields.
+Evidence is in `.local/physics/material-array-initializers-readable-v1/evidence.json`.
+This conversion adds no function or data owner credit and receives no new runtime qualification.
+
+The remaining contact geometry body at `005155BA` contains 3,636 native bytes and 925 instructions.
+Fresh inspection finds 342 floating-point instructions, 21 status captures, and no direct calls.
+Its `FSINCOS` instruction is at `005156FF`.
+The decompiler splits that instruction into sine and cosine expressions and mistypes the public position word as a pointer.
+The complete geometry still needs an exact arithmetic, spill, and output-alias ledger.
+The frontier evidence is in `.local/physics/contact-geometry-frontier-v1/frontier.json`.
+
+## Readable track release chain
+
+The existing surface, segment, and outer release bodies now use C++ in their original source units.
+Their entries are `00510A80`, `00510B00`, and `0050F7C0`.
+The native spans contain 241 bytes and 82 instructions.
+The source retains the canonical allocator, signed count gates, and wrapped 5,456-byte record stride.
+
+Surface release captures each segment before the first callback and reads its second buffer afterward.
+It retains the four ordered field clears and reloads the global base for each segment.
+Segment release publishes each next child before memory release and reloads the head afterward.
+It reloads the global base only after a nonempty child chain, then clears the base after the final free.
+The outer release calls both bodies before it clears the refresh byte.
+
+All six private Debug and Release compilations pass `/W4 /WX`.
+Static checks cover native spans, canonical call targets, emitted field order, late reloads, and the final byte store.
+Evidence is in `.local/physics/track-release-readable-v1/evidence.json`.
+This conversion adds no function or data credit.
+Allocator callbacks, failure paths, complete track ownership, and frame or fault behavior receive no new runtime qualification.
+
+## Readable RTS default-set lifetime
+
+The existing default-set constructor, destructor, and deleting destructor now use C++ in `rts_profile_default_set.cpp`.
+Their entries are `10012820`, `10012840`, and `10012850` in `rts.dll`.
+Their complete native spans contain 73 bytes and 26 instructions.
+The constructor clears the next link and publishes the table before registration.
+The destructor publishes the base table before unregistration.
+The deleting destructor reads its public flag byte after destruction and retains the original receiver result.
+
+The actual register, unregister, and memory-release providers remain unchanged.
+Both configurations compile without warnings under `/W4 /WX`.
+Static checks cover every native byte, callback bindings, field order, byte-read timing, pointer returns, and four-byte argument cleanup.
+Evidence is in `.local/physics/rts-default-set-readable-v1/evidence.json`.
+This conversion adds no function or data owner credit.
+Registration callbacks, heap release, cold startup, and complete runtime equivalence remain unqualified.
+
+## Readable track allocation gate
+
+The existing body at `0050F780` now uses C++ in `track_allocation.cpp`.
+Its complete native span contains 61 bytes and 21 instructions.
+It captures the request once and tests both complete allocation result words.
+It publishes the refresh byte before surface allocation and releases segments only after surface allocation fails.
+Both failure paths clear the refresh byte and return zero.
+
+An optimization constraint keeps the captured request separate from its public argument home.
+Both configurations compile without warnings under `/W4 /WX`.
+Static checks cover the native span, actual call targets, captured pointer, full-word gates, branch targets, and byte-store order.
+Evidence is in `.local/physics/track-allocation-readable-v1/evidence.json`.
+This conversion adds no function or data owner credit.
+Allocation callbacks, cleanup callbacks, cold startup, and frame or fault behavior receive no new runtime qualification.
+
+## Readable track startup and failure cleanup
+
+The existing startup body at `00573010` now uses C++ in `track_startup.cpp`.
+Its complete native span contains 199 bytes and 64 instructions.
+It captures the filename before path loading and captures the request after material and graphics initialization.
+It publishes the filename before it registers the actual failed-load callback.
+Each failure retains its original cleanup sequence.
+All result gates test the complete return word.
+
+Both configurations compile without warnings under `/W4 /WX`.
+A static instruction evaluator compares 24 paths per configuration against the native span.
+The comparisons cover actual callback targets, arguments, public argument reads, filename publication, and full return values.
+The evaluator changes public argument words after each opaque callback to check both capture times.
+It does not execute original or compiled machine code.
+Evidence is in `.local/physics/track-startup-readable-v1/evidence.json`.
+
+This conversion adds no function or data owner credit.
+Cold startup, callback behavior, private stack addresses, and fault behavior receive no runtime qualification.
+
+## Readable model-record lookups
+
+The existing lookup bodies at `004F5970` and `00567610` now use C++ in `model_damage_totals.cpp`.
+Their complete native spans contain 46 bytes and 15 instructions.
+Unsigned address arithmetic retains the wrapped `0x2214` record stride and `0x1327` damage offset.
+The damage lookup retains its actual record lookup call.
+Both bodies return the complete pointer word.
+
+Both configurations compile without warnings under `/W4 /WX`.
+Symbolic instruction checks prove the same wrapped address for every possible 32-bit index word.
+They also check the public index read, actual dependency call, and full return value.
+The existing totals assembly body remains unchanged.
+Evidence is in `.local/physics/model-record-lookups-readable-v1/evidence.json`.
+
+This conversion adds no function or data owner credit.
+Model-memory access and runtime behavior receive no new qualification.
+
+## Readable model auxiliary initialization
+
+The existing bodies at `0059FA90` and `005F5F80` now use C++ in `model_initialize.cpp`.
+Their complete native spans contain 71 bytes and 15 instructions.
+The initializer retains all six ordered DWORD stores and its actual setter call.
+The setter retains its single DWORD store.
+Both declarations now expose the complete native EAX result: the setter receiver and the auxiliary record address plus `0xCC`.
+
+Both provider configurations compile without warnings under `/W4 /WX`.
+All eight direct caller units also compile under these options in both configurations.
+Symbolic instruction checks prove the same wrapped store addresses, raw values, setter argument, and complete return words.
+The outer record initializer and its floating-point assembly body remain unchanged.
+Evidence is in `.local/physics/model-aux-initializers-readable-v1/evidence.json`.
+
+This conversion adds no function or data owner credit.
+Model-memory writes, cold startup, private stack addresses, and runtime behavior receive no new qualification.
+
+## Readable track-path cleanup chain
+
+The existing cleanup bodies at `0050D050`, `0050D370`, and `00526B70` now use C++ in their original source units.
+Their complete native spans contain 454 bytes and 131 instructions.
+The outer cleanup retains scratch release, five spline releases, eleven buffer releases, and thirteen descending path slots.
+Each next buffer read precedes the previous field clear.
+Each path deletion reloads the pointer table before it clears the loaded byte and table slot.
+
+Scratch release reloads the saved scale after memory release and publishes its raw DWORD bits.
+Spline release clears the captured receiver's buffer after memory release.
+All six private compilations pass `/W4 /WX` without warnings.
+A static instruction evaluator compares 54 cases per body and configuration, including opaque callbacks that change pointer fields.
+The comparisons cover ordered public reads, writes, and actual callback arguments.
+Evidence is in `.local/physics/track-path-release-readable-v1/evidence.json`.
+
+The path loader and other floating-point bodies remain unchanged.
+This conversion adds no function or data owner credit.
+No machine code or callbacks were executed.
+All eleven native direct call sites discard the undeclared EAX result.
+Allocator behavior, private stack addresses, faults, indirect callers, and incidental register equality remain unqualified.
+
+## Readable track-path scratch initialization
+
+The existing initializer at `0050D200` now uses C++ in `track_path_scratch.cpp`.
+Its complete native span contains 354 bytes and 94 instructions.
+It retains the initial field widths and store order, actual status reset, conditional release, allocation, and formatter calls.
+Each buffer pointer reloads before its own DWORD clear pass.
+The final scale snapshot retains raw DWORD bits after the formatter call.
+
+Unsigned arithmetic retains both wrapped byte lengths: `24*n+72` and `28*n+64`.
+Both lengths are multiples of four, so the native byte-tail clear counts are always zero.
+MSVC clear intrinsics retain the DWORD stores, and compiler barriers retain their order with the scalar stores.
+The status reset stays a direct call.
+
+Both private configurations compile without warnings under `/W4 /WX`.
+Static instruction checks compare forty cases per configuration, including wrapped counts, buffer aliases, allocation failure, and callbacks that change state.
+They check ordered reads, writes, clear widths, and actual call arguments.
+The sole native direct caller overwrites EAX immediately after one register pop.
+The existing scratch release and floating-point formatter retain their emitted bytes and relocation bindings.
+Evidence is in `.local/physics/track-path-scratch-initialize-readable-v1/evidence.json`.
+
+This conversion adds no function or data owner credit.
+No original or recovered function executes.
+Allocator behavior, private stack addresses, faults, and incidental register equality remain unqualified.
+
+## Readable track-path file loading
+
+The existing file loader at `0050C630` now uses C++ in `track_path_file.cpp`.
+Its complete native span contains 511 bytes and 155 instructions.
+It retains the actual allocation, file, geometry, fallback, and cleanup providers.
+Temporary allocation writes the public filename argument word, which later reads treat as the temporary buffer pointer.
+Each copied DWORD reloads that word and the allocated output pointer in native order.
+
+The loader retains each failure cleanup sequence and both missing-file fallback paths.
+The fallback captures its mode before callbacks, while the successful file path reads the mode after copying.
+It reloads the returned output pointer after the final callback.
+The sole native direct caller tests and stores the complete pointer word.
+
+Both private configurations compile without warnings under `/W4 /WX`.
+Static instruction checks compare 72 cases per configuration, including failures, overlapping rows, changed counts, and callback updates to escaped pointer slots.
+The existing copy, seed, and delete helpers retain their emitted bytes and relocation bindings against private baseline compilations.
+Evidence is in `.local/physics/track-path-file-load-readable-v1/evidence.json`.
+
+This conversion adds no function or data owner credit.
+No original or recovered function executes.
+Filesystem and allocator behavior, private stack addresses, and fault metadata remain unqualified.
+
+## Readable flagger cleanup
+
+Three existing cleanup providers now use C++ in `track_section_lifetime.cpp`.
+Their full native spans contain 483 bytes and 132 instructions:
+`005985C0` (233 bytes), `005986E0` (82 bytes), and `00598770` (168 bytes).
+They retain genuine virtual release callbacks and the actual memory release provider.
+
+Each cleanup retains the native DWORD store order.
+Pointers captured before field clears remain captured, while later pointers reload after callbacks.
+Conditional buffer clears occur only after an actual release call.
+The indexed cleanups capture their index before callbacks and retain wrapped 32-bit address arithmetic.
+
+Both private configurations compile without warnings under `/W4 /WX`.
+Static instruction checks compare 2,624 cases across both configurations.
+These cases cover every initial pointer-presence mask, callback updates, public argument updates, and wrapped indices.
+They compare ordered public reads, writes, virtual targets, receivers, and release arguments.
+The four existing release wrappers retain their emitted bytes and relocation bindings against private baseline compilations.
+
+A native caller audit covers fourteen direct calls and tail jumps through the cleanup and release wrappers.
+No connected caller consumes the cleanup EAX residue under the actual callback contracts.
+Evidence is in `.local/physics/track-section-cleanup-readable-v1/evidence.json` and `caller-audit.json`.
+
+This conversion adds no function or data owner credit.
+No original or recovered function executes.
+Private stack addresses, fault metadata, callback implementation behavior, and incidental register equality remain unqualified.
+
+## Readable coefficient-profile value parsing
+
+The existing `PhysicsFloatProfile::set_value_004029d0` body now uses C++ in `float_profile.cpp`.
+Its complete Main span `004029D0..00402A05` contains 54 bytes and 22 instructions.
+The input argument is read before the destination pointer at offset `0x22`.
+The actual scan call receives the original input, existing format view, and captured destination.
+A result other than one copies the default DWORD at offset `0x26` into that captured destination.
+The parsed flag is then read as a raw byte from its actual public argument home.
+
+A nonzero flag copies the current destination DWORD to offset `0x2A`.
+These copies retain the exact bits without floating-point loads or stores.
+The corrected declaration exposes the complete EAX word: the scan result's upper 24 bits and the late parsed byte.
+The parsed byte remains unnormalized, and argument cleanup remains eight bytes.
+All other bodies in this source unit remain unchanged.
+
+The existing profile table at `006ED6E8` retains this method in slot three.
+Private object checks verify the corrected method binding in Debug table initialization and Release data relocation at offset `0x0C`.
+The actual RTS virtual caller `10011A50` calls that slot, discards EAX, and then updates the found flags.
+The provider, table, and virtual caller compile in both configurations under `/W4 /WX`.
+Existing C4100 warnings from retained naked parameters are suppressed only in the private provider compile.
+Both compiled scan calls retain native stack alignment modulo eight for either four-byte entry alignment.
+
+Static return checks cover 2,304 combinations, including every possible raw parsed byte.
+The emitted bodies retain the input, destination, scan, fallback, late flag, and current-value access order.
+The evidence packet is `.local/physics/float-profile-set-readable-v1/evidence.json`.
+This converts one existing complete body and adds no function or data owner credit.
+Historical execution results do not qualify this replacement.
+No original or recovered function ran, and no shared project build ran.
+
+Scan behavior, concurrent access, fault registers, and private compiler stack aliases remain unqualified.
+
+## Readable coefficient-profile initialization
+
+The existing `PhysicsFloatProfile::initialize_00402980` now uses C++ in `float_profile.cpp`.
+Its complete Main span `00402980..004029BA` contains 59 bytes and 23 instructions.
+The six base arguments retain their native read order before the genuine base initializer call.
+The output pointer comes from its public argument home after that call.
+The method stores this pointer at offset `0x22`, then captures its FLOAT32 value before both value stores.
+The declaration now exposes the complete returned output pointer in EAX; argument cleanup remains 28 bytes.
+
+The existing profile table at `006ED6E8` binds this method in slot eleven.
+No retained direct caller was found; the table binding supplies the integration evidence.
+The actual base initializer is the existing Main `005CFCC6` boundary to RTS `100127B0`, whose complete body contains 72 bytes.
+The provider, table, and genuine base initializer compile privately in Debug and Release under `/W4 /WX`.
+Both emitted providers contain the same 110-byte initializer and preserve the observed call packet and stack alignment modulo eight.
+
+An exact FLOAT32-to-FLOAT64 promotion preserves the captured value and native signaling-NaN quieting before both public stores.
+The algebraic proof covers all FLOAT32 encodings, all three valid x87 precision controls, and all four rounding controls.
+Its numeric, public-store, and exception-class claims require an empty x87 stack, masked exceptions, and no pending unmasked exception.
+Private storage must be disjoint from public storage.
+Full status words, FIP/FDP, fault timing, asynchronous observation, private frames, and unmasked exceptions remain unqualified.
+
+CMake now applies `/arch:IA32` and `/fp:strict` to this whole source unit.
+Private baseline compilations show identical bytes and relocation bindings for the equality method and all three formatting methods under both policies.
+Release constructors change zero-store widths, and the parser changes register allocation; their public values and parser access schedule remain intact.
+All ten untouched methods match baseline source compiled with the new flags in both configurations.
+The evidence packet records these policy differences and the exact numeric proof.
+
+Evidence is in `.local/physics/float-profile-initialize-readable-v1/evidence.json`.
+This converts one complete existing body and adds no function or data owner credit.
+No original or recovered function ran, and no shared project build ran.
+
+
+## Readable coefficient-profile formatting
+
+Three existing formatting bodies now use C++ in `float_profile.cpp`.
+The complete Main spans are `00402A40..00402A6F` (48 bytes), `00402A70..00402A9D` (46 bytes), and `00402AA0..00402ACD` (46 bytes).
+Each retains its unsigned capacity guard and returns zero below 20 without reading the value or output pointer.
+The value method reads its destination pointer, output argument, then FLOAT32 value.
+The default and parsed methods read their FLOAT32 value before the output argument.
+
+Each body retains one x87 FLOAT32 load and exact FLOAT64 store.
+Integer copies place the captured FLOAT64 bits into the genuine formatter's eight-byte argument.
+The method returns its captured output pointer, regardless of the formatter's return or later argument-home changes.
+Both branches retain eight-byte argument cleanup.
+
+Original and retained table slots six through eight provide the integration evidence.
+No retained direct caller was found.
+Private Debug and Release compilations cover the actual provider, table, and genuine formatter wrapper.
+The wrapper retains its complete 82-byte native body at `006C4F81` and both real backend bindings.
+All eight other profile methods retain identical bytes and relocation bindings against private baseline compilations in both configurations.
+The existing `/arch:IA32` and `/fp:strict` source policy remains unchanged.
+
+The exact promotion proof covers every FLOAT32 encoding, all valid precision controls, and all rounding controls.
+Numeric and exception-class claims require an empty x87 stack, masked exceptions, no pending unmasked exception, and disjoint private storage.
+Full x87 status, FIP/FDP, fault timing, asynchronous observations, private frames, unmasked exceptions, and formatter behavior remain unqualified.
+The evidence packet is `.local/physics/float-profile-strings-readable-v1/evidence.json`.
+This converts three complete existing bodies and adds no function or data owner credit.
+No original or recovered function ran, and no shared project build ran.
+
+## Readable base-profile construction
+
+The existing `rts_ProfileValue_construct` now uses C++ in `rts_profile_construct.cpp`.
+Its complete RTS span `10012760..100127AC` contains 77 bytes and 25 instructions.
+The six public argument reads remain interleaved with receiver DWORD stores.
+The method then clears two bytes and one DWORD, installs the existing base table, and calls genuine registration.
+It returns the original receiver in full EAX regardless of registration status and retains 24-byte argument cleanup.
+
+The actual Debug and Release bodies each contain 94 bytes.
+Local optimization and disabled compiler runtime checks preserve the observed registration-call alignment modulo eight.
+No stack padding or assembly adapter is added.
+Static checks compare 450 ordered overlap and callback-mutation cases per configuration.
+Their complete public access schedule also supports the straight-line bit-copy proof.
+
+Private compilations cover the actual provider, five real caller units, and genuine registration in both configurations.
+Two further compilations retain the original assembly provider as the native baseline.
+The registration object retains its complete 941-byte native body and real code/data bindings.
+The existing Main `005CFD02` declaration remains bound directly to this canonical RTS provider.
+The retained indexes record 45 RTS callers and 497 Main caller/destination rows.
+A raw byte scan separately records 45 RTS transfer matches and 522 Main boundary matches.
+These raw matches do not prove every instruction boundary or count new recovered callers.
+
+Complete native typed and startup caller contexts provide bounded caller evidence.
+The source keeps the complete receiver return even where those callers discard it.
+No floating-point policy changes occur.
+Evidence is in `.local/physics/rts-profile-constructor-readable-v1/evidence.json`.
+This converts one complete existing body and adds no function or data owner credit.
+No original or recovered function ran, and no shared project build ran.
+
+Private frames, pending argument aliases, fault context, asynchronous observation, concurrency, incidental registers, and registration behavior remain unqualified.
+
+## Readable base-profile initialization
+
+The existing `SeriesProfileValue::initialize_rts_100127b0` now uses C++ in `rts_profile_initialize.cpp`.
+Its complete RTS span `100127B0..100127F7` contains 72 bytes and 24 instructions.
+Genuine unregister runs before any public argument value is read.
+The six word reads remain interleaved with receiver DWORD stores.
+The routine then clears byte `0x1C` and DWORD `0x1E` before genuine registration.
+It adds no store to byte `0x1D` or the table pointer; callbacks may change those fields.
+
+The public declaration remains void.
+Both final objects preserve the registration callback's complete EAX word through their epilogues and retain 24-byte argument cleanup.
+This emitted behavior adds no public return-value contract.
+Both actual bodies contain the same 91 bytes and relocation bindings.
+They naturally retain the first callback's pending argument until final cleanup, without stack padding or an assembly adapter.
+Both callback alignments remain equal to native modulo eight.
+
+Private checks cover 150 ordered overlap and callback-mutation cases per configuration.
+Twelve actual C++ compilations cover the provider, float caller and table, RTS boolean caller, and both genuine callback providers.
+Two baseline C++ compilations and two private assemblies verify the original body and existing RTS table binding.
+The callbacks retain their complete native bodies of 303 and 941 bytes with real target bindings.
+The existing RTS table slot one and Main `005CFCC6` alias remain bound to the unchanged canonical declaration.
+The accepted float-profile provider retains identical bytes and relocation bindings under its unchanged IA32/strict policy.
+
+Retained indexes record five RTS caller rows and 47 Main boundary rows.
+Complete native typed and string caller spans provide bounded caller evidence.
+Evidence is in `.local/physics/rts-profile-initialize-readable-v1/evidence.json`.
+This converts one complete existing body and adds no function or data owner credit.
+No original or recovered function ran, and no shared project build ran.
+
+Private frames, pending argument aliases, fault context, asynchronous observation, concurrency, incidental registers, and callback backends remain unqualified.
+
+
+### RTS scalar profile equality
+
+Three existing equals-default bodies now use C++ in their existing profile-value units.
+`rts_boolean_profile_values.cpp` covers `10003D20..10003D31`.
+`rts_cache_profile_values.cpp` covers `10003EC0..10003ED1`.
+`rts_memory_profile_values.cpp` covers `1000CC60..1000CC71`.
+Each complete body contains 18 bytes and nine instructions: 54 bytes and 27 instructions in total.
+This conversion adds no recovered function or storage owner.
+
+Each body first reads the destination pointer at offset `0x22`.
+It then reads the saved default at offset `0x26`, followed by the destination value.
+The Boolean specialization compares raw BYTE values, including noncanonical values such as two or `0xFF`.
+The integer specializations compare raw DWORD values.
+All three return complete EAX zero or one.
+No floating-point code changes.
+
+The canonical headers and three existing MASM table declarations stay unchanged.
+Each actual native table contains the matching method at slot five, offset `0x14`.
+The RTS serializer calls that slot at `10011C55` and tests AL immediately afterward.
+The raw executable-byte scan found no direct near calls to the three methods and exactly their three table pointer cells.
+
+Private evidence is in `.local/physics/rts-profile-equals-default-readable-v1`.
+Fourteen private C++ compilations cover the actual providers, actual serializer caller, and baseline value units in Debug and Release.
+Six private MASM assemblies check the three actual table bindings in both configurations.
+The other 24 source bodies in those units retain identical bytes and relocation bindings.
+The unchanged-source comparison does not establish native completeness for neighboring methods.
+
+`static_check.py` checks complete native bytes, read order and width, full return words, and canonical bindings.
+The ordered scalar traces cover 64 Boolean pairs and 49 pairs for each DWORD specialization per configuration.
+A separate arithmetic identity check covers all 65,536 BYTE pairs.
+That identity check does not execute any provider.
+
+The proof does not exhaust all DWORD input pairs or all computed indirect consumers.
+Private frames, incidental registers, flags, invalid-pointer fault context, and concurrency remain unqualified.
+No original or recovered function ran. No shared project build or link ran.
+
+### RTS integer default strings
+
+Two complete existing assembly bodies now use C++ in their existing profile-value units.
+`rts_cache_profile_values.cpp` covers `10003F10..10003F38`.
+`rts_memory_profile_values.cpp` covers `1000CCB0..1000CCD8`.
+Each native body contains 41 bytes and 15 instructions: 82 bytes and 30 instructions in total.
+This conversion adds no recovered function or storage owner.
+
+Both methods first read the public capacity argument and compare it as unsigned against 20.
+If capacity is smaller, they return a complete null pointer without reading the receiver or output argument.
+Otherwise, they read the saved default DWORD at offset `0x26` before capturing the public output pointer.
+The formatter receives that captured pointer, the native format, and the captured default DWORD.
+The wrapper returns the captured output pointer, regardless of the formatter's status result.
+Both paths keep native `RET 8`; the formatter receives no capacity argument.
+
+The integer method retains `%d` at `1002B1E8`.
+The unsigned specialization retains `%ld` at `1002B60C`, including the signed interpretation of high-bit DWORD values.
+No floating-point code changes.
+Canonical headers and MASM symbols stay unchanged.
+Native table cells `10025230` and `1002533C` contain the matching methods at slot seven, offset `0x1C`.
+The actual serializer calls that slot at `10011C88` and captures full EAX at `10011C8D`.
+The raw executable-byte scan found no direct near callers and exactly those two absolute pointer cells.
+
+Private evidence is in `.local/physics/rts-profile-default-formatters-readable-v1`.
+Ten private C++ compilations cover both actual providers, both baseline providers, and the actual serializer in Debug and Release.
+Four private MASM assemblies check the existing table bindings.
+The other 16 provider bodies keep identical bytes and relocation bindings in each configuration.
+That comparison does not establish native completeness for neighboring methods.
+The new checker matches 525 ordered cases per body and configuration against complete native listings.
+Cases include unsigned capacity boundaries, high-bit defaults, overlapping output addresses, and formatter changes to public data.
+
+The formatter backend, private frames, pending argument aliases, incidental registers, flags, faults, concurrency, and computed indirect caller closure remain unqualified.
+No original or recovered function ran. No shared build, link, or upload ran.
+
+### RTS integer parsed strings
+
+Two complete existing parsed-string assembly bodies now use C++ in their existing profile-value units.
+`rts_cache_profile_values.cpp` covers `10003F40..10003F68`.
+`rts_memory_profile_values.cpp` covers `1000CCE0..1000CD08`.
+Each native body contains 41 bytes and 15 instructions: 82 bytes and 30 instructions in total.
+This conversion adds no recovered function or storage owner.
+
+Both methods first read the public capacity argument and compare it as unsigned against 20.
+If capacity is smaller, they return a complete null pointer without reading the receiver or output argument.
+Otherwise, they read the saved parsed DWORD at offset `0x2A` before capturing the public output pointer.
+The existing structures name this field `current_value`.
+The formatter receives that captured pointer, the native format, and the captured DWORD.
+The wrapper returns the captured output pointer, regardless of the formatter's status result.
+Both paths retain native `RET 8`; the formatter receives no capacity argument.
+
+The integer method retains `%d` at `1002B1E8`.
+The unsigned specialization retains `%ld` at `1002B60C`, including the signed interpretation of high-bit DWORD values.
+No floating-point code changes.
+Canonical headers and MASM symbols stay unchanged.
+Native table cells `10025234` and `10025340` contain the matching methods at slot eight, offset `0x20`.
+The actual serializer calls that slot at `10011C22` and `10011C4C`.
+The first continuation tests the complete EAX pointer; the second captures it at `10011C8D`.
+The raw executable-byte scan found no direct near callers and exactly those two absolute pointer cells.
+
+Private evidence is in `.local/physics/rts-profile-parsed-formatters-readable-v1`.
+Ten private C++ compilations cover both actual providers, both baseline providers, and the actual serializer in Debug and Release.
+Four private MASM assemblies check the existing table bindings.
+The other 16 provider bodies keep identical bytes and relocation bindings in each configuration.
+That comparison does not establish native completeness for neighboring methods.
+The new checker matches 525 ordered cases per body and configuration against complete native listings.
+Cases include unsigned capacity boundaries, high-bit values, overlapping output addresses, and formatter changes to public data.
+
+The formatter backend, private frames, pending argument aliases, incidental registers, flags, faults, concurrency, and computed indirect caller closure remain unqualified.
+No original or recovered function ran. No shared build, link, or upload ran.
+
+### RTS integer value strings
+
+Two complete existing assembly bodies now use C++ in their existing units.
+`rts_cache_profile_values.cpp` covers `10003EE0..10003F0A`.
+`rts_memory_profile_values.cpp` covers `1000CC80..1000CCAA`.
+Each body contains 43 bytes and 16 instructions: 86 bytes and 32 instructions in total.
+This conversion adds no recovered function or storage owner.
+
+Both methods first read the public capacity argument and compare it as unsigned against 20.
+If capacity is smaller, they return a complete null pointer without reading the receiver or output argument.
+Otherwise, they read the destination pointer at offset `0x22`, capture the public output pointer, and read the destination DWORD.
+They pass that captured pointer, the native format, and the captured DWORD to `rts_format_buffer_100166E0`.
+They return the captured output pointer, regardless of the formatter's status result.
+Both paths retain native `RET 8` cleanup.
+The formatter receives no capacity argument.
+
+The integer format at `1002B1E8` is `%d`.
+The unsigned specialization deliberately retains `%ld` at `1002B60C`, including its signed interpretation of high-bit DWORD values.
+No floating-point code changes.
+Canonical declarations and MASM symbols remain unchanged.
+Native table cells `1002522C` and `10025338` contain these methods at slot six, offset `0x18`.
+The serializer calls that slot at `10011C72` with capacity `0x400` and captures full EAX at `10011C8D`.
+A raw executable-byte scan found no direct near callers and exactly those two absolute pointer cells.
+
+Private evidence is in `.local/physics/rts-profile-value-formatters-readable-v1`.
+Ten private C++ compilations cover both actual providers, baseline providers, and the actual serializer in Debug and Release.
+Four private MASM assemblies check both existing table bindings.
+The other 16 provider bodies retain identical bytes and relocation bindings in each configuration.
+That comparison does not establish native completeness for neighboring methods.
+
+The new static checker compares 525 ordered cases per body and configuration against the complete native listings.
+Cases include unsigned capacity boundaries, high-bit values, overlapping public output addresses, and formatter changes to public data.
+The formatter is opaque in these checks; its backend receives no new proof.
+Private frames, pending argument aliases, incidental registers, flags, invalid-pointer fault context, concurrency, and computed indirect caller closure remain unqualified.
+No original or recovered function ran. No shared project build or link ran.
+
+### RTS integer value setters
+
+Two complete existing setter assembly bodies now use C++ in their existing profile-value units.
+`rts_cache_profile_values.cpp` covers `10003E70..10003EA5`.
+`rts_memory_profile_values.cpp` covers `1000CC10..1000CC45`.
+Each native body contains 54 bytes and 22 instructions: 108 bytes and 44 instructions in total.
+This conversion adds no recovered function or storage owner.
+
+Each setter captures the public input word before reading its destination pointer at offset `0x22`.
+The genuine `rts_sscanf_10016938` receives that input, the native format, and the captured destination.
+Only a complete return word equal to one bypasses fallback.
+Otherwise, the setter reads the current saved default at `0x26` and stores it through the captured destination.
+
+It then reads the low BYTE of the actual parsed-flag argument home.
+The high argument bytes can contain pointer bits and are ignored.
+A nonzero low byte copies the current DWORD through the captured destination into offset `0x2A`.
+Neither step reloads the destination pointer after the scanner call.
+The late flag read also follows any fallback store that overlaps its argument home.
+
+The native formats remain `%d` at `1002B1E8` and `%ld` at `1002B60C`.
+The existing format owners retain those exact initializers.
+The unsigned specialization retains signed-long parsing through `%ld`.
+No floating-point code changes.
+
+Canonical void declarations and `RET 8` remain unchanged.
+The two MASM tables retain slot three, offset `0x0C`, at native pointer cells `10025220` and `1002532C`.
+The raw executable-byte scan found no direct near callers and exactly those two pointer words.
+
+Known assignment callers invoke that slot at `10011A29` and `10011AD1`.
+Native EAX residue reaches their next file-marker call.
+It is not claimed killed before that callback.
+The known marker `10002EA0` loads its stack flag into AL before using AL and does not use incoming upper EAX semantically.
+After that call, each assignment caller overwrites complete EAX with the next table pointer.
+Unknown callback register inputs remain outside this ordinary ABI proof.
+
+Private evidence is in `.local/physics/rts-integer-profile-setters-readable-v1`.
+Sixteen private C++ compilations cover actual providers, baselines, two assignment callers, the genuine scanner wrapper, and the known marker unit.
+Four private MASM assemblies check both table bindings in Debug and Release.
+Both 54-byte baselines match native bytes after relocation.
+
+The other 16 provider bodies retain identical bytes and relocation bindings in each configuration.
+The retained initialized-assignment body matches its complete 153 native bytes after relocation.
+No new recovery credit applies to the scanner, callers, marker, or tables.
+
+New ordered static traces pass 1,050 cases per body and configuration.
+Cases include full-word scanner statuses, noncanonical flag bytes, high argument bits, and destination overlap with object fields or public homes.
+Abstract scanner mutations test the setters' read order.
+They do not replace the genuine parser.
+
+Private frames, pending argument aliases, incidental return registers, flags, faults, asynchronous state, concurrency, and computed indirect consumers remain unqualified.
+No original or recovered function ran. No shared build, link, upload, or commit ran.
+
+### RTS integer profile initialization
+
+Two complete existing initializer assembly bodies now use C++ in their existing profile-value units.
+The integer body covers `10003E20..10003E5A`, and the unsigned body covers `1000CBC0..1000CBFA`.
+Each native body contains 59 bytes and 23 instructions, for 118 bytes and 46 instructions in total.
+This conversion adds no function or storage owner.
+
+Each initializer reads original public argument homes in order `6, 3, 5, 2, 1, 0`.
+It forwards six captured words to the genuine base initializer `100127B0`.
+After that call, it reads the original destination home four.
+It publishes that pointer at offset `0x22` before reading one DWORD through it.
+The captured DWORD then initializes offsets `0x26` and `0x2A`, in that order.
+Overlapping public storage retains these read and store boundaries.
+
+The original exports declare virtual void methods, and both wrappers retain `RET 0x1C`.
+Native final EAX contains the destination word but is not a declared scalar result.
+The real tables retain slot eleven at pointer cells `10025240` and `1002534C`.
+The DLL executable-byte scan found no direct near CALL or JMP to either initializer.
+The main executable has no matching named or ordinal import.
+Dynamic export and table consumers remain outside the closed caller evidence.
+
+Private evidence is in `.local/physics/rts-integer-profile-initialize-readable-v1`.
+Fourteen private C++ compilations cover both actual providers, baselines, existing startup table consumers, and the genuine base initializer.
+Four private MASM assemblies check both table bindings in Debug and Release.
+Both 59-byte baselines and both existing 67-byte startup bodies match native bytes after relocation.
+The startup bodies install the tables but do not call these initializers.
+
+The other 16 provider bodies retain identical bytes and relocation bindings in each configuration.
+The existing 72-byte base initializer compiles with its six-word cleanup contract.
+Its callbacks remain opaque and receive no new backend recovery credit.
+New ordered static traces pass 162 cases per body and configuration.
+Cases include high words, callback changes to original homes, and partial destination overlap with fields or public homes.
+
+Private frames, pending argument aliases, incidental registers, flags, faults, asynchronous state, concurrency, and dynamic consumers remain unqualified.
+No original or recovered function ran.
+No shared build, link, upload, or commit ran.
+
+### RTS Boolean value setter
+
+The complete existing Boolean setter now uses C++ in `rts_boolean_profile_values.cpp`.
+Its native span is `10002F80..10002FC4`, with 69 bytes and 26 instructions.
+This conversion adds no function or storage owner.
+The other eight bodies retain identical bytes and relocation bindings in each configuration.
+
+The setter captures the original input word before calling the genuine scanner `10016938` with `%d`.
+The scanner writes its DWORD output into the original input argument home.
+The setter reads the destination pointer at `0x22` after the scanner returns.
+It does not reuse the integer setter's earlier destination capture.
+
+Only a complete scanner result equal to one selects Boolean conversion.
+That path reloads the original input home and stores BYTE zero or one according to the complete DWORD.
+Every other result copies the current raw default BYTE at `0x26` through the captured destination.
+Neither path reloads the destination after that store.
+
+The setter then reads the parsed-flag home's low BYTE.
+If that byte is nonzero, it reads the current destination BYTE and copies it to `0x27`.
+This final copy preserves noncanonical raw bytes.
+Overlapping public homes retain the same store-before-flag-read order.
+
+The original virtual export declares void, and the canonical declaration retains void with `RET 8`.
+The real table retains slot three at native pointer cell `10025360`.
+The DLL executable-byte scan found no direct near call or jump and exactly that pointer word.
+Known assignment sites `10011A29` and `10011AD1` invoke slot three before the file marker at slot nine.
+
+Native EAX residue reaches that marker callback.
+The known marker `10002EA0` loads AL from its stack flag before using AL and does not semantically read incoming upper EAX.
+Each assignment caller then overwrites complete EAX with its table pointer.
+Unknown callback register inputs remain outside this ordinary ABI proof.
+
+Private evidence is in `.local/physics/rts-boolean-profile-setter-readable-v1`.
+Twelve private C++ compilations cover actual source, baseline, two assignment callers, the genuine scanner wrapper, and the marker unit.
+Two private MASM assemblies check the table in Debug and Release.
+The complete 69-byte baseline and existing 153-byte initialized caller match native bytes after relocation.
+No new recovery credit applies to the scanner, callers, marker, table, or format owner.
+
+New ordered static traces pass 1,440 cases per configuration.
+They cover full scanner results, high parsed words, raw flag bytes, callback field changes, and destination overlap with fields or public homes.
+Abstract scanner mutations test the setter's read order.
+They do not replace the genuine parser.
+
+Private frames, pending argument aliases, incidental registers, flags, faults, asynchronous state, concurrency, and arbitrary dynamic callback inputs remain unqualified.
+No original or recovered function ran.
+No shared build, link, upload, or commit ran.
+
+### RTS Boolean profile initialization
+
+The complete existing Boolean initializer now uses C++ in `rts_boolean_profile_values.cpp`.
+Its native span is `10003CC0..10003CFA`, with 59 bytes and 23 instructions.
+This conversion adds no function or storage owner.
+All eight sibling bodies retain identical bytes and relocation bindings in each configuration.
+
+The initializer reads original public argument homes in order `6, 3, 5, 2, 1, 0`.
+It forwards six captured words to the genuine base initializer `100127B0`.
+Only after that call does it read original destination home four.
+It publishes that pointer at offset `0x22` before reading one BYTE through it.
+The captured raw BYTE initializes offsets `0x26` and `0x27`, in that order.
+Neither saved byte receives Boolean normalization.
+
+The original virtual export declares void, and the canonical declaration retains `RET 0x1C`.
+The real table retains slot eleven at native pointer cell `10025380`.
+The DLL executable-byte scan found no direct near CALL or JMP to the initializer.
+The main executable has no matching named or ordinal import.
+Dynamic export and table consumers remain outside the closed caller evidence.
+
+Private evidence is in `.local/physics/rts-boolean-profile-initialize-readable-v1`.
+Eight private C++ compilations cover actual source, baseline, existing startup table consumer, and the genuine base initializer.
+Two private MASM assemblies check the table in Debug and Release.
+The complete 59-byte baseline and existing 67-byte startup body match native bytes after relocation.
+That startup body installs the table but does not call this initializer.
+
+The existing 72-byte base initializer compiles with its six-word cleanup contract.
+Its callbacks remain opaque and receive no new backend recovery credit.
+New ordered static traces pass 162 cases per configuration.
+Cases include noncanonical raw bytes, high argument words, callback changes to original homes, and destination overlap with pointer bytes or saved fields.
+Public pointer publication still precedes the single destination read when these addresses overlap.
+
+Private frames, pending argument aliases, incidental registers, flags, faults, asynchronous state, concurrency, and dynamic consumers remain unqualified.
+No original or recovered function ran.
+No shared build, link, upload, or commit ran.
+
+### RTS Boolean string formatters
+
+Three complete existing Boolean string formatter bodies now use C++ in `rts_boolean_profile_values.cpp`.
+The native spans are `10003D40..10003D6C`, `10003D70..10003D9A`, and `10003DA0..10003DCA`.
+Their sizes are 45, 43, and 43 bytes, for 131 bytes and 49 instructions in total.
+This conversion adds no function or storage owner.
+The other six bodies retain identical bytes and relocation bindings in each configuration.
+
+Each method first reads the actual capacity home and compares it as an unsigned DWORD against 20.
+A smaller capacity returns complete EAX zero before reading profile data or the output home.
+The value formatter reads destination pointer `0x22`, captures the output home, and then reads one destination BYTE.
+The default and parsed formatters read their BYTE at `0x26` or `0x27` before capturing the output home.
+These public read boundaries remain explicit.
+
+The captured raw BYTE is zero-extended to an integer from zero through 255.
+Noncanonical values receive no Boolean normalization.
+The genuine formatter `100166E0` receives that integer with native `%d` at `1002B1E8`.
+Each method returns its captured output pointer after the call and retains `RET 8`.
+Formatter changes to original homes or profile fields do not replace that return pointer.
+
+The original virtual exports retain pointer result contracts.
+The real table retains slots six, seven, and eight at native pointer cells `1002536C`, `10025370`, and `10025374`.
+The DLL executable-byte scan found no direct near calls or jumps and exactly those three pointer words.
+The genuine serializer `10011AF0` invokes the corresponding slots with two arguments and consumes pointer results.
+Its actual source and pointer-typed helper compile against the canonical declarations.
+Computed indirect consumers remain outside the closed caller evidence.
+
+Private evidence is in `.local/physics/rts-boolean-profile-formatters-readable-v1`.
+Eight private C++ compilations cover actual source, baseline, existing serializer, and the genuine formatter wrapper in Debug and Release.
+Two private MASM assemblies check all three table bindings.
+Each complete baseline matches native bytes after relocation.
+No new recovery credit applies to the serializer, formatter backend, table, or format owner.
+
+New ordered static traces pass 480 cases per body and configuration.
+Cases include unsigned capacity limits, raw BYTE values, high pointer words, output overlap with public fields or homes, and formatter mutations.
+The formatter remains opaque in these checks.
+Private frames, pending argument aliases, incidental registers, flags, faults, asynchronous state, concurrency, and computed consumers remain unqualified.
+No original or recovered function ran.
+No shared build, link, upload, or commit ran.
+
+### RTS typed profile constructors
+
+Two complete existing constructor bodies now use C++ in `rts_typed_profile_constructors.cpp`.
+Their native spans are `1000CB20..1000CB62` and `1000CB70..1000CBB2`.
+Each contains 67 bytes and 25 instructions, for 134 bytes and 50 instructions in total.
+This conversion adds no function or storage owner.
+Canonical declarations retain full receiver-pointer results and `RET 0x1C`.
+
+Both constructors read original public argument homes in order `6, 3, 5, 2, 1, 0`.
+They forward six captured words to the genuine base constructor `10012760`.
+Only after that call do they read original destination home four.
+They publish the captured derived table before storing that destination pointer at `0x22`.
+The destination is then read once, after pointer publication.
+
+The Boolean specialization captures one raw BYTE and stores it at `0x26` and `0x27`.
+It preserves noncanonical bytes without Boolean normalization.
+The unsigned specialization captures one DWORD and stores it at `0x26` and `0x2A`.
+Both return the original receiver pointer rather than the base call's result.
+The direct base call and unguarded destination reads retain the native construction path.
+
+The genuine native base replaces incoming EAX and EDX from stack arguments before using either register.
+Its existing canonical source ignores the extra EDX argument.
+The two original constructor exports are recorded with their ordinals.
+The DLL scan found no direct near calls, jumps, or absolute pointer words for either constructor.
+The main executable has no matching named or ordinal import.
+External dynamic callers remain outside the closed caller evidence.
+
+Private evidence is in `.local/physics/rts-typed-profile-constructors-readable-v1`.
+Six private C++ compilations cover actual source, baseline, and the genuine base constructor in Debug and Release.
+Four private MASM assemblies bind the two existing derived table symbols.
+Both 67-byte baselines match native bytes after relocation.
+The existing 77-byte base constructor compiles with its six-word cleanup and genuine registration call.
+Registration and backend behavior receive no new recovery credit.
+
+New ordered static traces pass 360 cases per body and configuration.
+Cases include high argument words, raw byte extremes, changed destination homes, public receiver overlap with a home, and overlapping derived fields.
+They compare table publication, raw stores, full receiver returns, and stack cleanup.
+The base constructor remains opaque in these checks.
+Final image placement and linkage remain unqualified.
+
+Private frames, pending argument aliases, incidental registers, flags, invalid-pointer faults, exception context, concurrency, and external dynamic consumers remain unqualified.
+No original or recovered function ran.
+No shared build, link, upload, or commit ran.
+
+### Typed profile default transfers
+
+Six reset and restore methods now use readable C++ in the existing Boolean, integer, and unsigned profile units. Each native body contains nine bytes and four instructions. Together, they cover 54 native bytes without adding a function or storage owner.
+
+The Boolean entries start at `10003D00` and `10003D10`. Integer entries start at `10003E60` and `10003EB0`. Unsigned entries start at `1000CC00` and `1000CC50`. Each span includes its first address through eight bytes later.
+
+Every method captures the destination pointer from field `0x22` first. Reset then reads the destination value and writes field `0x26`. Restore instead reads field `0x26` and writes the captured destination. Boolean transfers retain the raw BYTE value. Integer and unsigned transfers retain the raw DWORD value. No method changes the current-value cache.
+
+All six native bodies return the complete captured destination address in EAX. Canonical declarations now expose that pointer instead of discarding its machine result. The three existing MASM tables use the corresponding corrected symbols. Reset remains in slot twelve, while restore remains in slot four. Arguments and stack cleanup stay unchanged.
+
+The original export names retain void source signatures. Their native bodies still return the full destination word. The proof records all six names and ordinals without claiming a final linked export image. A raw DLL scan finds no direct near calls. Its six absolute pointer words are precisely the existing table cells. Main imports none of these names or ordinals.
+
+Fourteen private C++ compilations cover current units, native baselines, and the real restore-defaults caller. Six private MASM assemblies verify the table bindings in both configurations. All 21 sibling functions retain identical bytes and relocations per configuration. Release emits all six converted bodies exactly as native bytes.
+
+Ordered traces cover all Boolean byte values and DWORD boundary patterns with each single set bit. Per configuration, Boolean reset and restore each pass 1,792 cases. Integer and unsigned reset each pass 265 cases, while each restore passes 266 cases. Two reset fixtures per configuration are excluded because their destination falls inside a private frame. Every functional emitted instruction is reached. Output overlap probes preserve the captured destination and transfer order.
+
+Evidence is in `.local/physics/rts-typed-profile-default-transfers-readable-v1`. The proof covers normal x86 ABI values and mapped public storage disjoint from private frames. Synthetic wrapping addresses do not prove physical mappings. Private frame identity, incidental registers and flags, invalid-pointer faults, concurrency, and unclosed dynamic consumers remain unqualified.
+
+### CRT heap lookup methods
+
+Two complete heap lookup methods now use readable C++ in their existing units. Small-heap lookup covers `1001CEA4..1001CECE`, which contains 43 bytes. Old-heap lookup covers `1001E021..1001E077`, which contains 87 bytes. Together, they cover 130 native bytes without adding a function or storage owner.
+
+Small-heap lookup reads the count before the entry pointer. It captures the end address using wrapping DWORD multiplication by twenty. Each iteration rereads the original pointer argument before the current entry's range base. Unsigned subtraction below one megabyte identifies a matching entry. The search advances twenty bytes until the unsigned end comparison fails. It returns the complete entry pointer or zero.
+
+Old-heap lookup captures the pointer argument before visiting the existing region sentinel. Each region requires the pointer to exceed its lower bound and remain below its upper bound. The upper bound is read only after the lower test succeeds. Failure advances the live next link and stops when it returns to the sentinel. A matching pointer must have sixteen-byte alignment and page offset at least `0x100`.
+
+Success captures the region-output pointer and publishes the selected region first. It then reloads the page-output pointer from the original argument home. The page address uses the complete DWORD mask `0xFFFFF000`. Native masking of CX retains the same upper word. The full result adds eight and the adjusted sixteen-byte slot index to the captured page. The native arithmetic shift and C++ unsigned shift agree because the adjusted offset is between zero and `0xEFF`.
+
+The raw DLL scan finds four direct small-heap calls and three direct old-heap calls. All seven contexts consume the complete EAX pointer. No absolute pointer words or matching native exports exist. The existing free, size, and reallocate units compile with both canonical lookup declarations. Immediate contexts do not consume inherited ECX or EDX before their first control-flow boundary. Later callees retain normal cdecl ABI qualification without complete transitive register closure.
+
+Fourteen final private C++ object snapshots cover current providers, native baselines, and all three caller units in both configurations. Fifteen compiler attempts include one failed unchanged caller compilation. Its existing native FS:0 code triggers warning C4733 under strict warning treatment. A private caller-only suppression resolves that warning without changing production policy. Four successful provider snapshots from the initial attempt retain their original hashes. No target execution or link occurs.
+
+Ordered traces pass sixty small-heap cases and 180 old-heap cases per configuration. They reach every native and functional emitted instruction. Cases cover unsigned bounds, wrapped counts, pointer alignment, page-offset limits, and overlapping output homes or region fields. Native baselines match both complete spans. Existing heap data and region storage keep their current owners.
+
+Evidence is in `.local/physics/profile-heap-lookups-readable-v1`. The proof covers normal x86 ABI values and finite valid mapped tables or region rings disjoint from private frames. Wrapped addresses describe modular schedules rather than physical mapping. Private frame identity, incidental registers and flags, invalid-pointer faults, asynchronous changes, concurrency, and unclosed dynamic consumers remain unqualified. No final image placement or linkage is qualified.
+
+### Heap image version query
+
+`rts_profile_heap_image_version_1001C5BD` now uses readable C++ for its complete native span `1001C5BD..1001C5E9`, which contains 45 bytes. The existing image-version unit keeps the source. One canonical declaration now exposes its full DWORD return. This change adds no function or storage owner.
+
+The method captures its output pointer before reading and zeroing that output DWORD. This preserves the native read/AND-zero/write schedule. It then calls the genuine `GetModuleHandleA` import with a null argument. The captured output pointer survives changes to its public argument home across that call.
+
+The query reads the module's DOS signature as a WORD. A matching signature permits a fresh DWORD offset read. A nonzero offset produces the header address with DWORD wrapping arithmetic. The method reads one header BYTE and stores it through the captured output pointer. It then reads the next header BYTE and stores it at output offset one. This order preserves overlap between the output and header bytes.
+
+A failed signature check or zero offset returns the complete module word. The successful path retains the header address's upper 24 bits and replaces AL with the captured second header byte. The complete EAX result remains available through the corrected declaration. The function uses a plain return.
+
+The raw DLL scan finds two direct callers and no absolute pointer words. Both callers inspect a written version BYTE. The existing 328-byte heap selector remains byte-exact after canonical address relocation. The other complete 179-byte native caller has no recovered production source counterpart. Its private original-address object binds the canonical query solely for static ABI review. It receives no production function credit.
+
+Eight private C++ compile attempts all pass and produce eight final object snapshots. They cover the actual query, native baseline, genuine selector, and private native caller in Debug and Release. Ordered instruction traces and a separate scalar oracle pass 360 cases per configuration. They reach every native and functional emitted instruction. Cases cover signature gates, zero offsets, output/header overlap, captured argument homes, and full partial-AL returns.
+
+Evidence is in `.local/physics/profile-image-version-readable-v1`. The genuine Windows import remains opaque under normal stdcall ABI qualification. Abstract API mutations test capture order without adding backend behavior credit. The output read/write proof makes no atomicity or concurrent observer claim. Private frames, incidental registers and flags, invalid-pointer faults, wrapped physical mappings, asynchronous changes, concurrency, and unclosed dynamic consumers remain unqualified. No final image placement or linkage is qualified.
+
+### CRT heap initialization path
+
+Two complete heap initializers now use readable C++ in their existing units. Heap initialization covers `1001C732..1001C78E`, which contains 93 bytes. Small-heap initialization covers `1001CE5C..1001CEA3`, which contains 72 bytes. The group covers 165 native bytes without adding a function, declaration, or storage owner.
+
+Heap initialization captures whether its original argument equals zero before the genuine HeapCreate call. It publishes the complete returned handle before testing failure. A valid handle permits the genuine selector call. The complete selected mode is published before its branch. Mode three invokes small-heap initialization, while mode two invokes the genuine old-region initializer. Every other mode returns full one.
+
+Both selected backends use their complete result words for the success gate. Failure reloads the current global heap handle before calling HeapDestroy. The final result becomes full zero regardless of the destroy result. Successful backend results return full one. Cleanup retains the native global-state publication order.
+
+Small-heap initialization reads the current heap handle before HeapAlloc. It publishes the returned entry pointer before its null gate. Success then captures the original threshold argument home. The unused-word and count globals each retain their ordered read/AND-zero/write operation. The method publishes cursor, captured threshold, and capacity sixteen in that order. Failure returns zero, while success returns one.
+
+The raw DLL scan finds one direct heap-initializer call and two direct small-initializer calls. No absolute pointer words or matching exports exist. The existing CRT caller compiles with the canonical initializer call and tests its full EAX result. Its 217-byte opcode sequence matches native outside relocation fields. Unrelated original CRT relocation bindings receive no new whole-caller qualification.
+
+A private object retains the complete 179-byte native threshold caller with three canonical dependency bindings. Its relocated bytes match native. This missing source caller receives no production recovery credit. The genuine selector and old-region units also compile. Their complete 328-byte and 324-byte bodies remain native-exact after canonical relocation.
+
+Sixteen private C++ compile attempts all pass and produce sixteen final object snapshots. They cover actual providers, native baselines, genuine dependencies, and both caller forms in Debug and Release. Ordered instruction traces and scalar oracles pass 720 heap and 96 small-heap cases per configuration. Every native and functional current initializer instruction is reached. Cases test failure publication, late argument reads, full result gates, callback mutations, and fresh cleanup handles.
+
+Small-heap initialization is opaque only within the outer heap traces and is separately qualified by its own traces. Abstract high-bit backend results test the outer caller's full-word gate. They do not claim additional small-initializer results. Genuine Windows APIs retain normal stdcall qualification. Backend and selector behavior remain opaque without new recovery credit.
+
+Evidence is in `.local/physics/profile-heap-initialize-readable-v1`. The proof covers normal x86 ABI values and valid public heap state disjoint from private frames. Private frames, pending packets, incidental registers and flags, callback faults or unwind context, asynchronous changes, concurrency, and unclosed dynamic consumers remain unqualified. No final image placement or linkage is qualified.
+### Profile heap teardown
+
+`rts_profile_destroy_heap_1001c78f` now uses readable C++ in the existing teardown unit. Its complete native span is `1001C78F..1001C836`, which contains 168 bytes. The declaration now returns the full unsigned word from `HeapDestroy`.
+
+Mode three captures `HeapFree` after the first signed count read. Positive counts also capture the entry pointer and `VirtualFree`. Each iteration reads the region twice around the two release calls. It reads metadata after those calls and reads the heap handle before freeing metadata. The next iteration uses the fresh signed count. The final table free reads the current entry pointer and heap handle.
+
+Mode two starts at the existing region sentinel. It reads each region pointer before testing it. A nonzero region uses a fresh `VirtualFree` import pointer. The next link is read after the callback. Every path finally reads the current heap handle and `HeapDestroy` import pointer. The source returns its complete result without Boolean normalization.
+
+Two native direct calls occur at `10017C8A` and `10017CEF`. Their continuations replace EAX before returning. The private caller objects match all 217 native opcode bytes outside relocation fields. Both teardown calls use the corrected canonical symbol. Other CRT relocation targets remain outside this proof. The scan finds no absolute entry words or direct export.
+
+Six private compilations produced six final objects across Debug and Release. The provider, original assembly baseline, and actual CRT caller compiled in each configuration. Recursive local headers were hashed before and after compilation. Their hashes remain unchanged. Both baselines match all 168 native bytes.
+
+The static instruction traces cover 2,880 complete cases per configuration. They compare ordered public reads, writes, API calls, final memory, and the full return word with a separate scalar oracle. All native and emitted instructions are reached. Cases include signed count extremes, live count changes, link changes, region reloads, import replacement, and raw API results. Abstract callbacks test read order. They do not replace the Windows API providers.
+
+Evidence is in `.local/physics/profile-heap-destroy-readable-v1/receipt.json`. The proof uses normal x86 ABI calls and valid mapped state disjoint from private frames. Private frames, pending packets, incidental registers, flags, faults, unwind context, asynchronous changes, and arbitrary dynamic consumers remain unqualified. No target code was executed or linked.
+### Old-region release
+
+`rts_profile_release_old_region_1001df09` now uses readable C++ in the existing region-release unit. Its complete native span is `1001DF09..1001DF5E`, which contains 86 bytes. One declaration now exposes its full unsigned return word. The source retains plain cdecl return cleanup.
+
+The function captures the original region pointer once. It reads the region memory field before loading the `VirtualFree` import and calling it. It then reads the current-region global. A matching pointer selects the fresh previous link and publishes it as the current region. This captured link also replaces the saved return word.
+
+A non-sentinel region uses fresh previous and next links for its first unlink store. It then reads both links again before its second store. The heap handle is read after those stores. The function loads the `HeapFree` import at that call and returns its complete EAX word. It does not interpret either API result as a success gate.
+
+The sentinel path reads its memory field before writing all bits set. Its return is the `VirtualFree` word when the current-region comparison does not match. A matching comparison returns the captured previous link instead. This distinction preserves the full native result.
+
+The raw scan finds one direct caller at `1001E004` and no absolute entry words. The actual 194-byte page collector compiles with the corrected declaration. Its complete native bytes and canonical call relocation match the original image. There are no other source or decorated assembly consumers. The region-release function has no direct export. The collector and its later callers receive no new recovery credit.
+
+Six private compilations produce six final objects across Debug and Release. The actual provider, original assembly baseline, and genuine collector compile in each configuration. Recursive local headers were hashed before and after compilation. Their hashes remain unchanged. Both baselines match all 86 native bytes. Each current body contains 202 bytes.
+
+Static comparison covers 2,880 complete cases per configuration and reaches every native and emitted instruction. A separate scalar oracle checks ordered public reads, writes, API calls, final memory, and the full return. Cases include link aliases, global-field aliases, callback mutations, wrapped addresses, and raw API words. Abstract mutations test read order. They do not replace the Windows API providers.
+
+Evidence is in `.local/physics/profile-old-region-release-readable-v1/receipt.json`. The proof uses normal x86 ABI calls and valid mapped public state disjoint from private frames. Wrapped addresses prove modular access schedules without physical mapping credit. Private frames, pending packets, incidental registers, flags, faults, unwind context, asynchronous changes, loader interposition, and dynamic consumers remain unqualified. No target code was executed or linked.
+### Old-heap block release
+
+`rts_profile_old_heap_free_1001e078` now uses readable C++ in the existing old-heap unit. Its complete native span is `1001E078..1001E0BC`, which contains 69 bytes. The existing void declaration remains unchanged.
+
+The function reads the region home before the page home. It then reads the region memory field and computes the signed page index with arithmetic right shift. Address calculations wrap to DWORD width. The allocation-byte pointer is read from its original home after those calculations.
+
+The source reads the allocation byte and adds its unsigned value to the page's DWORD count. It then reads and clears that BYTE. The current DWORD count is compared after the BYTE clear. The next DWORD receives `F1` after that comparison. This order preserves overlapping BYTE and DWORD fields.
+
+An empty page increments the global empty-page count through a DWORD read and write. A separate fresh count read selects the collector call when the value equals `20`. The genuine collector receives the constant `10`. The source does not replace the fresh comparison with the saved increment result.
+
+The raw scan finds three calls and no absolute entry words. The calls occur at `10018FE7`, `1001902E`, and `1001AA5C`. All three normal continuations reach unlock provider `1001A84D` before using EAX. Its instruction at `1001A850` overwrites EAX from its own argument home. No raw return-register identity is claimed for the converted void provider.
+
+The first realloc continuation uses its earlier successful-allocation gate. That gate keeps the private result pointer nonzero and selects the unlock path. This proof requires public copy and collector state to remain disjoint from private frames. The collector has no inherited-EAX input before a full definition or a void return. Computed callers and private-frame mutation remain unqualified.
+
+Twelve final objects cover the actual provider, original baseline, CRT-free caller, realloc caller, collector, and unlock provider in both configurations. Both baselines match all 69 native bytes. The genuine caller and helper bodies match 233, 815, 194, and 21 native bytes after canonical relocation. Each current provider body contains 252 bytes. Final recursive header hashes were persisted before compilation and checked afterward.
+
+There were fifteen compiler attempts, including one failure on an existing caller's SEH warning. Two initial successful provider objects remain archived because the failed driver did not persist its header ledger. Twelve final objects were then compiled with a complete header ledger. Only the unchanged CRT-free and realloc callers use private warning option `/wd4733`. Production warning policies remain unchanged. No private PDB files were produced.
+
+Static comparison covers 9,072 complete cases per configuration and reaches every native and emitted instruction. A separate scalar oracle checks ordered public events, final memory, and the collector argument. Cases include signed index extremes, wrapped addresses, argument-home overlap, BYTE/DWORD overlap, and global-count aliases. Collector mutations remain abstract. The collector and unlock providers receive no new recovery credit.
+
+Evidence is in `.local/physics/profile-old-heap-free-readable-v1/receipt.json`. The proof uses normal x86 ABI calls and mapped public state disjoint from private frames. Sparse fixtures use a mapped `A5` byte background. Wrapped addresses prove modular access schedules without physical mapping credit. Incidental registers, flags, faults, unwind context, asynchronous changes, concurrency, and dynamic or transitive consumers remain unqualified. No target code was executed or linked.
+### Collect old-heap pages
+
+`rts_profile_collect_old_pages_1001df5f` now uses readable C++ in the existing collection unit. Its complete native span is `1001DF5F..1001E020`, which contains 194 bytes. The canonical void declaration remains unchanged.
+
+The collector starts with the current sentinel backward link. Active regions scan page flags from the highest page toward the lowest page. Each eligible page reads its current memory base and the `VirtualFree` import before calling the API. A nonzero full result selects the release updates. A failed API result leaves those updates untouched.
+
+Successful releases read and set the page DWORD before decrementing the global empty-page count. A fresh region cursor read controls its next store. The remaining request uses a read and write in the actual original argument home. Its stored zero result ends the page scan immediately. The collector does not replace this home with a private counter.
+
+The next region link is captured before any region-release call. Released regions receive the complete ordered empty-page check. The collector calls the genuine region-release provider only when that check reaches all 1,024 slots. It then reads the current sentinel backward link. A later request-home read controls continuation when the captured node differs from that link.
+
+Inactive regions do not advance their node pointer. The readable loop retains this behavior without an added guard. Three static prefixes enter this path and compare repeated reads of the inactive flag, sentinel link, and positive request count. These prefixes count as partial observations. They do not count as completed calls or prove general termination.
+
+The raw scan finds one direct call at `1001E0B6`, with no absolute entry words or direct export. Its original 69-byte caller returns EAX without reading it. The previously checked downstream callers overwrite that residue before use. The current 252-byte caller keeps its canonical void call. No raw return-register identity is claimed.
+
+Ten final private objects cover the actual collector, original baseline, current caller, original caller snapshot, and genuine release provider in both configurations. Both baselines match all 194 native bytes. The current caller and release bodies match accepted objects. Six earlier downstream caller and unlock objects are reread against the original image. Those earlier compilations receive no new credit.
+
+Eleven compiler attempts include one failed attempt for a private cursor name that shadowed another local name. Only the second cursor was renamed. Ten final compilations then succeeded, with no superseded objects. Recursive header hashes were persisted before compilation and checked afterward. The hashes remain unchanged. No private PDB files were produced.
+
+The static model compares 61 completed cases and three entered prefixes per configuration. Every native and current instruction is reached. A separate scalar oracle checks ordered public reads, writes, API packets, final memory, and ordinary void completion. Cases include signed count extremes, failed API mutations, wrapped arithmetic, import replacement, and original-home/global-counter overlap. Region-release effects remain opaque within this root trace. The genuine release body is qualified separately.
+
+Evidence is in `.local/physics/profile-old-pages-collect-readable-v1/receipt.json`. The proof uses normal x86 ABI calls and mapped public fields disjoint from private frames. Wrapped addresses prove modular access schedules without physical mapping credit. Private frames, pending packets, incidental registers, flags, faults, unwind context, asynchronous changes, concurrency, and dynamic or transitive consumers remain unqualified. No target code was executed or linked.
+
+
+### Initialize an old-heap region
+
+`rts_profile_initialize_old_region_1001ddc5` now uses readable C++ in `rts_profile_initialize_old_region.cpp`.
+The original body covers RTS `1001DDC5..1001DF08`, or 324 bytes.
+Its existing declaration still returns the full region pointer or zero.
+The native catalog, executable scan, and complete baseline bind this span.
+No new provider or data owner is added.
+
+The entry flag selects the sentinel or a new metadata allocation.
+A failed metadata allocation returns zero immediately.
+The code captures VirtualAlloc once after that allocation boundary.
+Both reservation and commitment use that captured entry, even if an API callback changes its import cell.
+The commit result needs only a nonzero word and can differ from the reservation pointer.
+
+A successful sentinel path repairs each zero link after the API calls.
+A metadata path stores its next link, reads the old tail, and publishes its previous link.
+It then publishes the new tail and reloads the previous link before updating that node.
+Four ordered fields precede 1,024 pairs of metadata stores.
+The first sixteen pairs contain `F0/F1`, and the remaining pairs contain `FFFFFFFF/F1`.
+
+The genuine 88-byte fill method clears the first 64 KiB.
+The page loop reloads the region memory field at every condition.
+Each page preserves the byte read before its flag write, followed by two ordered DWORD stores.
+Both the bound and page addresses use wrapped unsigned arithmetic.
+A changed bound can therefore alter the loop after a page store.
+No extra loop guard is added.
+
+A failed commit releases the reservation before metadata cleanup.
+A failed reservation skips that release.
+Metadata cleanup compares the actual node pointer with the sentinel, including a synthetic HeapAlloc result equal to the sentinel.
+HeapFree reads the current heap handle and import cell after any release callback.
+Ignored API result words do not change the final zero result.
+
+The raw scan finds three calls and no target pointer words or direct export.
+Calls at `1001C773` and `1001CE39` test the full result word.
+The caller at `1001E28C` uses the returned pointer to load its memory field.
+The current heap initializer and complete 520-byte allocation caller compile with the canonical provider declaration.
+A retained private 179-byte threshold caller supplies native binding evidence without production recovery credit.
+
+Twelve private compilations succeeded, with ten final objects and two superseded provider objects.
+The initial Release object reread VirtualAlloc because the compiler folded an ordinary private pointer capture.
+A volatile private capture fixes that difference, and both actual provider configurations were compiled again.
+All initial objects, logs, source, and commands remain bound.
+Recursive local headers have identical hashes before and after the initial and final compilations.
+No compiler run produces a PDB.
+
+The instruction model compares 105 complete cases per configuration with a separate scalar root schedule.
+It reaches all 102 native instructions, all 170 Debug instructions, and all 112 Release instructions.
+Cases cover failures, changed imports, raw nonzero commit words, sentinel links, metadata overlaps, unaligned fills, wrapped limits, and live-bound aliases.
+Both 324-byte baselines, the genuine fill method, and the allocation caller match native bytes.
+The current heap initializer also matches its accepted compiled snapshot.
+
+The four Windows APIs remain opaque ordinary stdcall dependencies.
+Synthetic mutations test caller order without proving real API reachability.
+The unchanged fill method uses a scalar summary of its aligned DWORD and BYTE zero stores.
+It receives no new helper recovery or private argument residence credit.
+All root public reads, writes, API packets, final memory, full EAX, stack balance, and nonvolatile registers remain observable.
+
+The proof assumes mapped public storage disjoint from private frames and outgoing packets.
+Synthetic wrapped addresses do not prove physical mapping or fault behavior.
+Incidental registers, flags, unwind contexts, asynchronous changes, concurrency, and later dynamic consumers remain outside this packet.
+Evidence is in `.local/physics/profile-old-region-initialize-readable-v1/receipt.json`.
+No game code runs, shared build, link, or upload is required.
+
+
+### Allocate an old-heap slot
+
+`rts_profile_allocate_old_slot_1001e2c5` now uses readable C++ in `rts_profile_allocate_old_slot.cpp`.
+The complete native body covers RTS `1001E2C5..1001E3E8`, or 292 bytes.
+Its existing pointer declaration and plain `RET` remain unchanged.
+No helper, provider, or data owner is added.
+The function makes no calls and reads no import cells.
+
+The entry captures the page pointer and requested DWORD before reading the cached free count and cursor.
+It then overwrites the actual first argument home with the page end.
+The fast path retains its captured end for the comparison after the allocation BYTE store.
+Cursor and free-count updates remain ordered read-modify-write accesses.
+Even a clear-to-zero operation keeps its original DWORD read.
+
+The slow path first scans forward and then scans from the page start toward the captured cursor.
+Each zero-run scan continues to its first nonzero BYTE before testing the full run length.
+Short runs outside the cached cursor subtract from the actual second argument home.
+The following comparison reads that home again.
+Later end comparisons read the actual first home.
+No scan guard or early length limit is added.
+
+Only the low requested BYTE marks an allocation.
+All comparisons and pointer arithmetic retain the full captured requested word.
+The unsigned BYTE markers supply cursor steps.
+Native AL and BL writes have no additional inherited-word input because later definitions discard their unused bits.
+The full returned word is the wrapped encoding `(selected + 8) * 16 - page * 15`.
+A fixture also preserves an encoded zero result after its allocation stores.
+
+The executable scan finds only calls `1001E107` and `1001E156`, with no target pointer words or direct export.
+Both sites test the full EAX word before branching.
+Their complete 520-byte allocation caller compiles unchanged and matches native bytes with canonical relocations.
+It also matches the accepted caller snapshot from the old-region initializer packet.
+This evidence adds no production caller or transitive register-residue credit.
+
+Six private Debug and Release compilations succeeded on their first attempts.
+All six final objects remain bound, with no superseded objects or PDBs.
+Recursive local headers have identical hashes before and after compilation.
+Both 292-byte baselines match native bytes.
+The current provider occupies 906 Debug bytes and 434 Release bytes.
+
+The final instruction comparison passes 131 complete cases and three entered prefixes per configuration against separate scalar schedules.
+Each prefix stops after 96 ordered public events.
+One prefix enters a zero-run scan, and two enter very long marker walks after wrapped candidate additions.
+These prefixes are not completed calls or termination proofs.
+The source preserves those native loops without guards.
+
+The traces reach 119 of 125 native instructions, 273 of 301 Debug instructions, and 165 of 169 Release instructions.
+The remaining instructions belong only to two cold fallback blocks.
+A separate proof checks the same captured cursor, requested word, and unchanged end home around each read-only zero scan.
+Both comparisons use the identical candidate word after addition modulo 32 bits.
+An unsigned candidate cannot be both less than the end and greater than or equal to that same end.
+This exclusion includes wrapped additions and needs no arithmetic monotonicity assumption.
+
+All six native cold instructions and their 28 Debug and four Release counterparts remain in the production source or objects.
+Every other native and current instruction is reached.
+The exclusion assumes normal calls with private storage disjoint from public fields and argument homes.
+It does not cover asynchronous end changes or arbitrary entry into an internal instruction.
+The proof ledger identifies every excluded instruction and its native gates.
+
+Two earlier model matrices were interrupted before results because they treated the long wrapped walks as complete fixtures.
+The final matrix classifies those walks as entered prefixes.
+Two additional focused fixtures cover both current Debug exhaustion return blocks.
+The packet records this model history separately from the six unchanged compiler invocations.
+No interrupted run supplies completed-call credit.
+
+Public reads, writes, final memory, full EAX, stack balance, and nonvolatile registers remain observable.
+Synthetic addresses qualify wrapped schedules without physical mapping or fault-context credit.
+Private scratch aliases, physical argument residence, incidental registers, flags, unwind contexts, asynchronous changes, and concurrency remain outside this packet.
+Evidence is in `.local/physics/profile-old-slot-allocate-readable-v1/receipt.json`.
+No game code runs, shared build, link, or upload is required.
+
+
+### Fill old-heap bytes
+
+`rts_profile_fill_bytes_1001e930` now uses readable C++ in `rts_profile_fill_bytes.cpp`.
+The complete native body covers RTS `1001E930..1001E987`, or 88 bytes.
+Its existing pointer declaration and plain `RET` remain unchanged.
+No helper, provider, data owner, or header change is added.
+
+The code first reads the original count DWORD and destination DWORD.
+A nonzero count then permits one BYTE read from the value home.
+Small fills use BYTE stores only.
+Larger fills use leading BYTE stores to align the destination, followed by DWORD stores and trailing BYTE stores.
+The captured fill BYTE remains unchanged when destination stores overlap the value or count homes.
+
+The return reloads the original destination home after every fill.
+Zero count also retains both native destination-home reads.
+A destination that overlaps its original home can therefore change the full returned pointer word.
+Address increments and fill-word construction retain wrapped 32-bit arithmetic.
+The code adds no extra range check, guard, or library call.
+
+The native body is byte identical to Main `006D5D40..006D5D97`.
+That existing Main C++ provider is compiled privately as a separate comparison input.
+Its emitted body matches the new RTS body in both configurations.
+This comparison adds no Main conversion or helper recovery credit.
+The RTS baselines independently match all 88 native bytes.
+
+The executable scan finds nine direct calls, no target pointer words, and no direct export.
+The complete 520-byte old-heap allocation caller compiles unchanged and matches native bytes with canonical relocations.
+The current old-region initializer also compiles unchanged and matches its accepted object.
+These two callers connect the fill to the recovered old-heap lifecycle.
+Other native caller contexts remain bound without new caller recovery credit.
+
+Eight known continuations define status flags locally before reading them.
+The ninth enters the actual routine at `10023D61` after a call at `10022A97`.
+Its AND at `10023D68` and CMP at `10023D8C` precede the first status branch at `10023D90`.
+The proof follows those instructions and does not treat CALL as a flag definition.
+Later transitive consumers and volatile-register residue remain outside this bounded check.
+
+Ten private compilations succeeded on their first attempts.
+They cover actual and baseline RTS units, both old-heap callers, and the existing Main unit in Debug and Release.
+All ten final objects remain bound, with no failed or superseded objects and no PDBs.
+Recursive local headers have identical hashes before and after compilation.
+The new body occupies 244 Debug bytes and 99 Release bytes.
+
+The instruction comparison passes 699 complete cases and two entered prefixes per configuration.
+All 40 native instructions, all 82 Debug instructions, and all 45 Release instructions are reached.
+An ordered scalar schedule compares every public read and each BYTE or DWORD store.
+A separate byte-footprint check verifies the complete output memory of every returned case.
+Full EAX, stack balance, and nonvolatile registers also match.
+
+The complete cases include 352 alignment and length combinations, 256 BYTE values, 48 home aliases, and 40 wrapped-address cases.
+Three further cases cover null destination with zero count and genuine 4 KiB and 64 KiB heap clears.
+The two high-count prefixes each stop after 48 ordered public events.
+They test counts `80000000` and `FFFFFFFF` without completed-call or termination credit.
+No native loop is shortened.
+
+The proof requires the normal x86 calling convention with the direction flag clear.
+The native repeated DWORD store moves forward under this condition.
+Direction-flag-set calls, private-frame aliases, physical argument residence, fault and unwind contexts, asynchronous changes, and concurrency remain unqualified.
+Synthetic addresses prove ordered wrapped schedules without physical mapping credit.
+Evidence is in `.local/physics/profile-fill-bytes-readable-v1/receipt.json`.
+No game code runs, shared build, link, or upload is required.
+
+## Readable RTS old small-block resize
+
+The existing helper at `1001E3E9` now uses C++ in `rts_native_old_small_heap_resize.cpp`.
+Its complete native span contains 169 bytes and 69 instructions.
+It returns the full native integer result: zero on equality or failed growth, and one after successful shrink or growth.
+
+The helper retains public argument reads in native order.
+It captures the block and page before the first marker read, then captures the region and its memory base.
+Its metadata address uses the signed page difference and wrapped 32-bit arithmetic.
+The shrink path retains the separate size read, marker write, metadata addition, and `0xF1` write.
+
+Growth retains both unguarded byte scans and every conditional page update.
+It reads the size byte again before the marker store.
+It reads the full size word after page updates for the final metadata delta.
+The page reset retains the read before its zero write.
+Two retained early provider objects omit that read and fail the native access trace.
+They remain rejected historical evidence; the final objects retain the read.
+
+The sole native direct caller at `10018FA3` tests the complete EAX word at `10018FAB`.
+No original export or absolute pointer literal names this helper.
+Both private caller compilations retain all 815 native bytes outside relocation operands and bind the canonical helper call.
+
+The provider and its assembly baseline compile in both configurations under `/W4 /WX` without warning suppression.
+The genuine caller requires local `/wd4733` for its existing SEH assembly.
+Nine compiler attempts include one retained caller failure and eight successful compilations.
+The bounded scalar and instruction checks compare 5,880 fixtures across five native and compiled streams.
+They cover every native and provider instruction, public aliases, scan paths, signed indices, access widths, result words, and ordinary ABI preservation.
+
+Evidence is in `.local/physics/rts-old-small-heap-resize-readable-v1/evidence.json`.
+This conversion adds no function or data owner credit.
+No original or recovered function executes, and no shared build runs.
+Concurrent memory changes, private stack aliases, fault metadata, and incidental register or flag equality remain unqualified.
+
+## Readable RTS old small-block allocation
+
+The existing allocator at `1001E0BD` now uses C++ in `rts_profile_old_heap_allocate.cpp`.
+Its complete native span contains 520 bytes and 180 instructions.
+It retains both metadata scans, region traversal, page commitment, and region initialization.
+Each successful path returns the complete pointer word.
+
+The first scan captures the request after each available-count read.
+The second scan retains its last captured request and reloads its stop pointer and memory base after callbacks.
+Region traversal reads the current-region pointer again after callbacks.
+Page commitment reads the public request again after its callbacks and metadata writes.
+The region-initialization path retains its earlier request snapshot instead.
+
+The commit path retains a native zero-count call to `1001E930`.
+Its arguments are memory, byte length, and zero; this call does not clear pages.
+The C++ retains that argument order and every subsequent BYTE and DWORD update.
+It adds no guards to the native scans or wrapped address arithmetic.
+
+Three native direct callers store or test the complete result word.
+Their call sites are `10018FB8`, `100192A3`, and `1001F7A2`.
+No original export or absolute pointer literal names this allocator.
+Both configurations compile the provider, assembly baseline, and all three genuine caller units.
+The ten private compilations pass `/W4 /WX`; only the two existing naked SEH caller units use local `/wd4733`.
+
+The bounded instruction checks compare 229 fixtures separately in each of five streams, for 1,145 completed traces.
+Every native instruction and every current provider instruction occurs in those fixtures.
+The checks retain ordered public accesses, callback arguments, return words, argument aliases, signed comparisons, and ordinary ABI preservation.
+Two initial coverage checks lacked fixtures for existing branches; fixture additions complete the coverage without source changes.
+
+Evidence is in `.local/physics/rts-old-small-heap-allocate-readable-v1/evidence.json`.
+This conversion adds no function or data owner credit.
+No original or recovered function executes, and no shared build runs.
+The callback bodies remain opaque to this bounded instruction check.
+Unbounded loops, concurrent memory changes, private stack aliases, fault metadata, and incidental flags or registers remain unqualified.
+
+## Readable RTS small-block resize
+
+The existing helper at `1001D6AD` now uses C++ in `rts_native_small_heap_resize.cpp`.
+Its full native span contains 758 bytes and 259 instructions.
+This completes both resize helpers used by the existing RTS reallocator.
+The function retains its complete zero-or-one return word and adds no callees.
+
+The native public argument words also store working values.
+The C++ retains each DWORD and BYTE write to those words, including counter snapshots in their high bytes.
+It retains subsequent argument reads after list updates.
+List unlinking and insertion retain their ordered pointer reads, writes, and bitmap updates.
+
+The helper retains the native signed size comparisons and wrapped address arithmetic.
+It caps size classes through unsigned comparisons after signed shifts.
+Every variable bit shift retains the x86 count mask.
+Counter updates retain their BYTE width, wrap, and branch result.
+The grow, shrink, equal-size, failure, and coalescing paths retain their original access order.
+
+The sole native direct caller at `10018E30` tests the full EAX word at `10018E38`.
+The current caller object retains its canonical helper relocation and that full-word result test.
+Its full 815-byte body matches outside enumerated relocation operands.
+Other masked SEH and CRT operands remain outside the operand-identity claim.
+No original export or absolute pointer literal names this helper.
+
+Six private compilations pass `/W4 /WX` across both configurations.
+An earlier provider compile failed on shadowed local names; its source and log remain in the evidence packet.
+The correction renames the initial header snapshot and adds no warning suppression.
+Only the existing naked SEH caller uses local `/wd4733`.
+
+The bounded instruction check compares 774 fixtures separately in five streams, for 3,870 completed traces.
+Every native instruction and every current provider instruction occurs in those fixtures.
+They cover signed size edges, low and high size classes, counters, list shapes, groups, and writes that alias public argument words.
+They compare ordered BYTE and DWORD accesses, complete results, and ordinary ABI preservation.
+
+Evidence is in `.local/physics/rts-small-heap-resize-readable-v1/evidence.json`.
+This conversion adds no function or data owner credit.
+No original or recovered function executes, and no shared build runs.
+Concurrent memory changes, private stack aliases, fault metadata, and incidental register or flag equality remain unqualified.
+
+## Readable RTS small-block release
+
+The existing release helper at `1001CECF` now uses C++ in `rts_profile_small_heap_free.cpp`.
+Its complete native span contains 809 bytes and 265 instructions.
+It retains both coalescing paths, list and bitmap updates, empty-group release, and record compaction.
+The canonical declaration remains void.
+
+The C++ retains each public pointer-home write and later read.
+It retains the BYTE counter snapshot in the second argument word, including its later BYTE read.
+Low and high size classes retain unsigned caps after signed shifts and masked x86 bit shifts.
+Every BYTE and DWORD read-modify-write retains its width and access order.
+The zero-mask bitmap update retains its read before the zero write.
+
+The empty-group path retains the captured `VirtualFree` target across its two calls.
+It reloads the original globals after callbacks before later field reads and updates.
+It retains the native ignored API results and adds no failure guard.
+Compaction retains the late first-argument read, conditional public-word subtraction, cursor publication, and final unused-group publication.
+
+The three native direct calls occur at `10018E71`, `10018EC1`, and `1001AA0A`.
+A separate audit follows their EAX residues until an explicit full-word overwrite or a bound stack-only API result.
+The unlock helper first replaces EAX at `1001A850`.
+The `HeapAlloc` boundary returns a complete pointer word and accepts no EAX input.
+The audit treats no generic call as an EAX kill.
+Native and current raw return residues remain unqualified.
+
+Ten private compilations pass `/W4 /WX` across both configurations.
+They include the provider, assembly baseline, both genuine caller units, and the actual unlock helper.
+Only the two existing naked SEH caller units use local `/wd4733`.
+Both complete caller bodies match native bytes outside enumerated relocation operands.
+Only the relevant helper bindings and concrete EAX boundaries receive operand-identity claims.
+
+The bounded instruction check compares 2,697 fixtures separately in five streams, for 13,485 completed traces.
+Every native instruction and every current provider instruction occurs in those fixtures.
+Cases cover coalescing, counter wrap, pointer-home aliases, cached imports, callback changes, ignored results, and compaction arithmetic.
+An initial coverage check lacked two branch families; added fixtures complete the coverage without source changes.
+The native instruction graph supplies the reference; this packet adds no separate scalar oracle.
+
+Evidence is in `.local/physics/rts-small-heap-free-readable-v1/evidence.json`.
+This conversion adds no function, data owner, or backend recovery credit.
+No original or recovered function executes, and no shared build runs.
+Callback internals, concurrent changes, private stack aliases, faults, and incidental register or flag equality remain unqualified.
+
+### Readable RTS small-block allocation
+
+The complete allocator at `1001D1F8..1001D500` now uses readable C++ in `rts_profile_small_heap_allocate.cpp`.
+The original function contains 777 bytes and 275 instructions.
+Its size argument slot becomes an entry pointer, then holds a byte snapshot.
+The source preserves these public writes and the later reads.
+
+The source retains both circular scans and their exact stopping conditions.
+It preserves signed bin calculations, masked shifts, byte counters, and ordered list updates.
+It captures the initial entry range before it reads the size argument.
+The create and commit calls retain their real targets and callback boundaries.
+These existing assembly helpers remain separate dependencies without new recovery credit.
+
+Fourteen private compiler attempts passed with no failures or superseded objects.
+Both configurations produce the same 1,938-byte provider with 544 instructions.
+The provider and helpers use `W4/WX` without warning suppression.
+Only the existing reallocator and heap-allocator caller snapshots use local `wd4733` for their native SEH code.
+Seven private PDB files were removed after their sizes and hashes were recorded.
+
+The bounded model completed 2,523 fixtures in each of five streams, for 12,615 complete traces.
+The streams cover the native provider and both configurations of the assembly baseline and current C++ provider.
+All native and current instructions were entered.
+The comparison includes ordered public memory access, callback arguments, and the full pointer return.
+It has no separate scalar oracle or universal memory proof.
+
+Three real callers save or consume the full `EAX` result.
+The 815-byte reallocator and 252-byte heap allocator match outside listed relocation fields.
+Only the relevant helper call identity is resolved in these caller comparisons.
+Other SEH and CRT operands remain masked.
+The current calloc call retains its full pointer result, without a whole-caller byte-equivalence claim.
+
+Four initial model failures came from private scratch seeding and fixture setup errors.
+No production correction followed the first compile.
+The 2,502-fixture pass lacked one scan path, which the next fixture covered.
+Twenty later fixtures cover signed and wrapped size inputs.
+The packet retains the earlier results and the model history.
+
+The evidence is in `.local/physics/rts-small-heap-allocate-readable-v1/evidence.json`.
+The model treats create and commit as genuine opaque interfaces.
+Synthetic callback writes do not prove backend or concurrent behavior.
+No original or recovered function ran.
+No shared build, link, archive, upload, or commit occurred.
+
+### Readable RTS region creation and group commit
+
+Two complete helpers now use readable C++ in their existing physics units.
+Region creation at `1001D501..1001D5B1` contains 177 native bytes and 53 instructions.
+Group commit at `1001D5B2..1001D6AC` contains 251 native bytes and 85 instructions.
+Both functions connect directly to the accepted small-block allocator.
+No declaration, data owner, or CMake rule changed.
+
+Region creation retains the initial count across its capacity comparison.
+After successful array growth, it updates capacity, publishes the new array, and reloads count in that order.
+It preserves metadata and reservation stores before each failure branch.
+The reservation failure path reads the stored metadata and current heap handle before the real free call.
+Successful publication preserves each read-modify-write operation and the late metadata-pointer read.
+
+Group commit captures its header, heap, and bitmap in native order.
+It writes 63 list heads before it reads the memory base and calls the real `VirtualAlloc` API.
+It retains the requested address when that API returns a different nonzero address.
+Page writes, final links, bitmap operations, and the byte counter retain their original order and widths.
+The final header comes from a fresh public argument-slot read after the counter-byte read.
+
+The source retains the native unsigned page-loop comparisons and DWORD wraparound.
+A zero availability bitmap retains the native endless shift loop.
+Some wrapped page addresses also produce an endless page loop.
+Four fixtures in each stream stop after 512 public events, without a completion claim.
+No fixed page-count substitute or new guard changes these cases.
+
+Sixteen private compiler attempts passed with no failures or probes.
+Six earlier actual objects remain as historical compiler-policy witnesses.
+Both configurations produce the same 362-byte creation body and 563-byte commit body.
+All five units use `W4/WX` without warning suppression.
+Eight private PDB files were removed after their sizes and hashes were recorded.
+The current allocator caller retains its accepted code and relocation identities.
+
+Six current provider and caller objects use the project flags without the extra `/Oy-` switch.
+Their complete function bytes and relocations match the archived objects.
+The existing model results therefore map to the current objects without another model run.
+Four assembly baseline objects prove native bytes and operands only.
+They do not claim current source compiler policy.
+
+The model completed 504 creation fixtures and 266 commit fixtures in each of five streams.
+This gives 3,850 complete traces and 20 entered prefixes across the streams.
+All native and current provider instructions were entered.
+The comparison includes ordered public memory access, real API targets, arguments, and complete DWORD results.
+It has no separate scalar oracle or universal memory proof.
+
+The sole native caller consumes the full pointer or group result from each helper.
+It replaces changed arithmetic flags before a branch and replaces incidental ECX and EDX before semantic use.
+Ordinary WinAPI argument contracts remain required, without hidden-register backend observers.
+The static API effects do not prove physical allocation permissions, backend behavior, or concurrent reachability.
+No original or recovered function ran.
+
+Evidence is in `.local/physics/rts-small-region-group-readable-v1/evidence.json`.
+The packet retains one preparation-script key error and its corrected revalidation.
+The first evaluated instruction model passed, and no production correction followed the first compile.
+No shared build, link, archive, upload, or commit occurred.
+
+### Heap allocation dispatch at RTS 100191FC
+
+The existing 252-byte assembly allocator now uses readable C++ in `rts_profile_allocate_heap.cpp`.
+It keeps both heap modes, unsigned size rounding, and the native fallback paths.
+Mode 2 writes the rounded size into the original public argument word.
+Mode 3 reloads that word for fallback after the protected allocation and cleanup.
+Mode 2 retains its captured size for fallback.
+
+Both protected allocations use compiler-generated structured exception handling.
+Lock 9 is released after normal allocation and during exception unwind.
+An allocation exception propagates after cleanup; it does not return an initialized null result.
+The old-heap unwind entry also reads the public size word before cleanup.
+An `AbnormalTermination()` guard retains that read without adding it to the normal path.
+
+The obsolete allocation scope declaration and its two-entry source owner were removed.
+The original table at RTS 10025598 has only one native consumer, in this allocator.
+Its targets at RTS 10019263 and 100192BF remain in the retained native evidence.
+The five other heap-data symbols retain their bytes and relocation roles.
+The existing free-scope table remains outside this conversion.
+
+Fifteen private compiler attempts produced fourteen successful objects and one retained warning failure.
+Ten objects are final; four earlier provider objects remain as historical evidence.
+The first failure reported definite-assignment warnings for private result variables across exception regions.
+Each normal path assigns the complete allocator result before its test.
+Private initialization resolves the warnings without adding an exceptional return path.
+
+The first successful provider pair lacked the old-heap abnormal size read.
+The corrected pair adds that read before unlock.
+A final pair removes one trailing blank line and retains identical function bytes and relocations.
+The static model maps to those final objects without another model run.
+Six private PDB files were removed after their hashes and sizes were recorded.
+
+The model completed 12,672 fixtures in each of five streams, with no incomplete prefixes.
+It entered all 89 native instructions, 162 Debug instructions, and 134 Release instructions.
+A separate scalar schedule checks the ordered public reads, writes, calls, and complete pointer results.
+The fixtures include exceptions at the genuine lock, allocation, unlock, and fallback API boundaries.
+Actual native and compiler scope tables select the cleanup entries.
+
+The sole native caller at RTS 100191DB consumes the complete returned EAX pointer.
+Its following `TEST EAX,EAX` replaces arithmetic flags before a branch.
+Its following `POP ECX` replaces incidental ECX before further use.
+Both current caller objects match the complete native 44-byte body after canonical call bindings.
+Unknown hidden-register observers remain outside the ordinary calling convention proof.
+
+Compiler exception dispatch, security cookies, and normal runtime checks remain toolchain contracts.
+The evidence does not claim identical private exception frames, arbitrary fault behavior, or backend execution.
+No original or recovered function ran.
+No project build, link, archive, upload, or commit occurred.
+Evidence is in `.local/physics/rts-heap-allocation-dispatch-readable-v1/evidence.json`.
+### Persistent class factory lookup
+
+RTS 10001B00..10001B5D is now readable C++ in the existing class-lookup unit.
+The complete native function contains 94 bytes.
+The existing public declaration, dispatch bindings, data owners, and CMake files remain unchanged.
+That checkpoint retained the release function at RTS 10001AD0 in assembly.
+Its import scan records 115 Main sites, including one tail jump.
+The earlier report incorrectly counted 118 sites.
+
+The lookup calls the real loading-head provider before it reads the public name word.
+An empty list returns a complete null pointer without reading that name word.
+Each comparison reads one query BYTE, then one registered-name BYTE.
+It checks the second pair only after the first pair matches and contains no zero.
+The source uses unsigned address arithmetic for pointer increments and wraparound.
+Only a complete name match reads the selected factory word and invokes that zero-argument function.
+
+Eleven private compiler attempts produced ten objects and one failed attempt without an object.
+Eight objects are final; two earlier provider objects remain historical.
+The first attempt failed because the source contained an extra closing brace.
+Its source and log remain in the evidence packet.
+No production warning suppression resolves that error.
+
+The policy audit found the existing lookup-unit `/Gy-` source property.
+Two selective compiler attempts added that required flag to the actual provider snapshots.
+All fifteen complete function byte and relocation maps match their earlier outputs in each configuration.
+The earlier model graphs map to the final objects through those exact function maps.
+The assembly baselines prove native bytes without an actual-source compiler-policy claim.
+Four private PDB files were removed after their hashes and sizes were recorded.
+
+The static model completed 5,600 fixtures in each of five streams.
+Each stream also retained one cyclic-list prefix of 160 events, without a termination claim.
+The model entered all 48 native instructions, 150 Debug instructions, and 47 Release instructions.
+The Debug count includes two existing address helpers whose actual emitted instructions are interpreted.
+A separate scalar schedule checks public read order, selected targets, and complete pointer returns.
+The fixtures include high-bit characters, address wraparound, aliases, and public addresses below the private stack.
+
+The actual loading-head provider matches its complete six native bytes in both configurations.
+The sole native direct caller at RTS 100020FD observes the complete returned EAX pointer.
+Both current caller objects match the complete native 741-byte body after canonical call bindings.
+The other fourteen class-lookup functions retain their complete bytes and relocation roles.
+The real registered track and session factories provide connected caller evidence without additional recovery credit.
+
+Factory callbacks retain their ordinary zero-argument calling convention and complete pointer result.
+The proof does not equate incidental volatile registers or flags at arbitrary callback entries and exits.
+Debug runtime checks require the normal balanced-stack contract, supported by the retained `7501C3` runtime prefix.
+Failure paths, runtime resolution, private frame identity, and asynchronous interference remain outside this proof.
+Synthetic loading-head mutations check read order without claiming that the genuine six-byte provider causes those mutations.
+
+No original or recovered function ran.
+No project build, link, archive, upload, or commit occurred.
+Evidence is in `.local/physics/rts-persistent-dispatch-readable-v1/evidence.json`.
+### Persistent object release
+
+RTS 10001AD0..10001AF0 is now readable C++ in the existing release unit.
+The complete native function contains 33 bytes.
+The real exported declaration returns a Boolean in AL.
+The source captures its public object word once, then handles a null pointer before reading object fields.
+For a nonnull object, it reads and decrements the DWORD reference count with unsigned wraparound.
+It stores that count before reading the table and deletion slot on the zero-count path.
+
+The callback receives the captured object and the original DWORD deletion flag of one.
+The source returns true after deletion, true for null, and false for a retained object.
+The export, import bindings, headers, and CMake files remain unchanged.
+The model compares AL because the genuine exported Boolean interface does not define the upper EAX bits.
+It retains explicit examples where current Debug or Release upper bits differ from native residue.
+Those examples do not identify an actual caller that consumes the differing bits.
+
+The import audit covers all 27 original game and paint-kit executable components.
+It checks normal imports, delay imports, the exact exported name, and matching RTS ordinal 266.
+Only Main, server, and config import release.
+Their 321 decoded sites contain 318 calls and three tail jumps.
+Main and server each contain 115 sites.
+Config contains 91 sites.
+
+The earlier Main count of 118 was incorrect.
+The sealed earlier checkpoint remains unchanged.
+
+The upper-EAX audit enters genuine direct callees and resolves actual RTS import targets.
+No visited continuation reads EAX, AX, or AH before a recorded full definition or explicit boundary.
+Main and server each have 124 definition endpoints, six parent-return forwards, two configurable predicates, and one tail.
+Config has 103 definition endpoints, two return forwards, and one tail.
+These endpoint counts include branches and do not count unique sites.
+Forwarded returns and callback boundaries do not prove transitive register equivalence.
+
+The flag audit finds 316 condition-flag definitions before a decoded flag read.
+Two paths reach configurable callback boundaries.
+Three tail jumps forward through ordinary calling conventions.
+No call acts as an automatic register or flag definition in either audit.
+Logical flag definitions leave AF undefined.
+Unknown hidden-register observers, dynamic symbol lookup, external plugins, and callback entry residue remain outside the proof.
+
+Six private compiler attempts produced six final objects without failures, archives, or probes.
+The actual source uses the genuine CMake Debug and Release flags without extra frame-pointer or function-section overrides.
+Both complete assembly baselines match all 33 native bytes.
+Both current track-load callers match all 255 native bytes after canonical bindings.
+Their native continuation replaces the complete EAX pointer at Main 005988DE.
+Three private PDB files were removed after their hashes and sizes were recorded.
+
+The static model completed 2,028 fixtures in each of five streams, without incomplete prefixes.
+It entered all 16 native instructions, 89 Debug instructions, and 16 Release instructions.
+The Debug count includes two existing address helpers whose emitted instructions are interpreted.
+A separate scalar schedule checks public read and write order, callback parameters, and AL results.
+The fixtures include unaligned fields, address wraparound, public-home aliases, and callback mutations.
+Public addresses below the private stack remain visible in the model.
+
+Normal Debug runtime checks require balanced stacks, supported by the retained `7501C3` runtime prefix.
+The deletion callback keeps its ordinary member-call interface.
+Incidental volatile registers and flags are not equated.
+The evidence does not claim physical stack identity, callback backend recovery, fault behavior, or runtime unwind equivalence.
+
+No original or recovered function ran.
+No project build, link, archive, upload, or commit occurred.
+Evidence is in `.local/physics/rts-persistent-release-readable-v1/evidence.json`.
+### Persistent pool guards
+
+RTS 10002BF0..10002C18 and 10002C20..10002C48 now use readable C++ in the existing class-lookup unit.
+Each complete native function contains 41 bytes.
+The source reads one guard BYTE and checks bit zero.
+For a clear bit, it preserves the captured bits, sets bit zero, and stores that BYTE before registration.
+It calls the genuine exit registrar with the existing callback.
+Every normal path returns the complete borrowed pool pointer.
+
+The guard remains set when registration returns failure.
+There is no added retry, error branch, thread guard, or storage owner.
+The two existing guard owners and their declarations remain unchanged.
+The returned pool anchors remain borrowed external array views without source storage owners or new extent claims.
+The class-lookup unit retains its existing copy routine in assembly.
+
+The native scan finds two calls to the name provider and seven calls to the identifier provider.
+Neither provider has an exported entry or an absolute function-pointer reference in the original RTS image.
+The insertion callers consume the full EAX pointer through offsets of 52 and 24 bytes.
+Both current insertion bodies match all 568 and 564 native bytes after canonical binding.
+The other thirteen class-lookup function byte and relocation maps remain unchanged.
+Current lifecycle callers also compile, without a new whole-function fidelity claim for those existing methods.
+
+Ten private compiler attempts passed and produced ten final objects.
+There were no failed compiles, historical objects, or probes.
+The actual lookup provider keeps its required CMake `/Gy-` option without an extra frame-pointer override.
+All other selected actual units use their source-default Debug and Release flags.
+The native assembly baselines remain byte witnesses, without an actual-provider policy claim.
+Five private PDB files were removed after their hashes and sizes were recorded.
+
+Each provider completed 6,400 fixtures in each of five streams.
+The fixtures cover every guard BYTE, five registration-result patterns, and five guard-effect schedules.
+Each stream also completed 180 two-call compositions without incomplete prefixes.
+A separate scalar schedule checks every public read, write, callback value, and complete pointer result.
+Each provider enters all 20 native, 34 Debug, and 18 Release instructions, including the existing registrar.
+The compiler emits 88 bytes per Debug provider and 35 bytes per Release provider.
+
+The model interprets the genuine eighteen-byte registrar and its ordinary call into the existing on-exit implementation.
+It does not replace that implementation with a recovered backend.
+The registration effects are synthetic interference schedules without backend reachability claims.
+These providers register the empty callbacks without invoking them.
+Their existing native `RET` and current zero-argument return bodies preserve the ordinary register and flag behavior.
+There is no additional function or native-byte credit for these dependencies.
+
+The first model setup lacked data-relocation binding and failed before a comparison could pass.
+Its source, diagnostic attempt, and logs remain in the evidence packet.
+The corrected model binds immediate and memory-displacement relocations separately.
+No production or compiler change resolved that setup issue.
+Normal Debug runtime checks use the retained balanced-stack `7501C3` success contract.
+
+Volatile register residues, hidden observers, and physical private-frame identity remain outside the ordinary interface proof.
+The evidence does not establish callback backend behavior, faults, unwind identity, asynchronous mutation, or concurrency.
+No header, CMake file, or data owner changed.
+No original or recovered function ran.
+No project build, link, archive, upload, or commit occurred.
+Evidence is in `.local/physics/rts-persistent-pool-guards-readable-v1/evidence.json`.
+
+## Archive hash insertion
+
+Two complete archive hash insertion functions now use readable C++ in the existing hash insertion unit.
+The pointer function at `10002390` has 84 native bytes.
+The identifier function at `100023F0` has 81 native bytes.
+Both return the complete success word, zero or one.
+
+Allocation writes into the original public argument slot.
+The pointer function captures that slot before allocation.
+The identifier function captures the other slot before allocation.
+Each function reads the allocated pointer only after a nonzero allocation result.
+A null allocated pointer still returns zero.
+
+The bucket address uses the captured key and unsigned 32-bit arithmetic.
+The pointer shift and mask select the same bucket as the native signed shift for every key.
+Each function reads the bucket head before the other public argument slot.
+It publishes the bucket before the three node DWORD stores.
+Packed volatile DWORD fields retain native widths and unaligned accesses.
+
+Ten private compiler attempts all succeed with the genuine source defaults in Debug and Release.
+There are ten final objects and no failed compiler attempts, archived objects, or probes.
+No selected source has an additional source-specific Gy or Oy option.
+The old assembly snapshots provide exact native byte witnesses.
+No header, CMake, or storage owner changes.
+
+The actual two publisher functions retain their complete 21-byte native bodies.
+The downstream persistent-transfer caller retains its complete 741-byte native body after canonical relocation binding.
+Its comparisons at `1000211E` and `1000229F` use full EAX and define the branch flags.
+The selected functions export success enums at ordinals 155 and 154.
+None of the 27 established components imports these two exports by name or ordinal.
+Dynamic lookup and external callers remain ordinary interface boundaries.
+
+Each function completes 4,608 fixtures in each of five native, old assembly, and current C++ streams.
+A separate scalar schedule checks the same ordered public events and full return value.
+All selected instructions enter the fixture coverage.
+The fixtures include wrapped addresses, public argument changes, unaligned nodes, and overlapping node, bucket, and argument words.
+One harness setup attempt fails before the streams because a text transformation does not match a decimal literal.
+Two later full runs pass without a production or compiler change.
+
+The genuine allocator remains an existing dependency with its original output pointer and size 12.
+Synthetic allocation effects exercise the interface without proving that its backend can produce every effect.
+The allocator's native entry and continuation contain 33 and 74 bytes.
+Its direct allocation path contains 167 bytes.
+These dependency spans add no recovered function credit.
+The initial incomplete dependency extracts remain identified as historical ranges.
+
+Debug preservation uses the retained normal `__RTC_CheckEsp` success prefix and a balanced stack.
+Private stack identity, exception behavior, allocation backend behavior, and incidental volatile registers or flags remain unqualified.
+Public cells must remain separate from active private stack cells.
+No original or recovered function runs, and no project build or link occurs.
+The evidence is in `.local/physics/rts-archive-hash-insert-readable-v1/evidence.json`.
+
+## Profile name validation
+
+The complete validator at `100108B0..10010952` now uses readable C++ in the existing profile name unit.
+Its native body contains 163 bytes.
+It returns zero or one through AL.
+Upper EAX bytes are outside this genuine interface.
+
+The validator captures the first byte before the string scan reads it again.
+The scan retains its `FFFFFFFF` count limit and unsigned address wrap.
+It writes the length into the original public name word before the first classification call.
+The trailing character uses the captured length.
+Each completed loop iteration then reads the live public length again.
+
+Signed character values reach the four genuine classification interfaces.
+Underscores bypass punctuation rejection.
+Control characters, nonprintable characters, and semicolons fail through their original branches.
+No host character library replaces these interfaces.
+The existing locale table, width, and classification backend add no recovered body or owner credit.
+
+All eight native calls test AL after their argument cleanup.
+Current caller objects contain eight Debug calls and eleven Release calls.
+Existing parser inlining produces the three additional Release calls.
+Every current continuation either tests AL directly or zero-extends AL before its test.
+Three unchanged assembly caller bodies retain 1,285 complete native bytes in each configuration.
+No validator export or absolute address word exists in the RTS image.
+
+Eighteen private compiler attempts all succeed with the genuine source defaults.
+They produce eighteen final objects with no compiler failures, archived objects, or probes.
+The provider contains 416 Debug bytes and 195 Release bytes.
+No header, storage owner, or physics compiler property changes.
+The source remains fixed after these compiles.
+
+Each of five streams completes 6,534 fixtures and enters 186 ordered event prefixes.
+A separate scalar schedule checks the same public reads, writes, classification packets, and AL results.
+The prefixes stop after 160 events and receive no return or termination credit.
+Synthetic classification effects test changing public words without claiming real locale backend behavior.
+The completed fixtures retain 2,879 cases with different raw upper EAX results across streams.
+Those differences do not enter the observed AL predicates.
+
+All 70 native and 82 Release instructions enter the fixtures.
+The Debug fixtures enter 139 of 141 instructions.
+A separate symbolic proof covers the remaining two instructions on the large-scan signed-length branch.
+After n scan reads, the native and current lengths both equal n minus one.
+A full count-exhaustion path has length `FFFFFFFE`.
+No multi-gigabyte scan receives completed-fixture credit.
+
+The selected private and control word union is `S-60..S+3`.
+Public argument words and observed bytes outside that union remain visible, including wrapped and below-stack addresses.
+The union excludes the classification backend's internal frames.
+Native scanning requires a clear direction flag and compatible flat data segments.
+Debug preservation uses the retained normal balanced-stack runtime check.
+Faults, unwind behavior, hidden registers, concurrency, private frame identity, and final image integration remain unqualified.
+
+The old CMake file remains a compile-time witness.
+The current file adds one core source line and a shared property for two core units and one graphics unit.
+These additions leave the selected physics policies unchanged.
+No recompilation or retroactive project-hash claim follows that edit.
+
+One static audit initially assumed equal native and current call counts before discovering existing parser inlining.
+The corrected audit changes no production code, object, or model result.
+Evidence is in `.local/physics/rts-profile-name-validation-readable-v1/evidence.json`.
+
+## Deferred profile insertion
+
+The complete deferred-profile insertion body at `10010960..10010A1E` now uses readable C++ in the existing profile defer unit.
+Its native span contains 191 bytes.
+Its genuine result occupies AL and remains zero or one.
+Raw upper EAX bytes are outside that interface.
+
+The function captures both name pointers before either validation call.
+It then reads the genuine deferred head and replaces the original public profile word with the head anchor.
+Empty-list insertion keeps that captured anchor.
+A nonempty traversal reloads the public anchor only when insertion occurs at the head.
+These separate paths preserve the native public read order.
+
+Identifier ordering tests the sign of a wrapped unsigned subtraction.
+It does not use ordinary signed less-than ordering.
+The first name comparison uses the captured section pointer.
+The second reads the incoming key before the current node key, after the earlier callback.
+Each next link reloads after the comparisons.
+
+Head insertion reads the current head, stores the incoming next link, and then publishes the head.
+Predecessor insertion reads the predecessor link, publishes the incoming node there, and then stores the incoming next link.
+Packed volatile DWORD accesses retain the unaligned offset 30 and unsigned address wrap.
+The fixtures include shared nodes, argument aliases, changed anchors, and wrapped addresses.
+Cyclic lists receive no new production guard.
+
+Twenty private compiler attempts all pass with the genuine Debug and Release source defaults.
+They produce twenty final objects with no compiler failures, archived objects, or probes.
+The current body contains 541 Debug bytes and 237 Release bytes.
+No header, CMake property, or data owner changes.
+The source remains fixed after the first compiles.
+
+Each of five streams completes 8,444 fixtures and enters two 160-event cyclic prefixes.
+A separate scalar schedule checks the ordered public events and AL result.
+All 85 native, 174 Debug, and 101 Release composed instructions enter the checks.
+These counts include the existing two-instruction head getter.
+The prefixes receive no return or termination credit.
+Synthetic validation and comparison effects do not prove real locale backend behavior.
+
+The private insertion function has one direct caller and no RTS export or absolute address word.
+Its register caller retains all 941 native bytes and forwards AL without observing it.
+The constructor then defines full EAX as its original object pointer.
+The other two parent routes have genuine exported void interfaces.
+Their incidental EAX, EDX, flags, and unknown raw observers remain unqualified.
+No call receives automatic register-overwrite credit.
+
+The existing head getter retains six exact native bytes and its complete writable zero-initialized four-byte owner.
+The existing comparator retains all 208 native bytes in both configurations.
+The current validator maps match the accepted validator objects without rerunning their sealed model.
+These dependencies receive no new recovery or owner credit.
+The selected private and control word union is `S-100..S+3`, including complete return words and outgoing call slots.
+Opaque helper internal frames remain outside that union.
+
+One initial model attempt stops because the evaluator lacks the compiler's emitted shift instruction.
+The corrected evaluator passes without a source or object change.
+Two static audit attempts retain a syntax error and an incorrect assumption about Debug register allocation.
+The corrected audit checks both configurations separately.
+All failed proof sources and logs remain in the packet.
+
+The byte model assumes mapped observed memory and clear direction flags for private initialization.
+The normal balanced-stack runtime check remains a retained dependency contract.
+Faults, unwind behavior, concurrency, private frame identity, unknown volatile observers, and final image integration remain unqualified.
+No original or recovered function runs, and no project build or link occurs.
+Evidence is in `.local/physics/rts-profile-deferred-insert-readable-v1/evidence.json`.
+
+## Profile unregistration
+
+The function at `10010A20` now uses C++.
+Its complete native body has 303 bytes.
+The following byte is padding.
+The retained 304-byte window includes that padding.
+The change uses the existing source unit and storage.
+One header comment now describes the genuine AL result.
+
+The source captures the original profile argument once.
+Each lookup reads its inputs after the preceding callback.
+Tree traversal reads each selected child after comparison.
+The source captures the payload before the successor callback.
+It then reloads the count before subtraction and removal.
+The three link stores retain their native order.
+
+The cleanup path reads the guard after clearing the links.
+It sets the low bit before exit registration.
+A fresh guard read controls the second registration.
+Node release precedes release of the captured payload.
+A zero initial count skips node removal but still permits payload release.
+No new validation or cycle guard changes this behavior.
+
+Sixteen private compiler attempts succeeded on their first attempt.
+All sixteen objects are final snapshots.
+The actual Debug and Release bodies contain 581 and 307 bytes.
+Every CMake property block was checked against all selected units.
+No selected unit needs an extra source flag.
+Eight owned Debug database files were removed after their hashes were recorded.
+
+Each of five instruction streams completed 2,240 cases.
+Each stream also entered two bounded cycle traces.
+An independent scalar schedule gives the same public events and AL results.
+All 123 native, 188 Debug, and 109 Release instructions were entered.
+The cycle traces stop after 180 events and give no return guarantee.
+The mapped byte model does not prove that callback mutations occur in the game.
+
+Three native callers use genuine void interfaces.
+The Initialize caller replaces the complete EAX value before reading its result.
+The other two callers forward incidental registers through ordinary void boundaries.
+The proof retains 1,176 completed cases with different upper EAX bits.
+Those bits are outside the AL result contract.
+Unknown register observers and volatile flags remain outside this proof.
+
+The selected private and control range is `S-104..S+3`.
+The proof preserves the whole return word, stack restoration, and nonvolatile registers.
+Opaque helper frames remain outside this range.
+Debug runtime checks use the retained normal balanced-stack contract.
+Faults, exception behavior, physical frame identity, and final linked metadata remain unproved.
+No original or recovered function ran.
+
+The header comment changed after compilation.
+The packet retains the exact earlier header and both hashes.
+The comment changes no compiler token, declaration, or layout.
+The snapshots do not claim compilation with the later header bytes.
+Three static audit attempts include two retained setup failures.
+The source, objects, and first successful instruction model did not change during those corrections.
+
+At that checkpoint, the comparator at `100180E0` remained assembly.
+Its locale loop carries prior conversion bytes into a later multibyte input.
+The complete case-conversion dependency has 203 bytes.
+Its initial 205-byte window also includes two bytes from the next function.
+That window gives no recovery credit for the next function.
+The locale dependency remains separate work.
+
+Evidence: `.local/physics/rts-profile-unregister-readable-v1/evidence.json`.
+
+## Locale profile comparison
+
+The complete comparator at `100180E0` now uses C++.
+Its native body has 208 bytes.
+The change uses the existing source unit and interfaces.
+No header, storage owner, or helper was added.
+The earlier comparator frontier now guides this implementation.
+The genuine case-conversion helper remained assembly in that batch.
+
+The source captures the second argument before the first argument.
+It then reads the locale mode.
+Each loop reads the second byte before the first byte.
+The ASCII path folds only uppercase ASCII bytes.
+Its unsigned comparisons preserve the native ordering.
+The provider does not write either original argument home.
+
+The locale path retains two complete packed character values.
+Each new byte replaces only the low byte of its value.
+The first case-conversion call precedes the second call.
+Both calls receive complete integer values.
+A zero low byte can terminate with a nonzero high byte.
+The comparator returns that complete value.
+
+The reader count uses atomic 32-bit operations with unsigned wrap.
+A signed writer count controls the lock path.
+That decision remains captured across callbacks.
+Cleanup reads the current reader count or releases the captured lock.
+The result remains captured during cleanup.
+No callback is assumed to discard all registers.
+
+Thirty-two private compiler attempts succeeded on their first attempt.
+All thirty-two objects are final snapshots.
+The actual Debug and Release bodies contain 591 and 260 bytes.
+The provider and native witness passed unsuppressed W4 checks with WX.
+The unchanged dependencies and callers use the genuine W3 policy.
+Their existing unused-label warnings remain in the logs.
+
+Every selected source was checked against all 100 CMake property blocks.
+The collection caller retains its required `/Gy-` option.
+One unrelated core source-list addition changes the project hash.
+It changes no source property.
+Both project versions and each source projection remain recorded.
+Sixteen owned Debug database files were removed after their hashes were recorded.
+
+Each of five instruction streams completed 4,732 cases.
+Each stream also entered two long-string traces with 180 events.
+An independent scalar schedule gives the same public events and complete results.
+All 88 native, 179 Debug, and 109 Release decoded operations were entered.
+These counts include separate LOCK prefix nodes.
+Each prefix and its update form one atomic memory event.
+
+Separate algebra checks cover 256 byte folds and 65,536 byte-order pairs.
+These checks give no additional instruction-fixture credit.
+Synthetic mapping responses exercise packed high bytes, mutable names, argument aliases, and count wrap.
+They do not prove that those mapping responses occur in Windows.
+The long-string traces give no termination guarantee.
+Missing mapped bytes have the value zero in this mathematical model.
+
+All 31 retained native call windows test the complete EAX result.
+Forty actual compiled call continuations also capture or test the complete result.
+The existing helper bodies match their native bytes after named operand binding.
+Those helper bodies contain 203, 97, and 21 bytes.
+They give no new recovery credit.
+The source retains the existing writable locale and counter owners.
+
+The selected private and control range is `S-76..S+3`.
+The proof preserves the whole return word, nonvolatile registers, and stack restoration.
+Opaque helper frames remain outside this range.
+Debug runtime checks use the retained normal balanced-stack contract.
+Volatile flags, faults, exception behavior, concurrency, and final linked metadata remain unproved.
+No original or recovered function ran.
+
+Three instruction-model attempts include two retained setup failures.
+The corrections add LEAVE and implicit one-bit shift semantics to the interpreter.
+Two static audit attempts include one retained section-offset error.
+The source and compiler objects stayed unchanged during those corrections.
+The earlier unregistration paragraph now states its historical comparator status.
+Earlier sealed packets remain unchanged.
+
+Evidence: `.local/physics/rts-profile-compare-readable-v1/evidence.json`.
+
+## Packed lowercasing and result publication
+
+The complete helper at `100179D7` now uses C++.
+Its native body has 203 bytes.
+The existing wrapper at `10017968` also received a complete 111-byte fidelity correction.
+Both changes use their existing source units.
+No header, helper, storage owner, or project change was added.
+The whole game remains incomplete.
+
+The helper retains the complete signed input, including EOF.
+It preserves native address wrap for other negative inputs.
+The locale branch reads the current character pointer after classification.
+Its byte reads retain their original widths and order.
+The source reads each argument byte before it writes zero.
+The remaining byte stores use the original public argument slot.
+
+Mapping uses the genuine interface with eight DWORD arguments.
+Its source pointer addresses the original argument slot.
+A private four-byte buffer provides the three-byte output capacity.
+Mapping failure returns the captured complete input.
+A one-byte result reads only the first output byte.
+A longer result reads the high byte before the low byte.
+
+The wrapper captures the genuine decrement import after reading the writer count.
+It reads its input slot after the reader and lock calls.
+It writes the conversion result to that slot before cleanup.
+It then reads the complete slot again after cleanup.
+Both native import slots reside in a read-only section.
+No completed case changes either import slot.
+
+Twenty-two private compiler attempts succeeded on their first attempt.
+Twenty objects are final snapshots.
+Two historical objects retain the earlier wrapper implementation.
+The packet retains their exact source, commands, headers, and logs.
+All 100 project property blocks were checked against every selected unit.
+No selected unit needs an extra source option.
+
+The helper contains 550 Debug code bytes and 216 Release code bytes.
+Debug storage also contains two alignment bytes and 27 runtime metadata bytes.
+Its complete storage size is 579 bytes.
+The wrapper contains 330 Debug bytes and 139 Release bytes.
+Eleven owned Debug database versions were removed from eleven exact paths after hash capture.
+No source or compiler object changed during proof corrections.
+
+Each helper instruction stream completed 5,760 cases without synthetic callback writes.
+Each stream also completed 672 cases with synthetic interference.
+Each wrapper stream completed 1,080 and 225 such cases.
+Five decoded streams and independent scalar schedules agree on the public effects and complete results.
+The helper entered all 78 native, 170 Debug, and 83 Release operations.
+The wrapper entered all 44 native, 108 Debug, and 51 Release operations.
+
+These counts describe mapped mathematical cases, not shipped locale reachability.
+Forty-eight constructed table aliases overlap selected control storage and are excluded.
+They receive no completion or prefix credit.
+The private output pointer is compared by its verified buffer role.
+All other mapping arguments and public input bytes remain strict.
+No physical private address or arbitrary pointer observer equivalence is claimed.
+
+Three retained cases compare the old wrapper objects with native behavior.
+One case needs no synthetic callback writes.
+Native code publishes the result to the public argument slot.
+The old wrapper leaves that slot unchanged.
+Other cases expose late input and cleanup reads under synthetic interference.
+Those effects give no additional current completion credit or backend reachability guarantee.
+
+The helper and wrapper use separate genuine formal interface boundaries.
+Their proofs do not establish complete backend or component equivalence.
+At that checkpoint, the classifier at `10019E2B` remained a fidelity frontier.
+Its complete native body has 117 bytes.
+The earlier Release implementation has 131 bytes and is not native-equivalent on its wider-input branch.
+This batch gives no classifier correction credit.
+
+Native classification reads one lead-flag byte.
+At that checkpoint, the implementation reads a word.
+Native classification output addresses the original input slot plus two bytes.
+Debug instead uses a private cell.
+Release reuses the original input slot at offset zero.
+Its mask reload remains fresh, but the output alias differs.
+
+That checkpoint identified the complete classifier as the next task.
+It must retain the genuine API packet, public output slot, and late mask read.
+The classifier results in this proof represent only the zero and nonzero branch classes.
+They do not claim that every classifier result equals zero or one.
+Existing backend bodies remain actual dependencies.
+No approximate replacement was installed.
+
+The selected private ranges are `S-124..S+3` and `S-68..S+3`.
+The proof preserves each whole return word, nonvolatile registers, and stack restoration.
+Opaque callee frames remain outside these ranges.
+Debug checks use the retained normal guard and balanced-stack contracts.
+Faults, exception behavior, runtime failure, concurrency, and linked component identity remain unproved.
+No original or recovered function ran.
+
+Three matrix attempts include two retained setup failures.
+Two counterexample attempts include one retained text-decoding failure.
+Three static audit attempts include two retained setup failures.
+All successful compiler objects remain unchanged.
+The earlier comparator paragraph now states its historical helper status.
+Earlier sealed packets remain unchanged.
+
+Evidence: `.local/physics/rts-profile-lowercase-readable-v1/evidence.json`.
+
+## Complete profile classification repair
+
+The existing C++ classifier at `10019E2B` now represents the complete 117-byte native function.
+This repair adds no function, helper, storage owner, header change, or project change.
+The earlier classifier frontier above records the state before this repair.
+
+Inputs from minus one through 255 use the original WORD table path.
+Other inputs read the lead flag as one BYTE.
+The seven-argument API packet writes its first WORD at the original input home plus two bytes.
+A second output WORD can change the mask's low WORD.
+Success reads the output WORD before it reads the fresh full mask DWORD.
+Failure returns zero and retains any public API writes.
+
+The source initializes a private four-byte input buffer.
+Every byte within the API count of one or two is written before the call.
+The proof excludes incoming ECX residue, unused private bytes, beyond-count reads, and private address observers.
+It does not claim identical private initialization or physical stack addresses.
+The genuine API body remains an ordinary dependency.
+This repair does not establish complete backend or component equivalence.
+
+Thirty-two private compilations succeed on their first attempts.
+Two reused earlier C++ objects remain rejected fidelity witnesses and give no new compiler credit.
+Debug contains 414 code bytes, two alignment bytes, and 32 metadata bytes.
+Release contains 158 code bytes.
+All 100 project property blocks retain the selected source policies.
+No original or recovered function ran.
+
+Each of five decoded streams completes 2,520 cases without interference and 376 cases with synthetic public writes.
+These 2,896 completions per stream agree with a separate scalar model.
+All 46 native, 131 Debug, and 60 Release operations are covered.
+Eight private control overlaps are excluded, with no completion or prefix credit.
+Synthetic effects do not establish backend or concurrency reachability.
+Four final historical diagnostics and two native references retain the earlier defects.
+
+The native inventory contains 39 direct calls and no entry exports or absolute entry words.
+Twenty-seven bounded continuations first define flags with TEST, and one first uses CMP.
+Eleven continuations forward through ordinary integer return boundaries.
+Those boundaries do not establish transitive flag or volatile register equivalence.
+Forty-five current typed call continuations are retained separately.
+No call is treated as a register kill.
+
+The selected private union is `S-108..S+3`.
+The proof preserves the whole entry return word, nonvolatile registers, stack restoration, and complete integer result.
+Normal Debug checks require intact guards and a balanced stack.
+String operations require a clear direction flag.
+Faults, unwinding, runtime failure, hidden observers, and future compiler output remain outside the proof.
+
+The matrix passes on its first attempt.
+Three historical diagnostic attempts include two retained setup failures.
+Six static audit attempts include five retained parser setup failures.
+Production code and compiler objects remain unchanged throughout those audit corrections.
+Sixteen owned private PDB files are removed after their hashes and sizes are recorded.
+Earlier sealed packets remain unchanged.
+
+Evidence: `.local/physics/rts-profile-classifier-readable-v1/evidence.json`.
+
+## Complete string classification backend repair
+
+The existing C++ backend at `1001EA46` now represents its complete 329-byte native function.
+This repair adds no function, storage owner, declaration, or project change.
+It retains the native exception filter and handler behavior through genuine C++ exception regions.
+The source uses the existing seven-argument interface.
+
+The API-selection value is captured once across probe calls.
+A successful probe publishes its selected value once.
+The ANSI locale fallback reads its DWORD only when the original locale argument is zero.
+It does not write the resolved locale to that argument home.
+The wide path writes a default codepage to its original public home.
+Each later API packet reads its required public homes again in native order.
+
+The allocation and zero-fill operations remain inside the exception region.
+The filter returns one, and the caught handler clears the private pointer.
+Allocation or fill exceptions return zero through that handler.
+API exceptions outside this region propagate through the ordinary exception boundary.
+The proof does not claim identical operating-system dispatch or physical fault behavior.
+The wide character buffer is observed only through its counted payload.
+
+Sixteen private compilations succeed without compiler failures.
+Fourteen final objects remain, including two raw native byte witnesses.
+Two rejected provider objects record an extra conditional-move memory read.
+The corrected volatile fallback read removes that extra read.
+
+Two earlier C++ objects are reused as historical fidelity witnesses without new compiler credit.
+Four genuine runtime objects are copied from installed libraries through static reads.
+No archive, link, project build, or target runs.
+
+Each of five instruction streams completes 2,228 full returns.
+These include 12 caught exception returns.
+Each stream also records 29 escaping API-exception boundary traces.
+The complete matrix contains 817 cases without synthetic writes and 1,440 cases with synthetic writes per stream.
+Escaping traces do not prove operating-system unwinding or register restoration.
+No event-bound prefix receives completion credit.
+
+Five separate filter-entry checks complete the root instruction coverage.
+The combined checks cover all 123 native, 286 Debug, and 145 Release operations.
+A separate scalar specification agrees with the matrix.
+Six historical diagnostics use three complete native references.
+They retain extra cache and fallback reads, an unwanted locale-home write, and a stale later codepage packet.
+Synthetic mutations do not establish backend or concurrency reachability.
+
+The three native callers retain complete spans of 117, 581, and 389 bytes.
+Two callers test the complete integer result.
+The third prepares another genuine API packet without consuming that result.
+The 581-byte locale table builder remains a source frontier.
+This repair gives no caller or additional dependency recovery credit.
+The existing classifier's compiled function maps remain unchanged.
+
+All 101 current project property blocks are checked for every compiled source.
+The root project change adds an unrelated generated-object rule and leaves the prior 100 blocks unchanged.
+The earlier project file remains a historical witness.
+No physics compilation policy changes.
+Eight owned PDB versions are removed after their hashes and sizes are recorded.
+Those versions occupy eight cleanup paths and seven original compiler output paths.
+
+The largest tested logical private union is `S-4356..S+3`.
+Current stack probes can also touch a lower page boundary.
+Only their exact helper TEST operations use the normal stack-commit contract.
+Other accesses below the selected frame remain public.
+Native alignment, current alignment, private pointer values, unused bytes, and guard failure behavior remain unqualified.
+Normal checks require a clear direction flag, intact guards, balanced calls, and a stable security cookie.
+
+The proof preserves complete integer returns, public argument homes, nonvolatile registers, and normal stack restoration.
+It does not establish raw volatile register or final arithmetic flag identity.
+Windows API implementations, locale reachability, concurrency, hardware faults, and future linked output remain outside the proof.
+The initializer, exception, and metadata evidence remains local.
+No original or recovered function ran.
+
+Evidence: `.local/physics/rts-string-type-backend-readable-v1/evidence.json`.
+
+## Complete locale information provider
+
+The new C++ provider represents all 312 native bytes at `10023769`.
+It stays in the existing locale data unit.
+It retains both numeric and allocated string paths, including errors and cleanup.
+The complete integer result remains zero or minus one.
+No original or recovered function ran.
+
+The first public argument becomes a work flag on the string path.
+The source retains both original flag writes and later fresh DWORD reads.
+It captures the output pointer after allocation, then publishes the complete pointer even when allocation fails.
+Copy and cleanup retain the native order.
+Numeric conversion retains BYTE reads and writes, WORD stride, signed width tests, and wrap at 256.
+All 65,536 byte multiplication pairs match the native low-byte result.
+
+One new eight-byte owner supplies four numeric query WORDs.
+The native capacity and loop endpoint prove `10058DEC..10058DF3`.
+The following empty sentinel at `10058DF4` stays outside this owner.
+The language type requires two-byte alignment.
+Both current object layouts and the native address provide four-byte alignment.
+Future linked placement and broader locale storage remain unqualified.
+
+The existing header adds three declarations and the scratch array declaration.
+One declaration supplies this provider, while two identify genuine missing locale wrappers.
+Those missing wrappers have five arguments each and remain undefined.
+They have no stub implementation or recovery credit.
+All earlier declarations and thirteen existing owner maps remain unchanged.
+The exact earlier header remains a historical compile witness.
+
+Sixteen private compilations succeed on their first attempts.
+All sixteen final objects remain, including two raw native byte witnesses.
+One retained runtime object is copied without new extraction or compiler credit.
+Eight owned PDB versions and eight paths are removed after their hashes and sizes are recorded.
+All 101 source property blocks remain unchanged across the root project update.
+The private compilations use the final project policy.
+
+Each of five instruction streams completes 1,613 full returns.
+Each also records ten escaping exception traces and one invalid private-pointer free frontier.
+The complete selected corpus has 1,624 cases per stream.
+All 123 native, 273 Debug, and 150 Release root operations are covered.
+The scalar specification agrees with every selected stream.
+Escaping exceptions and the invalid free receive no normal return, fault, or unwind credit.
+
+A public output alias can overwrite the mode work flag.
+That alias can make the native code attempt to free its private stack buffer.
+The model stops before that invalid allocator call.
+Its private pointer differs in Debug and is not claimed equal.
+Normal private buffers are compared only through their defined, counted payloads.
+Deeper opaque frames and unused private bytes remain outside the proof.
+
+The final copy contract retains two DWORD source reads and one DWORD store for aligned four-byte groups.
+It also retains BYTE tails and padding.
+Earlier passing byte-copy interface models remain historical witnesses.
+The final corpus adds heap source and output aliases plus short copies.
+This work gives no additional copy-provider recovery credit.
+It does not establish Windows locale or allocator reachability.
+
+All 62 native near-call sites are real decoded calls.
+Their retained windows contain three complete-word moves, 58 complete-word OR operations, and one complete-word test.
+These windows do not claim complete caller graphs or hidden register equivalence.
+Genuine callee entry definitions replace incoming EAX where the ledger identifies them.
+No call is treated as a register definition.
+
+The earlier 581-byte caller remains missing.
+Its cold error path frees two private words before their first assignments.
+Two original instruction snapshots retain different free arguments under the same formal entry.
+Initializing invented C++ pointers to zero would erase that behavior.
+This evidence gives the 581-byte function no recovery credit.
+No private register or stack carrier was added.
+
+The selected normal private union is `S-268..S+3`.
+The proof preserves complete return words, nonvolatile registers, stack restoration, and public memory order.
+Normal checks require defined API payloads, a clear direction flag, intact guards, and a stable security cookie.
+Raw volatile registers, final arithmetic flags, hardware faults, concurrency, and operating-system unwinding remain unqualified.
+The two missing locale wrappers and future component integration remain explicit dependencies.
+
+Evidence: `.local/physics/rts-locale-info-readable-v1/evidence.json`.
+## RTS lock lifecycle
+
+Four complete assembly providers now use readable C++. Their native spans are 1001A757/41, 1001A780/108, 1001A7EC/97 and 1001A84D/21. The total is 267 bytes. No header, storage owner or CMake rule changed.
+
+Initialization captures the import once, then reads slots 17, 13, 9 and 1. Destruction captures its import once and scans all 48 slots. It reads each allocation again after deletion, before freeing it. It then deletes slots 9, 13, 17 and 1. The existing 192-byte table retains its native initial values.
+
+Locking captures the original index and its wrapped slot address before allocation. It preserves the returning fatal-call path, recursive lock 17, fresh slot checks and publication after initialization. The final slot read follows unlocking. Unlocking reads the original argument before the live slot. Genuine import-cell aliases preserve each required read without new storage.
+
+All 26 private compiler attempts passed. Native baselines match all 267 bytes in Debug and Release. Each of five decoded streams and a separate scalar ledger agrees on 1,276 returns, 600 escaping-child traces and two low-address prefixes. Two private-address constructions are excluded. All selected instructions are covered.
+
+The selected private and control range is S-52 through S+3. Child calls use genuine formal packets with controlled outputs and memory changes. Recursive child behavior, physical helper frames and exception identity remain outside this proof. The normal runtime stack check requires balanced calls. No original or recovered target ran.
+
+The native audit records 96 actual direct call sites. Its immediate windows find no incoming EAX read before a definition or unresolved boundary. Calls, branches and returns do not establish universal register or flag equivalence. SDK side effects and hidden observers remain ordinary interface limits. Two model setup failures and one static audit setup failure remain in the evidence.
+
+The packet is `.local/physics/rts-lock-lifecycle-readable-v1/evidence.json`. Thirteen owned PDB files were hashed before removal. No prior sealed compiler, checker or model was run again.
+
+## RTS protected heap free
+
+The complete CRT free provider at 1001A9B6 through 1001AA9E now uses readable C++. Its native span is 233 bytes. Both protected heap paths release lock 9 on normal and abnormal exits. The compiler supplies genuine Structured Exception Handling records for these paths.
+
+The obsolete two-entry frame table at 10025600 through 10025617 and its declaration were removed. This retires one 24-byte owner. The existing four scalar owners retain their bytes and relocations. No function signature or CMake rule changed.
+
+The routine captures its pointer before the null gate and heap-mode read. Protected lookup failure reads the original pointer home again after unlocking. Other modes retain the captured pointer. The heap-handle read precedes the live import-cell read. The old heap finder writes both output words before every nonnull return.
+
+Private found values start null for the compiler's exception-path assignment check. Every normal test follows a real find assignment. Exceptions never become default normal returns. The output pointer objects have no invented initial values. The original warning failure and its exact source remain retained.
+
+Each of five decoded streams and a separate scalar ledger agrees on 1,888 normal returns and 512 escaping traces. All selected instructions are entered. The measured private and control union is S-132 through S+3. The model runs actual finally entries under the standard valid-frame dispatch contract. Physical dispatcher frames, exception identity and hidden backend observers remain outside this proof.
+
+Legacy debugger notification cells 1002EF4C, 1002EF50 and 1002EF54 remain a runtime frontier. The proof does not equate their abnormal writes or dispatcher frame values.
+
+There were 49 private compiler attempts, with 48 successes and one warning failure. The final set has 26 objects and 22 historical objects. The actual snapshots use exact project macros. Four private baselines retain their earlier macro policy only as native witnesses. Full function, data and relocation identity supports the model-input remap without another evaluation.
+
+The audit retains 99 raw caller windows and their unresolved call, branch and return boundaries. Calls and returns do not prove universal register or flag equivalence. Twenty-five owned PDB versions on thirteen paths were hashed before removal. No original or recovered target ran. Evidence is in `.local/physics/rts-heap-free-dispatch-readable-v1/evidence.json`.
+
+## Heap-mode selection
+
+Converted RTS `1001C5EA..1001C731` to readable C++ in the existing heap selector unit.
+The complete function has 328 native bytes.
+It retains the version gate, environment selection, module search, signed BYTE scans, and image-version fallback.
+The genuine return is the complete EAX value, with modes 1, 2, or 3.
+
+The sole decoded caller at `1001C752` compares and publishes the complete return.
+The retained RTS and Main images have no other raw direct references, entry words, or exports for this address.
+This bounded inventory does not prove all possible dynamic callers.
+Existing immutable strings and import cells retain their original ownership.
+
+The logical private layout retains all 4,652 adjacent buffer bytes.
+The proof requires APIs to supply every consumed private byte and a terminating zero.
+Oversized environment results and undefined module-failure buffers remain outside the proof.
+The fallback initializes only its private output before a helper that clears that output before meaningful use.
+
+Ten private compilation attempts succeeded on their first attempt.
+All ten objects use the current project policy, including WIN32 and WIN32_LEAN_AND_MEAN.
+All 101 source property blocks were checked.
+The SDK deprecation warning for GetVersionExA remains in the logs without suppression.
+
+Each of five instruction streams completed 1,918 cases against a separate scalar model.
+Each stream also matched 152 selected event prefixes.
+The proof covers all 115 native, 203 Debug, and 176 Release instructions.
+The conservative private union has 8,192 bytes, while observed depths are 4,676 native, 4,748 Debug, and 4,724 Release.
+
+Two model setup failures remain in the evidence.
+They concerned numeric stack-probe dispatch and missing scalar import-cell reads.
+The third model evaluation passed without source or object changes.
+One rejected patch setup also remains recorded and changed no source bytes.
+
+The proof retains genuine API and string-helper boundaries.
+Physical buffer addresses, unknown initial private bytes, backend faults, stack exhaustion, incidental registers, and returned flags remain unqualified.
+RTC and security-cookie checks use their normal success contracts.
+The work adds no native function, helper, data owner, header, or source unit.
+
+Five owned PDB versions at five distinct paths were hashed before removal.
+No target, project build, link, archive, runtime extraction, upload, or Git command ran.
+Evidence is in `.local/physics/rts-heap-mode-selection-readable-v1`.
+## CRT allocation entry and retry
+
+Two complete bodies cover 62 native bytes.
+The allocation entry covers `100191BE..100191CF`, and the retry function covers `100191D0..100191FB`.
+Both functions return the full pointer word in EAX.
+
+The entry reads the global handler mode before the original size argument.
+The retry function checks the initial size limit once.
+After allocation fails, it reads the original retry flag and then the current size for the handler.
+A successful handler call starts another attempt without repeating the initial size guard.
+Callback changes to the original argument slots remain visible.
+
+The proof composes the entry with the actual retry body.
+Its nested argument words remain private copies of the supplied values.
+They do not become aliases of the outer entry's argument slots.
+The existing heap allocator and handler function remain genuine dependencies with no new recovery credit.
+
+Five instruction streams match the scalar model for 5,184 returns and 26 selected partial paths each.
+All 22 native, 77 Debug, and 38 Release instructions are entered.
+The private exclusion range conservatively extends 256 bytes below the entry stack pointer.
+The observed depths are 20 native bytes, 48 Debug bytes, and 24 Release bytes.
+These measurements include selected frames and opaque return words, not complete backend stacks.
+
+Eight private compiler attempts produced eight current objects without failures.
+Four PDB versions at four paths have hashes recorded before removal.
+No header, owner, source unit, or CMake rule was added.
+The earlier tree-node scratch and register findings remain separate work.
+Complete backend behavior, later register observers, physical frames, and exception handling remain unproven.
+
+Evidence: `.local/physics/rts-malloc-retry-readable-v1/evidence.json`.
+
+## RTS heap-size dispatch
+
+The complete provider at `100190D0..100191BD` now uses C++ in `rts_native_heap_size.cpp`.
+Its native span is 238 bytes.
+The two protected heap modes use genuine compiler exception cleanup and release lock 9.
+The obsolete 24-byte native scope table and its declaration were removed.
+The reallocator scope table retains its bytes and relocation fields.
+
+The provider reads the heap mode before the pointer argument.
+Protected modes read that argument after locking.
+The small heap result subtracts nine from the captured block header.
+The old heap result shifts the metadata byte left by four.
+Both results are captured before cleanup.
+After a null lookup and cleanup, fallback reads the original pointer argument again.
+It then reads the current heap handle and HeapSize import cell.
+
+Native null lookup paths read an unused private result slot before cleanup.
+The instruction model retains those reads and varies the initial private memory.
+The C++ source introduces no initializer for that slot.
+Physical private values and incidental cleanup registers remain outside the proof.
+The genuine old heap finder writes both output objects before every nonnull return.
+These output objects have no artificial initial values.
+
+Five instruction streams match a separate scalar ledger across 473 returns and 325 selected exceptions each.
+All 83 native, 136 Debug, and 115 Release instructions were entered.
+Selected read exceptions and callback exceptions exercise both cleanup handlers.
+The conservative private range is 512 bytes; observed selected depths are 80, 136, and 80 bytes.
+These depths exclude the internals of compiler dispatch and backend functions.
+Normal compiler cleanup dispatch is an explicit contract, with the actual scope entries bound.
+Full runtime dispatch, physical faults, hidden observers, and linked game behavior remain unproven.
+
+Twelve successful private compiler calls produced ten current objects and two historical provider objects.
+The historical source had unnecessary initialization diagnostics; the final source returns inside each protected region.
+Six PDB versions at five paths were hashed before removal.
+One model setup error and two static-audit setup errors remain in the evidence history.
+No original or recovered target ran.
+Evidence: `.local/physics/rts-heap-size-readable-v1/evidence.json`.
+
+## Heap reallocator at RTS 10018DA1
+
+The complete 815-byte body at `10018DA1..100190CF` now uses readable C++.
+It retains the original pointer and size argument homes, captured heap mode, retries, thresholds, and copy limits.
+Mode 3 uses the small heap; mode 2 uses the old heap.
+Other modes use the current HeapReAlloc import.
+The original size writes and late pointer reads remain explicit.
+
+Both protected paths use genuine compiler exception cleanup.
+On abnormal termination, cleanup reads the original size home, then the pointer home, before unlock 9.
+Normal cleanup does not make these reads.
+The compiler uses its actual AbnormalTermination flag.
+Private lookup outputs have no artificial initial values.
+The native old finder writes both outputs before a positive return.
+
+The obsolete 24-byte scope table at `10025568` is retired.
+Its existing source unit remains empty, with its header include.
+No new source unit, helper, data owner, or build rule was added.
+One complete caller at `1001673B` is retained as support evidence.
+Raw calls at `10024AAB` and `10024AD3` remain outside the current function catalog.
+Their byte windows do not establish complete caller functions.
+
+Five decoded instruction streams match a separate scalar ledger across 1368 returns and 178 selected exceptions each.
+A separate supplement adds 262 returns and 12 bounded prefixes per stream, without repeating those cases.
+The combined cases enter 283 native, 527 Debug, and 353 Release instructions.
+The remaining instructions are zero-size fixups and Debug initialization diagnostics.
+Static invariants classify these instructions; they receive no entered-instruction credit.
+The conservative private range is 1024 bytes.
+Observed selected depths are 108 native, 288 Debug, and 116 Release bytes.
+
+Ten successful private compiler calls produced ten current objects.
+Five PDB versions were hashed and verified before removal.
+One model setup error and one static scope-relocation setup error remain in the evidence history.
+Helper effects and ordinary exception dispatch are explicit model contracts.
+Physical exception records, secondary faults, hidden registers, and linked game behavior remain unproven.
+No original or recovered target ran.
+Evidence: `.local/physics/rts-reallocate-readable-v1/evidence.json`.
+
+## Damage flag in readable C++
+
+The existing leaf at `00548420..0054842D` now uses C++ in `damage_classification.cpp`.
+It reads the complete word at damage offset `0x0C` once and returns bit 28 as a full unsigned value.
+Its declaration, callers, and build rules remain unchanged.
+The existing focused check retains its bit assertions.
+
+Both private x86 compiler objects build without diagnostics.
+The Release leaf matches all 14 original bytes.
+The Debug instruction audit retains one field read, the same shift and mask, a full EAX result, and caller argument cleanup.
+Debug uses private frame copies and changes incidental ECX and EDX values.
+These differences do not establish exact physical equivalence for stack faults or hidden register observers.
+Both native callers test AL after their own argument cleanup.
+
+This change converts one existing function and adds no recovery credit.
+No original or recovered native code ran.
+The complete component link and runtime behavior remain unproven.
+Evidence: `.local/physics/damage-flag-readable-v1/evidence.json`.
+
+## Indexed damage state writers
+
+Two complete native providers now use C++ in `damage_classification.cpp`.
+They supply integer damage updates for the auxiliary switch dispatcher at `00520AF0`.
+No new source file or build rule is necessary.
+
+| Function | Native span | Behavior |
+| --- | --- | --- |
+| `set_damage_suspension_state_0054b9b0` | `0054B9B0..0054B9EA`, 59 bytes | Updates the first 16-bit word and returns the receiver. |
+| `set_damage_boolean_0054ba50` | `0054BA50..0054BA8D`, 62 bytes | Clears selected bits at offset `0x0C`, then conditionally writes the new value. |
+
+Both providers read the full index word, then only the low state byte, before the destination read.
+The suspension writer retains byte truncation after its variable shift.
+The boolean writer retains its first store on both paths.
+Its false path returns the shift mask in full EAX.
+Its true path returns the final destination word.
+Both providers retain eight bytes of callee argument cleanup.
+
+Private x86 Debug and Release compiler objects build without diagnostics.
+Decoded native and compiler instructions agree across 11,198 cases per provider and stream.
+The comparison includes public reads, writes, full EAX, nonvolatile registers, and argument cleanup.
+Cases include all shift counts and low state bytes, selected high words, unaligned objects, and selected public argument aliases.
+Every instruction in all six selected streams receives coverage.
+
+The comparison excludes private frame aliases, incidental registers, arithmetic flags, and injected physical faults.
+No original or recovered native code ran.
+Private compiler objects were removed after their hashes and instruction listings were recorded.
+Evidence: `.local/physics/damage-indexed-setters-v1/evidence.json`.
+
+## Indexed damage float dependency evidence
+
+Static evidence now covers the complete 268-byte provider at `0054B6C0..0054B7CB` and its 39-byte conversion helper at `006C5018`.
+This evidence packet contains no compiled provider. The current implementation appears in the indexed writer section of `docs/core.md`.
+The existing descriptor symbol `session_packet_fields_006f56b8` still has no source definition.
+
+The eleven auxiliary indices read 21-byte descriptors at `006F56B8..006F579E` in the read-only section.
+Each descriptor contains a shift word, a mask word, a special byte, and twelve more bytes.
+Shifts are `0,3,...,30`.
+The first ten masks are seven, and the last mask is three.
+Indices zero through six have a nonzero special byte.
+The enclosing native allocation remains unclaimed.
+
+The provider writes the cleared packed word before it reads the special byte.
+Only an ordered comparison equal to two skips conversion in the special branch.
+The ordinary branch skips conversion only for an ordered value greater than one.
+Conversion uses a zero-extended mask or wrapped mask minus one, then an extended product and signed 64-bit truncation.
+The helper restores the original x87 control word after conversion.
+An ordinary float cast or a signed 32-bit conversion does not preserve this contract.
+
+The final descriptor shift remains a separate read.
+The packed word store precedes the indexed float store.
+NaN input and signed zero follow the native comparison branches and float load/store behavior.
+No original or recovered native code ran.
+Evidence: `.local/physics/damage-indexed-float-closure-v1/evidence.json`.
+
+## Damage descriptor reader and component switch
+
+Two more complete native providers now use C++ in `damage_classification.cpp`.
+Their declarations retain the full observed EAX results.
+
+| Function | Native span | Behavior |
+| --- | --- | --- |
+| `read_damage_descriptor_vector_00548760` | `00548760..0054878E`, 47 bytes | Copies three descriptor words and returns the last word. |
+| `set_damage_component_enabled_0054b7d0` | `0054B7D0..0054B7F2`, 35 bytes | Sets bit 24 from the low input byte and returns the previous packed word. |
+
+The descriptor reader explains the twelve trailing bytes in each descriptor.
+Each source read precedes its matching output store.
+The native consumer at `00548DD0` visits eleven indices and transforms these vectors into model coordinates.
+The existing descriptor remains a borrowed symbol without an enclosing allocation claim.
+The component switch supplies the bit that gates the existing component reader at `00548790`.
+It reads the packed word before the low input byte.
+
+Private x86 Debug and Release objects build without diagnostics.
+Native and compiler instruction comparisons agree across 45,325 component cases and 98 vector cases per stream.
+The comparison includes public memory events, public bytes, full EAX, nonvolatile registers, and argument cleanup.
+Every instruction in all six streams receives coverage.
+Cases include high input bytes, unaligned output, and selected public argument aliases.
+Invalid descriptor indices use synthetic memory and establish no valid table extent.
+
+The comparison excludes private frame aliases, injected faults, incidental registers, and arithmetic flags.
+No original or recovered native code ran.
+Private compiler objects were removed after their hashes and listings were recorded.
+Evidence: `.local/physics/damage-descriptor-reader-bit-writer-v1/evidence.json`.
+
+## Damage and wear getters in readable C++
+
+The existing getters at `00547EC0..00547EC6` and `00510080..00510086` now use C++ instead of inline assembly.
+Their declarations, data owners, and build rules remain unchanged.
+Each getter reads its live float once and returns the native extended value in ST0.
+
+All four private x86 compiler objects build without diagnostics.
+After genuine data-symbol relocation, both Release leaves match all seven original bytes.
+Both Debug leaves retain the same FLD and RET with only an EBP frame.
+Neither configuration adds a float store or arithmetic.
+This is a compiler snapshot result, with no new function recovery credit.
+
+No original or recovered native code ran.
+Debug private frame accesses and physical stack faults remain outside the equivalence claim.
+Private compiler objects were removed after their hashes and listings were recorded.
+Evidence: `.local/physics/damage-wear-getters-readable-v1/evidence.json`.
+
+## Auxiliary score data evidence
+
+Static evidence now records the data that the score provider at `00520440` reads.
+The selector at `005203D0` visits 27 indices.
+The limit view at `0071F0D8..0071F0F2` contains 27 bytes in writable data.
+The weight view at `0071F0F8..0071F163` contains 27 floats in writable data.
+These views require live reads and do not establish immutable tables or enclosing allocation boundaries.
+
+The limit bytes are `3,3,3,3,4,3,3,3,3,3,4,3,2,1,1,1,1,1,1,2,2,2,2,3,3,3,3`.
+The weight bits remain in the private evidence, including `3F333333` for the approximate value 0.7 at index nine.
+Five zero bytes between the views do not establish padding ownership.
+
+The fallback at `006EA4A8` is minus one, with bits `BF800000`.
+The genuine owner is `menus::exponential_curve_negative_one_006ea4a8` in `sound_curve_evaluate.cpp`.
+The activity scale at `006F0E78` is 1000, with bits `447A0000`.
+Its existing symbol `network::preparation_literal_006f0e78` remains borrowed without a source definition.
+
+This work adds no source provider, data owner, or build rule.
+No original or recovered native code ran.
+Raw immediate references do not prove complete references or exclude indirect writes.
+Evidence: `.local/physics/auxiliary-score-data-closure-v1/evidence.json`.
+
+## Auxiliary sample refresh data evidence
+
+The complete native sample refresh at `00521000..005210E7` reads two more mutable float views.
+The first view covers 27 floats at `0071F1D8..0071F243`.
+Indices zero through nine contain 0.75, index ten contains one, index eleven contains 0.5, and the remaining indices contain one.
+The second view covers 27 floats at `0071F248..0071F2B3`.
+Indices zero through seven contain 0.5, index eight contains 0.75, index nine contains 0.5, and index eleven contains 0.25.
+Its other indices contain one.
+Both views reside in writable data and still lack proven enclosing owners.
+
+The provider calls the genuine damage-scale getter separately at `00521035`, `00521055`, and `00521097`.
+The existing compiler evidence matches the current getter source hash.
+Its native float load returns directly in extended ST0.
+No intermediate float store is necessary at that return boundary.
+The first and second table reads occur after their respective getter calls.
+The native sample comparison precedes the current float store, while the history update still consumes the original extended sample.
+
+The return audit for `00520860` found two direct callers at `005202D5` and `00520841`.
+Both callers replace AL without first consuming the result.
+The caller of the second wrapper tests AL at `0040E4ED`.
+No full EAX observer appeared in these bounded windows.
+Upper EAX can still propagate through wrapper returns.
+This audit does not exclude indirect callers or establish complete control-flow coverage.
+
+This work adds data and calling-convention evidence without new source providers or owner credit.
+No original or recovered native code ran.
+Evidence: `.local/physics/auxiliary-refresh-data-closure-v1/evidence.json`.
+
+## Auxiliary update threshold and accumulator dependency
+
+The update at `00520170` uses an eight-byte threshold at `006F4A20..006F4A27`.
+Its exact bits are `3EB0C6F7A0000000` in read-only data.
+This value equals a float representation of `0.000001` widened to double.
+It differs from the double literal `0.000001`.
+No current source owner or enclosing allocation is proven.
+
+The accumulator at `0054B4F0..0054B548` already has a genuine provider in `game_server_track_frame_damage.cpp`.
+Its existing ABI accepts a receiver in ECX and one raw float argument word, then removes four argument bytes.
+The source exposes the native AL result.
+Upper EAX remains incidental on some native exits and is outside that logical return type.
+The update caller ignores the result locally, while the frame caller consumes AL.
+
+The provider captures the packed flags before it reads the argument or writes the accumulator.
+It stores the updated float before it compares the original extended sum with the borrowed threshold 1500.
+If the sum exceeds the threshold, it clears the accumulator before it stores the captured flags with bit 25 cleared.
+
+The virtual call in the update supplies the accumulator receiver.
+The later model field at offset `0x5AE` supplies a separate source object.
+The update captures that source before the rate call and reads its float afterward.
+The signed rate conversion precedes division and the float argument store.
+
+This work adds static evidence without a duplicate provider or new owner credit.
+No original or recovered native code ran.
+Raw references and selected caller windows do not exclude indirect callers or prove full physical equivalence.
+Evidence: `.local/physics/auxiliary-update-backend-closure-v1/evidence.json`.
+
+## Damage classifier at Main 0052FAD0
+
+The complete 874-byte classifier at `0052FAD0..0052FE39` now uses readable C++ in one shared physics extended-precision unit.
+It retains the original damage snapshots, packed states, three ordered aggregate products, and Float32 narrowing points.
+Grip, drag, and classification reads remain live after the genuine backend calls.
+The flag dependency still consumes only AL.
+
+The new compiler rule preserves all 102 prior property blocks and adds one generated external object block.
+It uses genuine 80-bit arithmetic with configuration-specific runtime selection and a dependency file.
+Tiny inline FCOMP primitives retain native ordered comparisons and quiet-NaN invalid behavior.
+They add no native helper function.
+Complete floating-point state and unmasked fault timing remain unqualified.
+
+The first compiler version passed 2,525 returns and 76 bounded prefixes per stream across five streams and a separate scalar ledger.
+Its 229 native and 518 compiler instructions were entered.
+A symbolic proof matched 55 conditional paths with 12 arbitrary Float32 inputs.
+Inspection then found a quiet-NaN status difference in the compiler comparison instruction.
+Only two changed source objects were compiled after that correction.
+Their 55 symbolic paths match the retained native ledgers, with all 351 final instructions entered per configuration.
+
+Nine private compiler attempts produced eight objects, including two retained historical objects and six selected final snapshots.
+One failed attempt had a missing frozen header search directory and emitted no object.
+Both observed PDB versions were hash-verified before removal.
+No successful unchanged model, scalar stream, compiler call, or LLVM listing was repeated.
+
+Concurrent work added two other functions to the original classification source and changed its header.
+This packet preserves the exact compiler input versions and qualifies those snapshots plus its unchanged shared source.
+It does not qualify the concurrent live source tree or those later additions.
+Two raw native caller windows remain outside the function catalog and receive no complete-caller credit.
+No original or recovered target ran.
+Evidence: `.local/physics/damage-classifier-readable-v1/evidence.json`.
 

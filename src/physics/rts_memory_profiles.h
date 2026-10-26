@@ -51,7 +51,7 @@ void __cdecl rts_construct_reserved_memory_profile_1000b180();
 void __cdecl rts_register_reserved_memory_exit_1000b1d0();
 void __cdecl rts_reserved_memory_exit_1000b1e0();
 void __fastcall rts_unsigned_set_1000cc10(RtsUnsignedProfile*, void*, char*, bool);
-void __fastcall rts_unsigned_restore_1000cc50(RtsUnsignedProfile*, void*);
+void* __fastcall rts_unsigned_restore_1000cc50(RtsUnsignedProfile*, void*);
 std::uint32_t __fastcall rts_unsigned_equals_default_1000cc60(RtsUnsignedProfile*, void*);
 const char* __fastcall rts_unsigned_value_string_1000cc80(RtsUnsignedProfile*, void*, char*, std::uint32_t);
 const char* __fastcall rts_unsigned_default_string_1000ccb0(RtsUnsignedProfile*, void*, char*, std::uint32_t);
@@ -59,5 +59,5 @@ const char* __fastcall rts_unsigned_parsed_string_1000cce0(RtsUnsignedProfile*, 
 RtsUnsignedProfile* __fastcall rts_unsigned_delete_1000cd40(RtsUnsignedProfile*, void*, std::uint8_t);
 void __fastcall rts_unsigned_initialize_1000cbc0(RtsUnsignedProfile*, void*, std::int32_t,
     const char*, const char*, const char*, std::uint32_t*, std::int32_t, std::int32_t);
-void __fastcall rts_unsigned_reset_default_1000cc00(RtsUnsignedProfile*, void*);
+void* __fastcall rts_unsigned_reset_default_1000cc00(RtsUnsignedProfile*, void*);
 }

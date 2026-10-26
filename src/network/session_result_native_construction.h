@@ -4,17 +4,18 @@ class Archive;
 namespace nr2003::network {
 struct SessionResultSnapshot {
     void* __thiscall construct_005bf660();
-    void __thiscall capture_005bf760();
+    void* __thiscall capture_005bf760();
     std::uint32_t __thiscall transfer_005bfca0(Archive*);
     const char* __thiscall class_name_005c1490();
     void* __thiscall delete_005c14a0(std::uint32_t);
 };
 struct SessionInterfaceCopy {
-    void __thiscall simulation_005c14c0(const void*);
-    void __thiscall race_005c16d0(const void*);
-    void __thiscall named_005c19c0(const void*);
-    void __thiscall model_005c1aa0(const void*);
-    void __thiscall session_005c1bc0(const void*);
+    void* __thiscall simulation_005c14c0(const void*);
+    void* __thiscall race_005c16d0(const void*);
+    void* __thiscall named_005c19c0(const void*);
+    void* __thiscall model_005c1aa0(const void*);
+    void* __thiscall session_005c1bc0(const void*);
+    void* __thiscall pair_005c1f00(const void*);
 };
 void __cdecl empty_result_phase_00539830();
 extern const std::uintptr_t session_result_base_table_006ecc20[22];

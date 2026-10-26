@@ -1,66 +1,39 @@
 #include "crt_descriptor_state.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
 namespace nr2003::core {
+namespace {
+#pragma pack(push, 1)
+struct LockWord { volatile std::uint32_t value; };
+#pragma pack(pop)
+}
 
-__declspec(naked) void __cdecl crt_lock_descriptor_006d7d28(std::int32_t) {
-    __asm {
-        mov eax, dword ptr [esp + 0x4]
-        push ebx
-        mov ecx, eax
-        and eax, 0x1f
-        sar ecx, 0x5
-        push esi
-        push edi
-        mov esi, dword ptr [4*ecx + crt_descriptor_blocks_00faeb80]
-        lea ebx, [4*ecx + crt_descriptor_blocks_00faeb80]
-        lea edi, [eax + 8*eax]
-        shl edi, 0x2
-        add esi, edi
-        cmp dword ptr [esi + 0x8], 0x0
-        jne crtio_6d7d76
-        push 0x11
-        call crt_lock_006d0236
-        cmp dword ptr [esi + 0x8], 0x0
-        pop ecx
-        jne crtio_6d7d6e
-        lea eax, [esi + 0xc]
-        push eax
-        call dword ptr [InitializeCriticalSection]
-        inc dword ptr [esi + 0x8]
-    crtio_6d7d6e:
-        push 0x11
-        call crt_unlock_006d0297
-        pop ecx
-    crtio_6d7d76:
-        mov eax, dword ptr [ebx]
-        lea eax, [eax + edi + 0xc]
-        push eax
-        call dword ptr [EnterCriticalSection]
-        pop edi
-        pop esi
-        pop ebx
-        ret
+// Main 006D7D28. Initialization uses the captured record; entry uses the current block.
+void __cdecl crt_lock_descriptor_006d7d28(std::int32_t descriptor) {
+    const auto value = static_cast<std::uint32_t>(descriptor);
+    const auto block = (value >> 5) | ((value & 0x80000000u) ? 0xf8000000u : 0u);
+    const auto slot = reinterpret_cast<std::uint32_t>(crt_descriptor_blocks_00faeb80) + block * 4u;
+    const auto offset = (value & 31u) * 36u;
+    const auto record = reinterpret_cast<const LockWord*>(slot)->value + offset;
+    auto* const initialized = reinterpret_cast<LockWord*>(record + 8u);
+    if (initialized->value == 0) {
+        crt_lock_006d0236(17);
+        if (initialized->value == 0) {
+            InitializeCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(record + 12u));
+            initialized->value = initialized->value + 1u;
+        }
+        crt_unlock_006d0297(17);
     }
+    const auto current = reinterpret_cast<const LockWord*>(slot)->value;
+    EnterCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(current + offset + 12u));
 }
 
-__declspec(naked) void __cdecl crt_unlock_descriptor_006d7d87(std::int32_t) {
-    __asm {
-        mov eax, dword ptr [esp + 0x4]
-        mov ecx, eax
-        and eax, 0x1f
-        sar ecx, 0x5
-        lea eax, [eax + 8*eax]
-        mov ecx, dword ptr [4*ecx + crt_descriptor_blocks_00faeb80]
-        lea eax, [ecx + 4*eax + 0xc]
-        push eax
-        call dword ptr [LeaveCriticalSection]
-        ret
-    }
+// Main 006D7D87. The native path has no descriptor bound check.
+void __cdecl crt_unlock_descriptor_006d7d87(std::int32_t descriptor) {
+    const auto value = static_cast<std::uint32_t>(descriptor);
+    const auto block = (value >> 5) | ((value & 0x80000000u) ? 0xf8000000u : 0u);
+    const auto slot = reinterpret_cast<std::uint32_t>(crt_descriptor_blocks_00faeb80) + block * 4u;
+    const auto current = reinterpret_cast<const LockWord*>(slot)->value;
+    LeaveCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(current + (value & 31u) * 36u + 12u));
 }
 
 }
-

@@ -6,7 +6,6 @@
 namespace nr2003::menus {
 // Native storage views. Their complete extents remain unproven.
 extern void* const application_profile_table_006f8db8[];
-extern void* const cached_view_base_table_006f8e90[];
 extern void* const cached_view_table_006f8e40[];
 extern void* const session_view_table_006fa8b0[];
 extern void* const nine_image_view_table_006fa440[];
@@ -45,6 +44,8 @@ void __cdecl clear_profile_input_005d0050();
 void* __fastcall load_bitmap_name_00611f50(ResourceManager*, void*, const char*);
 std::uint8_t __fastcall load_profile_image_006146a0(void*, void*, void**, void**, const char*, std::uint32_t);
 void* __fastcall initialize_nine_image_view_00614750(void*, void*, const char*, std::uint32_t);
+void __fastcall dispose_nine_image_view_00614a30(void*, void*);
+void* __fastcall destroy_nine_image_view_00614f90(void*, void*, std::uint32_t);
 std::uint32_t __cdecl bitmap_width_0061a8c0(void*);
 std::uint32_t __cdecl bitmap_height_0061a8d0(void*);
 std::uint32_t __cdecl store_profile_bitmap_0061aa20(void**, void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);

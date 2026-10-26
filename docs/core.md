@@ -1,5 +1,2264 @@
 # Core game logic
 
+## Garage fast callbacks and model refresh
+
+Readable C++ supplies three complete garage fast callbacks and their complete model refresh dependency.
+Main addresses `00403800`, `00403870`, `004038B0`, and `0052F7D0` contain 100, 50, 17, and 700 bytes.
+The group adds four bodies covering 867 native bytes. It adds no source units, helpers, storage owners, or method tables.
+The three earlier auxiliary operations remain genuine unresolved dependencies.
+
+The fast entry captures the controller table before changing the vehicle fields.
+Its fixed delay remains one. The advance callback captures the vehicle once and reloads the counter after model refresh.
+The finish callback matches all seventeen native bytes in both configurations.
+All ninety earlier functions preserve their reachable bytes and relocations. One gains thirteen unreachable alignment bytes before the new function.
+
+Model refresh retains the protected comparison, nonzero fault loop, timing gates, key changes, and both XOR copies.
+It also retains all three relocation branches, the lock pair, history resets, random samples, and damage snapshot operations.
+The original private double payload receives its native rounding before the protected write.
+The floating-point proof follows the actual integer loads, arithmetic operations, explicit stores, and later loads.
+It uses symbolic rounded expressions. It does not approximate the floating-point values or execute native instructions.
+
+Five instruction streams and a separate field ledger pass 628 modeled returns each.
+Each enters two bounded clock-loop prefixes and one low-address prefix. Those prefixes receive no return, fault, or unwind credit.
+Two private collisions are excluded. All selected instructions are reached, apart from sixteen unreachable disabled-branch instructions in the earlier auxiliary helper.
+The largest selected private and control interval extends from 168 bytes below entry through the return address.
+
+The floating-point claim requires finite operands, an empty x87 stack, masked exceptions, and supported controls.
+Private payload pointers are related by their contents and role. Their raw physical addresses remain unqualified.
+Saved floating-point pointers, exceptional behavior, hidden backend observers, and physical stack identity also remain unqualified.
+Separate native and current helper evidence closes the changed unused register inputs and all four known model-return continuations.
+
+Six root compiler snapshots passed. Three earlier Clang setup failures remain in the history, with their source and diagnostics.
+Eight additional helper snapshots support the register review. They add no recovered functions.
+
+The vehicle-state x87 command now includes the source root and tracks its header dependencies.
+All 101 source-property blocks remain byte identical. No project configuration, build, archive, link, or target execution occurred.
+
+Evidence: `.local/core/garage-fast-refresh-readable-v1/evidence.json`.
+The full game, method-table owners, remaining callbacks, and final component integration remain unfinished.
+
+## Earlier garage slow callbacks and auxiliary stop
+
+Readable C++ now supplies three complete garage callbacks and their auxiliary stop method.
+Main addresses `00403720`, `004037A0`, `004037E0`, and `00521EA0` contain 117, 50, 17, and 52 bytes.
+The combined scope contains 236 native bytes and four new source bodies.
+The earlier 86 functions and 84 storage owners retain their compiled maps.
+Forty-two method tables remain unresolved. The new receiver views add no storage owners.
+
+The first callback keeps the random value in the extended x87 format until integer conversion.
+Its dedicated compiler rule follows the existing random-uniform rule. All earlier one hundred source-property blocks remain unchanged.
+One new metadata block marks the generated object. No project build or target execution occurred.
+Ten private compilations succeeded without rejected objects or compiler failures.
+
+Five instruction streams and a separate scalar description pass 5878 modeled returns and 864 entered low-address prefixes each.
+These counts include a separately qualified floating-point region. They do not describe full floating-point instruction execution.
+The floating-point proof checks the actual integer load, both multiplications, control-word changes, integer conversion, and control-word restoration.
+It proves equal integer results under normal x87 conditions. Pending unmasked exceptions and saved processor contexts remain unqualified.
+
+This checkpoint requires an empty x87 stack and masked exceptions at the normal boundary.
+
+The native conversion also writes zero to EDX. The compiled conversion omits that write.
+Separate native and compiled helper evidence closes meaningful incoming-register use along the canonical initialized model route.
+Arbitrary method-table mutation remains outside this proof. The genuine model operations remain dependencies, without replacement stubs.
+The advance callback retains the protected-value checks inside its model dependency.
+
+The selected private stack interval extends from 80 bytes below entry through the return address.
+The original argument remains public. Low-address prefixes include the entered mathematical access, without fault or unwind credit.
+The final seventeen-byte callback matches native bytes in both configurations.
+Full game initialization, the complete method tables, remaining callbacks, and final component integration remain unfinished.
+
+Evidence: `.local/core/garage-state-callbacks-readable-v1/evidence.json`.
+
+## Earlier vehicle auxiliary control recovery
+
+Main `00521EE0..00521F85` contains 166 bytes. The receiver view supplies no complete class layout or method table.
+The function first reads the model pointer. A null model returns zero without reading the enabled argument.
+Otherwise, it reads the original argument byte and the model index in native order.
+
+The first setter uses `00C08874 + index * 812`.
+The function then reads the model pointer and index again before the second setter.
+The second bank reuses `model_aux_records_00b32e20` at offset `CC`. No duplicate storage owner was added.
+Both calls retain the captured enabled predicate. The complete return word is the second setter's input address.
+
+Main `005F5F90..005F5F9E` contains fifteen bytes.
+Its C++ body writes zero at offset `1A0` and returns the complete input address.
+Both actual configurations match every native byte for this provider.
+The existing setter writes one at the same offset. Its current body contains thirty Debug bytes and fifteen Release bytes.
+
+Five composed instruction streams and a separate scalar description complete 280 cases and enter forty low-address prefixes each.
+Every decoded instruction is reached. These cases include argument-home aliases and first writes that change later model or index reads.
+The selected private and control region occupies `S-28..S+3`. The original enabled byte at `S+4` remains public.
+
+Prefixes receive no return, fault, or unwind credit. General volatile-register, returned-flag, and physical-frame equality remain unqualified.
+
+All eighty-four earlier startup functions and eighty-four storage owners retain their complete maps.
+The forty-two method tables remain genuine unresolved dependencies. The new code adds two bodies in the existing source unit and header.
+All six private compiler invocations passed. The project settings and all one hundred source-property blocks remain unchanged.
+
+The complete 166-byte extent includes the three-byte return at `00521F83..00521F85`.
+An earlier 164-byte analysis window omitted its final two operand bytes. That planning window received no recovery credit.
+At that checkpoint, the separate 184-byte garage callback group remained unfinished.
+Eleven bounded call-site windows record the native contexts, without a complete indirect caller or transitive register proof.
+
+Evidence: `.local/core/vehicle-auxiliary-control-readable-v1/evidence.json`.
+No original or recovered target ran. No project configuration, build, link, upload, or commit occurred.
+
+## Earlier garage-state dependency analysis
+
+That earlier analysis left all three garage callbacks unrecovered.
+The first target uses the controller address `00BD78F8` and the extended x87 random result.
+Initializer `005260F0` publishes the `Stop` name, zero identifier, and table `006F4AB0` at that controller address.
+The first observed entry in this table points to `00527B20`, a complete 64-byte callback.
+
+That callback reads an index through vehicle offset `21E8` and reads a word from `0074BB5C + index * 4`.
+It then copies four values in the native order. The lookup extent and complete indirect consumers remain unresolved.
+Two C++ candidates preserve the copied values but leave different values in ECX and EDX.
+Both candidates were withdrawn. The production source and header retain their prior contents.
+
+Auxiliary control `00521EE0` reloads the model pointer and index between two setter calls.
+The record stride is 812 bytes. Its second bank reuses `model_aux_records_00b32e20` at offset `CC`.
+Calls through `00521EA0` and `00403720` forward its full EAX result.
+These routines control auxiliary records. Earlier planning labels that called them vector helpers were incorrect.
+
+Two compiler probes retain the extended random result and use a 64-bit x87 integer conversion.
+They omit the native explicit wait instructions and the high-word EDX reload.
+Eight private compiler invocations succeeded, including four rejected candidates, two native witnesses, and two probes.
+Three owned PDB files were removed after hash recording. No new function or storage owner receives recovery credit.
+
+Evidence: `.local/core/garage-state-dependencies-v1/receipt.json`.
+No original or recovered target ran. No project configuration, build, link, upload, or commit occurred.
+
+## Vehicle-state startup publications in readable C++
+
+Forty-two newly supplied startup tails and forty-two initializers cover 1512 native bytes.
+Each tail contains five bytes. Each initializer contains thirty-one bytes.
+The native CRT slots occupy `0071B078..0071B11C`, with identifiers four through forty-five.
+The first pair is `00402F40` and `00402F50`. The last pair is `004036F0` and `00403700`.
+
+Each initializer publishes the name pointer, identifier, and method-table pointer in that order.
+The source uses three volatile startup words at offsets four, eight, and zero.
+All 1512 actual instruction bytes match the original image and native witnesses in Debug and Release after named address binding.
+Each tail retains its direct jump. The functions add no call, hidden helper, register transport, or automatic CRT registration.
+
+The named states include garage and pit states, warmup, practice, qualifying, towing, recovery, pace-car states, starting, caution, cruising, defending, and attacking.
+The complete identifier, name, object, table, callback, and slot mapping remains in the private native plan.
+Forty-two descriptor storage views contain 504 bytes. Forty-two writable name arrays contain 624 bytes, including their terminators.
+All eighty-four owners retain exact initial bytes and read/write permissions. Their native and current intervals remain distinct from each other and earlier arithmetic owners.
+
+Each descriptor starts with three zero words. The native zeros are file-backed, while current COFF uses uninitialized storage.
+The twelve-byte representation covers the three published words. Complete class layout, larger borrowed views, table extent, and method ABI remain separate recovery work.
+The forty-two method-table symbols remain genuine unresolved external dependencies. No table definition or provider implementation receives recovery credit here.
+
+Four private compiler invocations passed on their first attempt. They produce four current objects and no rejected or probe objects.
+Two owned PDB paths were removed after hash recording. All eighty-four current functions and eighty-four native witnesses retain complete code and relocation maps.
+The actual object contains exactly forty-two undefined external symbols, all named method-table dependencies.
+No substitute table bytes, raw numeric address table, or zero-filled implementation was added.
+
+The project adds one code unit, one header, and one source-list line.
+All one hundred existing source-property blocks remain unchanged. The new unit disables runtime checks and enables local optimization for its publication functions.
+The header fixes the three word offsets and twelve-byte storage view with static assertions.
+
+The initial native CRT prefix now has seventy-one recorded nonzero targets.
+The next slot, `0071B120`, points to `004092E0`. The complete 3564-slot initializer owner remains unfinished.
+Raw matches for `00403100` and `00403400` cross the bit patterns for doubles seventeen and twenty, followed by zero bytes.
+Those matches remain raw data candidates, without a semantic pointer claim.
+
+Instruction identity uses nominal addresses and genuine named operands. Future linked addresses, raw image layout, faults, saved contexts, and broader runtime observers remain unqualified.
+No original or recovered code ran. No configuration, project build, link, upload, or commit occurred.
+
+Evidence: `.local/core/vehicle-state-publication-readable-v1/evidence.json`.
+
+
+## Second startup arithmetic group in readable C++
+
+Fourteen newly supplied startup tails and fourteen initializers cover 392 native bytes.
+Their original CRT slots occupy `0071B040..0071B074`. Thirteen initializers contain nineteen bytes, and the geometry initializer contains seventy-five bytes.
+Each tail contains five bytes. The source adds twenty-eight address-associated bodies.
+
+| Startup tail | Initializer | CRT pointer slot |
+| --- | --- | --- |
+| `00402C70` | `00402C80` | `0071B040` |
+| `00402CA0` | `00402CB0` | `0071B044` |
+| `00402CD0` | `00402CE0` | `0071B048` |
+| `00402D00` | `00402D10` | `0071B04C` |
+| `00402D30` | `00402D40` | `0071B050` |
+| `00402D60` | `00402D70` | `0071B054` |
+| `00402D90` | `00402DA0` | `0071B058` |
+| `00402DC0` | `00402DD0` | `0071B05C` |
+| `00402DF0` | `00402E00` | `0071B060` |
+| `00402E20` | `00402E30` | `0071B064` |
+| `00402E50` | `00402E60` | `0071B068` |
+| `00402E80` | `00402E90` | `0071B06C` |
+| `00402EB0` | `00402EC0` | `0071B070` |
+| `00402EE0` | `00402EF0` | `0071B074` |
+
+The arithmetic retains native divisions, multiplications, the square, and three linked geometry results.
+Both actual configurations match all 392 original instruction bytes after named address binding.
+The geometry sequence retains its double subtraction, `FSQRT`, float store, later float reload, and remaining arithmetic widths and order.
+Explicit multiplication reads retain the native operand order. Compiler barriers retain the geometry memory epochs.
+
+Thirty earlier functions retain all 408 native bytes and complete relocation maps.
+Thirty-nine earlier data owners retain their bytes and permissions.
+Eleven new read-only floats and sixteen new writable floats contain 108 bytes. Their initial words and read/write permissions match the original image.
+All sixty-six current data owners remain distinct. Writable native zeros are file-backed, while current COFF uses uninitialized storage.
+
+The existing source unit, header, and data unit contain all additions. Both direct header consumers compile against the new declarations.
+Twelve private compiler invocations passed on their first attempt. Six owned PDB paths were removed after hash recording.
+The source adds no implementation helper, automatic CRT registration, source unit, or project change.
+The existing x87 compiler controls remain unchanged.
+
+The original table now has twenty-nine recorded nonzero targets in its initial prefix.
+A raw word matching `00402E00` crosses double data at `0074C7E5`. It remains a raw candidate rather than a semantic pointer.
+
+The next target, `00402F40`, starts a separate descriptor family.
+Its initializer at `00402F50` writes the `InGarageSlow` name, identifier four, and an eighteen-slot function table at `006E9870`.
+That descriptor, its providers, and the full 3564-slot initializer table remain unfinished. No raw-address, zero-filled, or stub table was supplied.
+
+Instruction identity uses genuine named operands at nominal addresses. Future linked addresses, saved x87 pointers, raw image layout, faults, and broader runtime observers remain unqualified.
+Shared integer-array constants use MSVC double views. Future compiler or policy changes require fresh instruction checks.
+No floating-point simulator or original or recovered code ran. No configuration, project build, link, upload, or commit occurred.
+
+Evidence: `.local/core/startup-second-math-readable-v1/evidence.json`.
+
+
+## Remaining callbacks in the first startup block
+
+Seven new startup tails and seven initializers cover 216 native bytes.
+Their CRT slots complete the first fifteen nonzero entries at `0071B004..0071B03C`.
+The next entry points to `00402C70`. The complete initializer table remains absent.
+
+| Startup tail | Initializer | CRT pointer slot | Native body bytes |
+| --- | --- | --- | --- |
+| `00401520` | `00401530` | `0071B024` | 19 |
+| `00401550` | `00401560` | `0071B028` | 19 |
+| `00401580` | `00401590` | `0071B02C` | 19 |
+| `004015B0` | `004015C0` | `0071B030` | 19 |
+| `004015E0` | `004015F0` | `0071B034` | 19 |
+| `00401610` | `00401620` | `0071B038` | 75 |
+| `00401670` | `00401680` | `0071B03C` | 11 |
+
+The callbacks supply two reciprocals, two angle conversions, a square, three linked geometry calculations, and the selected-model reset.
+The geometry initializer retains `FSUBR64`, `FSQRT`, the first float store, the later float reload, and both remaining calculation sequences.
+Shared double constants and the selected-model pointer reuse their existing owners.
+No precomputed result replaces a native operation.
+
+All 216 new instruction bytes match Debug and Release after named address binding.
+The earlier sixteen functions retain all 192 native bytes and complete relocation maps.
+Fifteen new data owners retain sixty bytes of initial words and their permissions.
+Twenty-four earlier owners retain their bytes and permissions, with no overlapping current owners.
+
+Two initial objects reversed the multiplication operands. Those objects remain historical and rejected for native fidelity.
+Explicit reads retain the native operand order. Compiler barriers retain the geometry store and reload epochs.
+The existing local floating-point policy remains unchanged. Both direct header consumers compile against the added declarations.
+
+Fourteen private compiler invocations passed. Twelve current objects and two historical objects remain, and seven owned PDB paths were removed after hash recording.
+The code adds no automatic CRT registration, helper body, source file, or project change.
+The first fifteen recorded slots do not supply the complete 3564-slot table.
+
+Current instruction identity does not establish future linked addresses, saved x87 pointers, raw image layout, faults, or portable compiler behavior.
+The shared integer-array constants use MSVC double views. Future compiler or policy changes require fresh instruction checks.
+No original or recovered code ran. No project build, configuration, link, upload, or commit occurred.
+Evidence: `.local/core/startup-geometry-readable-v1/evidence.json`.
+
+
+## Startup ratio callbacks in readable C++
+
+Eight newly supplied startup tails and their eight initializers cover 192 native bytes.
+Each tail contains five bytes. Each initializer contains nineteen bytes.
+These sixteen new address-associated bodies raise the source inventory from 6180 to 6196.
+That inventory does not count qualified executable or DLL replacements.
+
+| Startup tail | Ratio initializer | CRT pointer slot |
+| --- | --- | --- |
+| `004013A0` | `004013B0` | `0071B004` |
+| `004013D0` | `004013E0` | `0071B008` |
+| `00401400` | `00401410` | `0071B00C` |
+| `00401430` | `00401440` | `0071B010` |
+| `00401460` | `00401470` | `0071B014` |
+| `00401490` | `004014A0` | `0071B018` |
+| `004014C0` | `004014D0` | `0071B01C` |
+| `004014F0` | `00401500` | `0071B020` |
+
+The existing track-reset initializers at `005A1A70` and `005A1AD0` also use C++.
+Their tails at `005A1A60` and `005A1AC0` retain distinct entries. These four existing assembly conversions cover 48 native bytes.
+All 240 selected native bytes match both compiled configurations after genuine named address binding.
+
+Each initializer retains the complete `FLD32`, `FDIV32`, `FSTP32`, and `RET` sequence.
+Each tail retains its direct jump. General-register transport, conversion spills, and substitute constants receive no current fidelity credit.
+The inverse callbacks read the earlier writable ratio when they run. No precomputed division result replaces that read.
+
+The first source policy introduced integer copies, double temporaries, and a local constant pool.
+Four successfully compiled objects from that policy remain historical and rejected for native fidelity.
+Separate data definitions and local floating-point controls produce the required current x87 instructions.
+The code units disable compiler exception, environment, and precision handling locally. Their recorded emitted bytes provide the fidelity evidence.
+
+Fifteen new owners contain sixty bytes. Seven read-only floats retain their exact native words, and eight writable floats start at zero.
+Three existing shared constants and two existing track-reset ranges retain their exact read-only bytes.
+The writable native words are file-backed. Current COFF uses zero-initialized storage, without a claim of identical raw image layout.
+All new owners remain distinct from the nine unchanged data owners in the existing storage unit.
+
+The new data declarations add no dynamic C++ initializer or automatic CRT registration.
+The new header has two direct consumers, and both compile against it.
+The existing descriptor initializer retains all 176 native bytes. Nine existing storage owners retain their earlier bytes and permissions.
+
+The project adds the new code unit and one scoped source-property line.
+That line selects x87 code generation for two core units and the graphics convex-region unit.
+The final graphics extension changes no root compilation flags. Its metadata-only projection check retains both the compiled and current project witnesses.
+No shared project build or configuration step occurred.
+
+The eight original CRT pointer slots and their direct tail edges remain recorded.
+A raw word matching `00401400` also crosses double data at `006ED055`. The audit retains it as a raw candidate.
+The full 3564-slot C++ initializer owner remains absent. No partial, zero-filled, or stub table was created.
+
+Twenty-two private compiler invocations passed, producing eighteen current objects and four historical objects.
+The native code comparison uses complete instructions and bound operands. No floating-point simulator or runtime test ran.
+Future linked addresses, saved x87 instruction and data pointers, raw image layout, loader behavior, faults, and broader runtime observers remain unqualified.
+No original or recovered code execution, link, upload, or commit occurred.
+Evidence: `.local/core/startup-ratios-readable-v1/evidence.json`.
+
+
+
+## CRT descriptor handles and locks in readable C++
+
+The complete handle lookup at `006D7C3F..006D7C80` and handle clear at `006D7BC0..006D7C3E` now use C++.
+The lock at `006D7D28..006D7D86` and unlock at `006D7D87..006D7DA8` also use C++.
+These four existing assembly conversions cover 322 native bytes. Both existing source units now contain no assembly.
+No function, implementation helper, or data owner was added. Headers and CMake remain unchanged.
+
+Lookup and clear retain the unsigned descriptor bound before the signed block index.
+All address arithmetic wraps as a DWORD. Packed word views preserve native reads without indexing outside a declared array.
+Lookup reads the flag byte before the complete handle. Its full pointer result and invalid-handle value remain strict.
+
+Clear captures the block slot and record offset before any callback.
+Only application type one and descriptors zero through two select `SetStdHandle`.
+Its result does not control the later clear. The block pointer is read again after the callback.
+The final handle clear preserves the native read before the all-ones store. The complete result remains zero or minus one.
+
+Lock captures the initialization record before its first guard read.
+A zero guard selects the genuine global lock, then another read of the same captured guard.
+Initialization precedes the fresh guard read and wrapping increment. Global unlock follows both initialization paths.
+Only then does the provider reread the block pointer for critical-section entry.
+Unlock retains its original path without a descriptor bound check.
+
+The error path obtains the errno pointer before writing nine. It then obtains the DOS-error pointer, reads that word, and stores zero.
+Aliased error outputs and original argument homes retain this order.
+The existing native error-pointer leaves contain nine bytes each and select the genuine TLS offsets eight and twelve.
+Their TLS backend remains an ordinary dependency, without new recovery credit.
+
+Native instructions, two assembly baselines, two current configurations, and a separate scalar schedule agree on recorded observations.
+Each stream completes 1728 lookup cases, 1728 clear cases, 2016 lock cases, and 672 unlock cases.
+Every selected instruction is entered. Full handle and clear results, public access widths and order, nonvolatile registers, and stack restoration remain strict.
+Lock and unlock have void interfaces. Their incidental volatile registers and return flags receive no identity claim.
+
+The exact selected private and control union spans entry minus 64 through the complete return word.
+Public records below that union and records overlapping argument homes remain in the matrix.
+Descriptor 2048 aliases its block-pointer slot with the descriptor-count owner. The model maps the resulting record instead of excluding this alias.
+All observed public cells must remain mapped and outside actual private storage.
+
+Callbacks use explicit synthetic mutation schedules. Those schedules establish no actual Windows, TLS, lock-backend, asynchronous, or concurrency behavior.
+Helper internal frames and physical private addresses remain unqualified. Debug uses the genuine balanced-stack check and the normal clear-direction contract.
+Invalid memory, faults, unwind, and runtime failure remain outside this evidence.
+
+Six unchanged consumer bodies retain all 878 native bytes and named relocation targets in both configurations.
+Two compiled existing owners retain 260 loader-zero bytes and writable permissions.
+The existing application-type source initializer also matches its native four-byte value. That owner receives no new compiled-object credit.
+Raw caller windows outside the six complete maps remain bounded observations. A call or typed helper boundary receives no transitive register-overwrite credit.
+
+Twenty private compiler invocations passed on their first attempts and produced twenty final C++ objects.
+Two failed model setup attempts and the earlier successful coverage set remain retained. The broader matrix changed no production source or compiled object.
+No project build, link, original or recovered code execution, upload, or commit occurred.
+Evidence: `.local/core/crt-descriptor-handles-readable-v1/evidence.json`.
+
+
+
+## CRT byte classification and stream buffers in readable C++
+
+The complete byte classifier at `006D7587..006D75B7` now uses C++.
+The terminal query at `006D711B..006D7143` and stream-buffer allocator at `006D646F..006D64B2` also use C++.
+These three existing assembly conversions cover 158 native bytes. No function, implementation helper, or data owner was added.
+Their declarations and CMake settings remain unchanged.
+
+The classifier reads the original character and multibyte-mask homes as bytes.
+The multibyte table gate precedes the ordinary mask-home read. A zero mask skips the type-table read.
+The mask home is read again after the type-table word. The complete return remains zero or one.
+
+Ten genuine native wrappers forward that complete result. An eleventh wrapper tests it and returns zero or one.
+
+The terminal query compares the complete descriptor and count as unsigned values.
+Only a passing descriptor reaches the signed block-index calculation.
+The C++ version preserves the wrapped address calculation without indexing outside a declared array.
+A fresh block-pointer read precedes the flag-byte read. The complete result remains zero or 64.
+
+The allocator increments the request counter with unsigned wrap before it calls the genuine allocation provider.
+It captures the stream argument home only after that call returns. The initial buffer store occurs on both paths.
+Success updates the flags and capacity. Failure updates the flags, then selects the embedded two-byte buffer.
+
+Both paths reread the buffer before the remaining-count read and zero store. The final current-pointer store uses that captured buffer.
+
+Native instructions, two assembly baselines, two current configurations, and a separate scalar schedule agree on the recorded observations.
+Each stream completes 2112 classifier cases, 772 terminal cases, and 704 allocator cases.
+Every selected native and current instruction is entered. Full integer results, public read and write order, nonvolatile registers, and stack restoration remain strict.
+The allocator has a void return contract. Its incidental return-register value receives no identity claim.
+
+The selected private frames occupy at most 32 bytes below entry. The complete four-byte return word also remains private and intact.
+Public destinations at entry minus 60 and minus 64 remain outside that selected-frame union.
+Twelve constructed terminal fixtures overlap private input storage. They receive no completion or entered-prefix credit.
+
+The allocator remains an ordinary opaque helper with explicit synthetic mutation schedules. Its internal frames and real heap effects receive no model coverage.
+All public ranges must remain mapped and outside actual private storage for the stated composition contract.
+
+Five existing data owners retain 1035 native bytes, including their loader zero-fill storage and writable permissions.
+The genuine lead-byte wrapper retains all seventeen native bytes. The unchanged character-output caller retains all 280 native bytes and relocations.
+Three other current consumer units compile against unchanged headers. Their compilation does not establish native fidelity for their complete bodies.
+
+Concrete allocator continuations retain their real loads, tests, and argument reads.
+The input refill path reaches the ordinary descriptor-read boundary before a local return-register overwrite.
+A call alone receives no register-overwrite credit. Other branches and hidden register observers remain explicitly unqualified.
+The genuine Debug stack-check helper uses its recorded balanced-stack success path.
+
+Thirty private compiler invocations passed on their first attempts, producing thirty final C++ snapshots.
+Proof-authoring history retains missing imports, a duplicate relocation binding, an invalid private fixture, and two incorrect wrapper assertions.
+Those corrections changed no production source or compiled object. No project build, link, original or recovered code execution, upload, or commit occurred.
+Evidence: `.local/core/crt-byte-stream-readable-v1/evidence.json`.
+
+
+
+## Descriptor loading registrations and CRT dispatch
+
+Four complete registration entries now have C++ bodies at `005BF360`, `005BF370`, `005BF470`, and `005BF480`.
+The two forty-byte registration bodies and two five-byte startup tails cover ninety native bytes.
+The existing 45-byte CRT dispatcher at `006C7A92..006C7ABE` also uses C++.
+These changes add four address-associated bodies and convert one existing assembly body. They add no implementation helper.
+
+Two new registry nodes occupy three 32-bit words each. Their native addresses are `00EE1070` and `00EE1044`.
+Their initial zero values come from PE loader zero-fill storage. Two writable 22-byte name arrays preserve the distinct native strings.
+The four owners cover 68 native bytes. Function and data placement in a final image remains unqualified.
+
+Each registration writes its name and factory before obtaining the shared loading head.
+It reads the previous head, stores that pointer in its node, then publishes its node through the captured head address.
+Both startup wrappers retain their direct tail transfers and complete head-pointer results.
+All ninety registration bytes match the native instructions and named relocation bindings in both configurations.
+
+The CRT dispatcher captures the optional callback once, then visits the six C initializer slots before the 3564 C++ slots.
+Its complete 45 native bytes also match in both configurations.
+This retains both argument packets and the original sixteen-byte cleanup. A local optimization setting preserves that native arrangement.
+Two earlier dispatcher objects remain historical after the selective refresh.
+
+The existing C initializer owner retains all 24 native bytes and five function relocations.
+All four earlier descriptor owners remain unchanged. Eleven existing object-unit functions and six factory/lifetime functions retain their complete code and relocation maps.
+Only the existing field-template namespace identifiers receive the documented normalization.
+The declaration-only header additions have three direct consumers. All three compile against the updated header.
+
+The existing table walker matches native instructions and a separate scalar schedule across 529 completed cases per configuration.
+Each stream also retains one wrapping-cursor prefix, without termination or physical-fault credit.
+Checks preserve the original start capture, end-home rereads, callback ordering, future table changes, normal stack cleanup, and nonvolatile registers.
+The below-stack table at entry minus 512 remains public. Debug runtime checks use the genuine balanced-stack success contract.
+
+The Main loading-head boundary and its genuine RTS export retain exact six-byte bodies.
+The existing CRT entry retains its complete 264 native bytes. Its real LEA instruction defines full EAX before the first subsequent use.
+Calls alone receive no register-overwrite credit. Existing helpers and entry code receive no additional recovery credit.
+
+The complete C++ initializer owner remains missing. Its 14,256 native bytes contain 3564 slots and 3563 distinct nonzero callbacks.
+The two recovered startup entries belong at `0071E46C` and `0071E470`.
+Their bodies, names, and nodes are now provided. Their linkage still requires the complete table and its other targets.
+
+The existing Main head boundary remains a separate object target without consumer links. No component replacement is claimed.
+
+Twenty-six private compiler invocations passed, producing 24 final objects and two historical dispatcher objects.
+One strict-warning attempt failed on an unused label in the unchanged native CRT-entry witness.
+Its source and log remain retained. Warning suppression applies only to that private assembly witness.
+
+No original or recovered code ran. No project build, link, upload, or commit occurred.
+Ordinary callback interfaces, hidden register observers, escaped private pointers, runtime failure, physical faults, and unwind behavior retain their stated limits.
+Evidence: `.local/core/background-descriptor-registration-readable-v1/evidence.json`.
+
+
+## Background descriptor lifetime in readable C++
+
+The factories at `005BF320..005BF350` and `005BF440..005BF46D` now use readable C++.
+The archive methods at `005BF3F0..005BF43B` and `005BF570..005BF5D8` also use C++.
+The delete methods at `005C13C0..005C13DF` and `005C13F0..005C140F` retain distinct entries.
+These six existing assembly conversions cover 340 native bytes. No native function, helper, or data owner was added.
+
+Each factory reads its allocation output only after a nonzero allocator result. A null output returns null without construction.
+A nonzero constructor result receives one wrapping DWORD reference-count increment. The complete constructed pointer remains the return value.
+The allocator contract writes its output before a successful-path read. Observers of the previous uninitialized private value remain unqualified.
+
+Weekend archive transfers 173 bytes once. Success acquires the service and publishes the captured descriptor.
+Failure acquires the service, publishes null, then releases the descriptor.
+Session archive transfers three four-byte fields, stopping at the first zero result.
+Its failure releases before service acquisition and null publication. Both methods return the complete zero-or-one DWORD.
+
+Both delete methods read the original flag byte before replacing the object table. Only bit zero selects memory release.
+The captured object pointer remains the complete return value. Public flag-home overlap retains that read-before-write order.
+The source unit now contains no assembly. Four-byte argument cleanup remains intact where required.
+
+Native instructions, current instructions, and a separate scalar schedule match 2206 completed cases per configuration.
+Every selected native and current instruction is entered. Fixtures cover high status bits, all flag bytes, counter wrap, aliases, and late helper mutations.
+Checks compare public reads, writes, arguments, full EAX results, nonvolatile registers, and stack cleanup.
+The allocator output uses a canonical logical cell. Private restore pops, pending arguments, return cells, and physical stack addresses receive no identity claim.
+
+Both compiled descriptor tables retain their exact three native words and relocation targets.
+The earlier RTS factory dispatcher and release snapshots retain complete native instructions in both configurations.
+The unchanged archive dispatcher also retains its complete native instructions.
+Their spans contain 94, 33, and 741 bytes. They receive no additional recovery credit.
+
+Known dynamic routes preserve full pointer or archive results. The release helper overwrites only AL after a delete callback.
+
+Recorded caller ECX and EDX continuations end at fresh definitions or explicit unread branch boundaries.
+A branch, call, or return does not establish transitive register deadness. Calls alone receive no overwrite credit.
+Hidden register observers and incidental flags beyond those routes remain unqualified.
+
+The earlier audit located factory registrations at `005BF370` and `005BF480`, plus their startup tails.
+Their factory-pointer immediates publish into `00EE1078` and `00EE104C`. Those instruction words are not additional table owners.
+Those registration bodies and storage owners are now provided by the recovery above. The complete CRT initializer-table owner remains missing.
+
+Eighteen private compiler invocations passed, producing fourteen final objects and four historical consumer snapshots.
+The exact earlier consumer sources remain bound separately. One earlier namespace-error attempt remains retained.
+
+The two earlier dispatcher snapshots omit the configured `/Gy-` setting.
+Their exact native bytes remain pinned witnesses. They receive no configured-policy or current-production emission claim.
+Checker history also retains an incorrect private-pop projection and an incorrect definition-before-branch assertion.
+No original or recovered code ran. No project build, link, upload, or commit occurred.
+
+Synthetic helper effects establish no actual backend or concurrency reachability. Private frames, faults, unwind behavior, and complete component replacements remain unqualified.
+Evidence: `.local/core/background-snapshot-lifetime-readable-v1/evidence.json`.
+
+
+## Background archive update and phase dispatch
+
+The complete archive updater at `0059B830..0059BA1A` and phase wrapper at `0059BA20..0059BA3C` now use readable C++.
+Two one-byte tree exit callbacks at `0059D4B0` and `0059D4C0` also use C++.
+These four existing assembly conversions cover 522 native bytes. No native function or data owner was added.
+
+The updater captures its write flag before directory changes and initialization calls.
+The read path alone checks the two later state bytes. Both paths require a nonzero directory-change result.
+A packed private packet preserves the archive's `4037` hexadecimal bytes and its adjacent preceding object word.
+Six ordered header stores precede 4096 DWORD zero stores and the two genuine tree initializers.
+The filename pointer is read after those initializers.
+
+Open and persistent-transfer continuation tests require the complete DWORD value one.
+The read loop clears the same adjacent object word before each transfer. An endless sequence of successful transfers remains endless.
+The completed read path sets the done byte before closing, then reloads its track pointer.
+
+Comparison and transfer-matching tests consume only the low result byte. Submission tests consume the complete result word.
+The context pointer is reloaded before submission.
+
+The write path closes before clearing the receiver. The read path retains its original comparison and submission gates before that clear.
+Cleanup rereads the archive's open byte, then frees the hash table and conditionally clears the second tree.
+The second count and root receive their ordered zero stores before the first tree is cleared.
+The phase wrapper dispatches only phase five. Both existing source units now contain no assembly.
+
+Native instructions, current instructions, and a separate scalar schedule match 1319 completed cases and fifteen entered prefixes per configuration.
+Every updater and wrapper instruction is entered across root fixtures and a separate decoded initializer check.
+That check executes all eleven loop nodes and all 4096 ordered zero stores in each configuration.
+The root comparisons use its proven ordered-range summary. They claim no fault prefix within that range.
+
+Packet field reads and writes use canonical relative addresses, including cells changed by helper calls.
+Uninitialized, unexposed stack residue receives no identity claim. Return cells, pending calls, and other implementation locals remain private.
+Fixtures include all write-flag bytes, high result bits, public argument aliases, late filenames, changed contexts, and synthetic interface mutations.
+Synthetic changes establish no real backend, callback, asynchronous, or concurrency reachability.
+
+The updater emits 911 bytes and the phase wrapper emits thirty bytes in both configurations.
+The unchanged 214-byte snapshot writer retains its full instruction and relocation map.
+The two empty callbacks emit RET-zero instructions, preserving all registers, flags, and zero-argument cleanup while retaining distinct symbols.
+Existing lifecycle bodies remain unchanged after only their two field-template namespace identifiers receive the documented normalization.
+Original RTS imports receive only the genuine named-export thunk normalization.
+
+Caller checks follow the original phase, outer update, and sleep routes.
+The original server query contains a full EAX definition. Current callers confine their rebuilt boolean query results to defined low-byte lanes.
+Calls alone receive no overwrite credit. Critical-section APIs retain ordinary stack-argument and hidden-register limits.
+
+The original 47-byte stack probe is exact. The compiler probe and retained cookie helper receive only their normal committed-stack and stable-cookie contracts.
+
+Twenty-six private compiler invocations passed, producing 24 final objects and two historical ancestor snapshots.
+A forced volatile read also corrects the scheduler sleep dependency's DWORD-before-BYTE order in optimized code.
+Only that ancestor pair was refreshed. Its other function bodies remain unchanged.
+This limited repair adds no recovered function or native-byte credit and does not qualify the complete scheduler implementation.
+
+Networking later corrected an unused close-list return declaration in a shared header.
+The exact earlier header remains bound to these compiler snapshots.
+A separate token and object-symbol check finds no consumer in this packet. No current-header recompilation is claimed.
+
+Private frame addresses, physical faults, unwind details, backend internals, hidden register observers, and complete component replacements remain unqualified.
+No original or recovered code ran. No project build, link, upload, or commit occurred.
+Evidence: `.local/core/background-archive-update-readable-v1/evidence.json`.
+
+## Background snapshot writer and opponent wrapper
+
+The complete writer at `0059BC50..0059BD25` now uses readable C++ for 214 native bytes.
+The opponent wrapper at `0048D890..0048D89C` also uses readable C++ for thirteen native bytes.
+No native function, private implementation helper, or data owner was added.
+
+The writer creates the track before reading its archive argument.
+It captures that archive once, then reuses the actual public argument slot for each persistent-object output.
+Track and session creation publish complete pointer words into the receiver before their transfer calls.
+Failed transfers reread the corresponding receiver field before release, then clear that field after release.
+The session and car paths retain their original early exits.
+
+All 48 car slots retain the two short-circuited flag-byte reads and native stride.
+Each accepted slot creates a car, copies its indexed state, writes the captured car pointer into the public slot, and transfers it.
+The original car pointer survives mutations of that slot. Failed car transfers release that captured pointer.
+Later slots read their flag bytes after earlier calls.
+
+The opponent wrapper reads and writes the actual third argument slot, then forwards the original argument slots through a tail jump.
+Both configurations emit its exact thirteen native bytes and relocation target.
+This preserves its general registers, flags, stack cleanup, public accesses, and complete reader result without a new calling adapter.
+The existing configuration unit now contains no assembly.
+
+The writer emits 385 bytes in each configuration.
+Native instructions, emitted instructions, and a separate scalar schedule match 2210 completed cases and sixteen entered prefixes per configuration.
+Every one of its 86 native and 123 emitted instructions is entered.
+The fixtures include full-width statuses, every car slot, argument-slot aliases, output writes, and synthetic mutation between calls.
+Synthetic effects claim no actual backend, callback, asynchronous, or concurrency reachability.
+
+Three original archive calls use the same six-byte import thunk and named RTS export as the current direct calls.
+Only those three relative call fields receive that normalization. No literal byte identity or physical import placement is claimed for the writer.
+Its two assembly siblings retain their emitted code and relocation maps.
+The wrapper's 21 emitted siblings and existing data remain unchanged after the four private filename-helper namespace identifiers receive their documented normalization.
+
+Twenty-five private compiler attempts produced eighteen final objects and four retained probe objects. Three attempts failed before producing objects.
+The failures record missing probe definitions, old baseline assembly labels under extra warning checks, and existing support-unit signed-offset warnings.
+The final transfer-data support snapshots use the existing default warning level. Other current providers use unsuppressed extra warning checks.
+Only the old assembly baseline suppresses its unused-label warning.
+
+Two argument-address probes have an extra ECX definition and receive no exact native register credit.
+The accepted formal-slot probes match the final thirteen-byte wrapper exactly.
+
+The sole native writer caller enters the genuine archive closer before it observes the old EAX value.
+Owned-file, nonempty-hash, and empty-hash paths contain concrete full EAX definitions. The current closer and hash helper retain concrete overwrites.
+The transfer helper's original and current entry paths replace incoming EDX before value use. Calls alone receive no overwrite credit.
+
+The release path uses the ordinary destructor interface with its receiver and deletion flag.
+Inherited EDX can reach that dynamic destructor. Its value and hidden register consumers remain unqualified.
+The closer also retains named stack-only API boundaries without an incidental EDX equality claim.
+
+The later networking setter declaration changes its return type only.
+Root include closures and emitted symbols contain no use of that setter beyond its declaration.
+The earlier compiler header remains an immutable witness. No recompilation against the later header is claimed.
+
+The checks require mapped public storage disjoint from private implementation frames, return words, and pending arguments, with a clear direction flag.
+Factory, archive, copy, and release helpers remain genuine named dependencies. Their backend behavior receives no new recovery credit.
+Private addresses, physical faults, unwind, hidden register observers, concurrency, and complete component replacements remain unqualified.
+
+No original or recovered code ran. No project build, link, upload, or commit occurred.
+Evidence: `.local/core/background-snapshot-write-readable-v1/evidence.json`.
+
+## Background filename builders
+
+The complete builders at `0059C990..0059CA89` and `0059CA90..0059CB89` now use readable C++ for 500 native bytes.
+No native function or data owner was added. Four private C++ helpers express their shared scans and copies, without native-function credit.
+
+Both builders capture the directory and filename pointers before clearing their first bytes.
+The profile query follows those stores. A null profile skips the directory capacity read.
+The directory test compares the NUL-inclusive profile byte count plus seven with capacity minus one, using wrapped DWORD arithmetic and signed comparisons.
+Accepted profiles retain the prefix copy, profile rescan, directory rescan, and forward DWORD/BYTE append in that order.
+
+The path pointer is read after directory construction. Its byte scan precedes the filename capacity read.
+That guard uses the NUL-inclusive path count plus four, before the category is appended.
+
+The source path copies byte by byte. The separator uses one WORD read and store before the category query receives negative one.
+Category and filename rescans precede the counted append. The final extension uses one DWORD followed by one BYTE.
+
+Both literal families retain their separate native addresses and writable data protection.
+The code preserves input, output, literal-data, and original argument-slot aliases.
+A destructive forward overlap can erase a terminator. Such fixtures receive only an entered prefix, without a termination or fault claim.
+The code retains the original capacity tests and read timing.
+
+Eight private Debug and Release compilations passed without failures or superseded objects.
+Each builder emits a 49-byte adapter. The four decoded implementation helpers emit 435, 130, 51, and 65 bytes in both configurations.
+Sixteen other address-associated bodies and the existing eight-byte parse table remain unchanged.
+
+Per builder and configuration, native instructions, emitted helper graphs, and a separate scalar schedule match 377 ordinary and eight synthetic interference cases.
+Another 44 entered prefixes match. Destructive-overlap prefixes stop after 2048 events.
+All 212 native and 273 emitted instructions are entered across the two roots and their shared helper graphs.
+Synthetic query-boundary argument writes claim no actual backend, callback, asynchronous, or concurrency reachability.
+
+The scan helper retains the native initial counter of `FFFFFFFF`.
+After n reads, its remaining counter is `FFFFFFFF-n`, its source advances by n bytes modulo 32 bits, and its result is n.
+The loop exits on the first zero byte or counter exhaustion. Exhaustion uses a static arithmetic invariant, without a completed four-billion-read fixture.
+
+Eight native and four compiled preparer routes establish unused EAX residue.
+Four routes enter the genuine six-byte RTS home-directory getter, whose full MOV replaces EAX before use. Calls alone are not treated as replacement.
+The unchanged profile jump, wrapper, and query match their complete five-byte, fourteen-byte, and 52-byte native bodies.
+
+The checks require mapped observed storage disjoint from private implementation frames and pending arguments, with a clear direction flag.
+Profile and category calls remain genuine named interfaces. Their transitive path formatting and backend reachability receive no new recovery credit.
+Private addresses, physical faults, unwind, hidden register observers, dynamic import topology, and complete component replacements remain unqualified.
+Evidence: `.local/core/background-name-builders-readable-v1/evidence.json`.
+
+## Background driver refresh
+
+The complete 692-byte provider at `00574020..005742D3` now uses readable C++ in the existing background configuration unit.
+No function or data owner was added.
+
+The routine captures the record and initial model index before either phase query.
+It writes the phase result into its actual public input slot. The request result stays private.
+The initial index selects a client record with the native 206-byte stride.
+Active and serial checks precede three ordered descriptor comparisons. Changed descriptors retain their original flag reads and byte stores.
+
+Both paths copy 175 bytes forward as 43 DWORDs, one WORD, and one BYTE.
+This preserves the native behavior when source and destination overlap.
+The routine then reloads the model index, looks up the model, reads the public phase slot, and publishes the record's active byte.
+The held phase controls later gates even when callbacks change the public slot.
+
+The matched path retains selected-model, phase, and request gates before its two virtual refresh calls.
+The unmatched path retains conditional client reset, unconditional recorded-model reset, and ordered flag publication.
+Virtual targets retain their original table reads and complete receiver words.
+Context validation, state, and mode checks each reload the context pointer at the native point.
+The final copy uses the model returned for the earlier index and a fresh index for its other arguments.
+Client byte six and the two global flags retain their final store order.
+
+Private compilation produced twelve final objects from fifteen attempts.
+One namespace error failed before producing an object. Two earlier support objects remain archived after the networking helper unit changed.
+Only those two support objects were refreshed. The driver provider's instruction graphs stayed identical, and their original model inputs remain archived.
+Seventeen sibling bodies and the existing parse table remain unchanged.
+
+Each configuration passes 2033 ordinary completed cases and 144 synthetic interference cases against native instructions and a separate scalar schedule.
+Another 38 entered prefixes receive no completion claim. Every native and emitted provider instruction is entered.
+Synthetic writes at pure query boundaries test read timing, without claiming real callback or concurrent reachability.
+
+Four native return routes and the actual compiled caller establish unused EAX residue.
+One route carries upper word bits through two genuine ten-byte setters that read only their argument byte.
+A later full MOV replaces EAX before any value use. Calls alone do not establish that replacement.
+The complete 198-byte copy helper reads only three public argument slots. Its fourth pending native word remains private transport.
+
+The checks require mapped public storage disjoint from private frames and pending argument packets, with a clear direction flag.
+Named helper and virtual effects remain opaque projections. Private addresses, faults, unwind, hidden register observers, backend reachability, and final image topology remain unqualified.
+Evidence: `.local/core/background-driver-refresh-readable-v1/evidence.json`.
+
+## Background weekend, result, and opponent readers
+
+Three existing assembly providers now use readable C++ for 294 native bytes.
+Their complete spans are `0056E700..0056E77D`, `0059CD30..0059CD7C`, and `0048D900..0048D95A`.
+No function or data owner was added.
+
+The weekend reader captures its file word before peek overwrites that actual public argument slot with the tag.
+Peek must return exactly one. The reader then checks the tag, version zero, and length 173 in order.
+It captures the destination afterward, writes bytes 171 and 172, and calls the genuine chunk reader with the earlier file word.
+Chunk success uses the complete nonzero status word.
+
+The result reader captures its header before reading the signed count.
+For a positive count, it captures the destination and file once. Each iteration rereads the public limit before its grid callback.
+Successful callbacks precede the live header count reload, index increment, and wrapped 4180-byte destination advance.
+A zero or negative initial count skips destination, file, and limit reads.
+
+The opponent reader captures count before file and advances counted records by the native 521-byte stride.
+It reads only the optional flag byte, after all counted callbacks. Callback changes to that public byte remain visible.
+The thirteen-byte tail wrapper keeps its original public DWORD read and write. It receives no conversion credit here.
+
+Private Debug and Release compilation produced ten final objects without compiler failures or rejected objects.
+Both configurations emit 179-byte, 199-byte, and 173-byte providers. Fifteen sibling bodies and the existing eight-byte parse table remain unchanged.
+All three baseline bodies match the complete native spans after genuine Main import aliases resolve.
+The unchanged peek and chunk helpers match their complete 100-byte and 166-byte native bodies.
+
+Each configuration passes 1499 completed provider cases and 23 entered prefixes against native instructions and separate scalar schedules.
+The unchanged tail wrapper adds 312 completed cases and eight prefixes. Every native and emitted root instruction is entered.
+Cases include high-bit statuses, signed limits, callback changes, public argument aliases, wrapped destinations, and partial peek publication on failure.
+Large or growing count prefixes stop after 200 events and receive no completion claim.
+
+The real grid helper discards its EDX input. Its emitted private entry spill has no reader or escaping address.
+These checks qualify named interfaces and mapped public storage disjoint from private frames and pending arguments.
+Private scalar outputs retain logical roles, without physical frame identity or backend reachability credit.
+Faults, runtime failures, asynchronous writes, concurrency, incidental registers, import topology, and complete component replacements remain unqualified.
+Evidence: `.local/core/background-reader-chain-readable-v1/evidence.json`.
+
+## Named background file requests
+
+Three existing providers now use readable C++ for 558 native bytes.
+Their complete spans are `0059C7D0..0059C81A`, `0059C820..0059C86A`, and `0059C630..0059C7C7`.
+No native function or permanent data owner was added.
+
+Both preparers capture the original path home before calling their genuine name builder.
+Each private request contains a status DWORD, two 64-byte names, and a configuration pointer, totaling 136 bytes.
+The directory, filename, and configuration offsets are four, 68, and 132. The configuration lies 128 bytes after the directory.
+
+The status remains uninitialized until normal callback publication. Both functions return the complete published word.
+These are logical field roles and relative bounds, without physical frame identity.
+
+The action obtains the home directory and tests the first directory change before reading its second public home.
+It captures that packet pointer only after the first success.
+Later directory changes and file opening retain their original gates. Failed opening skips file cleanup.
+Opening uses the genuine global fileOpenRead import, preserving the earlier correction from the distinct library-file API.
+The file cell remains volatile and is reread before each reader and close call.
+
+Header, weekend, driver, player, opponent, and result reads retain their original order and complete nonzero tests.
+The driver count precedes the player destination calculation, whose 175-byte stride retains DWORD wrapping.
+Optional and player counts retain separate ordered reads.
+The result destination reads packet+128 after the file capture. The final publication rereads that pointer after all global stores.
+
+The native opponent argument changes only CL before pushing its full word.
+Its other 24 bits are not invented as a result contract.
+The complete 13-byte wrapper only transports that word. The complete 91-byte consumer reads its flag BYTE at `0048D930`.
+A complete control-flow taint check proves that the upper 24 bits reach no semantic read before full status definitions.
+Native and current leaf prefixes define EAX and ECX before consuming inherited values.
+
+This permits only a low-BYTE observation at that genuine named boundary under disjoint private argument transport.
+Standalone wrapper home effects, pending-frame observers, and transitive backend reachability receive no new credit.
+The caller's other arguments retain their complete words.
+
+Successful reads preserve both flag and optional-count captures before ordered publication.
+The source writes the optional count, sets flag bit `0x800`, copies configuration and player counts, then writes the late destination.
+A failed first final close follows the native failure label and closes again through a fresh file-cell read.
+The action reads its first public output home only after these callbacks and writes zero or one.
+The action keeps its canonical void interface.
+
+Twelve final private C++ objects cover Debug and Release.
+Thirteen compiler invocations include twelve successes and one initial file-handle type error before object production.
+The corrected source distinguishes global import handles from the existing opaque core close-handle type.
+The rejected source, initial header map, and diagnostic remain retained. No earlier object was produced or superseded.
+
+The emitted preparers each contain 138 bytes. The action contains 719 bytes in both configurations.
+
+Both complete 75-byte preparer baselines match native bytes.
+The existing corrected action baseline has 409 bytes for the canonical 408-byte native schedule, including the genuine import identity.
+Both complete 250-byte name builders and the 13-byte and 91-byte opponent consumers remain native-exact anchors.
+Fifteen siblings and three complete task units retain code and relocation identity. The existing eight-byte driver table also remains unchanged.
+
+Static graphs agree with independent scalar schedules for 680 completed cases per configuration.
+These comprise 214 file requests, 182 replay requests, and 284 direct actions.
+Forty-three API-entry prefixes compare entered effects without completion claims. Every native and emitted provider instruction is entered.
+Twelve concrete original and current callback-return routes bind action EAX deadness.
+The normal request projection executes the decoded action once and requires output publication.
+
+Name building, directory changes, file operations, and existing readers retain ordinary named argument, result, output, and mutation contracts.
+Their backend bodies, path formatting, file-system reachability, scheduler globals, thread topology, and physical private pointers remain unqualified.
+Original Main import topology and current bridges remain distinct. Retained cookie and stack checks cover normal-success prefixes only.
+Faults, unwind, runtime failure, incidental registers and flags, asynchronous effects, concurrency, and arbitrary dynamic consumers remain unqualified.
+No project build, link, target execution, upload, or commit occurred.
+
+Local evidence is `.local/core/background-file-action-readable-v1/evidence.json`.
+
+## Driver-list loading and parse table
+
+Three existing providers now use readable C++ for 424 native bytes.
+Their complete spans are `00575050..005750C8`, `005750D0..00575136`, and `00575140..00575207`.
+One typed eight-byte parse-table owner now supplies `0074F620..0074F627`. No native function was added.
+
+The list reader captures destination, capacity, and file homes before the background predicate.
+Its bounded four-DWORD packet starts with a zero count. Both dispatch routes publish status through the actual second public home.
+After dispatch, the reader captures the current first output home before reading its private count.
+It publishes that count, then rereads the second public home for the complete return word.
+Output aliases retain that order.
+
+The action captures its second home as the packet pointer before reading packet+12 for the file.
+Peek receives the actual second home as its tag output, replacing the original packet word there.
+A nonzero peek result and tag `0x44524C53` permit parsing through the captured packet pointer.
+The file word at packet+12 is read again before parsing.
+The action reads its first output home after the backend calls and publishes zero or one.
+
+The chunk reader captures its file before header loading. Header outputs overwrite the actual second, third, and fourth public homes.
+A nonzero header result, tag `0x44524E54`, and length 175 permit the exact read.
+The complete read result uses a nonzero test. The record's signed index must lie from zero through 47.
+The packet home is captured afterward, followed by ordered count and capacity reads and the signed capacity gate.
+
+The destination base is read after that gate. Its record offset uses wrapped DWORD arithmetic.
+Copying retains 43 DWORD writes, one WORD write, and one BYTE write.
+The packet count is read again after the copy, incremented with wrapping, and published.
+The complete chunk return is zero or one. The clear direction flag is an explicit ABI condition.
+
+The original parse call supplies count one. Its complete writable entry contains tag `0x44524E54` and callback `00575140`.
+Both current objects supply eight initialized bytes, a callback relocation at offset four, writable storage, and sufficient alignment.
+No dynamic initializer exists. The former borrowed view remains an unused declaration without another storage definition.
+
+One native operand references the table base. No base-plus-four operand or export references its interior.
+The larger containing allocation, neighboring bytes, final address, and component link remain unqualified.
+
+Fourteen final private C++ objects cover both configurations.
+Sixteen compiler invocations succeeded, including two selective owner refreshes. Two initial actual objects and their source remain archived before the table addition.
+The three emitted providers contain 263, 191, and 535 bytes in both configurations.
+All 424 baseline bytes match after genuine Main import identities bind the original RTS thunks.
+Fifteen siblings and four complete support units retain code and relocation identity.
+
+The unchanged file action retains its earlier fileOpenRead correction and accepted 409-byte current body for the canonical 408-byte native schedule.
+Complete RTS peek, header, parse, and dispatch anchors match 100, 75, 282, and 162 native bytes.
+Original Main import topology and current direct RTS source calls remain distinct.
+
+Static graphs agree with independent scalar schedules for 1282 completed cases per configuration.
+These comprise 294 list returns, 326 action returns, and 662 chunk returns. Eight API-entry prefixes compare entered effects without completion claims.
+Every native and emitted provider instruction is entered.
+Fifteen synthetic copies into private stack storage are explicitly excluded from the stated disjoint-storage domain.
+Twelve original and current action-return routes provide bounded EAX deadness evidence.
+
+The normal request projection executes the decoded action once. It does not prove scheduler globals, thread topology, or private packet residence.
+Peek, header, read, and parse use ordinary argument, result, output, and mutation projections.
+The parse projection supplies no transitive chunk-dispatch credit. Stable-cookie and balanced-stack checks qualify retained normal-success prefixes only.
+
+Faults, unwind, runtime failures, asynchronous writes, concurrency, incidental registers and flags, and arbitrary dynamic consumers remain unqualified.
+No project build, link, target execution, upload, or commit occurred.
+
+Local evidence is `.local/core/background-driver-read-readable-v1/evidence.json`.
+
+## Background transfer and driver refresh
+
+Two existing providers now use readable C++ for 208 native bytes.
+Their complete spans are `005BC0F0..005BC191` and `0059CE80..0059CEAD`.
+Both declarations now return a complete DWORD, matching the defined native EAX carrier.
+No native function or storage owner was added.
+
+The transfer captures its original input pointer before selecting file or replay preparation from the BYTE at offset `0x100`.
+It always refreshes driver records after preparation.
+A preparation result other than exactly one returns the refresh result.
+Successful preparation queries the current context and selects local mode only when the result equals one.
+Both publishers write their size through the transfer's actual original input home.
+The payload capture precedes the late size and current-context reads, followed by submission with code eleven or twelve.
+
+The refresh loop tests the initial count as a signed DWORD and retains the complete word on an immediate return.
+Each callback receives the current record address. The loop then reloads the live count, increments its index, and advances by 175 bytes.
+Index and address arithmetic retain DWORD wrapping. Continuation uses the native signed comparison.
+The returned word is the final count, including count changes made by callbacks.
+
+Six private C++ compilations succeed across Debug and Release.
+The transfer and refresh emit 258 and 91 bytes in both configurations.
+Both complete native baselines match after relocation binding. Sixteen sibling bodies and the complete publisher unit retain their code and relocation targets.
+
+The unchanged file and replay preparers each match 75 native bytes. The unchanged driver callback matches 692 native bytes.
+The shared header changes exactly two return declarations.
+
+Static native and current graphs agree with independent scalar schedules for 946 completed cases per configuration.
+These comprise 893 transfer returns and 53 direct refresh returns, with complete EAX comparisons.
+The transfer checks compose both complete publishers. Every native and current graph instruction is entered.
+Five API-entry prefixes and two eight-driver growing-count prefixes compare ordered effects without completion claims.
+No production loop guard was added.
+
+The raw scan finds one call to refresh, inside the transfer, and no direct transfer call.
+The bounded native word at `00752684` contains `005BC0F0`. Its enclosing table and transitive dispatcher remain unqualified.
+The source scan finds only the declarations, definitions, and transfer-to-refresh call.
+Public homes and global effects remain strict. Nested argument transport and private output cells retain logical ABI roles.
+
+Preparation, driver callback, mode query, and submission use ordinary argument, result, and mutation summaries.
+Their backend reachability, physical private frames, faults, unwind, asynchronous writes, and dynamic consumers remain unqualified.
+The earlier publisher checkpoint remains historical where its complete header or caller-unit hashes differ from this change.
+No project build, link, game execution, recovered function execution, upload, or commit occurred.
+
+Local evidence is `.local/core/background-transfer-readable-v1/evidence.json`.
+
+## Background packet publication
+
+Two existing publishers now use readable C++ for 168 native bytes.
+Their complete spans are `0059CDD0..0059CE3E` and `0059CE40..0059CE78`.
+Both retain their existing void declarations and plain returns.
+
+The local publisher preserves four input reads, seven ordered header stores, and both late output-home captures.
+Its first output home is read before the third header-word store.
+Its second output home is read after that store and before the three pointer-word stores.
+It publishes the header pointer before writing the fixed size of 28 bytes.
+The remote publisher writes its payload pointer before reading either count or the size-output home.
+Its size arithmetic retains DWORD wrapping.
+
+The same source unit now supplies one typed seven-DWORD header object for `00DA3850..00DA386B`.
+The fixed published size and complete native stores establish this bounded 28-byte packet.
+The original writable data section places it beyond raw bytes and within virtual size, so its initial bytes are zero.
+Both compiled objects supply 28 zero-initialized bytes, writable storage, sufficient alignment, and no dynamic initializer.
+The seven former borrowed field names have declarations without additional storage definitions.
+The larger native containing allocation, neighboring fields, original address placement, and final image link remain unqualified.
+
+Six private C++ compilations succeed across Debug and Release.
+The publishers emit 243 and 111 bytes in both configurations.
+Both complete native baselines and the genuine 162-byte transfer caller match after relocation binding.
+Eight sibling bodies retain identical code and relocation targets. The compiled caller unit also retains its accepted complete function bodies.
+
+Conservative local include hashes match before and after compilation. No compiler preprocessing trace is claimed.
+
+Static native and current graphs pass 4362 completed cases per configuration against independent scalar schedules.
+These include 2046 cases for each publisher and 270 composed calls through the genuine transfer caller.
+Five API-entry prefixes per configuration compare entered public effects without completion claims.
+Every native and emitted graph instruction is entered.
+Global and public-home reads, overlapping output stores, count wrapping, and the caller's original home overwrite remain observable.
+The composed caller also retains its full EAX carrier through ordinary preparation, refresh, mode, and submit summaries.
+
+Six original and current caller ledgers show concrete overwrites of EAX, ECX, and EDX after the publisher calls.
+They justify the canonical void boundary without claiming raw publisher register identity or transitive incidental-state closure.
+The raw scan finds exactly the two known direct sites and no publisher address words.
+The header's eight direct address operands occur in its publisher, with no native packet export observed.
+
+The named backend functions remain opaque ordinary API boundaries. Synthetic mutations do not prove backend reachability or physical mappings.
+Private frames, pending packet residence, faults, unwind context, concurrency, computed consumers, and complete component boundaries remain unqualified.
+Evidence remains in `.local/core/background-publish-readable-v1/evidence.json`.
+No shared header, CMake rule, project build, link, original or recovered function execution, upload, or commit changes in this recovery.
+
+## Background header and player-record reads
+
+Three existing providers now use readable C++ for 188 native bytes.
+Their complete spans are `0059CBC0..0059CBE1`, `0059CC60..0059CCD4`, and `00595190..005951B4`.
+Both leaf readers capture the file before the destination and convert the complete PIFF status into zero or one.
+The player loop captures its header once and retains signed count and limit comparisons.
+
+The loop captures its record base and limit only after a positive initial count.
+Each successful record read precedes a fresh header-count read, index increment, and wrapped 520-byte pointer advance.
+The file remains a late public-home read for each call.
+The optional final record reads the file before a fresh original record base and computes its address from the retained index.
+No extra count bound or termination guard enters the source.
+
+Eight successful private C++ invocations produce six final objects and two archived earlier provider objects.
+The reader bodies emit 101, 289, and 104 bytes in both configurations.
+Fourteen sibling functions retain identical code and relocation targets.
+All three native baselines match after binding the genuine PIFF import identity.
+The real 166-byte RTS chunk provider, 91-byte opponent caller, and 77-byte result sibling match native code and bindings.
+
+The caller audit finds and corrects one existing import mismatch in the file action at `0059C630`.
+Native `0059C67B` calls `005CFDC2`, whose named import is `fileOpenRead`.
+The prior source calls `005CFD0E`, whose different named import is `libfileOpenRead`.
+The corrected source uses the genuine `fileOpenRead` import through one local declaration.
+Its 409-byte emitted caller retains the original 408-byte caller's instruction schedule after named import and branch binding.
+The extra byte comes from the direct indirect-call encoding, without new caller recovery credit.
+
+Static native and current graphs pass 2601 completed cases per configuration against an independent scalar model.
+Four additional entered prefixes compare fixed public events and memory, without completion or termination claims.
+All 78 native and 160 current root instructions are entered per configuration.
+Cases cover signed limits, callback failures, live home and header mutations, wrapped addresses, and output aliases.
+The raw audit records seven direct sites and no root-address words.
+One additional native caller at `0057ECB6` receives a bounded packet and continuation inspection, without a complete-source or function-span claim.
+
+PIFF effects remain ordinary argument, output, and status summaries. They do not establish backend reachability or physical mappings.
+Current direct RTS calls differ from the original Main import topology.
+Private frames, incidental registers and flags, faults, unwind behavior, concurrency, transitive callers, and final component boundaries remain unqualified.
+Conservative local include hashes are bound before and after compilation. No compiler preprocessing trace is claimed.
+
+Evidence remains in `.local/core/background-player-read-readable-v1/evidence.json`.
+No native function, storage owner, shared header, or CMake rule was added.
+No project build, link, original or recovered function execution, upload, or commit occurred.
+
+## Filter lifecycle and allocation callback
+
+The existing startup, shutdown, and allocation callback now use readable C++ for 217 native bytes.
+Their complete spans are `00469800..00469883`, `004699C0..004699F7`, and `004697B0..004697CC`.
+Startup publishes both function pointers before it processes two filter pairs.
+It captures each main name before clearing both outputs and reads the exclusion name only after the first successful load.
+
+Failure cleanup reads the exclusion output after the first release, then clears both outputs.
+Shutdown retains that same late second-pointer read for each pair.
+The allocation callback passes its actual size argument home as the allocation output and reads that home even after failure.
+Its complete pointer result masks the output cell with the full nonzero status test.
+
+Thirty private C++ objects compile across Debug and Release, with no failed or superseded objects.
+The three complete native baselines, two genuine release helpers, two lifecycle jumps, and one return leaf match after relocation binding.
+Six existing writable owners retain their bounded forty native bytes, without new owner or larger extent credit.
+Conservative local include hashes match before and after compilation. No preprocessing trace is claimed.
+
+Static native and current instruction checks pass 5976 completed cases per configuration against an independent scalar model.
+Three additional API-entry prefixes per configuration compare public events and memory without completion claims.
+All root, release-helper, and current bridge instructions are entered.
+The existing 254-byte loader remains an opaque boundary with its accepted current objects pinned, without new recovery credit.
+The retained `7501C3` runtime prefix qualifies only balanced-stack success. No runtime member was newly extracted.
+
+Startup and shutdown retain their existing void declarations.
+Six original and current Main continuation checks show that EAX is overwritten before use after these lifecycle calls.
+This proves only that bounded residue property. It does not prove whole Main identity or raw lifecycle EAX equivalence.
+
+Original named allocation and free imports resolve to the same RTS entries as the current source-provider tails.
+Those tails retain different import topology. Ordinary allocation and free summaries do not qualify backend behavior or final component boundaries.
+Private frames, incidental state, faults, unwind behavior, concurrency, and computed or transitive callers remain unqualified.
+
+Evidence remains in `.local/core/filter-lifecycle-readable-v1/evidence.json`.
+No declaration, storage owner, CMake rule, project build, link, or game-code execution changes in this recovery.
+
+## Filter file loading
+
+The existing loader `00469890..0046998D` now uses readable C++ for its complete 254-byte native body.
+It captures the original output pointer and path before callbacks and retains the complete zero-or-one result.
+File open writes through the actual first argument home. Allocation writes through the actual second argument home.
+Later file-handle reads remain live, including aliases between homes, external output, and buffer fields.
+
+Null inputs return without clearing the external output.
+Directory or open failure clears the captured output, while nonpositive signed sizes close the file before that clear.
+Allocation status masks the returned cell before publication. A failed allocation can therefore retain both native zero stores.
+Only an exact read result of one enters decoding. Other read results free the captured buffer before close and output clearing.
+
+Decoding captures the header count once and XORs each byte from offset eight while the signed index remains below that count.
+The genuine 16-byte pointer fixer writes buffer plus count into buffer offset eight.
+The loader retains the native close order and returns one after success, without new helper recovery credit.
+
+Sixteen private C++ objects compile across Debug and Release. The loader emits 525 Debug bytes and 498 Release bytes.
+The complete native baseline, 132-byte startup caller, and 16-byte pointer fixer match after relocation binding.
+The existing seven-byte layout-directory owner retains its native values and writable storage, without new owner or extent credit.
+Conservative local include hashes match before and after compilation. No preprocessing trace is claimed.
+
+Static graph and scalar checks pass 3,783 completed cases per configuration.
+Another 24 cases compare fixed prefixes of 40 public events, without completion claims for those inputs.
+All 91 loader instructions and six pointer-fixer instructions are reached.
+Both current graphs also include the eight actual bridge bodies, with 192 Debug and 172 Release instructions reached in total.
+Public argument-cell writes and duplicate zero stores remain observable.
+
+Original import names resolve to their RTS exports, and current bridge relocations retain those provider identities.
+Five current source-provider tails differ from the original Main import jumps. The Debug home getter also retains its own compiled frame.
+The size and exact-read jumps match their six native bytes after import-slot binding.
+API summaries qualify ordinary argument values and loader effects. They do not qualify backend state, original IAT topology, or complete EXE/DLL boundaries.
+
+The retained `7501C3` stack-check prefix qualifies only balanced-stack success. No runtime member was newly extracted.
+Sparse fixtures assume mapped public bytes. Synthetic mutations and wrapped addresses do not prove real backend reachability or physical mappings.
+Private frames, incidental state, faults, unwind behavior, concurrency, and computed or transitive callers remain unqualified.
+
+Evidence remains in `.local/core/filter-load-readable-v1/evidence.json`.
+No declaration, storage owner, CMake rule, project build, link, or game-code execution changes in this recovery.
+
+## x87 control decoding and masking
+
+Two existing providers now use readable C++ for 168 native bytes.
+The decoder covers `006D69A5..006D6A36`, with 146 bytes. The mask wrapper covers `006D6964..006D6979`, with 22 bytes.
+The decoder captures its argument once and maps the control-word fields into CRT flags through integer operations.
+The wrapper reads the actual mask home before the value home, clears bit 19, and returns the controller's complete DWORD.
+Neither declaration changes.
+
+Sixteen private C++ objects compile across Debug and Release.
+They include both providers, both native baselines, the real controller, the precision initializer, the existing encoder, and the existing check unit.
+The controller's 53 bytes and initializer's 18 bytes match native after relocation binding.
+The encoder retains its accepted 207-byte body and bindings in both configurations, without new recovery credit.
+Conservative local header hashes match before and after compilation. No compiler preprocessing trace is claimed.
+
+The decoder passes 71,680 static cases per configuration against native and current instruction graphs and an independent bit-map oracle.
+These cases include every low-word input with a zero high word, plus 6,144 probes across three high-word patterns.
+All 58 native and 67 current instructions are reached. Symbolic equivalence across every 32-bit input remains unproven.
+
+Composed checks pass 3,630 controller cases, 3,630 wrapper cases, and 30 precision-initializer cases per configuration.
+They retain ordered public argument reads, the controller's public mask-home overwrite, its late WORD load, and complete merged EAX.
+All five native and current graphs are reached. The controller and initializer remain native source bodies.
+
+WAIT assumes normal completion. FNSTCW supplies a synthetic input word, and FLDCW compares only the exact operand word.
+Hardware reserved-bit changes, pending exceptions, traps, and later FPU behavior remain unqualified.
+
+The Debug stack-check model uses the retained `7501C3` success prefix under a balanced-stack condition.
+No runtime member was newly extracted. Future linked runtime selection and failure paths remain unqualified.
+Raw image scans find one direct call per converted provider and no entry-address words.
+Private frames, incidental state, faults, concurrency, and computed or transitive callers retain explicit limits.
+
+Evidence remains in `.local/core/x87-decode-control-readable-v1/evidence.json`.
+No function, storage owner, header, project build, link, or game-code execution was added by this conversion.
+
+## x87 control encoder
+
+The existing encoder at `006D6A37..006D6ABF` now uses readable C++ for its complete 137-byte native body.
+It maps CRT exception, rounding, precision, and infinity flags into an x87 control word through integer operations.
+The implementation captures its argument once and returns the complete DWORD without changing its public declaration.
+
+Eight private C++ objects compile across Debug and Release, including baselines, the genuine caller, and the existing check unit.
+The caller retains all 53 native bytes after relocation binding.
+Its suffix overwrites ECX and does not consume EDX or returned flags.
+The image scan finds one direct call at `006D6952` and no entry-address words.
+Computed and dynamic callers remain unqualified.
+
+Static checks compare native and current instruction graphs against an independent bit-map oracle.
+Each configuration passes 8,192 cases across all 2,048 relevant flag combinations and four ignored-bit patterns.
+All 53 native and 67 current instructions are reached. The current body contains 207 bytes in both configurations.
+This finite coverage does not prove every 32-bit input through symbolic analysis.
+Physical frames, incidental state, faults, timing, concurrency, and complete component behavior remain unqualified.
+
+Evidence remains in `.local/core/x87-encode-readable-v1/evidence.json`.
+No new function, storage owner, header, project build, project link, or game-code execution enters this conversion.
+
+## Extended-format conversion
+
+Four complete conversion providers now use readable C++ for 590 native bytes.
+The converter reads the native twelve-byte representation. The unpacker writes the native ten-byte representation.
+Both bridges retain their full status words. No native function or storage owner was added.
+
+| Native span | Provider | Full EAX result |
+| --- | --- | --- |
+| `006D6CEF..006D6E5A` | `crt_convert_extended_006d6cef` | Zero, one, or two |
+| `006D6E5B..006D6E70` | `crt_extended_to_double_006d6e5b` | Genuine converter status |
+| `006D6E71..006D6E86` | `crt_extended_to_float_006d6e71` | Genuine converter status |
+| `006D705C..006D7111` | `crt_double_to_extended_006d705c` | Captured destination pointer |
+
+The converter captures its input pointer, then reads the exponent WORD at offset ten.
+It publishes the sign into its original first argument home before reading DWORDs at six and two, then the WORD at zero.
+It captures the format home afterward.
+Both private mantissas retain their distinct identities and complete contents at genuine helper boundaries.
+Precision, minimum, shift, bias, and width fields retain their native read order.
+
+Normal conversion retains native rounding and overflow handling.
+Subnormal conversion restores the saved mantissa before its shifts and second rounding call.
+Final sign capture follows the shift and width reads.
+Double output stores its high DWORD before its low DWORD through one captured destination.
+Float output stores one DWORD. Other tested safe widths leave output untouched.
+
+The unpacker captures its source before replacing the actual source home with the sign word.
+It then reads the raw high and low DWORDs and captures its destination late.
+Initial stores publish high before low, while each normalization iteration rereads low and writes low before high.
+Only afterward does it reload the live sign home and store the final WORD.
+Negative zero becomes zero, matching native behavior.
+One declaration now exposes the full destination return instead of void.
+
+The two existing 24-byte format owners at `00760440` and `00760458` now match native writable storage.
+Their integer values remain unchanged.
+Both definitions and declarations are mutable, replacing earlier read-only const arrays.
+Native section flags are `C0000040`, and current COFF flags are `C0300040`.
+The only original address references are the two bridge immediates.
+No larger owner extent or final image placement is inferred.
+
+Forty-six private C++ compilations pass across Debug and Release.
+They cover actual providers, original baselines, all three production caller units, eight genuine helpers, format data, and two existing check units.
+All complete baselines and three production caller bodies match native bytes after canonical relocation.
+All eight helper function bodies and bindings remain identical to accepted snapshots.
+Current provider sizes are 901, 67, 67, and 337 bytes in Debug.
+Release sizes are 901, 43, 43, and 337 bytes.
+
+Static comparison passes 21,042 complete calls per configuration.
+The twelve composed native and current graphs compare public memory order, helper packets, logical private contents, full EAX, and nonvolatile registers.
+Disjoint unpacker cases also match an independent integer oracle for mantissa normalization and exponent packing.
+Cases cover both actual descriptors, bounded compatible descriptors, input/output overlap, public-home aliases, writable format output, and synthetic wrapping addresses.
+All 220 native, 421 Debug, and 411 Release provider instructions are reached.
+
+Some existing helper negative and cold branches are not reached by these conversion cases.
+Their unchanged function bytes retain separate earlier helper proofs and receive no new recovery credit.
+The image scan records five direct calls across five regions and no entry pointer words.
+Bounded continuation checks find no inherited ECX, EDX, or conditional-flag conflict, with one later ordinary-call boundary left qualified.
+
+Evidence is in `.local/core/extended-conversion-readable-v1`.
+The proof assumes normal x86 ABI, clear direction flag, stable public storage, and actual or bounded compatible format descriptors.
+Private mantissas use logical identities rather than physical frame addresses.
+Unsafe descriptor fields, damaged stacks, cookie or Debug-hook failure, faults, incidental state, timing, concurrency, and complete dynamic closure remain unqualified.
+Synthetic address patterns do not prove physical mappings.
+
+No original or recovered function ran. No shared build, link, upload, or commit ran.
+
+## Mantissa rounding and control
+
+Five existing floating-point integer providers now use readable C++ for 534 native bytes.
+They retain the native signed division, masked shift counts, live argument homes, word ordering, and complete EAX results.
+No native function or storage owner was added.
+
+| Native span | Provider |
+| --- | --- |
+| `006D6AF5..006D6B3D` | `crt_mantissa_tail_zero_006d6af5` |
+| `006D6B3E..006D6B93` | `crt_increment_mantissa_006d6b3e` |
+| `006D6B94..006D6C1F` | `crt_round_mantissa_006d6b94` |
+| `006D6C62..006D6CEE` | `crt_shift_mantissa_006d6c62` |
+| `006D8567..006D85C4` | `crt_add_extended_words_006d8567` |
+
+Tail testing retains two index-home reads before its pointer capture and stops at the first nonzero tested word.
+Incrementing captures the pointer between its index reads and propagates the genuine word helper's carry toward lower addresses.
+Signed division truncates toward zero. Shift counts retain their low five bits, including negative-index cases.
+
+Rounding replaces the original index home with the selected word address.
+It retains genuine tail testing and incrementing, then reloads that live address after the helper calls.
+Its mask read and write precede a late pointer-home capture for trailing zero stores.
+The complete carry result returns in EAX.
+
+General shifting retains the initial read, AND, and write that clear the live carry home.
+Its first pass reads and updates that same home between ordered word transfers.
+Its second pass reloads the original pointer home at each iteration, including zeroing branches that still read their destination DWORD.
+The full return is the final loaded word or final captured base, as native specifies.
+Extended addition captures destination before source and reads each source word before its destination word.
+Its genuine helper calls, conditional high-word increments, and final raw carry remain intact.
+
+Two declarations now expose full EAX instead of void. Arguments and stack cleanup remain unchanged.
+All three genuine conversion, digit-production, and formatting caller bodies match native bytes after relocation.
+The existing 33-byte word-add helper is composed with each provider and receives no new recovery credit.
+
+Thirty successful private compiler invocations produce 28 current C++ objects and two retained superseded objects.
+Only the shift unit was refreshed after instruction comparison found its missing carry-home read before zeroing.
+Both initial objects and their source remain separate evidence, without current qualification credit.
+Current Debug sizes are 159, 234, 308, 298, and 341 bytes.
+Current Release sizes are 159, 192, 281, 298, and 311 bytes.
+
+Static comparison passes 52,963 completed cases per configuration.
+Nine separate comparisons stop at a fixed public-event limit.
+Seven others stop before an indirect data access enters private stack storage.
+Their explicit ledger claims no completed return, physical mapping, or fault context.
+All 252 native provider instructions, 473 Debug instructions, and 442 Release instructions are reached.
+The composed helper's native and current instructions are also reached.
+
+The image-wide scan records twelve direct calls across five regions and no absolute entry words.
+Immediate and broader bounded continuation checks find no inherited ECX, EDX, or conditional-flag conflict.
+Eleven ordinary-call boundaries retain explicit input-contract limits.
+Debug stack-check success uses the pinned compiler helper. No target function ran.
+
+Evidence is in `.local/core/mantissa-control-readable-v1`.
+The proof assumes normal x86 ABI, clear entry direction flag, and stable public storage disjoint from private frames.
+Synthetic address patterns describe modular schedules rather than physical mappings.
+Private frames, incidental state, faults, asynchronous changes, timing, concurrency, and complete transitive or dynamic closure remain unqualified.
+No shared build, link, upload, or commit ran.
+
+## Integer helpers for extended floating point
+
+Six existing CRT providers now use readable C++ for 190 native bytes.
+They implement word storage, zero testing, carry addition, and one-bit shifts for the floating-point conversion backend.
+No native function or storage owner was added.
+
+| Native span | Provider | Full EAX result |
+| --- | --- | --- |
+| `006D6C20..006D6C3A` | `crt_copy_mantissa_006d6c20` | Captured source address plus twelve |
+| `006D6C3B..006D6C46` | `crt_zero_mantissa_006d6c3b` | Zero |
+| `006D6C47..006D6C61` | `crt_mantissa_is_zero_006d6c47` | Zero or one |
+| `006D8546..006D8566` | `crt_add_mantissa_word_006d8546` | Unsigned carry, zero or one |
+| `006D85C5..006D85F2` | `crt_shift_extended_left_006d85c5` | Captured value address |
+| `006D85F3..006D861F` | `crt_shift_extended_right_006d85f3` | Captured value address |
+
+Copy captures the source home before the destination home, then copies three DWORDs forward.
+Overlapping words retain their native read and write order.
+Clear writes three DWORDs in order under the normal clear direction-flag contract.
+The zero test stops after its first nonzero word.
+Addition captures both values before the output home and returns the complete carry.
+
+Left shift reads low and middle words, writes low, reads high, then writes middle and high.
+Right shift reads high and middle, writes middle, reads low, then writes high and low.
+Both apply the native 96-bit shifts and return the complete captured address.
+Four declarations now expose the native full EAX instead of void.
+Arguments, stack cleanup, existing callers, and build rules retain their native interfaces.
+
+Thirty-six private C++ compilations cover actual providers, original baselines, and six genuine floating-point caller units in both configurations.
+All six complete baselines match native bytes after relocation.
+All six caller bodies also match native bytes and address bindings.
+The current provider sizes are 85, 69, 63, 86, 147, and 141 bytes in both configurations.
+
+Static comparison passes 28,704 cases per configuration against independent ordered scalar oracles.
+All 91 native instructions and all 203 current instructions are reached in each configuration.
+Cases cover every single bit, carry boundaries, unaligned words, forward overlap, argument-home aliases, and synthetic address wrap.
+The full EAX, ordered DWORD events, argument cleanup, nonvolatile registers, and clear direction flag match.
+
+The whole-image scan records 24 direct calls across six native regions and no absolute pointer words.
+Immediate continuation checks find no inherited ECX, EDX, or flag conflict.
+A broader bounded scan reports three conservative flag cases, each resolved by the exact native DEC, POP, and JNE sequence.
+Each JNE reads the new ZF from DEC.
+Twenty-eight ordinary-call boundaries retain their stated input-contract limits.
+
+Evidence is in `.local/core/mantissa-integer-readable-v1`.
+The proof assumes normal x86 ABI and stable mapped public storage disjoint from private frames.
+Synthetic wrapping proves modular access schedules and does not prove physical mappings.
+Private frames, incidental state, faults, timing, concurrency, and complete transitive or dynamic caller closure remain unqualified.
+No original or recovered function ran.
+No shared build, link, upload, or commit ran.
+
+## Memory fill and bounded string leaves
+
+Three existing providers now use C++ for 183 native bytes in their original source files.
+They are memory fill at `006D5D40`, bounded comparison at `006C4FE0`, and reverse character search at `006C5B20`.
+The original public declarations and complete EAX returns remain unchanged.
+No native provider, helper, or storage owner was added.
+
+Fill reads count and destination before its zero-count gate.
+It reads the fill BYTE only for nonzero count, then retains the native alignment prefix, DWORD stores, and BYTE tail.
+The repeated DWORD uses the same four copies of the captured BYTE.
+Every return reloads the original destination home, including copies that overwrite that public word.
+
+Bounded comparison reads count first and skips both string homes for zero count.
+It scans the first string through its terminator or count limit before reading the second pointer home.
+The comparison reads second-string then first-string BYTEs and stops on mismatch.
+It rereads both final BYTEs in that same order before returning full minus one, zero, or one from unsigned ordering.
+
+Reverse search captures the initial string pointer and scans forward through its terminator.
+Only then does it read the character home's low BYTE.
+The backward search includes the terminator and rereads the final candidate before returning its complete pointer or zero.
+Native uses STD and CLD internally. The C++ backward traversal preserves the required clear entry and return direction flag.
+
+Eighteen private C++ objects cover current providers, complete native baselines, and three real caller units in Debug and Release.
+All 183 baseline bytes match the original image after relocation.
+Static checks pass 1,469 fill, 777 comparison, and 93 reverse-search completed cases per configuration.
+Five additional projections stop after fixed public event counts and receive no completed-return credit.
+All 94 native instructions and every current instruction are reached.
+The separate loop argument retains each unsigned pointer, counter, width, and return transition for finite admitted executions.
+
+The native audit decodes nine fill, 32 comparison, and twenty reverse-search sites in 52 anchored regions, with no absolute pointer words.
+Immediate checks find no inherited status-flag or explicit ECX/EDX consumption before redefinition or the first control boundary.
+They do not establish full transitive or computed register contracts.
+
+Checks require normal x86 calls, clear entry DF, and valid stable mapped storage outside private frames.
+Synthetic wrapped-address cases compare modular schedules without physical mapping or fault-context claims.
+Private frames, incidental state, timing, asynchronous changes, concurrency, and complete dynamic consumers remain unqualified.
+Headers and build policies remain unchanged.
+Evidence remains in `.local/core/crt-leaves-readable-v1`. No shared build, link, or target execution occurred.
+
+## Bounded string copy
+
+Main `006C4B00..006C4BFD` now uses C++ for its complete 254-byte `_strncpy` provider in `bounded_copy.cpp`.
+One private helper shares the zero-padding logic and receives no native-function credit.
+The public declaration, calling convention, and complete pointer return remain unchanged.
+No storage owner was added.
+
+The function reads count first. Zero count reads only the original destination home before returning.
+Nonzero count captures source before destination and copies leading BYTEs until source alignment.
+Each aligned iteration retains two ordered DWORD source reads.
+The first read supplies the original wrapped zero detector, and the second supplies the stored word and first-zero masks.
+Both reads remain volatile, including when source and destination overlap.
+
+A zero in the alignment prefix pads by BYTE until destination alignment, then by DWORD and BYTE.
+A zero in a copied DWORD keeps the current destination alignment for remaining DWORD stores.
+The final byte tail uses BYTE stores only.
+Every completed return reloads the actual original destination home.
+Copies that overwrite this public home therefore retain the native full pointer result.
+
+Twelve private C++ objects cover actual code, the complete native baseline, and four real caller units in Debug and Release.
+The baseline matches all 254 native bytes.
+Static comparisons pass 4,193 completed-return cases and sixteen large-count prefix checks per configuration.
+They reach all 109 native instructions and every current instruction except four range-unreachable Release instructions.
+Those four instructions form DWORD padding in a byte tail whose remaining count is at most two.
+The separate loop argument retains unsigned count decomposition, strides, masking, padding, and late return reads for finite admitted copies.
+
+The native scan decodes 682 direct sites in 360 anchored regions and finds no absolute pointer words.
+Its immediate continuation checks find no inherited status-flag or explicit ECX/EDX consumption before a definition or the first control boundary.
+The scan stops at branches, calls, returns, tail transfers, or unavailable catalog edges.
+It does not prove complete transitive or computed register contracts.
+
+Checks assume normal x86 calls, clear DF, and valid stable mapped storage outside private frames.
+Large-count projections stop after six public stores and give no completed-return credit.
+Synthetic wrapped-address checks compare modular schedules without physical page-mapping or fault-context claims.
+Private frames, incidental state, timing, asynchronous changes, concurrency, and complete dynamic consumers remain unqualified.
+Build policies and headers remain unchanged.
+
+Evidence remains in `.local/core/bounded-copy-readable-v1`. No shared build, link, or target execution occurred.
+
+## Background-state service acquisition and publication
+
+Four existing providers now use C++ for 227 native bytes.
+`background_state_acquire.cpp` contains initialization at `0059B690`, acquisition at `0059B7A0`, and snapshot storage at `0059BD50`.
+`svcar_descriptor_abi.cpp` contains the complete 97-byte car publisher at `0059BD70`.
+No function or storage owner was added.
+
+Initialization retains three BYTE zero stores, eight DWORD zero stores, a self-pointer store, five DWORD zero stores, and another self-pointer store.
+The two self-pointers reach offsets `0x13` and `0x27` through fields `0x17` and `0x2B`.
+The snapshot words at `0x37` and `0x3B` remain untouched.
+Acquisition captures the initial global pointer once and returns cached nonzero values directly.
+After allocation, the full status and output pointer gate the genuine initializer, whose complete result is published and returned.
+Failure publishes zero, including failure after a callback changes the global slot.
+
+The car publisher performs the original unsigned lower-bound search and final candidate-field read.
+It reads the original key home only for a nonempty tree and forwards that home's address to genuine insertion.
+The private output pointer also reaches EDX, matching the observed call packet.
+The publisher dereferences the full returned cell before producing DWORD zero or one.
+Snapshot storage reads the actual original pointer home before writing field `0x37`.
+Its sole native archive consumer overwrites incidental EAX before use.
+
+Eighteen final private C++ objects cover actual providers, complete native baselines, existing callers, the current allocator helper, and accepted tree insertion.
+The four baselines match all 227 native bytes after relocation.
+
+Other descriptor-unit bodies retain their bytes and relocation bindings. Current insertion objects match the accepted earlier snapshots.
+Static comparison covers 12 initializer, 102 acquisition, seven snapshot, and 520 publisher cases per configuration.
+All 91 native instructions and every current instruction are reached.
+The native audit decodes 21 direct call sites and finds no absolute pointer words.
+
+Checks require normal x86 calls, clear DF, valid mapped storage outside private frames, and successful allocator output publication.
+The new private allocator output starts as null, while native saves incoming ECX there.
+A failed allocation never reads that word. A successful backend must write it before the caller reads it.
+Custom dispatcher closure, arbitrary private aliases, incidental registers and flags, faults, timing, concurrency, and complete computed callers remain unqualified.
+The existing `00DACEB0` view still has unresolved storage ownership and receives no new owner credit.
+
+Evidence remains in `.local/core/background-service-readable-v1`. No shared build, link, or target execution occurred.
+
+## Background-car tree insertion
+
+Main `0059CF40..0059D155` now uses C++ for its complete 534-byte insertion provider in `background_car_tree.cpp`.
+The earlier assembly entry and private balancing helpers are removed.
+The function retains the existing canonical declaration and genuine pool, allocator, and node initializer calls.
+No function or storage owner was added.
+
+Allocation uses the original 20-byte node size, count one, name address, and pool offset `0x14`.
+Failure reads the actual output home after allocation and publishes the sentinel.
+Success reads the actual key home after initialization, stores its first DWORD, and captures another key read before searching.
+Unsigned comparisons retain equality on the right branch.
+Rotations and recoloring preserve the native parent and child reloads in order.
+Completion clears the root color, increments the full count, and publishes the inserted pointer through the late output home.
+
+Six final private C++ objects cover actual code, a complete native baseline, and the real publishing caller in Debug and Release.
+The actual provider contains 1,375 and 558 bytes.
+Ordered static checks pass 4,453 cases per configuration and reach all 187 native instructions and every current instruction.
+Two explicit topology-store probes check inner-rotation relink alternatives. They do not prove concurrent mutation behavior.
+An earlier comparison caught an extra child-pointer read, which the final source removes.
+
+The executable scan finds one direct transfer at `0059BDB5` and no absolute pointer words for this provider.
+The complete 97-byte publishing caller still matches native bytes after relocation.
+Its instruction at `0059BDBA` dereferences the full returned output pointer before testing the sentinel.
+The existing header and build rules remain unchanged.
+
+Checks assume normal successful x86 calls and valid finite mapped graphs outside private frames.
+Pool, allocation, and initialization summaries check call boundaries and receive no additional backend recovery credit.
+Private frames, pending packets, incidental registers and flags, faults, exception context, timing, concurrency, and complete computed caller closure remain unqualified.
+No original or recovered function ran. No shared build or link ran.
+Evidence remains in `.local/core/background-car-insert-readable-v1`.
+
+## Uniform and scaled normal samples
+
+Main `005F56B0..005F56D2` and `005A4670..005A4685` now use readable C++ for their complete 35-byte and 22-byte bodies.
+The uniform provider stays in its existing source file and receives a separate extended-precision object rule.
+The scaled normal provider moves into the existing response unit. Its former unit retains the unchanged XOR provider as C++.
+No function, adapter, or storage owner was added.
+
+Uniform captures its stream index before calling the genuine integer generator.
+It masks the result, makes it odd, publishes the complete DWORD to its actual argument home, and reloads that word.
+The emitted `FILD32` and `FMUL64` retain the original arithmetic primitives and ST0 result.
+EDX stays intact through the known integer provider, preserving the normal sampler's cached stream.
+The current uniform body contains 44 bytes in both configurations.
+
+The scaled normal provider reads its stream first and calls the genuine 121-byte normal sampler.
+Only after that call does it read scale and mean from their original public homes.
+Its 40-byte current body emits the native `FMUL32` and `FADD32` operations without narrowing the accumulator.
+The normal sampler retains its actual logarithm and rejection code. No replacement mathematical model receives recovery credit.
+
+Four current Clang objects and ten private MSVC baseline, retained-provider, and caller objects pass the static checks.
+Symbolic graphs compare all raw integer results, arbitrary normal results, ordered public events, call arguments, and both floating-point primitives per leaf.
+Standalone uniform needs one available x87 slot. The scaled normal provider needs four slots with its genuine sampler.
+The earlier polynomial, response, and XOR code and equivalent relocation bindings remain unchanged.
+
+Native `OR AL` becomes `INC EAX`, and private frame cleanup also changes CPU flags.
+The 139-site native uniform audit finds no inherited status-flag consumer before replacement or an established calling-convention boundary.
+This does not prove arbitrary transitive or computed flag consumers.
+The scaled normal's three known native call sites also discard its incidental EAX before use.
+
+Checks require valid normal storage, masked exceptions, no pending unmasked exception, a stable floating-point environment, and the recorded compiler rules.
+Private frames, argument residence, FPU metadata and status, fault context, timing, concurrency, dynamic consumers, and compiler upgrades remain unqualified.
+No shared project build, link, or function execution occurred. Evidence remains in `.local/core/session-normal-readable-v1`.
+
+## Integer random-state updates
+
+Main `005F5650..005F566F` and `005F5670..005F56A8` now use readable C++ in their existing seed and integer-generator units.
+The complete native spans contain 32 and 57 bytes. Their original export names are `rndSeed` and `rndInt`.
+Both functions select stream zero for every unsigned index outside zero and one.
+The seed function reads the actual index home before reading and storing the raw seed word.
+The generator reads one seed, multiplies by `0019660D`, adds `3C6EF35F`, and stores and returns the complete wrapped DWORD.
+
+Two isolated Clang rules use fixed optimization and an i386 instruction target in both configurations.
+The actual seed and generator bodies contain 27 and 42 bytes. Neither body contains floating-point operations, helper calls, or conditional moves.
+The generator keeps EDX intact. The native normal sampler relies on that register across two uniform draws.
+
+That checkpoint leaves the uniform and normal providers native, with their 35-byte and 121-byte bodies and original bindings.
+The earlier extended-precision compiler rule and other source policies remain unchanged.
+
+Four current provider objects and ten private MSVC baseline, helper, and data objects pass compilation and static checks.
+Symbolic seed words retain every input bit. Unsigned multiplication and addition give the native recurrence modulo `2^32`.
+The same state transition proves every finite serial sequence by induction.
+The two-word seed owner and all existing random constants remain unchanged. No function or storage owner was added.
+
+The native caller audit covers 203 decoded seed, integer, uniform, and normal sites in 70 anchored regions.
+Catalog extensions establish decoding without claiming missing function boundaries.
+All eleven observed ECX exposure paths use an intact literal stream-zero argument, where native and current residues agree.
+Seed EDX checks continue through the genuine uniform provider to an overwrite or an established boundary.
+Ordinary call and return boundaries do not prove arbitrary transitive or computed register contracts.
+
+Valid stream indices retain the native EAX, ECX, and EDX results. Invalid indices retain the declared state and integer result contracts.
+Invalid-index incidental residues, private frames, flags, faults, concurrency, asynchronous changes, dynamic callers, and compiler upgrades remain unqualified.
+The generator's EDX property needs another code-generation check before a compiler upgrade.
+No project build, link, or function execution occurred. Evidence remains in `.local/core/random-state-readable-v1`.
+
+## Extended session response
+
+Main `005A3BA0..005A3BD5` now uses readable C++ for its complete 54-byte response function.
+The existing Clang object supplies both response and polynomial functions. The normal MSVC source-list entry is removed.
+The generated-object path, compiler flags, legacy symbols, and borrowed data views remain unchanged.
+No function, adapter, or storage owner was added.
+
+The response captures the first input word before rounding and writing the scaled second input to its actual public home.
+An opaque function-pointer call retains that captured polynomial argument. A rejected direct-call probe omitted its argument packet.
+Later reads retain the third input, drag factor, rounded second input, first input, and bias order.
+The remaining arithmetic stays in x87 without accumulator narrowing.
+
+Both actual configuration objects emit a 110-byte response and the unchanged 102-byte polynomial.
+Symbolic checks retain all nine response arithmetic operations and all 18 operations with the genuine polynomial callee.
+They compare raw operand graphs, public reads and writes, call arguments, full ST0 results, and earlier x87 entries.
+The checks cover entry depths zero through six and every operand bit pattern under the admitted precision and rounding controls.
+Two new private compilations use the actual generated-object rule. Eight prior provider and caller objects retain their pinned inputs.
+
+The first word read moves before the initial multiply. Required rounding writes a private word before copying its bits to the public home.
+Checks exclude observers of these private intervals and require valid storage, masked exceptions, no pending unmasked exception, and two free x87 slots.
+The floating-point environment must remain stable.
+
+Native and current callers discard or overwrite changed EAX and ECX residue before use at their established calling-convention boundaries.
+The legacy void declaration remains an assembly-only view of the ST0 result.
+Private frames, argument residence, FPU metadata and status, faults, flags, concurrency, arbitrary callers, and compiler upgrades remain unqualified.
+No shared build, link, or function execution occurred. Evidence remains in `.local/core/session-response-readable-v1`.
+
+## Extended session polynomial
+
+Main `005A3BE0..005A3BFC` now uses readable C++ for its complete 29-byte polynomial.
+An installed Clang compiler produces a separate x86 object with an 80-bit `long double` result in ST0.
+That checkpoint leaves the 54-byte response caller under MSVC. The later response conversion above moves it into the same extended object.
+The polynomial retains its existing function symbol and borrowed coefficient symbol. No adapter, function, or storage owner was added.
+
+The actual object emits one `FLD32` followed by four `FMUL32` and `FADD32` pairs.
+Integer copies retain every input bit before each arithmetic operation. The accumulator has no memory spill or narrower conversion.
+Static operand tracing checks identical public reads and arithmetic operations for x87 entry depths zero through seven.
+The proof covers all input bit patterns, supported precision controls, and rounding modes through those identical operations.
+The rejected strict compiler probe needs extra stack slots and receives no credit.
+
+The isolated CMake rule passes private Debug and Release object generation with the installed Clang 22.1.7 compiler.
+Eight additional MSVC compilations cover prior providers, current providers, and both actual caller units.
+The new rule requires Clang and fixes this leaf's optimization and floating-point options in both configurations.
+All existing source policies remain unchanged. No shared project, archive, executable, or DLL was built or linked.
+
+The original incidental EAX residue changes. The response caller does not read it before returning.
+Its configuration caller reaches a void return, and its advancement caller reaches a seed provider that overwrites EAX immediately.
+The legacy void declaration remains an assembly-only view of the ST0 result.
+
+Checks require valid storage, masked exceptions, no pending unmasked exception, one free x87 slot, and a stable floating-point environment.
+Private frames, FPU instruction and operand addresses, fault context, flags, concurrency, and arbitrary computed callers remain unqualified.
+Evidence remains in `.local/core/x87-source-probe-v1`.
+
+## Protected-value getters
+
+Main `005A57F0` and `0054FB50` now use C++ in their existing units, covering 38 and 46 native bytes.
+Both getters retain the lock, key-pointer read, encoded-pointer read, encoded-word read, key-word read, and unlock order.
+The integer result uses the two captured words, even when Release moves their XOR after unlocking.
+The float getter keeps a volatile decoded word and performs its sole `FLD32` after unlocking.
+Its declaration now states the native ST0 result as `double`.
+
+Seventeen assembly symbol references now use the corrected declaration directly. No adapter, function, or storage owner was added.
+All non-debug assembly section bytes and equivalent relocations remain unchanged after that symbol substitution.
+The complete configuration caller unit also retains its code bytes and equivalent dependency bindings.
+Only the float getter's existing unit receives IA32 and precise floating-point options.
+All earlier source policies remain unchanged.
+
+Ten private C++ compilations and four private assembly compilations cover current providers, prior providers, and actual callers.
+Native and emitted static traces compare 864 integer cases and 3,456 float cases per configuration.
+Four additional float cases check each frame's late result-word load after an abstract mutation.
+These cases do not establish shared private addresses or valid cross-frame aliases.
+The float traces cover x87 entry depths zero, one, four, and seven.
+
+The complete native caller audit covers 22 direct sites in three complete function regions.
+Two `PUSH ECX` scratch initializers are overwritten by successful `FSTP [ESP]` stores before any read or call.
+Their initial values are unused on that path. The integer callers consume the complete DWORD result.
+The Debug integer getter's successful stack check retains EAX through the pinned runtime provider.
+
+Checks assume normal MSVC x86 calling conventions, valid storage, masked exceptions, and no pending unmasked exception.
+The float getter needs one available x87 stack slot and preserves earlier entries through the identical load primitive.
+Private frames, argument residence, FPU metadata, fault context, flags, concurrency, arbitrary backends, and computed callers remain unqualified.
+Evidence remains in `.local/core/protected-value-getters-readable-v1`.
+
+## Session-engine construction
+
+Main `005A38B0` now uses C++ throughout its existing 745-byte constructor provider.
+The inline integer record and three inline float records retain their allocation, fresh field reads, refill, copy, XOR, and lock order.
+The lock calls retain both observed argument words through the existing MSVC x86 call view.
+The constructor reads the original public argument word after the preceding record initializers, then publishes the flag before the final integer-record initializer.
+Its six final setters retain that same public word and their original literal stores and receiver offsets.
+
+Initializer wrappers `005A33F0` and `005A3640` also use C++. Their native bodies each cover 13 bytes.
+These three existing spans cover 771 native bytes. No function or storage owner was added.
+The complete engine storage extents and original startup-table owners remain outside this conversion.
+
+Six private Debug/Release compilations cover prior and current constructor units and the actual startup and cleanup caller unit.
+Both configurations emit the same constructor, three pure address helpers, and two initializer wrappers.
+The entire caller unit retains its code bytes and equivalent dependency bindings.
+Static checks compare 64 complete native and emitted constructor traces per configuration, including callback changes to fields and the public argument word.
+All 46 backend calls, public reads and writes, and the complete receiver return match under their shared summaries.
+
+Each ignored floating-point result uses a direct `FSTP st(0)`, with no arithmetic or narrower memory store in the constructor.
+The third discard occurs before the next public argument store in C++, and after that store in native code.
+Checks assume an empty x87 stack, masked exceptions, no pending unmasked exception, normal calling conventions, and valid storage separate from private frames.
+Exact FPU-event timing, status, FIP/FDP, private argument residence, arbitrary backend behavior, faults, flags, and concurrency remain unqualified.
+
+The wrappers keep their existing void declarations. Their current emitted epilogues also preserve EAX after construction.
+Evidence remains in `.local/core/session-engine-initialize-readable-v1`.
+
+## Protected-integer setter
+
+Main `005A5620` now uses C++ throughout its existing 453-byte setter provider.
+The wrapper keeps the actual public input home and reads its pointer again after unlocking.
+The body preserves integrity checks, clock-selected key refresh, encoded and check writes, and three separate cell relocations.
+Each relocation captures the old cell before lazy initialization, then saves its value before allocation and release.
+The final return remains the complete DWORD read through the late input pointer.
+
+The fault loop now tests its captured clock result, as native `005A565B` and `005A5662` require.
+The prior C++ body incorrectly reread the public fault word after each write.
+A bounded regression records three extra reads in the prior body and none in the native or current body.
+This correction adds no function or storage owner.
+
+Ten private Debug/Release compilations cover prior and current providers and all three current caller units.
+Static checks compare 1,024 native and emitted control-flow cases per configuration, including aliases, callback mutations, lazy initialization, and relocation.
+Both configurations emit the same setter code and preserve its `RET 4` contract and full return word.
+Six direct native call sites lie in three complete caller spans.
+The existing engine initializer keeps its code bytes, with only the corrected networking XOR return-symbol binding changed.
+
+The clock import resolves through Main `005CFCFC` to RTS `10012F00`, ordinal 316.
+The complete 27-byte RTS clock provider and both genuine critical-section import wrappers remain pinned as dependencies.
+Checks use abstract clock values and shared opaque pool and lock summaries.
+They assume valid storage separate from private frames and normal calling conventions.
+Exact instruction timing, private stack residence, arbitrary backend behavior, faults, flags, and concurrency remain unqualified.
+Evidence remains in `.local/core/protected-integer-store-readable-v1`.
+
+## Session-engine cleanup and exit registration
+
+Main `005A3410` and `005A3660` now use ordinary C++ calls throughout their existing cleanup unit.
+Each complete native body covers 534 bytes, including its final jump to the base cleanup.
+The integer record and seven upper float records retain their own ordered key, encoded, and check releases.
+Every later field remains a fresh read after the preceding free or lock operation.
+The final float, integer, and base cleanup calls keep their original receiver offsets.
+
+Startup wrappers `005A33E0` and `005A3630` each cover 10 bytes.
+Exit-registration wrappers `005A3400` and `005A3650` each cover 12 bytes.
+They now use C++ calls and preserve the complete registration result after construction returns.
+These six existing spans cover 1,112 native bytes. No function or storage owner was added.
+
+Eight private Debug/Release compilations cover prior and current cleanup units, initialization, and the actual CRT registration provider.
+Both native cleanup traces match the flattened C++ public reads and calls, including each read's position between backend calls.
+Six emitted cleanup and address-helper bodies retain their prior bytes and equivalent dependency bindings.
+The four converted wrappers preserve EAX after their final call. Both configurations emit the same code.
+Original CRT pointer cells `0071E028` and `0071E02C` reference the startup callbacks.
+Their reconstructed table owners and complete engine storage extents remain outside this conversion.
+
+Checks assume normal calling conventions and valid canonical engine storage separate from private stack frames.
+The native lock argument remains on the stack until after the next key read. C++ discards it before that read.
+Public read and call order matches. Private stack residence, faults, concurrency, incidental machine state, and backend internals remain unqualified.
+Evidence remains in `.local/core/session-engine-lifetime-readable-v1`.
+
+## Integer-pool allocation and return contracts
+
+Main `005A5C30` and `005A5CD0` now use the existing C++ atomic helpers in the pool unit.
+Their complete native bodies cover 156 and 224 bytes. The unit now contains no assembly.
+Allocation retains its own conditional head lookup, fresh success base, two head reads, and live count and release-base reads.
+Release retains signed minimum selection, retry division, old-cell linking, fresh base reads, and the final public-word overwrite and reload.
+
+Release now returns the captured final atomic address as a complete pointer word.
+That capture remains correct when the atomic counter aliases the public word.
+Main `005A5DB0` also declares its complete native DWORD result in the shared header.
+Its existing 168-byte C++ initializer returns the raw nonpositive remainder or computed end address.
+The backing argument remains unread until after the initial receiver stores.
+
+These three spans cover 548 native bytes: two assembly conversions and two return corrections, with release counted in both categories.
+Original allocation and initialization clones match byte for byte. The release clone differs only in its minimum-score immediate.
+Each provider retains its own algorithm. Shared atomic helpers receive no native-function credit.
+
+Fourteen private Debug/Release compilations cover actual and prior-source pool units and all five actual caller units.
+Caller objects bind to the corrected canonical declarations.
+The key-refill body retains its bytes and equivalent bindings after normalizing the file-dependent anonymous namespace identifier.
+Both corresponding address-helper bodies also match. The refill path receives no additional fidelity credit.
+Independent source, native, emitted-code, return-contract, and hash review found no defect within this scope.
+
+The proof covers successful ordinary x86 calls and standard address-helper and compiler-helper contracts.
+Private frames, pending aliases, incidental state, overflow and division faults, backend behavior, concurrency, and runtime compatibility remain unqualified.
+No original or recovered function ran. No shared project build ran.
+Seven unbound compiler PDB files were removed. Required objects and evidence remain local.
+
+Evidence: `.local/core/integer-pool-readable-v1/result.json` and `graph-result.json`.
+Independent receipt: `.local/core/integer-pool-independent-graphics-v1/receipt.json`.
+
+## Protected record initializers and shared atomics
+
+Main `004F6320` and `005A5110` now use readable C++ throughout their existing initializer paths.
+Each complete native body contains 564 bytes. The two bodies cover 1,128 bytes.
+Their ordered graphs match after mapping the actual pool, storage, readiness, mask, and initialization-callee addresses.
+Each span has 187 compound instructions and 196 LLVM rows, including nine separate LOCK prefixes.
+
+Both initializers retain three separate allocation scans and each scan's live bucket-base and count reads.
+Successful unlinking reads the selected head twice, then reloads the base for the count update and atomic release.
+The captured clock target, timestamp store, later key reload, raw copy, mask read, and check store retain their native order.
+The actual lock initializer receives the observed pointer and `20h` words. Both initializers return their captured receiver.
+
+The shared acquire and release helpers now use compiler atomic intrinsics.
+They retain each optional public address-home store and fresh read before the atomic operation.
+Acquire tests its own increment result for zero. The native and emitted predicates agree for every DWORD value.
+The emitted acquire and release variants use LOCK XADD and LOCK DEC, respectively.
+These private helpers receive no native-function credit.
+
+Forty-eight private Debug/Release compilations cover both baselines, all 20 shared-header consumers, and the additional actual callers.
+Only an existing shadow warning in `recorded_model_startup.cpp` is suppressed in those private checks.
+Independent source, full native graph, emitted-code, primitive, and hash review found no defect within this scope.
+Other consumers receive compilation evidence without additional native fidelity credit.
+Twenty-four unbound compiler PDB files were removed. The objects and required evidence remain local.
+
+The proof covers successful ordinary x86 calls and standard address-helper contracts.
+The lock-entry words match. Their earlier private stack residence remains unqualified.
+Private frames, aliases into helper storage, incidental machine state, faults, overflow context, backend behavior, concurrency, and runtime compatibility remain unqualified.
+No original or recovered function ran. No shared project build ran.
+
+Evidence: `.local/core/protected-record-initialize-readable-v1/result.json` and `graph-result.json`.
+Independent receipt: `.local/core/protected-record-initialize-independent-graphics-v1/receipt.json`.
+
+## Clock restart and phase requests
+
+Main `005465E0`, `00546820`, and `00546830` now use readable C++ in the existing session-clock unit.
+Their complete native spans cover 122 bytes and 41 instructions. This unit now contains no assembly.
+Clock restart captures server count before reading packet count, then publishes the wrapped delta before either phase setter.
+It retains that delta for all 48 auxiliary records and preserves both context-visitor calls and their callback addresses.
+
+The native phase setters preserve ECX, which carries the delta across both original calls.
+Their complete 30 dependency bytes prove that contract. They receive no new recovery credit here.
+The C++ caller retains the delta independently of incidental setter registers.
+
+The two phase wrappers now declare complete DWORD results. They preserve the native three and two return words.
+The actual receive handlers compile with those declarations and consume no declared result.
+
+Private Debug/Release compilation covers actual and baseline clock providers, the real receive handler, and both actual setter units.
+Native and emitted traces match for 72 cases per converted body and 360 cases per setter in each configuration.
+The checks retain call order, public reads and writes, wrapped subtraction, captured deltas, and all 48 auxiliary receivers.
+Independent source, native, emitted-code, and checker review found no defect within this scope.
+
+Five earlier typed functions and four address helpers retain their bytes and bindings in both configurations.
+The comparison normalizes only the compiler's file-dependent anonymous namespace identifier. The helpers receive no native-function credit.
+The raw direct-transfer scan finds three terminal caller sites and no absolute address words for the converted entries.
+
+The proof covers successful ordinary x86 calls with opaque auxiliary and visitor summaries.
+Private frames, pending sibling arguments, incidental state, restart's void return residue, fault context, concurrency, and runtime compatibility remain unqualified.
+No original or recovered function ran. No shared project build ran.
+Evidence: `.local/core/session-clock-requests-readable-v1/result.json`, `trace-result.json`, `caller-audit.json`, and `menus-independent-review.json`.
+
+## Session context requests
+
+Main `004F7ED0` and `00546750` now use readable C++ in the existing session-request unit.
+The complete native bodies cover 204 bytes and 72 instructions.
+The idle query tests each iterator's AL result, reloads its cursor, and compares the complete mode word with one.
+Its final cursor test supplies a complete DWORD zero or one, independently of the last iterator result.
+
+Clock resume captures ticks before server count, then subtracts their DWORD values with unsigned wrap.
+It shifts all 48 auxiliary records at the native `32C` stride with the same captured delta.
+It sets phase count two before initializing and visiting state contexts.
+Each successful visit reloads the cursor, obtains its index, and writes one BYTE at `00BE1020 + index * 3EC`.
+Address arithmetic retains the native DWORD wrap.
+
+Actual providers, their baseline assembly, and the real session-control caller compile privately in Debug and Release.
+Static native and emitted traces match for 744 idle cases and 450 resume cases in each configuration.
+The checks include dirty upper return bits, mode breaks, retained cursor changes, tick boundaries, and wrapped indices.
+Independent source, native, emitted-code, and checker review found no defect within this scope.
+
+The raw direct-transfer scan finds one idle call and one resume tail in the same native receive handler.
+The handler tests idle AL before its resume tail. No absolute address words reference these two entries.
+
+The proof covers successful ordinary x86 calls with opaque dependency summaries. It adds no backend qualification.
+Private frames, pending sibling arguments, incidental registers and flags, fault context, concurrency, and complete runtime compatibility remain unqualified.
+No original or recovered function ran. No shared project build ran.
+Evidence: `.local/core/session-context-requests-readable-v1/result.json`, `trace-result.json`, and `menus-independent-review.json`.
+
+## Contact-model preparation callback
+
+Main `005B22B0` now supplies its complete 312-byte callback in the existing session-step unit.
+The native span contains 79 instructions.
+The server-mode gate tests AL while retaining the complete raw EAX result for its early return.
+Only that successful gate permits the first public payload-word read.
+Negative indices return their raw word. The disabled-model route returns the first captured model pointer.
+
+The successful route reloads the index and model, sets the native flag, and scales three force components.
+It clears `1932` before `192E`, locks the genuine protected value, and captures right then left pointers.
+The two DWORD XOR operations read left before right. Unlock precedes the fresh data and basis reads.
+The response calculation precedes the actual shared vector transform and final `1946` clear.
+The callback retains the transform's complete return word.
+
+The scale helper uses one private binary64 factor spill and three reloads.
+A binary32 product needs at most 48 significant bits and stays within the normal binary64 exponent range.
+The spill is exact in all four rounding modes and valid x87 precision modes: 24, 53, and 64 bits.
+Canonical NaN payloads from binary32 operands or the default indefinite also survive that round trip without loss.
+The ordered public reads, stores, and multiplication operands match the native graph.
+
+The response helper retains all seven native FP operations with no intermediate spill.
+Both private helpers receive no native-function credit.
+The proof assumes an empty x87 stack, masked exceptions, no pending unmasked exception, and successful ordinary x86 accesses.
+FPU metadata, status and fault context, private frames, pending arguments, asynchronous behavior, and complete runtime compatibility remain unqualified.
+
+Actual and baseline Debug/Release compilation and independent source, native, and emitted-code review pass.
+The session-step unit now has explicit IA32 and precise-FP build options matching the private checks.
+Fourteen earlier typed functions retain their emitted bytes and bindings in both configurations.
+Evidence: `.local/core/contact-model-prepare-readable-v1/result.json`, `fp-result.json`, and `independent-graphics-review.json`.
+The two constants remain borrowed native views. No original or recovered function ran.
+
+## Session contact driver
+
+Main `005B2190` now supplies its complete 275-byte driver in the existing session-step unit.
+The six-byte limit getter at `00555140` and nineteen-byte adapters at `005B23F0` and `005B2410` also have source bodies.
+Together, these four bodies cover 319 native bytes and 74 instructions.
+
+The driver captures the next-model callback before the lookup callback, then retains both values across all stages.
+It preserves each visitor and stage call, the phase BYTE writes, and the live iteration counter.
+Each limit call precedes a fresh counter read. Counter increments wrap as DWORD values, and comparisons remain signed.
+Both compiled configurations retain the final tail jump after restoring the original return and argument frame.
+The final stage supplies the complete EAX result.
+
+The adapters forward the native FLOAT word `3B638E39` through raw DWORD carriers.
+All four new bodies emit no floating-point instructions.
+The existing caller discards the driver's newly declared DWORD return.
+Ten earlier typed functions retain identical emitted bytes and relocation bindings, apart from that intentional return-symbol change.
+The Debug listing also preserves four metadata blocks. Those blocks receive no function credit.
+
+Actual and baseline Debug/Release compilation passes.
+Static native and emitted traces match for 64 cases per body and configuration, with opaque stage and callback summaries.
+The checks cover callback home changes, live state reads, counter wrap, signed branches, call arguments, and full return words.
+Independent COFF and instruction review found no defect.
+Evidence: `.local/core/session-contact-driver-readable-v1/result.json`, `trace-result.json`, and `independent-graphics-review.json`.
+
+Untranslated stages, two callbacks, both math kernels, and the state views remain explicit dependencies.
+Earlier sorting and time-sampling assembly remains in this unit. This batch adds no fidelity credit for those paths.
+Private frames, pending arguments, incidental machine state, fault context, and complete runtime compatibility remain unqualified.
+No original or recovered function ran.
+
+## Contact-bank dispatch storage
+
+The existing startup unit now owns the observed 36-byte window at `006F611C..006F613F`.
+It contains eight typed function addresses and the following raw zero word.
+The zero's role remains unknown. This storage definition does not establish the complete semantic table boundary.
+The constructor and destructor now publish this source-owned address.
+
+Both private configurations emit exactly eight direct DWORD relocations to the canonical provider definitions.
+The first two member-function pointers occupy four bytes each and bind directly to their thiscall methods.
+The six remaining slots bind to the actual contact-pass, preparation, solve, apply, visitor, and neighbor providers.
+Static offset checks retain all native slot offsets and the zero at offset `20`.
+No cast converts a member-function pointer to an ordinary pointer.
+
+All six affected startup and tree units compile alongside the three provider units in Debug and Release.
+Independent COFF review checks all 18 objects, read-only storage, direct bindings, and both actual publication instructions.
+The owner requires no dynamic initializer or added CRT registration. No native function receives new recovery credit.
+Evidence: `.local/core/bank-dispatch-storage-v1/result.json` and `independent-graphics-review.json`.
+
+The complete table boundary, broader computed references, private frames, and runtime compatibility remain unqualified.
+No original or recovered function ran.
+
+## Contact geometry trig feasibility
+
+Geometry at `005155BA` remains untranslated, with 3,636 native bytes.
+Its native trig path rounds the angle to FLOAT, reloads it, and executes one `FSINCOS`.
+Cosine and sine then receive separate FLOAT stores.
+
+Three private C++ candidates emit separate `FCOS` and `FSIN` instructions with the installed MSVC compiler.
+None matches that native kernel. No candidate enters production source or receives recovery credit.
+This result does not prove that every C++ pattern fails.
+Evidence: `.local/core/contact-geometry-trig-probe-v1/result.json` and its native spill ledger.
+No candidate or native function ran.
+
+## Contact-bank preparation
+
+Main `00578A60` now supplies its complete 826-byte preparation body as readable C++ in the existing bank visitor unit.
+The native span contains 258 instructions.
+Preparation scans five category lists, marks contacts, queues models, and updates the captured active queue range.
+It then keeps the same queue cursor through at most two candidate expansion rounds.
+Each round captures its new end after expansion. Later queue changes do not extend that captured range.
+
+The initial model append precedes its queued-byte write and reloads the model pointer after the append call.
+The left endpoint uses the genuine head-insertion call before the inline array append.
+The right endpoint retains its distinct inline head insertion, including the native next-pointer and backlink store order.
+Both recursive routes reload the current slot before each iterator constructor and pass five DWORD argument values.
+
+The function retains complete EAX returns.
+An empty active-model count returns zero. A final round without queue iteration returns its queue base.
+A final round with iteration returns its last right-model word or recursive result.
+
+Private Debug/Release compilation passes. The main and private helper emissions match across configurations.
+The DWORD queue-stride check proves the native address coefficient under unsigned wrap.
+
+Independent source, native, and emitted-code review found no defect across all preparation branches.
+All 21 earlier address-associated providers retain identical emitted bytes and symbolic relocations in both configurations.
+The comparison excludes only trailing compiler alignment bytes.
+
+The private recursion helper receives no recovered-function credit. The observed dispatch storage now has a source owner, as recorded above.
+Eight function slots are proven at `006F611C..006F613B`. The following zero word does not establish a complete table boundary.
+
+Private stack addresses, outgoing argument addresses, fault context, callback behavior, and complete runtime compatibility remain unqualified.
+Evidence: `.local/core/contact-preparation-readable-v1/result.json`, `independent-networking-review.json`, and the complete native and emitted listings.
+No original or recovered function ran.
+
+## Contact traversal and candidate expansion
+
+Main `00578140` and `00578F80` now use readable C++ in the existing bank visitor unit.
+Their complete native spans contain 890 bytes and 277 instructions.
+The traversal preserves its five-word recursive arguments, live phase word, endpoint activation gates, and captured end return.
+Its special route skips inactive endpoints and recurses through both endpoints after activation.
+The normal route reloads the second endpoint before deciding whether to recurse.
+
+Expansion retains the adjacent count, speed, and 624-record scratch layout.
+It reloads the candidate count, current input slot, public end word, and queue count at their native memory stages.
+The frame read stays between the Y and X speed calculations.
+Both compiled speed helpers preserve the native ordered x87 operations and the single FLOAT snapshot.
+The candidate comparison retains ordered greater-than behavior, including unordered results.
+
+Private Debug/Release compilation and independent source, native, and emitted-code review pass.
+Both main bodies and all three private helper emissions match across configurations.
+The helpers receive no recovered-function credit. No new table or pool owner enters this change.
+
+The checks assume successful accesses, an empty x87 stack, masked floating-point exceptions, and the ordinary x86 calling convention.
+Private stack addresses, outgoing argument addresses, fault context, floating-point metadata, and complete runtime behavior remain unqualified.
+No original or recovered function ran.
+Evidence: `.local/core/contact-traversal-expansion-readable-v1/result.json` and `physics-independent-review.json`.
+
+Preparation at `00578A60` now has a source body, as recorded above.
+Complete tables, pool owners, and the final game remain unfinished.
+
+## Contact-bank query and iterator dependencies
+
+Eleven additional providers now use readable C++ in the existing bank visitor unit.
+Their complete native spans contain 456 bytes and 168 instructions.
+The payload predicate is `00577A20`. Its Boolean result occupies AL, the low byte of EAX.
+The function retains bits 31 through 8 from the query or final recycler result and replaces only AL.
+
+Rejected children capture their next sibling before release. The flag clear precedes the child-head clear.
+
+The query at `00578390` retains both point routes and their distinct owner, model, receiver, and value read order.
+Its transformed route reuses the actual vector transform and ordered addition helper.
+The callback precedes frame publication and the fresh packed payload read.
+The query returns the complete predicate word. Native consumers test AL rather than the complete word.
+Both emitted addition sequences retain all six reads before the three final FLOAT stores.
+
+The addition requires an empty x87 stack and masked floating-point exceptions.
+
+The nine other providers are `005799A0`, `005799C0`, `005799D0`, `005799F0`, `00579A10`, `00579A30`, `00579A50`, `00579A70`, and `00579A90`.
+They supply the active-model head, two-word contact iterators, queued-model flag, and model/link append paths.
+Iterator construction captures each owner before its output home, then publishes owner before head.
+End iterators clear head before owner. Queue appenders reload their counts after the potentially aliased element store.
+All pointer arithmetic retains unsigned DWORD wrap, and all public return words and cleanup widths remain intact.
+
+Private Debug/Release compilation and independent source and emitted-code review pass.
+All eleven providers have one definition in each private object. Eight earlier provider bodies remain identical in both configurations.
+The predicate checks cover twenty return-word cases per configuration. The ordered addition check covers the complete native x87 sequence.
+
+No table, pool, or aggregate storage owner enters this change.
+Private frames, fault context, floating-point metadata, callbacks, and complete runtime behavior remain unqualified.
+
+The preparation, traversal, and candidate expansion now have bodies, as recorded above.
+Evidence: `.local/core/contact-bank-dependencies-readable-v1/result.json` and its native listings.
+The independent review is in `physics-independent-review.json` in that directory.
+
+## Shared vector return contracts
+
+The shared vector bodies at `005F6D20` and `005F6DC0` now use readable C++ with complete native EAX returns.
+The frame provider calls the canonical listener function directly, without the earlier void-return carrier cast.
+The listener exact-alias route returns the first copied raw word. Its direct route returns the captured input address.
+The voice provider always returns its captured input address.
+Both providers and all source callers compile with the updated declarations.
+
+The [menus evidence](menus.md#shared-vector-transforms-in-c) records arithmetic, alias, compiler, and independent review boundaries.
+
+## Contact matrix composition
+
+Main `005F6C90` now supplies its complete 143-byte matrix composition body through readable C++ in the existing bank visitor unit.
+The native body contains 56 instructions.
+The wrapper captures its two input pointers and output pointer in the original public-word order.
+
+Only exact output/input equality selects the scratch matrix. Partial overlaps retain the native sequential output stores.
+After the nine results, the equality paths copy nine DWORDs forward.
+The complete return word remains the first input address plus 24, including unsigned wrap.
+
+A shared scalar helper stages the first read of each product before its multiply.
+This source order prevents the operand reversals in the earlier rejected expressions.
+Both compiled configurations retain each original FLD, memory FMUL, ordered FADDP, and final FLOAT store.
+Static graph expansion covers all nine results, with 54 input reads, 27 products, and eighteen additions.
+No intermediate spill or narrowing store enters the arithmetic. The x87 stack peaks at two values, as in the native body.
+
+Private Debug/Release compilation and all nine ordered arithmetic checks pass.
+Independent review also confirms the wrapper captures, copy paths, and complete return value.
+The seven earlier bank providers retain identical emitted bodies in both configurations.
+Arithmetic admission requires an empty x87 stack and masked floating-point exceptions.
+Native copies require the normal DF-clear x86 ABI state.
+Private frames, floating-point metadata, fault context, and complete runtime behavior remain unqualified.
+
+No new storage owner or source unit enters this change.
+
+The frame provider now binds this actual definition. The prior undefined matrix declaration receives no separate credit.
+The earlier four rejected probes remain historical evidence.
+Evidence: `.local/core/contact-matrix-readable-v1/result.json` and its complete native and compiled listings.
+The independent review is in `physics-independent-review.json` in that directory.
+
+## Contact frame and solve providers
+
+Main `00577FA0` and `00578050` add complete readable C++ bodies in the existing bank visitor unit.
+Their native spans contain 358 bytes and 132 instructions.
+The frame provider retains both the relative-transform path and the nine-DWORD forward-copy path.
+The copy path reloads the model through its captured owner before it copies the position.
+Its full return word remains the captured position address.
+
+After composition, the relative path reloads both owners and model pointers before subtraction.
+Each coordinate subtraction stores its result before the next coordinate reads.
+It reloads the right model again before the existing listener transform.
+At that checkpoint, a typed call boundary captured the canonical provider's live EAX without a return-value substitute.
+The later vector conversion supplies a complete C++ body and canonical return declaration.
+
+The solve provider retains its point-pointer gate and both native virtual-call routes.
+Its transformed route reuses the actual vector transform at `005F6D20` and the existing ordered addition helper.
+Both routes retain their distinct model, receiver, value, and table read order.
+The callback precedes frame publication and the packed payload reload at offset `3A`.
+The complete recursive update result remains the return value.
+
+Private Debug/Release compilation and ordered x87 checks pass.
+Independent source and emitted-code review also passes within the recorded static scope.
+The subtraction retains six reads and three immediate stores with the native operand order.
+The addition retains all six reads before its three stores, without an intermediate spill.
+
+Arithmetic admission requires an empty x87 stack and masked floating-point exceptions.
+The raw copy requires the normal x86 ABI direction flag state.
+Private frames, floating-point metadata, foreign callbacks, fault timing, and runtime behavior remain unqualified.
+
+The later composition work supplies the actual provider at `005F6C90`.
+Fresh static evidence covers its complete 143-byte span and 56 instructions, without recovery credit.
+Four private matrix probes fail the ordered arithmetic check, including multiplication operand order and addition input order.
+The rejected probes retain x87 intermediates but do not qualify native NaN behavior or exception order.
+No matrix model, placeholder callback, or storage owner enters this change.
+
+Evidence: `.local/core/contact-frame-solve-readable-v1/result.json` and its original listings.
+The matrix frontier is in `matrix-probe/frontier.json` within that directory.
+
+## Recursive contact-payload update
+
+Main `005778A0` and `00578110` add complete readable C++ bodies in the existing bank visitor unit.
+Their native spans contain 408 bytes and 155 instructions.
+The apply wrapper calls the actual virtual slot, publishes the frame pointer, and reloads the packed payload pointer afterward.
+
+The recursive update retains both child-creation paths and the low-byte query gate.
+Successful recursion reloads each sibling after the child call. Rejected children capture their next sibling before cleanup.
+The update retains the complete return word on every path.
+
+The leaf path calls the existing transform provider at `005F6D20` and reloads the shared frame pointer afterward.
+Its C++ addition helper emits the same ten x87 instructions as native `00577973..0057798C`.
+Both configurations retain the ordered operands, six input reads before three output stores, and a peak of three x87 values.
+There are no extra floating-point spills or narrowing stores.
+The check compares ordered arithmetic and store expressions, including operand order for NaNs.
+The arithmetic admission requires an empty x87 stack and masked floating-point exceptions.
+
+The existing recycler at `00577AD0` now declares and returns its actual pool-descriptor pointer.
+Its complete native body contains sixteen bytes. All source callers use the corrected canonical declaration.
+The previous solve and apply loops retain identical emitted bodies in both private configurations.
+No duplicate transform, callback, pool, or table owner enters this change.
+
+Private Debug/Release compilation, symbolic arithmetic checks, and independent source and emitted-code review pass.
+Frame layouts, foreign callback behavior, exception timing, floating-point metadata, and complete startup remain unqualified.
+The later frame and solve work supplies `00577FA0` and `00578050`.
+The later composition work also supplies `005F6C90`.
+Complete geometry, bank tables, and pool ownership remain open.
+No original or recovered function runs. No project archive, executable, or DLL build enters this batch.
+Evidence: `.local/core/contact-payload-update-readable-v1/result.json` and `physics-independent-review.json` in that directory.
+
+## Contact-link solve and apply passes
+
+Main `00578DA0` and `00578DE0` now use readable C++ in the existing bank visitor unit.
+Each complete body contains 49 native bytes and 17 instructions.
+Both capture the link count and wrapped range before the first callback.
+Each iteration calls the frame provider, reloads the link pointer from its slot, then calls its solve or apply provider.
+
+Later count changes do not change the captured range. Slot changes affect the second call and later iterations.
+An empty range returns the original count word. A nonempty range returns the last solve or apply result in full EAX.
+
+The bank table at `006F611C` supplies slots `10` and `14` through `006F612C` and `006F6130`.
+The actual session-step caller at `005B2190` calls these passes at `005B21FF` and `005B2238`.
+At that checkpoint, the table storage and caller remained unrecovered.
+At that checkpoint, the frame, solve, and apply providers at `00577FA0`, `00578050`, and `00578110` remained undefined dependencies.
+The later payload work supplies `00578110`. The later frame work supplies `00577FA0` and `00578050`.
+The later composition work supplies `005F6C90`.
+No replacement callback or table enters this change.
+
+Private Debug/Release compilation and emitted range, read, call, return, and symbol checks pass.
+The compiler adds private frames and field-access helper calls.
+Private-stack aliases, fault timing, incidental registers, flags, and runtime behavior remain unqualified.
+No project archive, executable, or DLL build enters this batch.
+Evidence: `.local/core/physical-contact-solve-passes-v1/result.json` and the two original listings in that directory.
+
+## Virtual physical-neighbor collector
+
+Main `005792D0` now uses readable C++ for its complete 1,028-byte body and 316 instructions.
+The existing bank table points to it through slot `1C` at native `006F6138`.
+The linked path scans both directions, converts embedded link addresses by subtracting four, and retains the 48-byte visited map.
+Visited bytes and packed initialization stores retain their native order around the second lookup callback.
+Each wrapped-distance call precedes fresh identity and active-state reads.
+Fast output stores reload their public output word after the distance predicate.
+
+The fallback captures its output pointer after the first successful iterator callback.
+It reloads the iterator callback and stored count after every later callback, including the final false return.
+The first false callback still returns zero. The selected-node path adds no null guard.
+Independent static review covers these branches, field reads, output stores, and full count return.
+
+The actual wrapped-distance provider remains `00516D3A` with its existing live ST0 contract.
+A typed C++ call boundary carries that result into FABS and comparison without a FLOAT or DOUBLE store.
+Both compiled configurations bind the canonical void-return symbol and retain its extended value.
+The position helper retains six ordered reads and the same three-subtract, three-multiply, two-add dataflow and ordered inclusive comparison.
+The symbolic proof preserves operand order, including NaN operands, and introduces no narrowing store.
+The rewritten helper uses three x87 slots instead of five and omits dead-register copies and pops.
+Its admission requires an empty x87 stack and masked floating-point exceptions.
+Unmasked exception timing, stack overflow, empty-register payloads, and floating-point metadata remain unqualified.
+
+Private Debug/Release compilation and both arithmetic verifiers pass without execution.
+The two native radius limits remain undefined views at `006F6094` and `00C74E18`.
+The geometric gatherer, complete bank tables, pool owners, and complete contact integration remain open.
+Evidence: `.local/core/physical-virtual-collector-readable-v1` and `.local/physics/contact-distance-cpp-probes-v1`.
+
+## Main contact lists and cache cleanup
+
+Main `00578700` and `0051887A` now use readable C++ in the existing contact-pass unit.
+Their complete native spans contain 871 bytes.
+The list builder retains both unlink passes, live callback reads, pair orientation, previous-buffer transfer, and packed flag clears.
+Buffer ends stay captured across callbacks. The active bank reloads at its original boundaries.
+The full return word is the final model-array cursor.
+
+Cache cleanup retains the signed reference-decrement gate, actual virtual delete, actual tree erase, and native successor traversal.
+The existing BFF minimum and tree sentinel providers supply the original lookup behavior.
+Independent menu and physics reviews found no further defect within their stated static scope.
+
+Both speed calculations now use C++ expressions instead of inline assembly.
+The required MSVC x86 source options are `/arch:IA32` and `/fp:precise`.
+Narrow local pragmas permit the original extended intermediate arithmetic.
+Volatile operands retain the original load and multiply order, followed by a single FLOAT snapshot store.
+The candidate comparison uses FCOMP and FNSTSW without an extra intermediate store.
+Its emitted `TEST AH,41h` predicate matches the native `AND EAX,4100h` zero result for all 65,536 status words.
+These checks rely on the required MSVC union/alias behavior and the inspected emitted code.
+The file contains no inline assembly or naked function.
+
+Private Debug/Release compilation and emitted arithmetic checks pass.
+Both shared builds and their actual object arithmetic checks pass. Each archive contains the new list and cleanup definitions once.
+Source review covers callback snapshots, aliased count publication, clear widths, and the final cursor result.
+The later neighbor batch supplies `005792D0`. The geometric provider, complete tables, and pool ownership remain open.
+No original or recovered function runs. Private frames, fault identity, concurrent mutation, and full contact behavior remain unproved.
+Evidence: `.local/core/physical-contact-lists-readable-v1` and `.local/physics/contact-speed-cpp-probes-v1`.
+
+## Contact query and cache construction
+
+Main `00517E9A` now uses readable C++ for its complete 2,496-byte body.
+It processes exclusion groups, builds missing records, reuses cached records, and publishes the original output counts.
+Its six 576-word arrays and 576 four-word vectors retain their native relative layout.
+Raw geometric arguments pass to the genuine unresolved provider at `005155BA` without floating-point conversion.
+
+The query retains signed group comparisons, masked shift counts, both key encodings, and all four variant cases.
+Failed construction retains the partially advanced row cursor and the native cleanup path.
+The output cursor remains in its public argument word.
+Cached and new records retain their distinct flag, reference-count, output, and counter publication order.
+High-kind records do not increment the low-kind output counter.
+Insertion failure retains the native unchecked result.
+
+Five tree helpers add 165 native bytes and 70 instructions in the existing tree-operations unit.
+They copy key/value words sequentially, publish both sentinel variants, and find the matching tree node.
+The first key word uses an unsigned comparison. The second uses a signed comparison.
+The actual insertion, collision-link initialization, and deletion providers remain canonical.
+The new pool methods are documented in [Physics](physics.md).
+
+Static checks cover all six complete spans, 41 native direct calls, the four switch targets, and both private compilation configurations.
+The query contains 691 native instructions. The source adds no global data owner.
+Independent static review corrected the late public-owner reload at `005184AB` and the vector/scalar order at `0051872F..00518735`.
+Both corrected shared builds pass. The reviewed source hashes and archive symbol checks remain in the same evidence directory.
+The geometric provider, eight record tables, and eight pool-pointer views remain unresolved.
+The later list batch supplies the main list builder at `00578700`.
+No original or recovered code runs. Private frames, fault identity, pool ownership, and complete contact behavior remain unproved.
+Evidence: `.local/core/physical-contact-query-readable-v1` and `.local/physics/collision-query-pools-v1`.
+
+## Selected physical contacts and candidate collection
+
+Main `005790C0` and `005796E0` now use readable C++ in the existing contact-pass unit.
+Their complete spans contain 570 native bytes and 193 instructions.
+The selected builder processes five exclusion groups, remaining query results, and the virtual collector's results.
+It retains live group counts, selected-node reloads, and the final batch's single frame capture.
+The adjacent six count words and 624 candidate words retain their native layout.
+The output append stores the link before it reloads and increments the count.
+
+The collector captures its output and node arguments before the geometric query.
+That query borrows both public argument words for its outputs.
+The virtual call reloads the bank table and retains the original output and node values.
+Unsigned arithmetic retains the wrapped output address and summed result.
+Raw query words pass without floating-point conversion.
+
+The selected builder now has a void declaration. Its only retained direct caller ignores its result.
+The earlier private scalar declaration supplied no implementation or return-register proof.
+The pair builder now resolves to the six actual link and payload providers documented in [Physics](physics.md).
+The later query and list batches supply `00517E9A` and `00578700`.
+
+Native table slot `006F6138` selects virtual collector `005792D0`.
+A read-only Ghidra pass recovered its missing 1,028-byte boundary and two-argument thiscall signature.
+The later neighbor batch replaces that decompiler-only stage with readable C++.
+No complete table or bank storage owner enters this batch.
+The existing contact-pass wrapper now compiles with these two providers in the shared archive.
+
+The original query export misidentified its stack after the native probe at `006C5AF0`.
+A second read-only pass applies Ghidra's installed `alloca_probe` analysis fixup.
+The new export resolves the receiver and all ten stack arguments, matching the recovered callers.
+It also exposes the query's 576-entry working arrays and actual tree dependencies.
+This analysis fixup changes no game source or persistent Ghidra project.
+The corrected export is `stack-fixed-query/00517e9a.c` within the evidence directory.
+
+Native span, direct-call, table-slot, layout, and private Debug/Release compilation checks pass.
+No function runs. Private-frame, incidental-register, floating-point, pool, and full startup equivalence remain unproved.
+Evidence: `.local/core/physical-contact-selected-readable-v1` and `.local/physics/physical-contact-link-builders-v1`.
+
+## Result-limit initializer in C++
+
+Main `004F8D90..004F8DBA` now uses readable C++ in `race_result_limits.cpp`.
+It replaces the assembly body without a new function or storage owner.
+The 43-byte native span contains twelve instructions.
+The function clears byte zero and the DWORD at offset 64.
+It then writes alternating bytes at offsets 68 through 75 before it clears byte 76.
+Bytes 1 through 63 remain unchanged.
+
+The existing game-server callback keeps its declaration and call.
+The volatile stores retain their widths and order.
+Static byte checks and private Debug and Release compilation pass.
+The compiled function retains the loop and the same five store sites.
+No native or rebuilt function ran for this change.
+Evidence: `.local/core/result-limit-initializer-readable-v1`, including the original executable digest, native bytes, and compiled disassembly.
+
 ## Physical tree production and foreground view reset
 
 Eight complete core functions add the physical tree production path and foreground view reset.
@@ -1361,7 +3620,7 @@ Twenty-five complete Main bodies add 908 native bytes. The two readonly tables a
 | `004F3030` | `004F26D0` | Return frame width | 6/6 |
 | `004F3040` | `004F26E0` | Return format value one | 6/6 |
 | `004F3050` | `004F2700` | Dispose and conditionally free | 32/32 |
-| â€” | `004F26F0` | Return the stereo flag in AL | â€”/3 |
+| — | `004F26F0` | Return the stereo flag in AL | —/3 |
 
 Table `006F3B70..006F3BA3` has thirteen nonmono entries.
 Table `006F3BD8..006F3C0B` has thirteen mono entries.
@@ -9848,3 +12107,713 @@ The two new normal members match qualified private code and data. No focused nor
 
 Evidence: `.local/core/physical-bank-visitor-and-pool-shared-v1/checkpoint.json`.
 The full bank caller, physical admission, pending exception depth one, and full CRT shutdown remain unqualified.
+
+## Auxiliary mode lifecycle in readable C++
+
+Five complete Main functions now have readable C++ bodies in two existing source units.
+The native spans contain 1,528 bytes.
+
+| Native address | Bytes | Operation |
+| --- | --- | --- |
+| `00521BC0` | 728 | Start the auxiliary mode |
+| `00521FE0` | 327 | Reset the auxiliary mode |
+| `00522320` | 466 | Finish the auxiliary mode |
+| `0040ECE0` | 6 | Return the constant flag count, 39 |
+| `00540880` | 1 | Return without changing state |
+
+The last function is a genuine native one-byte return.
+Its compiled `RET 0` has the same normal effect.
+It is not a placeholder for unknown behavior.
+
+The start function preserves the native selector read before the model-index read.
+Clang optimization is disabled for this function because the initial compiled body reversed those reads.
+The earlier objects and the failing comparison remain in the private evidence folder.
+All compiler commands and all 101 CMake property blocks stay unchanged.
+
+Five instruction graphs match an independent field-and-call ledger for 1,896 normal returns and three low-address prefixes each.
+The graphs cover native code, both compiled configurations, and both native byte baselines.
+The selected frame range is `S-152..S+3`, where `S` is the entry stack pointer.
+Three public objects that intersect this private range are excluded.
+The low-address cases receive no return or exception-handling credit.
+
+The finish function preserves three different floating-point conditions, including their NaN behavior.
+Comparisons include infinities, signed zero, and subnormal values.
+Profile values and model time use exact symbolic rounding at their native stores.
+These checks assume normal masked x87 completion and an empty entry stack.
+Floating-point exceptions, status flags, timing, and complete backend behavior remain outside the claim.
+
+Six current private objects compile without executing the game or any recovered target.
+The nine compiler attempts include one missing-header failure and two later superseded objects.
+The packet preserves every source, command, object, and available log.
+Two owned PDB versions were hash-recorded before removal.
+The 94 earlier reachable functions and 84 storage owners retain their accepted bytes and relocations.
+
+Evidence: `.local/core/vehicle-auxiliary-lifecycle-readable-v1/evidence.json`.
+No complete source-built game or component replacement is claimed.
+
+## Auxiliary setters and group output in readable C++
+
+Thirteen complete Main functions now have readable C++ bodies in two existing source units.
+Their native spans contain 1,374 bytes.
+
+| Native address | Bytes | Operation |
+| --- | --- | --- |
+| `005234B0` | 109 | Set the first flag |
+| `00523520` | 109 | Set the second flag |
+| `00523590` | 23 | Set the model kind |
+| `005235B0` | 164 | Clamp and set a parameter slot |
+| `00523AC0` | 52 | Copy the mode snapshot forward |
+| `00523B00` | 724 | Write one group output |
+| `0040EDC0` | 37 | Combine the two flag checks |
+| `0040EE50` | 44 | Check whether a group is enabled |
+| `00535440` | 26 | Check model kind five |
+| `00557D80` | 20 | Load a parameter minimum |
+| `00557DC0` | 20 | Load a parameter maximum |
+| `00441750` | 23 | Read the first indexed flag |
+| `00441770` | 23 | Read the second indexed flag |
+
+The setters preserve reads and writes of the original argument slots.
+The group writer uses the original pointer slot for rounded angle bounds.
+It uses the original third argument slot for the rounded blend factor.
+Snapshot copies retain forward overlap behavior.
+The native angle loops retain their unbounded behavior.
+
+Local volatile member-function pointers preserve argument stores in the affected callers.
+Clang otherwise removed these stores after inspecting the new function bodies.
+Disabling optimization in the callees introduced early argument reads and was rejected.
+All three rejected compiler stages remain in private history.
+No source unit, header file, storage owner, or CMake rule was added.
+
+Five instruction graphs match an independent field-and-call ledger for 5,200 returns and eleven partial paths each.
+They cover every reachable instruction in all thirteen native and compiled functions.
+Four unreachable alignment instructions in each compiled extended unit receive no function credit.
+The measured private frame range is `S-252..S+3`, where `S` is the entry stack pointer.
+Four intersecting public objects are excluded.
+
+Exact fractions model native floating-point rounding with 64-bit precision and round-to-nearest ties-even.
+Separate stores round values to the native 32-bit format.
+Fifty mathematical boundary checks pass.
+Geometry arithmetic uses finite operands and normal masked x87 completion.
+Nonfinite arithmetic, status flags, traps, unsupported extended encodings, and physical fault behavior remain outside this proof.
+
+Two changed lifecycle callers pass 1,680 returns and two partial paths in each of five instruction graphs.
+Their measured frame range is `S-168..S+3`.
+The other 97 existing function bodies and 84 storage owners retain their earlier code and relocation maps.
+All 42 existing method tables remain undefined.
+
+Twelve private compile commands succeed, with six current objects and six rejected historical objects.
+Two owned PDB versions were hash-recorded before removal.
+No game or recovered target was executed.
+No complete game or component replacement is claimed.
+
+Evidence: `.local/core/vehicle-auxiliary-setters-readable-v1/evidence.json`.
+
+## Parameter readers in readable C++
+
+Six complete Main parameter readers now have source bodies in two existing units.
+Their native spans contain 258 bytes.
+
+| Native address | Bytes | Operation |
+| --- | --- | --- |
+| `00557DA0` | 20 | Load the integer minimum |
+| `00557DE0` | 20 | Load the integer maximum |
+| `00557E00` | 20 | Load the floating-point step |
+| `00557E20` | 20 | Load the integer step |
+| `00557E40` | 151 | Decode and normalize a floating-point parameter |
+| `00557EE0` | 27 | Decode a parameter word |
+
+The floating-point reader returns a reloaded 32-bit float on every native path.
+Its declaration now returns `float`, replacing the earlier void-symbol view.
+The private extended-result alias was removed.
+Working arithmetic still uses native extended precision.
+One `FISTP` instruction preserves conversion under the current x87 rounding mode.
+A C++ integer cast would truncate instead.
+
+The reader preserves every original argument-slot write, repeated store, and late descriptor read.
+It captures the parameter value before reading the descriptor pointer.
+The word reader preserves the same callback packet and full 32-bit return value.
+All four simple leaves retain wrapped six-byte table indexing.
+No clamp, fallback value, or new storage owner was added.
+
+Five instruction graphs match an independent ledger for 2,163 returning cases and 89 partial paths each.
+All 77 native and 116 compiled reachable instructions are entered.
+The measured private range is `S-72..S+3`, where `S` is the entry stack pointer.
+The checks exclude 48 private intersections and 344 floating-point domain cases.
+Nonfinite arithmetic operands and floating zero divisors remain outside this numeric proof.
+Integer division failures receive partial-path credit only.
+
+Twenty-three mathematical checks cover extended division, integer rounding boundaries, and the required intermediate 32-bit store.
+The proof assumes round-to-nearest ties-even and masked x87 completion.
+Unmasked exceptions, status flags, saved floating-point contexts, and physical fault handling remain unqualified.
+
+Static initialization analysis identifies 52 descriptors and eighteen initial callback targets in 184 table entries.
+Every selected callback defines its full word result and returns with an empty x87 stack.
+This analysis adds no table, initializer, or callback-body recovery credit.
+Arbitrary descriptor replacement and wider register observers remain outside the callback-entry proof.
+
+Three changed setters pass 2,502 returns per instruction graph.
+The changed start function passes 72 returns and one partial path per graph.
+Their conservative private ranges are 96 and 192 bytes below the entry stack pointer.
+The observed maximum depths are 92 and 172 bytes.
+The other 108 existing function bodies and 84 storage owners retain their earlier code and relocation maps.
+All 42 existing method tables remain undefined.
+
+Fifteen private compiler attempts produced fourteen successful objects.
+Six objects are current and eight remain historical.
+The failed first command used incomplete private flags and produced no object.
+Five observed PDB versions were hash-recorded before removal at two paths.
+No source unit, header file, or CMake rule was added.
+
+Evidence: `.local/core/auxiliary-parameter-readers-readable-v1/evidence.json`.
+No complete game or component replacement is claimed.
+
+## Auxiliary value controls and activation
+
+Six complete bodies cover 692 native bytes:
+
+| Address | Bytes | Function |
+| --- | ---: | --- |
+| `00523660` | 65 | First integer clamp |
+| `005236B0` | 166 | Floating-point clamp |
+| `00523760` | 65 | Second integer clamp |
+| `005237B0` | 19 | Activation forwarding entry |
+| `005237D0` | 219 | Seven-command dispatcher |
+| `00520330` | 158 | Switch activation |
+
+The integer clamps capture the argument after the minimum callback.
+They leave its original slot unchanged.
+The floating-point clamp preserves ordered comparisons and each original slot write.
+Its final word copy preserves stored NaN bits on paths without a clamp.
+One ordered comparison primitive preserves invalid signaling for quiet NaNs.
+This primitive receives no separate recovered-function credit.
+
+The activation child reads its argument after 27 sample callbacks and one activity callback.
+Both entry points share one private implementation that retains the original argument-slot pointer.
+The implementation helper has no original binary address or recovered-function credit.
+The sample provider returns a loaded 32-bit floating-point value.
+The activity provider defines only AL, the low return byte.
+Neither provider receives new body credit.
+
+The dispatcher preserves configuration, packet, and callback read order.
+Its floating-point arguments retain their exact 32-bit patterns.
+The original 28-byte control table supplies seven code targets and receives no storage-owner credit.
+
+Five instruction streams match an independent scalar model for 1,650 returns and 163 selected partial paths each.
+All 245 native, 303 Debug, and 291 Release semantic instructions are entered.
+Each actual dispatcher also contains one terminal alignment instruction.
+The private exclusion range conservatively extends 256 bytes below the entry stack pointer.
+The observed maximum depth is 44 bytes.
+The original argument slot remains public throughout the activation callbacks.
+
+Twenty private compiler attempts produced twenty successful objects.
+Six objects are current and fourteen remain historical.
+Six observed PDB versions were hash-recorded before removal at two paths.
+The evidence retains corrected argument forwarding, packet read order, and ordered-comparison stages.
+The other 118 reachable function maps and 84 storage owners remain unchanged.
+All 42 existing method tables remain undefined.
+
+The proof includes selected public memory, callback packets, comparison results, and sticky invalid status.
+Complete floating-point contexts, unmasked faults, physical call frames, and arbitrary backend observers remain outside this proof.
+No target ran and no CMake rule changed.
+
+Evidence: `.local/core/auxiliary-value-controls-readable-v1/evidence.json`.
+
+## Auxiliary packet and status
+
+Two complete bodies cover 486 native bytes.
+`write_controls_005238d0` covers 185 bytes at `005238D0`.
+`requires_attention_00523990` covers 301 bytes at `00523990`.
+
+The packet writer reads the full flags argument first.
+It reads the kind field before it captures the output pointer.
+Its forward copies preserve overlap with the receiver and argument slots.
+Every normal path returns the full word value one.
+
+The status predicate retains the first descriptor pointer across later callbacks.
+It reloads the model after the virtual callback, then reads the protected double between lock and unlock calls.
+The double comparison follows unlock and uses the live margin constant.
+The final floating-point test accepts both less and unordered results.
+This differs from a C++ less-than expression for NaNs.
+The function returns a BYTE in AL, the low return byte.
+Its other return bytes and processor flags remain outside this contract.
+
+Both bodies reuse the existing ordered-comparison primitive.
+No storage owner, implementation helper, source unit, or header file was added.
+The genuine contact updater remains an unresolved dependency with a void return type.
+It receives no body credit.
+
+Five instruction streams match an independent scalar model for 2,537 returns and 105 selected partial paths each.
+All 173 native and 160 compiled semantic instructions are entered.
+Each compiled packet writer also contains one terminal alignment instruction.
+Twelve exact mathematical checks cover 64-bit floating-point decoding and encoding.
+The proof includes selected invalid status at callbacks and public access boundaries.
+Complete floating-point contexts, unmasked faults, and physical frames remain unproven.
+
+Six private compiler attempts produced six current objects without a compiler failure.
+Two observed PDB versions were hash-recorded before removal at two paths.
+All 125 earlier reachable function maps and 84 storage owners remain unchanged.
+The prior final function gains fifteen alignment bytes after its return, without reachable code changes.
+The private exclusion range conservatively extends 128 bytes below the entry stack pointer.
+The observed maximum depths are 36 native bytes and 64 compiled bytes.
+All 42 method tables remain undefined, and all 101 CMake property blocks remain unchanged.
+
+Evidence: `.local/core/auxiliary-packet-status-readable-v1/evidence.json`.
+
+## Auxiliary switch queries
+
+Three complete providers cover 467 native bytes:
+
+| Address | Bytes | Function |
+| --- | ---: | --- |
+| `00520910` | 347 | Read one of 27 switch samples |
+| `00520DF0` | 82 | Test one switch index |
+| `00520E50` | 38 | Test all 27 switch indices |
+
+The sample reader captures its optional descriptor before the virtual callback.
+It reads the original index slot after that callback.
+Every return supplies a loaded 32-bit floating-point value in ST0.
+The implementation preserves all field offsets, flag pairs, and late constant reads.
+Two native control tables contain 124 bytes and receive no storage-owner credit.
+The replacement uses 68 bytes of private field offsets and a 16-byte compiler control table.
+
+The indexed predicate adds the fields at offsets `4B` and `3B` with native x87 arithmetic.
+A private 80-bit store keeps that addition before the threshold read without premature rounding.
+Index 15 still performs its second comparison when the first test succeeds.
+The predicate and the aggregate query return a BYTE in AL.
+The aggregate query retains all 27 real index calls.
+
+Five instruction streams match an independent scalar model for 5,109 provider returns and 51 selected partial paths each.
+All 180 native and 140 compiled provider instructions are entered, including one compiled loop-alignment instruction.
+The proof includes every 32-bit floating-point class and selected invalid status.
+Five mathematical checks include an extended sum that differs from premature 32-bit rounding.
+
+The same checks also compose the earlier activation entries with these complete providers.
+The direct entry passes 480 returns and 438 partial paths per stream.
+Its forwarding entry passes 480 returns and 442 partial paths per stream.
+These checks add no recovery credit for the earlier 177 native bytes.
+
+Six private compilations pass without a compiler failure or historical object.
+Two PDB versions were hash-recorded before removal at two paths.
+All 127 earlier function maps and 84 storage owners remain unchanged.
+All 42 method tables remain undefined, and all 101 CMake property blocks remain unchanged.
+The private exclusion range is a conservative 512 bytes below the entry stack pointer.
+Observed depths are 36 native bytes and 96 compiled bytes.
+
+Numeric checks use masked x87 completion with 64-bit precision and round-to-nearest ties-even.
+The source retains real hardware addition and ordered comparison instructions.
+Complete floating-point contexts, unmasked faults, private addresses, and wider register observers remain unproven.
+The 300-byte contact updater remains pending because its output-byte definition needs a caller-context proof.
+No default value or new guard hides that unresolved private byte.
+
+Evidence: `.local/core/auxiliary-switch-query-readable-v1/evidence.json`.
+
+## Auxiliary switch initialization and stop
+
+Three complete entries now use readable C++ in the existing startup unit.
+
+| Address | Native bytes | Purpose |
+| --- | --- | --- |
+| `00520130` | 56 | Initialize the switch owner, mode, context, and three sample arrays |
+| `005202F0` | 63 | Stop the switch group and reset recording when no activity remains |
+| `0054B4C0` | 42 | Reset the recording accumulator and update its flag |
+
+Initialization reads the original context argument after it writes the owner.
+The original argument slots can overlap the receiver. The comparison retains those aliases.
+Each loop iteration clears one word in each of three arrays, in native order.
+
+Stop captures the first model before it clears the mode byte.
+It reads later owners and method tables again after the dependent calls.
+Its native and compiled models use the complete recording setter bodies.
+That setter captures the old flags before it reads the original argument byte.
+All three entries return void, with native stack cleanup of 12, zero, and four bytes respectively.
+
+Five instruction streams agree with the scalar model on 451 completed cases and 112 interrupted prefixes per stream.
+Every selected instruction is entered: 58 native instructions and 63 compiled instructions in each configuration.
+The comparison includes overlapping public argument slots and callback changes to the owner and recording flags.
+The conservative private stack region is 256 bytes; the observed maximum is 20 compiled bytes.
+
+Six compiler attempts succeed. All 130 prior function maps and 84 storage owners remain unchanged.
+The 42 method tables remain undefined. All 101 CMake property blocks remain unchanged.
+Two PDB files were hash-recorded before removal.
+No target ran.
+
+The publication and activity providers remain genuine native dependencies.
+The virtual query returns a pointer; the final virtual call returns void.
+Their deeper backend behavior, hidden register observers, physical private pointers, and fault contexts remain unproven.
+Seven raw call sites and six complete caller regions support the bounded caller audit.
+They do not prove complete control-flow coverage or complete replacement compatibility.
+
+Evidence: `.local/core/auxiliary-lifecycle-entries-readable-v1/evidence.json`.
+
+## Auxiliary activity and shared thresholds
+
+Four complete entries now use readable C++ in the existing startup and extended-arithmetic units.
+
+| Address | Native bytes | Purpose |
+| --- | --- | --- |
+| `00520E80` | 185 | Test current and recorded activity for one switch |
+| `00520F40` | 49 | Walk the switch predicates, then test relative activity |
+| `00520F80` | 48 | Divide the activity total by the live track reference |
+| `00521150` | 13 | Pass the switch-array pointer to the extended calculation backend |
+
+The indexed predicate retains native short-circuit reads and ordered comparisons.
+Index 15 still runs its second section after a hit in the first section.
+The sum and quotient retain extended x87 precision. No double or float store rounds these intermediate values.
+The aggregate comparison uses the actual predicate and ratio bodies in each instruction stream.
+
+The relay passes one real pointer argument on the stack.
+The native backend at `00521160` removes four argument bytes and returns an extended value in ST0.
+Its complete 970-byte witness supports that interface. It remains an unrecovered dependency and receives no new function credit.
+The relay model checks pointer forwarding under supplied backend effects. It does not establish backend validity for low pointer values.
+
+Two data owners add 112 bytes in the existing startup unit.
+The mutable 27-float threshold array at `0071F2B8` retains all 108 native initial bytes.
+The four-byte track reference at `00B8FA5C` retains the native loader's zero initialization.
+Its existing C++ and assembly declarations resolve to one shared owner.
+The indexed queries read mutable thresholds directly; the model does not replace them with fixed constants.
+
+Five instruction streams agree with the scalar model on 2,857 provider returns and 69 interrupted prefixes per stream.
+Four initial receiver collisions with private storage are explicit exclusions, with no return or coverage credit.
+The same proof composes the earlier stop and reset entries: 112 returns, 100 interrupted prefixes, and one private-storage exclusion.
+Those earlier entries receive no additional recovery credit.
+
+All 102 native and 147 compiled executable instructions are entered.
+Two compiled padding instructions after returns receive no executable credit.
+The proof includes all IEEE binary32 classes and finite, zero, infinity, and quiet-NaN binary80 backend results.
+It uses masked PC64, round-to-nearest-even arithmetic.
+
+The backend signaling-NaN80 invalid-operation oracle remains unverified.
+It tracks selected invalid-operation and divide-by-zero flags, with 15 separate checks of the numerical kernel.
+The division rules follow the [Intel instruction reference](https://cdrdv2-public.intel.com/868140/253666-089-sdm-vol-2a.pdf#page=445).
+Full floating-point environments, other exception flags, unmasked faults, physical private frames, and deeper backend behavior remain unproven.
+
+Six compiler attempts succeed, with six current objects and two PDB files hash-recorded before removal.
+All 133 prior function bodies and 84 prior owner contents and relocations remain unchanged.
+An earlier predicate gains two bytes of compiler padding after its return.
+The data section's compiler alignment increases from four to eight bytes; its existing contents and permissions remain unchanged.
+The graphics compiler integration adds one property block. The previous 101 blocks remain unchanged, with 102 blocks now present.
+No target, configuration, or link step ran.
+
+Evidence: `.local/core/auxiliary-activity-gates-readable-v1/evidence.json`.
+
+## Auxiliary value publication
+
+The complete entry at `005210F0..0052113F` now has readable C++ in the existing startup unit.
+The entry returns immediately when the model mode byte is zero.
+Otherwise, it reads and forwards all 27 live switch values to `00520AF0`.
+It then obtains the snapshot, applies the damage record, and calls the final owner method.
+The code retains the owner reloads between these operations.
+The slot provider at `00520AF0` now has a definition described in the next section.
+
+Private x86 Debug and Release objects compile with warnings treated as errors.
+A static instruction interpreter compares the original and Release access and callback schedules across 144 supplied scenarios.
+The scenarios include callback changes to owners and later slots, null record results, and all major float bit classes.
+The comparison retains every slot index, raw value bits, damage arguments, and normal stack balance.
+The direct-reference scan finds the existing stop entry as the sole direct caller.
+This scan does not prove complete control-flow or indirect-call coverage.
+
+The comparison supplies callback behavior and does not prove the dependent functions.
+It excludes physical private-stack aliases, hidden register observers, faults, and exceptions.
+The Debug object has compilation evidence but no instruction-interpreter comparison.
+No original binary, game component, historical archive, or check executable ran.
+Evidence: `.local/core/auxiliary-publication-readable-v1/evidence.json`.
+
+## Auxiliary damage dispatch
+
+The complete code at `00520AF0..00520D7E` now uses C++ in the existing extended arithmetic unit.
+The entry clamps its live FLOAT argument, selects a damage record, and dispatches 27 switch kinds.
+Its third argument slot becomes the previous FLOAT sample after the record lookup.
+The code retains the original argument slots and owner reads around callbacks.
+Ordered comparison masks preserve the native NaN branches and boolean packets.
+Two volatile member pointers retain actual sample arguments that the compiler otherwise removes.
+
+The dispatcher connects the recovered integer writers at `0054B9B0` and `0054BA50`.
+Five scalar writers now have definitions in the same extended unit.
+The ratio writer now uses C++ as described in its section. The two indexed writers have definitions after the scalar writers.
+Their declarations forward native DWORD packets without adding replacement behavior or recovery credit.
+The original 108-byte jump table supports the switch mapping and receives no storage-owner credit.
+
+Private x86 Debug and Release compiler objects pass compilation with warnings treated as errors.
+An instruction interpreter compares 4,140 cases per native or compiler stream.
+Every native instruction and every compiled executable instruction receives coverage.
+Each compiler stream also contains one unentered padding instruction after the final branch.
+The comparison includes public reads and writes, callback arguments, nonvolatile registers, and twelve bytes of argument cleanup.
+The cases include all switch kinds, invalid unsigned indices, float boundary classes, callback changes, and null record results.
+
+Five direct native call sites supply three stack arguments and ignore the result.
+They occur in the entries at `00520260`, `00520550`, and `005210F0`.
+The raw reference scan does not prove indirect callers or complete control-flow coverage.
+Callbacks remain supplied effects. The comparison does not prove the dependent functions or floating-point exception behavior.
+Physical private-stack aliases, hidden return lanes, asynchronous writes, and faults remain outside the comparison.
+No original binary, replacement component, historical archive, or check executable ran.
+Evidence: `.local/core/auxiliary-slot-readable-v1/evidence.json`.
+
+## Scalar damage writers
+
+Five complete native entries now have readable C++ in the existing extended unit.
+
+| Entry | Native bytes | Packed flags | Raw FLOAT destination |
+| --- | --- | --- | --- |
+| `0054B800` | 51 | WORD at `+0x02` | `+0x54` |
+| `0054B840` | 49 | DWORD at `+0x0C` | `+0x60` |
+| `0054B880` | 49 | DWORD at `+0x0C` | `+0x5C` |
+| `0054B8C0` | 49 | WORD at `+0x00` | `+0x4C` |
+| `0054B900` | 51 | WORD at `+0x02` | `+0x50` |
+
+Each entry multiplies the input FLOAT by three with extended x87 arithmetic.
+The emitted conversion uses signed 64-bit FISTP with rounding toward zero and restores the original control word.
+The writers retain the different flag-read and field-write orders.
+The late raw input read remains at the original caller argument slot, including when flags overlap that slot.
+The dispatcher's five calls now use one volatile member-pointer selection to retain their actual stack arguments.
+No replacement helper, native table owner, source file, or build rule is added.
+
+Private x86 Debug and Release compilations pass with warnings treated as errors.
+Each writer passes 6,912 comparisons per native or compiler instruction stream.
+The native stream includes the complete 39-byte conversion helper at `006C5018`.
+The comparisons retain public reads and writes, nonvolatile registers, four bytes of argument cleanup, and the caller's control word.
+The fixtures cover float boundaries, infinities, NaNs, unaligned fields, and selected overlaps with the argument slot.
+They cover 24-, 53-, and 64-bit precision at nearest rounding, plus all four rounding modes at 64-bit precision.
+All selected executable instructions enter the comparisons. Each compiler body also contains one unentered padding instruction.
+
+The updated dispatcher passes its 4,140-case comparison against both current compiler outputs.
+Fourteen direct native references appear in four retained caller regions.
+This reference scan does not prove complete control flow, indirect callers, or hidden return lanes.
+The scalar casts require the checked compiler's x87 FISTP output.
+C++ alone does not define NaN or out-of-range integer conversion behavior.
+Full floating-point status, unmasked exceptions, physical private-stack aliases, faults, and asynchronous writes remain unqualified.
+No original game code, replacement component, archive, or check executable ran.
+Evidence: `.local/core/auxiliary-scalar-writers-v1/evidence.json` and its caller result and source amendment records.
+
+## Indexed damage writers
+
+Two complete native entries now have readable C++ in the existing extended unit.
+
+| Entry | Native span | Native bytes |
+| --- | --- | --- |
+| `set_indexed_value_0054b6c0` | `0054B6C0..0054B7CB` | 268 |
+| `set_indexed_value_0054b9f0` | `0054B9F0..0054BA44` | 85 |
+
+The first writer captures the initial FLOAT before it reads the index.
+It clears the packed field before the descriptor's special-byte read and preserves later mask, shift, and input reads.
+Conversion treats the mask or wrapped mask-minus-one as a positive 64-bit integer before the extended product.
+The second writer captures its final FLOAT before the packed store.
+Both writers retain NaN branches, signed 64-bit truncation, field publication order, and eight bytes of argument cleanup.
+The dispatcher uses volatile member pointers for both newly defined methods to retain the native stack packets.
+
+The descriptor symbol remains borrowed. Its complete storage allocation still has no proven source owner.
+Eleven native read views support the ordinary descriptor fixtures.
+Additional supplied descriptor fixtures cover masks, shift counts, and special bytes without adding storage-owner credit.
+
+Private x86 Debug and Release compilations pass with warnings treated as errors.
+The first writer passes 1,276 cases per native or compiler stream. The second writer passes 3,312 cases per stream.
+The native streams include the complete conversion helper at `006C5018`.
+Every selected executable instruction enters the comparisons. Each compiler body also contains one unentered padding instruction.
+The checks compare public reads and writes, nonvolatile registers, normal stack cleanup, and restoration of the caller's control word.
+The updated dispatcher passes its 4,140-case comparison against both compiler outputs.
+
+Compilation also repairs three existing SDK integration problems in this unit.
+The custom compiler command now defines `WIN32=1` for the SDK's numeric macro tests.
+The local pointer `small` becomes `low_step` to avoid the SDK macro.
+Its FLOAT view uses `reinterpret_cast` for the existing integer-backed constant.
+All other source remains identical to the saved baseline outside the new writers and their two dispatcher calls.
+
+Invalid integer casts still require the checked x87 compiler output.
+Complete floating-point status, unmasked exceptions, physical private-frame aliases, faults, asynchronous writes, and hidden return lanes remain unqualified.
+No original game code, replacement component, archive, or check executable ran.
+Evidence: `.local/core/auxiliary-indexed-writers-v1/evidence.json` and its current caller result.
+
+## Damage ratio writer in C++
+
+The complete 111-byte entry at `0054B5A0..0054B60E` now uses C++ in the existing extended unit.
+The former assembly definition is removed from the dependency-frame unit.
+Both private configurations contain exactly one provider with the original public symbol.
+The dispatcher uses a volatile member pointer to retain the real stack argument.
+Its declaration and existing assembly caller remain unchanged.
+
+The writer captures the old FLOAT and compares the current argument before it publishes either field.
+It retains the late input reads after the packed flag store.
+The second comparison uses an extended subtraction from the captured old value.
+Only two successful ordered comparisons cause the queue call, with the model identifier masked to seven bits.
+The existing threshold owner retains its four native bytes and read-only storage.
+No new helper, storage owner, source file, or CMake rule is necessary.
+
+The two affected units pass four private x86 compilations with warnings treated as errors.
+The ratio comparison passes 7,032 cases per native or compiler stream, including 1,260 queued-event cases.
+The native stream includes the complete conversion helper at `006C5018`.
+All selected executable instructions enter the comparison. Each compiler body also contains one unentered padding instruction.
+Seven separate arithmetic assertions check the subtraction model.
+The updated dispatcher passes its 4,140-case comparison against both current compiler outputs.
+Four raw native direct references support the existing calling interface without proving complete control flow or indirect callers.
+
+The final objects also preserve a concurrent activity-total relay update.
+Their source hashes match the current shared source. The ratio comparison does not qualify that separate relay change.
+Selected argument and flag overlaps cover early returns whose unused model slot does not become a public observation.
+The queue remains a supplied effect in this comparison and receives no new dependency credit.
+Invalid casts require the checked x87 output. Difference NaN payloads, full floating-point status, faults, and physical private frames remain unqualified.
+No original game code, replacement component, archive, or check executable ran.
+Evidence: `.local/core/auxiliary-ratio-writer-v1/evidence.json` and its current caller result.
+
+## Auxiliary score and selection
+
+Two missing native entries now have readable C++ in the existing extended unit.
+
+| Entry | Native span | Native code bytes |
+| --- | --- | --- |
+| `score_slot_00520440` | `00520440..0052052D` | 238 |
+| `select_slot_005203d0` | `005203D0..00520432` | 99 |
+
+The score reads live byte limits, counts, FLOAT thresholds, and weights.
+It captures the count before arithmetic and retains the native bank and index-four branches.
+The original argument slot receives the count, denominator, and rounded score in sequence.
+The score reloads that slot after the activity query, then returns the native extended ST0 value.
+The activity query uses a volatile member pointer to retain its actual argument packet.
+
+The selector calls the real score body for all 27 indices.
+Its best value remains a FLOAT, even though each candidate returns in extended precision.
+Disabled gates return minus one without a counter write.
+An enabled scan with no positive winner still increments byte offset `0x152`.
+An explicit fixture retains the byte wrap from `0xFF` to zero on that path.
+
+Private x86 Debug and Release compilations pass with warnings treated as errors.
+The native and compiler instruction streams agree across 904 standalone score cases and 39 composed selector cases per stream.
+The comparisons retain public access order, argument-home writes, finite extended results, selector returns, counters, preserved registers, and normal stack cleanup.
+Every selected executable instruction enters the comparisons. Three compiler padding instructions receive no executable coverage credit.
+The arithmetic uses masked PC64 precision with round-to-nearest-even, as described in the [Intel architecture manual](https://cdrdv2-public.intel.com/874241/253665-090-sdm-vol-1.pdf).
+
+The new limit and weight declarations remain borrowed views. Their enclosing storage allocations are not proven.
+The activity scale at `006F0E78` also remains borrowed. The minus-one fallback reuses its existing owner.
+No new table owner, helper, source file, or build rule is added.
+The activity predicate remains a supplied effect in this comparison and receives no new recovery credit.
+Standalone score NaN payloads, complete floating-point state, unmasked exceptions, physical private frames, and faults remain unqualified.
+The composed selector's NaN cases qualify ordered selection and counter effects, without payload or private-home identity credit.
+No original game code, replacement component, archive, or check executable ran.
+Evidence: `.local/core/auxiliary-score-selection-v1/evidence.json`.
+
+## Sample refresh and startup
+
+Three missing native entries now have readable C++ in the existing extended unit.
+
+| Entry | Native span | Native bytes |
+| --- | --- | --- |
+| `refresh_samples_00521000` | `00521000..005210E7` | 232 |
+| `finish_if_idle_00520860` | `00520860..005208BF` | 96 |
+| `start_00520260` | `00520260..005202EC` | 141 |
+
+Refresh compares each original sample against its peak before it publishes the rounded current FLOAT.
+It retains the separate scale calls, FLOAT adjustment stores, peak writes, history updates, and first-eleven-slot floor branches.
+A register-return declaration binds the existing damage-scale getter without adding an executable wrapper.
+That genuine getter loads one FLOAT directly into extended ST0.
+
+Idle cleanup scans all 27 slots, even after one slot clears its result flag.
+The activity query still runs for its effects, but its result does not gate cleanup.
+Cleanup reads the flag and context again after that query, then retains the byte decrement.
+Only AL receives result credit. The bounded caller audit finds no full-EAX observer and does not prove indirect callers.
+
+Startup calls the actual refresh and cleanup bodies in the composed comparison.
+It retains all 27 counter-clear bytes, captured context reads, late model reads, packet dispatch, and the final byte increment.
+The packet call uses a volatile member pointer to preserve its three actual stack arguments.
+
+Private x86 Debug and Release compilations pass with warnings treated as errors.
+Each native or compiler stream passes 61 cases for each of the three entries.
+Every selected executable instruction enters the comparisons. Four compiler padding instructions receive no executable coverage credit.
+The comparison retains public reads and writes, callback packets, meaningful return lanes, preserved registers, and normal stack cleanup.
+Fixtures include changing supplied values and context pointers around callbacks, counter wrap, disabled gates, infinities, and non-arithmetic NaN cases.
+
+The two mutable refresh tables remain borrowed views and receive no storage-owner credit.
+Sample, scale, activity-query, and packet providers remain supplied effects in this comparison.
+The current objects also preserve a concurrent relay comment. Their code and data match the interpreted objects apart from COFF timestamps.
+The arithmetic comparison assumes masked PC64 nearest rounding and a clear direction flag.
+NaN arithmetic payloads, complete floating-point state, private frame identity, faults, asynchronous effects, and hidden return lanes remain unqualified.
+No original game code, replacement component, archive, or check executable ran.
+Evidence: `.local/core/auxiliary-refresh-start-v1/evidence.json`.
+
+## Auxiliary total backend in readable C++
+
+The complete total backend covers main `00521160..00521529`, with 970 native bytes.
+The existing history relay at `00521150` retains its receiver-plus-`E7` pointer argument.
+The other native relay at `00521140` contains ten bytes and remains unrecovered.
+This change adds one recovered body and seven original storage owners.
+
+Mode selection reads the mutable word at `00BDBD00`.
+Both initial half loads still occur before the selected weights replace them.
+The private weight retains its original Float32 value.
+The pointer argument read follows weight selection.
+Both baseline additions precede the first sample read.
+
+Field four can adjust both outer weights, while the original baseline remains unchanged.
+The first chain uses fields zero through ten.
+The upper chain uses fields seventeen through twenty-six.
+The lower chain uses fields eleven through sixteen.
+Field ten remains captured while both outer chains run.
+The final multiplication reads the live shared reference after the three chains combine.
+
+All arithmetic uses the existing shared 80-bit core compiler path.
+The numerical model uses 64 significand bits and nearest-even rounding.
+The reference rules come from the [Intel manual](https://www.intel.com/content/dam/support/us/en/documents/processors/pentium4/sb/25366521.pdf).
+Full floating-point state and unmasked faults remain unqualified.
+
+An integration check found that the compiler omitted the caller's apparently unused pointer argument.
+A volatile typed function pointer now retains the real stdcall argument packet.
+The callee returns one extended value and removes four argument bytes.
+The caller removes its separate private pointer slot.
+The complete backend map stays unchanged after this caller repair.
+
+Seven four-byte storage owners retain their native initial bytes and access permissions.
+The mode owner is writable and starts at zero.
+The six constant owners are readonly.
+Their original addresses are `006EA470`, `006EA4E0`, `006EF640`, `006EFB28`, `006F47AC`, and `006F4A28`.
+Compiler tables and padding receive no original storage credit.
+Final component addresses and layout remain unfinished.
+
+The main comparison covers 4,655 standalone fixtures and 146 genuine relay compositions.
+Each of three instruction streams and the separate calculation has 4,790 returns, ten entered prefixes, and one private exclusion.
+Every selected native instruction and every selected compiled executable instruction enters a completed comparison.
+Eight compiled padding bytes follow returns and receive no execution credit.
+Twenty-two separate expected-value checks cover rounding, extended range, signed zeros, and selected invalid and zero-divide flags.
+
+The maximum observed stack depths are twelve native bytes and 624 compiled bytes.
+The conservative private observer spans 2,048 bytes.
+Code, control, and physical private aliases remain outside the qualified domain.
+Multiple-NaN payload selection lacks an independent hardware oracle.
+Asynchronous writes, complete exception contexts, and hidden register observers remain unqualified.
+
+Six private Clang compilations succeeded.
+Four selected objects and two earlier caller objects remain preserved.
+One earlier live-file compile failed during header processing and produced no object.
+Concurrent writes prevent qualification of that failed attempt's exact compiler-read source.
+Its full compiler log, command, and available source observations remain preserved.
+The successful compiles use exact frozen project inputs and generate no PDB files.
+
+The current compiler rule defines `WIN32=1` for the core extended unit.
+The additional TAPI header requires that definition.
+All 103 source-property blocks retain their recorded contents.
+No original, recovered, or test target ran.
+No project, library, or linked component build occurred.
+
+## Auxiliary update and pending total in C++
+
+The complete update at `00520170..00520253` and pending total at `005208C0..00520908` now have C++ definitions.
+These two new bodies cover 301 native bytes in the existing extended unit.
+The existing 89-byte damage accumulator at `0054B4F0..0054B548` also moves into that unit as C++.
+The previous unit no longer defines the accumulator.
+
+The total retains all 27 ordered comparisons, repeated sample reads, and extended additions.
+The update retains its prior value across refresh and publishes the rounded total before its flag writes.
+Its threshold at `006F4A20` is an exact widened Float32 value, rather than the decimal double literal `1e-6`.
+That eight-byte readonly value remains a borrowed view and receives no storage-owner credit.
+The virtual query captures the damage receiver before the update reloads its timing source.
+The rate callback precedes the final numerator read, and the accumulator receives one real Float32 argument packet.
+
+Four private Debug and Release compilations pass with warnings treated as errors.
+For each entry, 74 cases pass in each native, Debug, and Release stream.
+The comparisons cover public operation traces, final public memory, meaningful returns, preserved registers, and normal stack cleanup.
+All 127 selected native instructions enter a comparison.
+All 208 selected compiler executable instructions enter a comparison; four compiler padding instructions receive no execution credit.
+Two separate expected-value checks cover the threshold boundary and an extended sum above 1500 whose stored float remains 1500.
+
+The pending-total and accumulator bodies compose into the update comparison.
+Refresh, activity, virtual query, rate, and mode providers remain supplied effects.
+The arithmetic model assumes masked PC64 nearest-even rounding.
+Complete floating-point state, multiple-NaN payload priority, faults, private frame identity, and hidden return lanes remain unqualified.
+No source unit or build rule is added, and no original game code runs.
+Evidence: `.local/core/auxiliary-update-total-v1/evidence.json`.

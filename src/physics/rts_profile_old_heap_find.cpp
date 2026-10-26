@@ -1,49 +1,31 @@
 #include "rts_profile_heap_backends.h"
+#include <intrin.h>
 
 namespace nr::physics {
-
-// rts.dll 0x1001e021, complete original body.
-__declspec(naked) void* __cdecl rts_profile_old_heap_find_1001e021(void*, void**, void**) {
-    __asm {
-        MOV EAX,dword ptr [ESP + 0x4]
-        MOV EDX,offset rts_profile_old_region_1002cf20
-        PUSH ESI
-        MOV ECX,EDX
-    L1001e02d:
-        CMP EAX,dword ptr [ECX + 0x10]
-        JBE L1001e037
-        CMP EAX,dword ptr [ECX + 0x14]
-        JC L1001e03f
-    L1001e037:
-        MOV ECX,dword ptr [ECX]
-        CMP ECX,EDX
-        JZ L1001e074
-        JMP L1001e02d
-    L1001e03f:
-        TEST AL,0xf
-        JNZ L1001e074
-        MOV ESI,EAX
-        MOV EDX,0x100
-        AND ESI,0xfff
-        CMP ESI,EDX
-        JC L1001e074
-        MOV ESI,dword ptr [ESP + 0xc]
-        MOV dword ptr [ESI],ECX
-        MOV ESI,dword ptr [ESP + 0x10]
-        MOV ECX,EAX
-        AND CX,0xf000
-        SUB EAX,ECX
-        MOV dword ptr [ESI],ECX
-        SUB EAX,EDX
-        POP ESI
-        SAR EAX,0x4
-        LEA EAX,[EAX + ECX*0x1 + 0x8]
-        RET
-    L1001e074:
-        XOR EAX,EAX
-        POP ESI
-        RET
+// RTS 1001E021..1001E077, 87 bytes. Capture each output home at its native epoch.
+__declspec(noinline) void* __cdecl rts_profile_old_heap_find_1001e021(void*, void**, void**) {
+    using Word = std::uint32_t;
+    auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word pointer = homes[0];
+    const Word sentinel = reinterpret_cast<Word>(rts_profile_old_region_1002cf20);
+    Word region = sentinel;
+    for (;;) {
+        const Word begin = *reinterpret_cast<const volatile Word*>(region + 16u);
+        if (pointer > begin) {
+            const Word end = *reinterpret_cast<const volatile Word*>(region + 20u);
+            if (pointer < end) break;
+        }
+        region = *reinterpret_cast<const volatile Word*>(region);
+        if (region == sentinel) return nullptr;
     }
+    if (pointer & 15u) return nullptr;
+    const Word offset = pointer & 0xFFFu;
+    if (offset < 0x100u) return nullptr;
+    const Word region_output = homes[1];
+    *reinterpret_cast<volatile Word*>(region_output) = region;
+    const Word page_output = homes[2];
+    const Word page = pointer & 0xFFFFF000u;
+    *reinterpret_cast<volatile Word*>(page_output) = page;
+    return reinterpret_cast<void*>(page + ((offset - 0x100u) >> 4u) + 8u);
 }
-
 }

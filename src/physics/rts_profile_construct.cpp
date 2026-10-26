@@ -1,37 +1,37 @@
 #include "rts_profile_construction.h"
+#include <intrin.h>
 
 namespace nr::physics {
 
-// RTS 10012760: 77 bytes.
-__declspec(naked) nr2003::core::SeriesProfileValue* __fastcall rts_ProfileValue_construct(
-    nr2003::core::SeriesProfileValue*, void*, std::int32_t, const char*, const char*,
+// RTS 10012760, 77 bytes. Retain public-word reads among receiver stores.
+
+#pragma runtime_checks("", off)
+#pragma optimize("gt", on)
+__declspec(noinline) nr2003::core::SeriesProfileValue* __fastcall rts_ProfileValue_construct(
+    nr2003::core::SeriesProfileValue* self, void*, std::int32_t, const char*, const char*,
     const char*, std::int32_t, std::int32_t) {
-    __asm {
-        mov eax, dword ptr [esp + 4h]
-        mov edx, dword ptr [esp + 0ch]
-        push esi
-        mov esi, ecx
-        mov ecx, dword ptr [esp + 0ch]
-        push esi
-        mov dword ptr [esi + 4h], eax
-        mov eax, dword ptr [esp + 18h]
-        mov dword ptr [esi + 8h], ecx
-        mov ecx, dword ptr [esp + 1ch]
-        mov dword ptr [esi + 0ch], edx
-        mov edx, dword ptr [esp + 20h]
-        mov dword ptr [esi + 10h], eax
-        xor eax, eax
-        mov dword ptr [esi + 14h], ecx
-        mov dword ptr [esi + 18h], edx
-        mov byte ptr [esi + 1ch], al
-        mov byte ptr [esi + 1dh], al
-        mov dword ptr [esi + 1eh], eax
-        mov dword ptr [esi], offset rts_profile_value_table_100251e8
-        call rts_register_profile_10010500
-        add esp, 4h
-        mov eax, esi
-        pop esi
-        ret 18h
-    }
+    using U = std::uint32_t;
+    auto* home = reinterpret_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
+    const U address = reinterpret_cast<U>(self);
+    const U file = home[0];
+    const U key = home[2];
+    const U section = home[1];
+    *reinterpret_cast<volatile U*>(address + 4u) = file;
+    const U description = home[3];
+    *reinterpret_cast<volatile U*>(address + 8u) = section;
+    const U first = home[4];
+    *reinterpret_cast<volatile U*>(address + 12u) = key;
+    const U second = home[5];
+    *reinterpret_cast<volatile U*>(address + 16u) = description;
+    *reinterpret_cast<volatile U*>(address + 20u) = first;
+    *reinterpret_cast<volatile U*>(address + 24u) = second;
+    *reinterpret_cast<volatile std::uint8_t*>(address + 28u) = 0;
+    *reinterpret_cast<volatile std::uint8_t*>(address + 29u) = 0;
+    *reinterpret_cast<volatile U*>(address + 30u) = 0;
+    *reinterpret_cast<volatile U*>(address) = reinterpret_cast<U>(rts_profile_value_table_100251e8);
+    rts_register_profile_10010500(self);
+    return self;
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 }

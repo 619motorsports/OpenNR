@@ -8,8 +8,8 @@ std::uint32_t __cdecl advance_server_generation_00544b90();
 std::int32_t __cdecl server_session_switch_limit_0056e150();
 void __cdecl restart_server_clock_005465e0();
 void __cdecl resume_server_clock_00546750();
-void __cdecl wait_server_phase_00546820();
-void __cdecl resume_server_phase_00546830();
+std::uint32_t __cdecl wait_server_phase_00546820();
+std::uint32_t __cdecl resume_server_phase_00546830();
 void __cdecl restart_server_model_clock_00546590(std::uint8_t*);
 struct ServerSessionControlModel {
     void __thiscall shift_ticks_005a1920(std::uint32_t);

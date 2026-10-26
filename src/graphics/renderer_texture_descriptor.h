@@ -36,7 +36,7 @@ std::uint32_t __fastcall set_texture_filename_005deae0(void*, void*, const char*
 const char* __fastcall texture_descriptor_name_005e4360(void*);
 std::uint32_t __fastcall archive_texture_descriptor_005e29e0(void*, void*, Archive*);
 void* __fastcall copy_texture_graph_005dece0(void*, void*, void*);
-bool __fastcall copy_texture_data_005deba0(void*, void*, void*, void*);
+std::uint8_t __fastcall copy_texture_data_005deba0(void*, void*, void*, void*);
 std::uint32_t __fastcall load_texture_descriptor_005e2b30(void*, void*, std::uint32_t, std::uint32_t);
 
 // These declarations preserve the original register and stack arguments.
@@ -48,7 +48,7 @@ void __fastcall finish_texture_image_005e9f60(void*, void*, std::uint32_t);
 void* __fastcall texture_cache_end_005e45a0(void*, void*, void*);
 void* __fastcall texture_cache_find_005e45b0(void*, void*, void*, const char*);
 void* __fastcall texture_cache_key_005e4880(void*, void*, const char*, void*);
-void __fastcall texture_cache_insert_005e4630(void*, void*, void*, void*);
+void* __fastcall texture_cache_insert_005e4630(void*, void*, void*, void*);
 
 void check_renderer_texture_descriptor_name();
 

@@ -6,7 +6,7 @@ struct ServerSessionConfiguration {
     void __thiscall apply_005a3c00(const void*);
 };
 // The native floating result stays in ST0.
-void __fastcall load_session_float_0054fb50(void*);
+double __fastcall load_session_float_0054fb50(void*);
 // These views have no proven complete storage owner.
 extern const std::uint8_t session_configuration_level_origin_006efe7c[];
 extern const std::uint8_t session_configuration_level_scale_006f53b8[];

@@ -23,7 +23,7 @@ void __thiscall TaskThread::advance_005f91b0() {
 
 void __thiscall TaskThread::sleep_005f9230() {
     EnterCriticalSection(&fourth_lock);
-    const LONG current = value_5c;
+    const LONG current = static_cast<const volatile LONG&>(value_5c);
     if (running != 0) {
         value_78 = static_cast<LONG>(static_cast<std::uint32_t>(value_78) - 1);
         const LONG next = static_cast<LONG>(static_cast<std::uint32_t>(current) + 1) % 3;

@@ -50,6 +50,6 @@ void __fastcall advance_audio_voice_time_004f0840(void*, void*, float);
 void __fastcall apply_audio_voice_root_004f08a0(void*, void*, AudioRoot* const*);
 void __fastcall update_audio_voice_position_004f0980(void*, void*, const float*);
 std::uint32_t __fastcall audio_voice_special_004f0a80(void*);
-void __cdecl transform_audio_voice_vector_005f6d20(float*, const float*, const float*);
+std::uint32_t __cdecl transform_audio_voice_vector_005f6d20(float*, const float*, const float*);
 
 }

@@ -1,25 +1,19 @@
 #include "random.h"
 
+#if !defined(__clang__) || !defined(_M_IX86)
+#error This function requires the pinned Clang x86 rule.
+#endif
+
 namespace nr2003::core {
 
-// NR2003.exe 0x005F5670, complete original body.
-__declspec(naked) std::int32_t __cdecl random_integer_005f5670(std::uint32_t) {
-    __asm {
-        MOV ECX,dword ptr [ESP + 0x4]
-        CMP ECX,0x2
-        JNC L005f5693
-        MOV EAX,dword ptr [ECX*0x4 + random_seeds_00f6eae4]
-        IMUL EAX,EAX,0x19660d
-        ADD EAX,0x3c6ef35f
-        MOV dword ptr [ECX*0x4 + random_seeds_00f6eae4],EAX
-        RET
-    L005f5693:
-        MOV EAX,[random_seeds_00f6eae4]
-        IMUL EAX,EAX,0x19660d
-        ADD EAX,0x3c6ef35f
-        MOV [random_seeds_00f6eae4],EAX
-        RET
-    }
+// Main 005F5670, 57 bytes.
+// shortcut: EDX needs the pinned rule. Recheck before compiler upgrades.
+__declspec(noinline) std::int32_t __cdecl random_integer_005f5670(std::uint32_t index) {
+    if (index>=2u) index=0;
+    auto* seed=static_cast<volatile std::uint32_t*>(random_seeds_00f6eae4)+index;
+    const std::uint32_t value=*seed*0x19660du+0x3c6ef35fu;
+    *seed=value;
+    return static_cast<std::int32_t>(value);
 }
 
 }

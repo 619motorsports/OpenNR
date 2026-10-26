@@ -217,52 +217,6 @@ __declspec(naked) void TrackStepProtected::replace_0040bde0(const void*) {
     }
 }
 
-// Main 0054B5A0. Preserve published words and native x87 order.
-__declspec(naked) void TrackStepDamage::set_ratio_0054b5a0(std::uint32_t) {
-    __asm {
-        fld	dword ptr [esp + 04h]
-        fmul	dword ptr [controller_damage_scale_006ee5c8]
-        push	esi
-        mov	esi, ecx
-        push	edi
-        mov	edi, dword ptr [esi + 0ch]
-        call ftol_006c5018
-        fld	dword ptr [esi + 058h]
-        fld	dword ptr [esp + 0ch]
-        fcomp	dword ptr [audio_fade_threshold_006f3e30]
-        xor	eax, edi
-        and	eax, 03fh
-        xor	eax, edi
-        mov	dword ptr [esi + 0ch], eax
-        mov	eax, dword ptr [esp + 0ch]
-        mov	dword ptr [esi + 058h], eax
-        fnstsw	ax
-        and	eax, 04100h
-        jne L0054b608
-        fld	dword ptr [esp + 0ch]
-        fsub	st, st(1)
-        fcomp	dword ptr [damage_selection_threshold_006ea470]
-        fnstsw	ax
-        and	eax, 04100h
-        fstp	st(0)
-        jne L0054b60a
-        mov	ecx, dword ptr [esi + 04h]
-        and	ecx, 07fh
-        push	ecx
-        call queue_controller_damage_00549be0
-        add	esp, 04h
-        pop	edi
-        pop	esi
-        ret	04h
-    L0054b608:
-        fstp	st(0)
-    L0054b60a:
-        pop	edi
-        pop	esi
-        ret	04h
-    }
-}
-
 // Main 00551E10. Preserve published words and native x87 order.
 __declspec(naked) void __cdecl write_selected_controller_feedback_00551e10(std::uint32_t, std::uint32_t) {
     __asm {

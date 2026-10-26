@@ -1,106 +1,33 @@
 #include "ogl_material_orchestrator.h"
 #include <Windows.h>
 #include <GL/gl.h>
+#include <intrin.h>
 namespace nr::graphics {
-// rend_ogl.dll 10029010..100290A7. Preserve original public words and nested calls.
-__declspec(naked) std::uint32_t __fastcall build_ogl_material_passes_10029010(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm {
-    loc_10029010:
-        push esi
-    loc_10029011:
-        mov esi, ecx
-    loc_10029013:
-        or ecx, -01h
-    loc_10029016:
-        push edi
-    loc_10029017:
-        mov dword ptr [ogl_material_state_100dc330 + 00h], ecx
-    loc_1002901d:
-        mov dword ptr [ogl_material_state_100dc330 + 04h], ecx
-    loc_10029023:
-        mov dword ptr [ogl_material_state_100dc330 + 08h], ecx
-    loc_10029029:
-        mov dword ptr [ogl_material_state_100dc330 + 0ch], ecx
-    loc_1002902f:
-        mov dword ptr [ogl_material_state_100dc330 + 014h], ecx
-    loc_10029035:
-        mov dword ptr [ogl_material_state_100dc330 + 010h], ecx
-    loc_1002903b:
-        mov dword ptr [ogl_material_state_100dc330 + 018h], 0bf800000h
-    loc_10029045:
-        mov eax, 01ch
-    loc_1002904a:
-        mov dword ptr [eax + ogl_material_state_100dc330 + 010h], ecx
-    loc_10029050:
-        mov dword ptr [eax + ogl_material_state_100dc330 + 00h], ecx
-    loc_10029056:
-        add eax, 04h
-    loc_10029059:
-        cmp eax, 02ch
-    loc_1002905c:
-        jl loc_1002904a
-    loc_1002905e:
-        mov ecx, esi
-    loc_10029060:
-        call build_ogl_opaque_material_10029c50
-    loc_10029065:
-        cmp eax, 01h
-    loc_10029068:
-        je loc_10029071
-    loc_1002906a:
-        pop edi
-    loc_1002906b:
-        xor eax, eax
-    loc_1002906d:
-        pop esi
-    loc_1002906e:
-        ret 0ch
-    loc_10029071:
-        mov al, byte ptr [esp + 014h]
-    loc_10029075:
-        mov edi, 01h
-    loc_1002907a:
-        test al, al
-    loc_1002907c:
-        je loc_10029087
-    loc_1002907e:
-        mov ecx, esi
-    loc_10029080:
-        call build_ogl_effect_material_10029490
-    loc_10029085:
-        mov edi, eax
-    loc_10029087:
-        mov eax, dword ptr [esi + 048h]
-    loc_1002908a:
-        test eax, eax
-    loc_1002908c:
-        je loc_100290a1
-    loc_1002908e:
-        mov ecx, esi
-    loc_10029090:
-        call build_ogl_base_material_10029ad0
-    loc_10029095:
-        cmp eax, 01h
-    loc_10029098:
-        je loc_100290a1
-    loc_1002909a:
-        pop edi
-    loc_1002909b:
-        xor eax, eax
-    loc_1002909d:
-        pop esi
-    loc_1002909e:
-        ret 0ch
-    loc_100290a1:
-        mov eax, edi
-    loc_100290a3:
-        pop edi
-    loc_100290a4:
-        pop esi
-    loc_100290a5:
-        ret 0ch
+#pragma runtime_checks("", off)
+// rend_ogl.dll 10029010..100290A7.
+std::uint32_t __fastcall build_ogl_material_passes_10029010(void* self, void* packet, std::uint32_t, std::uint32_t, std::uint32_t) {
+    auto* state = reinterpret_cast<volatile std::uint32_t*>(ogl_material_state_100dc330);
+    state[0] = 0xffffffff;
+    state[1] = 0xffffffff;
+    state[2] = 0xffffffff;
+    state[3] = 0xffffffff;
+    state[5] = 0xffffffff;
+    state[4] = 0xffffffff;
+    state[6] = 0xbf800000;
+    for (std::uint32_t index = 7; index < 11; ++index) {
+        state[index + 4] = 0xffffffff;
+        state[index] = 0xffffffff;
     }
+    if (build_ogl_opaque_material_10029c50(self, packet) != 1) return 0;
+    const auto* homes = reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress());
+    std::uint32_t result = 1;
+    if (*reinterpret_cast<const volatile std::uint8_t*>(homes + 3) != 0)
+        result = build_ogl_effect_material_10029490(self, packet);
+    const auto texture = *reinterpret_cast<const volatile std::uint32_t*>(reinterpret_cast<std::uint32_t>(self) + 0x48);
+    if (texture != 0 && build_ogl_base_material_10029ad0(self, packet) != 1) return 0;
+    return result;
 }
+#pragma runtime_checks("", restore)
 // rend_ogl.dll 10029C50..10029E22. Preserve original public words and nested calls.
 __declspec(naked) std::uint32_t __fastcall build_ogl_opaque_material_10029c50(void*, void*) {
     __asm {

@@ -1,38 +1,26 @@
 #include "wave_compressed.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
 namespace nr2003::menus {
 
 CompressedWavePool* compressed_wave_pool_00acc8ac = nullptr;
 
-__declspec(naked) CompressedWaveState* __cdecl allocate_compressed_state_004f0d80(std::uint32_t) {
-    __asm {
-        mov ecx, dword ptr compressed_wave_pool_00acc8ac
-        mov eax, [ecx]
-        mov edx, [ecx + 4]
-        cmp eax, edx
-        je compressed_pool_end
-        mov edx, [eax]
-        mov [ecx], edx
-        ret
-    compressed_pool_end:
-        xor eax, eax
-        ret
-    }
+// Main 004F0D80..004F0D96 reserves the final link as the empty sentinel.
+__declspec(noinline) CompressedWaveState* __cdecl allocate_compressed_state_004f0d80(std::uint32_t) {
+    volatile auto* pool = compressed_wave_pool_00acc8ac;
+    auto* first = static_cast<CompressedWaveState*>(pool->first);
+    auto* last = pool->last;
+    if (first == last) return nullptr;
+    auto* next = *reinterpret_cast<void* const volatile*>(first);
+    pool->first = next;
+    return first;
 }
 
-__declspec(naked) void __cdecl free_compressed_state_004f0da0(CompressedWaveState*, std::uint32_t) {
-    __asm {
-        mov eax, dword ptr compressed_wave_pool_00acc8ac
-        mov ecx, dword ptr [esp + 04h]
-        mov edx, dword ptr [eax + 04h]
-        mov dword ptr [eax + 04h], ecx
-        mov dword ptr [edx], ecx
-        ret
-    }
+// Main 004F0DA0..004F0DB1 publishes the tail before its previous link.
+__declspec(noinline) void __cdecl free_compressed_state_004f0da0(CompressedWaveState* state, std::uint32_t) {
+    volatile auto* pool = compressed_wave_pool_00acc8ac;
+    auto* last = pool->last;
+    pool->last = state;
+    *reinterpret_cast<CompressedWaveState* volatile*>(last) = state;
 }
 
 }

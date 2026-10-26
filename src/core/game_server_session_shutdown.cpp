@@ -12,12 +12,8 @@ template<class T=U> volatile T& word(void* p,U offset=0) {
 }
 void* next_key_after_delete(void* record,void* next_record) {
     auto* lock_address=static_cast<std::uint8_t*>(record)+12;
-    __asm {push lock_address
-        call network::destroy_protected_lock_005f5880}
-    // The native callback reads the next key before discarding this lock word.
-    void* next=next_record?word<void*>(next_record,8):nullptr;
-    __asm add esp,4
-    return next;
+    network::destroy_protected_lock_005f5880(lock_address);
+    return next_record?word<void*>(next_record,8):nullptr;
 }
 void* release_upper_float(void* record,void* next_record,U* key) {
     auto* pool=&network::protected_pool_00f6eafc;
@@ -60,27 +56,21 @@ void __cdecl destroy_primary_session_engine_005a3660() {
 }
 
 // Main 005A3400, 12 bytes. Preserve the entire exit-registration result.
-__declspec(naked) std::int32_t __cdecl register_alternate_session_exit_005a3400() {
-    __asm {push offset destroy_alternate_session_engine_005a3410
-        call register_exit_006c4f40
-        pop ecx
-        ret}
+std::int32_t __cdecl register_alternate_session_exit_005a3400() {
+    return register_exit_006c4f40(destroy_alternate_session_engine_005a3410);
 }
 // Main 005A3650, 12 bytes.
-__declspec(naked) std::int32_t __cdecl register_primary_session_exit_005a3650() {
-    __asm {push offset destroy_primary_session_engine_005a3660
-        call register_exit_006c4f40
-        pop ecx
-        ret}
+std::int32_t __cdecl register_primary_session_exit_005a3650() {
+    return register_exit_006c4f40(destroy_primary_session_engine_005a3660);
 }
 // Main 005A33E0, 10 bytes. Register only after the full constructor returns.
-__declspec(naked) std::int32_t __cdecl start_alternate_session_engine_005a33e0() {
-    __asm {call initialize_alternate_session_engine_005a33f0
-        jmp register_alternate_session_exit_005a3400}
+std::int32_t __cdecl start_alternate_session_engine_005a33e0() {
+    initialize_alternate_session_engine_005a33f0();
+    return register_alternate_session_exit_005a3400();
 }
 // Main 005A3630, 10 bytes.
-__declspec(naked) std::int32_t __cdecl start_primary_session_engine_005a3630() {
-    __asm {call initialize_primary_session_engine_005a3640
-        jmp register_primary_session_exit_005a3650}
+std::int32_t __cdecl start_primary_session_engine_005a3630() {
+    initialize_primary_session_engine_005a3640();
+    return register_primary_session_exit_005a3650();
 }
 }

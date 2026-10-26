@@ -138,36 +138,26 @@ __declspec(naked) std::uint32_t __fastcall apply_ogl_gamma_1001497b(void*) {
     }
 }
 
-// rend_ogl.dll 100157E0, four bytes; raw ST0 is not rounded through a C++ local.
-__declspec(naked) double __fastcall get_ogl_gamma_100157e0(void*) {
-    __asm { fld dword ptr [ecx + 0x73] }
-    __asm { ret }
+// rend_ogl.dll 100157E0, four bytes. Return the float directly through ST0.
+double __fastcall get_ogl_gamma_100157e0(void* renderer) {
+    return field<float>(renderer, 0x73);
 }
 
 // rend_ogl.dll 100157F0, 15 bytes. Preserve the original full incoming float word.
-__declspec(naked) std::uint32_t __fastcall set_ogl_gamma_100157f0(void*, void*, std::uint32_t) {
-    __asm {
-        mov eax, dword ptr [esp + 4]
-        mov dword ptr [ecx + 0x73], eax
-        call apply_ogl_gamma_1001497b
-        ret 4
-    }
+std::uint32_t __fastcall set_ogl_gamma_100157f0(void* renderer, void*, std::uint32_t value) {
+    field<Word>(renderer, 0x73) = value;
+    return apply_ogl_gamma_1001497b(renderer);
 }
 
 // rend_ogl.dll 10015800, four bytes.
-__declspec(naked) double __fastcall get_ogl_brightness_10015800(void*) {
-    __asm { fld dword ptr [ecx + 0x77] }
-    __asm { ret }
+double __fastcall get_ogl_brightness_10015800(void* renderer) {
+    return field<float>(renderer, 0x77);
 }
 
 // rend_ogl.dll 10015810, 15 bytes.
-__declspec(naked) std::uint32_t __fastcall set_ogl_brightness_10015810(void*, void*, std::uint32_t) {
-    __asm {
-        mov eax, dword ptr [esp + 4]
-        mov dword ptr [ecx + 0x77], eax
-        call apply_ogl_gamma_1001497b
-        ret 4
-    }
+std::uint32_t __fastcall set_ogl_brightness_10015810(void* renderer, void*, std::uint32_t value) {
+    field<Word>(renderer, 0x77) = value;
+    return apply_ogl_gamma_1001497b(renderer);
 }
 
 // rend_ogl.dll 10059640, 25 bytes. ST1 is base; ST0 is exponent.

@@ -60,7 +60,7 @@ void __fastcall dispose_ogl_texture_key_10036aa0(void*);
 void* __fastcall copy_ogl_texture_record_10037100(void*, void*, const void*, const void*);
 void* __fastcall destroy_ogl_texture_key_10036ca0(void*, void*, std::uint32_t);
 
-bool __fastcall less_ogl_texture_key_10036a80(void*, void*, const void*);
+std::uint32_t __fastcall less_ogl_texture_key_10036a80(void*, void*, const void*);
 void* __fastcall copy_ogl_texture_node_record_100371d0(void*, void*, const void*);
 void* __fastcall allocate_ogl_texture_node_100063e0(void*, void*, std::uint32_t, std::uint32_t, const char*);
 void* __fastcall initialize_ogl_texture_node_10006410(void*);

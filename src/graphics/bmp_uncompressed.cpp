@@ -1,5 +1,6 @@
 #include "main_bitmap.h"
 #include "runtime/rts.h"
+#include <intrin.h>
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
 #error These recovered functions require MSVC x86 inline assembly.
@@ -1064,289 +1065,89 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_8_005d65b0(PapyFile*, void*
     }
 }
 
-// NR2003.exe 0x005d68a0. See docs/graphics.md.
-__declspec(naked) std::int32_t __cdecl decode_bitmap_24_005d68a0(PapyFile*, void*, std::int32_t) {
-    __asm {
-        sub esp,03ch
-        push ebx
-        push ebp
-        push esi
-        mov esi,dword ptr [esp + 050h]
-        push edi
-        mov ebx,dword ptr [esi + 04h]
-        mov eax,dword ptr [esi + 08h]
-        mov edi,ebx
-        mov dword ptr [esp + 048h],ebx
-        and edi,080000003h
-        mov dword ptr [esp + 034h],eax
-        jns loc_005d68c8
-        dec edi
-        or edi,0fffffffch
-        inc edi
-    loc_005d68c8:
-        xor ebp,ebp
-        mov dword ptr [esp + 044h],edi
-        cmp eax,ebp
-        mov dword ptr [esp + 014h],eax
-        jle loc_005d6b3a
-    loc_005d68da:
-        cmp ebx,ebp
-        mov dword ptr [esp + 030h],ebx
-        jle loc_005d6b13
-        xor ebx,ebx
-        mov dword ptr [esp + 028h],ebp
-        mov dword ptr [esp + 024h],ebp
-    loc_005d68f0:
-        mov ecx,dword ptr [esp + 050h]
-        lea eax,[esp + 038h]
-        push 03h
-        push eax
-        push ecx
-        call read_bitmap_color_005d5da0
-        add esp,0ch
-        test eax,eax
-        jz loc_005d6b47
-        mov al,byte ptr [esp + 058h]
-        test al,al
-        jz loc_005d691d
-        mov edx,dword ptr [esp + 014h]
-        lea edi,[edx + -01h]
-        jmp loc_005d6927
-    loc_005d691d:
-        mov edi,dword ptr [esp + 034h]
-        mov eax,dword ptr [esp + 014h]
-        sub edi,eax
-    loc_005d6927:
-        lea eax,[esp + 038h]
-        lea ecx,[esp + 054h]
-        push eax
-        call copy_bitmap_color_00446e70
-        mov eax,dword ptr [esi]
-        add eax,-03h
-        cmp eax,06h
-        ja loc_005d6ade
-        // Original table 0x005d6b54; retain flags during target selection.
-        pushfd
-        cmp eax, 0
-        je dispatch_005d6943_0
-        cmp eax, 1
-        je dispatch_005d6943_1
-        cmp eax, 2
-        je dispatch_005d6943_2
-        cmp eax, 3
-        je dispatch_005d6943_3
-        cmp eax, 4
-        je dispatch_005d6943_4
-        cmp eax, 5
-        je dispatch_005d6943_5
-        cmp eax, 6
-        je dispatch_005d6943_6
-        popfd
-        int 3
-    dispatch_005d6943_0:
-        popfd
-        jmp loc_005d6a09
-    dispatch_005d6943_1:
-        popfd
-        jmp loc_005d6a44
-    dispatch_005d6943_2:
-        popfd
-        jmp loc_005d6a8c
-    dispatch_005d6943_3:
-        popfd
-        jmp loc_005d694a
-    dispatch_005d6943_4:
-        popfd
-        jmp loc_005d6980
-    dispatch_005d6943_5:
-        popfd
-        jmp loc_005d69bf
-    dispatch_005d6943_6:
-        popfd
-        jmp loc_005d69e4
-    loc_005d694a:
-        lea ecx,[esp + 054h]
-        push ecx
-        lea ecx,[esp + 01ch]
-        call copy_bitmap_color_00446e70
-        mov eax,dword ptr [esi + 0ch]
-        mov edx,dword ptr [esp + 024h]
-        imul eax,edi
-        add eax,dword ptr [esi + 010h]
-        add eax,edx
-        mov dl,byte ptr [esp + 01ah]
-        mov byte ptr [eax],dl
-        mov cl,byte ptr [esp + 019h]
-        inc eax
-        mov byte ptr [eax],cl
-        mov dl,byte ptr [esp + 018h]
-        mov byte ptr [eax + 01h],dl
-        jmp loc_005d6ade
-    loc_005d6980:
-        lea eax,[esp + 054h]
-        lea ecx,[esp + 010h]
-        push eax
-        call copy_bitmap_color_00446e70
-        mov eax,dword ptr [esi + 0ch]
-        mov ecx,dword ptr [esi + 010h]
-        imul eax,edi
-        mov edi,dword ptr [esp + 028h]
-        add eax,ecx
-        mov cl,byte ptr [esp + 010h]
-        add eax,edi
-        mov byte ptr [eax],cl
-        mov dl,byte ptr [esp + 011h]
-        inc eax
-        mov byte ptr [eax],dl
-        mov cl,byte ptr [esp + 012h]
-        inc eax
-        mov byte ptr [eax],cl
-        mov dl,byte ptr [esp + 013h]
-        mov byte ptr [eax + 01h],dl
-        jmp loc_005d6ade
-    loc_005d69bf:
-        lea eax,[esp + 054h]
-        lea ecx,[esp + 03ch]
-        push eax
-        call copy_bitmap_color_00446e70
-        mov ecx,dword ptr [esi + 0ch]
-        mov eax,dword ptr [esi + 010h]
-        imul ecx,edi
-        mov dl,byte ptr [esp + 03eh]
-        add ecx,eax
-        mov byte ptr [ecx + ebx*01h],dl
-        jmp loc_005d6ade
-    loc_005d69e4:
-        lea eax,[esp + 054h]
-        lea ecx,[esp + 040h]
-        push eax
-        call copy_bitmap_color_00446e70
-        mov ecx,dword ptr [esi + 0ch]
-        mov eax,dword ptr [esi + 010h]
-        imul ecx,edi
-        mov dl,byte ptr [esp + 043h]
-        add ecx,eax
-        mov byte ptr [ecx + ebx*01h],dl
-        jmp loc_005d6ade
-    loc_005d6a09:
-        lea eax,[esp + 054h]
-        lea ecx,[esp + 02ch]
-        push eax
-        call copy_bitmap_color_00446e70
-        mov eax,dword ptr [esp + 02ch]
-        movzx cx,byte ptr [esp + 02eh]
-        mov dl,ah
-        and ecx,0fff8h
-        and dl,0fch
-        movzx dx,dl
-        shl ecx,05h
-        or ecx,edx
-        shl ecx,03h
-        shr al,03h
-        movzx ax,al
-        jmp loc_005d6acf
-    loc_005d6a44:
-        lea eax,[esp + 054h]
-        lea ecx,[esp + 01ch]
-        push eax
-        call copy_bitmap_color_00446e70
-        movzx cx,byte ptr [esp + 01fh]
-        mov dl,byte ptr [esp + 01eh]
-        and ecx,0ff80h
-        and dl,0f8h
-        xor ax,ax
-        add ecx,ecx
-        mov al,dl
-        or ecx,eax
-        mov eax,dword ptr [esp + 01ch]
-        mov dl,ah
-        and dl,0f8h
-        movzx dx,dl
-        shl ecx,05h
-        or ecx,edx
-        shl ecx,02h
-        shr al,03h
-        movzx ax,al
-        jmp loc_005d6acf
-    loc_005d6a8c:
-        lea eax,[esp + 054h]
-        lea ecx,[esp + 020h]
-        push eax
-        call copy_bitmap_color_00446e70
-        movzx cx,byte ptr [esp + 023h]
-        mov dl,byte ptr [esp + 022h]
-        and ecx,0fff0h
-        and dl,0f0h
-        xor ax,ax
-        shl ecx,04h
-        mov al,dl
-        or ecx,eax
-        mov eax,dword ptr [esp + 020h]
-        mov dl,al
-        shr dl,04h
-        xor dl,ah
-        and dl,0fh
-        shl ecx,04h
-        xor dl,ah
-        xor ax,ax
-        mov al,dl
-    loc_005d6acf:
-        mov edx,dword ptr [esi + 0ch]
-        or ecx,eax
-        imul edx,edi
-        add edx,dword ptr [esi + 010h]
-        mov word ptr [edx + ebp*01h],cx
-    loc_005d6ade:
-        mov eax,dword ptr [esp + 030h]
-        mov edx,dword ptr [esp + 024h]
-        mov ecx,dword ptr [esp + 028h]
-        dec eax
-        add edx,03h
-        add ecx,04h
-        add ebp,02h
-        inc ebx
-        test eax,eax
-        mov dword ptr [esp + 030h],eax
-        mov dword ptr [esp + 024h],edx
-        mov dword ptr [esp + 028h],ecx
-        jg loc_005d68f0
-        mov edi,dword ptr [esp + 044h]
-        mov ebx,dword ptr [esp + 048h]
-        xor ebp,ebp
-    loc_005d6b13:
-        cmp edi,ebp
-        jz loc_005d6b29
-        mov eax,dword ptr [esp + 050h]
-        push edi
-        push eax
-        call fileSeekFromCurrent
-        add esp,08h
-        test eax,eax
-        jz loc_005d6b47
-    loc_005d6b29:
-        mov eax,dword ptr [esp + 014h]
-        dec eax
-        cmp eax,ebp
-        mov dword ptr [esp + 014h],eax
-        jg loc_005d68da
-    loc_005d6b3a:
-        pop edi
-        pop esi
-        pop ebp
-        mov eax,01h
-        pop ebx
-        add esp,03ch
-        ret
-    loc_005d6b47:
-        pop edi
-        pop esi
-        pop ebp
-        xor eax,eax
-        pop ebx
-        add esp,03ch
-        ret
-    }
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
+// Main 005D68A0..005D6B50. The original surface home receives each color.
+__declspec(noinline) __declspec(safebuffers) std::int32_t __cdecl decode_bitmap_24_005d68a0(PapyFile*, void*, std::int32_t) {
+    using Word = std::uint32_t;
+    const auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const auto* surface = reinterpret_cast<const volatile Word*>(homes[1]);
+    const auto width = static_cast<std::int32_t>(surface[1]);
+    const Word height = surface[2];
+    const Word padding = static_cast<Word>(width % 4);
+    if (static_cast<std::int32_t>(height) <= 0) return 1;
+    std::uint8_t incoming[4];
+    volatile std::uint8_t converted[4];
+    Word remaining_rows = height;
+    do {
+        if (width > 0) {
+            Word column = 0;
+            do {
+                auto* file = reinterpret_cast<PapyFile*>(homes[0]);
+                if (read_bitmap_color_005d5da0(file, incoming, 3) == 0) return 0;
+                const auto reverse = *reinterpret_cast<const volatile std::uint8_t*>(homes + 2);
+                const Word row = reverse ? remaining_rows - 1u : height - remaining_rows;
+                copy_bitmap_color_00446e70(const_cast<Word*>(homes + 1), nullptr, incoming);
+                const Word format = surface[0];
+                if (format >= 3u && format <= 9u) {
+                    copy_bitmap_color_00446e70(const_cast<std::uint8_t*>(converted), nullptr, const_cast<const Word*>(homes + 1));
+                    if (format == 6u) {
+                        Word destination = surface[3] * row;
+                        destination += surface[4];
+                        destination += column * 3u;
+                        *reinterpret_cast<volatile std::uint8_t*>(destination) = converted[2];
+                        *reinterpret_cast<volatile std::uint8_t*>(destination + 1u) = converted[1];
+                        *reinterpret_cast<volatile std::uint8_t*>(destination + 2u) = converted[0];
+                    } else if (format == 7u) {
+                        Word destination = surface[3] * row;
+                        destination += surface[4];
+                        destination += column * 4u;
+                        *reinterpret_cast<volatile std::uint8_t*>(destination) = converted[0];
+                        *reinterpret_cast<volatile std::uint8_t*>(destination + 1u) = converted[1];
+                        *reinterpret_cast<volatile std::uint8_t*>(destination + 2u) = converted[2];
+                        *reinterpret_cast<volatile std::uint8_t*>(destination + 3u) = converted[3];
+                    } else if (format == 8u || format == 9u) {
+                        Word destination = surface[3] * row;
+                        destination += surface[4];
+                        destination += column;
+                        *reinterpret_cast<volatile std::uint8_t*>(destination) = converted[format == 8u ? 2u : 3u];
+                    } else {
+                        Word packed;
+                        if (format == 3u) {
+                            const Word color = *reinterpret_cast<const volatile Word*>(converted);
+                            const Word red = converted[2];
+                            packed = ((red & 0xf8u) << 8) | (((color >> 8) & 0xfcu) << 3) | ((color & 0xffu) >> 3);
+                        } else if (format == 4u) {
+                            const Word alpha = converted[3];
+                            const Word red = converted[2];
+                            const Word color = *reinterpret_cast<const volatile Word*>(converted);
+                            packed = ((alpha & 0x80u) << 8) | ((red & 0xf8u) << 7) |
+                                (((color >> 8) & 0xf8u) << 2) | ((color & 0xffu) >> 3);
+                        } else {
+                            const Word alpha = converted[3];
+                            const Word red = converted[2];
+                            const Word color = *reinterpret_cast<const volatile Word*>(converted);
+                            packed = ((alpha & 0xf0u) << 8) | ((red & 0xf0u) << 4) |
+                                ((color >> 8) & 0xf0u) | ((color & 0xffu) >> 4);
+                        }
+                        Word destination = surface[3] * row;
+                        destination += surface[4];
+                        destination += column * 2u;
+                        *reinterpret_cast<volatile std::uint16_t*>(destination) = static_cast<std::uint16_t>(packed);
+                    }
+                }
+                ++column;
+            } while (column < static_cast<Word>(width));
+        }
+        if (padding != 0) {
+            auto* file = reinterpret_cast<::PapyFile*>(homes[0]);
+            if (fileSeekFromCurrent(file, static_cast<long>(padding)) == 0) return 0;
+        }
+        --remaining_rows;
+    } while (remaining_rows != 0);
+    return 1;
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 
 }
-

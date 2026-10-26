@@ -1,407 +1,171 @@
 #include "main_bitmap.h"
-#include "runtime/rts.h"
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
+#include <intrin.h>
 
 namespace nr2003::menus {
 
-// NR2003.exe 0x00446e70. See docs/graphics.md.
-__declspec(naked) void __fastcall copy_bitmap_color_00446e70(void*, void*, const void*) {
-    __asm {
-        mov eax,ecx
-        mov ecx,dword ptr [esp + 04h]
-        mov dl,byte ptr [ecx]
-        mov byte ptr [eax],dl
-        mov dl,byte ptr [ecx + 01h]
-        mov byte ptr [eax + 01h],dl
-        mov dl,byte ptr [ecx + 02h]
-        mov cl,byte ptr [ecx + 03h]
-        mov byte ptr [eax + 02h],dl
-        mov byte ptr [eax + 03h],cl
-        ret 04h
+// Main 00446E70, 31 bytes. Capture the last two bytes before either final store.
+__declspec(noinline) void* __fastcall copy_bitmap_color_00446e70(void* destination, void*, const void*) {
+    using Byte = std::uint8_t;
+    const auto* home = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress());
+    const auto* source = reinterpret_cast<const volatile Byte*>(home[1]);
+    auto* output = static_cast<volatile Byte*>(destination);
+    output[0] = source[0];
+    output[1] = source[1];
+    const Byte blue = source[2];
+    const Byte alpha = source[3];
+    output[2] = blue;
+    output[3] = alpha;
+    return destination;
+}
+
+// Main 005D54C0, 43 bytes. The high color word stays live after the first two stores.
+__declspec(noinline) void __fastcall write_bitmap_bgra_005d54c0(void* bitmap, void*, std::uint32_t, std::int32_t, std::int32_t) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(bitmap);
+    const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress());
+    const Word stride = *reinterpret_cast<const volatile Word*>(self + 12u);
+    const Word x = home[2];
+    const Word y = home[3];
+    const Word buffer = *reinterpret_cast<const volatile Word*>(self + 16u);
+    const Word color = home[1];
+    const Word pixel = stride * y + x * 4u + buffer;
+    *reinterpret_cast<volatile std::uint8_t*>(pixel) = static_cast<std::uint8_t>(color);
+    *reinterpret_cast<volatile std::uint8_t*>(pixel + 1u) = static_cast<std::uint8_t>(color >> 8u);
+    const auto high = *reinterpret_cast<const volatile std::uint16_t*>(reinterpret_cast<const volatile std::uint8_t*>(home) + 6u);
+    *reinterpret_cast<volatile std::uint8_t*>(pixel + 2u) = static_cast<std::uint8_t>(high);
+    *reinterpret_cast<volatile std::uint8_t*>(pixel + 3u) = static_cast<std::uint8_t>(high >> 8u);
+}
+
+// Main 005D54F0, 71 bytes. The red byte is a separate original-home read.
+__declspec(noinline) void __fastcall write_bitmap_rgb565_005d54f0(void* bitmap, void*, std::uint32_t, std::int32_t, std::int32_t) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(bitmap);
+    const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress());
+    const Word color = home[1];
+    const Word red = *reinterpret_cast<const volatile std::uint8_t*>(reinterpret_cast<const volatile std::uint8_t*>(home) + 6u);
+    const Word x = home[2];
+    const Word stride = *reinterpret_cast<const volatile Word*>(self + 12u);
+    const Word y = home[3];
+    const Word buffer = *reinterpret_cast<const volatile Word*>(self + 16u);
+    const Word packed = ((red & 0xf8u) << 8u) | ((color >> 5u) & 0x7e0u) | ((color >> 3u) & 0x1fu);
+    *reinterpret_cast<volatile std::uint16_t*>(stride * y + x * 2u + buffer) = static_cast<std::uint16_t>(packed);
+}
+
+// Main 005D5540, 85 bytes. Read the high color word before the complete color word.
+__declspec(noinline) void __fastcall write_bitmap_argb1555_005d5540(void* bitmap, void*, std::uint32_t, std::int32_t, std::int32_t) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(bitmap);
+    const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress());
+    const Word high = *reinterpret_cast<const volatile std::uint16_t*>(reinterpret_cast<const volatile std::uint8_t*>(home) + 6u);
+    const Word color = home[1];
+    const Word x = home[2];
+    const Word stride = *reinterpret_cast<const volatile Word*>(self + 12u);
+    const Word y = home[3];
+    const Word buffer = *reinterpret_cast<const volatile Word*>(self + 16u);
+    const Word packed = (high & 0x8000u) | ((high & 0xf8u) << 7u) | ((color >> 6u) & 0x3e0u) | ((color >> 3u) & 0x1fu);
+    *reinterpret_cast<volatile std::uint16_t*>(stride * y + x * 2u + buffer) = static_cast<std::uint16_t>(packed);
+}
+
+// Main 005D55A0, 82 bytes. Preserve the two distinct original color reads.
+__declspec(noinline) void __fastcall write_bitmap_argb4444_005d55a0(void* bitmap, void*, std::uint32_t, std::int32_t, std::int32_t) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(bitmap);
+    const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress());
+    const Word high = *reinterpret_cast<const volatile std::uint16_t*>(reinterpret_cast<const volatile std::uint8_t*>(home) + 6u);
+    const Word color = home[1];
+    const Word x = home[2];
+    const Word stride = *reinterpret_cast<const volatile Word*>(self + 12u);
+    const Word y = home[3];
+    const Word buffer = *reinterpret_cast<const volatile Word*>(self + 16u);
+    const Word packed = (high & 0xf000u) | ((high & 0xf0u) << 4u) | ((color >> 8u) & 0xf0u) | ((color >> 4u) & 0xfu);
+    *reinterpret_cast<volatile std::uint16_t*>(stride * y + x * 2u + buffer) = static_cast<std::uint16_t>(packed);
+}
+
+// Main 005D5600, 27 bytes. Stride and buffer precede both coordinate reads.
+__declspec(noinline) void __fastcall write_bitmap_alpha_005d5600(void* bitmap, void*, std::uint32_t, std::int32_t, std::int32_t) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(bitmap);
+    const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress());
+    const Word stride = *reinterpret_cast<const volatile Word*>(self + 12u);
+    const Word buffer = *reinterpret_cast<const volatile Word*>(self + 16u);
+    const Word y = home[3];
+    const Word x = home[2];
+    const auto alpha = *reinterpret_cast<const volatile std::uint8_t*>(reinterpret_cast<const volatile std::uint8_t*>(home) + 7u);
+    *reinterpret_cast<volatile std::uint8_t*>(stride * y + x + buffer) = alpha;
+}
+
+// Main 005D74E0, 27 bytes. The intensity is the original color's third byte.
+__declspec(noinline) void __fastcall write_bitmap_intensity_005d74e0(void* bitmap, void*, std::uint32_t, std::int32_t, std::int32_t) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(bitmap);
+    const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress());
+    const Word stride = *reinterpret_cast<const volatile Word*>(self + 12u);
+    const Word buffer = *reinterpret_cast<const volatile Word*>(self + 16u);
+    const Word y = home[3];
+    const Word x = home[2];
+    const auto intensity = *reinterpret_cast<const volatile std::uint8_t*>(reinterpret_cast<const volatile std::uint8_t*>(home) + 6u);
+    *reinterpret_cast<volatile std::uint8_t*>(stride * y + x + buffer) = intensity;
+}
+
+// Main 005D7500, 501 bytes. Only valid formats copy the four-byte private color.
+__declspec(noinline) void __fastcall write_bitmap_color_005d7500(void* bitmap, void*, std::uint32_t, std::int32_t, std::int32_t) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(bitmap);
+    const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress());
+    const Word format = *reinterpret_cast<const volatile Word*>(self);
+    if (format - 3u > 6u) return;
+    std::uint8_t color[4];
+    copy_bitmap_color_00446e70(color, nullptr, const_cast<const Word*>(home + 1));
+    if (format == 6u || format == 7u) {
+        const Word stride = *reinterpret_cast<const volatile Word*>(self + 12u);
+        const Word x = home[2];
+        const Word y = home[3];
+        const Word buffer = *reinterpret_cast<const volatile Word*>(self + 16u);
+        const Word pixel = stride * y + x * (format == 6u ? 3u : 4u) + buffer;
+        if (format == 6u) {
+            *reinterpret_cast<volatile std::uint8_t*>(pixel) = color[2];
+            *reinterpret_cast<volatile std::uint8_t*>(pixel + 1u) = color[1];
+            *reinterpret_cast<volatile std::uint8_t*>(pixel + 2u) = color[0];
+        } else {
+            *reinterpret_cast<volatile std::uint8_t*>(pixel) = color[0];
+            *reinterpret_cast<volatile std::uint8_t*>(pixel + 1u) = color[1];
+            *reinterpret_cast<volatile std::uint8_t*>(pixel + 2u) = color[2];
+            *reinterpret_cast<volatile std::uint8_t*>(pixel + 3u) = color[3];
+        }
+    } else if (format >= 8u) {
+        const Word stride = *reinterpret_cast<const volatile Word*>(self + 12u);
+        const Word buffer = *reinterpret_cast<const volatile Word*>(self + 16u);
+        const Word y = home[3];
+        const Word x = home[2];
+        *reinterpret_cast<volatile std::uint8_t*>(stride * y + x + buffer) = color[format == 8u ? 2u : 3u];
+    } else {
+        Word packed;
+        if (format == 3u) packed = ((Word(color[2]) & 0xf8u) << 8u) | ((Word(color[1]) & 0xfcu) << 3u) | (Word(color[0]) >> 3u);
+        else if (format == 4u) packed = ((Word(color[3]) & 0x80u) << 8u) | ((Word(color[2]) & 0xf8u) << 7u) | ((Word(color[1]) & 0xf8u) << 2u) | (Word(color[0]) >> 3u);
+        else packed = ((Word(color[3]) & 0xf0u) << 8u) | ((Word(color[2]) & 0xf0u) << 4u) | (Word(color[1]) & 0xf0u) | (Word(color[0]) >> 4u);
+        const Word stride = *reinterpret_cast<const volatile Word*>(self + 12u);
+        const Word y = home[3];
+        const Word x = home[2];
+        const Word buffer = *reinterpret_cast<const volatile Word*>(self + 16u);
+        *reinterpret_cast<volatile std::uint16_t*>(stride * y + x * 2u + buffer) = static_cast<std::uint16_t>(packed);
     }
 }
 
-// NR2003.exe 0x005d54c0. See docs/graphics.md.
-__declspec(naked) void __fastcall write_bitmap_bgra_005d54c0(void*, void*, std::uint32_t, std::int32_t, std::int32_t) {
-    __asm {
-        mov eax,dword ptr [ecx + 0ch]
-        mov edx,dword ptr [esp + 08h]
-        imul eax,dword ptr [esp + 0ch]
-        lea eax,[eax + edx*04h]
-        mov edx,dword ptr [ecx + 010h]
-        mov ecx,dword ptr [esp + 04h]
-        add eax,edx
-        mov byte ptr [eax],cl
-        inc eax
-        mov byte ptr [eax],ch
-        mov cx,word ptr [esp + 06h]
-        inc eax
-        mov byte ptr [eax],cl
-        mov byte ptr [eax + 01h],ch
-        ret 0ch
-    }
-}
-
-// NR2003.exe 0x005d54f0. See docs/graphics.md.
-__declspec(naked) void __fastcall write_bitmap_rgb565_005d54f0(void*, void*, std::uint32_t, std::int32_t, std::int32_t) {
-    __asm {
-        mov eax,dword ptr [esp + 04h]
-        push ebx
-        movzx dx,byte ptr [esp + 0ah]
-        mov bl,ah
-        push esi
-        and bl,0fch
-        and edx,0fff8h
-        movzx si,bl
-        shl edx,05h
-        shr al,03h
-        or edx,esi
-        mov esi,dword ptr [esp + 010h]
-        movzx ax,al
-        shl edx,03h
-        or edx,eax
-        mov eax,dword ptr [ecx + 0ch]
-        imul eax,dword ptr [esp + 014h]
-        mov ecx,dword ptr [ecx + 010h]
-        lea eax,[eax + esi*02h]
-        pop esi
-        pop ebx
-        mov word ptr [eax + ecx*01h],dx
-        ret 0ch
-    }
-}
-
-// NR2003.exe 0x005d5540. See docs/graphics.md.
-__declspec(naked) void __fastcall write_bitmap_argb1555_005d5540(void*, void*, std::uint32_t, std::int32_t, std::int32_t) {
-    __asm {
-        mov ax,word ptr [esp + 06h]
-        xor dx,dx
-        mov dl,ah
-        and al,0f8h
-        and edx,0ff80h
-        push ebx
-        movzx ax,al
-        add edx,edx
-        push esi
-        or edx,eax
-        mov eax,dword ptr [esp + 0ch]
-        mov bl,ah
-        and bl,0f8h
-        movzx si,bl
-        shl edx,05h
-        shr al,03h
-        or edx,esi
-        mov esi,dword ptr [esp + 010h]
-        movzx ax,al
-        shl edx,02h
-        or edx,eax
-        mov eax,dword ptr [ecx + 0ch]
-        imul eax,dword ptr [esp + 014h]
-        mov ecx,dword ptr [ecx + 010h]
-        lea eax,[eax + esi*02h]
-        pop esi
-        pop ebx
-        mov word ptr [eax + ecx*01h],dx
-        ret 0ch
-    }
-}
-
-// NR2003.exe 0x005d55a0. See docs/graphics.md.
-__declspec(naked) void __fastcall write_bitmap_argb4444_005d55a0(void*, void*, std::uint32_t, std::int32_t, std::int32_t) {
-    __asm {
-        mov ax,word ptr [esp + 06h]
-        xor dx,dx
-        mov dl,ah
-        and al,0f0h
-        and edx,0fff0h
-        push ebx
-        movzx ax,al
-        shl edx,04h
-        or edx,eax
-        mov eax,dword ptr [esp + 08h]
-        mov bl,al
-        push esi
-        shr bl,04h
-        xor bl,ah
-        mov esi,dword ptr [esp + 010h]
-        and bl,0fh
-        xor bl,ah
-        xor ax,ax
-        shl edx,04h
-        mov al,bl
-        or edx,eax
-        mov eax,dword ptr [ecx + 0ch]
-        imul eax,dword ptr [esp + 014h]
-        mov ecx,dword ptr [ecx + 010h]
-        lea eax,[eax + esi*02h]
-        pop esi
-        pop ebx
-        mov word ptr [eax + ecx*01h],dx
-        ret 0ch
-    }
-}
-
-// NR2003.exe 0x005d5600. See docs/graphics.md.
-__declspec(naked) void __fastcall write_bitmap_alpha_005d5600(void*, void*, std::uint32_t, std::int32_t, std::int32_t) {
-    __asm {
-        mov eax,dword ptr [ecx + 0ch]
-        mov edx,dword ptr [ecx + 010h]
-        imul eax,dword ptr [esp + 0ch]
-        mov ecx,dword ptr [esp + 08h]
-        add eax,edx
-        mov dl,byte ptr [esp + 07h]
-        mov byte ptr [eax + ecx*01h],dl
-        ret 0ch
-    }
-}
-
-// NR2003.exe 0x005d74e0. See docs/graphics.md.
-__declspec(naked) void __fastcall write_bitmap_intensity_005d74e0(void*, void*, std::uint32_t, std::int32_t, std::int32_t) {
-    __asm {
-        mov eax,dword ptr [ecx + 0ch]
-        mov edx,dword ptr [ecx + 010h]
-        imul eax,dword ptr [esp + 0ch]
-        mov ecx,dword ptr [esp + 08h]
-        add eax,edx
-        mov dl,byte ptr [esp + 06h]
-        mov byte ptr [eax + ecx*01h],dl
-        ret 0ch
-    }
-}
-
-// NR2003.exe 0x005d7500. See docs/graphics.md.
-__declspec(naked) void __fastcall write_bitmap_color_005d7500(void*, void*, std::uint32_t, std::int32_t, std::int32_t) {
-    __asm {
-        sub esp,01ch
-        push esi
-        mov esi,ecx
-        mov eax,dword ptr [esi]
-        add eax,-03h
-        cmp eax,06h
-        ja loc_005d76ee
-        // Original table 0x005d76f8; retain flags during target selection.
-        pushfd
-        cmp eax, 0
-        je dispatch_005d7514_0
-        cmp eax, 1
-        je dispatch_005d7514_1
-        cmp eax, 2
-        je dispatch_005d7514_2
-        cmp eax, 3
-        je dispatch_005d7514_3
-        cmp eax, 4
-        je dispatch_005d7514_4
-        cmp eax, 5
-        je dispatch_005d7514_5
-        cmp eax, 6
-        je dispatch_005d7514_6
-        popfd
-        int 3
-    dispatch_005d7514_0:
-        popfd
-        jmp loc_005d75f8
-    dispatch_005d7514_1:
-        popfd
-        jmp loc_005d764d
-    dispatch_005d7514_2:
-        popfd
-        jmp loc_005d7694
-    dispatch_005d7514_3:
-        popfd
-        jmp loc_005d751b
-    dispatch_005d7514_4:
-        popfd
-        jmp loc_005d755a
-    dispatch_005d7514_5:
-        popfd
-        jmp loc_005d759e
-    dispatch_005d7514_6:
-        popfd
-        jmp loc_005d75cb
-    loc_005d751b:
-        lea eax,[esp + 024h]
-        lea ecx,[esp + 08h]
-        push eax
-        call copy_bitmap_color_00446e70
-        mov eax,dword ptr [esi + 0ch]
-        mov ecx,dword ptr [esp + 028h]
-        imul eax,dword ptr [esp + 02ch]
-        mov edx,dword ptr [esi + 010h]
-        lea ecx,[ecx + ecx*02h]
-        add eax,ecx
-        pop esi
-        add eax,edx
-        mov dl,byte ptr [esp + 06h]
-        mov byte ptr [eax],dl
-        mov cl,byte ptr [esp + 05h]
-        inc eax
-        mov byte ptr [eax],cl
-        mov dl,byte ptr [esp + 04h]
-        mov byte ptr [eax + 01h],dl
-        add esp,01ch
-        ret 0ch
-    loc_005d755a:
-        lea eax,[esp + 024h]
-        lea ecx,[esp + 04h]
-        push eax
-        call copy_bitmap_color_00446e70
-        mov ecx,dword ptr [esi + 0ch]
-        mov edx,dword ptr [esp + 028h]
-        imul ecx,dword ptr [esp + 02ch]
-        lea eax,[ecx + edx*04h]
-        mov ecx,dword ptr [esi + 010h]
-        add eax,ecx
-        mov cl,byte ptr [esp + 04h]
-        pop esi
-        mov byte ptr [eax],cl
-        mov dl,byte ptr [esp + 01h]
-        inc eax
-        mov byte ptr [eax],dl
-        mov cl,byte ptr [esp + 02h]
-        inc eax
-        mov byte ptr [eax],cl
-        mov dl,byte ptr [esp + 03h]
-        mov byte ptr [eax + 01h],dl
-        add esp,01ch
-        ret 0ch
-    loc_005d759e:
-        lea eax,[esp + 024h]
-        lea ecx,[esp + 018h]
-        push eax
-        call copy_bitmap_color_00446e70
-        mov ecx,dword ptr [esi + 0ch]
-        mov eax,dword ptr [esi + 010h]
-        imul ecx,dword ptr [esp + 02ch]
-        mov edx,dword ptr [esp + 028h]
-        add ecx,eax
-        mov al,byte ptr [esp + 01ah]
-        pop esi
-        mov byte ptr [ecx + edx*01h],al
-        add esp,01ch
-        ret 0ch
-    loc_005d75cb:
-        lea ecx,[esp + 024h]
-        push ecx
-        lea ecx,[esp + 020h]
-        call copy_bitmap_color_00446e70
-        mov edx,dword ptr [esi + 0ch]
-        mov eax,dword ptr [esi + 010h]
-        imul edx,dword ptr [esp + 02ch]
-        mov cl,byte ptr [esp + 01fh]
-        add edx,eax
-        mov eax,dword ptr [esp + 028h]
-        pop esi
-        mov byte ptr [edx + eax*01h],cl
-        add esp,01ch
-        ret 0ch
-    loc_005d75f8:
-        lea edx,[esp + 024h]
-        lea ecx,[esp + 014h]
-        push edx
-        call copy_bitmap_color_00446e70
-        mov eax,dword ptr [esp + 014h]
-        movzx cx,byte ptr [esp + 016h]
-        mov dl,ah
-        and ecx,0fff8h
-        and dl,0fch
-        movzx dx,dl
-        shl ecx,05h
-        shr al,03h
-        or ecx,edx
-        mov edx,dword ptr [esi + 0ch]
-        movzx ax,al
-        shl ecx,03h
-        or ecx,eax
-        imul edx,dword ptr [esp + 02ch]
-        mov eax,dword ptr [esp + 028h]
-        lea edx,[edx + eax*02h]
-        mov eax,dword ptr [esi + 010h]
-        pop esi
-        mov word ptr [edx + eax*01h],cx
-        add esp,01ch
-        ret 0ch
-    loc_005d764d:
-        lea ecx,[esp + 024h]
-        push ecx
-        lea ecx,[esp + 010h]
-        call copy_bitmap_color_00446e70
-        movzx dx,byte ptr [esp + 0fh]
-        mov al,byte ptr [esp + 0eh]
-        and edx,0ff80h
-        and al,0f8h
-        xor cx,cx
-        add edx,edx
-        mov cl,al
-        mov eax,dword ptr [esp + 0ch]
-        or edx,ecx
-        mov cl,ah
-        and cl,0f8h
-        movzx cx,cl
-        shl edx,05h
-        or edx,ecx
-        shl edx,02h
-        shr al,03h
-        movzx ax,al
-        jmp loc_005d76d6
-    loc_005d7694:
-        lea ecx,[esp + 024h]
-        push ecx
-        lea ecx,[esp + 014h]
-        call copy_bitmap_color_00446e70
-        movzx dx,byte ptr [esp + 013h]
-        mov al,byte ptr [esp + 012h]
-        and edx,0fff0h
-        and al,0f0h
-        xor cx,cx
-        shl edx,04h
-        mov cl,al
-        mov eax,dword ptr [esp + 010h]
-        or edx,ecx
-        mov cl,al
-        shr cl,04h
-        xor cl,ah
-        and cl,0fh
-        shl edx,04h
-        xor cl,ah
-        xor ax,ax
-        mov al,cl
-    loc_005d76d6:
-        mov ecx,dword ptr [esi + 0ch]
-        or edx,eax
-        imul ecx,dword ptr [esp + 02ch]
-        mov eax,dword ptr [esp + 028h]
-        lea ecx,[ecx + eax*02h]
-        mov eax,dword ptr [esi + 010h]
-        mov word ptr [ecx + eax*01h],dx
-    loc_005d76ee:
-        pop esi
-        add esp,01ch
-        ret 0ch
-    }
-}
-
-// NR2003.exe 0x005d7720. See docs/graphics.md.
-__declspec(naked) void __fastcall write_bitmap_rgb_005d7720(void*, void*, std::uint32_t, std::int32_t, std::int32_t) {
-    __asm {
-        mov eax,dword ptr [ecx + 0ch]
-        mov edx,dword ptr [esp + 08h]
-        imul eax,dword ptr [esp + 0ch]
-        lea edx,[edx + edx*02h]
-        add eax,edx
-        mov edx,dword ptr [ecx + 010h]
-        mov cl,byte ptr [esp + 06h]
-        add eax,edx
-        mov byte ptr [eax],cl
-        mov ecx,dword ptr [esp + 04h]
-        inc eax
-        mov byte ptr [eax],ch
-        mov byte ptr [eax + 01h],cl
-        ret 0ch
-    }
+// Main 005D7720, 41 bytes. Read the low color word again after the red-byte store.
+__declspec(noinline) void __fastcall write_bitmap_rgb_005d7720(void* bitmap, void*, std::uint32_t, std::int32_t, std::int32_t) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(bitmap);
+    const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress());
+    const Word stride = *reinterpret_cast<const volatile Word*>(self + 12u);
+    const Word x = home[2];
+    const Word y = home[3];
+    const Word buffer = *reinterpret_cast<const volatile Word*>(self + 16u);
+    const auto red = *reinterpret_cast<const volatile std::uint8_t*>(reinterpret_cast<const volatile std::uint8_t*>(home) + 6u);
+    const Word pixel = stride * y + x * 3u + buffer;
+    *reinterpret_cast<volatile std::uint8_t*>(pixel) = red;
+    const Word color = home[1];
+    *reinterpret_cast<volatile std::uint8_t*>(pixel + 1u) = static_cast<std::uint8_t>(color >> 8u);
+    *reinterpret_cast<volatile std::uint8_t*>(pixel + 2u) = static_cast<std::uint8_t>(color);
 }
 
 }
-

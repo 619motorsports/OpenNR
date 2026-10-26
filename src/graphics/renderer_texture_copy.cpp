@@ -6,189 +6,101 @@
 
 namespace nr2003::menus {
 
-// NR2003.exe 0x005dece0. See docs/graphics.md.
-__declspec(naked) void* __fastcall copy_texture_graph_005dece0(void*, void*, void*) {
-    __asm {
-        PUSH EBX
-        PUSH ESI
-        MOV ESI,dword ptr [ESP + 0ch]
-        MOV EBX,ECX
-        PUSH EBX
-        MOV ECX,ESI
-        MOV EAX,dword ptr [ESI]
-        CALL dword ptr [EAX + 0ch]
-        TEST EAX,EAX
-        JNZ loc_005ded2b
-        PUSH EDI
-        CALL create_texture_descriptor_005d8700
-        MOV EDI,EAX
-        TEST EDI,EDI
-        JZ loc_005ded28
-        PUSH ESI
-        PUSH EDI
-        MOV ECX,EBX
-        CALL copy_texture_data_005deba0
-        TEST AL,AL
-        PUSH EDI
-        JNZ loc_005ded20
-        CALL PersistentObject::release
-        ADD ESP,04h
-        XOR EDI,EDI
-        MOV EAX,EDI
-        POP EDI
-        POP ESI
-        POP EBX
-        RET 04h
-    loc_005ded20:
-        MOV EDX,dword ptr [ESI]
-        PUSH EBX
-        MOV ECX,ESI
-        CALL dword ptr [EDX + 08h]
-    loc_005ded28:
-        MOV EAX,EDI
-        POP EDI
-    loc_005ded2b:
-        POP ESI
-        POP EBX
-        RET 04h
+#pragma optimize("", off)
+// NR2003.exe 005DECE0..005DED2F, 80 bytes. Retain both callback register packets.
+__declspec(noinline) void* __fastcall copy_texture_graph_005dece0(
+    void* source, void* inherited_edx, void* volatile context_home) {
+    auto* context = context_home;
+    auto* table = *reinterpret_cast<void** volatile*>(context);
+    using Find = void* (__fastcall*)(void*, void*, void*);
+    auto find = *reinterpret_cast<Find volatile*>(reinterpret_cast<std::uint8_t*>(table) + 0x0C);
+    auto* cached = find(context, inherited_edx, source);
+    if (cached) return cached;
+    auto* object = create_texture_descriptor_005d8700();
+    if (!object) return object;
+    if (copy_texture_data_005deba0(source, nullptr, object, context) == 0) {
+        PersistentObject::release(static_cast<PersistentObject*>(object));
+        return nullptr;
     }
+    table = *reinterpret_cast<void** volatile*>(context);
+    using Insert = void (__fastcall*)(void*, void*, void*, void*);
+    auto insert = *reinterpret_cast<Insert volatile*>(reinterpret_cast<std::uint8_t*>(table) + 8);
+    insert(context, table, source, object);
+    return object;
 }
+#pragma optimize("", on)
 
-// NR2003.exe 0x005deba0. See docs/graphics.md.
-__declspec(naked) bool __fastcall copy_texture_data_005deba0(void*, void*, void*, void*) {
-    __asm {
-        PUSH ECX
-        MOV EAX,dword ptr [ESP + 0ch]
-        PUSH EBX
-        PUSH EBP
-        MOV EBP,dword ptr [ESP + 010h]
-        PUSH ESI
-        PUSH EDI
-        PUSH EAX
-        PUSH EBP
-        MOV ESI,ECX
-        CALL copy_renderer_object_data_005d8cf0
-        XOR EBX,EBX
-        MOV byte ptr [ESP + 01ch],AL
-        CMP AL,BL
-        JZ loc_005decce
-        MOV CL,byte ptr [ESI + 014h]
-        MOV byte ptr [EBP + 014h],CL
-        MOV DL,byte ptr [ESI + 015h]
-        MOV byte ptr [EBP + 015h],DL
-        MOV EDI,dword ptr [ESI + 010h]
-        CMP EDI,EBX
-        JZ loc_005dec16
-        OR ECX,0ffffffffh
-        XOR EAX,EAX
-        REPNE SCASB
-        NOT ECX
-        LEA EAX,[ESP + 018h]
-        PUSH ECX
-        PUSH EAX
-        CALL _memAlloc
-        MOV EDX,dword ptr [ESP + 020h]
-        ADD ESP,08h
-        NEG EAX
-        SBB EAX,EAX
-        AND EAX,EDX
-        CMP EAX,EBX
-        MOV dword ptr [EBP + 010h],EAX
-        JZ loc_005dec0e
-        MOV EDX,dword ptr [ESI + 010h]
-    loc_005dec02:
-        MOV CL,byte ptr [EDX]
-        INC EDX
-        MOV byte ptr [EAX],CL
-        INC EAX
-        CMP CL,BL
-        JNZ loc_005dec02
-        JMP loc_005dec12
-    loc_005dec0e:
-        MOV byte ptr [ESP + 01ch],BL
-    loc_005dec12:
-        MOV AL,byte ptr [ESP + 01ch]
-    loc_005dec16:
-        CMP dword ptr [ESI + 0ch],EBX
-        JZ loc_005decce
-        CMP AL,BL
-        JZ loc_005decce
-        LEA ECX,[ESP + 010h]
-        PUSH 042h
-        PUSH ECX
-        CALL _memAlloc
-        ADD ESP,08h
-        MOV EDI,01h
-        TEST EAX,EAX
-        JZ loc_005dec7b
-        MOV EAX,dword ptr [ESP + 010h]
-        CMP EAX,EBX
-        JZ loc_005dec7b
-        MOV dword ptr [EAX + 04h],EDI
-        MOV dword ptr [EAX + 08h],EBX
-        MOV dword ptr [EAX + 0ch],EBX
-        MOV dword ptr [EAX + 010h],EBX
-        MOV dword ptr [EAX + 014h],EBX
-        MOV dword ptr [EAX + 018h],EBX
-        MOV word ptr [EAX + 024h],DI
-        MOV word ptr [EAX + 026h],DI
-        MOV dword ptr [EAX + 028h],EBX
-        MOV dword ptr [EAX + 030h],EBX
-        MOV byte ptr [EAX + 034h],BL
-        MOV dword ptr [EAX + 035h],EBX
-        MOV dword ptr [EAX + 03dh],EBX
-        MOV byte ptr [EAX + 041h],BL
-        MOV dword ptr [EAX],offset texture_image_table_006f85d8
-        JMP loc_005dec7d
-    loc_005dec7b:
-        XOR EAX,EAX
-    loc_005dec7d:
-        CMP EAX,EBX
-        MOV dword ptr [EBP + 0ch],EAX
-        JZ loc_005deccc
-        MOV EDX,dword ptr [ESI + 010h]
-        LEA EAX,[ESP + 018h]
-        PUSH EDX
-        PUSH EAX
-        CALL libfileOpenRead
-        ADD ESP,08h
-        CMP EAX,EDI
-        JNZ loc_005deccc
-        MOV ECX,dword ptr [ESP + 018h]
-        MOV EDX,dword ptr [ESI + 010h]
-        PUSH EDI
-        PUSH EBX
-        PUSH EBX
-        PUSH ECX
-        MOV ECX,dword ptr [ESI + 0ch]
-        PUSH EDX
-        CALL load_texture_image_005ea190
-        CMP EAX,EDI
-        JNZ loc_005decb5
-        MOV BL,byte ptr [ESP + 01ch]
-    loc_005decb5:
-        MOV EAX,dword ptr [ESP + 018h]
-        PUSH EAX
-        CALL fileClose
-        ADD ESP,04h
-        MOV AL,BL
-        POP EDI
-        POP ESI
-        POP EBP
-        POP EBX
-        POP ECX
-        RET 08h
-    loc_005deccc:
-        XOR AL,AL
-    loc_005decce:
-        POP EDI
-        POP ESI
-        POP EBP
-        POP EBX
-        POP ECX
-        RET 08h
+#pragma optimize("", off)
+// NR2003.exe 005DEBA0..005DECD5, 310 bytes. Keep both public argument homes.
+__declspec(noinline) std::uint8_t __fastcall copy_texture_data_005deba0(
+    void* source, void* inherited_edx, void* volatile destination_home, void* volatile context_home) {
+    const auto context = context_home;
+    auto* destination = static_cast<volatile RendererTextureDescriptor*>(destination_home);
+    auto* input = static_cast<volatile RendererTextureDescriptor*>(source);
+    auto* result_home = reinterpret_cast<volatile std::uint8_t*>(&context_home);
+    auto result = static_cast<std::uint8_t>(copy_renderer_object_data_005d8cf0(
+        source, inherited_edx, const_cast<RendererTextureDescriptor*>(destination), context));
+    *result_home = result;
+    if (result == 0) return result;
+    destination->flag_14 = input->flag_14;
+    destination->flag_15 = input->flag_15;
+    auto* text = reinterpret_cast<const volatile std::uint8_t*>(input->filename);
+    if (text) {
+        std::uint32_t remaining = 0xFFFFFFFFu;
+        do {
+            const auto byte = *text++;
+            --remaining;
+            if (byte == 0) break;
+        } while (remaining != 0);
+        const auto allocated = _memAlloc(const_cast<void**>(&destination_home), ~remaining);
+        auto* candidate = destination_home;
+        auto* output = allocated != 0 ? static_cast<volatile std::uint8_t*>(candidate) : nullptr;
+        destination->filename = reinterpret_cast<char*>(const_cast<std::uint8_t*>(output));
+        if (output) {
+            text = reinterpret_cast<const volatile std::uint8_t*>(input->filename);
+            std::uint8_t byte;
+            do {
+                byte = *text++;
+                *output++ = byte;
+            } while (byte != 0);
+        } else {
+            *result_home = 0;
+        }
+        result = *result_home;
     }
+    const auto image = input->image;
+    if (!image || result == 0) return result;
+    void* volatile allocation = source;
+    const auto allocated = _memAlloc(const_cast<void**>(&allocation), 0x42);
+    auto* created = allocated != 0 ? static_cast<std::uint8_t*>(allocation) : nullptr;
+    if (created) {
+        *reinterpret_cast<volatile std::uint32_t*>(created + 4) = 1;
+        for (std::uint32_t offset = 8; offset <= 0x18; offset += 4)
+            *reinterpret_cast<volatile std::uint32_t*>(created + offset) = 0;
+        *reinterpret_cast<volatile std::uint16_t*>(created + 0x24) = 1;
+        *reinterpret_cast<volatile std::uint16_t*>(created + 0x26) = 1;
+        *reinterpret_cast<volatile std::uint32_t*>(created + 0x28) = 0;
+        *reinterpret_cast<volatile std::uint32_t*>(created + 0x30) = 0;
+        *reinterpret_cast<volatile std::uint8_t*>(created + 0x34) = 0;
+        *reinterpret_cast<volatile std::uint32_t*>(created + 0x35) = 0;
+        *reinterpret_cast<volatile std::uint32_t*>(created + 0x3D) = 0;
+        *reinterpret_cast<volatile std::uint8_t*>(created + 0x41) = 0;
+        *reinterpret_cast<void** volatile*>(created) = texture_image_table_006f85d8;
+    }
+    destination->image = created;
+    if (!created) return 0;
+    const auto filename = input->filename;
+    if (libfileOpenRead(reinterpret_cast<::PapyFile**>(const_cast<void**>(&destination_home)), filename) != 1)
+        return 0;
+    const auto file = destination_home;
+    const auto load_name = input->filename;
+    const auto load_image = input->image;
+    result = load_texture_image_005ea190(load_image, const_cast<char*>(load_name), load_name,
+        reinterpret_cast<PapyFile*>(file), 0, 0, 1) == 1 ? *result_home : std::uint8_t{0};
+    const auto closing = destination_home;
+    fileClose(reinterpret_cast<::PapyFile*>(closing));
+    return result;
 }
+#pragma optimize("", on)
 
 }
-

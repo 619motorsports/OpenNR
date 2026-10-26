@@ -1,18 +1,11 @@
 #include "ogl_integer_runtime.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
 namespace nr::graphics {
 
-// rend_ogl.dll 0x100626b5, actual thread state plus the error-field byte offset.
-__declspec(naked) std::int32_t* __cdecl ogl_error_pointer_100626b5() {
-    __asm {
-        CALL get_ogl_thread_state_1005ed6f
-        ADD EAX,08h
-        _emit 0c3h
-    }
+// rend_ogl.dll 100626B5..100626BD, 9 bytes. Use the genuine module TLS producer.
+__declspec(noinline) std::int32_t* __cdecl ogl_error_pointer_100626b5() {
+    return reinterpret_cast<std::int32_t*>(
+        reinterpret_cast<std::uintptr_t>(get_ogl_thread_state_1005ed6f()) + 8u);
 }
 
 }

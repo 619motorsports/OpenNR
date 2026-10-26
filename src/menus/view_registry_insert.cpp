@@ -1,117 +1,68 @@
 #include "view_registry_registration.h"
+#include <intrin.h>
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#error These recovered functions require MSVC x86.
 #endif
 
 namespace nr2003::menus {
 
-__declspec(naked) bool __fastcall insert_registry_resource_00610e50(ViewRegistry*, void*, void*) {
-    __asm {
-        sub esp, 0x8
-        xor eax, eax
-        push ebx
-        mov ebx, ecx
-        push ebp
-        mov ebp, dword ptr [esp + 0x14]
-        push esi
-        mov esi, dword ptr [ebx + 0xc11]
-        test esi, esi
-        jle registry_610e7b
-        lea ecx, [ebx + 0x11]
-    registry_610e6b:
-        cmp dword ptr [ecx], ebp
-        je registry_610f3e
-        inc eax
-        add ecx, 0x4
-        cmp eax, esi
-        jl registry_610e6b
-    registry_610e7b:
-        cmp esi, 0x300
-        jne registry_610e8e
-        pop esi
-        pop ebp
-        xor al, al
-        pop ebx
-        add esp, 0x8
-        ret 0x4
-    registry_610e8e:
-        push edi
-        xor edi, edi
-        test esi, esi
-        jle registry_610ed5
-        lea eax, [ebx + 0x11]
-        mov dword ptr [esp + 0x10], eax
-        jmp registry_610ea2
-    registry_610e9e:
-        mov ebp, dword ptr [esp + 0x1c]
-    registry_610ea2:
-        mov ecx, dword ptr [esp + 0x10]
-        mov ecx, dword ptr [ecx]
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx + 0x10]
-        mov edx, dword ptr [ebp]
-        mov ecx, ebp
-        mov dword ptr [esp + 0x14], eax
-        call dword ptr [edx + 0x10]
-        mov ecx, dword ptr [esp + 0x14]
-        cmp ecx, eax
-        jg registry_610ed1
-        mov ecx, dword ptr [esp + 0x10]
-        inc edi
-        add ecx, 0x4
-        cmp edi, esi
-        mov dword ptr [esp + 0x10], ecx
-        jl registry_610e9e
-    registry_610ed1:
-        mov ebp, dword ptr [esp + 0x1c]
-    registry_610ed5:
-        cmp esi, edi
-        jle registry_610eea
-        lea eax, [ebx + 4*esi + 0x11]
-        sub esi, edi
-    registry_610edf:
-        mov ecx, dword ptr [eax - 0x4]
-        mov dword ptr [eax], ecx
-        add eax, -0x4
-        dec esi
-        jne registry_610edf
-    registry_610eea:
-        mov dword ptr [ebx + 4*edi + 0x11], ebp
-        mov edx, dword ptr [ebx + 0xc11]
-        inc edx
-        mov ecx, ebp
-        mov dword ptr [ebx + 0xc11], edx
-        mov edx, dword ptr [ebp]
-        call dword ptr [edx + 0x44]
-        test al, al
-        pop edi
-        jne registry_610f14
-        mov eax, dword ptr [ebp]
-        mov ecx, ebp
-        call dword ptr [eax + 0x48]
-        test al, al
-        je registry_610f2e
-    registry_610f14:
-        mov ecx, dword ptr [ebx + 0x1815]
-        mov dword ptr [ebx + 4*ecx + 0xc15], ebp
-        mov eax, dword ptr [ebx + 0x1815]
-        inc eax
-        mov dword ptr [ebx + 0x1815], eax
-    registry_610f2e:
-        mov edx, dword ptr [ebp]
-        push ebx
-        mov ecx, ebp
-        call dword ptr [edx + 0x5c]
-        mov dword ptr [ebp + 0x43], 0x0
-    registry_610f3e:
-        pop esi
-        pop ebp
-        mov al, 0x1
-        pop ebx
-        add esp, 0x8
-        ret 0x4
+// Main 00610E50..00610F48 reloads the public resource home during ordering.
+__declspec(noinline) bool __fastcall insert_registry_resource_00610e50(ViewRegistry* registry, void*, void*) {
+    using U = std::uint32_t;
+    auto* home = reinterpret_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
+    const U self = reinterpret_cast<U>(registry);
+    U resource = home[0];
+    const auto count = *reinterpret_cast<const volatile std::int32_t*>(self + 0xC11u);
+    for (std::int32_t index = 0; index < count; ++index) {
+        if (*reinterpret_cast<const volatile U*>(self + 0x11u + 4u * static_cast<U>(index)) == resource) return true;
     }
+    if (count == 0x300) return false;
+    std::int32_t position = 0;
+    if (count > 0) {
+        U cursor = self + 0x11u;
+        for (;;) {
+            const U existing = *reinterpret_cast<const volatile U*>(cursor);
+            auto* table = *reinterpret_cast<const volatile U* const volatile*>(existing);
+            const auto existing_order = reinterpret_cast<std::int32_t(__thiscall*)(void*)>(table[4])(reinterpret_cast<void*>(existing));
+            table = *reinterpret_cast<const volatile U* const volatile*>(resource);
+            const auto order = reinterpret_cast<std::int32_t(__thiscall*)(void*)>(table[4])(reinterpret_cast<void*>(resource));
+            if (existing_order > order) break;
+            ++position;
+            cursor += 4u;
+            if (position >= count) break;
+            resource = home[0];
+        }
+        resource = home[0];
+    }
+    if (count > position) {
+        U cursor = self + 0x11u + 4u * static_cast<U>(count);
+        U remaining = static_cast<U>(count) - static_cast<U>(position);
+        do {
+            const U value = *reinterpret_cast<const volatile U*>(cursor - 4u);
+            *reinterpret_cast<volatile U*>(cursor) = value;
+            cursor -= 4u;
+        } while (--remaining != 0);
+    }
+    *reinterpret_cast<volatile U*>(self + 0x11u + 4u * static_cast<U>(position)) = resource;
+    const U live_count = *reinterpret_cast<const volatile U*>(self + 0xC11u);
+    *reinterpret_cast<volatile U*>(self + 0xC11u) = live_count + 1u;
+    auto* table = *reinterpret_cast<const volatile U* const volatile*>(resource);
+    bool secondary = reinterpret_cast<std::uint8_t(__thiscall*)(void*)>(table[0x44 / 4])(reinterpret_cast<void*>(resource)) != 0;
+    if (!secondary) {
+        table = *reinterpret_cast<const volatile U* const volatile*>(resource);
+        secondary = reinterpret_cast<std::uint8_t(__thiscall*)(void*)>(table[0x48 / 4])(reinterpret_cast<void*>(resource)) != 0;
+    }
+    if (secondary) {
+        const U index = *reinterpret_cast<const volatile U*>(self + 0x1815u);
+        *reinterpret_cast<volatile U*>(self + 0xC15u + 4u * index) = resource;
+        const U live_secondary_count = *reinterpret_cast<const volatile U*>(self + 0x1815u);
+        *reinterpret_cast<volatile U*>(self + 0x1815u) = live_secondary_count + 1u;
+    }
+    table = *reinterpret_cast<const volatile U* const volatile*>(resource);
+    reinterpret_cast<void(__thiscall*)(void*, ViewRegistry*)>(table[0x5C / 4])(reinterpret_cast<void*>(resource), registry);
+    *reinterpret_cast<volatile U*>(resource + 0x43u) = 0;
+    return true;
 }
 
 }

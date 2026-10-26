@@ -3,55 +3,27 @@
 namespace nr::physics {
 using nr2003::menus::mem_free_005cfccc;
 
-// NR2003.exe 0x00510A80, complete original body.
-__declspec(naked) void __cdecl free_track_surface_samples_00510a80() {
-    __asm {
-        MOV EAX,[track_segments_00bcf734]
-        PUSH EBX
-        XOR EBX,EBX
-        PUSH EBP
-        CMP EAX,EBX
-        JZ L00510af5
-        MOV EAX,[track_segment_count_00bad920]
-        XOR EBP,EBP
-        CMP EAX,EBX
-        JLE L00510af5
-        PUSH ESI
-        PUSH EDI
-        XOR EDI,EDI
-    L00510a9c:
-        MOV EAX,[track_segments_00bcf734]
-        LEA ESI,[EDI + EAX*0x1]
-        MOV EAX,dword ptr [EDI + EAX*0x1 + 0x1544]
-        CMP EAX,EBX
-        JZ L00510ab8
-        PUSH EAX
-        CALL mem_free_005cfccc
-        ADD ESP,0x4
-    L00510ab8:
-        MOV EAX,dword ptr [ESI + 0x154c]
-        MOV dword ptr [ESI + 0x1544],EBX
-        CMP EAX,EBX
-        MOV dword ptr [ESI + 0x1540],EBX
-        JZ L00510ad7
-        PUSH EAX
-        CALL mem_free_005cfccc
-        ADD ESP,0x4
-    L00510ad7:
-        MOV dword ptr [ESI + 0x154c],EBX
-        MOV dword ptr [ESI + 0x1548],EBX
-        MOV EAX,[track_segment_count_00bad920]
-        INC EBP
-        ADD EDI,0x1550
-        CMP EBP,EAX
-        JL L00510a9c
-        POP EDI
-        POP ESI
-    L00510af5:
-        POP EBP
-        POP EBX
-        RET
-    }
+// Main 00510A80, 120 bytes. Reload the base and count at their native callback epochs.
+void __cdecl free_track_surface_samples_00510a80() {
+    using U=std::uint32_t;
+    if (!static_cast<std::uint8_t* volatile&>(track_segments_00bcf734))return;
+    auto limit=static_cast<volatile std::int32_t&>(track_segment_count_00bad920);
+    if (limit<=0)return;
+    U index=0,offset=0;
+    do {
+        const auto base=static_cast<std::uint8_t* volatile&>(track_segments_00bcf734);
+        const U segment=reinterpret_cast<U>(base)+offset;
+        const U samples=*reinterpret_cast<volatile U*>(segment+0x1544);
+        if (samples)mem_free_005cfccc(reinterpret_cast<void*>(samples));
+        const U secondary=*reinterpret_cast<volatile U*>(segment+0x154c);
+        *reinterpret_cast<volatile U*>(segment+0x1544)=0;
+        *reinterpret_cast<volatile U*>(segment+0x1540)=0;
+        if (secondary)mem_free_005cfccc(reinterpret_cast<void*>(secondary));
+        *reinterpret_cast<volatile U*>(segment+0x154c)=0;
+        *reinterpret_cast<volatile U*>(segment+0x1548)=0;
+        limit=static_cast<volatile std::int32_t&>(track_segment_count_00bad920);
+        ++index;offset+=0x1550;
+    } while (static_cast<std::int32_t>(index)<limit);
 }
 
 }

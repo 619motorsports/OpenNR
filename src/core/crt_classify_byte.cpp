@@ -2,29 +2,16 @@
 
 namespace nr2003::core {
 
-__declspec(naked) std::int32_t __cdecl crt_classify_byte_006d7587(std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm {
-            MOVZX EAX,byte ptr [ESP + 0x4]
-            MOV CL,byte ptr [ESP + 0xc]
-            TEST byte ptr [EAX + crt_multibyte_type_00faea40 + 1],CL
-            JNZ loc_006d75b4
-            CMP dword ptr [ESP + 0x8],0x0
-            JZ loc_006d75ad
-            MOVZX EAX,word ptr [EAX*0x2 + default_ctype_0075d258 + 2]
-            AND EAX,dword ptr [ESP + 0x8]
-            JMP loc_006d75af
-        loc_006d75ad:
-            XOR EAX,EAX
-        loc_006d75af:
-            TEST EAX,EAX
-            JNZ loc_006d75b4
-            RET
-        loc_006d75b4:
-            PUSH 0x1
-            POP EAX
-            RET
-    }
+// Main 006D7587. The mask home is read again after the type-table read.
+std::int32_t __cdecl crt_classify_byte_006d7587(
+    std::uint32_t character, volatile std::uint32_t mask, std::uint32_t multibyte_mask) {
+    const auto byte = *reinterpret_cast<volatile std::uint8_t*>(&character);
+    const auto bits = *reinterpret_cast<volatile std::uint8_t*>(&multibyte_mask);
+    if (static_cast<volatile std::uint8_t&>(crt_multibyte_type_00faea40[byte + 1]) & bits)
+        return 1;
+    if (mask == 0) return 0;
+    const auto type = static_cast<volatile std::uint16_t&>(default_ctype_0075d258[byte + 1]);
+    return (type & mask) != 0;
 }
 
 }
-

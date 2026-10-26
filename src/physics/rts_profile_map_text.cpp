@@ -1,63 +1,113 @@
 #include "rts_profile_locale_wrappers.h"
+#include <intrin.h>
 #include <malloc.h>
+
+extern "C" decltype(&::LCMapStringW) volatile rts_locale_map_w_import;
+#pragma comment(linker, "/alternatename:_rts_locale_map_w_import=__imp__LCMapStringW@24")
+extern "C" decltype(&::LCMapStringA) volatile rts_locale_map_a_import;
+#pragma comment(linker, "/alternatename:_rts_locale_map_a_import=__imp__LCMapStringA@24")
+extern "C" decltype(&::MultiByteToWideChar) volatile rts_locale_bytes_to_wide_import;
+#pragma comment(linker, "/alternatename:_rts_locale_bytes_to_wide_import=__imp__MultiByteToWideChar@24")
+extern "C" decltype(&::WideCharToMultiByte) volatile rts_locale_wide_to_bytes_import;
+#pragma comment(linker, "/alternatename:_rts_locale_wide_to_bytes_import=__imp__WideCharToMultiByte@32")
 
 namespace nr::physics {
 
-// rts.dll 0x1001bd9e, CRT __crtLCMapStringA, including both allocation filters.
-std::int32_t __cdecl rts_crtLCMapStringA(std::uint32_t locale, std::uint32_t flags,
-                                       const char* source, std::int32_t sourceCount,
-                                       char* destination, std::int32_t destinationCount,
-                                       std::uint32_t codepage, std::int32_t rejectInvalid) {
+// RTS 1001BD9E..1001BFC1, including both allocation filters and handlers.
+std::int32_t __cdecl rts_crtLCMapStringA(std::uint32_t, std::uint32_t,
+                                       const char*, std::int32_t, char*, std::int32_t,
+                                       std::uint32_t, std::int32_t) {
+    using Word = std::uint32_t;
+    auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (rts_lcmap_api == 0) {
-        if (LCMapStringW(0, LCMAP_LOWERCASE, rts_locale_probe_w, 1, nullptr, 0) != 0) {
+        if (rts_locale_map_w_import(0, 0x100, rts_locale_probe_w, 1, nullptr, 0) != 0) {
             rts_lcmap_api = 1;
-        } else if (LCMapStringA(0, LCMAP_LOWERCASE, rts_locale_probe_a, 1, nullptr, 0) != 0) {
+        } else if (rts_locale_map_a_import(0, 0x100, rts_locale_probe_a, 1, nullptr, 0) != 0) {
             rts_lcmap_api = 2;
         } else {
             return 0;
         }
     }
-    if (sourceCount > 0) sourceCount = rts_strncnt(source, sourceCount);
+    if (static_cast<std::int32_t>(homes[3]) > 0) {
+        const auto count = homes[3];
+        const auto source = homes[2];
+        homes[3] = rts_strncnt(reinterpret_cast<const char*>(source), count);
+    }
     const auto api = rts_lcmap_api;
-    if (api == 2) return LCMapStringA(locale, flags, source, sourceCount, destination, destinationCount);
+    if (api == 2) {
+        const auto count = homes[5];
+        const auto output = homes[4];
+        const auto source_count = homes[3];
+        const auto source = homes[2];
+        const auto flags = homes[1];
+        const auto locale = homes[0];
+        return rts_locale_map_a_import(locale, flags, reinterpret_cast<const char*>(source),
+            static_cast<int>(source_count), reinterpret_cast<char*>(output), static_cast<int>(count));
+    }
     if (api != 1) return 0;
-    if (codepage == 0) codepage = rts_locale_codepage;
+    if (homes[6] == 0) homes[6] = rts_locale_codepage;
+    const auto source_count = homes[3];
+    const auto source = homes[2];
+    const auto reject = homes[7];
+    const auto conversion_flags = 1u | (reject != 0 ? 8u : 0u);
+    const auto codepage = homes[6];
+    const auto wide_count = rts_locale_bytes_to_wide_import(codepage, conversion_flags,
+        reinterpret_cast<const char*>(source), static_cast<int>(source_count), nullptr, 0);
+    if (wide_count == 0) return 0;
 
-    const auto conversionFlags = MB_PRECOMPOSED | (rejectInvalid != 0 ? MB_ERR_INVALID_CHARS : 0);
-    const auto wideCount = MultiByteToWideChar(codepage, conversionFlags, source, sourceCount, nullptr, 0);
-    if (wideCount == 0) return 0;
-    wchar_t* wideSource;
+    wchar_t* wide_source;
     __try {
-        const auto bytes = (std::uint32_t(wideCount) * 2 + 3) & 0xfffffffc;
-        wideSource = static_cast<wchar_t*>(_alloca(bytes));
+        const auto bytes = static_cast<Word>(wide_count) * 2u;
+        wide_source = static_cast<wchar_t*>(_alloca((bytes + 3u) & 0xfffffffcu));
     } __except (EXCEPTION_EXECUTE_HANDLER) {
-        wideSource = nullptr;
+        wide_source = nullptr;
     }
-    if (wideSource == nullptr) return 0;
-    if (MultiByteToWideChar(codepage, MB_PRECOMPOSED, source, sourceCount, wideSource, wideCount) == 0) return 0;
-
-    const auto mappedCount = LCMapStringW(locale, flags, wideSource, wideCount, nullptr, 0);
-    if (mappedCount == 0) return 0;
-    if ((flags & LCMAP_SORTKEY) != 0) {
-        if (destinationCount == 0) return mappedCount;
-        if (mappedCount > destinationCount) return 0;
-        if (LCMapStringW(locale, flags, wideSource, wideCount,
-                         reinterpret_cast<wchar_t*>(destination), destinationCount) == 0) return 0;
-        return mappedCount;
+    if (wide_source == nullptr) return 0;
+    const auto fill_count = homes[3];
+    const auto fill_source = homes[2];
+    const auto fill_codepage = homes[6];
+    if (rts_locale_bytes_to_wide_import(fill_codepage, 1,
+        reinterpret_cast<const char*>(fill_source), static_cast<int>(fill_count),
+        wide_source, wide_count) == 0) return 0;
+    const auto map_flags = homes[1];
+    const auto map_locale = homes[0];
+    const auto mapped_count = rts_locale_map_w_import(map_locale, map_flags,
+        wide_source, wide_count, nullptr, 0);
+    if (mapped_count == 0) return 0;
+    const auto* flags_bytes = reinterpret_cast<const volatile std::uint8_t*>(homes + 1);
+    if ((flags_bytes[1] & 4u) != 0) {
+        if (homes[5] == 0) return mapped_count;
+        if (mapped_count > static_cast<std::int32_t>(homes[5])) return 0;
+        const auto count = homes[5];
+        const auto output = homes[4];
+        const auto flags = homes[1];
+        const auto locale = homes[0];
+        if (rts_locale_map_w_import(locale, flags, wide_source, wide_count,
+            reinterpret_cast<wchar_t*>(output), static_cast<int>(count)) == 0) return 0;
+        return mapped_count;
     }
 
-    wchar_t* wideDestination;
+    wchar_t* wide_output;
     __try {
-        const auto bytes = (std::uint32_t(mappedCount) * 2 + 3) & 0xfffffffc;
-        wideDestination = static_cast<wchar_t*>(_alloca(bytes));
+        const auto bytes = static_cast<Word>(mapped_count) * 2u;
+        wide_output = static_cast<wchar_t*>(_alloca((bytes + 3u) & 0xfffffffcu));
     } __except (EXCEPTION_EXECUTE_HANDLER) {
-        wideDestination = nullptr;
+        wide_output = nullptr;
     }
-    if (wideDestination == nullptr) return 0;
-    if (LCMapStringW(locale, flags, wideSource, wideCount, wideDestination, mappedCount) == 0) return 0;
-    if (destinationCount == 0) destination = nullptr;
-    return WideCharToMultiByte(codepage, WC_COMPOSITECHECK | WC_SEPCHARS,
-                               wideDestination, mappedCount, destination, destinationCount, nullptr, nullptr);
+    if (wide_output == nullptr) return 0;
+    const auto output_flags = homes[1];
+    const auto output_locale = homes[0];
+    if (rts_locale_map_w_import(output_locale, output_flags, wide_source, wide_count,
+        wide_output, mapped_count) == 0) return 0;
+    Word count = 0;
+    Word output = 0;
+    if (homes[5] != 0) {
+        count = homes[5];
+        output = homes[4];
+    }
+    const auto output_codepage = homes[6];
+    return rts_locale_wide_to_bytes_import(output_codepage, 0x220, wide_output,
+        mapped_count, reinterpret_cast<char*>(output), static_cast<int>(count), nullptr, nullptr);
 }
 
 }

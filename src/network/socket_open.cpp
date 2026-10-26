@@ -1,29 +1,42 @@
 #include "socket_service.h"
 #include "socket_handshake.h"
+#include <intrin.h>
 
 #include <cstring>
 
 namespace nr2003 {
 namespace network {
 
-int __cdecl open_socket_list_005c6d40(SocketAddressList* addresses) {
+// Main 005C6D40..005C6DC2. Keep both count reads and fresh cleanup imports.
+#pragma optimize("", off)
+int __cdecl open_socket_list_005c6d40(SocketAddressList*) {
+    using Word = std::uint32_t;
+    const auto* home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word addresses = home[0];
+    const auto* count = reinterpret_cast<const volatile std::int32_t*>(addresses);
+    const Word sockets = reinterpret_cast<Word>(sockets_00f48b60);
     std::int32_t index = 0;
-    for (; index < addresses->count; ++index) {
-        if (open_socket_005c6dd0(&sockets_00f48b60[index], &addresses->entries[index]) == 0) {
+    for (; index < *count; ++index) {
+        const Word slot = sockets + 4u * static_cast<Word>(index);
+        const Word entry = addresses + 8u + 0x12u * static_cast<Word>(index);
+        if (open_socket_005c6dd0(reinterpret_cast<SOCKET*>(slot),
+                reinterpret_cast<SocketAddressEntry*>(entry)) == 0)
             break;
-        }
     }
-    if (index == addresses->count) {
-        socket_count_00f48b58 = index;
+    if (index == *count) {
+        *reinterpret_cast<volatile Word*>(&socket_count_00f48b58) = static_cast<Word>(index);
         return 1;
     }
     while (--index >= 0) {
-        close_socket_005c6f20(sockets_00f48b60[index]);
-        sockets_00f48b60[index] = INVALID_SOCKET;
+        auto* const slot = reinterpret_cast<volatile Word*>(sockets + 4u * static_cast<Word>(index));
+        const Word socket = *slot;
+        close_socket_005c6f20(socket);
+        *slot = 0xffffffffu;
     }
-    socket_count_00f48b58 = 0;
+    *reinterpret_cast<volatile Word*>(&socket_count_00f48b58) = 0;
     return 0;
 }
+#pragma optimize("", on)
 
 // NR2003.exe 005C6DD0, 226 bytes. The actual address word becomes the option DWORD.
 __declspec(noinline) int __cdecl open_socket_005c6dd0(SOCKET*, SocketAddressEntry*) {
@@ -77,13 +90,30 @@ close_handle:
     return 0;
 }
 
-void __cdecl close_socket_list_005c6ed0(SocketAddressList*) {
-    for (std::int32_t index = 0; index < socket_count_00f48b58; ++index) {
-        close_socket_005c6f20(sockets_00f48b60[index]);
-        sockets_00f48b60[index] = INVALID_SOCKET;
+// Main 005C6ED0..005C6F19. Preserve the positive-only home read and final count word.
+#pragma optimize("", off)
+std::uint32_t __cdecl close_socket_list_005c6ed0(SocketAddressList*) {
+    using Word = std::uint32_t;
+    const auto* home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    auto* const count = reinterpret_cast<volatile Word*>(&socket_count_00f48b58);
+    Word captured = *count;
+    if (static_cast<std::int32_t>(captured) > 0) {
+        (void) home[0];
+        const Word sockets = reinterpret_cast<Word>(sockets_00f48b60);
+        std::int32_t index = 0;
+        do {
+            auto* const slot = reinterpret_cast<volatile Word*>(sockets + 4u * static_cast<Word>(index));
+            const Word socket = *slot;
+            close_socket_005c6f20(socket);
+            *slot = 0xffffffffu;
+            captured = *count;
+            ++index;
+        } while (index < static_cast<std::int32_t>(captured));
     }
-    socket_count_00f48b58 = 0;
+    *count = 0;
+    return captured;
 }
+#pragma optimize("", on)
 
 void __cdecl close_socket_005c6f20(SOCKET socket) {
     closesocket(socket);

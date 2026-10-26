@@ -1,149 +1,101 @@
 #include "layout_column_selection.h"
 #include "layout_column_row_selection.h"
+#include <intrin.h>
 
 namespace nr2003::menus {
 // Native public outputs, pending calls, and saved selection scratch can alias.
-__declspec(naked) std::uint32_t __fastcall column_control_selection_00608b70(void*, void*, std::uint32_t*, std::uint32_t*) {
-    __asm {
-        push	esi
-        mov	esi, ecx
-        call column_selection_enabled_00608c60
-        test	eax, eax
-        je loc_00608b98
-        mov	ecx, dword ptr [esp + 08h]
-        mov	eax, dword ptr [esi + 01c3h]
-        mov	dword ptr [ecx], eax
-        mov	eax, dword ptr [esp + 0ch]
-        test	eax, eax
-        je loc_00608b98
-        mov	edx, dword ptr [esi + 01c7h]
-        mov	dword ptr [eax], edx
-    loc_00608b98:
-        pop	esi
-        ret	08h
+// Main 00608B70..00608B9B returns the late column-output pointer.
+__declspec(noinline) std::uint32_t __fastcall column_control_selection_00608b70(
+    void* control, void*, std::uint32_t*, std::uint32_t*) {
+    using Word = std::uint32_t;
+    const Word mode = column_selection_enabled_00608c60(control, nullptr);
+    if (!mode) return mode;
+    auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word row_output = homes[0];
+    const Word self = reinterpret_cast<Word>(control);
+    const Word row = *reinterpret_cast<const volatile Word*>(self + 0x1C3u);
+    *reinterpret_cast<volatile Word*>(row_output) = row;
+    const Word column_output = homes[1];
+    if (column_output) {
+        const Word column = *reinterpret_cast<const volatile Word*>(self + 0x1C7u);
+        *reinterpret_cast<volatile Word*>(column_output) = column;
     }
+    return column_output;
 }
-__declspec(naked) std::uint32_t __fastcall set_column_control_selection_00608ba0(void*, void*, std::int32_t, std::int32_t, std::uint32_t) {
-    __asm {
-        push	ecx
-        push	esi
-        mov	esi, ecx
-        mov	byte ptr [esp + 07h], 00h
-        call column_selection_enabled_00608c60
-        test	eax, eax
-        je loc_00608c59
-        mov	eax, dword ptr [esi + 01b6h]
-        push	ebx
-        push	ebp
-        push	edi
-        mov	ebx, dword ptr [eax]
-        mov	ecx, ebx
-        call column_row_count_00607ac0
-        mov	edi, dword ptr [esp + 018h]
-        cmp	edi, eax
-        jge loc_00608c25
-        mov	eax, dword ptr [esi + 01c3h]
-        mov	ebp, dword ptr [esp + 01ch]
-        cmp	eax, edi
-        jne loc_00608be6
-        cmp	dword ptr [esi + 01c7h], ebp
-        je loc_00608c25
-    loc_00608be6:
-        cmp	eax, -01h
-        jne loc_00608bf3
-        cmp	dword ptr [esi + 01c7h], eax
-        je loc_00608c02
-    loc_00608bf3:
-        mov	ecx, dword ptr [esi + 01c7h]
-        push	ecx
-        push	eax
-        mov	ecx, ebx
-        call clear_column_selection_00607dd0
-    loc_00608c02:
-        cmp	edi, -01h
-        mov	dword ptr [esi + 01c3h], edi
-        mov	dword ptr [esi + 01c7h], ebp
-        jne loc_00608c17
-        cmp	ebp, edi
-        je loc_00608c20
-    loc_00608c17:
-        push	ebp
-        push	edi
-        mov	ecx, ebx
-        call mark_column_selection_00607d00
-    loc_00608c20:
-        mov	byte ptr [esp + 013h], 01h
-    loc_00608c25:
-        mov	al, byte ptr [esp + 020h]
-        test	al, al
-        je loc_00608c40
-        mov	eax, dword ptr [esi + 01c3h]
-        cmp	eax, -01h
-        je loc_00608c40
-        push	eax
-        mov	ecx, ebx
-        call ensure_column_row_visible_00608520
-    loc_00608c40:
-        mov	al, byte ptr [esp + 013h]
-        pop	edi
-        pop	ebp
-        pop	ebx
-        test	al, al
-        je loc_00608c59
-        mov	ecx, esi
-        call notify_column_row_scroll_00608ca0
-        mov	ecx, esi
-        call column_selection_hook_00608d70
-    loc_00608c59:
-        pop	esi
-        pop	ecx
-        ret	0ch
+#pragma runtime_checks("", off)
+// Main 00608BA0..00608C5D. Retain full words on paths that replace only AL.
+__declspec(noinline) std::uint32_t __fastcall set_column_control_selection_00608ba0(
+    void* control, void*, std::int32_t, std::int32_t, std::uint32_t) {
+    using Word = std::uint32_t;
+    Word result = column_selection_enabled_00608c60(control, nullptr);
+    if (!result) return result;
+    const Word self = reinterpret_cast<Word>(control);
+    const Word slot = *reinterpret_cast<const volatile Word*>(self + 0x1B6u);
+    const Word child = *reinterpret_cast<const volatile Word*>(slot);
+    result = static_cast<Word>(column_row_count_00607ac0(reinterpret_cast<void*>(child), nullptr));
+    auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word row = homes[0];
+    bool changed = false;
+    if (static_cast<std::int32_t>(row) < static_cast<std::int32_t>(result)) {
+        const Word previous = *reinterpret_cast<const volatile Word*>(self + 0x1C3u);
+        const Word column = homes[1];
+        result = previous;
+        if (previous != row || *reinterpret_cast<const volatile Word*>(self + 0x1C7u) != column) {
+            if (previous != 0xFFFFFFFFu || *reinterpret_cast<const volatile Word*>(self + 0x1C7u) != previous) {
+                const Word previous_column = *reinterpret_cast<const volatile Word*>(self + 0x1C7u);
+                clear_column_selection_00607dd0(reinterpret_cast<void*>(child), nullptr,
+                    static_cast<std::int32_t>(previous), static_cast<std::int32_t>(previous_column));
+            }
+            *reinterpret_cast<volatile Word*>(self + 0x1C3u) = row;
+            *reinterpret_cast<volatile Word*>(self + 0x1C7u) = column;
+            if (row != 0xFFFFFFFFu || column != row) {
+                mark_column_selection_00607d00(reinterpret_cast<void*>(child), nullptr,
+                    static_cast<std::int32_t>(row), static_cast<std::int32_t>(column));
+            }
+            changed = true;
+        }
     }
+    const auto reveal = *reinterpret_cast<const volatile std::uint8_t*>(homes + 2);
+    if (reveal != 0) {
+        result = *reinterpret_cast<const volatile Word*>(self + 0x1C3u);
+        if (result != 0xFFFFFFFFu) {
+            result = ensure_column_row_visible_00608520(reinterpret_cast<void*>(child), nullptr,
+                static_cast<std::int32_t>(result));
+        }
+    }
+    if (changed) {
+        const Word notified = notify_column_row_scroll_00608ca0(control, nullptr);
+        column_selection_hook_00608d70(control, nullptr);
+        return notified;
+    }
+    return result & 0xFFFFFF00u;
 }
-__declspec(naked) std::uint32_t __fastcall ensure_column_row_visible_00608520(void*, void*, std::int32_t) {
-    __asm {
-        push	esi
-        mov	esi, ecx
-        push	edi
-        mov	edi, dword ptr [esp + 0ch]
-        mov	eax, dword ptr [esi + 07bh]
-        cmp	edi, eax
-        jl loc_0060853b
-        mov	ecx, dword ptr [esi + 083h]
-        add	ecx, eax
-        cmp	edi, ecx
-        jl loc_00608577
-    loc_0060853b:
-        push	ebx
-        mov	ebx, dword ptr [esi + 083h]
-        mov	ecx, esi
-        call column_row_count_00607ac0
-        mov	edx, ebx
-        mov	dword ptr [esi + 07fh], 00h
-        sub	edx, eax
-        add	edx, edi
-        test	edx, edx
-        jle loc_0060856c
-        sub	eax, ebx
-        mov	ecx, esi
-        mov	dword ptr [esi + 07bh], eax
-        mov	eax, dword ptr [esi]
-        call	dword ptr [eax + 08h]
-        pop	ebx
-        pop	edi
-        pop	esi
-        ret	04h
-    loc_0060856c:
-        mov	eax, dword ptr [esi]
-        mov	ecx, esi
-        mov	dword ptr [esi + 07bh], edi
-        call	dword ptr [eax + 08h]
-        pop	ebx
-    loc_00608577:
-        pop	edi
-        pop	esi
-        ret	04h
+#pragma runtime_checks("", restore)
+// Main 00608520..0060857B, 92 bytes. Keep each branch's table-read order.
+__declspec(noinline) std::uint32_t __fastcall ensure_column_row_visible_00608520(void* column, void*, std::int32_t) {
+    using Word = std::uint32_t;
+    auto* home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word requested = home[0];
+    const Word self = reinterpret_cast<Word>(column);
+    const Word first = *reinterpret_cast<const volatile Word*>(self + 0x7Bu);
+    if (static_cast<std::int32_t>(requested) >= static_cast<std::int32_t>(first)) {
+        const Word visible = *reinterpret_cast<const volatile Word*>(self + 0x83u);
+        if (static_cast<std::int32_t>(requested) < static_cast<std::int32_t>(first + visible)) return first;
     }
+    const Word visible = *reinterpret_cast<const volatile Word*>(self + 0x83u);
+    const Word count = static_cast<Word>(column_row_count_00607ac0(column, nullptr));
+    *reinterpret_cast<volatile Word*>(self + 0x7Fu) = 0;
+    Word table;
+    if (static_cast<std::int32_t>(visible - count + requested) > 0) {
+        *reinterpret_cast<volatile Word*>(self + 0x7Bu) = count - visible;
+        table = *reinterpret_cast<const volatile Word*>(self);
+    } else {
+        table = *reinterpret_cast<const volatile Word*>(self);
+        *reinterpret_cast<volatile Word*>(self + 0x7Bu) = requested;
+    }
+    const Word method = *reinterpret_cast<const volatile Word*>(table + 8u);
+    using Invalidate = Word (__thiscall*)(void*);
+    return reinterpret_cast<Invalidate>(method)(column);
 }
 __declspec(naked) std::uint32_t __fastcall column_selection_hook_00608d70(void*, void*) {
     __asm {

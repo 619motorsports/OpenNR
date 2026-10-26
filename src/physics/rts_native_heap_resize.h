@@ -6,8 +6,6 @@
 
 namespace nr::physics {
 
-extern const nr2003::core::CrtSehScope rts_resize_scopes_10025568[2];
-extern const nr2003::core::CrtSehScope rts_size_scopes_10025580[2];
 
 void* __cdecl rts_reallocate_10018da1(void*, std::uint32_t);
 std::uint32_t __cdecl rts_heap_size_100190d0(void*);

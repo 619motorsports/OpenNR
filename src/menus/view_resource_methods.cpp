@@ -1,304 +1,165 @@
 #include "menus/view_tables.h"
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
+#include "menus/view_manager_pump.h"
 
 namespace nr2003::menus {
 
-__declspec(naked) void __fastcall dispose_view_resource_base_00615080(void*, void*) {
-    __asm {
-        push esi
-        mov esi, ecx
-        mov ecx, dword ptr [esi + 0x3f]
-        mov dword ptr [esi], offset view_resource_base_table_006fa4c0
-        test ecx, ecx
-        je table_006150a3
-        push esi
-        call registry_has_resource_00611050
-        test al, al
-        je table_006150a3
-        mov ecx, dword ptr [esi + 0x3f]
-        push esi
-        call remove_registry_resource_00610f50
-    table_006150a3:
-        mov byte ptr [esi + 0x3e], 0x0
-        pop esi
-        ret
+// Main 00615080..006150A8 reloads the registry after the query.
+__declspec(noinline) void __fastcall dispose_view_resource_base_00615080(void* resource, void*) {
+    auto* bytes = static_cast<std::uint8_t*>(resource);
+    auto* registry = *reinterpret_cast<ViewRegistry* volatile*>(bytes + 0x3F);
+    *static_cast<void* const* volatile*>(resource) = view_resource_base_table_006fa4c0;
+    if (registry && registry_has_resource_00611050(registry, nullptr, resource)) {
+        registry = *reinterpret_cast<ViewRegistry* volatile*>(bytes + 0x3F);
+        remove_registry_resource_00610f50(registry, nullptr, resource);
+    }
+    *reinterpret_cast<volatile std::uint8_t*>(bytes + 0x3E) = 0;
+}
+
+// Main 00613950..00613971 reads the public flag after disposal.
+__declspec(noinline) void* __fastcall destroy_view_resource_00613950(void* resource, void*, std::uint32_t flags) {
+    dispose_view_resource_base_00615080(resource, nullptr);
+    if ((*reinterpret_cast<volatile std::uint8_t*>(&flags) & 1) != 0 && resource)
+        mem_free_005cfccc(resource);
+    return resource;
+}
+
+// Main 00616F30..00616F51 retains its separate native deleting entry.
+__declspec(noinline) void* __fastcall destroy_view_resource_base_00616f30(void* resource, void*, std::uint32_t flags) {
+    dispose_view_resource_base_00615080(resource, nullptr);
+    if ((*reinterpret_cast<volatile std::uint8_t*>(&flags) & 1) != 0 && resource)
+        mem_free_005cfccc(resource);
+    return resource;
+}
+
+// Main 00613930..00613940 loads the child only after resource invalidation.
+__declspec(noinline) void __fastcall invalidate_child_view_resource_00613930(void* resource, void*) {
+    invalidate_view_resource_006150b0(resource, nullptr);
+    auto* child = pump_detail::field<void*>(resource, 0x47);
+    // The primary invalidator ignores its receiver, but the native tail still loads ECX.
+    using Invalidate = void(__fastcall*)(void*);
+    reinterpret_cast<Invalidate>(&invalidate_primary_registry_00611930)(child);
+}
+
+// shortcut: incidental registers differ; restore ABI frames if callers require them.
+// Main 006151B0..006151D6 keeps the requested order across invalidation.
+__declspec(noinline) void __fastcall set_view_resource_order_006151b0(void* resource, void*, std::int32_t order) {
+    auto* bytes = static_cast<std::uint8_t*>(resource);
+    const auto requested = order;
+    if (requested != *reinterpret_cast<volatile std::int32_t*>(bytes + 0x2E)) {
+        auto* table = *static_cast<const volatile std::uintptr_t* volatile*>(resource);
+        reinterpret_cast<void(__thiscall*)(void*)>(table[2])(resource);
+        auto* registry = *reinterpret_cast<ViewRegistry* volatile*>(bytes + 0x3F);
+        *reinterpret_cast<volatile std::int32_t*>(bytes + 0x2E) = requested;
+        if (registry) sort_registry_resources_006115e0(registry, nullptr, resource);
     }
 }
 
-__declspec(naked) void* __fastcall destroy_view_resource_00613950(void*, void*, std::uint32_t) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call dispose_view_resource_base_00615080
-        test byte ptr [esp + 0x8], 0x1
-        je table_0061396c
-        test esi, esi
-        je table_0061396c
-        push esi
-        call mem_free_005cfccc
-        add esp, 0x4
-    table_0061396c:
-        mov eax, esi
-        pop esi
-        ret 0x4
+// Main 006151E0..006151F4 invalidates before clearing the visibility BYTE.
+__declspec(noinline) void __fastcall hide_view_resource_006151e0(void* resource, void*) {
+    auto* visible = reinterpret_cast<volatile std::uint8_t*>(static_cast<std::uint8_t*>(resource) + 0x18);
+    if (*visible) {
+        auto* table = *static_cast<const volatile std::uintptr_t* volatile*>(resource);
+        reinterpret_cast<void(__thiscall*)(void*)>(table[2])(resource);
+        *visible = 0;
     }
 }
 
-__declspec(naked) void* __fastcall destroy_view_resource_base_00616f30(void*, void*, std::uint32_t) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call dispose_view_resource_base_00615080
-        test byte ptr [esp + 0x8], 0x1
-        je table_00616f4c
-        test esi, esi
-        je table_00616f4c
-        push esi
-        call mem_free_005cfccc
-        add esp, 0x4
-    table_00616f4c:
-        mov eax, esi
-        pop esi
-        ret 0x4
+// Main 00615200..00615210 captures the table before setting visibility.
+__declspec(noinline) void __fastcall show_view_resource_00615200(void* resource, void*) {
+    auto* visible = reinterpret_cast<volatile std::uint8_t*>(static_cast<std::uint8_t*>(resource) + 0x18);
+    if (!*visible) {
+        auto* table = *static_cast<const volatile std::uintptr_t* volatile*>(resource);
+        *visible = 1;
+        reinterpret_cast<void(__thiscall*)(void*)>(table[2])(resource);
     }
 }
 
-__declspec(naked) void __fastcall invalidate_child_view_resource_00613930(void*, void*) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call invalidate_view_resource_006150b0
-        mov ecx, dword ptr [esi + 0x47]
-        pop esi
-        jmp invalidate_primary_registry_00611930
+// Main 006150D0..0061513C reloads the bounds after the first invalidation.
+__declspec(noinline) void __fastcall move_view_resource_006150d0(void* resource, void*, std::int32_t x, std::int32_t y) {
+    using pump_detail::field;
+    using U = std::uint32_t;
+    // Keep captured coordinates out of the public argument words.
+    struct Coordinates { U x, y; };
+    volatile Coordinates requested{static_cast<U>(x), static_cast<U>(y)};
+    const U initial_origin_x = field<U>(resource, 0x36);
+    const U initial_left = field<U>(resource, 8);
+    bool changed = requested.x - initial_origin_x != initial_left;
+    if (!changed) {
+        const U initial_origin_y = field<U>(resource, 0x3A);
+        const U initial_top = field<U>(resource, 12);
+        changed = requested.y - initial_origin_y != initial_top;
     }
+    if (!changed) return;
+    auto* table = field<const volatile std::uintptr_t*>(resource, 0);
+    reinterpret_cast<void(__thiscall*)(void*)>(table[2])(resource);
+    const U origin_x = field<U>(resource, 0x36);
+    const U left = field<U>(resource, 8);
+    const U origin_y = field<U>(resource, 0x3A);
+    const U right = field<U>(resource, 16);
+    const U top = field<U>(resource, 12);
+    const U moved_x = requested.x - origin_x, moved_y = requested.y - origin_y;
+    field<U>(resource, 8) = moved_x;
+    field<U>(resource, 12) = moved_y;
+    field<U>(resource, 16) = right - left + moved_x;
+    const U bottom = field<U>(resource, 20);
+    field<U>(resource, 20) = bottom - top + moved_y;
+    table = field<const volatile std::uintptr_t*>(resource, 0);
+    reinterpret_cast<void(__thiscall*)(void*)>(table[2])(resource);
 }
 
-__declspec(naked) void __fastcall set_view_resource_order_006151b0(void*, void*, std::int32_t) {
-    __asm {
-        push esi
-        mov esi, ecx
-        push edi
-        mov edi, dword ptr [esp + 0xc]
-        cmp edi, dword ptr [esi + 0x2e]
-        je table_006151d2
-        mov eax, dword ptr [esi]
-        call dword ptr [eax + 0x8]
-        mov ecx, dword ptr [esi + 0x3f]
-        mov dword ptr [esi + 0x2e], edi
-        test ecx, ecx
-        je table_006151d2
-        push esi
-        call sort_registry_resources_006115e0
-    table_006151d2:
-        pop edi
-        pop esi
-        ret 0x4
+// Main 00615140..006151A0 clamps signed nonpositive dimensions after invalidation.
+__declspec(noinline) void __fastcall resize_view_resource_00615140(void* resource, void*, std::int32_t width, std::int32_t height) {
+    using pump_detail::field;
+    using U = std::uint32_t;
+    const U requested_width = static_cast<U>(width), requested_height = static_cast<U>(height);
+    const U initial_right = field<U>(resource, 16);
+    const U initial_left = field<U>(resource, 8);
+    bool changed = initial_right - initial_left + 1u != requested_width;
+    if (!changed) {
+        const U initial_bottom = field<U>(resource, 20);
+        const U initial_top = field<U>(resource, 12);
+        changed = initial_bottom - initial_top + 1u != requested_height;
     }
+    if (!changed) return;
+    auto* table = field<const volatile std::uintptr_t*>(resource, 0);
+    reinterpret_cast<void(__thiscall*)(void*)>(table[2])(resource);
+    const U width_extent = static_cast<std::int32_t>(requested_width) > 0 ? requested_width - 1u : 0;
+    const U left = field<U>(resource, 8);
+    field<U>(resource, 16) = left + width_extent;
+    const U height_extent = static_cast<std::int32_t>(requested_height) > 0 ? requested_height - 1u : 0;
+    const U top = field<U>(resource, 12);
+    table = field<const volatile std::uintptr_t*>(resource, 0);
+    field<U>(resource, 20) = top + height_extent;
+    reinterpret_cast<void(__thiscall*)(void*)>(table[2])(resource);
 }
 
-__declspec(naked) void __fastcall hide_view_resource_006151e0(void*, void*) {
-    __asm {
-        push esi
-        mov esi, ecx
-        mov al, byte ptr [esi + 0x18]
-        test al, al
-        je table_006151f3
-        mov eax, dword ptr [esi]
-        call dword ptr [eax + 0x8]
-        mov byte ptr [esi + 0x18], 0x0
-    table_006151f3:
-        pop esi
-        ret
-    }
+// Main 00615220..00615229 stores the captured registry pointer.
+__declspec(noinline) void __fastcall attach_view_resource_registry_00615220(void* resource, void*, ViewRegistry* registry) {
+    pump_detail::field<ViewRegistry*>(resource, 0x3F) = registry;
 }
 
-__declspec(naked) void __fastcall show_view_resource_00615200(void*, void*) {
-    __asm {
-        mov al, byte ptr [ecx + 0x18]
-        test al, al
-        jne table_00615210
-        mov eax, dword ptr [ecx]
-        mov byte ptr [ecx + 0x18], 0x1
-        jmp dword ptr [eax + 0x8]
-    table_00615210:
-        ret
-    }
+// Main 00613880..0061388E ignores both public words and removes them on return.
+__declspec(noinline) void __fastcall draw_child_view_resource_00613880(void* resource, void*, std::int32_t, std::int32_t) {
+    auto* child = pump_detail::field<ViewRegistry*>(resource, 0x47);
+    if (child) draw_view_registry_006112a0(child, nullptr);
 }
 
-__declspec(naked) void __fastcall move_view_resource_006150d0(void*, void*, std::int32_t, std::int32_t) {
-    __asm {
-        push ebx
-        push esi
-        push edi
-        mov edi, dword ptr [esp + 0x10]
-        mov esi, ecx
-        mov ebx, dword ptr [esp + 0x14]
-        mov eax, edi
-        mov edx, dword ptr [esi + 0x36]
-        mov ecx, dword ptr [esi + 0x8]
-        sub eax, edx
-        cmp eax, ecx
-        jne table_006150f9
-        mov edx, dword ptr [esi + 0x3a]
-        mov eax, dword ptr [esi + 0xc]
-        mov ecx, ebx
-        sub ecx, edx
-        cmp ecx, eax
-        je table_00615137
-    table_006150f9:
-        mov edx, dword ptr [esi]
-        mov ecx, esi
-        call dword ptr [edx + 0x8]
-        mov eax, dword ptr [esi + 0x36]
-        mov edx, dword ptr [esi + 0x8]
-        mov ecx, dword ptr [esi + 0x3a]
-        sub edi, eax
-        mov eax, dword ptr [esi + 0x10]
-        sub ebx, ecx
-        sub eax, edx
-        mov edx, dword ptr [esi + 0xc]
-        inc eax
-        mov dword ptr [esi + 0x8], edi
-        mov dword ptr [esi + 0xc], ebx
-        lea eax, [eax + edi - 0x1]
-        mov dword ptr [esi + 0x10], eax
-        mov eax, dword ptr [esi + 0x14]
-        sub eax, edx
-        inc eax
-        lea ecx, [eax + ebx - 0x1]
-        mov dword ptr [esi + 0x14], ecx
-        mov edx, dword ptr [esi]
-        mov ecx, esi
-        call dword ptr [edx + 0x8]
-    table_00615137:
-        pop edi
-        pop esi
-        pop ebx
-        ret 0x8
-    }
+// Main 00613890..006138B5 moves the child before the base resource.
+__declspec(noinline) void __fastcall move_child_view_resource_00613890(void* resource, void*, std::int32_t x, std::int32_t y) {
+    struct Coordinates { std::int32_t x, y; };
+    volatile Coordinates saved{x, y};
+    auto* child = pump_detail::field<ViewRegistry*>(resource, 0x47);
+    move_view_registry_00611760(child, nullptr, saved.x, saved.y);
+    move_view_resource_006150d0(resource, nullptr, saved.x, saved.y);
 }
 
-__declspec(naked) void __fastcall resize_view_resource_00615140(void*, void*, std::int32_t, std::int32_t) {
-    __asm {
-        push ebx
-        push esi
-        mov esi, ecx
-        push edi
-        mov ebx, dword ptr [esp + 0x14]
-        mov eax, dword ptr [esi + 0x10]
-        mov edi, dword ptr [esi + 0x8]
-        sub eax, edi
-        mov edi, dword ptr [esp + 0x10]
-        inc eax
-        cmp eax, edi
-        jne table_00615167
-        mov ecx, dword ptr [esi + 0x14]
-        mov eax, dword ptr [esi + 0xc]
-        sub ecx, eax
-        inc ecx
-        cmp ecx, ebx
-        je table_0061519b
-    table_00615167:
-        mov edx, dword ptr [esi]
-        mov ecx, esi
-        call dword ptr [edx + 0x8]
-        test edi, edi
-        jle table_00615177
-        lea eax, [edi - 0x1]
-        jmp table_00615179
-    table_00615177:
-        xor eax, eax
-    table_00615179:
-        mov ecx, dword ptr [esi + 0x8]
-        add ecx, eax
-        test ebx, ebx
-        mov dword ptr [esi + 0x10], ecx
-        jle table_0061518a
-        lea eax, [ebx - 0x1]
-        jmp table_0061518c
-    table_0061518a:
-        xor eax, eax
-    table_0061518c:
-        mov edx, dword ptr [esi + 0xc]
-        mov ecx, esi
-        add edx, eax
-        mov eax, dword ptr [esi]
-        mov dword ptr [esi + 0x14], edx
-        call dword ptr [eax + 0x8]
-    table_0061519b:
-        pop edi
-        pop esi
-        pop ebx
-        ret 0x8
-    }
-}
-
-__declspec(naked) void __fastcall attach_view_resource_registry_00615220(void*, void*, ViewRegistry*) {
-    __asm {
-        mov eax, dword ptr [esp + 0x4]
-        mov dword ptr [ecx + 0x3f], eax
-        ret 0x4
-    }
-}
-
-__declspec(naked) void __fastcall draw_child_view_resource_00613880(void*, void*, std::int32_t, std::int32_t) {
-    __asm {
-        mov ecx, dword ptr [ecx + 0x47]
-        test ecx, ecx
-        je table_0061388c
-        call draw_view_registry_006112a0
-    table_0061388c:
-        ret 0x8
-    }
-}
-
-__declspec(naked) void __fastcall move_child_view_resource_00613890(void*, void*, std::int32_t, std::int32_t) {
-    __asm {
-        push ebx
-        mov ebx, dword ptr [esp + 0x8]
-        push esi
-        push edi
-        mov edi, dword ptr [esp + 0x14]
-        mov esi, ecx
-        push edi
-        push ebx
-        mov ecx, dword ptr [esi + 0x47]
-        call move_view_registry_00611760
-        push edi
-        push ebx
-        mov ecx, esi
-        call move_view_resource_006150d0
-        pop edi
-        pop esi
-        pop ebx
-        ret 0x8
-    }
-}
-
-__declspec(naked) void __fastcall resize_child_view_resource_006138d0(void*, void*, std::int32_t, std::int32_t) {
-    __asm {
-        push ebx
-        mov ebx, dword ptr [esp + 0x8]
-        push esi
-        push edi
-        mov edi, dword ptr [esp + 0x14]
-        mov esi, ecx
-        push edi
-        push ebx
-        call resize_view_resource_00615140
-        mov ecx, dword ptr [esi + 0x47]
-        push edi
-        push ebx
-        call resize_view_registry_00611820
-        pop edi
-        pop esi
-        pop ebx
-        ret 0x8
-    }
+// Main 006138D0..006138F3 reloads the child after resizing the base resource.
+__declspec(noinline) void __fastcall resize_child_view_resource_006138d0(void* resource, void*, std::int32_t width, std::int32_t height) {
+    struct Dimensions { std::int32_t width, height; };
+    volatile Dimensions saved{width, height};
+    resize_view_resource_00615140(resource, nullptr, saved.width, saved.height);
+    auto* child = pump_detail::field<ViewRegistry*>(resource, 0x47);
+    resize_view_registry_00611820(child, nullptr, saved.width, saved.height);
 }
 
 }

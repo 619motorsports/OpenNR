@@ -6,7 +6,7 @@ option casemap:none
 EXTERN ?accept_0041b3d0@DefaultResultSink@menus@nr2003@@QAEXI@Z:PROC
 EXTERN ?allocate_0041ab90@DefaultSessionResults@menus@nr2003@@QAEIII@Z:PROC
 EXTERN ?allocate_0053a490@SessionResultRanks@core@nr2003@@QAEIII@Z:PROC
-EXTERN ?clear_context_flags_00539dd0@SessionResultTransport@network@nr2003@@QAEXI@Z:PROC
+EXTERN ?clear_context_flags_00539dd0@SessionResultTransport@network@nr2003@@QAEPAXI@Z:PROC
 EXTERN ?configuration_00539690@SessionResultTransport@network@nr2003@@QAEPAEXZ:PROC
 EXTERN ?current_grid_00539db0@SessionResultTransport@network@nr2003@@QAEPAXXZ:PROC
 EXTERN ?empty_00539e10@SessionResultTransport@network@nr2003@@QAEXI@Z:PROC
@@ -38,7 +38,7 @@ PUBLIC ?session_result_default_table_006ecbc0@network@nr2003@@3QBIB
     DD ?release_00539b70@SessionResultTransport@network@nr2003@@QAEXXZ
     DD ?initialize_0041ab30@DefaultSessionResults@menus@nr2003@@QAEXXZ
     DD ?enter_finalize_00539d60@SessionResults@network@nr2003@@QAEXXZ
-    DD ?clear_context_flags_00539dd0@SessionResultTransport@network@nr2003@@QAEXI@Z
+    DD ?clear_context_flags_00539dd0@SessionResultTransport@network@nr2003@@QAEPAXI@Z
     DD ?forward_clear_00539e00@SessionResultTransport@network@nr2003@@QAEXI@Z
     DD ?forward_clear_00539e20@SessionResultTransport@network@nr2003@@QAEXI@Z
     DD ?empty_00539e10@SessionResultTransport@network@nr2003@@QAEXI@Z
@@ -63,7 +63,7 @@ PUBLIC ?session_result_concrete_table_006f77b8@network@nr2003@@3QBIB
     DD ?release_00539b70@SessionResultTransport@network@nr2003@@QAEXXZ
     DD ?initialize_00539bc0@SessionResults@network@nr2003@@QAEXXZ
     DD ?enter_finalize_00539d60@SessionResults@network@nr2003@@QAEXXZ
-    DD ?clear_context_flags_00539dd0@SessionResultTransport@network@nr2003@@QAEXI@Z
+    DD ?clear_context_flags_00539dd0@SessionResultTransport@network@nr2003@@QAEPAXI@Z
     DD ?forward_clear_00539e00@SessionResultTransport@network@nr2003@@QAEXI@Z
     DD ?forward_clear_00539e20@SessionResultTransport@network@nr2003@@QAEXI@Z
     DD ?empty_00539e10@SessionResultTransport@network@nr2003@@QAEXI@Z

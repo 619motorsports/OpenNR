@@ -2,6 +2,7 @@
 #include "ogl_configuration_construct.h"
 #include "ogl_white_resource.h"
 #include "ogl_texture_upload.h"
+#include "ogl_first_context.h"
 
 #pragma runtime_checks("", off)
 namespace nr::graphics {
@@ -131,11 +132,74 @@ std::uint32_t __fastcall apply_ogl_draw_settings_1001a380(void* owner, void*, co
 }
 
 // rend_ogl.dll 1001A410..1001A415. Return the actual seven-word subview.
-__declspec(naked) const std::uint32_t* __fastcall get_ogl_draw_settings_1001a410(void*) {
+const std::uint32_t* __fastcall get_ogl_draw_settings_1001a410(void*) {
+    return reinterpret_cast<const std::uint32_t*>(ogl_configuration_10079ed0 + 0x20);
+}
+
+// rend_ogl.dll 1001A520..1001A525, renderer slot C8.
+std::uint32_t __fastcall read_ogl_capability_word_1001a520(void*) {
+    return field<Word>(ogl_capabilities_10075d60, 0x19);
+}
+
+// rend_ogl.dll 1001A530..1001A535, renderer slot CC.
+std::uint32_t __fastcall read_ogl_capability_word_1001a530(void*) {
+    return field<Word>(ogl_capabilities_10075d60, 0x1D);
+}
+
+// rend_ogl.dll 1001A540..1001A54A, renderer slot D0. Preserve the native x87 conversion.
+std::int64_t __fastcall read_ogl_capability_integer_1001a540(void*) {
+    std::int64_t result;
     __asm {
-        mov eax, offset ogl_configuration_10079ed0 + 0x20
-        ret
+        fld dword ptr [ogl_capabilities_10075d60 + 7Bh]
+        call truncate_ogl_x87_10059614
+        mov dword ptr result, eax
+        mov dword ptr result[4], edx
     }
+    return result;
+}
+
+// rend_ogl.dll 1001A550..1001A555, renderer slot D4. Consumers read only AL.
+std::uint8_t __fastcall read_ogl_capability_byte_1001a550(void*) {
+    return field<std::uint8_t>(ogl_capabilities_10075d60, 0x21);
+}
+
+// rend_ogl.dll 1001A560..1001A565, renderer slot D8. Consumers read only AL.
+std::uint8_t __fastcall read_ogl_capability_byte_1001a560(void*) {
+    return field<std::uint8_t>(ogl_capabilities_10075d60, 0x22);
+}
+
+// rend_ogl.dll 1001A570..1001A575, renderer slot DC.
+std::uint32_t __fastcall read_ogl_capability_word_1001a570(void*) {
+    return field<Word>(ogl_capabilities_10075d60, 0x23);
+}
+
+// rend_ogl.dll 10015B70..10015B73. The native float load returns through ST0.
+__declspec(noinline) double __fastcall read_ogl_capability_limit_10015b70(void* capabilities) {
+    return field<float>(capabilities, 0x7B);
+}
+
+// rend_ogl.dll 10015B80..10015B83. The benchmark stores the rate at offset 1C.
+__declspec(noinline) double __fastcall read_ogl_configuration_rate_10015b80(void* configuration) {
+    return field<float>(configuration, 0x1C);
+}
+
+// rend_ogl.dll 10014B55..10014B69, renderer slot 190.
+double __fastcall read_ogl_renderer_rate_10014b55(void*) {
+    return read_ogl_configuration_rate_10015b80(ogl_configuration_10079ed0);
+}
+
+// rend_ogl.dll 10014B1C..10014B54, renderer slot 18C. Retain the masked status above AL.
+std::uint32_t __fastcall test_ogl_capability_limit_10014b1c(void*) {
+    Word status;
+    __asm {
+        mov ecx, offset ogl_capabilities_10075d60
+        call read_ogl_capability_limit_10015b70
+        fcomp dword ptr [ogl_upload_one_100653d0]
+        fnstsw ax
+        mov status, eax
+    }
+    const auto masked = status & 0x4100u;
+    return masked ? masked : 1u;
 }
 }
 #pragma runtime_checks("", restore)

@@ -1,145 +1,80 @@
 #include "rts_profile.h"
+#include "rts_persistent_fields.h"
+#include <intrin.h>
 
 namespace nr::physics {
-
-// rts.dll 0x10010A20, complete original body.
-__declspec(naked) std::uint8_t __cdecl rts_unregister_profile_10010a20(nr2003::core::SeriesProfileValue*) {
-    __asm {
-        PUSH EBX
-        PUSH EBP
-        PUSH ESI
-        MOV ESI,dword ptr [ESP + 0x10]
-        TEST ESI,ESI
-        PUSH EDI
-        JZ L10010b48
-        MOV AL,[rts_profiles_initialized_1004ce74]
-        TEST AL,AL
-        JZ L10010b48
-        MOV EAX,dword ptr [ESI + 0x4]
-        PUSH EAX
-        CALL rts_find_profile_file_100110f0
-        ADD ESP,0x4
-        TEST EAX,EAX
-        JNZ L10010a54
-        POP EDI
-        POP ESI
-        POP EBP
-        XOR AL,AL
-        POP EBX
-        RET
-    L10010a54:
-        MOV ECX,dword ptr [ESI + 0x8]
-        PUSH ECX
-        PUSH EAX
-        CALL rts_find_profile_section_10011180
-        MOV EBP,EAX
-        ADD ESP,0x8
-        TEST EBP,EBP
-        JNZ L10010a6e
-        POP EDI
-        POP ESI
-        POP EBP
-        XOR AL,AL
-        POP EBX
-        RET
-    L10010a6e:
-        MOV EBX,dword ptr [ESI + 0xc]
-        MOV EDI,dword ptr [EBP + 0xc]
-        XOR ESI,ESI
-        TEST EDI,EDI
-        JZ L10010ab4
-    L10010a7a:
-        MOV EDX,dword ptr [EDI + 0x10]
-        PUSH EBX
-        MOV EAX,dword ptr [EDX + 0x4]
-        PUSH EAX
-        CALL rts_compare_profile_names_100180e0
-        ADD ESP,0x8
-        TEST EAX,EAX
-        JGE L10010a93
-        MOV EDI,dword ptr [EDI + 0xc]
-        JMP L10010a98
-    L10010a93:
-        MOV ESI,EDI
-        MOV EDI,dword ptr [EDI + 0x8]
-    L10010a98:
-        TEST EDI,EDI
-        JNZ L10010a7a
-        TEST ESI,ESI
-        JZ L10010ab4
-        MOV ECX,dword ptr [ESI + 0x10]
-        MOV EDX,dword ptr [ECX + 0x4]
-        PUSH EDX
-        PUSH EBX
-        CALL rts_compare_profile_names_100180e0
-        ADD ESP,0x8
-        TEST EAX,EAX
-        JGE L10010ab7
-    L10010ab4:
-        LEA ESI,[EBP + 0x4]
-    L10010ab7:
-        LEA EDI,[EBP + 0x4]
-        CMP ESI,EDI
-        JNZ L10010ac5
-        POP EDI
-        POP ESI
-        POP EBP
-        XOR AL,AL
-        POP EBX
-        RET
-    L10010ac5:
-        MOV EAX,dword ptr [EBP]
-        MOV EBX,dword ptr [ESI + 0x10]
-        TEST EAX,EAX
-        JZ L10010b3b
-        MOV ECX,ESI
-        CALL rts_profile_next_node_100024c0
-        MOV EDX,dword ptr [EBP]
-        PUSH ESI
-        DEC EDX
-        MOV ECX,EDI
-        MOV dword ptr [EBP],EDX
-        CALL RtsProfileOpaque::remove_node_10012af0
-        XOR EAX,EAX
-        MOV dword ptr [ESI + 0x8],EAX
-        MOV dword ptr [ESI + 0xc],EAX
-        MOV dword ptr [ESI + 0x4],EAX
-        MOV AL,[rts_profile_guard_10058f36]
-        TEST AL,0x1
-        JNZ L10010b32
-        MOV DL,AL
-        PUSH offset rts_profile_teardown_10012750
-        OR DL,0x1
-        MOV byte ptr [rts_profile_guard_10058f36],DL
-        CALL rts_register_exit_100167b9
-        MOV AL,[rts_profile_guard_10058f36]
-        ADD ESP,0x4
-        TEST AL,0x1
-        JNZ L10010b32
-        MOV DL,AL
-        PUSH offset rts_profile_teardown_10012750
-        OR DL,0x1
-        MOV byte ptr [rts_profile_guard_10058f36],DL
-        CALL rts_register_exit_100167b9
-        ADD ESP,0x4
-    L10010b32:
-        PUSH ESI
-        CALL rts_memory_free_1000c5b0
-        ADD ESP,0x4
-    L10010b3b:
-        TEST EBX,EBX
-        JZ L10010b48
-        PUSH EBX
-        CALL rts_memory_free_1000c5b0
-        ADD ESP,0x4
-    L10010b48:
-        POP EDI
-        POP ESI
-        POP EBP
-        MOV AL,0x1
-        POP EBX
-        RET
+// RTS 10010A20: preserve fresh tree reads and both exit-guard tests.
+std::uint8_t __cdecl rts_unregister_profile_10010a20(nr2003::core::SeriesProfileValue*) {
+    using U = std::uint32_t;
+    using persistent_detail::Word;
+    auto* const homes = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
+    const U profile = homes[0];
+    if (profile == 0)
+        return 1;
+    const auto initialized = *reinterpret_cast<const volatile std::uint8_t*>(&rts_profiles_initialized_1004ce74);
+    if (initialized == 0)
+        return 1;
+    const U id = reinterpret_cast<Word*>(profile + 4u)->value;
+    const U file = reinterpret_cast<U>(rts_find_profile_file_100110f0(static_cast<std::int32_t>(id)));
+    if (file == 0)
+        return 0;
+    const U section = reinterpret_cast<Word*>(profile + 8u)->value;
+    const U tree = reinterpret_cast<U>(rts_find_profile_section_10011180(
+        reinterpret_cast<void*>(file), reinterpret_cast<const char*>(section)));
+    if (tree == 0)
+        return 0;
+    const U key = reinterpret_cast<Word*>(profile + 12u)->value;
+    U node = reinterpret_cast<Word*>(tree + 12u)->value;
+    U candidate = 0;
+    while (node != 0) {
+        const U entry = reinterpret_cast<Word*>(node + 16u)->value;
+        const U name = reinterpret_cast<Word*>(entry + 4u)->value;
+        const auto order = rts_compare_profile_names_100180e0(
+            reinterpret_cast<const char*>(name), reinterpret_cast<const char*>(key));
+        if (order < 0) {
+            node = reinterpret_cast<Word*>(node + 12u)->value;
+        } else {
+            candidate = node;
+            node = reinterpret_cast<Word*>(node + 8u)->value;
+        }
     }
+    const U sentinel = tree + 4u;
+    if (candidate != 0) {
+        const U entry = reinterpret_cast<Word*>(candidate + 16u)->value;
+        const U name = reinterpret_cast<Word*>(entry + 4u)->value;
+        if (rts_compare_profile_names_100180e0(reinterpret_cast<const char*>(key),
+                reinterpret_cast<const char*>(name)) < 0)
+            candidate = sentinel;
+    } else {
+        candidate = sentinel;
+    }
+    if (candidate == sentinel)
+        return 0;
+    const U count = reinterpret_cast<Word*>(tree)->value;
+    const U payload = reinterpret_cast<Word*>(candidate + 16u)->value;
+    if (count != 0) {
+        rts_profile_next_node_100024c0(reinterpret_cast<void*>(candidate));
+        const U current_count = reinterpret_cast<Word*>(tree)->value;
+        reinterpret_cast<Word*>(tree)->value = current_count - 1u;
+        reinterpret_cast<RtsProfileOpaque*>(sentinel)->remove_node_10012af0(reinterpret_cast<void*>(candidate));
+        reinterpret_cast<Word*>(candidate + 8u)->value = 0;
+        reinterpret_cast<Word*>(candidate + 12u)->value = 0;
+        reinterpret_cast<Word*>(candidate + 4u)->value = 0;
+        auto& guard = *reinterpret_cast<volatile std::uint8_t*>(&rts_profile_guard_10058f36);
+        const auto flags = guard;
+        if ((flags & 1u) == 0) {
+            guard = flags | 1u;
+            rts_register_exit_100167b9(rts_profile_teardown_10012750);
+            const auto current_flags = guard;
+            if ((current_flags & 1u) == 0) {
+                guard = current_flags | 1u;
+                rts_register_exit_100167b9(rts_profile_teardown_10012750);
+            }
+        }
+        rts_memory_free_1000c5b0(reinterpret_cast<void*>(candidate));
+    }
+    if (payload != 0)
+        rts_memory_free_1000c5b0(reinterpret_cast<void*>(payload));
+    return 1;
 }
-
 }

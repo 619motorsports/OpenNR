@@ -1,4 +1,5 @@
 #include "ogl_basic_adapter.h"
+#include <intrin.h>
 #include "ogl_display_adapter.h"
 #include "ogl_named_resource_destroy.h"
 #include "../physics/rts_memory_allocate_internal.h"
@@ -50,29 +51,13 @@ const char* __fastcall get_ogl_basic_adapter_label_1000a7c0(void*, void*, std::u
     return index == 0 ? ogl_display_label_1006e58c : nullptr;
 }
 
-// rend_ogl.dll 1000A7E0..1000A80E. Keep the free provider's public and register packet.
-__declspec(naked) void* __fastcall delete_ogl_basic_adapter_1000a7e0(void*, void*, std::uint32_t) {
-    __asm {
-        push esi
-        mov esi, ecx
-        lea ecx, [esi - 4]
-        neg ecx
-        sbb ecx, ecx
-        and ecx, esi
-        call destroy_ogl_named_base_10005f60
-        test byte ptr [esp + 8], 1
-        lea eax, [esi - 4]
-        jz complete
-        test eax, eax
-        jz freed
-        push eax
-        call ogl_mem_free_10057d08
-        add esp, 4
-    freed:
-        lea eax, [esi - 4]
-    complete:
-        pop esi
-        ret 4
-    }
+// rend_ogl.dll 1000A7E0..1000A80E, 47 bytes. Keep the secondary receiver and late caller flag.
+void* __fastcall delete_ogl_basic_adapter_1000a7e0(void* reference, void*, std::uint32_t) {
+    const auto allocation = reinterpret_cast<std::uintptr_t>(reference) - 4u;
+    destroy_ogl_named_base_10005f60(allocation != 0 ? reference : nullptr);
+    const auto* flag = static_cast<const volatile std::uint8_t*>(_AddressOfReturnAddress()) + 4;
+    if ((*flag & 1u) != 0 && allocation != 0)
+        ogl_mem_free_10057d08(reinterpret_cast<void*>(allocation));
+    return reinterpret_cast<void*>(allocation);
 }
 }

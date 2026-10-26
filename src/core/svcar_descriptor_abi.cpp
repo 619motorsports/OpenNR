@@ -11,6 +11,7 @@
 #include "network/session_result_archive.h"
 #include "menus/view_object_initialize.h"
 #include "graphics/renderer_clone_methods.h"
+#include <intrin.h>
 
 namespace nr2003::core {
 // Main 005BEF60, 49 bytes. Preserve the native published words.
@@ -215,61 +216,30 @@ __declspec(naked) void* __fastcall delete_svcar_descriptor_005c1330(void*,void*,
         ret	04h
     }
 }
-// Main 0059BD70, 97 bytes. Preserve the native published words.
-__declspec(naked) std::uint32_t __fastcall publish_svcar_descriptor_0059bd70(void*,void*,void*) {
-    __asm {
-        push	ecx
-        push	esi
-        mov	esi, ecx
-        xor	edx, edx
-        push	edi
-        mov	eax, dword ptr [esi + 01bh]
-        lea	ecx, [esi + 0fh]
-        test	eax, eax
-        je loc_0059bda1
-        mov	edi, dword ptr [esp + 010h]
-    loc_0059bd85:
-        cmp	dword ptr [eax + 010h], edi
-        jae loc_0059bd8f
-        mov	eax, dword ptr [eax + 0ch]
-        jmp loc_0059bd94
-    loc_0059bd8f:
-        mov	edx, eax
-        mov	eax, dword ptr [eax + 08h]
-    loc_0059bd94:
-        test	eax, eax
-        jne loc_0059bd85
-        test	edx, edx
-        je loc_0059bda1
-        cmp	edi, dword ptr [edx + 010h]
-        jae loc_0059bda4
-    loc_0059bda1:
-        lea	edx, [ecx + 04h]
-    loc_0059bda4:
-        add	esi, 013h
-        cmp	edx, esi
-        jne loc_0059bdc6
-        _emit 08dh
-        _emit 044h
-        _emit 024h
-        _emit 010h
-        lea	edx, [esp + 08h]
-        push	eax
-        push	edx
-        call insert_background_car_tree_0059cf40
-        cmp	dword ptr [eax], esi
-        jne loc_0059bdc6
-        pop	edi
-        xor	eax, eax
-        pop	esi
-        pop	ecx
-        ret	04h
-    loc_0059bdc6:
-        pop	edi
-        mov	eax, 01h
-        pop	esi
-        pop	ecx
-        ret	04h
+// Main 0059BD70..0059BDD0, 97 bytes. Pass the original key home to insertion.
+__declspec(noinline) std::uint32_t __fastcall publish_svcar_descriptor_0059bd70(void* object,void*,void*) {
+    using U=std::uint32_t;
+    const U self=reinterpret_cast<U>(object);
+    auto* home=static_cast<volatile U*>(_AddressOfReturnAddress())+1;
+    const U tree=self+0xFu;
+    const U sentinel=self+0x13u;
+    U cursor=*reinterpret_cast<volatile U*>(self+0x1Bu);
+    U candidate=0;
+    if (cursor) {
+        const U requested=home[0];
+        do {
+            const U key=*reinterpret_cast<volatile U*>(cursor+0x10u);
+            if (key<requested) cursor=*reinterpret_cast<volatile U*>(cursor+0xCu);
+            else {
+                candidate=cursor;
+                cursor=*reinterpret_cast<volatile U*>(cursor+8u);
+            }
+        } while (cursor);
+        if (candidate && requested>=*reinterpret_cast<volatile U*>(candidate+0x10u) && candidate!=sentinel) return 1;
     }
+    U output=self;
+    auto* returned=insert_background_car_tree_0059cf40(
+        reinterpret_cast<void*>(tree),&output,&output,const_cast<const U*>(home));
+    return *reinterpret_cast<volatile U*>(returned)!=sentinel;
 }
 }

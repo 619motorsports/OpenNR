@@ -1,150 +1,84 @@
 #include "socket_factory.h"
 #include "context_protocol.h"
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
+#include "internet_client_fields.h"
+#include <intrin.h>
 
 namespace nr2003::network {
-
-__declspec(naked) int __cdecl create_socket_object_005c51f0(SocketObject**, const SocketAddressList*) {
-    __asm {
-        push ecx
-        mov eax, dword ptr [esp + 0x8]
-        push ebp
-        push esi
-        xor esi, esi
-        mov dword ptr [eax], 0x0
-        mov eax, dword ptr [esp + 0x14]
-        push edi
-        mov ebp, dword ptr [eax]
-        test ebp, ebp
-        jle factory_5c523e
-        add eax, 0x8
-        mov dword ptr [esp + 0xc], eax
-    factory_5c5211:
-        mov edi, dword ptr [eax]
-        test edi, edi
-        jne factory_5c5220
-        call ipv4_available_005c7d30
-        test al, al
-        je factory_5c523e
-    factory_5c5220:
-        cmp edi, 0x1
-        jne factory_5c522e
-        call ipx_available_005c7e70
-        test al, al
-        je factory_5c523e
-    factory_5c522e:
-        mov eax, dword ptr [esp + 0xc]
-        inc esi
-        add eax, 0x12
-        cmp esi, ebp
-        mov dword ptr [esp + 0xc], eax
-        jl factory_5c5211
-    factory_5c523e:
-        cmp esi, ebp
-        jne factory_5c53a3
-        call acquire_socket_object_005c6ca0
-        mov ebp, eax
-        test ebp, ebp
-        je factory_5c53a3
-        mov edi, dword ptr [ebp + 0x8]
-        or eax, -0x1
-        mov cl, 0x1
-        push ebx
-        mov dword ptr [edi + 0x8], eax
-        mov byte ptr [edi + 0xf4], cl
-        lea esi, [edi + 0xa4]
-        mov byte ptr [edi + 0xf5], cl
-        push 0x11
-        mov byte ptr [edi + 0xf6], 0x0
-        push esi
-        mov dword ptr [ebp], 0x2
-        mov dword ptr [ebp + 0x4], offset socket_dispatch_00753118
-        mov dword ptr [edi + 0xe8], eax
-        call set_packet_count_005c3670
-        mov cl, byte ptr [packet_config_0075316c + 0x10]
-        mov ax, word ptr [esi]
-        xor edx, edx
-        add edi, 0x10
-        mov dh, cl
-        and ecx, 0xf
-        xor edx, eax
-        push 0x0
-        and edx, 0xf00
-        push ebp
-        xor edx, eax
-        mov word ptr [esi], dx
-        mov ax, word ptr [edi + 0x96]
-        and eax, 0xf2f0
-        mov edx, 0x304
-        xor eax, ecx
-        mov ecx, dword ptr [packet_config_0075316c + 0x18]
-        or ah, 0x2
-        mov word ptr [edi + 0x96], ax
-        mov eax, dword ptr [packet_config_0075316c + 0x14]
-        mov word ptr [edi + 0x98], ax
-        mov word ptr [edi + 0x9c], ax
-        mov eax, ecx
-        mov word ptr [edi + 0xa0], dx
-        mov bx, word ptr [esi]
-        and ecx, 0xf
-        shl eax, 0xc
-        xor bx, ax
-        and ebx, 0xfff
-        xor ebx, eax
-        mov word ptr [esi], bx
-        mov ax, word ptr [edi + 0x96]
-        shl ecx, 0x4
-        and eax, 0xf0f
-        mov esi, dword ptr [esp + 0x2c]
-        xor ecx, eax
-        mov eax, dword ptr [packet_config_0075316c + 0x1C]
-        or ch, 0x20
-        mov word ptr [edi + 0x96], cx
-        mov word ptr [edi + 0x9a], ax
-        mov word ptr [edi + 0x9e], ax
-        mov word ptr [edi + 0xa2], dx
-        mov ecx, 0x25
-        rep movsd
-        call set_socket_state_005c6b70
-        mov eax, dword ptr [ebp + 0x8]
-        xor ecx, ecx
-        add esp, 0x10
-        lea edx, [eax + 0xb8]
-        mov dword ptr [eax + 0xb8], ecx
-        mov dword ptr [edx + 0x4], ecx
-        mov dword ptr [edx + 0x8], ecx
-        mov dword ptr [edx + 0xc], ecx
-        lea edx, [eax + 0xc8]
-        add eax, 0xd8
-        mov dword ptr [edx], ecx
-        mov dword ptr [edx + 0x4], ecx
-        mov dword ptr [edx + 0x8], ecx
-        mov dword ptr [edx + 0xc], ecx
-        mov edx, dword ptr [esp + 0x18]
-        mov dword ptr [eax], ecx
-        mov dword ptr [edx], ebp
-        mov dword ptr [eax + 0x4], ecx
-        mov dword ptr [eax + 0x8], ecx
-        mov dword ptr [eax + 0xc], ecx
-        mov eax, 0x1
-        pop ebx
-        pop edi
-        pop esi
-        pop ebp
-        pop ecx
-        ret
-    factory_5c53a3:
-        pop edi
-        pop esi
-        xor eax, eax
-        pop ebp
-        pop ecx
-        ret
+// Main 005C51F0, 442 bytes. Preserve late homes and forward DWORD copies.
+int __cdecl create_socket_object_005c51f0(SocketObject**, const SocketAddressList*) {
+    using Word = std::uint32_t;
+    using Half = std::uint16_t;
+    const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const auto output = home[0];
+    client_field<Word>(reinterpret_cast<void*>(output), 0) = 0;
+    const auto configuration = home[1];
+    const auto count = static_cast<std::int32_t>(
+        client_field<Word>(reinterpret_cast<void*>(configuration), 0));
+    Word checked = 0;
+    auto cursor = configuration + 8u;
+    while (static_cast<std::int32_t>(checked) < count) {
+        const auto family = client_field<Word>(reinterpret_cast<void*>(cursor), 0);
+        if (family == 0 && static_cast<std::uint8_t>(ipv4_available_005c7d30()) == 0)
+            break;
+        if (family == 1 && static_cast<std::uint8_t>(ipx_available_005c7e70()) == 0)
+            break;
+        ++checked;
+        cursor += 0x12u;
     }
+    if (checked != static_cast<Word>(count))
+        return 0;
+    auto* const object = acquire_socket_object_005c6ca0();
+    if (object == nullptr)
+        return 0;
+    const auto data = client_field<Word>(object, 8);
+    auto* const fields = reinterpret_cast<void*>(data);
+    client_field<Word>(fields, 8) = 0xffffffffu;
+    client_field<std::uint8_t>(fields, 0xf4) = 1;
+    client_field<std::uint8_t>(fields, 0xf5) = 1;
+    client_field<std::uint8_t>(fields, 0xf6) = 0;
+    client_field<Word>(object, 0) = 2;
+    client_field<Word>(object, 4) = reinterpret_cast<Word>(&socket_dispatch_00753118);
+    client_field<Word>(fields, 0xe8) = 0xffffffffu;
+    auto* const packet = reinterpret_cast<std::uint8_t*>(data + 0xa4u);
+    set_packet_count_005c3670(packet, 0x11);
+    const auto frequency = client_field<std::uint8_t>(packet_config_0075316c, 0x10);
+    auto header = client_field<Half>(packet, 0);
+    client_field<Half>(packet, 0) = static_cast<Half>(
+        header ^ (((static_cast<Word>(frequency) << 8) ^ header) & 0xf00u));
+    auto parameters = client_field<Half>(fields, 0xa6);
+    const auto packet_count = client_field<Word>(packet_config_0075316c, 0x18);
+    client_field<Half>(fields, 0xa6) = static_cast<Half>(
+        ((parameters & 0xf2f0u) ^ (frequency & 0xfu)) | 0x200u);
+    auto value = client_field<Word>(packet_config_0075316c, 0x14);
+    client_field<Half>(fields, 0xa8) = static_cast<Half>(value);
+    client_field<Half>(fields, 0xac) = static_cast<Half>(value);
+    client_field<Half>(fields, 0xb0) = 0x304;
+    header = client_field<Half>(packet, 0);
+    client_field<Half>(packet, 0) = static_cast<Half>(
+        (header & 0xfffu) ^ (packet_count << 12));
+    parameters = client_field<Half>(fields, 0xa6);
+    const auto source = home[1];
+    value = client_field<Word>(packet_config_0075316c, 0x1c);
+    client_field<Half>(fields, 0xa6) = static_cast<Half>(
+        ((parameters & 0xf0fu) ^ ((packet_count & 0xfu) << 4)) | 0x2000u);
+    client_field<Half>(fields, 0xaa) = static_cast<Half>(value);
+    client_field<Half>(fields, 0xae) = static_cast<Half>(value);
+    client_field<Half>(fields, 0xb2) = 0x304;
+    for (Word offset = 0; offset != 0x94u; offset += 4u) {
+        const auto word = client_field<Word>(reinterpret_cast<void*>(source), offset);
+        client_field<Word>(reinterpret_cast<void*>(data + 0x10u), offset) = word;
+    }
+    set_socket_state_005c6b70(object, 0);
+    const auto current = client_field<Word>(object, 8);
+    auto* const destination = reinterpret_cast<void*>(current);
+    for (Word offset = 0xb8; offset != 0xd8; offset += 4u)
+        client_field<Word>(destination, offset) = 0;
+    const auto final_output = home[0];
+    client_field<Word>(destination, 0xd8) = 0;
+    client_field<Word>(reinterpret_cast<void*>(final_output), 0) = reinterpret_cast<Word>(object);
+    client_field<Word>(destination, 0xdc) = 0;
+    client_field<Word>(destination, 0xe0) = 0;
+    client_field<Word>(destination, 0xe4) = 0;
+    return 1;
 }
-
 }
-

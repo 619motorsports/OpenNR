@@ -2,124 +2,62 @@
 
 namespace nr::physics {
 
-// rts.dll 0x1001ddc5, complete original body.
-__declspec(naked) void* __cdecl rts_profile_initialize_old_region_1001ddc5() {
-    __asm {
-        CMP dword ptr [rts_profile_old_region_1002cf20 + 0x10],-0x1
-        PUSH EBX
-        PUSH EBP
-        PUSH ESI
-        PUSH EDI
-        JNZ L1001ddd9
-        MOV ESI,offset rts_profile_old_region_1002cf20
-        JMP L1001ddf6
-    L1001ddd9:
-        PUSH 0x2020
-        PUSH 0x0
-        PUSH dword ptr [rts_profile_heap_handle_10059248]
-        CALL dword ptr [HeapAlloc]
-        MOV ESI,EAX
-        TEST ESI,ESI
-        JZ L1001df02
-    L1001ddf6:
-        MOV EBP,dword ptr [VirtualAlloc]
-        PUSH 0x4
-        PUSH 0x2000
-        PUSH 0x400000
-        PUSH 0x0
-        CALL EBP
-        MOV EDI,EAX
-        TEST EDI,EDI
-        JZ L1001deeb
-        PUSH 0x4
-        MOV EBX,0x10000
-        PUSH 0x1000
-        PUSH EBX
-        PUSH EDI
-        CALL EBP
-        TEST EAX,EAX
-        JZ L1001dedd
-        MOV EAX,offset rts_profile_old_region_1002cf20
-        CMP ESI,EAX
-        JNZ L1001de55
-        CMP dword ptr [rts_profile_old_region_1002cf20],0x0
-        JNZ L1001de45
-        MOV [rts_profile_old_region_1002cf20],EAX
-    L1001de45:
-        CMP dword ptr [rts_profile_old_region_1002cf20 + 0x4],0x0
-        JNZ L1001de6a
-        MOV [rts_profile_old_region_1002cf20 + 0x4],EAX
-        JMP L1001de6a
-    L1001de55:
-        MOV dword ptr [ESI],EAX
-        MOV EAX,[rts_profile_old_region_1002cf20 + 0x4]
-        MOV dword ptr [ESI + 0x4],EAX
-        MOV dword ptr [rts_profile_old_region_1002cf20 + 0x4],ESI
-        MOV EAX,dword ptr [ESI + 0x4]
-        MOV dword ptr [EAX],ESI
-    L1001de6a:
-        LEA EAX,[EDI + 0x400000]
-        LEA ECX,[ESI + 0x98]
-        MOV dword ptr [ESI + 0x14],EAX
-        LEA EAX,[ESI + 0x18]
-        MOV dword ptr [ESI + 0xc],ECX
-        MOV dword ptr [ESI + 0x10],EDI
-        MOV dword ptr [ESI + 0x8],EAX
-        XOR EBP,EBP
-        MOV ECX,0xf1
-    L1001de8c:
-        XOR EDX,EDX
-        CMP EBP,0x10
-        SETGE DL
-        DEC EDX
-        AND EDX,ECX
-        DEC EDX
-        INC EBP
-        MOV dword ptr [EAX],EDX
-        MOV dword ptr [EAX + 0x4],ECX
-        ADD EAX,0x8
-        CMP EBP,0x400
-        JL L1001de8c
-        PUSH EBX
-        PUSH 0x0
-        PUSH EDI
-        CALL rts_profile_fill_bytes_1001e930
-        ADD ESP,0xc
-    L1001deb5:
-        MOV EAX,dword ptr [ESI + 0x10]
-        ADD EAX,EBX
-        CMP EDI,EAX
-        JNC L1001ded9
-        OR byte ptr [EDI + 0xf8],0xff
-        LEA EAX,[EDI + 0x8]
-        MOV dword ptr [EDI],EAX
-        MOV dword ptr [EDI + 0x4],0xf0
-        ADD EDI,0x1000
-        JMP L1001deb5
-    L1001ded9:
-        MOV EAX,ESI
-        JMP L1001df04
-    L1001dedd:
-        PUSH 0x8000
-        PUSH 0x0
-        PUSH EDI
-        CALL dword ptr [VirtualFree]
-    L1001deeb:
-        CMP ESI,offset rts_profile_old_region_1002cf20
-        JZ L1001df02
-        PUSH ESI
-        PUSH 0x0
-        PUSH dword ptr [rts_profile_heap_handle_10059248]
-        CALL dword ptr [HeapFree]
-    L1001df02:
-        XOR EAX,EAX
-    L1001df04:
-        POP EDI
-        POP ESI
-        POP EBP
-        POP EBX
-        RET
+// RTS 1001DDC5..1001DF08, 324 bytes. Retain the cached reservation entry and live page limit.
+__declspec(noinline) void* __cdecl rts_profile_initialize_old_region_1001ddc5() {
+    using Word = std::uint32_t;
+    const Word sentinel = reinterpret_cast<Word>(rts_profile_old_region_1002cf20);
+    Word node;
+    if (*reinterpret_cast<const volatile Word*>(sentinel + 0x10u) == 0xFFFFFFFFu) {
+        node = sentinel;
+    } else {
+        const HANDLE heap = *reinterpret_cast<HANDLE volatile*>(&rts_profile_heap_handle_10059248);
+        node = reinterpret_cast<Word>(HeapAlloc(heap, 0, 0x2020u));
+        if (node == 0) return nullptr;
     }
+    auto volatile allocate = VirtualAlloc;
+    const Word memory = reinterpret_cast<Word>(allocate(nullptr, 0x400000u, 0x2000u, 4));
+    if (memory != 0) {
+        if (allocate(reinterpret_cast<void*>(memory), 0x10000u, 0x1000u, 4) != nullptr) {
+            if (node == sentinel) {
+                if (*reinterpret_cast<const volatile Word*>(sentinel) == 0)
+                    *reinterpret_cast<volatile Word*>(sentinel) = sentinel;
+                if (*reinterpret_cast<const volatile Word*>(sentinel + 4u) == 0)
+                    *reinterpret_cast<volatile Word*>(sentinel + 4u) = sentinel;
+            } else {
+                *reinterpret_cast<volatile Word*>(node) = sentinel;
+                const Word previous = *reinterpret_cast<const volatile Word*>(sentinel + 4u);
+                *reinterpret_cast<volatile Word*>(node + 4u) = previous;
+                *reinterpret_cast<volatile Word*>(sentinel + 4u) = node;
+                const Word current_previous = *reinterpret_cast<const volatile Word*>(node + 4u);
+                *reinterpret_cast<volatile Word*>(current_previous) = node;
+            }
+            *reinterpret_cast<volatile Word*>(node + 0x14u) = memory + 0x400000u;
+            *reinterpret_cast<volatile Word*>(node + 0xCu) = node + 0x98u;
+            *reinterpret_cast<volatile Word*>(node + 0x10u) = memory;
+            *reinterpret_cast<volatile Word*>(node + 8u) = node + 0x18u;
+            for (Word index = 0; index < 0x400u; ++index) {
+                *reinterpret_cast<volatile Word*>(node + 0x18u + index * 8u) = index < 0x10u ? 0xF0u : 0xFFFFFFFFu;
+                *reinterpret_cast<volatile Word*>(node + 0x1Cu + index * 8u) = 0xF1u;
+            }
+            rts_profile_fill_bytes_1001e930(reinterpret_cast<void*>(memory), 0, 0x10000u);
+            Word page = memory;
+            while (page < *reinterpret_cast<const volatile Word*>(node + 0x10u) + 0x10000u) {
+                auto* flag = reinterpret_cast<volatile std::uint8_t*>(page + 0xF8u);
+                const auto original = *flag;
+                *flag = static_cast<std::uint8_t>(original | 0xFFu);
+                *reinterpret_cast<volatile Word*>(page) = page + 8u;
+                *reinterpret_cast<volatile Word*>(page + 4u) = 0xF0u;
+                page += 0x1000u;
+            }
+            return reinterpret_cast<void*>(node);
+        }
+        VirtualFree(reinterpret_cast<void*>(memory), 0, 0x8000u);
+    }
+    if (node != sentinel) {
+        const HANDLE heap = *reinterpret_cast<HANDLE volatile*>(&rts_profile_heap_handle_10059248);
+        HeapFree(heap, 0, reinterpret_cast<void*>(node));
+    }
+    return nullptr;
 }
 
 }

@@ -41,6 +41,7 @@ EXTERN ?model_frame_view_00c084b4@network@nr2003@@3PAEA:BYTE
 EXTERN ?model_frame_view_00c084b8@network@nr2003@@3PAEA:BYTE
 EXTERN ?model_frame_view_00c084c0@network@nr2003@@3PAEA:BYTE
 EXTERN ?model_frame_view_00c0869c@network@nr2003@@3PAEA:BYTE
+EXTERN ?model_frame_enabled_00551880@network@nr2003@@YAEXZ:PROC
 EXTERN ?model_render_configuration_004284f0@network@nr2003@@YAPAXPAX@Z:PROC
 EXTERN ?model_render_configuration_bank_008726f8@network@nr2003@@3PAEA:BYTE
 EXTERN ?model_render_offset_00562f50@network@nr2003@@YIPAXPAX@Z:PROC
@@ -48,7 +49,6 @@ EXTERN ?model_render_style_pair_00565840@network@nr2003@@YAXPAX0II@Z:PROC
 EXTERN ?preparation_literal_006f6520@network@nr2003@@3QBEB:BYTE
 EXTERN ?refresh_0054d610@ModelFrameCarRow@network@nr2003@@QAEXXZ:PROC
 EXTERN ?selected_server_model_0055ab00@core@nr2003@@YAHXZ:PROC
-EXTERN ?server_background_pending_00bf6e04@core@nr2003@@3PAEA:BYTE
 EXTERN ?server_model_interface_00562f70@core@nr2003@@YAPAEI@Z:PROC
 EXTERN ?track_half_006ea44c@physics@nr@@3MB:BYTE
 EXTERN ?track_response_positive_scale_006f52cc@core@nr2003@@3QBEB:BYTE
@@ -56,18 +56,11 @@ EXTERN ?track_zero_006ea454@physics@nr@@3MB:BYTE
 EXTERN ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z:PROC
 EXTERN ?update_model_render_offsets_00565c30@network@nr2003@@YAXPAX@Z:PROC
 EXTERN ?update_model_render_surface_coefficients_00556e30@network@nr2003@@YAXPAXIIIII@Z:PROC
-EXTERN ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z:PROC
+EXTERN ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z:PROC
+
+EXTERN ?model_frame_lateral_00551920@network@nr2003@@YAXI@Z:PROC
 
 .code
-
-; Main 00551880, 6 code bytes. Preserve the original public frame.
-PUBLIC ?model_frame_enabled_00551880@network@nr2003@@YAEXZ
-?model_frame_enabled_00551880@network@nr2003@@YAEXZ PROC
-native_00551880:
-    mov al, byte ptr [?server_background_pending_00bf6e04@core@nr2003@@3PAEA]
-native_00551885:
-    DB 0C3h ; Native RET without an immediate.
-?model_frame_enabled_00551880@network@nr2003@@YAEXZ ENDP
 
 ; Main 00551890, 135 code bytes. Preserve the original public frame.
 PUBLIC ?model_frame_height_00551890@network@nr2003@@YAXI@Z
@@ -153,41 +146,6 @@ native_00551910:
 native_00551916:
     DB 0C3h ; Native RET without an immediate.
 ?model_frame_height_00551890@network@nr2003@@YAXI@Z ENDP
-
-; Main 00551920, 43 code bytes. Preserve the original public frame.
-PUBLIC ?model_frame_lateral_00551920@network@nr2003@@YAXI@Z
-?model_frame_lateral_00551920@network@nr2003@@YAXI@Z PROC
-native_00551920:
-    mov eax, dword ptr [esp + 04h]
-native_00551924:
-    sub eax, 00h
-native_00551927:
-    je native_00551944
-native_00551929:
-    dec eax
-native_0055192a:
-    je native_0055193d
-native_0055192c:
-    dec eax
-native_0055192d:
-    je native_00551936
-native_0055192f:
-    fld dword ptr [?model_frame_view_00bf6dbc@network@nr2003@@3PAEA]
-native_00551935:
-    DB 0C3h ; Native RET without an immediate.
-native_00551936:
-    fld dword ptr [?model_frame_view_00bf6db4@network@nr2003@@3PAEA]
-native_0055193c:
-    DB 0C3h ; Native RET without an immediate.
-native_0055193d:
-    fld dword ptr [?model_frame_view_00bf6d9c@network@nr2003@@3PAEA]
-native_00551943:
-    DB 0C3h ; Native RET without an immediate.
-native_00551944:
-    fld dword ptr [?model_frame_view_00bf6d84@network@nr2003@@3PAEA]
-native_0055194a:
-    DB 0C3h ; Native RET without an immediate.
-?model_frame_lateral_00551920@network@nr2003@@YAXI@Z ENDP
 
 ; Main 00551990, 801 code bytes. Preserve the original public frame.
 PUBLIC ?select_model_render_frame_00551990@network@nr2003@@YAXPAX@Z
@@ -311,7 +269,7 @@ native_00551a70:
 native_00551a71:
     mov ecx, edi
 native_00551a73:
-    call ?xor_bytes_00425e80@network@nr2003@@YIXPAX00PBX1I@Z
+    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
 native_00551a78:
     push ebx
 native_00551a79:

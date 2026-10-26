@@ -54,28 +54,30 @@ __declspec(naked) void __cdecl initialize_track_reset_descriptors_005a1d30() {
 }
 
 // NR2003.exe 005A1A70, 19 bytes.
+#pragma runtime_checks("", off)
+#pragma optimize("gty", on)
+#pragma float_control(except, off)
+#pragma fenv_access(off)
+#pragma float_control(precise, off)
+__declspec(noinline)
 void __cdecl initialize_track_reset_linear_scale_005a1a70() {
-    __asm {
-        fld dword ptr [network::tapi_phase_numerator_006e97d4]
-        fdiv dword ptr [track_reset_range_006f6edc]
-        fstp dword ptr [track_reset_scale_00e0b6f4]
-    }
+    const auto numerator = network::tapi_phase_numerator_006e97d4;
+    *reinterpret_cast<float*>(track_reset_scale_00e0b6f4) =
+        numerator / *reinterpret_cast<const float*>(track_reset_range_006f6edc);
 }
 
 // NR2003.exe 005A1AD0, 19 bytes.
-void __cdecl initialize_track_reset_angular_scale_005a1ad0() {
-    __asm {
-        fld dword ptr [network::tapi_frame_numerator_006e97dc]
-        fdiv dword ptr [track_reset_range_006f6ee0]
-        fstp dword ptr [track_reset_scale_00e0b6bc]
-    }
+__declspec(noinline) void __cdecl initialize_track_reset_angular_scale_005a1ad0() {
+    const auto numerator = network::tapi_frame_numerator_006e97dc;
+    *reinterpret_cast<float*>(track_reset_scale_00e0b6bc) =
+        numerator / *reinterpret_cast<const float*>(track_reset_range_006f6ee0);
 }
 
 // Original five-byte startup glue, not another recovered body.
-__declspec(naked) void __cdecl start_track_reset_linear_scale_005a1a60() {
-    __asm jmp initialize_track_reset_linear_scale_005a1a70
+__declspec(noinline) void __cdecl start_track_reset_linear_scale_005a1a60() {
+    initialize_track_reset_linear_scale_005a1a70();
 }
-__declspec(naked) void __cdecl start_track_reset_angular_scale_005a1ac0() {
-    __asm jmp initialize_track_reset_angular_scale_005a1ad0
+__declspec(noinline) void __cdecl start_track_reset_angular_scale_005a1ac0() {
+    initialize_track_reset_angular_scale_005a1ad0();
 }
 }

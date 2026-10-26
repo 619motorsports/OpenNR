@@ -10,8 +10,6 @@ extern HANDLE rts_profile_heap_handle_10059248;
 extern std::int32_t rts_profile_heap_mode_1005924c;
 extern std::uint32_t rts_profile_old_heap_threshold_1002ef44;
 extern std::uint32_t rts_profile_seh_notification_1002ef48[4];
-extern const nr2003::core::CrtSehScope rts_profile_allocate_scopes_10025598[2];
-extern const nr2003::core::CrtSehScope rts_profile_free_scopes_10025600[2];
 
 void* __cdecl rts_profile_small_heap_allocate_1001d1f8(std::uint32_t);
 void* __cdecl rts_profile_old_heap_allocate_1001e0bd(std::uint32_t);

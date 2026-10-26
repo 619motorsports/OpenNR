@@ -5,6 +5,20 @@
 
 namespace nr2003::menus {
 
+extern void* const linked_view_resource_table_006fa3c0[32];
+extern void* const cached_view_base_table_006f8e90[32];
+void __fastcall dispose_linked_view_resource_00614680(void*, void*);
+void* __fastcall destroy_linked_view_resource_005fc980(void*, void*, std::uint32_t);
+void* __fastcall destroy_linked_view_base_00614f20(void*, void*, std::uint32_t);
+bool __fastcall view_resource_entry_28_005fc910(void*, void*);
+bool __fastcall view_resource_entry_30_005fc920(void*, void*);
+bool __fastcall linked_view_entry_29_00614f10(void*, void*);
+void __fastcall cached_view_entry_21_005fc930(void*, void*, std::uint32_t, std::uint32_t);
+bool __fastcall cached_view_entry_26_005fc940(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
+bool __fastcall cached_view_entry_27_005fc950(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
+bool __fastcall cached_view_entry_29_005fc960(void*, void*);
+bool __fastcall cached_view_entry_31_005fc970(void*, void*);
+
 void __cdecl mem_free_005cfccc(void*);
 void __fastcall sort_registry_resources_006115e0(ViewRegistry*, void*, void*);
 void __fastcall draw_view_registry_006112a0(ViewRegistry*, void*);

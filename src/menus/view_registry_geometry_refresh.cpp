@@ -1,68 +1,37 @@
 #include "menus/view_registry_geometry.h"
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
+#include "menus/view_manager_pump.h"
 
 namespace nr2003::menus {
 
-__declspec(naked) void __fastcall refresh_registry_geometry_00610b10(ViewRegistry*, void*) {
-    __asm {
-        mov eax, dword ptr [view_registry_00f728a4]
-        push ebx
-        push ebp
-        mov ebp, ecx
-        xor ebx, ebx
-        push esi
-        cmp ebp, eax
-        push edi
-        jne viewgeom_610b44
-        mov eax, dword ptr [view_registry_array_00f728d0]
-        cmp eax, ebx
-        je viewgeom_610b44
-        mov esi, dword ptr [eax + 0xc]
-        mov eax, dword ptr [eax]
-        lea edi, [esi + 4*eax]
-        cmp esi, edi
-        je viewgeom_610b44
-    viewgeom_610b36:
-        mov ecx, dword ptr [esi]
-        call refresh_registry_geometry_00610b10
-        add esi, 0x4
-        cmp esi, edi
-        jne viewgeom_610b36
-    viewgeom_610b44:
-        cmp byte ptr [ebp + 0x10], bl
-        je viewgeom_610b7a
-        call get_renderer_surface_005d35f0
-        mov esi, eax
-        mov ecx, esi
-        mov edx, dword ptr [esi]
-        call dword ptr [edx + 0x4]
-        mov edi, eax
-        mov eax, dword ptr [esi]
-        mov ecx, esi
-        dec edi
-        call dword ptr [eax]
-        sub esp, 0x10
-        xor ecx, ecx
-        mov edx, esp
-        dec eax
-        mov dword ptr [edx], ebx
-        mov dword ptr [edx + 0x4], ecx
-        mov ecx, ebp
-        mov dword ptr [edx + 0x8], eax
-        mov dword ptr [edx + 0xc], edi
-        call set_registry_rectangle_00610a70
-    viewgeom_610b7a:
-        pop edi
-        mov byte ptr [ebp + 0x241e], bl
-        pop esi
-        pop ebp
-        pop ebx
-        ret
+// Main 00610B10..00610B84 keeps the child buffer end across recursive callbacks.
+__declspec(noinline) void __fastcall refresh_registry_geometry_00610b10(ViewRegistry* registry, void*) {
+    using pump_detail::field;
+    using U = std::uint32_t;
+    auto* primary = *reinterpret_cast<ViewRegistry* volatile*>(&view_registry_00f728a4);
+    if (registry == primary) {
+        auto* array = *reinterpret_cast<ViewRegistryArray* volatile*>(&view_registry_array_00f728d0);
+        if (array) {
+            U cursor = field<U>(array, 12);
+            const U count = field<U>(array, 0);
+            const U end = cursor + count * 4u;
+            while (cursor != end) {
+                auto* child = field<ViewRegistry*>(reinterpret_cast<void*>(cursor), 0);
+                refresh_registry_geometry_00610b10(child, nullptr);
+                cursor += 4u;
+            }
+        }
     }
+    if (field<std::uint8_t>(registry, 0x10) != 0) {
+        using Dimension = U(__thiscall*)(void*);
+        auto* surface = get_renderer_surface_005d35f0();
+        auto* table = field<const volatile std::uintptr_t*>(surface, 0);
+        const U bottom = reinterpret_cast<Dimension>(table[1])(surface) - 1u;
+        table = field<const volatile std::uintptr_t*>(surface, 0);
+        const U right = reinterpret_cast<Dimension>(table[0])(surface) - 1u;
+        set_registry_rectangle_00610a70(registry, nullptr, 0, 0,
+            static_cast<std::int32_t>(right), static_cast<std::int32_t>(bottom));
+    }
+    field<std::uint8_t>(registry, 0x241E) = 0;
 }
 
 }
-

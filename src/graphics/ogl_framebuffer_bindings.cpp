@@ -1,7 +1,31 @@
 #include "ogl_framebuffer.h"
+#include "ogl_gamma_control.h"
 #include <GL/gl.h>
 
 namespace nr::graphics {
+
+// rend_ogl.dll 10012C80..10012CEA, renderer slot 0C. Keep reads between the native stores.
+std::uint32_t __fastcall set_ogl_viewport_10012c80(OglRendererStorage* renderer, void*,
+    volatile std::uint32_t x_home, volatile std::uint32_t y_home,
+    volatile std::uint32_t width_home, volatile std::uint32_t height_home) {
+    const auto width = width_home;
+    const auto x = x_home;
+    const auto previous_x = ogl_frame_field<std::uint32_t>(renderer, 0x7E);
+    const auto y = y_home;
+    const auto height = height_home;
+    if (x == previous_x && y == ogl_frame_field<std::uint32_t>(renderer, 0x82) &&
+        width == ogl_frame_field<std::uint32_t>(renderer, 0x86) &&
+        height == ogl_frame_field<std::uint32_t>(renderer, 0x8A)) return height;
+    ogl_frame_field<std::uint32_t>(renderer, 0x86) = width;
+    auto* drawable = ogl_frame_field<void*>(renderer, 0xAA);
+    ogl_frame_field<std::uint32_t>(renderer, 0x7E) = x;
+    ogl_frame_field<std::uint32_t>(renderer, 0x82) = y;
+    const auto bottom = ogl_frame_field<std::uint32_t>(drawable, 0x20);
+    ogl_frame_field<std::uint32_t>(renderer, 0x8A) = height;
+    glViewport(static_cast<GLint>(x), static_cast<GLint>(bottom - y - height),
+        static_cast<GLsizei>(width), static_cast<GLsizei>(height));
+    return apply_ogl_gamma_1001497b(renderer);
+}
 
 // rend_ogl.dll 10012D60, 107 bytes.
 std::int32_t __fastcall bind_ogl_drawable_10012d60(OglRendererStorage* renderer, void*, void* drawable) {

@@ -1,49 +1,35 @@
 #include "rts_profile_default_set.h"
 #include "rts_finder_lifecycle.h"
+#include <intrin.h>
+
+#pragma intrinsic(_AddressOfReturnAddress)
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
 
 namespace nr::physics {
-// RTS 10012820: 29 bytes.
-__declspec(naked) RtsProfileDefaultSet* __fastcall rts_construct_default_set_10012820(RtsProfileDefaultSet*, void*) {
-    __asm {
-        push esi
-        mov esi, ecx
-        push esi
-        mov dword ptr [esi + 4], 0
-        mov dword ptr [esi], offset rts_default_set_table_10025424
-        call rts_register_profile_defaults_10011e40
-        add esp, 4
-        mov eax, esi
-        pop esi
-        ret
-    }
+// RTS 10012820, 29 bytes. Publish the initialized fields before registration.
+__declspec(noinline) RtsProfileDefaultSet* __fastcall rts_construct_default_set_10012820(RtsProfileDefaultSet* value, void*) {
+    volatile RtsProfileDefaultSet* view=value;
+    view->next=nullptr;
+    view->table=rts_default_set_table_10025424;
+    rts_register_profile_defaults_10011e40(value);
+    return value;
 }
 
-// RTS 10012840: 14 bytes.
-__declspec(naked) void __fastcall rts_destroy_default_set_10012840(RtsProfileDefaultSet*, void*) {
-    __asm {
-        push ecx
-        mov dword ptr [ecx], offset rts_default_set_table_10025424
-        call rts_unregister_profile_defaults_10011e60
-        pop ecx
-        ret
-    }
+// RTS 10012840, 14 bytes. Restore the base table before unregistration.
+__declspec(noinline) void __fastcall rts_destroy_default_set_10012840(RtsProfileDefaultSet* value, void*) {
+    volatile RtsProfileDefaultSet* view=value;
+    view->table=rts_default_set_table_10025424;
+    rts_unregister_profile_defaults_10011e60(value);
 }
 
-// RTS 10012850: 30 bytes. Test the original flag after destruction.
-__declspec(naked) RtsProfileDefaultSet* __fastcall rts_delete_default_set_10012850(RtsProfileDefaultSet*, void*, std::uint8_t) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call rts_destroy_default_set_10012840
-        test byte ptr [esp + 8], 1
-        jz finished
-        push esi
-        call rts_notrack_delete_10001830
-        add esp, 4
-    finished:
-        mov eax, esi
-        pop esi
-        ret 4
-    }
+// RTS 10012850, 30 bytes. Read the public delete byte after destruction.
+__declspec(noinline) RtsProfileDefaultSet* __fastcall rts_delete_default_set_10012850(RtsProfileDefaultSet* value, void*, std::uint8_t) {
+    auto* flag=reinterpret_cast<volatile std::uint8_t*>(_AddressOfReturnAddress())+4;
+    rts_destroy_default_set_10012840(value,nullptr);
+    if (*flag&1u)rts_notrack_delete_10001830(value);
+    return value;
 }
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)

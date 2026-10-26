@@ -3,52 +3,30 @@
 namespace nr::physics {
 using nr2003::menus::mem_free_005cfccc;
 
-// NR2003.exe 0x00510B00, complete original body.
-__declspec(naked) void __cdecl free_track_segments_00510b00() {
-    __asm {
-        MOV ECX,dword ptr [track_segments_00bcf734]
-        TEST ECX,ECX
-        JZ L00510b66
-        MOV EAX,[track_segment_count_00bad920]
-        PUSH EBX
-        XOR EBX,EBX
-        TEST EAX,EAX
-        JLE L00510b52
-        PUSH ESI
-        PUSH EDI
-        XOR EDI,EDI
-    L00510b1a:
-        MOV EAX,dword ptr [EDI + ECX*0x1 + 0x1c]
-        LEA ESI,[EDI + ECX*0x1 + 0x1c]
-        TEST EAX,EAX
-        JZ L00510b40
-    L00510b26:
-        MOV ECX,dword ptr [EAX + 0x4]
-        PUSH EAX
-        MOV dword ptr [ESI],ECX
-        CALL mem_free_005cfccc
-        MOV EAX,dword ptr [ESI]
-        ADD ESP,0x4
-        TEST EAX,EAX
-        JNZ L00510b26
-        MOV ECX,dword ptr [track_segments_00bcf734]
-    L00510b40:
-        MOV EAX,[track_segment_count_00bad920]
-        INC EBX
-        ADD EDI,0x1550
-        CMP EBX,EAX
-        JL L00510b1a
-        POP EDI
-        POP ESI
-    L00510b52:
-        PUSH ECX
-        CALL mem_free_005cfccc
-        ADD ESP,0x4
-        MOV dword ptr [track_segments_00bcf734],0x0
-        POP EBX
-    L00510b66:
-        RET
-    }
+// Main 00510B00, 103 bytes. Reload the base only after a nonempty child chain.
+void __cdecl free_track_segments_00510b00() {
+    using U=std::uint32_t;
+    auto* segments=static_cast<std::uint8_t* volatile&>(track_segments_00bcf734);
+    if (!segments)return;
+    auto limit=static_cast<volatile std::int32_t&>(track_segment_count_00bad920);
+    U index=0,offset=0;
+    if (limit>0)do {
+        auto* head=reinterpret_cast<volatile U*>(reinterpret_cast<U>(segments)+offset+0x1c);
+        U node=*head;
+        if (node) {
+            do {
+                const U next=*reinterpret_cast<volatile U*>(node+4u);
+                *head=next;
+                mem_free_005cfccc(reinterpret_cast<void*>(node));
+                node=*head;
+            } while (node);
+            segments=static_cast<std::uint8_t* volatile&>(track_segments_00bcf734);
+        }
+        limit=static_cast<volatile std::int32_t&>(track_segment_count_00bad920);
+        ++index;offset+=0x1550;
+    } while (static_cast<std::int32_t>(index)<limit);
+    mem_free_005cfccc(segments);
+    static_cast<std::uint8_t* volatile&>(track_segments_00bcf734)=nullptr;
 }
 
 }

@@ -1,6 +1,7 @@
 #include "bff_vertical.h"
 
 #include <cstring>
+#include <intrin.h>
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
 #error These recovered functions require MSVC x86 inline assembly.
@@ -8,51 +9,24 @@
 
 namespace nr2003::menus {
 
-__declspec(naked) std::int32_t __fastcall text_metric_0c_005fa810(BffResource*, void*, const std::uint16_t*) {
-    __asm {
-        mov eax, [esp + 4]
-        sub esp, 01ch
-        test eax, eax
-        push ebx
-        mov ebx, ecx
-        jz metric_default
-        cmp word ptr [eax], 0
-        jz metric_default
-        push esi
-        mov esi, eax
-        mov ax, [eax]
-        push edi
-        test ax, ax
-        mov edi, 0ffff8000h
-        jz metric_finish
-    metric_next:
-        push eax
-        lea eax, [esp + 010h]
-        push eax
-        mov ecx, ebx
-        call copy_bff_glyph_005fa1a0
-        mov eax, [esp + 018h]
-        cmp ax, di
-        jle metric_keep
-        mov edi, eax
-    metric_keep:
-        mov ax, [esi + 2]
-        add esi, 2
-        test ax, ax
-        jnz metric_next
-    metric_finish:
-        movsx eax, di
-        pop edi
-        pop esi
-        pop ebx
-        add esp, 01ch
-        ret 4
-    metric_default:
-        mov eax, [ebx + 0ch]
-        pop ebx
-        add esp, 01ch
-        ret 4
+// Main 005FA810, 95 bytes. Keep raw metric words and the full character carrier.
+__declspec(noinline) std::int32_t __fastcall text_metric_0c_005fa810(BffResource* font, void*, const std::uint16_t*) {
+    using Word = std::uint32_t;
+    const Word text = *(reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
+    if (!text || !*reinterpret_cast<const volatile std::uint16_t*>(text))
+        return *reinterpret_cast<const volatile std::int32_t*>(reinterpret_cast<const std::uint8_t*>(font) + 12);
+    Word cursor = text;
+    Word carrier = (text & 0xFFFF0000u) | *reinterpret_cast<const volatile std::uint16_t*>(cursor);
+    Word maximum = 0xFFFF8000u;
+    while (static_cast<std::uint16_t>(carrier) != 0) {
+        BffGlyph glyph;
+        copy_bff_glyph_005fa1a0(font, nullptr, &glyph, carrier);
+        const Word metric = *reinterpret_cast<const volatile Word*>(reinterpret_cast<const std::uint8_t*>(&glyph) + 12);
+        if (static_cast<std::int16_t>(metric) > static_cast<std::int16_t>(maximum)) maximum = metric;
+        carrier = (metric & 0xFFFF0000u) | *reinterpret_cast<const volatile std::uint16_t*>(cursor + 2u);
+        cursor += 2u;
     }
+    return static_cast<std::int16_t>(maximum);
 }
 
 std::int32_t __fastcall byte_text_metric_0c_005fa870(BffResource* font, void*, const char* text) {
@@ -66,51 +40,24 @@ std::int32_t __fastcall byte_text_metric_0c_005fa870(BffResource* font, void*, c
     return text_metric_0c_005fa810(font, nullptr, wide);
 }
 
-__declspec(naked) std::int32_t __fastcall text_metric_0e_005fa8c0(BffResource*, void*, const std::uint16_t*) {
-    __asm {
-        mov eax, [esp + 4]
-        sub esp, 01ch
-        test eax, eax
-        push ebx
-        mov ebx, ecx
-        jz metric_default
-        cmp word ptr [eax], 0
-        jz metric_default
-        push esi
-        mov esi, eax
-        mov ax, [eax]
-        push edi
-        test ax, ax
-        mov edi, 0ffff8000h
-        jz metric_finish
-    metric_next:
-        push eax
-        lea eax, [esp + 010h]
-        push eax
-        mov ecx, ebx
-        call copy_bff_glyph_005fa1a0
-        mov eax, [esp + 01ah]
-        cmp ax, di
-        jle metric_keep
-        mov edi, eax
-    metric_keep:
-        mov ax, [esi + 2]
-        add esi, 2
-        test ax, ax
-        jnz metric_next
-    metric_finish:
-        movsx eax, di
-        pop edi
-        pop esi
-        pop ebx
-        add esp, 01ch
-        ret 4
-    metric_default:
-        mov eax, [ebx + 010h]
-        pop ebx
-        add esp, 01ch
-        ret 4
+// Main 005FA8C0, 95 bytes. Keep raw metric words and the full character carrier.
+__declspec(noinline) std::int32_t __fastcall text_metric_0e_005fa8c0(BffResource* font, void*, const std::uint16_t*) {
+    using Word = std::uint32_t;
+    const Word text = *(reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
+    if (!text || !*reinterpret_cast<const volatile std::uint16_t*>(text))
+        return *reinterpret_cast<const volatile std::int32_t*>(reinterpret_cast<const std::uint8_t*>(font) + 16);
+    Word cursor = text;
+    Word carrier = (text & 0xFFFF0000u) | *reinterpret_cast<const volatile std::uint16_t*>(cursor);
+    Word maximum = 0xFFFF8000u;
+    while (static_cast<std::uint16_t>(carrier) != 0) {
+        BffGlyph glyph;
+        copy_bff_glyph_005fa1a0(font, nullptr, &glyph, carrier);
+        const Word metric = *reinterpret_cast<const volatile Word*>(reinterpret_cast<const std::uint8_t*>(&glyph) + 14);
+        if (static_cast<std::int16_t>(metric) > static_cast<std::int16_t>(maximum)) maximum = metric;
+        carrier = (metric & 0xFFFF0000u) | *reinterpret_cast<const volatile std::uint16_t*>(cursor + 2u);
+        cursor += 2u;
     }
+    return static_cast<std::int16_t>(maximum);
 }
 
 std::int32_t __fastcall byte_text_metric_0e_005fa920(BffResource* font, void*, const char* text) {

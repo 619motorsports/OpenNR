@@ -14,12 +14,9 @@ float damage_scale_00bef700 = 0.0f;
 static const float one = 1.0f;
 static const float zero = 0.0f;
 
-// NR2003.exe 0x00547ec0.
-__declspec(naked) float __cdecl get_damage_scale_00547ec0() {
-    __asm {
-        fld damage_scale_00bef700
-        ret
-    }
+// Main 00547EC0..00547EC6, seven bytes. Keep one live float read in ST0.
+__declspec(noinline) float __cdecl get_damage_scale_00547ec0() {
+    return *static_cast<const volatile float*>(&damage_scale_00bef700);
 }
 
 // NR2003.exe 0x0052eea0.

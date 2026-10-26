@@ -41,6 +41,7 @@ set_source_files_properties(
 set_source_files_properties(src/graphics/main_model_render_selection_frames.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/menus/layout_row_append.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
 set_source_files_properties(src/core/model_frame_lookups.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:strict")
+set_source_files_properties(src/core/startup_ratios.cpp src/core/game_server_track_reset_startup.cpp src/graphics/ogl_convex_region.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:strict")
 set_source_files_properties(
     src/graphics/ogl_perspective_apply.cpp
     src/graphics/ogl_perspective_matrix_math.cpp
@@ -103,7 +104,6 @@ set_source_files_properties(
 )
 set_source_files_properties(
   src/core/game_server_discovery_advertisement_frames.asm
-  src/physics/model_lap_discovery_value.asm
   PROPERTIES COMPILE_OPTIONS "/safeseh"
 )
 set_source_files_properties(
@@ -263,7 +263,7 @@ set_source_files_properties(src/core/session_voice_source_read.cpp PROPERTIES CO
 set_source_files_properties(src/menus/environment_volume.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32")
 set_source_files_properties(src/physics/track_model_group_profile.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32")
 
-add_library(nr2003_recovered STATIC
+add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/core/track_reset_range_data.cpp
     src/graphics/ogl_gamma_control.cpp
     src/graphics/ogl_gamma_control_data.cpp
@@ -335,6 +335,8 @@ add_library(nr2003_recovered STATIC
     src/graphics/main_model_render_selection_frames.asm
     src/menus/layout_row_append.cpp
     src/core/model_frame_lookups.cpp
+    src/core/startup_ratios.cpp
+    src/core/vehicle_state_startup.cpp
     src/graphics/ogl_perspective_apply.cpp
     src/graphics/ogl_perspective_matrix_math.cpp
     src/graphics/ogl_perspective_matrix_copy.cpp
@@ -388,7 +390,7 @@ add_library(nr2003_recovered STATIC
     src/graphics/ogl_material_build.cpp
     src/core/game_server_discovery_advertisement_frames.asm
     src/core/game_server_discovery_advertisement_data.cpp
-    src/physics/model_lap_discovery_value.asm
+    src/physics/model_lap_discovery_value.cpp
     src/menus/layout_column_row_remove.cpp
     src/physics/float_profile_format.cpp
     src/graphics/ogl_material_orchestrator.cpp
@@ -518,9 +520,6 @@ add_library(nr2003_recovered STATIC
     src/physics/rts_piff_read_dispatch.cpp
     src/network/transport_piff_import_bindings.asm
     src/core/application.cpp
-    src/core/random_seed.cpp
-    src/core/random_integer.cpp
-    src/core/random_uniform.cpp
     src/core/random_normal.cpp
     src/core/random_data.cpp
     src/core/crt_alpha_digit.cpp
@@ -1420,7 +1419,6 @@ add_library(nr2003_recovered STATIC
     src/core/game_server_session_select.cpp
     src/core/game_server_session_engine.cpp
     src/core/game_server_session_engine_values.cpp
-    src/core/game_server_session_response.cpp
     src/core/game_server_session_level.cpp
     src/core/game_server_session_direction.cpp
     src/core/game_server_session_advance.cpp
@@ -2978,5 +2976,133 @@ set_source_files_properties(
     VS_SETTINGS "BasicRuntimeChecks=Default"
 )
 
+target_sources(nr2003_recovered PRIVATE
+    src/graphics/ogl_depth_atlas_capture.cpp
+    src/graphics/ogl_depth_atlas_compiled.cpp
+    src/graphics/ogl_depth_atlas_curves.cpp
+    src/graphics/ogl_depth_atlas_geometry.cpp
+    src/graphics/ogl_depth_atlas_math.cpp
+    src/graphics/ogl_depth_atlas_matrix.cpp
+    src/graphics/ogl_depth_atlas_model.cpp
+    src/graphics/ogl_depth_atlas_passes.cpp
+    src/graphics/ogl_depth_atlas_pbuffer.cpp
+    src/graphics/ogl_depth_atlas_primitives.cpp
+    src/graphics/ogl_depth_atlas_vertices.cpp
+)
+set_source_files_properties(
+    src/graphics/ogl_depth_atlas_capture.cpp
+    src/graphics/ogl_depth_atlas_compiled.cpp
+    src/graphics/ogl_depth_atlas_curves.cpp
+    src/graphics/ogl_depth_atlas_geometry.cpp
+    src/graphics/ogl_depth_atlas_math.cpp
+    src/graphics/ogl_depth_atlas_matrix.cpp
+    src/graphics/ogl_depth_atlas_model.cpp
+    src/graphics/ogl_depth_atlas_passes.cpp
+    src/graphics/ogl_depth_atlas_pbuffer.cpp
+    src/graphics/ogl_depth_atlas_primitives.cpp
+    src/graphics/ogl_depth_atlas_vertices.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-"
+)
+
 target_link_libraries(recovery_check PRIVATE nr2003_recovered)
+target_sources(nr2003_recovered PRIVATE src/core/physical_model_contact_pass.cpp)
+set_source_files_properties(src/core/physical_model_contact_pass.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
+set_source_files_properties(src/core/physical_model_bank_visit.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
+set_source_files_properties(src/core/game_server_session_step.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
+set_source_files_properties(src/physics/float_profile.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:strict")
+set_source_files_properties(src/network/context_protected_store_float.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
+set_source_files_properties(src/core/game_server_session_configure_values.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
+find_program(NR2003_X87_CXX NAMES clang++ REQUIRED)
+set(NR2003_X87_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/session_engine_polynomial_005a3be0.obj")
+add_custom_command(OUTPUT "${NR2003_X87_OBJECT}"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+        -DNR2003_EXTENDED_X87=1 -mlong-double-80 -fno-fast-math -ffp-contract=off
+        -fno-omit-frame-pointer -mno-sse -mfpmath=387 -fno-addrsig -O2
+        "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>" -Wall -Wextra -Werror
+        -c "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_session_response.cpp"
+        -o "${NR2003_X87_OBJECT}"
+    DEPENDS src/core/game_server_session_response.cpp
+    VERBATIM)
+set_source_files_properties("${NR2003_X87_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
+target_sources(nr2003_recovered PRIVATE "${NR2003_X87_OBJECT}")
+set(NR2003_UNIFORM_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/random_uniform_extended.obj")
+add_custom_command(OUTPUT "${NR2003_UNIFORM_OBJECT}"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+        -DNR2003_EXTENDED_X87=1 -mlong-double-80 -fno-fast-math -ffp-contract=off
+        -fno-omit-frame-pointer -mno-sse -mfpmath=387 -fno-addrsig -O2
+        "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>" -Wall -Wextra -Werror
+        -c "${CMAKE_CURRENT_SOURCE_DIR}/src/core/random_uniform.cpp"
+        -o "${NR2003_UNIFORM_OBJECT}"
+    DEPENDS src/core/random_uniform.cpp
+    VERBATIM)
+set_source_files_properties("${NR2003_UNIFORM_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
+target_sources(nr2003_recovered PRIVATE "${NR2003_UNIFORM_OBJECT}")
+set(NR2003_VEHICLE_STATE_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/vehicle_state_extended.obj")
+add_custom_command(OUTPUT "${NR2003_VEHICLE_STATE_OBJECT}"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+        -DNR2003_EXTENDED_X87=1 -DWIN32=1 -mlong-double-80 -fno-fast-math -ffp-contract=off
+        -fno-omit-frame-pointer -mno-sse -mfpmath=387 -fno-addrsig -O2
+        "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>" -Wall -Wextra -Werror
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/src"
+        -MMD -MF "${NR2003_VEHICLE_STATE_OBJECT}.d"
+        -c "${CMAKE_CURRENT_SOURCE_DIR}/src/core/vehicle_state_extended.cpp"
+        -o "${NR2003_VEHICLE_STATE_OBJECT}"
+    DEPENDS src/core/vehicle_state_extended.cpp src/core/vehicle_state_startup.h
+    DEPFILE "${NR2003_VEHICLE_STATE_OBJECT}.d"
+    VERBATIM)
+set_source_files_properties("${NR2003_VEHICLE_STATE_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
+target_sources(nr2003_recovered PRIVATE "${NR2003_VEHICLE_STATE_OBJECT}")
+set(NR2003_GRAPHICS_X87_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/ogl_material_draw_extended.obj")
+add_custom_command(OUTPUT "${NR2003_GRAPHICS_X87_OBJECT}"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+        -DNR2003_EXTENDED_X87=1 -mlong-double-80 -fno-fast-math -ffp-contract=off
+        -fno-omit-frame-pointer -mno-sse -mfpmath=387 -fno-addrsig -O2
+        "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>" -Wall -Wextra -Werror
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/src"
+        -MMD -MF "${NR2003_GRAPHICS_X87_OBJECT}.d"
+        -c "${CMAKE_CURRENT_SOURCE_DIR}/src/graphics/ogl_material_draw_extended.cpp"
+        -o "${NR2003_GRAPHICS_X87_OBJECT}"
+    DEPENDS src/graphics/ogl_material_draw_extended.cpp src/graphics/ogl_material_draw.h
+    DEPFILE "${NR2003_GRAPHICS_X87_OBJECT}.d"
+    VERBATIM)
+set_source_files_properties("${NR2003_GRAPHICS_X87_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
+target_sources(nr2003_recovered PRIVATE "${NR2003_GRAPHICS_X87_OBJECT}")
+set(NR2003_PHYSICS_X87_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/damage_extended.obj")
+add_custom_command(OUTPUT "${NR2003_PHYSICS_X87_OBJECT}"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+        -DNR2003_EXTENDED_X87=1 -mlong-double-80 -fno-fast-math -ffp-contract=off
+        -fno-omit-frame-pointer -mno-sse -mfpmath=387 -fno-addrsig -O2
+        "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>" -Wall -Wextra -Werror
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/src"
+        -MMD -MF "${NR2003_PHYSICS_X87_OBJECT}.d"
+        -c "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/damage_extended.cpp"
+        -o "${NR2003_PHYSICS_X87_OBJECT}"
+    DEPENDS src/physics/damage_extended.cpp src/physics/damage_classification.h
+        src/physics/mechanical_drag.h src/physics/model_damage_totals.h src/physics/damage_update.h
+    DEPFILE "${NR2003_PHYSICS_X87_OBJECT}.d"
+    VERBATIM)
+set_source_files_properties("${NR2003_PHYSICS_X87_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
+
+target_sources(nr2003_recovered PRIVATE "${NR2003_PHYSICS_X87_OBJECT}")
+foreach(NR2003_RANDOM_UNIT IN ITEMS random_seed random_integer)
+    set(NR2003_RANDOM_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/random/$<CONFIG>/${NR2003_RANDOM_UNIT}_cpp.obj")
+    add_custom_command(OUTPUT "${NR2003_RANDOM_OBJECT}"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/random/$<CONFIG>"
+        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -march=i386 -std=c++17
+            -fno-omit-frame-pointer -mno-sse -fno-addrsig -O2
+            "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>" -Wall -Wextra -Werror
+            -c "${CMAKE_CURRENT_SOURCE_DIR}/src/core/${NR2003_RANDOM_UNIT}.cpp"
+            -o "${NR2003_RANDOM_OBJECT}"
+        DEPENDS "src/core/${NR2003_RANDOM_UNIT}.cpp" src/core/random.h
+        VERBATIM)
+    set_source_files_properties("${NR2003_RANDOM_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
+    target_sources(nr2003_recovered PRIVATE "${NR2003_RANDOM_OBJECT}")
+endforeach()
+set_source_files_properties(src/menus/audio_voice_vector.cpp src/menus/audio_listener_transform.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
 target_link_options(recovery_check PRIVATE "/MAP:${CMAKE_CURRENT_BINARY_DIR}/recovery_check.map")

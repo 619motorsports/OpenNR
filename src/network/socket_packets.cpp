@@ -43,7 +43,7 @@ bool __cdecl receive_packet_005c5930(SocketObject* object, std::uint32_t* length
         return false;
     }
     auto* data = object->data;
-    const auto accepted = accept_packet_crc_005c5a00(data->packet, length);
+    const auto accepted = accept_packet_crc_005c5a00(data->packet, length) & 0xFFu;
     const auto mode = data->mode;
     if (accepted) {
         if (mode != 0 && object->dispatch->state(object) == 2 && socket_phase_005c6ba0(object) == 0) {

@@ -1,241 +1,151 @@
 #include "renderer_texture_cache.h"
+#include <intrin.h>
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#error These recovered functions require MSVC x86.
 #endif
 
 namespace nr2003::menus {
 
-// NR2003.exe 0x005e4630. See docs/graphics.md.
-__declspec(naked) void __fastcall texture_cache_insert_005e4630(void*, void*, void*, void*) {
-    __asm {
-        SUB ESP,08h
-        PUSH EBX
-        MOV EBX,ECX
-        PUSH EBP
-        MOV dword ptr [ESP + 08h],EBX
-        CALL texture_node_allocator_005e4990
-        PUSH offset node_allocation_name_0073473c
-        PUSH 01h
-        PUSH 0114h
-        LEA ECX,[EAX + 0114h]
-        CALL ResourceNodeAllocator::allocate_0045baa0
-        MOV EBP,EAX
-        TEST EBP,EBP
-        MOV dword ptr [ESP + 0ch],EBP
-        JZ loc_005e4860
-        PUSH ESI
-        PUSH EDI
-        MOV ECX,EBP
-        CALL initialize_node_base_0045b1f0
-        MOV EAX,dword ptr [ESP + 020h]
-        LEA ECX,[EBP + 010h]
-        PUSH EAX
-        CALL copy_texture_cache_key_005e48b0
-        MOV EDI,dword ptr [EBX + 0ch]
-        ADD EBX,04h
-        TEST EDI,EDI
-        MOV ESI,EBP
-        MOV CL,01h
-        JZ loc_005e46b0
-    loc_005e4689:
-        LEA ECX,[EDI + 010h]
-        MOV EBX,EDI
-        PUSH ECX
-        MOV ECX,dword ptr [ESP + 024h]
-        CALL texture_cache_less_005e49e0
-        TEST AL,AL
-        JZ loc_005e46a3
-        MOV EDI,dword ptr [EDI + 08h]
-        MOV CL,01h
-        JMP loc_005e46a8
-    loc_005e46a3:
-        MOV EDI,dword ptr [EDI + 0ch]
-        XOR CL,CL
-    loc_005e46a8:
-        TEST EDI,EDI
-        JNZ loc_005e4689
-        MOV EBP,dword ptr [ESP + 014h]
-    loc_005e46b0:
-        LEA EAX,[EBP + 04h]
-        TEST CL,CL
-        MOV dword ptr [EAX],EBX
-        JZ loc_005e46be
-        MOV dword ptr [EBX + 08h],EBP
-        JMP loc_005e46c1
-    loc_005e46be:
-        MOV dword ptr [EBX + 0ch],EBP
-    loc_005e46c1:
-        MOV EDX,dword ptr [ESP + 010h]
-        MOV dword ptr [EBP],01h
-        MOV ECX,dword ptr [EAX]
-        LEA EBX,[EDX + 04h]
-        CMP ECX,EBX
-        JZ loc_005e483e
-    loc_005e46d9:
-        MOV ECX,dword ptr [EAX]
-        CMP dword ptr [ECX],01h
-        JNZ loc_005e483e
-        MOV EDI,dword ptr [ECX + 04h]
-        MOV EDX,dword ptr [EDI + 08h]
-        CMP ECX,EDX
-        JNZ loc_005e47a5
-        MOV EDX,dword ptr [EDI + 0ch]
-        TEST EDX,EDX
-        JZ loc_005e471f
-        CMP dword ptr [EDX],01h
-        JNZ loc_005e471f
-    loc_005e46fe:
-        MOV dword ptr [ECX],00h
-        MOV dword ptr [EDX],00h
-        MOV ECX,dword ptr [EAX]
-        MOV EDX,dword ptr [ECX + 04h]
-        MOV dword ptr [EDX],01h
-        MOV EAX,dword ptr [EAX]
-        MOV ESI,dword ptr [EAX + 04h]
-        JMP loc_005e4830
-    loc_005e471f:
-        CMP ESI,dword ptr [ECX + 0ch]
-        JNZ loc_005e4756
-        MOV ESI,ECX
-        MOV ECX,dword ptr [ESI + 0ch]
-        MOV EDX,dword ptr [ECX + 08h]
-        MOV dword ptr [ESI + 0ch],EDX
-        MOV EAX,dword ptr [ECX + 08h]
-        TEST EAX,EAX
-        JZ loc_005e4739
-        MOV dword ptr [EAX + 04h],ESI
-    loc_005e4739:
-        MOV EDX,dword ptr [ESI + 04h]
-        LEA EAX,[ESI + 04h]
-        MOV dword ptr [ECX + 04h],EDX
-        MOV EDX,dword ptr [EAX]
-        CMP ESI,dword ptr [EDX + 08h]
-        JNZ loc_005e474e
-        MOV dword ptr [EDX + 08h],ECX
-        JMP loc_005e4751
-    loc_005e474e:
-        MOV dword ptr [EDX + 0ch],ECX
-    loc_005e4751:
-        MOV dword ptr [ECX + 08h],ESI
-        MOV dword ptr [EAX],ECX
-    loc_005e4756:
-        MOV ECX,dword ptr [EAX]
-        MOV dword ptr [ECX],00h
-        MOV EDX,dword ptr [EAX]
-        MOV ECX,dword ptr [EDX + 04h]
-        MOV dword ptr [ECX],01h
-        MOV EDX,dword ptr [EAX]
-        MOV EAX,dword ptr [EDX + 04h]
-        MOV ECX,dword ptr [EAX + 08h]
-        MOV EDX,dword ptr [ECX + 0ch]
-        MOV dword ptr [EAX + 08h],EDX
-        MOV EDX,dword ptr [ECX + 0ch]
-        TEST EDX,EDX
-        JZ loc_005e4781
-        MOV dword ptr [EDX + 04h],EAX
-    loc_005e4781:
-        MOV EDX,dword ptr [EAX + 04h]
-        MOV dword ptr [ECX + 04h],EDX
-        MOV EDX,dword ptr [EAX + 04h]
-        CMP EAX,dword ptr [EDX + 08h]
-        JNZ loc_005e479a
-        MOV dword ptr [EDX + 08h],ECX
-        MOV dword ptr [ECX + 0ch],EAX
-        JMP loc_005e482d
-    loc_005e479a:
-        MOV dword ptr [EDX + 0ch],ECX
-        MOV dword ptr [ECX + 0ch],EAX
-        JMP loc_005e482d
-    loc_005e47a5:
-        TEST EDX,EDX
-        JZ loc_005e47b2
-        CMP dword ptr [EDX],01h
-        JZ loc_005e46fe
-    loc_005e47b2:
-        CMP ESI,dword ptr [ECX + 08h]
-        JNZ loc_005e47e9
-        MOV ESI,ECX
-        MOV ECX,dword ptr [ESI + 08h]
-        MOV EDX,dword ptr [ECX + 0ch]
-        MOV dword ptr [ESI + 08h],EDX
-        MOV EAX,dword ptr [ECX + 0ch]
-        TEST EAX,EAX
-        JZ loc_005e47cc
-        MOV dword ptr [EAX + 04h],ESI
-    loc_005e47cc:
-        MOV EDX,dword ptr [ESI + 04h]
-        LEA EAX,[ESI + 04h]
-        MOV dword ptr [ECX + 04h],EDX
-        MOV EDX,dword ptr [EAX]
-        CMP ESI,dword ptr [EDX + 08h]
-        JNZ loc_005e47e1
-        MOV dword ptr [EDX + 08h],ECX
-        JMP loc_005e47e4
-    loc_005e47e1:
-        MOV dword ptr [EDX + 0ch],ECX
-    loc_005e47e4:
-        MOV dword ptr [ECX + 0ch],ESI
-        MOV dword ptr [EAX],ECX
-    loc_005e47e9:
-        MOV ECX,dword ptr [EAX]
-        MOV dword ptr [ECX],00h
-        MOV EDX,dword ptr [EAX]
-        MOV ECX,dword ptr [EDX + 04h]
-        MOV dword ptr [ECX],01h
-        MOV EDX,dword ptr [EAX]
-        MOV EAX,dword ptr [EDX + 04h]
-        MOV ECX,dword ptr [EAX + 0ch]
-        MOV EDX,dword ptr [ECX + 08h]
-        MOV dword ptr [EAX + 0ch],EDX
-        MOV EDX,dword ptr [ECX + 08h]
-        TEST EDX,EDX
-        JZ loc_005e4814
-        MOV dword ptr [EDX + 04h],EAX
-    loc_005e4814:
-        MOV EDX,dword ptr [EAX + 04h]
-        MOV dword ptr [ECX + 04h],EDX
-        MOV EDX,dword ptr [EAX + 04h]
-        CMP EAX,dword ptr [EDX + 08h]
-        JNZ loc_005e4827
-        MOV dword ptr [EDX + 08h],ECX
-        JMP loc_005e482a
-    loc_005e4827:
-        MOV dword ptr [EDX + 0ch],ECX
-    loc_005e482a:
-        MOV dword ptr [ECX + 08h],EAX
-    loc_005e482d:
-        MOV dword ptr [EAX + 04h],ECX
-    loc_005e4830:
-        MOV ECX,dword ptr [ESI + 04h]
-        LEA EAX,[ESI + 04h]
-        CMP ECX,EBX
-        JNZ loc_005e46d9
-    loc_005e483e:
-        MOV EAX,dword ptr [ESP + 010h]
-        POP EDI
-        POP ESI
-        MOV ECX,dword ptr [EAX + 0ch]
-        MOV dword ptr [ECX],00h
-        MOV ECX,dword ptr [EAX]
-        INC ECX
-        MOV dword ptr [EAX],ECX
-        MOV EAX,dword ptr [ESP + 014h]
-        MOV dword ptr [EAX],EBP
-        POP EBP
-        POP EBX
-        ADD ESP,08h
-        RET 08h
-    loc_005e4860:
-        MOV EAX,dword ptr [ESP + 014h]
-        ADD EBX,04h
-        POP EBP
-        MOV dword ptr [EAX],EBX
-        POP EBX
-        ADD ESP,08h
-        RET 08h
+// NR2003.exe 005E4630..005E4870. Keep each native parent and child reload.
+__declspec(noinline) void* __fastcall texture_cache_insert_005e4630(
+    void* tree, void*, void*, void*) {
+    using Node = volatile ResourceNodeBase;
+    auto* homes = reinterpret_cast<void* volatile*>(_AddressOfReturnAddress()) + 1;
+    auto* base = static_cast<std::uint8_t*>(tree);
+    auto* allocator = static_cast<std::uint8_t*>(texture_node_allocator_005e4990());
+    auto* pool = reinterpret_cast<ResourceNodeAllocator*>(allocator + 0x114);
+    auto* inserted = static_cast<Node*>(pool->allocate_0045baa0(0x114, 1, node_allocation_name_0073473c));
+    auto* sentinel = reinterpret_cast<ResourceNodeBase*>(base + 4);
+    if (!inserted) {
+        auto* output = homes[0];
+        *reinterpret_cast<ResourceNodeBase* volatile*>(output) = sentinel;
+        return output;
     }
+    initialize_node_base_0045b1f0(const_cast<ResourceNodeBase*>(inserted));
+    copy_texture_cache_key_005e48b0(
+        reinterpret_cast<std::uint8_t*>(const_cast<ResourceNodeBase*>(inserted)) + 0x10, nullptr, homes[1]);
+
+    auto* root_field = reinterpret_cast<ResourceNodeBase* volatile*>(base + 0xC);
+    Node* cursor = *root_field;
+    Node* parent = sentinel;
+    bool left = true;
+    while (cursor) {
+        parent = cursor;
+        left = static_cast<std::uint8_t>(texture_cache_less_005e49e0(
+            homes[1], nullptr, reinterpret_cast<std::uint8_t*>(const_cast<ResourceNodeBase*>(cursor)) + 0x10)) != 0;
+        cursor = left ? cursor->left : cursor->right;
+    }
+    inserted->parent = const_cast<ResourceNodeBase*>(parent);
+    if (left) parent->left = const_cast<ResourceNodeBase*>(inserted);
+    else parent->right = const_cast<ResourceNodeBase*>(inserted);
+    inserted->color = 1;
+
+    auto* parent_link = &inserted->parent;
+    Node* active = inserted;
+    parent = *parent_link;
+    if (parent != sentinel) {
+        for (;;) {
+            parent = *parent_link;
+            if (parent->color != 1) break;
+            Node* grandparent = parent->parent;
+            Node* left_child = grandparent->left;
+            const bool parent_is_left = parent == left_child;
+            Node* uncle = parent_is_left ? grandparent->right : left_child;
+            if (uncle && uncle->color == 1) {
+                parent->color = 0;
+                uncle->color = 0;
+                parent = *parent_link;
+                grandparent = parent->parent;
+                grandparent->color = 1;
+                parent = *parent_link;
+                active = parent->parent;
+            } else if (parent_is_left) {
+                if (active == parent->right) {
+                    active = parent;
+                    Node* child = active->right;
+                    Node* next = child->left;
+                    active->right = const_cast<ResourceNodeBase*>(next);
+                    next = child->left;
+                    if (next) next->parent = const_cast<ResourceNodeBase*>(active);
+                    grandparent = active->parent;
+                    parent_link = &active->parent;
+                    child->parent = const_cast<ResourceNodeBase*>(grandparent);
+                    grandparent = *parent_link;
+                    if (active == grandparent->left) grandparent->left = const_cast<ResourceNodeBase*>(child);
+                    else grandparent->right = const_cast<ResourceNodeBase*>(child);
+                    child->left = const_cast<ResourceNodeBase*>(active);
+                    *parent_link = const_cast<ResourceNodeBase*>(child);
+                }
+                parent = *parent_link;
+                parent->color = 0;
+                parent = *parent_link;
+                grandparent = parent->parent;
+                grandparent->color = 1;
+                parent = *parent_link;
+                Node* rotated = parent->parent;
+                Node* child = rotated->left;
+                Node* next = child->right;
+                rotated->left = const_cast<ResourceNodeBase*>(next);
+                next = child->right;
+                if (next) next->parent = const_cast<ResourceNodeBase*>(rotated);
+                grandparent = rotated->parent;
+                child->parent = const_cast<ResourceNodeBase*>(grandparent);
+                grandparent = rotated->parent;
+                if (rotated == grandparent->left) grandparent->left = const_cast<ResourceNodeBase*>(child);
+                else grandparent->right = const_cast<ResourceNodeBase*>(child);
+                child->right = const_cast<ResourceNodeBase*>(rotated);
+                rotated->parent = const_cast<ResourceNodeBase*>(child);
+            } else {
+                if (active == parent->left) {
+                    active = parent;
+                    Node* child = active->left;
+                    Node* next = child->right;
+                    active->left = const_cast<ResourceNodeBase*>(next);
+                    next = child->right;
+                    if (next) next->parent = const_cast<ResourceNodeBase*>(active);
+                    grandparent = active->parent;
+                    parent_link = &active->parent;
+                    child->parent = const_cast<ResourceNodeBase*>(grandparent);
+                    grandparent = *parent_link;
+                    if (active == grandparent->left) grandparent->left = const_cast<ResourceNodeBase*>(child);
+                    else grandparent->right = const_cast<ResourceNodeBase*>(child);
+                    child->right = const_cast<ResourceNodeBase*>(active);
+                    *parent_link = const_cast<ResourceNodeBase*>(child);
+                }
+                parent = *parent_link;
+                parent->color = 0;
+                parent = *parent_link;
+                grandparent = parent->parent;
+                grandparent->color = 1;
+                parent = *parent_link;
+                Node* rotated = parent->parent;
+                Node* child = rotated->right;
+                Node* next = child->left;
+                rotated->right = const_cast<ResourceNodeBase*>(next);
+                next = child->left;
+                if (next) next->parent = const_cast<ResourceNodeBase*>(rotated);
+                grandparent = rotated->parent;
+                child->parent = const_cast<ResourceNodeBase*>(grandparent);
+                grandparent = rotated->parent;
+                if (rotated == grandparent->left) grandparent->left = const_cast<ResourceNodeBase*>(child);
+                else grandparent->right = const_cast<ResourceNodeBase*>(child);
+                child->left = const_cast<ResourceNodeBase*>(rotated);
+                rotated->parent = const_cast<ResourceNodeBase*>(child);
+            }
+            parent = active->parent;
+            parent_link = &active->parent;
+            if (parent == sentinel) break;
+        }
+    }
+    Node* root = *root_field;
+    root->color = 0;
+    auto* count = reinterpret_cast<volatile std::uint32_t*>(base);
+    const auto next_count = *count + 1u;
+    *count = next_count;
+    auto* output = homes[0];
+    *reinterpret_cast<ResourceNodeBase* volatile*>(output) = const_cast<ResourceNodeBase*>(inserted);
+    return output;
 }
 
 }
-

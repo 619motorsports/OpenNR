@@ -10,22 +10,15 @@ namespace nr::physics {
 using namespace nr2003::core;
 using nr2003::menus::mem_allocate_005cfce4;
 
-// Main 00526B70, 28 bytes; retain public argument and callback homes.
-__declspec(naked) void __thiscall TrackPathSpline::release_00526b70() {
-    __asm {
-        push esi
-        mov esi, ecx
-        mov eax, dword ptr [esi + 0x18]
-        test eax, eax
-        je path_00526b83
-        push eax
-        call memory_free_005cfccc
-        add esp, 0x4
-    path_00526b83:
-        mov dword ptr [esi + 0x18], 0x0
-        pop esi
-        ret
-    }
+#pragma runtime_checks("", off)
+// Main 00526B70, 28 bytes. Clear the captured receiver's buffer after release.
+void __thiscall TrackPathSpline::release_00526b70() {
+    const auto address=reinterpret_cast<std::uint32_t>(this)+0x18u;
+    void* const buffer=*reinterpret_cast<void* volatile*>(address);
+    if(buffer)memory_free_005cfccc(buffer);
+    *reinterpret_cast<volatile std::uint32_t*>(address)=0;
 }
+
+#pragma runtime_checks("", restore)
 
 }

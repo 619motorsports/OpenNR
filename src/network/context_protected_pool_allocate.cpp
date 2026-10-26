@@ -1,89 +1,44 @@
 #include "context_protected.h"
+#include <intrin.h>
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#error This recovered allocator requires MSVC x86 intrinsics.
 #endif
 
 namespace nr2003::network {
 
-__declspec(naked) std::uint32_t* __fastcall allocate_protected_cell_004f6900(ProtectedPool*) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        sub esp, 0x8
-        mov eax, dword ptr [ecx + 0x4]
-        push esi
-        xor esi, esi
-        push edi
-        test eax, eax
-        jle pool_4f6957
-        xor edx, edx
-    pool_4f6913:
-        mov eax, dword ptr [ecx + 0x8]
-        add eax, edx
-        mov dword ptr [ebp - 0x4], eax
-        mov eax, dword ptr [ebp - 0x4]
-        _emit 0xF0
-        inc dword ptr [eax]
-        mov eax, 0x1
-        je pool_4f6929
-        dec eax
-    pool_4f6929:
-        mov dword ptr [ebp - 0x8], eax
-        mov eax, dword ptr [ebp - 0x8]
-        test eax, eax
-        je pool_4f693e
-        mov eax, dword ptr [ecx + 0x8]
-        mov edi, dword ptr [eax + edx + 0x8]
-        test edi, edi
-        jne pool_4f695f
-    pool_4f693e:
-        mov eax, dword ptr [ecx + 0x8]
-        add eax, edx
-        mov dword ptr [ebp - 0x4], eax
-        mov eax, dword ptr [ebp - 0x4]
-        _emit 0xF0
-        dec dword ptr [eax]
-        mov eax, dword ptr [ecx + 0x4]
-        inc esi
-        add edx, 0xc
-        cmp esi, eax
-        jl pool_4f6913
-    pool_4f6957:
-        pop edi
-        xor eax, eax
-        pop esi
-        mov esp, ebp
-        pop ebp
-        ret
-    pool_4f695f:
-        mov edx, dword ptr [ecx + 0x8]
-        lea eax, [esi + 2*esi]
-        shl eax, 0x2
-        mov esi, dword ptr [edx + eax + 0x8]
-        mov edi, dword ptr [edx + eax + 0x8]
-        lea edx, [edx + eax + 0x8]
-        mov edi, dword ptr [edi]
-        mov dword ptr [edx], edi
-        mov edx, dword ptr [ecx + 0x8]
-        mov edi, dword ptr [edx + eax + 0x4]
-        lea edx, [edx + eax + 0x4]
-        dec edi
-        mov dword ptr [edx], edi
-        mov ecx, dword ptr [ecx + 0x8]
-        add ecx, eax
-        mov dword ptr [ebp - 0x8], ecx
-        mov eax, dword ptr [ebp - 0x8]
-        _emit 0xF0
-        dec dword ptr [eax]
-        mov eax, esi
-        pop edi
-        pop esi
-        mov esp, ebp
-        pop ebp
-        ret
-    }
+// Main 004F6900, 156 bytes. Reload the bucket base at each native access epoch.
+__declspec(noinline) std::uint32_t* __fastcall allocate_protected_cell_004f6900(ProtectedPool* pool) {
+    using U=std::uint32_t;
+    auto* state=static_cast<volatile ProtectedPool*>(pool);
+    U index=0,offset=0;
+    std::int32_t count=state->bucket_count;
+    if(count<=0)return nullptr;
+    do {
+        const U lock=reinterpret_cast<U>(state->buckets)+offset;
+        if(_InterlockedIncrement(reinterpret_cast<volatile long*>(lock))==0) {
+            const U tested_base=reinterpret_cast<U>(state->buckets);
+            if(*reinterpret_cast<const volatile U*>(tested_base+offset+8u)) {
+                const U base=reinterpret_cast<U>(state->buckets);
+                offset=index*12u;
+                const U result=*reinterpret_cast<const volatile U*>(base+offset+8u);
+                const U current=*reinterpret_cast<const volatile U*>(base+offset+8u);
+                const U next=*reinterpret_cast<const volatile U*>(current);
+                *reinterpret_cast<volatile U*>(base+offset+8u)=next;
+                const U count_base=reinterpret_cast<U>(state->buckets);
+                const U remaining=*reinterpret_cast<const volatile U*>(count_base+offset+4u)-1u;
+                *reinterpret_cast<volatile U*>(count_base+offset+4u)=remaining;
+                const U release=reinterpret_cast<U>(state->buckets)+offset;
+                _InterlockedDecrement(reinterpret_cast<volatile long*>(release));
+                return reinterpret_cast<U*>(result);
+            }
+        }
+        const U release=reinterpret_cast<U>(state->buckets)+offset;
+        _InterlockedDecrement(reinterpret_cast<volatile long*>(release));
+        count=state->bucket_count;
+        ++index;offset+=12u;
+    } while(static_cast<std::int32_t>(index)<count);
+    return nullptr;
 }
 
 }
-

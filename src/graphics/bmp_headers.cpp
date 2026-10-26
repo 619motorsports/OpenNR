@@ -1,5 +1,6 @@
 #include "main_bitmap.h"
 #include "runtime/rts.h"
+#include <intrin.h>
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
 #error These recovered functions require MSVC x86 inline assembly.
@@ -12,528 +13,121 @@ __declspec(dllimport) success __cdecl fileSeekFromCurrent(::PapyFile*, long);
 
 namespace nr2003::menus {
 
-// NR2003.exe 0x005d5af0. See docs/graphics.md.
-__declspec(naked) bool __cdecl read_bitmap_header_005d5af0(PapyFile*, BitmapFileHeader*) {
-    __asm {
-        push esi
-        mov esi,dword ptr [esp + 0ch]
-        push edi
-        mov edi,dword ptr [esp + 0ch]
-        push esi
-        push edi
-        call fileReadUint16
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5b0b
-        pop edi
-        pop esi
-        ret
-    loc_005d5b0b:
-        lea eax,[esi + 02h]
-        push eax
-        push edi
-        call _fileReadUint32
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5b1f
-        pop edi
-        pop esi
-        ret
-    loc_005d5b1f:
-        lea ecx,[esi + 06h]
-        push ecx
-        push edi
-        call fileReadUint16
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5b33
-        pop edi
-        pop esi
-        ret
-    loc_005d5b33:
-        lea edx,[esi + 08h]
-        push edx
-        push edi
-        call fileReadUint16
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5b47
-        pop edi
-        pop esi
-        ret
-    loc_005d5b47:
-        add esi,0ah
-        push esi
-        push edi
-        call _fileReadUint32
-        add esp,08h
-        neg eax
-        sbb eax,eax
-        pop edi
-        neg eax
-        pop esi
-        ret
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
+// Main 005D5AF0..005D5B5C. Capture the output before the file home.
+__declspec(noinline) std::uint32_t __cdecl read_bitmap_header_005d5af0(PapyFile*, BitmapFileHeader*) {
+    using Word = std::uint32_t;
+    const auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word output = homes[1];
+    auto* file = reinterpret_cast<::PapyFile*>(homes[0]);
+    if (fileReadUint16(file, reinterpret_cast<unsigned short*>(output)) == 0) return 0;
+    if (_fileReadUint32(file, reinterpret_cast<unsigned long*>(output + 2u)) == 0) return 0;
+    if (fileReadUint16(file, reinterpret_cast<unsigned short*>(output + 6u)) == 0) return 0;
+    if (fileReadUint16(file, reinterpret_cast<unsigned short*>(output + 8u)) == 0) return 0;
+    return _fileReadUint32(file, reinterpret_cast<unsigned long*>(output + 10u)) != 0 ? 1u : 0u;
+}
+
+// Main 005D5B60..005D5D91. The original output home also receives signed WORD values.
+__declspec(noinline) std::uint32_t __cdecl read_bitmap_info_005d5b60(PapyFile*, BitmapInfo*) {
+    using Word = std::uint32_t;
+    auto* homes = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    auto* file = reinterpret_cast<::PapyFile*>(homes[0]);
+    const Word output = homes[1];
+    for (Word offset = 0; offset != 40u; offset += 4u)
+        *reinterpret_cast<volatile Word*>(output + offset) = 0;
+    if (_fileReadUint32(file, reinterpret_cast<unsigned long*>(output)) == 0) return 0;
+    const Word initial_size = *reinterpret_cast<const volatile Word*>(output);
+    const bool small = initial_size <= 12u;
+    Word consumed;
+    if (small) {
+        if (fileReadInt16(file, reinterpret_cast<short*>(const_cast<Word*>(homes + 1))) == 0) return 0;
+        const auto value = *reinterpret_cast<const volatile std::int16_t*>(homes + 1);
+        *reinterpret_cast<volatile Word*>(output + 4u) = static_cast<Word>(static_cast<std::int32_t>(value));
+        consumed = 6;
+    } else {
+        if (_fileReadInt32(file, reinterpret_cast<long*>(output + 4u)) == 0) return 0;
+        consumed = 8;
     }
-}
-
-// NR2003.exe 0x005d5b60. See docs/graphics.md.
-__declspec(naked) bool __cdecl read_bitmap_info_005d5b60(PapyFile*, BitmapInfo*) {
-    __asm {
-        push ebx
-        push ebp
-        mov ebp,dword ptr [esp + 0ch]
-        push esi
-        mov esi,dword ptr [esp + 014h]
-        push edi
-        mov ecx,0ah
-        xor eax,eax
-        mov edi,esi
-        push esi
-        rep stosd
-        push ebp
-        call _fileReadUint32
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5b8a
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret
-    loc_005d5b8a:
-        mov eax,dword ptr [esi]
-        xor bl,bl
-        cmp eax,0ch
-        ja loc_005d5bbb
-        lea eax,[esp + 018h]
-        mov bl,01h
-        push eax
-        push ebp
-        call fileReadInt16
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5bac
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret
-    loc_005d5bac:
-        movsx ecx,word ptr [esp + 018h]
-        mov dword ptr [esi + 04h],ecx
-        mov edi,06h
-        jmp loc_005d5bd6
-    loc_005d5bbb:
-        lea edx,[esi + 04h]
-        push edx
-        push ebp
-        call _fileReadInt32
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5bd1
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret
-    loc_005d5bd1:
-        mov edi,08h
-    loc_005d5bd6:
-        cmp edi,dword ptr [esi]
-        jc loc_005d5be4
-        pop edi
-        pop esi
-        pop ebp
-        mov eax,01h
-        pop ebx
-        ret
-    loc_005d5be4:
-        test bl,bl
-        jz loc_005d5c0c
-        lea eax,[esp + 018h]
-        push eax
-        push ebp
-        call fileReadInt16
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5bff
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret
-    loc_005d5bff:
-        movsx ecx,word ptr [esp + 018h]
-        mov dword ptr [esi + 08h],ecx
-        add edi,02h
-        jmp loc_005d5c25
-    loc_005d5c0c:
-        lea edx,[esi + 08h]
-        push edx
-        push ebp
-        call _fileReadInt32
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5c22
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret
-    loc_005d5c22:
-        add edi,04h
-    loc_005d5c25:
-        cmp edi,dword ptr [esi]
-        jc loc_005d5c33
-        pop edi
-        pop esi
-        pop ebp
-        mov eax,01h
-        pop ebx
-        ret
-    loc_005d5c33:
-        lea eax,[esi + 0ch]
-        push eax
-        push ebp
-        call fileReadUint16
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5c49
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret
-    loc_005d5c49:
-        mov eax,dword ptr [esi]
-        add edi,02h
-        cmp edi,eax
-        jc loc_005d5c5c
-        pop edi
-        pop esi
-        pop ebp
-        mov eax,01h
-        pop ebx
-        ret
-    loc_005d5c5c:
-        lea ecx,[esi + 0eh]
-        push ecx
-        push ebp
-        call fileReadUint16
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5c72
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret
-    loc_005d5c72:
-        mov eax,dword ptr [esi]
-        add edi,02h
-        cmp edi,eax
-        jc loc_005d5c85
-        pop edi
-        pop esi
-        pop ebp
-        mov eax,01h
-        pop ebx
-        ret
-    loc_005d5c85:
-        lea edx,[esi + 010h]
-        push edx
-        push ebp
-        call _fileReadUint32
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5c9b
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret
-    loc_005d5c9b:
-        mov eax,dword ptr [esi]
-        add edi,04h
-        cmp edi,eax
-        jc loc_005d5cae
-        pop edi
-        pop esi
-        pop ebp
-        mov eax,01h
-        pop ebx
-        ret
-    loc_005d5cae:
-        lea eax,[esi + 014h]
-        push eax
-        push ebp
-        call _fileReadUint32
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5cc4
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret
-    loc_005d5cc4:
-        mov eax,dword ptr [esi]
-        add edi,04h
-        cmp edi,eax
-        jc loc_005d5cd7
-        pop edi
-        pop esi
-        pop ebp
-        mov eax,01h
-        pop ebx
-        ret
-    loc_005d5cd7:
-        lea ecx,[esi + 018h]
-        push ecx
-        push ebp
-        call _fileReadInt32
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5ced
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret
-    loc_005d5ced:
-        mov eax,dword ptr [esi]
-        add edi,04h
-        cmp edi,eax
-        jc loc_005d5d00
-        pop edi
-        pop esi
-        pop ebp
-        mov eax,01h
-        pop ebx
-        ret
-    loc_005d5d00:
-        lea edx,[esi + 01ch]
-        push edx
-        push ebp
-        call _fileReadInt32
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5d16
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret
-    loc_005d5d16:
-        mov eax,dword ptr [esi]
-        add edi,04h
-        cmp edi,eax
-        jc loc_005d5d29
-        pop edi
-        pop esi
-        pop ebp
-        mov eax,01h
-        pop ebx
-        ret
-    loc_005d5d29:
-        lea eax,[esi + 020h]
-        push eax
-        push ebp
-        call _fileReadUint32
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5d3f
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret
-    loc_005d5d3f:
-        mov eax,dword ptr [esi]
-        add edi,04h
-        cmp edi,eax
-        jc loc_005d5d52
-        pop edi
-        pop esi
-        pop ebp
-        mov eax,01h
-        pop ebx
-        ret
-    loc_005d5d52:
-        lea ecx,[esi + 024h]
-        push ecx
-        push ebp
-        call _fileReadUint32
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5d68
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret
-    loc_005d5d68:
-        mov esi,dword ptr [esi]
-        add edi,04h
-        cmp edi,esi
-        jc loc_005d5d7b
-        pop edi
-        pop esi
-        pop ebp
-        mov eax,01h
-        pop ebx
-        ret
-    loc_005d5d7b:
-        sub esi,edi
-        push esi
-        push ebp
-        call fileSeekFromCurrent
-        add esp,08h
-        neg eax
-        pop edi
-        pop esi
-        sbb eax,eax
-        pop ebp
-        neg eax
-        pop ebx
-        ret
+    if (consumed >= *reinterpret_cast<const volatile Word*>(output)) return 1;
+    if (small) {
+        if (fileReadInt16(file, reinterpret_cast<short*>(const_cast<Word*>(homes + 1))) == 0) return 0;
+        const auto value = *reinterpret_cast<const volatile std::int16_t*>(homes + 1);
+        *reinterpret_cast<volatile Word*>(output + 8u) = static_cast<Word>(static_cast<std::int32_t>(value));
+        consumed += 2;
+    } else {
+        if (_fileReadInt32(file, reinterpret_cast<long*>(output + 8u)) == 0) return 0;
+        consumed += 4;
     }
+    if (consumed >= *reinterpret_cast<const volatile Word*>(output)) return 1;
+    if (fileReadUint16(file, reinterpret_cast<unsigned short*>(output + 12u)) == 0) return 0;
+    consumed += 2;
+    if (consumed >= *reinterpret_cast<const volatile Word*>(output)) return 1;
+    if (fileReadUint16(file, reinterpret_cast<unsigned short*>(output + 14u)) == 0) return 0;
+    consumed += 2;
+    if (consumed >= *reinterpret_cast<const volatile Word*>(output)) return 1;
+    if (_fileReadUint32(file, reinterpret_cast<unsigned long*>(output + 16u)) == 0) return 0;
+    consumed += 4;
+    if (consumed >= *reinterpret_cast<const volatile Word*>(output)) return 1;
+    if (_fileReadUint32(file, reinterpret_cast<unsigned long*>(output + 20u)) == 0) return 0;
+    consumed += 4;
+    if (consumed >= *reinterpret_cast<const volatile Word*>(output)) return 1;
+    if (_fileReadInt32(file, reinterpret_cast<long*>(output + 24u)) == 0) return 0;
+    consumed += 4;
+    if (consumed >= *reinterpret_cast<const volatile Word*>(output)) return 1;
+    if (_fileReadInt32(file, reinterpret_cast<long*>(output + 28u)) == 0) return 0;
+    consumed += 4;
+    if (consumed >= *reinterpret_cast<const volatile Word*>(output)) return 1;
+    if (_fileReadUint32(file, reinterpret_cast<unsigned long*>(output + 32u)) == 0) return 0;
+    consumed += 4;
+    if (consumed >= *reinterpret_cast<const volatile Word*>(output)) return 1;
+    if (_fileReadUint32(file, reinterpret_cast<unsigned long*>(output + 36u)) == 0) return 0;
+    consumed += 4;
+    const Word current_size = *reinterpret_cast<const volatile Word*>(output);
+    if (consumed >= current_size) return 1;
+    return fileSeekFromCurrent(file, static_cast<long>(current_size - consumed)) != 0 ? 1u : 0u;
+}
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
+
+#pragma runtime_checks("", off)
+#pragma optimize("", off)
+// Main 005D5DA0..005D5E39. Alpha is written before the late file capture.
+__declspec(noinline) std::uint32_t __cdecl read_bitmap_color_005d5da0(PapyFile*, void*, std::int32_t) {
+    using Word = std::uint32_t;
+    const auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word width = homes[2];
+    const Word output = homes[1];
+    *reinterpret_cast<volatile std::uint8_t*>(output + 3u) = 0xff;
+    if (width == 0) return 1;
+    auto* file = reinterpret_cast<::PapyFile*>(homes[0]);
+    if (fileReadUint8(file, reinterpret_cast<unsigned char*>(output)) == 0) return 0;
+    if (width == 1) return 1;
+    if (fileReadUint8(file, reinterpret_cast<unsigned char*>(output + 1u)) == 0) return 0;
+    if (width == 2) return 1;
+    if (fileReadUint8(file, reinterpret_cast<unsigned char*>(output + 2u)) == 0) return 0;
+    if (width == 3) return 1;
+    return fileSeekFromCurrent(file, static_cast<long>(width - 3u)) != 0 ? 1u : 0u;
 }
 
-// NR2003.exe 0x005d5da0. See docs/graphics.md.
-__declspec(naked) bool __cdecl read_bitmap_color_005d5da0(PapyFile*, void*, std::int32_t) {
-    __asm {
-        push ebx
-        mov ebx,dword ptr [esp + 010h]
-        push esi
-        mov esi,dword ptr [esp + 010h]
-        test ebx,ebx
-        push edi
-        mov byte ptr [esi + 03h],0ffh
-        jnz loc_005d5dbc
-        pop edi
-        pop esi
-        mov eax,01h
-        pop ebx
-        ret
-    loc_005d5dbc:
-        mov edi,dword ptr [esp + 010h]
-        push esi
-        push edi
-        call fileReadUint8
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5dd2
-        pop edi
-        pop esi
-        pop ebx
-        ret
-    loc_005d5dd2:
-        cmp ebx,01h
-        jnz loc_005d5ddd
-        pop edi
-        mov eax,ebx
-        pop esi
-        pop ebx
-        ret
-    loc_005d5ddd:
-        lea eax,[esi + 01h]
-        push eax
-        push edi
-        call fileReadUint8
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5df2
-        pop edi
-        pop esi
-        pop ebx
-        ret
-    loc_005d5df2:
-        cmp ebx,02h
-        jnz loc_005d5e00
-        pop edi
-        pop esi
-        mov eax,01h
-        pop ebx
-        ret
-    loc_005d5e00:
-        add esi,02h
-        push esi
-        push edi
-        call fileReadUint8
-        add esp,08h
-        test eax,eax
-        jnz loc_005d5e15
-        pop edi
-        pop esi
-        pop ebx
-        ret
-    loc_005d5e15:
-        cmp ebx,03h
-        jnz loc_005d5e23
-        pop edi
-        pop esi
-        mov eax,01h
-        pop ebx
-        ret
-    loc_005d5e23:
-        add ebx,-03h
-        push ebx
-        push edi
-        call fileSeekFromCurrent
-        add esp,08h
-        neg eax
-        sbb eax,eax
-        pop edi
-        pop esi
-        pop ebx
-        neg eax
-        ret
-    }
+// Main 005D5E40..005D5E81. Reload the original file home for each color.
+__declspec(noinline) std::int32_t __cdecl read_bitmap_palette_005d5e40(PapyFile*, void*, std::int32_t, std::uint32_t) {
+    using Word = std::uint32_t;
+    const auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const auto count = static_cast<std::int32_t>(homes[2]);
+    if (count <= 0) return 1;
+    Word output = homes[1];
+    const Word width = homes[3];
+    Word index = 0;
+    do {
+        auto* file = reinterpret_cast<PapyFile*>(homes[0]);
+        if (read_bitmap_color_005d5da0(file, reinterpret_cast<void*>(output), static_cast<std::int32_t>(width)) == 0) return 0;
+        ++index;
+        output += 4u;
+    } while (static_cast<std::int32_t>(index) < count);
+    return 1;
 }
-
-// NR2003.exe 0x005d5e40. See docs/graphics.md.
-__declspec(naked) std::int32_t __cdecl read_bitmap_palette_005d5e40(PapyFile*, void*, std::int32_t, std::uint32_t) {
-    __asm {
-        push ebx
-        mov ebx,dword ptr [esp + 010h]
-        push ebp
-        push esi
-        xor esi,esi
-        push edi
-        test ebx,ebx
-        jle loc_005d5e71
-        mov edi,dword ptr [esp + 018h]
-        mov ebp,dword ptr [esp + 020h]
-    loc_005d5e56:
-        mov eax,dword ptr [esp + 014h]
-        push ebp
-        push edi
-        push eax
-        call read_bitmap_color_005d5da0
-        add esp,0ch
-        test eax,eax
-        jz loc_005d5e7b
-        inc esi
-        add edi,04h
-        cmp esi,ebx
-        jl loc_005d5e56
-    loc_005d5e71:
-        pop edi
-        pop esi
-        pop ebp
-        mov eax,01h
-        pop ebx
-        ret
-    loc_005d5e7b:
-        pop edi
-        pop esi
-        pop ebp
-        xor eax,eax
-        pop ebx
-        ret
-    }
-}
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 
 }
-
