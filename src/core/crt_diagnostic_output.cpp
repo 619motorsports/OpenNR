@@ -1,6 +1,8 @@
 #pragma runtime_checks("", off)
 #include "crt_diagnostic_output.h"
 
+#include <cstdarg>
+
 namespace nr2003::core {
 
 // NR2003.exe 0x006D2BCF through 0x006D2C5B.
@@ -56,38 +58,18 @@ void __cdecl crt_end_temporary_buffer_006d2c5c(std::int32_t temporary, CrtStream
 namespace nr2003::menus {
 using namespace nr2003::core;
 
-// Keep the native varargs address and ten pending argument words.
-__declspec(naked) std::int32_t __cdecl renderer_diagnostic_006c75a5(const char*, ...) {
-    __asm {
-        push ebx
-        push esi
-        mov esi, offset crt_static_streams_0075cc90 + 0x20
-        push edi
-        push esi
-        push 1
-        call crt_lock_stream_index_006c7cbb
-        push esi
-        call crt_begin_temporary_buffer_006d2bcf
-        mov edi, eax
-        lea eax, [esp + 0x20]
-        push eax
-        push dword ptr [esp + 0x20]
-        push esi
-        call crt_format_stream_006cc5c4
-        push esi
-        push edi
-        mov ebx, eax
-        call crt_end_temporary_buffer_006d2c5c
-        push esi
-        push 1
-        call crt_unlock_stream_index_006c7d0d
-        add esp, 0x28
-        mov eax, ebx
-        pop edi
-        pop esi
-        pop ebx
-        ret
-    }
+// Main 006C75A5. Use its stdout and lock, not the host CRT stream.
+std::int32_t __cdecl renderer_diagnostic_006c75a5(const char* format, ...) {
+    auto* const stream = &crt_static_streams_0075cc90[1];
+    crt_lock_stream_index_006c7cbb(1, stream);
+    const auto temporary = crt_begin_temporary_buffer_006d2bcf(stream);
+    va_list arguments;
+    va_start(arguments, format);
+    const auto result = crt_format_stream_006cc5c4(stream, format, arguments);
+    va_end(arguments);
+    crt_end_temporary_buffer_006d2c5c(temporary, stream);
+    crt_unlock_stream_index_006c7d0d(1, stream);
+    return result;
 }
 
 }
