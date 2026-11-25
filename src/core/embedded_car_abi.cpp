@@ -6,45 +6,9 @@
 #include "task_scheduler.h"
 #include "physics/model_damage_input.h"
 #include "physics/model_initialize.h"
-#include "physics/pit_lane_query.h"
 #include "network/session_protected_double.h"
-#include "physics/track_coordinates.h"
 
 namespace nr2003::core {
-// Main 004F6190, 108 bytes. Keep the native call packets and public words.
-__declspec(naked) std::uint32_t __fastcall prepare_embedded_car_004f6190(void*) {
-    __asm {
-        push	esi
-        mov	esi, ecx
-        push	edi
-        lea	edi, [esi + 058eh]
-        call car_context_004233a0
-        mov	ecx, dword ptr [esi + 0121ah]
-        mov	dword ptr [edi], eax
-        mov	eax, dword ptr [esi + 01216h]
-        push	edi
-        mov	dword ptr [esi + 0592h], eax
-        mov	dword ptr [esi + 0596h], ecx
-        call map_car_configuration_00432cf0
-        mov	dword ptr [esi + 058ah], eax
-        mov	edx, dword ptr [eax + 01bch]
-        mov	dword ptr [esi + 0582h], edx
-        mov	eax, dword ptr [eax + 01c0h]
-        mov	dword ptr [esi + 0586h], eax
-        mov	eax, dword ptr [esi + 058ah]
-        add	esp, 04h
-        mov	ecx, dword ptr [eax + 098h]
-        mov	edx, dword ptr [eax]
-        push	ecx
-        push	edx
-        push	esi
-        lea	ecx, [esi + 0ch]
-        call configure_embedded_car_0051a730
-        pop	edi
-        pop	esi
-        ret
-    }
-}
 // Main 004F6200, 142 bytes. Keep the native call packets and public words.
 __declspec(naked) std::uint32_t __fastcall update_embedded_car_004f6200(void*) {
     __asm {
@@ -111,58 +75,6 @@ __declspec(naked) std::uint32_t __fastcall restore_embedded_car_damage_004f62d0(
         push	eax
         call nr::physics::restore_model_damage_00567660
         pop	ecx
-        ret
-    }
-}
-// Main 0052E820, 127 bytes. Keep the native call packets and public words.
-__declspec(naked) std::uint32_t __fastcall select_embedded_car_lane_0052e820(void*) {
-    __asm {
-        mov	eax, dword ptr [offset nr::physics::selected_model_00760b38]
-        push	esi
-        mov	esi, ecx
-        push	edi
-        cmp	esi, eax
-        mov	edi, dword ptr [esi + 01397h]
-        jne loc_0052e849
-        push	07fffffffh
-        call nr::physics::pit_lane_record_004fff50
-        add	esp, 04h
-        mov	dword ptr [esi + 021e8h], eax
-        pop	edi
-        pop	esi
-        ret
-    loc_0052e849:
-        call nr::physics::race_mode_005099b0
-        cmp	eax, 05h
-        jne loc_0052e866
-        push	00h
-        call nr::physics::pit_lane_record_004fff50
-        add	esp, 04h
-        mov	dword ptr [esi + 021e8h], eax
-        pop	edi
-        pop	esi
-        ret
-    loc_0052e866:
-        call nr::physics::race_mode_005099b0
-        cmp	eax, 07h
-        jne loc_0052e88d
-        mov	eax, dword ptr [esi + 0139bh]
-        test	eax, eax
-        jge loc_0052e88d
-        push	00h
-        call nr::physics::pit_lane_record_004fff50
-        add	esp, 04h
-        mov	dword ptr [esi + 021e8h], eax
-        pop	edi
-        pop	esi
-        ret
-    loc_0052e88d:
-        push	edi
-        call nr::physics::pit_lane_record_004fff50
-        add	esp, 04h
-        mov	dword ptr [esi + 021e8h], eax
-        pop	edi
-        pop	esi
         ret
     }
 }

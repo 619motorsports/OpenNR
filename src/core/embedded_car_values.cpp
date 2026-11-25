@@ -4,6 +4,8 @@
 #include "physics/model_damage_input.h"
 #include "physics/model_damage_totals.h"
 #include "physics/model_initialize.h"
+#include "physics/model_wear.h"
+#include "physics/pit_lane_query.h"
 #include "physics/track_coordinates.h"
 
 namespace nr2003::core {
@@ -34,6 +36,41 @@ const EmbeddedCarTable svcar_embedded_table_006f3dc4{
     embedded_car_motion_004f6300,
     select_embedded_car_lane_0052e820,
 };
+
+// Main 004F6190. Reload the configuration pointer after copying its fields.
+std::uint32_t __fastcall prepare_embedded_car_004f6190(void* car) {
+    auto* const bytes = static_cast<std::uint8_t*>(car);
+    const auto context = car_context_004233a0();
+    const auto kind = word(car, 0x121a);
+    word(car, 0x58e) = context;
+    word(car, 0x592) = word(car, 0x1216);
+    word(car, 0x596) = kind;
+
+    const auto config = map_car_configuration_00432cf0(bytes + 0x58e);
+    word(car, 0x58a) = reinterpret_cast<U>(config);
+    word(car, 0x582) = word(config, 0x1bc);
+    word(car, 0x586) = word(config, 0x1c0);
+
+    const auto live_config = reinterpret_cast<const void*>(word(car, 0x58a));
+    const auto setup = word(live_config, 0x98);
+    const auto id = word(live_config);
+    return configure_embedded_car_0051a730(bytes + 0xc, reinterpret_cast<void*>(id), car, id, setup);
+}
+
+// Main 0052E820. The second mode query reads live state.
+std::uint32_t __fastcall select_embedded_car_lane_0052e820(void* car) {
+    const auto selected = static_cast<void* const volatile&>(nr::physics::selected_model_00760b38);
+    auto lane = static_cast<std::int32_t>(word(car, 0x1397));
+    if (car == selected) {
+        lane = 0x7fffffff;
+    } else if (nr::physics::race_mode_005099b0() == 5 ||
+               (nr::physics::race_mode_005099b0() == 7 && static_cast<std::int32_t>(word(car, 0x139b)) < 0)) {
+        lane = 0;
+    }
+    const auto record = reinterpret_cast<U>(nr::physics::pit_lane_record_004fff50(lane));
+    word(car, 0x21e8) = record;
+    return record;
+}
 
 bool __fastcall embedded_car_false_004f6290(void*) {
     return false;
