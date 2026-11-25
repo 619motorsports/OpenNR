@@ -56,23 +56,4 @@ std::int32_t __cdecl race_mode_005099b0() {
     return *reinterpret_cast<volatile std::int16_t*>(reinterpret_cast<std::uintptr_t>(nr2003::core::game_server_session_00bebd38)
         + 0x6Bu + index * 8u);
 }
-
-// NR2003.exe 00509A20, 39 bytes. C++ double return would round the native ST(0) result.
-__declspec(naked) void __cdecl model_time_00509a20() {
-    using nr2003::core::game_server_phase_00544e60;
-    using nr2003::core::game_server_session_00bebd38;
-    using nr2003::network::task_rate_005f7c50;
-    __asm {
-        sub esp, 12
-        call game_server_phase_00544e60
-        fild dword ptr [game_server_session_00bebd38 + 0BDh]
-        fstp qword ptr [esp + 4]
-        call task_rate_005f7c50
-        mov dword ptr [esp], eax
-        fild dword ptr [esp]
-        fdivr qword ptr [esp + 4]
-        add esp, 12
-        ret
-    }
-}
 }

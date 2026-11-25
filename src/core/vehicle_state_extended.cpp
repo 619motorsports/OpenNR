@@ -18,12 +18,14 @@
 #include "game_server_track_extended.h"
 #include "game_server_track_response.h"
 #include "game_server_phase_service.h"
+#include "game_server.h"
 #include "game_server_model_damage_adjust.h"
 #include "game_server_track_state.h"
 #include "game_server_track_step.h"
 #include "game_server_track_dependencies.h"
 #include "game_server_track_frame.h"
 #include "game_server_track_controller.h"
+#include "../network/socket_service.h"
 #include "../menus/sound_curves.h"
 #include <cstring>
 static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384, "x87 extended format required");
@@ -34,6 +36,17 @@ long double __cdecl random_uniform_005f56b0(unsigned)
     __asm__("?random_uniform_005f56b0@core@nr2003@@YAXI@Z");
 long double __cdecl model_time_00509a20()
     __asm__("?model_time_00509a20@physics@nr@@YAXXZ");
+
+// Main 00509A20 snapshots the tick count before asking for the task rate.
+__declspec(noinline) long double __cdecl model_time_00509a20() {
+    struct [[gnu::packed, gnu::may_alias]] ElapsedTicks { std::int32_t value; };
+    game_server_phase_00544e60();
+    const auto* ticks = reinterpret_cast<const volatile ElapsedTicks*>(game_server_session_00bebd38 + 0xbd);
+    const volatile double elapsed = static_cast<double>(ticks->value);
+    const auto rate = network::task_rate_005f7c50();
+    return static_cast<long double>(elapsed) / rate;
+}
+
 long double __cdecl get_damage_scale_00547ec0()
     __asm__("?get_damage_scale_00547ec0@physics@nr@@YAMXZ");
 }
