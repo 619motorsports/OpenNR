@@ -1,10 +1,16 @@
 #include "game_background.h"
+#include "background_queue_dispatch.h"
+#include "crt_locale.h"
 #include "interface_startup.h"
 #include "game_server_session_transition.h"
 #include "../network/communication.h"
 #include "../network/session_chat.h"
 
 namespace nr2003::core {
+
+extern std::uint8_t main_zero_state_00761000[0x84f000];
+background_queue::Callback volatile game_background_bind_queue_0074daf8 =
+    background_queue::dispatch<main_zero_state_00761000, 0x00761000, 0xf90, upper_char_006c6c02>;
 
 // NR2003.exe 0055A620..0055A633.
 void __cdecl set_game_wake_0055a620(std::uint64_t wake) {

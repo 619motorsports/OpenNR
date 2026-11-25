@@ -12,12 +12,11 @@ std::uint32_t __cdecl game_control_word_005676f0();
 void __cdecl reset_game_control_word_00567704(std::uint32_t rounding, std::uint32_t precision);
 bool check_game_background_signals();
 
-// These native game providers and storage owners remain unresolved.
 extern char game_background_begin_text_0074deb8[];
 extern char game_background_end_text_0074debc[];
 extern std::uint8_t game_background_wake_00c06d32[];
 extern std::uint8_t* volatile game_background_context_00c08194;
-extern void (__cdecl* volatile game_background_bind_queue_0074daf8)(std::uint32_t, void*);
+extern void (__cdecl* volatile game_background_bind_queue_0074daf8)(std::uint32_t, void*, ...);
 void __cdecl initialize_game_background_0055d0e0();
 void __cdecl reset_game_background_clock_0055d060();
 std::int32_t __cdecl game_background_phase_0055a5a0();
