@@ -8,6 +8,10 @@ T volatile& field(void* object, std::uint32_t offset) {
 }
 }
 
+// rts.dll 1002541C has one deleting method.
+static_assert(sizeof(RtsSectionDelete) == 4);
+RtsSectionDelete const rts_profile_section_table_1002541c[1] = {&RtsProfileOpaque::delete_section_10011ec0};
+
 // rts.dll 10010190, 209 bytes. Values are freed directly before their tree nodes.
 void __thiscall RtsProfileOpaque::destroy_section_key_10010190() {
     auto* tree = field<void*>(this, 8);

@@ -4,7 +4,8 @@
 
 namespace nr::physics {
 
-extern const std::uint32_t rts_profile_section_table_1002541c[1];
+using RtsSectionDelete = decltype(&RtsProfileOpaque::delete_section_10011ec0);
+extern RtsSectionDelete const rts_profile_section_table_1002541c[1];
 extern char rts_initialized_first_line_1002bb06[2];
 extern char rts_initialized_space_set_1002bb08[7];
 extern char rts_initialized_next_line_1002bb10[2];

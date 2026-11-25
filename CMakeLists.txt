@@ -978,7 +978,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/physics/rts_tree_lifecycle_data.cpp
     src/physics/rts_tree_keys.cpp
     src/physics/rts_tree_erase.cpp
-    src/physics/rts_profile_section_table.asm
     src/physics/rts_native_tokenize.cpp
     src/physics/rts_profile_name_classifiers.cpp
     src/physics/rts_native_scan_string.cpp
