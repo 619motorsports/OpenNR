@@ -1008,6 +1008,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/network/recording_event_wrap.cpp
     src/network/recording_playback.cpp
     src/network/recording_playback_dispatch.cpp
+    src/network/server_recording.cpp
     src/network/recording_playback_clock.cpp
     src/network/recording_playback_cycles.cpp
     src/network/recording_playback_reset.cpp
