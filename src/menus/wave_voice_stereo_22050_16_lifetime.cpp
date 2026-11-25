@@ -56,10 +56,8 @@ WaveVoice* __fastcall clone_stereo_22050_16_voice_004f12c0(WaveVoice* voice) {
     target->table = wave_voice_table_006f3938;
     target->input.block = block;
     if (block) {
-        __asm {
-            MOV EAX,block
-            INC dword ptr [EAX]
-        }
+        auto& references = static_cast<volatile WaveBlock*>(block)->references;
+        references = references + 1;
     }
     auto* data = source->data;
     auto* cursor = source->cursor;
@@ -100,5 +98,22 @@ WaveVoice* __fastcall destroy_stereo_22050_16_voice_004f15e0(WaveVoice* voice, v
     if (flags & 1) free_wave_voice_004f1390(voice, 0x2e);
     return voice;
 }
+
+// Main 006F3A6C has thirteen slots and its own stereo format flag.
+void* const stereo_22050_16_voice_table_006f3a6c[13]{
+    reinterpret_cast<void*>(destroy_stereo_22050_16_voice_004f15e0),
+    reinterpret_cast<void*>(clone_stereo_22050_16_voice_004f12c0),
+    reinterpret_cast<void*>(stereo_22050_16_voice_length_004f1340),
+    reinterpret_cast<void*>(read_stereo_22050_16_voice_004f13b0),
+    reinterpret_cast<void*>(skip_stereo_22050_16_voice_004f14c0),
+    reinterpret_cast<void*>(reset_pcm_cursor_004edc60),
+    reinterpret_cast<void*>(seek_stereo_22050_16_voice_004f1550),
+    reinterpret_cast<void*>(stereo_22050_16_voice_position_004f1590),
+    reinterpret_cast<void*>(voice_unit_004ecee0),
+    reinterpret_cast<void*>(stereo_22050_16_voice_format_004f15d0),
+    reinterpret_cast<void*>(voice_true_004ecf00),
+    reinterpret_cast<void*>(pcm_one_004ee140),
+    reinterpret_cast<void*>(pcm_one_004ee150),
+};
 
 }
