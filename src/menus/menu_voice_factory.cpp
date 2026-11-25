@@ -1,160 +1,115 @@
 #include "menu_voice_lifecycle.h"
 #include "audio_device_lifetime.h"
 #include "audio_buffer_layout.h"
+#include <cstring>
+#include <intrin.h>
 
 namespace nr2003::menus {
 using pump_detail::field;
-namespace {
-__declspec(noinline) void* __fastcall construct_voice_body(void* voice, volatile std::uint32_t* arguments) {
-    struct Capture {
-        std::uint32_t a8, a2, a9, a6, a4, a3, gain;
-        std::uint8_t a10, a7;
-        void* source; void* child;
-    }; volatile Capture saved;
-    saved.a8 = arguments[7];
-    saved.a2 = arguments[1];
-    saved.a9 = arguments[8];
-    field<std::uint32_t>(voice, 0xc) = saved.a8;
-    saved.a6 = arguments[5];
-    field<std::uint32_t>(voice, 0x10) = saved.a9;
-    saved.a4 = arguments[3];
-    field<std::uint32_t>(voice, 0x14) = saved.a2;
-    saved.a3 = arguments[2];
-    field<std::uint32_t>(voice, 0x24) = saved.a6;
-    field<std::uint32_t>(voice, 0x48) = saved.a4;
-    saved.a10 = *reinterpret_cast<volatile std::uint8_t*>(arguments + 9);
-    field<std::uint32_t>(voice, 0x4c) = saved.a3;
-    saved.gain = arguments[4];
+
+// Main 004F05F0..004F06DE reuses the seventh argument for the signed sample count.
+__declspec(noinline) void* __fastcall construct_menu_voice_004f05f0(void* voice, void*,
+    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
+    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
+    auto* const words = static_cast<std::uint8_t*>(_AddressOfReturnAddress()) + sizeof(void*);
+    auto* const args = reinterpret_cast<volatile std::uint32_t*>(words);
+    const auto callback = args[7];
+    const auto position = args[1];
+    const auto user = args[8];
+    field<std::uint32_t>(voice, 0xc) = callback;
+    const auto bus = args[5];
+    field<std::uint32_t>(voice, 0x10) = user;
+    const auto flags = args[3];
+    field<std::uint32_t>(voice, 0x14) = position;
+    const auto group = args[2];
+    field<std::uint32_t>(voice, 0x24) = bus;
+    field<std::uint32_t>(voice, 0x48) = flags;
+    const auto active = *reinterpret_cast<volatile std::uint8_t*>(args + 9);
+    field<std::uint32_t>(voice, 0x4c) = group;
+    const auto gain = args[4];
     field<std::uint32_t>(voice, 0x28) = 0x3f800000;
     field<std::uint32_t>(voice, 0x30) = 0x3f800000;
     field<std::uint32_t>(voice, 0x3c) = 0x3f800000;
-    saved.a7 = *reinterpret_cast<volatile std::uint8_t*>(arguments + 6);
-    field<std::uint8_t>(voice, 0x155) = saved.a10;
-    // The gain occupies its real pending word before these stores.
-    __asm {
-        mov esi, voice
-        mov edx, saved.gain
-        mov al, saved.a7
-        xor ebx, ebx
-        push edx
-        mov ecx, esi
-        mov [esi+4], ebx
-        mov [esi+8], ebx
-        mov [esi+18h], ebx
-        mov [esi+1Ch], ebx
-        mov [esi+2Ch], ebx
-        mov [esi+34h], ebx
-        mov [esi+38h], ebx
-        mov [esi+50h], bl
-        mov [esi+51h], bl
-        mov [esi+14Eh], ebx
-        mov [esi+152h], bl
-        mov [esi+153h], al
-        mov [esi+154h], bl
-        mov [esi+156h], bl
-        mov [esi+157h], ebx
-        mov dword ptr [esi], offset menu_voice_table_006f3a30
-        call set_menu_voice_gain_004f0790
-    }
-    saved.source = reinterpret_cast<void*>(arguments[0]);
-    if (!saved.source) return voice;
-    __asm {
-        mov ecx, saved.source
-        mov eax, [ecx]
-        call dword ptr [eax+4]
-        mov saved.child, eax
-    }
-    field<void*>(voice, 8) = saved.child;
-    if (!saved.child) return voice;
-    __asm {
-        mov ecx, saved.child
-        mov edx, [ecx]
-        call dword ptr [edx+14h]
-        mov ecx, saved.child
-        mov eax, [ecx]
-        call dword ptr [eax+8]
-        mov edx, arguments
-        mov [edx+18h], eax
-        cmp eax, -1
-        jne duration_value
-        fld dword ptr [audio_voice_duration_sentinel_006f3a2c]
-        jmp store_duration
-    duration_value:
-        fild dword ptr [edx+18h]
-        fmul dword ptr [audio_relative_rate_scale_006f39f0]
-    store_duration:
-        mov esi, voice
-        fstp dword ptr [esi+18h]
+    const auto looping = *reinterpret_cast<volatile std::uint8_t*>(args + 6);
+    field<std::uint8_t>(voice, 0x155) = active;
+
+    field<std::uint32_t>(voice, 4) = 0;
+    field<void*>(voice, 8) = nullptr;
+    field<std::uint32_t>(voice, 0x18) = 0;
+    field<std::uint32_t>(voice, 0x1c) = 0;
+    field<std::uint32_t>(voice, 0x2c) = 0;
+    field<std::uint32_t>(voice, 0x34) = 0;
+    field<std::uint32_t>(voice, 0x38) = 0;
+    field<std::uint8_t>(voice, 0x50) = 0;
+    field<std::uint8_t>(voice, 0x51) = 0;
+    field<std::uint32_t>(voice, 0x14e) = 0;
+    field<std::uint8_t>(voice, 0x152) = 0;
+    field<std::uint8_t>(voice, 0x153) = looping;
+    field<std::uint8_t>(voice, 0x154) = 0;
+    field<std::uint8_t>(voice, 0x156) = 0;
+    field<std::uint32_t>(voice, 0x157) = 0;
+    field<void* const*>(voice, 0) = menu_voice_table_006f3a30;
+    set_menu_voice_gain_004f0790(voice, nullptr, gain);
+
+    auto* const source = reinterpret_cast<void*>(args[0]);
+    if (!source) return voice;
+    using Open = void* (__thiscall*)(void*);
+    auto* const child = reinterpret_cast<Open>(field<void**>(source, 0)[1])(source);
+    field<void*>(voice, 8) = child;
+    if (!child) return voice;
+
+    using Prepare = void (__thiscall*)(void*);
+    using Length = std::int32_t (__thiscall*)(void*);
+    reinterpret_cast<Prepare>(field<void**>(child, 0)[5])(child);
+    const auto count = reinterpret_cast<Length>(field<void**>(child, 0)[2])(child);
+    args[6] = static_cast<std::uint32_t>(count);
+    if (count == -1) {
+        std::uint32_t sentinel;
+        std::memcpy(&sentinel, audio_voice_duration_sentinel_006f3a2c, sizeof(sentinel));
+        field<std::uint32_t>(voice, 0x18) = sentinel;
+    } else {
+        float scale;
+        std::memcpy(&scale, &audio_relative_rate_scale_006f39f0, sizeof(scale));
+        field<float>(voice, 0x18) = static_cast<float>(static_cast<double>(static_cast<std::int32_t>(args[6])) * scale);
     }
     return voice;
 }
 
-__declspec(noinline) void** __fastcall create_holder_body(void** holder, volatile std::uint32_t* arguments) {
-    struct Capture { std::uint32_t source, group, old_reference; void* voice; }; volatile Capture saved;
-    saved.source = arguments[0];
-    *static_cast<void* volatile*>(holder) = nullptr;
-    if (!saved.source) return holder;
-    saved.voice = allocate_menu_voice_004f0710(347);
-    if (!saved.voice) return holder;
-    // Retain the original load/push order and the captured registration group.
-    __asm {
-        mov esi, arguments
-        mov ecx, [esi+24h]
-        mov edx, [esi+20h]
-        push ecx
-        mov ecx, [esi+1Ch]
-        mov ebx, [esi+8]
-        mov saved.group, ebx
-        push edx
-        mov edx, [esi+18h]
-        push ecx
-        mov ecx, [esi+14h]
-        push edx
-        mov edx, [esi+10h]
-        push ecx
-        mov ecx, [esi+0Ch]
-        push edx
-        mov edx, [esi+4]
-        push ecx
-        push ebx
-        push edx
-        push saved.source
-        mov ecx, saved.voice
-        call construct_menu_voice_004f05f0
-        mov saved.voice, eax
+// Main 004ED0D0..004ED15B copies the rest of the arguments after allocating the voice.
+__declspec(noinline) void** __fastcall create_menu_voice_holder_004ed0d0(void** holder, void*,
+    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
+    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
+    auto* const words = static_cast<std::uint8_t*>(_AddressOfReturnAddress()) + sizeof(void*);
+    auto* const args = reinterpret_cast<volatile std::uint32_t*>(words);
+    const auto source = args[0];
+    auto& owned = *static_cast<void* volatile*>(holder);
+    owned = nullptr;
+    if (!source) return holder;
+    auto* const storage = allocate_menu_voice_004f0710(347);
+    if (!storage) return holder;
+    const auto active = args[9];
+    const auto user = args[8];
+    const auto callback = args[7];
+    const auto group = args[2];
+    const auto looping = args[6];
+    const auto bus = args[5];
+    const auto gain = args[4];
+    const auto flags = args[3];
+    const auto position = args[1];
+    auto* const voice = construct_menu_voice_004f05f0(storage, nullptr, source, position, group, flags, gain,
+                                                     bus, looping, callback, user, active);
+    if (!voice) return holder;
+    const auto old_refs = field<std::uint32_t>(voice, 4);
+    owned = voice;
+    field<std::uint32_t>(voice, 4) = old_refs + 1;
+    field<std::uint32_t>(voice, 4) = old_refs + 2;
+    field<std::uint32_t>(voice, 4) = old_refs + 1;
+    if (old_refs + 1 == 0) {
+        using Delete = void (__thiscall*)(void*, std::uint32_t);
+        reinterpret_cast<Delete>(field<void**>(voice, 0)[0])(voice, 1);
     }
-    if (!saved.voice) return holder;
-    saved.old_reference = field<std::uint32_t>(saved.voice, 4);
-    *static_cast<void* volatile*>(holder) = saved.voice;
-    field<std::uint32_t>(saved.voice, 4) = saved.old_reference + 1;
-    field<std::uint32_t>(saved.voice, 4) = saved.old_reference + 2;
-    field<std::uint32_t>(saved.voice, 4) = saved.old_reference + 1;
-    if (saved.old_reference + 1 == 0) {
-        __asm {
-            mov ecx, saved.voice
-            mov eax, [ecx]
-            push 1
-            call dword ptr [eax]
-        }
-    }
-    register_audio_voice_004eeb20(holder, saved.group);
+    register_audio_voice_004eeb20(holder, group);
     return holder;
 }
-}
 
-// Public arguments remain in the caller's original ten-word packet.
-__declspec(naked) void* __fastcall construct_menu_voice_004f05f0(void*, void*,
-    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm { lea edx, [esp+4] }
-    __asm { call construct_voice_body }
-    __asm { ret 28h }
-}
-__declspec(naked) void** __fastcall create_menu_voice_holder_004ed0d0(void**, void*,
-    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm { lea edx, [esp+4] }
-    __asm { call create_holder_body }
-    __asm { ret 28h }
-}
-}
+} // namespace nr2003::menus

@@ -259,6 +259,7 @@ set_source_files_properties(src/core/embedded_car_table.asm src/network/transpor
 set_source_files_properties(src/menus/rts_streaming_source_startup.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
 set_source_files_properties(src/core/session_voice_source_read.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32")
 set_source_files_properties(src/menus/environment_volume.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32")
+set_source_files_properties(src/menus/menu_voice_factory.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:strict")
 set_source_files_properties(src/physics/track_model_group_profile.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32")
 
 add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
