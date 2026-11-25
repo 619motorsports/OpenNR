@@ -1,246 +1,194 @@
 #include "pit_lane_query.h"
 #include "track_frame.h"
 
-namespace nr::physics {
-namespace {
-const float limit_006ed00c = 100.0F;
-const float zero_006ea454 = 0.0F;
-const float offset_006ea62c = 3.0F;
+#include <cstring>
+
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+using nr::physics::PitLaneSegment;
+extern std::uint8_t server_zero_state_00760000[0x84f000];
+struct TrackRangeFrame;
+void __cdecl calculate_track_range_frame_005f5470(TrackRangeFrame*, std::uint32_t, std::uint32_t, std::uint32_t);
+
+std::uint8_t __cdecl track_refresh_enabled_0050f2f0() {
+    return *static_cast<const volatile std::uint8_t*>(server_zero_state_00760000 + (0xbce7a0 - 0x760000));
 }
 
-// NR2003.exe 0x00535DB0 through 0x0053600C. ECX holds the segment.
-__declspec(naked) void __fastcall refresh_pit_lane_segment_00535db0(PitLaneSegment*) {
+float __cdecl track_length_0051692a() {
+    return *reinterpret_cast<const volatile float*>(server_zero_state_00760000 + (0xbac988 - 0x760000));
+}
+
+#define PIT_REFRESH_ENABLED track_refresh_enabled_0050f2f0
+#define PIT_TRACK_LENGTH track_length_0051692a
+#define PIT_TRACK_FRAME calculate_track_range_frame_005f5470
+#else
+namespace nr::physics {
+#define PIT_REFRESH_ENABLED track_refresh_enabled_0050f7e0
+#define PIT_TRACK_LENGTH track_length_00516e1a
+#define PIT_TRACK_FRAME calculate_track_frame_005f5960
+#endif
+
+namespace {
+using Word = std::uint32_t;
+using Entry = const volatile Word* (__thiscall*)(PitLaneSegment*, std::int32_t);
+using Frame = Word[22];
+
+constexpr float radius_limit = 100.0f;
+constexpr float zero = 0.0f;
+constexpr float bound_offset = 3.0f;
+
+const volatile Word* entry(PitLaneSegment* segment, std::int32_t index) {
+    const auto method = reinterpret_cast<Entry>(segment->table[0]);
+    return method(segment, index);
+}
+
+void sample_frame(PitLaneSegment* segment, std::int32_t index, Frame& frame) {
+    const auto* const x_source = entry(segment, index);
+    const Word y = entry(segment, index)[1];
+    const Word x = x_source[0];
+    auto* const output = frame;
     __asm {
-        SUB ESP,0x168
-        PUSH EBX
-        MOV EBX,ECX
-        PUSH EBP
-        XOR EBP,EBP
-        MOV EAX,dword ptr [EBX + 0x4]
-        PUSH ESI
-        TEST EAX,EAX
-        JLE L00535f72
-        LEA EAX,[EBX + 0x29c]
-        PUSH EDI
-        MOV dword ptr [ESP + 0x14],EAX
-    L00535dd3:
-        MOV dword ptr [ESP + 0x10],0x42c80000
-        CALL track_refresh_enabled_0050f7e0
-        TEST AL,AL
-        JZ L00535f4c
-        TEST EBP,EBP
-        JLE L00535e8c
-        MOV EDX,dword ptr [EBX]
-        PUSH EBP
-        MOV ECX,EBX
-        CALL dword ptr [EDX]
-        MOV ESI,EAX
-        MOV EAX,dword ptr [EBX]
-        PUSH 0x0
-        PUSH EBP
-        MOV ECX,EBX
-        CALL dword ptr [EAX]
-        MOV ECX,dword ptr [EAX + 0x4]
-        MOV EDX,dword ptr [ESI]
-        PUSH ECX
-        LEA EAX,[ESP + 0x20]
-        PUSH EDX
-        PUSH EAX
-        CALL calculate_track_frame_005f5960
-        MOV EDX,dword ptr [EBX]
-        MOV ECX,0x16
-        LEA ESI,[ESP + 0x28]
-        LEA EDI,[ESP + 0xd8]
-        rep movsd
-        ADD ESP,0x10
-        LEA ESI,[EBP + -0x1]
-        MOV ECX,EBX
-        PUSH ESI
-        CALL dword ptr [EDX]
-        MOV EDI,EAX
-        MOV EAX,dword ptr [EBX]
-        PUSH 0x0
-        PUSH ESI
-        MOV ECX,EBX
-        CALL dword ptr [EAX]
-        MOV ECX,dword ptr [EAX + 0x4]
-        MOV EDX,dword ptr [EDI]
-        PUSH ECX
-        LEA EAX,[ESP + 0x20]
-        PUSH EDX
-        PUSH EAX
-        CALL calculate_track_frame_005f5960
-        FLD dword ptr [ESP + 0x28]
-        FSUB dword ptr [ESP + 0xd8]
-        FLD dword ptr [ESP + 0x2c]
-        FSUB dword ptr [ESP + 0xdc]
-        ADD ESP,0x10
-        FLD st(0)
-        fmul st(0), st(1)
-        FLD st(2)
-        fmul st(0), st(3)
-        faddp st(1), st(0)
-        FSQRT
-        FSTP st(2)
-        FSTP st(0)
-        FCOM dword ptr [limit_006ed00c]
-        FNSTSW AX
-        TEST AH,0x5
-        JP L00535e8a
-        FSTP dword ptr [ESP + 0x10]
-        JMP L00535e8c
-    L00535e8a:
-        FSTP st(0)
-    L00535e8c:
-        MOV ECX,dword ptr [EBX + 0x4]
-        DEC ECX
-        CMP EBP,ECX
-        JGE L00535f3b
-        MOV EDX,dword ptr [EBX]
-        PUSH EBP
-        MOV ECX,EBX
-        CALL dword ptr [EDX]
-        MOV ESI,EAX
-        MOV EAX,dword ptr [EBX]
-        PUSH 0x0
-        PUSH EBP
-        MOV ECX,EBX
-        CALL dword ptr [EAX]
-        MOV ECX,dword ptr [EAX + 0x4]
-        MOV EDX,dword ptr [ESI]
-        PUSH ECX
-        LEA EAX,[ESP + 0x78]
-        PUSH EDX
-        PUSH EAX
-        CALL calculate_track_frame_005f5960
-        MOV EDX,dword ptr [EBX]
-        MOV ECX,0x16
-        LEA ESI,[ESP + 0x80]
-        LEA EDI,[ESP + 0x130]
-        rep movsd
-        ADD ESP,0x10
-        LEA ESI,[EBP + 0x1]
-        MOV ECX,EBX
-        PUSH ESI
-        CALL dword ptr [EDX]
-        MOV EDI,EAX
-        MOV EAX,dword ptr [EBX]
-        PUSH 0x0
-        PUSH ESI
-        MOV ECX,EBX
-        CALL dword ptr [EAX]
-        MOV ECX,dword ptr [EAX + 0x4]
-        MOV EDX,dword ptr [EDI]
-        PUSH ECX
-        LEA EAX,[ESP + 0x78]
-        PUSH EDX
-        PUSH EAX
-        CALL calculate_track_frame_005f5960
-        FLD dword ptr [ESP + 0x80]
-        FSUB dword ptr [ESP + 0x130]
-        FLD dword ptr [ESP + 0x84]
-        FSUB dword ptr [ESP + 0x134]
-        ADD ESP,0x10
-        FLD st(0)
-        fmul st(0), st(1)
-        FLD st(2)
-        fmul st(0), st(3)
-        faddp st(1), st(0)
-        FSQRT
-        FSTP st(2)
-        FSTP st(0)
-        FCOM dword ptr [ESP + 0x10]
-        FNSTSW AX
-        TEST AH,0x5
-        JP L00535f39
-        FSTP dword ptr [ESP + 0x10]
-        JMP L00535f3b
-    L00535f39:
-        FSTP st(0)
-    L00535f3b:
-        FLD dword ptr [ESP + 0x10]
-        FCOMP dword ptr [limit_006ed00c]
-        FNSTSW AX
-        TEST AH,0x44
-        JP L00535f54
-    L00535f4c:
-        MOV dword ptr [ESP + 0x10],0x41200000
-    L00535f54:
-        MOV EAX,dword ptr [ESP + 0x14]
-        MOV ECX,dword ptr [ESP + 0x10]
-        INC EBP
-        MOV dword ptr [EAX],ECX
-        ADD EAX,0x4
-        MOV dword ptr [ESP + 0x14],EAX
-        MOV EAX,dword ptr [EBX + 0x4]
-        CMP EBP,EAX
-        JL L00535dd3
-        POP EDI
-    L00535f72:
-        MOV EAX,dword ptr [EBX + 0x4]
-        TEST EAX,EAX
-        JLE L00536003
-        MOV EDX,dword ptr [EBX]
-        DEC EAX
-        PUSH EAX
-        MOV ECX,EBX
-        CALL dword ptr [EDX]
-        MOV ECX,dword ptr [EBX + 0x4]
-        MOV ESI,EAX
-        MOV EAX,dword ptr [EBX]
-        DEC ECX
-        PUSH ECX
-        MOV ECX,EBX
-        CALL dword ptr [EAX + 0x4]
-        FSUBR dword ptr [ESI]
-        FST dword ptr [EBX + 0xb]
-        FCOMP dword ptr [zero_006ea454]
-        FNSTSW AX
-        TEST AH,0x5
-        JP L00535fb0
-        CALL track_length_00516e1a
-        FADD dword ptr [EBX + 0xb]
-        FSTP dword ptr [EBX + 0xb]
-    L00535fb0:
-        MOV EDX,dword ptr [EBX]
-        PUSH 0x0
-        MOV ECX,EBX
-        CALL dword ptr [EDX]
-        FLD dword ptr [EAX]
-        FADD dword ptr [offset_006ea62c]
-        FSTP dword ptr [EBX + 0xf]
-        CALL track_length_00516e1a
-        FCOMP dword ptr [EBX + 0xf]
-        FNSTSW AX
-        TEST AH,0x41
-        JP L00535fdd
-        CALL track_length_00516e1a
-        FSUBR dword ptr [EBX + 0xf]
-        FSTP dword ptr [EBX + 0xf]
-    L00535fdd:
-        FLD dword ptr [EBX + 0xb]
-        FCOMP dword ptr [EBX + 0xf]
-        FNSTSW AX
-        AND EAX,0x4100
-        JNZ L00535ffe
-        MOV EAX,0x1
-        POP ESI
-        MOV byte ptr [EBX + 0xa],AL
-        POP EBP
-        POP EBX
-        ADD ESP,0x168
-        RET
-    L00535ffe:
-        XOR EAX,EAX
-        MOV byte ptr [EBX + 0xa],AL
-    L00536003:
-        POP ESI
-        POP EBP
-        POP EBX
-        ADD ESP,0x168
-        RET
+        push 0
+        push y
+        push x
+        push output
+        call PIT_TRACK_FRAME
+        add esp, 16
     }
 }
 
+// Both calls use the same frame so the second sees the first's hint.
+void limit_radius(PitLaneSegment* segment, std::int32_t index, std::int32_t neighbor,
+                  Frame& frame, float& radius) {
+    sample_frame(segment, index, frame);
+    const auto old_x = frame[0];
+    const auto old_y = frame[1];
+    sample_frame(segment, neighbor, frame);
+    auto* const output = frame;
+    auto* const radius_field = &radius;
+    __asm {
+        mov ecx, output
+        fld dword ptr [ecx]
+        fsub dword ptr [old_x]
+        fld dword ptr [ecx + 4]
+        fsub dword ptr [old_y]
+        fld st(0)
+        fmul st(0), st(1)
+        fld st(2)
+        fmul st(0), st(3)
+        faddp st(1), st(0)
+        fsqrt
+        fstp st(2)
+        fstp st(0)
+        mov edx, radius_field
+        fcom dword ptr [edx]
+        fnstsw ax
+        test ah, 5
+        jp discard_radius
+        fstp dword ptr [edx]
+        jmp radius_done
+    discard_radius:
+        fstp st(0)
+    radius_done:
+    }
+}
+
+bool unused_radius(const float& radius) {
+    std::uint16_t status;
+    __asm {
+        mov eax, radius
+        fld dword ptr [eax]
+        fcomp dword ptr [radius_limit]
+        fnstsw ax
+        mov status, ax
+    }
+    return (status & 0x4400) == 0x4000;
+}
+
+void publish_bounds(PitLaneSegment* segment) {
+    auto* const bounds = segment->unknown_08;
+    const auto* const last = entry(segment, segment->count - 1);
+    const auto index = segment->count - 1;
+    const auto distance = segment->table[1];
+    std::uint16_t status;
+    __asm {
+        push index
+        mov ecx, segment
+        call distance
+        mov eax, last
+        mov edx, bounds
+        fsubr dword ptr [eax]
+        fst dword ptr [edx + 3]
+        fcomp dword ptr [zero]
+        fnstsw ax
+        mov status, ax
+    }
+    if ((status & 0x0500) == 0x0100) {
+        __asm {
+            call PIT_TRACK_LENGTH
+            mov eax, bounds
+            fadd dword ptr [eax + 3]
+            fstp dword ptr [eax + 3]
+        }
+    }
+
+    const auto* const first = entry(segment, 0);
+    __asm {
+        mov eax, first
+        mov edx, bounds
+        fld dword ptr [eax]
+        fadd dword ptr [bound_offset]
+        fstp dword ptr [edx + 7]
+        call PIT_TRACK_LENGTH
+        mov edx, bounds
+        fcomp dword ptr [edx + 7]
+        fnstsw ax
+        mov status, ax
+    }
+    if ((status & 0x4100) == 0x0100 || (status & 0x4100) == 0x4000) {
+        __asm {
+            call PIT_TRACK_LENGTH
+            mov eax, bounds
+            fsubr dword ptr [eax + 7]
+            fstp dword ptr [eax + 7]
+        }
+    }
+    __asm {
+        mov edx, bounds
+        fld dword ptr [edx + 3]
+        fcomp dword ptr [edx + 7]
+        fnstsw ax
+        mov status, ax
+    }
+    bounds[2] = (status & 0x4100) == 0;
+}
+
+void refresh_pit_lane(PitLaneSegment* segment) {
+    // The previous and next calculations retain separate frame hints.
+    Frame previous, next;
+    auto* const radii = reinterpret_cast<Word*>(segment->unknown_08 + 0x294);
+    for (std::int32_t i = 0; i < segment->count; ++i) {
+        float radius = radius_limit;
+        if (PIT_REFRESH_ENABLED()) {
+            if (i > 0) limit_radius(segment, i, i - 1, previous, radius);
+            if (i < segment->count - 1) limit_radius(segment, i, i + 1, next, radius);
+            if (unused_radius(radius)) radius = 10.0f;
+        } else {
+            radius = 10.0f;
+        }
+        std::memcpy(radii + i, &radius, sizeof(radius));
+    }
+    if (segment->count > 0) publish_bounds(segment);
+}
+}
+
+// Main 00535DB0 and Server 005358C0 share the native radius and bound rules.
+#if defined(NR2003_SERVER_FOREGROUND)
+void __fastcall refresh_pit_lane_segment_005358c0(PitLaneSegment* segment) {
+#else
+void __fastcall refresh_pit_lane_segment_00535db0(PitLaneSegment* segment) {
+#endif
+    refresh_pit_lane(segment);
+}
 }
 

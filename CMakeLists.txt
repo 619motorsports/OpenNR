@@ -56,6 +56,7 @@ set_source_files_properties(src/core/model_row_condition_values.cpp PROPERTIES C
 set_source_files_properties(src/core/model_row_force.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
 set_source_files_properties(src/core/model_row_wear.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
 set_source_files_properties(src/core/model_row_refresh.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
+set_source_files_properties(src/physics/pit_lane_refresh.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:precise")
 set_source_files_properties(
     src/graphics/ogl_perspective_region.cpp
     PROPERTIES COMPILE_OPTIONS "/Oy-"

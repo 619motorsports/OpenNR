@@ -64,3 +64,7 @@ std::int32_t __cdecl default_model_ready_00500800();
 void check_pit_lane_query();
 
 }
+
+namespace nr2003::server {
+void __fastcall refresh_pit_lane_segment_005358c0(nr::physics::PitLaneSegment*);
+}
