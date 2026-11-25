@@ -2674,7 +2674,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/physics/profile_dependency_data.cpp
     src/physics/damage_update.cpp
     src/physics/damage_classification.cpp
-    src/physics/damage_condition_input.cpp
     src/physics/model_damage_input.cpp
     src/physics/model_iteration.cpp
     src/physics/model_wear_state.cpp
@@ -3000,8 +2999,9 @@ set_source_files_properties(src/network/context_protected_store_float.cpp PROPER
 set_source_files_properties(src/core/game_server_session_configure_values.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
 find_program(NR2003_X87_CXX NAMES clang++ REQUIRED)
 
-set(wear_source src/physics/model_wear.cpp)
-set(wear_object "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/model_wear.obj")
+foreach(wear_unit IN ITEMS model_wear damage_condition_input)
+set(wear_source "src/physics/${wear_unit}.cpp")
+set(wear_object "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/${wear_unit}.obj")
 add_custom_command(OUTPUT "${wear_object}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
     COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
@@ -3014,11 +3014,12 @@ add_custom_command(OUTPUT "${wear_object}"
         "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>"
         "$<$<CONFIG:Debug>:-g;-gcodeview>" -Wall -Wextra -Werror "-I${CMAKE_CURRENT_SOURCE_DIR}/src"
         -MD -MF "${wear_object}.d" -c "${CMAKE_CURRENT_SOURCE_DIR}/${wear_source}" -o "${wear_object}"
-    DEPENDS "${wear_source}" src/physics/model_wear.h "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
+    DEPENDS "${wear_source}" "src/physics/${wear_unit}.h" "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
     DEPFILE "${wear_object}.d"
     COMMAND_EXPAND_LISTS VERBATIM)
 set_source_files_properties("${wear_object}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
 target_sources(nr2003_recovered PRIVATE "${wear_object}")
+endforeach()
 
 set(NR2003_X87_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/session_engine_polynomial_005a3be0.obj")
 add_custom_command(OUTPUT "${NR2003_X87_OBJECT}"
