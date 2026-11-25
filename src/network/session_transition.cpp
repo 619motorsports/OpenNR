@@ -89,11 +89,7 @@ __declspec(noinline) std::uint32_t __thiscall SessionTransition::set_00568e20(
         client_field<void*>(saved.receiver, 8) = saved.next;
         if (saved.next != nullptr) ++client_field<std::uint32_t>(saved.next, 4);
     }
-    __asm {
-        mov eax, saved.raw
-        mov ecx, saved.holder
-        call release_session_audio_holder_006c4a00
-    }
+    release_session_audio_holder_006c4a00(saved.holder, saved.raw);
     saved.next = client_field<void*>(homes, 0xC);
     client_field<void*>(saved.receiver, 0xC) = saved.next;
     saved.kind = client_field<std::uint32_t>(homes, 4);
@@ -120,11 +116,7 @@ __declspec(noinline) std::uint32_t __thiscall SessionTransition::set_00568e20(
             client_field<void*>(saved.receiver, 0x192) = saved.next;
             if (saved.next != nullptr) ++client_field<std::uint32_t>(saved.next, 4);
         }
-        __asm {
-            mov eax, saved.raw
-            mov ecx, saved.holder
-            call release_session_object_holder_004ed160
-        }
+        release_session_object_holder_004ed160(saved.holder, saved.raw);
     }
     switch (saved.state) {
     case 1:

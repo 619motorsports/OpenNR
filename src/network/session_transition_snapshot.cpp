@@ -30,12 +30,7 @@ __declspec(noinline) std::uint32_t __stdcall reset_session_snapshot_00568c60(voi
             client_field<void*>(saved.record, 4) = saved.next;
             if (saved.next != nullptr) ++client_field<std::uint32_t>(saved.next, 4);
         }
-        __asm {
-            mov eax, saved.raw
-            mov ecx, saved.holder
-            call release_session_audio_holder_006c4a00
-            mov saved.raw, eax
-        }
+        saved.raw = release_session_audio_holder_006c4a00(saved.holder, saved.raw);
     }
     client_field<std::uint32_t>(saved.record, 0) = 0;
     client_field<std::uint32_t>(saved.record, 8) = 0;
@@ -57,12 +52,7 @@ __declspec(noinline) std::uint32_t __stdcall reset_session_snapshot_00568c60(voi
         client_field<void*>(saved.record, 0x18E) = saved.next;
         if (saved.next != nullptr) ++client_field<std::uint32_t>(saved.next, 4);
     }
-    __asm {
-        mov eax, saved.raw
-        mov ecx, saved.holder
-        call release_session_object_holder_004ed160
-        mov saved.raw, eax
-    }
+    saved.raw = release_session_object_holder_004ed160(saved.holder, saved.raw);
     client_field<std::uint32_t>(saved.record, 0x186) = 0;
     client_field<std::uint32_t>(saved.record, 0x18A) = 0;
     return saved.raw;

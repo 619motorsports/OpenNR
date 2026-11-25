@@ -14,40 +14,26 @@ std::uint32_t __fastcall clear_session_object_holder_004ed0c0(void** cell) {
     return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(cell));
 }
 
-// NR2003.exe 006C4A00..006C4A15. The null path retains incoming EAX.
-__declspec(naked) std::uint32_t __fastcall release_session_audio_holder_006c4a00(void**) {
-    __asm {
-        mov ecx, dword ptr [ecx]
-        test ecx, ecx
-        jz done
-        mov eax, dword ptr [ecx + 4]
-        dec eax
-        mov dword ptr [ecx + 4], eax
-        jnz done
-        mov eax, dword ptr [ecx]
-        push 1
-        call dword ptr [eax]
-    done:
-        ret
-    }
+namespace {
+std::uint32_t release_transition_holder(void** cell, std::uint32_t incoming) {
+    auto* const object = *static_cast<void* volatile*>(cell);
+    if (!object) return incoming;
+    auto& refs = *reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uint8_t*>(object) + 4);
+    const auto remaining = refs - 1;
+    refs = remaining;
+    if (remaining) return remaining;
+    using Delete = std::uint32_t (__thiscall*)(void*, std::uint32_t);
+    return reinterpret_cast<Delete>((*static_cast<void***>(object))[0])(object, 1);
+}
 }
 
-// NR2003.exe 004ED160..004ED175. The null path retains incoming EAX.
-__declspec(naked) std::uint32_t __fastcall release_session_object_holder_004ed160(void**) {
-    __asm {
-        mov ecx, dword ptr [ecx]
-        test ecx, ecx
-        jz done
-        mov eax, dword ptr [ecx + 4]
-        dec eax
-        mov dword ptr [ecx + 4], eax
-        jnz done
-        mov eax, dword ptr [ecx]
-        push 1
-        call dword ptr [eax]
-    done:
-        ret
-    }
+// 006C4A00 and 004ED160 leave incoming EAX unchanged for a null holder.
+std::uint32_t __fastcall release_session_audio_holder_006c4a00(void** cell, std::uint32_t incoming) {
+    return release_transition_holder(cell, incoming);
+}
+
+std::uint32_t __fastcall release_session_object_holder_004ed160(void** cell, std::uint32_t incoming) {
+    return release_transition_holder(cell, incoming);
 }
 
 }
