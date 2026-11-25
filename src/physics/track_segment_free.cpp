@@ -1,33 +1,43 @@
 #include "track_initialization.h"
 
-namespace nr::physics {
-using nr2003::menus::mem_free_005cfccc;
+__declspec(dllimport) void __cdecl _memFree(void*);
 
-// Main 00510B00, 103 bytes. Reload the base only after a nonempty child chain.
-void __cdecl free_track_segments_00510b00() {
-    using U=std::uint32_t;
-    auto* segments=static_cast<std::uint8_t* volatile&>(track_segments_00bcf734);
-    if (!segments)return;
-    auto limit=static_cast<volatile std::int32_t&>(track_segment_count_00bad920);
-    U index=0,offset=0;
-    if (limit>0)do {
-        auto* head=reinterpret_cast<volatile U*>(reinterpret_cast<U>(segments)+offset+0x1c);
-        U node=*head;
-        if (node) {
+namespace {
+
+// Main 00510B00 / Server 00510610 reload the base only after a nonempty chain.
+void free_track_segments(std::uint8_t* volatile& base, const volatile std::int32_t& count) {
+    auto* segments = base;
+    if (!segments) return;
+    for (std::int32_t index = 0; index < count; ++index) {
+        auto& head = *reinterpret_cast<std::uint8_t* volatile*>(
+            segments + static_cast<std::uint32_t>(index) * 0x1550u + 0x1c);
+        if (auto* node = head) {
             do {
-                const U next=*reinterpret_cast<volatile U*>(node+4u);
-                *head=next;
-                mem_free_005cfccc(reinterpret_cast<void*>(node));
-                node=*head;
+                head = *reinterpret_cast<std::uint8_t* volatile*>(node + 4);
+                ::_memFree(node);
+                node = head;
             } while (node);
-            segments=static_cast<std::uint8_t* volatile&>(track_segments_00bcf734);
+            segments = base;
         }
-        limit=static_cast<volatile std::int32_t&>(track_segment_count_00bad920);
-        ++index;offset+=0x1550;
-    } while (static_cast<std::int32_t>(index)<limit);
-    mem_free_005cfccc(segments);
-    static_cast<std::uint8_t* volatile&>(track_segments_00bcf734)=nullptr;
+    }
+    ::_memFree(segments);
+    base = nullptr;
 }
 
 }
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+extern std::int32_t track_segment_count_00bac990;
+extern std::uint8_t* track_segments_00bce7a4;
 
+void __cdecl free_track_segments_00510610() {
+    free_track_segments(track_segments_00bce7a4, track_segment_count_00bac990);
+}
+}
+#else
+namespace nr::physics {
+void __cdecl free_track_segments_00510b00() {
+    free_track_segments(track_segments_00bcf734, track_segment_count_00bad920);
+}
+}
+#endif
