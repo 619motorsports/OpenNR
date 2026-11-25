@@ -10,7 +10,6 @@ namespace nr2003::core {
 extern const char crt_float_exponent_template_006ffdd8[6];
 extern std::int32_t crt_double_format_00760440[6];
 extern std::int32_t crt_single_format_00760458[6];
-void __cdecl crt_float_digits_006d7000(double, void*, char*);
 void __cdecl crt_round_float_digits_006d6f89(char*, std::int32_t, void*);
 void __cdecl crt_write_float_exponent_006cbdc8(char*, std::int32_t, std::int32_t, void*, std::int32_t);
 void __cdecl crt_write_float_fixed_006cbedf(char*, std::int32_t, void*, std::int32_t);

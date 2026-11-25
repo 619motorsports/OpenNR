@@ -2,50 +2,37 @@
 
 namespace nr2003::core {
 
-__declspec(naked) void __cdecl crt_float_digits_006d7000(double, void*, char*) {
-    __asm {
-            PUSH EBP
-            MOV EBP,ESP
-            SUB ESP,0x28
-            PUSH ESI
-            LEA EAX,[EBP + 0x8]
-            PUSH EDI
-            PUSH EAX
-            LEA EAX,[EBP + -0xc]
-            PUSH EAX
-            CALL crt_double_to_extended_006d705c
-            POP ECX
-            LEA EAX,[EBP + -0x28]
-            POP ECX
-            LEA ESI,[EBP + -0xc]
-            PUSH EAX
-            PUSH 0x0
-            PUSH 0x11
-            SUB ESP,0xc
-            MOV EDI,ESP
-            MOVSD
-            MOVSD
-            MOVSW
-            CALL crt_format_extended_006d8bf4
-            MOV ESI,dword ptr [EBP + 0x10]
-            MOV EDI,dword ptr [EBP + 0x14]
-            MOV dword ptr [ESI + 0x8],EAX
-            MOVSX EAX,byte ptr [EBP + -0x26]
-            MOV dword ptr [ESI],EAX
-            MOVSX EAX,word ptr [EBP + -0x28]
-            MOV dword ptr [ESI + 0x4],EAX
-            LEA EAX,[EBP + -0x24]
-            PUSH EAX
-            PUSH EDI
-            CALL crt_strcpy_006d3a20
-            ADD ESP,0x20
-            MOV dword ptr [ESI + 0xc],EDI
-            MOV EAX,ESI
-            POP EDI
-            POP ESI
-            LEAVE
-            RET
-    }
+// Main 006D7000 formats the ten-byte value before publishing the digit record.
+void* __cdecl crt_float_digits_006d7000(double value, void* record, char* digits) {
+    struct Extended {
+        std::uint32_t low, high;
+        std::uint16_t exponent;
+    };
+    struct Formatted {
+        std::int16_t position;
+        std::int8_t sign;
+        std::uint8_t count;
+        char digits[24];
+    };
+    struct DigitRecord {
+        std::int32_t sign, position;
+        std::uint32_t status;
+        char* digits;
+    };
+    static_assert(offsetof(Extended, exponent) == 8 && offsetof(Formatted, digits) == 4 &&
+                  offsetof(DigitRecord, digits) == 12);
+
+    Extended extended;
+    crt_double_to_extended_006d705c(&extended, &value);
+    Formatted formatted;
+    auto* const output = static_cast<DigitRecord*>(record);
+    output->status = crt_format_extended_006d8bf4(extended.low, extended.high, extended.exponent,
+                                                  17, 0, &formatted);
+    output->sign = formatted.sign;
+    output->position = formatted.position;
+    crt_strcpy_006d3a20(digits, formatted.digits);
+    output->digits = digits;
+    return output;
 }
 
 }
