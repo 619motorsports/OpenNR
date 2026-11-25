@@ -56,25 +56,11 @@ void clear(void** output,void** temporary,bool retain_helper) {
     release_session_object_holder_004ed160(temporary);
 }
 void** create(void** output,void** temporary,std::uint32_t group) {
-    void** result;
-    // This resource is the existing sound-owner entry at native address 00D8C380.
-    __asm {mov esi,output
-        mov eax,dword ptr [menus::sound_resources_00d8c358+28h]
-        push 0
-        push 0
-        push 0
-        push 1
-        push 6
-        push 0
-        push 0
-        lea edx,[esi-58h]
-        push group
-        push edx
-        push eax
-        mov ecx,temporary
-        call menus::create_menu_voice_holder_004ed0d0
-        mov result,eax}
-    return result;
+    const auto source = reinterpret_cast<std::uintptr_t>(
+        static_cast<void* volatile&>(menus::sound_resources_00d8c358[10]));
+    const auto position = reinterpret_cast<std::uintptr_t>(output) - 0x58u;
+    return menus::create_menu_voice_holder_004ed0d0(
+        temporary, nullptr, source, position, group, 0, 0, 6, 1, 0, 0, 0);
 }
 void create_all(std::uint32_t group,bool retain_helper,void** temporary) {
     std::int32_t made=0;
