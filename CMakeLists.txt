@@ -2684,7 +2684,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/physics/session_collision_pool_startup.cpp
     src/physics/session_collision_primitive_delete.cpp
     src/physics/session_collision_link_lifetime.cpp
-    src/physics/model_initialize.cpp
     src/physics/suspension_condition.cpp
     src/physics/tire_condition.cpp
 )
@@ -2999,7 +2998,7 @@ set_source_files_properties(src/network/context_protected_store_float.cpp PROPER
 set_source_files_properties(src/core/game_server_session_configure_values.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
 find_program(NR2003_X87_CXX NAMES clang++ REQUIRED)
 
-foreach(wear_unit IN ITEMS model_wear damage_condition_input)
+foreach(wear_unit IN ITEMS model_wear damage_condition_input model_initialize)
 set(wear_source "src/physics/${wear_unit}.cpp")
 set(wear_object "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/${wear_unit}.obj")
 add_custom_command(OUTPUT "${wear_object}"
