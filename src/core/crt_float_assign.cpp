@@ -1,39 +1,19 @@
 #include "crt_float_entries.h"
 
+#include <cstring>
+
 namespace nr2003::core {
 
-__declspec(naked) void __cdecl crt_float_assign_006cbd29(std::int32_t, void*, const char*) {
-    __asm {
-            PUSH EBP
-            MOV EBP,ESP
-            PUSH ECX
-            PUSH ECX
-            CMP dword ptr [EBP + 0x8],0x0
-            PUSH dword ptr [EBP + 0x10]
-            JZ loc_006cbd52
-            LEA EAX,[EBP + -0x8]
-            PUSH EAX
-            CALL crt_scan_double_006d6f01
-            MOV EAX,dword ptr [EBP + 0xc]
-            POP ECX
-            POP ECX
-            MOV ECX,dword ptr [EBP + -0x8]
-            MOV dword ptr [EAX],ECX
-            MOV ECX,dword ptr [EBP + -0x4]
-            MOV dword ptr [EAX + 0x4],ECX
-            LEAVE
-            RET
-        loc_006cbd52:
-            LEA EAX,[EBP + 0x10]
-            PUSH EAX
-            CALL crt_scan_float_006d6f5c
-            MOV EAX,dword ptr [EBP + 0xc]
-            POP ECX
-            POP ECX
-            MOV ECX,dword ptr [EBP + 0x10]
-            MOV dword ptr [EAX],ECX
-            LEAVE
-            RET
+// 006CBD29 scans to a local value before writing the caller's output.
+void __cdecl crt_float_assign_006cbd29(std::int32_t wide, void* output, const char* text) {
+    if (wide) {
+        double value;
+        crt_scan_double_006d6f01(&value, text);
+        std::memcpy(output, &value, sizeof value);
+    } else {
+        float value;
+        crt_scan_float_006d6f5c(&value, text);
+        std::memcpy(output, &value, sizeof value);
     }
 }
 
