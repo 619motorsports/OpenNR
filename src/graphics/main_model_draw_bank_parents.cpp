@@ -1,83 +1,135 @@
 #include "main_model_draw_banks.h"
 
-#pragma runtime_checks("", off)
-#pragma optimize("", off)
-namespace nr2003::menus {
-namespace model_bank_detail {
-static std::uintptr_t address(const void* p) { return reinterpret_cast<std::uintptr_t>(p); }
-static volatile std::uint32_t& word(std::uintptr_t p) { return *reinterpret_cast<volatile std::uint32_t*>(p); }
-}
-using namespace model_bank_detail;
+namespace nr2003 {
+namespace {
+using menus::SoundBankParent;
+using menus::SoundBankResource;
+using Word = std::uint32_t;
 
-// Main004F04F0..004F0506. The size word is unused; the last record remains the sentinel.
-SoundBankParent* __cdecl allocate_model_bank_parent_004f04f0(std::uint32_t) {
-    const auto header = word(address(core::parent_record_pool_slot_00a6c260));
+std::uintptr_t address(const void* p) { return reinterpret_cast<std::uintptr_t>(p); }
+volatile Word& word(std::uintptr_t p) { return *reinterpret_cast<volatile Word*>(p); }
+
+SoundBankParent* take_parent_record(const void* slot) {
+    const auto header = word(address(slot));
     const auto head = word(header);
-    const auto tail = word(header + 4u);
-    if (head == tail) return nullptr;
+    if (head == word(header + 4)) return nullptr;
     word(header) = word(head);
     return reinterpret_cast<SoundBankParent*>(head);
 }
 
-// Main004F01D0..004F01ED. Read the actual owner word after allocation has changed the pool.
-SoundBankParent* __cdecl create_model_bank_parent_004f01d0(SoundBankResource*) {
-    volatile std::uint32_t* incoming;
-    __asm {lea eax, [ebp + 8]
-        mov incoming, eax}
-    auto* allocated = allocate_model_bank_parent_004f04f0(0x30);
-    if (allocated == nullptr) return nullptr;
-    return initialize_model_bank_parent_004f01f0(allocated, nullptr, reinterpret_cast<SoundBankResource*>(incoming[0]));
-}
-
-// Main004F01F0..004F021D. Children remain untouched until appended.
-SoundBankParent* __fastcall initialize_model_bank_parent_004f01f0(SoundBankParent* parent, void*, SoundBankResource* owner) {
+SoundBankParent* initialize_parent(SoundBankParent* parent, SoundBankResource* owner, const void* table) {
     const auto self = address(parent);
-    word(self + 4u) = address(owner);
-    word(self + 24u) = 0;
-    word(self + 28u) = 3;
-    word(self + 32u) = 0;
-    word(self + 36u) = 0;
-    word(self + 40u) = 0;
-    word(self + 44u) = 0xC08F4000u;
-    word(self) = address(model_bank_parent_table_006f3a28);
+    word(self + 4) = address(owner);
+    word(self + 24) = 0;
+    word(self + 28) = 3;
+    word(self + 32) = 0;
+    word(self + 36) = 0;
+    word(self + 40) = 0;
+    word(self + 44) = 0xc08f4000u;
+    word(self) = address(table);
     return parent;
 }
 
-// Main004F0220..004F0241. Capture count before table installation and read each current child.
-void __fastcall destroy_model_bank_parent_004f0220(SoundBankParent* parent, void*) {
+void destroy_parent(SoundBankParent* parent, const void* table) {
     const auto self = address(parent);
-    volatile std::uint32_t remaining = word(self + 24u);
-    word(self) = address(model_bank_parent_table_006f3a28);
-    if (static_cast<std::int32_t>(remaining) <= 0) return;
-    auto cursor = self + 8u;
-    do {
-        const auto child = word(cursor);
-        cursor += 4u;
-        --remaining;
-        word(child + 20u) = 0;
-    } while (remaining != 0);
+    const auto count = static_cast<std::int32_t>(word(self + 24));
+    word(self) = address(table);
+    for (std::int32_t i = 0; i < count; ++i) {
+        const auto child = word(self + 8 + static_cast<Word>(i) * 4);
+        word(child + 20) = 0;
+    }
 }
 
-// Main004F0250..004F0269. Negative indices retain native modular address arithmetic.
-void __fastcall append_model_bank_parent_child_004f0250(SoundBankParent* parent, void*, SoundBankResource* child) {
+// The child store can overlap the live count word on an invalid index.
+void append_child(SoundBankParent* parent, SoundBankResource* child) {
     const auto self = address(parent);
-    const auto index = word(self + 24u);
+    const auto index = word(self + 24);
     if (static_cast<std::int32_t>(index) >= 4) return;
-    word(self + 8u + index * 4u) = address(child);
-    word(self + 24u) = word(self + 24u) + 1u;
+    word(self + 8 + index * 4) = address(child);
+    word(self + 24) = word(self + 24) + 1;
+}
 }
 
-// Main004F0530..004F054F. Destruction precedes the actual public low-byte flag read.
-SoundBankParent* __fastcall delete_model_bank_parent_004f0530(SoundBankParent* parent, void*, std::uint32_t) {
-    const std::uintptr_t volatile captured = address(parent);
-    volatile std::uint32_t* incoming;
-    __asm {lea eax, [ebp + 8]
-        mov incoming, eax}
+namespace menus {
+// Main 004F04F0, 004F01D0, 004F01F0, 004F0220, 004F0250, 004F0530.
+__declspec(noinline) SoundBankParent* __cdecl allocate_model_bank_parent_004f04f0(Word) {
+    return take_parent_record(core::parent_record_pool_slot_00a6c260);
+}
+
+SoundBankParent* __cdecl create_model_bank_parent_004f01d0(SoundBankResource* owner) {
+    auto* const parent = allocate_model_bank_parent_004f04f0(0x30);
+    return parent ? initialize_model_bank_parent_004f01f0(parent, nullptr,
+        static_cast<SoundBankResource* volatile&>(owner)) : nullptr;
+}
+
+SoundBankParent* __fastcall initialize_model_bank_parent_004f01f0(SoundBankParent* parent, void*, SoundBankResource* owner) {
+    return initialize_parent(parent, owner, model_bank_parent_table_006f3a28);
+}
+
+__declspec(noinline) void __fastcall destroy_model_bank_parent_004f0220(SoundBankParent* parent, void*) {
+    destroy_parent(parent, model_bank_parent_table_006f3a28);
+}
+
+void __fastcall append_model_bank_parent_child_004f0250(SoundBankParent* parent, void*, SoundBankResource* child) {
+    append_child(parent, child);
+}
+
+SoundBankParent* __fastcall delete_model_bank_parent_004f0530(SoundBankParent* parent, void*, Word flags) {
     destroy_model_bank_parent_004f0220(parent, nullptr);
-    if ((*reinterpret_cast<volatile std::uint8_t*>(incoming) & 1u) != 0)
-        core::return_parent_record_004f0510(captured, 0x30);
-    return reinterpret_cast<SoundBankParent*>(captured);
+    if (static_cast<volatile Word&>(flags) & 1)
+        core::return_parent_record_004f0510(address(parent), 0x30);
+    return parent;
 }
 }
-#pragma optimize("", on)
-#pragma runtime_checks("", restore)
+
+namespace server {
+extern std::uint8_t server_zero_state_00760000[0x84f000];
+extern void* const model_bank_parent_table_006f2a28[1];
+
+namespace {
+auto* const parent_pool_slot = server_zero_state_00760000 + (0x00a6b2d0 - 0x00760000);
+}
+
+// Server 004F0000 and 004F0020 keep one free record as the sentinel.
+__declspec(noinline) SoundBankParent* __cdecl allocate_model_bank_parent_004f0000(Word) {
+    return take_parent_record(parent_pool_slot);
+}
+
+void __cdecl return_parent_record_004f0020(std::uintptr_t record, Word) {
+    const auto header = word(address(parent_pool_slot));
+    const auto tail = word(header + 4);
+    word(header + 4) = record;
+    word(tail) = record;
+}
+
+// Server 004EFD00, 004EFCE0, 004EFD30, 004EFD60, 004F0040.
+SoundBankParent* __fastcall initialize_model_bank_parent_004efd00(SoundBankParent* parent, void*, SoundBankResource* owner) {
+    return initialize_parent(parent, owner, model_bank_parent_table_006f2a28);
+}
+
+SoundBankParent* __cdecl create_model_bank_parent_004efce0(SoundBankResource* owner) {
+    auto* const parent = allocate_model_bank_parent_004f0000(0x30);
+    return parent ? initialize_model_bank_parent_004efd00(parent, nullptr,
+        static_cast<SoundBankResource* volatile&>(owner)) : nullptr;
+}
+
+__declspec(noinline) void __fastcall destroy_model_bank_parent_004efd30(SoundBankParent* parent, void*) {
+    destroy_parent(parent, model_bank_parent_table_006f2a28);
+}
+
+void __fastcall append_model_bank_parent_child_004efd60(SoundBankParent* parent, void*, SoundBankResource* child) {
+    append_child(parent, child);
+}
+
+SoundBankParent* __fastcall delete_model_bank_parent_004f0040(SoundBankParent* parent, void*, Word flags) {
+    destroy_model_bank_parent_004efd30(parent, nullptr);
+    if (static_cast<volatile Word&>(flags) & 1)
+        return_parent_record_004f0020(address(parent), 0x30);
+    return parent;
+}
+
+void* const model_bank_parent_table_006f2a28[]{
+    reinterpret_cast<void*>(delete_model_bank_parent_004f0040),
+};
+}
+}
