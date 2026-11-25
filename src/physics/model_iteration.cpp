@@ -5,26 +5,20 @@
 
 namespace nr::physics {
 
-// NR2003.exe 0x004F5F40. The original also returns address residue above AL.
-__declspec(naked) bool __cdecl next_model_record_004f5f40(void**) {
-    __asm {
-        mov ecx, [esp + 4]
-        mov eax, [ecx]
-        test eax, eax
-        jnz advance
-        mov dword ptr [ecx], offset model_records_00acca30
-    valid:
-        mov al, 1
-        ret
-    advance:
-        add eax, 02214h
-        cmp eax, offset model_records_00acca30 + 0663c0h
-        mov [ecx], eax
-        jb valid
-        mov dword ptr [ecx], 0
-        xor al, al
-        ret
+// Main 004F5F40 walks 48 records. Its callers use AL, not the rest of EAX.
+__declspec(noinline) bool __cdecl next_model_record_004f5f40(void** cursor) {
+    auto* const slot = static_cast<void* volatile*>(cursor);
+    auto* const base = model_records_00acca30[0];
+    const auto current = reinterpret_cast<std::uintptr_t>(*slot);
+    if (!current) {
+        *slot = base;
+        return true;
     }
+    const auto next = current + sizeof(model_records_00acca30[0]);
+    *slot = reinterpret_cast<void*>(next);
+    if (next < reinterpret_cast<std::uintptr_t>(base) + sizeof(model_records_00acca30)) return true;
+    *slot = nullptr;
+    return false;
 }
 
 // NR2003.exe 0x004F5F70. EDX retains the cursor address after the dependency call.
