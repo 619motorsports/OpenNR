@@ -26,3 +26,7 @@ extern CoefficientRecord coefficient_records_0074aa70[144];
 void check_coefficient_table();
 
 }
+
+namespace nr2003::server {
+extern nr::physics::CoefficientRecord coefficient_records_00749ad8[144];
+}

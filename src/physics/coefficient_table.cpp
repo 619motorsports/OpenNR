@@ -1,6 +1,15 @@
 #include "coefficient_table.h"
 
+#if defined(NR2003_BUILD_SERVER_COEFFICIENTS)
+namespace nr2003::server {
+using nr::physics::CoefficientRecord;
+#define COEFFICIENT_TABLE coefficient_records_00749ad8
+#else
 namespace nr::physics {
+#define COEFFICIENT_TABLE coefficient_records_0074aa70
+#endif
+
+// Server uses the same defaults at addresses 0xF98 below Main.
 
 static const char string_007496c4[] = "physics";
 static const char string_007496cc[] = "yaw_accel_k1";
@@ -291,7 +300,7 @@ static const char string_0074aa24[] = "tire_wear_calibration_enable";
 static const char string_0074aa44[] = "magic";
 static const char string_0074aa4c[] = "parameter_table_magic_number";
 
-CoefficientRecord coefficient_records_0074aa70[144] = {
+CoefficientRecord COEFFICIENT_TABLE[144] = {
     {66, string_007496c4, string_007496cc, nullptr, 0.02f, 0}, // 0x74AA70
     {66, string_007496dc, string_007496e4, nullptr, 0.2f, 0}, // 0x74AA88
     {66, string_007496f4, string_007496fc, nullptr, 2.6f, 0}, // 0x74AAA0
@@ -437,6 +446,7 @@ CoefficientRecord coefficient_records_0074aa70[144] = {
     {66, string_0074aa1c, string_0074aa24, nullptr, 0.0f, 0}, // 0x74B7C0
     {66, string_0074aa44, string_0074aa4c, nullptr, 1234.0f, 0}, // 0x74B7D8
 };
+#undef COEFFICIENT_TABLE
 
 }
 
