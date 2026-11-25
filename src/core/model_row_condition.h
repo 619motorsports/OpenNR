@@ -53,3 +53,13 @@ extern std::uint8_t model_row_view_0074c954[];
 extern std::uint8_t model_row_view_00c086ac[];
 extern std::uint8_t model_row_view_00e0b830[];
 }
+
+namespace nr2003::server {
+struct ModelRowCondition {
+    // Raw Float32 words. The native function reuses both stack argument slots.
+    void __thiscall update_force_0054ed70(std::uint32_t time, std::uint32_t magnitude);
+};
+
+// The Server row refresh writes this initialized .data word.
+extern volatile float model_row_threshold_0074b9bc;
+}
