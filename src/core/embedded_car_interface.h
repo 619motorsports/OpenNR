@@ -4,7 +4,7 @@
 namespace nr2003::core {
 std::uint32_t __fastcall prepare_embedded_car_004f6190(void*);
 std::uint32_t __fastcall update_embedded_car_004f6200(void*);
-std::uint32_t __fastcall embedded_car_false_004f6290(void*);
+bool __fastcall embedded_car_false_004f6290(void*);
 float __fastcall embedded_car_zero_004f62a0(void*);
 void* __fastcall embedded_car_damage_004f62b0(void*);
 void* __fastcall snapshot_embedded_car_damage_004f62c0(void*);
@@ -12,6 +12,21 @@ std::uint32_t __fastcall restore_embedded_car_damage_004f62d0(void*);
 void* __fastcall embedded_car_position_004f62e0(void*);
 void* __fastcall embedded_car_motion_004f6300(void*);
 std::uint32_t __fastcall select_embedded_car_lane_0052e820(void*);
+
+struct EmbeddedCarTable {
+    decltype(&prepare_embedded_car_004f6190) prepare;
+    decltype(&embedded_car_damage_004f62b0) damage;
+    decltype(&snapshot_embedded_car_damage_004f62c0) snapshot_damage;
+    decltype(&restore_embedded_car_damage_004f62d0) restore_damage;
+    decltype(&update_embedded_car_004f6200) update;
+    decltype(&embedded_car_false_004f6290) query_flag;
+    decltype(&embedded_car_zero_004f62a0) query_scalar;
+    decltype(&embedded_car_position_004f62e0) position;
+    decltype(&embedded_car_motion_004f6300) motion;
+    decltype(&select_embedded_car_lane_0052e820) select_lane;
+};
+extern const EmbeddedCarTable svcar_embedded_table_006f3dc4;
+
 std::uint32_t __cdecl car_context_004233a0();
 void* __cdecl map_car_configuration_00432cf0(const void*);
 std::uint32_t __fastcall configure_embedded_car_0051a730(void*,void*,void*,std::uint32_t,std::uint32_t);

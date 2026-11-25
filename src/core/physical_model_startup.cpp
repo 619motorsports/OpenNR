@@ -52,7 +52,7 @@ void __cdecl construct_physical_models_004f55d0() {
         word(object,0x131b)=0xffffffffu;
         word(object,0x131f)=0xffffffffu;
         for(U offset=0;offset<26*4;offset+=4)word(object,0x1327+offset)=0;
-        word(object)=reinterpret_cast<U>(svcar_embedded_table_006f3dc4);
+        word(object)=reinterpret_cast<U>(&svcar_embedded_table_006f3dc4);
     }
 }
 

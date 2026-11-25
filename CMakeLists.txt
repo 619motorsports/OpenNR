@@ -476,7 +476,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/menus/layout_scroll_notifications.cpp
     src/core/embedded_car_abi.cpp
     src/core/embedded_car_values.cpp
-    src/core/embedded_car_table.asm
     src/graphics/ogl_basic_adapter.cpp
     src/graphics/ogl_basic_adapter_data.cpp
     src/graphics/main_renderer_basic_adapter.cpp

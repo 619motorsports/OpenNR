@@ -104,40 +104,6 @@ __declspec(naked) std::uint32_t __fastcall update_embedded_car_004f6200(void*) {
         ret
     }
 }
-// Main 004F6290, 3 bytes. Keep the native call packets and public words.
-__declspec(naked) std::uint32_t __fastcall embedded_car_false_004f6290(void*) {
-    __asm {
-        xor	al, al
-        ret
-    }
-}
-// Main 004F62A0, 7 bytes. Keep the native call packets and public words.
-__declspec(naked) float __fastcall embedded_car_zero_004f62a0(void*) {
-    __asm {
-        fld	dword ptr [offset nr::physics::track_zero_006ea454]
-        ret
-    }
-}
-// Main 004F62B0, 16 bytes. Keep the native call packets and public words.
-__declspec(naked) void* __fastcall embedded_car_damage_004f62b0(void*) {
-    __asm {
-        mov	ecx, dword ptr [ecx + 05b2h]
-        push	ecx
-        call nr::physics::get_model_damage_00567610
-        add	esp, 04h
-        ret
-    }
-}
-// Main 004F62C0, 16 bytes. Keep the native call packets and public words.
-__declspec(naked) void* __fastcall snapshot_embedded_car_damage_004f62c0(void*) {
-    __asm {
-        mov	ecx, dword ptr [ecx + 05b2h]
-        push	ecx
-        call nr::physics::snapshot_model_damage_00567630
-        add	esp, 04h
-        ret
-    }
-}
 // Main 004F62D0, 14 bytes. Keep the native call packets and public words.
 __declspec(naked) std::uint32_t __fastcall restore_embedded_car_damage_004f62d0(void*) {
     __asm {
@@ -146,30 +112,6 @@ __declspec(naked) std::uint32_t __fastcall restore_embedded_car_damage_004f62d0(
         call nr::physics::restore_model_damage_00567660
         pop	ecx
         ret
-    }
-}
-// Main 004F62E0, 30 bytes. Keep the native call packets and public words.
-__declspec(naked) void* __fastcall embedded_car_position_004f62e0(void*) {
-    __asm {
-        mov	eax, dword ptr [ecx + 05b2h]
-        lea	ecx, [eax + 4*eax]
-        lea	ecx, [ecx + 4*ecx]
-        lea	edx, [eax + 4*ecx]
-        lea	eax, [eax + 2*edx]
-        lea	ecx, [4*eax + nr::physics::model_aux_records_00b32e20]
-        jmp car_aux_position_005a1430
-    }
-}
-// Main 004F6300, 30 bytes. Keep the native call packets and public words.
-__declspec(naked) void* __fastcall embedded_car_motion_004f6300(void*) {
-    __asm {
-        mov	eax, dword ptr [ecx + 05b2h]
-        lea	ecx, [eax + 4*eax]
-        lea	ecx, [ecx + 4*ecx]
-        lea	edx, [eax + 4*ecx]
-        lea	eax, [eax + 2*edx]
-        lea	ecx, [4*eax + nr::physics::model_aux_records_00b32e20]
-        jmp car_aux_motion_005a1440
     }
 }
 // Main 0052E820, 127 bytes. Keep the native call packets and public words.

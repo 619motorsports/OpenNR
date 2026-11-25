@@ -1,6 +1,10 @@
 #pragma runtime_checks("", off)
 #include "embedded_car_interface.h"
 #include "game_server_track_updates.h"
+#include "physics/model_damage_input.h"
+#include "physics/model_damage_totals.h"
+#include "physics/model_initialize.h"
+#include "physics/track_coordinates.h"
 
 namespace nr2003::core {
 namespace {
@@ -8,7 +12,53 @@ using U=std::uint32_t;
 volatile U& word(const void* p,U offset=0) {
     return *reinterpret_cast<volatile U*>(reinterpret_cast<U>(p)+offset);
 }
+
+void* embedded_car_aux_record(const void* car) {
+    const auto index = word(car, 0x5b2);
+    const auto base = reinterpret_cast<U>(nr::physics::model_aux_records_00b32e20);
+    return reinterpret_cast<void*>(base + index * sizeof(nr::physics::model_aux_records_00b32e20[0]));
 }
+}
+
+// Main 006F3DC4: ten consecutive function pointers in .rdata.
+static_assert(sizeof(EmbeddedCarTable) == 40);
+const EmbeddedCarTable svcar_embedded_table_006f3dc4{
+    prepare_embedded_car_004f6190,
+    embedded_car_damage_004f62b0,
+    snapshot_embedded_car_damage_004f62c0,
+    restore_embedded_car_damage_004f62d0,
+    update_embedded_car_004f6200,
+    embedded_car_false_004f6290,
+    embedded_car_zero_004f62a0,
+    embedded_car_position_004f62e0,
+    embedded_car_motion_004f6300,
+    select_embedded_car_lane_0052e820,
+};
+
+bool __fastcall embedded_car_false_004f6290(void*) {
+    return false;
+}
+
+float __fastcall embedded_car_zero_004f62a0(void*) {
+    return static_cast<const volatile float&>(nr::physics::track_zero_006ea454);
+}
+
+void* __fastcall embedded_car_damage_004f62b0(void* car) {
+    return nr::physics::get_model_damage_00567610(static_cast<int>(word(car, 0x5b2)));
+}
+
+void* __fastcall snapshot_embedded_car_damage_004f62c0(void* car) {
+    return nr::physics::snapshot_model_damage_00567630(static_cast<int>(word(car, 0x5b2)));
+}
+
+void* __fastcall embedded_car_position_004f62e0(void* car) {
+    return car_aux_position_005a1430(embedded_car_aux_record(car));
+}
+
+void* __fastcall embedded_car_motion_004f6300(void* car) {
+    return car_aux_motion_005a1440(embedded_car_aux_record(car));
+}
+
 // Main 004233A0,20 bytes. Read the context even when the flag masks it out.
 std::uint32_t __cdecl car_context_004233a0() {
     const U flag=car_configuration_flag_0055a770();
