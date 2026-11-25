@@ -94,6 +94,42 @@ void __thiscall RecordedGridView::recompute_005442c0() {
         } while (static_cast<std::int32_t>(column) <= static_cast<std::int32_t>(word(this, 0x20)));
     }
 }
+
+// Main 00543410 / Server 00542F20 clear the cells before rebuilding the cache.
+void __thiscall RecordedGridView::clear_00543410() {
+    auto* base = reinterpret_cast<std::uint8_t*>(this);
+    const auto rows = recording_word(base + 4u);
+    const auto output = recording_word(base + 12u);
+    const auto columns = recording_word(base);
+    const auto words = (rows * columns) & 0x3fffffffu;
+    for (std::uint32_t index = 0; index != words; ++index)
+        recording_word(reinterpret_cast<void*>(output + index * 4u)) = 0;
+    reset_00544240();
+    recompute_005442c0();
+}
+
+// Main 00593FC0 / Server 00593AD0 reset the same packed result layout.
+void __cdecl reset_recorded_results_00593fc0(void* results) {
+    auto* base = static_cast<std::uint8_t*>(results);
+    recording_word(base + 0x1eau) = 0xffffffffu;
+    recording_word(base + 0x1eeu) = 0;
+    for (std::uint32_t index = 0; index != 48; ++index) {
+        auto* row = base + index * 10u;
+        recording_byte(reinterpret_cast<std::uintptr_t>(row + 9u)) = 0xff;
+        recording_byte(reinterpret_cast<std::uintptr_t>(row + 8u)) = 0;
+        recording_word(row) = 0xbf800000;
+        recording_word(row + 4u) = 0;
+    }
+    recording_word(base + 0x1e0u) = 0xbf800000;
+    recording_word(base + 0x1f2u) = 0xbf800000;
+    recording_byte(reinterpret_cast<std::uintptr_t>(base + 0x1e9u)) = 0xff;
+    recording_byte(reinterpret_cast<std::uintptr_t>(base + 0x1e8u)) = 0;
+    recording_word(base + 0x1e4u) = 0;
+    recording_word(base + 0x1f6u) = 0xffffffffu;
+    recording_word(base + 0x1fau) = 0;
+    recording_word(base + 0x1feu) = 0;
+    recording_word(base + 0x202u) = 0;
+}
 }
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)
