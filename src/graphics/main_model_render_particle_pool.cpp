@@ -16,6 +16,12 @@ using nr::physics::track_half_006ea44c;
 using menus::audio_fade_step_006ea4cc;
 using menus::bezier_curve_slope_scale_006f3814;
 
+alignas(4) const std::uint8_t particle_pool_limit_006efe54[]{0x00, 0xc0, 0x79, 0x44};
+alignas(4) const std::uint8_t particle_merge_threshold_006f6868[]{0x66, 0x66, 0xa6, 0x3f};
+alignas(4) const std::uint8_t particle_merge_minimum_006f412c[]{0x5f, 0x70, 0x89, 0x30};
+alignas(4) const std::uint8_t particle_merge_offset_006efe7c[]{0x00, 0x00, 0x00, 0x42};
+
+
 // NR2003.exe 00582320..005823E2. Publishing the output can change the pool itself.
 std::uint32_t __thiscall ModelRenderParticlePool::allocate_00582320(
     void** output, std::uint32_t mode) {
