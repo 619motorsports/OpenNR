@@ -5,6 +5,7 @@
 #include "menus/audio_root_registry.h"
 #include "menus/audio_tick.h"
 #include "physics/track_coordinates.h"
+#include <intrin.h>
 
 namespace nr2003::network {
 using nr::physics::track_one_006e97d8;
@@ -34,10 +35,8 @@ __declspec(noinline) std::uint32_t __thiscall SessionTransition::set_00568e20(
         std::uint8_t interpolate;
     } volatile saved;
     saved.receiver = reinterpret_cast<std::uint8_t*>(this);
-    __asm {
-        lea eax, [ebp + 8]
-        mov saved.holder, eax
-    }
+    auto* const homes = static_cast<std::uint8_t*>(_AddressOfReturnAddress()) + 4;
+    saved.holder = reinterpret_cast<void**>(homes);
     reset_session_snapshot_00568c60(saved.receiver + 0x196);
     client_field<std::uint32_t>(saved.receiver, 0x196) = client_field<std::uint32_t>(saved.receiver, 4);
     saved.next = client_field<void*>(saved.receiver, 8);
@@ -72,10 +71,7 @@ __declspec(noinline) std::uint32_t __thiscall SessionTransition::set_00568e20(
         client_field<void*>(saved.receiver, 0x324) = saved.next;
         if (saved.next != nullptr) ++client_field<std::uint32_t>(saved.next, 4);
     }
-    __asm {
-        mov eax, dword ptr [ebp + 8]
-        mov saved.state, eax
-    }
+    saved.state = client_field<std::uint32_t>(homes, 0);
     client_field<std::uint32_t>(saved.receiver, 4) = saved.state;
     saved.raw = clear_session_audio_holder_006c4980(saved.holder);
     saved.old = client_field<void*>(saved.receiver, 8);
@@ -98,15 +94,9 @@ __declspec(noinline) std::uint32_t __thiscall SessionTransition::set_00568e20(
         mov ecx, saved.holder
         call release_session_audio_holder_006c4a00
     }
-    __asm {
-        mov eax, dword ptr [ebp + 14h]
-        mov saved.next, eax
-    }
+    saved.next = client_field<void*>(homes, 0xC);
     client_field<void*>(saved.receiver, 0xC) = saved.next;
-    __asm {
-        mov eax, dword ptr [ebp + 0Ch]
-        mov saved.kind, eax
-    }
+    saved.kind = client_field<std::uint32_t>(homes, 4);
     bool changed = saved.kind == 1;
     if (!changed) {
         saved.previous = client_field<std::uint32_t>(saved.receiver, 0x196);
@@ -190,10 +180,7 @@ __declspec(noinline) std::uint32_t __thiscall SessionTransition::set_00568e20(
         client_field<std::uint32_t>(saved.receiver, 0x16D) = 0xFFFFFFFF;
         break;
     }
-    __asm {
-        mov eax, dword ptr [ebp + 0Ch]
-        mov saved.kind, eax
-    }
+    saved.kind = client_field<std::uint32_t>(homes, 4);
     if (saved.kind == 1) {
         reset_session_snapshot_00568c60(saved.receiver + 0x196);
         client_field<std::uint32_t>(saved.receiver, 0x338) = 0x3F800000;
