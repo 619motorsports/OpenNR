@@ -19,8 +19,7 @@ struct ModelPreparationWeights {
     void __thiscall initialize_004f76b0(void*, std::uint32_t, const char*, const char*);
     void __thiscall update_004f7200();
     void __thiscall set_mean_004f7680(std::uint32_t);
-    // The native result remains extended in ST0.
-    void __thiscall baseline_004f7690(std::int32_t);
+    float __thiscall baseline_004f7690(std::int32_t);
     void __thiscall bind_004f6e00(void*);
     void __thiscall set_blend_004f71b0(float);
     void __thiscall sample_secondary_004f7650();

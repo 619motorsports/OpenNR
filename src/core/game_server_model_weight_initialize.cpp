@@ -2,26 +2,16 @@
 #include "task_thread.h"
 
 namespace nr2003::core {
-using nr::physics::track_zero_006ea454;
 // NR2003.exe 004F7680, 13 bytes. Copy the original FLOAT bits without a host conversion.
 void __thiscall ModelPreparationWeights::set_mean_004f7680(std::uint32_t value) {
     server_packet_field<std::uint32_t>(reinterpret_cast<std::uint8_t*>(this), 0x14C) = value;
 }
 
-// NR2003.exe 004F7690, 32 bytes. Keep the native ST0 result and both RET4 exits.
-__declspec(naked) void __thiscall ModelPreparationWeights::baseline_004f7690(std::int32_t) {
-    __asm {
-        mov eax, dword ptr [esp + 4]
-        test eax, eax
-        jl invalid
-        cmp eax, 12
-        jg invalid
-        fld dword ptr [ecx + eax * 4 + 0e4h]
-        ret 4
-    invalid:
-        fld dword ptr [track_zero_006ea454]
-        ret 4
-    }
+// Main 004F7690 reads one of 13 baseline weights.
+float __thiscall ModelPreparationWeights::baseline_004f7690(std::int32_t index) {
+    const auto row = static_cast<std::uint32_t>(index);
+    if (row > 12) return nr::physics::track_zero_006ea454;
+    return server_packet_field<float>(reinterpret_cast<std::uint8_t*>(this), 0xe4 + row * 4);
 }
 
 // NR2003.exe 004F76B0, 355 bytes. Retain late argument reads and the forward baseline copy.
