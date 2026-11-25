@@ -1,16 +1,21 @@
 #include "game_main.h"
+#include "game_server_session_transition.h"
 #include "game_server_session_configure.h"
+#include "graphics/main_model_render_preparation.h"
 #include "graphics/main_model_render_selection.h"
 #include "model_frame_lookups.h"
 #include "model_row_condition.h"
 #include "network/context_protected_values.h"
 #include "network/context_protocol.h"
+#include "network/socket_service.h"
+#include "physics/track_material_profile.h"
 #include "server_material_state.h"
 
 #pragma runtime_checks("", off)
 // Inline assembly refers to C++ locals while native calls have pushed arguments.
 #pragma optimize("y", off)
 
+#if defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::server {
 extern const std::uint32_t surface_weight_006f54b8[];
 std::int32_t __cdecl task_get_rate_005f7760();
@@ -21,6 +26,44 @@ void __cdecl update_model_render_edge_0054d090(
     void*, std::uint32_t, void*, void*, void*, void*, std::uint32_t, std::uint32_t);
 std::uint32_t __cdecl emit_model_render_sparks_00583530(void*, void*, std::uint32_t, std::uint32_t);
 std::uint32_t __cdecl emit_model_render_dust_005830a0(void*, void*, std::uint32_t, std::uint32_t);
+#define ROW_REFRESH_ENTRY refresh_0054d120
+#define ROW_REFRESH_STORE store_protected_float_0051bf00
+#define ROW_REFRESH_SESSION load_session_float_0054f660
+#define ROW_REFRESH_SCALE model_frame_scale_00579a00
+#define ROW_REFRESH_OFFSET model_frame_offset_005799f0
+#define ROW_REFRESH_CHANNEL model_frame_channel_00579990
+#define ROW_REFRESH_THRESHOLD model_row_threshold_0074b9bc
+#define ROW_REFRESH_AUX track_material_auxiliary_0050fbf0
+#define ROW_REFRESH_HEAT track_tire_heat_value_0050fba0
+#define ROW_REFRESH_WEIGHT surface_weight_006f54b8
+#define ROW_REFRESH_GRIP track_material_grip_0050fbd0
+#define ROW_REFRESH_FORCE update_force_0054ed70
+#define ROW_REFRESH_WEAR update_damage_0054e500
+#else
+namespace nr2003::network {
+using core::ModelRowCondition;
+using core::load_session_float_0054fb50;
+using core::model_frame_scale_00579ef0;
+using core::model_frame_offset_00579ee0;
+using core::model_frame_channel_00579e80;
+using core::model_row_heat_00510090;
+using core::model_row_view_0074c954;
+using nr::physics::track_material_auxiliary_005100e0;
+using nr::physics::track_material_grip_005100c0;
+#define ROW_REFRESH_ENTRY refresh_0054d610
+#define ROW_REFRESH_STORE store_protected_float_0051c3f0
+#define ROW_REFRESH_SESSION load_session_float_0054fb50
+#define ROW_REFRESH_SCALE model_frame_scale_00579ef0
+#define ROW_REFRESH_OFFSET model_frame_offset_00579ee0
+#define ROW_REFRESH_CHANNEL model_frame_channel_00579e80
+#define ROW_REFRESH_THRESHOLD model_row_view_0074c954
+#define ROW_REFRESH_AUX track_material_auxiliary_005100e0
+#define ROW_REFRESH_HEAT model_row_heat_00510090
+#define ROW_REFRESH_WEIGHT model_frame_view_006f64b8
+#define ROW_REFRESH_GRIP track_material_grip_005100c0
+#define ROW_REFRESH_FORCE update_force_0054f260
+#define ROW_REFRESH_WEAR update_damage_0054e9f0
+#endif
 
 namespace {
 using Word = std::uint32_t;
@@ -43,9 +86,46 @@ volatile T& field(const void* base, Word offset = 0) {
         reinterpret_cast<std::uintptr_t>(base) + offset)->value;
 }
 
+#if defined(NR2003_SERVER_FOREGROUND)
 constexpr Byte* cell(Word address) {
     return server_zero_state_00760000 + (address - 0x760000u);
 }
+Byte* ambient_value() { return cell(0xe0a8a0); }
+Byte* wind_value() { return cell(0xbf2a70); }
+Byte* wear_load() { return cell(0xc0771c); }
+auto* value_mask() { return protected_values::mask(); }
+auto& value_fault() { return *protected_values::fault(); }
+constexpr auto enter_lock = lock_protected_005f53a0;
+constexpr auto leave_lock = unlock_protected_005f53b0;
+constexpr auto read_timestamp = rdtsc_005cf80c;
+constexpr auto refill = refill_key_004f63d0;
+constexpr auto relocate = relocate_protected_0051c0e0;
+constexpr auto selected_model = selected_model_index_0055a610;
+constexpr auto model_at = model_render_record_00562a80;
+constexpr auto task_rate = task_get_rate_005f7760;
+constexpr auto emit_sparks = emit_model_render_sparks_00583530;
+constexpr auto emit_dust = emit_model_render_dust_005830a0;
+constexpr auto create_edge = write_model_render_edge_0054cf10;
+constexpr auto update_edge = update_model_render_edge_0054d090;
+#else
+Byte* ambient_value() { return core::model_row_view_00e0b830; }
+Byte* wind_value() { return model_frame_view_00bf3a00; }
+Byte* wear_load() { return core::model_row_view_00c086ac; }
+auto* value_mask() { return &protected_mask_00f72118; }
+volatile auto& value_fault() { return protected_fault_00f7212c; }
+constexpr auto enter_lock = lock_protected_005f5890;
+constexpr auto leave_lock = unlock_protected_005f58a0;
+constexpr auto read_timestamp = core::rdtsc_005cfcfc;
+constexpr auto refill = refill_key_004f68c0;
+constexpr auto relocate = relocate_protected_0051c5d0;
+constexpr auto selected_model = core::selected_server_model_0055ab00;
+constexpr auto model_at = core::server_model_interface_00562f70;
+constexpr auto task_rate = task_rate_005f7c50;
+constexpr auto emit_sparks = emit_model_render_sparks_00583a20;
+constexpr auto emit_dust = emit_model_render_dust_00583590;
+constexpr auto create_edge = write_model_render_edge_0054d400;
+constexpr auto update_edge = update_model_render_edge_0054d580;
+#endif
 
 ProtectedFloat* record(Byte* row, Word offset) {
     return reinterpret_cast<ProtectedFloat*>(row + offset);
@@ -58,11 +138,11 @@ Byte* record_lock(ProtectedFloat* value) {
 Word read_packet(ProtectedFloat* value) {
     Word result;
     auto* lock = record_lock(value);
-    lock_protected_005f53a0(lock);
+    enter_lock(lock);
     const auto* key = value->key;
     const auto* data = value->data;
     xor_bytes_00425e80(value, nullptr, &result, data, key, sizeof(result));
-    unlock_protected_005f53b0(lock);
+    leave_lock(lock);
     return result;
 }
 
@@ -72,7 +152,7 @@ enum class ReadOrder { key_pointer_first, data_pointer_first, key_word_first };
 template<ReadOrder order = ReadOrder::key_pointer_first>
 Word read_word(ProtectedFloat* value) {
     auto* lock = record_lock(value);
-    lock_protected_005f53a0(lock);
+    enter_lock(lock);
     const auto* first = order == ReadOrder::data_pointer_first ? value->data : value->key;
     const auto* second = order == ReadOrder::data_pointer_first ? value->key : value->data;
     Word bits;
@@ -83,21 +163,21 @@ Word read_word(ProtectedFloat* value) {
         const Word first_bits = field(first);
         bits = first_bits ^ field(second);
     }
-    unlock_protected_005f53b0(lock);
+    leave_lock(lock);
     return bits;
 }
 
 void store_float(ProtectedFloat* value, const float* input) {
-    // 0051BF00 returns in ST0. The row discards it without an intermediate store.
+    // The row discards the protected store's x87 return without rounding.
     __asm {
         push input
         mov ecx, value
-        call store_protected_float_0051bf00
+        call ROW_REFRESH_STORE
         fstp st(0)
     }
 }
 
-Word timestamp() { return static_cast<Word>(rdtsc_005cf80c()); }
+Word timestamp() { return static_cast<Word>(read_timestamp()); }
 
 // DBC0..DC93, DD34..DDFE and E3E5..E4BE. The clear path rekeys with
 // one timestamp instead of the byte refill and writes the data word directly.
@@ -106,9 +186,9 @@ enum class WriteKind { first_limit, second_limit, clear_clock };
 template<WriteKind kind>
 void overwrite(ProtectedFloat* value, const volatile Word& input) {
     auto* lock = record_lock(value);
-    lock_protected_005f53a0(lock);
+    enter_lock(lock);
     const auto* check = value->check;
-    const volatile Word& live_mask = *protected_values::mask();
+    const volatile Word& live_mask = *value_mask();
     Word mask;
     Word check_bits;
     if constexpr (kind == WriteKind::first_limit) {
@@ -123,13 +203,13 @@ void overwrite(ProtectedFloat* value, const volatile Word& input) {
         Word stamp;
         do {
             stamp = timestamp();
-            *protected_values::fault() = stamp;
+            value_fault() = stamp;
         } while (stamp == 0);
     }
     if ((timestamp() & 0x3f) == 0) {
         auto* key = value->key;
         if constexpr (kind == WriteKind::clear_clock) field(key) = timestamp();
-        else refill_key_004f63d0(value, nullptr, key, 4);
+        else refill(value, nullptr, key, 4);
     }
     const auto* key = value->key;
     auto* data = value->data;
@@ -137,15 +217,15 @@ void overwrite(ProtectedFloat* value, const volatile Word& input) {
     else xor_bytes_00425e80(value, nullptr, data, const_cast<const Word*>(&input), key, 4);
     data = value->data;
     auto* new_check = value->check;
-    xor_bytes_00425e80(value, nullptr, new_check, protected_values::mask(), data, 4);
+    xor_bytes_00425e80(value, nullptr, new_check, value_mask(), data, 4);
 
     if ((timestamp() & 0x3ff) == 0)
-        value->key = static_cast<Word*>(relocate_protected_0051c0e0(value, nullptr, value->key));
+        value->key = static_cast<Word*>(relocate(value, nullptr, value->key));
     if ((timestamp() & 0x1ff) == 0)
-        value->data = static_cast<Word*>(relocate_protected_0051c0e0(value, nullptr, value->data));
+        value->data = static_cast<Word*>(relocate(value, nullptr, value->data));
     if ((timestamp() & 0x7ff) == 0)
-        value->check = static_cast<Word*>(relocate_protected_0051c0e0(value, nullptr, value->check));
-    unlock_protected_005f53b0(lock);
+        value->check = static_cast<Word*>(relocate(value, nullptr, value->check));
+    leave_lock(lock);
 }
 
 bool greater(Word left, const volatile Word& right) {
@@ -228,12 +308,12 @@ const volatile Byte edge_surface_006f5508[]{
 
 // 0054D120..0054D36D. Each explicit store is a Float32 rounding boundary.
 void publish_initial_response(Byte* row) {
-    const auto* ambient = cell(0xe0a8a0);
+    const auto* ambient = ambient_value();
     __asm {
         mov eax, ambient
         fld dword ptr [eax]
         fadd dword ptr [threshold_bias_006ed350]
-        fstp dword ptr [model_row_threshold_0074b9bc]
+        fstp dword ptr [ROW_REFRESH_THRESHOLD]
     }
     const auto count = field<std::int32_t>(row, 0x2b8);
     if (count > 0) {
@@ -256,13 +336,13 @@ void publish_initial_response(Byte* row) {
     __asm {
         mov edx, row
         push dword ptr [edx + 2c0h]
-        call model_frame_scale_00579a00
+        call ROW_REFRESH_SCALE
         mov edx, row
         fmul dword ptr [edx + 2cch]
         push dword ptr [edx + 2c0h]
         fmul dword ptr [edx + 2cch]
         fstp dword ptr [squareTerm]
-        call model_frame_offset_005799f0
+        call ROW_REFRESH_OFFSET
         add esp, 8
         mov edx, row
         fadd dword ptr [squareTerm]
@@ -283,18 +363,18 @@ void publish_initial_response(Byte* row) {
         Word outerValue;
         __asm {
             mov ecx, outer
-            call load_session_float_0054f660
+            call ROW_REFRESH_SESSION
             fstp dword ptr [outerValue]
             mov ecx, inner
-            call load_session_float_0054f660
+            call ROW_REFRESH_SESSION
             mov edx, row
             fadd dword ptr [outerValue]
             fadd dword ptr [centerValue]
             fmul dword ptr [thermal_average_006f4938]
-            fsub dword ptr [model_row_threshold_0074b9bc]
+            fsub dword ptr [ROW_REFRESH_THRESHOLD]
             fmul dword ptr [speed_blend_006e9470]
-            fadd dword ptr [model_row_threshold_0074b9bc]
-            fdiv dword ptr [model_row_threshold_0074b9bc]
+            fadd dword ptr [ROW_REFRESH_THRESHOLD]
+            fdiv dword ptr [ROW_REFRESH_THRESHOLD]
             fmul dword ptr [edx]
             fstp dword ptr [edx + 2a0h]
         }
@@ -332,10 +412,10 @@ void publish_initial_response(Byte* row) {
         fadd dword ptr [speed_floor_006e94cc]
         fstp dword ptr [divisor]
         mov ecx, inner
-        call load_session_float_0054f660
+        call ROW_REFRESH_SESSION
         fstp dword ptr [innerValue]
         mov ecx, outer
-        call load_session_float_0054f660
+        call ROW_REFRESH_SESSION
         fadd dword ptr [innerValue]
         mov edx, row
         push dword ptr [edx + 2c0h]
@@ -350,7 +430,7 @@ void publish_initial_response(Byte* row) {
         fadd st(0), st(0)
         fdivp st(1), st(0)
         fstp dword ptr [edx + 29ch]
-        call model_frame_channel_00579990
+        call ROW_REFRESH_CHANNEL
         fmul dword ptr [status]
         add esp, 8
         mov edx, row
@@ -429,7 +509,7 @@ void publish_slip_and_sparks(Byte* row) {
         test ax, 4100h
         jnz finish_sparks
         mov ecx, kind
-        fld dword ptr [surface_weight_006f54b8 + ecx * 4]
+        fld dword ptr [ROW_REFRESH_WEIGHT + ecx * 4]
         fmul dword ptr [edx + 2d4h]
         fld dword ptr [edx + 2d0h]
         fsub dword ptr [spark_floor_006f492c]
@@ -453,9 +533,9 @@ void publish_slip_and_sparks(Byte* row) {
     finish_sparks:
     }
     if (emit) {
-        const auto* model = model_render_record_00562a80(selected_model_index_0055a610());
+        const auto* model = model_at(selected_model());
         const auto* target = field<void*>(model, 0x5ae);
-        if (target) emit_model_render_sparks_00583530(row + 0x9ec, row + 0x9f8, field(target, 0x3c), strength);
+        if (target) emit_sparks(row + 0x9ec, row + 0x9f8, field(target, 0x3c), strength);
     }
 }
 
@@ -479,7 +559,7 @@ struct ThermalFrame {
 
 // 0054D513..0054D93C. Read both material packets before choosing the target.
 void prepare_thermal_frame(Byte* row, ThermalFrame& frame) {
-    const auto rate = task_get_rate_005f7760();
+    const auto rate = task_rate();
     Word effectScale = field(row, 0x0c);
     Word surface = field(row, 0x2c0);
     Word auxiliary;
@@ -494,10 +574,10 @@ void prepare_thermal_frame(Byte* row, ThermalFrame& frame) {
         fdiv dword ptr [floatRate]
         fstp dword ptr [seconds]
         push surface
-        call track_material_auxiliary_0050fbf0
+        call ROW_REFRESH_AUX
         add esp, 4
         fstp dword ptr [auxiliary]
-        call track_tire_heat_value_0050fba0
+        call ROW_REFRESH_HEAT
         fmul dword ptr [auxiliary]
         mov edx, row
         mov eax, dword ptr [edx + 2c0h]
@@ -509,10 +589,10 @@ void prepare_thermal_frame(Byte* row, ThermalFrame& frame) {
         fmul dword ptr [half]
         fstp dword ptr [heat]
         push surface
-        call track_material_auxiliary_0050fbf0
+        call ROW_REFRESH_AUX
         add esp, 4
         fstp dword ptr [auxiliary]
-        call track_tire_heat_value_0050fba0
+        call ROW_REFRESH_HEAT
         mov edx, row
         fmul dword ptr [auxiliary]
         fmul dword ptr [effectScale]
@@ -521,7 +601,7 @@ void prepare_thermal_frame(Byte* row, ThermalFrame& frame) {
     }
     frame.rate = floatRate;
     frame.time = seconds;
-    const auto* model = model_render_record_00562a80(selected_model_index_0055a610());
+    const auto* model = model_at(selected_model());
     void* target = field<void*>(model, 0x5ae);
     frame.target = target;
     if (target) {
@@ -610,7 +690,7 @@ void prepare_thermal_frame(Byte* row, ThermalFrame& frame) {
         Word status;
         __asm {
             mov ecx, value
-            call load_session_float_0054f660
+            call ROW_REFRESH_SESSION
             fcomp dword ptr [hottest]
             fnstsw ax
             movzx eax, ax
@@ -619,7 +699,7 @@ void prepare_thermal_frame(Byte* row, ThermalFrame& frame) {
         if (!(status & 0x4100)) {
             __asm {
                 mov ecx, value
-                call load_session_float_0054f660
+                call ROW_REFRESH_SESSION
                 fstp dword ptr [hottest]
             }
         }
@@ -634,10 +714,10 @@ void prepare_thermal_frame(Byte* row, ThermalFrame& frame) {
     Word grip;
     __asm {
         mov ecx, inner
-        call load_session_float_0054f660
+        call ROW_REFRESH_SESSION
         fstp dword ptr [innerValue]
         mov ecx, outer
-        call load_session_float_0054f660
+        call ROW_REFRESH_SESSION
         fadd dword ptr [innerValue]
         fadd dword ptr [centerValue]
         fmul dword ptr [thermal_average_006f4938]
@@ -744,7 +824,7 @@ void prepare_thermal_frame(Byte* row, ThermalFrame& frame) {
     frame.heatTransfer = heatTransfer;
     frame.slipTransfer = slip;
 
-    const auto* wind = cell(0xbf2a70);
+    const auto* wind = wind_value();
     const auto* link = field<void*>(row, 0x70);
     Word ambientFirst;
     Word ambientSecond;
@@ -822,7 +902,7 @@ Word transfer_lanes(Byte* row, const ThermalFrame& frame) {
         Word loss;
         __asm {
             fld dword ptr [firstSample]
-            fsub dword ptr [model_row_threshold_0074b9bc]
+            fsub dword ptr [ROW_REFRESH_THRESHOLD]
             fmul dword ptr [ambientFirst]
             fmul dword ptr [inverseMass]
             fstp dword ptr [loss]
@@ -837,7 +917,7 @@ Word transfer_lanes(Byte* row, const ThermalFrame& frame) {
         const Word secondSample = read_word<ReadOrder::key_word_first>(second);
         __asm {
             fld dword ptr [secondSample]
-            fsub dword ptr [model_row_threshold_0074b9bc]
+            fsub dword ptr [ROW_REFRESH_THRESHOLD]
             fmul dword ptr [ambientSecond]
             fmul dword ptr [inverseCapacity]
             fstp dword ptr [loss]
@@ -913,8 +993,8 @@ Word edge_height(Byte* row) {
 
 void refresh_existing_edge(Byte* row, void* target, Word strength) {
     const Word wheel = field(row, 0x6c);
-    const Word slot = wheel + selected_model_index_0055a610() * 4u;
-    update_model_render_edge_0054d090(
+    const Word slot = wheel + selected_model() * 4u;
+    update_edge(
         target, edge_height(row), row + 0xa04, row + 0xa34, row + 0x9ec, row + 0x9f8, strength, slot);
 }
 
@@ -1008,7 +1088,7 @@ void publish_edge_and_dust(Byte* row, const ThermalFrame& frame, Word peak) {
             refresh_existing_edge(row, target, edge);
         } else if (edge_surface_006f5508[surface]) {
             active = 1;
-            write_model_render_edge_0054cf10(
+            create_edge(
                 target, edge_height(row), row + 0xa04, row + 0xa34, row + 0x9ec, row + 0x9f8, 0);
         }
     } else if (active) {
@@ -1017,7 +1097,7 @@ void publish_edge_and_dust(Byte* row, const ThermalFrame& frame, Word peak) {
     }
     if (greater(dust, effect_floor_006e94a4)) {
         if (greater(dust, one)) dust = one;
-        emit_model_render_dust_005830a0(row + 0x9ec, row + 0x9f8, field(target, 0x3c), dust);
+        emit_dust(row + 0x9ec, row + 0x9f8, field(target, 0x3c), dust);
     }
 }
 
@@ -1035,7 +1115,7 @@ void publish_condition_and_grip(Byte* row, const ThermalFrame& frame) {
         fstp dword ptr [magnitude]
     }
     const Word time = frame.time;
-    condition->update_force_0054ed70(time, magnitude);
+    condition->ROW_REFRESH_FORCE(time, magnitude);
     auto* wearClock = record(row, 0x134);
     const Word elapsed = read_packet(wearClock);
     float next;
@@ -1049,7 +1129,7 @@ void publish_condition_and_grip(Byte* row, const ThermalFrame& frame) {
         Word weight = frame.weights[0];
         if (less(weight, frame.weights[1])) weight = frame.weights[1];
         if (less(weight, frame.weights[2])) weight = frame.weights[2];
-        const Word load = field(cell(0xc0771c)) & 0x7fffffffu;
+        const Word load = field(wear_load()) & 0x7fffffffu;
         const Word slip = frame.slipMagnitude;
         const Word heat = frame.heat;
         Word damage;
@@ -1066,7 +1146,7 @@ void publish_condition_and_grip(Byte* row, const ThermalFrame& frame) {
             fmul dword ptr [weight]
             fstp dword ptr [damage]
         }
-        condition->update_damage_0054e500(damageTime, damage);
+        condition->ROW_REFRESH_WEAR(damageTime, damage);
         overwrite<WriteKind::clear_clock>(wearClock, zero);
     }
     const Word surface = field(row, 0x2c0);
@@ -1074,7 +1154,7 @@ void publish_condition_and_grip(Byte* row, const ThermalFrame& frame) {
     const Word coupling = frame.coupling;
     __asm {
         push surface
-        call track_material_grip_0050fbd0
+        call ROW_REFRESH_GRIP
         add esp, 4
         mov eax, row
         fmul dword ptr [eax + 0cch]
@@ -1085,8 +1165,8 @@ void publish_condition_and_grip(Byte* row, const ThermalFrame& frame) {
 }
 } // namespace
 
-// Server 0054D120..0054E4F1, 5074 stock bytes. ECX is the sole argument.
-void __thiscall ModelFrameCarRow::refresh_0054d120() {
+// Main 0054D610 and Server 0054D120. ECX is the sole argument.
+void __thiscall ModelFrameCarRow::ROW_REFRESH_ENTRY() {
     auto* row = reinterpret_cast<Byte*>(this);
     publish_initial_response(row);
     publish_slip_and_sparks(row);
@@ -1097,7 +1177,21 @@ void __thiscall ModelFrameCarRow::refresh_0054d120() {
     publish_edge_and_dust(row, frame, peak);
     publish_condition_and_grip(row, frame);
 }
-} // namespace nr2003::server
+} // namespace nr2003::{network, server}
+
+#undef ROW_REFRESH_ENTRY
+#undef ROW_REFRESH_STORE
+#undef ROW_REFRESH_SESSION
+#undef ROW_REFRESH_SCALE
+#undef ROW_REFRESH_OFFSET
+#undef ROW_REFRESH_CHANNEL
+#undef ROW_REFRESH_THRESHOLD
+#undef ROW_REFRESH_AUX
+#undef ROW_REFRESH_HEAT
+#undef ROW_REFRESH_WEIGHT
+#undef ROW_REFRESH_GRIP
+#undef ROW_REFRESH_FORCE
+#undef ROW_REFRESH_WEAR
 
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)
