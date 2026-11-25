@@ -3,6 +3,24 @@
 namespace nr::physics {
 using namespace nr2003::core;
 
+// RTS 10025320. The thirteen slots are read-only pointers.
+static_assert(sizeof(RtsUnsignedProfileTable) == 13 * sizeof(void*));
+extern "C" const RtsUnsignedProfileTable rts_unsigned_profile_table_10025320{
+    &rts_unsigned_delete_1000cd40,
+    &SeriesProfileValue::initialize_rts_100127b0,
+    &SeriesProfileValue::uninitialize_rts_10012800,
+    &rts_unsigned_set_1000cc10,
+    &rts_unsigned_restore_1000cc50,
+    &rts_unsigned_equals_default_1000cc60,
+    &rts_unsigned_value_string_1000cc80,
+    &rts_unsigned_default_string_1000ccb0,
+    &rts_unsigned_parsed_string_1000cce0,
+    &SeriesProfileValue::set_found_in_file_rts_10002ea0,
+    &SeriesProfileValue::set_found_on_command_line_rts_10002eb0,
+    &rts_unsigned_initialize_1000cbc0,
+    &rts_unsigned_reset_default_1000cc00,
+};
+
 // RTS 1000AF70: 10 bytes.
 __declspec(naked) void __cdecl rts_initializer_1000af70() {
     __asm {

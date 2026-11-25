@@ -20,8 +20,8 @@ __declspec(noinline) RtsBooleanProfile* __fastcall rts_boolean_construct_1000cb2
         reinterpret_cast<const char*>(key), reinterpret_cast<const char*>(description),
         static_cast<std::int32_t>(first), static_cast<std::int32_t>(last));
     const Word destination = homes[4];
-    *reinterpret_cast<void* const* volatile*>(value) = rts_boolean_profile_table_10025354;
     auto* view = static_cast<volatile RtsBooleanProfile*>(value);
+    view->value.table = rts_profile_table_address(rts_boolean_profile_table_10025354);
     view->destination = reinterpret_cast<std::uint8_t*>(destination);
     const std::uint8_t current = *reinterpret_cast<const volatile std::uint8_t*>(destination);
     view->default_value = current;
@@ -46,8 +46,8 @@ __declspec(noinline) RtsUnsignedProfile* __fastcall rts_unsigned_construct_1000c
         reinterpret_cast<const char*>(key), reinterpret_cast<const char*>(description),
         static_cast<std::int32_t>(first), static_cast<std::int32_t>(last));
     const Word destination = homes[4];
-    *reinterpret_cast<void* const* volatile*>(value) = rts_unsigned_profile_table_10025320;
     auto* view = static_cast<volatile RtsUnsignedProfile*>(value);
+    view->value.table = rts_profile_table_address(rts_unsigned_profile_table_10025320);
     view->destination = reinterpret_cast<std::uint32_t*>(destination);
     const std::uint32_t current = *reinterpret_cast<const volatile std::uint32_t*>(destination);
     view->default_value = current;

@@ -25,14 +25,12 @@ set_source_files_properties(src/physics/rts_persistent_service_guards.asm PROPER
 set_source_files_properties(src/physics/rts_cache_profile_table.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/physics/rts_memory_operation_frame.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/graphics/ogl_window_minimize.cpp PROPERTIES COMPILE_OPTIONS "/Oy-")
-set_source_files_properties(src/physics/rts_memory_profile_table.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(
     src/graphics/ogl_perspective_factory.cpp
     src/graphics/ogl_perspective_math.cpp
     src/graphics/ogl_perspective_values.cpp
     src/graphics/main_renderer_perspective.cpp
     PROPERTIES COMPILE_OPTIONS "/Oy-")
-set_source_files_properties(src/physics/rts_boolean_profile_table.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/network/rts_profile_collection.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
 set_source_files_properties(
     src/graphics/ogl_perspective_projection_math.cpp
@@ -310,7 +308,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/physics/rts_memory_profile_startup.cpp
     src/physics/rts_memory_profile_values.cpp
     src/physics/rts_memory_profile_data.cpp
-    src/physics/rts_memory_profile_table.asm
     src/network/rts_program_profile_startup.cpp
     src/menus/layout_file_list_construction.cpp
     src/core/game_server_track_step.cpp
@@ -321,7 +318,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/physics/rts_boolean_profile_startup.cpp
     src/physics/rts_boolean_profile_values.cpp
     src/physics/rts_boolean_profile_data.cpp
-    src/physics/rts_boolean_profile_table.asm
     src/network/rts_profile_collection.cpp
     src/network/rts_profile_collection_data.cpp
     src/menus/layout_row_pointer_events.cpp

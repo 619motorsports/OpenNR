@@ -8,6 +8,24 @@ namespace nr::physics {
 using namespace nr2003::core;
 using nr2003::network::rts_format_buffer_100166e0;
 
+// RTS 10025354. The thirteen slots are read-only pointers.
+static_assert(sizeof(RtsBooleanProfileTable) == 13 * sizeof(void*));
+extern "C" const RtsBooleanProfileTable rts_boolean_profile_table_10025354{
+    &rts_boolean_delete_1000cd10,
+    &SeriesProfileValue::initialize_rts_100127b0,
+    &SeriesProfileValue::uninitialize_rts_10012800,
+    &rts_boolean_set_10002f80,
+    &rts_boolean_restore_10003d10,
+    &rts_boolean_equals_default_10003d20,
+    &rts_boolean_value_string_10003d40,
+    &rts_boolean_default_string_10003d70,
+    &rts_boolean_parsed_string_10003da0,
+    &SeriesProfileValue::set_found_in_file_rts_10002ea0,
+    &SeriesProfileValue::set_found_on_command_line_rts_10002eb0,
+    &rts_boolean_initialize_10003cc0,
+    &rts_boolean_reset_default_10003d00,
+};
+
 // RTS 1000B0F0: 10 bytes.
 __declspec(naked) void __cdecl rts_initializer_1000b0f0() {
     __asm {
