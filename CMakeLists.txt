@@ -1041,7 +1041,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/network/session_result_base_table.asm
     src/network/session_result_archive.cpp
     src/network/session_result_archive_jumps.asm
-    src/network/session_result_archive_data.asm
     src/core/background_state_acquire.cpp
     src/core/recorded_model_startup.cpp
     src/core/recorded_model_lifetime.cpp

@@ -4,6 +4,16 @@
 #include "graphics/renderer_clone_methods.h"
 #include "menus/view_tables.h"
 namespace nr2003::network {
+
+// Main 006F7690: one pointer per non-virtual member function.
+static_assert(sizeof(SessionResultSnapshotMethods) == 12);
+const SessionResultSnapshotMethods snapshot_table_006f7690{
+    &SessionResultSnapshot::transfer_005bfca0,
+    &SessionResultSnapshot::class_name_005c1490,
+    &SessionResultSnapshot::delete_005c14a0,
+};
+char snapshot_class_name_00752ff4[24] = "SVRaceControlDescriptor";
+
 // Main 005BFCA0..005BFD45, 166 bytes. Capture the archive before all transfer callbacks.
 #pragma optimize("", off)
 __declspec(noinline) std::uint32_t __thiscall SessionResultSnapshot::transfer_005bfca0(Archive* volatile archive_home) {

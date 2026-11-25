@@ -65,7 +65,7 @@ void* __thiscall SessionResultSnapshot::construct_005bf660() {
         store(offset+0x5a,values);
         store(offset,reinterpret_cast<U>(named_table_006ecd38));
     }
-    store(0,reinterpret_cast<U>(snapshot_table_006f7690));
+    store(0,reinterpret_cast<U>(&snapshot_table_006f7690));
     capture_005bf760();
     return this;
 }

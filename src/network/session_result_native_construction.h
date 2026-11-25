@@ -9,6 +9,13 @@ struct SessionResultSnapshot {
     const char* __thiscall class_name_005c1490();
     void* __thiscall delete_005c14a0(std::uint32_t);
 };
+struct SessionResultSnapshotMethods {
+    decltype(&SessionResultSnapshot::transfer_005bfca0) transfer;
+    decltype(&SessionResultSnapshot::class_name_005c1490) class_name;
+    decltype(&SessionResultSnapshot::delete_005c14a0) delete_object;
+};
+extern const SessionResultSnapshotMethods snapshot_table_006f7690;
+
 struct SessionInterfaceCopy {
     void* __thiscall simulation_005c14c0(const void*);
     void* __thiscall race_005c16d0(const void*);
@@ -27,5 +34,4 @@ extern const std::uintptr_t simulation_table_006f7710[];
 extern const std::uintptr_t race_base_table_006f76e0[];
 extern const std::uintptr_t race_table_006f76a0[];
 extern const std::uintptr_t named_table_006ecd38[];
-extern const std::uintptr_t snapshot_table_006f7690[];
 }
