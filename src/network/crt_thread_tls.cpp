@@ -36,6 +36,13 @@ CrtThreadData* __cdecl get_thread_data_006cfaf9() {
     return data;
 }
 
+// Main 006C5BF8 saves the new 32-bit seed before returning its 15-bit sample.
+std::int32_t __cdecl crt_random_006c5bf8() {
+    auto& seed = get_thread_data_006cfaf9()->random_seed;
+    seed = seed * 214013u + 2531011u;
+    return static_cast<std::int32_t>((seed >> 16) & 0x7fffu);
+}
+
 void __cdecl free_thread_data_006cfb60(CrtThreadData* data) {
     if (crt_tls_index_0075d74c == TLS_OUT_OF_INDEXES) return;
     if (data == nullptr)

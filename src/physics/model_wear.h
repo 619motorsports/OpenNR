@@ -23,6 +23,7 @@ struct ModelLapFlags {
 bool __cdecl next_model_record_004f5f40(void** cursor);
 bool __cdecl next_enabled_model_004f5f70(void** cursor);
 void __cdecl update_model_wear_0052f430();
+void* __cdecl choose_mechanical_model_0052f770();
 float __cdecl track_tire_wear_value_00510080();
 void* __cdecl model_interface_00538ab0();
 void* __cdecl race_interface_00538ae0();

@@ -65,6 +65,7 @@ void __cdecl crt_empty_thread_hook_006c4e79();
 void __cdecl initialize_thread_data_006cfae6(CrtThreadData*);
 std::int32_t __cdecl initialize_thread_tls_006cfa74();
 CrtThreadData* __cdecl get_thread_data_006cfaf9();
+std::int32_t __cdecl crt_random_006c5bf8();
 void __cdecl free_thread_data_006cfb60(CrtThreadData*);
 HANDLE __cdecl begin_thread_006c737b(ThreadCallback, std::uint32_t, void*);
 DWORD WINAPI crt_thread_entry_006c73f2(void*);
