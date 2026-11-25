@@ -54,6 +54,7 @@ set_source_files_properties(
 )
 set_source_files_properties(src/core/model_row_condition_frames.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/core/model_row_condition_values.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:strict")
+set_source_files_properties(src/core/model_row_force.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
 set_source_files_properties(
     src/graphics/ogl_perspective_region.cpp
     PROPERTIES COMPILE_OPTIONS "/Oy-"
@@ -346,6 +347,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/menus/layout_row_visibility.cpp
     src/core/model_row_condition_frames.asm
     src/core/model_row_condition_values.cpp
+    src/core/model_row_force.cpp
     src/graphics/ogl_perspective_region.cpp
     src/core/game_server_view_transfer.cpp
     src/menus/layout_row_drawing.cpp
