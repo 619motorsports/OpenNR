@@ -65,3 +65,8 @@ void __cdecl track_material_auxiliary_005100e0(std::uint32_t);
 void check_track_material_profile();
 
 }
+
+namespace nr2003::server {
+char* __cdecl series_category_name_0056bc00(std::int32_t index);
+std::uint32_t __cdecl load_track_material_profile_0050f6e0(const char* filename);
+}
