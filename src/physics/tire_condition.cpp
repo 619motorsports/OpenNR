@@ -15,20 +15,13 @@ static const float one = 1.0f;
 static const float zero = 0.0f;
 static const float quarter = 0.25f;
 
-// NR2003.exe 0x005100a0.
-__declspec(naked) float __cdecl get_tire_wear_loss() {
-    __asm {
-        fld track_tire_wear_loss
-        ret
-    }
+// Main 005100A0 and 005100B0 read the current tuning values.
+__declspec(noinline) float __cdecl get_tire_wear_loss() {
+    return static_cast<const volatile float&>(track_tire_wear_loss);
 }
 
-// NR2003.exe 0x005100b0.
-__declspec(naked) float __cdecl get_tire_wear_exp() {
-    __asm {
-        fld track_tire_wear_exp
-        ret
-    }
+__declspec(noinline) float __cdecl get_tire_wear_exp() {
+    return static_cast<const volatile float&>(track_tire_wear_exp);
 }
 
 // NR2003.exe 0x0054ef10, with the original recovered power intrinsic.
