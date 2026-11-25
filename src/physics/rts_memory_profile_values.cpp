@@ -77,24 +77,12 @@ __declspec(noinline) const char* __fastcall rts_unsigned_parsed_string_1000cce0(
     return reinterpret_cast<const char*>(output);
 }
 
-// RTS 1000CD40: 34 bytes.
-__declspec(naked) RtsUnsignedProfile* __fastcall rts_unsigned_delete_1000cd40(RtsUnsignedProfile*, void*, std::uint8_t) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call SeriesProfileValue::destroy_rts_10012810
-        test byte ptr [esp + 8h], 1h
-        je branch_cd5c
-        test esi, esi
-        je branch_cd5c
-        push esi
-        call rts_memory_free_1000c5b0
-        add esp, 4h
-    branch_cd5c:
-        mov eax, esi
-        pop esi
-        ret 4h
-    }
+// RTS 1000CD40. Read the deletion flag after base destruction.
+RtsUnsignedProfile* __fastcall rts_unsigned_delete_1000cd40(
+    RtsUnsignedProfile* value, void*, volatile std::uint8_t flags) {
+    reinterpret_cast<SeriesProfileValue*>(value)->destroy_rts_10012810();
+    if ((flags & 1u) && value) rts_memory_free_1000c5b0(value);
+    return value;
 }
 
 // RTS 1000CBC0: 59 bytes.

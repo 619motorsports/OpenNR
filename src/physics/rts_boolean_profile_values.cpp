@@ -120,23 +120,11 @@ __declspec(noinline) const char* __fastcall rts_boolean_parsed_string_10003da0(R
     return reinterpret_cast<const char*>(output);
 }
 
-// RTS 1000CD10: 34 bytes.
-__declspec(naked) RtsBooleanProfile* __fastcall rts_boolean_delete_1000cd10(RtsBooleanProfile*, void*, std::uint8_t) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call SeriesProfileValue::destroy_rts_10012810
-        test byte ptr [esp + 08h], 01h
-        je branch_cd2c
-        test esi, esi
-        je branch_cd2c
-        push esi
-        call rts_memory_free_1000c5b0
-        add esp, 04h
-    branch_cd2c:
-        mov eax, esi
-        pop esi
-        ret 04h
-    }
+// RTS 1000CD10. Read the deletion flag after base destruction.
+RtsBooleanProfile* __fastcall rts_boolean_delete_1000cd10(
+    RtsBooleanProfile* value, void*, volatile std::uint8_t flags) {
+    reinterpret_cast<SeriesProfileValue*>(value)->destroy_rts_10012810();
+    if ((flags & 1u) && value) rts_memory_free_1000c5b0(value);
+    return value;
 }
 }

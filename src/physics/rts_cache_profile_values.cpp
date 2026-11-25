@@ -77,24 +77,12 @@ __declspec(noinline) const char* __fastcall rts_integer_parsed_string_10003f40(S
     return reinterpret_cast<const char*>(output);
 }
 
-// RTS 10004190: 34 bytes.
-__declspec(naked) SeriesIntegerProfile* __fastcall rts_integer_delete_10004190(SeriesIntegerProfile*, void*, std::uint8_t) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call SeriesProfileValue::destroy_rts_10012810
-        test byte ptr [esp + 8h], 1h
-        je branch_41ac
-        test esi, esi
-        je branch_41ac
-        push esi
-        call rts_memory_free_1000c5b0
-        add esp, 4h
-    branch_41ac:
-        mov eax, esi
-        pop esi
-        ret 4h
-    }
+// RTS 10004190. Read the deletion flag after base destruction.
+SeriesIntegerProfile* __fastcall rts_integer_delete_10004190(
+    SeriesIntegerProfile* value, void*, volatile std::uint8_t flags) {
+    reinterpret_cast<SeriesProfileValue*>(value)->destroy_rts_10012810();
+    if ((flags & 1u) && value) rts_memory_free_1000c5b0(value);
+    return value;
 }
 
 // RTS 10003E20: 59 bytes.
