@@ -4,9 +4,7 @@ option casemap:none
 
 EXTERN ?audio_fade_step_006ea4cc@menus@nr2003@@3IB:BYTE
 EXTERN ?audio_percent_scale_006ea4a4@menus@nr2003@@3IB:BYTE
-EXTERN ?background_configuration_0055a680@core@nr2003@@YAPAEXZ:PROC
 EXTERN ?controller_step_constant_006ea504@core@nr2003@@3QBEB:BYTE
-EXTERN ?crt_x87_pow_006c5c40@core@nr2003@@YAXXZ:PROC
 EXTERN ?damage_selection_threshold_006ea470@core@nr2003@@3QBEB:BYTE
 EXTERN ?discovery_minimum_interval_006e9804@network@nr2003@@3MB:BYTE
 EXTERN ?emit_model_render_dust_00583590@network@nr2003@@YAIPAX0II@Z:PROC
@@ -19,12 +17,8 @@ EXTERN ?model_frame_offset_00579ee0@core@nr2003@@YAMI@Z:PROC
 EXTERN ?model_frame_scale_00579ef0@core@nr2003@@YAMI@Z:PROC
 EXTERN ?model_frame_view_006f64b8@network@nr2003@@3PAEA:BYTE
 EXTERN ?model_frame_view_00bf3a00@network@nr2003@@3PAEA:BYTE
-EXTERN ?model_render_constant_006f5950@network@nr2003@@3QBEB:BYTE
 EXTERN ?model_row_heat_00510090@core@nr2003@@YAMXZ:PROC
 EXTERN ?model_row_view_006ea48c@core@nr2003@@3PAEA:BYTE
-EXTERN ?model_row_view_006ea680@core@nr2003@@3PAEA:BYTE
-EXTERN ?model_row_view_006ed67c@core@nr2003@@3PAEA:BYTE
-EXTERN ?model_row_view_006ef740@core@nr2003@@3PAEA:BYTE
 EXTERN ?model_row_view_006f4a50@core@nr2003@@3PAEA:BYTE
 EXTERN ?model_row_view_006f588c@core@nr2003@@3PAEA:BYTE
 EXTERN ?model_row_view_006f5894@core@nr2003@@3PAEA:BYTE
@@ -47,9 +41,6 @@ EXTERN ?model_row_view_006f592c@core@nr2003@@3PAEA:BYTE
 EXTERN ?model_row_view_006f5930@core@nr2003@@3PAEA:BYTE
 EXTERN ?model_row_view_006f5934@core@nr2003@@3PAEA:BYTE
 EXTERN ?model_row_view_006f5938@core@nr2003@@3PAEA:BYTE
-EXTERN ?model_row_view_006f593c@core@nr2003@@3PAEA:BYTE
-EXTERN ?model_row_view_006f5940@core@nr2003@@3PAEA:BYTE
-EXTERN ?model_row_view_006f5948@core@nr2003@@3PAEA:BYTE
 EXTERN ?model_row_view_006f6508@core@nr2003@@3PAEA:BYTE
 EXTERN ?model_row_view_0074c954@core@nr2003@@3PAEA:BYTE
 EXTERN ?model_row_view_00c086ac@core@nr2003@@3PAEA:BYTE
@@ -57,25 +48,21 @@ EXTERN ?model_row_view_00e0b830@core@nr2003@@3PAEA:BYTE
 EXTERN ?preparation_literal_006f590c@network@nr2003@@3QBEB:BYTE
 EXTERN ?protected_fault_00f7212c@network@nr2003@@3IA:BYTE
 EXTERN ?protected_mask_00f72118@network@nr2003@@3IA:BYTE
-EXTERN ?random_uniform_005f56b0@core@nr2003@@YAXI@Z:PROC
 EXTERN ?rdtsc_005cfcfc@core@nr2003@@YA_KXZ:PROC
 EXTERN ?refill_key_004f68c0@network@nr2003@@YIXPAX00I@Z:PROC
 EXTERN ?registry_timing_samples_006ea630@menus@nr2003@@3QBMB:BYTE
 EXTERN ?relocate_protected_0051c5d0@network@nr2003@@YIPAXPAX00@Z:PROC
 EXTERN ?selected_server_model_0055ab00@core@nr2003@@YAHXZ:PROC
-EXTERN ?selected_session_kind_00567280@network@nr2003@@YAHXZ:PROC
 EXTERN ?server_model_interface_00562f70@core@nr2003@@YAPAEI@Z:PROC
 EXTERN ?session_advance_phase_frequency_006f53c0@core@nr2003@@3QBEB:BYTE
 EXTERN ?session_engine_response_bias_006ee350@core@nr2003@@3QBEB:BYTE
 EXTERN ?session_packet_two_006ea4a0@core@nr2003@@3MB:BYTE
-EXTERN ?set_surface_state_0054b970@ModelDamageState@core@nr2003@@QAEXII@Z:PROC
 EXTERN ?sound_bank_weight_epsilon_006ea480@menus@nr2003@@3IB:BYTE
 EXTERN ?store_protected_float_0051c3f0@network@nr2003@@YINPAX0PBM@Z:PROC
 EXTERN ?surface_quarter_006ea50c@physics@nr@@3IB:BYTE
 EXTERN ?task_rate_005f7c50@network@nr2003@@YAHXZ:PROC
-EXTERN ?tire_wear_grip@physics@nr@@YAMM@Z:PROC
+EXTERN ?update_damage_0054e9f0@ModelRowCondition@core@nr2003@@QAEXII@Z:PROC
 EXTERN ?update_force_0054f260@ModelRowCondition@core@nr2003@@QAEXII@Z:PROC
-EXTERN ?track_constant_006e9808@physics@nr@@3QBIB:BYTE
 EXTERN ?track_constant_006ea478@physics@nr@@3QBIB:BYTE
 EXTERN ?track_edge_constant_006f3e2c@physics@nr@@3QBIB:BYTE
 EXTERN ?track_field_three_006ea62c@physics@nr@@3IB:BYTE
@@ -87,8 +74,6 @@ EXTERN ?track_one_006e97d8@physics@nr@@3MB:BYTE
 EXTERN ?track_response_baseline_006ee5e0@core@nr2003@@3QBEB:BYTE
 EXTERN ?track_response_power_scale_006ea620@core@nr2003@@3QBEB:BYTE
 EXTERN ?track_three_halves_006ea494@physics@nr@@3MB:BYTE
-EXTERN ?track_tire_heat_0074b9dc@physics@nr@@3MA:BYTE
-EXTERN ?track_tire_wear_value_00510080@physics@nr@@YAMXZ:PROC
 EXTERN ?track_zero_006ea454@physics@nr@@3MB:BYTE
 EXTERN ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z:PROC
 EXTERN ?update_model_render_edge_0054d580@network@nr2003@@YAXPAXI0000II@Z:PROC
@@ -1636,445 +1621,5 @@ native_0054e9b1:
     add esp, 094h
     DB 0C3h
 ?refresh_0054d610@ModelFrameCarRow@network@nr2003@@QAEXXZ ENDP
-
-; Main 0054E9F0. Keep published words and native x87 operations.
-PUBLIC ?update_damage_0054e9f0@ModelRowCondition@core@nr2003@@QAEXII@Z
-?update_damage_0054e9f0@ModelRowCondition@core@nr2003@@QAEXII@Z PROC
-    sub esp, 014h
-    push ebx
-    push esi
-    push edi
-    mov edi, ecx
-    call ?selected_server_model_0055ab00@core@nr2003@@YAHXZ
-    push eax
-    call ?server_model_interface_00562f70@core@nr2003@@YAPAEI@Z
-    mov edx, dword ptr [eax]
-    add esp, 04h
-    mov ecx, eax
-    call dword ptr [edx + 08h]
-    mov bx, word ptr [eax + 02h]
-    mov cl, byte ptr [edi + 06ch]
-    and ebx, 0fffh
-    add cl, cl
-    shr ebx, cl
-    mov dword ptr [esp + 01ch], eax
-    and ebx, 03h
-    cmp ebx, 03h
-    je NEAR PTR native_0054ee05
-    cmp ebx, 02h
-    je NEAR PTR native_0054ee05
-    call ?selected_session_kind_00567280@network@nr2003@@YAHXZ
-    cmp eax, 05h
-    jne SHORT native_0054ea49
-    fld dword ptr [?track_one_006e97d8@physics@nr@@3MB]
-    jmp SHORT native_0054ea65
-native_0054ea49:
-    call ?background_configuration_0055a680@core@nr2003@@YAPAEXZ
-    mov eax, dword ptr [eax + 050h]
-    mov dword ptr [esp + 018h], 00h
-    and eax, 03h
-    inc eax
-    mov dword ptr [esp + 014h], eax
-    fild qword ptr [esp + 014h]
-native_0054ea65:
-    fmul dword ptr [edi + 040h]
-    lea ecx, [edi + 0160h]
-    fstp dword ptr [esp + 010h]
-    fld dword ptr [edi + 058h]
-    fsub dword ptr [edi + 054h]
-    fmul dword ptr [?model_row_view_006ea680@core@nr2003@@3PAEA]
-    fsubr dword ptr [edi + 054h]
-    fstp dword ptr [esp + 014h]
-    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
-    fstp dword ptr [esp + 0ch]
-    lea esi, [edi + 018ch]
-    mov ecx, esi
-    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
-    fcomp dword ptr [esp + 0ch]
-    fnstsw ax
-    and eax, 04100h
-    jne SHORT native_0054eab3
-    mov ecx, esi
-    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
-    fstp dword ptr [esp + 0ch]
-native_0054eab3:
-    lea esi, [edi + 01b8h]
-    mov ecx, esi
-    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
-    fcomp dword ptr [esp + 0ch]
-    fnstsw ax
-    and eax, 04100h
-    jne SHORT native_0054ead8
-    mov ecx, esi
-    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
-    fstp dword ptr [esp + 0ch]
-native_0054ead8:
-    fld dword ptr [esp + 0ch]
-    fcomp dword ptr [esp + 014h]
-    fnstsw ax
-    and eax, 04100h
-    jne SHORT native_0054eb35
-    fld dword ptr [esp + 0ch]
-    fsub dword ptr [esp + 014h]
-    fmul dword ptr [edi + 044h]
-    fld st(0)
-    fmul st(0), st(1)
-    fmulp st(1), st
-    fld dword ptr [edi + 02cch]
-    fcomp dword ptr [?model_row_view_006ed67c@core@nr2003@@3PAEA]
-    fnstsw ax
-    test ah, 05h
-    jp SHORT native_0054eb2d
-    fld dword ptr [edi + 02cch]
-    fadd dword ptr [?track_one_006e97d8@physics@nr@@3MB]
-    fdivr dword ptr [?track_one_006e97d8@physics@nr@@3MB]
-    fmul dword ptr [?model_render_constant_006f5950@network@nr2003@@3QBEB]
-    fsub dword ptr [?track_one_006e97d8@physics@nr@@3MB]
-    fmulp st(1), st
-native_0054eb2d:
-    fadd dword ptr [esp + 010h]
-    fstp dword ptr [esp + 010h]
-native_0054eb35:
-    call ?track_tire_wear_value_00510080@physics@nr@@YAMXZ
-    fmul dword ptr [esp + 010h]
-    fmul dword ptr [esp + 028h]
-    fmul qword ptr [?model_row_view_006f5948@core@nr2003@@3PAEA]
-    fst dword ptr [esp + 028h]
-    fmul dword ptr [esp + 024h]
-    fst dword ptr [esp + 014h]
-    fcomp dword ptr [?track_zero_006ea454@physics@nr@@3MB]
-    fnstsw ax
-    and eax, 04100h
-    jne NEAR PTR native_0054ef05
-    lea esi, [edi + 074h]
-    push ebp
-    mov ecx, esi
-    call ?load_session_float_0054fb50@core@nr2003@@YINPAX@Z
-    fadd dword ptr [esp + 018h]
-    lea ecx, [esp + 014h]
-    push ecx
-    mov ecx, esi
-    fstp dword ptr [esp + 018h]
-    call ?store_protected_float_0051c3f0@network@nr2003@@YINPAX0PBM@Z
-    lea ebp, [esi + 0ch]
-    push ebp
-    fstp st(0)
-    call ?lock_protected_005f5890@network@nr2003@@YAXPAX@Z
-    mov edx, dword ptr [esi + 08h]
-    mov eax, dword ptr [esi]
-    add esp, 04h
-    lea ecx, [esp + 018h]
-    push 04h
-    push edx
-    push eax
-    push ecx
-    mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
-    push ebp
-    call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
-    fld dword ptr [esp + 01ch]
-    fcomp dword ptr [?model_row_view_006ef740@core@nr2003@@3PAEA]
-    add esp, 04h
-    fnstsw ax
-    and eax, 04100h
-    jne NEAR PTR native_0054ed46
-    lea ebp, [esi + 0ch]
-    push ebp
-    call ?lock_protected_005f5890@network@nr2003@@YAXPAX@Z
-    mov edx, dword ptr [esi + 08h]
-    mov eax, dword ptr [esi]
-    add esp, 04h
-    lea ecx, [esp + 018h]
-    push 04h
-    push edx
-    push eax
-    push ecx
-    mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
-    push ebp
-    call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
-    fld dword ptr [esp + 01ch]
-    fcomp dword ptr [?track_one_006e97d8@physics@nr@@3MB]
-    add esp, 04h
-    fnstsw ax
-    test ah, 05h
-    jp NEAR PTR native_0054ed46
-    fld qword ptr [?model_row_view_006f5940@core@nr2003@@3PAEA]
-    fld dword ptr [?model_row_view_006f593c@core@nr2003@@3PAEA]
-    fdiv dword ptr [esp + 02ch]
-    fdiv dword ptr [esp + 028h]
-    fdivr dword ptr [?track_one_006e97d8@physics@nr@@3MB]
-    call ?crt_x87_pow_006c5c40@core@nr2003@@YAXXZ
-    fsubr qword ptr [?track_constant_006e9808@physics@nr@@3QBIB]
-    cmp ebx, 01h
-    fstp qword ptr [esp + 018h]
-    jne SHORT native_0054ec40
-    fld qword ptr [esp + 018h]
-    DB 0DCh, 0C0h ; Native FADD ST(0), ST(0) encoding.
-    fstp qword ptr [esp + 018h]
-native_0054ec40:
-    push 00h
-    call ?random_uniform_005f56b0@core@nr2003@@YAXI@Z
-    fcomp qword ptr [esp + 01ch]
-    add esp, 04h
-    fnstsw ax
-    test ah, 05h
-    jp NEAR PTR native_0054ed46
-    lea ebx, [esi + 0ch]
-    mov dword ptr [esp + 02ch], 03f800000h
-    push ebx
-    call ?lock_protected_005f5890@network@nr2003@@YAXPAX@Z
-    mov edx, dword ptr [esi + 04h]
-    add esp, 04h
-    lea eax, [esp + 028h]
-    mov ecx, esi
-    push 04h
-    push OFFSET ?protected_mask_00f72118@network@nr2003@@3IA
-    push edx
-    push eax
-    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
-    mov ecx, dword ptr [esi]
-    lea edx, [esp + 028h]
-    mov eax, dword ptr [edx]
-    mov edx, dword ptr [ecx]
-    cmp eax, edx
-    je SHORT native_0054eca0
-native_0054ec92:
-    call ?rdtsc_005cfcfc@core@nr2003@@YA_KXZ
-    test eax, eax
-    mov dword ptr [?protected_fault_00f7212c@network@nr2003@@3IA], eax
-    je SHORT native_0054ec92
-native_0054eca0:
-    call ?rdtsc_005cfcfc@core@nr2003@@YA_KXZ
-    and eax, 03fh
-    xor edx, edx
-    or eax, edx
-    jne SHORT native_0054ecbb
-    mov ecx, dword ptr [esi + 08h]
-    push 04h
-    push ecx
-    mov ecx, esi
-    call ?refill_key_004f68c0@network@nr2003@@YIXPAX00I@Z
-native_0054ecbb:
-    mov edx, dword ptr [esi + 08h]
-    mov ecx, dword ptr [esi]
-    push 04h
-    lea eax, [esp + 030h]
-    push edx
-    push eax
-    push ecx
-    mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
-    mov edx, dword ptr [esi]
-    mov eax, dword ptr [esi + 04h]
-    push 04h
-    push edx
-    push OFFSET ?protected_mask_00f72118@network@nr2003@@3IA
-    push eax
-    mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
-    call ?rdtsc_005cfcfc@core@nr2003@@YA_KXZ
-    and eax, 03ffh
-    xor edx, edx
-    or eax, edx
-    jne SHORT native_0054ed03
-    mov ecx, dword ptr [esi + 08h]
-    push ecx
-    mov ecx, esi
-    call ?relocate_protected_0051c5d0@network@nr2003@@YIPAXPAX00@Z
-    mov dword ptr [esi + 08h], eax
-native_0054ed03:
-    call ?rdtsc_005cfcfc@core@nr2003@@YA_KXZ
-    and eax, 01ffh
-    xor edx, edx
-    or eax, edx
-    jne SHORT native_0054ed1f
-    mov edx, dword ptr [esi]
-    mov ecx, esi
-    push edx
-    call ?relocate_protected_0051c5d0@network@nr2003@@YIPAXPAX00@Z
-    mov dword ptr [esi], eax
-native_0054ed1f:
-    call ?rdtsc_005cfcfc@core@nr2003@@YA_KXZ
-    and eax, 07ffh
-    xor edx, edx
-    or eax, edx
-    jne SHORT native_0054ed3d
-    mov eax, dword ptr [esi + 04h]
-    mov ecx, esi
-    push eax
-    call ?relocate_protected_0051c5d0@network@nr2003@@YIPAXPAX00@Z
-    mov dword ptr [esi + 04h], eax
-native_0054ed3d:
-    push ebx
-    call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
-    add esp, 04h
-native_0054ed46:
-    lea ebx, [esi + 0ch]
-    push ebx
-    call ?lock_protected_005f5890@network@nr2003@@YAXPAX@Z
-    mov ecx, dword ptr [esi + 08h]
-    mov edx, dword ptr [esi]
-    add esp, 04h
-    lea eax, [esp + 028h]
-    push 04h
-    push ecx
-    push edx
-    push eax
-    mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
-    push ebx
-    call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
-    fld dword ptr [esp + 02ch]
-    fcomp dword ptr [?track_one_006e97d8@physics@nr@@3MB]
-    add esp, 04h
-    pop ebp
-    fnstsw ax
-    and eax, 0100h
-    jne SHORT native_0054edc2
-    mov ecx, dword ptr [edi + 06ch]
-    push 02h
-    push ecx
-    mov ecx, dword ptr [esp + 024h]
-    mov dword ptr [edi], 00h
-    call ?set_surface_state_0054b970@ModelDamageState@core@nr2003@@QAEXII@Z
-    lea edx, [esp + 024h]
-    mov ecx, esi
-    push edx
-    mov dword ptr [esp + 028h], 03f800000h
-    call ?store_protected_float_0051c3f0@network@nr2003@@YINPAX0PBM@Z
-    mov dword ptr [edi + 0cch], 03f19999ah
-    pop edi
-    pop esi
-    pop ebx
-    fstp st(0)
-    add esp, 014h
-    ret 08h
-native_0054edc2:
-    lea ebx, [esi + 0ch]
-    push ebx
-    call ?lock_protected_005f5890@network@nr2003@@YAXPAX@Z
-    mov eax, dword ptr [esi + 08h]
-    mov ecx, dword ptr [esi]
-    add esp, 04h
-    lea edx, [esp + 024h]
-    push 04h
-    push eax
-    push ecx
-    push edx
-    mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
-    push ebx
-    call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
-    mov eax, dword ptr [esp + 028h]
-    push eax
-    call ?tire_wear_grip@physics@nr@@YAMM@Z
-    fstp dword ptr [edi + 0cch]
-    add esp, 08h
-    pop edi
-    pop esi
-    pop ebx
-    add esp, 014h
-    ret 08h
-native_0054ee05:
-    lea esi, [edi + 074h]
-    mov dword ptr [edi], 00h
-    mov dword ptr [esp + 028h], 03f800000h
-    lea ebx, [esi + 0ch]
-    push ebx
-    call ?lock_protected_005f5890@network@nr2003@@YAXPAX@Z
-    mov ecx, dword ptr [esi + 04h]
-    add esp, 04h
-    lea edx, [esp + 024h]
-    push 04h
-    push OFFSET ?protected_mask_00f72118@network@nr2003@@3IA
-    push ecx
-    push edx
-    mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
-    mov eax, dword ptr [esi]
-    lea ecx, [esp + 024h]
-    mov edx, dword ptr [ecx]
-    mov ecx, dword ptr [eax]
-    cmp edx, ecx
-    je SHORT native_0054ee55
-native_0054ee47:
-    call ?rdtsc_005cfcfc@core@nr2003@@YA_KXZ
-    test eax, eax
-    mov dword ptr [?protected_fault_00f7212c@network@nr2003@@3IA], eax
-    je SHORT native_0054ee47
-native_0054ee55:
-    call ?rdtsc_005cfcfc@core@nr2003@@YA_KXZ
-    and eax, 03fh
-    xor edx, edx
-    or eax, edx
-    jne SHORT native_0054ee70
-    mov eax, dword ptr [esi + 08h]
-    push 04h
-    push eax
-    mov ecx, esi
-    call ?refill_key_004f68c0@network@nr2003@@YIXPAX00I@Z
-native_0054ee70:
-    mov ecx, dword ptr [esi + 08h]
-    mov eax, dword ptr [esi]
-    push 04h
-    lea edx, [esp + 02ch]
-    push ecx
-    push edx
-    push eax
-    mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
-    mov ecx, dword ptr [esi]
-    mov edx, dword ptr [esi + 04h]
-    push 04h
-    push ecx
-    push OFFSET ?protected_mask_00f72118@network@nr2003@@3IA
-    push edx
-    mov ecx, esi
-    call ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z
-    call ?rdtsc_005cfcfc@core@nr2003@@YA_KXZ
-    and eax, 03ffh
-    xor edx, edx
-    or eax, edx
-    jne SHORT native_0054eeb8
-    mov eax, dword ptr [esi + 08h]
-    mov ecx, esi
-    push eax
-    call ?relocate_protected_0051c5d0@network@nr2003@@YIPAXPAX00@Z
-    mov dword ptr [esi + 08h], eax
-native_0054eeb8:
-    call ?rdtsc_005cfcfc@core@nr2003@@YA_KXZ
-    and eax, 01ffh
-    xor edx, edx
-    or eax, edx
-    jne SHORT native_0054eed4
-    mov ecx, dword ptr [esi]
-    push ecx
-    mov ecx, esi
-    call ?relocate_protected_0051c5d0@network@nr2003@@YIPAXPAX00@Z
-    mov dword ptr [esi], eax
-native_0054eed4:
-    call ?rdtsc_005cfcfc@core@nr2003@@YA_KXZ
-    and eax, 07ffh
-    xor edx, edx
-    or eax, edx
-    jne SHORT native_0054eef2
-    mov edx, dword ptr [esi + 04h]
-    mov ecx, esi
-    push edx
-    call ?relocate_protected_0051c5d0@network@nr2003@@YIPAXPAX00@Z
-    mov dword ptr [esi + 04h], eax
-native_0054eef2:
-    push ebx
-    call ?unlock_protected_005f58a0@network@nr2003@@YAXPAX@Z
-    add esp, 04h
-    mov dword ptr [edi + 0cch], 03f19999ah
-native_0054ef05:
-    pop edi
-    pop esi
-    pop ebx
-    add esp, 014h
-    ret 08h
-?update_damage_0054e9f0@ModelRowCondition@core@nr2003@@QAEXII@Z ENDP
 
 END
