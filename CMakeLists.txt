@@ -1970,9 +1970,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/core/crt_output_character.cpp
     src/core/crt_output_repeated.cpp
     src/core/crt_output_span.cpp
-    src/core/crt_format_argument32.cpp
-    src/core/crt_format_argument64.cpp
-    src/core/crt_format_argument16.cpp
+    src/core/crt_format_arguments.cpp
     src/core/crt_wide_character.cpp
     src/core/crt_wide_character_native.cpp
     src/core/crt_unsigned_remainder64.cpp
