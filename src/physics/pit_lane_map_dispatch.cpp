@@ -1,67 +1,37 @@
 #include "pit_lane_query.h"
 #include "track_initialization.h"
 namespace nr::physics {
-// Tail dispatch retains the caller's rewritten index word and raw ST0.
-// Main 00536210.
-__declspec(naked) void __thiscall PitLaneMap::distance_00536210(std::int32_t) {
-    __asm {
-        mov	eax, dword ptr [esp + 04h]
-        push	esi
-        cmp	eax, 07fffffffh
-        mov	esi, ecx
-        jne branch_00536228
-        fld	dword ptr [track_constant_006ea478]
-        pop	esi
-        ret	04h
-    branch_00536228:
-        lea	ecx, [esp + 08h]
-        push	ecx
-        push	eax
-        mov	ecx, esi
-        call PitLaneMap::select_00536180
-        lea	edx, [eax + 8*eax]
-        lea	ecx, [eax + 2*edx]
-        lea	ecx, [ecx + 2*ecx]
-        lea	edx, [eax + 4*ecx]
-        mov	eax, dword ptr [esi + 4*edx + 0ch]
-        lea	ecx, [esi + 4*edx + 0ch]
-        mov	edx, dword ptr [esp + 08h]
-        pop	esi
-        mov	dword ptr [esp + 04h], edx
-        jmp	dword ptr [eax + 04h]
-    }
+namespace {
+
+PitLaneSegment* select_lane(PitLaneMap* map, std::int32_t& index) {
+    const auto segment = static_cast<std::uint32_t>(map->select_00536180(index, &index));
+    const auto base = reinterpret_cast<std::uintptr_t>(map);
+    return reinterpret_cast<PitLaneSegment*>(base + 0x0cu + segment * 0x394u);
 }
 
-// Main 00536280.
-__declspec(naked) float* __thiscall PitLaneMap::entry_00536280(std::int32_t) {
-    __asm {
-        mov	eax, dword ptr [esp + 04h]
-        push	esi
-        cmp	eax, 07fffffffh
-        mov	esi, ecx
-        jne branch_0053629b
-        mov	eax, dword ptr [esi + 08h]
-        push	eax
-        call PitLaneMap::special_entry_005362d0
-        pop	esi
-        ret	04h
-    branch_0053629b:
-        lea	ecx, [esp + 08h]
-        push	ecx
-        push	eax
-        mov	ecx, esi
-        call PitLaneMap::select_00536180
-        lea	edx, [eax + 8*eax]
-        lea	ecx, [eax + 2*edx]
-        lea	ecx, [ecx + 2*ecx]
-        lea	edx, [eax + 4*ecx]
-        mov	eax, dword ptr [esi + 4*edx + 0ch]
-        lea	ecx, [esi + 4*edx + 0ch]
-        mov	edx, dword ptr [esp + 08h]
-        pop	esi
-        mov	dword ptr [esp + 04h], edx
-        jmp	dword ptr [eax]
-    }
+} // namespace
+
+// 00536210 returns extended ST0 under the original member symbol.
+long double __thiscall pit_lane_distance_00536210(void*, std::int32_t)
+    __asm__("?distance_00536210@PitLaneMap@physics@nr@@QAEXH@Z");
+
+long double __thiscall pit_lane_distance_00536210(void* receiver, std::int32_t index) {
+    if (index == 0x7fffffff) return *reinterpret_cast<const float*>(track_constant_006ea478);
+    auto* lane = select_lane(static_cast<PitLaneMap*>(receiver), index);
+    const auto method = reinterpret_cast<long double (__thiscall*)(void*, std::int32_t)>(lane->table[1]);
+    [[clang::musttail]] return method(lane, index);
+}
+
+// 00536280 shares the caller's index slot with the selected lane.
+float* __thiscall pit_lane_entry_00536280(void*, std::int32_t)
+    __asm__("?entry_00536280@PitLaneMap@physics@nr@@QAEPAMH@Z");
+
+float* __thiscall pit_lane_entry_00536280(void* receiver, std::int32_t index) {
+    auto* map = static_cast<PitLaneMap*>(receiver);
+    if (index == 0x7fffffff) return map->special_entry_005362d0(map->selected);
+    auto* lane = select_lane(map, index);
+    const auto method = reinterpret_cast<float* (__thiscall*)(void*, std::int32_t)>(lane->table[0]);
+    [[clang::musttail]] return method(lane, index);
 }
 
 // Main 005362D0.

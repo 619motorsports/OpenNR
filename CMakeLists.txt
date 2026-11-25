@@ -1066,7 +1066,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/physics/pit_lane_total_entries.cpp
     src/core/session_result_gate.cpp
     src/physics/pit_lane_geometry.cpp
-    src/physics/pit_lane_map_dispatch.cpp
     src/network/recording_result_merge.cpp
     src/network/recording_result_fill.cpp
     src/network/recording_effect_queue.cpp
@@ -2998,7 +2997,7 @@ set_source_files_properties(src/network/context_protected_store_float.cpp PROPER
 set_source_files_properties(src/core/game_server_session_configure_values.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
 find_program(NR2003_X87_CXX NAMES clang++ REQUIRED)
 
-foreach(wear_unit IN ITEMS model_wear damage_condition_input model_initialize)
+foreach(wear_unit IN ITEMS model_wear damage_condition_input model_initialize pit_lane_map_dispatch)
 set(wear_source "src/physics/${wear_unit}.cpp")
 set(wear_object "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/${wear_unit}.obj")
 add_custom_command(OUTPUT "${wear_object}"
@@ -3013,7 +3012,7 @@ add_custom_command(OUTPUT "${wear_object}"
         "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>"
         "$<$<CONFIG:Debug>:-g;-gcodeview>" -Wall -Wextra -Werror "-I${CMAKE_CURRENT_SOURCE_DIR}/src"
         -MD -MF "${wear_object}.d" -c "${CMAKE_CURRENT_SOURCE_DIR}/${wear_source}" -o "${wear_object}"
-    DEPENDS "${wear_source}" "src/physics/${wear_unit}.h" "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
+    DEPENDS "${wear_source}" "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
     DEPFILE "${wear_object}.d"
     COMMAND_EXPAND_LISTS VERBATIM)
 set_source_files_properties("${wear_object}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
