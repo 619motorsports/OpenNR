@@ -42,7 +42,7 @@ void* __thiscall SessionResultSnapshot::construct_005bf660() {
     store(4,0);
     store(0,reinterpret_cast<U>(menus::persistent_object_table_006e97e4));
     *reinterpret_cast<volatile std::uint8_t*>(base+0x128e)=0;
-    store(8,reinterpret_cast<U>(session_result_base_table_006ecc20));
+    store(8,reinterpret_cast<U>(&session_result_base_table_006ecc20));
     reinterpret_cast<RecordedGridView*>(base+0x1033a)->initialize_005433c0(
         reinterpret_cast<void*>(base+0x1037e),reinterpret_cast<void*>(base+0x2837e),
         reinterpret_cast<void*>(base+0x2867e),48,0x200);

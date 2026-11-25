@@ -24,8 +24,8 @@ struct SessionInterfaceCopy {
     void* __thiscall session_005c1bc0(const void*);
     void* __thiscall pair_005c1f00(const void*);
 };
-void __cdecl empty_result_phase_00539830();
-extern const std::uintptr_t session_result_base_table_006ecc20[22];
+struct SessionResultBaseMethods;
+extern const SessionResultBaseMethods session_result_base_table_006ecc20;
 // These unrelated native tables retain genuine unresolved storage views.
 extern const std::uintptr_t session_interface_table_006f7780[];
 extern const std::uintptr_t simulation_base_table_006f7750[];

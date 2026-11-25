@@ -1038,7 +1038,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/network/session_result_base_methods.cpp
     src/core/session_result_native_startup.cpp
     src/menus/session_result_base_empty.cpp
-    src/network/session_result_base_table.asm
     src/network/session_result_archive.cpp
     src/network/session_result_archive_jumps.asm
     src/core/background_state_acquire.cpp
