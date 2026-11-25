@@ -1,11 +1,86 @@
 #include "session_results_table.h"
+#include "recording_session_results.h"
 #include "core/game_server_phases.h"
 #include "core/game_server_receive.h"
 #include "core/game_server_session_transition.h"
 #include "core/game_server_status_packets.h"
 #include "core/session_result_clock_view.h"
+#include "core/session_result_ranks.h"
+#include "menus/default_session_results.h"
+#include "menus/session_result_empty_slot.h"
 #include "physics/model_wear.h"
 namespace nr2003::network {
+
+template<class Results, class Ranks>
+struct SessionResultMethods {
+    void (__thiscall Results::*reset)();
+    decltype(&SessionResultTransport::release_00539b70) release;
+    void (__thiscall Results::*initialize)();
+    decltype(&SessionResults::enter_finalize_00539d60) enter_finalize;
+    decltype(&SessionResultTransport::clear_context_flags_00539dd0) clear_context;
+    decltype(&SessionResultTransport::forward_clear_00539e00) forward_clear;
+    decltype(&SessionResultTransport::forward_clear_00539e20) forward_clear_next;
+    decltype(&SessionResultTransport::empty_00539e10) empty;
+    decltype(&SessionResults::update_finalize_00539e30) update_finalize;
+    decltype(&SessionResultTransport::update_0053b040) update;
+    decltype(&menus::DefaultResultSink::accept_0041b3d0) accept;
+    decltype(&SessionResultTransport::grid_00539d90) grid;
+    decltype(&SessionResultTransport::current_grid_00539db0) current_grid;
+    decltype(&SessionResultTransport::session_index_00539610) session_index;
+    decltype(&SessionResultTransport::session_mode_00539620) session_mode;
+    decltype(&SessionResultTransport::race_mode_00539630) race_mode;
+    decltype(&SessionResultTransport::model_mode_00539640) model_mode;
+    decltype(&SessionResultTransport::session_laps_00539650) session_laps;
+    decltype(&SessionResultTransport::session_seconds_00539660) session_seconds;
+    decltype(&SessionResultTransport::time_00539670) time;
+    decltype(&SessionResultTransport::session_count_00539680) session_count;
+    decltype(&SessionResultTransport::configuration_00539690) configuration;
+    std::uint32_t (__thiscall Ranks::*allocate)(std::uint32_t, std::uint32_t);
+};
+
+template<class Results, class Ranks>
+constexpr SessionResultMethods<Results, Ranks> result_methods(
+    void (__thiscall Results::*reset)(), void (__thiscall Results::*initialize)(),
+    std::uint32_t (__thiscall Ranks::*allocate)(std::uint32_t, std::uint32_t))
+{
+    static_assert(sizeof(SessionResultMethods<Results, Ranks>) == 92);
+    return {
+        reset,
+        &SessionResultTransport::release_00539b70,
+        initialize,
+        &SessionResults::enter_finalize_00539d60,
+        &SessionResultTransport::clear_context_flags_00539dd0,
+        &SessionResultTransport::forward_clear_00539e00,
+        &SessionResultTransport::forward_clear_00539e20,
+        &SessionResultTransport::empty_00539e10,
+        &SessionResults::update_finalize_00539e30,
+        &SessionResultTransport::update_0053b040,
+        &menus::DefaultResultSink::accept_0041b3d0,
+        &SessionResultTransport::grid_00539d90,
+        &SessionResultTransport::current_grid_00539db0,
+        &SessionResultTransport::session_index_00539610,
+        &SessionResultTransport::session_mode_00539620,
+        &SessionResultTransport::race_mode_00539630,
+        &SessionResultTransport::model_mode_00539640,
+        &SessionResultTransport::session_laps_00539650,
+        &SessionResultTransport::session_seconds_00539660,
+        &SessionResultTransport::time_00539670,
+        &SessionResultTransport::session_count_00539680,
+        &SessionResultTransport::configuration_00539690,
+        allocate,
+    };
+}
+
+// Main 006ECBC0 and 006F77B8 share all but three entries.
+#pragma section(".rdata$R", read)
+__declspec(allocate(".rdata$R"))
+constexpr SessionResultMethods<menus::DefaultSessionResults, menus::DefaultSessionResults> session_result_default_table_006ecbc0 =
+    result_methods(&menus::DefaultSessionResults::reset_0041ab20, &menus::DefaultSessionResults::initialize_0041ab30,
+                   &menus::DefaultSessionResults::allocate_0041ab90);
+__declspec(allocate(".rdata$R"))
+constexpr SessionResultMethods<SessionResults, core::SessionResultRanks> session_result_concrete_table_006f77b8 =
+    result_methods(&SessionResults::reset_00539af0, &SessionResults::initialize_00539bc0, &core::SessionResultRanks::allocate_0053a490);
+
 // Native tails preserve raw scalar, partial-register and extended ST0 results.
 // Main 00539B70.
 __declspec(naked) void __thiscall SessionResultTransport::release_00539b70() {
@@ -57,11 +132,7 @@ __declspec(naked) void __thiscall SessionResultTransport::forward_clear_00539e20
 }
 
 // Main 00539E10.
-__declspec(naked) void __thiscall SessionResultTransport::empty_00539e10(std::uint32_t) {
-    __asm {
-        ret	04h
-    }
-}
+void __thiscall SessionResultTransport::empty_00539e10(std::uint32_t) {}
 
 // Main 00539D90..00539DAD, 30 bytes. Read the original index home after the query.
 __declspec(noinline) void* __thiscall SessionResultTransport::grid_00539d90(std::uint32_t volatile session) {

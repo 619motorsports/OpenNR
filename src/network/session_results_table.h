@@ -1,5 +1,9 @@
 #pragma once
 #include <cstdint>
+
+namespace nr2003::core { struct SessionResultRanks; }
+namespace nr2003::menus { struct DefaultSessionResults; }
+
 namespace nr2003::network {
 struct SessionResultTransport {
     void __thiscall update_0053b040();
@@ -24,6 +28,9 @@ struct SessionResultTransport {
 };
 std::uint8_t* __cdecl session_completion_packet_00535840();
 extern std::uint8_t session_completion_packet_00bdb270[];
-extern const std::uintptr_t session_result_default_table_006ecbc0[23];
-extern const std::uintptr_t session_result_concrete_table_006f77b8[23];
+struct SessionResults;
+template<class Results, class Ranks>
+struct SessionResultMethods;
+extern const SessionResultMethods<menus::DefaultSessionResults, menus::DefaultSessionResults> session_result_default_table_006ecbc0;
+extern const SessionResultMethods<SessionResults, core::SessionResultRanks> session_result_concrete_table_006f77b8;
 }

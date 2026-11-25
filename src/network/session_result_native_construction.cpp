@@ -46,7 +46,7 @@ void* __thiscall SessionResultSnapshot::construct_005bf660() {
     reinterpret_cast<RecordedGridView*>(base+0x1033a)->initialize_005433c0(
         reinterpret_cast<void*>(base+0x1037e),reinterpret_cast<void*>(base+0x2837e),
         reinterpret_cast<void*>(base+0x2867e),48,0x200);
-    store(8,reinterpret_cast<U>(session_result_concrete_table_006f77b8));
+    store(8,reinterpret_cast<U>(&session_result_concrete_table_006f77b8));
     store(0x2945e,reinterpret_cast<U>(session_interface_table_006f7780));
     store(0x3f996,reinterpret_cast<U>(simulation_base_table_006f7750));
     const U values=reinterpret_cast<U>(value_table_006eccf0);

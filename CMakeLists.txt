@@ -234,7 +234,6 @@ set_source_files_properties(
 )
 set_source_files_properties(src/physics/session_collision_primitive_delete.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-")
 set_source_files_properties(src/core/crt_move.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
-set_source_files_properties(src/network/session_result_tables.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/network/transport_rts_import_bindings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/network/rts_pdevice_import_bindings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(src/network/transport_piff_import_bindings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
@@ -1032,7 +1031,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/network/session_results_initialization.cpp
     src/network/session_results_transfer_update.cpp
     src/network/session_results_table_methods.cpp
-    src/network/session_result_tables.asm
     src/network/session_result_native_construction.cpp
     src/network/session_result_interface_copy.cpp
     src/network/session_result_base_methods.cpp
