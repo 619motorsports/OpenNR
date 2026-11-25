@@ -58,7 +58,14 @@ namespace nr2003::server {
 struct ModelRowCondition {
     // Raw Float32 words. The native function reuses both stack argument slots.
     void __thiscall update_force_0054ed70(std::uint32_t time, std::uint32_t magnitude);
+    void __thiscall update_damage_0054e500(std::uint32_t time, std::uint32_t magnitude);
 };
+
+struct ModelDamageState {
+    void __thiscall set_surface_state_0054b480(std::uint32_t index, std::uint32_t value);
+};
+
+float __cdecl tire_wear_grip_0054ea20(std::uint32_t wear);
 
 // The Server row refresh writes this initialized .data word.
 extern volatile float model_row_threshold_0074b9bc;
