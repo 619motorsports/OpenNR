@@ -3,18 +3,21 @@
 #include "core/game_server_session_transition.h"
 #include "physics/model_initialize.h"
 #include "physics/track_coordinates.h"
+#include <cstring>
 
 namespace nr2003::network {
 void __cdecl reset_recorded_state_005020e0(std::int32_t volatile mode) {
-    const auto rate = task_rate_005f7c50();
-    using nr::physics::track_one_006e97d8;
-    __asm {
-        fild rate
-        fstp dword ptr [recording_rate_00e4d4c4]
-        fld track_one_006e97d8
-        fdiv dword ptr [recording_rate_00e4d4c4]
-        fstp dword ptr [recording_step_00e4d4c0]
-    }
+    // 005020E6..00502111 reloads the rounded rate before taking its reciprocal.
+    const float rate = static_cast<float>(task_rate_005f7c50());
+    std::uint32_t bits;
+    std::memcpy(&bits, &rate, sizeof(bits));
+    recording_word(recording_rate_00e4d4c4) = bits;
+    bits = recording_word(recording_rate_00e4d4c4);
+    float stored_rate;
+    std::memcpy(&stored_rate, &bits, sizeof(stored_rate));
+    const float step = nr::physics::track_one_006e97d8 / stored_rate;
+    std::memcpy(&bits, &step, sizeof(bits));
+    recording_word(recording_step_00e4d4c0) = bits;
     for (std::uint32_t index = 0; index != 48; ++index) {
         auto* auxiliary = recording_auxiliary_00e4d4c8 + index * 0x32cu;
         nr::physics::initialize_model_aux_0059fa90(auxiliary);

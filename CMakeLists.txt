@@ -40,6 +40,7 @@ set_source_files_properties(src/graphics/main_model_render_selection_frames.asm 
 set_source_files_properties(src/menus/layout_row_append.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
 set_source_files_properties(src/core/model_frame_lookups.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:strict")
 set_source_files_properties(src/core/startup_ratios.cpp src/core/game_server_track_reset_startup.cpp src/graphics/ogl_convex_region.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:strict")
+set_source_files_properties(src/network/recording_playback_reset.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:strict")
 set_source_files_properties(
     src/graphics/ogl_perspective_apply.cpp
     src/graphics/ogl_perspective_matrix_math.cpp
