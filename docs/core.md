@@ -39,6 +39,17 @@ The full game, method-table owners, remaining callbacks, and final component int
 
 ## Earlier garage slow callbacks and auxiliary stop
 
+## Embedded car table
+
+The ten pointers at `006F3DC4` use a read-only C++ table. Both car constructors publish its address.
+The flag, scalar, damage, damage snapshot, position, and motion entries use C++.
+Their Main addresses are `004F6290`, `004F62A0`, `004F62B0`, `004F62C0`, `004F62E0`, and `004F6300`.
+Preparation at `004F6190` reloads the configuration pointer before the setup call.
+Lane selection at `0052E820` keeps the two separate mode queries on the path that needs them.
+
+Both Win32 compiler modes keep the ten stock targets in order. They bind both constructors to the same table without a startup initializer.
+The stock table is at file offset `002F3DC4` in `NR2003.exe`. These checks do not run the game.
+
 Readable C++ now supplies three complete garage callbacks and their auxiliary stop method.
 Main addresses `00403720`, `004037A0`, `004037E0`, and `00521EA0` contain 117, 50, 17, and 52 bytes.
 The combined scope contains 236 native bytes and four new source bodies.
@@ -75,6 +86,10 @@ Main `00521EE0..00521F85` contains 166 bytes. The receiver view supplies no comp
 The function first reads the model pointer. A null model returns zero without reading the enabled argument.
 Otherwise, it reads the original argument byte and the model index in native order.
 
+The renderer diagnostic at `006C75A5` uses the Main stream lock and format routine. Decimal output at `006CBCC3` trims zeros without losing the exponent. The Win32 Release check uses the existing format cases and verifies the pipe output and buffer cleanup. Evidence is `.local/main-build/crt-diagnostic-native.txt`.
+Decimal insertion at `006CBC69` and digit conversion at `006D7000` also use C++. Release checks cover fixed and exponent output, alternate decimal separators, and the returned digit record.
+The byte flush at `006CC4AC` also uses C++. The Win32 check covers switching from read to write, buffer allocation, and the queued byte when a pipe write fails.
+
 The first setter uses `00C08874 + index * 812`.
 The function then reads the model pointer and index again before the second setter.
 The second bank reuses `model_aux_records_00b32e20` at offset `CC`. No duplicate storage owner was added.
@@ -94,6 +109,16 @@ Prefixes receive no return, fault, or unwind credit. General volatile-register, 
 All eighty-four earlier startup functions and eighty-four storage owners retain their complete maps.
 The forty-two method tables remain genuine unresolved dependencies. The new code adds two bodies in the existing source unit and header.
 All six private compiler invocations passed. The project settings and all one hundred source-property blocks remain unchanged.
+
+Track scene startup at Main `00572350` and Server `00571E60` clears one pointer in each of 16 rows.
+The Release objects keep slot `2716` in both startup tables and write only the original pointer fields.
+The session profile reset at `00454D70` clears seven words and keeps slot `895` in both startup tables.
+The Release objects write the same fields in the same order as the stock code.
+Server vehicle slots 30 to 71 store the original name, ID, and method table address in that order.
+The Release object matches all 42 records. Their Server method tables still need source.
+Both Release objects keep slots `2406` and `3473`. The first sets the damage scale to one. The second reads a live word and copies it into the previous slot.
+Slots `2636`, `2844`, and `2845` publish the series count and reset two model pools. Both Release objects match every write and keep the three slots in order. Evidence is `.local/main-build/crt-startup-pool-writes.txt`.
+Slots `2133`, `2136`, and `2137` set up the master and two driver timers. Both Release objects match their rates, labels, and callbacks. The two mechanical timers still need source.
 
 The complete 166-byte extent includes the three-byte return at `00521F83..00521F85`.
 An earlier 164-byte analysis window omitted its final two operand bytes. That planning window received no recovery credit.
