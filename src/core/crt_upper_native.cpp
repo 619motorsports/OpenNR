@@ -2,89 +2,28 @@
 
 namespace nr2003::core {
 
-__declspec(naked) std::int32_t __cdecl locale_upper_006c6c71(std::int32_t) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        push ecx
-        cmp dword ptr [locale_identifier_00f9f3a8], 0x0
-        push ebx
-        jne short loc_6c6c9c
-        mov eax, dword ptr [ebp + 0x8]
-        cmp eax, 0x61
-        jl loc_6c6d3a
-        cmp eax, 0x7a
-        jg loc_6c6d3a
-        sub eax, 0x20
-        jmp loc_6c6d3a
-    loc_6c6c9c:
-        mov ebx, dword ptr [ebp + 0x8]
-        cmp ebx, 0x100
-        jge short loc_6c6ccf
-        cmp dword ptr [multibyte_width_0075d45c], 0x1
-        jle short loc_6c6cbc
-        push 0x2
-        push ebx
-        call classify_character_006cbb7b
-        pop ecx
-        pop ecx
-        jmp short loc_6c6cc7
-    loc_6c6cbc:
-        mov eax, dword ptr [ctype_table_0075d250]
-        mov al, byte ptr [eax + 2*ebx]
-        and eax, 0x2
-    loc_6c6cc7:
-        test eax, eax
-        jne short loc_6c6ccf
-    loc_6c6ccb:
-        mov eax, ebx
-        jmp short loc_6c6d3a
-    loc_6c6ccf:
-        mov edx, dword ptr [ctype_table_0075d250]
-        mov eax, ebx
-        sar eax, 0x8
-        movzx ecx, al
-        test byte ptr [edx + 2*ecx + 0x1], -0x80
-        je short loc_6c6cf2
-        and byte ptr [ebp + 0xa], 0x0
-        mov byte ptr [ebp + 0x8], al
-        mov byte ptr [ebp + 0x9], bl
-        push 0x2
-        jmp short loc_6c6cfb
-    loc_6c6cf2:
-        and byte ptr [ebp + 0x9], 0x0
-        mov byte ptr [ebp + 0x8], bl
-        push 0x1
-    loc_6c6cfb:
-        pop eax
-        lea ecx, [ebp - 0x4]
-        push 0x1
-        push 0x0
-        push 0x3
-        push ecx
-        push eax
-        lea eax, [ebp + 0x8]
-        push eax
-        push 0x200
-        push dword ptr [locale_identifier_00f9f3a8]
-        call locale_map_006d02c4
-        add esp, 0x20
-        test eax, eax
-        je short loc_6c6ccb
-        cmp eax, 0x1
-        jne short loc_6c6d2d
-        movzx eax, byte ptr [ebp - 0x4]
-        jmp short loc_6c6d3a
-    loc_6c6d2d:
-        movzx eax, byte ptr [ebp - 0x3]
-        movzx ecx, byte ptr [ebp - 0x4]
-        shl eax, 0x8
-        or eax, ecx
-    loc_6c6d3a:
-        pop ebx
-        leave
-        ret
+// Main 006C6C71..006C6D3D. The first mapped byte is the low byte.
+std::int32_t __cdecl locale_upper_006c6c71(std::int32_t value) {
+    if (!locale_identifier_00f9f3a8) return value >= 'a' && value <= 'z' ? value - 0x20 : value;
+
+    const auto bits = static_cast<std::uint32_t>(value);
+    if (value < 256) {
+        const auto entry = reinterpret_cast<std::uintptr_t>(ctype_table_0075d250) + bits * 2u;
+        const auto lower = multibyte_width_0075d45c > 1
+            ? classify_character_006cbb7b(value, 2)
+            : (*reinterpret_cast<const std::uint8_t*>(entry) & 2u);
+        if (!lower) return value;
     }
+
+    const auto high = (bits >> 8) & 0xffu;
+    const bool lead = (ctype_table_0075d250[high] & 0x8000u) != 0;
+    const char input[]{static_cast<char>(lead ? high : bits),
+                       lead ? static_cast<char>(bits) : '\0', '\0'};
+    std::uint8_t output[3];
+    const auto count = locale_map_006d02c4(locale_identifier_00f9f3a8, LCMAP_UPPERCASE,
+        input, lead ? 2 : 1, output, sizeof(output), 0, 1);
+    if (!count) return value;
+    return count == 1 ? output[0] : output[0] | (output[1] << 8);
 }
 
 }
