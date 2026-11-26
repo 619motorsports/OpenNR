@@ -44,6 +44,24 @@ void __cdecl end_game_server_view_006248e0() {
     game_view_deadline_00f99a7c = interrupt_count + 8u * task_rate;
 }
 
+// NR2003.exe 00625DC0, 82 bytes.
+std::uint8_t __cdecl acquire_server_discovery_00625dc0(
+    void** message, std::int32_t* payload_size, std::uint8_t* pending) {
+    if (*static_cast<volatile std::uint8_t*>(server_messages_enabled_00f9cd85) == 0) return 0;
+    if (acquire_task_signal_005f8f3e(startup_log_signal_007566fc) == 0) return 0;
+
+    const auto size = *reinterpret_cast<volatile std::int32_t*>(server_discovery_payload_size_00f9cd88);
+    if (size <= 0) {
+        release_task_signal_005f8f51(startup_log_signal_007566fc);
+        return 0;
+    }
+
+    *payload_size = size;
+    *message = server_discovery_payload_00f786d8;
+    *pending = *static_cast<volatile std::uint8_t*>(server_discovery_snapshot_pending_00f9cd86);
+    return 1;
+}
+
 // NR2003.exe 00625E20, 28 bytes. Only the low release byte is consumed.
 void __cdecl release_server_discovery_00625e20(std::uint32_t accepted) {
     if (static_cast<std::uint8_t>(accepted) != 0) {

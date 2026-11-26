@@ -399,7 +399,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/physics/float_profile_format.cpp
     src/graphics/ogl_material_orchestrator.cpp
     src/physics/rts_directory_operation_frame.asm
-    src/core/game_server_discovery_storage.asm
     src/core/game_server_discovery_storage_data.asm
     src/menus/layout_column_row_selection.cpp
     src/graphics/ogl_material_factory.cpp

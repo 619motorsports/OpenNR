@@ -25,3 +25,9 @@ The Release `nr2003_recovered` archive builds. Its object exports the same decor
 `release_server_discovery_00625e20` reads only the low byte of its 32-bit argument. A nonzero low byte clears the snapshot-pending flag; the startup task signal is released on every call. Evidence: `.local/network/transport-discovery-storage-v1/00625e20.txt`, from the stock executable hash recorded above.
 
 The Release `nr2003_recovered` archive builds. `game_server.obj` has the low-byte test, pending-flag byte store, startup-signal relocation, and task-signal tail jump. No original executable ran.
+
+## Snapshot acquire
+
+`acquire_server_discovery_00625dc0` first checks the messages-enabled byte, then acquires the startup task signal. It reads the signed payload size; a nonpositive size releases the signal and returns false. A positive size is returned with the payload address and snapshot-pending byte. Evidence: `.local/network/transport-discovery-storage-v1/00625dc0.txt`, from the stock executable hash recorded above.
+
+The Release `nr2003_recovered` archive builds. The emitted object retains the messages gate, signal acquire/release path, signed-positive size test, and three output stores. The archive no longer contains the storage assembly object. Original game code was not run.
