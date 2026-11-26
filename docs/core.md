@@ -68,6 +68,11 @@ It proves equal integer results under normal x87 conditions. Pending unmasked ex
 
 This checkpoint requires an empty x87 stack and masked exceptions at the normal boundary.
 
+## CRT memory move
+
+`crt_move_006c5390` at `006C5390` and `crt_move_006d3fa0` at `006D3FA0` use C++. They copy bytes in either direction, return the destination, and clear the direction flag before return.
+`check_crt_move` compares both routines with `memmove` across four alignments, overlap offsets from -64 through 64, and lengths from 0 through 128. Native evidence is in `.local/core/crt-move-readable-v1`.
+
 The native conversion also writes zero to EDX. The compiled conversion omits that write.
 Separate native and compiled helper evidence closes meaningful incoming-register use along the canonical initialized model route.
 Arbitrary method-table mutation remains outside this proof. The genuine model operations remain dependencies, without replacement stubs.
