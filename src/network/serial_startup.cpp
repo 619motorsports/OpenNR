@@ -1,5 +1,8 @@
 #include "serial_fields.h"
 
+#include <cstring>
+
+#if !defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::network {
 // NR2003.exe 005CA800, 340 bytes. Each accepted probe increments the live count after its name DWORD store.
 __declspec(noinline) int __cdecl begin_serial_005ca800() {
@@ -61,3 +64,55 @@ __declspec(noinline) void __cdecl end_serial_005ca960() {
     serial_started_00f5a20c = 0;
 }
 }
+#else
+
+namespace nr2003::server {
+extern std::uint8_t server_zero_state_00760000[0x84f000];
+
+namespace {
+auto* const serial_state = server_zero_state_00760000 + (0x00f5927c - 0x00760000);
+auto* const serial_rows = serial_state - 0xec;
+using network::serial_field;
+}
+
+void __cdecl enable_serial_005ca2f0() {
+    serial_field<std::uint32_t>(serial_state, 8) = 0;
+}
+
+void __cdecl disable_serial_005ca300() {
+    serial_field<std::uint32_t>(serial_state, 8) = 1;
+}
+
+// Server 005CA310. 005CB770 matches the Main probe.
+int __cdecl begin_serial_005ca310() {
+    const auto disabled = serial_field<std::uint32_t>(serial_state, 8);
+    auto& count = serial_field<std::uint32_t>(serial_state, 12);
+    count = 0;
+    if (!disabled) {
+        constexpr char ports[][5]{"COM1", "COM2", "COM3", "COM4"};
+        auto row_index = 0u;
+        for (const auto& port : ports) {
+            const auto result = network::probe_serial_device_005cbc60(port, serial_rows + row_index * 0x31 + 5);
+            row_index = count;
+            if (result == 1) {
+                auto* const row = serial_rows + row_index * 0x31;
+                std::memcpy(row, port, 4);
+                count = ++row_index;
+                serial_field<std::uint8_t>(row, 4) = 0;
+            }
+        }
+    }
+    auto* const objects = server_zero_state_00760000 + (0x00f56660 - 0x00760000);
+    for (unsigned offset = 0; offset < 0x2b34; offset += 0xacd)
+        serial_field<std::uint8_t>(objects, offset) = 0;
+    serial_field<std::uint8_t>(serial_state, 0) = 1;
+    return 1;
+}
+
+void __cdecl end_serial_005ca470() {
+    serial_field<std::uint32_t>(serial_state, 12) = 0;
+    serial_field<std::uint8_t>(serial_state, 0) = 0;
+}
+
+} // namespace nr2003::server
+#endif
