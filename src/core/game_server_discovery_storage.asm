@@ -62,19 +62,4 @@ L00625e0f:
 L00625e11:
  ret
 ?acquire_server_discovery_00625dc0@core@nr2003@@YAEPAPAXPAHPAE@Z ENDP
-PUBLIC ?release_server_discovery_00625e20@core@nr2003@@YAXI@Z
-?release_server_discovery_00625e20@core@nr2003@@YAXI@Z PROC
-L00625e20:
- mov al, byte ptr [esp + 04h]
-L00625e24:
- test al, al
-L00625e26:
- je L00625e2f
-L00625e28:
- mov byte ptr [?server_discovery_snapshot_pending_00f9cd86@core@nr2003@@3PAEA], 00h
-L00625e2f:
- mov dword ptr [esp + 04h], offset ?startup_log_signal_007566fc@core@nr2003@@3RCJC
-L00625e37:
- jmp ?release_task_signal_005f8f51@core@nr2003@@YAXPCJ@Z
-?release_server_discovery_00625e20@core@nr2003@@YAXI@Z ENDP
 END

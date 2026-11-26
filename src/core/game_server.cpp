@@ -1,4 +1,6 @@
 #include "game_server.h"
+#include "game_server_discovery_storage.h"
+#include "game_startup_text.h"
 #include "game_server_discovery_advertisement.h"
 #include "../network/communication.h"
 #include "../network/discovery_startup.h"
@@ -40,6 +42,14 @@ void __cdecl end_game_server_view_006248e0() {
     const auto task_rate = static_cast<std::uint32_t>(network::task_rate_005f7c50());
     const auto interrupt_count = static_cast<std::uint32_t>(network::interrupt_count_005f7cd0());
     game_view_deadline_00f99a7c = interrupt_count + 8u * task_rate;
+}
+
+// NR2003.exe 00625E20, 28 bytes. Only the low release byte is consumed.
+void __cdecl release_server_discovery_00625e20(std::uint32_t accepted) {
+    if (static_cast<std::uint8_t>(accepted) != 0) {
+        *static_cast<volatile std::uint8_t*>(server_discovery_snapshot_pending_00f9cd86) = 0;
+    }
+    release_task_signal_005f8f51(startup_log_signal_007566fc);
 }
 
 

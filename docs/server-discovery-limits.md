@@ -19,3 +19,9 @@ The check exited with code 0. We did not run original game code.
 The disassembly is `.local/network/transport-discovery-storage-v1/owner-span-006248e0.txt`. The stock executable SHA-256 is `abe08ca80b2eb94e571a2e5228a5f16cf226c140a5fbca0e9a893e6a2d43a6f2`. Original game code was not run.
 
 The Release `nr2003_recovered` archive builds. Its object exports the same decorated function symbol and retains the native reset store order. No original executable ran.
+
+## Snapshot release
+
+`release_server_discovery_00625e20` reads only the low byte of its 32-bit argument. A nonzero low byte clears the snapshot-pending flag; the startup task signal is released on every call. Evidence: `.local/network/transport-discovery-storage-v1/00625e20.txt`, from the stock executable hash recorded above.
+
+The Release `nr2003_recovered` archive builds. `game_server.obj` has the low-byte test, pending-flag byte store, startup-signal relocation, and task-signal tail jump. No original executable ran.
