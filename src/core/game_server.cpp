@@ -7,6 +7,7 @@
 #include "../network/discovery_api.h"
 #include "../network/session_contexts.h"
 #include "../physics/model_initialize.h"
+#include <cstring>
 
 namespace nr2003::network {
 std::int32_t __cdecl task_rate_005f7c50();
@@ -68,6 +69,42 @@ void __cdecl release_server_discovery_00625e20(std::uint32_t accepted) {
         *static_cast<volatile std::uint8_t*>(server_discovery_snapshot_pending_00f9cd86) = 0;
     }
     release_task_signal_005f8f51(startup_log_signal_007566fc);
+}
+
+// NR2003.exe 00624940, 156 bytes.
+std::uint8_t __cdecl publish_server_discovery_00624940(
+    const void* snapshot, const void* payload, std::uint32_t size, std::uint32_t mode) {
+    if (acquire_task_signal_005f8f3e(startup_log_signal_007566fc) == 0) return 0;
+
+    std::uint8_t published = 0;
+    if (static_cast<std::int32_t>(size) <= 0x180) {
+        std::memcpy(server_discovery_payload_00f786d8, payload, size);
+        *reinterpret_cast<volatile std::uint32_t*>(server_discovery_payload_size_00f9cd88) = size;
+        if (std::memcmp(snapshot, server_discovery_snapshot_00f78858, 16) != 0) {
+            const auto* const snapshot_bytes = static_cast<const std::uint8_t*>(snapshot);
+            auto* const stored_snapshot =
+                reinterpret_cast<volatile std::uint32_t*>(server_discovery_snapshot_00f78858);
+            std::uint32_t first;
+            std::uint32_t second;
+            std::uint32_t third;
+            std::uint32_t fourth;
+            std::memcpy(&first, snapshot_bytes, sizeof(first));
+            std::memcpy(&second, snapshot_bytes + 4, sizeof(second));
+            stored_snapshot[0] = first;
+            std::memcpy(&third, snapshot_bytes + 8, sizeof(third));
+            stored_snapshot[1] = second;
+            std::memcpy(&fourth, snapshot_bytes + 12, sizeof(fourth));
+            *static_cast<volatile std::uint8_t*>(server_discovery_snapshot_pending_00f9cd86) = 1;
+            stored_snapshot[2] = third;
+            stored_snapshot[3] = fourth;
+        }
+        *static_cast<volatile std::uint8_t*>(server_discovery_mode_00f9cd8c) =
+            static_cast<std::uint8_t>(mode);
+        published = 1;
+    }
+
+    release_task_signal_005f8f51(startup_log_signal_007566fc);
+    return published;
 }
 
 

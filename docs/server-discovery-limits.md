@@ -31,3 +31,9 @@ The Release `nr2003_recovered` archive builds. `game_server.obj` has the low-byt
 `acquire_server_discovery_00625dc0` first checks the messages-enabled byte, then acquires the startup task signal. It reads the signed payload size; a nonpositive size releases the signal and returns false. A positive size is returned with the payload address and snapshot-pending byte. Evidence: `.local/network/transport-discovery-storage-v1/00625dc0.txt`, from the stock executable hash recorded above.
 
 The Release `nr2003_recovered` archive builds. The emitted object retains the messages gate, signal acquire/release path, signed-positive size test, and three output stores. The archive no longer contains the storage assembly object. Original game code was not run.
+
+## Snapshot publish
+
+`publish_server_discovery_00624940` acquires the startup task signal. Once acquired, it accepts sizes whose signed interpretation is at most `0x180`; an oversize positive value skips all updates, releases the signal, and returns false. For accepted sizes it copies the payload, stores its size, and compares the first 16 bytes of the input snapshot with the stored snapshot. A difference copies those bytes and sets the pending flag; an equal snapshot leaves the flag unchanged. It stores the mode's low byte, releases the signal, and returns true. Evidence: `.local/network/transport-discovery-storage-v1/owner-span-00624940.txt`, from the stock executable hash recorded above.
+
+The Release `nr2003_recovered` archive builds. `game_server.obj` defines the decorated publisher symbol and retains the native signed bound check, signal paths, payload-size store, four-word snapshot compare, pending update, and low-byte mode store. The assembly caller now references the C++ definition. Original game code was not run.

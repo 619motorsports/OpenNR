@@ -23,6 +23,7 @@ EXTERN ?server_configuration_limits_enabled_0056e130@core@nr2003@@YAIXZ:PROC
 EXTERN ?product_version_005cfd92@core@nr2003@@YAPBDXZ:PROC
 EXTERN ?format_006c4f81@core@nr2003@@YAHPADPBDZZ:PROC
 EXTERN ?format_server_discovery_limits_00546ea0@core@nr2003@@YAXPADHPBE1I@Z:PROC
+EXTERN ?publish_server_discovery_00624940@core@nr2003@@YAEPBX0II@Z:PROC
 EXTERN ?race_mode_005099b0@physics@nr@@YAHXZ:PROC
 EXTERN ?acquire_task_signal_005f8f3e@core@nr2003@@YAHPCJ@Z:PROC
 EXTERN ?release_task_signal_005f8f51@core@nr2003@@YAXPCJ@Z:PROC
@@ -1054,107 +1055,6 @@ L00546d2c:
 L00546d2d:
  DB 0C3h
 ?format_server_discovery_options_00546c20@core@nr2003@@YAXPADHPBX@Z ENDP
-PUBLIC ?publish_server_discovery_00624940@core@nr2003@@YAEPBX0II@Z
-?publish_server_discovery_00624940@core@nr2003@@YAEPBX0II@Z PROC
-L00624940:
- push ebx
-L00624941:
- push offset ?startup_log_signal_007566fc@core@nr2003@@3RCJC
-L00624946:
- xor bl, bl
-L00624948:
- call ?acquire_task_signal_005f8f3e@core@nr2003@@YAHPCJ@Z
-L0062494d:
- add esp, 04h
-L00624950:
- test eax, eax
-L00624952:
- je L006249cb
-L00624954:
- mov eax, dword ptr [esp + 010h]
-L00624958:
- cmp eax, 0180h
-L0062495d:
- jg L006249cb
-L0062495f:
- mov ecx, eax
-L00624961:
- push esi
-L00624962:
- mov esi, dword ptr [esp + 010h]
-L00624966:
- mov edx, ecx
-L00624968:
- push edi
-L00624969:
- mov edi, offset ?server_discovery_payload_00f786d8@core@nr2003@@3PAEA
-L0062496e:
- shr ecx, 02h
-L00624971:
- rep movsd dword ptr es:[edi], dword ptr [esi]
-L00624973:
- mov ecx, edx
-L00624975:
- mov dword ptr [?server_discovery_payload_size_00f9cd88@core@nr2003@@3PAEA], eax
-L0062497a:
- mov eax, dword ptr [esp + 010h]
-L0062497e:
- and ecx, 03h
-L00624981:
- rep movsb byte ptr es:[edi], byte ptr [esi]
-L00624983:
- mov ecx, 04h
-L00624988:
- mov edi, eax
-L0062498a:
- mov esi, offset ?server_discovery_snapshot_00f78858@core@nr2003@@3PAEA
-L0062498f:
- xor edx, edx
-L00624991:
- repe cmpsd
-L00624993:
- pop edi
-L00624994:
- mov bl, 01h
-L00624996:
- pop esi
-L00624997:
- je L006249c2
-L00624999:
- mov ecx, dword ptr [eax]
-L0062499b:
- mov edx, dword ptr [eax + 04h]
-L0062499e:
- mov dword ptr [?server_discovery_snapshot_00f78858@core@nr2003@@3PAEA], ecx
-L006249a4:
- mov ecx, dword ptr [eax + 08h]
-L006249a7:
- mov dword ptr [?server_discovery_snapshot_00f78858@core@nr2003@@3PAEA + 4], edx
-L006249ad:
- mov edx, dword ptr [eax + 0ch]
-L006249b0:
- mov byte ptr [?server_discovery_snapshot_pending_00f9cd86@core@nr2003@@3PAEA], bl
-L006249b6:
- mov dword ptr [?server_discovery_snapshot_00f78858@core@nr2003@@3PAEA + 8], ecx
-L006249bc:
- mov dword ptr [?server_discovery_snapshot_00f78858@core@nr2003@@3PAEA + 12], edx
-L006249c2:
- mov al, byte ptr [esp + 014h]
-L006249c6:
- mov byte ptr [?server_discovery_mode_00f9cd8c@core@nr2003@@3PAEA], al
-L006249cb:
- push offset ?startup_log_signal_007566fc@core@nr2003@@3RCJC
-L006249d0:
- call ?release_task_signal_005f8f51@core@nr2003@@YAXPCJ@Z
-L006249d5:
- add esp, 04h
-L006249d8:
- mov al, bl
-L006249da:
- pop ebx
-L006249db:
- DB 0C3h
-?publish_server_discovery_00624940@core@nr2003@@YAEPBX0II@Z ENDP
 .const
 $discovery_phase_switch_00546aa0 LABEL DWORD
  DD L00546a04
