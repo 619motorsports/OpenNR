@@ -43,7 +43,6 @@ std::uint32_t __cdecl car_configuration_flag_0055a770();
 extern std::uint8_t car_context_word_00871ad4[];
 extern std::uint32_t car_configuration_map_00725ab8[];
 extern std::uint8_t car_template_head_00727280[];
-extern std::uint8_t car_configuration_fields_00c03350[];
 extern std::uint8_t car_packet_flag_00c0819c[];
 
 // Shared packet query declarations; car_packet_queries.h adds their direct helpers.

@@ -7,8 +7,14 @@
 #include "physics/model_wear.h"
 #include "physics/pit_lane_query.h"
 #include "physics/track_coordinates.h"
+#include "network/session_protected_double.h"
+
+#include <cstring>
 
 namespace nr2003::core {
+
+extern std::uint8_t main_zero_state_00761000[0x84f000];
+
 namespace {
 using U=std::uint32_t;
 volatile U& word(const void* p,U offset=0) {
@@ -55,6 +61,26 @@ std::uint32_t __fastcall prepare_embedded_car_004f6190(void* car) {
     const auto setup = word(live_config, 0x98);
     const auto id = word(live_config);
     return configure_embedded_car_0051a730(bytes + 0xc, reinterpret_cast<void*>(id), car, id, setup);
+}
+
+// Main 0051A730. Reload the template table and row length as the original does.
+__declspec(noinline) std::uint32_t __fastcall configure_embedded_car_0051a730(
+    void* storage, void*, void* owner, std::uint32_t template_index, std::uint32_t setup) {
+    auto* const car = static_cast<std::uint8_t*>(storage);
+    const auto& table = *reinterpret_cast<const std::uint8_t* const* volatile*>(car_template_head_00727280);
+    *reinterpret_cast<void* volatile*>(car + 0x56e) = owner;
+    word(car, 0x566) = template_index;
+    *reinterpret_cast<const std::uint8_t* volatile*>(car + 0x56a) = table[template_index];
+    std::memcpy(car + 0x444, table[template_index] + 0x44, 0x28);
+    auto* const configuration = reinterpret_cast<network::ProtectedDoubleConfiguration*>(
+        main_zero_state_00761000 + (0x00c03350 - 0x00761000));
+    for (unsigned i = 0; static_cast<std::int32_t>(i) < static_cast<std::int32_t>(word(car, 0x444) + 2u); ++i) {
+        word(car, 0x448 + i * 4) = *configuration->field_00557d60(0x66 + i);
+    }
+    const auto value = *configuration->field_00557d60(0x6e);
+    word(car, 0x468) = value;
+    word(car, 0x46c) = setup;
+    return value;
 }
 
 // Main 0052E820. The second mode query reads live state.
