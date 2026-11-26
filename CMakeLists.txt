@@ -1810,7 +1810,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/core/crt_lock_acquire.cpp
     src/core/crt_lock_delete.cpp
     src/core/crt_error.cpp
-    src/core/crt_error_heap_data.asm
     src/core/crt_error_strings.asm
     src/core/crt_error_text_data.cpp
     src/core/crt_error_write.cpp

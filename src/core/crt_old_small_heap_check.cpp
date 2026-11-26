@@ -10,6 +10,8 @@ void check_crt_old_small_heap_data() {
     assert(header.current_page == header.pages && header.commit_page == header.pages);
     assert(reinterpret_cast<std::uintptr_t>(header.reservation) == 0xFFFFFFFFU);
     assert(header.reservation == header.end && crt_old_small_cursor_0075fb38 == &header);
+    assert(reinterpret_cast<const char*>(&crt_old_small_cursor_0075fb38) ==
+        reinterpret_cast<const char*>(&header) + sizeof(header));
     for (unsigned i = 0; i < 1024; ++i) {
         assert(header.pages[i].free_units == (i == 0 ? 0xF0 : 0));
         assert(header.pages[i].largest_free == (i == 0 ? 0xF1 : 0));
