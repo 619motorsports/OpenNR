@@ -13,129 +13,42 @@ using namespace nr2003::network;
 using namespace nr2003::menus;
 #pragma runtime_checks("", off)
 namespace nr2003::core {
-// Main 006C8345, 17 bytes; retain published native homes.
-__declspec(naked) void __fastcall construct_native_exception_006c8345(void*, void*) {
-    __asm {
-    loc_006c8345:
-        mov eax, ecx
-    loc_006c8347:
-        and dword ptr [eax + 04h], 00h
-    loc_006c834b:
-        and dword ptr [eax + 08h], 00h
-    loc_006c834f:
-        mov dword ptr [eax], offset protocol_native_view_006ffaf8
-    loc_006c8355:
-        ret
-    }
+namespace {
+struct NativeExceptionFields {
+    void* table;
+    char* message;
+    std::uint32_t ownsMessage;
+};
+static_assert(sizeof(NativeExceptionFields) == 0x0c);
 }
-// Main 006C8372, 61 bytes; retain published native homes.
-__declspec(naked) void* __fastcall copy_native_exception_message_006c8372(void*, void*, const char**) {
-    __asm {
-    loc_006c8372:
-        push esi
-    loc_006c8373:
-        push edi
-    loc_006c8374:
-        mov edi, dword ptr [esp + 0ch]
-    loc_006c8378:
-        mov esi, ecx
-    loc_006c837a:
-        mov dword ptr [esi], offset protocol_native_view_006ffaf8
-    loc_006c8380:
-        push dword ptr [edi]
-    loc_006c8382:
-        call crt_strlen_006cbb00
-    loc_006c8387:
-        inc eax
-    loc_006c8388:
-        push eax
-    loc_006c8389:
-        call allocate_no_track_object_00401d10
-    loc_006c838e:
-        pop ecx
-    loc_006c838f:
-        mov dword ptr [esi + 04h], eax
-    loc_006c8392:
-        test eax, eax
-    loc_006c8394:
-        pop ecx
-    loc_006c8395:
-        je loc_006c83a1
-    loc_006c8397:
-        push dword ptr [edi]
-    loc_006c8399:
-        push eax
-    loc_006c839a:
-        call crt_strcpy_006d3a20
-    loc_006c839f:
-        pop ecx
-    loc_006c83a0:
-        pop ecx
-    loc_006c83a1:
-        mov dword ptr [esi + 08h], 01h
-    loc_006c83a8:
-        mov eax, esi
-    loc_006c83aa:
-        pop edi
-    loc_006c83ab:
-        pop esi
-    loc_006c83ac:
-        ret 04h
-    }
+
+// Main 006C8345 sets the empty base exception and returns its receiver.
+void* __fastcall construct_native_exception_006c8345(void* storage, void*) {
+    auto& exception = *static_cast<NativeExceptionFields*>(storage);
+    exception.message = nullptr;
+    exception.ownsMessage = 0;
+    exception.table = protocol_native_view_006ffaf8;
+    return storage;
 }
-// Main 006C843B, 58 bytes; retain published native homes.
-__declspec(naked) void __stdcall raise_native_cpp_exception_006c843b(void*, const void*) {
-    __asm {
-    loc_006c843b:
-        push ebp
-    loc_006c843c:
-        mov ebp, esp
-    loc_006c843e:
-        sub esp, 020h
-    loc_006c8441:
-        mov eax, dword ptr [ebp + 08h]
-    loc_006c8444:
-        push esi
-    loc_006c8445:
-        push edi
-    loc_006c8446:
-        push 08h
-    loc_006c8448:
-        pop ecx
-    loc_006c8449:
-        mov esi, offset protocol_native_view_006ffb18
-    loc_006c844e:
-        lea edi, [ebp - 020h]
-    loc_006c8451:
-        rep movsd
-    loc_006c8453:
-        mov dword ptr [ebp - 08h], eax
-    loc_006c8456:
-        mov eax, dword ptr [ebp + 0ch]
-    loc_006c8459:
-        mov dword ptr [ebp - 04h], eax
-    loc_006c845c:
-        lea eax, [ebp - 0ch]
-    loc_006c845f:
-        push eax
-    loc_006c8460:
-        push dword ptr [ebp - 010h]
-    loc_006c8463:
-        push dword ptr [ebp - 01ch]
-    loc_006c8466:
-        push dword ptr [ebp - 020h]
-    loc_006c8469:
-        call dword ptr [RaiseException]
-    loc_006c846f:
-        pop edi
-    loc_006c8470:
-        pop esi
-    loc_006c8471:
-        leave
-    loc_006c8472:
-        ret 08h
-    }
+
+// Main 006C8372 reads the source again after the private allocation.
+void* __fastcall copy_native_exception_message_006c8372(void* storage, void*, const char** message) {
+    auto& exception = *static_cast<NativeExceptionFields*>(storage);
+    auto* const source = static_cast<const char* volatile*>(message);
+    exception.table = protocol_native_view_006ffaf8;
+    auto* const copy = static_cast<char*>(allocate_no_track_object_00401d10(crt_strlen_006cbb00(*source) + 1));
+    exception.message = copy;
+    if (copy) crt_strcpy_006d3a20(copy, *source);
+    exception.ownsMessage = 1;
+    return storage;
 }
+
+// Main 006C843B raises the three-word VC6 exception record.
+void __stdcall raise_native_cpp_exception_006c843b(void* exception, const void* type) {
+    const ULONG_PTR arguments[]{0x19930520, reinterpret_cast<ULONG_PTR>(exception), reinterpret_cast<ULONG_PTR>(type)};
+    RaiseException(0xe06d7363, EXCEPTION_NONCONTINUABLE, 3, arguments);
+}
+
 // Main 006D9D10, 89 bytes; retain published native homes.
 __declspec(naked) void __cdecl throw_native_string_length_006d9d10() {
     __asm {

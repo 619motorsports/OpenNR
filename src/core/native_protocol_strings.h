@@ -11,7 +11,7 @@ std::uint32_t __fastcall reserve_native_string_00630f30(void*, void*, std::uint3
 std::uint32_t __cdecl native_string_limit_006335c0();
 void __fastcall grow_native_string_006335d0(void*, void*, std::uint32_t);
 void __fastcall detach_native_string_006336c0(void*, void*);
-void __fastcall construct_native_exception_006c8345(void*, void*);
+void* __fastcall construct_native_exception_006c8345(void*, void*);
 void* __fastcall copy_native_exception_message_006c8372(void*, void*, const char**);
 void __stdcall raise_native_cpp_exception_006c843b(void*, const void*);
 void __cdecl throw_native_string_length_006d9d10();
@@ -23,7 +23,6 @@ extern "C" std::uint8_t protocol_native_view_006fcb80[];
 extern "C" std::uint8_t protocol_native_view_00705d60[];
 extern "C" std::uint8_t protocol_native_view_006fc5f8[];
 extern "C" std::uint8_t protocol_native_view_006ffaf8[];
-extern "C" std::uint8_t protocol_native_view_006ffb18[];
 extern "C" std::uint8_t protocol_native_view_00700b08[];
 extern "C" std::uint8_t protocol_native_view_00712c60[];
 extern "C" std::uint8_t protocol_native_view_00700afc[];
