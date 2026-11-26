@@ -1,4 +1,5 @@
 #pragma once
+#include <cstddef>
 #include "track_startup.h"
 #include "core/season_lifetime.h"
 namespace nr::physics {
@@ -141,6 +142,53 @@ std::uint32_t __cdecl initialize_track_sections_00598820(const void*);
 std::uint32_t __cdecl recognize_start_finish_flagger_00598920(const void*);
 std::uint32_t __cdecl recognize_stop_go_flagger_00598c70(const void*);
 std::uint32_t __cdecl recognize_pit_flagger_00598e20(const void*);
+void __cdecl attach_track_sections_00599100(void* scene);
+
+namespace detail {
+template <std::size_t TransformOffset>
+inline void attach_track_section_row(void* scene, const std::uint8_t* const volatile* slot) {
+    const auto* row = *slot;
+    if (!row)
+        return;
+
+    using SetTransform = void (__thiscall*)(void*, std::uint32_t, std::uint32_t, std::uint32_t);
+    using AddToScene = void (__thiscall*)(void*, void*);
+    const auto* const transform_slot = reinterpret_cast<void* const volatile*>(row + 0x0c);
+    const auto* const values = reinterpret_cast<const volatile std::uint32_t*>(row + TransformOffset);
+
+    auto z = values[2];
+    void* transform = *transform_slot;
+    auto y = values[1];
+    auto table = *static_cast<void* const* const volatile*>(transform);
+    auto x = values[0];
+    reinterpret_cast<SetTransform>(table[0])(transform, x, y, z);
+
+    // The first virtual call can change the receiver or the second triple.
+    z = values[5];
+    transform = *transform_slot;
+    y = values[4];
+    table = *static_cast<void* const* const volatile*>(transform);
+    x = values[3];
+    reinterpret_cast<SetTransform>(table[2])(transform, x, y, z);
+
+    void* model = *reinterpret_cast<void* const volatile*>(row + 0x08);
+    auto scene_table = *static_cast<void* const* const*>(scene);
+    reinterpret_cast<AddToScene>(scene_table[0x34 / sizeof(void*)])(scene, model);
+}
+
+inline void attach_track_section_rows(void* scene, const std::uint8_t* start_finish,
+                                      const std::uint8_t* stop_go, const std::uint8_t* pit) {
+    attach_track_section_row<0x24>(
+        scene, reinterpret_cast<const std::uint8_t* const volatile*>(start_finish));
+    auto stop_go_slots = reinterpret_cast<const std::uint8_t* const volatile*>(stop_go);
+    for (std::size_t i = 0; i != 2; ++i)
+        attach_track_section_row<0x18>(scene, stop_go_slots + i);
+    auto pit_slots = reinterpret_cast<const std::uint8_t* const volatile*>(pit);
+    for (std::size_t i = 0; i != 2; ++i)
+        attach_track_section_row<0x24>(scene, pit_slots + i);
+}
+} // namespace detail
+
 std::uint32_t __cdecl start_finish_flagger_action_00412c60(std::int32_t index);
 float __cdecl start_finish_flagger_rate_00412c70();
 float __cdecl stop_go_flagger_rate_00412c90();

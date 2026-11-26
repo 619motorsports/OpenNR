@@ -268,4 +268,10 @@ void __cdecl clear_pit_flagger_00598770(std::int32_t index) {
 }
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)
+
+// 00599100..005991D6: start/finish first, then the two stop/go and two pit slots.
+void __cdecl attach_track_sections_00599100(void* scene) {
+    detail::attach_track_section_rows(scene, track_section_view_00d95680,
+                                      track_section_view_00d95528, track_section_view_00d954b8);
+}
 }
