@@ -3,35 +3,6 @@
 namespace nr2003::core {
 using nr::physics::track_zero_006ea454;
 using nr::physics::normalize_track_vector_005f6a70;
-// NR2003.exe 005F5A90, 47 bytes. The output pointer is read after construction.
-__declspec(noinline) std::uint32_t __cdecl write_track_angles_005f5a90(void*, std::uint32_t, std::uint32_t, std::uint32_t) {
-    volatile std::uint32_t* incoming;
-    volatile std::uint32_t quaternion[4];
-    std::uint32_t result;
-    __asm {
-        lea ecx, [ebp + 8]
-        mov incoming, ecx
-        mov eax, [ecx + 0ch]
-        mov edx, [ecx + 4]
-        mov ecx, [ecx + 8]
-        push eax
-        push ecx
-        push edx
-        lea eax, quaternion
-        push eax
-        call build_track_quaternion_005f7200
-        mov eax, incoming
-        mov edx, [eax]
-        lea ecx, quaternion
-        push ecx
-        push edx
-        call write_track_quaternion_005f5a60
-        add esp, 018h
-        mov result, eax
-    }
-    return result;
-}
-
 // NR2003.exe 005F5D60, 231 bytes. Unordered normals take the same path as nonzero normals.
 __declspec(noinline) std::uint32_t __cdecl track_direction_angles_005f5d60(void*, void*, void*, void*, const void*) {
     struct Capture { volatile std::uint32_t* incoming; void* direction; const void* normal; } volatile saved;
