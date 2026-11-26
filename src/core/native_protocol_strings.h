@@ -22,7 +22,6 @@ extern "C" std::uint8_t protocol_native_view_00757aec[];
 extern "C" std::uint8_t protocol_native_view_006fcb80[];
 extern "C" std::uint8_t protocol_native_view_00705d60[];
 extern "C" std::uint8_t protocol_native_view_006fc5f8[];
-extern "C" std::uint8_t protocol_native_view_006ffaf8[];
 extern "C" std::uint8_t protocol_native_view_00700b08[];
 extern "C" std::uint8_t protocol_native_view_00712c60[];
 extern "C" std::uint8_t protocol_native_view_00700afc[];
