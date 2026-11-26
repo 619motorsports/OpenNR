@@ -18,9 +18,6 @@ extern char track_model_time_key_0074ab74[];
 extern char track_model_paint_key_0074ab80[];
 std::uint32_t __cdecl mode_0056ddc0();
 void __cdecl release_track_models_00525380();
-}
-
-namespace nr::physics {
 std::uint32_t __cdecl initialize_track_model_group_005256e0(std::uint8_t*, const char*);
 }
 #endif
@@ -42,7 +39,7 @@ constexpr auto* first_time_key = track_model_time_key_0074ab5c;
 constexpr auto* first_paint_key = track_model_paint_key_0074ab68;
 constexpr auto* second_time_key = track_model_time_key_0074ab74;
 constexpr auto* second_paint_key = track_model_paint_key_0074ab80;
-constexpr auto initialize_group = nr::physics::initialize_track_model_group_005256e0;
+constexpr auto initialize_group = nr2003::server::initialize_track_model_group_005256e0;
 constexpr auto load_resource = load_track_model_resource_005d39c0;
 constexpr auto release_models = release_track_models_00525380;
 constexpr auto mode = mode_0056ddc0;
