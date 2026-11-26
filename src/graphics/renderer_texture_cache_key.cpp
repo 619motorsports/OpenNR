@@ -7,7 +7,7 @@ using nr2003::core::compare_n_006c4fe0;
 using nr2003::core::copy_n_006c4b00;
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#error The texture key uses the Win32 MSVC ABI.
 #endif
 
 namespace nr2003::menus {
@@ -33,29 +33,10 @@ __declspec(noinline) void* __fastcall copy_texture_cache_key_005e48b0(void* outp
     return output;
 }
 
-// NR2003.exe 0x005e49e0. See docs/graphics.md.
-__declspec(naked) bool __fastcall texture_cache_less_005e49e0(void*, void*, const void*) {
-    __asm {
-        MOV EAX,dword ptr [ESP + 04h]
-        PUSH EBX
-        CMP ECX,EAX
-        MOV BL,01h
-        JZ loc_005e4a04
-        PUSH 0100h
-        PUSH EAX
-        PUSH ECX
-        CALL compare_n_006c4fe0
-        ADD ESP,0ch
-        TEST EAX,EAX
-        JL loc_005e4a04
-        XOR AL,AL
-        POP EBX
-        RET 04h
-    loc_005e4a04:
-        MOV AL,BL
-        POP EBX
-        RET 04h
-    }
+// Main 005E49E0. An identical key pointer takes the native true branch.
+bool __fastcall texture_cache_less_005e49e0(void* left, void*, const void* right) {
+    return left == right ||
+        compare_n_006c4fe0(static_cast<const char*>(left), static_cast<const char*>(right), 0x100) < 0;
 }
 
 }
