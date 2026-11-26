@@ -1,21 +1,7 @@
 #include "short_model_reset.h"
 
 namespace nr2003::core {
-using nr::physics::race_interface_00538ae0;
 using nr::physics::model_time_00509a20;
-
-__declspec(naked) std::uint32_t __thiscall ServerResetAuxiliary::reset_0059fa80(std::uint32_t) {
-    __asm {
-        call race_interface_00538ae0
-        mov edx, dword ptr [eax]
-        mov ecx, eax
-        jmp dword ptr [edx + 28h]
-    }
-}
-
-__declspec(naked) std::uint32_t __thiscall ClientResetAuxiliary::reset_00566ad0(std::uint32_t) {
-    __asm ret 4
-}
 
 std::uint32_t __thiscall SessionResetAccess::query_0053b6a0(std::uint32_t index) {
     const auto byte = server_packet_field<std::uint8_t>(reinterpret_cast<std::uint8_t*>(this), index + 0x308u);
