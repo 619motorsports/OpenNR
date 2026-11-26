@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 
 namespace nr2003::core {
 // The Server entries at 00567200 and 00567214 have the same x87 bodies.
@@ -53,7 +54,7 @@ void __cdecl race_phase_three_00546230();
 void __cdecl advertise_race_00546e70();
 void __cdecl service_race_statistics_00547260();
 void __cdecl close_race_models_004f97e0();
-void __cdecl close_race_004f5530(); // Tail thunk to 004346F0.
+void __cdecl release_background_models_004346f0();
 void __cdecl close_tcp_race_socket_005c4ec0(void*);
 
 // Linker aliases share the exact arena cells with the startup and telemetry providers.
@@ -147,15 +148,8 @@ void clear_race_context_record_004fa270(std::uint8_t* context) {
 
 void copy_race_context_options_00544860(std::uint8_t* context, const std::uint32_t* options) {
     auto* const destination = cell(0x00be0247 + record_offset(context));
-    const auto words = static_cast<unsigned>(option_words);
-    // The caller sets only options[0]. Copy the opaque native stack tail without
-    // evaluating indeterminate C++ words or inventing values for the other fields.
-    __asm {
-        mov esi, options
-        mov edi, destination
-        mov ecx, words
-        rep movsd
-    }
+    // Only the first word is defined. Copy the rest as bytes.
+    std::memcpy(destination, options, option_words * sizeof *options);
 }
 
 void initialize_race_result_004f88a0() {
@@ -376,7 +370,7 @@ void __cdecl task_callback_00546a90() {
                 cursor = nullptr;
             } while (next_state_context_005c28c0(&cursor));
             if (view_started && race_view_mode_0061ef30()) end_race_view_006243f0();
-            close_race_004f5530();
+            release_background_models_004346f0(); // 004F5530 jumps to 004346F0.
             visit_claimed_contexts_00544930(close_race_context_transport_00546d60);
         }
         visit_claimed_contexts_00544930(release_race_context_005c24e0);
