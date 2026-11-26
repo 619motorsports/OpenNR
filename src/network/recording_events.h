@@ -21,6 +21,9 @@ extern std::uint8_t recording_marker_cursor_00b8e5b5[];
 extern std::uint8_t recording_wrapped_00b8e5b9[];
 extern std::uint8_t recording_observer_00b8e91d[];
 
+void __cdecl enable_recording_00501770();
+void __cdecl begin_controller_record_00501790();
+void __cdecl append_controller_event_005019e0(std::int32_t, const void*);
 #pragma pack(push, 1)
 struct RecordingWord { volatile std::uint32_t value; };
 struct RecordingHalf { volatile std::uint16_t value; };
@@ -35,6 +38,14 @@ __forceinline volatile std::uint16_t& recording_half(std::uintptr_t address) {
 }
 __forceinline volatile std::uint8_t& recording_byte(std::uintptr_t address) {
     return *reinterpret_cast<volatile std::uint8_t*>(address);
+}
+
+inline void copy_recording_bytes(void* destination, const void* data, std::uint32_t size) {
+    auto output = reinterpret_cast<std::uintptr_t>(destination);
+    auto input = reinterpret_cast<std::uintptr_t>(data);
+    for (auto words = size >> 2; words; --words, output += 4, input += 4)
+        recording_word(reinterpret_cast<void*>(output)) = recording_word(reinterpret_cast<const void*>(input));
+    for (auto bytes = size & 3u; bytes; --bytes) recording_byte(output++) = recording_byte(input++);
 }
 
 bool __cdecl controller_event_playback_005056a0();

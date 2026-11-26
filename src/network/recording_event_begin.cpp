@@ -1,6 +1,44 @@
 #include "recording_events.h"
+#include "communication.h"
+#include "recording_handler_startup.h"
 
 namespace nr2003::network {
+// Main 00501770..00501788.
+void __cdecl enable_recording_00501770() {
+    if (!recording_word(recording_cursor_00b8e596)) return;
+    recording_word(recording_stage_00b8e58a) = 1;
+    dispatch_recorded_column_zero_005ab360();
+}
+
+// Main 00501790..00501846.
+void __cdecl begin_controller_record_00501790() {
+    if (!recording_word(recording_stage_00b8e58a)) return;
+    auto& header = recording_word(recording_header_00b8e58e);
+    const auto previous = header;
+    header = reinterpret_cast<std::uintptr_t>(allocate_controller_event_00501b80(8));
+    const auto stamp = static_cast<std::uint32_t>(background_count_005f7cb0()) & 0x3ffu;
+    auto& packed_stamp = recording_half(header + 4);
+    packed_stamp = static_cast<std::uint16_t>((packed_stamp & 0xfc00u) | stamp);
+    recording_half(header + 6) = 0;
+    recording_byte(header + 5) &= 3;
+    recording_half(header) = 8;
+    auto& previous_size = recording_half(header + 2);
+    previous_size = previous ? recording_half(previous) : 0;
+    auto& oldest = recording_word(recording_oldest_00b70dbc);
+    const auto had_oldest = oldest;
+    recording_word(recording_event_header_00b8e592) = 0;
+    recording_word(recording_stage_00b8e58a) = 2;
+    if (!had_oldest) oldest = header;
+    dispatch_recorded_column_one_005ab390();
+}
+
+// Main 005019E0..00501A18.
+void __cdecl append_controller_event_005019e0(std::int32_t size, const void* data) {
+    if (!recording_word(recording_stage_00b8e58a) || size <= 0) return;
+    if (auto* destination = allocate_controller_event_00501b80(static_cast<std::uint32_t>(size)))
+        copy_recording_bytes(destination, data, static_cast<std::uint32_t>(size));
+}
+
 void __cdecl begin_controller_event_00501870(std::uint16_t type) {
     if (recording_word(recording_stage_00b8e58a) != 0 && !controller_event_playback_005056a0()) {
         auto* allocated = allocate_controller_event_00501b80(4);
