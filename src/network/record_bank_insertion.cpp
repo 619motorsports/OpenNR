@@ -111,4 +111,22 @@ void __fastcall insert_outer_record_bank_00540b80(
         reinterpret_cast<std::uintptr_t>(outer) + 0x9f1u), register_edx,
         priority, source, bytes, overwrite);
 }
+
+// Server 005406E0 matches 00540BD0 after relocating branches and the entry helpers.
+void __fastcall insert_record_bank_005406e0(
+    RecordBankView* bank, void* register_edx, std::int32_t priority, const std::uint8_t* source,
+    std::uint32_t bytes, std::uint32_t overwrite) {
+    insert_record_bank_00540bd0(bank, register_edx, priority, source, bytes, overwrite);
+}
+
+// Server 00540690 advances ECX to the packed bank at outer + 0x9f1.
+void __fastcall insert_outer_record_bank_00540690(
+    std::uint8_t* outer, void* register_edx, std::int32_t priority,
+    const std::uint8_t* source, std::uint32_t bytes, std::uint32_t overwrite) {
+    const auto saved_overwrite = *static_cast<volatile std::uint32_t*>(&overwrite);
+    *static_cast<volatile std::uint32_t*>(&overwrite) = saved_overwrite;
+    insert_record_bank_005406e0(reinterpret_cast<RecordBankView*>(
+        reinterpret_cast<std::uintptr_t>(outer) + 0x9f1u), register_edx,
+        priority, source, bytes, overwrite);
+}
 }
