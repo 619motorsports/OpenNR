@@ -15,6 +15,7 @@ extern char task_update_cookie_00755d68[15];
 static_assert(sizeof(task_update_storage_00f726b0) == 132);
 static_assert(sizeof(TaskUpdateCallback) == 4);
 
+void __cdecl initialize_game_task_updates_0056f380();
 void __cdecl set_task_state_wait_limit_005f8d10(std::int32_t);
 void __cdecl initialize_task_updates_005f8d40(TaskUpdateCallback);
 void __cdecl set_task_update_callback_005f8d70(TaskUpdateCallback);
