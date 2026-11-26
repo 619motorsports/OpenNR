@@ -4,6 +4,8 @@
 #include "series_profiles.h"
 
 namespace nr2003::core {
+alignas(4) std::uint8_t track_input_mode_00751fe0[4]{0x80, 0xff, 0xff, 0xff};
+
 static std::uint32_t input_scan_bytes(const char* text) {
     auto remaining = 0xFFFFFFFFu;
     auto cursor = reinterpret_cast<std::uintptr_t>(text);

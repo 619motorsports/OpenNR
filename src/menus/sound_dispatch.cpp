@@ -2,6 +2,8 @@
 
 namespace nr2003::menus {
 
+std::uint8_t sound_dispatch_enabled_00732a3a[1]{1};
+
 void __cdecl begin_sound_dispatch_00453070() {
     initialize_sound_dispatch_004530b0();
 }

@@ -4,6 +4,8 @@
 
 namespace nr2003::core {
 
+alignas(4) std::uint8_t game_server_active_0074c86c[4]{1};
+
 // NR2003.exe 00544E60, six bytes; 00544E70, twenty bytes.
 std::int32_t __cdecl game_server_phase_00544e60() {
     return *reinterpret_cast<volatile std::int32_t*>(game_server_phase_00bebd30);
