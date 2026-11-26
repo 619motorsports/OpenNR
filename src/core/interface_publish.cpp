@@ -1,4 +1,12 @@
 #include "interface_startup.h"
+#include "network/session_result_native_construction.h"
+#include "physics/model_wear.h"
+
+namespace nr2003::network {
+// Main 0041B410 tail-jumps to this clock and ignores the row receiver.
+ValueClockEntry const value_table_006eccf0[1] = {nr::physics::model_time_00509a20};
+static_assert(sizeof(value_table_006eccf0) == 4);
+}
 
 namespace nr2003::core {
 void __cdecl begin_00415220() {

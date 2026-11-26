@@ -57,14 +57,7 @@ void* __thiscall SessionResultSnapshot::construct_005bf660() {
     for (U row=0;row<12;++row) store(0x40a7b+row*12,values);
     store(0x40b13,values);
     store(0x40a56,reinterpret_cast<U>(race_table_006f76a0));
-    for (U row=0;row<26;++row) {
-        const U offset=0x449a6+row*0x247;
-        store(offset+0x36,values);
-        store(offset+0x42,values);
-        store(offset+0x4e,values);
-        store(offset+0x5a,values);
-        store(offset,reinterpret_cast<U>(named_table_006ecd38));
-    }
+    initialize_named_result_rows(reinterpret_cast<void*>(base + 0x449a6));
     store(0,reinterpret_cast<U>(&snapshot_table_006f7690));
     capture_005bf760();
     return this;

@@ -26,12 +26,17 @@ struct SessionInterfaceCopy {
 };
 struct SessionResultBaseMethods;
 extern const SessionResultBaseMethods session_result_base_table_006ecc20;
+
+// The native clock returns its extended value in ST(0).
+using ValueClockEntry = void (__cdecl*)();
+extern ValueClockEntry const value_table_006eccf0[1];
+
 // These unrelated native tables retain genuine unresolved storage views.
 extern const std::uintptr_t session_interface_table_006f7780[];
 extern const std::uintptr_t simulation_base_table_006f7750[];
-extern const std::uintptr_t value_table_006eccf0[];
 extern const std::uintptr_t simulation_table_006f7710[];
 extern const std::uintptr_t race_base_table_006f76e0[];
 extern const std::uintptr_t race_table_006f76a0[];
 extern const std::uintptr_t named_table_006ecd38[];
+void initialize_named_result_rows(void* storage);
 }
