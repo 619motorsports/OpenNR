@@ -1,835 +1,328 @@
 #include "track_sections.h"
+
+#include "track_model_resources.h"
+#include "core/crt_memory.h"
+#include "graphics/renderer_texture_callers.h"
+#include "runtime/rts.h"
+
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+extern std::uint8_t server_zero_state_00760000[0x84f000];
+extern const void* const flagger_view_006f5d48[];
+extern const void* const flagger_view_006f5d5c[];
+extern const void* const flagger_view_006f5d64[];
+extern const void* const flagger_view_006f5d78[];
+}
+#define SECTION_ENTRY(main, server) server
+namespace nr2003::server {
+#else
+namespace nr2003::core { extern std::uint8_t main_zero_state_00761000[0x84f000]; }
+#define SECTION_ENTRY(main, server) main
 namespace nr::physics {
-extern "C" void track_section_provider_uninitialize_rts_10012800();
-#pragma comment(linker, "/alternatename:_track_section_provider_uninitialize_rts_10012800=?uninitialize_rts_10012800@SeriesProfileValue@core@nr2003@@QAEXXZ")
-extern "C" void track_section_provider_initialize_rts_100127b0();
-#pragma comment(linker, "/alternatename:_track_section_provider_initialize_rts_100127b0=?initialize_rts_100127b0@SeriesProfileValue@core@nr2003@@QAEXHPBD00HH@Z")
-extern "C" void track_section_provider_memory_free_005cfccc();
-#pragma comment(linker, "/alternatename:_track_section_provider_memory_free_005cfccc=?memory_free_005cfccc@core@nr2003@@YAXPAX@Z")
-extern "C" void track_section_provider_destroy_rts_10012810();
-#pragma comment(linker, "/alternatename:_track_section_provider_destroy_rts_10012810=?destroy_rts_10012810@SeriesProfileValue@core@nr2003@@QAEXXZ")
-extern "C" void track_section_provider_mem_allocate_005cfce4();
-#pragma comment(linker, "/alternatename:_track_section_provider_mem_allocate_005cfce4=?mem_allocate_005cfce4@menus@nr2003@@YAHPAPAXI@Z")
-extern "C" void track_section_provider_load_profile_005cfd26();
-#pragma comment(linker, "/alternatename:_track_section_provider_load_profile_005cfd26=?load_profile_005cfd26@core@nr2003@@YAHHPBD@Z")
-extern "C" void track_section_provider_snapshot_release_jump_005cff12();
-#pragma comment(linker, "/alternatename:_track_section_provider_snapshot_release_jump_005cff12=?snapshot_release_jump_005cff12@network@nr2003@@YA_NPAVPersistentObject@@@Z")
-extern "C" void track_section_provider_bind_texture_path_005d3d80();
-#pragma comment(linker, "/alternatename:_track_section_provider_bind_texture_path_005d3d80=?bind_texture_path_005d3d80@menus@nr2003@@YAIPBDPAPAX@Z")
-extern "C" void track_section_provider_load_track_model_resource_005d3eb0();
-#pragma comment(linker, "/alternatename:_track_section_provider_load_track_model_resource_005d3eb0=?load_track_model_resource_005d3eb0@physics@nr@@YAIPBDPCRAXII@Z")
-extern "C" void track_section_provider_scan_006c4ac9();
-#pragma comment(linker, "/alternatename:_track_section_provider_scan_006c4ac9=?scan_006c4ac9@core@nr2003@@YAHPBD0ZZ")
-extern "C" void track_section_provider_copy_n_006c4b00();
-#pragma comment(linker, "/alternatename:_track_section_provider_copy_n_006c4b00=?copy_n_006c4b00@core@nr2003@@YAPADPADPBDI@Z")
-extern "C" void track_section_provider_register_exit_006c4f40();
-#pragma comment(linker, "/alternatename:_track_section_provider_register_exit_006c4f40=?register_exit_006c4f40@core@nr2003@@YAHP6AXXZ@Z")
-extern "C" void track_section_provider_format_006c4f81();
-#pragma comment(linker, "/alternatename:_track_section_provider_format_006c4f81=?format_006c4f81@core@nr2003@@YAHPADPBDZZ")
-extern "C" void track_section_provider_crt_move_006c5390();
-#pragma comment(linker, "/alternatename:_track_section_provider_crt_move_006c5390=_crt_move_006c5390")
-// Main 00598820, 255 bytes. Preserve native callback homes.
-__declspec(naked) std::uint32_t __cdecl initialize_track_sections_00598820(const void*) {
-    __asm {
-        call initialize_flagger_profiles_00412be0
-        test al, al
-        jne section_label_0059882c
-        xor eax, eax
-        ret
-    section_label_0059882c:
-        mov eax, dword ptr [track_section_view_00d95648]
-        test eax, eax
-        je section_label_0059883f
-        push 00h
-        call release_start_finish_flagger_005985a0
-        add esp, 04h
-    section_label_0059883f:
-        push esi
-        push edi
-        xor esi, esi
-    section_label_00598843:
-        mov eax, dword ptr [4*esi + track_section_view_00d954d0]
-        test eax, eax
-        je section_label_00598859
-        push esi
-        push 00h
-        call release_stop_go_flagger_005986b0
-        add esp, 08h
-    section_label_00598859:
-        inc esi
-        cmp esi, 02h
-        jl section_label_00598843
-        xor esi, esi
-    section_label_00598861:
-        mov eax, dword ptr [4*esi + track_section_view_00d954a4]
-        test eax, eax
-        je section_label_00598877
-        push esi
-        push 00h
-        call release_pit_flagger_00598740
-        add esp, 08h
-    section_label_00598877:
-        inc esi
-        cmp esi, 02h
-        jl section_label_00598861
-        mov edi, dword ptr [esp + 0ch]
-        xor esi, esi
-        mov eax, dword ptr [edi + 014h]
-        test eax, eax
-        jle section_label_00598917
-    section_label_0059888e:
-        mov eax, dword ptr [edi + 018h]
-        mov eax, dword ptr [eax + 4*esi]
-        test eax, eax
-        je section_label_0059890d
-        mov ecx, dword ptr [eax + 050h]
-        test ecx, ecx
-        je section_label_0059890d
-        push eax
-        call recognize_start_finish_flagger_00598920
-        add esp, 04h
-        test eax, eax
-        jne section_label_005988d2
-        mov ecx, dword ptr [edi + 018h]
-        mov edx, dword ptr [ecx + 4*esi]
-        push edx
-        call recognize_stop_go_flagger_00598c70
-        add esp, 04h
-        test eax, eax
-        jne section_label_005988d2
-        mov eax, dword ptr [edi + 018h]
-        mov ecx, dword ptr [eax + 4*esi]
-        push ecx
-        call recognize_pit_flagger_00598e20
-        add esp, 04h
-        test eax, eax
-        je section_label_0059890d
-    section_label_005988d2:
-        mov edx, dword ptr [edi + 018h]
-        mov eax, dword ptr [edx + 4*esi]
-        push eax
-        call track_section_provider_snapshot_release_jump_005cff12
-        mov eax, dword ptr [edi + 014h]
-        add esp, 04h
-        lea ecx, [eax - 01h]
-        cmp esi, ecx
-        jge section_label_00598908
-        mov ecx, dword ptr [edi + 018h]
-        lea edx, [esi + 01h]
-        sub eax, edx
-        shl eax, 02h
-        push eax
-        lea eax, [ecx + 4*esi + 04h]
-        lea ecx, [ecx + 4*esi]
-        push eax
-        push ecx
-        call track_section_provider_crt_move_006c5390
-        add esp, 0ch
-    section_label_00598908:
-        dec dword ptr [edi + 014h]
-        jmp section_label_0059890e
-    section_label_0059890d:
-        inc esi
-    section_label_0059890e:
-        cmp esi, dword ptr [edi + 014h]
-        jl section_label_0059888e
-    section_label_00598917:
-        pop edi
-        mov eax, 01h
-        pop esi
-        ret
+#endif
+
+namespace {
+
+#if defined(NR2003_SERVER_FOREGROUND)
+constexpr auto* section_state = server_zero_state_00760000 + (0x00d94500 - 0x00760000);
+constexpr auto load_model = load_track_model_resource_005d39c0;
+constexpr auto bind_texture = bind_texture_path_005d3890;
+constexpr auto base_methods = flagger_view_006f5d5c;
+constexpr auto start_finish_methods = flagger_view_006f5d48;
+constexpr auto stop_go_methods = flagger_view_006f5d64;
+constexpr auto pit_methods = flagger_view_006f5d78;
+#define SCENE_NAME(field, address, text) char field[] = text;
+#else
+constexpr auto* section_state = nr2003::core::main_zero_state_00761000 + (0x00d95490 - 0x00761000);
+constexpr auto load_model = load_track_model_resource_005d3eb0;
+constexpr auto bind_texture = nr2003::menus::bind_texture_path_005d3d80;
+constexpr auto base_methods = track_section_view_006f6d5c;
+constexpr auto start_finish_methods = track_section_view_006f6d48;
+constexpr auto stop_go_methods = track_section_view_006f6d64;
+constexpr auto pit_methods = track_section_view_006f6d78;
+#define SCENE_NAME(field, address, text) const auto* const field = reinterpret_cast<const char*>(track_section_view_##address);
+#endif
+
+// Main 00750C34 / Server 0074FC9C: keep each lookup and model name separate.
+SCENE_NAME(checkered, 00750c34, "flag_checkered.mip")
+SCENE_NAME(green, 00750c48, "flag_green.mip")
+SCENE_NAME(yellow, 00750c58, "flag_yellow.mip")
+SCENE_NAME(red, 00750c68, "flag_red.mip")
+SCENE_NAME(white, 00750c78, "flag_white.mip")
+SCENE_NAME(black, 00750c88, "flag_black.mip")
+SCENE_NAME(start_finish_time, 00750c98, "timeValue")
+SCENE_NAME(start_finish_waving, 00750ca4, "flagger_sf_flag_waving1_show")
+SCENE_NAME(start_finish_still, 00750cc4, "show_nonanimated_flagger_sf")
+SCENE_NAME(start_finish_weekend, 00750ce0, "Weekend")
+SCENE_NAME(start_finish_material, 00750ce8, "flagger_sf_flag_material")
+SCENE_NAME(stop_go_0, 00750d04, "flagger_stopgo_0.3do")
+SCENE_NAME(stop_go_model_0, 00750d1c, "flagger_stopgo_0.3do")
+SCENE_NAME(stop_go_1, 00750d34, "flagger_stopgo_1.3do")
+SCENE_NAME(stop_go_model_1, 00750d4c, "flagger_stopgo_1.3do")
+SCENE_NAME(stop_go_time, 00750d64, "timeValue")
+SCENE_NAME(stop_go_weekend, 00750d70, "Weekend")
+SCENE_NAME(pit_0, 00750d78, "flagger_pit_0.3do")
+SCENE_NAME(pit_model_0, 00750d8c, "flagger_pit_0.3do")
+SCENE_NAME(pit_1, 00750da0, "flagger_pit_1.3do")
+SCENE_NAME(pit_model_1, 00750db4, "flagger_pit_1.3do")
+SCENE_NAME(pit_green, 00750dc8, "flag_green.mip")
+SCENE_NAME(pit_red, 00750dd8, "flag_red.mip")
+SCENE_NAME(pit_time, 00750de8, "timeValue")
+SCENE_NAME(pit_waving, 00750df4, "flagger_pf_flag_waving1_show")
+SCENE_NAME(pit_still, 00750e14, "show_nonanimated_flagger_pit")
+SCENE_NAME(pit_weekend, 00750e34, "Weekend")
+SCENE_NAME(pit_material, 00750e3c, "flagger_pit_flag_material")
+#undef SCENE_NAME
+
+#pragma pack(push, 1)
+template<class T> struct PackedField { T value; };
+#pragma pack(pop)
+
+template<class T>
+volatile T& field(void* base, unsigned offset) {
+    return reinterpret_cast<volatile PackedField<T>*>(static_cast<std::uint8_t*>(base) + offset)->value;
+}
+template<class T>
+const volatile T& field(const void* base, unsigned offset) {
+    return reinterpret_cast<const volatile PackedField<T>*>(static_cast<const std::uint8_t*>(base) + offset)->value;
+}
+
+void* volatile& slot(unsigned offset) { return field<void*>(section_state, offset); }
+void** output_slot(void* volatile& value) { return const_cast<void**>(&value); }
+
+template<class Method>
+Method method(void* receiver, unsigned offset) {
+    return reinterpret_cast<Method>(field<void*>(field<void*>(receiver, 0), offset));
+}
+using QueryTransform = std::uint32_t (__thiscall*)(void*, unsigned, void**);
+using QueryNamed = std::uint32_t (__thiscall*)(void*, const char*, void**);
+using QueryChild = std::uint32_t (__thiscall*)(void*, void**);
+using SetValue = void (__thiscall*)(void*, float);
+using Attach = void (__thiscall*)(void*, void*);
+
+const char* resource_name(const void* object) {
+    return field<const char*>(field<const void*>(object, 0x50), 0x0c);
+}
+
+bool names_equal(const char* actual, const char* expected) {
+    while (*actual == *expected) {
+        if (*expected == '\0') return true;
+        ++actual;
+        ++expected;
+    }
+    return false;
+}
+
+void copy_name(char* output, const char* source) {
+    char value;
+    do { value = *source++; *output++ = value; } while (value != 0);
+}
+
+bool texture(const char* name, unsigned offset) {
+    return bind_texture(name, output_slot(slot(offset))) != 0;
+}
+
+bool transform(void* volatile& model, unsigned offset) {
+    auto* const current = model;
+    return method<QueryTransform>(current, 0x1c)(current, 0, output_slot(slot(offset))) == 1;
+}
+
+void lookup_control(void* volatile& model, const char* name, unsigned offset) {
+    auto* const current = model;
+    auto& control = slot(offset);
+    if (method<QueryNamed>(current, 0x24)(current, name, output_slot(control)) == 1) {
+        auto* const receiver = control;
+        method<SetValue>(receiver, 0)(receiver, 0.0f);
+    } else {
+        control = nullptr;
     }
 }
-// Main 00598920, 848 bytes. Preserve native callback homes.
-__declspec(naked) std::uint32_t __cdecl recognize_start_finish_flagger_00598920(const void*) {
-    __asm {
-        sub esp, 08ch
-        lea eax, [esp + 0ch]
-        push ebx
-        push esi
-        push edi
-        push eax
-        push 01h
-        call copy_flagger_model_name_00412c10
-        mov edi, dword ptr [esp + 0a4h]
-        add esp, 08h
-        xor ebx, ebx
-        test eax, eax
-        je section_label_0059897c
-        mov ecx, dword ptr [edi + 050h]
-        lea esi, [esp + 018h]
-        mov eax, dword ptr [ecx + 0ch]
-    section_label_0059894f:
-        mov dl, byte ptr [eax]
-        mov cl, dl
-        cmp dl, byte ptr [esi]
-        jne section_label_00598973
-        cmp cl, bl
-        je section_label_0059896f
-        mov dl, byte ptr [eax + 01h]
-        mov cl, dl
-        cmp dl, byte ptr [esi + 01h]
-        jne section_label_00598973
-        add eax, 02h
-        add esi, 02h
-        cmp cl, bl
-        jne section_label_0059894f
-    section_label_0059896f:
-        xor eax, eax
-        jmp section_label_00598978
-    section_label_00598973:
-        sbb eax, eax
-        sbb eax, -01h
-    section_label_00598978:
-        cmp eax, ebx
-        je section_label_005989ce
-    section_label_0059897c:
-        lea eax, [esp + 018h]
-        push eax
-        push 02h
-        call copy_flagger_model_name_00412c10
-        add esp, 08h
-        test eax, eax
-        je section_label_00598c64
-        mov ecx, dword ptr [edi + 050h]
-        lea esi, [esp + 018h]
-        mov eax, dword ptr [ecx + 0ch]
-    section_label_0059899d:
-        mov dl, byte ptr [eax]
-        mov cl, dl
-        cmp dl, byte ptr [esi]
-        jne section_label_005989c1
-        cmp cl, bl
-        je section_label_005989bd
-        mov dl, byte ptr [eax + 01h]
-        mov cl, dl
-        cmp dl, byte ptr [esi + 01h]
-        jne section_label_005989c1
-        add eax, 02h
-        add esi, 02h
-        cmp cl, bl
-        jne section_label_0059899d
-    section_label_005989bd:
-        xor eax, eax
-        jmp section_label_005989c6
-    section_label_005989c1:
-        sbb eax, eax
-        sbb eax, -01h
-    section_label_005989c6:
-        cmp eax, ebx
-        jne section_label_00598c64
-    section_label_005989ce:
-        push ebx
-        push ebx
-        lea eax, [esp + 020h]
-        push offset track_section_view_00d95648
-        push eax
-        call track_section_provider_load_track_model_resource_005d3eb0
-        add esp, 010h
-        cmp eax, 01h
-        jne section_label_00598c64
-        push offset track_section_view_00d95678
-        push offset track_section_view_00750c34
-        call track_section_provider_bind_texture_path_005d3d80
-        add esp, 08h
-        test eax, eax
-        je section_label_00598c5f
-        push offset track_section_view_00d95668
-        push offset track_section_view_00750c48
-        call track_section_provider_bind_texture_path_005d3d80
-        add esp, 08h
-        test eax, eax
-        je section_label_00598c5f
-        push offset track_section_view_00d95670
-        push offset track_section_view_00750c58
-        call track_section_provider_bind_texture_path_005d3d80
-        add esp, 08h
-        test eax, eax
-        je section_label_00598c5f
-        push offset track_section_view_00d95674
-        push offset track_section_view_00750c68
-        call track_section_provider_bind_texture_path_005d3d80
-        add esp, 08h
-        test eax, eax
-        je section_label_00598c5f
-        push offset track_section_view_00d9566c
-        push offset track_section_view_00750c78
-        call track_section_provider_bind_texture_path_005d3d80
-        add esp, 08h
-        test eax, eax
-        je section_label_00598c5f
-        push offset track_section_view_00d9567c
-        push offset track_section_view_00750c88
-        call track_section_provider_bind_texture_path_005d3d80
-        add esp, 08h
-        test eax, eax
-        je section_label_00598c5f
-        mov ecx, dword ptr [track_section_view_00d95648]
-        push offset track_section_view_00d95664
-        push ebx
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx + 01ch]
-        cmp eax, 01h
-        jne section_label_00598c5f
-        mov ecx, dword ptr [track_section_view_00d95648]
-        push offset track_section_view_00d9564c
-        push offset track_section_view_00750c98
-        mov eax, dword ptr [ecx]
-        call dword ptr [eax + 024h]
-        cmp eax, 01h
-        jne section_label_00598ac8
-        mov ecx, dword ptr [track_section_view_00d9564c]
-        push ebx
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx]
-        jmp section_label_00598ace
-    section_label_00598ac8:
-        mov dword ptr [track_section_view_00d9564c], ebx
-    section_label_00598ace:
-        mov ecx, dword ptr [track_section_view_00d95648]
-        push offset track_section_view_00d95650
-        push offset track_section_view_00750ca4
-        mov eax, dword ptr [ecx]
-        call dword ptr [eax + 024h]
-        cmp eax, 01h
-        jne section_label_00598af5
-        mov ecx, dword ptr [track_section_view_00d95650]
-        push ebx
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx]
-        jmp section_label_00598afb
-    section_label_00598af5:
-        mov dword ptr [track_section_view_00d95650], ebx
-    section_label_00598afb:
-        mov ecx, dword ptr [track_section_view_00d95648]
-        push offset track_section_view_00d95658
-        push offset track_section_view_00750cc4
-        mov eax, dword ptr [ecx]
-        call dword ptr [eax + 024h]
-        cmp eax, 01h
-        jne section_label_00598b22
-        mov ecx, dword ptr [track_section_view_00d95658]
-        push ebx
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx]
-        jmp section_label_00598b28
-    section_label_00598b22:
-        mov dword ptr [track_section_view_00d95658], ebx
-    section_label_00598b28:
-        mov ecx, dword ptr [track_section_view_00d95648]
-        push offset track_section_view_00d95654
-        push offset track_section_view_00750ce0
-        mov eax, dword ptr [ecx]
-        call dword ptr [eax + 024h]
-        cmp eax, 01h
-        jne section_label_00598b4f
-        mov ecx, dword ptr [track_section_view_00d95654]
-        push ebx
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx]
-        jmp section_label_00598b55
-    section_label_00598b4f:
-        mov dword ptr [track_section_view_00d95654], ebx
-    section_label_00598b55:
-        mov ecx, dword ptr [track_section_view_00d95648]
-        push offset track_section_view_00d9565c
-        push offset track_section_view_00750ce8
-        mov eax, dword ptr [ecx]
-        call dword ptr [eax + 028h]
-        cmp eax, 01h
-        jne section_label_00598b8c
-        mov ecx, dword ptr [track_section_view_00d9565c]
-        push offset track_section_view_00d95660
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx + 04h]
-        cmp eax, 01h
-        je section_label_00598b92
-        mov dword ptr [track_section_view_00d95660], ebx
-        jmp section_label_00598b92
-    section_label_00598b8c:
-        mov dword ptr [track_section_view_00d9565c], ebx
-    section_label_00598b92:
-        lea eax, [esp + 0ch]
-        push 043h
-        push eax
-        call track_section_provider_mem_allocate_005cfce4
-        add esp, 08h
-        test eax, eax
-        je section_label_00598c59
-        mov eax, dword ptr [esp + 0ch]
-        cmp eax, ebx
-        je section_label_00598c59
-        fld qword ptr [edi + 034h]
-        fld qword ptr [edi + 02ch]
-        fld qword ptr [edi + 024h]
-        fld qword ptr [edi + 01ch]
-        fld qword ptr [edi + 014h]
-        fld qword ptr [edi + 0ch]
-        mov ecx, dword ptr [track_section_view_00d95658]
-        mov edx, dword ptr [track_section_view_00d95654]
-        mov esi, dword ptr [track_section_view_00d9565c]
-        mov edi, dword ptr [track_section_view_00d95650]
-        mov ebx, dword ptr [track_section_view_00d9564c]
-        push ebp
-        mov ebp, dword ptr [track_section_view_00d95648]
-        mov dword ptr [esp + 018h], ebp
-        mov ebp, dword ptr [track_section_view_00d95664]
-        fstp dword ptr [eax + 024h]
-        mov dword ptr [esp + 014h], ebp
-        mov ebp, eax
-        fstp dword ptr [eax + 028h]
-        mov dword ptr [ebp], offset track_section_view_006f6d5c
-        mov ebp, dword ptr [esp + 014h]
-        fstp dword ptr [eax + 02ch]
-        mov dword ptr [eax + 0ch], ebp
-        mov ebp, dword ptr [esp + 018h]
-        fstp dword ptr [eax + 030h]
-        mov dword ptr [eax], offset track_section_view_006f6d48
-        mov dword ptr [eax + 08h], ebp
-        fstp dword ptr [eax + 034h]
-        mov dword ptr [eax + 010h], ebx
-        mov dword ptr [eax + 014h], edi
-        fstp dword ptr [eax + 038h]
-        mov dword ptr [eax + 018h], esi
-        mov dword ptr [eax + 01ch], edx
-        mov dword ptr [eax + 020h], ecx
-        mov ecx, dword ptr [track_section_view_00d95648]
-        mov dword ptr [track_section_view_00d95680], eax
-        pop ebp
-        mov edx, dword ptr [ecx]
-        push eax
-        call dword ptr [edx + 0ch]
-        pop edi
-        pop esi
-        mov eax, 01h
-        pop ebx
-        add esp, 08ch
-        ret
-    section_label_00598c59:
-        mov dword ptr [track_section_view_00d95680], ebx
-    section_label_00598c5f:
-        call clear_start_finish_flagger_005985c0
-    section_label_00598c64:
-        pop edi
-        pop esi
-        xor eax, eax
-        pop ebx
-        add esp, 08ch
-        ret
+
+void lookup_material(void* volatile& model, const char* name, unsigned control_offset, unsigned child_offset) {
+    auto* const current = model;
+    auto& control = slot(control_offset);
+    if (method<QueryNamed>(current, 0x28)(current, name, output_slot(control)) == 1) {
+        auto* const receiver = control;
+        auto& child = slot(child_offset);
+        if (method<QueryChild>(receiver, 4)(receiver, output_slot(child)) != 1) child = nullptr;
+    } else {
+        control = nullptr;
     }
 }
-// Main 00598C70, 428 bytes. Preserve native callback homes.
-__declspec(naked) std::uint32_t __cdecl recognize_stop_go_flagger_00598c70(const void*) {
-    __asm {
-        sub esp, 090h
-        mov ecx, 015h
-        xor edx, edx
-        push ebx
-        mov ebx, dword ptr [esp + 098h]
-        push ebp
-        push esi
-        mov eax, dword ptr [ebx + 050h]
-        push edi
-        mov edi, offset track_section_view_00750d04
-        mov eax, dword ptr [eax + 0ch]
-        mov esi, eax
-        rep cmpsb
-        jne section_label_00598cae
-        xor eax, eax
-    section_label_00598c9b:
-        mov cl, byte ptr [eax + track_section_view_00750d1c]
-        mov byte ptr [esp + eax + 020h], cl
-        inc eax
-        test cl, cl
-        jne section_label_00598c9b
-        xor ebp, ebp
-        jmp section_label_00598cd8
-    section_label_00598cae:
-        mov esi, eax
-        mov edi, offset track_section_view_00750d34
-        mov ecx, 015h
-        xor eax, eax
-        rep cmpsb
-        jne section_label_00598e0f
-    section_label_00598cc4:
-        mov cl, byte ptr [eax + track_section_view_00750d4c]
-        mov byte ptr [esp + eax + 020h], cl
-        inc eax
-        test cl, cl
-        jne section_label_00598cc4
-        mov ebp, 01h
-    section_label_00598cd8:
-        lea esi, [4*ebp + track_section_view_00d954d0]
-        push 00h
-        push 00h
-        lea ecx, [esp + 028h]
-        push esi
-        push ecx
-        mov dword ptr [esp + 020h], ebp
-        call track_section_provider_load_track_model_resource_005d3eb0
-        add esp, 010h
-        cmp eax, 01h
-        jne section_label_00598e0f
-        mov ecx, dword ptr [esi]
-        lea eax, [4*ebp + track_section_view_00d954fc]
-        push eax
-        push 00h
-        mov edx, dword ptr [ecx]
-        mov dword ptr [esp + 020h], eax
-        call dword ptr [edx + 01ch]
-        cmp eax, 01h
-        jne section_label_00598e06
-        mov ecx, dword ptr [esi]
-        lea edi, [4*ebp + track_section_view_00d95530]
-        push edi
-        push offset track_section_view_00750d64
-        mov eax, dword ptr [ecx]
-        mov dword ptr [esp + 01ch], edi
-        call dword ptr [eax + 024h]
-        cmp eax, 01h
-        jne section_label_00598d43
-        mov ecx, dword ptr [edi]
-        push 00h
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx]
-        jmp section_label_00598d49
-    section_label_00598d43:
-        mov dword ptr [edi], 00h
-    section_label_00598d49:
-        mov ecx, dword ptr [esi]
-        lea edi, [4*ebp + track_section_view_00d954b0]
-        push edi
-        push offset track_section_view_00750d70
-        mov eax, dword ptr [ecx]
-        call dword ptr [eax + 024h]
-        cmp eax, 01h
-        jne section_label_00598d6c
-        mov ecx, dword ptr [edi]
-        push 00h
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx]
-        jmp section_label_00598d72
-    section_label_00598d6c:
-        mov dword ptr [edi], 00h
-    section_label_00598d72:
-        lea eax, [esp + 01ch]
-        push 036h
-        push eax
-        call track_section_provider_mem_allocate_005cfce4
-        add esp, 08h
-        test eax, eax
-        je section_label_00598ddf
-        mov eax, dword ptr [esp + 01ch]
-        test eax, eax
-        je section_label_00598ddf
-        fld qword ptr [ebx + 034h]
-        fld qword ptr [ebx + 02ch]
-        fld qword ptr [ebx + 024h]
-        fld qword ptr [ebx + 01ch]
-        fld qword ptr [ebx + 014h]
-        fld qword ptr [ebx + 0ch]
-        mov ecx, dword ptr [esp + 014h]
-        mov ebx, dword ptr [esp + 018h]
-        mov edi, dword ptr [edi]
-        mov edx, dword ptr [esi]
-        mov ecx, dword ptr [ecx]
-        mov ebx, dword ptr [ebx]
-        fstp dword ptr [eax + 018h]
-        mov ebp, dword ptr [esp + 010h]
-        mov dword ptr [eax], offset track_section_view_006f6d5c
-        fstp dword ptr [eax + 01ch]
-        mov dword ptr [eax], offset track_section_view_006f6d64
-        mov dword ptr [eax + 0ch], ebx
-        fstp dword ptr [eax + 020h]
-        mov dword ptr [eax + 08h], edx
-        mov dword ptr [eax + 010h], ecx
-        fstp dword ptr [eax + 024h]
-        mov dword ptr [eax + 014h], edi
-        fstp dword ptr [eax + 028h]
-        fstp dword ptr [eax + 02ch]
-        jmp section_label_00598de1
-    section_label_00598ddf:
-        xor eax, eax
-    section_label_00598de1:
-        test eax, eax
-        mov dword ptr [4*ebp + track_section_view_00d95528], eax
-        je section_label_00598e06
-        mov esi, dword ptr [esi]
-        push eax
-        mov ecx, esi
-        mov edx, dword ptr [esi]
-        call dword ptr [edx + 0ch]
-        pop edi
-        pop esi
-        pop ebp
-        mov eax, 01h
-        pop ebx
-        add esp, 090h
-        ret
-    section_label_00598e06:
-        push ebp
-        call clear_stop_go_flagger_005986e0
-        add esp, 04h
-    section_label_00598e0f:
-        pop edi
-        pop esi
-        pop ebp
-        xor eax, eax
-        pop ebx
-        add esp, 090h
-        ret
+
+void* allocate_row(unsigned bytes) {
+    void* row = nullptr;
+    return static_cast<int>(::_memAlloc(&row, bytes)) != 0 ? row : nullptr;
+}
+
+// The six source coordinates are doubles. Each row stores them as floats.
+void row_coordinates(void* row, unsigned offset, const void* object) {
+    for (unsigned i = 0; i < 6; ++i)
+        field<float>(row, offset + 4 * i) = static_cast<float>(field<double>(object, 0x0c + 8 * i));
+}
+
+void attach_row(void* volatile& model, void* row) {
+    auto* const current = model;
+    method<Attach>(current, 0x0c)(current, row);
+}
+
+bool match_variant(const char* actual, const char* first, const char* second, unsigned& index) {
+    if (names_equal(actual, first)) {
+        index = 0;
+        return true;
     }
-}
-// Main 00598E20, 733 bytes. Preserve native callback homes.
-__declspec(naked) std::uint32_t __cdecl recognize_pit_flagger_00598e20(const void*) {
-    __asm {
-        sub esp, 098h
-        mov ecx, 012h
-        xor edx, edx
-        push ebx
-        mov ebx, dword ptr [esp + 0a0h]
-        push esi
-        push edi
-        mov eax, dword ptr [ebx + 050h]
-        mov edi, offset track_section_view_00750d78
-        mov eax, dword ptr [eax + 0ch]
-        mov esi, eax
-        rep cmpsb
-        jne section_label_00598e5d
-        xor eax, eax
-    section_label_00598e4a:
-        mov cl, byte ptr [eax + track_section_view_00750d8c]
-        mov byte ptr [esp + eax + 024h], cl
-        inc eax
-        test cl, cl
-        jne section_label_00598e4a
-        xor edi, edi
-        jmp section_label_00598e87
-    section_label_00598e5d:
-        mov esi, eax
-        mov edi, offset track_section_view_00750da0
-        mov ecx, 012h
-        xor eax, eax
-        rep cmpsb
-        jne section_label_005990f1
-    section_label_00598e73:
-        mov cl, byte ptr [eax + track_section_view_00750db4]
-        mov byte ptr [esp + eax + 024h], cl
-        inc eax
-        test cl, cl
-        jne section_label_00598e73
-        mov edi, 01h
-    section_label_00598e87:
-        lea esi, [4*edi + track_section_view_00d954a4]
-        push 00h
-        push 00h
-        lea ecx, [esp + 02ch]
-        push esi
-        push ecx
-        mov dword ptr [esp + 020h], edi
-        call track_section_provider_load_track_model_resource_005d3eb0
-        add esp, 010h
-        cmp eax, 01h
-        jne section_label_005990f1
-        mov eax, dword ptr [track_section_view_00d95684]
-        test eax, eax
-        jne section_label_00598ed0
-        push offset track_section_view_00d95684
-        push offset track_section_view_00750dc8
-        call track_section_provider_bind_texture_path_005d3d80
-        add esp, 08h
-        test eax, eax
-        je section_label_005990e8
-    section_label_00598ed0:
-        mov eax, dword ptr [track_section_view_00d95688]
-        test eax, eax
-        jne section_label_00598ef3
-        push offset track_section_view_00d95688
-        push offset track_section_view_00750dd8
-        call track_section_provider_bind_texture_path_005d3d80
-        add esp, 08h
-        test eax, eax
-        je section_label_005990e8
-    section_label_00598ef3:
-        mov ecx, dword ptr [esi]
-        lea eax, [4*edi + track_section_view_00d95514]
-        push eax
-        push 00h
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx + 01ch]
-        cmp eax, 01h
-        jne section_label_005990e8
-        mov ecx, dword ptr [esi]
-        push ebp
-        lea ebp, [4*edi + track_section_view_00d954e8]
-        mov eax, dword ptr [ecx]
-        push ebp
-        push offset track_section_view_00750de8
-        mov dword ptr [esp + 024h], ebp
-        call dword ptr [eax + 024h]
-        cmp eax, 01h
-        jne section_label_00598f36
-        mov ecx, dword ptr [ebp]
-        push 00h
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx]
-        jmp section_label_00598f3d
-    section_label_00598f36:
-        mov dword ptr [ebp], 00h
-    section_label_00598f3d:
-        mov ecx, dword ptr [esi]
-        lea ebp, [4*edi + track_section_view_00d954e0]
-        push ebp
-        push offset track_section_view_00750df4
-        mov eax, dword ptr [ecx]
-        mov dword ptr [esp + 020h], ebp
-        call dword ptr [eax + 024h]
-        cmp eax, 01h
-        jne section_label_00598f65
-        mov ecx, dword ptr [ebp]
-        push 00h
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx]
-        jmp section_label_00598f6c
-    section_label_00598f65:
-        mov dword ptr [ebp], 00h
-    section_label_00598f6c:
-        mov ecx, dword ptr [esi]
-        lea ebp, [4*edi + track_section_view_00d954c8]
-        push ebp
-        push offset track_section_view_00750e14
-        mov eax, dword ptr [ecx]
-        mov dword ptr [esp + 02ch], ebp
-        call dword ptr [eax + 024h]
-        cmp eax, 01h
-        jne section_label_00598f94
-        mov ecx, dword ptr [ebp]
-        push 00h
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx]
-        jmp section_label_00598f9b
-    section_label_00598f94:
-        mov dword ptr [ebp], 00h
-    section_label_00598f9b:
-        mov ecx, dword ptr [esi]
-        lea ebp, [4*edi + track_section_view_00d95504]
-        push ebp
-        push offset track_section_view_00750e34
-        mov eax, dword ptr [ecx]
-        mov dword ptr [esp + 018h], ebp
-        call dword ptr [eax + 024h]
-        cmp eax, 01h
-        jne section_label_00598fc3
-        mov ecx, dword ptr [ebp]
-        push 00h
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx]
-        jmp section_label_00598fca
-    section_label_00598fc3:
-        mov dword ptr [ebp], 00h
-    section_label_00598fca:
-        mov ecx, dword ptr [esi]
-        lea ebp, [4*edi + track_section_view_00d954d8]
-        push ebp
-        push offset track_section_view_00750e3c
-        mov eax, dword ptr [ecx]
-        call dword ptr [eax + 028h]
-        cmp eax, 01h
-        jne section_label_00599005
-        mov ecx, dword ptr [ebp]
-        lea eax, [4*edi + track_section_view_00d9550c]
-        push eax
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx + 04h]
-        cmp eax, 01h
-        je section_label_0059900c
-        mov dword ptr [4*edi + track_section_view_00d9550c], 00h
-        jmp section_label_0059900c
-    section_label_00599005:
-        mov dword ptr [ebp], 00h
-    section_label_0059900c:
-        lea eax, [esp + 020h]
-        push 042h
-        push eax
-        call track_section_provider_mem_allocate_005cfce4
-        add esp, 08h
-        test eax, eax
-        je section_label_005990c1
-        mov eax, dword ptr [esp + 020h]
-        test eax, eax
-        je section_label_005990c1
-        fld qword ptr [ebx + 034h]
-        fld qword ptr [ebx + 02ch]
-        mov edi, dword ptr [ebp]
-        mov ebp, dword ptr [esp + 01ch]
-        fld qword ptr [ebx + 024h]
-        fld qword ptr [ebx + 01ch]
-        mov ebp, dword ptr [ebp]
-        mov edx, dword ptr [esp + 010h]
-        fld qword ptr [ebx + 014h]
-        fld qword ptr [ebx + 0ch]
-        mov ebx, dword ptr [esp + 018h]
-        mov ecx, dword ptr [esp + 024h]
-        mov dword ptr [esp + 010h], ebp
-        mov ebp, dword ptr [esi]
-        mov ecx, dword ptr [ecx]
-        mov edx, dword ptr [edx]
-        mov ebx, dword ptr [ebx]
-        mov dword ptr [esp + 018h], ebp
-        mov ebp, dword ptr [esp + 014h]
-        lea ebp, [4*ebp + track_section_view_00d95514]
-        mov ebp, dword ptr [ebp]
-        mov dword ptr [eax + 018h], edi
-        fstp dword ptr [eax + 024h]
-        mov dword ptr [esp + 01ch], ebp
-        mov ebp, eax
-        fstp dword ptr [eax + 028h]
-        mov dword ptr [ebp], offset track_section_view_006f6d5c
-        mov ebp, dword ptr [esp + 01ch]
-        fstp dword ptr [eax + 02ch]
-        mov edi, dword ptr [esp + 014h]
-        mov dword ptr [eax + 0ch], ebp
-        fstp dword ptr [eax + 030h]
-        mov ebp, dword ptr [esp + 018h]
-        mov dword ptr [eax], offset track_section_view_006f6d78
-        fstp dword ptr [eax + 034h]
-        mov dword ptr [eax + 08h], ebp
-        mov ebp, dword ptr [esp + 010h]
-        fstp dword ptr [eax + 038h]
-        mov dword ptr [eax + 010h], ebp
-        mov dword ptr [eax + 014h], ebx
-        mov dword ptr [eax + 01ch], edx
-        mov dword ptr [eax + 020h], ecx
-        jmp section_label_005990c3
-    section_label_005990c1:
-        xor eax, eax
-    section_label_005990c3:
-        test eax, eax
-        mov dword ptr [4*edi + track_section_view_00d954b8], eax
-        pop ebp
-        je section_label_005990e8
-        mov esi, dword ptr [esi]
-        push eax
-        mov ecx, esi
-        mov edx, dword ptr [esi]
-        call dword ptr [edx + 0ch]
-        pop edi
-        pop esi
-        mov eax, 01h
-        pop ebx
-        add esp, 098h
-        ret
-    section_label_005990e8:
-        push edi
-        call clear_pit_flagger_00598770
-        add esp, 04h
-    section_label_005990f1:
-        pop edi
-        pop esi
-        xor eax, eax
-        pop ebx
-        add esp, 098h
-        ret
+    if (names_equal(actual, second)) {
+        index = 1;
+        return true;
     }
+    return false;
 }
 }
+
+// Main 00598920 / Server 00598430.
+std::uint32_t __cdecl SECTION_ENTRY(recognize_start_finish_flagger_00598920, recognize_start_finish_flagger_00598430)(
+    const void* object) {
+    char name[128];
+    if (!copy_flagger_model_name_00412c10(1, name) || !names_equal(resource_name(object), name)) {
+        if (!copy_flagger_model_name_00412c10(2, name) || !names_equal(resource_name(object), name)) return 0;
+    }
+    auto& model = slot(0x1b8);
+    if (load_model(name, &model, 0, 0) != 1) return 0;
+    if (texture(checkered, 0x1e8) && texture(green, 0x1d8) && texture(yellow, 0x1e0) &&
+        texture(red, 0x1e4) && texture(white, 0x1dc) && texture(black, 0x1ec) && transform(model, 0x1d4)) {
+        lookup_control(model, start_finish_time, 0x1bc);
+        lookup_control(model, start_finish_waving, 0x1c0);
+        lookup_control(model, start_finish_still, 0x1c8);
+        lookup_control(model, start_finish_weekend, 0x1c4);
+        lookup_material(model, start_finish_material, 0x1cc, 0x1d0);
+        auto* const row = allocate_row(0x43);
+        if (row) {
+            row_coordinates(row, 0x24, object);
+            field<const void*>(row, 0) = base_methods;
+            field<const void*>(row, 0) = start_finish_methods;
+            field<void*>(row, 0x08) = model;
+            field<void*>(row, 0x0c) = slot(0x1d4);
+            field<void*>(row, 0x10) = slot(0x1bc);
+            field<void*>(row, 0x14) = slot(0x1c0);
+            field<void*>(row, 0x18) = slot(0x1cc);
+            field<void*>(row, 0x1c) = slot(0x1c4);
+            field<void*>(row, 0x20) = slot(0x1c8);
+            slot(0x1f0) = row;
+            attach_row(model, row);
+            return 1;
+        }
+        slot(0x1f0) = nullptr;
+    }
+    SECTION_ENTRY(clear_start_finish_flagger_005985c0, clear_start_finish_flagger_005980d0)();
+    return 0;
+}
+
+// Main 00598C70 / Server 00598780.
+std::uint32_t __cdecl SECTION_ENTRY(recognize_stop_go_flagger_00598c70, recognize_stop_go_flagger_00598780)(
+    const void* object) {
+    unsigned index;
+    if (!match_variant(resource_name(object), stop_go_0, stop_go_1, index)) return 0;
+    const unsigned offset = index * 4;
+    char name[128];
+    copy_name(name, index == 0 ? stop_go_model_0 : stop_go_model_1);
+    auto& model = slot(0x40 + offset);
+    if (load_model(name, &model, 0, 0) != 1) return 0;
+    if (transform(model, 0x6c + offset)) {
+        lookup_control(model, stop_go_time, 0xa0 + offset);
+        lookup_control(model, stop_go_weekend, 0x20 + offset);
+        auto* const row = allocate_row(0x36);
+        if (row) {
+            row_coordinates(row, 0x18, object);
+            field<const void*>(row, 0) = base_methods;
+            field<const void*>(row, 0) = stop_go_methods;
+            field<void*>(row, 0x08) = model;
+            field<void*>(row, 0x0c) = slot(0x6c + offset);
+            field<void*>(row, 0x10) = slot(0xa0 + offset);
+            field<void*>(row, 0x14) = slot(0x20 + offset);
+            slot(0x98 + offset) = row;
+            attach_row(model, row);
+            return 1;
+        }
+        slot(0x98 + offset) = nullptr;
+    }
+    SECTION_ENTRY(clear_stop_go_flagger_005986e0, clear_stop_go_flagger_005981f0)(index);
+    return 0;
+}
+
+// Main 00598E20 / Server 00598930.
+std::uint32_t __cdecl SECTION_ENTRY(recognize_pit_flagger_00598e20, recognize_pit_flagger_00598930)(const void* object) {
+    unsigned index;
+    if (!match_variant(resource_name(object), pit_0, pit_1, index)) return 0;
+    const unsigned offset = index * 4;
+    char name[128];
+    copy_name(name, index == 0 ? pit_model_0 : pit_model_1);
+    auto& model = slot(0x14 + offset);
+    if (load_model(name, &model, 0, 0) != 1) return 0;
+    if ((slot(0x1f4) || texture(pit_green, 0x1f4)) &&
+        (slot(0x1f8) || texture(pit_red, 0x1f8)) && transform(model, 0x84 + offset)) {
+        lookup_control(model, pit_time, 0x58 + offset);
+        lookup_control(model, pit_waving, 0x50 + offset);
+        lookup_control(model, pit_still, 0x38 + offset);
+        lookup_control(model, pit_weekend, 0x74 + offset);
+        lookup_material(model, pit_material, 0x48 + offset, 0x7c + offset);
+        auto* const row = allocate_row(0x42);
+        if (row) {
+            row_coordinates(row, 0x24, object);
+            field<const void*>(row, 0) = base_methods;
+            field<const void*>(row, 0) = pit_methods;
+            field<void*>(row, 0x08) = model;
+            field<void*>(row, 0x0c) = slot(0x84 + offset);
+            field<void*>(row, 0x10) = slot(0x58 + offset);
+            field<void*>(row, 0x14) = slot(0x50 + offset);
+            field<void*>(row, 0x18) = slot(0x48 + offset);
+            field<void*>(row, 0x1c) = slot(0x74 + offset);
+            field<void*>(row, 0x20) = slot(0x38 + offset);
+            slot(0x28 + offset) = row;
+            attach_row(model, row);
+            return 1;
+        }
+        slot(0x28 + offset) = nullptr;
+    }
+    SECTION_ENTRY(clear_pit_flagger_00598770, clear_pit_flagger_00598280)(index);
+    return 0;
+}
+
+// Main 00598820 / Server 00598330. Consumed rows leave the current index unchanged.
+std::uint32_t __cdecl SECTION_ENTRY(initialize_track_sections_00598820, initialize_track_sections_00598330)(
+    const void* object_list) {
+    if (initialize_flagger_profiles_00412be0() == 0) return 0;
+    if (slot(0x1b8)) SECTION_ENTRY(release_start_finish_flagger_005985a0, release_start_finish_flagger_005980b0)(0);
+    for (std::int32_t i = 0; i < 2; ++i) {
+        if (slot(0x40 + 4 * i))
+            SECTION_ENTRY(release_stop_go_flagger_005986b0, release_stop_go_flagger_005981c0)(0, i);
+    }
+    for (std::int32_t i = 0; i < 2; ++i) {
+        if (slot(0x14 + 4 * i))
+            SECTION_ENTRY(release_pit_flagger_00598740, release_pit_flagger_00598250)(0, i);
+    }
+
+    auto& count = field<std::int32_t>(const_cast<void*>(object_list), 0x14);
+    auto& table = field<void**>(object_list, 0x18);
+    for (std::int32_t i = 0; i < count;) {
+        auto read_object = [&]() { return static_cast<void* volatile*>(table)[i]; };
+        auto* const object = read_object();
+        if (object && field<void*>(object, 0x50) &&
+            (SECTION_ENTRY(recognize_start_finish_flagger_00598920, recognize_start_finish_flagger_00598430)(object) ||
+             SECTION_ENTRY(recognize_stop_go_flagger_00598c70, recognize_stop_go_flagger_00598780)(read_object()) ||
+             SECTION_ENTRY(recognize_pit_flagger_00598e20, recognize_pit_flagger_00598930)(read_object()))) {
+            PersistentObject::release(static_cast<PersistentObject*>(read_object()));
+            const auto last = count - 1;
+            if (i < last) {
+                auto** const rows = table;
+                nr2003::core::crt_move_006c5390(rows + i, rows + i + 1, (last - i) * sizeof(void*));
+            }
+            count = count - 1;
+        } else {
+            ++i;
+        }
+    }
+    return 1;
+}
+
+}
+#undef SECTION_ENTRY

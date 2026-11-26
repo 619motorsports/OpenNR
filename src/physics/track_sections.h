@@ -191,6 +191,7 @@ inline void attach_track_section_rows(void* scene, const std::uint8_t* start_fin
 
 std::uint32_t __cdecl start_finish_flagger_action_00412c60(std::int32_t index);
 float __cdecl start_finish_flagger_rate_00412c70();
+std::uint32_t __cdecl stop_go_flagger_action_00412c80(std::int32_t index);
 float __cdecl stop_go_flagger_rate_00412c90();
 std::uint32_t __cdecl pit_flagger_action_00412ca0(std::int32_t index);
 float __cdecl pit_flagger_rate_00412cb0();
@@ -209,4 +210,30 @@ void __fastcall retain_pit_flagger_005994e0(void* receiver, void*);
 std::uint8_t __fastcall release_pit_flagger_005994f0(void* receiver, void*);
 std::uint8_t __fastcall query_pit_flagger_00599500(void* receiver, void*, std::uint32_t);
 std::uint8_t __fastcall query_aux_pit_flagger_00599510(void* receiver, void*, std::uint32_t);
+}
+
+namespace nr2003::server {
+void __cdecl clear_flagger_profile_buffer_004126a0();
+std::uint8_t __cdecl load_start_finish_flagger_profile_004126c0();
+std::uint8_t __cdecl load_stop_go_flagger_profile_00412930();
+std::uint8_t __cdecl load_pit_flagger_profile_00412aa0();
+std::uint8_t __cdecl initialize_flagger_profiles_00412be0();
+std::uint32_t __cdecl copy_flagger_model_name_00412c10(std::int32_t kind, char* output);
+std::uint32_t __cdecl start_finish_flagger_action_00412c60(std::int32_t index);
+float __cdecl start_finish_flagger_rate_00412c70();
+std::uint32_t __cdecl stop_go_flagger_action_00412c80(std::int32_t index);
+float __cdecl stop_go_flagger_rate_00412c90();
+std::uint32_t __cdecl pit_flagger_action_00412ca0(std::int32_t index);
+float __cdecl pit_flagger_rate_00412cb0();
+void __cdecl release_track_sections_00598070(std::int32_t scene);
+void __cdecl release_start_finish_flagger_005980b0(std::uint32_t scene);
+void __cdecl clear_start_finish_flagger_005980d0();
+void __cdecl release_stop_go_flagger_005981c0(std::uint32_t scene, std::int32_t index);
+void __cdecl clear_stop_go_flagger_005981f0(std::int32_t index);
+void __cdecl release_pit_flagger_00598250(std::uint32_t scene, std::int32_t index);
+void __cdecl clear_pit_flagger_00598280(std::int32_t index);
+std::uint32_t __cdecl initialize_track_sections_00598330(const void*);
+std::uint32_t __cdecl recognize_start_finish_flagger_00598430(const void*);
+std::uint32_t __cdecl recognize_stop_go_flagger_00598780(const void*);
+std::uint32_t __cdecl recognize_pit_flagger_00598930(const void*);
 }
