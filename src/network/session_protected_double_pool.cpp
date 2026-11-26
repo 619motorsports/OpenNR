@@ -4,9 +4,28 @@
 
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
 
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+using network::ProtectedPool;
+using network::ProtectedPoolBucket;
+using network::client_field;
+extern std::uint8_t server_zero_state_00760000[0x84f000];
+std::uint64_t __cdecl rdtsc_005cf80c();
+
+// Server 0051C360 reads the same pool layout at its own addresses.
+__declspec(noinline) void* __fastcall relocate_double_cell_0051c360(void*, void*, void*) {
+    auto* const pool = reinterpret_cast<volatile ProtectedPool*>(server_zero_state_00760000 + 0x80e178);
+    auto* const storage = server_zero_state_00760000 + 0x80e188;
+    auto& ready = *static_cast<volatile std::uint8_t*>(server_zero_state_00760000 + 0x81119b);
+    auto* const mask = reinterpret_cast<volatile std::uint32_t*>(server_zero_state_00760000 + 0x811190);
+#else
 namespace nr2003::network {
 // NR2003.exe 0051C850..0051CAD5. Every atomic address uses the actual incoming word.
 __declspec(noinline) void* __fastcall relocate_double_cell_0051c850(void*, void*, void*) {
+    auto* const pool = static_cast<volatile ProtectedPool*>(&protected_double_pool_00f6f108);
+    auto* const storage = protected_double_storage_00f6f118;
+    auto& ready = static_cast<volatile std::uint8_t&>(protected_double_ready_00f7212b);
+#endif
     struct Capture {
         void** incoming;
         void* old;
@@ -16,14 +35,10 @@ __declspec(noinline) void* __fastcall relocate_double_cell_0051c850(void*, void*
         std::uint32_t low, high, offset, index, selected, attempt;
         std::int32_t minimum;
     } volatile saved;
-    auto* pool = static_cast<volatile ProtectedPool*>(&protected_double_pool_00f6f108);
-    __asm {
-        lea eax, [ebp + 8]
-        mov saved.incoming, eax
-    }
-    if (*static_cast<volatile std::uint8_t*>(&protected_double_ready_00f7212b) == 0) {
+    saved.incoming = static_cast<void**>(_AddressOfReturnAddress()) + 1;
+    if (!ready) {
         pool->cell_width = 8;
-        pool->buckets = reinterpret_cast<ProtectedPoolBucket*>(protected_double_storage_00f6f118);
+        pool->buckets = reinterpret_cast<ProtectedPoolBucket*>(storage);
         pool->bucket_count = 5;
         saved.index = 0;
         saved.offset = 0;
@@ -36,7 +51,7 @@ __declspec(noinline) void* __fastcall relocate_double_cell_0051c850(void*, void*
         } while (static_cast<std::int32_t>(saved.index) < pool->bucket_count);
         const auto width = pool->cell_width;
         const auto used = static_cast<std::uint32_t>((0x17C4 / width) * width);
-        auto* cell = protected_double_storage_00f6f118 + 0x3C;
+        auto* cell = storage + 0x3C;
         const auto end = reinterpret_cast<std::uintptr_t>(cell) + used;
         saved.index = 0;
         while (reinterpret_cast<std::uintptr_t>(cell) < end) {
@@ -54,8 +69,13 @@ __declspec(noinline) void* __fastcall relocate_double_cell_0051c850(void*, void*
             ++saved.index;
             if (saved.index == static_cast<std::uint32_t>(buckets)) saved.index = 0;
         }
-        *static_cast<volatile std::uint8_t*>(&protected_double_ready_00f7212b) = 1;
+        ready = 1;
+#if defined(NR2003_SERVER_FOREGROUND)
+        mask[0] = static_cast<std::uint32_t>(rdtsc_005cf80c());
+        mask[1] = static_cast<std::uint32_t>(rdtsc_005cf80c());
+#else
         fill_double_cycles_0040c050(protected_double_mask_00f72120, 8);
+#endif
     }
     saved.old = client_field<void*>(saved.incoming, 0);
     saved.index = 0;
