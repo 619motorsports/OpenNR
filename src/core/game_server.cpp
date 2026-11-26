@@ -1,10 +1,17 @@
 #include "game_server.h"
 #include "../network/communication.h"
 #include "../network/discovery_startup.h"
+#include "../network/discovery_api.h"
 #include "../network/session_contexts.h"
 #include "../physics/model_initialize.h"
 
 namespace nr2003::core {
+
+// NR2003.exe 00547350, 13 bytes.
+void __cdecl prepare_game_server_discovery_00547350() {
+    network::set_discovery_payload_005cd240(nullptr, 0);
+}
+
 
 // NR2003.exe 00546F80, 672 bytes. Preserve repeated phase and context reads.
 void __cdecl task_callback_00546f80() {

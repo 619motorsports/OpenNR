@@ -50,19 +50,6 @@ EXTERN ?startup_log_signal_007566fc@core@nr2003@@3RCJC:BYTE
 EXTERN ?track_pair_grip_006f4164@core@nr2003@@3QBEB:BYTE
 EXTERN ?track_reference_00b8fa5c@core@nr2003@@3PAEA:BYTE
 .code
-PUBLIC ?prepare_game_server_discovery_00547350@core@nr2003@@YAXXZ
-?prepare_game_server_discovery_00547350@core@nr2003@@YAXXZ PROC
-L00547350:
- push 00h
-L00547352:
- push 00h
-L00547354:
- call ?set_discovery_payload_005cd240@network@nr2003@@YAIPBXI@Z
-L00547359:
- add esp, 08h
-L0054735c:
- DB 0C3h
-?prepare_game_server_discovery_00547350@core@nr2003@@YAXXZ ENDP
 PUBLIC ?update_game_server_discovery_00547360@core@nr2003@@YAXXZ
 ?update_game_server_discovery_00547360@core@nr2003@@YAXXZ PROC
 L00547360:
