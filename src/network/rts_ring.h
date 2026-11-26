@@ -38,6 +38,19 @@ struct RtsRingDescriptor {
     std::int32_t item_size;
     void* storage;
 };
+
+// The game queues keep their cursors and overflow byte in shared memory.
+struct SharedRingDescriptor {
+    using Delete = SharedRingDescriptor* (__thiscall*)(SharedRingDescriptor*, unsigned);
+    const Delete* methods;
+    std::int32_t capacity, item_size;
+    void* data_event;
+    void* overflow_event;
+    std::uint8_t* storage;
+    volatile std::int32_t* head;
+    const volatile std::int32_t* tail;
+    volatile std::uint8_t* overflow;
+};
 #pragma pack(pop)
 static_assert(sizeof(RtsRingDescriptor) == 20);
 static_assert(offsetof(RtsRingDescriptor, head) == 0);
@@ -45,6 +58,8 @@ static_assert(offsetof(RtsRingDescriptor, tail) == 4);
 static_assert(offsetof(RtsRingDescriptor, capacity) == 8);
 static_assert(offsetof(RtsRingDescriptor, item_size) == 12);
 static_assert(offsetof(RtsRingDescriptor, storage) == 16);
+static_assert(sizeof(SharedRingDescriptor) == 0x24 && offsetof(SharedRingDescriptor, head) == 0x18 &&
+              offsetof(SharedRingDescriptor, overflow) == 0x20);
 
 std::int32_t __cdecl ring_used_indices_10012df0(std::int32_t, std::int32_t, std::int32_t);
 std::int32_t __cdecl ring_available_indices_10012e30(std::int32_t, std::int32_t, std::int32_t);
