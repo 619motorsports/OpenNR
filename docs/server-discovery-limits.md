@@ -11,3 +11,11 @@ The stock executable SHA-256 is `abe08ca80b2eb94e571a2e5228a5f16cf226c140a5fbca0
 The `server_discovery_limits_check` target makes sure that the output has 18 characters, a zero-byte terminator, and unchanged bytes after it. Build it with `cmake --build build --target server_discovery_limits_check --config Release`.
 
 The check exited with code 0. We did not run original game code.
+
+## View shutdown
+
+`end_game_server_view_006248e0` at `0x006248E0` spans 84 bytes and 20 instructions in the stock executable. It clears the 16-byte snapshot, payload size, mode, and pending/message flags. It sets the initial flag and sets the deadline to `interrupt_count + 8 * task_rate`, with 32-bit wrap. The helpers are at `0x005F7CD0` and `0x005F7C50`.
+
+The disassembly is `.local/network/transport-discovery-storage-v1/owner-span-006248e0.txt`. The stock executable SHA-256 is `abe08ca80b2eb94e571a2e5228a5f16cf226c140a5fbca0e9a893e6a2d43a6f2`. Original game code was not run.
+
+The Release `nr2003_recovered` archive builds. Its object exports the same decorated function symbol and retains the native reset store order. No original executable ran.

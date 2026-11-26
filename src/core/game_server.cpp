@@ -1,15 +1,45 @@
 #include "game_server.h"
+#include "game_server_discovery_advertisement.h"
 #include "../network/communication.h"
 #include "../network/discovery_startup.h"
 #include "../network/discovery_api.h"
 #include "../network/session_contexts.h"
 #include "../physics/model_initialize.h"
 
+namespace nr2003::network {
+std::int32_t __cdecl task_rate_005f7c50();
+std::int32_t __cdecl interrupt_count_005f7cd0();
+}
+
 namespace nr2003::core {
+extern std::uint8_t server_messages_enabled_00f9cd85[];
+extern std::uint8_t server_discovery_initial_00f9cd8d[];
+extern std::uint8_t server_discovery_pending_00f9cd8e[];
+extern std::uint32_t game_view_deadline_00f99a7c;
+
 
 // NR2003.exe 00547350, 13 bytes.
 void __cdecl prepare_game_server_discovery_00547350() {
     network::set_discovery_payload_005cd240(nullptr, 0);
+}
+
+// NR2003.exe 006248E0, 84 bytes.
+void __cdecl end_game_server_view_006248e0() {
+    auto* const snapshot = reinterpret_cast<volatile std::uint32_t*>(server_discovery_snapshot_00f78858);
+    snapshot[0] = 0;
+    snapshot[1] = 0;
+    *reinterpret_cast<volatile std::uint8_t*>(server_discovery_snapshot_pending_00f9cd86) = 0;
+    snapshot[2] = 0;
+    *reinterpret_cast<volatile std::uint32_t*>(server_discovery_payload_size_00f9cd88) = 0;
+    snapshot[3] = 0;
+    *reinterpret_cast<volatile std::uint8_t*>(server_discovery_mode_00f9cd8c) = 0;
+    *reinterpret_cast<volatile std::uint8_t*>(server_messages_enabled_00f9cd85) = 0;
+    *reinterpret_cast<volatile std::uint8_t*>(server_discovery_initial_00f9cd8d) = 1;
+    *reinterpret_cast<volatile std::uint8_t*>(server_discovery_pending_00f9cd8e) = 0;
+
+    const auto task_rate = static_cast<std::uint32_t>(network::task_rate_005f7c50());
+    const auto interrupt_count = static_cast<std::uint32_t>(network::interrupt_count_005f7cd0());
+    game_view_deadline_00f99a7c = interrupt_count + 8u * task_rate;
 }
 
 
