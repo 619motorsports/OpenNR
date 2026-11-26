@@ -22,6 +22,7 @@ EXTERN ?context_index_005c2e10@network@nr2003@@YAHPBE@Z:PROC
 EXTERN ?server_configuration_limits_enabled_0056e130@core@nr2003@@YAIXZ:PROC
 EXTERN ?product_version_005cfd92@core@nr2003@@YAPBDXZ:PROC
 EXTERN ?format_006c4f81@core@nr2003@@YAHPADPBDZZ:PROC
+EXTERN ?format_server_discovery_limits_00546ea0@core@nr2003@@YAXPADHPBE1I@Z:PROC
 EXTERN ?race_mode_005099b0@physics@nr@@YAHXZ:PROC
 EXTERN ?acquire_task_signal_005f8f3e@core@nr2003@@YAHPCJ@Z:PROC
 EXTERN ?release_task_signal_005f8f51@core@nr2003@@YAXPCJ@Z:PROC
@@ -1053,79 +1054,6 @@ L00546d2c:
 L00546d2d:
  DB 0C3h
 ?format_server_discovery_options_00546c20@core@nr2003@@YAXPADHPBX@Z ENDP
-PUBLIC ?format_server_discovery_limits_00546ea0@core@nr2003@@YAXPADHPBE1I@Z
-?format_server_discovery_limits_00546ea0@core@nr2003@@YAXPADHPBE1I@Z PROC
-L00546ea0:
- push ebx
-L00546ea1:
- mov ebx, dword ptr [esp + 014h]
-L00546ea5:
- push ebp
-L00546ea6:
- push esi
-L00546ea7:
- mov esi, dword ptr [esp + 018h]
-L00546eab:
- push edi
-L00546eac:
- mov edi, dword ptr [esp + 014h]
-L00546eb0:
- sub ebx, esi
-L00546eb2:
- mov ebp, 04h
-L00546eb7:
- xor eax, eax
-L00546eb9:
- xor ecx, ecx
-L00546ebb:
- mov al, byte ptr [ebx + esi]
-L00546ebe:
- mov cl, byte ptr [esi]
-L00546ec0:
- push eax
-L00546ec1:
- push ecx
-L00546ec2:
- push offset ?advertisement_format_0074c8d4@core@nr2003@@3PADA
-L00546ec7:
- push edi
-L00546ec8:
- call ?format_006c4f81@core@nr2003@@YAHPADPBDZZ
-L00546ecd:
- add esp, 010h
-L00546ed0:
- add edi, 04h
-L00546ed3:
- inc esi
-L00546ed4:
- dec ebp
-L00546ed5:
- jne L00546eb7
-L00546ed7:
- mov edx, dword ptr [esp + 024h]
-L00546edb:
- and edx, 0ffh
-L00546ee1:
- push edx
-L00546ee2:
- push offset ?advertisement_format_0074c8e0@core@nr2003@@3PADA
-L00546ee7:
- push edi
-L00546ee8:
- call ?format_006c4f81@core@nr2003@@YAHPADPBDZZ
-L00546eed:
- add esp, 0ch
-L00546ef0:
- pop edi
-L00546ef1:
- pop esi
-L00546ef2:
- pop ebp
-L00546ef3:
- pop ebx
-L00546ef4:
- DB 0C3h
-?format_server_discovery_limits_00546ea0@core@nr2003@@YAXPADHPBE1I@Z ENDP
 PUBLIC ?publish_server_discovery_00624940@core@nr2003@@YAEPBX0II@Z
 ?publish_server_discovery_00624940@core@nr2003@@YAEPBX0II@Z PROC
 L00624940:

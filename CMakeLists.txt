@@ -393,6 +393,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/graphics/ogl_material_build.cpp
     src/core/game_server_discovery_advertisement_frames.asm
     src/core/game_server_discovery_advertisement_data.cpp
+    src/core/game_server_discovery_advertisement_limits.cpp
     src/physics/model_lap_discovery_value.cpp
     src/menus/layout_column_row_remove.cpp
     src/physics/float_profile_format.cpp
@@ -2993,6 +2994,11 @@ set_source_files_properties(
 )
 
 target_link_libraries(recovery_check PRIVATE nr2003_recovered)
+add_executable(server_discovery_limits_check EXCLUDE_FROM_ALL
+    tools/server_discovery_limits_check.cpp
+    src/core/game_server_discovery_advertisement_limits_check.cpp
+)
+target_link_libraries(server_discovery_limits_check PRIVATE nr2003_recovered)
 target_sources(nr2003_recovered PRIVATE src/core/physical_model_contact_pass.cpp)
 set_source_files_properties(src/core/physical_model_contact_pass.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
 set_source_files_properties(src/core/physical_model_bank_visit.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
