@@ -1,5 +1,6 @@
 #pragma runtime_checks("", off)
 #include "embedded_car_interface.h"
+#include "game_server_receive.h"
 #include "game_server_track_initialize.h"
 #include "game_server_track_reset_providers.h"
 #include "game_server_session_step.h"
@@ -9,64 +10,35 @@
 #include "network/session_protected_double.h"
 
 namespace nr2003::core {
-// Main 004F6200, 142 bytes. Keep the native call packets and public words.
-__declspec(naked) std::uint32_t __fastcall update_embedded_car_004f6200(void*) {
-    __asm {
-        sub	esp, 040h
-        push	esi
-        mov	esi, ecx
-        mov	al, byte ptr [esi + 059bh]
-        test	al, al
-        je loc_004f6258
-        mov	eax, dword ptr [esi + 05b2h]
-        lea	ecx, [eax + 4*eax]
-        lea	ecx, [ecx + 4*ecx]
-        lea	edx, [eax + 4*ecx]
-        mov	ecx, dword ptr [esi + 013a7h]
-        lea	eax, [eax + 2*edx]
-        mov	edx, dword ptr [ecx + 08h]
-        cmp	edx, 01h
-        lea	eax, [4*eax + nr::physics::model_aux_records_00b32e20 + 0cch]
-        jne loc_004f624a
-        mov	ecx, dword ptr [eax + 019ch]
-        test	ecx, ecx
-        jne loc_004f624a
-        push	eax
-        call restore_car_samples_005f6020
-        add	esp, 04h
-    loc_004f624a:
-        push	00h
-        mov	ecx, esi
-        call TrackInitialModel::reset_0052d910
-        pop	esi
-        add	esp, 040h
-        ret
-    loc_004f6258:
-        push	edi
-        mov	edi, dword ptr [esi + 05b2h]
-        call selected_server_model_0055ab00
-        cmp	edi, eax
-        pop	edi
-        jne loc_004f6289
-        mov	eax, dword ptr [esi + 04h]
-        test	eax, eax
-        je loc_004f6289
-        lea	edx, [esp + 04h]
-        push	edx
-        call build_embedded_car_packet_005a2040
-        add	esp, 04h
-        _emit 08dh
-        _emit 044h
-        _emit 024h
-        _emit 004h
-        mov	ecx, esi
-        push	eax
-        call ServerModelReceiver::receive_extended_005a1740
-    loc_004f6289:
-        pop	esi
-        add	esp, 040h
-        ret
+namespace {
+#pragma pack(push, 1)
+template<class T> struct Packed { T value; };
+#pragma pack(pop)
+template<class T = std::uint32_t>
+T read_car_word(const void* model, unsigned offset) {
+    return reinterpret_cast<const volatile Packed<T>*>(
+        static_cast<const std::uint8_t*>(model) + offset)->value;
+}
+}
+
+// Main 004F6200. Restore samples before resetting an active car.
+std::uint32_t __fastcall update_embedded_car_004f6200(void* car) {
+    if (read_car_word<std::uint8_t>(car, 0x59b)) {
+        const auto row = read_car_word(car, 0x5b2);
+        auto* const samples = reinterpret_cast<std::uint8_t*>(nr::physics::model_aux_records_00b32e20) +
+            row * 0x32cu + 0x0cc;
+        if (read_car_word(read_car_word<const void*>(car, 0x13a7), 8) == 1 &&
+            read_car_word(samples, 0x19c) == 0)
+            restore_car_samples_005f6020(samples);
+        return static_cast<TrackInitialModel*>(car)->reset_0052d910(0);
     }
+    const auto row = read_car_word(car, 0x5b2);
+    const auto selected = static_cast<std::uint32_t>(selected_server_model_0055ab00());
+    if (row != selected) return selected;
+    if (!read_car_word(car, 4)) return 0;
+    std::uint8_t packet[0x40];
+    build_embedded_car_packet_005a2040(packet);
+    return static_cast<ServerModelReceiver*>(car)->receive_extended_005a1740(packet);
 }
 // Main 004F62D0, 14 bytes. Keep the native call packets and public words.
 __declspec(naked) std::uint32_t __fastcall restore_embedded_car_damage_004f62d0(void*) {

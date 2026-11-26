@@ -12,209 +12,94 @@
 #include "menus/view_object_initialize.h"
 #include "graphics/renderer_clone_methods.h"
 #include <intrin.h>
+#include <cstring>
 
 namespace nr2003::core {
-// Main 005BEF60, 49 bytes. Preserve the native published words.
-__declspec(naked) void* __cdecl create_background_car_005bef60() {
-    __asm {
-        push	ecx
-        _emit 08dh
-        _emit 044h
-        _emit 024h
-        _emit 000h
-        push	0221dh
-        push	eax
-        call menus::mem_allocate_005cfce4
-        add	esp, 08h
-        test	eax, eax
-        je loc_005bef8d
-        _emit 08bh
-        _emit 04ch
-        _emit 024h
-        _emit 000h
-        test	ecx, ecx
-        je loc_005bef8d
-        call construct_svcar_descriptor_005befe0
-        test	eax, eax
-        je loc_005bef8b
-        inc	dword ptr [eax + 04h]
-    loc_005bef8b:
-        pop	ecx
-        ret
-    loc_005bef8d:
-        xor	eax, eax
-        pop	ecx
-        ret
-    }
+namespace {
+#pragma pack(push, 1)
+template<class T> struct Packed { T value; };
+#pragma pack(pop)
+
+template<class T = std::uint32_t>
+volatile T& car_field(void* object, unsigned offset) {
+    auto* const address = static_cast<std::uint8_t*>(object) + offset;
+    return reinterpret_cast<volatile Packed<T>*>(address)->value;
 }
-// Main 005BEFE0, 211 bytes. Preserve the native published words.
-__declspec(naked) void* __fastcall construct_svcar_descriptor_005befe0(void*) {
-    __asm {
-        push	ebx
-        push	esi
-        mov	esi, ecx
-        push	edi
-        xor	ebx, ebx
-        lea	edi, [esi + 04b8h]
-        mov	dword ptr [esi + 04h], ebx
-        mov	dword ptr [esi], offset menus::persistent_object_table_006e97e4
-        mov	ecx, edi
-        mov	dword ptr [esi + 010h], ebx
-        mov	dword ptr [esi + 0ch], ebx
-        call network::initialize_protected_storage_004f67d0
-        mov	ecx, offset network::protected_pool_00f6eafc
-        call network::allocate_protected_cell_004f6900
-        mov	ecx, offset network::protected_pool_00f6eafc
-        mov	dword ptr [edi + 08h], eax
-        call network::allocate_protected_cell_004f6900
-        mov	ecx, offset network::protected_pool_00f6eafc
-        mov	dword ptr [edi], eax
-        call network::allocate_protected_cell_004f6900
-        mov	dword ptr [edi + 04h], eax
-        mov	eax, dword ptr [edi + 08h]
-        push	04h
-        push	eax
-        mov	ecx, edi
-        call network::refill_key_004f68c0
-        mov	ecx, dword ptr [edi + 08h]
-        mov	edx, dword ptr [edi]
-        push	04h
-        push	offset network::protected_mask_00f72118
-        mov	eax, dword ptr [ecx]
-        mov	dword ptr [edx], eax
-        mov	ecx, dword ptr [edi]
-        mov	edx, dword ptr [edi + 04h]
-        push	ecx
-        push	edx
-        mov	ecx, edi
-        call network::xor_bytes_00425e80
-        add	edi, 0ch
-        push	020h
-        push	edi
-        call network::initialize_protected_lock_005f5870
-        add	esp, 08h
-        lea	ecx, [esi + 04e8h]
-        call initialize_session_float_record_004f6320
-        lea	ecx, [esi + 0520h]
-        call construct_protected_double_record_004f6560
-        lea	edx, [esi + 01323h]
-        or	eax, -01h
-        mov	ecx, edx
-        lea	edi, [edx + 0ch]
-        mov	dword ptr [ecx], eax
-        mov	dword ptr [ecx + 04h], eax
-        mov	ecx, 01ah
-        xor	eax, eax
-        rep stosd
-        mov	dword ptr [esi + 08h], offset svcar_embedded_table_006f3dc4
-        mov	byte ptr [esi + 0221ch], bl
-        mov	dword ptr [esi], offset svcar_descriptor_table_006f766c
-        mov	dword ptr [esi + 01a7eh], ebx
-        mov	eax, esi
-        pop	edi
-        pop	esi
-        pop	ebx
-        ret
-    }
 }
-// Main 005BF290, 138 bytes. Preserve the native published words.
-__declspec(naked) std::uint32_t __fastcall archive_svcar_descriptor_005bf290(void*,void*,void*) {
-    __asm {
-        push	ebx
-        mov	ebx, ecx
-        push	ebp
-        push	esi
-        mov	esi, dword ptr [ebx + 01a7eh]
-        xor	ebp, ebp
-        cmp	esi, ebp
-        je loc_005bf2b0
-        push	edi
-        lea	edi, [ebx + 019e6h]
-        mov	ecx, 026h
-        rep movsd
-        pop	edi
-    loc_005bf2b0:
-        mov	esi, dword ptr [esp + 010h]
-        lea	eax, [ebx + 08h]
-        push	02214h
-        push	eax
-        mov	ecx, esi
-        mov	dword ptr [ebx + 0ch], ebp
-        mov	dword ptr [ebx + 010h], ebp
-        call network::SnapshotArchiveView::transfer_bytes_005cff5a
-        test	eax, eax
-        je loc_005bf312
-        lea	ecx, [ebx + 0221ch]
-        push	01h
-        push	ecx
-        mov	ecx, esi
-        call network::SnapshotArchiveView::transfer_bytes_005cff5a
-        test	eax, eax
-        je loc_005bf312
-        lea	edx, [ebx + 019e6h]
-        push	ebx
-        mov	esi, 01h
-        mov	dword ptr [ebx + 01a7eh], edx
-        call acquire_background_state_service_0059b7a0
-        mov	ecx, eax
-        call publish_svcar_descriptor_0059bd70
-        test	eax, eax
-        jne loc_005bf30a
-        pop	esi
-        pop	ebp
-        pop	ebx
-        ret	04h
-    loc_005bf30a:
-        mov	eax, esi
-        pop	esi
-        pop	ebp
-        pop	ebx
-        ret	04h
-    loc_005bf312:
-        mov	eax, ebp
-        pop	esi
-        pop	ebp
-        pop	ebx
-        ret	04h
-    }
+
+// Main 005BEF60. A successful factory owns one reference.
+void* __cdecl create_background_car_005bef60() {
+    void* allocation;
+    if (!menus::mem_allocate_005cfce4(&allocation, 0x221d) || !allocation) return nullptr;
+    auto* const object = construct_svcar_descriptor_005befe0(allocation);
+    if (object) ++car_field(object, 4);
+    return object;
 }
-// Main 005C1330, 120 bytes. Preserve the native published words.
-__declspec(naked) void* __fastcall delete_svcar_descriptor_005c1330(void*,void*,std::uint32_t) {
-    __asm {
-        push	esi
-        mov	esi, ecx
-        mov	ecx, offset network::protected_double_pool_00f6f108
-        mov	eax, dword ptr [esi + 0528h]
-        push	eax
-        call return_background_double_cell_0040c120
-        mov	ecx, dword ptr [esi + 0520h]
-        push	ecx
-        mov	ecx, offset network::protected_double_pool_00f6f108
-        call return_background_double_cell_0040c120
-        mov	edx, dword ptr [esi + 0524h]
-        mov	ecx, offset network::protected_double_pool_00f6f108
-        push	edx
-        call return_background_double_cell_0040c120
-        lea	eax, [esi + 052ch]
-        push	eax
-        call network::destroy_protected_lock_005f5880
-        add	esp, 04h
-        lea	ecx, [esi + 04e8h]
-        call destroy_session_float_record_0054f880
-        lea	ecx, [esi + 04b8h]
-        call destroy_session_float_record_0054f880
-        mov	al, byte ptr [esp + 08h]
-        mov	dword ptr [esi], offset menus::persistent_object_table_006e97e4
-        test	al, 01h
-        je loc_005c13a2
-        push	esi
-        call memory_free_005cfccc
-        add	esp, 04h
-    loc_005c13a2:
-        mov	eax, esi
-        pop	esi
-        ret	04h
+
+// Main 005BEFE0. The first three protected cells belong to the float pool.
+void* __fastcall construct_svcar_descriptor_005befe0(void* object) {
+    auto* const bytes = static_cast<std::uint8_t*>(object);
+    car_field(object, 4) = 0;
+    car_field<const void*>(object, 0) = menus::persistent_object_table_006e97e4;
+    car_field(object, 0x10) = 0;
+    car_field(object, 0x0c) = 0;
+
+    auto* const storage = bytes + 0x4b8;
+    auto* const pool = &network::protected_pool_00f6eafc;
+    network::initialize_protected_storage_004f67d0(storage);
+    car_field<std::uint32_t*>(storage, 8) = network::allocate_protected_cell_004f6900(pool);
+    car_field<std::uint32_t*>(storage, 0) = network::allocate_protected_cell_004f6900(pool);
+    car_field<std::uint32_t*>(storage, 4) = network::allocate_protected_cell_004f6900(pool);
+    network::refill_key_004f68c0(storage, nullptr, car_field<std::uint32_t*>(storage, 8), 4);
+    *car_field<volatile std::uint32_t*>(storage, 0) = *car_field<const volatile std::uint32_t*>(storage, 8);
+    auto* const input = car_field<std::uint32_t*>(storage, 0);
+    auto* const output = car_field<std::uint32_t*>(storage, 4);
+    network::xor_bytes_00425e80(storage, nullptr, output, input, &network::protected_mask_00f72118, 4);
+    network::initialize_protected_lock_005f5870(storage + 0x0c, 0x20);
+    initialize_session_float_record_004f6320(bytes + 0x4e8);
+    construct_protected_double_record_004f6560(bytes + 0x520);
+
+    car_field(object, 0x1323) = 0xffffffffu;
+    car_field(object, 0x1327) = 0xffffffffu;
+    std::memset(bytes + 0x132f, 0, 0x68);
+    car_field<const void*>(object, 8) = &svcar_embedded_table_006f3dc4;
+    car_field<std::uint8_t>(object, 0x221c) = 0;
+    car_field<const void*>(object, 0) = svcar_descriptor_table_006f766c;
+    car_field(object, 0x1a7e) = 0;
+    return object;
+}
+
+// Main 005BF290. Copy cached fields forward before transferring the car.
+std::uint32_t __fastcall archive_svcar_descriptor_005bf290(void* object, void*, void*) {
+    auto* const bytes = static_cast<std::uint8_t*>(object);
+    if (auto* const cache = car_field<std::uint8_t*>(object, 0x1a7e)) {
+        for (unsigned offset = 0; offset != 0x98; offset += 4)
+            car_field(object, 0x19e6 + offset) = car_field(cache, offset);
     }
+    auto* const home = static_cast<const volatile std::uintptr_t*>(_AddressOfReturnAddress()) + 1;
+    auto* const archive = reinterpret_cast<network::SnapshotArchiveView*>(*home);
+    car_field(object, 0x0c) = 0;
+    car_field(object, 0x10) = 0;
+    if (!archive->transfer_bytes_005cff5a(bytes + 8, 0x2214) ||
+        !archive->transfer_bytes_005cff5a(bytes + 0x221c, 1)) return 0;
+    car_field<std::uint8_t*>(object, 0x1a7e) = bytes + 0x19e6;
+    return publish_svcar_descriptor_0059bd70(acquire_background_state_service_0059b7a0(), nullptr, object) != 0;
+}
+
+// Main 005C1330. Release all three records before changing the method table.
+void* __fastcall delete_svcar_descriptor_005c1330(void* object, void*, std::uint32_t) {
+    auto* const bytes = static_cast<std::uint8_t*>(object);
+    auto* const pool = &network::protected_double_pool_00f6f108;
+    constexpr unsigned cell_offsets[]{0x528, 0x520, 0x524};
+    for (const auto offset : cell_offsets)
+        return_background_double_cell_0040c120(pool, nullptr, car_field<std::uint32_t*>(object, offset));
+    network::destroy_protected_lock_005f5880(bytes + 0x52c);
+    destroy_session_float_record_0054f880(bytes + 0x4e8);
+    destroy_session_float_record_0054f880(bytes + 0x4b8);
+    const auto flags = static_cast<const volatile std::uint8_t*>(_AddressOfReturnAddress())[4];
+    car_field<const void*>(object, 0) = menus::persistent_object_table_006e97e4;
+    if (flags & 1u) memory_free_005cfccc(object);
+    return object;
 }
 // Main 0059BD70..0059BDD0, 97 bytes. Pass the original key home to insertion.
 __declspec(noinline) std::uint32_t __fastcall publish_svcar_descriptor_0059bd70(void* object,void*,void*) {
