@@ -428,7 +428,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/network/worker_channel_status_frames.cpp
     src/menus/layout_column_hover.cpp
     src/physics/track_path_file.cpp
-    src/physics/track_path_imports.cpp
     src/core/crt_floor.cpp
     src/graphics/ogl_material_passes.cpp
     src/graphics/ogl_material_passes_values.cpp
