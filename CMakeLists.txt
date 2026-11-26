@@ -2709,7 +2709,6 @@ target_sources(nr2003_recovered PRIVATE
     src/menus/lap_time_class_environment.cpp
     src/core/background_configuration_file_frames.cpp
     src/core/game_server_local_configuration_frames.cpp
-    src/core/player_profile_name_query.cpp
     src/network/recording_configuration_restore_frames.cpp
     src/network/recording_grid_archive_frames.cpp
     src/physics/rts_piff_read_chunk.cpp)
@@ -2727,7 +2726,6 @@ set_source_files_properties(
     src/menus/lap_time_class_environment.cpp
     src/core/background_configuration_file_frames.cpp
     src/core/game_server_local_configuration_frames.cpp
-    src/core/player_profile_name_query.cpp
     src/network/recording_configuration_restore_frames.cpp
     src/network/recording_grid_archive_frames.cpp
     src/physics/rts_piff_read_chunk.cpp

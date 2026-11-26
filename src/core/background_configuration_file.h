@@ -36,7 +36,6 @@ extern std::uint8_t background_configuration_view_008cacc0[];
 extern std::uint8_t background_configuration_view_008ca6b8[];
 extern std::uint8_t background_configuration_view_00c08874[];
 extern std::uint8_t background_configuration_view_0074c85c[];
-extern std::uint8_t background_configuration_view_00897f70[];
 extern std::uint8_t background_configuration_view_00c08768[];
 extern std::uint8_t background_configuration_view_00c0876c[];
 extern std::uint8_t background_configuration_view_00be0e48[];
