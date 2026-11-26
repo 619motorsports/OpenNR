@@ -5,6 +5,7 @@
 #include "game_server.h"
 #include "game_server_discovery_advertisement.h"
 #include "game_server_track_updates.h"
+#include "interface_startup.h"
 #include "vehicle_state_startup.h"
 #include "graphics/main_model_render_selection.h"
 #include "physics/model_wear.h"
@@ -22,6 +23,9 @@ static_assert(sizeof(void*) == 4 && __LDBL_MANT_DIG__ == 64);
 #define RACE_SYMBOL(name, main, server) name##_##server
 namespace nr2003::server {
 extern std::uint8_t server_zero_state_00760000[0x84f000];
+struct StartupRecords;
+struct StartupInterface76a1b0;
+extern StartupRecords* volatile records_interface_00bdfea8;
 bool __cdecl in_server_005f83a0();
 std::int32_t __cdecl race_phase_00544970();
 std::int32_t __cdecl game_background_phase_0055a0b0();
@@ -303,6 +307,53 @@ void publish_settings() {
     if (publish(0x83, sizeof(record), &record)) race_flag(settings_pending) = 0;
 }
 
+#pragma pack(push, 1)
+struct LapRecord {
+    std::uint32_t row, lap, flags;
+    double time;
+};
+#pragma pack(pop)
+static_assert(sizeof(LapRecord) == 0x14);
+
+std::uint32_t lap_value(const void* receiver, std::uint32_t row, std::uint32_t lap) {
+    const auto* grid = read_at<const void*>(receiver, 0x24);
+    const auto shift = read_at<std::uint32_t>(grid, 8) & 31u;
+    const auto* cells = read_at<const void*>(grid, 12);
+    return read_at<std::uint32_t>(cells, ((row << shift) + lap) * 4u);
+}
+
+long double lap_time(const void* receiver, std::uint32_t row, std::uint32_t lap) {
+    return static_cast<long double>(lap_value(receiver, row, lap) & 0x0fffffffu) * 0.001;
+}
+
+void publish_laps(void* receiver) {
+    if (!read_at<const void*>(receiver, 0x24) ||
+        !RACE_SYMBOL(primary_voice_connected, 005b0540, 005b0050)() ||
+        !field_enabled(0x88) || !field_enabled(0x87)) return;
+#if defined(NR2003_SERVER_FOREGROUND)
+    const auto* records = records_interface_00bdfea8;
+#else
+    const auto* records = read_at<const void*>(startup_interface_slot_00be0e38, 0);
+#endif
+    if (!read_at<std::uint8_t>(records, 0xac971)) return;
+
+    const auto last = read_at<std::int32_t>(read_at<const void*>(receiver, 0x24), 0x1c);
+    if (last < 0) return;
+    auto* cursor = reinterpret_cast<volatile PackedValue<std::uint32_t>*>(
+        static_cast<std::uint8_t*>(receiver) + 0x28);
+    for (std::uint32_t row = 0; row <= static_cast<std::uint32_t>(last); ++row, ++cursor) {
+        for (auto lap = cursor->value + 1u; lap_time(receiver, row, lap) != 0; ++lap) {
+            LapRecord record{row, lap, ((lap_value(receiver, row, lap) >> 31) & 1u) << 3, 0};
+            record.flags |= ((lap_value(receiver, row, lap) >> 29) & 1u) << 2;
+            record.flags |= ((lap_value(receiver, row, lap) >> 30) & 1u) << 1;
+            record.flags |= (lap_value(receiver, row, lap) >> 28) & 1u;
+            record.time = static_cast<double>(lap_time(receiver, row, lap));
+            if (!publish(0x88, sizeof record, &record)) return;
+            cursor->value = lap;
+        }
+    }
+}
+
 } // namespace
 
 // Main 0055C830 / Server 0055C340. Poll before reading the peer's enabled fields.
@@ -324,6 +375,17 @@ void __cdecl RACE_SYMBOL(update_game_background, 0055c830, 0055c340)() {
     if (race_flag(summary_pending) && field_enabled(0x84) && publish(0x84, 0x28, race_cell(summary_record)))
         race_flag(summary_pending) = 0;
 }
+
+// Main 0053C440 / Server 0053BF50.
+#if defined(NR2003_SERVER_FOREGROUND)
+void __fastcall update_background_second_object_0053bf50(StartupInterface76a1b0* receiver) {
+    publish_laps(receiver);
+}
+#else
+void __thiscall BackgroundSecondObject::update_0053c440() {
+    publish_laps(this);
+}
+#endif
 
 } // namespace nr2003::core or nr2003::server
 
