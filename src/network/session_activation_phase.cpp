@@ -49,14 +49,9 @@ __declspec(noinline) void __cdecl end_game_view_phase_00624750() {
     *static_cast<volatile std::uint32_t*>(&game_view_deadline_00f99a7c) = interrupt + rate * 8u;
 }
 
-// NR2003.exe 0055A4F0, 167 bytes. Capture the actual input word after the first callback.
-__declspec(noinline) void __cdecl set_game_background_phase_0055a4f0(std::int32_t) {
+// Main 0055A4F0. Check the view before applying the phase.
+__declspec(noinline) void __cdecl set_game_background_phase_0055a4f0(std::int32_t phase) {
     const auto view_active = game_server_view_active_0061f420();
-    volatile std::int32_t phase;
-    __asm {
-        mov eax, dword ptr [ebp + 8]
-        mov phase, eax
-    }
     if (view_active) {
         if (phase > 1 && *static_cast<volatile std::int32_t*>(&game_background_phase_value_00c067d0) <= 1
             && network::valid_context_005c2cf0(game_background_context_00c08194)
