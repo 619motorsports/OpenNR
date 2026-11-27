@@ -59,94 +59,11 @@ EXTERN ?update_model_render_surface_coefficients_00556e30@network@nr2003@@YAXPAX
 EXTERN ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z:PROC
 
 EXTERN ?model_frame_suspension_00560550@network@nr2003@@YAXI@Z:PROC
+EXTERN ?model_frame_height_00551890@network@nr2003@@YAXI@Z:PROC
 EXTERN ?model_frame_lateral_00551920@network@nr2003@@YAXI@Z:PROC
 
 .code
 
-; Main 00551890, 135 code bytes. Preserve the original public frame.
-PUBLIC ?model_frame_height_00551890@network@nr2003@@YAXI@Z
-?model_frame_height_00551890@network@nr2003@@YAXI@Z PROC
-native_00551890:
-    mov ecx, dword ptr [esp + 04h]
-native_00551894:
-    mov eax, ecx
-native_00551896:
-    sub eax, 00h
-native_00551899:
-    je native_005518d2
-native_0055189b:
-    dec eax
-native_0055189c:
-    je native_005518c7
-native_0055189e:
-    fld dword ptr [?model_frame_view_00bf6dac@network@nr2003@@3PAEA]
-native_005518a4:
-    fsin
-native_005518a6:
-    dec eax
-native_005518a7:
-    fmul dword ptr [?model_frame_view_00c0839c@network@nr2003@@3PAEA]
-native_005518ad:
-    je native_005518bb
-native_005518af:
-    fsubr dword ptr [?model_frame_view_00bf6da4@network@nr2003@@3PAEA]
-native_005518b5:
-    fstp dword ptr [esp + 04h]
-native_005518b9:
-    jmp native_005518dc
-native_005518bb:
-    fadd dword ptr [?model_frame_view_00bf6da4@network@nr2003@@3PAEA]
-native_005518c1:
-    fstp dword ptr [esp + 04h]
-native_005518c5:
-    jmp native_005518dc
-native_005518c7:
-    mov eax, dword ptr [?model_frame_view_00bf6d8c@network@nr2003@@3PAEA]
-native_005518cc:
-    mov dword ptr [esp + 04h], eax
-native_005518d0:
-    jmp native_005518dc
-native_005518d2:
-    mov edx, dword ptr [?model_frame_view_00bf6d74@network@nr2003@@3PAEA]
-native_005518d8:
-    mov dword ptr [esp + 04h], edx
-native_005518dc:
-    push ecx
-native_005518dd:
-    call ?model_frame_suspension_00560550@network@nr2003@@YAXI@Z
-native_005518e2:
-    fadd dword ptr [esp + 08h]
-native_005518e6:
-    add esp, 04h
-native_005518e9:
-    fcom dword ptr [?track_zero_006ea454@physics@nr@@3MB]
-native_005518ef:
-    fnstsw ax
-native_005518f1:
-    and eax, 04100h
-native_005518f6:
-    jne native_00551901
-native_005518f8:
-    fstp st(0)
-native_005518fa:
-    fld dword ptr [?track_zero_006ea454@physics@nr@@3MB]
-native_00551900:
-    DB 0C3h ; Native RET without an immediate.
-native_00551901:
-    fcom dword ptr [?track_response_positive_scale_006f52cc@core@nr2003@@3QBEB]
-native_00551907:
-    fnstsw ax
-native_00551909:
-    test ah, 05h
-native_0055190c:
-    jp native_00551916
-native_0055190e:
-    fstp st(0)
-native_00551910:
-    fld dword ptr [?track_response_positive_scale_006f52cc@core@nr2003@@3QBEB]
-native_00551916:
-    DB 0C3h ; Native RET without an immediate.
-?model_frame_height_00551890@network@nr2003@@YAXI@Z ENDP
 
 ; Main 00551990, 801 code bytes. Preserve the original public frame.
 PUBLIC ?select_model_render_frame_00551990@network@nr2003@@YAXPAX@Z
