@@ -121,81 +121,79 @@ __declspec(noinline) std::uint32_t __cdecl car_packet_mode_005a1de0() {
 __declspec(noinline) std::uint8_t __cdecl car_packet_enabled_005a1e30() {
     return 1;
 }
-// Main 005A1E40, 189 bytes. Retain x87 width, raw return bits, and native call words.
-__declspec(naked) std::uint32_t __cdecl car_packet_ratio_005a1e40() {
-    __asm {
-        sub	esp, 0ch
-        call car_packet_mode_00555060
-        cmp	eax, 02h
-        jl loc_005a1ef7
-        push	esi
-        add	eax, 066h
-        push	edi
-        push	eax
-        mov	ecx, offset network::protected_double_configuration_00c055c0
-        call network::ProtectedDoubleConfiguration::field_00557d60
-        push	06eh
-        mov	ecx, offset network::protected_double_configuration_00c055c0
-        mov	esi, eax
-        call network::ProtectedDoubleConfiguration::field_00557d60
-        mov	edi, eax
-        call car_packet_x87_00554f10
-        fld	dword ptr [esi]
-        fmul	dword ptr [edi]
-        push	01h
-        fdivp	st(1), st
-        fmul	dword ptr [offset car_query_ratio_scale_006f6f10]
-        fstp	dword ptr [esp + 014h]
-        call car_packet_motion_00551950
-        fstp	dword ptr [esp + 0ch]
-        push	00h
-        call car_packet_motion_00551950
-        fadd	dword ptr [esp + 010h]
-        add	esp, 08h
-        fmul	dword ptr [offset nr::physics::track_half_006ea44c]
-        fstp	dword ptr [esp + 0ch]
-        _emit 08bh
-        _emit 044h
-        _emit 024h
-        _emit 00ch
-        and	eax, 07fffffffh
-        mov	dword ptr [esp + 08h], eax
-        _emit 0d9h
-        _emit 044h
-        _emit 024h
-        _emit 008h
-        fcomp	dword ptr [offset menus::audio_percent_scale_006ea4a4]
-        pop	edi
-        pop	esi
-        fnstsw	ax
-        and	eax, 04100h
-        jne loc_005a1ef7
-        _emit 0d9h
-        _emit 044h
-        _emit 024h
-        _emit 008h
-        _emit 0d8h
-        _emit 074h
-        _emit 024h
-        _emit 000h
-        fcom	dword ptr [offset track_reset_literal_006f49dc]
-        fnstsw	ax
-        and	eax, 04100h
-        jne loc_005a1ef5
-        fcomp	dword ptr [offset track_reset_literal_006f6f0c]
-        fnstsw	ax
-        test	ah, 05h
-        jp loc_005a1ef7
-        mov	al, 01h
-        add	esp, 0ch
-        ret
-    loc_005a1ef5:
-        fstp	st(0)
-    loc_005a1ef7:
-        xor	al, al
-        add	esp, 0ch
-        ret
+// Main 005A1E40 computes a motion ratio and returns its native AL predicate.
+std::uint8_t __cdecl car_packet_ratio_005a1e40() {
+    const std::uint32_t mode = car_packet_mode_00555060();
+    if (static_cast<std::int32_t>(mode) < 2) {
+        return 0;
     }
+
+    auto* configuration =
+        reinterpret_cast<network::ProtectedDoubleConfiguration*>(
+            network::protected_double_configuration_00c055c0);
+    std::uint32_t* rate_field =
+        configuration->field_00557d60(mode + 0x66u);
+    std::uint32_t* scale_field = configuration->field_00557d60(0x6Eu);
+
+    float normalized_rate;
+    __asm {
+        call car_packet_x87_00554f10
+        mov ecx, dword ptr [rate_field]
+        fld dword ptr [ecx]
+        mov ecx, dword ptr [scale_field]
+        fmul dword ptr [ecx]
+        fdivp st(1), st
+        fmul dword ptr [car_query_ratio_scale_006f6f10]
+        fstp dword ptr [normalized_rate]
+    }
+
+    const float motion_y = car_packet_motion_00551950(1);
+    const float motion_x = car_packet_motion_00551950(0);
+    float average;
+    __asm {
+        fld dword ptr [motion_x]
+        fadd dword ptr [motion_y]
+        fmul dword ptr [nr::physics::track_half_006ea44c]
+        fstp dword ptr [average]
+    }
+
+    float absolute_average;
+    __asm {
+        mov eax, dword ptr [average]
+        and eax, 07fffffffh
+        mov dword ptr [absolute_average], eax
+    }
+
+    std::uint16_t status;
+    __asm {
+        fld dword ptr [absolute_average]
+        fcomp dword ptr [menus::audio_percent_scale_006ea4a4]
+        fnstsw ax
+        mov status, ax
+    }
+    if ((status & 0x4100u) != 0u) {
+        return 0;
+    }
+
+    std::uint8_t result = 0;
+    __asm {
+        fld dword ptr [normalized_rate]
+        fdiv dword ptr [absolute_average]
+        fcom dword ptr [track_reset_literal_006f49dc]
+        fnstsw ax
+        and eax, 04100h
+        jnz ratio_below_minimum
+        fcomp dword ptr [track_reset_literal_006f6f0c]
+        fnstsw ax
+        test ah, 05h
+        jp ratio_done
+        mov byte ptr [result], 1
+        jmp ratio_done
+    ratio_below_minimum:
+        fstp st(0)
+    ratio_done:
+    }
+    return result;
 }
 // Main 00551950, 43 bytes. Return the selected Float32 sample through ST0.
 __declspec(noinline) float __cdecl car_packet_motion_00551950(std::uint32_t index) {
