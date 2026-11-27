@@ -7,6 +7,7 @@
 namespace nr2003::core {
 
 extern char crt_decimal_point_0075d460;
+double __cdecl crt_copysign_006c75e6(double number, double sign);
 void __cdecl crt_float_convert_006cc019(const double*, char*, std::int32_t, std::int32_t, std::int32_t);
 void __cdecl crt_float_output_006cbcc3(char*);
 void __cdecl crt_float_assign_006cbd29(std::int32_t, void*, const char*);
