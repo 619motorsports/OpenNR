@@ -100,40 +100,22 @@ __declspec(naked) float __cdecl car_packet_x87_00554f10() {
         ret
     }
 }
-// Main 005A1DE0, 79 bytes. Retain x87 width, raw return bits, and native call words.
-__declspec(naked) std::uint32_t __cdecl car_packet_mode_005a1de0() {
-    __asm {
-        push	esi
-        call in_server_005f8890
-        test	al, al
-        je loc_005a1df7
-        call selected_server_model_0055ab00
-        push	eax
-        call nr::physics::get_model_record_004f5970
-        jmp loc_005a1e02
-    loc_005a1df7:
-        call selected_server_model_0055ab00
-        push	eax
-        call server_model_interface_00562f70
-    loc_005a1e02:
-        mov	esi, dword ptr [eax + 05aeh]
-        add	esp, 04h
-        call car_packet_enabled_005a1e30
-        test	al, al
-        je loc_005a1e28
-        call car_packet_ratio_005a1e40
-        test	al, al
-        je loc_005a1e28
-        push	esi
-        call track_reset_frame_mode_005a1f00
-        add	esp, 04h
-        pop	esi
-        ret
-    loc_005a1e28:
-        mov	eax, 02h
-        pop	esi
-        ret
+// Main 005A1DE0 selects a model frame mode when both checks pass.
+__declspec(noinline) std::uint32_t __cdecl car_packet_mode_005a1de0() {
+    const bool server_mode = in_server_005f8890();
+    const std::int32_t model_index = selected_server_model_0055ab00();
+    std::uint8_t* model = server_mode
+        ? nr::physics::get_model_record_004f5970(model_index)
+        : server_model_interface_00562f70(
+              static_cast<std::uint32_t>(model_index));
+    const std::uint32_t frame_mode =
+        *reinterpret_cast<const volatile std::uint32_t*>(model + 0x5AE);
+    if (car_packet_enabled_005a1e30() != 0u &&
+        static_cast<std::uint8_t>(car_packet_ratio_005a1e40()) != 0u) {
+        return track_reset_frame_mode_005a1f00(
+            reinterpret_cast<void*>(static_cast<std::uintptr_t>(frame_mode)));
     }
+    return 2;
 }
 // Main 005A1E30, 3 bytes. Return the native AL byte.
 __declspec(noinline) std::uint8_t __cdecl car_packet_enabled_005a1e30() {
