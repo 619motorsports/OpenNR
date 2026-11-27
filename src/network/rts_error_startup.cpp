@@ -77,7 +77,7 @@ void __cdecl rts_error_return_10004f30() {}
 void __cdecl rts_error_return_10004f40() {}
 void __cdecl rts_error_return_10004f50() {}
 void __cdecl rts_error_return_10004f60() {}
-RTS_ERROR_RETURN(rts_error_return_10004f70)
+void __cdecl rts_error_return_10004f70() {}
 RTS_ERROR_RETURN(rts_error_return_10004f80)
 RTS_ERROR_RETURN(rts_error_return_10004f90)
 RTS_ERROR_RETURN(rts_error_return_10004fa0)
