@@ -27,8 +27,8 @@ __declspec(noinline) void __cdecl release_serial_socket_005caa80(SocketObject* s
     destroy_serial_socket_005caec0(socket);
 }
 
-__declspec(naked) void __cdecl release_tapi_socket_005c8980(SocketObject*) {
-    __asm { jmp destroy_tapi_connection_005c8ac0 }
+__declspec(noinline) void __cdecl release_tapi_socket_005c8980(SocketObject* socket) {
+    destroy_tapi_connection_005c8ac0(socket);
 }
 
 }
