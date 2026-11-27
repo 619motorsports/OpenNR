@@ -53,3 +53,10 @@ The integer uses bits 22–23 of the dword at offset 8. The characters describe 
 The character order is `Y`, `F`, `A`, `I`, `S`, `D`, a conditional value, `M`, `L`, `W`, and `1` through `4`. The first ten markers use `-` when their test is false. The seventh marker is `B` when bits 19 and 29 are set, `V` when only bit 19 is set, and `D` when only bit 29 is set. It is `-` when both bits are clear.
 
 Evidence: `.local/network/transport-discovery-storage-v1/owner-span-00546c20.txt`, from the stock executable hash recorded above. The Release `nr2003_recovered` archive builds. `game_server.obj` defines the C++ function and calls the format helper. The assembly caller references the C++ function. Original game code was not run.
+
+## Ready-state byte
+
+`server_ready_blocked_0056e290` returns the byte at `0x74EEA0` in AL. The caller tests only that byte. Its C++ declaration and definition now use `std::uint8_t`, and the generated object retains the native `mov al, [byte]` and `ret`.
+
+Evidence and Release object details: `.local/core/server-ready-byte-0056e290-evidence.txt`. The original game was not run.
+

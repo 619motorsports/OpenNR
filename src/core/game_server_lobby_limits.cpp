@@ -48,10 +48,9 @@ std::uint32_t __cdecl server_selection_threshold_0056e260() {
     threshold=255;return 255;
 }
 
-// Main 0056E290..0056E295, six bytes. The upper EAX bytes belong to the incoming register value.
-__declspec(naked) std::uint32_t __cdecl server_ready_blocked_0056e290() {
-    __asm {mov al,byte ptr [server_ready_blocked_0074eea0]
-        ret}
+// Main 0056E290..0056E295 reads one byte; the caller consumes only AL.
+std::uint8_t __cdecl server_ready_blocked_0056e290() {
+    return *reinterpret_cast<volatile std::uint8_t*>(server_ready_blocked_0074eea0);
 }
 
 // Main 004F8DC0..004F8DFC, 61 bytes. Repeat both bound queries for every output pair.

@@ -16,7 +16,7 @@ float __cdecl server_selection_value_0056e1d0();
 std::uint32_t __cdecl server_selection_lower_0056e200();
 std::uint32_t __cdecl server_selection_upper_0056e230();
 std::uint32_t __cdecl server_selection_threshold_0056e260();
-std::uint32_t __cdecl server_ready_blocked_0056e290();
+std::uint8_t __cdecl server_ready_blocked_0056e290();
 
 // Native profile and activation entry points.
 void __cdecl build_server_model_profile_00411a50(void*,void*);
