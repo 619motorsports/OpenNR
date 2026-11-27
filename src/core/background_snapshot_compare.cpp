@@ -127,26 +127,36 @@ U __fastcall compare_weekend_options_0056e8e0(void* left, void*, const void* rig
 }
 
 // FNSTSW replaces AX, and the native parity test treats unordered as different.
-__declspec(naked) U __fastcall different_weekend_pair_0056ea60(void*, void*, const void*) {
+U __fastcall different_weekend_pair_0056ea60(const void* left, void*, const void* right) {
+    const U right_address = reinterpret_cast<U>(right);
+    const auto* left_words = reinterpret_cast<const volatile std::uint16_t*>(left);
+    const auto* right_words = reinterpret_cast<const volatile std::uint16_t*>(right);
+
+    const std::uint16_t left_first = left_words[0];
+    const std::uint16_t right_first = right_words[0];
+    if (left_first != right_first) return (right_address & 0xffffff00u) | 1u;
+
+    const std::uint16_t left_second = left_words[1];
+    const std::uint16_t right_second = right_words[1];
+    if (left_second != right_second) return (right_address & 0xffffff00u) | 1u;
+
+    const auto* left_value =
+        reinterpret_cast<const volatile float*>(left_words + 2);
+    const auto* right_value =
+        reinterpret_cast<const volatile float*>(right_words + 2);
+    const float left_float = *left_value;
+    const float right_float = *right_value;
+    std::uint16_t status;
     __asm {
-        mov eax, [esp+4]
-        mov dx, [ecx]
-        cmp dx, [eax]
-        jne different
-        mov dx, [ecx+2]
-        cmp dx, [eax+2]
-        jne different
-        fld dword ptr [ecx+4]
-        fcomp dword ptr [eax+4]
+        fld dword ptr [left_float]
+        fcomp dword ptr [right_float]
         fnstsw ax
-        test ah, 44h
-        jp different
-        xor al, al
-        ret 4
-    different:
-        mov al, 1
-        ret 4
+        mov status, ax
     }
+
+    U result = (right_address & 0xffff0000u) | (status & 0xff00u);
+    if ((status & 0x4400u) != 0x4000u) result |= 1u;
+    return result;
 }
 
 // The receiver home S-4 and pending leaf argument S-24 remain on the native frame.
