@@ -1,4 +1,5 @@
 #include "crt_integer_math.h"
+#include <limits>
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
 #error These recovered functions require MSVC x86 inline assembly.
@@ -6,87 +7,84 @@
 
 namespace nr2003::core {
 
-__declspec(naked) std::int64_t __stdcall divide_signed64_006c6b50(std::int64_t, std::int64_t) {
+namespace {
+
+std::uint64_t divide_words_with_remainder(std::uint32_t high_word, std::uint32_t low_word,
+                                          std::uint32_t divisor_word) {
+    std::uint64_t result;
     __asm {
-        push edi
-        push esi
-        push ebx
-        xor edi, edi
-        mov eax, dword ptr [esp + 14h]
-        or eax, eax
-        jge divide_divisor
-        inc edi
-        mov edx, dword ptr [esp + 10h]
-        neg eax
-        neg edx
-        sbb eax, 0
-        mov dword ptr [esp + 14h], eax
-        mov dword ptr [esp + 10h], edx
-    divide_divisor:
-        mov eax, dword ptr [esp + 1Ch]
-        or eax, eax
-        jge divide_unsigned
-        inc edi
-        mov edx, dword ptr [esp + 18h]
-        neg eax
-        neg edx
-        sbb eax, 0
-        mov dword ptr [esp + 1Ch], eax
-        mov dword ptr [esp + 18h], edx
-    divide_unsigned:
-        or eax, eax
-        jne divide_wide
-        mov ecx, dword ptr [esp + 18h]
-        mov eax, dword ptr [esp + 14h]
-        xor edx, edx
-        div ecx
-        mov ebx, eax
-        mov eax, dword ptr [esp + 10h]
-        div ecx
-        mov edx, ebx
-        jmp divide_sign
-    divide_wide:
-        mov ebx, eax
-        mov ecx, dword ptr [esp + 18h]
-        mov edx, dword ptr [esp + 14h]
-        mov eax, dword ptr [esp + 10h]
-    divide_shift:
-        shr ebx, 1
-        rcr ecx, 1
-        shr edx, 1
-        rcr eax, 1
-        or ebx, ebx
-        jne divide_shift
-        div ecx
-        mov esi, eax
-        mul dword ptr [esp + 1Ch]
-        mov ecx, eax
-        mov eax, dword ptr [esp + 18h]
-        mul esi
-        add edx, ecx
-        jb divide_adjust
-        cmp edx, dword ptr [esp + 14h]
-        ja divide_adjust
-        jb divide_finish_wide
-        cmp eax, dword ptr [esp + 10h]
-        jbe divide_finish_wide
-    divide_adjust:
-        dec esi
-    divide_finish_wide:
-        xor edx, edx
-        mov eax, esi
-    divide_sign:
-        dec edi
-        jne divide_done
-        neg edx
-        neg eax
-        sbb edx, 0
-    divide_done:
-        pop ebx
-        pop esi
-        pop edi
-        ret 10h
+        mov eax, low_word
+        mov edx, high_word
+        div dword ptr divisor_word
+        mov dword ptr result, eax
+        mov dword ptr [result + 4], edx
     }
+    return result;
+}
+
+}
+
+// NR2003.exe 0x006c6b50 (__alldiv).
+// Evidence: ev_97991782986229630a6b4d1d0a89c5b71437b667ef5f0d8b1aaa04eaf5891cf1;
+// ev_0a9b726361dfa2fa03d600df6c4f409d0a8d17c1fc4463952e49091aa5c77165.
+std::int64_t __stdcall divide_signed64_006c6b50(std::int64_t dividend, std::int64_t divisor) {
+    bool negative_result = false;
+    auto dividend_magnitude = static_cast<std::uint64_t>(dividend);
+    auto divisor_magnitude = static_cast<std::uint64_t>(divisor);
+    if (dividend < 0) {
+        dividend_magnitude = 0u - dividend_magnitude;
+        negative_result = !negative_result;
+    }
+    if (divisor < 0) {
+        divisor_magnitude = 0u - divisor_magnitude;
+        negative_result = !negative_result;
+    }
+
+    const auto dividend_low = static_cast<std::uint32_t>(dividend_magnitude);
+    const auto dividend_high = static_cast<std::uint32_t>(dividend_magnitude >> 32);
+    const auto divisor_low = static_cast<std::uint32_t>(divisor_magnitude);
+    const auto divisor_high = static_cast<std::uint32_t>(divisor_magnitude >> 32);
+    std::uint64_t quotient_magnitude;
+
+    if (divisor_high == 0) {
+        const auto high_division = divide_words_with_remainder(0, dividend_high, divisor_low);
+        const auto low_division = divide_words_with_remainder(
+            static_cast<std::uint32_t>(high_division >> 32), dividend_low, divisor_low);
+        quotient_magnitude =
+            (static_cast<std::uint64_t>(static_cast<std::uint32_t>(high_division)) << 32) |
+            static_cast<std::uint32_t>(low_division);
+    } else {
+        auto normalized_divisor_low = divisor_low;
+        auto normalized_divisor_high = divisor_high;
+        auto normalized_dividend_low = dividend_low;
+        auto normalized_dividend_high = dividend_high;
+        do {
+            normalized_divisor_low = (normalized_divisor_high << 31) |
+                                     (normalized_divisor_low >> 1);
+            normalized_divisor_high >>= 1;
+            normalized_dividend_low = (normalized_dividend_high << 31) |
+                                      (normalized_dividend_low >> 1);
+            normalized_dividend_high >>= 1;
+        } while (normalized_divisor_high != 0);
+
+        auto quotient = static_cast<std::uint32_t>(
+            divide_words_with_remainder(normalized_dividend_high, normalized_dividend_low,
+                                        normalized_divisor_low));
+        const auto product_low = static_cast<std::uint64_t>(quotient) * divisor_low;
+        const auto product_high_low = static_cast<std::uint32_t>(product_low >> 32);
+        const auto product_high = product_high_low + quotient * divisor_high;
+        if (product_high < product_high_low || product_high > dividend_high ||
+            (product_high == dividend_high &&
+             static_cast<std::uint32_t>(product_low) > dividend_low)) {
+            --quotient;
+        }
+        quotient_magnitude = quotient;
+    }
+
+    if (quotient_magnitude == (std::uint64_t{1} << 63))
+        return std::numeric_limits<std::int64_t>::min();
+    const auto quotient = static_cast<std::int64_t>(quotient_magnitude);
+    return negative_result ? -quotient : quotient;
 }
 
 }
