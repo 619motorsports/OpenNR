@@ -47,6 +47,7 @@ Main `005A1DE0` calls `005A1E30`, which sets AL to one; the caller tests AL. The
 Main `00551990` calls the motion selector at `00551950`. Indices 0–2 select the x, y, and z Float32 samples; other indices select the fallback. The selector returns through x87 ST0. Emitted-object and native-function evidence: `.local/core/car-packet-motion-00551950-evidence.json`.
 Main `00554FA0` loads the Float32 at `00BF6360` through x87 ST0. Native callers are `005A2040`, `005A2280`, and `005AB4F0`; the reconstructed packet builder stores the value as Float32. Evidence: `.local/core/car-packet-x87-00554fa0-evidence.json`.
 Main `005550A0` returns one when the absolute Float32 at `00BF6DB8` is below `0.1`. Its C++ body keeps the x87 compare to preserve the native status and exception behavior. Evidence: `.local/core/car-packet-convert-005550a0-evidence.json`.
+Main `00555080` tests `abs(Float32[00BF6D88]) < 0.1`; unordered values return zero. C++ preserves the x87 compare; the Release object emits `FLD/FABS/FCOMP/FNSTSW`. Native callers: `005A2040` and `005A2280`. Evidence: `.local/core/car-packet-convert-00555080-evidence.json`.
 Their Main addresses are `004F6290`, `004F62A0`, `004F62B0`, `004F62C0`, `004F62E0`, and `004F6300`.
 Preparation at `004F6190` reloads the configuration pointer before the setup call.
 Lane selection at `0052E820` keeps the two separate mode queries on the path that needs them.

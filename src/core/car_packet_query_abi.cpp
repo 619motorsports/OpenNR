@@ -59,21 +59,18 @@ __declspec(noinline) std::uint32_t __cdecl car_packet_convert_005550a0() {
     }
     return ((status >> 8) & 5u) == 1u;
 }
-// Main 00555080, 30 bytes. Retain x87 width, raw return bits, and native call words.
-__declspec(naked) std::uint32_t __cdecl car_packet_convert_00555080() {
+// Main 00555080 returns one only for an ordered magnitude below 0.1.
+__declspec(noinline) std::uint32_t __cdecl car_packet_convert_00555080() {
+    std::uint16_t status;
+    // Keep this x87 compare to preserve the native status and exception behavior.
     __asm {
         fld	dword ptr [offset car_query_motion_x_00bf6d88]
         fabs
         fcomp	qword ptr [offset car_query_tenth_006ef6c8]
         fnstsw	ax
-        test	ah, 05h
-        jp loc_0055509b
-        mov	eax, 01h
-        ret
-    loc_0055509b:
-        xor	eax, eax
-        ret
+        mov	status, ax
     }
+    return ((status >> 8) & 5u) == 1u;
 }
 // Main 00554F10, 58 bytes. Retain x87 width, raw return bits, and native call words.
 __declspec(naked) void __cdecl car_packet_x87_00554f10() {
