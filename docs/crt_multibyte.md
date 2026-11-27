@@ -15,6 +15,24 @@ The replacement uses a C++ `switch`. The Release `nr2003_recovered` target built
 
 Evidence: `.local/core/crt-multibyte-locale-006d61c8-evidence.txt`.
 
+## Codepage resolution
+
+The resolver at `006D617E` clears the default flag before it checks the input.
+
+| Input | Return value | Default flag |
+| --- | --- | --- |
+| `-2` | `GetOEMCP()` | 1 |
+| `-3` | `GetACP()` | 1 |
+| `-4` | `locale_codepage_00f9f3b8` | 1 |
+| Other | Input value | 0 |
+
+The `-4` case reads the locale code page before it sets the flag.
+The Release object uses relocations to `GetOEMCP` and `GetACP` and is not byte-identical to stock.
+The existing check source covers these inputs, but the check was not run.
+Full executable linking and runtime behavior remain unverified.
+
+Evidence: `.local/core/crt-resolve-multibyte-codepage-006d617e-evidence.txt`.
+
 ## Multibyte state reset
 
 The routine at `006D61FB` clears the 257-byte type table, code page, active flag, locale ID, and three fullwidth values.
