@@ -113,12 +113,9 @@ __declspec(naked) void __cdecl crt_x87_error_dispatch_006d7209(std::int32_t, voi
     }
 }
 
-// NR2003.exe 0x006D7206, complete original body.
-__declspec(naked) std::int32_t __cdecl crt_x87_default_matherr_006d7206(void*) {
-    __asm {
-        XOR EAX,EAX
-        RET
-    }
+// NR2003.exe 0x006D7206.
+std::int32_t __cdecl crt_x87_default_matherr_006d7206(void*) {
+    return 0;
 }
 
 }
