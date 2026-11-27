@@ -2,7 +2,7 @@
 
 `crt_heap_size_006cc3be` at `0x006CC3BE` reports the size of an allocation.
 
-- In heap mode 3, it finds the modern small-heap owner. For a match, it returns the word before the allocation minus 9.
+- In heap mode 3, it finds the modern small-heap owner. For a match, it returns the 32-bit value four bytes before the allocation, minus 9.
 - In heap mode 2, it finds the legacy small block. For a match, it returns the metadata byte times 16.
 - If the small-heap lookup misses, or another heap mode is active, it calls `HeapSize`.
 
