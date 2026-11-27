@@ -45,6 +45,7 @@ The ten pointers at `006F3DC4` use a read-only C++ table. Both car constructors 
 The flag, scalar, damage, damage snapshot, position, and motion entries use C++.
 Main `005A1DE0` calls `005A1E30`, which sets AL to one; the caller tests AL. The C++ definition returns `std::uint8_t` to preserve this byte result. Evidence: `.local/core/car-packet-enabled-005a1e30-evidence.json`.
 Main `00551990` calls the motion selector at `00551950`. Indices 0–2 select the x, y, and z Float32 samples; other indices select the fallback. The selector returns through x87 ST0. Emitted-object and native-function evidence: `.local/core/car-packet-motion-00551950-evidence.json`.
+Main `00554FA0` loads the Float32 at `00BF6360` through x87 ST0. Native callers are `005A2040`, `005A2280`, and `005AB4F0`; the reconstructed packet builder stores the value as Float32. Evidence: `.local/core/car-packet-x87-00554fa0-evidence.json`.
 Their Main addresses are `004F6290`, `004F62A0`, `004F62B0`, `004F62C0`, `004F62E0`, and `004F6300`.
 Preparation at `004F6190` reloads the configuration pointer before the setup call.
 Lane selection at `0052E820` keeps the two separate mode queries on the path that needs them.

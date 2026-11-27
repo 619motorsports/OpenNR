@@ -47,7 +47,7 @@ extern std::uint8_t car_packet_flag_00c0819c[];
 
 // Shared packet query declarations; car_packet_queries.h adds their direct helpers.
 std::uint32_t __cdecl car_packet_flag_00555120();
-void __cdecl car_packet_x87_00554fa0();
+float __cdecl car_packet_x87_00554fa0();
 std::uint32_t __cdecl car_packet_mode_00555060();
 std::uint32_t __cdecl car_packet_value_005550c0();
 std::uint32_t __cdecl car_packet_convert_005550a0();

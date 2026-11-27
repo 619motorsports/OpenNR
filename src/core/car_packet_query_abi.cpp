@@ -10,12 +10,9 @@
 #include "graphics/main_model_render_update.h"
 
 namespace nr2003::core {
-// Main 00554FA0, 7 bytes. Retain x87 width, raw return bits, and native call words.
-__declspec(naked) void __cdecl car_packet_x87_00554fa0() {
-    __asm {
-        fld	dword ptr [offset car_query_float_00bf6360]
-        ret
-    }
+// Main 00554FA0 loads one Float32 and returns its value through x87 ST0.
+__declspec(noinline) float __cdecl car_packet_x87_00554fa0() {
+    return *reinterpret_cast<const volatile float*>(car_query_float_00bf6360);
 }
 // Main 005550C0, 83 bytes. Retain x87 width, raw return bits, and native call words.
 __declspec(naked) std::uint32_t __cdecl car_packet_value_005550c0() {
