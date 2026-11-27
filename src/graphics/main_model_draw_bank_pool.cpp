@@ -41,7 +41,7 @@ std::int32_t __cdecl register_model_bank_parent_exit_004f0190() {
 }
 
 // Main004F01A0 is exactly RET; no destructor work exists in native code.
-__declspec(naked) void __cdecl finalize_model_bank_parent_pool_004f01a0() { __asm _emit 0xC3 }
+void __cdecl finalize_model_bank_parent_pool_004f01a0() {}
 
 // Main004F01B0..004F01B4. Reuse the canonical publication provider.
 void __cdecl publish_model_bank_parent_pool_004f01b0() {
