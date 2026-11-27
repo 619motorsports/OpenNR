@@ -127,9 +127,9 @@ void __cdecl clear_selected_server_model_004018b0() {
     if (*current) *current=nullptr;
 }
 
-// Main 0050F1B0..0050F1B4, five bytes.
-__declspec(naked) void __cdecl clear_selected_server_model_0050f1b0() {
-    __asm {jmp clear_selected_server_model_004018b0}
+// Main 0050F1B0..0050F1B4 forwards to 004018B0.
+__declspec(noinline) void __cdecl clear_selected_server_model_0050f1b0() {
+    clear_selected_server_model_004018b0();
 }
 
 // Main 00509970..00509977, eight bytes.

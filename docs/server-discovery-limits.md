@@ -60,3 +60,10 @@ Evidence: `.local/network/transport-discovery-storage-v1/owner-span-00546c20.txt
 
 Evidence and Release object details: `.local/core/server-ready-byte-0056e290-evidence.txt`. The original game was not run.
 
+
+## Selected-model clear entry
+
+`clear_selected_server_model_0050f1b0` is a five-byte jump to `clear_selected_server_model_004018b0` in the stock executable. Its C++ wrapper calls the recovered clear routine. The Release object inlines that routine's null check and clear store, so it does not keep the native jump instruction.
+
+Evidence and object details: `.local/core/clear-selected-model-0050f1b0-evidence.txt`. The original game was not run.
+
