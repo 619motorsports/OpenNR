@@ -11162,3 +11162,6 @@ Finite fixtures do not prove every input or arbitrary callback observer.
 Private frame identity, flags, faults, exceptions, asynchronous effects, and full audio integration remain unqualified.
 No original or recovered function ran.
 No component, archive, or check executable was built.
+The callback setter at `10013D80` stores the third argument at offset `0x9C1` and returns with `ret 4`.
+Evidence is `.local/core/stream-callback-setter-10013d80-evidence.txt`.
+

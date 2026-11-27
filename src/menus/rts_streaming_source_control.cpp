@@ -70,11 +70,11 @@ __declspec(naked) void __fastcall copy_stream_pending_10013d60(void*, void*, con
         ret 4
     }
 }
-__declspec(naked) void __fastcall set_stream_callback_10013d80(void*, void*, void*) {
-    __asm mov eax, [esp+4]
-    __asm mov [ecx+9c1h], eax
-    __asm ret 4
+#pragma optimize("y", on)
+__declspec(noinline) void __fastcall set_stream_callback_10013d80(void* object, void*, void* callback) {
+    stream_field<void*>(object, 0x9c1) = callback;
 }
+#pragma optimize("y", off)
 std::uint8_t __fastcall stream_source_prepared_10014510(void* object) {
     return stream_field<std::uint8_t>(object, 0x2c);
 }
