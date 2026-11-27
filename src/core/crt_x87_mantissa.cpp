@@ -1,27 +1,21 @@
 #include "crt_x87_error.h"
+#include <cstring>
 
 namespace nr2003::core {
 
-// NR2003.exe 0x006CD59D, complete original body.
-__declspec(naked) void __cdecl crt_x87_set_exponent_006cd59d(double, std::int32_t) {
-    __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        PUSH ECX
-        PUSH ECX
-        MOV EAX,dword ptr [EBP + 0x10]
-        MOV ECX,dword ptr [EBP + 0xe]
-        FLD qword ptr [EBP + 0x8]
-        ADD EAX,0x3fe
-        AND CX,0x800f
-        FSTP qword ptr [EBP + -0x8]
-        SHL EAX,0x4
-        OR EAX,ECX
-        MOV word ptr [EBP + -0x2],AX
-        FLD qword ptr [EBP + -0x8]
-        LEAVE
-        RET
-    }
+// NR2003.exe 0x006CD59D returns the adjusted double in x87 ST0.
+double __cdecl crt_x87_set_exponent_006cd59d(double value, std::int32_t exponent) {
+    std::uint64_t bits{};
+    std::memcpy(&bits, &value, sizeof(bits));
+
+    const std::uint32_t adjusted = static_cast<std::uint32_t>(exponent) + 0x3feu;
+    const std::uint16_t exponent_word = static_cast<std::uint16_t>(adjusted << 4);
+    bits = (bits & 0x800fffffffffffffULL) |
+           (static_cast<std::uint64_t>(exponent_word) << 48);
+
+    double result{};
+    std::memcpy(&result, &bits, sizeof(result));
+    return result;
 }
 
 // NR2003.exe 0x006CD684, complete original body.

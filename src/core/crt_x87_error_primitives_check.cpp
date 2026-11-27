@@ -23,11 +23,9 @@ void check_crt_x87_error_primitives() {
     assert(crt_x87_control_006cd762(0x027F, 0xFFFF) == 0x0B7F);
 
     double result{};
-    crt_x87_set_exponent_006cd59d(8.0, 0);
-    __asm { FSTP result }
+    result = crt_x87_set_exponent_006cd59d(8.0, 0);
     assert(result == 0.5);
-    crt_x87_set_exponent_006cd59d(-6.0, 1);
-    __asm { FSTP result }
+    result = crt_x87_set_exponent_006cd59d(-6.0, 1);
     assert(result == -1.5);
     std::int32_t exponent = 91;
     crt_x87_decompose_006cd684(0.0, &exponent);

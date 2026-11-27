@@ -21,7 +21,7 @@ void __cdecl crt_x87_raise_flags_006cd785(std::uint32_t);
 void __cdecl crt_x87_decompose_006cd684(double, std::int32_t*);
 std::int32_t __cdecl crt_x87_status_006cd745();
 std::int32_t __cdecl crt_x87_clear_status_006cd753();
-void __cdecl crt_x87_set_exponent_006cd59d(double, std::int32_t);
+double __cdecl crt_x87_set_exponent_006cd59d(double, std::int32_t);
 void check_crt_x87_error_primitives();
 
 }
