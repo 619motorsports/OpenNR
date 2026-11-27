@@ -155,7 +155,7 @@ __declspec(naked) void __stdcall rts_archive_release_buffer_1000acb0(void*) {
 }
 
 // rts.dll 1000ACD0, one byte. This is the complete native hook.
-__declspec(naked) void __cdecl rts_archive_buffer_hook_1000acd0() { __asm _emit 0xc3 }
+void __cdecl rts_archive_buffer_hook_1000acd0() {}
 
 // rts.dll 1000ACE0, 25 bytes.
 std::uint32_t __cdecl rts_archive_text_length_1000ace0(const char* text) {
