@@ -73,7 +73,7 @@ __declspec(naked) std::uint32_t __cdecl rts_runtime_error_begin_10004cd0() {
 RTS_ERROR_RETURN(rts_error_return_10015017)
 void __cdecl rts_error_return_10004f10() {}
 void __cdecl rts_error_return_10004f20() {}
-RTS_ERROR_RETURN(rts_error_return_10004f30)
+void __cdecl rts_error_return_10004f30() {}
 RTS_ERROR_RETURN(rts_error_return_10004f40)
 RTS_ERROR_RETURN(rts_error_return_10004f50)
 RTS_ERROR_RETURN(rts_error_return_10004f60)
