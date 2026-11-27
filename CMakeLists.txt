@@ -199,6 +199,8 @@ set_source_files_properties(src/core/game_server_record_storage.asm
   PROPERTIES COMPILE_OPTIONS "/safeseh"
 )
 set_source_files_properties(src/physics/rts_file_short_name_import.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
+set_source_files_properties(src/physics/rts_file_short_name.cpp PROPERTIES VS_SETTINGS
+    "$<$<CONFIG:Debug>:BasicRuntimeChecks=Default;Optimization=MaxSpeed;InlineFunctionExpansion=AnySuitable;SupportJustMyCode=false>")
 set_source_files_properties(
     src/core/recorded_model_startup.cpp
     src/core/recorded_model_lifetime.cpp
