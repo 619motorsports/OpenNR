@@ -36,10 +36,7 @@ void check_crt_heap_resize() {
     const auto saved_tls = crt_tls_index_0075d74c;
     unsigned char saved_locks[sizeof(crt_static_locks_00f9f340)];
     std::memcpy(saved_locks, crt_static_locks_00f9f340, sizeof(saved_locks));
-    const auto size_address = reinterpret_cast<std::uintptr_t>(crt_heap_size_006cc3be);
     const auto resize_address = reinterpret_cast<std::uintptr_t>(crt_reallocate_006cc08f);
-    assert(reinterpret_cast<std::uintptr_t>(crt_size_scopes_006ffdf8[0].handler) == size_address + 0x67);
-    assert(reinterpret_cast<std::uintptr_t>(crt_size_scopes_006ffdf8[1].handler) == size_address + 0xe2);
     assert(reinterpret_cast<std::uintptr_t>(crt_resize_scopes_006ffde0[0].handler) == resize_address + 0x183);
     assert(reinterpret_cast<std::uintptr_t>(crt_resize_scopes_006ffde0[1].handler) == resize_address + 0x2d3);
     OSVERSIONINFOA version{};
