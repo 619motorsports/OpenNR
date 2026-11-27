@@ -80,7 +80,7 @@ void __cdecl rts_error_return_10004f60() {}
 void __cdecl rts_error_return_10004f70() {}
 void __cdecl rts_error_return_10004f80() {}
 void __cdecl rts_error_return_10004f90() {}
-RTS_ERROR_RETURN(rts_error_return_10004fa0)
+void __cdecl rts_error_return_10004fa0() {}
 RTS_ERROR_RETURN(rts_error_return_10004fb0)
 RTS_ERROR_RETURN(rts_error_return_10004fc0)
 RTS_ERROR_RETURN(rts_error_return_10004fd0)
