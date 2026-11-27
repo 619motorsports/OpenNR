@@ -21,31 +21,36 @@ __declspec(noinline) void __cdecl set_audio_flag_004548e0(std::uint32_t value) {
 }
 #pragma optimize("y", off)
 
-// Preserve both x87 status tests and the raw final scalar copy.
-__declspec(naked) void __cdecl set_audio_volume_004f37c0(float) {
-    using nr::physics::track_zero_006ea454;
-    using nr::physics::track_one_006e97d8;
+// Keep x87 status-word comparisons; C++ float comparisons compile to SSE here.
+__declspec(noinline) void __cdecl set_audio_volume_004f37c0(float value) {
+    unsigned short status;
+    const float* p_bound = &nr::physics::track_zero_006ea454;
     __asm {
-        fld dword ptr [esp + 4]
-        fcomp dword ptr [track_zero_006ea454]
+        fld dword ptr [value]
+        mov eax, p_bound
+        fcomp dword ptr [eax]
         fnstsw ax
-        test ah, 5
-        jp volume_upper
-        mov dword ptr [audio_volume_00748504], 0
-        ret
-    volume_upper:
-        fld dword ptr [esp + 4]
-        fcomp dword ptr [track_one_006e97d8]
-        fnstsw ax
-        and eax, 4100h
-        jnz volume_copy
-        mov dword ptr [audio_volume_00748504], 3f800000h
-        ret
-    volume_copy:
-        mov eax, [esp + 4]
-        mov [audio_volume_00748504], eax
-        ret
+        mov status, ax
     }
+    const unsigned short lower_flags = status & 0x0500u;
+    if (lower_flags == 0x0100u || lower_flags == 0x0400u) {
+        audio_volume_00748504 = 0.0f;
+        return;
+    }
+
+    p_bound = &nr::physics::track_one_006e97d8;
+    __asm {
+        fld dword ptr [value]
+        mov eax, p_bound
+        fcomp dword ptr [eax]
+        fnstsw ax
+        mov status, ax
+    }
+    if ((status & 0x4100u) == 0) {
+        audio_volume_00748504 = 1.0f;
+        return;
+    }
+    audio_volume_00748504 = value;
 }
 
 }
