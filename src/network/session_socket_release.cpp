@@ -21,9 +21,10 @@ void __cdecl release_local_socket_005cf2c0(SocketObject* socket) {
     *reinterpret_cast<volatile std::uint8_t*>(data + 0x631) = 0;
 }
 
-// NR2003.exe 005CAA80, 5 bytes; 005C8980, 5 bytes. These are actual separate native tail entries.
-__declspec(naked) void __cdecl release_serial_socket_005caa80(SocketObject*) {
-    __asm { jmp destroy_serial_socket_005caec0 }
+// NR2003.exe 005CAA80 is a five-byte jump to 005CAEC0.
+// NR2003.exe 005C8980 is a separate five-byte tail entry.
+__declspec(noinline) void __cdecl release_serial_socket_005caa80(SocketObject* socket) {
+    destroy_serial_socket_005caec0(socket);
 }
 
 __declspec(naked) void __cdecl release_tapi_socket_005c8980(SocketObject*) {
