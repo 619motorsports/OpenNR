@@ -3,13 +3,15 @@
 namespace nr2003::core {
 extern std::uint8_t main_zero_state_00761000[0x84f000];
 
+// Main 00566AD0 leaves the row unchanged and removes the stack argument.
+void __fastcall ignore_client_reset_00566ad0(void*, void*, std::uint32_t) {}
+
 namespace {
 using IgnoreLane = void (__fastcall*)(void*, void*, std::uint32_t);
 
-// Main 0059FA60, 0059FA70 and 00566AD0 return without changing the model.
+// Main 0059FA60 and 0059FA70 leave the row unchanged.
 void __fastcall ignore_client_lane_0059fa60(void*, void*, std::uint32_t) {}
 void __fastcall ignore_server_lane_0059fa70(void*, void*, std::uint32_t) {}
-void __fastcall ignore_client_reset_00566ad0(void*, void*, std::uint32_t) {}
 
 // Main 0059FA80 forwards the lane to the race interface.
 std::uint32_t __fastcall notify_server_lane_0059fa80(void*, void*, std::uint32_t lane) {

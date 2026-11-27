@@ -6,8 +6,10 @@
 #include "game_server_session_transition.h"
 #include "recorded_model_startup.h"
 #include "server_recorded_model_startup.h"
+#include "short_model_reset.h"
 #include "menus/resource_objects.h"
 #include "network/record_controller_finish.h"
+#include "network/recording_playback_reset.h"
 #include "game_main.h"
 #include "network/session_chat.h"
 
@@ -42,6 +44,17 @@ std::uint8_t* __fastcall recorded_model_packet_00566ab0(std::uint8_t* model) {
 void __fastcall publish_recorded_model_00566ac0(std::uint8_t* model) {
     network::publish_record_controller_model_00592dc0(model, 1);
 }
+
+void* __fastcall recording_auxiliary_position_005aa300(void* model) {
+    return car_aux_position_005a1430(network::recording_auxiliary_00e4d4c8 + word<U>(model, 0x5b2) * 0x32c);
+}
+
+void* __fastcall recording_auxiliary_motion_005aa320(void* model) {
+    return car_aux_motion_005a1440(network::recording_auxiliary_00e4d4c8 + word<U>(model, 0x5b2) * 0x32c);
+}
+
+// Main 005AA910 removes the stack argument without changing the row.
+void __fastcall ignore_recording_lane_005aa910(void*, void*, U) {}
 }
 
 // Main 006F5DC8 and 006F5DEC, nine slots each.
@@ -67,6 +80,24 @@ const void* const recorded_base_table_006f5dec[9] = {
     reinterpret_cast<const void*>(embedded_car_zero_004f62a0),
     reinterpret_cast<const void*>(menus::pure_call_006c4ac0),
     reinterpret_cast<const void*>(menus::pure_call_006c4ac0),
+};
+
+// Main 006F70E0 and 006F70E8 use the playback auxiliary bank.
+const void* const recorded_auxiliary_table_006f70e0[2] = {
+    reinterpret_cast<const void*>(ignore_recording_lane_005aa910),
+    reinterpret_cast<const void*>(ignore_client_reset_00566ad0),
+};
+
+const void* const recorded_model_table_006f70e8[9] = {
+    reinterpret_cast<const void*>(initialize_recorded_model_geometry_00562e80),
+    reinterpret_cast<const void*>(recorded_model_packet_00566aa0),
+    reinterpret_cast<const void*>(recorded_model_packet_00566ab0),
+    reinterpret_cast<const void*>(publish_recorded_model_00566ac0),
+    reinterpret_cast<const void*>(keep_recorded_model_00566a50),
+    reinterpret_cast<const void*>(embedded_car_false_004f6290),
+    reinterpret_cast<const void*>(embedded_car_zero_004f62a0),
+    reinterpret_cast<const void*>(recording_auxiliary_position_005aa300),
+    reinterpret_cast<const void*>(recording_auxiliary_motion_005aa320),
 };
 
 // Main 00562E80, 202 bytes. Resolve geometry before the selected-model bank update.

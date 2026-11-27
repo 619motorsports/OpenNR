@@ -15,9 +15,9 @@ void __fastcall prepare_recorded_float_return_005aac00(void*);
 void __fastcall prepare_recorded_double_return_005aac10(void*);
 
 extern const void* const recorded_base_table_006f5dec[9];
-// Native views; no storage extent or ownership is added.
-extern const std::uint8_t recorded_model_table_006f70e8[];
-extern const std::uint8_t recorded_auxiliary_table_006f70e0[];
+extern const void* const recorded_model_table_006f70e8[9];
+extern const void* const recorded_auxiliary_table_006f70e0[2];
+// Native storage views.
 extern std::uint8_t recorded_grid_rows_00e56d6c[];
 extern std::uint8_t recorded_grid_columns_00e6ed6c[];
 extern std::uint8_t recorded_grid_times_00e6f06c[];

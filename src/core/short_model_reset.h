@@ -7,6 +7,7 @@ std::uint8_t* __cdecl publish_server_auxiliary_004f5950();
 std::uint8_t* __cdecl publish_client_auxiliary_00562e60();
 void __cdecl auxiliary_server_startup_004f5940();
 void __cdecl auxiliary_client_startup_00562e50();
+void __fastcall ignore_client_reset_00566ad0(void*, void*, std::uint32_t);
 
 inline std::uint8_t* publish_auxiliary_rows(std::uint8_t* row, const void* methods) {
     for (unsigned i = 0; i != 48; ++i, row += 0x32c)
