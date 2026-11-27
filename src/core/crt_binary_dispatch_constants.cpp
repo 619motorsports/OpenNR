@@ -1,5 +1,48 @@
+#include "crt_binary_dispatch.h"
 
+#include <cstddef>
+
+namespace {
+using DispatchTarget = void (__cdecl*)();
+
+struct BinaryDescriptor {
+    unsigned char header[16];
+    DispatchTarget targets[16];
+};
+
+static_assert(offsetof(BinaryDescriptor, targets) == 16);
+static_assert(sizeof(BinaryDescriptor) == 80);
+}
 extern "C" {
+
+// Main 0075CBC0. The interior entry skips the FXCH at 006CDB8D.
+using nr2003::core::crt_binary_indefinite_006cdbf6;
+using nr2003::core::crt_binary_nan_pair_006cdbb7;
+using nr2003::core::crt_binary_nan_swap_006cdb8d;
+using nr2003::core::crt_binary_remainder_006c5234;
+using nr2003::core::crt_binary_zero_006cdb54;
+
+BinaryDescriptor crt_binary_fmod_descriptor_0075cbc0{
+    {4, 'f', 'm', 'o', 'd', 0, 0, 0, 0, 0, 0, 0, 0, 2, 0x16, 0},
+    {
+        crt_binary_remainder_006c5234,
+        crt_binary_indefinite_006cdbf6,
+        reinterpret_cast<DispatchTarget>(reinterpret_cast<const unsigned char*>(crt_binary_nan_swap_006cdb8d) + 2),
+        crt_binary_indefinite_006cdbf6,
+        crt_binary_zero_006cdb54,
+        crt_binary_indefinite_006cdbf6,
+        reinterpret_cast<DispatchTarget>(reinterpret_cast<const unsigned char*>(crt_binary_nan_swap_006cdb8d) + 2),
+        crt_binary_indefinite_006cdbf6,
+        crt_binary_nan_swap_006cdb8d,
+        crt_binary_nan_swap_006cdb8d,
+        crt_binary_nan_pair_006cdbb7,
+        crt_binary_nan_swap_006cdb8d,
+        crt_binary_indefinite_006cdbf6,
+        crt_binary_indefinite_006cdbf6,
+        reinterpret_cast<DispatchTarget>(reinterpret_cast<const unsigned char*>(crt_binary_nan_swap_006cdb8d) + 2),
+        crt_binary_indefinite_006cdbf6,
+    },
+};
 
 alignas(4) unsigned char crt_binary_type_map_0075d5bc[16] = {
     0x08, 0x04, 0x08, 0x08, 0x08, 0x04, 0x08, 0x08,
