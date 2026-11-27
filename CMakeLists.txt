@@ -575,6 +575,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/core/crt_multibyte_character.cpp
     src/core/crt_descriptor_read.cpp
     src/core/crt_shift_left.cpp
+    src/core/crt_shift_right.cpp
     src/graphics/startup_graphics_options.cpp
     src/graphics/startup_graphics_options_data.cpp
     src/graphics/startup_graphics_options_tables.cpp

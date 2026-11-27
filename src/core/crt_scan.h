@@ -21,5 +21,7 @@ std::int32_t __cdecl crt_multibyte_character_native_006d66d5(wchar_t*, const cha
 void check_crt_scan();
 void __cdecl crt_shift_left_006d67a0();
 std::uint64_t __cdecl crt_scan_shift_left(std::uint64_t, std::uint8_t);
+void __cdecl crt_shift_right_006caf50();
+std::uint64_t __cdecl crt_scan_shift_right(std::uint64_t, std::uint8_t);
 
 }
