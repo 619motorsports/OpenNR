@@ -2,6 +2,8 @@
 #include "game_server_discovery_storage.h"
 #include "game_startup_text.h"
 #include "game_server_discovery_advertisement.h"
+#include "crt_formatted_output.h"
+#include "crt_curve_math.h"
 #include "../network/communication.h"
 #include "../network/discovery_startup.h"
 #include "../network/discovery_api.h"
@@ -69,6 +71,45 @@ void __cdecl release_server_discovery_00625e20(std::uint32_t accepted) {
         *static_cast<volatile std::uint8_t*>(server_discovery_snapshot_pending_00f9cd86) = 0;
     }
     release_task_signal_005f8f51(startup_log_signal_007566fc);
+}
+
+// NR2003.exe 005469C0, 224 bytes.
+void __cdecl format_server_discovery_sessions_005469c0(
+    char* output, int, std::int32_t count, const void* sessions) {
+    format_006c4f81(output, advertisement_format_0074c8a4, count);
+    if (count <= 0) return;
+
+    const auto* record = static_cast<const std::uint8_t*>(sessions);
+    for (std::int32_t index = 0; index < count; ++index, record += 8) {
+        std::int16_t type;
+        std::int16_t value;
+        std::memcpy(&type, record, sizeof(type));
+        std::memcpy(&value, record + 2, sizeof(value));
+
+        char category = '?';
+        switch (type) {
+            case 2: category = 'T'; break;
+            case 3: category = 'C'; break;
+            case 4: category = 'P'; break;
+            case 5: category = 'Q'; break;
+            case 6: category = 'O'; break;
+            case 7: category = 'R'; break;
+        }
+
+        char entry[16];
+        if (value == 0x7fff) {
+            float floating_value;
+            std::memcpy(&floating_value, record + 4, sizeof(floating_value));
+            const auto converted = crt_ftol_double(static_cast<double>(floating_value));
+            std::int32_t integer;
+            std::memcpy(&integer, &converted, sizeof(integer));
+            format_006c4f81(entry, advertisement_format_0074c8b0, static_cast<int>(category), integer);
+        } else {
+            format_006c4f81(entry, advertisement_format_0074c8a8, static_cast<int>(category),
+                static_cast<int>(value));
+        }
+        std::strcat(output, entry);
+    }
 }
 
 // NR2003.exe 00624940, 156 bytes.

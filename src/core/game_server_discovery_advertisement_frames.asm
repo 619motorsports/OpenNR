@@ -24,6 +24,7 @@ EXTERN ?product_version_005cfd92@core@nr2003@@YAPBDXZ:PROC
 EXTERN ?format_006c4f81@core@nr2003@@YAHPADPBDZZ:PROC
 EXTERN ?format_server_discovery_limits_00546ea0@core@nr2003@@YAXPADHPBE1I@Z:PROC
 EXTERN ?publish_server_discovery_00624940@core@nr2003@@YAEPBX0II@Z:PROC
+EXTERN ?format_server_discovery_sessions_005469c0@core@nr2003@@YAXPADHHPBX@Z:PROC
 EXTERN ?race_mode_005099b0@physics@nr@@YAHXZ:PROC
 EXTERN ?acquire_task_signal_005f8f3e@core@nr2003@@YAHPCJ@Z:PROC
 EXTERN ?release_task_signal_005f8f51@core@nr2003@@YAXPCJ@Z:PROC
@@ -675,179 +676,7 @@ L0054773c:
 L00547742:
  DB 0C3h
 ?update_game_server_discovery_00547360@core@nr2003@@YAXXZ ENDP
-PUBLIC ?format_server_discovery_sessions_005469c0@core@nr2003@@YAXPADHHPBX@Z
-?format_server_discovery_sessions_005469c0@core@nr2003@@YAXPADHHPBX@Z PROC
-L005469c0:
- mov eax, dword ptr [esp + 04h]
-L005469c4:
- sub esp, 010h
-L005469c7:
- push esi
-L005469c8:
- mov esi, dword ptr [esp + 020h]
-L005469cc:
- push esi
-L005469cd:
- push offset ?advertisement_format_0074c8a4@core@nr2003@@3PADA
-L005469d2:
- push eax
-L005469d3:
- call ?format_006c4f81@core@nr2003@@YAHPADPBDZZ
-L005469d8:
- add esp, 0ch
-L005469db:
- test esi, esi
-L005469dd:
- jle L00546a9b
-L005469e3:
- mov ecx, dword ptr [esp + 024h]
-L005469e7:
- push ebx
-L005469e8:
- push ebp
-L005469e9:
- push edi
-L005469ea:
- lea ebp, [ecx + 02h]
-L005469ed:
- mov dword ptr [esp + 02ch], esi
-L005469f1:
- movsx eax, word ptr [ebp - 02h]
-L005469f5:
- add eax, -02h
-L005469f8:
- cmp eax, 05h
-L005469fb:
- ja L00546a1c
-L005469fd:
- jmp dword ptr [4*eax + $discovery_phase_switch_00546aa0]
-L00546a04::
- mov bl, 054h
-L00546a06:
- jmp L00546a1e
-L00546a08::
- mov bl, 043h
-L00546a0a:
- jmp L00546a1e
-L00546a0c::
- mov bl, 050h
-L00546a0e:
- jmp L00546a1e
-L00546a10::
- mov bl, 051h
-L00546a12:
- jmp L00546a1e
-L00546a14::
- mov bl, 04fh
-L00546a16:
- jmp L00546a1e
-L00546a18::
- mov bl, 052h
-L00546a1a:
- jmp L00546a1e
-L00546a1c:
- mov bl, 03fh
-L00546a1e:
- mov ax, word ptr [ebp]
-L00546a22:
- cmp ax, 07fffh
-L00546a26:
- je L00546a3c
-L00546a28:
- movsx edx, ax
-L00546a2b:
- movsx eax, bl
-L00546a2e:
- push edx
-L00546a2f:
- push eax
-L00546a30:
- lea ecx, [esp + 018h]
-L00546a34:
- push offset ?advertisement_format_0074c8a8@core@nr2003@@3PADA
-L00546a39:
- push ecx
-L00546a3a:
- jmp L00546a53
-L00546a3c:
- fld dword ptr [ebp + 02h]
-L00546a3f:
  call _ftol_006c5018
-L00546a44:
- movsx edx, bl
-L00546a47:
- push eax
-L00546a48:
- push edx
-L00546a49:
- lea eax, [esp + 018h]
-L00546a4d:
- push offset ?advertisement_format_0074c8b0@core@nr2003@@3PADA
-L00546a52:
- push eax
-L00546a53:
- call ?format_006c4f81@core@nr2003@@YAHPADPBDZZ
-L00546a58:
- lea edi, [esp + 020h]
-L00546a5c:
- or ecx, -01h
-L00546a5f:
- xor eax, eax
-L00546a61:
- add esp, 010h
-L00546a64:
- repne scasb
-L00546a66:
- not ecx
-L00546a68:
- sub edi, ecx
-L00546a6a:
- add ebp, 08h
-L00546a6d:
- mov esi, edi
-L00546a6f:
- mov edi, dword ptr [esp + 024h]
-L00546a73:
- mov edx, ecx
-L00546a75:
- or ecx, -01h
-L00546a78:
- repne scasb
-L00546a7a:
- mov ecx, edx
-L00546a7c:
- dec edi
-L00546a7d:
- shr ecx, 02h
-L00546a80:
- rep movsd dword ptr es:[edi], dword ptr [esi]
-L00546a82:
- mov eax, dword ptr [esp + 02ch]
-L00546a86:
- mov ecx, edx
-L00546a88:
- and ecx, 03h
-L00546a8b:
- dec eax
-L00546a8c:
- rep movsb byte ptr es:[edi], byte ptr [esi]
-L00546a8e:
- mov dword ptr [esp + 02ch], eax
-L00546a92:
- jne L005469f1
-L00546a98:
- pop edi
-L00546a99:
- pop ebp
-L00546a9a:
- pop ebx
-L00546a9b:
- pop esi
-L00546a9c:
- add esp, 010h
-L00546a9f:
- DB 0C3h
-?format_server_discovery_sessions_005469c0@core@nr2003@@YAXPADHHPBX@Z ENDP
 PUBLIC ?format_server_discovery_options_00546c20@core@nr2003@@YAXPADHPBX@Z
 ?format_server_discovery_options_00546c20@core@nr2003@@YAXPADHPBX@Z PROC
 L00546c20:
@@ -1055,12 +884,4 @@ L00546d2c:
 L00546d2d:
  DB 0C3h
 ?format_server_discovery_options_00546c20@core@nr2003@@YAXPADHPBX@Z ENDP
-.const
-$discovery_phase_switch_00546aa0 LABEL DWORD
- DD L00546a04
- DD L00546a08
- DD L00546a0c
- DD L00546a10
- DD L00546a14
- DD L00546a18
 END
