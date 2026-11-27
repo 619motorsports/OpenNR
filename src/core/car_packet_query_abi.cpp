@@ -139,12 +139,9 @@ __declspec(naked) std::uint32_t __cdecl car_packet_mode_005a1de0() {
         ret
     }
 }
-// Main 005A1E30, 3 bytes. Retain x87 width, raw return bits, and native call words.
-__declspec(naked) std::uint32_t __cdecl car_packet_enabled_005a1e30() {
-    __asm {
-        mov	al, 01h
-        ret
-    }
+// Main 005A1E30, 3 bytes. Return the native AL byte.
+__declspec(noinline) std::uint8_t __cdecl car_packet_enabled_005a1e30() {
+    return 1;
 }
 // Main 005A1E40, 189 bytes. Retain x87 width, raw return bits, and native call words.
 __declspec(naked) std::uint32_t __cdecl car_packet_ratio_005a1e40() {

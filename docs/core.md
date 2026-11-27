@@ -43,6 +43,7 @@ The full game, method-table owners, remaining callbacks, and final component int
 
 The ten pointers at `006F3DC4` use a read-only C++ table. Both car constructors publish its address.
 The flag, scalar, damage, damage snapshot, position, and motion entries use C++.
+Main `005A1DE0` calls `005A1E30`, which sets AL to one; the caller tests AL. The C++ definition returns `std::uint8_t` to preserve this byte result. Evidence: `.local/core/car-packet-enabled-005a1e30-evidence.json`.
 Main `00551990` calls the motion selector at `00551950`. Indices 0–2 select the x, y, and z Float32 samples; other indices select the fallback. The selector returns through x87 ST0. Emitted-object and native-function evidence: `.local/core/car-packet-motion-00551950-evidence.json`.
 Their Main addresses are `004F6290`, `004F62A0`, `004F62B0`, `004F62C0`, `004F62E0`, and `004F6300`.
 Preparation at `004F6190` reloads the configuration pointer before the setup call.

@@ -2,7 +2,7 @@
 #include "embedded_car_interface.h"
 
 namespace nr2003::core {
-std::uint32_t __cdecl car_packet_enabled_005a1e30();
+std::uint8_t __cdecl car_packet_enabled_005a1e30();
 std::uint32_t __cdecl car_packet_ratio_005a1e40();
 // The native selector returns the selected Float32 sample in ST0.
 float __cdecl car_packet_motion_00551950(std::uint32_t);
