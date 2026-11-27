@@ -58,7 +58,6 @@ set_source_files_properties(
     src/graphics/ogl_perspective_region.cpp
     PROPERTIES COMPILE_OPTIONS "/Oy-"
 )
-set_source_files_properties(src/core/model_row_constants.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
 set_source_files_properties(
     src/graphics/ogl_frustum_planes.cpp
     src/graphics/ogl_frustum_plane_math.cpp
@@ -351,7 +350,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/graphics/ogl_perspective_region.cpp
     src/core/game_server_view_transfer.cpp
     src/menus/layout_row_drawing.cpp
-    src/core/model_row_constants.asm
+    src/core/model_row_constants.cpp
     src/graphics/ogl_frustum_planes.cpp
     src/graphics/ogl_frustum_plane_math.cpp
     src/core/game_server_model_receive_data.cpp
