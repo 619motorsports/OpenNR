@@ -43,19 +43,12 @@ __declspec(naked) void __cdecl set_audio_volume_bridge_006c4aa0(float) {
         jmp set_audio_volume_004f37c0
     }
 }
-__declspec(naked) void __cdecl apply_audio_flag_004531f0(std::uint32_t) {
-    __asm {
-        mov eax, [esp + 4]
-        mov [esp + 4], eax
-        jmp set_audio_flag_004548d0
-    }
+void __cdecl apply_audio_flag_004531f0(std::uint32_t value) {
+    set_audio_flag_004548d0(value);
 }
-__declspec(naked) void __cdecl apply_audio_flag_00453200(std::uint32_t) {
-    __asm {
-        mov eax, [esp + 4]
-        mov [esp + 4], eax
-        jmp set_audio_flag_004548e0
-    }
+
+void __cdecl apply_audio_flag_00453200(std::uint32_t value) {
+    set_audio_flag_004548e0(value);
 }
 
 }
