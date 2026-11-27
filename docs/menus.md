@@ -11164,4 +11164,7 @@ No original or recovered function ran.
 No component, archive, or check executable was built.
 The callback setter at `10013D80` stores the third argument at offset `0x9C1` and returns with `ret 4`.
 Evidence is `.local/core/stream-callback-setter-10013d80-evidence.txt`.
+The total setter at `100143F0` sets the presence byte at `0x2C`. It stores the supplied total at `0x2D` and returns with `ret 4`.
+Release output matches all 14 stock instruction bytes.
+Evidence is `.local/core/stream-total-setter-100143f0-evidence.txt`.
 

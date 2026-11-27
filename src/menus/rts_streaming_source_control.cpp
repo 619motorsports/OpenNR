@@ -41,12 +41,13 @@ std::uint32_t __fastcall set_stream_segment_bytes_100143d0(void* object, void*, 
 std::uint32_t __fastcall get_stream_offset_100143e0(void* object) {
     return stream_field<std::uint32_t>(object, 0x20);
 }
-__declspec(naked) std::uint32_t __fastcall set_stream_total_100143f0(void*, void*, std::uint32_t) {
-    __asm mov eax, [esp+4]
-    __asm mov byte ptr [ecx+2ch], 1
-    __asm mov [ecx+2dh], eax
-    __asm ret 4
+#pragma optimize("y", on)
+__declspec(noinline) std::uint32_t __fastcall set_stream_total_100143f0(void* object, void*, std::uint32_t total) {
+    stream_field<std::uint8_t>(object, 0x2c) = 1;
+    stream_field<std::uint32_t>(object, 0x2d) = total;
+    return total;
 }
+#pragma optimize("y", off)
 std::uint32_t __fastcall get_stream_segment_bytes_10014400(void* object) {
     return stream_field<std::uint32_t>(object, 0x18);
 }
