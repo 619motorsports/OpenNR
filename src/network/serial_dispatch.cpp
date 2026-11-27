@@ -1,23 +1,15 @@
 #include "serial_fields.h"
-#include "physics/track_coordinates.h"
 #include "core/crt_formatted_output.h"
 
 namespace nr2003::network {
-using nr::physics::track_five_006ea514;
 // NR2003.exe 005CA7E0 and 005CA7F0, 11 bytes each.
 __declspec(noinline) void __cdecl enable_serial_005ca7e0() { serial_disabled_00f5a214 = 0; }
 __declspec(noinline) void __cdecl disable_serial_005ca7f0() { serial_disabled_00f5a214 = 1; }
 // NR2003.exe 005CBBD0, 6 bytes.
 __declspec(noinline) std::uint32_t __cdecl serial_count_005cbbd0() { return serial_device_count_00f5a218; }
 // NR2003.exe 005CAFC0 and 005CAFD0, 7 bytes each. Both native literals are exactly 5.0f.
-__declspec(naked) float __cdecl serial_first_parameter_005cafc0() {
-    __asm { fld dword ptr [track_five_006ea514] }
-    __asm ret
-}
-__declspec(naked) float __cdecl serial_second_parameter_005cafd0() {
-    __asm { fld dword ptr [track_five_006ea514] }
-    __asm ret
-}
+__declspec(noinline) float __cdecl serial_first_parameter_005cafc0() { return 5.0f; }
+__declspec(noinline) float __cdecl serial_second_parameter_005cafd0() { return 5.0f; }
 // NR2003.exe 005CAA90, 46 bytes. The formatted name retains its unresolved native buffer.
 __declspec(noinline) const char* __cdecl serial_name_005caa90(SocketObject* object) {
     auto* data = serial_field<std::uint8_t*>(object, 8);
