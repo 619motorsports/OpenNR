@@ -4,11 +4,9 @@
 namespace nr::physics {
 using namespace nr2003::network;
 // RTS 1000D800, 10 bytes. The second entry is a native tail call.
-__declspec(naked) void __cdecl rts_initializer_1000d800() {
-    __asm {
-        call rts_construct_program_profile_1000d810
-        jmp rts_register_program_profile_exit_1000d820
-    }
+__declspec(noinline) void __cdecl rts_initializer_1000d800() {
+    rts_construct_program_profile_1000d810();
+    rts_register_program_profile_exit_1000d820();
 }
 }
 namespace nr2003::network {
