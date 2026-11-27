@@ -68,9 +68,8 @@ __declspec(naked) std::uint32_t __cdecl rts_runtime_error_begin_10004cd0() {
     }
 }
 
-// These fourteen complete native bodies are genuine one-byte RET callbacks.
-#define RTS_ERROR_RETURN(name) __declspec(naked) void __cdecl name() { __asm _emit 0c3h }
-RTS_ERROR_RETURN(rts_error_return_10015017)
+// Stock disassembly shows these fourteen callbacks contain only RET.
+void __cdecl rts_error_return_10015017() {}
 void __cdecl rts_error_return_10004f10() {}
 void __cdecl rts_error_return_10004f20() {}
 void __cdecl rts_error_return_10004f30() {}
@@ -84,5 +83,5 @@ void __cdecl rts_error_return_10004fa0() {}
 void __cdecl rts_error_return_10004fb0() {}
 void __cdecl rts_error_return_10004fc0() {}
 void __cdecl rts_error_return_10004fd0() {}
-#undef RTS_ERROR_RETURN
+
 }
