@@ -11167,4 +11167,7 @@ Evidence is `.local/core/stream-callback-setter-10013d80-evidence.txt`.
 The total setter at `100143F0` sets the presence byte at `0x2C`. It stores the supplied total at `0x2D` and returns with `ret 4`.
 Release output matches all 14 stock instruction bytes.
 Evidence is `.local/core/stream-total-setter-100143f0-evidence.txt`.
+At `10013D60`, a null source leaves the object unchanged. Otherwise, the routine clears byte `0x2C` and copies `0x132` dwords to offset `0x4F9`.
+Release output matches all 32 stock instruction bytes.
+Evidence is `.local/core/stream-pending-copy-10013d60-evidence.txt`.
 

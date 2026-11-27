@@ -1,4 +1,5 @@
 #include "rts_streaming_source.h"
+#include <cstring>
 
 namespace nr2003::menus {
 
@@ -54,23 +55,14 @@ std::uint32_t __fastcall get_stream_segment_bytes_10014400(void* object) {
 std::uint32_t __fastcall get_stream_total_10014410(void* object) {
     return stream_field<std::uint32_t>(object, 0x2d);
 }
-__declspec(naked) void __fastcall copy_stream_pending_10013d60(void*, void*, const void*) {
-    __asm {
-        push esi
-        mov esi, [esp+8]
-        test esi, esi
-        jz pending_done
-        push edi
-        mov byte ptr [ecx+2ch], 0
-        lea edi, [ecx+4f9h]
-        mov ecx, 132h
-        rep movsd
-        pop edi
-    pending_done:
-        pop esi
-        ret 4
+#pragma optimize("y", on)
+__declspec(noinline) void __fastcall copy_stream_pending_10013d60(void* object, void*, const void* source) {
+    if (source) {
+        stream_field<std::uint8_t>(object, 0x2c) = 0;
+        std::memcpy(static_cast<std::uint8_t*>(object) + 0x4f9, source, 0x4c8);
     }
 }
+#pragma optimize("y", off)
 #pragma optimize("y", on)
 __declspec(noinline) void __fastcall set_stream_callback_10013d80(void* object, void*, void* callback) {
     stream_field<void*>(object, 0x9c1) = callback;
