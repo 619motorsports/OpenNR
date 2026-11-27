@@ -222,30 +222,17 @@ __declspec(naked) std::uint32_t __cdecl car_packet_ratio_005a1e40() {
         ret
     }
 }
-// Main 00551950, 43 bytes. Retain x87 width, raw return bits, and native call words.
-__declspec(naked) void __cdecl car_packet_motion_00551950(std::uint32_t) {
-    __asm {
-        _emit 08bh
-        _emit 044h
-        _emit 024h
-        _emit 004h
-        sub	eax, 00h
-        je loc_00551974
-        dec	eax
-        je loc_0055196d
-        dec	eax
-        je loc_00551966
-        fld	dword ptr [offset car_query_motion_other_00bf6dc0]
-        ret
-    loc_00551966:
-        fld	dword ptr [offset car_query_motion_z_00bf6db8]
-        ret
-    loc_0055196d:
-        fld	dword ptr [offset car_query_motion_y_00bf6da0]
-        ret
-    loc_00551974:
-        fld	dword ptr [offset car_query_motion_x_00bf6d88]
-        ret
+// Main 00551950, 43 bytes. Return the selected Float32 sample through ST0.
+__declspec(noinline) float __cdecl car_packet_motion_00551950(std::uint32_t index) {
+    switch (index) {
+    case 0:
+        return *reinterpret_cast<const volatile float*>(car_query_motion_x_00bf6d88);
+    case 1:
+        return *reinterpret_cast<const volatile float*>(car_query_motion_y_00bf6da0);
+    case 2:
+        return *reinterpret_cast<const volatile float*>(car_query_motion_z_00bf6db8);
+    default:
+        return *reinterpret_cast<const volatile float*>(car_query_motion_other_00bf6dc0);
     }
 }
 }

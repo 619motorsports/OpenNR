@@ -4,8 +4,8 @@
 namespace nr2003::core {
 std::uint32_t __cdecl car_packet_enabled_005a1e30();
 std::uint32_t __cdecl car_packet_ratio_005a1e40();
-// The native selector returns its extended result in ST0.
-void __cdecl car_packet_motion_00551950(std::uint32_t);
+// The native selector returns the selected Float32 sample in ST0.
+float __cdecl car_packet_motion_00551950(std::uint32_t);
 
 // Native input views; no surrounding storage owner is supplied.
 extern std::uint8_t car_query_flag_mode_00bf6ea0[];

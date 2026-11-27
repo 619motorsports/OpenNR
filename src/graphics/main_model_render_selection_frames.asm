@@ -3,7 +3,7 @@
 option casemap:none
 
 EXTERN ?car_packet_flag_00555120@core@nr2003@@YAIXZ:PROC
-EXTERN ?car_packet_motion_00551950@core@nr2003@@YAXI@Z:PROC
+EXTERN ?car_packet_motion_00551950@core@nr2003@@YAMI@Z:PROC
 EXTERN ?car_query_flag_mode_00bf6ea0@core@nr2003@@3PAEA:BYTE
 EXTERN ?car_query_mode_0074c97c@core@nr2003@@3PAEA:BYTE
 EXTERN ?lock_protected_005f5890@network@nr2003@@YAXPAX@Z:PROC
@@ -95,7 +95,7 @@ native_005519ae:
 native_005519b0:
     push edi
 native_005519b1:
-    call ?car_packet_motion_00551950@core@nr2003@@YAXI@Z
+    call ?car_packet_motion_00551950@core@nr2003@@YAMI@Z
 native_005519b6:
     fstp dword ptr [ebx + 010h]
 native_005519b9:
