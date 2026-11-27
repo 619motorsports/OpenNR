@@ -17,31 +17,23 @@ std::int32_t __cdecl crt_x87_control_006cd762(std::uint32_t bits, std::uint32_t 
     return static_cast<std::int16_t>(saved_control);
 }
 
-// NR2003.exe 0x006CD745, complete original body.
-__declspec(naked) std::int32_t __cdecl crt_x87_status_006cd745() {
+// NR2003.exe 0x006CD745. FSTSW reads the x87 status word.
+std::int32_t __cdecl crt_x87_status_006cd745() {
+    std::uint16_t status{};
     __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        PUSH ECX
-        FSTSW word ptr [EBP + -0x2]
-        MOVSX EAX,word ptr [EBP + -0x2]
-        LEAVE
-        RET
+        FSTSW status
     }
+    return static_cast<std::int16_t>(status);
 }
 
-// NR2003.exe 0x006CD753, complete original body.
-__declspec(naked) std::int32_t __cdecl crt_x87_clear_status_006cd753() {
+// NR2003.exe 0x006CD753. Read status before FNCLEX clears it.
+std::int32_t __cdecl crt_x87_clear_status_006cd753() {
+    std::uint16_t status{};
     __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        PUSH ECX
-        FNSTSW word ptr [EBP + -0x2]
+        FNSTSW status
         FNCLEX
-        MOVSX EAX,word ptr [EBP + -0x2]
-        LEAVE
-        RET
     }
+    return static_cast<std::int16_t>(status);
 }
 
 }
