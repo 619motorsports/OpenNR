@@ -14,37 +14,41 @@ namespace nr2003::core {
 __declspec(noinline) float __cdecl car_packet_x87_00554fa0() {
     return *reinterpret_cast<const volatile float*>(car_query_float_00bf6360);
 }
-// Main 005550C0, 83 bytes. Retain x87 width, raw return bits, and native call words.
-__declspec(naked) std::uint32_t __cdecl car_packet_value_005550c0() {
+// Main 005550C0 selects a z cutoff or a motion-angle cutoff.
+// Keep the first x87 magnitude in ST0 for the native angle calculation.
+__declspec(noinline) std::uint32_t __cdecl car_packet_value_005550c0() {
+    std::uint16_t status;
     __asm {
         fld	dword ptr [offset car_query_motion_x_00bf6d88]
         fabs
         fcom	qword ptr [offset nr::physics::track_constant_006e9808]
         fnstsw	ax
-        and	eax, 0100h
-        jne loc_005550f1
-        fld	dword ptr [offset car_query_motion_x_00bf6d88]
-        fsub	dword ptr [offset car_query_motion_z_00bf6db8]
-        fabs
-        fxch	st(1)
-        fpatan
-        fcomp	qword ptr [offset car_query_angle_006ef7f8]
-        jmp loc_00555101
-    loc_005550f1:
-        fstp	st(0)
-        fld	dword ptr [offset car_query_motion_z_00bf6db8]
-        fabs
-        fcomp	qword ptr [offset random_five_006ed050]
-    loc_00555101:
-        fnstsw	ax
-        and	eax, 04100h
-        jne loc_00555110
-        mov	eax, 01h
-        ret
-    loc_00555110:
-        xor	eax, eax
-        ret
+        mov	status, ax
     }
+    if ((status & 0x0100u) != 0u) {
+        // C0 also selects this path for an unordered first comparison.
+        __asm {
+            fstp	st(0)
+            fld	dword ptr [offset car_query_motion_z_00bf6db8]
+            fabs
+            fcomp	qword ptr [offset random_five_006ed050]
+            fnstsw	ax
+            mov	status, ax
+        }
+    } else {
+        __asm {
+            fld	dword ptr [offset car_query_motion_x_00bf6d88]
+            fsub	dword ptr [offset car_query_motion_z_00bf6db8]
+            fabs
+            fxch	st(1)
+            fpatan
+            fcomp	qword ptr [offset car_query_angle_006ef7f8]
+            fnstsw	ax
+            mov	status, ax
+        }
+    }
+    // C0 or C3 means less, equal, or unordered; native returns one only for greater.
+    return (status & 0x4100u) == 0u;
 }
 // Main 005550A0 returns one only for an ordered magnitude below 0.1.
 __declspec(noinline) std::uint32_t __cdecl car_packet_convert_005550a0() {
