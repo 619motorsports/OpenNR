@@ -11,20 +11,15 @@ std::int32_t __cdecl set_audio_selection_00453210(std::int32_t value) {
     return value;
 }
 
-__declspec(naked) void __cdecl set_audio_flag_004548d0(std::uint32_t) {
-    __asm {
-        mov al, [esp + 4]
-        mov [audio_flag_0089e458], al
-        ret
-    }
+#pragma optimize("y", on)
+__declspec(noinline) void __cdecl set_audio_flag_004548d0(std::uint32_t value) {
+    audio_flag_0089e458 = static_cast<std::uint8_t>(value);
 }
-__declspec(naked) void __cdecl set_audio_flag_004548e0(std::uint32_t) {
-    __asm {
-        mov al, [esp + 4]
-        mov [audio_flag_008a1a44], al
-        ret
-    }
+
+__declspec(noinline) void __cdecl set_audio_flag_004548e0(std::uint32_t value) {
+    audio_flag_008a1a44 = static_cast<std::uint8_t>(value);
 }
+#pragma optimize("y", off)
 
 // Preserve both x87 status tests and the raw final scalar copy.
 __declspec(naked) void __cdecl set_audio_volume_004f37c0(float) {
