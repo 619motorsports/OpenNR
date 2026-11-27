@@ -43,3 +43,13 @@ The Release `nr2003_recovered` archive builds. `game_server.obj` defines the dec
 `format_server_discovery_sessions_005469c0` formats the count with `%d`, then reads `count` 8-byte records; the capacity argument is unused. Record types 2–7 map to `T`, `C`, `P`, `Q`, `O`, `R`, with `?` as the fallback. Values other than `0x7fff` use the signed 16-bit field and `%c%dL`. The sentinel uses the float at offset 4, passes it through `crt_ftol_double` (the original x87 `_ftol` 64-bit truncation wrapper), and formats the low 32 bits with `%c%dS`. Each entry is appended to the output. Evidence: `.local/network/transport-discovery-storage-v1/owner-span-005469c0.txt`, from the stock executable hash recorded above.
 
 The Release `nr2003_recovered` archive builds. The archive defines both the decorated formatter and `crt_ftol_double`; `game_server.obj` calls the conversion and formatting helpers, and retains the count format, type mapping, sentinel branch, and append loop. The assembly caller imports the C++ definition; the obsolete assembly switch table was removed. Original game code was not run.
+
+## Option formatting
+
+`format_server_discovery_options_00546c20` at `0x00546C20` writes one integer and eleven characters. It does not read the capacity argument.
+
+The integer uses bits 22–23 of the dword at offset 8. The characters describe bits at offsets 8, `0x0b`, `0x0c`, `0x10`, `0x20`, and `0x22`.
+
+The character order is `Y`, `F`, `A`, `I`, `S`, `D`, a conditional value, `M`, `L`, `W`, and `1` through `4`. The first ten markers use `-` when their test is false. The seventh marker is `B` when bits 19 and 29 are set, `V` when only bit 19 is set, and `D` when only bit 29 is set. It is `-` when both bits are clear.
+
+Evidence: `.local/network/transport-discovery-storage-v1/owner-span-00546c20.txt`, from the stock executable hash recorded above. The Release `nr2003_recovered` archive builds. `game_server.obj` defines the C++ function and calls the format helper. The assembly caller references the C++ function. Original game code was not run.

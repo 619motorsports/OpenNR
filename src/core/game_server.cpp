@@ -112,6 +112,43 @@ void __cdecl format_server_discovery_sessions_005469c0(
     }
 }
 
+// NR2003.exe 00546C20, 270 bytes.
+void __cdecl format_server_discovery_options_00546c20(
+    char* output, int, const void* options) {
+    const auto* const record = static_cast<const std::uint8_t*>(options);
+    std::uint32_t flags;
+    std::uint32_t value_0c;
+    std::uint32_t value_10;
+    std::memcpy(&flags, record + 8, sizeof(flags));
+    std::memcpy(&value_0c, record + 0x0c, sizeof(value_0c));
+    std::memcpy(&value_10, record + 0x10, sizeof(value_10));
+
+    const char marker_y = (flags & 0x00100000) != 0 ? 'Y' : '-';
+    const char marker_f = (record[0x20] & 1) != 0 ? 'F' : '-';
+    const char marker_a = (flags & 0x02000000) != 0 ? 'A' : '-';
+    const char marker_i = record[0x22] != 0 ? 'I' : '-';
+    const char marker_s = (flags & 0x40000000) != 0 ? 'S' : '-';
+    const char marker_d = (flags & 0x00060000) != 0 ? 'D' : '-';
+    const char marker_conditional =
+        (flags & 0x00080000) != 0
+            ? ((flags & 0x20000000) != 0 ? 'B' : 'V')
+            : ((flags & 0x20000000) != 0 ? 'D' : '-');
+    const char marker_m = (flags & 0x00200000) != 0 ? 'M' : '-';
+    const char marker_l = (record[0x0b] & 1) != 0 ? 'L' : '-';
+    const char marker_w = value_10 == 0 ? 'W' : '-';
+    const char type = static_cast<char>('1' + (value_0c & 3));
+
+    format_006c4f81(
+        output, advertisement_format_0074c8b8,
+        static_cast<int>((flags >> 22) & 3),
+        static_cast<int>(marker_y), static_cast<int>(marker_f),
+        static_cast<int>(marker_a), static_cast<int>(marker_i),
+        static_cast<int>(marker_s), static_cast<int>(marker_d),
+        static_cast<int>(marker_conditional), static_cast<int>(marker_m),
+        static_cast<int>(marker_l), static_cast<int>(marker_w),
+        static_cast<int>(type));
+}
+
 // NR2003.exe 00624940, 156 bytes.
 std::uint8_t __cdecl publish_server_discovery_00624940(
     const void* snapshot, const void* payload, std::uint32_t size, std::uint32_t mode) {
