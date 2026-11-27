@@ -4,6 +4,10 @@
 #pragma runtime_checks("", off)
 #pragma optimize("gty", on)
 
+namespace nr2003::core {
+extern std::uint8_t main_zero_state_00761000[0x84f000];
+}
+
 namespace nr2003::network {
 bool __fastcall validate_record_bank_00540d20(
     RecordBankView* bank, void*, std::int32_t byte_limit,
@@ -21,7 +25,8 @@ bool __fastcall validate_record_bank_00540d20(
         const auto address = reinterpret_cast<std::uintptr_t>(bank) + 8u
             + current * sizeof(RecordEntryView);
         if (!validate_record_00540f30(reinterpret_cast<RecordEntryView*>(address), nullptr)) {
-            *failure = record_validation_failure_00be0e68;
+            // Main 00540D8E stores the address of the failure buffer.
+            *failure = core::main_zero_state_00761000 + (0x00be0e68 - 0x00761000);
             return false;
         }
         const auto index = bank->field_04;
