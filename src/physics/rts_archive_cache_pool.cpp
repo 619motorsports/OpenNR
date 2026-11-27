@@ -150,7 +150,7 @@ std::uint64_t __fastcall rts_archive_cached_bytes_10003880(void* cache, std::uin
 }
 
 // rts.dll 10004280, one byte. This is the original empty exit callback.
-__declspec(naked) void __cdecl rts_archive_cache_exit_10004280() { __asm _emit 0xc3 }
+void __cdecl rts_archive_cache_exit_10004280() {}
 
 // rts.dll 10004250, 41 bytes. The registration guard is stored before the callback.
 void* __cdecl rts_archive_cache_allocator_10004250() {
