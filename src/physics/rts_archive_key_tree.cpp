@@ -40,7 +40,7 @@ void rotate_right(void* node) {
 }
 
 // rts.dll 1000AC10, one byte. This is the complete registered native callback.
-__declspec(naked) void __cdecl rts_archive_key_exit_1000ac10() { __asm _emit 0xc3 }
+void __cdecl rts_archive_key_exit_1000ac10() {}
 
 // rts.dll 1000ABE0, 41 bytes. No complete allocator or guard owner is inferred.
 void* __cdecl rts_archive_key_allocator_1000abe0() {
