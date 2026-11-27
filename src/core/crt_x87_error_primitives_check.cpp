@@ -44,6 +44,40 @@ void check_crt_x87_error_primitives() {
     crt_x87_decompose_006cd684(minimum, &exponent);
     __asm { FSTP result }
     assert(result == 0.5 && exponent == -1073);
+    const std::uint64_t negative_minimum_bits = 0x8000000000000001ULL;
+    std::memcpy(&minimum, &negative_minimum_bits, sizeof(minimum));
+    crt_x87_decompose_006cd684(minimum, &exponent);
+    __asm { FSTP result }
+    assert(result == -0.5 && exponent == -1073);
+
+    const std::uint64_t largest_subnormal_bits = 0x000fffffffffffffULL;
+    std::memcpy(&minimum, &largest_subnormal_bits, sizeof(minimum));
+    crt_x87_decompose_006cd684(minimum, &exponent);
+    __asm { FSTP result }
+    std::uint64_t result_bits{};
+    std::memcpy(&result_bits, &result, sizeof(result_bits));
+    assert(result_bits == 0x3feffffffffffffeULL && exponent == -1022);
+
+    const std::uint64_t negative_zero_bits = 0x8000000000000000ULL;
+    std::memcpy(&minimum, &negative_zero_bits, sizeof(minimum));
+    crt_x87_decompose_006cd684(minimum, &exponent);
+    __asm { FSTP result }
+    std::memcpy(&result_bits, &result, sizeof(result_bits));
+    assert(result_bits == 0 && exponent == 0);
+
+    const std::uint64_t infinity_bits = 0x7ff0000000000000ULL;
+    std::memcpy(&minimum, &infinity_bits, sizeof(minimum));
+    crt_x87_decompose_006cd684(minimum, &exponent);
+    __asm { FSTP result }
+    assert(result == 0.5 && exponent == 1025);
+
+    const std::uint64_t nan_bits = 0x7ff8000000000000ULL;
+    std::memcpy(&minimum, &nan_bits, sizeof(minimum));
+    crt_x87_decompose_006cd684(minimum, &exponent);
+    __asm { FSTP result }
+    std::memcpy(&result_bits, &result, sizeof(result_bits));
+    assert(result_bits == 0 && exponent == 0);
+
     const std::int32_t status_before = crt_x87_status_006cd745();
     const std::int32_t status_cleared = crt_x87_clear_status_006cd753();
     assert(status_before == status_cleared);

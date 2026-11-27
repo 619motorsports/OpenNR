@@ -18,97 +18,55 @@ double __cdecl crt_x87_set_exponent_006cd59d(double value, std::int32_t exponent
     return result;
 }
 
-// NR2003.exe 0x006CD684, complete original body.
-__declspec(naked) void __cdecl crt_x87_decompose_006cd684(double, std::int32_t*) {
+// NR2003.exe 0x006CD684 returns the normalized mantissa in x87 ST0.
+void __cdecl crt_x87_decompose_006cd684(double value, std::int32_t* exponent_out) {
+    std::uint64_t bits{};
+    std::memcpy(&bits, &value, sizeof(bits));
+
+    std::uint16_t compare_status{};
     __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        PUSH ECX
-        PUSH ECX
-        FLD qword ptr [EBP + 0x8]
+        FLD qword ptr value
         FCOMP qword ptr [crt_x87_zero_006ffab8]
-        PUSH ESI
         FNSTSW AX
-        SAHF
-        JNZ err_006cd6a4
-        FLDZ
-        XOR ESI,ESI
-        FSTP qword ptr [EBP + -0x8]
-        JMP err_006cd73a
-    err_006cd6a4:
-        XOR ECX,ECX
-        TEST word ptr [EBP + 0xe],0x7ff0
-        JNZ err_006cd713
-        TEST dword ptr [EBP + 0xc],0xfffff
-        JNZ err_006cd6bc
-        CMP dword ptr [EBP + 0x8],ECX
-        JZ err_006cd713
-    err_006cd6bc:
-        FLD qword ptr [EBP + 0x8]
-        FCOMP qword ptr [crt_x87_zero_006ffab8]
-        MOV ESI,0xfffffc03
-        FNSTSW AX
-        SAHF
-        JNC err_006cd6d4
-        PUSH 0x1
-        POP EAX
-        JMP err_006cd6d6
-    err_006cd6d4:
-        XOR EAX,EAX
-    err_006cd6d6:
-        TEST byte ptr [EBP + 0xe],0x10
-        JNZ err_006cd6ef
-        SHL dword ptr [EBP + 0xc],0x1
-        TEST byte ptr [EBP + 0xb],0x80
-        JZ err_006cd6e9
-        OR dword ptr [EBP + 0xc],0x1
-    err_006cd6e9:
-        SHL dword ptr [EBP + 0x8],0x1
-        DEC ESI
-        JMP err_006cd6d6
-    err_006cd6ef:
-        // Keep the original full-width immediate encoding: AND word ptr [EBP + 0xe],0xffef.
-        _emit 0x66
-        _emit 0x81
-        _emit 0x65
-        _emit 0x0e
-        _emit 0xef
-        _emit 0xff
-        CMP EAX,ECX
-        JZ err_006cd6fd
-        OR byte ptr [EBP + 0xf],0x80
-    err_006cd6fd:
-        FLD qword ptr [EBP + 0x8]
-        PUSH ECX
-        PUSH ECX
-        PUSH ECX
-        FSTP qword ptr [ESP]
-        CALL crt_x87_set_exponent_006cd59d
-        FSTP qword ptr [EBP + -0x8]
-        ADD ESP,0xc
-        JMP err_006cd73a
-    err_006cd713:
-        FLD qword ptr [EBP + 0x8]
-        PUSH ECX
-        PUSH ECX
-        PUSH ECX
-        FSTP qword ptr [ESP]
-        CALL crt_x87_set_exponent_006cd59d
-        MOV EAX,dword ptr [EBP + 0xe]
-        ADD ESP,0xc
-        FSTP qword ptr [EBP + -0x8]
-        SHR EAX,0x4
-        AND AX,0x7ff
-        MOVSX ESI,AX
-        SUB ESI,0x3fe
-    err_006cd73a:
-        MOV EAX,dword ptr [EBP + 0x10]
-        FLD qword ptr [EBP + -0x8]
-        MOV dword ptr [EAX],ESI
-        POP ESI
-        LEAVE
-        RET
+        MOV compare_status, AX
     }
+
+    std::int32_t exponent{};
+    std::uint64_t result_bits{};
+    if ((compare_status & 0x4000) == 0) {
+        const std::uint16_t exponent_field =
+            static_cast<std::uint16_t>((bits >> 52) & 0x7ff);
+        if (exponent_field == 0) {
+            std::int32_t result_exponent = -1021;
+            std::uint16_t sign_status{};
+            __asm {
+                FLD qword ptr value
+                FCOMP qword ptr [crt_x87_zero_006ffab8]
+                FNSTSW AX
+                MOV sign_status, AX
+            }
+            const bool is_negative = (sign_status & 0x0100) != 0;
+
+            while ((bits & (1ULL << 52)) == 0) {
+                bits <<= 1;
+                --result_exponent;
+            }
+            bits &= ~(1ULL << 52);
+            if (is_negative) {
+                bits |= 0x8000000000000000ULL;
+            }
+            result_bits = (bits & 0x800fffffffffffffULL) | (0x3feULL << 52);
+            exponent = result_exponent;
+        } else {
+            result_bits = (bits & 0x800fffffffffffffULL) | (0x3feULL << 52);
+            exponent = static_cast<std::int32_t>(exponent_field) - 0x3fe;
+        }
+    }
+
+    double result{};
+    std::memcpy(&result, &result_bits, sizeof(result));
+    *exponent_out = exponent;
+    __asm { FLD qword ptr result }
 }
 
 }
