@@ -105,6 +105,13 @@ Evidence: `.local/graphics/renderer-configuration-getters-v2/result.json` and `r
 
 # Material lighting and fog composition
 
+## Main model frames
+
+The routine at `00560550` returns a float in x87 ST0, as its caller at `00551890` expects. Index 0 reads view `00c084c0`. Index 1 reads view `00c08310`.
+Indices 2 and 3 combine two view fields with the scalar at `00c0869c`. Index 2 adds the scalar, and index 3 subtracts it. Other indices load `track_zero_006ea454`.
+The C++ source keeps the native x87 operations. Static evidence is in `.local/graphics/model-frame-suspension-00560550.txt`.
+The Release Main archive builds. Its C++ object defines the symbol, and the assembly object references it.
+
 Five complete OGL functions add 684 native bytes and 176 instructions. No storage receives owner credit.
 
 | Native span | Bytes | Behavior |

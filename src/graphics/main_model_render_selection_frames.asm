@@ -58,6 +58,7 @@ EXTERN ?update_model_render_offsets_00565c30@network@nr2003@@YAXPAX@Z:PROC
 EXTERN ?update_model_render_surface_coefficients_00556e30@network@nr2003@@YAXPAXIIIII@Z:PROC
 EXTERN ?xor_bytes_00425e80@network@nr2003@@YIPAXPAX00PBX1I@Z:PROC
 
+EXTERN ?model_frame_suspension_00560550@network@nr2003@@YAXI@Z:PROC
 EXTERN ?model_frame_lateral_00551920@network@nr2003@@YAXI@Z:PROC
 
 .code
@@ -575,61 +576,6 @@ native_00551cd3:
     DB 0C3h ; Native RET without an immediate.
 ?select_model_render_frame_00551990@network@nr2003@@YAXPAX@Z ENDP
 
-; Main 00560550, 91 code bytes. Preserve the original public frame.
-PUBLIC ?model_frame_suspension_00560550@network@nr2003@@YAXI@Z
-?model_frame_suspension_00560550@network@nr2003@@YAXI@Z PROC
-native_00560550:
-    mov eax, dword ptr [esp + 04h]
-native_00560554:
-    cmp eax, 03h
-native_00560557:
-    ja native_005605a4
-native_00560559:
-    jmp dword ptr [4*eax + native_005605ac]
-native_00560560:
-    mov eax, dword ptr [?model_frame_view_00c084c0@network@nr2003@@3PAEA]
-native_00560565:
-    fld dword ptr [eax + 04ch]
-native_00560568:
-    DB 0C3h ; Native RET without an immediate.
-native_00560569:
-    mov ecx, dword ptr [?model_frame_view_00c08310@network@nr2003@@3PAEA]
-native_0056056f:
-    fld dword ptr [ecx + 04ch]
-native_00560572:
-    DB 0C3h ; Native RET without an immediate.
-native_00560573:
-    mov edx, dword ptr [?model_frame_view_00c084b4@network@nr2003@@3PAEA]
-native_00560579:
-    mov eax, dword ptr [?model_frame_view_00c08254@network@nr2003@@3PAEA]
-native_0056057e:
-    fld dword ptr [edx + 04ch]
-native_00560581:
-    fadd dword ptr [eax + 04ch]
-native_00560584:
-    fadd dword ptr [?model_frame_view_00c0869c@network@nr2003@@3PAEA]
-native_0056058a:
-    DB 0C3h ; Native RET without an immediate.
-native_0056058b:
-    mov ecx, dword ptr [?model_frame_view_00c084b8@network@nr2003@@3PAEA]
-native_00560591:
-    mov edx, dword ptr [?model_frame_view_00c08254@network@nr2003@@3PAEA]
-native_00560597:
-    fld dword ptr [ecx + 04ch]
-native_0056059a:
-    fadd dword ptr [edx + 04ch]
-native_0056059d:
-    fsub dword ptr [?model_frame_view_00c0869c@network@nr2003@@3PAEA]
-native_005605a3:
-    DB 0C3h ; Native RET without an immediate.
-native_005605a4:
-    fld dword ptr [?track_zero_006ea454@physics@nr@@3MB]
-native_005605aa:
-    DB 0C3h ; Native RET without an immediate.
-    DB 090h
-native_005605ac LABEL DWORD
-    DD native_00560560,native_00560569,native_00560573,native_0056058b
-?model_frame_suspension_00560550@network@nr2003@@YAXI@Z ENDP
 
 ; Main 00565B70, 181 code bytes. Preserve the original public frame.
 PUBLIC ?update_model_render_steering_00565b70@network@nr2003@@YAXPAX@Z
