@@ -1,22 +1,16 @@
 #include "game_server_lobby.h"
 
 namespace nr2003::core {
-// Main 0056E1D0..0056E1F6, 39 bytes. Retain the native x87 comparison, NaN path, and ST(0) return.
-__declspec(naked) float __cdecl server_selection_value_0056e1d0() {
-    using nr::physics::track_zero_006ea454;
-    __asm {
-        fld dword ptr [server_selection_value_00c5f41c]
-        fcomp dword ptr [track_zero_006ea454]
-        fnstsw ax
-        test ah,5
-        jp unchanged
-        fld dword ptr [track_zero_006ea454]
-        fst dword ptr [server_selection_value_00c5f41c]
-        ret
-    unchanged:
-        fld dword ptr [server_selection_value_00c5f41c]
-        ret
+// NR2003.exe 0056E1D0..0056E1F6. Evidence ev_9af01997c0805f6fb7b7fcdd5abf00d08d08295b84c88b72d940d38cdee92eea.
+// Negative values clamp to zero. NaNs pass through.
+float __cdecl server_selection_value_0056e1d0() {
+    volatile float& value=*reinterpret_cast<volatile float*>(server_selection_value_00c5f41c);
+    const auto& zero=nr::physics::track_zero_006ea454;
+    if (value<zero) {
+        value=zero;
+        return zero;
     }
+    return value;
 }
 
 // Main 0056E200..0056E225, 38 bytes. A disabled bound replaces only AL with FF.
