@@ -1,6 +1,7 @@
 #include "rts_error_startup.h"
 #include "rts_message_format.h"
 #include <windows.h>
+#include <cstdarg>
 
 namespace nr2003::network {
 namespace {
@@ -17,23 +18,13 @@ void __cdecl debugger(char* buffer, const char* pattern, const void* arguments) 
 }
 }
 
-// rts.dll 10004ED0, 61 bytes. Keep the actual 256-byte stack buffer and variadic argument address.
-__declspec(naked) void __cdecl rts_error_debugger_print_10004ed0(const char*, ...) {
-    __asm {
-        mov ecx, [esp + 4]
-        sub esp, 100h
-        lea eax, [esp + 108h]
-        lea edx, [esp]
-        push esi
-        push eax
-        push ecx
-        push edx
-        call debugger
-        add esp, 12
-        pop esi
-        add esp, 100h
-        ret
-    }
+// rts.dll 10004ED0, 61 bytes. Keep the actual 256-byte stack buffer.
+void __cdecl rts_error_debugger_print_10004ed0(const char* pattern, ...) {
+    char buffer[256];
+    std::va_list arguments;
+    va_start(arguments, pattern);
+    debugger(buffer, pattern, arguments);
+    va_end(arguments);
 }
 
 // rts.dll 10016E7C, 81 bytes. Only four fields of the native 32-byte stream receive initial values.
