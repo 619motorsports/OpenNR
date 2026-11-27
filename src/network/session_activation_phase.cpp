@@ -4,14 +4,9 @@
 namespace nr2003::core {
 
 // NR2003.exe 0061F420, 15 bytes. Preserve the complete zero-extended result.
-__declspec(naked) bool __cdecl game_server_view_active_0061f420() {
-    __asm {
-        mov ecx, game_view_mode_00f9cd74
-        xor eax, eax
-        cmp ecx, 2
-        sete al
-        ret
-    }
+__declspec(noinline) std::uint32_t __cdecl game_server_view_active_0061f420() {
+    return static_cast<std::uint32_t>(
+        *static_cast<volatile std::uint32_t*>(&game_view_mode_00f9cd74) == 2);
 }
 
 // NR2003.exe 0055A5B0, 10 bytes. The native setter also returns its raw input in EAX.
