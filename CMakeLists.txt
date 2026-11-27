@@ -1887,6 +1887,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/core/crt_old_small_heap_page.cpp
     src/core/crt_unsigned_multiply.cpp
     src/core/crt_unsigned_divide.cpp
+    src/core/crt_unsigned_remainder.cpp
     src/core/crt_signed_divide.cpp
     src/core/crt_module_linker_version.cpp
     src/core/crt_heap_threshold.cpp
@@ -2838,6 +2839,7 @@ add_executable(recovery_check EXCLUDE_FROM_ALL
     src/core/crt_old_small_heap_regions_check.cpp
     src/core/crt_unsigned_multiply_check.cpp
     src/core/crt_unsigned_divide_check.cpp
+    src/core/crt_unsigned_remainder_check.cpp
     src/core/crt_signed_divide_check.cpp
     src/core/crt_heap_threshold_check.cpp
     src/core/crt_heap_resize_check.cpp

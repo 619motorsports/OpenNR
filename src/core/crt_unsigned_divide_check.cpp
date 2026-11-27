@@ -2,8 +2,21 @@
 
 #include <cassert>
 #include <cstdint>
+#include <windows.h>
 
 namespace nr2003::core {
+namespace {
+
+bool catches_divide_by_zero() {
+    __try {
+        (void)divide_unsigned64_006c6980(1, 0);
+    } __except (GetExceptionCode() == EXCEPTION_INT_DIVIDE_BY_ZERO) {
+        return true;
+    }
+    return false;
+}
+
+}
 
 void check_crt_unsigned_divide() {
     const std::uint64_t values[] = {
@@ -16,6 +29,7 @@ void check_crt_unsigned_divide() {
                 assert(divide_unsigned64_006c6980(dividend, divisor) == dividend / divisor);
         }
     }
+    assert(catches_divide_by_zero());
 }
 
 }
