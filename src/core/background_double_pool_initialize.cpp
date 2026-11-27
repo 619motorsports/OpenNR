@@ -47,27 +47,10 @@ void __cdecl initialize_from_home(network::ProtectedPool* pool,volatile U* home,
     } while (cursor<end);
 }
 }
-// Main 0040C1F0, 141 bytes. Capture size/count before writes can change their homes.
-__declspec(naked) void __fastcall initialize_background_double_pool_0040c1f0(network::ProtectedPool*,void*,void*,U,U) {
-    __asm {
-        push ebx
-        push ebp
-        mov eax,[esp+10h]
-        push esi
-        push edi
-        mov edi,[esp+1ch]
-        lea edx,[esp+14h]
-        push edi
-        push eax
-        push edx
-        push ecx
-        call double_initialize_detail::initialize_from_home
-        add esp,10h
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret 0ch
-    }
+// Keep the native field-write order in the shared helper.
+void __fastcall initialize_background_double_pool_0040c1f0(
+    network::ProtectedPool* pool,void*,void* home,U bytes,U buckets) {
+    double_initialize_detail::initialize_from_home(
+        pool,reinterpret_cast<volatile U*>(&home),bytes,buckets);
 }
 }
