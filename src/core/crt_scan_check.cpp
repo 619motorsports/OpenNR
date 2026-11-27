@@ -60,6 +60,17 @@ void check_crt_scan() {
     assert(scan_006c4ac9("%7", "%%%d", &first) == 1 && first == 7);
     for (const std::uint8_t shift : {std::uint8_t(0), std::uint8_t(31), std::uint8_t(32), std::uint8_t(63), std::uint8_t(64)})
         assert(crt_scan_shift_left(0x123456789abcdef0ULL, shift) == (shift < 64 ? 0x123456789abcdef0ULL << shift : 0));
+    const std::uint64_t shift_values[] = {0x123456789abcdef0ULL, 0x923456789abcdef0ULL};
+    for (const auto value : shift_values) {
+        const auto signed_value = static_cast<std::int64_t>(value);
+        for (const std::uint8_t shift : {std::uint8_t(0), std::uint8_t(1), std::uint8_t(31),
+                std::uint8_t(32), std::uint8_t(63), std::uint8_t(64), std::uint8_t(255)}) {
+            const auto expected = shift < 64
+                ? static_cast<std::uint64_t>(signed_value >> shift)
+                : (signed_value < 0 ? ~std::uint64_t{0} : 0);
+            assert(crt_scan_shift_right(value, shift) == expected);
+        }
+    }
     nr2003::graphics::ProfileSingleValueBool profile{};
     std::uint8_t value = 255;
     profile.destination = &value;
