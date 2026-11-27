@@ -287,3 +287,12 @@ __declspec(naked) std::uint32_t __cdecl initialize_track_segments_00510b70(const
 
 }
 
+#if !defined(NR2003_SERVER_TRACK_INITIALIZE)
+// Main getter for the spacing initialized at 00510B70.
+// Evidence: ev_6e2cf8dfd397c5efc3736adc39498d4462463fc92ece05c8a762a3d4432731cc;
+// ev_ace8cf8236884b502894be8c411ed53c62ffdd20a5fbca0e9a893e6a2d623b5.
+long double __cdecl track_sample_spacing_005170aa() {
+    return track_float_00bcf6f8;
+#endif
+
+}

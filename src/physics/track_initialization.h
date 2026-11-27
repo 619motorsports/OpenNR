@@ -38,6 +38,7 @@ extern const std::uint32_t track_constant_006f4640[2];
 extern const std::uint32_t track_constant_006f4630[1];
 
 std::uint32_t __cdecl initialize_track_segments_00510b70(const void*);
+long double __cdecl track_sample_spacing_005170aa();
 double __cdecl initialize_track_segment_00510f00(const void*, float, std::int32_t);
 std::uint32_t __cdecl allocate_track_surface_samples_005108f0(const void*);
 void __cdecl free_track_surface_samples_00510a80();
