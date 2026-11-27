@@ -53,6 +53,6 @@ std::uint32_t __cdecl car_packet_value_005550c0();
 std::uint32_t __cdecl car_packet_convert_005550a0();
 std::uint32_t __cdecl car_packet_convert_00555080();
 std::uint32_t __cdecl car_packet_convert_005a2250(std::uint32_t,std::uint32_t,std::uint32_t);
-void __cdecl car_packet_x87_00554f10();
+float __cdecl car_packet_x87_00554f10();
 std::uint32_t __cdecl car_packet_mode_005a1de0();
 }

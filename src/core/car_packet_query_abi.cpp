@@ -72,8 +72,9 @@ __declspec(noinline) std::uint32_t __cdecl car_packet_convert_00555080() {
     }
     return ((status >> 8) & 5u) == 1u;
 }
-// Main 00554F10, 58 bytes. Retain x87 width, raw return bits, and native call words.
-__declspec(naked) void __cdecl car_packet_x87_00554f10() {
+// Main 00554F10 scales the rate and clamps x87 ST0 to [300, 32000].
+// Keep naked: one caller chains the extended ST0 value into more x87 math.
+__declspec(naked) float __cdecl car_packet_x87_00554f10() {
     __asm {
         fld	dword ptr [offset car_query_motion_rate_00bf6dc8]
         fmul	dword ptr [offset car_query_rate_scale_006f5a54]
