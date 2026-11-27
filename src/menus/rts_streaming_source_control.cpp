@@ -9,9 +9,10 @@ void __fastcall pump_stream_capacity_10014140(void* object) {
     auto bytes = stream_field<std::uint32_t>(object, 8);
     stream_method<void (__thiscall*)(void*, std::uint32_t)>(object, 6)(object, bytes);
 }
-__declspec(naked) void __fastcall retain_stream_source_10014360(void*) {
-    __asm inc dword ptr [ecx+4]
-    __asm ret
+// rts.dll 10014360: increment the source reference count.
+__declspec(noinline) void __fastcall retain_stream_source_10014360(void* object) {
+    auto* const references = reinterpret_cast<std::uint32_t*>(static_cast<std::uint8_t*>(object) + 4);
+    ++*references;
 }
 void __fastcall release_stream_source_10014370(void* object) {
     auto references = stream_field<std::uint32_t>(object, 4) - 1;

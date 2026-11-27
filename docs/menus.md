@@ -11141,6 +11141,7 @@ The compilations use `/Od` and `/O2`, respectively, with `/Oy-` and without runt
 The proof reuses the retained current free-provider bytes and disassembly without another provider compilation.
 Both complete eighteen-byte native free providers and their compiled bodies enter the comparison, with no new recovery credit.
 The Release disposal bodies retain their native table store and tail transfer after relocation.
+## Streaming source count
 
 Each variant has 496 fixtures per native, Debug, and Release instruction stream.
 Each stream has 248 matching returns and 248 matching low-address prefixes.
@@ -11152,6 +11153,8 @@ These cases show that post-disposal flag changes can enable or suppress pool rel
 Every selected wrapper and composed free-provider instruction enters the comparison.
 Completed cases retain public memory order, resulting bytes, the destructor result, stack balance, and nonvolatile registers.
 All four current object files were removed after their hashes, function bytes, relocations, and disassembly were recorded.
+The RTS routine at `10014360` increments the source reference count at offset `4`. Release output matches the stock `inc` and `ret`.
+Evidence is `.local/core/stream-source-retain-10014360-evidence.txt`.
 
 PCM disposal remains an opaque typed boundary in this proof.
 Its internals receive no recovery or execution claim from these comparisons.
