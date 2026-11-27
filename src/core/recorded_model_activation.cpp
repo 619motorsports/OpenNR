@@ -2,12 +2,72 @@
 #include "protected_integer_lifecycle_internal.h"
 #include "embedded_car_interface.h"
 #include "game_server_track_initialize.h"
+#include "game_server_session_step.h"
+#include "game_server_session_transition.h"
+#include "recorded_model_startup.h"
+#include "server_recorded_model_startup.h"
+#include "menus/resource_objects.h"
+#include "network/record_controller_finish.h"
 #include "game_main.h"
 #include "network/session_chat.h"
 
 namespace nr2003::core {
 using integer_lifecycle_detail::word;
 using U=std::uint32_t;
+
+namespace {
+// Main 00566A50 is a stock no-op, not a missing callback.
+void __fastcall keep_recorded_model_00566a50(void*) {}
+
+std::uint8_t* auxiliary_record(void* model) {
+    return server_selected_auxiliary_00c087a8 + word<U>(model, 0x5b2) * 0x32c;
+}
+
+void* __fastcall recorded_model_position_00566a60(void* model) {
+    return car_aux_position_005a1430(auxiliary_record(model));
+}
+
+void* __fastcall recorded_model_motion_00566a80(void* model) {
+    return car_aux_motion_005a1440(auxiliary_record(model));
+}
+
+std::uint8_t* __fastcall recorded_model_packet_00566aa0(std::uint8_t* model) {
+    return server_model_packet_00592db0(model);
+}
+
+std::uint8_t* __fastcall recorded_model_packet_00566ab0(std::uint8_t* model) {
+    return server_model_packet_00592db0(model);
+}
+
+void __fastcall publish_recorded_model_00566ac0(std::uint8_t* model) {
+    network::publish_record_controller_model_00592dc0(model, 1);
+}
+}
+
+// Main 006F5DC8 and 006F5DEC, nine slots each.
+const void* const server_recorded_table_006f5dc8[9] = {
+    reinterpret_cast<const void*>(initialize_recorded_model_geometry_00562e80),
+    reinterpret_cast<const void*>(recorded_model_packet_00566aa0),
+    reinterpret_cast<const void*>(recorded_model_packet_00566ab0),
+    reinterpret_cast<const void*>(publish_recorded_model_00566ac0),
+    reinterpret_cast<const void*>(keep_recorded_model_00566a50),
+    reinterpret_cast<const void*>(embedded_car_false_004f6290),
+    reinterpret_cast<const void*>(embedded_car_zero_004f62a0),
+    reinterpret_cast<const void*>(recorded_model_position_00566a60),
+    reinterpret_cast<const void*>(recorded_model_motion_00566a80),
+};
+
+const void* const recorded_base_table_006f5dec[9] = {
+    reinterpret_cast<const void*>(menus::pure_call_006c4ac0),
+    reinterpret_cast<const void*>(menus::pure_call_006c4ac0),
+    reinterpret_cast<const void*>(menus::pure_call_006c4ac0),
+    reinterpret_cast<const void*>(menus::pure_call_006c4ac0),
+    reinterpret_cast<const void*>(keep_recorded_model_00566a50),
+    reinterpret_cast<const void*>(embedded_car_false_004f6290),
+    reinterpret_cast<const void*>(embedded_car_zero_004f62a0),
+    reinterpret_cast<const void*>(menus::pure_call_006c4ac0),
+    reinterpret_cast<const void*>(menus::pure_call_006c4ac0),
+};
 
 // Main 00562E80, 202 bytes. Resolve geometry before the selected-model bank update.
 void __fastcall initialize_recorded_model_geometry_00562e80(void* object) {

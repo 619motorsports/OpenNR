@@ -14,8 +14,8 @@ void* __cdecl release_recorded_pool_lock_005aabf0(void*);
 void __fastcall prepare_recorded_float_return_005aac00(void*);
 void __fastcall prepare_recorded_double_return_005aac10(void*);
 
+extern const void* const recorded_base_table_006f5dec[9];
 // Native views; no storage extent or ownership is added.
-extern const std::uint8_t recorded_base_table_006f5dec[];
 extern const std::uint8_t recorded_model_table_006f70e8[];
 extern const std::uint8_t recorded_auxiliary_table_006f70e0[];
 extern std::uint8_t recorded_grid_rows_00e56d6c[];
