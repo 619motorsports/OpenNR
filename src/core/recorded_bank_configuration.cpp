@@ -3,7 +3,9 @@
 #include "recorded_model_activation.h"
 #include "protected_integer_lifecycle_internal.h"
 #include "game_main.h"
+#include "game_server_session_advance.h"
 #include "game_server_track_initialize.h"
+#include "game_server_track_controller.h"
 #include "crt_curve_math.h"
 #include "platform_input.h"
 #include "model_row_condition.h"
@@ -19,18 +21,12 @@
 #include <initializer_list>
 
 namespace nr2003::core {
-// Borrowed native operands; no storage owners or extents are added.
-extern const std::uint8_t recorded_bank_constant_006ea68c[];
+// Main 0074FD74 is a file-backed writable cell.
+std::uint32_t recorded_bank_step_0074fd74 = 0x3b638e39;
+
+// Use the existing views for operands shared with other functions.
 extern const std::uint8_t recorded_bank_constant_006ecfe8[];
-extern const std::uint8_t recorded_bank_constant_006ee350[];
-extern const std::uint8_t recorded_bank_constant_006ee580[];
-extern const std::uint8_t recorded_bank_constant_006ef6d0[];
-extern const std::uint8_t recorded_bank_constant_006f0e78[];
-extern const std::uint8_t recorded_bank_constant_006f58a0[];
-extern const std::uint8_t recorded_bank_constant_006f58e0[];
-extern const std::uint8_t recorded_bank_constant_006f58e8[];
-extern const std::uint8_t recorded_bank_constant_0074fd74[];
-extern std::uint8_t recorded_bank_environment_00e0b834[];
+using network::preparation_literal_006f0e78;
 using integer_lifecycle_detail::word;
 using U=std::uint32_t;
 using nr::physics::track_one_006e97d8;
@@ -41,6 +37,13 @@ using network::discovery_minimum_interval_006e9804;
 using menus::exponential_curve_negative_one_006ea4a8;
 
 namespace {
+// Main x87 operands, stored at the width used by each instruction.
+const std::uint32_t recorded_bank_constant_006ee580 = 0x41b00000;
+const std::uint64_t recorded_bank_constant_006ef6d0 = 0x3fd0000000000000;
+const std::uint32_t recorded_bank_constant_006f58a0 = 0x42652ee1;
+const std::uint32_t recorded_bank_constant_006f58e0 = 0x3983126f;
+const std::uint32_t recorded_bank_constant_006f58e8 = 0x41fb3333;
+
 void write_bank_field(void* field,volatile U* scratch,const volatile U* input,bool inline_check,bool inline_refill) {
     network::lock_protected_005f5890(reinterpret_cast<std::uint8_t*>(field)+12);
     if(inline_check) {
@@ -93,19 +96,20 @@ void __fastcall configure_recorded_bank_0054c1c0(void* object,void*,U,U) {
     auto* source=table[bank]+0x24;
     for(U index=0;index<27;++index)word(record,index*4)=word<U>(source,index*4);
     homes[1]=0;
+    // The second word of the live Main environment record is at 00E0B834.
     if(static_cast<std::uint16_t>(network::selected_double_mode_0055a690())==7 && network::record_controller_stage_0055a730()<4) {
         __asm {
-            fld dword ptr [recorded_bank_environment_00e0b834]
+            fld dword ptr [model_row_view_00e0b830 + 4]
             fadd dword ptr [recorded_bank_constant_006ee580]
         }
     } else {
         __asm {
-            fld dword ptr [recorded_bank_environment_00e0b834]
-            fadd dword ptr [recorded_bank_constant_006ea68c]
+            fld dword ptr [model_row_view_00e0b830 + 4]
+            fadd dword ptr [track_initial_power_scale_006ea68c]
         }
     }
     __asm {
-        fadd dword ptr [recorded_bank_constant_006ee350]
+        fadd dword ptr [session_engine_response_bias_006ee350]
         mov eax,homes
         fstp dword ptr [eax+4]
     }
@@ -272,7 +276,7 @@ void __fastcall configure_recorded_bank_0054c1c0(void* object,void*,U,U) {
         __asm {
             mov edx,homes
             fild dword ptr [edx]
-            fmul dword ptr [recorded_bank_constant_006f0e78]
+            fmul dword ptr [preparation_literal_006f0e78]
             fmul dword ptr [recorded_bank_constant_006f58e0]
             mov eax,record
             fld dword ptr [eax+30h]
@@ -285,7 +289,7 @@ void __fastcall configure_recorded_bank_0054c1c0(void* object,void*,U,U) {
     }
     word(record,0x9e4)=word<U>(record,0x9e8);
     __asm {
-        fld dword ptr [recorded_bank_constant_0074fd74]
+        fld dword ptr [recorded_bank_step_0074fd74]
         mov eax,record
         fdiv dword ptr [eax+2ch]
         mov edx,homes
