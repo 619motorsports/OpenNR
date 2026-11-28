@@ -1,0 +1,4 @@
+EXPORTS
+    DeInitSubscriber @1
+    GetAP @2
+    InitSubscriber=_InitSubscriber@4 @3

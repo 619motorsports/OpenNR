@@ -38,6 +38,7 @@ extern std::int32_t audio_option_channel_volume_0072d858;
 extern std::int32_t audio_option_voices_0072d87c;
 extern std::int32_t audio_option_selection_0072d880;
 extern std::int32_t audio_option_flags_0072d884;
+extern std::uint8_t radio_in_car_chat_0072d888;
 extern float audio_relative_volumes_0072d88c[7];
 extern const std::uint32_t audio_extra_voice_scale_006f4a2c;
 extern std::int32_t audio_voice_capacity_00a6c254;

@@ -29,7 +29,7 @@ void __cdecl copy_client_config_0055aad0(const void* input) {
 // NR2003.exe 00574000, 29 bytes.
 void __cdecl reset_client_view_00574000() {
     for (std::uint32_t offset = 0; offset != 0x26A0; offset += 4) {
-        activation_field<std::uint32_t>(client_view_reset_00c72730, offset) = 0;
+        activation_field<std::uint32_t>(client_model_records_00c72730, offset) = 0;
     }
     activation_field<std::uint8_t>(client_view_first_flag_00c74dd0, 0) = 1;
     activation_field<std::uint8_t>(client_view_second_flag_00c74e00, 0) = 1;
@@ -70,15 +70,16 @@ void __cdecl initialize_client_models_00563100() {
             activation_field<std::uint32_t>(record, 0xC91 + word * 4) = 0;
         }
     }
+    reset_client_model_clock();
+}
+
+// 00563165 / 0055D06F. Store the rate before dividing.
+void reset_client_model_clock() {
     const auto rate = task_rate_005f7c50();
     using nr::physics::track_one_006e97d8;
-    __asm {
-        fild rate
-        fstp client_task_rate_00c087a4
-        fld track_one_006e97d8
-        fdiv client_task_rate_00c087a4
-        fstp client_task_step_00c087a0
-    }
+    auto& storedRate = static_cast<volatile float&>(client_task_rate_00c087a4);
+    storedRate = static_cast<float>(rate);
+    static_cast<volatile float&>(client_task_step_00c087a0) = track_one_006e97d8 / storedRate;
     for (std::uint32_t index = 0; index != 48; ++index) {
         auto* record = client_auxiliary_view_00c087a8 + index * 0x32C;
         nr::physics::initialize_model_aux_0059fa90(record);

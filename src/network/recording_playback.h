@@ -22,4 +22,10 @@ void __cdecl update_recorded_models_00503700(std::int32_t);
 void __cdecl update_recording_deadline_005036a0();
 std::uint64_t __cdecl cycles_per_game_tick_005f7bd0();
 float __cdecl recorded_rate_adjust_005f7b20();
+
+void __cdecl set_recording_position_00501f70(std::uint32_t, std::uint32_t, std::uint32_t);
+void __cdecl seek_recording_backward_00502690(std::uint32_t, std::uint32_t, float);
+
+void __cdecl begin_recorded_records_005ab3c0();
+void __cdecl end_recorded_records_005ab3f0();
 }

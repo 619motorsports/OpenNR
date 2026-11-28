@@ -109,6 +109,4 @@ void* const layout_radio_group_table_006f9ba8[32] = {
     reinterpret_cast<void*>(handle_radio_group_event_0060a5f0),
     reinterpret_cast<void*>(append_radio_group_child_0060a5d0),
 };
-std::uint32_t layout_group_bounds_00f727fc[4] = {};
-std::uint8_t layout_group_bounds_initialized_00f7280c = 0;
 }

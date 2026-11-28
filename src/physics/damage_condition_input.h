@@ -14,3 +14,9 @@ void __fastcall apply_damage_conditions_0052e270(void* car, void*, std::uint32_t
 void check_damage_condition_input();
 
 }
+
+namespace nr2003::server {
+void store_auxiliary_damage_channel(void* damage, unsigned index, float value);
+void __fastcall apply_damage_conditions_0052dd80(void* car, void*, std::uint32_t argument,
+                                                const void* damage);
+}

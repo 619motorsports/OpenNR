@@ -1,5 +1,8 @@
 #include "ogl_perspective_projection.h"
 namespace nr::graphics {
+const float ogl_projection_radians_100653f0 = 0x1.1df472p-6f;
+const float ogl_projection_reference_angle_10065570 = 90.0f;
+
 // rend_ogl.dll 10004DA0..10004DFC. Keep raw ST0 and native public scratch words.
 __declspec(naked) double __fastcall get_ogl_perspective_zoom_10004da0(void*, void*, std::uint32_t) {
     __asm {

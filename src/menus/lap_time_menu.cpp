@@ -16,7 +16,6 @@
 #include "../physics/track_initialization.h"
 #include <windows.h>
 namespace nr2003::menus {
-using nr2003::core::ftol_006c5018;
 // Preserve native published buffers, public words, and pending call packets.
 // Main 0048C850..0048C8FD.
 __declspec(naked) std::uint32_t __fastcall initialize_lap_time_menu_0048c850(void*, void*, void*) {

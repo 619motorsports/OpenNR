@@ -5,7 +5,6 @@
 
 namespace nr2003::menus {
 
-void* renderer_00f5e874{};
 
 std::int32_t __fastcall read_bff_glyph_005f9bb0(BffGlyph* glyph, void*, PapyFile* file) {
     auto* native_file = reinterpret_cast<::PapyFile*>(file);

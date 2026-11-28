@@ -1,33 +1,22 @@
 #include "crt_descriptor_state.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
+#pragma runtime_checks("", off)
 namespace nr2003::core {
 
-__declspec(naked) void __cdecl crt_free_stream_buffer_006d43b5(CrtStream*) {
-    __asm {
-        push esi
-        mov esi, dword ptr [esp + 0x8]
-        mov eax, dword ptr [esi + 0xc]
-        test al, -0x7d
-        je crtio_6d43de
-        test al, 0x8
-        je crtio_6d43de
-        push dword ptr [esi + 0x8]
-        call crt_free_006c6751
-        and word ptr [esi + 0xc], 0xfbf7
-        xor eax, eax
-        pop ecx
-        mov dword ptr [esi], eax
-        mov dword ptr [esi + 0x8], eax
-        mov dword ptr [esi + 0x4], eax
-    crtio_6d43de:
-        pop esi
-        ret
+// Main 006D43B5..006D43DF. Capture full flags; clear only the low word after free.
+__declspec(noinline) void __cdecl crt_free_stream_buffer_006d43b5(CrtStream* stream) {
+    using Word = std::uint32_t;
+    const Word address = reinterpret_cast<Word>(stream);
+    const Word flags = *reinterpret_cast<const volatile Word*>(address + 12u);
+    if ((flags & 0x83u) != 0 && (flags & 8u) != 0) {
+        const Word buffer = *reinterpret_cast<const volatile Word*>(address + 8u);
+        crt_free_006c6751(reinterpret_cast<void*>(buffer));
+        *reinterpret_cast<volatile std::uint16_t*>(address + 12u) &= 0xfbf7u;
+        *reinterpret_cast<volatile Word*>(address) = 0;
+        *reinterpret_cast<volatile Word*>(address + 8u) = 0;
+        *reinterpret_cast<volatile Word*>(address + 4u) = 0;
     }
 }
 
 }
-
+#pragma runtime_checks("", restore)

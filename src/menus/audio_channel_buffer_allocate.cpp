@@ -12,12 +12,13 @@ AudioChannelNode* __fastcall allocate_audio_channel_node_004effc0(AudioChannelNo
     return result;
 }
 
-void __cdecl allocate_audio_channel_buffer_004efaa0() {
-    using nr::physics::track_zero_006ea454;
-    const auto count = *static_cast<volatile std::int32_t*>(&audio_channel_count_00a6c1f8);
+namespace {
+
+void allocate_audio_channel_buffer(volatile AudioChannelRecord* record, std::int32_t count,
+    const volatile std::int32_t& special, const volatile float& forcedReadAhead,
+    AudioBackend* const volatile& liveBackend, const volatile std::int32_t& mode, volatile std::uint8_t& markFirst) {
     if (count <= 0) return;
     std::int32_t index = 0;
-    auto* record = static_cast<volatile AudioChannelRecord*>(audio_channels_00a68880);
     for (;;) {
         const auto active = record->active.count;
         const auto target = record->target_voices;
@@ -26,37 +27,34 @@ void __cdecl allocate_audio_channel_buffer_004efaa0() {
         ++record;
         if (index >= count) return;
     }
-    const auto special = *static_cast<volatile std::int32_t*>(&audio_special_channel_0074842c);
     const auto spatial = static_cast<std::uint8_t>(index != special);
-    std::uint32_t read_ahead;
-    // The keep branch reloads raw bits after the native x87 comparison.
+    using nr::physics::track_zero_006ea454;
+    unsigned short status;
+    auto* const readAhead = &forcedReadAhead;
     __asm {
-        fld dword ptr [audio_forced_read_ahead_00748438]
+        mov eax, readAhead
+        fld dword ptr [eax]
         fcomp dword ptr [track_zero_006ea454]
-        fnstsw ax
-        test ah, 5
-        jp read_ahead_copy
-        mov read_ahead, 0
-        jmp read_ahead_ready
-    read_ahead_copy:
-        mov eax, [audio_forced_read_ahead_00748438]
-        mov read_ahead, eax
-    read_ahead_ready:
+        fnstsw status
     }
-    auto* backend = *static_cast<AudioBackend* volatile*>(&audio_backend_00a6c244);
+    std::uint32_t read_ahead = 0;
+    if ((status & 0x0500u) == 0x0100u) {
+        const auto* bits = reinterpret_cast<const volatile std::uint32_t*>(readAhead);
+        read_ahead = *bits;
+    }
+    auto* backend = liveBackend;
     const auto channels = static_cast<std::uint32_t>(record->sample_channels);
     auto** table = static_cast<volatile AudioBackend*>(backend)->table;
     const auto bytes = static_cast<std::uint32_t>(record->buffer_bytes);
     const auto flag = record->flag;
     const auto flag_word = (bytes & 0xffffff00u) | flag;
-    const auto mode = *static_cast<volatile std::int32_t*>(&listener_mode_00748430);
     using Create = void* (__fastcall*)(AudioBackend*, void*, std::uint32_t, std::uint32_t,
         std::uint32_t, std::uint32_t, std::uint32_t, std::uint8_t);
     auto* buffer = reinterpret_cast<Create>(table[1])(backend, nullptr,
         static_cast<std::uint32_t>(mode), flag_word, bytes, channels, read_ahead, spatial);
-    if (buffer && *static_cast<volatile std::uint8_t*>(&audio_mark_first_buffer_0074842a)) {
+    if (buffer && markFirst) {
         auto** buffer_table = *static_cast<void** const volatile*>(buffer);
-        *static_cast<volatile std::uint8_t*>(&audio_mark_first_buffer_0074842a) = 0;
+        markFirst = 0;
         using Mark = void (__fastcall*)(void*);
         reinterpret_cast<Mark>(buffer_table[7])(buffer);
     }
@@ -75,6 +73,27 @@ void __cdecl allocate_audio_channel_buffer_004efaa0() {
         static_cast<volatile AudioChannelNode*>(tail)->next = node;
         record->active.count = record->active.count + 1;
     }
+}
+
+}
+
+void __cdecl allocate_audio_channel_buffer_004efaa0() {
+    allocate_audio_channel_buffer(audio_channels_00a68880,
+        static_cast<const volatile std::int32_t&>(audio_channel_count_00a6c1f8),
+        audio_special_channel_0074842c, audio_forced_read_ahead_00748438,
+        audio_backend_00a6c244, listener_mode_00748430, audio_mark_first_buffer_0074842a);
+}
+
+}
+
+namespace nr2003::server {
+
+// 004EF5B0 uses the Server backend and preserves the native null buffer node.
+void __cdecl allocate_audio_channel_buffer_004ef5b0() {
+    menus::allocate_audio_channel_buffer(audio_channels_00a678f0,
+        static_cast<const volatile std::int32_t&>(audio_channel_count_00a6b268),
+        audio_special_channel_00747494, audio_forced_read_ahead_007474a0,
+        audio_backend_00a6b2b4, listener_mode_00747498, audio_mark_first_buffer_00747492);
 }
 
 }

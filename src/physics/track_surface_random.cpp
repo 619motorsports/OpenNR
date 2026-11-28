@@ -1,172 +1,86 @@
 #include "track_surface_population.h"
-#include "track_fields.h"
+#include "core/x87_trig.h"
 
+#pragma STDC FENV_ACCESS ON
+
+static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384,
+              "The legacy return symbol requires binary80 in ST0");
+
+#if !defined(NR2003_SERVER_SURFACE_POPULATION)
+namespace nr2003::core {
+long double __cdecl raw_main_normal(std::uint32_t)
+    __asm__("?random_normal_005f56e0@core@nr2003@@YAXI@Z");
+}
+#endif
+
+#if defined(NR2003_SERVER_SURFACE_POPULATION)
+namespace nr2003::server {
+extern std::uint8_t server_zero_state_00760000[0x84f000];
+
+long double __cdecl raw_surface_random_offset(float)
+    __asm__("?surface_random_offset_0050feb0@server@nr2003@@YAXM@Z");
+#else
 namespace nr::physics {
-using nr2003::core::seed_random_005f5650;
-using nr2003::core::random_integer_005f5670;
-using nr2003::core::random_normal_005f56e0;
+long double __cdecl raw_surface_random_offset(float)
+    __asm__("?surface_random_offset_005103a0@physics@nr@@YAXM@Z");
+#endif
 
-// NR2003.exe 0x005103A0, complete original body.
-__declspec(naked) void __cdecl surface_random_offset_005103a0(float) {
-    __asm {
-        PUSH ECX
-        FLD dword ptr [ESP + 0x8]
-        FCOMP dword ptr [surface_milli_006ea67c]
-        FNSTSW AX
-        TEST AH,0x5
-        JP L005103ba
-        MOV dword ptr [ESP + 0x8],0x3a83126f
-    L005103ba:
-        FLD dword ptr [surface_lengths_00ba71c4]
-        FCOMP dword ptr [surface_milli_006ea67c]
-        FNSTSW AX
-        TEST AH,0x5
-        JP L005103e4
-        PUSH 0x0
-        MOV dword ptr [ESP + 0xc],0x0
-        CALL random_normal_005f56e0
-        FMUL dword ptr [ESP + 0xc]
-        ADD ESP,0x8
-        RET
-    L005103e4:
-        FLD dword ptr [ESP + 0x8]
-        FCOMP dword ptr [surface_lengths_00ba71c4]
-        FNSTSW AX
-        TEST AH,0x41
-        JP L00510418
-        FLD dword ptr [ESP + 0x8]
-        FDIV dword ptr [surface_lengths_00ba71c4]
-        PUSH 0x0
-        FMUL dword ptr [surface_amplitudes_00bad900]
-        FSTP dword ptr [ESP + 0xc]
-        CALL random_normal_005f56e0
-        FMUL dword ptr [ESP + 0xc]
-        ADD ESP,0x8
-        RET
-    L00510418:
-        FLD dword ptr [surface_lengths_00ba71c4 + 0x4]
-        FSUB dword ptr [surface_lengths_00ba71c4]
-        _emit 0xd9
-        _emit 0x54
-        _emit 0x24
-        _emit 0x00
-        FCOMP dword ptr [surface_epsilon_006f4618]
-        FLD dword ptr [ESP + 0x8]
-        FNSTSW AX
-        TEST AH,0x41
-        JP L00510458
-        FDIV dword ptr [surface_lengths_00ba71c4]
-        PUSH 0x0
-        FMUL dword ptr [surface_amplitudes_00bad900]
-        FSTP dword ptr [ESP + 0xc]
-        CALL random_normal_005f56e0
-        FMUL dword ptr [ESP + 0xc]
-        ADD ESP,0x8
-        RET
-    L00510458:
-        FCOMP dword ptr [surface_lengths_00ba71c4 + 0x4]
-        FNSTSW AX
-        TEST AH,0x5
-        JP L0051049a
-        FLD dword ptr [ESP + 0x8]
-        FSUB dword ptr [surface_lengths_00ba71c4]
-        PUSH 0x0
-        FDIV dword ptr [ESP + 0x4]
-        FLD dword ptr [surface_amplitudes_00bad900 + 0x4]
-        FSUB dword ptr [surface_amplitudes_00bad900]
-        FMULP st(1), st(0)
-        FADD dword ptr [surface_amplitudes_00bad900]
-        FSTP dword ptr [ESP + 0xc]
-        CALL random_normal_005f56e0
-        FMUL dword ptr [ESP + 0xc]
-        ADD ESP,0x8
-        RET
-    L0051049a:
-        FLD dword ptr [surface_lengths_00ba71c4 + 0x8]
-        FSUB dword ptr [surface_lengths_00ba71c4 + 0x4]
-        _emit 0xd9
-        _emit 0x54
-        _emit 0x24
-        _emit 0x00
-        FCOMP dword ptr [surface_epsilon_006f4618]
-        FLD dword ptr [ESP + 0x8]
-        FNSTSW AX
-        TEST AH,0x41
-        JP L005104da
-        FDIV dword ptr [surface_lengths_00ba71c4 + 0x4]
-        PUSH 0x0
-        FMUL dword ptr [surface_amplitudes_00bad900 + 0x4]
-        FSTP dword ptr [ESP + 0xc]
-        CALL random_normal_005f56e0
-        FMUL dword ptr [ESP + 0xc]
-        ADD ESP,0x8
-        RET
-    L005104da:
-        FCOMP dword ptr [surface_lengths_00ba71c4 + 0x8]
-        FNSTSW AX
-        TEST AH,0x5
-        JP L0051051c
-        FLD dword ptr [ESP + 0x8]
-        FSUB dword ptr [surface_lengths_00ba71c4 + 0x4]
-        PUSH 0x0
-        FDIV dword ptr [ESP + 0x4]
-        FLD dword ptr [surface_amplitudes_00bad900 + 0x8]
-        FSUB dword ptr [surface_amplitudes_00bad900 + 0x4]
-        FMULP st(1), st(0)
-        FADD dword ptr [surface_amplitudes_00bad900 + 0x4]
-        FSTP dword ptr [ESP + 0xc]
-        CALL random_normal_005f56e0
-        FMUL dword ptr [ESP + 0xc]
-        ADD ESP,0x8
-        RET
-    L0051051c:
-        FLD dword ptr [surface_lengths_00ba71c4 + 0xc]
-        FSUB dword ptr [surface_lengths_00ba71c4 + 0x8]
-        _emit 0xd9
-        _emit 0x54
-        _emit 0x24
-        _emit 0x00
-        FCOMP dword ptr [surface_epsilon_006f4618]
-        FLD dword ptr [ESP + 0x8]
-        FNSTSW AX
-        TEST AH,0x41
-        JP L0051055c
-        FDIV dword ptr [surface_lengths_00ba71c4 + 0x8]
-        PUSH 0x0
-        FMUL dword ptr [surface_amplitudes_00bad900 + 0x8]
-        FSTP dword ptr [ESP + 0xc]
-        CALL random_normal_005f56e0
-        FMUL dword ptr [ESP + 0xc]
-        ADD ESP,0x8
-        RET
-    L0051055c:
-        FCOMP dword ptr [surface_lengths_00ba71c4 + 0xc]
-        FLD dword ptr [ESP + 0x8]
-        FNSTSW AX
-        TEST AH,0x5
-        JP L0051059e
-        FSUB dword ptr [surface_lengths_00ba71c4 + 0x8]
-        PUSH 0x0
-        FDIV dword ptr [ESP + 0x4]
-        FLD dword ptr [surface_amplitudes_00bad900 + 0xc]
-        FSUB dword ptr [surface_amplitudes_00bad900 + 0x8]
-        FMULP st(1), st(0)
-        FADD dword ptr [surface_amplitudes_00bad900 + 0x8]
-        FSTP dword ptr [ESP + 0xc]
-        CALL random_normal_005f56e0
-        FMUL dword ptr [ESP + 0xc]
-        ADD ESP,0x8
-        RET
-    L0051059e:
-        FDIV dword ptr [surface_lengths_00ba71c4 + 0xc]
-        PUSH 0x0
-        FMUL dword ptr [surface_amplitudes_00bad900 + 0xc]
-        FSTP dword ptr [ESP + 0xc]
-        CALL random_normal_005f56e0
-        FMUL dword ptr [ESP + 0xc]
-        ADD ESP,0x8
-        RET
+namespace {
+using namespace nr2003::core;
+constexpr float minimum_length = 0x1.0624dep-10f;
+constexpr float minimum_band_width = 0x1.b7cdfep-34f;
+
+long double offset_scale(volatile float& span, const volatile float* lengths, const volatile float* amplitudes) {
+    if (binding_compare_float(binding_load_float(span), minimum_length) == X87Order::less)
+        span = minimum_length;
+    if (binding_compare_float(binding_load_float(lengths[0]), minimum_length) == X87Order::less)
+        return 0.0L;
+
+    const auto proportional_scale = [&](int band) {
+        return binding_multiply_float(binding_divide_float(binding_load_float(span), lengths[band]), amplitudes[band]);
+    };
+    const auto first = binding_compare_float(binding_load_float(span), lengths[0]);
+    if (first == X87Order::less || first == X87Order::equal)
+        return proportional_scale(0);
+
+    for (int band = 0; band < 3; ++band) {
+        const auto width = binding_subtract_float(binding_load_float(lengths[band + 1]), lengths[band]);
+        // The comparison uses the extended width, but division uses the float.
+        float rounded_width;
+        binding_copy_float(&rounded_width, width);
+        const auto comparison = binding_compare_float(width, minimum_band_width);
+        if (comparison == X87Order::less || comparison == X87Order::equal)
+            return proportional_scale(band);
+        if (binding_compare_float(binding_load_float(span), lengths[band + 1]) == X87Order::less) {
+            const auto delta = binding_subtract_float(binding_load_float(span), lengths[band]);
+            const auto fraction = binding_divide_float(delta, rounded_width);
+            const auto amplitude_delta = binding_subtract_float(binding_load_float(amplitudes[band + 1]), amplitudes[band]);
+            return binding_add_float(fraction * amplitude_delta, amplitudes[band]);
+        }
     }
+    return proportional_scale(3);
+}
+}
+
+// Main 005103A0 / Server 0050FEB0: even a zero scale consumes one normal draw.
+__declspec(noinline) long double __cdecl raw_surface_random_offset(float span_arg) {
+    __asm__ volatile("" : : "m"(span_arg));
+    auto* home = reinterpret_cast<float*>(static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8);
+    auto& span = static_cast<volatile float&>(*home);
+#if defined(NR2003_SERVER_SURFACE_POPULATION)
+    const auto* lengths = reinterpret_cast<const float*>(server_zero_state_00760000 + (0x00ba6234 - 0x00760000));
+    const auto* amplitudes = reinterpret_cast<const float*>(server_zero_state_00760000 + (0x00bac970 - 0x00760000));
+#else
+    const auto* lengths = surface_lengths_00ba71c4;
+    const auto* amplitudes = surface_amplitudes_00bad900;
+#endif
+    binding_store_float(home, offset_scale(span, lengths, amplitudes));
+#if defined(NR2003_SERVER_SURFACE_POPULATION)
+    const long double normal = nr2003::core::server_random_normal_005f51f0(0);
+#else
+    const long double normal = nr2003::core::raw_main_normal(0);
+#endif
+    return binding_multiply_float(normal, span);
 }
 
 }

@@ -63,7 +63,7 @@ void __cdecl record_server_response_005a8480(std::int32_t model, std::uint32_t r
         mov byte ptr [ebx + eax + 0x1d], 0
         fimul dword ptr [ebx + 8]
         fadd dword ptr [track_one_006e97d8]
-        call ftol_006c5018
+        call _ftol
         mov required, eax
     }
     const auto accepted = field<std::int32_t>(0x18);

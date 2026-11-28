@@ -6,6 +6,46 @@ using namespace nr2003::network;
 using nr2003::menus::audio_percent_scale_006ea4a4;
 using nr2003::menus::audio_fade_step_006ea4cc;
 
+// Little-endian x87 operands, with the width read by 0051AAC0.
+alignas(8) const std::uint8_t controller_step_constant_006e9830[]{0, 0, 0, 0, 0, 0, 0, 0x40};
+alignas(4) const std::uint8_t controller_step_constant_006ea504[]{0x9a, 0x99, 0x19, 0x3f};
+alignas(4) const std::uint8_t controller_step_constant_006ea698[]{0xcd, 0xcc, 0xac, 0x3f};
+alignas(4) const std::uint8_t controller_step_constant_006ec744[]{0x33, 0x33, 0xb3, 0x3e};
+alignas(8) const std::uint8_t controller_step_constant_006ecfe8[]{0, 0, 0, 0, 0, 0, 0xe8, 0x3f};
+alignas(4) const std::uint8_t controller_step_constant_006ed000[]{0, 0, 0x48, 0x42};
+alignas(4) const std::uint8_t controller_step_constant_006ee390[]{0xcd, 0xcc, 0xcc, 0x3c};
+alignas(4) const std::uint8_t controller_step_constant_006ee4c4[]{0x9a, 0x99, 0x19, 0x3e};
+alignas(4) const std::uint8_t controller_step_constant_006ee598[]{0, 0, 0x20, 0x40};
+alignas(4) const std::uint8_t controller_step_constant_006ee5a4[]{0x00, 0x00, 0xd2, 0x42};
+alignas(8) const std::uint8_t controller_step_constant_006ef720[]{0x9a, 0x99, 0x99, 0x99, 0x99, 0x99, 0xc9, 0x3f};
+alignas(4) const std::uint8_t controller_step_constant_006efac4[]{0x55, 0x55, 0x55, 0x3f};
+alignas(4) const std::uint8_t controller_step_constant_006f053c[]{0x33, 0x33, 0x73, 0x3f};
+alignas(4) const std::uint8_t controller_step_constant_006f21d4[]{0x89, 0x88, 0x88, 0x3c};
+alignas(4) const std::uint8_t controller_step_constant_006f4714[]{0x00, 0x00, 0x40, 0x3f};
+alignas(4) const std::uint8_t controller_step_constant_006f4768[]{0x4a, 0x77, 0xd6, 0x3d};
+alignas(4) const std::uint8_t controller_step_constant_006f476c[]{0x00, 0x90, 0xb0, 0x45};
+alignas(8) const std::uint8_t controller_step_constant_006f4770[]{0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0xf3, 0x3f};
+alignas(4) const std::uint8_t controller_step_constant_006f4778[]{0xa1, 0x0e, 0xea, 0x3c};
+alignas(4) const std::uint8_t controller_step_constant_006f477c[]{0x29, 0x5c, 0x8f, 0x3f};
+alignas(4) const std::uint8_t controller_step_constant_006f4780[]{0x52, 0xb8, 0x7e, 0x3f};
+alignas(4) const std::uint8_t controller_scale_numerator_006f4784[]{0x00, 0x00, 0xe6, 0x42};
+alignas(4) const std::uint8_t controller_step_constant_006f4788[]{0x89, 0x88, 0x08, 0x3c};
+alignas(4) const std::uint8_t controller_step_constant_006f478c[]{0xb4, 0xa2, 0x91, 0x3a};
+alignas(4) const std::uint8_t controller_step_constant_006f4790[]{0xac, 0xc5, 0x27, 0x36};
+alignas(4) const std::uint8_t controller_step_constant_006f4794[]{0xee, 0x68, 0x67, 0x36};
+alignas(4) const std::uint8_t controller_step_constant_006f4798[]{0x00, 0xc0, 0xda, 0x46};
+alignas(4) const std::uint8_t controller_step_constant_006f479c[]{0xf6, 0x28, 0x3c, 0x3e};
+alignas(4) const std::uint8_t controller_step_constant_006f47a0[]{0, 0x80, 0x3b, 0x46};
+alignas(4) const std::uint8_t controller_step_constant_006f47a4[]{0x71, 0x3d, 0x4a, 0x3f};
+alignas(4) const std::uint8_t controller_step_constant_006f47a8[]{0xc7, 0xfa, 0x50, 0x40};
+alignas(4) const std::uint8_t controller_step_constant_006f47b0[]{0x50, 0x26, 0xae, 0x40};
+alignas(4) const std::uint8_t controller_step_constant_006f47b4[]{0x66, 0x66, 0x26, 0x3f};
+alignas(4) const std::uint8_t controller_step_constant_006f47b8[]{0x33, 0x33, 0xeb, 0x40};
+alignas(4) const std::uint8_t controller_step_constant_006f47bc[]{0x88, 0xc6, 0xfa, 0x3d};
+alignas(4) const std::uint8_t controller_step_constant_006f47c0[]{0x15, 0xbc, 0x1c, 0x3f};
+alignas(8) const std::uint8_t controller_step_constant_006f47c8[]{0x00, 0x00, 0x00, 0xe0, 0x4d, 0x62, 0x50, 0x3f};
+alignas(8) const std::uint8_t controller_step_constant_006f47d0[]{0xa5, 0x7c, 0x80, 0xe5, 0xb7, 0x16, 0xf3, 0x3d};
+
 // Main 0051AAC0, 4892 bytes. Keep the aligned scratch region and published callback words.
 __declspec(naked) void TrackFrameController::step_0051aac0(std::uint32_t) {
     __asm {

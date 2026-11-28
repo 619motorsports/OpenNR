@@ -16,7 +16,7 @@
 #include "../physics/track_initialization.h"
 #include <windows.h>
 namespace nr2003::menus {
-using nr2003::core::ftol_006c5018;
+using nr2003::core::_ftol;
 // Preserve native published buffers, public words, and pending call packets.
 // Main 00434CF0..00434EC8.
 __declspec(naked) std::uint32_t __cdecl format_lap_duration_00434cf0(std::uint16_t*, std::int32_t, double, std::int32_t) {
@@ -57,7 +57,7 @@ __declspec(naked) std::uint32_t __cdecl format_lap_duration_00434cf0(std::uint16
         push	ebx
         push	esi
         push	edi
-        call ftol_006c5018
+        call _ftol
         mov	esi, eax
         lea	eax, [esi + 4*esi]
         lea	eax, [eax + 4*eax]
@@ -68,7 +68,7 @@ __declspec(naked) std::uint32_t __cdecl format_lap_duration_00434cf0(std::uint16
         fsubp	st(1), st
         fld	qword ptr [lap_time_view_006ee690]
         fmul	st, st(1)
-        call ftol_006c5018
+        call _ftol
         mov	edi, eax
         mov	ecx, edi
         shl	ecx, 04h
@@ -78,13 +78,13 @@ __declspec(naked) std::uint32_t __cdecl format_lap_duration_00434cf0(std::uint16
         fild	dword ptr [esp + 014h]
         fsubp	st(1), st
         fld	st(0)
-        call ftol_006c5018
+        call _ftol
         mov	ebx, eax
         mov	dword ptr [esp + 014h], ebx
         fild	dword ptr [esp + 014h]
         fsubr	st, st(1)
         fmul	qword ptr [audio_volume_scale_006ee688]
-        call ftol_006c5018
+        call _ftol
         cmp	esi, 09h
         mov	dword ptr [esp + 014h], eax
         fstp	st(0)

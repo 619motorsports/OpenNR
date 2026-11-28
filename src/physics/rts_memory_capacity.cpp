@@ -2,8 +2,6 @@
 
 namespace nr::physics {
 
-std::uint32_t rts_custom_reserved_bytes_10045114{};
-std::uint32_t rts_custom_physical_bytes_10045118{};
 
 // rts.dll 1000BF70, 188 bytes. The type-two case returns through the public query.
 std::int32_t __cdecl rts_memory_trim_direct_1000bf70(std::uint32_t kind) {

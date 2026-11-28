@@ -93,13 +93,13 @@ std::uint32_t __fastcall skip_mono_5500_voice_004f1f50(WaveVoice* voice, void*, 
 }
 
 void __fastcall seek_mono_5500_voice_004f2010(WaveVoice* voice, void*, float position) {
-    using nr2003::core::ftol_006c5018;
+    using nr2003::core::_ftol;
     const std::uint64_t byte_count = voice->input.block ? static_cast<std::uint32_t>(voice->input.block->size) : 0;
     std::uint32_t seek_offset;
     __asm {
         fild byte_count
         fmul position
-        call ftol_006c5018
+        call _ftol
         mov seek_offset, eax
     }
     voice->data = reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(voice->input.block) + seek_offset + 7);

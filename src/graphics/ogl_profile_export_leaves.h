@@ -15,3 +15,6 @@ std::uint32_t __fastcall ogl_profile_KeyName_10022900(void*);
 std::uint8_t __fastcall ogl_profile_SetFoundInFile_10015560(void*, void*, std::uint8_t volatile);
 std::uint8_t __fastcall ogl_profile_SetFoundOnCommandLine_10015570(void*, void*, std::uint8_t volatile);
 }
+
+// rend_ogl.dll ordinal 18, 10015660. This declaration does not publish a PE export.
+void __cdecl ParseString(char*, char*, unsigned int);

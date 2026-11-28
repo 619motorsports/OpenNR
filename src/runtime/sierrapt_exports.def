@@ -1,0 +1,34 @@
+LIBRARY SierraPt.dll
+EXPORTS
+    SP_AddDirectoryServer          @1
+    SP_BrowseToWebPage              @2
+    SP_CheckForPatch                @3
+    SP_CheckMessageOfTheDay         @4
+    SP_ClearDirectoryServers        @5
+    SP_ConfigureProxy               @6
+    SP_DownloadPatch                @7
+    SP_GetPatchFile                 @8
+    SP_GetPatchVersion              @9
+    SP_MessageBox                   @10
+    SP_SelectOptionalPatch          @11
+    SP_SetCurrentVersion            @12
+    SP_SetCustomResourceDll         @13
+    SP_SetDebug                     @14
+    SP_SetDisplayName               @15
+    SP_SetDownloadDlgHelpCallback   @16
+    SP_SetExtraConfig=SP_SetLanguage @17
+    SP_SetLanguage                  @18
+    SP_SetLanguageDll               @19
+    SP_SetMotdTimeout               @20
+    SP_SetOptionalPatchDlgHelpCallback @21
+    SP_SetParentWindow              @22
+    SP_SetPatchDescriptionExe       @23
+    SP_SetPatchDescriptionTimeout   @24
+    SP_SetPatchFolder               @25
+    SP_SetPatchTimeout              @26
+    SP_SetPatchTypes                @27
+    SP_SetProductName               @28
+    SP_SetProxyDlgHelpCallback      @29
+    SP_SetSelectDlgHelpCallback     @30
+    SP_SetVersionTimeout            @31
+    SP_SetVisitHostDlgHelpCallback  @32

@@ -1,7 +1,8 @@
 #pragma once
 
-#include "runtime/rts.h"
 #include <cstdint>
+
+enum success : int;
 
 namespace nr2003::network {
 

@@ -27,6 +27,76 @@ static_assert(offsetof(TaskStateRegistration, active) == 12);
 static_assert(sizeof(TaskStateRequest) == 12);
 static_assert(sizeof(TaskStateCycles) == 8);
 
+namespace task_state_exchange {
+
+struct State {
+    volatile TaskStateRegistration* registrations;
+    TaskStateCycles& previous_cycles;
+    TaskStateCycles& cycles;
+    volatile std::int32_t& wait_count;
+    const volatile std::int32_t& wait_limit;
+    volatile std::int32_t& background_count;
+};
+
+template<auto Running, auto Count, auto Lock, auto Unlock, auto Timestamp>
+void acquire(const State& state, std::uint32_t count, TaskStateRequest* requests, TaskStateCycles* elapsed) {
+    const auto sleep = ::Sleep;
+    sleep(1);
+    while (Running()) {
+        const auto next = static_cast<std::int32_t>(static_cast<std::uint32_t>(state.wait_count) + 1);
+        const auto limit = state.wait_limit;
+        state.wait_count = next;
+        if (next < limit || Count() != state.background_count) break;
+        sleep(1);
+    }
+    if (Count() != state.background_count) state.wait_count = 0;
+    Lock();
+    const auto start = Timestamp();
+    state.background_count = Count();
+    while (count--) {
+        const auto index = requests->index;
+        const auto argument = requests->argument;
+        const auto read = state.registrations[index].read;
+        read(const_cast<void**>(&requests->state), argument);
+        const auto marked_index = requests->index;
+        ++requests;
+        state.registrations[marked_index].active = 1;
+    }
+    const auto previous_low = state.cycles.low;
+    const auto previous_high = state.cycles.high;
+    state.previous_cycles.low = previous_low;
+    state.previous_cycles.high = previous_high;
+    const auto duration = Timestamp() - start;
+    const auto low = static_cast<std::uint32_t>(duration);
+    const auto high = static_cast<std::uint32_t>(duration >> 32);
+    state.cycles.low = low;
+    state.cycles.high = high;
+    if (elapsed) {
+        elapsed->low = low;
+        elapsed->high = high;
+    }
+    Unlock();
+}
+
+template<auto Lock, auto Unlock>
+void release(volatile TaskStateRegistration* registrations, std::uint32_t count, TaskStateRequest* requests) {
+    Lock();
+    while (count--) {
+        const auto index = requests->index;
+        const auto release = registrations[index].release;
+        if (release) {
+            const auto value = requests->state;
+            if (value) release(value, requests->argument);
+        }
+        requests->state = nullptr;
+        ++requests;
+        registrations[index].active = 0;
+    }
+    Unlock();
+}
+
+}
+
 extern volatile TaskStateRegistration task_state_registrations_00f72358[64];
 extern TaskStateCycles task_state_previous_cycles_00f72698;
 extern TaskStateCycles task_state_cycles_00f726a0;
@@ -60,7 +130,23 @@ std::uint32_t __cdecl begin_game_session_0043e9f0();
 void __cdecl end_game_session_0043eaa0();
 std::uint32_t __fastcall reset_game_view_00619970(void*);
 void* __cdecl foreground_window_004888f0();
-void __cdecl enter_game_state_one_0056fbc0();
-void __cdecl enter_game_state_other_00570c40();
+std::uint32_t __cdecl enter_game_state_one_0056fbc0();
+std::uint32_t __cdecl enter_game_state_other_00570c40();
 
+}
+
+namespace nr2003::server {
+extern volatile core::TaskStateRegistration task_state_registrations_00f713c8[64];
+extern core::TaskStateCycles task_state_previous_cycles_00f71708;
+extern core::TaskStateCycles task_state_cycles_00f71710;
+extern volatile std::int32_t task_state_wait_count_00f71718;
+extern volatile std::int32_t task_state_wait_limit_00754d24;
+extern volatile std::int32_t task_state_background_count_00754d28;
+void __cdecl initialize_task_states_005f8620();
+void __cdecl register_task_state_005f8660(std::uint32_t, const char*, core::TaskStateRead, core::TaskStateRelease);
+void __cdecl unregister_task_state_005f8690(std::uint32_t);
+void __cdecl acquire_task_states_005f86c0(std::uint32_t, core::TaskStateRequest*, core::TaskStateCycles*);
+void __cdecl release_task_states_005f87c0(std::uint32_t, core::TaskStateRequest*);
+void __cdecl set_task_wait_limit_005f8820(std::int32_t);
+std::uint32_t __cdecl foreground_action_requested_005f7500();
 }

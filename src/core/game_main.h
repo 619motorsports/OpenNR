@@ -93,3 +93,16 @@ using nr2003::menus::bind_renderer_005d3180;
 using nr2003::menus::unbind_renderer_005d3440;
 
 }
+
+namespace nr2003::server {
+
+struct GameConfiguration {
+    std::int32_t adapter, desktop_depth, window_option, width, height, depth;
+};
+static_assert(sizeof(GameConfiguration) == 0x18);
+
+extern GameConfiguration game_configuration_0072b310;
+extern std::int32_t window_input_option_00893d90, window_x_00893d94, window_y_00893d98;
+std::uint64_t __cdecl rdtsc_005cf80c();
+
+}

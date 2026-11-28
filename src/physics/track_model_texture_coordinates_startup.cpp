@@ -11,7 +11,8 @@ void** __cdecl initialize_texture_coordinates_registration_005d8190() {
     persistent_detail::word(head) = persistent_detail::address(&texture_coordinates_registration_00f6e374);
     return head;
 }
-__declspec(naked) void** __cdecl start_texture_coordinates_registration_005d8180() {
-    __asm { jmp initialize_texture_coordinates_registration_005d8190 }
+// Main 005D8180, 5 bytes. Return the real registration result.
+void** __cdecl start_texture_coordinates_registration_005d8180() {
+    return initialize_texture_coordinates_registration_005d8190();
 }
 }

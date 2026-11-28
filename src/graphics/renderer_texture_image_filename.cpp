@@ -8,16 +8,32 @@ using nr2003::core::find_last_character_006c5b20;
 #error These recovered functions require MSVC x86.
 #endif
 
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+// Server 0075443C and 0075443E.
+static char texture_path_fallback_0075443c[] = "\\";
+static char texture_directory_fallback_0075443e[] = "\\";
+static constexpr auto path_fallback = texture_path_fallback_0075443c;
+static constexpr auto directory_fallback = texture_directory_fallback_0075443e;
+#else
 namespace nr2003::menus {
 
 // NR2003.exe 007553D4..D5, existing writable two-byte fallback.
 static char texture_path_fallback_007553d4[] = "\\";
 // NR2003.exe 007553D6..D7, existing writable two-byte fallback.
 static char texture_directory_fallback_007553d6[] = "\\";
+static constexpr auto path_fallback = texture_path_fallback_007553d4;
+static constexpr auto directory_fallback = texture_directory_fallback_007553d6;
+#endif
 
 #pragma runtime_checks("", off)
+#if defined(NR2003_SERVER_FOREGROUND)
+// Server 005E9250..005E935A.
+__declspec(noinline) char* __cdecl read_texture_header_005e9250(
+#else
 // NR2003.exe 005E9740..005E984A, 267 bytes. Keep the late path home and suffix copy widths.
 __declspec(noinline) char* __cdecl read_texture_header_005e9740(
+#endif
     PapyFile*, const char*, std::uint32_t) {
     using Word = std::uint32_t;
     using Byte = std::uint8_t;
@@ -35,7 +51,7 @@ __declspec(noinline) char* __cdecl read_texture_header_005e9740(
     }
     Word length = 0;
     while (*reinterpret_cast<const volatile Byte*>(copied + length) != 0) ++length;
-    Word prefix = reinterpret_cast<Word>(texture_path_fallback_007553d4);
+    Word prefix = reinterpret_cast<Word>(path_fallback);
     if (static_cast<std::int32_t>(length - 1u) > 0) {
         const Word home = reinterpret_cast<Word>(::fileGetHomeDir());
         Word index = 0;
@@ -51,7 +67,7 @@ __declspec(noinline) char* __cdecl read_texture_header_005e9740(
         }
         if (*reinterpret_cast<const volatile Byte*>(copied + index) == '\\') ++index;
         prefix = copied + index;
-        if (prefix == 0) prefix = reinterpret_cast<Word>(texture_path_fallback_007553d4);
+        if (prefix == 0) prefix = reinterpret_cast<Word>(path_fallback);
     }
     length = 0;
     while (*reinterpret_cast<const volatile Byte*>(prefix + length) != 0) ++length;
@@ -93,8 +109,13 @@ __declspec(noinline) char* __cdecl read_texture_header_005e9740(
 #pragma runtime_checks("", restore)
 
 #pragma runtime_checks("", off)
+#if defined(NR2003_SERVER_FOREGROUND)
+// Server 005E9360..005E9501.
+__declspec(noinline) std::uint32_t __fastcall prepare_texture_names_005e9360(
+#else
 // NR2003.exe 005E9850..005E99F1, 418 bytes. Keep reused output cell and full final difference.
 __declspec(noinline) std::uint32_t __fastcall prepare_texture_names_005e9850(
+#endif
     void* object, void*, PapyFile*, const char*) {
     using Word = std::uint32_t;
     using Byte = std::uint8_t;
@@ -162,7 +183,7 @@ __declspec(noinline) std::uint32_t __fastcall prepare_texture_names_005e9850(
             if (byte == '\\') *reinterpret_cast<volatile Byte*>(copied + name_index) = 0;
         }
     }
-    if (prefix == 0) prefix = reinterpret_cast<Word>(texture_directory_fallback_007553d6);
+    if (prefix == 0) prefix = reinterpret_cast<Word>(directory_fallback);
     length = 0;
     while (*reinterpret_cast<const volatile Byte*>(prefix + length) != 0) ++length;
     const auto directory_status = ::_memAlloc(const_cast<void**>(&output_cell), length + 1u);

@@ -20,5 +20,4 @@ void* const region_morph_visitor_table_006f87ac[1] = {
 };
 char region_morph_registration_name_00754754[32] = "RegionMorphVertexListDescriptor";
 char region_morph_class_name_00755044[32] = "RegionMorphVertexListDescriptor";
-ModelDescriptorRegistration region_morph_registration_00f6e344{};
 }

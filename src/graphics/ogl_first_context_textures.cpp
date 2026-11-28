@@ -1,6 +1,10 @@
 #include "ogl_first_context.h"
 
 namespace nr::graphics {
+std::uint8_t ogl_alpha_pixels_1006a4d0[128 * 128] = {
+#include "ogl_alpha_atlas.inc"
+};
+
 // rend_ogl.dll 10006F80, 175 bytes.
 void __fastcall initialize_ogl_alpha_texture_10006f80(OglRendererStorage* renderer) {
     auto name = reinterpret_cast<GLuint*>(renderer->bytes + 0x5B);
@@ -22,18 +26,7 @@ void __fastcall initialize_ogl_noise_texture_10013760(OglRendererStorage* render
     ogl_frame_field<GLuint>(renderer, 0x5F) = 0;
     void* pixels = renderer;
     if (!ogl_mem_allocate_10057d0e(&pixels, 0x10000) || !pixels) return;
-    for (std::int32_t i = 0; i < 0x10000; ++i) {
-        std::uint32_t sample;
-        __asm {
-            PUSH 0
-            CALL normal_ogl_random_10059470
-            FMUL QWORD PTR [ogl_initial_math_10065e48]
-            ADD ESP, 4
-            CALL truncate_ogl_x87_10059614
-            MOV sample, EAX
-        }
-        static_cast<volatile std::uint8_t*>(pixels)[i] = static_cast<std::uint8_t>(sample);
-    }
+    fill_ogl_noise_pixels(static_cast<std::uint8_t*>(pixels));
     glGenTextures(1, reinterpret_cast<GLuint*>(renderer->bytes + 0x5F));
     const auto texture = ogl_frame_field<GLuint>(renderer, 0x5F);
     if (!texture) return;

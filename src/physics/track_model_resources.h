@@ -24,5 +24,40 @@ std::uint32_t __cdecl load_track_model_resource_005d3eb0(const char*, void* vola
 std::uint32_t __cdecl read_model_persistent_005d3720(PapyFile*, PersistentObject* volatile*);
 std::uint32_t __cdecl load_model_persistent_005d36d0(const char*, PersistentObject* volatile*);
 std::uint32_t __cdecl create_model_resource_005d38c0(PersistentObject*, void* volatile*, std::uint32_t, std::uint32_t);
+void* __cdecl create_track_groove_descriptor_005e4de0();
 
+}
+
+namespace nr2003::server {
+std::uint32_t __cdecl load_track_archive_005d31e0(const char*, PersistentObject**);
+std::uint32_t __cdecl read_track_archive_005d3230(PapyFile*, PersistentObject* volatile*);
+std::uint32_t __cdecl create_model_resource_005d33d0(PersistentObject*, void* volatile*, std::uint32_t, std::uint32_t);
+std::uint32_t __cdecl load_track_model_resource_005d39c0(const char*, void* volatile*, std::uint32_t, std::uint32_t);
+void* __cdecl create_track_groove_descriptor_005e48f0();
+
+struct ClassModelRequest {
+    std::uint32_t context;
+    std::int32_t slot;
+    std::int32_t car_class;
+};
+static_assert(sizeof(ClassModelRequest) == 12);
+
+std::uint32_t __cdecl initialize_pace_car_model_00429370(std::uint8_t*, ClassModelRequest*);
+std::uint32_t __cdecl initialize_race_car_model_00429a80(std::uint8_t*, ClassModelRequest*);
+std::uint32_t __cdecl initialize_class_resources_0042ae00();
+void __cdecl initialize_session_track_models_0042ad40(void*, void*);
+}
+
+namespace nr2003::core {
+struct ClassModelRequest {
+    std::uint32_t context;
+    std::int32_t slot;
+    std::int32_t car_class;
+};
+static_assert(sizeof(ClassModelRequest) == 12);
+
+std::uint32_t __cdecl initialize_pace_car_model_00429370(std::uint8_t*, ClassModelRequest*);
+std::uint32_t __cdecl initialize_race_car_model_00429a80(std::uint8_t*, ClassModelRequest*);
+std::uint32_t __cdecl initialize_class_resources_0042ae00();
+void __cdecl initialize_session_track_models_0042ad40(void*, void*);
 }

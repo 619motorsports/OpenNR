@@ -12,6 +12,10 @@ extern std::uint8_t recording_reset_words_00e56d08[];
 extern std::uint8_t recording_grid_00e56d28[];
 extern std::uint8_t recording_results_00e6f86c[];
 extern std::uint8_t recording_configuration_00b8e921[];
+extern std::uint8_t recording_frame_rows_00bcf868[];
+
+void __cdecl set_recorded_frame_row_00523de0(void*, const void*, const void*,
+    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
 
 bool __cdecl next_recorded_model_005aa620(void**);
 bool __cdecl next_active_recorded_model_005aa650(void**);
@@ -27,6 +31,7 @@ void __cdecl release_recorded_handlers_005ab4b0();
 struct RecordedGridView {
     RecordedGridView* __thiscall initialize_005433c0(void*, void*, void*, std::int32_t, std::int32_t);
     void __thiscall copy_rows_00543470(RecordedGridView*, std::uint32_t);
+    void __thiscall merge_rows_00543500(RecordedGridView*);
     double __thiscall earliest_time_00543ac0(std::int32_t*, std::uint32_t);
     double __thiscall gap_to_earliest_00543be0(std::uint32_t, std::uint32_t);
     std::int32_t __thiscall cached_last_row_005443a0();

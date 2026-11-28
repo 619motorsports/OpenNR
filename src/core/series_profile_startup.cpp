@@ -8,7 +8,6 @@
 namespace nr2003 {
 namespace core {
 
-SeriesIntegerProfile category_profile_00c5c2ac{};
 extern std::uint8_t main_zero_state_00761000[0x84f000];
 SeriesProfileValue* __fastcall construct_profile_005cfd02(
     SeriesProfileValue*, void*, std::int32_t, const char*, const char*, const char*,

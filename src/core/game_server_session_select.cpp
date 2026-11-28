@@ -4,10 +4,68 @@
 #include "../physics/track_coordinates.h"
 #include "../physics/track_frame.h"
 #include "../physics/track_surface_population.h"
+#include "background_configuration_file.h"
+#include "game_background.h"
+#include "interface_startup.h"
+#include "network/communication.h"
+#include "network/record_controller_phase.h"
+#include "network/recording_events.h"
+#include "network/recording_lifecycle.h"
+#include "network/session_activation.h"
+#include "network/session_transition.h"
+#include "physics/pit_lane_query.h"
 #include "../network/socket_service.h"
 #include <intrin.h>
 
 namespace nr2003::core {
+extern std::uint8_t reset_race_recording_00c534d0;
+extern std::uint8_t track_session_active_00bd1194;
+
+// Main 0055AA40 and 00569270. Reset the transition rate and consume the request.
+static void reset_background_race_request() {
+    auto* transition = reinterpret_cast<std::uint8_t*>(network::default_session_transition_0055a610());
+    server_packet_field<float>(transition, 0) = 1.0f;
+    set_game_background_request_0055a5b0(0);
+}
+
+// Main 00567140. The hooks at 0057DD70 and 0040EE40 return immediately.
+void __cdecl finalize_background_race_00567140() {
+    if (game_background_phase_0055a5a0() == 4
+        && (game_background_request_0055a5c0() == 1 || game_background_request_0055a5c0() == 2))
+        reset_background_race_request();
+
+    // 00524900 / 00521BB0.
+    static_cast<volatile std::uint8_t&>(track_session_active_00bd1194) = 0;
+    finalize_background_interfaces_00539230();
+    if (network::recording_active_00501480()) network::stop_recording_00501b30();
+    if (static_cast<std::uint8_t>(nr::physics::check_default_model_00502460()))
+        network::set_recording_mode_00502b50(1);
+    if (static_cast<std::uint8_t>(nr::physics::default_model_ready_00500800())
+        && static_cast<volatile std::uint8_t&>(reset_race_recording_00c534d0))
+        network::reset_recording_005014a0();
+
+    // 005669F0 / 00566A20. Scan the 48 client rows in address order.
+    auto* row = server_model_interfaces_00c12030;
+    for (unsigned i = 0; i != 48; ++i, row += 0x15b8) {
+        if (server_packet_field<std::uint8_t>(row, 0x59a) && server_packet_field<std::uint32_t>(row, 4))
+            network::unlink_client_model_00563730(row);
+    }
+    if (network::context_mode_005c2d20(game_background_context_00c08194) != 1)
+        reinterpret_cast<ServerModelBank*>(server_model_bank_00c74e20)->end_session_00578630();
+
+    if (game_background_request_0055a5c0() == 3) {
+        set_game_background_request_0055a5b0(0);
+        stop_recording_session_models_00550a10();
+        if (static_cast<std::uint8_t>(nr::physics::default_model_ready_00500800())) {
+            network::default_session_transition_0055a610()->set_linked_00568d10(0, 0, 0.0f);
+            network::change_recording_playback_005024a0(20.0f, 0, 1);
+        }
+    }
+    initialize_session_packets_00551800();
+    // 0055A720.
+    static_cast<volatile std::int32_t&>(network::record_controller_stage_00c067e0) = 0;
+}
+
 static void reset_session_auxiliary(std::int32_t* rate_home=nullptr) {
     auto rate = network::task_rate_005f7c50();
     if (!rate_home) rate_home=&rate;

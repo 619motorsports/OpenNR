@@ -2,12 +2,12 @@
 
 namespace nr::graphics {
 
-// rend_ogl.dll 1002E8D0, 10 bytes. Keep the actual initializer and exit-registration tail.
-__declspec(naked) void __cdecl initialize_ogl_named_cache_lifecycle_1002e8d0() {
-    __asm {
-        call initialize_ogl_named_resource_cache_1002e8e0
-        jmp register_ogl_named_cache_exit_1002e910
-    }
+std::uint8_t ogl_named_cache_shutdown_guard_1016d978[1]{};
+
+// rend_ogl.dll 1002E8D0, 10 bytes. Initialize the cache before registering cleanup.
+void __cdecl initialize_ogl_named_cache_lifecycle_1002e8d0() {
+    initialize_ogl_named_resource_cache_1002e8e0();
+    register_ogl_named_cache_exit_1002e910();
 }
 
 // rend_ogl.dll 1002E910, 12 bytes. Register the real guarded finalizer with the canonical CRT.
@@ -29,9 +29,9 @@ void __cdecl destroy_ogl_named_cache_1002e920() {
         if (right != nullptr) clear_ogl_named_subtree_10031690(ogl_named_resource_cache_1016d990, nullptr, right);
         ogl_frame_field<std::uint32_t>(root, 12) = 0;
         get_ogl_named_cache_allocator_10031750();
-        const auto allocator_guard = ogl_frame_field<std::uint8_t>(ogl_named_cache_guard_1018ef75, 0);
+        const auto allocator_guard = ogl_frame_field<std::uint8_t>(ogl_named_cache_allocator_1018ee60, ogl_named_cache_guard_offset);
         if ((allocator_guard & 1) == 0) {
-            ogl_frame_field<std::uint8_t>(ogl_named_cache_guard_1018ef75, 0) = allocator_guard | 1;
+            ogl_frame_field<std::uint8_t>(ogl_named_cache_allocator_1018ee60, ogl_named_cache_guard_offset) = allocator_guard | 1;
             register_ogl_exit_callback_100595d3(ogl_shared_exit_callback_10057a30);
         }
         ogl_mem_free_10057d08(root);
@@ -49,14 +49,14 @@ void __fastcall clear_ogl_named_subtree_10031690(void* cache, void*, void* node)
     auto* right = ogl_frame_field<void*>(current, 12);
     ogl_frame_field<std::uint32_t>(current, 8) = 0;
     if (right != nullptr) clear_ogl_named_subtree_10031690(cache, nullptr, right);
-    auto guard = ogl_frame_field<std::uint8_t>(ogl_named_cache_guard_1018ef75, 0);
+    auto guard = ogl_frame_field<std::uint8_t>(ogl_named_cache_allocator_1018ee60, ogl_named_cache_guard_offset);
     ogl_frame_field<std::uint32_t>(current, 12) = 0;
     if ((guard & 1) == 0) {
-        ogl_frame_field<std::uint8_t>(ogl_named_cache_guard_1018ef75, 0) = guard | 1;
+        ogl_frame_field<std::uint8_t>(ogl_named_cache_allocator_1018ee60, ogl_named_cache_guard_offset) = guard | 1;
         register_ogl_exit_callback_100595d3(ogl_shared_exit_callback_10057a30);
-        guard = ogl_frame_field<std::uint8_t>(ogl_named_cache_guard_1018ef75, 0);
+        guard = ogl_frame_field<std::uint8_t>(ogl_named_cache_allocator_1018ee60, ogl_named_cache_guard_offset);
         if ((guard & 1) == 0) {
-            ogl_frame_field<std::uint8_t>(ogl_named_cache_guard_1018ef75, 0) = guard | 1;
+            ogl_frame_field<std::uint8_t>(ogl_named_cache_allocator_1018ee60, ogl_named_cache_guard_offset) = guard | 1;
             register_ogl_exit_callback_100595d3(ogl_shared_exit_callback_10057a30);
         }
     }

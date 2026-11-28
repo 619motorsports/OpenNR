@@ -2,6 +2,8 @@
 
 namespace nr::graphics {
 
+volatile std::uint32_t ogl_buffer_requests_1017a9c4;
+
 // rend_ogl.dll 1005C054, 53 bytes. Reload the actual count-pointer word after flushing.
 __declspec(noinline) std::uint32_t __cdecl ogl_output_character_1005c054(
     std::uint32_t, OglCrtStream*, volatile std::int32_t*) {
@@ -89,8 +91,7 @@ __declspec(noinline) char* __cdecl ogl_allocate_stream_buffer_1006221d(OglCrtStr
         lea eax, [ebp + 8]
         mov packet, eax
     }
-    auto& requests = *reinterpret_cast<volatile std::uint32_t*>(ogl_buffer_requests_1017a9c4);
-    requests = requests + 1u;
+    ++ogl_buffer_requests_1017a9c4;
     auto allocation = static_cast<char*>(allocate_ogl_crt_heap_1005aea9(0x1000));
     auto stream = reinterpret_cast<OglCrtStream*>(packet[0]);
     stream->base = allocation;

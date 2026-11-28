@@ -29,7 +29,7 @@ void check_context_protected_xor();
 std::uint32_t __cdecl initialize_protected_contexts_005c2060();
 std::uint32_t __cdecl destroy_protected_contexts_005c21b0();
 void __cdecl register_protected_context_exit_005c21a0();
-void __cdecl initialize_protected_lock_005f5870(void*);
+void __cdecl initialize_protected_lock_005f5870(void*, ...);
 void __cdecl destroy_protected_lock_005f5880(void*);
 
 // The original providers retain the ECX receiver and stack cleanup.
@@ -39,4 +39,10 @@ std::uint32_t* __fastcall allocate_protected_cell_004f6900(ProtectedPool*);
 std::uint32_t __fastcall free_protected_cell_004f69a0(ProtectedPool*, void*, std::uint32_t*);
 void __fastcall initialize_protected_storage_004f67d0(void*);
 
+}
+
+namespace nr2003::server {
+void __cdecl lock_protected_005f53a0(void*);
+void __cdecl unlock_protected_005f53b0(void*);
+void __fastcall refill_key_004f63d0(void*, void*, void*, std::uint32_t);
 }

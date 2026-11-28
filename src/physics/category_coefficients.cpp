@@ -1,93 +1,58 @@
 #include "profile_dependencies.h"
+#include "core/season_profile_fields.h"
+
+#pragma STDC FENV_ACCESS ON
 
 namespace nr::physics {
-
+namespace {
 using nr2003::core::SeriesProfileValue;
-using nr2003::core::load_profile_005cfd26;
 
-// Main 00529B90, 224 bytes; retain the two published stack profiles and registration homes.
-__declspec(naked) void __cdecl load_category_coefficients_00529b90() {
-    __asm {
-        sub esp, 0x5c
-        push ebx
-        push ebp
-        push esi
-        push edi
-        mov edi, offset category_coefficients_00bd79e0
-        mov ebx, offset category_sections_0071e840
-    category_00529ba1:
-        lea eax, [esp + 0x1c]
-        mov ecx, 0x2
-    category_00529baa:
-        xor edx, edx
-        mov dword ptr [eax - 0xc], offset float_profile_table_006ed6e8
-        mov dword ptr [eax - 0x4], edx
-        mov dword ptr [eax], edx
-        mov dword ptr [eax + 0x4], edx
-        mov byte ptr [eax + 0x10], dl
-        mov byte ptr [eax + 0x11], dl
-        mov dword ptr [eax + 0x12], edx
-        add eax, 0x2e
-        dec ecx
-        jne category_00529baa
-        mov ebp, offset category_coefficient_indices_0074bc14
-        lea esi, [esp + 0x32]
-    category_00529bd3:
-        mov eax, dword ptr [ebp]
-        push 0x2
-        push 0x2
-        lea eax, [eax + 2*eax]
-        shl eax, 0x3
-        mov ecx, dword ptr [eax + coefficient_records_0074aa70+12]
-        mov edx, dword ptr [eax + coefficient_records_0074aa70+8]
-        fld dword ptr [eax + coefficient_records_0074aa70+16]
-        mov eax, dword ptr [ebx]
-        push ecx
-        push edx
-        push eax
-        fstp dword ptr [edi]
-        push 0x48
-        lea ecx, [esi - 0x22]
-        call SeriesProfileValue::initialize_005cfcc6
-        fld dword ptr [edi]
-        mov dword ptr [esi], edi
-        add ebp, 0x4
-        fst dword ptr [esi + 0x4]
-        fstp dword ptr [esi + 0x8]
-        add esi, 0x2e
-        add edi, 0x4
-        cmp ebp, offset category_coefficient_indices_0074bc14+8
-        jl category_00529bd3
-        push offset category_profile_filename_0074bcc8
-        push 0x48
-        call load_profile_005cfd26
-        add esp, 0x8
-        lea esi, [esp + 0x10]
-        mov ebp, 0x2
-    category_00529c36:
-        mov ecx, esi
-        call SeriesProfileValue::uninitialize_005cfcc0
-        add esi, 0x2e
-        dec ebp
-        jne category_00529c36
-        lea esi, [esp + 0x6c]
-        mov ebp, 0x2
-    category_00529c4c:
-        sub esi, 0x2e
-        mov ecx, esi
-        call SeriesProfileValue::destroy_005cfcd2
-        dec ebp
-        jne category_00529c4c
-        add ebx, 0x4
-        cmp ebx, offset category_sections_0071e840+20
-        jl category_00529ba1
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp, 0x5c
-        ret
-    }
+#pragma pack(push, 1)
+struct StackProfile {
+    SeriesProfileValue base;
+    float* volatile destination;
+    volatile float default_value;
+    volatile float current_value;
+};
+#pragma pack(pop)
+static_assert(sizeof(StackProfile) == sizeof(PhysicsFloatProfile));
+
+__forceinline long double read_coefficient(const volatile float& cell) {
+    long double value = cell;
+    __asm__ volatile("" : "+t"(value));
+    return value;
+}
 }
 
+// Main 00529B90. Each category publishes two profiles for one file load.
+void __cdecl load_category_coefficients_00529b90() {
+    constexpr std::int32_t file_id = 0x48;
+    constexpr std::int32_t save_when_set = 2;
+    StackProfile profiles[2];
+    for (std::size_t section = 0; section != 5; ++section) {
+        for (auto& profile : profiles)
+            nr2003::core::initialize_profile_fields(profile.base, float_profile_table_006ed6e8);
+
+        for (std::size_t i = 0; i != 2; ++i) {
+            auto& profile = profiles[i];
+            const auto index = static_cast<volatile std::int32_t&>(category_coefficient_indices_0074bc14[i]);
+            const auto& record = static_cast<const volatile CoefficientRecord&>(coefficient_records_0074aa70[index]);
+            const auto* description = record.description;
+            const auto* key = record.key;
+            const long double value = read_coefficient(record.value);
+            const auto* name = static_cast<const char* volatile&>(category_sections_0071e840[section]);
+            auto& output = static_cast<volatile float&>(category_coefficients_00bd79e0[section][i]);
+            output = static_cast<float>(value);
+            profile.base.initialize_005cfcc6(file_id, name, key, description, save_when_set, save_when_set);
+
+            const long double effective = read_coefficient(output);
+            profile.destination = const_cast<float*>(&output);
+            profile.default_value = static_cast<float>(effective);
+            profile.current_value = static_cast<float>(effective);
+        }
+        nr2003::core::load_profile_005cfd26(file_id, category_profile_filename_0074bcc8);
+        for (auto& profile : profiles) profile.base.uninitialize_005cfcc0();
+        for (auto i = 2u; i != 0; --i) profiles[i - 1].base.destroy_005cfcd2();
+    }
+}
 }

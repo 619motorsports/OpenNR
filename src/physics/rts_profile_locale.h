@@ -19,7 +19,7 @@ void __cdecl rts_profile_unlock_1001a84d(std::int32_t);
 std::int32_t __cdecl rts_profile_tolower_100179d7(std::int32_t);
 void* __cdecl rts_profile_crt_malloc_100191be(std::uint32_t);
 void __cdecl rts_profile_crt_free_1001a9b6(void*);
-void __cdecl rts_profile_crt_fatal_10017da5(std::int32_t);
+std::int32_t __cdecl rts_profile_crt_fatal_10017da5(std::int32_t);
 
 extern std::uint16_t rts_profile_character_table_1002c638[257];
 extern std::uint16_t* rts_profile_character_pointer_1002c630;
@@ -34,4 +34,11 @@ std::int32_t __cdecl rts_isctype(std::int32_t, std::int32_t);
 std::int32_t __cdecl rts_crtLCMapStringA(std::uint32_t, std::uint32_t, const char*,
                                                std::int32_t, char*, std::int32_t, std::uint32_t, std::int32_t);
 
+std::int32_t __cdecl rts_initialize_locale_all_1001bc57();
+std::int32_t __cdecl rts_initialize_locale_collation_10020b3c();
+std::int32_t __cdecl rts_initialize_locale_time_1001ff0a();
+std::int32_t __cdecl rts_initialize_locale_numeric_10020479();
+std::int32_t __cdecl rts_initialize_locale_monetary_10020685();
+std::int32_t __cdecl rts_initialize_locale_characters_100208f7();
 }
+

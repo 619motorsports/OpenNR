@@ -2,11 +2,6 @@
 
 namespace nr2003::menus {
 
-WaveBuffer* __fastcall initialize_empty_wave_buffer_004f1250(WaveBuffer* input) {
-    input->block = nullptr;
-    return input;
-}
-
 WaveVoice* __fastcall initialize_compressed_voice_004f0fa0(
     WaveVoice* voice, void*, float scale, std::int32_t argument, CompressedWaveState* state) {
     WaveBuffer input;

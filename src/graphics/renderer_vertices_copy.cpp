@@ -754,279 +754,87 @@ __declspec(naked) bool __fastcall copy_vertex_channels_005da2c0(void*, void*, vo
     }
 }
 
-// NR2003.exe 0x005dad60. See docs/graphics.md.
-__declspec(naked) bool __fastcall copy_plain_vertices_data_005dad60(void*, void*, void*, void*) {
-    __asm {
-        PUSH EBX
-        MOV EBX,dword ptr [ESP + 08h]
-        PUSH EBP
-        PUSH ESI
-        MOV ESI,dword ptr [ESP + 014h]
-        PUSH EDI
-        PUSH ESI
-        PUSH EBX
-        MOV EBP,ECX
-        CALL copy_renderer_object_data_005d8cf0
-        TEST AL,AL
-        JZ loc_005daf8c
-        MOV EAX,dword ptr [EBP + 070h]
-        LEA EDX,[EBX + 0ch]
-        MOV dword ptr [EBX + 070h],EAX
-        MOV ECX,dword ptr [EBP + 070h]
-        PUSH ECX
-        PUSH ESI
-        PUSH EDX
-        LEA ECX,[EBP + 0ch]
-        CALL copy_vertex_channels_005da2c0
-        MOV ECX,dword ptr [EBP + 074h]
-        MOV byte ptr [ESP + 018h],AL
-        TEST ECX,ECX
-        JZ loc_005dadd6
-        TEST AL,AL
-        JZ loc_005dadd6
-        MOV EAX,dword ptr [EBP + 070h]
-        PUSH EAX
-        CALL allocate_vertex_channel_005da010
-        ADD ESP,04h
-        MOV dword ptr [EBX + 074h],EAX
-        TEST EAX,EAX
-        JZ loc_005dadd1
-        MOV ECX,dword ptr [EBP + 070h]
-        MOV ESI,dword ptr [EBP + 074h]
-        SHL ECX,03h
-        MOV EDX,ECX
-        MOV EDI,EAX
-        SHR ECX,02h
-        rep movsd
-        MOV ECX,EDX
-        AND ECX,03h
-        rep movsb
-        JMP loc_005dadd6
-    loc_005dadd1:
-        MOV byte ptr [ESP + 018h],00h
-    loc_005dadd6:
-        MOV EAX,dword ptr [EBP + 078h]
-        TEST EAX,EAX
-        JZ loc_005dae18
-        MOV AL,byte ptr [ESP + 018h]
-        TEST AL,AL
-        JZ loc_005dae18
-        MOV EAX,dword ptr [EBP + 070h]
-        PUSH EAX
-        CALL allocate_vertex_channel_005da010
-        ADD ESP,04h
-        MOV dword ptr [EBX + 078h],EAX
-        TEST EAX,EAX
-        JZ loc_005dae13
-        MOV ECX,dword ptr [EBP + 070h]
-        MOV ESI,dword ptr [EBP + 078h]
-        SHL ECX,03h
-        MOV EDX,ECX
-        MOV EDI,EAX
-        SHR ECX,02h
-        rep movsd
-        MOV ECX,EDX
-        AND ECX,03h
-        rep movsb
-        JMP loc_005dae18
-    loc_005dae13:
-        MOV byte ptr [ESP + 018h],00h
-    loc_005dae18:
-        MOV EAX,dword ptr [EBP + 07ch]
-        TEST EAX,EAX
-        JZ loc_005dae5a
-        MOV AL,byte ptr [ESP + 018h]
-        TEST AL,AL
-        JZ loc_005dae5a
-        MOV EAX,dword ptr [EBP + 070h]
-        PUSH EAX
-        CALL allocate_vertex_channel_005da010
-        ADD ESP,04h
-        MOV dword ptr [EBX + 07ch],EAX
-        TEST EAX,EAX
-        JZ loc_005dae55
-        MOV ECX,dword ptr [EBP + 070h]
-        MOV ESI,dword ptr [EBP + 07ch]
-        SHL ECX,03h
-        MOV EDX,ECX
-        MOV EDI,EAX
-        SHR ECX,02h
-        rep movsd
-        MOV ECX,EDX
-        AND ECX,03h
-        rep movsb
-        JMP loc_005dae5a
-    loc_005dae55:
-        MOV byte ptr [ESP + 018h],00h
-    loc_005dae5a:
-        MOV EAX,dword ptr [EBP + 080h]
-        TEST EAX,EAX
-        JZ loc_005daea5
-        MOV AL,byte ptr [ESP + 018h]
-        TEST AL,AL
-        JZ loc_005daea5
-        MOV EAX,dword ptr [EBP + 070h]
-        PUSH EAX
-        CALL allocate_vertex_channel_005da010
-        ADD ESP,04h
-        MOV dword ptr [EBX + 080h],EAX
-        TEST EAX,EAX
-        JZ loc_005daea0
-        MOV ECX,dword ptr [EBP + 070h]
-        MOV ESI,dword ptr [EBP + 080h]
-        SHL ECX,03h
-        MOV EDX,ECX
-        MOV EDI,EAX
-        SHR ECX,02h
-        rep movsd
-        MOV ECX,EDX
-        AND ECX,03h
-        rep movsb
-        JMP loc_005daea5
-    loc_005daea0:
-        MOV byte ptr [ESP + 018h],00h
-    loc_005daea5:
-        MOV EAX,dword ptr [EBP + 084h]
-        TEST EAX,EAX
-        JZ loc_005daef0
-        MOV AL,byte ptr [ESP + 018h]
-        TEST AL,AL
-        JZ loc_005daef0
-        MOV EAX,dword ptr [EBP + 070h]
-        PUSH EAX
-        CALL allocate_vertex_channel_005da010
-        ADD ESP,04h
-        MOV dword ptr [EBX + 084h],EAX
-        TEST EAX,EAX
-        JZ loc_005daeeb
-        MOV ECX,dword ptr [EBP + 070h]
-        MOV ESI,dword ptr [EBP + 084h]
-        SHL ECX,03h
-        MOV EDX,ECX
-        MOV EDI,EAX
-        SHR ECX,02h
-        rep movsd
-        MOV ECX,EDX
-        AND ECX,03h
-        rep movsb
-        JMP loc_005daef0
-    loc_005daeeb:
-        MOV byte ptr [ESP + 018h],00h
-    loc_005daef0:
-        MOV EAX,dword ptr [EBP + 088h]
-        TEST EAX,EAX
-        JZ loc_005daf3b
-        MOV AL,byte ptr [ESP + 018h]
-        TEST AL,AL
-        JZ loc_005daf3b
-        MOV EAX,dword ptr [EBP + 070h]
-        PUSH EAX
-        CALL allocate_vertex_channel_005da010
-        ADD ESP,04h
-        MOV dword ptr [EBX + 088h],EAX
-        TEST EAX,EAX
-        JZ loc_005daf36
-        MOV ECX,dword ptr [EBP + 070h]
-        MOV ESI,dword ptr [EBP + 088h]
-        SHL ECX,03h
-        MOV EDX,ECX
-        MOV EDI,EAX
-        SHR ECX,02h
-        rep movsd
-        MOV ECX,EDX
-        AND ECX,03h
-        rep movsb
-        JMP loc_005daf3b
-    loc_005daf36:
-        MOV byte ptr [ESP + 018h],00h
-    loc_005daf3b:
-        MOV EAX,dword ptr [EBP + 08ch]
-        TEST EAX,EAX
-        MOV AL,byte ptr [ESP + 018h]
-        JZ loc_005daf8c
-        TEST AL,AL
-        JZ loc_005daf8c
-        MOV EAX,dword ptr [EBP + 070h]
-        PUSH EAX
-        CALL allocate_vertex_channel_005da010
-        ADD ESP,04h
-        MOV dword ptr [EBX + 08ch],EAX
-        TEST EAX,EAX
-        JZ loc_005daf8a
-        MOV ECX,dword ptr [EBP + 070h]
-        MOV ESI,dword ptr [EBP + 08ch]
-        SHL ECX,03h
-        MOV EDX,ECX
-        MOV EDI,EAX
-        SHR ECX,02h
-        rep movsd
-        MOV ECX,EDX
-        MOV AL,byte ptr [ESP + 018h]
-        AND ECX,03h
-        rep movsb
-        POP EDI
-        POP ESI
-        POP EBP
-        POP EBX
-        RET 08h
-    loc_005daf8a:
-        XOR AL,AL
-    loc_005daf8c:
-        POP EDI
-        POP ESI
-        POP EBP
-        POP EBX
-        RET 08h
+// Main 005DAD60..005DAF92, 563 bytes. Keep the context-home status and forward DWORD copies.
+#pragma optimize("", off)
+__declspec(noinline) bool __fastcall copy_plain_vertices_data_005dad60(
+    void* object, void* inherited_edx, void* volatile destination_home, void* volatile context_home) {
+    auto* const destination = destination_home;
+    auto* const graph = context_home;
+    auto* const input = static_cast<volatile std::uint32_t*>(object);
+    auto* const output = static_cast<volatile std::uint32_t*>(destination);
+    auto* const status_home = reinterpret_cast<volatile std::uint8_t*>(&context_home);
+    if (!copy_renderer_object_data_005d8cf0(object, inherited_edx, destination, graph)) return false;
+    output[0x70 / 4] = input[0x70 / 4];
+    auto* const output_channels = &static_cast<RendererPlainVertices*>(destination)->attributes;
+    const auto initial_status = static_cast<std::uint8_t>(copy_vertex_channels_005da2c0(
+        &static_cast<RendererPlainVertices*>(object)->attributes, output_channels,
+        output_channels, graph, input[0x70 / 4]));
+    const auto first = input[0x74 / 4];
+    *status_home = initial_status;
+    if (first != 0 && initial_status != 0) {
+        auto* const allocated = allocate_vertex_channel_005da010(input[0x70 / 4]);
+        output[0x74 / 4] = reinterpret_cast<std::uint32_t>(allocated);
+        if (allocated != nullptr) {
+            auto remaining = (input[0x70 / 4] * 8u) / 4u;
+            auto* from = reinterpret_cast<volatile std::uint32_t*>(input[0x74 / 4]);
+            auto* to = static_cast<volatile std::uint32_t*>(allocated);
+            while (remaining-- != 0) *to++ = *from++;
+        } else {
+            *status_home = 0;
+        }
     }
+    for (std::uint32_t index = 0x78 / 4; index != 0x8c / 4; ++index) {
+        const auto data = input[index];
+        if (data != 0 && *status_home != 0) {
+            auto* const allocated = allocate_vertex_channel_005da010(input[0x70 / 4]);
+            output[index] = reinterpret_cast<std::uint32_t>(allocated);
+            if (allocated != nullptr) {
+                auto remaining = (input[0x70 / 4] * 8u) / 4u;
+                auto* from = reinterpret_cast<volatile std::uint32_t*>(input[index]);
+                auto* to = static_cast<volatile std::uint32_t*>(allocated);
+                while (remaining-- != 0) *to++ = *from++;
+            } else {
+                *status_home = 0;
+            }
+        }
+    }
+    const auto last = input[0x8c / 4];
+    const auto last_status = *reinterpret_cast<volatile bool*>(status_home);
+    if (last != 0 && last_status != 0) {
+        auto* const allocated = allocate_vertex_channel_005da010(input[0x70 / 4]);
+        output[0x8c / 4] = reinterpret_cast<std::uint32_t>(allocated);
+        if (allocated == nullptr) return false;
+        auto remaining = (input[0x70 / 4] * 8u) / 4u;
+        auto* from = reinterpret_cast<volatile std::uint32_t*>(input[0x8c / 4]);
+        auto* to = static_cast<volatile std::uint32_t*>(allocated);
+        while (remaining-- != 0) *to++ = *from++;
+        return *reinterpret_cast<volatile bool*>(status_home);
+    }
+    return last_status;
 }
+#pragma optimize("", on)
 
-// NR2003.exe 0x005dafe0. See docs/graphics.md.
-__declspec(naked) void* __fastcall copy_plain_vertices_graph_005dafe0(void*, void*, void*) {
-    __asm {
-        PUSH EBX
-        PUSH ESI
-        MOV ESI,dword ptr [ESP + 0ch]
-        MOV EBX,ECX
-        PUSH EBX
-        MOV ECX,ESI
-        MOV EAX,dword ptr [ESI]
-        CALL dword ptr [EAX + 0ch]
-        TEST EAX,EAX
-        JNZ loc_005db02b
-        PUSH EDI
-        CALL create_plain_vertices_005d81c0
-        MOV EDI,EAX
-        TEST EDI,EDI
-        JZ loc_005db028
-        PUSH ESI
-        PUSH EDI
-        MOV ECX,EBX
-        CALL copy_plain_vertices_data_005dad60
-        TEST AL,AL
-        PUSH EDI
-        JNZ loc_005db020
-        CALL PersistentObject::release
-        ADD ESP,04h
-        XOR EDI,EDI
-        MOV EAX,EDI
-        POP EDI
-        POP ESI
-        POP EBX
-        RET 04h
-    loc_005db020:
-        MOV EDX,dword ptr [ESI]
-        PUSH EBX
-        MOV ECX,ESI
-        CALL dword ptr [EDX + 08h]
-    loc_005db028:
-        MOV EAX,EDI
-        POP EDI
-    loc_005db02b:
-        POP ESI
-        POP EBX
-        RET 04h
+// Main 005DAFE0..005DB02F, 80 bytes. Reuse a graph entry or register a successful vertex copy.
+#pragma optimize("", off)
+__declspec(noinline) void* __fastcall copy_plain_vertices_graph_005dafe0(void* object, void* inherited_edx, void* context) {
+    using Lookup = void* (__fastcall*)(void*, void*, void*);
+    using Insert = void (__fastcall*)(void*, void*, void*, void*);
+    auto* const graph = context;
+    const auto lookup_table = *static_cast<volatile std::uint32_t*>(graph);
+    const auto lookup = reinterpret_cast<Lookup>(reinterpret_cast<volatile std::uint32_t*>(lookup_table)[3]);
+    if (auto* const existing = lookup(graph, inherited_edx, object)) return existing;
+    auto* const copy = create_plain_vertices_005d81c0();
+    if (copy == nullptr) return nullptr;
+    if (!copy_plain_vertices_data_005dad60(object, nullptr, copy, graph)) {
+        PersistentObject::release(static_cast<PersistentObject*>(copy));
+        return nullptr;
     }
+    const auto insert_table = *static_cast<volatile std::uint32_t*>(graph);
+    const auto insert = reinterpret_cast<Insert>(reinterpret_cast<volatile std::uint32_t*>(insert_table)[2]);
+    insert(graph, reinterpret_cast<void*>(insert_table), object, copy);
+    return copy;
 }
+#pragma optimize("", on)
 
 // NR2003.exe 0x005dac80. See docs/graphics.md.
 __declspec(naked) void* __fastcall build_plain_vertices_005dac80(void*, void*, void*) {

@@ -1,6 +1,10 @@
 #include "context_protocol_internal.h"
 #include "core/game_main.h"
 
+namespace nr2003::network::context_math_abi {
+long double __cdecl random_uniform(unsigned) __asm__("?random_uniform_005f56b0@core@nr2003@@YAXI@Z");
+}
+
 namespace nr2003::network {
 
 void __cdecl context_second_state2_005cdbe0(std::uint8_t* context) {
@@ -59,26 +63,12 @@ void __cdecl context_second_state2_005cdbe0(std::uint8_t* context) {
             unlock_protected_005f58a0(lock);
         }
     } else {
-        float jitter;
-        const float jitter_scale = 0.001f; // Original bits at 006EA67C: 3A83126F.
-        // Preserve the original x87 multiply before the float store.
-        __asm {
-            push 0
-            call random_uniform_005f56b0
-            add esp, 4
-            fmul jitter_scale
-            fstp jitter
-        }
+        const auto jitter = static_cast<float>(context_math_abi::random_uniform(0) * 0.001f); // 006EA67C.
         lock_protected_005f5890(lock);
         xor_bytes_00425e80(protected_record, nullptr, &value, context_load<void*>(context, 0x5A),
             context_load<void*>(context, 0x62), 4);
         unlock_protected_005f58a0(lock);
-        float replacement;
-        __asm {
-            fld value
-            fadd jitter
-            fstp replacement
-        }
+        float replacement = static_cast<float>(static_cast<long double>(value) + jitter);
         store_protected_float_0051c3f0(protected_record, nullptr, &replacement);
     }
     std::uint32_t length;
@@ -95,30 +85,15 @@ void __cdecl context_second_state2_005cdbe0(std::uint8_t* context) {
             float threshold;
             std::memcpy(&threshold, &bits, 4);
             unlock_protected_005f58a0(lock);
-            // An unordered x87 comparison rejects the packet.
-            __asm {
-                push 0
-                call random_uniform_005f56b0
-                fld threshold
-                fcompp
-                add esp, 4
-                fnstsw ax
-                test ah, 5
-                setnp accept
-            }
+            accept = static_cast<long double>(threshold) < context_math_abi::random_uniform(0);
         }
         if (accept) {
             const auto divisor = static_cast<std::int32_t>(static_cast<std::uint32_t>(task_rate_005f7c50()) * 10) / 2;
             context_add(context, 0x3E, 1);
-            __asm {
-                mov ecx, context
-                fild divisor
-                fdivr dword ptr [ecx + 4Ah]
-                fsubr dword ptr [ecx + 4Ah]
-                fiadd dword ptr [ecx + 4Eh]
-                mov dword ptr [ecx + 4Eh], 0
-                fstp dword ptr [ecx + 4Ah]
-            }
+            const auto average = context_decay(context, 0x4a, divisor);
+            const auto count = context_load<std::int32_t>(context, 0x4e);
+            context_store(context, 0x4e, 0u);
+            context_store(context, 0x4a, static_cast<float>(average + count));
             if (decode_context_packet_005ce720(context)) process_context_packet_005cea70(context);
         }
         socket = context_socket(context);

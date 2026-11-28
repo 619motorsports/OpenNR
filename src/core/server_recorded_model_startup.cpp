@@ -14,9 +14,6 @@ namespace nr2003::core {
 using U=std::uint32_t;
 using integer_lifecycle_detail::word;
 
-extern "C" void __cdecl recorded_lock_packet_005f5870(void*,U);
-#pragma comment(linker, "/alternatename:_recorded_lock_packet_005f5870=?initialize_protected_lock_005f5870@network@nr2003@@YAXPAX@Z")
-
 // Main 00562530, 457 bytes. The two float keys have different initialization paths.
 void __cdecl initialize_server_recorded_array_00562530() {
     for (U index=0;index<48;++index) {
@@ -41,7 +38,7 @@ void __cdecl initialize_server_recorded_array_00562530() {
         encoded=word<U*>(record);
         auto* checked=word<U*>(record,4);
         network::xor_bytes_00425e80(record,nullptr,checked,encoded,&network::protected_mask_00f72118,4);
-        recorded_lock_packet_005f5870(record+12,0x20);
+        network::initialize_protected_lock_005f5870(record+12,0x20);
 
         record=object+0x4e0;
         if (network::protected_pool_ready_00f7212a==0) {
@@ -61,7 +58,7 @@ void __cdecl initialize_server_recorded_array_00562530() {
         encoded=word<U*>(record);
         checked=word<U*>(record,4);
         network::xor_bytes_00425e80(record,nullptr,checked,encoded,&network::protected_mask_00f72118,4);
-        recorded_lock_packet_005f5870(record+12,0x20);
+        network::initialize_protected_lock_005f5870(record+12,0x20);
 
         construct_protected_double_record_004f6560(object+0x518);
         word(object)=reinterpret_cast<U>(recorded_base_table_006f5dec);

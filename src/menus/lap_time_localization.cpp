@@ -16,7 +16,6 @@
 #include "../physics/track_initialization.h"
 #include <windows.h>
 namespace nr2003::menus {
-using nr2003::core::ftol_006c5018;
 // Preserve native published buffers, public words, and pending call packets.
 // Main 005F9900..005F99D4.
 __declspec(naked) std::uint32_t __cdecl format_lap_localized_005f9900(void*, std::uint32_t, std::uint16_t*, std::uint32_t, ...) {

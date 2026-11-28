@@ -40,7 +40,7 @@ __declspec(naked) void __fastcall draw_bff_glyph_005fa2b0(BffResource*, void*,
         lea edx, [esp + 03ch]
         mov ecx, esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         fld dword ptr [esp + 034h]
         fmul dword ptr [esp + 028h]
         sub esp, 8
@@ -145,7 +145,7 @@ __declspec(naked) void __fastcall draw_bff_text_005fa340(BffResource*, void*,
         mov ecx, esp
         push edx
         fstp dword ptr [esp + 040h]
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         fld dword ptr [esp + 03ch]
         fmul dword ptr [esp + 034h]
         sub esp, 8

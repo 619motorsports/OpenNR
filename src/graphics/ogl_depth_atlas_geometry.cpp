@@ -63,18 +63,6 @@ std::uint32_t __fastcall publish_ogl_view_frustum_10005910(void* object) {
     auto* bytes = static_cast<std::uint8_t*>(object);
     return initialize_ogl_frustum_planes_1004bd80(ogl_frustum_plane_manager_1017a914, nullptr, bytes + 0x2C, bytes + 0x38, bytes + 0x5C, 0);
 }
-// rend_ogl.dll 10005D10, 8 bytes. A true adjustment tail preserves the six public homes.
-__declspec(naked) std::uint32_t __fastcall set_ogl_secondary_view_parameters_10005d10(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm {
-        sub ecx, 4
-        jmp set_ogl_resource_view_parameters_10005950
-    }
-}
-// BEGIN SELECTED NATIVE FRAMES
-// rend_ogl.dll 10005760, 420 bytes. Aligned native viewport/projection scratch is published across actual callbacks.
-// rend_ogl.dll 1004B670, 290 bytes. Eight genuine DATA targets share packed x87 status branches and return paths.
-// END SELECTED NATIVE FRAMES
 }
 
 #include "ogl_depth_atlas.h"
@@ -192,88 +180,57 @@ __declspec(noinline) std::uint32_t __fastcall configure_ogl_atlas_view_10005760(
     for (unsigned i=0; i!=16; ++i) scratch.published[i]=scratch.source[i];
     multiply(reinterpret_cast<const float*>(scratch.published));
     apply_view_translation(view);
-    return consume_ogl_error_100143b3(reinterpret_cast<const char*>(ogl_depth_atlas_view_1006a3f0),0x5d4,1) ? 0u : 1u;
+    // Native diagnostic source path at 1006A3F0.
+    return consume_ogl_error_100143b3(
+        R"(C:\Views\prgbuild2_nr2003_beta\psys\render\OpenGL\src\camera.cpp)", 0x5d4, 1) ? 0u : 1u;
 }
 }
 
 #include "ogl_depth_atlas.h"
 
 namespace nr::graphics {
-namespace {
-using BoundsWord=std::uint32_t;
+std::uint32_t __fastcall atlas_bounds_worker(void*, void*, const void*, std::uint32_t);
+std::uint32_t __fastcall tracked_atlas_bounds_worker(void*, void*, const void*, std::uint8_t*, std::uint32_t);
 
-// Keep the chosen multiply/add order and compare -distance with the live dot sum.
-__declspec(noinline) BoundsWord plane_status(const BoundsWord* a,const BoundsWord* na,
-    const BoundsWord* b,const BoundsWord* nb,const BoundsWord* c,const BoundsWord* nc,
-    const BoundsWord* distance) {
-    BoundsWord status;
-    __asm {
-        mov eax,a
-        mov ecx,na
-        fld dword ptr [eax]
-        fmul dword ptr [ecx]
-        mov eax,b
-        mov ecx,nb
-        fld dword ptr [eax]
-        fmul dword ptr [ecx]
-        faddp st(1),st(0)
-        mov eax,c
-        mov ecx,nc
-        fld dword ptr [eax]
-        fmul dword ptr [ecx]
-        faddp st(1),st(0)
-        mov eax,distance
-        fld dword ptr [eax]
-        fchs
-        fcompp
-        fnstsw ax
-        movzx eax,ax
-        mov status,eax
-    }
-    return status;
-}
-
-// Full native EAX is retained for the two published forwarding methods.
-__declspec(noinline) BoundsWord __fastcall bounds_worker(void* manager,void*,const void* bounds,BoundsWord incoming) {
-    auto* bytes=static_cast<const volatile unsigned char*>(bounds);
-    if(!bytes[0x18])return (incoming&0xffffff00u)|1u;
-    if(*(static_cast<const volatile unsigned char*>(manager)+0x186A))return (incoming&0xffffff00u)|1u;
-    auto* frame=*reinterpret_cast<const BoundsWord* const volatile*>(static_cast<const char*>(manager)+0x1804);
-    const auto* plane=frame+0x60/4;
-    const auto* box=static_cast<const BoundsWord*>(bounds);
-    BoundsWord result=incoming;
-    for(unsigned i=0;i!=6;++i,plane+=4) {
-        // The native masks/shifts select precisely these three sign bits.
-        const BoundsWord y=*reinterpret_cast<const volatile BoundsWord*>(plane+1);
-        const BoundsWord z=*reinterpret_cast<const volatile BoundsWord*>(plane+2);
-        const BoundsWord x=*reinterpret_cast<const volatile BoundsWord*>(plane);
-        const unsigned selector=((x>>31)<<2)|((y>>31)<<1)|(z>>31);
-        result=selector;
-        switch(selector) {
-        case 0:result=plane_status(box+2,plane+2,box+1,plane+1,box,plane,plane+3);break;
-        case 1:result=plane_status(box+5,plane+2,box+1,plane+1,box,plane,plane+3);break;
-        case 2:result=plane_status(box+4,plane+1,box+2,plane+2,box,plane,plane+3);break;
-        case 3:result=plane_status(box+5,plane+2,box+4,plane+1,box,plane,plane+3);break;
-        case 4:result=plane_status(box+3,plane,box+2,plane+2,box+1,plane+1,plane+3);break;
-        case 5:result=plane_status(box+3,plane,box+5,plane+2,box+1,plane+1,plane+3);break;
-        case 6:result=plane_status(box+3,plane,box+4,plane+1,box+2,plane+2,plane+3);break;
-        case 7:result=plane_status(box+3,plane,box+5,plane+2,box+4,plane+1,plane+3);break;
-        default:continue;
-        }
-        const unsigned condition=(result>>8)&5u;
-        if(condition==1||condition==4)return result&0xffffff00u;
-    }
-    return (result&0xffffff00u)|1u;
-}
-}
-
-// 1004B670..1004B792, 290 native bytes. Only incoming EAX and RET4 need this bridge.
-__declspec(naked) bool __fastcall test_ogl_atlas_bounds_1004b670(void*,void*,const void*) {
+// 1004B670. Preserve the incoming EAX above the boolean result.
+__declspec(naked) bool __fastcall test_ogl_atlas_bounds_1004b670(void*, void*, const void*) {
     __asm {
         push eax
         push dword ptr [esp+8]
-        call bounds_worker
+        call atlas_bounds_worker
         ret 4
+    }
+}
+
+// 1004B7C0 uses the same return register and writes the old inside flag.
+__declspec(naked) bool __fastcall track_ogl_atlas_bounds_1004b7c0(void*, void*, const void*, std::uint8_t*) {
+    __asm {
+        push eax
+        push dword ptr [esp+12]
+        push dword ptr [esp+12]
+        call tracked_atlas_bounds_worker
+        ret 8
+    }
+}
+
+// These bounds methods forward the full native result register.
+__declspec(naked) bool __fastcall test_ogl_progressive_bounds_10028080(void*) {
+    __asm {
+        add ecx, 10h
+        push ecx
+        mov ecx, dword ptr [ogl_frustum_plane_manager_1017a914]
+        call test_ogl_atlas_bounds_1004b670
+        ret
+    }
+}
+
+__declspec(naked) bool __fastcall test_ogl_progressive_bounds_10028090(void*) {
+    __asm {
+        add ecx, 10h
+        push ecx
+        mov ecx, dword ptr [ogl_frustum_plane_manager_1017a914]
+        call test_ogl_atlas_bounds_1004b670
+        ret
     }
 }
 }

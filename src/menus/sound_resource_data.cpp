@@ -2,8 +2,6 @@
 
 namespace nr2003::menus {
 
-void* sound_resources_00d8c358[41]{};
-std::int32_t sound_resource_variant_00d8c3fc = 0;
 const SoundResourceDescriptor sound_resource_descriptors_006f6b28[41] = {
     {sound_resource_name_007509dc, 0, 0x3dcccccdu},
     {sound_resource_name_007509e8, 0, 0x3f800000u},

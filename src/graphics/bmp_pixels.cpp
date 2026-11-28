@@ -4,18 +4,18 @@
 namespace nr2003::menus {
 
 // Main 00446E70, 31 bytes. Capture the last two bytes before either final store.
-__declspec(noinline) void* __fastcall copy_bitmap_color_00446e70(void* destination, void*, const void*) {
+__declspec(noinline) void* __thiscall BitmapColorView::copy_bitmap_color_00446e70(const void*) {
     using Byte = std::uint8_t;
     const auto* home = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress());
     const auto* source = reinterpret_cast<const volatile Byte*>(home[1]);
-    auto* output = static_cast<volatile Byte*>(destination);
+    auto* output = reinterpret_cast<volatile Byte*>(this);
     output[0] = source[0];
     output[1] = source[1];
     const Byte blue = source[2];
     const Byte alpha = source[3];
     output[2] = blue;
     output[3] = alpha;
-    return destination;
+    return this;
 }
 
 // Main 005D54C0, 43 bytes. The high color word stays live after the first two stores.
@@ -115,7 +115,7 @@ __declspec(noinline) void __fastcall write_bitmap_color_005d7500(void* bitmap, v
     const Word format = *reinterpret_cast<const volatile Word*>(self);
     if (format - 3u > 6u) return;
     std::uint8_t color[4];
-    copy_bitmap_color_00446e70(color, nullptr, const_cast<const Word*>(home + 1));
+    reinterpret_cast<BitmapColorView*>(color)->copy_bitmap_color_00446e70(const_cast<const Word*>(home + 1));
     if (format == 6u || format == 7u) {
         const Word stride = *reinterpret_cast<const volatile Word*>(self + 12u);
         const Word x = home[2];

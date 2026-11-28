@@ -39,7 +39,10 @@ std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, void*, void*, std::i
 std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, void*, void*, std::int32_t);
 
 std::uint32_t __cdecl read_bitmap_color_005d5da0(PapyFile*, void*, std::int32_t);
-void* __fastcall copy_bitmap_color_00446e70(void*, void*, const void*);
+// Method-only receiver view; no object extent is declared.
+struct BitmapColorView {
+    void* __thiscall copy_bitmap_color_00446e70(const void*);
+};
 void __fastcall write_bitmap_bgra_005d54c0(void*, void*, std::uint32_t, std::int32_t, std::int32_t);
 void __fastcall write_bitmap_rgb565_005d54f0(void*, void*, std::uint32_t, std::int32_t, std::int32_t);
 void __fastcall write_bitmap_argb1555_005d5540(void*, void*, std::uint32_t, std::int32_t, std::int32_t);

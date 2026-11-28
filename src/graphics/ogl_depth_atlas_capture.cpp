@@ -31,20 +31,20 @@ inline void capture_environment(std::uint32_t value) {
 }
 struct CaptureColors { std::uint32_t first, second, third; };
 inline CaptureColors read_capture_colors() {
-    const auto first = ogl_frame_field<std::uint32_t>(ogl_depth_atlas_view_10072434, 0);
-    const auto second = ogl_frame_field<std::uint32_t>(ogl_depth_atlas_view_10072438, 0);
-    const auto third = ogl_frame_field<std::uint32_t>(ogl_depth_atlas_view_1007243c, 0);
+    const auto first = ogl_frame_field<std::uint32_t>(ogl_lighting_inputs_10072430, 4);
+    const auto second = ogl_frame_field<std::uint32_t>(ogl_lighting_inputs_10072430, 8);
+    const auto third = ogl_frame_field<std::uint32_t>(ogl_lighting_inputs_10072430, 12);
     return {first, second, third};
 }
 inline void clear_capture_colors() {
-    ogl_frame_field<std::uint32_t>(ogl_depth_atlas_view_10072434, 0) = 0;
-    ogl_frame_field<std::uint32_t>(ogl_depth_atlas_view_10072438, 0) = 0;
-    ogl_frame_field<std::uint32_t>(ogl_depth_atlas_view_1007243c, 0) = 0;
+    ogl_frame_field<std::uint32_t>(ogl_lighting_inputs_10072430, 4) = 0;
+    ogl_frame_field<std::uint32_t>(ogl_lighting_inputs_10072430, 8) = 0;
+    ogl_frame_field<std::uint32_t>(ogl_lighting_inputs_10072430, 12) = 0;
 }
 inline void restore_capture_colors(const CaptureColors& saved) {
-    ogl_frame_field<std::uint32_t>(ogl_depth_atlas_view_10072434, 0) = saved.first;
-    ogl_frame_field<std::uint32_t>(ogl_depth_atlas_view_10072438, 0) = saved.second;
-    ogl_frame_field<std::uint32_t>(ogl_depth_atlas_view_1007243c, 0) = saved.third;
+    ogl_frame_field<std::uint32_t>(ogl_lighting_inputs_10072430, 4) = saved.first;
+    ogl_frame_field<std::uint32_t>(ogl_lighting_inputs_10072430, 8) = saved.second;
+    ogl_frame_field<std::uint32_t>(ogl_lighting_inputs_10072430, 12) = saved.third;
 }
 inline std::uint8_t enter_capture(void* resource, void* record) {
     if (ogl_frame_field<std::uint8_t>(resource, 0x2C07F)) return 1;
@@ -153,7 +153,7 @@ __declspec(noinline) std::uint8_t __fastcall execute_ogl_atlas_capture_1004fcb0(
     if (enter_capture(resource, record)) {
         auto* saved_view = save_capture_view(resource);
         const auto flags = ogl_frame_field<std::uint8_t>(ogl_renderer_interface_10079e64, 0x6CD);
-        if ((flags & 2) && ogl_frame_field<std::uint8_t>(ogl_depth_atlas_view_10079ef0, 0)) {
+        if ((flags & 2) && ogl_frame_field<std::uint8_t>(ogl_configuration_10079ed0, 0x20)) {
             auto* excluded = excluded_word;
             project_ogl_depth_record_10014d2e(ogl_renderer_interface_10079e64, nullptr, excluded, record, reinterpret_cast<void*>(1));
             prepare_ogl_atlas_capture_1004fbe0(resource, nullptr, record);

@@ -17,13 +17,13 @@ std::uint64_t __cdecl cycles_per_game_tick_005f7bd0() {
     }
     const auto rate = task_rate_005f7c50();
     std::uint64_t result;
-    using core::ftol_006c5018;
+    using core::_ftol;
     __asm {
         fild rate
         call recorded_rate_adjust_005f7b20
         fmulp st(1), st(0)
         fdivr qword ptr rounded
-        call ftol_006c5018
+        call _ftol
         mov dword ptr result, eax
         mov dword ptr [result + 4], edx
     }

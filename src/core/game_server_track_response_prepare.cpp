@@ -1,4 +1,5 @@
 #include "game_server_track_response.h"
+#include "game_server_track_step.h"
 #include "crt_curve_math.h"
 #include "../network/discovery_configuration.h"
 
@@ -8,8 +9,7 @@ using nr::physics::track_zero_006ea454;
 using nr::physics::track_half_006ea44c;
 using network::discovery_minimum_interval_006e9804;
 extern const std::uint8_t track_child_forward_scale_006f410c[];
-extern const std::uint8_t track_child_power_base_006e9830[];
-extern const std::uint8_t track_finish_bias_006efb28[];
+extern const std::uint8_t controller_step_constant_006e9830[];
 extern std::uint8_t track_child_alternate_0074b290[];
 
 // NR2003.exe 00533830, 1636 bytes. The incoming word and ten contiguous scratch words retain their native aliases.
@@ -328,7 +328,7 @@ void __cdecl prepare_track_response_00533830(void* input) {
             fmul dword ptr [track_half_006ea44c]
             fld dword ptr [esi + 01886h]
             fsub st(0), st(1)
-            fmul dword ptr [track_finish_bias_006efb28]
+            fmul dword ptr [controller_step_constant_006efb28]
             fadd st(0), st(1)
             fsub st(0), st(2)
             fstp dword ptr [esp]
@@ -371,7 +371,7 @@ void __cdecl prepare_track_response_00533830(void* input) {
         fstp scratch.positive_step
         fld scratch.sample
         fcomp dword ptr [track_zero_006ea454]
-        fld qword ptr [track_child_power_base_006e9830]
+        fld qword ptr [controller_step_constant_006e9830]
         fld scratch.positive_step
         fmul dword ptr [track_response_power_first_006f52d4]
         fnstsw status
@@ -382,7 +382,7 @@ void __cdecl prepare_track_response_00533830(void* input) {
             fmul input
             fmul dword ptr [track_response_power_scale_006ea620]
             fstp dword ptr [track_response_positive_00bdb208]
-            fld qword ptr [track_child_power_base_006e9830]
+            fld qword ptr [controller_step_constant_006e9830]
             fld scratch.positive_step
             fmul dword ptr [track_response_power_second_006f52d0]
             call crt_x87_pow_006c5c40
@@ -406,7 +406,7 @@ void __cdecl prepare_track_response_00533830(void* input) {
             fsubr dword ptr [track_one_006e97d8]
             fdivp st(1), st(0)
             fstp dword ptr [track_response_positive_00bdb208]
-            fld qword ptr [track_child_power_base_006e9830]
+            fld qword ptr [controller_step_constant_006e9830]
             fld scratch.positive_step
             fmul dword ptr [track_response_power_second_006f52d0]
             call crt_x87_pow_006c5c40

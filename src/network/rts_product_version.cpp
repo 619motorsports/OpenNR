@@ -1,15 +1,6 @@
 #include "rts_product_version.h"
 #include "rts_message_format.h"
 
-namespace nr2003::network {
-
-// rts.dll 100146D0 proves the 64-byte destination and all four version DWORDs.
-char rts_product_version_text_1002bba8[64] = "unknown";
-volatile std::int32_t rts_product_version_numbers_10058b30[4]{};
-char rts_product_version_format_1002bc94[15] = "%s.%d.%d.%d.%d";
-
-}
-
 // rts.dll 10014980, 64 bytes. Retain the native reverse-order version reads.
 const char* __cdecl productVersionString() {
     using namespace nr2003::network;

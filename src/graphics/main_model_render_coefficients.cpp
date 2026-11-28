@@ -1,344 +1,233 @@
 #include "main_model_render_preparation.h"
-#include "menus/sound_bank_pcm.h"
-#include "physics/track_coordinates.h"
+#include "core/server_startup_data.h"
+#include "core/x87_trig.h"
 
-#pragma runtime_checks("", off)
-#pragma optimize("", off)
+#pragma STDC FENV_ACCESS ON
+static_assert(__LDBL_MANT_DIG__ == 64);
+
+namespace nr2003::core {
+extern volatile float tire_sound_defaults_0074ca08[32];
+}
+
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+extern std::uint8_t server_zero_state_00760000[0x84f000];
+#define SURFACE_COEFFICIENTS update_model_render_surface_coefficients_00556940
+#else
 namespace nr2003::network {
-using nr::physics::track_one_006e97d8;
-using nr::physics::track_zero_006ea454;
-using menus::sound_bank_mix_threshold_006ef6d8;
+#define SURFACE_COEFFICIENTS update_model_render_surface_coefficients_00556e30
+#endif
 
-// NR2003.exe 00556E30..005571DC. Material and row are captured before the first aliased output.
-__declspec(noinline) void __cdecl update_model_render_surface_coefficients_00556e30(
+namespace {
+using core::X87Order;
+using core::binding_add_float;
+using core::binding_compare_double;
+using core::binding_compare_float;
+using core::binding_divide_float;
+using core::binding_load_float;
+using core::binding_multiply_float;
+using core::binding_store_float;
+using core::binding_subtract_float;
+using core::binding_subtract_from_float;
+
+constexpr float one = 1.0f, zero = 0.0f;
+constexpr std::uint32_t one_bits = 0x3f800000u;
+constexpr double blend_threshold = 0x1.a36e2eb1c432dp-14;
+
+#pragma pack(push, 1)
+struct CoefficientWord { std::uint32_t bits; };
+#pragma pack(pop)
+
+volatile CoefficientWord& word_at(std::uintptr_t address) {
+    return *reinterpret_cast<volatile CoefficientWord*>(address);
+}
+
+const volatile float& float_at(const volatile void* base, std::uint32_t offset = 0) {
+    return *reinterpret_cast<const volatile float*>(reinterpret_cast<std::uintptr_t>(base) + offset);
+}
+
+#if defined(NR2003_SERVER_FOREGROUND)
+const volatile auto* const defaults = tire_sound_state_0074ba6c + 1;
+const volatile auto& track_scale = tire_sound_state_0074ba6c[0];
+const auto* const crossfade_min = server_zero_state_00760000 + 0x4a0550;
+const auto* const volume_min = server_zero_state_00760000 + 0x4a0560;
+#else
+const volatile auto* const defaults = core::tire_sound_defaults_0074ca08;
+const auto* const crossfade_min = preparation_state_00c014e0;
+const auto* const volume_min = preparation_state_00c014f0;
+#endif
+
+__forceinline X87Order compare_keep(long double& value, const volatile float& bound) {
+    unsigned short status;
+    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status), "+t"(value) : "m"(bound));
+    return static_cast<X87Order>(status & 0x4500u);
+}
+
+__forceinline X87Order store_then_compare(volatile CoefficientWord& output, long double value) {
+    unsigned short status;
+    __asm__ volatile("fsts %1; fcomps %3; fnstsw %%ax"
+                     : "=a"(status), "=m"(output) : "t"(value), "m"(one) : "st");
+    return static_cast<X87Order>(status & 0x4500u);
+}
+
+__forceinline X87Order compare_then_store(long double& value, volatile CoefficientWord& output) {
+    unsigned short status;
+    __asm__ volatile("fcoms %3; fsts %2; fnstsw %%ax"
+                     : "=a"(status), "+t"(value), "=m"(output) : "m"(one));
+    return static_cast<X87Order>(status & 0x4500u);
+}
+
+__forceinline void discard(long double value) {
+    __asm__ volatile("fstp %%st(0)" : : "t"(value) : "st");
+}
+
+__forceinline long double normalize(long double value, const volatile float& low,
+                                    const volatile float& high) {
+    const auto numerator = binding_subtract_float(value, low);
+    const auto denominator = binding_subtract_float(binding_load_float(high), low);
+    return numerator / denominator;
+}
+
+__forceinline long double clamp_blend(long double blend) {
+    if (compare_keep(blend, one) == X87Order::greater) {
+        discard(blend);
+        return binding_load_float(one);
+    }
+    if (compare_keep(blend, zero) == X87Order::less) {
+        discard(blend);
+        return binding_load_float(zero);
+    }
+    return blend;
+}
+}
+
+// Main 00556E30 / Server 00556940 differ only in absolute operands.
+__declspec(noinline) void __cdecl SURFACE_COEFFICIENTS(
     void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
-    volatile std::uint32_t* incoming;
-    __asm {lea eax, [ebp + 8]
-        mov incoming, eax}
-    void* volatile model = reinterpret_cast<void*>(incoming[0]);
-    std::uint32_t volatile row = incoming[1];
-    std::uint32_t volatile material = incoming[2];
-    auto* material_output = reinterpret_cast<volatile std::uint32_t*>(
-        reinterpret_cast<std::uintptr_t>(model) + 0x120Bu + row * 4u);
-    *material_output = material;
-    std::uint16_t status;
-    __asm {
-        mov esi, material
-        fld dword ptr [preparation_state_0074ca2c + esi * 4]
-        fcomp dword ptr [preparation_state_00c014f0 + esi * 4]
-        fnstsw ax
-        mov status, ax
-    }
-    if ((status & 0x4100u) != 0) goto zero_level;
-    __asm {
-        mov esi, material
-        fld dword ptr [preparation_state_0074ca1c + esi * 4]
-        fcomp dword ptr [preparation_state_00c014e0 + esi * 4]
-        fnstsw ax
-        mov status, ax
-    }
-    if ((status & 0x4100u) != 0 || material == 0) goto zero_level;
-    if (material > 4u) return;
-    if (material == 1) {
-        __asm {
-            mov esi, material
-            mov ebx, incoming
-            fld dword ptr [ebx + 10h]
-            fsub dword ptr [preparation_state_00c014e0 + esi * 4]
-            fld dword ptr [preparation_state_0074ca1c + esi * 4]
-            fsub dword ptr [preparation_state_00c014e0 + esi * 4]
-            fdivp st(1), st(0)
-            fmul dword ptr [preparation_state_0074ca04]
-            fcom dword ptr [track_one_006e97d8]
-            fnstsw ax
-            mov status, ax
-        }
-        if ((status & 0x4100u) == 0) {
-            __asm {fstp st(0)
-                fld dword ptr [track_one_006e97d8]}
-        } else {
-            __asm {fcom dword ptr [track_zero_006ea454]
-                fnstsw ax
-                mov status, ax}
-            if ((status & 0x0500u) == 0x0100u) {
-                __asm {fstp st(0)
-                    fld dword ptr [track_zero_006ea454]}
-            }
-        }
-        __asm {
-            mov ebx, incoming
-            mov esi, material
-            fld dword ptr [track_one_006e97d8]
-            fsub st(0), st(1)
-            fmul dword ptr [ebx + 0Ch]
-            fld st(1)
-            fmul dword ptr [ebx + 10h]
-            faddp st(1), st(0)
-            fcom dword ptr [preparation_state_00c014f0 + esi * 4]
-            fnstsw ax
-            mov status, ax
-        }
-        if ((status & 0x4100u) != 0) {
-            __asm {fstp st(0)
-                fstp st(0)}
-            goto zero_level;
-        }
-        __asm {
-            mov esi, material
-            mov ecx, model
-            mov edx, row
-            fsub dword ptr [preparation_state_00c014f0 + esi * 4]
-            fld dword ptr [preparation_state_0074ca2c + esi * 4]
-            fsub dword ptr [preparation_state_00c014f0 + esi * 4]
-            fdivp st(1), st(0)
-            fst dword ptr [ecx + edx * 4 + 11CBh]
-            fcomp dword ptr [track_one_006e97d8]
-            fnstsw ax
-            mov status, ax
-        }
-        if ((status & 0x4100u) == 0) {
-            *reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(model) + 0x11CBu + row * 4u) = 0x3F800000;
-        }
-        __asm {
-            mov ecx, model
-            mov edx, row
-            fcom dword ptr [track_one_006e97d8]
-            fst dword ptr [ecx + edx * 4 + 11EBh]
-            fnstsw ax
-            mov status, ax
-        }
-        if ((status & 0x4100u) == 0) {
-            __asm fstp st(0)
-            *reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(model) + 0x11EBu + row * 4u) = 0x3F800000;
-        } else {
-            __asm {fcomp dword ptr [track_zero_006ea454]
-                fnstsw ax
-                mov status, ax}
-            if ((status & 0x0500u) == 0x0100u) {
-                *reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(model) + 0x11EBu + row * 4u) = 0;
-            }
-        }
-        __asm {
-            mov ebx, incoming
-            fld dword ptr [ebx + 14h]
-            fcomp dword ptr [preparation_state_0074ca80]
-            fnstsw ax
-            mov status, ax
-        }
-        if ((status & 0x4100u) != 0) {
-            *reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(model) + 0x11DBu + row * 4u) = 0x3F800000;
-            return;
-        }
-        __asm {
-            mov ebx, incoming
-            fld dword ptr [ebx + 14h]
-            fcomp dword ptr [preparation_state_0074ca84]
-            fnstsw ax
-            mov status, ax
-        }
-        if ((status & 0x4100u) == 0) {
-            const auto value = *reinterpret_cast<volatile std::uint32_t*>(
-                reinterpret_cast<std::uintptr_t>(preparation_state_0074ca3c) + material * 4u);
-            *reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(model) + 0x11DBu + row * 4u) = value;
-            return;
-        }
-        auto* destination = reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(model) + 0x11DBu + row * 4u);
-        __asm {
-            mov ebx, incoming
-            mov ecx, destination
-            fld dword ptr [ebx + 14h]
-            fsub dword ptr [preparation_state_0074ca80]
-            fld dword ptr [preparation_state_0074ca84]
-            fsub dword ptr [preparation_state_0074ca80]
-            fdivp st(1), st(0)
-            fsubr dword ptr [track_one_006e97d8]
-            fld st(0)
-            fmul st(0), st(1)
-            fmulp st(1), st(0)
-            fcom dword ptr [track_one_006e97d8]
-            fst dword ptr [ecx]
-            fnstsw ax
-            mov status, ax
-        }
-        if ((status & 0x4100u) == 0) {
-            __asm fstp st(0)
-            *destination = 0x3F800000;
-        } else {
-            __asm {
-                mov esi, material
-                fcomp dword ptr [preparation_state_0074ca3c + esi * 4]
-                fnstsw ax
-                mov status, ax
-            }
-            if ((status & 0x0500u) == 0x0100u) {
-                *destination = *reinterpret_cast<volatile std::uint32_t*>(
-                    reinterpret_cast<std::uintptr_t>(preparation_state_0074ca3c) + material * 4u);
-            }
-        }
+    const auto home = reinterpret_cast<std::uintptr_t>(__builtin_frame_address(0)) + 8;
+    const auto model = word_at(home).bits;
+    const auto row = model + word_at(home + 4).bits * 4u;
+    const auto material = word_at(home + 8).bits;
+    auto& volume_output = word_at(row + 0x11cb);
+    auto& pitch_output = word_at(row + 0x11db);
+    auto& blend_output = word_at(row + 0x11eb);
+    word_at(row + 0x120b).bits = material;
+
+    const auto material_offset = material * 4u;
+    // The initialized offsets are relative to Main 0074CA08 / Server 0074BA70.
+    const auto& volume_low = float_at(volume_min, material_offset);
+    const auto& volume_high = float_at(defaults, 0x24 + material_offset);
+    const auto& crossfade_low = float_at(crossfade_min, material_offset);
+    const auto& crossfade_high = float_at(defaults, 0x14 + material_offset);
+    if (binding_compare_float(binding_load_float(volume_high), volume_low) != X87Order::greater ||
+        binding_compare_float(binding_load_float(crossfade_high), crossfade_low) != X87Order::greater ||
+        material == 0) {
+        volume_output.bits = 0;
         return;
     }
-    // Materials two through four retain their extended blend until the public float store.
-    __asm {
-        mov ebx, incoming
-        fld dword ptr [ebx + 0Ch]
-        fcomp qword ptr [sound_bank_mix_threshold_006ef6d8]
-        fnstsw ax
-        mov status, ax
-    }
-    if ((status & 0x0500u) == 0x0100u) {
-        __asm fld dword ptr [track_one_006e97d8]
+    if (material > 4) return;
+
+    const auto& first_sample = float_at(reinterpret_cast<const void*>(home + 0x0c));
+    const auto& second_sample = float_at(reinterpret_cast<const void*>(home + 0x10));
+    const auto& pitch_input = float_at(reinterpret_cast<const void*>(home + 0x14));
+    const bool asphalt = material == 1;
+    long double blend;
+    if (asphalt) {
+#if !defined(NR2003_SERVER_FOREGROUND)
+        const auto& track_scale = float_at(&preparation_state_0074ca04);
+#endif
+        blend = normalize(binding_load_float(second_sample), crossfade_low, crossfade_high);
+        blend = clamp_blend(binding_multiply_float(blend, track_scale));
+    } else if (binding_compare_double(binding_load_float(first_sample), &blend_threshold) == X87Order::less) {
+        blend = binding_load_float(one);
     } else {
-        __asm {
-            mov ebx, incoming
-            mov esi, material
-            fld dword ptr [ebx + 10h]
-            fdiv dword ptr [ebx + 0Ch]
-            fcom dword ptr [preparation_state_0074ca1c + esi * 4]
-            fnstsw ax
-            mov status, ax
-        }
-        if ((status & 0x4100u) == 0) {
-            __asm {fstp st(0)
-                fld dword ptr [track_one_006e97d8]}
+        blend = binding_divide_float(binding_load_float(second_sample), first_sample);
+        if (compare_keep(blend, crossfade_high) == X87Order::greater) {
+            discard(blend);
+            blend = binding_load_float(one);
         } else {
-            __asm {
-                mov esi, material
-                fdiv dword ptr [preparation_state_0074ca1c + esi * 4]
-                fcom dword ptr [track_one_006e97d8]
-                fnstsw ax
-                mov status, ax
-            }
-            if ((status & 0x4100u) == 0) {
-                __asm {fstp st(0)
-                    fld dword ptr [track_one_006e97d8]}
-            } else {
-                __asm {fcom dword ptr [track_zero_006ea454]
-                    fnstsw ax
-                    mov status, ax}
-                if ((status & 0x0500u) == 0x0100u) {
-                    __asm {fstp st(0)
-                        fld dword ptr [track_zero_006ea454]}
-                }
-            }
+            blend = clamp_blend(binding_divide_float(blend, crossfade_high));
         }
     }
-    __asm {
-        mov ebx, incoming
-        mov esi, material
-        fld dword ptr [track_one_006e97d8]
-        fsub st(0), st(1)
-        fmul dword ptr [ebx + 0Ch]
-        fld st(1)
-        fmul dword ptr [ebx + 10h]
-        faddp st(1), st(0)
-        fstp dword ptr [ebx + 0Ch]
-        fld dword ptr [preparation_state_0074ca5c + esi * 4]
-        fst dword ptr [ebx + 10h]
-        fcomp dword ptr [track_one_006e97d8]
-        fnstsw ax
-        mov status, ax
-    }
-    if ((status & 0x0100u) != 0) {
-        __asm fstp st(0)
-        goto zero_level;
-    }
-    __asm {
-        mov ebx, incoming
-        mov esi, material
-        fld dword ptr [ebx + 0Ch]
-        fcomp dword ptr [preparation_state_00c014f0 + esi * 4]
-        fnstsw ax
-        mov status, ax
-    }
-    if ((status & 0x4100u) != 0) {
-        __asm fstp st(0)
-        goto zero_level;
-    }
-    __asm {
-        mov ebx, incoming
-        mov esi, material
-        mov ecx, model
-        mov edx, row
-        fld dword ptr [ebx + 0Ch]
-        fsub dword ptr [preparation_state_00c014f0 + esi * 4]
-        fld dword ptr [preparation_state_0074ca2c + esi * 4]
-        fsub dword ptr [preparation_state_00c014f0 + esi * 4]
-        fdivp st(1), st(0)
-        fst dword ptr [ecx + edx * 4 + 11CBh]
-        fcomp dword ptr [track_one_006e97d8]
-        fnstsw ax
-        mov status, ax
-    }
-    if ((status & 0x4100u) == 0) {
-        *reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(model) + 0x11CBu + row * 4u) = 0x3F800000;
-    }
-    __asm {
-        mov ecx, model
-        mov edx, row
-        fcom dword ptr [track_one_006e97d8]
-        fst dword ptr [ecx + edx * 4 + 11EBh]
-        fnstsw ax
-        mov status, ax
-    }
-    if ((status & 0x4100u) == 0) {
-        __asm fstp st(0)
-        *reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(model) + 0x11EBu + row * 4u) = 0x3F800000;
+
+    const auto first_term = binding_multiply_float(binding_load_float(one) - blend, first_sample);
+    const auto second_term = binding_multiply_float(blend, second_sample);
+    auto sample = first_term + second_term;
+    if (asphalt) {
+        if (compare_keep(sample, volume_low) != X87Order::greater) {
+            discard(sample);
+            discard(blend);
+            volume_output.bits = 0;
+            return;
+        }
     } else {
-        __asm {fcomp dword ptr [track_zero_006ea454]
-            fnstsw ax
-            mov status, ax}
-        if ((status & 0x0500u) == 0x0100u) {
-            *reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(model) + 0x11EBu + row * 4u) = 0;
+        // The caller's argument slots are live, even on the early return.
+        binding_store_float(reinterpret_cast<void*>(home + 0x0c), sample);
+        const auto reference = binding_load_float(float_at(defaults, 0x54 + material_offset));
+        const auto reference_order = store_then_compare(word_at(home + 0x10), reference);
+        if (reference_order == X87Order::less || reference_order == X87Order::unordered ||
+            binding_compare_float(binding_load_float(first_sample), volume_low) != X87Order::greater) {
+            discard(blend);
+            volume_output.bits = 0;
+            return;
         }
+        sample = binding_load_float(first_sample);
     }
-    __asm {
-        mov ecx, model
-        mov eax, [ecx + 5AEh]
-        fld dword ptr [eax + 44h]
-        fld dword ptr [eax + 48h]
-        fld st(0)
-        fmul st(0), st(1)
-        fld st(2)
-        fmul st(0), st(3)
-        faddp st(1), st(0)
-        fsqrt
-        fstp st(2)
-        fstp st(0)
-        mov ebx, incoming
-        fdiv dword ptr [ebx + 10h]
-        fsub dword ptr [track_one_006e97d8]
-        mov esi, material
-        fmul dword ptr [preparation_state_0074ca6c + esi * 4]
-        fadd dword ptr [track_one_006e97d8]
-        fcom dword ptr [preparation_state_0074ca4c + esi * 4]
-        fnstsw ax
-        mov status, ax
+
+    const auto volume = normalize(sample, volume_low, volume_high);
+    if (store_then_compare(volume_output, volume) == X87Order::greater)
+        volume_output.bits = one_bits;
+
+    if (compare_then_store(blend, blend_output) == X87Order::greater) {
+        discard(blend);
+        blend_output.bits = one_bits;
+    } else if (binding_compare_float(blend, zero) == X87Order::less) {
+        blend_output.bits = 0;
     }
-    if ((status & 0x4100u) == 0) {
-        __asm {fstp st(0)
-            mov esi, material
-            fld dword ptr [preparation_state_0074ca4c + esi * 4]}
-    } else {
-        __asm {
-            mov esi, material
-            fcom dword ptr [preparation_state_0074ca3c + esi * 4]
-            fnstsw ax
-            mov status, ax
+
+    const auto& pitch_low = float_at(defaults, 0x34 + material_offset);
+    if (asphalt) {
+        const auto& pitch_start = float_at(defaults, 0x78);
+        const auto& pitch_end = float_at(defaults, 0x7c);
+        if (binding_compare_float(binding_load_float(pitch_input), pitch_start) != X87Order::greater) {
+            pitch_output.bits = one_bits;
+            return;
         }
-        if ((status & 0x0500u) == 0x0100u) {
-            __asm {fstp st(0)
-                mov esi, material
-                fld dword ptr [preparation_state_0074ca3c + esi * 4]}
+        if (binding_compare_float(binding_load_float(pitch_input), pitch_end) != X87Order::greater) {
+            const auto fraction = normalize(binding_load_float(pitch_input), pitch_start, pitch_end);
+            const auto fade = binding_subtract_from_float(fraction, one);
+            auto pitch = (fade * fade) * fade;
+            if (compare_then_store(pitch, pitch_output) == X87Order::greater) {
+                discard(pitch);
+                pitch_output.bits = one_bits;
+                return;
+            }
+            if (binding_compare_float(pitch, pitch_low) != X87Order::less) return;
         }
+        pitch_output.bits = word_at(reinterpret_cast<std::uintptr_t>(&pitch_low)).bits;
+        return;
     }
-    __asm {
-        mov ecx, model
-        mov edx, row
-        fstp dword ptr [ecx + edx * 4 + 11DBh]
+
+    const auto motion = word_at(model + 0x5ae).bits;
+    const auto* const velocity = reinterpret_cast<const void*>(motion);
+    const auto x = binding_load_float(float_at(velocity, 0x44));
+    const auto y = binding_load_float(float_at(velocity, 0x48));
+    const auto y_squared = y * y;
+    const auto x_squared = x * x;
+    auto pitch = __builtin_sqrtl(y_squared + x_squared);
+    pitch = binding_divide_float(pitch, second_sample);
+    pitch = binding_subtract_float(pitch, one);
+    pitch = binding_multiply_float(pitch, float_at(defaults, 0x64 + material_offset));
+    pitch = binding_add_float(pitch, one);
+
+    const auto& pitch_high = float_at(defaults, 0x44 + material_offset);
+    if (compare_keep(pitch, pitch_high) == X87Order::greater) {
+        discard(pitch);
+        pitch = binding_load_float(pitch_high);
+    } else if (compare_keep(pitch, pitch_low) == X87Order::less) {
+        discard(pitch);
+        pitch = binding_load_float(pitch_low);
     }
-    return;
-zero_level:
-    *reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(model) + 0x11CBu + row * 4u) = 0;
+    binding_store_float(const_cast<CoefficientWord*>(&pitch_output), pitch);
 }
 }
-#pragma optimize("", on)

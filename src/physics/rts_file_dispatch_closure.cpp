@@ -1,5 +1,29 @@
-#include "rts_file_dispatch_closure.h"
-#include "../network/rts_runtime_file_lifecycle.h"
+#include "physics/rts_file_dispatch_closure.h"
+
+#if defined(NR2003_RTS_FILE_TAIL_LEAVES)
+#if !defined(__clang__) || !defined(_M_IX86)
+#error The native tail leaves require the selected Clang i686 profile.
+#endif
+
+namespace nr::physics {
+// rts.dll 10005A60, 5 bytes. Forward the output address and name address unchanged.
+std::uint32_t __cdecl rts_directory_raw_10005a60(std::uint32_t output, std::uint32_t name) {
+    return rts_file_open_mode_10006ff0(
+        reinterpret_cast<void**>(static_cast<std::uintptr_t>(output)),
+        reinterpret_cast<const char*>(static_cast<std::uintptr_t>(name)));
+}
+
+// rts.dll 10005A80, 5 bytes. The real provider selects mode 8.
+std::uint32_t __cdecl rts_directory_raw_10005a80(std::uint32_t output, std::uint32_t name) {
+    return rts_file_open_mode_10007080(
+        reinterpret_cast<void**>(static_cast<std::uintptr_t>(output)),
+        reinterpret_cast<const char*>(static_cast<std::uintptr_t>(name)));
+}
+}
+
+#else
+#include "network/rts_runtime_file_lifecycle.h"
+#include "physics/rts_persistent_fields.h"
 
 namespace nr::physics {
 namespace {
@@ -54,37 +78,14 @@ std::uint32_t __cdecl rts_file_open_mode_10007080(void** output, const char* nam
     return 1;
 }
 
-// rts.dll 10005A60 and 10005A80, five bytes each. Preserve actual incoming words through the native tail jumps.
-__declspec(naked) std::uint32_t __cdecl rts_directory_raw_10005a60(std::uint32_t, std::uint32_t) {
-    __asm jmp rts_file_open_mode_10006ff0
-}
-__declspec(naked) std::uint32_t __cdecl rts_directory_raw_10005a80(std::uint32_t, std::uint32_t) {
-    __asm jmp rts_file_open_mode_10007080
-}
-
-// rts.dll 10005E50, 42 bytes. Retain all fclose result bits except the success BYTE.
-__declspec(naked) std::uint32_t __cdecl rts_directory_raw_10005e50(std::uint32_t) {
-    __asm {
-        mov eax, dword ptr [esp + 4]
-        push ebx
-        push offset rts_file_exists_mode_1002b2a0
-        push eax
-        xor bl, bl
-        call rts_open_stream_100172b5
-        add esp, 8
-        test eax, eax
-        jz missing
-        push eax
-        call rts_fclose
-        add esp, 4
-        mov al, 1
-        pop ebx
-        ret
-    missing:
-        mov al, bl
-        pop ebx
-        ret
-    }
+// rts.dll 10005E50..10005E79, 42 bytes. Replace only the final result BYTE.
+std::uint32_t __cdecl rts_directory_raw_10005e50(std::uint32_t filename) {
+    const auto captured = persistent_detail::word(&filename);
+    auto* stream = rts_open_stream_100172b5(
+        reinterpret_cast<const char*>(static_cast<std::uintptr_t>(captured)), rts_file_exists_mode_1002b2a0);
+    if (stream == nullptr) return 0;
+    const auto closed = static_cast<std::uint32_t>(rts_fclose(stream));
+    return (closed & 0xffffff00u) | 1u;
 }
 
 // rts.dll 10006330, 15 bytes. The canonical callback view remains unsized.
@@ -94,3 +95,4 @@ std::uint32_t __cdecl rts_directory_raw_10006330(std::uint32_t callback) {
 }
 
 }
+#endif

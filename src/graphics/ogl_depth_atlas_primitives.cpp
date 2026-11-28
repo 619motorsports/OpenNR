@@ -1,9 +1,11 @@
 #include "ogl_depth_atlas.h"
 
 namespace nr::graphics {
-// rend_ogl.dll 1002D230, 67 bytes. Callbacks can replace the count, array and child.
-void __fastcall draw_ogl_triangle_strip_1002d230(void* object) {
-    glBegin(GL_TRIANGLE_STRIP);
+namespace {
+// Read the count, indices, and child after OpenGL calls.
+template<GLenum Mode>
+__forceinline void draw_triangle_elements(void* object) {
+    glBegin(Mode);
     std::uint32_t index = 0;
     if (ogl_frame_field<std::int32_t>(object, 0x30) > 0) {
         auto volatile element = &glArrayElement;
@@ -22,12 +24,27 @@ void __fastcall draw_ogl_triangle_strip_1002d230(void* object) {
     const auto draw = *reinterpret_cast<void (__thiscall* const volatile*)(void*)>(table + 0x44);
     draw(child);
 }
+}
+
+// 1002D230, 1002D390, and 1002D4F0.
+void __fastcall draw_ogl_triangle_strip_1002d230(void* object) {
+    draw_triangle_elements<GL_TRIANGLE_STRIP>(object);
+}
+
+void __fastcall draw_ogl_triangle_fan_1002d390(void* object) {
+    draw_triangle_elements<GL_TRIANGLE_FAN>(object);
+}
+
+void __fastcall draw_ogl_triangle_list_1002d4f0(void* object) {
+    draw_triangle_elements<GL_TRIANGLES>(object);
+}
+
 // rend_ogl.dll 1004AC20, 127 bytes.
 std::uint8_t __fastcall draw_ogl_atlas_strip_1004ac20(void* object) {
     if (!test_ogl_atlas_bounds_1004b670(ogl_frustum_plane_manager_1017a914, nullptr, static_cast<std::uint8_t*>(object) + 0xC)) return 0;
     auto* texture = ogl_frame_field<void*>(object, 0x28);
     const auto index = ogl_frame_field<std::uint32_t>(texture, 0x8C);
-    glBindTexture(GL_TEXTURE_2D, ogl_frame_field<GLuint>(ogl_material_draw_view_1016d9d0, index * 4u));
+    glBindTexture(GL_TEXTURE_2D, ogl_texture_names_1016d9d0[index]);
     glVertexPointer(3, GL_FLOAT, 12, ogl_frame_field<void*>(object, 0x30));
     glNormalPointer(GL_FLOAT, 12, ogl_frame_field<void*>(object, 0x34));
     glTexCoordPointer(2, GL_FLOAT, 8, ogl_frame_field<void*>(object, 0x2C));

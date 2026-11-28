@@ -9,13 +9,11 @@ __declspec(noinline) const char* __cdecl loopback_name_005cf2d0(SocketObject*) {
     return loopback_name_00753fbc;
 }
 // NR2003.exe 005CF2E0 and 005CF2F0, 7 bytes each.
-__declspec(naked) float __cdecl loopback_parameter_first_005cf2e0() {
-    __asm { fld dword ptr [track_five_006ea514] }
-    __asm ret
+__declspec(noinline) float __cdecl loopback_parameter_first_005cf2e0() {
+    return *static_cast<const volatile float*>(&track_five_006ea514);
 }
-__declspec(naked) float __cdecl loopback_parameter_second_005cf2f0() {
-    __asm { fld dword ptr [track_five_006ea514] }
-    __asm ret
+__declspec(noinline) float __cdecl loopback_parameter_second_005cf2f0() {
+    return *static_cast<const volatile float*>(&track_five_006ea514);
 }
 // NR2003.exe 005CF300, 28 bytes.
 __declspec(noinline) bool __cdecl loopback_progress_005cf300(SocketObject* object) {
@@ -92,5 +90,5 @@ __declspec(noinline) void __cdecl force_close_loopback_005cf4d0(SocketObject* ob
     loopback_field<std::uint32_t>(loopback_field<void*>(object, 8), 0) = 0;
 }
 // NR2003.exe 005CF6D0 is a genuine one-byte callback.
-__declspec(naked) void __cdecl second_loopback_tick_005cf6d0(SocketObject*) { __asm ret }
+__declspec(noinline) void __cdecl second_loopback_tick_005cf6d0(SocketObject*) {}
 }

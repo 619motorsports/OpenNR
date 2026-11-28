@@ -11,7 +11,8 @@ void** __cdecl initialize_lod_morph_registration_005d8390() {
     persistent_detail::word(head) = persistent_detail::address(&lod_morph_registration_00f5e898);
     return head;
 }
-__declspec(naked) void** __cdecl start_lod_morph_registration_005d8380() {
-    __asm { jmp initialize_lod_morph_registration_005d8390 }
+// Main 005D8380, 5 bytes. Return the real registration result.
+void** __cdecl start_lod_morph_registration_005d8380() {
+    return initialize_lod_morph_registration_005d8390();
 }
 }

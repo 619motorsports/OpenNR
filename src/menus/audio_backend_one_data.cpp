@@ -2,12 +2,6 @@
 
 namespace nr2003::menus {
 
-BackendTwoPoolStorage backend_one_storage_00acc9ec{};
-IDirectSound* backend_one_sound_00acca08 = nullptr;
-IDirectSoundBuffer* backend_one_primary_00acca0c = nullptr;
-IDirectSound3DListener* backend_one_listener_00acca10 = nullptr;
-AudioBackend* backend_one_current_00acca14 = nullptr;
-std::uint32_t backend_one_references_00acca18 = 0;
 float backend_one_volume_applied_00748510 = 1.0f;
 
 void* const backend_one_table_006f3d34[5] = {

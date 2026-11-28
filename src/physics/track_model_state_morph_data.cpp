@@ -14,5 +14,4 @@ void* const state_morph_table_006f87d4[9] = {
 };
 char state_morph_registration_name_007547b0[31] = "StateMorphVertexListDescriptor";
 char state_morph_class_name_00755084[31] = "StateMorphVertexListDescriptor";
-ModelDescriptorRegistration state_morph_registration_00f6e398{};
 }

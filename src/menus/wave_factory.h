@@ -33,3 +33,19 @@ void __fastcall close_compressed_wave_004f0ef0(CompressedWaveState*);
 void __cdecl mem_free_005cfccc(void*);
 
 }
+
+namespace nr2003::server {
+
+void* __cdecl create_sound_sample_from_file_004ece80(::PapyFile*, float, std::int32_t, std::int32_t);
+bool __cdecl read_compressed_wave_004ed880(const menus::WaveBuffer*, menus::CompressedWaveState*,
+    std::uint16_t*, std::uint32_t*);
+menus::WaveVoice* __fastcall initialize_compressed_voice_004f0ab0(menus::WaveVoice*, void*, float,
+    std::int32_t, menus::CompressedWaveState*);
+
+menus::WaveVoice* __fastcall initialize_wave_voice_004f0d70(menus::WaveVoice*, void*, float, menus::WaveBuffer, std::int32_t);
+menus::WaveVoice* __fastcall initialize_wave_voice_004f1110(menus::WaveVoice*, void*, float, menus::WaveBuffer, std::int32_t);
+menus::WaveVoice* __fastcall initialize_wave_voice_004f1490(menus::WaveVoice*, void*, float, menus::WaveBuffer, std::int32_t);
+menus::WaveVoice* __fastcall initialize_wave_voice_004f17d0(menus::WaveVoice*, void*, float, menus::WaveBuffer, std::int32_t);
+menus::WaveVoice* __fastcall initialize_wave_voice_004f1bc0(menus::WaveVoice*, void*, float, menus::WaveBuffer, std::int32_t);
+
+}

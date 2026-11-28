@@ -1,5 +1,7 @@
 #include "ogl_frustum_planes.h"
 namespace nr::graphics {
+const float ogl_frustum_minimum_near_10065568 = 0x1.47ae14p-7f;
+
 // rend_ogl.dll 10004920..100049E0. Preserve original public words, exposed packet, and x87 order.
 __declspec(naked) std::uint32_t __fastcall publish_ogl_frustum_planes_10004920(void*) {
     __asm {

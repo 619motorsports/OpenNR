@@ -35,3 +35,14 @@ void check_renderer_texture_cache();
 
 }
 
+namespace nr2003::server {
+
+void* __fastcall texture_cache_end_005e40b0(void* tree, void* edx, void* output);
+void* __fastcall texture_cache_key_005e4390(void* output, void* edx, const char* source, void* image_home);
+void* __fastcall copy_texture_cache_key_005e43c0(void* output, void* edx, const void* source);
+bool __fastcall texture_cache_less_005e44f0(void* key, void* edx, const void* other);
+void* __cdecl texture_node_allocator_005e44a0();
+void* __fastcall texture_cache_insert_005e4140(void* tree, void* edx, void* output, void* key);
+
+}
+

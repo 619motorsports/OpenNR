@@ -14,3 +14,10 @@ void __cdecl retain_graphics_object_005d3e80(void*);
 void check_renderer_texture_references();
 
 }
+
+namespace nr2003::server {
+std::uint32_t __cdecl load_texture_path_005d3670(const char*, void**);
+std::uint32_t __cdecl load_texture_file_005d36c0(PapyFile*, void**, std::uint32_t, std::uint32_t, std::uint32_t);
+std::uint32_t __cdecl bind_texture_path_005d3890(const char*, void**);
+std::uint32_t __cdecl bind_texture_image_005d34e0(void*, void**, std::uint32_t);
+}

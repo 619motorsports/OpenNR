@@ -6,31 +6,6 @@
 
 namespace nr::graphics {
 
-// rend_ogl.dll 0x100619b0. See docs/graphics.md.
-__declspec(naked) void __cdecl global_ogl_unwind_100619b0(void*) {
-    __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        PUSH EBX
-        PUSH ESI
-        PUSH EDI
-        PUSH EBP
-        PUSH 00h
-        PUSH 00h
-        PUSH offset loc_100619c8
-        PUSH dword ptr [EBP + 08h]
-        CALL native_ogl_unwind_100643d0
-    loc_100619c8:
-        POP EBP
-        POP EDI
-        POP ESI
-        POP EBX
-        MOV ESP,EBP
-        POP EBP
-        RET
-    }
-}
-
 // rend_ogl.dll 0x100619f2. See docs/graphics.md.
 __declspec(naked) void __cdecl local_ogl_unwind_100619f2(void*, std::int32_t) {
     __asm {
@@ -74,26 +49,14 @@ __declspec(naked) void __cdecl local_ogl_unwind_100619f2(void*, std::int32_t) {
 }
 
 // rend_ogl.dll 0x100619d0. See docs/graphics.md.
-__declspec(naked) int __cdecl guard_ogl_unwind_100619d0(EXCEPTION_RECORD*, void*, CONTEXT*, void**) {
-    __asm {
-        MOV ECX,dword ptr [ESP + 04h]
-        TEST dword ptr [ECX + 04h],06h
-        MOV EAX,01h
-        JZ loc_100619f1
-        MOV EAX,dword ptr [ESP + 08h]
-        MOV EDX,dword ptr [ESP + 010h]
-        MOV dword ptr [EDX],EAX
-        MOV EAX,03h
-    loc_100619f1:
-        RET
+int __cdecl guard_ogl_unwind_100619d0(
+    EXCEPTION_RECORD* exception, void* volatile frame, CONTEXT*, void** volatile dispatcher) {
+    const auto flags = static_cast<volatile EXCEPTION_RECORD*>(exception)->ExceptionFlags;
+    if ((flags & (EXCEPTION_UNWINDING | EXCEPTION_EXIT_UNWIND)) == 0) {
+        return ExceptionContinueSearch;
     }
-}
-
-// rend_ogl.dll 0x100643d0. See docs/graphics.md.
-__declspec(naked) void __stdcall native_ogl_unwind_100643d0(void*, void*, EXCEPTION_RECORD*, void*) {
-    __asm {
-        JMP dword ptr [RtlUnwind]
-    }
+    *reinterpret_cast<void* volatile*>(dispatcher) = frame;
+    return ExceptionCollidedUnwind;
 }
 
 }

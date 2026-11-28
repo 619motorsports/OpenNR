@@ -1,13 +1,10 @@
 #include "loopback.h"
 
 namespace nr2003::network {
-SocketObject loopback_server_00f5c234{};
-SocketObject loopback_client_00f5c240{};
 volatile std::int32_t loopback_server_frequency_00753e8c = 1;
 volatile std::uint32_t loopback_server_packet_size_00753e90 = 0x404;
 volatile std::int32_t loopback_client_frequency_00753e94 = 1;
 volatile std::uint32_t loopback_client_packet_size_00753e98 = 0x214;
-volatile std::uint8_t loopback_started_00f5c94a{};
 char loopback_name_00753fbc[4] = "MEM";
 LoopbackDispatch loopback_dispatch_00753e38{{
     {reinterpret_cast<void*>(loopback_parameter_first_005cf2e0),

@@ -21,7 +21,7 @@ std::uint8_t __cdecl server_ready_blocked_0056e290();
 // Native profile and activation entry points.
 void __cdecl build_server_model_profile_00411a50(void*,void*);
 void __cdecl activate_server_model_004f5ab0(void*,std::uint32_t);
-// These complete storage extents remain unresolved.
+// Native model and selection data.
 extern std::uint8_t server_local_model_configuration_00bef23b[];
 extern std::uint8_t server_selection_value_00c5f41c[];
 extern std::uint8_t server_selection_lower_00c5f420[];

@@ -1,5 +1,34 @@
 #include "recording_grid_internal.h"
 #include <intrin.h>
+#include "physics/model_wear.h"
+#include "physics/model_lap_discovery_value.h"
+
+namespace nr2003::network {
+// 005433C0. Keep the live argument words in native read and write order.
+__declspec(noinline) RecordedGridView* __thiscall RecordedGridView::initialize_005433c0(
+    void*, void*, void*, std::int32_t, std::int32_t) {
+    auto* home = reinterpret_cast<volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    auto* output = reinterpret_cast<volatile std::uint32_t*>(this);
+    const auto rows = home[0];
+    const auto columns = home[1];
+    output[3] = rows;
+    output[5] = home[2];
+    auto count = static_cast<std::int32_t>(home[4]);
+    output[4] = columns;
+    output[0] = home[3];
+    output[1] = static_cast<std::uint32_t>(count);
+    output[2] = 0;
+    if (count > 1) {
+        std::uint32_t depth = 0;
+        do {
+            ++depth;
+            count /= 2;
+        } while (count > 1);
+        output[2] = depth;
+    }
+    return this;
+}
+}
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
@@ -35,6 +64,42 @@ void __thiscall RecordedGridView::copy_rows_00543470(RecordedGridView*, std::uin
     }
     original->reset_00544240();
     original->recompute_005442c0();
+}
+
+// 00543500. Equal row stamps leave the row and its cached data unchanged.
+void __thiscall RecordedGridView::merge_rows_00543500(RecordedGridView* source) {
+    using namespace grid_detail;
+    if (!source) return;
+    std::uint32_t column_row;
+    const auto latest = nr::physics::read_model_lap_value_005443e0(source, nullptr, &column_row);
+    const auto source_columns = static_cast<std::int32_t>(latest + 1u);
+    const auto target_columns = static_cast<std::int32_t>(word(this, 4));
+    const auto columns = source_columns < target_columns ? source_columns : target_columns;
+    auto* const incoming = reinterpret_cast<nr::physics::ModelLapRecords*>(source);
+    auto* const current = reinterpret_cast<nr::physics::ModelLapRecords*>(this);
+    bool changed = false;
+    for (std::int32_t row = 0; row <= source->cached_last_row_005443a0(); ++row) {
+        const auto stamp = incoming->lap_count_005443c0(row);
+        if (stamp == current->lap_count_005443c0(row)) continue;
+        for (std::int32_t column = 0; column < columns; ++column) {
+            const auto source_cell = (std::uint32_t(row) << (word(source, 8) & 31)) + column;
+            const auto value = word(pointer(word(source, 0x0c)), source_cell * 4);
+            const auto target_cell = (std::uint32_t(row) << (word(this, 8) & 31)) + column;
+            word(pointer(word(this, 0x0c)), target_cell * 4) = value;
+        }
+        const auto offset = std::uint32_t(row) * 16;
+        const auto* from = pointer(word(source, 0x10) + offset);
+        auto* to = pointer(word(this, 0x10) + offset);
+        for (unsigned field = 0; field < 16; field += 4) word(to, field) = word(from, field);
+        changed = true;
+    }
+    if (!changed) return;
+    for (std::int32_t column = 0; column < columns; ++column) {
+        const auto* from = pointer(word(source, 0x14));
+        auto* to = pointer(word(this, 0x14));
+        word(to, column * 4) = word(from, column * 4);
+    }
+    for (unsigned field = 0x18; field <= 0x40; field += 4) word(this, field) = word(source, field);
 }
 }
 #pragma optimize("", on)

@@ -241,6 +241,7 @@ struct VehicleAuxiliaryControl {
     std::uint8_t __thiscall requires_attention_00523990();
     void __thiscall update_contact_flags_005215c0();
     void __thiscall refresh_binding_00521950();
+    void __thiscall bind_position_005218c0(std::uint32_t, const void*);
     void __thiscall snapshot_mode_00523ac0(void*);
     void __thiscall write_group_00523b00(void*, std::uint32_t, std::uint8_t);
     void __thiscall finish_mode_00522320();
@@ -252,6 +253,8 @@ struct VehicleAuxiliaryControl {
 std::uint32_t __cdecl clear_model_aux_value_005f5f90(void*);
 std::int32_t __cdecl auxiliary_flag_count_0040ece0();
 void __cdecl set_auxiliary_positions_005503d0(float, float);
+extern std::uint8_t auxiliary_position_first_00c085a0[];
+extern std::uint8_t auxiliary_position_second_00c081e8[];
 struct VehicleAuxiliaryGroup { void __thiscall clear_00520010(); };
 struct VehicleAuxiliarySwitches {
     void __thiscall initialize_00520130(void*, std::uint8_t, void*);
@@ -272,6 +275,7 @@ struct VehicleAuxiliarySwitches {
     std::uint8_t __thiscall active_history_slot_00520e80(std::uint32_t);
     std::uint8_t __thiscall active_00520f40();
     std::uint8_t __thiscall relative_activity_00520f80();
+    long double __thiscall current_total_00521140();
     long double __thiscall activity_total_00521150();
 };
 long double __stdcall auxiliary_value_total_00521160(const void*);
@@ -281,6 +285,7 @@ extern float auxiliary_selection_weights_0071f0f8[];
 extern float auxiliary_refresh_factors_0071f1d8[];
 extern float auxiliary_refresh_limits_0071f248[];
 extern const std::uint8_t auxiliary_update_threshold_006f4a20[];
+extern float auxiliary_contact_offsets_0074ba60[12];
 struct VehicleAuxiliaryParameters {
     float __thiscall minimum_00557d80(std::uint32_t);
     float __thiscall maximum_00557dc0(std::uint32_t);

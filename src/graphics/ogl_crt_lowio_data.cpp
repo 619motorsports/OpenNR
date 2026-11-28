@@ -4,6 +4,7 @@ namespace nr::graphics {
 
 OglDescriptorEntry* volatile ogl_descriptor_blocks_10194400[64]{};
 volatile std::uint32_t ogl_descriptor_limit_10194500;
+OglDescriptorEntry ogl_bad_descriptor_10072968{INVALID_HANDLE_VALUE, 0, 10, {}, 0, {}};
 volatile OglWin32Error ogl_win32_errors_10074f40[45] = {
     {1, 22}, {2, 2}, {3, 2}, {4, 24}, {5, 13}, {6, 9}, {7, 12}, {8, 12}, {9, 12},
     {10, 7}, {11, 8}, {12, 22}, {13, 22}, {15, 2}, {16, 13}, {17, 18}, {18, 2},

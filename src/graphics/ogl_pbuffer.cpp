@@ -1,4 +1,5 @@
 #include "ogl_pbuffer.h"
+#include "ogl_compiled_state.h"
 #include <cstddef>
 
 namespace nr::graphics {
@@ -26,7 +27,30 @@ using GetPbufferDC = HDC (__stdcall*)(void*);
 using QueryPbuffer = BOOL (__stdcall*)(void*, int, int*);
 using ReleasePbufferDC = int (__stdcall*)(void*, HDC);
 using DestroyPbuffer = BOOL (__stdcall*)(void*);
+
+// 100156E0 restores the base table without releasing a GL context.
+void* __fastcall delete_ogl_pbuffer_base_100156e0(void* object, void*, std::uint8_t flags) {
+    ogl_frame_field<const void*>(object, 0) = ogl_pbuffer_base_table_100659d0;
+    if (flags & 1u) ogl_mem_free_10057d08(object);
+    return object;
 }
+}
+
+const void* const ogl_pbuffer_base_table_100659d0[5]{
+    reinterpret_cast<const void*>(delete_ogl_pbuffer_base_100156e0),
+    reinterpret_cast<const void*>(ogl_purecall_1005954c),
+    reinterpret_cast<const void*>(ogl_purecall_1005954c),
+    reinterpret_cast<const void*>(ogl_purecall_1005954c),
+    reinterpret_cast<const void*>(ogl_purecall_1005954c),
+};
+
+const void* const ogl_pbuffer_table_100659e4[5]{
+    reinterpret_cast<const void*>(delete_ogl_pbuffer_10015700),
+    reinterpret_cast<const void*>(enter_ogl_pbuffer_capture_100124b0),
+    reinterpret_cast<const void*>(leave_ogl_pbuffer_capture_100125b0),
+    reinterpret_cast<const void*>(release_ogl_pbuffer_texture_100126a0),
+    reinterpret_cast<const void*>(read_ogl_pbuffer_texture_100126d0),
+};
 
 // rend_ogl.dll 10012040, 1035 bytes. The output format array remains uninitialized.
 __declspec(noinline) void __fastcall initialize_ogl_pbuffer_10012040(void* object) {
@@ -68,12 +92,12 @@ __declspec(noinline) void __fastcall initialize_ogl_pbuffer_10012040(void* objec
     parameter_i(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, ogl_frame_field<GLint>(ogl_capabilities_10075d60, 0x15));
     parameter_i(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     parameter_i(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    const auto mode = ogl_frame_field<std::uint32_t>(ogl_texture_filter_state_10079ee0, 0x1A);
+    const auto mode = ogl_frame_field<std::uint32_t>(ogl_configuration_10079ed0, 0x2A);
     const auto parameter_f = &glTexParameterf;
     if (mode == 2) {
         std::uint32_t status;
         __asm {
-            FLD DWORD PTR [ogl_texture_filter_state_10079ee0 + 8]
+            FLD DWORD PTR [ogl_configuration_10079ed0 + 018h]
             FCOMP DWORD PTR [ogl_upload_one_100653d0]
             FNSTSW AX
             AND EAX, 4100h
@@ -81,7 +105,7 @@ __declspec(noinline) void __fastcall initialize_ogl_pbuffer_10012040(void* objec
         }
         if (!status) {
             __asm {
-                FLD DWORD PTR [ogl_texture_filter_state_10079ee0 + 8]
+                FLD DWORD PTR [ogl_configuration_10079ed0 + 018h]
                 PUSH ECX
                 FSTP DWORD PTR [ESP]
                 PUSH 84FEh
@@ -184,7 +208,7 @@ void __fastcall acquire_ogl_renderer_pbuffer_10014bfe(OglRendererStorage* render
 // rend_ogl.dll 10015BB0, 35 bytes. The native allocation is 1C bytes.
 void* __fastcall construct_ogl_pbuffer_10015bb0(void* object) {
     ogl_frame_field<std::uint32_t>(object, 4) = 0;
-    ogl_frame_field<const std::uint8_t*>(object, 0) = ogl_pbuffer_table_100659e4;
+    ogl_frame_field<const void*>(object, 0) = ogl_pbuffer_table_100659e4;
     ogl_frame_field<std::uint32_t>(object, 8) = 0;
     ogl_frame_field<std::uint32_t>(object, 0xC) = 0;
     ogl_frame_field<std::uint32_t>(object, 0x10) = 0;
@@ -201,9 +225,9 @@ void __fastcall retain_ogl_renderer_pbuffer_10014c7f(OglRendererStorage* rendere
 
 // rend_ogl.dll 10012020, 22 bytes.
 void __fastcall destroy_ogl_pbuffer_10012020(void* object) {
-    ogl_frame_field<const std::uint8_t*>(object, 0) = ogl_pbuffer_table_100659e4;
+    ogl_frame_field<const void*>(object, 0) = ogl_pbuffer_table_100659e4;
     release_ogl_pbuffer_10012450(object);
-    ogl_frame_field<const std::uint8_t*>(object, 0) = ogl_pbuffer_base_table_100659d0;
+    ogl_frame_field<const void*>(object, 0) = ogl_pbuffer_base_table_100659d0;
 }
 
 // rend_ogl.dll 10012450, 92 bytes. A zero context skips all native cleanup.

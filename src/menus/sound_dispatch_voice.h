@@ -31,3 +31,12 @@ float __fastcall callback_voice_zero_004f3290(WaveVoice*);
 WaveVoice* __fastcall destroy_callback_voice_004f32a0(WaveVoice*, void*, std::uint8_t);
 
 }
+
+namespace nr2003::server {
+void** __fastcall clear_replay_voice_holder_004ecbd0(void**);
+void __fastcall release_replay_voice_holder_004ecc70(void**);
+void __fastcall set_replay_voice_holder_gain_004ecca0(void**, void*, std::uint32_t);
+double __fastcall replay_voice_holder_gain_004eccc0(void**);
+void __fastcall set_replay_voice_holder_pitch_004ecce0(void**, void*, std::uint32_t);
+void __fastcall set_replay_voice_blend_004f05b0(void*, void*, std::uint32_t);
+}

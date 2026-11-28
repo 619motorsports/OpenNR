@@ -30,8 +30,5 @@ const char crt_error_text_00700a78[16] = "GetActiveWindow";
 const char crt_error_text_00700a88[12] = "MessageBoxA";
 const char crt_error_text_00700a94[11] = "user32.dll";
 
-FARPROC crt_message_box_api_00f9f55c{};
-FARPROC crt_active_window_api_00f9f560{};
-FARPROC crt_last_popup_api_00f9f564{};
 
 }

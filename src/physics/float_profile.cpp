@@ -92,20 +92,6 @@ void __thiscall PhysicsFloatProfile::restore_default_00402a10() {
     std::memcpy(destination, &default_value, sizeof(default_value));
 }
 
-bool __thiscall PhysicsFloatProfile::equals_default_00402a20() {
-    bool result;
-    __asm {
-        mov ecx, this
-        mov eax, [ecx + 022h]
-        fld dword ptr [eax]
-        fcomp dword ptr [ecx + 026h]
-        fnstsw ax
-        test ah, 044h
-        setnp result
-    }
-    return result;
-}
-
 // Main 00402A40/70/A0, complete formatting bodies. Keep public argument read order.
 #pragma runtime_checks("", off)
 #pragma float_control(except,on,push)

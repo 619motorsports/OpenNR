@@ -16,6 +16,10 @@ __declspec(allocate(".rdata")) void* ogl_white_table_10065e50[10] = {
 __declspec(allocate(".rdata")) void* ogl_white_table_10065e78[1] = {
     reinterpret_cast<void*>(&delete_ogl_white_view_10015e00)
 };
+__declspec(allocate(".rdata")) void* ogl_white_table_10065e7c[2] = {
+    reinterpret_cast<void*>(&add_reference_ogl_archive_10023040),
+    reinterpret_cast<void*>(&release_ogl_white_reference_10015940)
+};
 __declspec(allocate(".rdata")) void* ogl_white_table_10065e88[17] = {
     reinterpret_cast<void*>(&name_ogl_white_100159a0), reinterpret_cast<void*>(&delete_ogl_white_100159b0),
     reinterpret_cast<void*>(&identity_ogl_white_10016ce0),

@@ -6,7 +6,7 @@ struct OglDrawableStorage { std::uint8_t bytes[0x28]; };
 static_assert(sizeof(OglDrawableStorage) == 0x28);
 static_assert(sizeof(PIXELFORMATDESCRIPTOR) == 40);
 
-extern void* ogl_drawable_table_100656fc[];
+extern const void* const ogl_drawable_table_100656fc[1];
 OglDrawableStorage* __fastcall construct_ogl_drawable_10006690(OglDrawableStorage*, void*, HWND, std::int32_t, std::uint8_t, std::uint8_t);
 void __fastcall destroy_ogl_drawable_10006830(OglDrawableStorage*);
 std::int32_t __fastcall rebind_ogl_drawable_10006860(OglDrawableStorage*, void*, HWND);

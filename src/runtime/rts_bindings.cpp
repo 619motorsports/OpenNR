@@ -6,30 +6,36 @@
 #include "core/task_clock.h"
 #include "core/series_profiles.h"
 #include "network/session_queues.h"
-#include "physics/rts_custom_memory.h"
-#include "physics/rts_profile_file_open.h"
 
 #include <new>
 
-using nr::physics::rts_memory_allocate_1000c530;
-using nr::physics::rts_memory_free_1000c5b0;
-using nr::physics::rts_memory_change_directory_10007ee0;
-using nr::physics::rts_profile_open_read_10008340;
-using nr::physics::rts_profile_close_file_10005bf0;
-using nr::physics::rts_memory_load_profiles_10010b50;
+
+// Import forwarders must not add a private frame.
+#pragma runtime_checks("", off)
+#pragma optimize("gty", on)
 
 namespace nr2003::core {
 
-__declspec(naked) void __cdecl memory_free_005cfccc(void*) { __asm jmp rts_memory_free_1000c5b0 }
+std::int32_t __cdecl rts_begin_006c3938(char* command, HWND* window, bool memory) {
+    return static_cast<std::int32_t>(::rtsBegin(command, window, memory));
+}
+
+void __cdecl rts_end_006c3932() { ::rtsEnd(); }
+
+std::int32_t __cdecl set_failed_load_callback_005cff24(eFailedLoadReturnFlags (__cdecl* callback)(int)) {
+    return static_cast<std::int32_t>(::fileSetFailedLoadCallback(callback));
+}
+
+void __cdecl memory_free_005cfccc(void* memory) { ::_memFree(memory); }
 char* __cdecl file_home_directory_005cfd1a() { return const_cast<char*>(::fileGetHomeDir()); }
-__declspec(naked) std::int32_t __cdecl file_change_directory_005cfd14(const char*) { __asm jmp rts_memory_change_directory_10007ee0 }
-__declspec(naked) std::int32_t __cdecl file_open_read_005cfd0e(PapyFile**, const char*) { __asm jmp rts_profile_open_read_10008340 }
-__declspec(naked) std::int32_t __cdecl file_close_005cfd08(PapyFile*) { __asm jmp rts_profile_close_file_10005bf0 }
+std::int32_t __cdecl file_change_directory_005cfd14(const char* name) { return static_cast<int>(::fileChDir(name)); }
+std::int32_t __cdecl file_open_read_005cfd0e(PapyFile** file, const char* name) { return static_cast<int>(::libfileOpenRead(reinterpret_cast<::PapyFile**>(file), name)); }
+std::int32_t __cdecl file_close_005cfd08(PapyFile* file) { return static_cast<int>(::fileClose(reinterpret_cast<::PapyFile*>(file))); }
 std::int32_t __cdecl file_find_first_directory_005cfd3e(char* name, const char* pattern) { return static_cast<int>(::fileFindFirstDir(name, pattern)); }
 std::int32_t __cdecl file_find_next_directory_005cfd38(char* name) { return static_cast<int>(::fileFindNextDir(name)); }
 void __cdecl file_find_done_005cfd32() { ::fileFindDone(); }
 bool __cdecl file_exists_005cfd74(const char* name) { return ::fileExists(name); }
-__declspec(naked) std::int32_t __cdecl load_profile_005cfd26(std::int32_t, const char*) { __asm jmp rts_memory_load_profiles_10010b50 }
+std::int32_t __cdecl load_profile_005cfd26(std::int32_t id, const char* name) { return static_cast<int>(::ProfileManager::Load(id, name)); }
 std::int32_t __cdecl save_profile_005cfd44(std::int32_t id, const char* name) { return static_cast<int>(::ProfileManager::Save(id, name)); }
 RtsTaskPredicate __cdecl replace_foreground_006c3950(RtsTaskPredicate function) { return ::replaceInForegroundFct(function); }
 RtsTaskPredicate __cdecl replace_background_006c394a(RtsTaskPredicate function) { return ::replaceInBackgroundFct(function); }
@@ -61,17 +67,13 @@ const char* __cdecl confidentiality_message_005cfd8c() { return ::confidentialit
 namespace nr2003::menus {
 
 struct PapyFile;
-#pragma runtime_checks("", off)
-#pragma optimize("gty", on)
-// Native Main 005CFCE4 tail packet goes to its actual recovered RTS export.
-__declspec(naked) std::int32_t __cdecl mem_allocate_005cfce4(void**, std::uint32_t) { __asm jmp rts_memory_allocate_1000c530 }
-#pragma optimize("", on)
-#pragma runtime_checks("", restore)
-__declspec(naked) void __cdecl mem_free_005cfccc(void*) { __asm jmp rts_memory_free_1000c5b0 }
+// Main 005CFCE4 uses the real RTS allocator import.
+std::int32_t __cdecl mem_allocate_005cfce4(void** memory, std::uint32_t bytes) { return static_cast<int>(::_memAlloc(memory, bytes)); }
+void __cdecl mem_free_005cfccc(void* memory) { ::_memFree(memory); }
 const char* __cdecl file_home_005cfd1a() { return ::fileGetHomeDir(); }
-__declspec(naked) std::int32_t __cdecl file_chdir_005cfd14(const char*) { __asm jmp rts_memory_change_directory_10007ee0 }
-__declspec(naked) std::int32_t __cdecl file_open_read_005cfd0e(PapyFile**, const char*) { __asm jmp rts_profile_open_read_10008340 }
-__declspec(naked) std::int32_t __cdecl file_close_005cfd08(PapyFile*) { __asm jmp rts_profile_close_file_10005bf0 }
+std::int32_t __cdecl file_chdir_005cfd14(const char* name) { return static_cast<int>(::fileChDir(name)); }
+std::int32_t __cdecl file_open_read_005cfd0e(PapyFile** file, const char* name) { return static_cast<int>(::libfileOpenRead(reinterpret_cast<::PapyFile**>(file), name)); }
+std::int32_t __cdecl file_close_005cfd08(PapyFile* file) { return static_cast<int>(::fileClose(reinterpret_cast<::PapyFile*>(file))); }
 
 }
 
@@ -88,3 +90,6 @@ bool __fastcall message_read_005cfe2e(::messageQueue* queue, void*, unsigned lon
 }
 
 }
+
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)

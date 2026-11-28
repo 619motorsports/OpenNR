@@ -51,8 +51,8 @@ std::uint32_t __cdecl worker_channel_remaining_006234f0() {
     ChannelWord result = 0;
     if (manager != 0) {
         volatile ChannelWord temporary;
-        void* const output = acquire_worker_channel_00664af0(
-            reinterpret_cast<void*>(manager), nullptr, const_cast<ChannelWord*>(&temporary));
+        void* const output = reinterpret_cast<WorkerChannelManagerView*>(manager)
+            ->acquire_worker_channel_00664af0(const_cast<ChannelWord*>(&temporary));
         const ChannelWord acquired = *reinterpret_cast<volatile ChannelWord*>(output);
         if (acquired != 0) {
             InterlockedIncrement(reinterpret_cast<volatile LONG*>(acquired + 4u));

@@ -36,7 +36,7 @@ std::uint8_t __cdecl draw_ogl_atlas_textures_10048e80(std::uint32_t pass) {
     ogl_frame_field<std::uint32_t>(ogl_material_draw_view_1017a748, 0) = 0;
     while (texture) {
         const auto index = ogl_frame_field<std::uint32_t>(texture, 0x8C);
-        const auto name = ogl_frame_field<GLuint>(ogl_material_draw_view_1016d9d0, index * 4u);
+        const auto name = ogl_texture_names_1016d9d0[index];
         glBindTexture(GL_TEXTURE_2D, name);
         auto* chain = ogl_frame_field<void*>(texture, 0x44);
         const auto current = draw_ogl_atlas_texture_chain_10048ee0(chain, pass);
@@ -109,7 +109,7 @@ inline void draw_atlas_model(void* instance, std::uint8_t pass) {
     reset_ogl_instance_scalars_1001e3c0(instance);
 }
 inline void finish_atlas_models() {
-    if (ogl_frame_field<std::uint8_t>(ogl_depth_atlas_view_10072441, 0)) {
+    if (ogl_frame_field<std::uint8_t>(ogl_lighting_inputs_10072430, 0x11)) {
         apply_ogl_stored_lighting_1004c900();
         ogl_frame_field<std::uint32_t>(ogl_material_draw_view_10071aa0, 0) = 0xFFFFFFFF;
         ogl_frame_field<std::uint32_t>(ogl_configuration_masks_1016d960, 8) = 0;
@@ -796,7 +796,7 @@ __declspec(noinline) void __fastcall allocate_ogl_tree_atlas_tiles_1004ce40(
 }
 namespace {
 inline void atlas_pair_coordinates(void* coefficients, void* fourth, std::uint32_t index) {
-    auto* times = ogl_material_draw_view_1017a448 + index * 4u;
+    auto* times = ogl_material_draw_view_10179e48 + 0x600 + index * 4u;
     auto* output = ogl_material_draw_view_10179e48 + index * 8u;
     std::uint32_t c, d;
     __asm {
@@ -843,7 +843,7 @@ inline void atlas_strip_coordinates(void* coefficients, void* fourth,
         fld dword ptr [edx]
         fstp dword ptr d
     }
-    auto* times = ogl_material_draw_view_1017a448 + index * 4u;
+    auto* times = ogl_material_draw_view_10179e48 + 0x600 + index * 4u;
     auto* output = ogl_material_draw_view_10179e48 + index * 8u;
     for (std::int32_t remaining=count; remaining>0; --remaining) {
         __asm {
@@ -868,7 +868,7 @@ __declspec(noinline) std::uint8_t __cdecl draw_ogl_atlas_texture_chain_10048ee0(
     void* volatile cursor, volatile std::uint32_t mode_word) {
     std::uint8_t drew = 0;
     auto mode = mode_word;
-    if (mode == 2 && !ogl_frame_field<std::uint8_t>(ogl_texture_filter_state_10079ee0, 0x19)) return 0;
+    if (mode == 2 && !ogl_frame_field<std::uint8_t>(ogl_configuration_10079ed0, 0x29)) return 0;
     auto* record = static_cast<std::uint8_t*>(cursor);
     while (record) {
         auto* texture = ogl_frame_field<void*>(record, 0);
@@ -897,19 +897,19 @@ __declspec(noinline) std::uint8_t __cdecl draw_ogl_atlas_texture_chain_10048ee0(
                 if (previous != ogl_frame_field<void*>(ogl_material_draw_view_1017a748, 0)) {
                     const auto build = atlas_method<void (__thiscall*)(void*, void*, void*)>(previous, 8);
                     ogl_frame_field<std::uint32_t>(ogl_material_draw_view_10072408, 0) = 32;
-                    build(previous, ogl_material_draw_view_1016fcc0, ogl_material_draw_view_1017a4c8);
+                    build(previous, ogl_material_draw_view_1016fac0 + 0x200, ogl_material_draw_view_10179e48 + 0x680);
                 }
                 const auto current = ogl_frame_field<std::uint32_t>(ogl_material_draw_view_10072408, 0);
                 next_index = reverse ? current-1 : current+1;
                 atlas_method<void (__thiscall*)(void*, void*, void*)>(next, 8)(next,
                     ogl_material_draw_view_1016fac0 + next_index*16u,
-                    ogl_material_draw_view_1017a448 + next_index*4u);
+                    ogl_material_draw_view_10179e48 + 0x600 + next_index*4u);
             } else {
                 if (previous != ogl_frame_field<void*>(ogl_material_draw_view_1017a748, 0)) {
                     const auto step = ogl_frame_field<std::uint32_t>(record, 0x18);
                     const auto build = atlas_method<std::uint32_t (__thiscall*)(void*, std::uint32_t, std::uint32_t, void*, void*)>(previous, 0);
                     ogl_frame_field<std::uint32_t>(ogl_material_draw_view_10072408, 0) = 32;
-                    build(previous, requested, step, ogl_material_draw_view_1016fcc0, ogl_material_draw_view_1017a4c8);
+                    build(previous, requested, step, ogl_material_draw_view_1016fac0 + 0x200, ogl_material_draw_view_10179e48 + 0x680);
                 }
                 const auto current = ogl_frame_field<std::uint32_t>(ogl_material_draw_view_10072408, 0);
                 next_index = reverse ? current-1 : current+1;
@@ -918,7 +918,7 @@ __declspec(noinline) std::uint8_t __cdecl draw_ogl_atlas_texture_chain_10048ee0(
                 const auto count = ogl_frame_field<std::uint32_t>(record, 0x10);
                 samples = static_cast<std::int32_t>(build(next, count, step,
                     ogl_material_draw_view_1016fac0 + next_index*16u,
-                    ogl_material_draw_view_1017a448 + next_index*4u));
+                    ogl_material_draw_view_10179e48 + 0x600 + next_index*4u));
             }
             const auto coefficient = ogl_frame_field<std::uint32_t>(row, 0xC);
             const auto current_index = ogl_frame_field<std::uint32_t>(ogl_material_draw_view_10072408, 0);

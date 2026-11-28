@@ -100,44 +100,4 @@ __declspec(naked) void TrackFrameController::query_0051a870(void*, std::uint32_t
         ret	0ch
     }
 }
-
-// Main 005677D1, 71 bytes. FIST keeps the extended fraction and preserves the native EDX save.
-__declspec(naked) void __cdecl interpolate_track_controller_005677d1(const void*, std::uint32_t) {
-    __asm {
-        push	ebp
-        mov	ebp, esp
-        sub	esp, 04h
-        push	edx
-        mov	eax, dword ptr [ebp + 08h]
-        fld	dword ptr [ebp + 0ch]
-        fsub	dword ptr [eax]
-        fmul	dword ptr [eax + 04h]
-        fist	dword ptr [ebp - 04h]
-        mov	edx, dword ptr [ebp - 04h]
-        or	edx, edx
-        jns branch_5677f3
-        fldz
-        xor	edx, edx
-        jmp branch_567803
-    branch_5677f3:
-        cmp	edx, dword ptr [eax + 08h]
-        jle branch_567800
-        fild	dword ptr [eax + 08h]
-        mov	edx, dword ptr [eax + 08h]
-        jmp branch_567803
-    branch_567800:
-        fild	dword ptr [ebp - 04h]
-    branch_567803:
-        fsubp	st(1), st(0)
-        fld	dword ptr [eax + 4*edx + 010h]
-        fsub	dword ptr [eax + 4*edx + 0ch]
-        fmulp	st(1), st(0)
-        fadd	dword ptr [eax + 4*edx + 0ch]
-        pop	edx
-        mov	esp, ebp
-        pop	ebp
-        ret
-    }
-}
-
 }

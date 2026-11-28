@@ -27,8 +27,7 @@ std::int32_t __cdecl rts_crtMessageBoxA(const char* text, const char* caption, s
         window, text, caption, flags);
 }
 
-// rts.dll 0x1001c876, 339 bytes (_NMSG_WRITE).
-void __cdecl rts_NMSG_WRITE(std::int32_t error) {
+void rts_write_message(std::int32_t& error) {
     std::uint32_t index = 0;
     while (index < 18 && error != rts_runtime_messages_1002ce90[index].number) {
         ++index;
@@ -68,6 +67,11 @@ void __cdecl rts_NMSG_WRITE(std::int32_t error) {
     rts_strcat(buffer, rts_runtime_separator_10025974);
     rts_strcat(buffer, message);
     rts_crtMessageBoxA(buffer, rts_runtime_title_1002594c, 0x12010);
+}
+
+// RTS 1001C876. WriteFile can replace the copied message number.
+void __cdecl rts_NMSG_WRITE(std::int32_t error) {
+    rts_write_message(error);
 }
 
 }

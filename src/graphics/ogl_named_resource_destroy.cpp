@@ -33,8 +33,8 @@ void* __fastcall next_ogl_named_node_1002ddc0(void* node) {
 // rend_ogl.dll 1002FC10, 205 bytes. Keep the secondary receiver and the native cache capture order.
 void __fastcall destroy_ogl_named_reference_1002fc10(void* reference) {
     const auto count = ogl_frame_field<std::uint32_t>(ogl_named_resource_cache_1016d990, 0);
-    ogl_frame_field<void*>(reference, static_cast<std::size_t>(-4)) = ogl_named_resource_table_10066e30;
-    ogl_frame_field<void*>(reference, 0) = ogl_named_resource_table_10066e24;
+    ogl_frame_field<const void*>(reference, static_cast<std::size_t>(-4)) = ogl_named_resource_table_10066e30;
+    ogl_frame_field<const void*>(reference, 0) = ogl_named_resource_table_10066e24;
     if (count != 0) {
         auto* root = ogl_frame_field<void*>(ogl_named_resource_cache_1016d990, 12);
         struct Key { char text[256]; void* payload; } key;

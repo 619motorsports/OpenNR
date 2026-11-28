@@ -12,9 +12,8 @@ union OglFormatDoubleWord {
 };
 static_assert(sizeof(OglFormatDoubleWord) == 8 && offsetof(OglFormatDoubleWord, words.high) == 4);
 
-extern const std::uint8_t ogl_format_states_100674f0[];
-extern const std::uint8_t ogl_null_text_pointer_10072960[];
-extern const std::uint8_t ogl_null_wide_pointer_10072964[];
+extern const char* volatile ogl_null_text_pointer_10072960;
+extern const wchar_t* volatile ogl_null_wide_pointer_10072964;
 
 std::int32_t __cdecl format_ogl_effect_name_10059e2e(char*, const char*, ...);
 std::int32_t __cdecl ogl_format_stream_1005b913(OglCrtStream*, const char*, const void*);

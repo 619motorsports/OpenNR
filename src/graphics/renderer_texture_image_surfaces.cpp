@@ -1,194 +1,132 @@
 #include "renderer_texture_image.h"
+#include "core/x87_trig.h"
 #include "menus/bff_input.h"
+#include "server_startup_image.h"
+#include <intrin.h>
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+extern void* renderer_00f5d8e4;
+namespace {
+using Surface = nr::graphics::PixelSurface;
+auto& renderer = static_cast<void* volatile&>(renderer_00f5d8e4);
+constexpr auto read_surface = read_startup_surface_005eb440;
+constexpr auto skip_surface = skip_startup_surface_005eb4d0;
+}
+#else
+namespace nr2003::menus {
+namespace {
+using Surface = void;
+auto& renderer = static_cast<void* volatile&>(renderer_00f5e874);
+constexpr auto read_surface = read_main_surface_005eb930;
+constexpr auto skip_surface = skip_main_surface_005eb9c0;
+}
 #endif
 
-namespace nr2003::menus {
+namespace {
+#pragma pack(push, 1)
+struct MipHeader {
+    std::uint16_t version;
+    std::uint8_t reserved;
+    std::uint8_t axis_flags;
+    std::uint32_t width_exponent, height_exponent, reserved_word, levels, format;
+    float mip_bias;
+    std::uint8_t use_alpha, alpha_mode;
+    std::uint16_t tail;
+};
 
-static const float texture_zero_006ea454 = 0.0F;
-static const float texture_one_006e97d8 = 1.0F;
+template<class T> struct PackedCell { T value; };
+#pragma pack(pop)
+static_assert(sizeof(MipHeader) == 32 && offsetof(MipHeader, mip_bias) == 0x18);
 
-// NR2003.exe 0x005ea270. See docs/graphics.md.
-__declspec(naked) std::uint32_t __fastcall read_texture_surfaces_005ea270(void*, void*, PapyFile*, std::uint32_t) {
-    __asm {
-        SUB ESP,020h
-        XOR EAX,EAX
-        PUSH EBP
-        MOV EBP,dword ptr [ESP + 028h]
-        PUSH ESI
-        PUSH EDI
-        MOV ESI,ECX
-        MOV ECX,08h
-        LEA EDI,[ESP + 0ch]
-        PUSH 02h
-        REP STOSD
-        LEA EAX,[ESP + 010h]
-        PUSH EAX
-        PUSH EBP
-        CALL _fileReadExact
-        ADD ESP,0ch
-        CMP EAX,01h
-        JNZ loc_005ea455
-        MOV EAX,dword ptr [ESP + 0ch]
-        CMP AX,02h
-        JZ loc_005ea2bc
-        CMP AX,03h
-        JZ loc_005ea2bc
-        CMP AX,04h
-        JNZ loc_005ea455
-    loc_005ea2bc:
-        LEA ECX,[ESP + 0eh]
-        PUSH 01eh
-        PUSH ECX
-        PUSH EBP
-        CALL _fileReadExact
-        ADD ESP,0ch
-        CMP EAX,01h
-        JNZ loc_005ea455
-        MOV AL,byte ptr [ESP + 034h]
-        FLD float ptr [texture_zero_006ea454]
-        TEST AL,AL
-        JZ loc_005ea44c
-        MOV ECX,dword ptr [renderer_00f5e874]
-        TEST ECX,ECX
-        JZ loc_005ea2fb
-        MOV EDX,dword ptr [ECX]
-        FSTP st(0)
-        CALL dword ptr [EDX + 0f0h]
-    loc_005ea2fb:
-        FSUB float ptr [ESP + 024h]
-        MOV dword ptr [ESI + 03dh],00h
-        FCOM float ptr [texture_zero_006ea454]
-        FNSTSW AX
-        AND EAX,04100h
-        JNZ loc_005ea44c
-        MOV EDI,dword ptr [ESP + 014h]
-        MOV EDX,dword ptr [ESP + 010h]
-        MOV ECX,dword ptr [ESP + 01ch]
-    loc_005ea325:
-        CMP ECX,01h
-        JLE loc_005ea353
-        CMP EDX,02h
-        JLE loc_005ea353
-        CMP EDI,02h
-        JLE loc_005ea353
-        FSUB float ptr [texture_one_006e97d8]
-        MOV EAX,dword ptr [ESI + 03dh]
-        DEC ECX
-        DEC EDX
-        DEC EDI
-        FCOM float ptr [texture_zero_006ea454]
-        INC EAX
-        MOV dword ptr [ESI + 03dh],EAX
-        FNSTSW AX
-        AND EAX,04100h
-        JZ loc_005ea325
-    loc_005ea353:
-        MOV dword ptr [ESP + 014h],EDI
-        MOV dword ptr [ESP + 010h],EDX
-        MOV dword ptr [ESP + 01ch],ECX
-    loc_005ea35f:
-        LEA EAX,[ECX*04h + 00h]
-        PUSH EAX
-        LEA EAX,[ESP + 038h]
-        PUSH EAX
-        FSTP st(0)
-        CALL _memAlloc
-        ADD ESP,08h
-        TEST EAX,EAX
-        JZ loc_005ea455
-        MOV ECX,dword ptr [ESP + 034h]
-        TEST ECX,ECX
-        JZ loc_005ea455
-        MOV EDX,dword ptr [ESP + 01ch]
-        XOR EAX,EAX
-        TEST EDX,EDX
-        JLE loc_005ea3a4
-    loc_005ea394:
-        MOV dword ptr [ECX + EAX*04h],00h
-        MOV EDX,dword ptr [ESP + 01ch]
-        INC EAX
-        CMP EAX,EDX
-        JL loc_005ea394
-    loc_005ea3a4:
-        MOV dword ptr [ESI + 030h],ECX
-        MOV ECX,dword ptr [ESP + 010h]
-        MOV EAX,01h
-        LEA EDI,[EDX + -01h]
-        SHL EAX,CL
-        MOV ECX,dword ptr [ESP + 014h]
-        MOV dword ptr [ESI + 028h],EDX
-        MOV dword ptr [ESI + 01ch],EAX
-        MOV EAX,01h
-        SHL EAX,CL
-        MOV dword ptr [ESI + 020h],EAX
-        MOV AL,byte ptr [ESP + 0fh]
-        MOV CL,AL
-        SHR AL,01h
-        AND AL,01h
-        AND CL,01h
-        MOVZX AX,AL
-        MOVZX CX,CL
-        MOV word ptr [ESI + 026h],AX
-        MOV EAX,dword ptr [ESP + 024h]
-        MOV dword ptr [ESI + 035h],EAX
-        MOV EAX,dword ptr [ESP + 028h]
-        MOV word ptr [ESI + 024h],CX
-        MOV ECX,dword ptr [ESP + 020h]
-        TEST AL,AL
-        MOV dword ptr [ESI + 02ch],ECX
-        MOV byte ptr [ESI + 041h],AH
-        SETNZ CL
-        TEST EDI,EDI
-        MOV byte ptr [ESI + 034h],CL
-        JL loc_005ea41f
-    loc_005ea407:
-        MOV EDX,dword ptr [ESI + 030h]
-        PUSH EBP
-        LEA EAX,[EDX + EDI*04h]
-        PUSH EAX
-        CALL read_main_surface_005eb930
-        ADD ESP,08h
-        CMP EAX,01h
-        JNZ loc_005ea455
-        DEC EDI
-        JNS loc_005ea407
-    loc_005ea41f:
-        MOV EAX,dword ptr [ESI + 03dh]
-        XOR EDI,EDI
-        TEST EAX,EAX
-        JLE loc_005ea43e
-    loc_005ea428:
-        PUSH EBP
-        CALL skip_main_surface_005eb9c0
-        ADD ESP,04h
-        CMP EAX,01h
-        JNZ loc_005ea455
-        MOV EAX,dword ptr [ESI + 03dh]
-        INC EDI
-        CMP EDI,EAX
-        JL loc_005ea428
-    loc_005ea43e:
-        POP EDI
-        POP ESI
-        MOV EAX,01h
-        POP EBP
-        ADD ESP,020h
-        RET 08h
-    loc_005ea44c:
-        MOV ECX,dword ptr [ESP + 01ch]
-        JMP loc_005ea35f
-    loc_005ea455:
-        POP EDI
-        POP ESI
-        XOR EAX,EAX
-        POP EBP
-        ADD ESP,020h
-        RET 08h
+template<class T> volatile T& image_field(void* image, unsigned offset) {
+    return reinterpret_cast<volatile PackedCell<T>*>(static_cast<std::uint8_t*>(image) + offset)->value;
+}
+
+constexpr float zero = 0.0f, one = 1.0f;
+}
+
+// Main 005EA270..005EA45E / Server 005E9D80..005E9F6E.
+#if defined(NR2003_SERVER_FOREGROUND)
+__declspec(noinline) std::uint32_t __fastcall read_texture_surfaces_005e9d80(
+#else
+__declspec(noinline) std::uint32_t __fastcall read_texture_surfaces_005ea270(
+#endif
+    void* image, void*, PapyFile* file, std::uint32_t) {
+    using Word = std::uint32_t;
+    volatile MipHeader header{};
+    auto* bytes = reinterpret_cast<std::uint8_t*>(const_cast<MipHeader*>(&header));
+    auto* stream = reinterpret_cast<::PapyFile*>(file);
+    if (::_fileReadExact(stream, bytes, 2) != 1) return 0;
+    const auto version = header.version;
+    if (version != 2 && version != 3 && version != 4) return 0;
+    if (::_fileReadExact(stream, bytes + 2, 30) != 1) return 0;
+
+    auto* const allocation_home = static_cast<void* volatile*>(_AddressOfReturnAddress()) + 2;
+    auto& skipped = image_field<Word>(image, 0x3d);
+    if (*reinterpret_cast<const volatile std::uint8_t*>(allocation_home)) {
+        long double bias = 0.0L;
+        if (auto* device = renderer) {
+            using MipBias = long double (__fastcall*)(void*, void*);
+            auto* table = *static_cast<void***>(device);
+            bias = reinterpret_cast<MipBias>(table[0xf0 / sizeof(void*)])(device, table);
+        }
+        bias = nr2003::core::binding_subtract_float(bias, header.mip_bias);
+        skipped = 0;
+        using nr2003::core::X87Order;
+        using nr2003::core::binding_compare_float;
+        if (binding_compare_float(bias, zero) == X87Order::greater) {
+            auto width = header.width_exponent;
+            auto height = header.height_exponent;
+            auto levels = header.levels;
+            while (static_cast<std::int32_t>(levels) > 1 &&
+                   static_cast<std::int32_t>(width) > 2 && static_cast<std::int32_t>(height) > 2) {
+                bias = nr2003::core::binding_subtract_float(bias, one);
+                --levels;
+                --width;
+                --height;
+                skipped = skipped + 1u;
+                if (binding_compare_float(bias, zero) != X87Order::greater) break;
+            }
+            header.height_exponent = height;
+            header.width_exponent = width;
+            header.levels = levels;
+        }
     }
+
+    if (::_memAlloc(const_cast<void**>(allocation_home), header.levels * 4u) == 0) return 0;
+    auto* surfaces = static_cast<Surface**>(*allocation_home);
+    if (!surfaces) return 0;
+    auto levels = header.levels;
+    for (Word i = 0; static_cast<std::int32_t>(i) < static_cast<std::int32_t>(levels); ++i) {
+        surfaces[i] = nullptr;
+        levels = header.levels;
+    }
+
+    auto& surface_array = image_field<Surface**>(image, 0x30);
+    surface_array = surfaces;
+    const auto width = Word{1} << (header.width_exponent & 31u);
+    const auto height = header.height_exponent;
+    image_field<Word>(image, 0x28) = levels;
+    image_field<Word>(image, 0x1c) = width;
+    image_field<Word>(image, 0x20) = Word{1} << (height & 31u);
+    const auto flags = header.axis_flags;
+    image_field<std::uint16_t>(image, 0x26) = (flags >> 1) & 1u;
+    image_field<Word>(image, 0x35) = image_field<Word>(const_cast<MipHeader*>(&header), 0x18);
+    const auto use_alpha = header.use_alpha;
+    const auto alpha_mode = header.alpha_mode;
+    image_field<std::uint16_t>(image, 0x24) = flags & 1u;
+    image_field<Word>(image, 0x2c) = header.format;
+    image_field<std::uint8_t>(image, 0x41) = alpha_mode;
+    image_field<std::uint8_t>(image, 0x34) = use_alpha != 0;
+
+    for (auto i = static_cast<std::int32_t>(levels - 1u); i >= 0; --i) {
+        if (read_surface(surface_array + i, file) != 1) return 0;
+    }
+    for (Word i = 0; static_cast<std::int32_t>(i) < static_cast<std::int32_t>(skipped); ++i) {
+        if (skip_surface(file) != 1) return 0;
+    }
+    return 1;
 }
 
 }
-

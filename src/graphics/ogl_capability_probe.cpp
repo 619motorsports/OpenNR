@@ -1,6 +1,9 @@
 #include "ogl_first_context.h"
 
 namespace nr::graphics {
+
+char ogl_extension_empty_10075de4[1]{};
+
 // rend_ogl.dll 1000AA40, 1,957 bytes. Storage extent remains unresolved.
 void __fastcall probe_ogl_capabilities_1000aa40(void* capabilities) {
     ogl_frame_field<std::int32_t>(capabilities, 0x19) = 1;

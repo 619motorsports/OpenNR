@@ -1,5 +1,6 @@
 #include "rts_profile_command_line.h"
 #include "rts_profile_locale.h"
+#include "rts_profile_native_error.h"
 #include <intrin.h>
 
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
@@ -79,6 +80,28 @@ std::int32_t __cdecl rts_profile_compare_prefix_10018240(const char* first, cons
     if (locked) rts_profile_unlock_1001a84d(19);
     else _InterlockedDecrement(readers);
     return result;
+}
+
+// RTS 10002FD0. Trim a copied string without changing the source.
+void __cdecl rts_parse_string_10002fd0(char* source, char* destination, std::uint32_t capacity) {
+    if (!source || !destination) return;
+    for (;;) {
+        const auto next = byte_at(source);
+        if (next == 0 || rts_profile_isspace_10016a3f(static_cast<std::int8_t>(next)) == 0) break;
+        ++source;
+    }
+
+    rts_strncpy(destination, source, capacity);
+    const auto terminator = reinterpret_cast<std::uintptr_t>(destination) + capacity - 1u;
+    *reinterpret_cast<volatile char*>(terminator) = '\0';
+
+    std::uint32_t length = 0;
+    while (byte_at(destination + length) != 0) ++length;
+    for (auto index = static_cast<std::int32_t>(length - 1u); index >= 0; --index) {
+        auto* const byte = destination + index;
+        if (rts_profile_isspace_10016a3f(static_cast<std::int8_t>(byte_at(byte))) == 0) break;
+        *static_cast<volatile char*>(byte) = '\0';
+    }
 }
 
 }

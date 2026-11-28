@@ -8,8 +8,6 @@
 
 namespace nr::physics {
 
-static const float minimum_scale = 0.5f;
-static const float secondary_value = 2.0f;
 
 #pragma runtime_checks("", off)
 
@@ -27,77 +25,5 @@ __declspec(noinline) unsigned char* __cdecl get_model_damage_00567610(int index)
 
 #pragma runtime_checks("", restore)
 
-// NR2003.exe 0x004101c0. Each iteration stores both totals as floats.
-__declspec(naked) void __cdecl model_damage_totals_004101c0(void*, float*, float*) {
-    __asm {
-        push ebx
-        push ebp
-        push esi
-        mov esi, [esp + 014h]
-        push edi
-        mov edi, [esp + 01ch]
-        mov dword ptr [esi], 0
-        mov dword ptr [edi], 0
-        call get_damage_scale_00547ec0
-        fst dword ptr [esp + 018h]
-        fcomp minimum_scale
-        fnstsw ax
-        test ah, 5
-        jp scale_ready
-        mov dword ptr [esp + 018h], 03f000000h
-    scale_ready:
-        mov ebx, [esp + 014h]
-        mov eax, [ebx + 05b2h]
-        push eax
-        call get_model_damage_00567610
-        mov ecx, [ebx + 058ah]
-        add esp, 4
-        lea ebp, [eax + 010h]
-        mov dword ptr [esp + 01ch], 11
-        mov edx, [ecx + 0138h]
-        mov ecx, [ecx + 013ch]
-        lea ebx, [edx + 4]
-        sub edx, ecx
-    coefficient_loop:
-        fld dword ptr [ebp]
-        fcom secondary_value
-        fnstsw ax
-        test ah, 044h
-        jp weighted_value
-        fstp st(0)
-        fld dword ptr [ebx]
-        fadd dword ptr [esi]
-        fstp dword ptr [esi]
-        fld dword ptr [ecx + 4]
-        jmp store_second
-    weighted_value:
-        fld st(0)
-        fmul dword ptr [edx + ecx]
-        fadd dword ptr [esi]
-        fstp dword ptr [esi]
-        fmul dword ptr [ecx]
-    store_second:
-        fadd dword ptr [edi]
-        mov eax, [esp + 01ch]
-        add ebp, 4
-        add ebx, 8
-        add ecx, 8
-        dec eax
-        fstp dword ptr [edi]
-        mov [esp + 01ch], eax
-        jne coefficient_loop
-        fld dword ptr [esp + 018h]
-        fmul dword ptr [esi]
-        fstp dword ptr [esi]
-        fld dword ptr [esp + 018h]
-        fmul dword ptr [edi]
-        fstp dword ptr [edi]
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret
-    }
-}
 
 }

@@ -1,159 +1,73 @@
 #include "crt_environment.h"
 
+#pragma runtime_checks("", off)
 namespace nr2003::core {
 
-__declspec(naked) char* __cdecl crt_get_environment_006d0a6e() {
-    __asm {
-            PUSH ECX
-            PUSH ECX
-            MOV EAX,[crt_environment_api_00f9f4c8]
-            PUSH EBX
-            PUSH EBP
-            MOV EBP,dword ptr [GetEnvironmentStringsW]
-            PUSH ESI
-            PUSH EDI
-            XOR EBX,EBX
-            XOR ESI,ESI
-            XOR EDI,EDI
-            CMP EAX,EBX
-            JNZ loc_006d0abc
-            CALL EBP
-            MOV ESI,EAX
-            CMP ESI,EBX
-            JZ loc_006d0a9d
-            MOV dword ptr [crt_environment_api_00f9f4c8],0x1
-            JMP loc_006d0ac5
-        loc_006d0a9d:
-            CALL dword ptr [GetEnvironmentStringsA]
-            MOV EDI,EAX
-            CMP EDI,EBX
-            JZ loc_006d0b97
-            MOV dword ptr [crt_environment_api_00f9f4c8],0x2
-            JMP loc_006d0b4b
-        loc_006d0abc:
-            CMP EAX,0x1
-            JNZ loc_006d0b46
-        loc_006d0ac5:
-            CMP ESI,EBX
-            JNZ loc_006d0ad5
-            CALL EBP
-            MOV ESI,EAX
-            CMP ESI,EBX
-            JZ loc_006d0b97
-        loc_006d0ad5:
-            CMP word ptr [ESI],BX
-            MOV EAX,ESI
-            JZ loc_006d0aea
-        loc_006d0adc:
-            INC EAX
-            INC EAX
-            CMP word ptr [EAX],BX
-            JNZ loc_006d0adc
-            INC EAX
-            INC EAX
-            CMP word ptr [EAX],BX
-            JNZ loc_006d0adc
-        loc_006d0aea:
-            SUB EAX,ESI
-            MOV EDI,dword ptr [WideCharToMultiByte]
-            SAR EAX,0x1
-            PUSH EBX
-            PUSH EBX
-            INC EAX
-            PUSH EBX
-            PUSH EBX
-            PUSH EAX
-            PUSH ESI
-            PUSH EBX
-            PUSH EBX
-            MOV dword ptr [ESP + 0x34],EAX
-            CALL EDI
-            MOV EBP,EAX
-            CMP EBP,EBX
-            JZ loc_006d0b3b
-            PUSH EBP
-            CALL crt_allocate_006c683a
-            CMP EAX,EBX
-            POP ECX
-            MOV dword ptr [ESP + 0x10],EAX
-            JZ loc_006d0b3b
-            PUSH EBX
-            PUSH EBX
-            PUSH EBP
-            PUSH EAX
-            PUSH dword ptr [ESP + 0x24]
-            PUSH ESI
-            PUSH EBX
-            PUSH EBX
-            CALL EDI
-            TEST EAX,EAX
-            JNZ loc_006d0b37
-            PUSH dword ptr [ESP + 0x10]
-            CALL crt_free_006c6751
-            POP ECX
-            MOV dword ptr [ESP + 0x10],EBX
-        loc_006d0b37:
-            MOV EBX,dword ptr [ESP + 0x10]
-        loc_006d0b3b:
-            PUSH ESI
-            CALL dword ptr [FreeEnvironmentStringsW]
-            MOV EAX,EBX
-            JMP loc_006d0b99
-        loc_006d0b46:
-            CMP EAX,0x2
-            JNZ loc_006d0b97
-        loc_006d0b4b:
-            CMP EDI,EBX
-            JNZ loc_006d0b5b
-            CALL dword ptr [GetEnvironmentStringsA]
-            MOV EDI,EAX
-            CMP EDI,EBX
-            JZ loc_006d0b97
-        loc_006d0b5b:
-            CMP byte ptr [EDI],BL
-            MOV EAX,EDI
-            JZ loc_006d0b6b
-        loc_006d0b61:
-            INC EAX
-            CMP byte ptr [EAX],BL
-            JNZ loc_006d0b61
-            INC EAX
-            CMP byte ptr [EAX],BL
-            JNZ loc_006d0b61
-        loc_006d0b6b:
-            SUB EAX,EDI
-            INC EAX
-            MOV EBP,EAX
-            PUSH EBP
-            CALL crt_allocate_006c683a
-            MOV ESI,EAX
-            POP ECX
-            CMP ESI,EBX
-            JNZ loc_006d0b81
-            XOR ESI,ESI
-            JMP loc_006d0b8c
-        loc_006d0b81:
-            PUSH EBP
-            PUSH EDI
-            PUSH ESI
-            CALL crt_move_006d3fa0
-            ADD ESP,0xc
-        loc_006d0b8c:
-            PUSH EDI
-            CALL dword ptr [FreeEnvironmentStringsA]
-            MOV EAX,ESI
-            JMP loc_006d0b99
-        loc_006d0b97:
-            XOR EAX,EAX
-        loc_006d0b99:
-            POP EDI
-            POP ESI
-            POP EBP
-            POP EBX
-            POP ECX
-            POP ECX
-            RET
+// Main 006D0A6E..006D0B9F. Keep the native cached API targets and scan widths.
+__declspec(noinline) char* __cdecl crt_get_environment_006d0a6e() {
+    using Word = std::uint32_t;
+    auto* const selected = reinterpret_cast<volatile Word*>(&crt_environment_api_00f9f4c8);
+    const Word mode = *selected;
+    auto* const volatile get_wide = &GetEnvironmentStringsW;
+    Word wide = 0;
+    Word narrow = 0;
+    if (mode == 0) {
+        wide = reinterpret_cast<Word>(get_wide());
+        if (wide != 0) *selected = 1;
+        else {
+            narrow = reinterpret_cast<Word>(GetEnvironmentStringsA());
+            if (narrow == 0) return nullptr;
+            *selected = 2;
+        }
     }
+    if (wide != 0 || mode == 1) {
+        if (wide == 0) {
+            wide = reinterpret_cast<Word>(get_wide());
+            if (wide == 0) return nullptr;
+        }
+        Word cursor = wide;
+        if (*reinterpret_cast<const volatile std::uint16_t*>(cursor) != 0) {
+            do {
+                do { cursor += 2u; } while (*reinterpret_cast<const volatile std::uint16_t*>(cursor) != 0);
+                cursor += 2u;
+            } while (*reinterpret_cast<const volatile std::uint16_t*>(cursor) != 0);
+        }
+        const Word units = static_cast<Word>((static_cast<std::int32_t>(cursor - wide) >> 1) + 1);
+        auto* const volatile convert = &WideCharToMultiByte;
+        const Word size = static_cast<Word>(convert(0, 0, reinterpret_cast<LPCWCH>(wide),
+            static_cast<std::int32_t>(units), nullptr, 0, nullptr, nullptr));
+        Word result = 0;
+        if (size != 0) {
+            result = reinterpret_cast<Word>(crt_allocate_006c683a(size));
+            if (result != 0 && convert(0, 0, reinterpret_cast<LPCWCH>(wide), static_cast<std::int32_t>(units),
+                reinterpret_cast<LPSTR>(result), static_cast<std::int32_t>(size), nullptr, nullptr) == 0) {
+                crt_free_006c6751(reinterpret_cast<void*>(result));
+                result = 0;
+            }
+        }
+        FreeEnvironmentStringsW(reinterpret_cast<LPWCH>(wide));
+        return reinterpret_cast<char*>(result);
+    }
+    if (narrow != 0 || mode == 2) {
+        if (narrow == 0) {
+            narrow = reinterpret_cast<Word>(GetEnvironmentStringsA());
+            if (narrow == 0) return nullptr;
+        }
+        Word cursor = narrow;
+        if (*reinterpret_cast<const volatile std::uint8_t*>(cursor) != 0) {
+            do {
+                do { ++cursor; } while (*reinterpret_cast<const volatile std::uint8_t*>(cursor) != 0);
+                ++cursor;
+            } while (*reinterpret_cast<const volatile std::uint8_t*>(cursor) != 0);
+        }
+        const Word size = cursor - narrow + 1u;
+        const Word result = reinterpret_cast<Word>(crt_allocate_006c683a(size));
+        if (result != 0) crt_move_006d3fa0(reinterpret_cast<void*>(result), reinterpret_cast<const void*>(narrow), size);
+        FreeEnvironmentStringsA(reinterpret_cast<LPCH>(narrow));
+        return reinterpret_cast<char*>(result);
+    }
+    return nullptr;
 }
 
 }
+#pragma runtime_checks("", restore)

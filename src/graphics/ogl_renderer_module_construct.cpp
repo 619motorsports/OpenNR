@@ -55,7 +55,7 @@ OglRendererStorage* __fastcall construct_ogl_renderer_100126e0(OglRendererStorag
     ogl_module_store(renderer, 0x6eb, 50.0f);
     ogl_module_store(renderer, 0x6ef, 75.0f);
     ogl_module_store(renderer, 0x6f3, 1000.0f);
-    ogl_module_store(renderer, 0, ogl_renderer_table_100659f8);
+    ogl_module_store(renderer, 0, &ogl_renderer_table_100659f8);
     ogl_module_store(renderer, 0x24, 1.0f);
     ogl_module_store(renderer, 0x28, std::uint32_t(0));
     ogl_module_store(renderer, 0x2c, std::uint32_t(0));
@@ -66,10 +66,7 @@ OglRendererStorage* __fastcall construct_ogl_renderer_100126e0(OglRendererStorag
     ogl_module_store(renderer, 0x40, 1.0f);
     ogl_module_store(renderer, 0x6cd, std::uint32_t(0x7));
     InitializeCriticalSection(&ogl_renderer_lock_10079e70);
-    ogl_renderer_state_1007ae94 = 0;
-    ogl_renderer_state_1007ae90 = 0;
-    ogl_renderer_state_1007aea2 = 0;
-    ogl_renderer_state_1007aea4 = 0;
+    ogl_scene_matrix_bank_1007a688.clearState();
     ogl_module_store(renderer, 0x96, std::uint32_t(0));
     ogl_module_store(renderer, 0x9a, std::uint32_t(0));
     ogl_module_store(renderer, 0x9e, std::uint32_t(0x280));

@@ -76,6 +76,7 @@ void* __fastcall delete_ogl_material_1002dd90(void* self, void*, std::uint32_t) 
 }
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)
+
 // rend_ogl.dll 1002DA00, 21 bytes; retain original public words and callback frames.
 __declspec(naked) void* __cdecl create_ogl_material_reader_1002da00(void*, std::uint32_t, std::uint32_t) {
     __asm {

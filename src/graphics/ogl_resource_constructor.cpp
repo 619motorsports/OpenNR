@@ -1,10 +1,43 @@
 #include "ogl_resource_constructor.h"
+#include "ogl_compiled_state.h"
 
 namespace nr::graphics {
+
+std::uint32_t __stdcall ogl_constant_word_10055320(std::uint32_t);
+
+// Loader-zero guards and tags used at 10050662 and 10057960.
+std::uint8_t ogl_resource_guard_1017fd50[1];
+std::uint8_t ogl_resource_guard_1017fd51[1];
+std::uint8_t ogl_resource_guard_1017ad15[1];
+alignas(16) std::uint8_t ogl_resource_shared_1017fd60[0x10];
+alignas(16) std::uint8_t ogl_resource_shared_1017fd70[0x0d];
+alignas(16) std::uint8_t ogl_resource_shared_1017ad20[0x0e];
+
+// 100672B0..10067393. Only slot 9 has a default implementation.
+#define OGL_RESOURCE_PURE reinterpret_cast<const void*>(ogl_purecall_1005954c)
+const void* const ogl_resource_table_100672b0[57]{
+    OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE,
+    OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE,
+    OGL_RESOURCE_PURE, reinterpret_cast<const void*>(ogl_constant_word_10055320),
+    OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE,
+    OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE,
+    OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE,
+    OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE,
+    OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE,
+    OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE,
+    OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE,
+    OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE,
+    OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE,
+    OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE,
+    OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE,
+    OGL_RESOURCE_PURE, OGL_RESOURCE_PURE, OGL_RESOURCE_PURE,
+};
+#undef OGL_RESOURCE_PURE
+
 // rend_ogl.dll 10050410, 1072 bytes. Its caller allocates exactly 2C081 bytes.
 void* __fastcall construct_ogl_resource_10050410(void* object) {
     auto bytes = static_cast<std::uint8_t*>(object);
-    ogl_frame_field<const std::uint8_t*>(object, 0) = ogl_resource_table_100672b0;
+    ogl_frame_field<const void*>(object, 0) = ogl_resource_table_100672b0;
     ogl_frame_field<std::uint32_t>(object, 8) = 1;
     ogl_frame_field<void*>(object, 4) = ogl_named_resource_table_100656d8;
     ogl_frame_field<std::uint32_t>(object, 0xC) = 0;
@@ -129,8 +162,8 @@ void* __fastcall construct_ogl_resource_10050410(void* object) {
     ogl_frame_field<std::uint32_t>(object, 0x2C07B) = 0;
     ogl_frame_field<std::uint8_t>(object, 0x2C07F) = 0;
     ogl_frame_field<std::uint8_t>(object, 0x2C080) = 0;
-    ogl_frame_field<const std::uint8_t*>(object, 0) = ogl_resource_table_100671c0;
-    ogl_frame_field<const std::uint8_t*>(object, 4) = ogl_resource_table_100671b0;
+    ogl_frame_field<const OglScenePrimaryTable*>(object, 0) = &ogl_resource_table_100671c0;
+    ogl_frame_field<const OglSceneAlternateTable*>(object, 4) = &ogl_resource_table_100671b0;
     ogl_frame_field<std::uint32_t>(object, 0x2BF52) = 0;
     ogl_frame_field<std::uint32_t>(object, 0x2BF4E) = 0;
     ogl_frame_field<std::uint32_t>(object, 0x2BF4A) = 0;

@@ -98,7 +98,7 @@ __declspec(noinline) void* __fastcall initialize_layout_control_005fcac0(void* c
             lea edx, [esi+18h]
             mov ecx, esp
             push edx
-            call copy_bitmap_color_00446e70
+            call BitmapColorView::copy_bitmap_color_00446e70
             push dword ptr [esi+14h]
             lea ecx, [esi+4]
             push ecx

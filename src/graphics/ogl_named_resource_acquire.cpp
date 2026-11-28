@@ -86,8 +86,8 @@ void* __cdecl acquire_ogl_named_resource_1002eb90(void*, std::uint8_t) {
         construct_ogl_named_resource_10031290(object, nullptr, alpha, name);
         ogl_frame_field<std::uint8_t>(object, 0x119) = 0;
         ogl_frame_field<std::uint32_t>(object, 0x11a) = 0;
-        ogl_frame_field<void*>(object, 0) = ogl_named_resource_table_10066d90;
-        ogl_frame_field<void*>(object, 4) = ogl_named_resource_table_10066d84;
+        ogl_frame_field<const void*>(object, 0) = ogl_named_resource_table_10066d90;
+        ogl_frame_field<const void*>(object, 4) = ogl_named_resource_table_10066d84;
     } else {
         bool fallback = false;
         std::uint32_t offset = 0;
@@ -112,15 +112,15 @@ void* __cdecl acquire_ogl_named_resource_1002eb90(void*, std::uint8_t) {
             if (ogl_mem_allocate_10057d0e(&memory, 0x11d) == 0 || ogl_frame_field<void*>(&memory, 0) == nullptr) return nullptr;
             object = ogl_frame_field<void*>(&memory, 0);
             ogl_frame_field<void*>(object, 0) = ogl_named_resource_table_10065550;
-            ogl_frame_field<void*>(object, 0) = ogl_named_resource_table_10066db0;
+            ogl_frame_field<const void*>(object, 0) = ogl_named_resource_table_10066db0;
             ogl_frame_field<std::uint32_t>(object, 8) = 1;
             ogl_frame_field<void*>(object, 4) = ogl_named_resource_table_100656d8;
             ogl_strncpy_10059c00(reinterpret_cast<char*>(object) + 12, name, 256);
             ogl_frame_field<std::uint32_t>(object, 0x10c) = 0;
             ogl_frame_field<std::uint8_t>(object, 0x110) = alpha;
             ogl_frame_field<std::uint32_t>(object, 0x119) = 0;
-            ogl_frame_field<void*>(object, 0) = ogl_named_resource_table_10066dd8;
-            ogl_frame_field<void*>(object, 4) = ogl_named_resource_table_10066dcc;
+            ogl_frame_field<const void*>(object, 0) = ogl_named_resource_table_10066dd8;
+            ogl_frame_field<const void*>(object, 4) = ogl_named_resource_table_10066dcc;
         } else {
             if (ogl_mem_allocate_10057d0e(&memory, 0x11a) == 0 || ogl_frame_field<void*>(&memory, 0) == nullptr) return nullptr;
             object = ogl_frame_field<void*>(&memory, 0);
@@ -129,9 +129,9 @@ void* __cdecl acquire_ogl_named_resource_1002eb90(void*, std::uint8_t) {
                 mov al, byte ptr [ebp + 0x0c]
                 mov option, al
             }
-            ogl_frame_field<void*>(object, 0) = ogl_named_resource_table_10066e04;
+            ogl_frame_field<const void*>(object, 0) = ogl_named_resource_table_10066e04;
             ogl_frame_field<std::uint8_t>(object, 0x119) = option;
-            ogl_frame_field<void*>(object, 4) = ogl_named_resource_table_10066df8;
+            ogl_frame_field<const void*>(object, 4) = ogl_named_resource_table_10066df8;
         }
     }
     ogl_frame_field<std::uint32_t>(object, 0x111) = 0;

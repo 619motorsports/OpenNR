@@ -10,8 +10,8 @@ EXTERN ?interrupt_count_005f7cd0@network@nr2003@@YAHXZ:PROC
 EXTERN ?context_has_transfers_005c3850@network@nr2003@@YAIPAE@Z:PROC
 EXTERN ?context_latency_005c32d0@network@nr2003@@YANPAE@Z:PROC
 EXTERN ?submit_context_transfer_005c38b0@network@nr2003@@YAIPAEEIPBX@Z:PROC
-EXTERN _ftol_006c5018:PROC
-EXTERN ?context_status_ratio_005c3320@network@nr2003@@YAXPAE@Z:PROC
+EXTERN __ftol:PROC
+EXTERN ?context_status_ratio_005c3320@network@nr2003@@YAOPAE@Z:PROC
 EXTERN ?audio_percent_scale_006ea4a4@menus@nr2003@@3IB:BYTE
 EXTERN ?discovery_minimum_interval_006e9804@network@nr2003@@3MB:BYTE
 EXTERN ?game_server_records_00be11a7@core@nr2003@@3PAEA:BYTE
@@ -211,7 +211,7 @@ L0054789d:
 L005478a5:
  push ecx
 L005478a6:
- call ?context_status_ratio_005c3320@network@nr2003@@YAXPAE@Z
+ call ?context_status_ratio_005c3320@network@nr2003@@YAOPAE@Z
 L005478ab:
  fmul dword ptr [?track_constant_006ed00c@physics@nr@@3QBIB]
 L005478b1:
@@ -219,7 +219,7 @@ L005478b1:
 L005478b4:
  fadd dword ptr [?audio_percent_scale_006ea4a4@menus@nr2003@@3IB]
 L005478ba:
- call _ftol_006c5018
+ call __ftol
 L005478bf:
  test eax, eax
 L005478c1:
@@ -269,7 +269,7 @@ L00547910:
 L00547916:
  fadd dword ptr [?audio_percent_scale_006ea4a4@menus@nr2003@@3IB]
 L0054791c:
- call _ftol_006c5018
+ call __ftol
 L00547921:
  test eax, eax
 L00547923:

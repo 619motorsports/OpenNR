@@ -64,7 +64,8 @@ void __thiscall ResourceNodeBase::delete_fixup_10012870(ResourceNodeBase* node) 
     node->color = 0;
 }
 
-void __thiscall ResourceNodeBase::remove_005cfe04(ResourceNodeBase* node) {
+// RTS 10012AF0. Main 005CFE04 is its import thunk.
+void __thiscall ResourceNodeBase::remove_10012af0(ResourceNodeBase* node) {
     ResourceNodeBase dummy{};
     ResourceNodeBase* removed = node;
     ResourceNodeBase* child = node->left;

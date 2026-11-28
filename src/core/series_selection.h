@@ -9,6 +9,8 @@ namespace core {
 struct CategoryState {
     void** table;
     std::int32_t category;
+    CategoryState* __thiscall initialize_00599560(std::int32_t value);
+    void __thiscall reset_table_00599590();
     std::int32_t __thiscall set_category_005995a0(std::int32_t category);
     std::int32_t __thiscall valid_category_005996f0(std::int32_t category);
     std::int32_t __thiscall points_00599630(std::int32_t value, std::int32_t position,
@@ -31,6 +33,10 @@ extern std::int32_t category_points_00750e58[4][50];
 extern std::int32_t category_bonus_00751178[4];
 extern std::int32_t category_flag_bonus_00751188[4];
 extern std::int32_t category_values_00751198[4];
+void __cdecl initialize_category_00599520();
+void __cdecl initialize_category_state_00599530();
+std::int32_t __cdecl register_category_cleanup_00599540();
+void __cdecl cleanup_category_state_00599550();
 void check_category_points();
 void __cdecl clear_cars_0056c870();
 std::int32_t __cdecl select_series_0056c050(std::int32_t index);

@@ -42,3 +42,11 @@ void __fastcall free_persistent_first_tree_00402ad0(
 void __fastcall free_persistent_second_tree_00402b60(
     PersistentArchiveNodeView*, void*, PersistentArchiveNodeView*);
 }
+
+namespace nr2003::server {
+using nr::physics::PersistentArchiveNodeView;
+void __fastcall free_persistent_first_tree_00402ad0(
+    PersistentArchiveNodeView*, void*, PersistentArchiveNodeView*);
+void __fastcall free_persistent_second_tree_00402b60(
+    PersistentArchiveNodeView*, void*, PersistentArchiveNodeView*);
+}

@@ -1,118 +1,55 @@
 #include "window_input_startup.h"
+#include <intrin.h>
 
 namespace nr2003::core {
+// Main 0060E2B0.
 __declspec(noinline) void __cdecl begin_0060e2b0(std::uint8_t, std::uint32_t, std::uint32_t, std::uint32_t) {
-    volatile std::uint32_t* incoming;
-    __asm {
-        lea eax, [ebp + 8]
-        mov incoming, eax
-    }
-    const auto option = *reinterpret_cast<volatile std::uint8_t*>(incoming);
-    const auto fourth = incoming[3];
-    const auto third = incoming[2];
+    auto* incoming = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    const auto option = static_cast<std::uint8_t>(incoming[0]);
+    const auto icon = incoming[3];
+    const auto active_cursor = incoming[2];
     window_input_byte(registry_overlay_ready_007564d0) = option;
-    const auto second = incoming[1];
-    __asm {
-        push fourth
-        push third
-        push second
-    }
+    const auto idle_cursor = incoming[1];
     window_input_byte(input_start_flag_00f72870) = 0;
-    window_input_word(pending_view_overlay_007564d4) = 0xFFFFFFFFu;
-    __asm {
-        call configure_window_input_0060e300
-        add esp, 12
-        push offset input_outer_callback_0060fe10
-        push -4
-        call main_window_005f50b0
-        push eax
-        call SetWindowLongA
-        mov dword ptr [input_outer_previous_00f72818], eax
-    }
+    window_input_word(pending_view_overlay_007564d4) = UINT32_MAX;
+    configure_window_input_0060e300(idle_cursor, active_cursor, icon);
+    window_input_word(input_outer_previous_00f72818) = static_cast<std::uint32_t>(
+        SetWindowLongA(main_window_005f50b0(), GWL_WNDPROC, reinterpret_cast<LONG>(input_outer_callback_0060fe10)));
     begin_keyboard_input_005cff90();
 }
 
+// Main 0060E300.
 __declspec(noinline) void __cdecl configure_window_input_0060e300(std::uint32_t, std::uint32_t, std::uint32_t) {
-    volatile POINT point;
-    volatile std::uint32_t* incoming;
-    __asm {
-        lea eax, [ebp + 8]
-        mov incoming, eax
-    }
-    point.y = 240;
+    auto* incoming = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    POINT point;
+    auto& position = static_cast<volatile POINT&>(point);
+    position.y = 240;
     window_input_word(registry_overlay_height_00f72878) = 240;
-    __asm {
-        lea eax, point
-        push eax
-    }
-    point.x = 320;
+    position.x = 320;
     window_input_word(registry_overlay_width_00f72874) = 320;
-    __asm {
-        call main_window_005f50b0
-        push eax
-        call ClientToScreen
-    }
-    const auto y = point.y;
-    const auto x = point.x;
+    ClientToScreen(main_window_005f50b0(), &point);
+    const auto y = position.y;
+    const auto x = position.x;
     SetCursorPos(x, y);
-    auto resource = incoming[0] & 0xFFFFu;
-    std::uint32_t result;
-    __asm {
-        push resource
-        call application_instance_005f50c0
-        push eax
-        call LoadCursorA
-        mov result, eax
-    }
-    resource = incoming[1] & 0xFFFFu;
-    window_input_word(view_overlay_message_00f72888) = result;
-    __asm {
-        push resource
-        call application_instance_005f50c0
-        push eax
-        call LoadCursorA
-        mov result, eax
-    }
-    resource = incoming[2] & 0xFFFFu;
-    window_input_word(view_overlay_active_message_00f7288c) = result;
-    __asm {
-        push resource
-        call application_instance_005f50c0
-        push eax
-        call LoadIconA
-        mov result, eax
-        push -12
-    }
-    window_input_word(input_icon_00f72898) = result;
-    __asm {
-        call main_window_005f50b0
-        push eax
-        call GetClassLongA
-        mov result, eax
-        push -14
-    }
-    window_input_word(input_previous_class_cursor_00f72890) = result;
-    __asm {
-        call main_window_005f50b0
-        push eax
-        call GetClassLongA
-        mov result, eax
-    }
-    window_input_word(input_previous_class_icon_00f72894) = result;
+
+    const auto idle = MAKEINTRESOURCEA(incoming[0]);
+    const auto idle_cursor = LoadCursorA(application_instance_005f50c0(), idle);
+    const auto active = MAKEINTRESOURCEA(incoming[1]);
+    window_input_word(view_overlay_message_00f72888) = reinterpret_cast<std::uintptr_t>(idle_cursor);
+    const auto active_cursor = LoadCursorA(application_instance_005f50c0(), active);
+    const auto icon_id = MAKEINTRESOURCEA(incoming[2]);
+    window_input_word(view_overlay_active_message_00f7288c) = reinterpret_cast<std::uintptr_t>(active_cursor);
+    window_input_word(input_icon_00f72898) =
+        reinterpret_cast<std::uintptr_t>(LoadIconA(application_instance_005f50c0(), icon_id));
+    window_input_word(input_previous_class_cursor_00f72890) = GetClassLongA(main_window_005f50b0(), GCL_HCURSOR);
+    window_input_word(input_previous_class_icon_00f72894) = GetClassLongA(main_window_005f50b0(), GCL_HICON);
     const auto icon = window_input_word(input_icon_00f72898);
-    if (icon) {
-        __asm {
-            push icon
-            push -14
-            call main_window_005f50b0
-            push eax
-            call SetClassLongA
-        }
-    }
+    if (icon) SetClassLongA(main_window_005f50b0(), GCL_HICON, static_cast<LONG>(icon));
     ShowCursor(window_input_byte(registry_overlay_ready_007564d0) == 0);
     window_input_byte(registry_overlay_guard_007564d1) = 1;
 }
 
+// Main 0060E3F0 and the class cleanup at 0060E430.
 void __cdecl end_0060e3f0() {
     end_keyboard_input_005cffe0();
     const auto window = main_window_005f50b0();
@@ -121,24 +58,10 @@ void __cdecl end_0060e3f0() {
         SetWindowLongA(window, GWL_WNDPROC, static_cast<LONG>(window_input_word(input_outer_previous_00f72818)));
     }
     const auto cursor = window_input_word(input_previous_class_cursor_00f72890);
-    __asm {
-        push cursor
-        push -12
-        call main_window_005f50b0
-        push eax
-        call SetClassLongA
-    }
+    SetClassLongA(main_window_005f50b0(), GCL_HCURSOR, static_cast<LONG>(cursor));
     if (window_input_word(input_icon_00f72898)) {
         const auto icon = window_input_word(input_previous_class_icon_00f72894);
-        if (icon) {
-            __asm {
-                push icon
-                push -14
-                call main_window_005f50b0
-                push eax
-                call SetClassLongA
-            }
-        }
+        if (icon) SetClassLongA(main_window_005f50b0(), GCL_HICON, static_cast<LONG>(icon));
     }
     auto handle = window_input_word(view_overlay_message_00f72888);
     if (handle) DestroyCursor(reinterpret_cast<HCURSOR>(handle));

@@ -15,8 +15,4 @@ void __fastcall seek_compressed_voice_004f11a0(WaveVoice*, void*, float);
 float __fastcall compressed_voice_position_004f11e0(WaveVoice*);
 void check_compressed_voice_metrics();
 
-std::int32_t __cdecl vorbis_pcm_seek_006befb2(void*, std::int64_t);
-std::int32_t __cdecl vorbis_read_006befbe(void*, char*, std::int32_t, std::int32_t,
-    std::int32_t, std::int32_t, std::int32_t*);
-
 }

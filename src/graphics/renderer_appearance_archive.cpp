@@ -6,9 +6,6 @@
 
 namespace nr2003::menus {
 
-// Original zero-filled callback storage. No replacement callback is supplied.
-void* appearance_archive_callback_00f6e3e0 = nullptr;
-
 // NR2003.exe 0x005e2df0. See docs/graphics.md.
 __declspec(naked) std::uint32_t __fastcall archive_appearance_005e2df0(void*, void*, Archive*) {
     __asm {

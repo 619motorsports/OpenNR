@@ -17,7 +17,6 @@ struct PacketCrcStats {
 
 extern PacketCrcStats packet_crc_stats_00f53fc0;
 
-std::uint64_t rdtsc_10012f00();
 std::uint32_t crc32_005f75c0(const std::uint8_t* bytes, std::uint32_t length,
                            std::uint32_t seed);
 void append_packet_crc_005c5890(std::uint8_t* bytes, std::uint32_t* length);

@@ -1,4 +1,5 @@
 #include "audio_root_registry.h"
+#include "audio_list_lifetime.h"
 
 namespace nr2003::menus {
 
@@ -24,33 +25,7 @@ void __cdecl register_audio_root_004eeac0(AudioRoot* const* input, std::uint32_t
 }
 
 void __cdecl dispose_audio_root_lists_004ee460() {
-    for (std::uint32_t index = 3; index != 0; --index) {
-        auto* list = static_cast<volatile AudioRootList*>(audio_root_lists_00a6bf88 + index - 1);
-        auto* sentinel = reinterpret_cast<AudioRootNode*>(audio_root_lists_00a6bf88 + index - 1);
-        auto* current = list->previous;
-        while (current != sentinel) {
-            auto* previous = current;
-            if (list->count) {
-                auto* node = static_cast<volatile AudioRootNode*>(current);
-                previous = node->previous;
-                auto* next = node->next;
-                static_cast<volatile AudioRootNode*>(next)->previous = previous;
-                auto* reloaded_previous = node->previous;
-                auto* reloaded_next = node->next;
-                static_cast<volatile AudioRootNode*>(reloaded_previous)->next = reloaded_next;
-                node->previous = nullptr;
-                node->next = nullptr;
-                auto* root = node->root;
-                if (root) release_audio_reference_004c0e30(root);
-                auto* pool = list->pool;
-                auto* head = static_cast<volatile AudioRootNodePool*>(pool)->head;
-                node->next = head;
-                static_cast<volatile AudioRootNodePool*>(pool)->head = current;
-                list->count = list->count - 1;
-            }
-            current = previous;
-        }
-    }
+    dispose_audio_lists<AudioRootNodePool, &AudioRootNode::root, release_audio_reference_004c0e30>(audio_root_lists_00a6bf88);
 }
 
 }

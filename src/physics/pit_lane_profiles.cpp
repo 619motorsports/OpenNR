@@ -10,97 +10,67 @@ static PhysicsFloatProfile* pit_profile(unsigned index) {
     return reinterpret_cast<PhysicsFloatProfile*>(pit_lane_profile_storage_00b6f560 + index * 0x2E);
 }
 
-// Main 004FFE10, 255 bytes; retain the formatter varargs and registration homes.
-__declspec(naked) void __cdecl initialize_pit_lane_profiles_004ffe10() {
-    __asm {
-        mov al, byte ptr [pit_lane_construction_00b6f468]
-        sub esp, 0x8
-        push ebx
-        xor ebx, ebx
-        test al, 0x1
-        jne pit_004ffe5c
-        or al, 0x1
-        mov ecx, 0x1e
-        mov byte ptr [pit_lane_construction_00b6f468], al
-        mov eax, offset pit_lane_profile_storage_00b6f560+0xc
-        mov edx, offset float_profile_table_006ed6e8
-    pit_004ffe35:
-        mov dword ptr [eax - 0x4], ebx
-        mov dword ptr [eax], ebx
-        mov dword ptr [eax + 0x4], ebx
-        mov byte ptr [eax + 0x10], bl
-        mov byte ptr [eax + 0x11], bl
-        mov dword ptr [eax + 0x12], ebx
-        mov dword ptr [eax - 0xc], edx
-        add eax, 0x2e
-        dec ecx
-        jne pit_004ffe35
-        push offset destroy_pit_lane_profiles_004fff10
-        call register_exit_006c4f40
-        add esp, 0x4
-    pit_004ffe5c:
-        cmp byte ptr [pit_lane_initialized_00b6fac8], bl
-        jne pit_004ffefb
-        push ebp
-        push esi
-        push edi
-        mov dword ptr [esp + 0x10], ebx
-        mov esi, offset pit_lane_profile_storage_00b6f560+0x22
-        mov ebp, offset pit_lane_sections_00b6f508
-        mov dword ptr [esp + 0x14], offset pit_lane_records_00b6f480+0x4
-    pit_004ffe81:
-        mov eax, dword ptr [esp + 0x10]
-        push eax
-        push offset pit_lane_format_00748ee8
-        push ebp
-        call format_006c4f81
-        mov ebx, dword ptr [esp + 0x20]
-        add esp, 0xc
-        mov edi, offset pit_lane_parameters_00748d80+0xc
-    pit_004ffe9d:
-        mov edx, dword ptr [edi]
-        mov eax, dword ptr [edi - 0x4]
-        mov ecx, dword ptr [edi + 0x4]
-        push 0x2
-        push 0x2
-        push edx
-        push eax
-        mov dword ptr [ebx], ecx
-        push ebp
-        push 0x45
-        lea ecx, [esi - 0x22]
-        call SeriesProfileValue::initialize_005cfcc6
-        fld dword ptr [ebx]
-        mov dword ptr [esi], ebx
-        add edi, 0x18
-        fst dword ptr [esi + 0x4]
-        fstp dword ptr [esi + 0x8]
-        add ebx, 0x4
-        add esi, 0x2e
-        cmp edi, offset pit_lane_parameters_00748d80+0x174
-        jl pit_004ffe9d
-        mov eax, dword ptr [esp + 0x14]
-        mov ebx, dword ptr [esp + 0x10]
-        add eax, 0x40
-        inc ebx
-        add ebp, 0x20
-        cmp eax, offset pit_lane_records_00b6f480+0x84
-        mov dword ptr [esp + 0x10], ebx
-        mov dword ptr [esp + 0x14], eax
-        jl pit_004ffe81
-        pop edi
-        pop esi
-        mov byte ptr [pit_lane_initialized_00b6fac8], 0x1
-        pop ebp
-    pit_004ffefb:
-        push offset pit_lane_filename_00748ef4
-        push 0x45
-        call load_profile_005cfd26
-        add esp, 0x8
-        pop ebx
-        add esp, 0x8
-        ret
+namespace {
+#pragma pack(push, 1)
+struct PitProfileWord { volatile std::uint32_t value; };
+struct PitProfileFloat { volatile float value; };
+#pragma pack(pop)
+static_assert(sizeof(PitProfileWord) == 4 && alignof(PitProfileWord) == 1);
+static_assert(sizeof(PitProfileFloat) == 4 && alignof(PitProfileFloat) == 1);
+}
+
+// Main 004FFE10, 255 bytes. Publish the guard before construction; reload after real calls.
+void __cdecl initialize_pit_lane_profiles_004ffe10() {
+    auto* const construction = static_cast<volatile std::uint8_t*>(&pit_lane_construction_00b6f468);
+    const auto flags = *construction;
+    if ((flags & 1u) == 0) {
+        *construction = static_cast<std::uint8_t>(flags | 1u);
+        auto profile = reinterpret_cast<std::uintptr_t>(pit_lane_profile_storage_00b6f560);
+        for (std::uint32_t remaining = 30; remaining != 0; --remaining) {
+            reinterpret_cast<PitProfileWord*>(profile + 8)->value = 0;
+            reinterpret_cast<PitProfileWord*>(profile + 0xc)->value = 0;
+            reinterpret_cast<PitProfileWord*>(profile + 0x10)->value = 0;
+            *reinterpret_cast<volatile std::uint8_t*>(profile + 0x1c) = 0;
+            *reinterpret_cast<volatile std::uint8_t*>(profile + 0x1d) = 0;
+            reinterpret_cast<PitProfileWord*>(profile + 0x1e)->value = 0;
+            reinterpret_cast<PitProfileWord*>(profile)->value =
+                reinterpret_cast<std::uintptr_t>(float_profile_table_006ed6e8);
+            profile += sizeof(PhysicsFloatProfile);
+        }
+        register_exit_006c4f40(destroy_pit_lane_profiles_004fff10);
     }
+    auto* const initialized = static_cast<volatile std::uint8_t*>(&pit_lane_initialized_00b6fac8);
+    if (*initialized == 0) {
+        auto section = reinterpret_cast<std::uintptr_t>(pit_lane_sections_00b6f508);
+        auto record = reinterpret_cast<std::uintptr_t>(&pit_lane_records_00b6f480[0].values[0]);
+        auto profile = reinterpret_cast<std::uintptr_t>(pit_lane_profile_storage_00b6f560);
+        for (std::uint32_t lane = 0; lane != 2; ++lane) {
+            format_006c4f81(reinterpret_cast<char*>(section), pit_lane_format_00748ee8, lane);
+            auto destination = record;
+            auto parameter = reinterpret_cast<std::uintptr_t>(pit_lane_parameters_00748d80);
+            for (std::uint32_t remaining = 15; remaining != 0; --remaining) {
+                const auto description = reinterpret_cast<const PitProfileWord*>(parameter + 0xc)->value;
+                const auto key = reinterpret_cast<const PitProfileWord*>(parameter + 8)->value;
+                const auto bits = reinterpret_cast<const PitProfileWord*>(parameter + 0x10)->value;
+                reinterpret_cast<PitProfileWord*>(destination)->value = bits;
+                reinterpret_cast<SeriesProfileValue*>(profile)->initialize_005cfcc6(
+                    0x45, reinterpret_cast<const char*>(section), reinterpret_cast<const char*>(key),
+                    reinterpret_cast<const char*>(description), 2, 2);
+                // Promotion preserves the native x87 load before destination publication.
+                const volatile double value = *reinterpret_cast<const volatile float*>(destination);
+                reinterpret_cast<PitProfileWord*>(profile + 0x22)->value = destination;
+                reinterpret_cast<PitProfileFloat*>(profile + 0x26)->value = static_cast<float>(value);
+                reinterpret_cast<PitProfileFloat*>(profile + 0x2a)->value = static_cast<float>(value);
+                parameter += sizeof(CoefficientRecord);
+                destination += sizeof(float);
+                profile += sizeof(PhysicsFloatProfile);
+            }
+            record += sizeof(PitLaneRecord);
+            section += sizeof(pit_lane_sections_00b6f508[0]);
+        }
+        *initialized = 1;
+    }
+    load_profile_005cfd26(0x45, pit_lane_filename_00748ef4);
 }
 
 // NR2003.exe 0x004FFF10 through 0x004FFF2B.

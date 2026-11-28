@@ -76,7 +76,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea edx,[eax + ecx*04h]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_color_005d7500
         mov eax,dword ptr [esp + 034h]
@@ -137,7 +137,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea ecx,[ebx + eax*04h]
         push ecx
         lea ecx,[esp + 018h]
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov eax,dword ptr [esi]
         add eax,-03h
         cmp eax,06h
@@ -185,7 +185,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea edx,[esp + 014h]
         lea ecx,[esp + 02ch]
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov eax,dword ptr [esi + 0ch]
         mov edx,dword ptr [esp + 010h]
         imul eax,ebp
@@ -207,7 +207,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea edx,[esp + 020h]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_bgra_005d54c0
         jmp loc_005d6d9f
@@ -218,7 +218,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea eax,[esp + 020h]
         mov ecx,esp
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_intensity_005d74e0
         jmp loc_005d6d9f
@@ -229,7 +229,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea edx,[esp + 020h]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_alpha_005d5600
         jmp loc_005d6d9f
@@ -240,7 +240,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea eax,[esp + 020h]
         mov ecx,esp
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_rgb565_005d54f0
         jmp loc_005d6d9f
@@ -251,7 +251,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea edx,[esp + 020h]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_argb1555_005d5540
         jmp loc_005d6d9f
@@ -262,7 +262,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea eax,[esp + 020h]
         mov ecx,esp
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_argb4444_005d55a0
     loc_005d6d9f:
@@ -289,7 +289,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea ecx,[ebx + eax*04h]
         push ecx
         lea ecx,[esp + 01ch]
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov eax,dword ptr [esi]
         add eax,-03h
         cmp eax,06h
@@ -337,7 +337,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea edx,[esp + 018h]
         lea ecx,[esp + 030h]
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov eax,dword ptr [esi + 0ch]
         mov edx,dword ptr [esp + 010h]
         imul eax,ebp
@@ -359,7 +359,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea edx,[esp + 024h]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_bgra_005d54c0
         jmp loc_005d6ec0
@@ -370,7 +370,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea eax,[esp + 024h]
         mov ecx,esp
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_intensity_005d74e0
         jmp loc_005d6ec0
@@ -381,7 +381,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea edx,[esp + 024h]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_alpha_005d5600
         jmp loc_005d6ec0
@@ -392,7 +392,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea eax,[esp + 024h]
         mov ecx,esp
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_rgb565_005d54f0
         jmp loc_005d6ec0
@@ -403,7 +403,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea edx,[esp + 024h]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_argb1555_005d5540
         jmp loc_005d6ec0
@@ -414,7 +414,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea eax,[esp + 024h]
         mov ecx,esp
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_argb4444_005d55a0
     loc_005d6ec0:
@@ -442,7 +442,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea ecx,[ebx + eax*04h]
         push ecx
         lea ecx,[esp + 020h]
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov eax,dword ptr [esi]
         add eax,-03h
         cmp eax,06h
@@ -493,7 +493,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea edx,[esp + 028h]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_rgb_005d7720
         jmp loc_005d6fc7
@@ -504,7 +504,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea eax,[esp + 028h]
         mov ecx,esp
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_bgra_005d54c0
         jmp loc_005d6fc7
@@ -515,7 +515,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea edx,[esp + 028h]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_intensity_005d74e0
         jmp loc_005d6fc7
@@ -526,7 +526,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea eax,[esp + 028h]
         mov ecx,esp
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_alpha_005d5600
         jmp loc_005d6fc7
@@ -537,7 +537,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea edx,[esp + 028h]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_rgb565_005d54f0
         jmp loc_005d6fc7
@@ -548,7 +548,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea eax,[esp + 028h]
         mov ecx,esp
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_argb1555_005d5540
         jmp loc_005d6fc7
@@ -559,7 +559,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea edx,[esp + 028h]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_argb4444_005d55a0
     loc_005d6fc7:
@@ -589,7 +589,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle4_005d6b70(PapyFile*, vo
         lea eax,[ebx + ecx*04h]
         mov ecx,esp
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_color_005d7500
         mov eax,dword ptr [esp + 010h]
@@ -710,7 +710,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, vo
         lea edx,[ecx + eax*04h]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_color_005d7500
         mov eax,dword ptr [esp + 024h]
@@ -767,7 +767,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, vo
         lea edx,[ecx + eax*04h]
         lea ecx,[esp + 04ch]
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov eax,dword ptr [esi]
         add eax,-03h
         cmp eax,06h
@@ -815,7 +815,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, vo
         lea eax,[esp + 04ch]
         lea ecx,[esp + 018h]
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov eax,dword ptr [esi + 0ch]
         mov cl,byte ptr [esp + 01ah]
         imul eax,ebp
@@ -835,7 +835,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, vo
         lea edx,[esp + 058h]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_bgra_005d54c0
         jmp loc_005d7317
@@ -843,7 +843,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, vo
         lea eax,[esp + 04ch]
         lea ecx,[esp + 030h]
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,dword ptr [esi + 0ch]
         mov eax,dword ptr [esi + 010h]
         imul ecx,ebp
@@ -858,7 +858,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, vo
         lea eax,[esp + 058h]
         mov ecx,esp
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_alpha_005d5600
         jmp loc_005d7317
@@ -869,7 +869,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, vo
         lea edx,[esp + 058h]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_rgb565_005d54f0
         jmp loc_005d7317
@@ -880,7 +880,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, vo
         lea eax,[esp + 058h]
         mov ecx,esp
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_argb1555_005d5540
         jmp loc_005d7317
@@ -891,7 +891,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, vo
         lea edx,[esp + 058h]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_argb4444_005d55a0
     loc_005d7317:
@@ -917,7 +917,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, vo
         lea edx,[ecx + eax*04h]
         lea ecx,[esp + 010h]
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov eax,dword ptr [esi]
         add eax,-03h
         cmp eax,06h
@@ -968,7 +968,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, vo
         lea eax,[esp + 01ch]
         mov ecx,esp
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_rgb_005d7720
         jmp loc_005d7426
@@ -979,7 +979,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, vo
         lea edx,[esp + 01ch]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_bgra_005d54c0
         jmp loc_005d7426
@@ -987,7 +987,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, vo
         lea eax,[esp + 010h]
         lea ecx,[esp + 038h]
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,dword ptr [esi + 0ch]
         mov eax,dword ptr [esi + 010h]
         imul ecx,ebp
@@ -1002,7 +1002,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, vo
         lea eax,[esp + 01ch]
         mov ecx,esp
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_alpha_005d5600
         jmp loc_005d7426
@@ -1013,7 +1013,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, vo
         lea edx,[esp + 01ch]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_rgb565_005d54f0
         jmp loc_005d7426
@@ -1024,7 +1024,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, vo
         lea eax,[esp + 01ch]
         mov ecx,esp
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_argb1555_005d5540
         jmp loc_005d7426
@@ -1035,7 +1035,7 @@ __declspec(naked) std::int32_t __cdecl decode_bitmap_rle8_005d7100(PapyFile*, vo
         lea edx,[esp + 01ch]
         mov ecx,esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx,esi
         call write_bitmap_argb4444_005d55a0
     loc_005d7426:

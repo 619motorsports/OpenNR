@@ -1,10 +1,6 @@
 #include "recording_effect_queue.h"
 
 namespace nr2003::network {
-// NR2003.exe 00E7B688..00E7D097: four pool words and 64 slots of 0x68 bytes.
-alignas(4) std::uint8_t scene_free_head_00e7b688[0x1a10]{};
-// NR2003.exe 00E7D0B0..00E7D0B3: the separately published pool pointer.
-alignas(4) std::uint8_t scene_free_cell_00e7d0b0[4]{};
 namespace {
 volatile std::uint32_t& word(void* p){return *static_cast<volatile std::uint32_t*>(p);}
 void* pointer(std::uint32_t p){return reinterpret_cast<void*>(p);}

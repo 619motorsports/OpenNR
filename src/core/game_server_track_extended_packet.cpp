@@ -63,7 +63,7 @@ __declspec(noinline) std::uint32_t __cdecl build_track_reset_extended_005a2530(v
         mov eax, saved.output
         mov eax, [eax + 0ch]
         mov old_last, eax
-        call ftol_006c5018
+        call _ftol
         mov packed, eax
     }
     const auto second_angle = angles[0];

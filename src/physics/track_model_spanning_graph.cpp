@@ -1,6 +1,8 @@
 #include "track_model_spanning.h"
 #include "rts_persistent_fields.h"
 #include "core/crt_diagnostic_output.h"
+#include "network/session_result_archive.h"
+#include <intrin.h>
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
@@ -181,93 +183,56 @@ __declspec(naked) void __fastcall describe_spanning_005de0e0(void*, void*, void*
     }
 }
 
-// Keep callback argument homes and full raw callback results.
-__declspec(naked) void* __fastcall query_spanning_005de130(void*, void*, void*) {
-    __asm {
-        push ebx
-        mov ebx, dword ptr [esp + 8h]
-        push esi
-        mov esi, ecx
-        mov eax, dword ptr [ebx]
-        push edi
-        push esi
-        mov ecx, ebx
-        call dword ptr [eax + 8h]
-        test eax, eax
-        jne branch_5de16a
-        mov ecx, dword ptr [esi + 74h]
-        xor edi, edi
-        test ecx, ecx
-        jbe branch_5de16a
-    branch_5de14e:
-        mov ecx, dword ptr [esi + 78h]
-        mov ecx, dword ptr [ecx + 4*edi]
-        test ecx, ecx
-        je branch_5de162
-        mov edx, dword ptr [ecx]
-        push ebx
-        call dword ptr [edx + 10h]
-        test eax, eax
-        jne branch_5de16a
-    branch_5de162:
-        mov ecx, dword ptr [esi + 74h]
-        inc edi
-        cmp edi, ecx
-        jb branch_5de14e
-    branch_5de16a:
-        pop edi
-        pop esi
-        pop ebx
-        ret 4h
+// Main 005DE130..005DE16F, 64 bytes. Reload the unsigned child count after each unsuccessful query.
+__declspec(noinline) void* __fastcall query_spanning_005de130(void* object, void*, void*) {
+    auto* home = static_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
+    const U context = home[0];
+    const U self = reinterpret_cast<U>(object);
+    using Query = void* (__thiscall*)(void*, void*);
+    const U context_table = *reinterpret_cast<const volatile U*>(context);
+    const U query = *reinterpret_cast<const volatile U*>(context_table + 8u);
+    auto* result = reinterpret_cast<Query>(query)(reinterpret_cast<void*>(context), object);
+    if (result) return result;
+    U count = *reinterpret_cast<const volatile U*>(self + 0x74u);
+    U index = 0;
+    if (count != 0) {
+        do {
+            const U children = *reinterpret_cast<const volatile U*>(self + 0x78u);
+            const U child = *reinterpret_cast<const volatile U*>(children + index * 4u);
+            if (child) {
+                const U table = *reinterpret_cast<const volatile U*>(child);
+                const U query_child = *reinterpret_cast<const volatile U*>(table + 0x10u);
+                result = reinterpret_cast<Query>(query_child)(reinterpret_cast<void*>(child), reinterpret_cast<void*>(context));
+                if (result) return result;
+            }
+            count = *reinterpret_cast<const volatile U*>(self + 0x74u);
+            ++index;
+        } while (index < count);
     }
+    return result;
 }
 
-// Lookup, copy, release, and publication use their original packets.
-__declspec(naked) void* __fastcall clone_spanning_005de170(void*, void*, void*) {
-    __asm {
-        push ebx
-        push esi
-        mov esi, dword ptr [esp + 0ch]
-        mov ebx, ecx
-        push ebx
-        mov ecx, esi
-        mov eax, dword ptr [esi]
-        call dword ptr [eax + 0ch]
-        test eax, eax
-        jne branch_5de1bb
-        push edi
-        call create_spanning_005d8440
-        mov edi, eax
-        test edi, edi
-        je branch_5de1b8
-        push esi
-        push edi
-        mov ecx, ebx
-        call copy_spanning_005ddbe0
-        test al, al
-        push edi
-        jne branch_5de1b0
-        call PersistentObject::release
-        add esp, 4h
-        xor edi, edi
-        mov eax, edi
-        pop edi
-        pop esi
-        pop ebx
-        ret 4h
-    branch_5de1b0:
-        mov edx, dword ptr [esi]
-        push ebx
-        mov ecx, esi
-        call dword ptr [edx + 8h]
-    branch_5de1b8:
-        mov eax, edi
-        pop edi
-    branch_5de1bb:
-        pop esi
-        pop ebx
-        ret 4h
+// Main 005DE170..005DE1BF, 80 bytes. Reload the publication table after factory and copy callbacks.
+__declspec(noinline) void* __fastcall clone_spanning_005de170(void* object, void*, void*) {
+    auto* home = static_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
+    const U context = home[0];
+    const U lookup_table = *reinterpret_cast<const volatile U*>(context);
+    const U lookup = *reinterpret_cast<const volatile U*>(lookup_table + 0x0Cu);
+    using Lookup = void* (__thiscall*)(void*, void*);
+    if (auto* existing = reinterpret_cast<Lookup>(lookup)(reinterpret_cast<void*>(context), object))
+        return existing;
+    auto* clone = create_spanning_005d8440();
+    if (!clone) return nullptr;
+    const U copied = copy_spanning_005ddbe0(object, nullptr, clone, reinterpret_cast<void*>(context));
+    if (static_cast<std::uint8_t>(copied) == 0) {
+        nr2003::network::snapshot_release_jump_005cff12(static_cast<PersistentObject*>(clone));
+        return nullptr;
     }
+    const U publish_table = *reinterpret_cast<const volatile U*>(context);
+    const U publish = *reinterpret_cast<const volatile U*>(publish_table + 8u);
+    using Publish = void (__thiscall*)(void*, void*, void*);
+    reinterpret_cast<Publish>(publish)(reinterpret_cast<void*>(context), object, clone);
+    return clone;
 }
 }
 #pragma optimize("", on)

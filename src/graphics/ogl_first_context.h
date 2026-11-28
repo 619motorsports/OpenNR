@@ -85,13 +85,11 @@ extern const double ogl_initial_math_100673e8;
 extern const double ogl_initial_math_100673f0;
 extern const double ogl_initial_math_100673f8;
 
-// These native storage and table extents remain unresolved.
 extern std::uint8_t ogl_alpha_pixels_1006a4d0[];
-extern volatile std::uint32_t ogl_texture_names_1016d9d0[];
 extern char ogl_extension_empty_10075de4[];
 extern void* ogl_white_table_10065ecc[];
 extern void* ogl_white_table_10065e88[];
-extern void* ogl_white_table_10065e7c[];
+extern void* ogl_white_table_10065e7c[2];
 extern void* ogl_white_table_10065e78[];
 extern void* ogl_white_table_10065e50[];
 
@@ -99,8 +97,9 @@ struct OglWhiteTextureStorage { std::uint8_t bytes[0xBD]; };
 static_assert(sizeof(OglWhiteTextureStorage) == 0xBD);
 std::uint32_t __cdecl next_ogl_random_10059400(std::uint32_t);
 double __cdecl uniform_ogl_random_10059440(std::uint32_t);
-double __cdecl normal_ogl_random_10059470(std::uint32_t);
+long double __cdecl normal_ogl_random_10059470(std::uint32_t);
 std::int64_t __cdecl truncate_ogl_x87_10059614();
+void fill_ogl_noise_pixels(std::uint8_t*);
 void __stdcall ortho_ogl_100594f0(double, double, double, double);
 std::uint32_t __cdecl span_ogl_extension_10059df0(const char*, const char*);
 bool __stdcall has_ogl_extension_1000b2d0(const char*, const char*);

@@ -2,7 +2,7 @@
 #include <intrin.h>
 #include "ogl_display_adapter.h"
 #include "ogl_named_resource_destroy.h"
-#include "../physics/rts_memory_allocate_internal.h"
+#include "ogl_texture_interface.h"
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
@@ -12,14 +12,15 @@ using Word = std::uint32_t;
 template<class T> volatile T& adapter_field(void* object, std::uint32_t offset) {
     return *reinterpret_cast<volatile T*>(reinterpret_cast<std::uintptr_t>(object) + offset);
 }
-std::uint32_t create_in_home(volatile Word* home) {
-    auto** output = reinterpret_cast<void**>(home[0]);
-    home[-3] = 12;
-    home[-4] = reinterpret_cast<Word>(home);
+}
+// rend_ogl.dll 10009D50..10009DA7. RTS writes the allocation to the caller's argument slot.
+__declspec(noinline) std::uint32_t __fastcall create_ogl_basic_adapter_10009d50(void*, void*, void**) {
+    auto** home = static_cast<void**>(_AddressOfReturnAddress()) + 1;
+    auto** output = static_cast<void**>(*home);
     *reinterpret_cast<void* volatile*>(output) = nullptr;
-    if (nr::physics::rts_memory_allocate_from_home(home - 4) == 0) return 0;
-    auto* object = reinterpret_cast<void*>(home[0]);
-    if (object == nullptr) return 0;
+    if (!ogl_mem_allocate_10057d0e(home, 12)) return 0;
+    auto* object = *static_cast<void* volatile*>(home);
+    if (!object) return 0;
     adapter_field<void*>(object, 0) = ogl_named_resource_table_10065550;
     adapter_field<Word>(object, 8) = 1;
     adapter_field<void*>(object, 4) = ogl_named_resource_table_100656d8;
@@ -27,20 +28,6 @@ std::uint32_t create_in_home(volatile Word* home) {
     adapter_field<const void*>(object, 4) = ogl_basic_adapter_reference_table_1006577c;
     *reinterpret_cast<void* volatile*>(output) = object;
     return 1;
-}
-}
-// rend_ogl.dll 10009D50..10009DA7. Keep the allocator packet above private helpers.
-__declspec(naked) std::uint32_t __fastcall create_ogl_basic_adapter_10009d50(void*, void*, void**) {
-    __asm {
-        push esi
-        lea eax, [esp + 8]
-        sub esp, 34h
-        push eax
-        call create_in_home
-        add esp, 38h
-        pop esi
-        ret 4
-    }
 }
 
 // rend_ogl.dll 1000A7B0..1000A7B5.

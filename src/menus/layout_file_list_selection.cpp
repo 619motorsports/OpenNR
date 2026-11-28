@@ -39,45 +39,36 @@ __declspec(noinline) std::uint32_t __fastcall select_file_list_row_00605a30(void
     return result;
 }
 #pragma runtime_checks("", restore)
-__declspec(naked) std::uint32_t __fastcall notify_file_list_observers_00605fd0(void*, void*) {
-    __asm {
-        push	esi
-        push	edi
-        mov	edi, ecx
-        mov	eax, dword ptr [edi + 0ah]
-        test	eax, eax
-        je loc_00605ffa
-        push	ecx
-        mov	esi, esp
-        call file_list_child_selection_00606840
-        mov	ecx, 0fffffffeh
-        push	0aaa4001h
-        sub	ecx, eax
-        push	edi
-        mov	dword ptr [esi], ecx
-        mov	ecx, dword ptr [edi + 0ah]
-        mov	edx, dword ptr [ecx]
-        call	dword ptr [edx + 040h]
-    loc_00605ffa:
-        mov	esi, dword ptr [edi + 01f8h]
-        mov	eax, dword ptr [edi + 01ech]
-        mov	ecx, esi
-        lea	edi, [ecx + 4*eax]
-        cmp	esi, edi
-        je loc_0060601d
-    loc_0060600f:
-        mov	ecx, dword ptr [esi]
-        mov	edx, dword ptr [ecx]
-        call	dword ptr [edx + 04h]
-        add	esi, 04h
-        cmp	esi, edi
-        jne loc_0060600f
-    loc_0060601d:
-        pop	edi
-        pop	esi
-        _emit 0xc3
+// Main 00605FD0..0060601F. Read the parent again after selection, then retain the captured observer span.
+#pragma runtime_checks("", off)
+#pragma optimize("gty", on)
+__declspec(noinline) std::uint32_t __fastcall notify_file_list_observers_00605fd0(void* list, void* inherited_edx) {
+    using Word = std::uint32_t;
+    using Notify = Word (__fastcall*)(void*, void*, Word, Word, Word);
+    using Observe = Word (__fastcall*)(void*, void*);
+    const Word self = reinterpret_cast<Word>(list);
+    if (*reinterpret_cast<const volatile Word*>(self + 0xau) != 0) {
+        const Word selected = static_cast<Word>(file_list_child_selection_00606840(list, inherited_edx));
+        const Word encoded = 0xfffffffeu - selected;
+        const Word parent = *reinterpret_cast<const volatile Word*>(self + 0xau);
+        const Word table = *reinterpret_cast<const volatile Word*>(parent);
+        const Word method = *reinterpret_cast<const volatile Word*>(table + 0x40u);
+        reinterpret_cast<Notify>(method)(reinterpret_cast<void*>(parent), reinterpret_cast<void*>(table), self, 0xaaa4001u, encoded);
     }
+    Word cursor = *reinterpret_cast<const volatile Word*>(self + 0x1f8u);
+    Word result = *reinterpret_cast<const volatile Word*>(self + 0x1ecu);
+    const Word end = cursor + result * 4u;
+    while (cursor != end) {
+        const Word observer = *reinterpret_cast<const volatile Word*>(cursor);
+        const Word table = *reinterpret_cast<const volatile Word*>(observer);
+        const Word method = *reinterpret_cast<const volatile Word*>(table + 4u);
+        result = reinterpret_cast<Observe>(method)(reinterpret_cast<void*>(observer), reinterpret_cast<void*>(table));
+        cursor += 4u;
+    }
+    return result;
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 #pragma runtime_checks("", off)
 // Main 00606020..00606060 reads the upper returned range word first.
 __declspec(noinline) std::uint32_t __fastcall refresh_file_list_range_00606020(void* list, void*) {

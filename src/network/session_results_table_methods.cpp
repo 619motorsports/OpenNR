@@ -81,22 +81,17 @@ __declspec(allocate(".rdata$R"))
 constexpr SessionResultMethods<SessionResults, core::SessionResultRanks> session_result_concrete_table_006f77b8 =
     result_methods(&SessionResults::reset_00539af0, &SessionResults::initialize_00539bc0, &core::SessionResultRanks::allocate_0053a490);
 
-// Native tails preserve raw scalar, partial-register and extended ST0 results.
-// Main 00539B70.
-__declspec(naked) void __thiscall SessionResultTransport::release_00539b70() {
-    __asm {
-        jmp SessionResultTransport::clear_mode_flags_005397d0
-    }
+// Scalar queries keep the genuine providers. Extended ST0 queries retain native tails.
+// Main 00539B70..00539B74 forwards the captured receiver to the byte-clear provider.
+__declspec(noinline) void __thiscall SessionResultTransport::release_00539b70() {
+    clear_mode_flags_005397d0();
 }
 
-// Main 005397D0.
-__declspec(naked) void __thiscall SessionResultTransport::clear_mode_flags_005397d0() {
-    __asm {
-        xor	al, al
-        mov	byte ptr [ecx + 01286h], al
-        mov	byte ptr [ecx + 010327h], al
-        ret
-    }
+// Main 005397D0..005397DE clears the two bytes in native order.
+__declspec(noinline) void __thiscall SessionResultTransport::clear_mode_flags_005397d0() {
+    const auto object = reinterpret_cast<std::uint32_t>(this);
+    *reinterpret_cast<volatile std::uint8_t*>(object + 0x1286u) = 0;
+    *reinterpret_cast<volatile std::uint8_t*>(object + 0x10327u) = 0;
 }
 
 // Main 00539DD0..00539DFD, 46 bytes. Capture the index before any overlapping byte store.
@@ -155,42 +150,29 @@ __declspec(noinline) void* __thiscall SessionResultTransport::current_grid_00539
     return reinterpret_cast<Grid>(grid)(this, current);
 }
 
-// Main 00539610.
-__declspec(naked) std::uint32_t __thiscall SessionResultTransport::session_index_00539610() {
-    __asm {
-        jmp core::game_server_session_index_00509990
-    }
+// Main 00539610..00539614. Return the provider's complete EAX word.
+__declspec(noinline) std::uint32_t __thiscall SessionResultTransport::session_index_00539610() {
+    return core::game_server_session_index_00509990();
 }
 
-// Main 00539620.
-__declspec(naked) std::uint32_t __thiscall SessionResultTransport::session_mode_00539620() {
-    __asm {
-        jmp core::game_server_session_mode_005099a0
-    }
+// Main 00539620..00539624.
+__declspec(noinline) std::uint32_t __thiscall SessionResultTransport::session_mode_00539620() {
+    return core::game_server_session_mode_005099a0();
 }
 
-// Main 00539630.
-__declspec(naked) std::int32_t __thiscall SessionResultTransport::race_mode_00539630() {
-    __asm {
-        jmp nr::physics::race_mode_005099b0
-    }
+// Main 00539630..00539634. The provider retains its signed WORD extension.
+__declspec(noinline) std::int32_t __thiscall SessionResultTransport::race_mode_00539630() {
+    return nr::physics::race_mode_005099b0();
 }
 
-// Main 00539640.
-__declspec(naked) std::int32_t __thiscall SessionResultTransport::model_mode_00539640() {
-    __asm {
-        push	-01h
-        call core::game_server_model_mode_00509b60
-        add	esp, 04h
-        ret
-    }
+// Main 00539640..0053964A. The model selector remains the signed value minus one.
+__declspec(noinline) std::int32_t __thiscall SessionResultTransport::model_mode_00539640() {
+    return core::game_server_model_mode_00509b60(-1);
 }
 
-// Main 00539650.
-__declspec(naked) std::int32_t __thiscall SessionResultTransport::session_laps_00539650() {
-    __asm {
-        jmp core::server_session_laps_00509a00
-    }
+// Main 00539650..00539654.
+__declspec(noinline) std::int32_t __thiscall SessionResultTransport::session_laps_00539650() {
+    return core::server_session_laps_00509a00();
 }
 
 // Main 00539660.
@@ -207,19 +189,14 @@ __declspec(naked) void __thiscall SessionResultTransport::time_00539670() {
     }
 }
 
-// Main 00539680.
-__declspec(naked) std::uint32_t __thiscall SessionResultTransport::session_count_00539680() {
-    __asm {
-        jmp core::game_server_session_count_005099d0
-    }
+// Main 00539680..00539684.
+__declspec(noinline) std::uint32_t __thiscall SessionResultTransport::session_count_00539680() {
+    return core::game_server_session_count_005099d0();
 }
 
-// Main 00539690.
-__declspec(naked) std::uint8_t* __thiscall SessionResultTransport::configuration_00539690() {
-    __asm {
-        mov eax,offset core::game_server_session_00bebd38
-        ret
-    }
+// Main 00539690..00539695. Return the existing address view without reading it.
+__declspec(noinline) std::uint8_t* __thiscall SessionResultTransport::configuration_00539690() {
+    return core::game_server_session_00bebd38;
 }
 
 }

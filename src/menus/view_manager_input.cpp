@@ -1,5 +1,5 @@
 #include "view_manager_pump.h"
-#include "../core/task_clock_math.h"
+#include "../core/window_input_messages.h"
 #include "../core/task_state_exchange.h"
 #include "../runtime/rts.h"
 
@@ -18,15 +18,7 @@ __declspec(noinline) std::int32_t __fastcall scaled_pointer_x_00619ab0(void* inp
     saved.origin = field<std::uint32_t>(get_view_manager_0060ebc0(), 0x26);
     saved.scale = field<std::uint32_t>(get_view_manager_0060ebc0(), 0x1E);
     auto integer = static_cast<std::uint32_t>(input_pointer_x_005d0fe0(saved.input, nullptr)) - saved.origin;
-    auto scale = saved.scale;
-    std::int32_t result;
-    __asm {
-        fild dword ptr integer
-        fmul dword ptr scale
-        call core::ftol_006c5018
-        mov result, eax
-    }
-    return result;
+    return input::project_window_coordinate(integer, __builtin_bit_cast(float, static_cast<std::uint32_t>(saved.scale)));
 }
 
 // NR2003.exe 00619AF0..00619B1D.
@@ -36,15 +28,8 @@ __declspec(noinline) std::int32_t __fastcall scaled_pointer_y_00619af0(void* inp
     saved.input = input;
     saved.scale = field<std::uint32_t>(get_view_manager_0060ebc0(), 0x22);
     auto integer = input_pointer_y_005d0ff0(saved.input, nullptr);
-    auto scale = saved.scale;
-    std::int32_t result;
-    __asm {
-        fild dword ptr integer
-        fmul dword ptr scale
-        call core::ftol_006c5018
-        mov result, eax
-    }
-    return result;
+    return input::project_window_coordinate(static_cast<std::uint32_t>(integer),
+        __builtin_bit_cast(float, static_cast<std::uint32_t>(saved.scale)));
 }
 
 // NR2003.exe 0061A6D0..0061A74E.

@@ -8,6 +8,23 @@
 #include "layout_layered_methods.h"
 
 namespace nr2003::menus {
+
+// Main .data 007564A8..007564C7: four distinct dword-aligned slots.
+// Each supplies the same "16.pbf" bytes in the native 4 + 2 + 1 load widths.
+#pragma section(".data$tiled_button_suffixes", read, write)
+__declspec(allocate(".data$tiled_button_suffixes")) const std::uint32_t tiled_first_suffix_007564a8 = 0x702E3631;
+__declspec(allocate(".data$tiled_button_suffixes")) const std::uint16_t tiled_first_suffix_007564ac = 0x6662;
+__declspec(allocate(".data$tiled_button_suffixes")) const std::uint8_t tiled_first_suffix_007564ae = 0;
+__declspec(allocate(".data$tiled_button_suffixes")) const std::uint32_t tiled_pressed_suffix_007564b0 = 0x702E3631;
+__declspec(allocate(".data$tiled_button_suffixes")) const std::uint16_t tiled_pressed_suffix_007564b4 = 0x6662;
+__declspec(allocate(".data$tiled_button_suffixes")) const std::uint8_t tiled_pressed_suffix_007564b6 = 0;
+__declspec(allocate(".data$tiled_button_suffixes")) const std::uint32_t tiled_hover_suffix_007564b8 = 0x702E3631;
+__declspec(allocate(".data$tiled_button_suffixes")) const std::uint16_t tiled_hover_suffix_007564bc = 0x6662;
+__declspec(allocate(".data$tiled_button_suffixes")) const std::uint8_t tiled_hover_suffix_007564be = 0;
+__declspec(allocate(".data$tiled_button_suffixes")) const std::uint32_t tiled_disabled_suffix_007564c0 = 0x702E3631;
+__declspec(allocate(".data$tiled_button_suffixes")) const std::uint16_t tiled_disabled_suffix_007564c4 = 0x6662;
+__declspec(allocate(".data$tiled_button_suffixes")) const std::uint8_t tiled_disabled_suffix_007564c6 = 0;
+
 void* const layout_tiled_button_table_006f9f20[34] = {
     reinterpret_cast<void*>(layout_control_ready_005fdab0),
     reinterpret_cast<void*>(destroy_tiled_button_0060d410),

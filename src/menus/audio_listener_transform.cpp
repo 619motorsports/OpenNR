@@ -23,7 +23,8 @@ __declspec(noinline) void __cdecl dot(float* output,const volatile float* a0,con
 #pragma optimize("",off)
 }
 
-// Main 005F6DC0, 121 bytes. The alias path returns the first copied raw word.
+// Main 005F6DC0 and Server 005F68D0 have identical 121-byte bodies.
+// The alias path returns the first copied raw word.
 __declspec(noinline) std::uint32_t __cdecl transform_listener_vector_005f6dc0(float*,const float*,const float*) {
     using U=std::uint32_t;
     auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;

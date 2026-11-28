@@ -15,9 +15,9 @@ void __cdecl destroy_ogl_image_cache_10010480() {
         if (right) clear_ogl_image_subtree_10011ce0(ogl_image_cache_10079e40, nullptr, right);
         ogl_frame_field<std::uint32_t>(root, 0xC) = 0;
         get_ogl_image_allocator_10011d70();
-        const auto allocator_guard = ogl_frame_field<std::uint8_t>(ogl_image_allocator_guard_1018f0f5, 0);
+        const auto allocator_guard = ogl_frame_field<std::uint8_t>(ogl_image_allocator_1018efe0, ogl_image_allocator_guard_offset);
         if (!(allocator_guard & 1)) {
-            ogl_frame_field<std::uint8_t>(ogl_image_allocator_guard_1018f0f5, 0) = allocator_guard | 1;
+            ogl_frame_field<std::uint8_t>(ogl_image_allocator_1018efe0, ogl_image_allocator_guard_offset) = allocator_guard | 1;
             register_ogl_exit_callback_100595d3(ogl_shared_exit_callback_10057a30);
         }
         ogl_mem_free_10057d08(root);
@@ -34,14 +34,14 @@ void __fastcall clear_ogl_image_subtree_10011ce0(void* cache, void*, void* node)
     const auto right = ogl_frame_field<void*>(node, 0xC);
     ogl_frame_field<std::uint32_t>(node, 8) = 0;
     if (right) clear_ogl_image_subtree_10011ce0(cache, nullptr, right);
-    auto guard = ogl_frame_field<std::uint8_t>(ogl_image_allocator_guard_1018f0f5, 0);
+    auto guard = ogl_frame_field<std::uint8_t>(ogl_image_allocator_1018efe0, ogl_image_allocator_guard_offset);
     ogl_frame_field<std::uint32_t>(node, 0xC) = 0;
     if (!(guard & 1)) {
-        ogl_frame_field<std::uint8_t>(ogl_image_allocator_guard_1018f0f5, 0) = guard | 1;
+        ogl_frame_field<std::uint8_t>(ogl_image_allocator_1018efe0, ogl_image_allocator_guard_offset) = guard | 1;
         register_ogl_exit_callback_100595d3(ogl_shared_exit_callback_10057a30);
-        guard = ogl_frame_field<std::uint8_t>(ogl_image_allocator_guard_1018f0f5, 0);
+        guard = ogl_frame_field<std::uint8_t>(ogl_image_allocator_1018efe0, ogl_image_allocator_guard_offset);
         if (!(guard & 1)) {
-            ogl_frame_field<std::uint8_t>(ogl_image_allocator_guard_1018f0f5, 0) = guard | 1;
+            ogl_frame_field<std::uint8_t>(ogl_image_allocator_1018efe0, ogl_image_allocator_guard_offset) = guard | 1;
             register_ogl_exit_callback_100595d3(ogl_shared_exit_callback_10057a30);
         }
     }

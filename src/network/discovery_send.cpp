@@ -4,7 +4,7 @@
 
 namespace nr2003::network {
 
-using nr2003::core::ftol_006c5018;
+using nr2003::core::_ftol;
 
 void __cdecl poll_first_tick_005ccb40() {
     if (!discovery_enabled_005cc7b0() || discovery_socket_count_005cc7e0() <= 0) {
@@ -51,7 +51,7 @@ void __cdecl poll_first_tick_005ccb40() {
             fild rate
             call discovery_interval_005cc7c0
             fmulp st(1), st(0)
-            call ftol_006c5018
+            call _ftol
             mov reset, eax
         }
         discovery_countdown_00f5a25c = reset;

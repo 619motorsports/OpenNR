@@ -2,7 +2,6 @@
 
 namespace nr::physics {
 
-char rts_memory_core_profile_1002b5d4[9] = "core.ini";
 
 // rts.dll 1000BF10, 43 bytes. The original mode byte is not normalized.
 std::int32_t __cdecl rts_memory_initialize_direct_1000bf10(std::uint32_t argument) {

@@ -7,10 +7,6 @@ namespace menus {
 std::int32_t __cdecl mem_allocate_005cfce4(void** result, std::uint32_t size);
 using nr2003::core::register_exit_006c4f40;
 
-ResourceNodeAllocatorStorage pointer_node_allocator_state_00fae760{};
-ResourceNodeAllocatorStorage name_node_allocator_state_00fae740{};
-std::uint8_t pointer_node_allocator_guard_00fae779 = 0;
-std::uint8_t name_node_allocator_guard_00fae739 = 0;
 #pragma section(".data$node_label", read, write)
 __declspec(allocate(".data$node_label")) const char node_allocation_name_0073473c[] = "Node";
 

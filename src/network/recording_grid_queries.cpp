@@ -9,18 +9,8 @@ using nr::physics::track_constant_006ea4b0;
 using nr::physics::track_link_constant_006ed098;
 using nr::physics::track_edge_constant_006ea668;
 using nr2003::menus::audio_volume_scale_006ee688;
-using core::ftol_006c5018;
+using core::_ftol;
 
-double __thiscall RecordedGridView::cell_time_00543880(std::uint32_t row, std::uint32_t column) {
-    const auto selected = row;
-    const auto shift = word(this, 8);
-    const auto base = word(this, 12);
-    const auto offset = (selected << (shift & 31u)) + column;
-    const std::uint64_t ticks = word(pointer(base + offset * 4u)) & mask;
-    // ST(0) retains the native extended result without a binary64 store.
-    __asm { fild qword ptr ticks
-        fmul qword ptr [track_link_constant_006ed098] }
-}
 std::uint32_t __thiscall RecordedGridView::flag_28_005438c0(std::uint32_t row, std::uint32_t column) {
     const auto selected = row;
     const auto shift = word(this, 8);
@@ -65,17 +55,6 @@ std::int32_t __thiscall RecordedGridView::last_column_00543d70(std::uint32_t row
 std::int32_t __thiscall RecordedGridView::latest_column_00543d90(std::int32_t* output) {
     return grid_detail::latest_column(this, maximum_low, maximum_high, output);
 }
-double __thiscall RecordedGridView::best_interval_00543db0(
-    std::uint32_t row, std::int32_t* output, std::uint32_t exclude) {
-    Extended value;
-    interval(this, maximum_low, maximum_high, row, output, exclude, value);
-    __asm { fld tbyte ptr value }
-}
-double __thiscall RecordedGridView::best_overall_00543de0(std::int32_t* row, std::int32_t* column) {
-    Extended value;
-    overall(this, maximum_low, maximum_high, row, column, value);
-    __asm { fld tbyte ptr value }
-}
 bool __thiscall RecordedGridView::row_available_00543e00(double volatile cutoff, std::uint32_t row) {
     const auto selected = row;
     const auto offset = selected << (word(this, 8) & 31u);
@@ -118,7 +97,7 @@ std::int32_t __thiscall RecordedGridView::last_column_before_00543f10(double vol
     __asm { fld qword ptr cutoff
         fmul qword ptr [audio_volume_scale_006ee688]
         fadd qword ptr [track_edge_constant_006ea668]
-        call ftol_006c5018
+        call _ftol
         mov limit, eax }
     const auto selected = row;
     const auto shift = word(this, 8);

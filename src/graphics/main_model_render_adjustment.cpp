@@ -7,11 +7,57 @@
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+extern std::uint8_t server_zero_state_00760000[0x84f000];
+std::uint32_t __cdecl emit_model_render_particles_005830c0(
+    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
+
+namespace {
+const std::uint32_t one = 0x3f800000;
+const std::uint32_t zero = 0;
+const std::uint32_t damage_threshold = 0x3ecccccd;
+const std::uint32_t span_threshold = 0x3e4ccccd;
+const std::uint32_t direction_scale = 0x3cd013a9;
+const std::uint32_t direction_length = 0x42540000;
+constexpr auto* render_guard = server_zero_state_00760000 + 0x4a77d4;
+constexpr auto* render_direction = server_zero_state_00760000 + 0x4f24cc;
+
+std::uint8_t* __cdecl render_packet(std::uint8_t* model) {
+    return model + 0x1493; // 005928C0
+}
+}
+
+std::uint32_t __cdecl emit_model_render_adjustment_00583510(void*, void*, std::uint32_t, std::uint32_t);
+#define RENDER_DIRECTION_DEST server_zero_state_00760000 + 4f24cch
+#define RENDER_STRENGTH model_render_strength_00563040
+#define RENDER_DIRECTION model_render_direction_00562fb0
+#define RENDER_ADJUST adjust_model_render_frame_00564690
+#define RENDER_EMIT emit_model_render_adjustment_00583510
+#define RENDER_PARTICLES emit_model_render_particles_005830c0
+#define RENDER_PACKET render_packet
+#define track_one_006e97d8 one
+#define track_zero_006ea454 zero
+#define damage_selection_threshold_006ea470 damage_threshold
+#define input_span_threshold_006e9824 span_threshold
+#define model_render_constant_006f5d00 direction_scale
+#define model_render_constant_006f5e24 direction_length
+#else
 namespace nr2003::network {
 using nr::physics::track_one_006e97d8;
 using nr::physics::track_zero_006ea454;
 using core::damage_selection_threshold_006ea470;
 using core::input_span_threshold_006e9824;
+constexpr auto* render_guard = model_render_guard_00c08764;
+constexpr auto* render_direction = model_render_direction_00c5345c;
+#define RENDER_DIRECTION_DEST model_render_direction_00c5345c
+#define RENDER_STRENGTH model_render_strength_00563530
+#define RENDER_DIRECTION model_render_direction_005634a0
+#define RENDER_ADJUST adjust_model_render_frame_00564b80
+#define RENDER_EMIT emit_model_render_adjustment_00583a00
+#define RENDER_PARTICLES emit_model_render_particles_005835b0
+#define RENDER_PACKET core::server_model_packet_00592db0
+#endif
 namespace render_adjustment_detail {
 template<class T> volatile T& field(const void* p, std::uint32_t offset = 0) {
     return *reinterpret_cast<volatile T*>(reinterpret_cast<std::uintptr_t>(p) + offset);
@@ -19,11 +65,11 @@ template<class T> volatile T& field(const void* p, std::uint32_t offset = 0) {
 }
 using render_adjustment_detail::field;
 
-// NR2003.exe 00563530..005635B1. C0/C2 predicates retain the native unordered paths.
-void __cdecl model_render_strength_00563530(void* model_home, void* packet_home) {
+// Main 00563530 / Server 00563040. Preserve the unordered x87 paths.
+void __cdecl RENDER_STRENGTH(void* model_home, void* packet_home) {
     void* volatile packet = packet_home;
     void* volatile model = model_home;
-    if (!packet) packet = core::server_model_packet_00592db0(static_cast<std::uint8_t*>(model));
+    if (!packet) packet = RENDER_PACKET(static_cast<std::uint8_t*>(model));
     std::uint16_t status;
     __asm {
         mov eax, packet
@@ -80,28 +126,28 @@ void __cdecl model_render_strength_00563530(void* model_home, void* packet_home)
     }
 }
 
-// NR2003.exe 005634A0..00563526. The first public word becomes the frame pointer.
-__declspec(noinline) void __cdecl model_render_direction_005634a0(void*, void*) {
+// Main 005634A0 / Server 00562FB0. The first public word becomes the frame pointer.
+__declspec(noinline) void __cdecl RENDER_DIRECTION(void*, void*) {
     volatile std::uint32_t* incoming;
     __asm {lea eax, [ebp + 8]
         mov incoming, eax}
-    const auto old_guard = field<std::uint8_t>(model_render_guard_00c08764);
+    const auto old_guard = field<std::uint8_t>(render_guard);
     if ((old_guard & 1u) == 0) {
         __asm {
             fld dword ptr [model_render_constant_006f5d00]
             fmul dword ptr [model_render_constant_006f5e24]
         }
-        field<std::uint32_t>(model_render_direction_00c5345c, 4) = 0;
-        field<std::uint8_t>(model_render_guard_00c08764) = old_guard | 1u;
-        field<std::uint32_t>(model_render_direction_00c5345c, 8) = 0;
-        __asm fstp dword ptr [model_render_direction_00c5345c]
+        field<std::uint32_t>(render_direction, 4) = 0;
+        field<std::uint8_t>(render_guard) = old_guard | 1u;
+        field<std::uint32_t>(render_direction, 8) = 0;
+        __asm fstp dword ptr [RENDER_DIRECTION_DEST]
     }
     auto* model = reinterpret_cast<void*>(incoming[0]);
     auto* output = reinterpret_cast<float*>(incoming[1]);
     auto* frame = field<std::uint8_t*>(model, 0x5AE);
     incoming[0] = reinterpret_cast<std::uintptr_t>(frame);
     menus::transform_audio_voice_vector_005f6d20(output,
-        reinterpret_cast<const float*>(frame + 0x58), reinterpret_cast<const float*>(model_render_direction_00c5345c));
+        reinterpret_cast<const float*>(frame + 0x58), reinterpret_cast<const float*>(render_direction));
     auto* destination = reinterpret_cast<void*>(incoming[1]);
     auto* captured_frame = reinterpret_cast<void*>(incoming[0]);
     auto* source = reinterpret_cast<void*>(incoming[1]);
@@ -122,18 +168,19 @@ __declspec(noinline) void __cdecl model_render_direction_005634a0(void*, void*) 
     }
 }
 
-// NR2003.exe 00564B80..00564BDC. Store the float into the actual first public home.
-__declspec(noinline) void __cdecl adjust_model_render_frame_00564b80(void*, std::uint32_t) {
+// Main 00564B80 / Server 00564690. Store the float into the first public stack word.
+// Both dispatchers pass a second full word. This function does not read it.
+__declspec(noinline) void __cdecl RENDER_ADJUST(void*, std::uint32_t) {
     volatile std::uint32_t* incoming;
     __asm {lea eax, [ebp + 8]
         mov incoming, eax}
     void* volatile model = reinterpret_cast<void*>(incoming[0]);
-    auto* packet = core::server_model_packet_00592db0(static_cast<std::uint8_t*>(model));
+    auto* packet = RENDER_PACKET(static_cast<std::uint8_t*>(model));
     std::uint16_t status;
     __asm {
         push packet
         push model
-        call model_render_strength_00563530
+        call RENDER_STRENGTH
         mov ecx, incoming
         fst dword ptr [ecx]
         fcomp dword ptr [track_zero_006ea454]
@@ -144,19 +191,19 @@ __declspec(noinline) void __cdecl adjust_model_render_frame_00564b80(void*, std:
     if ((status & 0x4100u) != 0) return;
     std::uint32_t vector[3];
     auto* volatile frame = field<std::uint8_t*>(model, 0x5AE);
-    model_render_direction_005634a0(model, vector);
+    RENDER_DIRECTION(model, vector);
     const auto strength = incoming[0];
     const auto bank = field<std::uint32_t>(frame, 0x3C);
-    emit_model_render_adjustment_00583a00(vector, frame + 0xC, bank, strength);
+    RENDER_EMIT(vector, frame + 0xC, bank, strength);
 }
 
-// NR2003.exe 00583A00..00583A1E. The bank word is intentionally unused.
-std::uint32_t __cdecl emit_model_render_adjustment_00583a00(void* position, void* velocity,
+// Main 00583A00 / Server 00583510. Neither image uses the bank word.
+std::uint32_t __cdecl RENDER_EMIT(void* position, void* velocity,
     std::uint32_t, std::uint32_t strength) {
     const auto captured_strength = strength;
     auto* captured_velocity = velocity;
     auto* captured_position = position;
-    return emit_model_render_particles_005835b0(captured_position, captured_velocity, 0x3E4CCCCD, captured_strength, 0x10);
+    return RENDER_PARTICLES(captured_position, captured_velocity, 0x3E4CCCCD, captured_strength, 0x10);
 }
 }
 #pragma optimize("", on)

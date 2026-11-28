@@ -11,7 +11,8 @@ void** __cdecl initialize_animated_transform_registration_005d7fc0() {
     persistent_detail::word(head) = persistent_detail::address(&animated_transform_registration_00f5e88c);
     return head;
 }
-__declspec(naked) void** __cdecl start_animated_transform_registration_005d7fb0() {
-    __asm { jmp initialize_animated_transform_registration_005d7fc0 }
+// Main 005D7FB0, 5 bytes. Return the real registration result.
+void** __cdecl start_animated_transform_registration_005d7fb0() {
+    return initialize_animated_transform_registration_005d7fc0();
 }
 }

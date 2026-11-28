@@ -1,12 +1,12 @@
 #include "ogl_image_cache_lifecycle.h"
 
 namespace nr::graphics {
-// rend_ogl.dll 10010430, 10 bytes. The registration call is a tail jump.
-__declspec(naked) std::int32_t __cdecl initialize_ogl_image_cache_10010430() {
-    __asm {
-        CALL reset_ogl_image_cache_10010440
-        JMP register_ogl_image_cache_exit_10010470
-    }
+alignas(4) std::uint8_t ogl_image_cache_10079e40[0x15]{};
+
+// rend_ogl.dll 10010430, 10 bytes. Initialize the cache before registering cleanup.
+std::int32_t __cdecl initialize_ogl_image_cache_10010430() {
+    reset_ogl_image_cache_10010440();
+    return register_ogl_image_cache_exit_10010470();
 }
 
 // rend_ogl.dll 10010440, 33 bytes.

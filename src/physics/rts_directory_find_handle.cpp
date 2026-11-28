@@ -1,4 +1,5 @@
 #include "rts_directory_find.h"
+#include <intrin.h>
 
 namespace nr::physics {
 
@@ -42,3 +43,55 @@ std::int32_t __thiscall RtsFindHandle::next_10014d10(void* data) {
 }
 
 }
+
+class WHandleAccess {
+public:
+    WHandleAccess(const WHandleAccess&);
+    void* TheHandle();
+
+private:
+    void* invalid_;
+    void* handle_;
+};
+
+class WProcess;
+
+class WHandle : public WHandleAccess {
+public:
+    int DuplicateHandle(WProcess*, WHandle*, WProcess*, unsigned long, int, unsigned long);
+};
+
+static_assert(sizeof(WHandleAccess) == 8 && sizeof(WHandle) == 8);
+
+// RTS 10014D50. The copy starts invalid, even when the source holds a live handle.
+WHandleAccess::WHandleAccess(const WHandleAccess& source) {
+    auto* invalid = static_cast<const volatile WHandleAccess&>(source).invalid_;
+    auto* destination = static_cast<volatile WHandleAccess*>(this);
+    destination->invalid_ = invalid;
+    destination->handle_ = invalid;
+}
+
+// RTS 1000CF50. This non-const entry shares the same layout as the conversion operator.
+void* WHandleAccess::TheHandle() {
+    return static_cast<volatile WHandleAccess*>(this)->handle_;
+}
+
+// RTS 10014E20. Win32 receives the original options home as its output address.
+#pragma runtime_checks("", off)
+__declspec(noinline) int WHandle::DuplicateHandle(
+    WProcess*, WHandle*, WProcess*, unsigned long, int, unsigned long) {
+    using nr::physics::RtsFindHandle;
+    using Word = std::uint32_t;
+    auto* home = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const auto options = home[5];
+    const auto access = home[3];
+    const auto inherit = home[4];
+    const auto target = reinterpret_cast<RtsFindHandle*>(home[2])->get_10014d80();
+    auto* const output = reinterpret_cast<void**>(const_cast<Word*>(home + 5));
+    const auto source = reinterpret_cast<RtsFindHandle*>(home[1])->get_10014d80();
+    const auto process = reinterpret_cast<RtsFindHandle*>(home[0])->get_10014d80();
+    const auto result = ::DuplicateHandle(process, source, target, output, access, inherit, options);
+    reinterpret_cast<RtsFindHandle*>(this)->assign_10014d70(output);
+    return result;
+}
+#pragma runtime_checks("", restore)

@@ -1,91 +1,69 @@
 #include "game_server_model_updates.h"
+#include "x87_trig.h"
 
+#pragma STDC FENV_ACCESS ON
+
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+#define REFRESH_BANK refresh_005777c0
+#else
 namespace nr2003::core {
-// NR2003.exe 00577CB0, 230 bytes. Two minima remain extended until the native list stores.
-__declspec(naked) void __thiscall ServerBankModel::refresh_00577cb0() {
-    __asm {
-        mov edx, [ecx + 8]
-        sub esp, 030h
-        test edx, edx
-        jz refresh_done
-        mov eax, [ecx + 038h]
-        fld dword ptr [eax + 024h]
-        fsub dword ptr [eax + 014h]
-        mov eax, [ecx + 028h]
-        fld dword ptr [eax + 024h]
-        fsub dword ptr [eax + 014h]
-        mov eax, [ecx + 02Ch]
-        fstp dword ptr [esp]
-        fld dword ptr [eax + 024h]
-        fsub dword ptr [eax + 014h]
-        mov eax, [ecx + 030h]
-        mov ecx, [ecx + 034h]
-        fstp dword ptr [esp + 0Ch]
-        fld dword ptr [eax + 024h]
-        fsub dword ptr [eax + 014h]
-        fstp dword ptr [esp + 018h]
-        fld dword ptr [ecx + 024h]
-        fsub dword ptr [ecx + 014h]
-        fstp dword ptr [esp + 024h]
-        fcom dword ptr [esp]
-        fnstsw ax
-        and eax, 04100h
-        jnz refresh_first_min
-        fstp st(0)
-        fld dword ptr [esp]
-    refresh_first_min:
-        fcom dword ptr [esp + 0Ch]
-        fnstsw ax
-        and eax, 04100h
-        jnz refresh_second_min
-        fstp st(0)
-        fld dword ptr [esp + 0Ch]
-    refresh_second_min:
-        fld dword ptr [esp + 018h]
-        fld dword ptr [esp + 018h]
-        fcomp dword ptr [esp + 024h]
-        fnstsw ax
-        and eax, 04100h
-        jnz refresh_third_min
-        fstp st(0)
-        fld dword ptr [esp + 024h]
-    refresh_third_min:
-        mov eax, [edx + 010h]
-        test eax, eax
-        jz refresh_pop
-        fld st(1)
-        fmul dword ptr [eax + 8]
-        fadd dword ptr [eax + 014h]
-        fstp dword ptr [eax + 014h]
-        mov eax, [eax + 018h]
-        fmul dword ptr [eax + 8]
-        fadd dword ptr [eax + 014h]
-        fstp dword ptr [eax + 014h]
-        mov eax, [eax + 018h]
-        mov ecx, [eax + 018h]
-        mov edx, [ecx + 018h]
-        mov eax, [edx + 018h]
-        mov ecx, [eax + 018h]
-        mov edx, [ecx + 018h]
-        mov eax, [edx + 018h]
-        fld dword ptr [eax + 8]
-        fmul st(0), st(1)
-        fadd dword ptr [eax + 014h]
-        fstp dword ptr [eax + 014h]
-        mov eax, [eax + 018h]
-        fld dword ptr [eax + 8]
-        fmul st(0), st(1)
-        fadd dword ptr [eax + 014h]
-        fstp dword ptr [eax + 014h]
-        fstp st(0)
-        add esp, 030h
-        ret
-    refresh_pop:
-        fstp st(0)
-        fstp st(0)
-    refresh_done:
-        add esp, 030h
-        ret
-    }
+#define REFRESH_BANK refresh_00577cb0
+#endif
+
+namespace {
+using core::binding_load_float;
+using core::binding_store_float;
+using core::server_packet_field;
+using Bytes = std::uint8_t;
+
+long double component_delta(Bytes* model, std::uint32_t offset) {
+    auto* component = server_packet_field<Bytes*>(model, offset);
+    auto delta = binding_load_float(server_packet_field<float>(component, 0x24));
+    __asm__ volatile("fsubs %1" : "+t"(delta) : "m"(server_packet_field<float>(component, 0x14)));
+    return delta;
+}
+
+long double minimum(long double first, const float& second) {
+    unsigned short status;
+    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status), "+t"(first) : "m"(second));
+    return (status & 0x4100u) == 0 ? binding_load_float(second) : first;
+}
+
+long double scale_node(long double value, Bytes* node) {
+    __asm__ volatile("fmuls %1" : "+t"(value) : "m"(server_packet_field<float>(node, 8)));
+    return value;
+}
+
+void accumulate(Bytes* node, long double addition) {
+    __asm__ volatile("fadds %1" : "+t"(addition) : "m"(server_packet_field<float>(node, 0x14)));
+    binding_store_float(node + 0x14, addition);
+}
+
+Bytes* next_node(Bytes* node) { return server_packet_field<Bytes*>(node, 0x18); }
+}
+
+// Main 00577CB0 / Server 005777C0: the first delta stays extended for both comparisons.
+void __thiscall ServerBankModel::REFRESH_BANK() {
+    auto* const model = reinterpret_cast<Bytes*>(this);
+    auto* const owner = server_packet_field<Bytes*>(model, 8);
+    if (!owner) return;
+
+    auto first = component_delta(model, 0x38);
+    float rounded[4];
+    for (std::uint32_t i = 0; i != 4; ++i)
+        binding_store_float(rounded + i, component_delta(model, 0x28 + i * 4));
+    first = minimum(minimum(first, rounded[0]), rounded[1]);
+    const auto second = minimum(binding_load_float(rounded[2]), rounded[3]);
+
+    auto* node = server_packet_field<Bytes*>(owner, 0x10);
+    if (!node) return;
+    accumulate(node, scale_node(first, node));
+    node = next_node(node);
+    accumulate(node, scale_node(second, node));
+    for (unsigned step = 0; step < 7; ++step) node = next_node(node);
+    accumulate(node, binding_load_float(server_packet_field<float>(node, 8)) * first);
+    node = next_node(node);
+    accumulate(node, binding_load_float(server_packet_field<float>(node, 8)) * first);
 }
 }

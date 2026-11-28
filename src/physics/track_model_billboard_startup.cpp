@@ -11,7 +11,8 @@ void** __cdecl initialize_billboard_registration_005d80a0() {
     persistent_detail::word(head) = persistent_detail::address(&billboard_registration_00f5e880);
     return head;
 }
-__declspec(naked) void** __cdecl start_billboard_registration_005d8090() {
-    __asm { jmp initialize_billboard_registration_005d80a0 }
+// Main 005D8090, 5 bytes. Return the real registration result.
+void** __cdecl start_billboard_registration_005d8090() {
+    return initialize_billboard_registration_005d80a0();
 }
 }

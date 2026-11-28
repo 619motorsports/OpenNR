@@ -5,6 +5,8 @@
 #include <Windows.h>
 #include <mmsystem.h>
 
+class PapyFile;
+
 namespace nr2003::menus {
 
 struct PapyFile;
@@ -28,5 +30,15 @@ bool __cdecl read_wave_data_004edff0(const HMMIO*, MMCKINFO*, WaveBuffer*);
 bool __cdecl decode_wave_input_004edda0(const WaveBuffer*, WaveBuffer*, std::uint16_t*,
     std::uint16_t*, std::uint32_t*, std::uint16_t*);
 void check_wave_input_primitives();
+
+}
+
+namespace nr2003::server {
+
+bool __cdecl read_wave_file_004ed790(::PapyFile*, menus::WaveBuffer*, std::int32_t);
+bool __cdecl decode_wave_input_004ed8b0(const menus::WaveBuffer*, menus::WaveBuffer*,
+    std::uint16_t*, std::uint16_t*, std::uint32_t*, std::uint16_t*);
+menus::WaveBuffer* __fastcall copy_wave_buffer_004edc30(menus::WaveBuffer*, void*, const menus::WaveBuffer*);
+menus::WaveBuffer* __fastcall copy_wave_buffer_004edca0(menus::WaveBuffer*, void*, const menus::WaveBuffer*);
 
 }

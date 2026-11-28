@@ -1,7 +1,5 @@
 #include "audio_backend_dispatch.h"
 
-#include <cstring>
-
 namespace nr2003::menus {
 
 void __fastcall commit_backend_two_listener_004f3f90(AudioBackend*) {
@@ -9,27 +7,39 @@ void __fastcall commit_backend_two_listener_004f3f90(AudioBackend*) {
 }
 
 void __fastcall update_backend_two_listener_004f3e10(AudioBackend*, void*, void* handle) {
+    update_backend_listener(handle, backend_two_listener_00acc9b0, backend_two_primary_00acc9ac,
+        listener_mode_00748430, listener_snapshot_00f9ddbc, audio_volume_00748504, audio_volume_applied_00748508);
+}
+
+// The Main and Server leaves have the same instructions apart from relocated operands.
+void update_backend_listener(void* handle, IDirectSound3DListener* volatile& listener_source,
+    IDirectSoundBuffer* volatile& primary_source, const volatile std::int32_t& mode,
+    volatile ListenerSnapshot& snapshot, const volatile float& volume, volatile float& applied) {
+    // The native COM calls push raw float words. Only the negated axes pass through x87.
+    using Word = std::uint32_t;
+    using Orientation = HRESULT (__stdcall*)(IDirectSound3DListener*, Word, Word, Word, Word, Word, Word, DWORD);
+    using Vector = HRESULT (__stdcall*)(IDirectSound3DListener*, Word, Word, Word, DWORD);
     auto* object = *static_cast<void* volatile*>(handle);
     const float* pose = nullptr;
-    if (object && backend_two_listener_00acc9b0) {
+    if (object && listener_source) {
         pose = *reinterpret_cast<const float* const volatile*>(static_cast<std::uint8_t*>(object) + 8);
     }
     if (pose) {
-        auto* input = reinterpret_cast<const volatile std::uint32_t*>(pose);
-        const auto orientation_mode = current_listener_mode_004efd80();
-        auto* listener = backend_two_listener_00acc9b0;
-        auto** table = *reinterpret_cast<void** const volatile*>(listener);
-        using Orientation = HRESULT (__stdcall*)(IDirectSound3DListener*, float, float, float, float, float, float, DWORD);
+        auto* input = reinterpret_cast<const volatile Word*>(pose);
+        const auto orientation_mode = mode;
+        auto* listener = listener_source;
+        void* const volatile* table = *reinterpret_cast<void** const volatile*>(listener);
         if (orientation_mode == 2) {
-            reinterpret_cast<Orientation>(table[13])(listener, 0, 0, 1, 0, 1, 0, 1);
-            auto* target = reinterpret_cast<volatile std::uint32_t*>(&listener_snapshot_00f9ddbc);
+            constexpr Word one = 0x3f800000;
+            reinterpret_cast<Orientation>(table[13])(listener, 0, 0, one, 0, one, 0, 1);
+            auto* target = reinterpret_cast<volatile Word*>(&snapshot);
             target[9] = input[0];
             target[10] = input[1];
             const auto position_z = input[2];
             for (std::uint32_t index = 0; index < 9; ++index) target[index] = input[22 + index];
             target[11] = position_z;
         } else {
-            float front_x, top_x;
+            Word front_x, top_x;
             const auto top_z_bits = input[24];
             __asm {
                 mov eax, pose
@@ -39,32 +49,27 @@ void __fastcall update_backend_two_listener_004f3e10(AudioBackend*, void*, void*
             const auto front_z_bits = input[22];
             __asm {
                 fchs
-                fstp top_x
+                fstp dword ptr [top_x]
                 mov eax, pose
                 fld dword ptr [eax + 64h]
             }
             const auto front_y_bits = input[28];
             __asm {
                 fchs
-                fstp front_x
+                fstp dword ptr [front_x]
             }
-            float front_y, front_z, top_y, top_z;
-            std::memcpy(&front_y, &front_y_bits, 4);
-            std::memcpy(&front_z, &front_z_bits, 4);
-            std::memcpy(&top_y, &top_y_bits, 4);
-            std::memcpy(&top_z, &top_z_bits, 4);
-            reinterpret_cast<Orientation>(table[13])(listener, front_x, front_y, front_z, top_x, top_y, top_z, 1);
+            reinterpret_cast<Orientation>(table[13])(listener,
+                front_x, front_y_bits, front_z_bits, top_x, top_y_bits, top_z_bits, 1);
         }
-        const auto position_mode = current_listener_mode_004efd80();
-        listener = backend_two_listener_00acc9b0;
-        using Position = HRESULT (__stdcall*)(IDirectSound3DListener*, float, float, float, DWORD);
+        const auto position_mode = mode;
+        listener = listener_source;
         if (position_mode == 2) {
             table = *reinterpret_cast<void** const volatile*>(listener);
-            reinterpret_cast<Position>(table[14])(listener, 0, 0, 0, 1);
+            reinterpret_cast<Vector>(table[14])(listener, 0, 0, 0, 1);
         } else {
             const auto position_z_bits = input[0];
             table = *reinterpret_cast<void** const volatile*>(listener);
-            float position_x;
+            Word position_x;
             __asm {
                 mov eax, pose
                 fld dword ptr [eax + 4]
@@ -72,58 +77,57 @@ void __fastcall update_backend_two_listener_004f3e10(AudioBackend*, void*, void*
             const auto position_y_bits = input[2];
             __asm {
                 fchs
-                fstp position_x
+                fstp dword ptr [position_x]
             }
-            float position_y, position_z;
-            std::memcpy(&position_y, &position_y_bits, 4);
-            std::memcpy(&position_z, &position_z_bits, 4);
-            reinterpret_cast<Position>(table[14])(listener, position_x, position_y, position_z, 1);
+            reinterpret_cast<Vector>(table[14])(listener, position_x, position_y_bits, position_z_bits, 1);
         }
         const float* velocity = pose + 3;
         float transformed[3];
-        if (current_listener_mode_004efd80() == 2) {
-            transform_listener_vector_005f6dc0(transformed, listener_snapshot_00f9ddbc.matrix, velocity);
+        if (mode == 2) {
+            transform_listener_vector_005f6dc0(transformed, const_cast<const float*>(snapshot.matrix), velocity);
             velocity = transformed;
         }
-        auto* velocity_input = reinterpret_cast<const volatile std::uint32_t*>(velocity);
+        auto* velocity_input = reinterpret_cast<const volatile Word*>(velocity);
         const auto velocity_z_bits = velocity_input[0];
-        float velocity_x;
+        Word velocity_x;
         __asm {
             mov eax, velocity
             fld dword ptr [eax + 4]
         }
         const auto velocity_y_bits = velocity_input[2];
-        listener = backend_two_listener_00acc9b0;
+        listener = listener_source;
         __asm {
             fchs
         }
         table = *reinterpret_cast<void** const volatile*>(listener);
         __asm {
-            fstp velocity_x
+            fstp dword ptr [velocity_x]
         }
-        float velocity_y, velocity_z;
-        std::memcpy(&velocity_y, &velocity_y_bits, 4);
-        std::memcpy(&velocity_z, &velocity_z_bits, 4);
-        reinterpret_cast<Position>(table[16])(listener, velocity_x, velocity_y, velocity_z, 1);
+        reinterpret_cast<Vector>(table[16])(listener, velocity_x, velocity_y_bits, velocity_z_bits, 1);
     }
-    auto* primary = backend_two_primary_00acc9ac;
+    auto* primary = primary_source;
     if (primary) {
-        float saved_volume;
+        Word saved_volume;
         std::uint16_t status;
+        auto* requested_value = &volume;
+        auto* applied_value = &applied;
         __asm {
-            fld dword ptr [audio_volume_00748504]
-            fst saved_volume
-            fcomp dword ptr [audio_volume_applied_00748508]
+            mov ecx, requested_value
+            mov edx, applied_value
+            fld dword ptr [ecx]
+            fst dword ptr [saved_volume]
+            fcomp dword ptr [edx]
             fnstsw ax
             mov status, ax
         }
         const auto masked = status & 0x4400;
         if (masked == 0 || masked == 0x4400) {
-            auto** table = *reinterpret_cast<void** const volatile*>(primary);
-            const auto volume = convert_audio_volume_006c3b70(saved_volume);
+            void* const volatile* primary_table = *reinterpret_cast<void** const volatile*>(primary);
+            const auto converted = convert_audio_volume_bits(saved_volume);
             using SetVolume = HRESULT (__stdcall*)(IDirectSoundBuffer*, LONG);
-            reinterpret_cast<SetVolume>(table[15])(backend_two_primary_00acc9ac, volume);
-            std::memcpy(&audio_volume_applied_00748508, &saved_volume, sizeof(saved_volume));
+            auto* receiver = primary_source;
+            reinterpret_cast<SetVolume>(primary_table[15])(receiver, converted);
+            *reinterpret_cast<volatile Word*>(applied_value) = saved_volume;
         }
     }
 }

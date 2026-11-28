@@ -1,9 +1,9 @@
 #include "wave_voice_stereo_22050_16.h"
-#include "core/task_clock_math.h"
+#include "core/x87_integer.h"
+
+#pragma STDC FENV_ACCESS ON
 
 namespace nr2003::menus {
-
-using nr2003::core::ftol_006c5018;
 
 static inline void copy_stereo_frames(std::uintptr_t output, std::uintptr_t input, std::uint32_t frames) {
     auto words = (frames << 2) >> 2;
@@ -67,58 +67,30 @@ std::uint32_t __fastcall skip_stereo_22050_16_voice_004f14c0(WaveVoice* voice, v
     return frames;
 }
 
-// Keep the native x87 result and conversion precision without a float spill.
-__declspec(naked) void __fastcall seek_stereo_22050_16_voice_004f1550(WaveVoice*, void*, float) {
-    __asm {
-        SUB ESP,8
-        PUSH ESI
-        MOV ESI,ECX
-        MOV EAX,dword ptr [ESI + 10h]
-        TEST EAX,EAX
-        JZ seek_empty
-        MOV EAX,dword ptr [EAX + 4]
-        JMP seek_size
-    seek_empty:
-        XOR EAX,EAX
-    seek_size:
-        MOV dword ptr [ESP + 4],EAX
-        MOV dword ptr [ESP + 8],0
-        FILD qword ptr [ESP + 4]
-        FMUL dword ptr [ESP + 10h]
-        CALL ftol_006c5018
-        MOV ECX,dword ptr [ESI + 10h]
-        AND AL,0fch
-        LEA EDX,[EAX + ECX + 4]
-        MOV dword ptr [ESI + 14h],EDX
-        POP ESI
-        ADD ESP,8
-        RET 4
-    }
+// Main 004F1550 / Server 004F1060 align the converted offset down to a frame.
+void __fastcall seek_stereo_22050_16_voice_004f1550(WaveVoice* voice, void*, float fraction) {
+    auto& fields = *static_cast<volatile WaveVoice*>(voice);
+    const auto* const block = static_cast<const volatile WaveBlock*>(fields.input.block);
+    const auto bytes = block ? static_cast<std::uint32_t>(block->size) : 0u;
+    auto offset = static_cast<long double>(bytes);
+    __asm__ volatile("fmuls %1" : "+t"(offset) : "m"(fraction));
+    const auto frame = static_cast<std::uint32_t>(core::binding_truncate_integer(offset)) & ~3u;
+    fields.data = reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(fields.input.block) + frame + 4);
 }
 
-__declspec(naked) float __fastcall stereo_22050_16_voice_position_004f1590(WaveVoice*) {
-    __asm {
-        MOV EAX,dword ptr [ECX + 10h]
-        MOV EDX,dword ptr [ECX + 14h]
-        MOV ECX,dword ptr [ECX + 10h]
-        SUB ESP,8
-        ADD EAX,8
-        TEST ECX,ECX
-        JZ position_empty
-        MOV ECX,dword ptr [ECX + 4]
-        JMP position_size
-    position_empty:
-        XOR ECX,ECX
-    position_size:
-        SUB EDX,EAX
-        MOV dword ptr [ESP + 4],0
-        MOV dword ptr [ESP],EDX
-        FILD dword ptr [ESP]
-        MOV dword ptr [ESP],ECX
-        FIDIV dword ptr [ESP]
-        ADD ESP,8
-        RET
-    }
+// Main 004F1590 / Server 004F10A0 return an extended quotient in ST0.
+long double __fastcall stereo_voice_position_x87(WaveVoice*)
+    __asm__("?stereo_22050_16_voice_position_004f1590@menus@nr2003@@YIMPAUWaveVoice@12@@Z");
+
+long double __fastcall stereo_voice_position_x87(WaveVoice* voice) {
+    const auto& fields = *static_cast<const volatile WaveVoice*>(voice);
+    const auto base = reinterpret_cast<std::uintptr_t>(fields.input.block) + 8;
+    const auto cursor = reinterpret_cast<std::uintptr_t>(fields.data);
+    const auto* const block = static_cast<const volatile WaveBlock*>(fields.input.block);
+    const auto size = block ? block->size : std::int32_t{0};
+    auto bytes = static_cast<long double>(static_cast<std::int32_t>(cursor - base));
+    __asm__ volatile("fidivl %1" : "+t"(bytes) : "m"(size));
+    return bytes;
 }
 
 }

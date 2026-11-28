@@ -3,7 +3,6 @@
 #include "surface_allocation.h"
 
 namespace nr::graphics {
-extern std::uint8_t ogl_texture_filter_state_10079ee0[];
 extern const float ogl_upload_one_100653d0;
 extern char ogl_upload_path_10072108[66];
 extern char ogl_upload_path_10072150[66];

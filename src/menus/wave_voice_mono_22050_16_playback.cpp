@@ -1,4 +1,5 @@
 #include "wave_voice_mono_22050_16.h"
+#include <intrin.h>
 #include "core/task_clock_math.h"
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
@@ -7,190 +8,101 @@
 
 namespace nr2003::menus {
 
-using nr2003::core::ftol_006c5018;
+using nr2003::core::_ftol;
 
-__declspec(naked) std::uint32_t __fastcall read_mono_22050_16_voice_004f1750(WaveVoice*, void*, std::uint16_t*, std::uint32_t, std::uint32_t) {
-    __asm {
-        sub esp, 0xc
-        mov eax, dword ptr [ecx + 0x10]
-        mov dword ptr [esp + 0x8], ecx
-        test eax, eax
-        je mono16_4f1763
-        mov eax, dword ptr [eax + 0x4]
-        jmp mono16_4f1765
-    mono16_4f1763:
-        xor eax, eax
-    mono16_4f1765:
-        cdq
-        sub eax, edx
-        push ebx
-        mov ebx, dword ptr [ecx + 0x10]
-        push ebp
-        sar eax, 1
-        push esi
-        mov esi, dword ptr [ecx + 0x14]
-        lea ebp, [eax + eax]
-        mov edx, dword ptr [esp + 0x20]
-        mov ecx, ebp
-        add ebx, 0x8
-        sub ecx, esi
-        push edi
-        add ecx, ebx
-        mov dword ptr [esp + 0x14], esi
-        sar ecx, 1
-        cmp edx, ecx
-        mov dword ptr [esp + 0x10], ecx
-        ja mono16_4f1796
-        mov dword ptr [esp + 0x10], edx
-    mono16_4f1796:
-        mov ecx, dword ptr [esp + 0x10]
-        mov edi, dword ptr [esp + 0x20]
-        add ecx, ecx
-        mov edx, ecx
-        shr ecx, 0x2
-        rep movsd
-        mov ecx, edx
-        mov edx, dword ptr [esp + 0x24]
-        and ecx, 0x3
-        rep movsb
-        mov ecx, dword ptr [esp + 0x10]
-        mov edi, dword ptr [esp + 0x14]
-        mov esi, dword ptr [esp + 0x10]
-        add ecx, ecx
-        add edi, ecx
-        sub edx, esi
-        mov dword ptr [esp + 0x14], edi
-        je mono16_4f182d
-        mov esi, dword ptr [esp + 0x18]
-        cmp byte ptr [esi + 0x2d], 0x0
-        je mono16_4f182d
-        test eax, eax
-        je mono16_4f182d
-        mov esi, dword ptr [esp + 0x20]
-        add esi, ecx
-        cmp edx, eax
-        mov dword ptr [esp + 0x20], esi
-        jb mono16_4f180d
-    mono16_4f17e6:
-        mov edi, dword ptr [esp + 0x20]
-        mov ecx, ebp
-        mov esi, ebx
-        sub edx, eax
-        shr ecx, 0x2
-        rep movsd
-        mov ecx, ebp
-        lea ebp, [eax + eax]
-        and ecx, 0x3
-        rep movsb
-        mov edi, dword ptr [esp + 0x20]
-        add edi, ebp
-        cmp edx, eax
-        mov dword ptr [esp + 0x20], edi
-        jae mono16_4f17e6
-    mono16_4f180d:
-        mov edi, dword ptr [esp + 0x20]
-        add edx, edx
-        mov ecx, edx
-        mov esi, ebx
-        mov eax, ecx
-        add edx, ebx
-        shr ecx, 0x2
-        rep movsd
-        mov ecx, eax
-        mov dword ptr [esp + 0x14], edx
-        and ecx, 0x3
-        xor edx, edx
-        rep movsb
-    mono16_4f182d:
-        mov eax, dword ptr [esp + 0x18]
-        mov ecx, dword ptr [esp + 0x14]
-        pop edi
-        pop esi
-        mov dword ptr [eax + 0x14], ecx
-        mov eax, dword ptr [esp + 0x1c]
-        pop ebp
-        sub eax, edx
-        pop ebx
-        add esp, 0xc
-        ret 0xc
+namespace {
+// Native REP MOVSD precedes REP MOVSB, including for overlapping ranges.
+__declspec(noinline) void __cdecl copy_mono16_forward(std::uint32_t output, std::uint32_t input, std::uint32_t bytes) {
+    auto words = bytes >> 2;
+    while (words != 0) {
+        const auto value = *reinterpret_cast<const volatile std::uint32_t*>(input);
+        *reinterpret_cast<volatile std::uint32_t*>(output) = value;
+        input += 4u;
+        output += 4u;
+        --words;
+    }
+    auto tail = bytes & 3u;
+    while (tail != 0) {
+        const auto value = *reinterpret_cast<const volatile std::uint8_t*>(input);
+        *reinterpret_cast<volatile std::uint8_t*>(output) = value;
+        ++input;
+        ++output;
+        --tail;
     }
 }
-
-__declspec(naked) std::uint32_t __fastcall skip_mono_22050_16_voice_004f1850(WaveVoice*, void*, std::uint32_t) {
-    __asm {
-        mov eax, dword ptr [ecx + 0x10]
-        test eax, eax
-        je mono16_4f185c
-        mov eax, dword ptr [eax + 0x4]
-        jmp mono16_4f185e
-    mono16_4f185c:
-        xor eax, eax
-    mono16_4f185e:
-        cdq
-        push ebx
-        sub eax, edx
-        mov edx, dword ptr [ecx + 0x10]
-        push esi
-        push edi
-        mov esi, eax
-        mov eax, dword ptr [ecx + 0x14]
-        mov edi, edx
-        sar esi, 1
-        test edi, edi
-        lea ebx, [edx + 0x8]
-        je mono16_4f187c
-        mov edi, dword ptr [edi + 0x4]
-        jmp mono16_4f187e
-    mono16_4f187c:
-        xor edi, edi
-    mono16_4f187e:
-        cmp byte ptr [ecx + 0x2d], 0x0
-        je mono16_4f18a0
-        mov edi, dword ptr [esp + 0x10]
-        sub eax, ebx
-        sar eax, 1
-        add eax, edi
-        xor edx, edx
-        div esi
-        lea eax, [ebx + 2*edx]
-        mov dword ptr [ecx + 0x14], eax
-        mov eax, edi
-        pop edi
-        pop esi
-        pop ebx
-        ret 0x4
-    mono16_4f18a0:
-        test esi, esi
-        je mono16_4f18d0
-        mov esi, dword ptr [esp + 0x10]
-        sub edx, eax
-        lea edx, [edx + edi + 0x8]
-        shr edx, 1
-        cmp esi, edx
-        jbe mono16_4f18c2
-        lea eax, [eax + 2*edx]
-        pop edi
-        mov dword ptr [ecx + 0x14], eax
-        pop esi
-        mov eax, edx
-        pop ebx
-        ret 0x4
-    mono16_4f18c2:
-        lea edx, [eax + 2*esi]
-        mov eax, esi
-        pop edi
-        pop esi
-        mov dword ptr [ecx + 0x14], edx
-        pop ebx
-        ret 0x4
-    mono16_4f18d0:
-        pop edi
-        pop esi
-        xor eax, eax
-        pop ebx
-        ret 0x4
-    }
 }
+
+#pragma runtime_checks("", off)
+// Main 004F1750..004F1847 retains the public output cursor and late count reloads.
+__declspec(noinline) std::uint32_t __fastcall read_mono_22050_16_voice_004f1750(WaveVoice* voice, void*, std::uint16_t*, std::uint32_t, std::uint32_t) {
+    using Word = std::uint32_t;
+    volatile auto* object = voice;
+    const Word first = reinterpret_cast<Word>(object->input.block);
+    const Word size = first != 0 ? *reinterpret_cast<const volatile Word*>(first + 4u) : 0;
+    const Word length = static_cast<Word>(static_cast<std::int32_t>(size) / 2);
+    const Word second = reinterpret_cast<Word>(object->input.block);
+    Word cursor = reinterpret_cast<Word>(object->data);
+    Word bytes = length + length;
+    auto* homes = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word requested = homes[1];
+    const Word begin = second + 8u;
+    const Word available = static_cast<Word>(static_cast<std::int32_t>(bytes - cursor + begin) >> 1);
+    const Word copied = requested > available ? available : requested;
+    const Word initial_bytes = copied + copied;
+    const Word output = homes[0];
+    const Word full_bytes = initial_bytes & ~3u;
+    copy_mono16_forward(output, cursor, full_bytes);
+    const Word late_request = homes[1];
+    copy_mono16_forward(output + full_bytes, cursor + full_bytes, initial_bytes & 3u);
+    cursor += initial_bytes;
+    Word pending = late_request - copied;
+    if (pending != 0 && object->argument_2d != 0 && length != 0) {
+        homes[0] = homes[0] + initial_bytes;
+        while (pending >= length) {
+            const Word destination = homes[0];
+            pending -= length;
+            copy_mono16_forward(destination, begin, bytes);
+            bytes = length + length;
+            homes[0] = homes[0] + bytes;
+        }
+        const Word destination = homes[0];
+        const Word tail_bytes = pending + pending;
+        cursor = begin + tail_bytes;
+        copy_mono16_forward(destination, begin, tail_bytes);
+        pending = 0;
+    }
+    object->data = reinterpret_cast<std::uint8_t*>(cursor);
+    return homes[1] - pending;
+}
+#pragma runtime_checks("", restore)
+
+#pragma runtime_checks("", off)
+// Main 004F1850..004F18D7 uses signed length halving and unsigned loop remainder.
+__declspec(noinline) std::uint32_t __fastcall skip_mono_22050_16_voice_004f1850(WaveVoice* voice, void*, std::uint32_t) {
+    using Word = std::uint32_t;
+    volatile auto* object = voice;
+    const Word first = reinterpret_cast<Word>(object->input.block);
+    const Word first_bytes = first != 0 ? *reinterpret_cast<const volatile Word*>(first + 4u) : 0;
+    const Word first_samples = static_cast<Word>(static_cast<std::int32_t>(first_bytes) / 2);
+    const Word second = reinterpret_cast<Word>(object->input.block);
+    const Word cursor = reinterpret_cast<Word>(object->data);
+    const Word base = second + 8u;
+    const Word second_bytes = second != 0 ? *reinterpret_cast<const volatile Word*>(second + 4u) : 0;
+    const auto* request = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    if (object->argument_2d != 0) {
+        const Word count = *request;
+        const Word position = static_cast<Word>(static_cast<std::int32_t>(cursor - base) >> 1);
+        object->data = reinterpret_cast<std::uint8_t*>(base + 2u * ((position + count) % first_samples));
+        return count;
+    }
+    if (first_samples == 0) return 0;
+    const Word count = *request;
+    const Word remaining = (second - cursor + second_bytes + 8u) >> 1;
+    const Word skipped = count > remaining ? remaining : count;
+    object->data = reinterpret_cast<std::uint8_t*>(cursor + 2u * skipped);
+    return skipped;
+}
+#pragma runtime_checks("", restore)
 
 __declspec(naked) void __fastcall seek_mono_22050_16_voice_004f18e0(WaveVoice*, void*, float) {
     __asm {
@@ -209,7 +121,7 @@ __declspec(naked) void __fastcall seek_mono_22050_16_voice_004f18e0(WaveVoice*, 
         mov dword ptr [esp + 0x8], 0x0
         fild qword ptr [esp + 0x4]
         fmul dword ptr [esp + 0x10]
-        call ftol_006c5018
+        call _ftol
         mov ecx, dword ptr [esi + 0x10]
         and al, -0x2
         lea edx, [eax + ecx + 0x6]

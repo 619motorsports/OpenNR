@@ -1,53 +1,35 @@
 #include "crt_descriptor_startup.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
+#pragma runtime_checks("", off)
+// Keep critical-section import reads at their native call sites.
+#pragma optimize("", off)
 namespace nr2003::core {
 
-__declspec(naked) void __cdecl delete_crt_descriptors_006d0d5c() {
-    __asm {
-        push ebx
-        push esi
-        push edi
-        mov esi, offset crt_descriptor_blocks_00faeb80
-    crtinit_6d0d64:
-        mov eax, dword ptr [esi]
-        test eax, eax
-        je crtinit_6d0da1
-        mov edi, eax
-        add eax, 0x480
-        cmp edi, eax
-        jae crtinit_6d0d96
-        lea ebx, [edi + 0xc]
-    crtinit_6d0d78:
-        cmp dword ptr [ebx - 0x4], 0x0
-        je crtinit_6d0d85
-        push ebx
-        call dword ptr [DeleteCriticalSection]
-    crtinit_6d0d85:
-        mov eax, dword ptr [esi]
-        add edi, 0x24
-        add eax, 0x480
-        add ebx, 0x24
-        cmp edi, eax
-        jb crtinit_6d0d78
-    crtinit_6d0d96:
-        push dword ptr [esi]
-        call crt_free_006c6751
-        and dword ptr [esi], 0x0
-        pop ecx
-    crtinit_6d0da1:
-        add esi, 0x4
-        cmp esi, offset crt_descriptor_blocks_00faeb80 + 0x100
-        jl crtinit_6d0d64
-        pop edi
-        pop esi
-        pop ebx
-        ret
+// Main 006D0D5C..006D0DAF. Keep the record walk separate from the live block slot.
+__declspec(noinline) void __cdecl delete_crt_descriptors_006d0d5c() {
+    using Word = std::uint32_t;
+    const Word table = reinterpret_cast<Word>(crt_descriptor_blocks_00faeb80);
+    for (Word bank = 0; bank < 64u; ++bank) {
+        auto* const slot = reinterpret_cast<volatile Word*>(table + bank * 4u);
+        Word record = *slot;
+        if (record == 0) continue;
+        Word end = record + 0x480u;
+        if (record < end) {
+            Word lock = record + 12u;
+            do {
+                if (*reinterpret_cast<const volatile Word*>(lock - 4u) != 0)
+                    DeleteCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(lock));
+                const Word current = *slot;
+                record += 36u;
+                end = current + 0x480u;
+                lock += 36u;
+            } while (record < end);
+        }
+        crt_free_006c6751(reinterpret_cast<void*>(*slot));
+        *slot &= 0u;
     }
 }
 
 }
-
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)

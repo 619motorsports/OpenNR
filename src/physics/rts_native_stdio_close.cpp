@@ -17,7 +17,10 @@ std::int32_t __cdecl rts_flushall_1001a41c() {
                 stream = rts_stream_table_10059364[index];
                 DeleteCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(reinterpret_cast<std::uintptr_t>(stream) + 32));
                 rts_profile_crt_free_1001a9b6(rts_stream_table_10059364[index]);
-                rts_stream_table_10059364[index] = nullptr;
+                // Native 1001F881 reads the fresh table slot before clearing it.
+                *reinterpret_cast<volatile std::uint32_t*>(
+                    reinterpret_cast<std::uintptr_t>(rts_stream_table_10059364) +
+                    static_cast<std::uint32_t>(index) * 4u) &= 0u;
             }
         }
     }
@@ -28,7 +31,7 @@ std::int32_t __cdecl rts_flushall_1001a41c() {
 // rts.dll 0x10017207, 49 bytes (fclose).
 std::int32_t __cdecl rts_fclose(RtsFile* stream) {
     if ((*reinterpret_cast<const volatile std::uint8_t*>(&stream->flags) & 0x40) != 0) {
-        stream->flags = 0;
+        stream->flags &= 0u;
         return -1;
     }
     rts_lock_file(stream);
@@ -48,11 +51,13 @@ std::int32_t __cdecl rts_fclose_lk(RtsFile* stream) {
             const auto temporary = stream->temporary_name;
             if (temporary != nullptr) {
                 rts_profile_crt_free_1001a9b6(temporary);
-                stream->temporary_name = nullptr;
+                // Native 10017276 clears the pointer with a DWORD read and write.
+                *reinterpret_cast<volatile std::uint32_t*>(
+                    reinterpret_cast<std::uintptr_t>(stream) + 0x1cu) &= 0u;
             }
         }
     }
-    stream->flags = 0;
+    stream->flags &= 0u;
     return result;
 }
 

@@ -1,101 +1,94 @@
 #include "main_model_draw_dependencies.h"
 #include "menus/startup_audio.h"
 
-#pragma runtime_checks("", off)
-#pragma optimize("", off)
-namespace nr2003::menus {
+#if defined(NR2003_SERVER_FOREGROUND)
+#define BANK_NAMESPACE nr2003::server
+#define COLLECT_KEYS collect_model_bank_keys_004ea500
+#define BUILD_RESOURCES build_model_bank_resources_004ea630
+#define SELECT_BANKS select_model_sound_banks_004ea570
+#define CREATE_BANK create_sound_bank_resource_004ea4a0
+#else
+#define BANK_NAMESPACE nr2003::menus
+#define COLLECT_KEYS collect_model_bank_keys_004ea9f0
+#define BUILD_RESOURCES build_model_bank_resources_004eab20
+#define SELECT_BANKS select_model_sound_banks_004eaa60
+#define CREATE_BANK create_sound_bank_resource_004ea990
+#endif
+
+namespace BANK_NAMESPACE {
+using nr2003::menus::SoundBankResource;
+#if defined(NR2003_SERVER_FOREGROUND)
+void* __cdecl CREATE_BANK(void*, std::int32_t, std::uint32_t);
+#endif
+
 namespace {
-using U=std::uint32_t;
-static volatile U& word(U p) {return *reinterpret_cast<volatile U*>(p);}
-}
-// Main 004EA9F0, 103 bytes. Output writes can change the live kind and capacity homes.
-std::int32_t __cdecl collect_model_bank_keys_004ea9f0(void* bank,U volatile kind,U* output,std::int32_t volatile capacity) {
-    const U base=reinterpret_cast<U>(bank);
-    U used=0;
-    if(!base) return 0;
-    const std::int32_t count=static_cast<std::int32_t>(word(base+0x1820));
-    const U destination=reinterpret_cast<U>(output);
-    U cursor=base+0x17A0;
-    for(std::int32_t i=0;i<count;++i,cursor+=4) {
-        const U sample=word(cursor);
-        if(word(sample+0xA8)!=kind) continue;
-        U j=0;
-        if(static_cast<std::int32_t>(used)>0) {
-            const U key=word(sample+0xB0);
-            while(static_cast<std::int32_t>(j)<static_cast<std::int32_t>(used)&&word(destination+j*4)!=key) ++j;
+using Word = std::uint32_t;
+using Signed = std::int32_t;
+
+volatile Word& word(Word address) { return *reinterpret_cast<volatile Word*>(address); }
+
+Signed collect_keys(Word bank, const volatile Word& kind, volatile Word* output, const volatile Word& capacity) {
+    if (!bank) return 0;
+    const auto count = static_cast<Signed>(word(bank + 0x1820));
+    if (count <= 0) return 0;
+    auto cursor = bank + 0x17a0;
+    Word used = 0;
+    for (Signed i = 0; i < count; ++i, cursor += 4) {
+        const auto sample = word(cursor);
+        if (word(sample + 0xa8) != kind) continue;
+        Word match = 0;
+        if (used) {
+            const auto key = word(sample + 0xb0);
+            while (match < used && output[match] != key) ++match;
         }
-        if(j==used&&static_cast<std::int32_t>(used)<capacity) {
-            word(destination+used*4)=word(sample+0xB0);++used;
+        if (match == used && static_cast<Signed>(used) < static_cast<Signed>(capacity))
+            output[used++] = word(sample + 0xb0);
+    }
+    return static_cast<Signed>(used);
+}
+}
+
+// Main 004EA9F0 / Server 004EA500 read kind and capacity from the caller's slots.
+__declspec(noinline) Signed __cdecl COLLECT_KEYS(void*, Word, Word*, Signed) {
+    auto* const homes = static_cast<volatile Word*>(__builtin_frame_address(0)) + 2;
+    return collect_keys(homes[0], homes[1], reinterpret_cast<volatile Word*>(homes[2]), homes[3]);
+}
+
+// Main 004EAB20 / Server 004EA630 reserve eight key slots for each kind.
+__declspec(noinline) Signed __cdecl BUILD_RESOURCES(void*, SoundBankResource**, Signed) {
+    auto* const homes = static_cast<volatile Word*>(__builtin_frame_address(0)) + 2;
+    const auto capacity = homes[2];
+    if (static_cast<Signed>(capacity) > 8) return 0;
+
+    const auto bank = homes[0];
+    const Word kind0 = 0, kind1 = 1;
+    Word keys[16];
+    const auto first = collect_keys(bank, kind0, keys, capacity);
+    const Word remaining = capacity - static_cast<Word>(first);
+    const auto second = collect_keys(bank, kind1, keys + 8, remaining);
+    homes[2] = static_cast<Word>(second);
+    if (first > 0) {
+        auto* output = reinterpret_cast<SoundBankResource* volatile*>(homes[1]);
+        auto* key = static_cast<const volatile Word*>(keys);
+        homes[0] = static_cast<Word>(first);
+        do {
+            *output++ = static_cast<SoundBankResource*>(CREATE_BANK(reinterpret_cast<void*>(bank), 0, *key++));
+            homes[0] = homes[0] - 1;
+        } while (homes[0]);
+    }
+    if (static_cast<Signed>(homes[2]) > 0) {
+        auto* output = reinterpret_cast<SoundBankResource* volatile*>(homes[1]) + first;
+        for (Word i = 0;;) {
+            const auto key = static_cast<const volatile Word*>(keys)[8 + i];
+            *output++ = static_cast<SoundBankResource*>(CREATE_BANK(reinterpret_cast<void*>(bank), 1, key));
+            const auto count = static_cast<Signed>(homes[2]);
+            if (static_cast<Signed>(++i) >= count) break;
         }
     }
-    return static_cast<std::int32_t>(used);
-}
-namespace {
-static U __cdecl build(volatile U* homes,volatile U* packet) {
-    const std::int32_t capacity=static_cast<std::int32_t>(homes[2]);
-    if(capacity>8) return 0;
-    const U bank=homes[0],first=reinterpret_cast<U>(packet),second=first+32;
-    U count0,count1,remaining=static_cast<U>(capacity);
-    __asm {push remaining
-        push first
-        push 0
-        push bank
-        call collect_model_bank_keys_004ea9f0
-        mov count0,eax
-        sub remaining,eax
-        push remaining
-        push second
-        push 1
-        push bank
-        call collect_model_bank_keys_004ea9f0
-        mov count1,eax
-        add esp,32}
-    homes[2]=count1;
-    if(static_cast<std::int32_t>(count0)>0) {
-        U destination=homes[1];
-        const U difference=first-destination;
-        homes[0]=count0;
-        do {
-            const U key=word(destination+difference);
-            U result,left;
-            __asm {push key
-                push 0
-                push bank
-                call create_sound_bank_resource_004ea990
-                mov result,eax}
-            word(destination)=result;
-            left=homes[0];
-            __asm add esp,12
-            destination+=4;homes[0]=--left;
-        } while(homes[0]);
-    }
-    if(static_cast<std::int32_t>(homes[2])>0) {
-        U destination=homes[1]+count0*4,index=0;
-        do {
-            const U key=word(second+index*4);
-            const U result=reinterpret_cast<U>(create_sound_bank_resource_004ea990(reinterpret_cast<void*>(bank),1,key));
-            word(destination)=result;
-            const U limit=homes[2];
-            ++index;destination+=4;
-            if(static_cast<std::int32_t>(index)>=static_cast<std::int32_t>(limit)) break;
-        } while(true);
-    }
-    const U total=count0+homes[2],output=homes[1];
-    select_model_sound_banks_004eaa60(reinterpret_cast<SoundBankResource**>(output),static_cast<std::int32_t>(total),-1);
+
+    const auto total = static_cast<Signed>(static_cast<Word>(first) + homes[2]);
+    auto* const output = reinterpret_cast<SoundBankResource**>(homes[1]);
+    SELECT_BANKS(output, total, -1);
     return total;
 }
 }
-// Main 004EAB20, 198 bytes. Both eight-word key arrays retain their native entry-relative addresses.
-__declspec(naked) std::int32_t __cdecl build_model_bank_resources_004eab20(void*,SoundBankResource**,std::int32_t) {
-    __asm {sub esp,64
-        mov eax,esp
-        lea edx,[esp+68]
-        push eax
-        push edx
-        call build
-        add esp,8
-        add esp,64
-        ret}
-}
-}
-#pragma optimize("", on)

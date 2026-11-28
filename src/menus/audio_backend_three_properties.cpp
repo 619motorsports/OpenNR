@@ -5,7 +5,7 @@
 namespace nr2003::menus {
 
 std::uint8_t __fastcall set_backend_three_gain_004f4ae0(void* storage, void*, float gain) {
-    using nr2003::core::ftol_006c5018;
+    using nr2003::core::_ftol;
     using nr::physics::track_one_006e97d8;
     auto* buffer = static_cast<volatile AudioBuffer*>(storage);
     auto* property = buffer->property;
@@ -16,7 +16,7 @@ std::uint8_t __fastcall set_backend_three_gain_004f4ae0(void* storage, void*, fl
             fld dword ptr [track_one_006e97d8]
             fsub gain
             fmul dword ptr [backend_three_gain_scale_006ed6e4]
-            call ftol_006c5018
+            call _ftol
             mov value, eax
         }
         using Set = HRESULT (__stdcall*)(IUnknown*, const GUID&, DWORD, void*, DWORD, void*, DWORD);
@@ -54,6 +54,19 @@ std::uint8_t __fastcall prepare_backend_three_properties_004f4b30(void* storage)
         receiver->Release();
     }
     return 1;
+}
+
+}
+
+namespace nr2003::server {
+
+// 004F45F0 and 004F4640 use the same property IDs and values as Main.
+std::uint8_t __fastcall set_backend_three_gain_004f45f0(menus::AudioBuffer* buffer, void*, float gain) {
+    return menus::set_backend_three_gain_004f4ae0(buffer, nullptr, gain);
+}
+
+std::uint8_t __fastcall prepare_backend_three_properties_004f4640(menus::AudioBuffer* buffer) {
+    return menus::prepare_backend_three_properties_004f4b30(buffer);
 }
 
 }

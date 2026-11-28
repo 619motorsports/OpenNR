@@ -3,10 +3,17 @@
 #include "ogl_first_context.h"
 #include "ogl_texture_upload.h"
 #include "ogl_crt_format.h"
-#include "network/crc32.h"
+
+// Stock 1001CD3B calls the rdtsc thunk at 10057E16 (IAT 100652FC).
+extern "C" std::uint64_t __cdecl ogl_rts_timestamp();
+#pragma comment(linker, "/alternatename:_ogl_rts_timestamp=_rdtsc")
 
 #pragma optimize("", off)
 namespace nr::graphics {
+
+// The next native field begins at 1007A509.
+alignas(8) std::uint8_t ogl_frame_timing_10079f40[0x5c9];
+
 namespace {
 struct Extended { std::uint8_t bytes[10]; };
 struct TimingScratch { LARGE_INTEGER counter, frequency; std::uint64_t elapsed; };
@@ -48,7 +55,7 @@ void __fastcall update_ogl_frame_timing_1001cce0(void* object) {
         milliseconds = static_cast<std::uint32_t>(ogl_format_unsigned_divide_1005a3a0(
             static_cast<std::uint32_t>(product), static_cast<std::uint32_t>(product >> 32), divisor_low, divisor_high));
     } else milliseconds = GetTickCount();
-    const auto timestamp = nr2003::network::rdtsc_10012f00();
+    const auto timestamp = ogl_rts_timestamp();
     const auto timestamp_low = static_cast<std::uint32_t>(timestamp);
     const auto timestamp_high = static_cast<std::uint32_t>(timestamp >> 32);
     std::uint32_t delta_low = 0, delta_high = 0;

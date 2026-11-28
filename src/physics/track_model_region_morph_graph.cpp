@@ -1,4 +1,6 @@
 #include "track_model_region_morph_internal.h"
+#include "network/session_result_archive.h"
+#include <intrin.h>
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
@@ -125,62 +127,36 @@ __declspec(naked) void* __fastcall build_region_morph_005dca20(void*, void*, voi
     }
 }
 
-// The description scope overwrites the original context argument word.
-__declspec(naked) void __fastcall describe_region_morph_005dd080(void*, void*, void*) {
-    __asm {
-        mov eax, [esp+4]
-        push ecx
-        push eax
-        lea ecx, [esp+0ch]
-        call nr2003::menus::begin_renderer_description_005d8b90
-        lea ecx, [esp+4]
-        call nr2003::menus::end_renderer_description_005d8be0
-        ret 4
-    }
+// Main 005DD080..005DD09A, 27 bytes. Both description calls receive the original context argument home.
+__declspec(noinline) void __fastcall describe_region_morph_005dd080(void* object, void*, void*) {
+    auto* home = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
+    const U context = home[0];
+    nr2003::menus::begin_renderer_description_005d8b90(
+        const_cast<U*>(home), nullptr, reinterpret_cast<void*>(context), object);
+    nr2003::menus::end_renderer_description_005d8be0(const_cast<U*>(home));
 }
 
-// Keep factory/copy public homes in the same frame as the context callbacks.
-__declspec(naked) void* __fastcall clone_region_morph_005dd400(void*, void*, void*) {
-    __asm {
-        push ebx
-        push esi
-        mov esi, [esp+0ch]
-        mov ebx, ecx
-        push ebx
-        mov ecx, esi
-        mov eax, [esi]
-        call dword ptr [eax+0ch]
-        test eax, eax
-        jnz found
-        push edi
-        call create_region_morph_005d8240
-        mov edi, eax
-        test edi, edi
-        jz complete
-        push esi
-        push edi
-        mov ecx, ebx
-        call copy_region_morph_005dd0a0
-        test al, al
-        push edi
-        jnz publish
-        call PersistentObject::release
-        add esp, 4
-        xor edi, edi
-        jmp complete
-    publish:
-        mov edx, [esi]
-        push ebx
-        mov ecx, esi
-        call dword ptr [edx+8]
-    complete:
-        mov eax, edi
-        pop edi
-    found:
-        pop esi
-        pop ebx
-        ret 4
+// Main 005DD400..005DD44F, 80 bytes. Reload the publication table after factory and copy callbacks.
+__declspec(noinline) void* __fastcall clone_region_morph_005dd400(void* object, void*, void*) {
+    auto* home = static_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
+    const U context = home[0];
+    const U lookup_table = *reinterpret_cast<const volatile U*>(context);
+    const U lookup = *reinterpret_cast<const volatile U*>(lookup_table + 0x0Cu);
+    using Lookup = void* (__thiscall*)(void*, void*);
+    if (auto* existing = reinterpret_cast<Lookup>(lookup)(reinterpret_cast<void*>(context), object))
+        return existing;
+    auto* clone = create_region_morph_005d8240();
+    if (!clone) return nullptr;
+    const U copied = copy_region_morph_005dd0a0(object, nullptr, clone, reinterpret_cast<void*>(context));
+    if (static_cast<std::uint8_t>(copied) == 0) {
+        nr2003::network::snapshot_release_jump_005cff12(static_cast<PersistentObject*>(clone));
+        return nullptr;
     }
+    const U publish_table = *reinterpret_cast<const volatile U*>(context);
+    const U publish = *reinterpret_cast<const volatile U*>(publish_table + 8u);
+    using Publish = void (__thiscall*)(void*, void*, void*);
+    reinterpret_cast<Publish>(publish)(reinterpret_cast<void*>(context), object, clone);
+    return clone;
 }
 }
 #pragma optimize("", on)

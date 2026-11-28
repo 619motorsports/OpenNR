@@ -188,11 +188,8 @@ __declspec(naked) void __thiscall SessionResultTransport::update_0053b040() {
 }
 
 // Main 00535840.
-__declspec(naked) std::uint8_t* __cdecl session_completion_packet_00535840() {
-    __asm {
-        mov eax,offset session_completion_packet_00bdb270
-        ret
-    }
+std::uint8_t* __cdecl session_completion_packet_00535840() {
+    return session_completion_packet_00bdb270;
 }
 
 }

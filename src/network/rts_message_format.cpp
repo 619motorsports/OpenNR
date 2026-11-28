@@ -3,7 +3,6 @@
 
 namespace nr2003::network {
 
-char rts_message_number_format_1002b610[5] = "@#%d";
 
 // rts.dll 100166E0, 82 bytes. Only four native stream fields receive initial values.
 std::int32_t __cdecl rts_format_buffer_100166e0(char* output, const char* format, ...) {

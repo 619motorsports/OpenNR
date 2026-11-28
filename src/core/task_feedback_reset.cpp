@@ -1,29 +1,18 @@
 #include "task_feedback.h"
 #include "../network/socket_service.h"
 
+static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+
 namespace nr2003::core {
 
-float feedback_count_00f7213c{};
-float feedback_rate_00f72140{};
-float feedback_previous_00f72150{};
-static const float feedback_window_006f4754 = 60.0f;
-using nr2003::network::task_rate_005f7c50;
-
-__declspec(naked) void __cdecl reset_task_rate_adjust_005f7ae0() {
-    __asm {
-        push ecx
-        mov dword ptr feedback_count_00f7213c, 0
-        mov dword ptr feedback_previous_00f72150, 0
-        call task_rate_005f7c50
-        mov [esp], eax
-        push 03f800000h
-        fild dword ptr [esp + 4]
-        fmul dword ptr feedback_window_006f4754
-        fstp dword ptr feedback_rate_00f72140
-        call set_task_rate_adjust_005f7b30
-        add esp, 8
-        ret
-    }
+// Main 005F7AE0..005F7B1B: taskResetRateAdjust.
+void __cdecl reset_task_rate_adjust_005f7ae0() {
+    static_cast<volatile float&>(feedback_count_00f7213c) = 0.0f;
+    static_cast<volatile float&>(feedback_previous_00f72150) = 0.0f;
+    const auto rate = network::task_rate_005f7c50();
+    static_cast<volatile float&>(feedback_rate_00f72140) =
+        static_cast<float>(static_cast<long double>(rate) * 60.0L);
+    set_task_rate_adjust_005f7b30(1.0f);
 }
 
 }

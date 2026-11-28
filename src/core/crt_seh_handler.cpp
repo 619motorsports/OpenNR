@@ -41,7 +41,7 @@ __declspec(naked) std::int32_t __cdecl crt_seh_handler_006ca5d0(EXCEPTION_RECORD
         js short loc_6ca662
         mov edi, dword ptr [ebx + 0x8]
         push ebx
-        call crt_seh_global_unwind_006c8038
+        call _global_unwind2
         add esp, 0x4
         lea ebp, [ebx + 0x10]
         push esi

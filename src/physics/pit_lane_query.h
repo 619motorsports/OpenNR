@@ -33,6 +33,7 @@ struct PitLaneMap {
     // The native distance remains extended in ST0.
     void __thiscall distance_00536210(std::int32_t index);
     float* __thiscall entry_00536280(std::int32_t index);
+    long double __thiscall entry_angle_00536200(std::int32_t index);
     float* __thiscall special_entry_005362d0(std::int32_t index);
     std::uint8_t __thiscall contains_00536660(void* state, std::int32_t index, std::uint8_t* longitudinal);
     std::uint8_t __thiscall contains_entry_00536760(void* state, const float* entry, std::int32_t index, std::uint8_t* longitudinal);

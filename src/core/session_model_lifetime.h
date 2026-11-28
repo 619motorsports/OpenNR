@@ -2,6 +2,7 @@
 #include <cstdint>
 
 namespace nr2003::core {
+void __cdecl release_background_models_004346f0();
 void __cdecl release_selected_session_model_00432d30();
 void __cdecl initialize_session_model_bounds_00433ae0(
     std::uint32_t*,std::uint32_t*,std::uint32_t*,std::uint32_t*,std::uint32_t*,std::uint32_t*,const void*,std::int32_t);

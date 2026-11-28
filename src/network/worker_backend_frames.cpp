@@ -89,14 +89,14 @@ __declspec(noinline) void __cdecl process_worker_channels_00626030() {
             const PumpWord manager = client_field<PumpWord>(worker_record_view_00f95228, 0);
             client_field<PumpWord>(worker_record_view_00f78c8c, offset) = 0;
             client_field<PumpWord>(worker_record_view_00f78c90, offset) = 0;
-            void* const output = acquire_worker_channel_00664af0(reinterpret_cast<void*>(manager), nullptr,
-                const_cast<PumpWord*>(&scratch.acquired));
+            void* const output = reinterpret_cast<WorkerChannelManagerView*>(manager)
+                ->acquire_worker_channel_00664af0(const_cast<PumpWord*>(&scratch.acquired));
             const PumpWord acquired = client_field<PumpWord>(output, 0);
             const PumpWord connection = client_field<PumpWord>(worker_record_view_00f78a78, offset);
             {
                 PumpReference held{&scratch.acquired, true};
-                replace_worker_connection_0066bed0(reinterpret_cast<void*>(connection), nullptr,
-                    reinterpret_cast<void*>(acquired), 0);
+                reinterpret_cast<WorkerConnectionView*>(connection)
+                    ->replace_worker_connection_0066bed0(reinterpret_cast<void*>(acquired), 0);
                 const PumpWord temporary = scratch.acquired;
                 held.armed = false;
                 release_pump_reference(temporary);

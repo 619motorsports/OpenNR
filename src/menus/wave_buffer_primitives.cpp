@@ -1,31 +1,48 @@
 #include "wave_input.h"
 
+#if defined(NR2003_SERVER_AUDIO)
+namespace nr2003::server {
+using menus::WaveBlock;
+using menus::WaveBuffer;
+#else
 namespace nr2003::menus {
+#endif
 
-// Main 004EE120..004EE132 captures the block before publishing the copy.
+static __forceinline WaveBuffer* copy_wave_buffer(WaveBuffer* target, const WaveBuffer* source) {
+    auto* block = static_cast<const volatile WaveBuffer*>(source)->block;
+    static_cast<volatile WaveBuffer*>(target)->block = block;
+    if (block) {
+        volatile auto* owned = block;
+        owned->references = owned->references + 1u;
+    }
+    return target;
+}
+
+// The normal and compressed copies publish the block before retaining it.
+#if defined(NR2003_SERVER_AUDIO)
+__declspec(noinline) WaveBuffer* __fastcall copy_wave_buffer_004edc30(WaveBuffer* target, void*, const WaveBuffer* source) {
+    return copy_wave_buffer(target, source);
+}
+
+__declspec(noinline) WaveBuffer* __fastcall copy_wave_buffer_004edca0(WaveBuffer* target, void*, const WaveBuffer* source) {
+    return copy_wave_buffer(target, source);
+}
+#else
 __declspec(noinline) WaveBuffer* __fastcall copy_wave_buffer_004ee120(WaveBuffer* target, void*, const WaveBuffer* source) {
-    auto* block = static_cast<const volatile WaveBuffer*>(source)->block;
-    static_cast<volatile WaveBuffer*>(target)->block = block;
-    if (block) {
-        volatile auto* owned = block;
-        owned->references = owned->references + 1u;
-    }
-    return target;
+    return copy_wave_buffer(target, source);
 }
 
-// Main 004EE190..004EE1A2 retains the same reference-count operation.
 __declspec(noinline) WaveBuffer* __fastcall copy_wave_buffer_004ee190(WaveBuffer* target, void*, const WaveBuffer* source) {
-    auto* block = static_cast<const volatile WaveBuffer*>(source)->block;
-    static_cast<volatile WaveBuffer*>(target)->block = block;
-    if (block) {
-        volatile auto* owned = block;
-        owned->references = owned->references + 1u;
-    }
-    return target;
+    return copy_wave_buffer(target, source);
 }
+#endif
 
-// Main 004EE1B0..004EE1C0 publishes the block before its reference increment.
+// Publish the block before retaining it.
+#if defined(NR2003_SERVER_AUDIO)
+__declspec(noinline) WaveBuffer* __fastcall initialize_wave_buffer_004edcc0(WaveBuffer* target, void*, WaveBlock* block) {
+#else
 __declspec(noinline) WaveBuffer* __fastcall initialize_wave_buffer_004ee1b0(WaveBuffer* target, void*, WaveBlock* block) {
+#endif
     static_cast<volatile WaveBuffer*>(target)->block = block;
     if (block) {
         volatile auto* owned = block;
@@ -34,8 +51,12 @@ __declspec(noinline) WaveBuffer* __fastcall initialize_wave_buffer_004ee1b0(Wave
     return target;
 }
 
-// Main 004EE1D0..004EE20A repeats one source byte, including overlapping reads.
+// Read the same source byte for each destination, even if they overlap.
+#if defined(NR2003_SERVER_AUDIO)
+__declspec(noinline) WaveBlock* __fastcall initialize_wave_block_004edce0(WaveBlock* block, void*,
+#else
 __declspec(noinline) WaveBlock* __fastcall initialize_wave_block_004ee1d0(WaveBlock* block, void*,
+#endif
     std::int32_t size, const std::uint8_t* source) {
     volatile auto* header = block;
     header->references = 0;

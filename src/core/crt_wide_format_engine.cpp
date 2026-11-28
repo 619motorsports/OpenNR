@@ -8,9 +8,6 @@
 namespace nr2003::core {
 // Main 006CF045..006CF771. The following 32 bytes are its private jump table.
 std::int32_t __cdecl crt_format_wide_stream_006cf045(CrtStream* volatile stream, const std::uint16_t* volatile format, const void* volatile arguments) {
-    std::uint32_t literal_word;
-    // Native literal output pushes EBX after replacing only BX.
-    __asm mov literal_word, ebx
     auto* first = format;
     format = first + 1;
     auto character = *reinterpret_cast<const volatile std::uint16_t*>(first);
@@ -30,7 +27,7 @@ std::int32_t __cdecl crt_format_wide_stream_006cf045(CrtStream* volatile stream,
         case 0:
 literal:
             wide = 1;
-            crt_output_wide_character_006cf792((literal_word & 0xffff0000u) | character, stream, &count);
+            crt_output_wide_character_006cf792(character, stream, &count);
             break;
         case 1:
             precision = -1;
@@ -204,7 +201,6 @@ integer: {
             }
             const auto layout_flags = flags;
             if (suppress == 0) {
-                literal_word = flags;
                 if (flags & 0x40) {
                     if (flags & 0x100) { prefix[0] = '-'; prefix_length = 1; }
                     else if (flags & 1) { prefix[0] = '+'; prefix_length = 1; }
@@ -219,12 +215,10 @@ integer: {
                     auto left = length;
                     do {
                         left = static_cast<std::int32_t>(std::uint32_t(left) - 1u);
-                        literal_word = std::uint32_t(left);
                         const auto converted = crt_multibyte_character_006d6678(reinterpret_cast<std::uint16_t*>(&converted_character), next, multibyte_width_0075d45c);
                         if (converted < 1) break;
-                        crt_output_wide_character_006cf792(converted_character, stream, &count);
+                        crt_output_wide_character_006cf792(static_cast<std::uint16_t>(converted_character), stream, &count);
                         next += converted;
-                        literal_word = std::uint32_t(left) - 1u;
                     } while (left > 0);
                 } else crt_output_wide_span_006cf7e3(reinterpret_cast<const std::uint16_t*>(text), length, stream, &count);
                 if (flags & 4) crt_output_wide_repeated_006cf7b2(' ', padding, stream, &count);

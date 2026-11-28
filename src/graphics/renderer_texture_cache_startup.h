@@ -13,3 +13,11 @@ void __cdecl dispose_texture_cache_005e9110();
 void __fastcall dispose_texture_cache_nodes_005ea980(void*, void*, ResourceNodeBase*);
 
 }
+
+namespace nr2003::server {
+void __cdecl cpp_initializer_005e8bd0();
+void __cdecl initialize_texture_cache_005e8be0();
+void __cdecl register_texture_cache_cleanup_005e8c10();
+void __cdecl dispose_texture_cache_005e8c20();
+void __fastcall dispose_texture_cache_nodes_005ea490(void*, void*, menus::ResourceNodeBase*);
+}

@@ -1,9 +1,25 @@
 #include "record_controller.h"
 #include "record_bank_insertion.h"
 #include "communication.h"
+#include "recording_lifecycle.h"
 #include "core/game_background.h"
 #include "core/game_server_track_updates.h"
+#include "graphics/main_model_render_selection.h"
 #include "physics/model_wear.h"
+#include "core/car_packet_queries.h"
+#include "core/game_server_session_step.h"
+#include "core/task_scheduler.h"
+#include "core/vehicle_state_startup.h"
+
+namespace nr2003::network {
+alignas(4) std::uint8_t model_frame_view_0074c978[4]{4};
+}
+
+namespace nr2003::core {
+alignas(4) std::uint8_t car_query_mode_0074c97c[4]{1};
+extern std::uint8_t main_zero_state_00761000[0x84f000];
+void __cdecl suspend_recording_force_feedback_00550070();
+}
 
 namespace nr2003::network {
 #pragma pack(push, 1)
@@ -96,3 +112,74 @@ void __fastcall prepare_record_controller_00540760(std::uint8_t* outer, void*) {
     reinterpret_cast<RecordControllerWord*>(outer + 0x18)->value = 0x3fc33333;
 }
 }
+
+namespace nr2003::core {
+namespace {
+
+std::uint8_t* session_model_cell(std::uint32_t address) {
+    return main_zero_state_00761000 + (address - 0x00761000u);
+}
+
+volatile std::uint32_t& session_model_word(std::uint32_t address) {
+    return *reinterpret_cast<volatile std::uint32_t*>(session_model_cell(address));
+}
+
+// Raw IEEE-754 words from Main's initialized data.
+volatile std::uint32_t session_model_minimum_0074c96c = 0xbf800000u;
+volatile std::uint32_t session_model_maximum_0074c970 = 0x3f800000u;
+volatile std::uint32_t session_model_scale_0074c98c = 0x3f800000u;
+
+// Main 00550640. The initialized view/style words are shared with rendering.
+__declspec(noinline) void __cdecl reset_session_model_limits() {
+    session_model_minimum_0074c96c = 0xbf800000u;
+    session_model_maximum_0074c970 = 0x3f800000u;
+    session_model_word(0x00bf63cc) = 0;
+    session_model_word(0x00bf6ea0) = 0;
+    session_model_word(0x00bf6e98) = 0;
+    session_model_word(0x00bf6df4) = 0;
+    reinterpret_cast<network::RecordControllerWord*>(network::model_frame_view_0074c978)->value = 4;
+    reinterpret_cast<network::RecordControllerWord*>(car_query_mode_0074c97c)->value = 1;
+}
+
+} // namespace
+
+// Main 00550530. Preserve both copies and the intervening global writes.
+__declspec(noinline) void __cdecl reset_session_model_state_00550530() {
+    constexpr std::uint32_t defaults = 0x00bf6360;
+    for (unsigned index = 0; index != 9; ++index)
+        session_model_word(defaults + 4 * index) = index == 5 ? 0x3f800000u : 0u;
+    reset_session_model_limits();
+    for (unsigned index = 0; index != 9; ++index)
+        session_model_word(0x00bf6e28 + 4 * index) = session_model_word(defaults + 4 * index);
+    constexpr std::uint32_t first_clears[]{
+        0x00bf6ea0, 0x00bf6e10, 0x00bf6e0c, 0x00bf6ec0, 0x00bf6ecc,
+        0x00bf6f28, 0x00bf6f2c, 0x00bf63c8, 0x00bf6f14,
+    };
+    for (auto address : first_clears) session_model_word(address) = 0;
+    session_model_scale_0074c98c = 0;
+    constexpr std::uint32_t second_clears[]{
+        0x00bf6388, 0x00bf6e84, 0x00bf63bc, 0x00bf638c, 0x00bf6390,
+        0x00bf6eb0, 0x00bf639c, 0x00bf63a0, 0x00bf6ef8,
+    };
+    for (auto address : second_clears) session_model_word(address) = 0;
+    for (unsigned index = 0; index != 9; ++index)
+        session_model_word(0x00bf6e58 + 4 * index) = session_model_word(defaults + 4 * index);
+    session_model_word(0x00bf63a4) = 0;
+    session_model_word(0x00bf6efc) = 0;
+    session_model_word(0x00bf6eac) = 0x3f800000u;
+    session_model_word(0x00bf63a8) = 0;
+}
+
+// Main 00550A10..00550A40.
+__declspec(noinline) void __cdecl stop_recording_session_models_00550a10() {
+    suspend_recording_force_feedback_00550070();
+    reset_session_model_state_00550530();
+    // Main 00524940 supplies the fixed global auxiliary receiver.
+    reinterpret_cast<VehicleAuxiliaryControl*>(session_model_cell(0x00bd1130))->stop_00521ea0();
+    if (in_background_005f8870())
+        network::reset_record_controller_position_00541080(
+            static_cast<std::uint8_t*>(server_background_interface_00538b20()), nullptr);
+    *static_cast<volatile std::uint8_t*>(session_model_cell(0x00bf6f34)) = 0;
+}
+
+} // namespace nr2003::core

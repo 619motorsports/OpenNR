@@ -8,14 +8,20 @@ void __cdecl service_foreground_request_005f7a00() {
     auto& signals = task_signals_007559b8;
     while (signals.pending_action != nullptr && foreground_request_mode_00755a1c != 1) {
         signals.action_active = 1;
-        signals.pending_action(signals.action_first, signals.action_second);
+        const auto second = signals.action_second;
+        const auto first = signals.action_first;
+        const auto action = signals.pending_action;
+        action(first, second);
         signals.action_active = 0;
         disable_background_005f8940();
         signals.pending_action = nullptr;
         advance_background_005f7f10();
         enable_background_005f8980();
     }
-    service_tasks_005f7780(signals.running == 0, nr2003::network::task_rate_override_00755a18 != 0);
+    const auto communication = static_cast<volatile std::int32_t&>(
+        nr2003::network::task_rate_override_00755a18) != 0;
+    const auto interrupts = signals.running == 0;
+    service_tasks_005f7780(interrupts, communication);
 }
 
 void __cdecl disable_background_005f8940() {
@@ -26,8 +32,8 @@ void __cdecl disable_background_005f8940() {
     }
 }
 
-__declspec(naked) void __cdecl enable_background_005f8980() {
-    __asm jmp drain_background_005f8990
+void __cdecl enable_background_005f8980() {
+    drain_background_005f8990();
 }
 
 void __cdecl drain_background_005f8990() {

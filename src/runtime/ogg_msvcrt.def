@@ -1,0 +1,9 @@
+LIBRARY MSVCRT.dll
+EXPORTS
+    memmove
+    memchr
+    free
+    malloc
+    realloc
+    _initterm
+    _adjust_fdiv DATA

@@ -2,9 +2,6 @@
 
 namespace nr2003::core {
 
-std::int32_t locale_map_api_00f9f3c0{};
-std::int32_t locale_type_api_00f9f558{};
-std::uint32_t locale_codepage_00f9f3b8{};
 const char locale_empty_006fffd0[4]{};
 const wchar_t locale_empty_wide_006fffd4[2]{};
 static_assert(sizeof(locale_empty_wide_006fffd4) == 4);

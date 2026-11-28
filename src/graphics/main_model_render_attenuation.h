@@ -14,8 +14,12 @@ void __cdecl mix_model_sound_curves_in_frame(volatile std::uint32_t*, volatile s
 
 extern const std::uint8_t model_attenuation_scale_006f5e38[];
 extern const std::uint8_t model_attenuation_boundary_006f5e3c[];
-extern std::uint8_t model_sound_curve_buffers_00bf8a08[];
-extern std::uint8_t model_sound_curve_override_00bf8a88[];
-extern std::uint8_t model_sound_curve_minimum_00bf8ad4[];
-extern std::uint8_t model_sound_curve_maximum_00bf8ad8[];
+}
+
+namespace nr2003::server {
+double __cdecl sample_model_track_attenuation_0051609a(void*, graphics::ModelAttenuationCallback);
+double __cdecl model_track_attenuation_callback_005645e0(std::uint32_t, std::uint32_t,
+    std::uint32_t, std::uint32_t);
+double __cdecl mix_model_sound_curves_005572e0(void*, std::uint32_t, std::uint32_t);
+void __cdecl mix_model_sound_curves_in_frame(volatile std::uint32_t*, volatile std::uint32_t*);
 }

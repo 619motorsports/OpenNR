@@ -1,5 +1,4 @@
 #include "sound_dispatch_voice.h"
-#include "../physics/track_coordinates.h"
 
 namespace nr2003::menus {
 
@@ -47,12 +46,8 @@ std::uint32_t __fastcall seek_callback_voice_004f3260(WaveVoice* voice, void*, s
 // 004F3280 is the complete native RET 4 no-op.
 void __fastcall callback_voice_noop_004f3280(WaveVoice*, void*, std::uint32_t) {}
 
-__declspec(naked) float __fastcall callback_voice_zero_004f3290(WaveVoice*) {
-    using nr::physics::track_zero_006ea454;
-    __asm {
-        FLD dword ptr [track_zero_006ea454]
-        RET
-    }
+float __fastcall callback_voice_zero_004f3290(WaveVoice*) {
+    return 0.0f;
 }
 
 }

@@ -2,41 +2,23 @@
 
 namespace nr::physics {
 
-// NR2003.exe 0x0056772E, complete original body.
-__declspec(naked) void __cdecl save_track_fpu_0056772e(TrackFpuState*, std::uint32_t, std::uint32_t) {
+// 0056772E. FNSAVE also clears the x87 stack.
+void __cdecl save_track_fpu_0056772e(TrackFpuState* state, std::uint32_t rounding,
+                                      std::uint32_t precision) {
     __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        SUB ESP,0x4
-        PUSH EBX
-        MOV EAX,dword ptr [EBP + 0x8]
-        MOV EDX,dword ptr [EBP + 0xc]
-        MOV EBX,dword ptr [EBP + 0x10]
-        FNSAVE [EAX]
-        AND EDX,0x3
-        SHL EDX,0xa
-        AND EBX,0x3
-        SHL EBX,0x8
-        OR EDX,EBX
-        OR EDX,0x3f
-        MOV word ptr [EBP + -0x4],DX
-        FLDCW word ptr [EBP + -0x4]
-        POP EBX
-        MOV ESP,EBP
-        POP EBP
-        RET
+        mov eax, state
+        fnsave [eax]
     }
+    const auto control = static_cast<std::uint16_t>(0x3f | ((rounding & 3) << 10) |
+                                                         ((precision & 3) << 8));
+    __asm fldcw control
 }
 
-// NR2003.exe 0x0056775D, complete original body.
-__declspec(naked) void __cdecl restore_track_fpu_0056775d(const TrackFpuState*) {
+// 0056775D.
+void __cdecl restore_track_fpu_0056775d(const TrackFpuState* state) {
     __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        MOV EAX,dword ptr [EBP + 0x8]
-        FRSTOR [EAX]
-        POP EBP
-        RET
+        mov eax, state
+        frstor [eax]
     }
 }
 

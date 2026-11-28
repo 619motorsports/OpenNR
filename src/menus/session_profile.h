@@ -6,7 +6,6 @@ namespace nr2003::menus {
 extern const float registry_timing_threshold_006ef604[];
 }
 namespace nr2003::core {
-extern const std::uint8_t track_finish_bias_006efb28[];
 extern const float session_cpu_thresholds_006efb3c[];
 extern const float session_cpu_base_006efb38[];
 extern const float session_cpu_scale_006efb34[];
@@ -14,7 +13,6 @@ extern const float session_gpu_base_006efb30[];
 extern const float session_gpu_scale_006efb2c[];
 extern const double session_cpu_exponent_006ef7a8[];
 extern const double session_gpu_exponent_006efb20[];
-extern std::uint8_t session_profile_state_008b0b78[];
 extern char session_profile_keys_008a39f8[];
 extern char session_profile_strings_008a41f8[];
 extern std::uint8_t session_string_profiles_008a81f8[];

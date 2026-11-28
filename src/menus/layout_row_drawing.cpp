@@ -39,7 +39,7 @@ __declspec(naked) std::uint32_t __fastcall draw_row_list_006050d0(void*, void*, 
         mov	dword ptr [esp + 03ch], edx
         mov	dword ptr [esp + 038h], eax
         mov	dword ptr [esp + 020h], ebp
-        call nr2003::core::ftol_006c5018
+        call nr2003::core::_ftol
         mov	edi, dword ptr [esp + 028h]
         mov	ecx, dword ptr [esi + 097h]
         mov	ebx, dword ptr [esp + 024h]
@@ -67,7 +67,7 @@ __declspec(naked) std::uint32_t __fastcall draw_row_list_006050d0(void*, void*, 
         fmul	dword ptr [row_scrollbar_width_006f97d8]
         sub	eax, 0eh
         mov	dword ptr [esp + 014h], eax
-        call nr2003::core::ftol_006c5018
+        call nr2003::core::_ftol
         add	edi, eax
         mov	dword ptr [esp + 01ch], edi
     loc_0060518c:
@@ -80,7 +80,7 @@ __declspec(naked) std::uint32_t __fastcall draw_row_list_006050d0(void*, void*, 
         fstp	qword ptr [esp]
         call nr2003::core::crt_ceil_006c510e
         add	esp, 08h
-        call nr2003::core::ftol_006c5018
+        call nr2003::core::_ftol
         mov	edx, dword ptr [esp + 078h]
         push	eax
         mov	eax, dword ptr [esi + 08h]
@@ -89,7 +89,7 @@ __declspec(naked) std::uint32_t __fastcall draw_row_list_006050d0(void*, void*, 
         mov	dword ptr [esp + 054h], eax
         fild	dword ptr [esp + 054h]
         fmul	dword ptr [esp + 028h]
-        call nr2003::core::ftol_006c5018
+        call nr2003::core::_ftol
         push	eax
         call fill_registry_renderer_005d4180
         mov	eax, dword ptr [esi + 08h]
@@ -175,11 +175,11 @@ __declspec(naked) std::uint32_t __fastcall draw_row_list_006050d0(void*, void*, 
         fmul	dword ptr [esp + 03ch]
         add	ecx, ebx
         mov	dword ptr [esp + 068h], ecx
-        call nr2003::core::ftol_006c5018
+        call nr2003::core::_ftol
         fild	dword ptr [esp + 068h]
         mov	ebp, eax
         fmul	dword ptr [esp + 03ch]
-        call nr2003::core::ftol_006c5018
+        call nr2003::core::_ftol
         mov	ecx, dword ptr [esp + 020h]
         cmp	ebp, ecx
         jge loc_006052f2
@@ -207,12 +207,12 @@ __declspec(naked) std::uint32_t __fastcall draw_row_list_006050d0(void*, void*, 
         fstp	qword ptr [esp]
         call nr2003::core::crt_ceil_006c510e
         add	esp, 08h
-        call nr2003::core::ftol_006c5018
+        call nr2003::core::_ftol
         fild	dword ptr [esp + 064h]
         push	eax
         push	ebp
         fmul	dword ptr [esp + 028h]
-        call nr2003::core::ftol_006c5018
+        call nr2003::core::_ftol
         push	eax
         call fill_registry_renderer_005d4180
         add	esp, 014h

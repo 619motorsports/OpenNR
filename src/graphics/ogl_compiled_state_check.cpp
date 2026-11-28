@@ -48,9 +48,9 @@ void check_ogl_compiled_state() {
     assert(compiled_state_name_10022ff0(nullptr) == compiled_state_name_1007196c);
     assert(std::strcmp(compiled_state_name_1007196c, "CompiledStateVariable") == 0);
     assert(ogl_default_true_10005a30(nullptr) && !ogl_default_false_10005b00(nullptr));
-    ogl_empty_one_word_10005bf0(nullptr, nullptr, 0x12345678);
-    ogl_empty_two_words_10005c80(nullptr, nullptr, 1, 2);
-    ogl_empty_three_words_10005bd0(nullptr, nullptr, 1, 2, 3);
+    ogl_empty_one_word_10005bf0(0x12345678);
+    ogl_empty_two_words_10005c80(1, 2);
+    ogl_empty_three_words_10005bd0(nullptr, 1, 2, 3);
     ogl_shared_exit_callback_10057a30();
 }
 

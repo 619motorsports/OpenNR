@@ -91,7 +91,7 @@ __declspec(noinline) void __fastcall draw_layout_text_00615340(void* sprite, voi
         add eax, 53h
         mov ecx, esp
         push eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov ecx, saved.sprite
         call layout_draw_origin_005fdb50
         mov saved.second, eax

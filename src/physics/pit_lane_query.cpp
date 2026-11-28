@@ -2,7 +2,6 @@
 
 namespace nr::physics {
 
-PitLaneMap pit_lane_map_00bdbd98{};
 
 // NR2003.exe 0x004FFF30 through 0x004FFF44.
 void __cdecl initialize_pit_lane_indices_004fff30() {

@@ -89,18 +89,18 @@ double __thiscall RecordedGridView::gap_to_earliest_00543be0(std::uint32_t row, 
 // NR2003.exe 005443A0/005443B0/00544410/00544430/00544450, 4/4/24/19/4 bytes.
 std::int32_t __thiscall RecordedGridView::cached_last_row_005443a0() { return word(this, 0x1c); }
 std::int32_t __thiscall RecordedGridView::cached_row_count_005443b0() { return word(this, 0x18); }
-double __thiscall RecordedGridView::cached_best_overall_00544410(std::int32_t*, std::int32_t*) {
-    auto* incoming = reinterpret_cast<volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
-    auto* original = this;
-    auto* row = pointer(incoming[0]);
-    const auto row_value = word(original, 0x2c);
-    word(row) = row_value;
-    auto* column = pointer(incoming[1]);
-    const auto column_value = word(original, 0x28);
-    word(column) = column_value;
-    auto* value = add(original, 0x30);
-    __asm { mov eax, value
-        fld qword ptr [eax] }
+// Main 00544410..00544427. Keep both late output-home reads before the double load.
+__declspec(noinline) double __thiscall RecordedGridView::cached_best_overall_00544410(std::int32_t*, std::int32_t*) {
+    using Word = std::uint32_t;
+    auto* incoming = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word object = reinterpret_cast<Word>(this);
+    const Word row = incoming[0];
+    const Word row_value = *reinterpret_cast<const volatile Word*>(object + 0x2Cu);
+    *reinterpret_cast<volatile Word*>(row) = row_value;
+    const Word column = incoming[1];
+    const Word column_value = *reinterpret_cast<const volatile Word*>(object + 0x28u);
+    *reinterpret_cast<volatile Word*>(column) = column_value;
+    return *reinterpret_cast<const volatile double*>(object + 0x30u);
 }
 void __thiscall RecordedGridView::cached_column_leader_00544430(std::int32_t* output, std::uint32_t column) {
     const auto base = word(this, 0x14);

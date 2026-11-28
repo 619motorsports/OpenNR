@@ -96,10 +96,10 @@ __declspec(noinline) std::uint32_t __cdecl activate_application_view_005fb070() 
             fmul st(0), st(1)
             fmul dword ptr session_packet_third_006f49d0
             fld st(0)
-            call core::ftol_006c5018
+            call core::_ftol
             mov cropped, eax
             fld dword ptr packet.width_bits
-            call core::ftol_006c5018
+            call core::_ftol
             mov original, eax
         }
         auto factor = *reinterpret_cast<volatile std::uint32_t*>(registry_renderer_start_00754638);

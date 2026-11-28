@@ -1,4 +1,55 @@
+#if defined(NR2003_OGL_CHARACTER_ONLY)
+#include "ogl_heap_selector.h"
+#if !defined(__clang__) || !defined(_M_IX86)
+#error Use Clang i386 for the selected character-search body.
+#endif
+
+namespace nr::graphics {
+
+// rend_ogl.dll 1005C640..1005C6FB and shared return 1005C630..1005C634.
+// The eleven bytes at 1005C635..1005C63F are unreachable alignment, not a body.
+const char* __cdecl find_ogl_character_1005c640(const char* source, int character) {
+    static_assert(sizeof(void*) == 4);
+    auto cursor = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(source));
+    const auto target = static_cast<std::uint8_t>(character);
+    while ((cursor & 3u) != 0) {
+        const auto byte = *reinterpret_cast<const volatile std::uint8_t*>(cursor);
+        ++cursor;
+        if (byte == target) return reinterpret_cast<const char*>(cursor - 1u);
+        if (byte == 0) return nullptr;
+    }
+    const std::uint32_t pair = target | (std::uint32_t{target} << 8);
+    const std::uint32_t repeated = pair | (pair << 16);
+    for (;;) {
+        const auto word = *reinterpret_cast<const volatile std::uint32_t*>(cursor);
+        const auto sum = word + 0x7efefeffu;
+        const auto different = word ^ repeated;
+        const auto match_mask = (~different ^ (different + 0x7efefeffu)) & 0x81010100u;
+        const auto zero_mask = (~word ^ sum) & 0x81010100u;
+        cursor += 4u;
+        if (match_mask != 0) {
+            // Native 1005C6B8 rereads the whole word before match-before-NUL tests.
+            auto candidates = *reinterpret_cast<const volatile std::uint32_t*>(cursor - 4u);
+            for (std::uint32_t byte = 0; byte != 4; ++byte) {
+                const auto value = static_cast<std::uint8_t>(candidates);
+                if (value == target) return reinterpret_cast<const char*>(cursor - 4u + byte);
+                if (value == 0) return nullptr;
+                candidates >>= 8;
+            }
+        } else if (zero_mask != 0) {
+            // 1005C6A3..1005C6B0 rejects the high-bit-only false positive.
+            if ((zero_mask & 0x01010100u) != 0 || (sum & 0x80000000u) == 0)
+                return nullptr;
+        }
+    }
+}
+
+}
+#else
 #include "ogl_crt_error.h"
+#include "ogl_profile_export_leaves.h"
+#include "ogl_space_bridge_10059edb.h"
+#include <intrin.h>
 
 namespace nr::graphics {
 namespace {
@@ -92,7 +143,6 @@ std::uint32_t __cdecl ogl_strlen_1005d2d0(const char* source) {
 
 // rend_ogl.dll 10059C00, 254 bytes.
 // Public arguments remain live; native source and count cursors do not overwrite them.
-// shortcut: MSVC reuses live arguments under /O2; use the native frame if copy cost becomes material.
 #pragma optimize("", off)
 char* __cdecl ogl_strncpy_10059c00(char* volatile destination, const char* volatile source, std::uint32_t volatile count) {
     auto remaining = count;
@@ -113,7 +163,18 @@ char* __cdecl ogl_strncpy_10059c00(char* volatile destination, const char* volat
         if (zero != 4) {
             const auto padded = zero == 0 ? 0u : word & ((1u << (zero * 8)) - 1);
             write_value(cursor, padded);
-            zero_tail(cursor + 4, remaining - 4);
+            // Native 10059CDF..10059CF4 keeps word padding even for an unaligned destination.
+            cursor += 4;
+            remaining -= 4;
+            while (remaining >= 4) {
+                write_value(cursor, std::uint32_t{0});
+                cursor += 4;
+                remaining -= 4;
+            }
+            while (remaining) {
+                *reinterpret_cast<volatile char*>(cursor++) = 0;
+                --remaining;
+            }
             return destination;
         }
         write_value(cursor, word);
@@ -131,3 +192,44 @@ char* __cdecl ogl_strncpy_10059c00(char* volatile destination, const char* volat
 #pragma optimize("", on)
 
 }
+
+// rend_ogl.dll 10015660..100156D0, 113 bytes. Export ordinal 18, ?ParseString@@YAXPAD0I@Z.
+// Ordinary Win32 entry requires clear DF and flat ES. Count zero still writes destination-1.
+#pragma optimize("", off)
+void __cdecl ParseString(char*, char*, unsigned int) {
+    const auto* const homes = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    auto input = homes[0];
+    if (input == 0) return;
+    const auto output = homes[1];
+    if (output == 0) return;
+    if (*reinterpret_cast<const volatile std::uint8_t*>(input) != 0) {
+        for (;;) {
+            const auto character = *reinterpret_cast<const volatile std::int8_t*>(input);
+            if (nr::graphics::classify_ogl_space_10059edb(character) == 0) break;
+            const auto next = *reinterpret_cast<const volatile std::uint8_t*>(input + 1u);
+            ++input;
+            if (next == 0) break;
+        }
+    }
+    const auto count = homes[2];
+    nr::graphics::ogl_strncpy_10059c00(reinterpret_cast<char*>(output),
+        reinterpret_cast<const char*>(input), count);
+    *reinterpret_cast<volatile std::uint8_t*>(output + count - 1u) = 0;
+    auto cursor = output;
+    auto remaining = 0xffffffffu;
+    while (remaining != 0) {
+        --remaining;
+        const auto character = *reinterpret_cast<const volatile std::uint8_t*>(cursor);
+        ++cursor;
+        if (character == 0) break;
+    }
+    auto index = ~remaining - 2u;
+    while ((index & 0x80000000u) == 0) {
+        const auto character = *reinterpret_cast<const volatile std::int8_t*>(output + index);
+        if (nr::graphics::classify_ogl_space_10059edb(character) == 0) break;
+        *reinterpret_cast<volatile std::uint8_t*>(output + index) = 0;
+        --index;
+    }
+}
+#pragma optimize("", on)
+#endif

@@ -1,25 +1,28 @@
 #include "game_server_track_reset_providers.h"
 
+#include "x87_trig.h"
+
+namespace {
+using namespace nr2003::core;
+
+std::uint32_t reset_flags(void* model) {
+    constexpr float half = 0.5f, lap_limit = 18.0f;
+    const auto progress = binding_load_float(track_reset_field<float>(model, 0x1b40));
+    const auto flag = binding_compare_float(progress, half) == X87Order::greater ? 1u : 0u;
+    if (track_reset_field<std::int32_t>(model, 0x1b22) > 0) return 3;
+    const auto laps = static_cast<long double>(track_reset_field<std::int32_t>(model, 0x1b0e));
+    return binding_compare_float(laps, lap_limit) == X87Order::greater ? 3u : flag;
+}
+}
+
+#if defined(NR2003_SERVER_TRACK_RESET)
+namespace nr2003::server {
+// Server 0052DD20.
+std::uint32_t __fastcall track_reset_flags_0052dd20(void* model) { return reset_flags(model); }
+}
+#else
 namespace nr2003::core {
-// NR2003.exe 0052E210, 65 bytes.
-__declspec(noinline) std::uint32_t __thiscall TrackResetModelPredicate::flags_0052e210() {
-    std::uint16_t status;
-    __asm {
-        mov ecx, this
-        fld dword ptr [ecx + 01b40h]
-        fcomp dword ptr [nr::physics::track_half_006ea44c]
-        fnstsw ax
-        mov status, ax
-    }
-    std::uint32_t flags = (status & 0x4100u) == 0 ? 1u : 0u;
-    if (track_reset_field<std::int32_t>(this, 0x1B22) > 0) return flags | 3u;
-    __asm {
-        mov ecx, this
-        fild dword ptr [ecx + 01b0eh]
-        fcomp dword ptr [track_response_baseline_006ee5e0]
-        fnstsw ax
-        mov status, ax
-    }
-    return (status & 0x4100u) == 0 ? flags | 3u : flags;
+// Main 0052E210.
+std::uint32_t __thiscall TrackResetModelPredicate::flags_0052e210() { return reset_flags(this); }
 }
-}
+#endif

@@ -1,0 +1,174 @@
+#include <cstdint>
+#include <cstring>
+
+namespace nr2003::server {
+
+// The receivers belong to their Server constructors. This unit owns only the lists and slots.
+struct StartupModel;
+struct StartupSession;
+struct StartupSimulation;
+struct StartupTrackRules;
+struct StartupRecords;
+struct StartupBackground;
+struct StartupInterface76a1b0;
+struct StartupInterface86aea0;
+struct StartupInterface7a5a08;
+struct StartupInterface86ae78;
+struct StartupInterface7a5968;
+struct StartupPairRecord7a5830;
+struct StartupPairRecord7a5cd0;
+struct StartupNamedRecord797ae8;
+struct StartupNamedRecord7bd4a0;
+
+extern StartupModel startup_model_0076e690;
+extern StartupSession startup_session_007a6f60;
+extern StartupSimulation startup_simulation_007a5e98;
+extern StartupTrackRules startup_track_rules_0076a2a0;
+extern StartupRecords startup_records_007be460;
+extern StartupBackground startup_background_0079b628;
+extern StartupInterface76a1b0 startup_interface_0076a1b0;
+extern StartupInterface86aea0 startup_interface_0086aea0;
+extern StartupInterface7a5a08 startup_interface_007a5a08;
+extern StartupInterface86ae78 startup_interface_0086ae78;
+extern StartupInterface7a5968 startup_interface_007a5968;
+extern StartupPairRecord7a5830 startup_pair_source_007a5830[2];
+extern StartupPairRecord7a5cd0 startup_pair_source_007a5cd0[2];
+extern StartupNamedRecord797ae8 startup_named_source_00797ae8[26];
+extern StartupNamedRecord7bd4a0 startup_named_source_007bd4a0[26];
+
+StartupPairRecord7a5830* volatile startup_pairs_0086ae70[2];
+StartupPairRecord7a5cd0* volatile startup_pairs_0079b620[2];
+StartupNamedRecord797ae8* volatile startup_named_0086ae08[26];
+StartupNamedRecord7bd4a0* volatile startup_named_007a5e20[26];
+
+StartupModel* volatile model_interface_00bdfe98;
+StartupSession* volatile session_interface_00bdfe9c;
+StartupSimulation* volatile simulation_interface_00bdfea0;
+StartupTrackRules* volatile track_rules_interface_00bdfea4;
+StartupRecords* volatile records_interface_00bdfea8;
+StartupInterface76a1b0* volatile startup_slot_00bdfeac;
+StartupBackground* volatile background_interface_00bdfeb0;
+StartupInterface86aea0* volatile startup_slot_00bdfeb4;
+StartupInterface7a5a08* volatile startup_slot_00bdfeb8;
+StartupInterface86ae78* volatile startup_slot_00bdfebc;
+StartupPairRecord7a5830* volatile* volatile startup_slot_00bdfec0;
+StartupPairRecord7a5cd0* volatile* volatile startup_slot_00bdfec4;
+StartupNamedRecord797ae8* volatile* volatile startup_slot_00bdfec8;
+StartupNamedRecord7bd4a0* volatile* volatile startup_slot_00bdfecc;
+StartupInterface7a5968* volatile startup_slot_00bdfed0;
+
+// server.exe 005385D0, six bytes.
+StartupSession* __cdecl server_session_interface_005385d0() {
+    return session_interface_00bdfe9c;
+}
+
+float startup_scalar_0074b754 = 10.0f;
+float startup_scalar_0074b758 = 10.0f;
+extern const float startup_scalar_threshold_006e944c = 0.5f;
+
+namespace {
+template<class Record>
+Record* record_at(Record* base, std::uint32_t index, std::uint32_t stride) {
+    // The constructors establish byte strides without establishing the record layouts here.
+    return reinterpret_cast<Record*>(reinterpret_cast<std::uintptr_t>(base) + index * stride);
+}
+}
+
+// Server 00539F70 writes two unaligned word arrays.
+std::uint32_t __fastcall initialize_startup_model_00539f70(StartupModel* model) {
+    constexpr std::uint32_t unset = 0x7ffffffe;
+    constexpr std::uint32_t initial = 0x7f;
+    auto* cell = reinterpret_cast<unsigned char*>(model) + 0x28e76;
+    for (unsigned i = 0; i < 48; ++i, cell += 4) std::memcpy(cell, &unset, sizeof unset);
+    for (unsigned i = 0; i < 100; ++i, cell += 4) std::memcpy(cell, &initial, sizeof initial);
+    return initial;
+}
+
+__declspec(noinline) void __cdecl publish_interfaces_005384e0(
+    StartupModel* model, StartupSession* session, StartupSimulation* simulation,
+    StartupTrackRules* track_rules, StartupRecords* records, StartupInterface76a1b0* interface_76a1b0,
+    StartupBackground* background, StartupInterface86aea0* interface_86aea0,
+    StartupInterface7a5a08* interface_7a5a08, StartupInterface86ae78* interface_86ae78,
+    StartupPairRecord7a5830* volatile* first_pair, StartupPairRecord7a5cd0* volatile* second_pair,
+    StartupNamedRecord797ae8* volatile* first_named, StartupNamedRecord7bd4a0* volatile* second_named,
+    StartupInterface7a5968* interface_7a5968) {
+    session_interface_00bdfe9c = session;
+    simulation_interface_00bdfea0 = simulation;
+    track_rules_interface_00bdfea4 = track_rules;
+    records_interface_00bdfea8 = records;
+    startup_slot_00bdfeac = interface_76a1b0;
+    background_interface_00bdfeb0 = background;
+    startup_slot_00bdfeb4 = interface_86aea0;
+    startup_slot_00bdfeb8 = interface_7a5a08;
+    startup_slot_00bdfebc = interface_86ae78;
+    startup_slot_00bdfec0 = first_pair;
+    startup_slot_00bdfec4 = second_pair;
+    startup_slot_00bdfec8 = first_named;
+    model_interface_00bdfe98 = model;
+    startup_slot_00bdfecc = second_named;
+    startup_slot_00bdfed0 = interface_7a5968;
+    initialize_startup_model_00539f70(model);
+    if (startup_scalar_0074b754 < startup_scalar_threshold_006e944c) startup_scalar_0074b754 = 0.5f;
+    if (startup_scalar_0074b758 < startup_scalar_threshold_006e944c) startup_scalar_0074b758 = 0.5f;
+}
+
+void __cdecl begin_00415220() {
+    for (std::uint32_t i = 0; i < 2; ++i)
+        startup_pairs_0086ae70[i] = record_at(startup_pair_source_007a5830, i, 0x9b);
+    for (std::uint32_t i = 0; i < 2; ++i)
+        startup_pairs_0079b620[i] = record_at(startup_pair_source_007a5cd0, i, 0x9b);
+    for (std::uint32_t i = 0; i < 26; ++i) {
+        startup_named_0086ae08[i] = record_at(startup_named_source_00797ae8, i, 0x247);
+        startup_named_007a5e20[i] = record_at(startup_named_source_007bd4a0, i, 0x9b);
+    }
+    publish_interfaces_005384e0(&startup_model_0076e690, &startup_session_007a6f60,
+        &startup_simulation_007a5e98, &startup_track_rules_0076a2a0, &startup_records_007be460,
+        &startup_interface_0076a1b0, &startup_background_0079b628, &startup_interface_0086aea0,
+        &startup_interface_007a5a08, &startup_interface_0086ae78, startup_pairs_0086ae70,
+        startup_pairs_0079b620, startup_named_0086ae08, startup_named_007a5e20, &startup_interface_007a5968);
+}
+
+namespace {
+
+template<unsigned Slot>
+void call_background_interface(void* receiver) {
+    using Method = void (__thiscall*)(void*);
+    (*static_cast<const Method* volatile*>(receiver))[Slot](receiver);
+}
+
+template<unsigned Slot>
+void visit_background_interfaces() {
+    for (unsigned i = 0; i != 26; ++i) call_background_interface<Slot>(startup_slot_00bdfecc[i]);
+    for (unsigned i = 0; i != 2; ++i) call_background_interface<Slot>(startup_slot_00bdfec0[i]);
+    if constexpr (Slot == 1) {
+        for (unsigned i = 0; i != 2; ++i) call_background_interface<Slot>(startup_slot_00bdfec4[i]);
+    }
+    call_background_interface<Slot>(startup_slot_00bdfed0);
+    call_background_interface<Slot>(background_interface_00bdfeb0);
+    call_background_interface<Slot>(startup_slot_00bdfeb8);
+    call_background_interface<Slot>(startup_slot_00bdfebc);
+    call_background_interface<Slot>(startup_slot_00bdfeb4);
+    call_background_interface<Slot>(startup_slot_00bdfeac);
+    call_background_interface<Slot>(records_interface_00bdfea8);
+}
+
+} // namespace
+
+// Server 00538BF0 reloads the receiver after each call.
+void __cdecl reset_background_interfaces_00538bf0() {
+    visit_background_interfaces<1>();
+}
+
+// Server 00538D40 skips the two player interfaces.
+void __cdecl finalize_background_interfaces_00538d40() {
+    visit_background_interfaces<3>();
+}
+
+// The stock cleanup target is exactly one RET (C3).
+void __cdecl end_005385b0() {}
+
+void __cdecl end_004152e0() {
+    end_005385b0();
+}
+
+} // namespace nr2003::server

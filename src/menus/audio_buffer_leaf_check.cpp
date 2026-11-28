@@ -48,7 +48,7 @@ void check_audio_buffer_leaf() {
             {0x40000000,0x40000000},{0x00000000,0x3b949b93},{0xbf800000,0x40911fed}};
         for (const auto& item : relative) {
             std::memcpy(&buffer.rate, &item.input, 4);
-            const auto result = audio_buffer_relative_rate_004f4330(&buffer);
+            const float result = static_cast<float>(audio_buffer_relative_rate_004f4330(&buffer));
             std::uint32_t bits;
             std::memcpy(&bits, &result, 4);
             assert(bits == item.result);

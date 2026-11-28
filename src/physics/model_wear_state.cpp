@@ -4,8 +4,6 @@
 namespace nr::physics {
 
 float track_tire_wear_0074b9d8 = 1.0f;
-void* model_interface_00be0e28{};
-void* race_interface_00be0e34{};
 
 // Main 00510080..00510086, seven bytes. Keep one live float read in ST0.
 __declspec(noinline) float __cdecl track_tire_wear_value_00510080() {

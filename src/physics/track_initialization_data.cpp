@@ -2,15 +2,6 @@
 
 namespace nr::physics {
 
-float track_float_00bcf6f8{};
-float track_float_00bad934{};
-float track_float_00ba7218{};
-float track_float_00bad910{};
-float track_float_00bcf6f0{};
-std::int32_t track_word_00b9cbb4{};
-std::int32_t track_word_00b9cf58{};
-std::int32_t track_word_00bb3f54{};
-std::int32_t track_word_00ba724c{};
 
 const std::uint32_t track_constant_006f45d8[1] = {0x3E4CCCCDU};
 const std::uint32_t track_constant_006f4628[2] = {0x66666666U, 0x3FF26666U};

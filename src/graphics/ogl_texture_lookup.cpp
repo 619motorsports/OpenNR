@@ -17,8 +17,8 @@ __declspec(noinline) std::uint32_t __stdcall lookup_ogl_texture_10034430(
     }
 
     OglTextureNode* volatile found;
-    if (*reinterpret_cast<volatile std::uint32_t*>(&ogl_texture_cache_1016f9f4) != 0) {
-        auto* root = *reinterpret_cast<OglTextureNode* volatile*>(&ogl_texture_cache_root_1016fa00);
+    if (ogl_texture_cache_1016f9f4.count != 0) {
+        auto* root = ogl_texture_cache_1016f9f4.end.left;
         OglTextureRecord record;
         copy_ogl_texture_key_10036c70(&record.key, nullptr, &key);
         record.texture = static_cast<volatile OglTextureNode*>(root)->record.texture;
@@ -31,7 +31,7 @@ __declspec(noinline) std::uint32_t __stdcall lookup_ogl_texture_10034430(
             const_cast<OglTextureNode**>(&found));
     }
 
-    if (found == reinterpret_cast<OglTextureNode*>(&ogl_texture_cache_sentinel_1016f9f8)) {
+    if (static_cast<void*>(found) == &ogl_texture_cache_1016f9f4.end) {
         *reinterpret_cast<void* volatile*>(output_home) = nullptr;
         dispose_ogl_texture_key_10036aa0(&key);
         return 0;

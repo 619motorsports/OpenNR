@@ -70,10 +70,9 @@ void __cdecl request_foreground_action_005f79a0(ForegroundAction function, void*
         task_signals_007559b8.action_first = first;
         task_signals_007559b8.action_second = second;
         task_signals_007559b8.pending_action = function;
-        if (function != nullptr) {
-            do {
-                background_sleep_005f7f90();
-            } while (task_signals_007559b8.pending_action != nullptr);
+        // Main 005F79C6 reloads the published request before the first sleep.
+        while (task_signals_007559b8.pending_action != nullptr) {
+            background_sleep_005f7f90();
         }
     } else {
         function(first, second);

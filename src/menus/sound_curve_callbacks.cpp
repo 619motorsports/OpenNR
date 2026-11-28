@@ -32,7 +32,7 @@ void __fastcall evaluate_bezier_first_004e9130(
 void __fastcall evaluate_bezier_cached_004e9180(
     BezierSoundCurve* curve, void*, SoundCurvePoint* point, float input, std::uint8_t remap) {
     using nr2003::core::crt_modf_006c6a24;
-    using nr2003::core::ftol_006c5018;
+    using nr2003::core::_ftol;
     double integral;
     std::int32_t index;
     // The fraction stays in ST0 across the integer conversion and both stores.
@@ -46,7 +46,7 @@ void __fastcall evaluate_bezier_cached_004e9180(
         call crt_modf_006c6a24
         add esp, 0Ch
         fld integral
-        call ftol_006c5018
+        call _ftol
         mov index, eax
         mov ecx, curve
         mov edx, point

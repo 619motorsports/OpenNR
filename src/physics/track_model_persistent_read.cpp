@@ -1,16 +1,18 @@
 #include "persistent_archive.h"
 #include "runtime/rts.h"
 #include "menus/resource_manager.h"
-#include "graphics/ogl_archive_close.h"
-#include "graphics/ogl_archive_free_table.h"
 
-extern "C" __declspec(dllimport) success __fastcall persistent_archive_open_import(
-    void*, void*, PapyFile*, std::uint32_t);
-#pragma comment(linker, "/alternatename:__imp_@persistent_archive_open_import@16=__imp_?OpenArchive@Archive@@QAE?AW4success@@PAVPapyFile@@W4DiskDirection@1@@Z")
-
+// Main 005D3720 / Server 005D3230 share the packed archive frame.
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+using nr::physics::PersistentArchiveFrame;
+namespace archive_tree = nr2003::server;
+std::uint32_t __cdecl read_track_archive_005d3230(PapyFile* file, PersistentObject* volatile* output) {
+#else
 namespace nr::physics {
-std::uint32_t __cdecl read_model_persistent_005d3720(
-    PapyFile* file, PersistentObject* volatile* output) {
+namespace archive_tree = nr::physics;
+std::uint32_t __cdecl read_model_persistent_005d3720(PapyFile* file, PersistentObject* volatile* output) {
+#endif
     PersistentArchiveFrame archive;
     archive.file = nullptr;
     archive.field_04 = 0;
@@ -31,10 +33,10 @@ std::uint32_t __cdecl read_model_persistent_005d3720(
 
     std::uint32_t result = 0;
     auto* current_file = *static_cast<PapyFile* const volatile*>(&file);
-    if (static_cast<int>(::persistent_archive_open_import(&archive, nullptr, current_file, 0)) == 1) {
+    auto* const reader = reinterpret_cast<Archive*>(&archive);
+    if (reader->OpenArchive(current_file, Archive::read) == 1) {
         PersistentObject* volatile object = nullptr;
-        const auto transferred = reinterpret_cast<Archive*>(&archive)->transferPersistentObject(
-            const_cast<PersistentObject**>(&object));
+        const auto transferred = reader->transferPersistentObject(const_cast<PersistentObject**>(&object));
         if (static_cast<int>(transferred) == 1) {
             auto* loaded = object;
             if (loaded != nullptr) {
@@ -52,17 +54,17 @@ std::uint32_t __cdecl read_model_persistent_005d3720(
     } else {
         close_required = archive.close_required;
     }
-    if (close_required != 0) ::ogl_archive_close_import(&archive);
-    ::ogl_archive_free_table_import(const_cast<std::uint32_t*>(archive.buckets));
+    if (close_required) reader->CloseArchive();
+    reinterpret_cast<ArchiveHashTable*>(const_cast<std::uint32_t*>(archive.buckets))->freeTable();
     auto* second_root = archive.second_tree.left;
     if (second_root != nullptr) {
-        free_persistent_second_tree_00402b60(&archive.second_tree, nullptr, second_root);
+        archive_tree::free_persistent_second_tree_00402b60(&archive.second_tree, nullptr, second_root);
     }
     auto* first_root = archive.first_tree.left;
     archive.second_tree.left = nullptr;
     archive.field_4023 = 0;
     if (first_root != nullptr) {
-        free_persistent_first_tree_00402ad0(&archive.first_tree, nullptr, first_root);
+        archive_tree::free_persistent_first_tree_00402ad0(&archive.first_tree, nullptr, first_root);
     }
     return result;
 }

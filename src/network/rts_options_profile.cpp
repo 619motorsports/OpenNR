@@ -87,142 +87,47 @@ __declspec(noinline) std::uint32_t __fastcall rts_options_save_1000d960(std::uin
     return 1;
 }
 
-// RTS 1000DF30, 195 bytes. Keep native free packets and callback-driven reads.
+// RTS 1000DF30..1000DFF2. Keep live head/cursor reads across removal callbacks.
 #pragma runtime_checks("", off)
-__declspec(naked) void __fastcall rts_runtime_release_options_1000df30(std::uint8_t* object, void*) {
-    __asm {
-    native_1000df30:
-        push	esi
-    native_1000df31:
-        mov	esi, ecx
-    native_1000df33:
-        mov	al, byte ptr [esi + 10dh]
-    native_1000df39:
-        test	al, al
-    native_1000df3b:
-        je	native_1000df44
-    native_1000df3d:
-        push	0h
-    native_1000df3f:
-        call	rts_options_save_1000d960
-    native_1000df44:
-        mov	eax, dword ptr [esi + 105h]
-    native_1000df4a:
-        test	eax, eax
-    native_1000df4c:
-        je	native_1000dff1
-    native_1000df52:
-        push	edi
-    native_1000df53:
-        mov	eax, dword ptr [esi + 105h]
-    native_1000df59:
-        test	eax, eax
-    native_1000df5b:
-        jne	native_1000df61
-    native_1000df5d:
-        xor	edi, edi
-    native_1000df5f:
-        jmp	native_1000df6c
-    native_1000df61:
-        mov	ecx, dword ptr [eax + 4h]
-    native_1000df64:
-        mov	edi, dword ptr [eax]
-    native_1000df66:
-        mov	dword ptr [esi + 109h], ecx
-    native_1000df6c:
-        mov	ecx, dword ptr [esi + 105h]
-    native_1000df72:
-        test	ecx, ecx
-    native_1000df74:
-        je	native_1000dfd5
-    native_1000df76:
-        cmp	dword ptr [ecx], edi
-    native_1000df78:
-        jne	native_1000df9d
-    native_1000df7a:
-        mov	eax, dword ptr [esi + 109h]
-    native_1000df80:
-        cmp	eax, ecx
-    native_1000df82:
-        jne	native_1000df8d
-    native_1000df84:
-        mov	edx, dword ptr [eax + 4h]
-    native_1000df87:
-        mov	dword ptr [esi + 109h], edx
-    native_1000df8d:
-        mov	eax, dword ptr [ecx + 4h]
-    native_1000df90:
-        test	ecx, ecx
-    native_1000df92:
-        mov	dword ptr [esi + 105h], eax
-    native_1000df98:
-        je	native_1000dfd5
-    native_1000df9a:
-        push	ecx
-    native_1000df9b:
-        jmp	native_1000dfcd
-    native_1000df9d:
-        mov	eax, dword ptr [ecx + 4h]
-    native_1000dfa0:
-        test	eax, eax
-    native_1000dfa2:
-        je	native_1000dfd5
-    native_1000dfa4:
-        cmp	dword ptr [eax], edi
-    native_1000dfa6:
-        je	native_1000dfb3
-    native_1000dfa8:
-        mov	ecx, eax
-    native_1000dfaa:
-        mov	eax, dword ptr [eax + 4h]
-    native_1000dfad:
-        test	eax, eax
-    native_1000dfaf:
-        jne	native_1000dfa4
-    native_1000dfb1:
-        jmp	native_1000dfd5
-    native_1000dfb3:
-        mov	edx, dword ptr [esi + 109h]
-    native_1000dfb9:
-        cmp	edx, eax
-    native_1000dfbb:
-        jne	native_1000dfc6
-    native_1000dfbd:
-        mov	edx, dword ptr [edx + 4h]
-    native_1000dfc0:
-        mov	dword ptr [esi + 109h], edx
-    native_1000dfc6:
-        mov	edx, dword ptr [eax + 4h]
-    native_1000dfc9:
-        push	eax
-    native_1000dfca:
-        mov	dword ptr [ecx + 4h], edx
-    native_1000dfcd:
-        call	nr::physics::rts_memory_free_1000c5b0
-    native_1000dfd2:
-        add	esp, 4h
-    native_1000dfd5:
-        test	edi, edi
-    native_1000dfd7:
-        je	native_1000dfe2
-    native_1000dfd9:
-        push	edi
-    native_1000dfda:
-        call	nr::physics::rts_memory_free_1000c5b0
-    native_1000dfdf:
-        add	esp, 4h
-    native_1000dfe2:
-        mov	eax, dword ptr [esi + 105h]
-    native_1000dfe8:
-        test	eax, eax
-    native_1000dfea:
-        jne	native_1000df53
-    native_1000dff0:
-        pop	edi
-    native_1000dff1:
-        pop	esi
-    native_1000dff2:
-        ret
+__declspec(noinline) void __fastcall rts_runtime_release_options_1000df30(std::uint8_t* object, void*) {
+    auto* const head = reinterpret_cast<Link* volatile*>(object + 0x105u);
+    auto* const cursor = reinterpret_cast<Link* volatile*>(object + 0x109u);
+    if (*reinterpret_cast<const volatile std::uint8_t*>(object + 0x10Du) != 0)
+        rts_options_save_1000d960(object, nullptr, nullptr);
+    if (*head != nullptr) {
+        do {
+            auto* first = *head;
+            std::uint8_t* entry = nullptr;
+            if (first != nullptr) {
+                auto* next = first->next;
+                entry = first->entry;
+                *cursor = next;
+            }
+            auto* current = *head;
+            if (current != nullptr) {
+                if (current->entry == entry) {
+                    auto* selected = *cursor;
+                    if (selected == current) *cursor = selected->next;
+                    auto* next = current->next;
+                    *head = next;
+                    nr::physics::rts_memory_free_1000c5b0(current);
+                } else {
+                    auto* found = current->next;
+                    while (found != nullptr && found->entry != entry) {
+                        current = found;
+                        found = found->next;
+                    }
+                    if (found != nullptr) {
+                        auto* selected = *cursor;
+                        if (selected == found) *cursor = selected->next;
+                        auto* next = found->next;
+                        current->next = next;
+                        nr::physics::rts_memory_free_1000c5b0(found);
+                    }
+                }
+            }
+            if (entry != nullptr) nr::physics::rts_memory_free_1000c5b0(entry);
+        } while (*head != nullptr);
     }
 }
 #pragma runtime_checks("", restore)

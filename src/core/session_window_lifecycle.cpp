@@ -1,3 +1,120 @@
+#if defined(NR2003_SERVER_FOREGROUND)
+
+#include <cstdint>
+#include <windows.h>
+
+namespace nr2003::menus {
+struct ViewManager;
+}
+
+namespace nr2003::server {
+
+volatile std::uint8_t application_fullscreen_00f718e1;
+extern volatile std::uint8_t input_start_flag_00f718e0;
+extern volatile std::uint8_t input_draw_enabled_00f718d9;
+extern std::uint8_t foreground_input_00f741d8[];
+extern std::int32_t show_mode_0075456c;
+
+HWND __cdecl main_window_005f4bc0();
+std::uint32_t __cdecl configure_renderer_005d2d00(std::uint32_t, std::uint32_t, std::uint32_t,
+    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
+void __cdecl configure_renderer_ec_005d2fb0(std::uint32_t, std::uint32_t);
+void __cdecl set_renderer_100_005d3570(std::uint32_t);
+void* __cdecl select_session_window_mode_0060e130(std::uint32_t, std::uint32_t, std::uint32_t);
+void __cdecl set_renderer_callbacks_005d3f90(void*, void*, void*);
+std::uint32_t __cdecl begin_renderer_e8_005d3bd0();
+std::uint32_t __cdecl load_session_window_images_0060e1c0();
+std::uint32_t __cdecl begin_resource_manager_006125d0();
+menus::ViewManager* __cdecl get_server_view_0060e6d0();
+std::uint32_t __fastcall select_view_mode_0060e8e0(menus::ViewManager*, void*,
+    std::uint32_t, std::uint32_t, std::uint32_t);
+std::uint32_t __fastcall begin_foreground_input_006192e0(void*, void*,
+    std::int32_t, std::int32_t, std::int32_t, std::int32_t, std::uint32_t);
+std::int32_t __cdecl initialize_view_input_rings_0061a0e0();
+std::uint8_t __cdecl begin_window_dialogs_00603900();
+void __fastcall end_foreground_input_00619340(void*, void*);
+void __cdecl end_resource_manager_006125e0();
+void __cdecl reset_renderer_005d31d0();
+std::int32_t __cdecl close_renderer_context_005d2ef0();
+void __cdecl end_window_dialogs_006039e0();
+void __cdecl cleanup_view_manager_0060e760();
+void __cdecl end_primary_registry_00611490();
+void __cdecl release_session_window_images_0060e310();
+
+void __cdecl write_track_position_005f53e0(void*, const void*);
+std::uint32_t __cdecl calculate_track_coordinates_00514c0a(
+    float*, float*, float*, float*, float*, float*, float*, float*, float*, float*, float*,
+    std::uint32_t, std::uint32_t, std::uint32_t);
+std::uint32_t __cdecl convert_track_position_0051321a(
+    void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*,
+    volatile std::uint32_t*, volatile std::uint32_t*, std::uint32_t, std::uint32_t,
+    std::uint32_t, std::uint32_t);
+
+// Server 0060DFD0..0060E12F. The renderer gets the complete options word;
+// the window geometry and show behavior use only its low byte.
+std::uint32_t __cdecl begin_session_window_0060dfd0(std::uint32_t width, std::uint32_t height,
+    std::uint32_t format, std::uint32_t mode, std::uint32_t options, std::uint32_t adapter) {
+    application_fullscreen_00f718e1 = static_cast<std::uint8_t>(mode);
+    if (configure_renderer_005d2d00(1, options, adapter, width, height, format, 1) != 1) return 0;
+    configure_renderer_ec_005d2fb0(0, 1);
+    set_renderer_100_005d3570(1);
+    if (!select_session_window_mode_0060e130(width, height, format)) goto close_context;
+    set_renderer_callbacks_005d3f90(reinterpret_cast<void*>(write_track_position_005f53e0),
+        reinterpret_cast<void*>(calculate_track_coordinates_00514c0a),
+        reinterpret_cast<void*>(convert_track_position_0051321a));
+    begin_renderer_e8_005d3bd0();
+    if (load_session_window_images_0060e1c0() != 1) goto close_context;
+    if (begin_resource_manager_006125d0() == 0) goto reset_renderer;
+    if (!get_server_view_0060e6d0()) goto end_resources;
+    if (select_view_mode_0060e8e0(get_server_view_0060e6d0(), nullptr, width, height, format) == 0)
+        goto end_resources;
+    {
+        const bool inset = static_cast<std::uint8_t>(options) == 0;
+        const auto offset = inset ? -30 : 0;
+        const auto padding = inset ? 30u : 0u;
+        if (begin_foreground_input_006192e0(foreground_input_00f741d8, nullptr, offset, offset,
+                static_cast<std::int32_t>(width + padding), static_cast<std::int32_t>(height + padding), 3) == 0)
+            goto end_resources;
+        if (initialize_view_input_rings_0061a0e0() == 0) goto end_foreground;
+        input_draw_enabled_00f718d9 = 0;
+        // The dialog-failure edge first calls 0061A120, a bare RET.
+        if (begin_window_dialogs_00603900() == 0) goto end_foreground;
+        const auto show = static_cast<const volatile std::int32_t&>(show_mode_0075456c);
+        if (inset && (show == SW_MINIMIZE || show == SW_SHOWMINIMIZED || show == SW_SHOWMINNOACTIVE))
+            ::ShowWindow(main_window_005f4bc0(), SW_MINIMIZE);
+    }
+    input_start_flag_00f718e0 = 1;
+    input_draw_enabled_00f718d9 = 1;
+    return 1;
+
+end_foreground:
+    end_foreground_input_00619340(foreground_input_00f741d8, nullptr);
+end_resources:
+    end_resource_manager_006125e0();
+reset_renderer:
+    reset_renderer_005d31d0();
+close_context:
+    close_renderer_context_005d2ef0();
+    return 0;
+}
+
+// Server 0060E2D0..0060E303.
+void __cdecl end_session_window_0060e2d0() {
+    input_start_flag_00f718e0 = 0;
+    end_window_dialogs_006039e0();
+    end_foreground_input_00619340(foreground_input_00f741d8, nullptr);
+    cleanup_view_manager_0060e760();
+    end_primary_registry_00611490();
+    // 0061A120 has no ring teardown work.
+    end_resource_manager_006125e0();
+    release_session_window_images_0060e310();
+    close_renderer_context_005d2ef0();
+}
+
+} // namespace nr2003::server
+
+#else
+
 #include "session_window_lifecycle.h"
 #include "game_session_lifecycle.h"
 #include "application.h"
@@ -81,3 +198,5 @@ void __cdecl end_session_window_0060e7c0() {
     menus::close_renderer_context_005d33e0();
 }
 }
+
+#endif

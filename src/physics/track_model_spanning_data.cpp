@@ -22,5 +22,4 @@ char spanning_registration_name_007547d0[29] = "SpanningVertexListDescriptor";
 char spanning_class_name_007550a4[29] = "SpanningVertexListDescriptor";
 char spanning_vertex_format_00754b08[21] = "%snum_vertices = %f\n";
 char spanning_frame_format_00754b20[23] = "%snum_ref_frames = %f\n";
-ModelDescriptorRegistration spanning_registration_00f5e8f8{};
 }

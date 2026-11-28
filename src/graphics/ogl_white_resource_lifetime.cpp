@@ -23,10 +23,10 @@ void __fastcall destroy_ogl_white_10036450(void* object) {
     initialize_ogl_texture_key_100369d0(&key);
     if (key_ogl_white_100369f0(&key, nullptr, object) == 1) {
         void* node;
-        if (!ogl_frame_field<std::uint32_t>(&ogl_texture_cache_1016f9f4, 0))
+        if (!ogl_texture_cache_1016f9f4.count)
             end_ogl_texture_cache_10006140(&ogl_texture_cache_1016f9f4, nullptr, &node);
         else {
-            const auto root = ogl_frame_field<void*>(&ogl_texture_cache_root_1016fa00, 0);
+            const auto root = ogl_texture_cache_1016f9f4.end.left;
             OglTextureRecord record;
             copy_ogl_texture_key_10036c70(&record.key, nullptr, &key);
             record.texture = ogl_frame_field<void*>(root, 0x18);
@@ -35,16 +35,16 @@ void __fastcall destroy_ogl_white_10036450(void* object) {
             node = ogl_frame_field<void*>(found, 0);
             dispose_ogl_texture_key_10036aa0(&record.key);
         }
-        if (node != &ogl_texture_cache_sentinel_1016f9f8) {
+        if (node != &ogl_texture_cache_1016f9f4.end) {
             void* iterator;
             erase_ogl_white_cache_10037030(&ogl_texture_cache_1016f9f4, nullptr, &iterator, node);
         }
-        if (!ogl_frame_field<std::uint32_t>(&ogl_cup_texture_cache_1016fa08, 0)) {
+        if (!ogl_cup_texture_cache_1016fa08.count) {
             void* iterator;
             const auto found = end_ogl_texture_cache_10006140(&ogl_cup_texture_cache_1016fa08, nullptr, &iterator);
             node = ogl_frame_field<void*>(found, 0);
         } else {
-            const auto root = ogl_frame_field<void*>(&ogl_cup_texture_cache_1016fa08, 0x0C);
+            const auto root = ogl_cup_texture_cache_1016fa08.end.left;
             OglTextureRecord record;
             copy_ogl_texture_record_10037100(&record, nullptr, &key,
                 reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(root) + 0x18u));
@@ -53,8 +53,7 @@ void __fastcall destroy_ogl_white_10036450(void* object) {
             node = ogl_frame_field<void*>(found, 0);
             dispose_ogl_texture_key_10036aa0(&record.key);
         }
-        const auto sentinel = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&ogl_cup_texture_cache_1016fa08) + 4u);
-        if (node != sentinel) {
+        if (node != &ogl_cup_texture_cache_1016fa08.end) {
             void* iterator;
             erase_ogl_white_cache_10037030(&ogl_cup_texture_cache_1016fa08, nullptr, &iterator, node);
         }

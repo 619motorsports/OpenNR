@@ -25,7 +25,7 @@ namespace nr2003::core {
 std::uint32_t recorded_bank_step_0074fd74 = 0x3b638e39;
 
 // Use the existing views for operands shared with other functions.
-extern const std::uint8_t recorded_bank_constant_006ecfe8[];
+extern const std::uint8_t controller_step_constant_006ecfe8[];
 using network::preparation_literal_006f0e78;
 using integer_lifecycle_detail::word;
 using U=std::uint32_t;
@@ -90,9 +90,9 @@ void __fastcall configure_recorded_bank_0054c1c0(void* object,void*,U,U) {
     auto* record=static_cast<std::uint8_t*>(object);
     word(record,0x6c)=homes[0];
     const U bank=homes[1];
-    auto* table=word<std::uint8_t**>(track_initial_banks_00734368);
+    auto* table=track_initial_banks_00734368.records;
     word<void*>(record,0x70)=table[bank];
-    table=word<std::uint8_t**>(track_initial_banks_00734368);
+    table=track_initial_banks_00734368.records;
     auto* source=table[bank]+0x24;
     for(U index=0;index<27;++index)word(record,index*4)=word<U>(source,index*4);
     homes[1]=0;
@@ -245,19 +245,19 @@ void __fastcall configure_recorded_bank_0054c1c0(void* object,void*,U,U) {
     word(record,0x974)=0x1b;
     double base;
     __asm {
-        fld qword ptr [recorded_bank_constant_006ecfe8]
+        fld qword ptr [controller_step_constant_006ecfe8]
         mov eax,record
         fld dword ptr [eax+30h]
         call crt_x87_pow_006c5c40
         fstp qword ptr base
-        fld qword ptr [recorded_bank_constant_006ecfe8]
+        fld qword ptr [controller_step_constant_006ecfe8]
         mov eax,record
         fld dword ptr [eax+30h]
         fsub qword ptr [track_constant_006e9808]
         call crt_x87_pow_006c5c40
         mov eax,record
         fmul dword ptr [eax+30h]
-        fld qword ptr [recorded_bank_constant_006ecfe8]
+        fld qword ptr [controller_step_constant_006ecfe8]
         fmul st(0),st(1)
         mov edx,homes
         mov dword ptr [edx],3

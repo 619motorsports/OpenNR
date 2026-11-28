@@ -16,7 +16,7 @@
 namespace nr2003::core {
 struct TrackControllerTime { void __thiscall gap_0051c0b0(std::uint32_t, std::uint32_t); };
 // Raw words retain the native calling interfaces.
-struct TrackStepProtected { void __thiscall replace_0040bde0(const void*); };
+struct TrackStepProtected { double __thiscall replace_0040bde0(const void*); };
 struct TrackStepDamage {
     void __thiscall set_ratio_0054b5a0(std::uint32_t);
     void __thiscall set_flag_0054b610(std::uint32_t);

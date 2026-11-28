@@ -95,4 +95,10 @@ const char* __thiscall RtsFileFinder::name_1000d310() {
     return reinterpret_cast<const char*>(reinterpret_cast<std::uintptr_t>(rts_find_field<void*>(this, 4)) + 0x2cu);
 }
 
+// RTS 1000D320. Return the path buffer inside the active find data.
+const char* __thiscall RtsFileFinder::path_name_1000d320() const {
+    auto* const data = rts_find_field<void*>(const_cast<RtsFileFinder*>(this), 4);
+    return reinterpret_cast<const char*>(reinterpret_cast<std::uintptr_t>(data) + 0x34au);
+}
+
 }

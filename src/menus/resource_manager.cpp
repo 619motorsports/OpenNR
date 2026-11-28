@@ -10,7 +10,6 @@ void __cdecl mem_free_005cfccc(void* allocation);
 void* __cdecl pointer_node_allocator_006132f0();
 void* __cdecl name_node_allocator_00613320();
 
-ResourceManager* resource_manager_state_00f72930 = nullptr;
 
 ResourceManager* __cdecl resource_manager_00611db0() {
     if (resource_manager_state_00f72930 == nullptr) {
@@ -87,7 +86,7 @@ void __thiscall ResourceManager::release_00612950(void* object) {
         name_key.initialize_00612ae0(reinterpret_cast<ResourceNode*>(candidate)->key.name, nullptr);
         if (by_pointer.count != 0) {
             --by_pointer.count;
-            by_pointer.sentinel.remove_005cfe04(candidate);
+            by_pointer.sentinel.remove_10012af0(candidate);
             candidate->left = candidate->right = candidate->parent = nullptr;
             pointer_node_allocator_006132f0();
             reinterpret_cast<ResourceNode*>(candidate)->key.dispose_00612b40();
@@ -108,7 +107,7 @@ void __thiscall ResourceManager::release_00612950(void* object) {
         }
         if (by_name.count != 0) {
             --by_name.count;
-            by_name.sentinel.remove_005cfe04(candidate);
+            by_name.sentinel.remove_10012af0(candidate);
             candidate->left = candidate->right = candidate->parent = nullptr;
             name_node_allocator_00613320();
             reinterpret_cast<ResourceNode*>(candidate)->key.dispose_00612b40();

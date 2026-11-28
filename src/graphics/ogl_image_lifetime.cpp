@@ -1,6 +1,10 @@
 #include "ogl_texture_refresh.h"
 
 namespace nr::graphics {
+
+// rend_ogl.dll 10065830: one image slot.
+void* const ogl_image_table_10065830[1] = {reinterpret_cast<void*>(&delete_ogl_image_1000cd10)};
+
 // rend_ogl.dll 1000CD10, 34 bytes.
 void* __fastcall delete_ogl_image_1000cd10(void* image, void*, std::uint8_t flags) {
     destroy_ogl_image_10010510(image);

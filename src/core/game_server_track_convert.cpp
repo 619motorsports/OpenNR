@@ -1,506 +1,255 @@
 #include "game_server_track_convert.h"
 
-namespace nr2003::core {
-using namespace nr::physics;
+#include "x87_trig.h"
 
-// NR2003.exe 0051370A, 1942 bytes. Keep actual argument-word scratch and late output pointers.
-__declspec(noinline) std::uint32_t __cdecl convert_track_position_0051370a(
-    void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*,
-    volatile std::uint32_t*, volatile std::uint32_t*, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t) {
-    volatile std::uint32_t* incoming;
-    __asm {
-        lea eax, [ebp + 8]
-        mov incoming, eax
+#if defined(NR2003_SERVER_TRACK_CONVERT)
+namespace nr2003::server {
+extern std::int32_t track_segment_count_00bac990;
+extern std::uint8_t* track_segments_00bce7a4;
+long double __cdecl track_position_wrap_00516b1a(std::uint32_t);
+void __cdecl select_linked_track_surface_00513c4a(
+    void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*,
+    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
+std::uint32_t __cdecl search_track_position_0051400a(
+    void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*,
+    void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
+    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
+#else
+namespace nr2003::core {
+#endif
+
+namespace track_convert_abi {
+using Word = std::uint32_t;
+#if defined(NR2003_SERVER_TRACK_CONVERT)
+const volatile auto& segment_count = track_segment_count_00bac990;
+auto* volatile& segment_base = track_segments_00bce7a4;
+constexpr auto select_link = select_linked_track_surface_00513c4a;
+constexpr auto wrap_position = track_position_wrap_00516b1a;
+constexpr auto search = search_track_position_0051400a;
+const float zero = 0, one = 1;
+Word __fastcall boundary(void*, Word, Word, Word, Word, Word)
+    __asm__("?track_boundary_nonnegative_005190e0@server@nr2003@@YIIPAUTrackBoundary@physics@nr@@MMMM@Z");
+void __cdecl adjust(void*, Word, Word, Word, Word, float*, float*)
+    __asm__("?adjust_track_surface_005139ba@server@nr2003@@YAXPAXIMMMPAM1@Z");
+#else
+const volatile auto& segment_count = nr::physics::track_segment_count_00bad920;
+auto* volatile& segment_base = nr::physics::track_segments_00bcf734;
+constexpr auto select_link = select_linked_track_surface_0051413a;
+constexpr auto search = search_track_position_005144fa;
+const float& zero = nr::physics::track_zero_006ea454;
+const float& one = nr::physics::track_one_006e97d8;
+long double __cdecl wrap_position(Word) __asm__("?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
+Word __fastcall boundary(void*, Word, Word, Word, Word, Word)
+    __asm__("?track_boundary_nonnegative_005195d0@physics@nr@@YIIPAUTrackBoundary@12@MMMM@Z");
+void __cdecl adjust(void*, Word, Word, Word, Word, float*, float*)
+    __asm__("?adjust_track_surface_00513eaa@physics@nr@@YAXPAXIMMMPAM1@Z");
+#endif
+}
+
+namespace {
+using namespace track_convert_abi;
+using nr2003::core::binding_atan;
+using nr2003::core::binding_load_float;
+using nr2003::core::binding_store_float;
+
+const volatile float& real(const volatile Word& storage) {
+    return reinterpret_cast<const volatile float&>(storage);
+}
+
+const volatile float& field(const void* record, unsigned offset = 0) {
+    return *reinterpret_cast<const volatile float*>(static_cast<const unsigned char*>(record) + offset);
+}
+
+Word word(const void* record, unsigned offset = 0) {
+    return *reinterpret_cast<const volatile Word*>(static_cast<const unsigned char*>(record) + offset);
+}
+
+unsigned compare(long double value, const volatile float& limit) {
+    unsigned short status;
+    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(limit) : "st");
+    return status;
+}
+
+Word rounded(long double value) {
+    Word bits;
+    binding_store_float(&bits, value);
+    return bits;
+}
+
+long double polynomial(const void* strip, unsigned base, const volatile float& x) {
+    long double value = binding_load_float(x) * field(strip, base);
+    value = (value + field(strip, base + 4)) * x;
+    value = (value + field(strip, base + 8)) * x;
+    return value + field(strip, base + 12);
+}
+
+template<bool Projection>
+long double inverse_radius(Word squared_bits, long double squared) {
+    const auto seed_bits = (0xbe7ffffdu - squared_bits) >> 1;
+    const auto seed = binding_load_float(real(seed_bits));
+    const auto half = 0.5L * squared;
+    auto result = (1.5L - (seed * seed) * half) * seed;
+    for (unsigned pass = 0; pass != 3; ++pass) {
+        const auto square = Projection ? (result * result) * half : (half * result) * result;
+        result *= 1.5L - square;
     }
-    const auto cache = incoming[16];
-    const auto strip_byte = reinterpret_cast<volatile std::uint8_t*>(incoming + 16)[2];
-    incoming[16] = strip_byte;
-    volatile std::uint32_t boundary_index = cache >> 24;
-    const auto count = *reinterpret_cast<volatile std::int32_t*>(&track_segment_count_00bad920);
-    volatile std::uint32_t segment_index = cache & 0x7FFFu;
-    if (static_cast<std::int32_t>(segment_index) >= count) {
+    return result;
+}
+}
+
+// Main 0051370A / Server 0051321A keep the strip, X, and Y in caller slots.
+__declspec(noinline) Word __cdecl
+#if defined(NR2003_SERVER_TRACK_CONVERT)
+convert_track_position_0051321a(
+#else
+convert_track_position_0051370a(
+#endif
+    void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*,
+    volatile Word*, volatile Word*, Word x_input, Word y_input, Word, Word hint) {
+    auto* const homes = reinterpret_cast<volatile Word*>(
+        static_cast<unsigned char*>(__builtin_frame_address(0)) + 8);
+    const auto out = [homes](unsigned index) { return reinterpret_cast<void*>(homes[index]); };
+    auto& strip_index = static_cast<volatile Word&>(hint);
+    auto& world_x = static_cast<volatile Word&>(x_input);
+    auto& world_y = static_cast<volatile Word&>(y_input);
+    const auto cache = strip_index;
+    Word segment_index = cache & 0x7fff;
+    Word boundary_index = cache >> 24;
+    strip_index = (cache >> 16) & 0xff;
+    if (static_cast<std::int32_t>(segment_index) >= segment_count) {
         segment_index = 0;
-        incoming[16] = 0;
+        strip_index = 0;
         boundary_index = 0;
     }
-    auto* row = reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(
-        *reinterpret_cast<std::uint8_t* volatile*>(&track_segments_00bcf734)) + segment_index * 0x1550u);
-    volatile std::uint32_t along = 0, lateral = 0, direction_x = 0, direction_y = 0;
-    volatile std::uint32_t temporary, fraction, inverse_width, saved_along, saved_lateral;
-    std::uint16_t status;
-    __asm {
-        mov ecx, row
-        fld dword ptr [ebp + 60]
-        fsub dword ptr [ecx + 0x30]
-        fld dword ptr [ebp + 64]
-        fsub dword ptr [ecx + 0x34]
-        fld st(0)
-    }
-    if (server_packet_field<std::uint32_t>(row, 0) == 1) {
-        __asm {
-            mov ecx, row
-            fmul dword ptr [ecx + 0x3c]
-            fld st(2)
-            fmul dword ptr [ecx + 0x38]
-            faddp st(1), st(0)
-            fstp dword ptr along
-            fmul dword ptr [ecx + 0x44]
-            fxch
-            fmul dword ptr [ecx + 0x40]
-            faddp st(1), st(0)
-            fstp dword ptr lateral
-            mov eax,dword ptr [ecx + 0x44]
-            mov dword ptr direction_x,eax
-            fld dword ptr [ecx + 0x40]
-            fchs
-        }
+
+    auto* row = segment_base + segment_index * 0x1550;
+    const auto dx = binding_load_float(real(world_x)) - field(row, 0x30);
+    const auto dy = binding_load_float(real(world_y)) - field(row, 0x34);
+    Word along, lateral, direction_x, direction_y;
+    if (word(row) == 1) {
+        const auto along_y = dy * field(row, 0x3c);
+        along = rounded(along_y + dx * field(row, 0x38));
+        const auto lateral_y = dy * field(row, 0x44);
+        lateral = rounded(lateral_y + dx * field(row, 0x40));
+        direction_x = word(row, 0x44);
+        direction_y = rounded(-binding_load_float(field(row, 0x40)));
     } else {
-        __asm {
-            mov ecx, row
-            fmul st(0), st(1)
-            fld st(2)
-            fmul st(0), st(3)
-            mov eax,0xbe7ffffd
-            faddp st(1), st(0)
-            fst dword ptr temporary
-            mov edi,dword ptr temporary
-            fld dword ptr [track_half_006ea44c]
-            sub eax,edi
-            shr eax,0x1
-            fmul st(0), st(1)
-            mov dword ptr temporary,eax
-            fld dword ptr temporary
-            fmul dword ptr temporary
-            fmul st(0), st(1)
-            fsubr dword ptr [track_three_halves_006ea494]
-            fmul dword ptr temporary
-            fld st(0)
-            fmul st(0), st(1)
-            fmul st(0), st(2)
-            fsubr dword ptr [track_three_halves_006ea494]
-            fmulp st(1), st(0)
-            fld st(0)
-            fmul st(0), st(1)
-            fmul st(0), st(2)
-            fsubr dword ptr [track_three_halves_006ea494]
-            fmulp st(1), st(0)
-            fld st(0)
-            fmul st(0), st(1)
-            fmulp st(2), st(0)
-            fxch
-            fsubr dword ptr [track_three_halves_006ea494]
-            fmul st(0), st(1)
-            fxch
-            fstp st(0)
-            fld st(2)
-            fmul dword ptr [ecx + 0x38]
-            fld st(4)
-            fmul dword ptr [ecx + 0x3c]
-            fsubp st(1), st(0)
-            fld st(3)
-            fmul dword ptr [ecx + 0x3c]
-            fld st(5)
-            fmul dword ptr [ecx + 0x38]
-            faddp st(1), st(0)
-            fpatan
-            fmul dword ptr [ecx + 0x48]
-            fstp dword ptr along
-            fxch
-            fmul st(0), st(1)
-            fsubr dword ptr [ecx + 0x40]
-            fmul dword ptr [ecx + 0x10]
-            fstp dword ptr lateral
-            fmul dword ptr [ecx + 0x10]
-            fstp dword ptr temporary
-            fmul dword ptr temporary
-            fchs
-            fstp dword ptr direction_x
-            fmul dword ptr temporary
-        }
+        const auto squared = (dy * dy) + (dx * dx);
+        const auto inverse = inverse_radius<true>(rounded(squared), squared);
+        const auto cross = (dy * field(row, 0x38)) - (dx * field(row, 0x3c));
+        const auto dot = (dy * field(row, 0x3c)) + (dx * field(row, 0x38));
+        along = rounded(binding_atan(cross, dot) * field(row, 0x48));
+        lateral = rounded((field(row, 0x40) - squared * inverse) * field(row, 0x10));
+        const auto scale = rounded(inverse * field(row, 0x10));
+        direction_x = rounded(-(dy * real(scale)));
+        direction_y = rounded(dx * real(scale));
     }
-    __asm {
-        fstp dword ptr direction_y
-        fld dword ptr along
-        fcomp dword ptr [track_zero_006ea454]
-        fnstsw ax
-        mov status, ax
+
+    const auto next = [&](Word direction, Word cost, Word raw_x, Word raw_y) {
+        return search(out(0), out(1), out(2), out(3), out(4), out(5), out(6), out(7),
+            out(8), out(9), out(10), out(11), out(12), raw_x, raw_y, homes[15],
+            segment_index, direction, cost, segment_index, boundary_index, strip_index);
+    };
+    const auto absolute = lateral & 0x7fffffffu;
+    if ((compare(binding_load_float(real(along)), zero) & 0x100) != 0) {
+        const auto cost = binding_load_float(real(absolute)) - (real(along) * field(row, 8));
+        return next(0xffffffffu, rounded(cost), world_x, world_y);
     }
-    volatile std::uint32_t distance, absolute;
-    std::uint32_t search_direction;
-    bool interior = (status & 0x100u) == 0;
-    if (!interior) {
-        absolute = lateral & 0x7FFFFFFFu;
-        __asm {
-            mov ecx, row
-            fld dword ptr absolute
-            fld dword ptr along
-            fmul dword ptr [ecx + 8]
-            fsubp st(1), st(0)
-            fstp dword ptr distance
-        }
-        search_direction = 0xFFFFFFFFu;
-    } else {
-        __asm {
-            mov ecx, row
-            fld dword ptr along
-            fcomp dword ptr [ecx + 0x14]
-            fnstsw status
-        }
-        interior = (((status >> 8) ^ (status >> 14)) & 1u) != 0;
-        if (!interior) {
-            absolute = lateral & 0x7FFFFFFFu;
-            __asm {
-                mov ecx, row
-                fld dword ptr along
-                fsub dword ptr [track_one_006e97d8]
-                fmul dword ptr [ecx + 8]
-                fadd dword ptr absolute
-                fstp dword ptr distance
-            }
-            search_direction = 1;
-        }
+    const auto side = compare(binding_load_float(real(along)), field(row, 0x14)) & 0x4100;
+    if (side != 0x100 && side != 0x4000) {
+        const auto cost = (binding_load_float(real(along)) - one) * field(row, 8) + real(absolute);
+        return next(1, rounded(cost), world_x, world_y);
     }
-    std::uint32_t fallback_x, fallback_y;
-    if (interior) {
-        saved_along = along;
-        saved_lateral = lateral;
-        const auto boundary_limit = server_packet_field<std::int32_t>(row, 0x58);
-        if (static_cast<std::int32_t>(boundary_index) >= boundary_limit)
-            boundary_index = static_cast<std::uint32_t>(boundary_limit);
-        auto* boundary = reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(row) +
-            boundary_index * 0x24u + 0x578u);
-        for (;;) {
-            if (server_packet_field<std::uint32_t>(boundary, 8) != 0) {
-                __asm {
-                    mov esi, boundary
-                    fld dword ptr [ebp + 60]
-                    fsub dword ptr [esi + 0x14]
-                    fmul dword ptr [esi + 0x20]
-                    fld dword ptr [ebp + 64]
-                    fsub dword ptr [esi + 0x18]
-                    fmul dword ptr [esi + 0x1c]
-                    fsubp st(1), st(0)
-                }
-            } else {
-                __asm {
-                    mov esi, boundary
-                    fld dword ptr along
-                    fmul dword ptr [esi + 0x10]
-                    fadd dword ptr [esi + 0xc]
-                    fsub dword ptr lateral
-                }
-            }
-            __asm {
-                fcomp dword ptr [track_zero_006ea454]
-                fnstsw status
-            }
-            if ((status & 0x100u) == 0) break;
-            ++boundary_index;
-            boundary += 0x24;
-        }
-        const auto raw_y = incoming[14];
-        const auto raw_x = incoming[13];
-        fallback_y = raw_y;
-        fallback_x = raw_x;
-        std::uint32_t nonnegative;
-        do {
-            --boundary_index;
-            boundary -= 0x24;
-            __asm {
-                push raw_y
-                push raw_x
-                push saved_lateral
-                push saved_along
-                mov ecx, boundary
-                call track_boundary_nonnegative_005195d0
-                mov nonnegative, eax
-            }
-        } while ((nonnegative & 0xFFu) != 0);
-        if (static_cast<std::int32_t>(boundary_index) > 0 &&
-            static_cast<std::int32_t>(boundary_index) < server_packet_field<std::int32_t>(row, 0x58)) {
-            const auto strip_limit = server_packet_field<std::int32_t>(row, 0x54);
-            auto strip_index = incoming[16];
-            if (static_cast<std::int32_t>(strip_index) >= strip_limit)
-                strip_index = static_cast<std::uint32_t>(strip_limit);
-            auto* strip = reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(row) +
-                strip_index * 0x48u + 0x68u);
-            __asm {
-                mov ecx, strip
-                fld dword ptr along
-                mov eax, strip_index
-                mov [ebp + 72], eax
-                fmul dword ptr [ecx + 4]
-                fadd dword ptr [ecx]
-                fcomp dword ptr lateral
-                fnstsw status
-            }
-            while ((((status >> 8) ^ (status >> 10)) & 1u) != 0) {
-                strip += 0x48;
-                __asm {
-                    mov ecx, strip
-                    fld dword ptr along
-                    mov eax, [ebp + 72]
-                    inc eax
-                    mov [ebp + 72], eax
-                    fmul dword ptr [ecx + 4]
-                    fadd dword ptr [ecx]
-                    fcomp dword ptr lateral
-                    fnstsw status
-                }
-            }
-            do {
-                strip -= 0x48;
-                __asm {
-                    mov ecx, strip
-                    fld dword ptr along
-                    mov eax, [ebp + 72]
-                    dec eax
-                    mov [ebp + 72], eax
-                    fmul dword ptr [ecx + 4]
-                    fadd dword ptr [ecx]
-                    fcomp dword ptr lateral
-                    fnstsw status
-                }
-            } while ((status & 0x4100u) == 0);
-            void* height_output;
-            void* surface_output;
-            __asm {
-                mov ecx, strip
-                fld dword ptr along
-                mov eax,ecx
-                mov esi,dword ptr [ebp + 16]
-                mov dword ptr strip,eax
-                mov ebx,dword ptr [ebp + 28]
-                fmul dword ptr [ecx + 0xc]
-                fadd dword ptr [ecx + 0x8]
-                fdivr dword ptr [track_one_006e97d8]
-                fstp dword ptr inverse_width
-                fld dword ptr along
-                fmul dword ptr [ecx + 0x4]
-                fadd dword ptr [ecx]
-                fsubr dword ptr lateral
-                fmul dword ptr inverse_width
-                fstp dword ptr fraction
-                fld dword ptr [ebp + 60]
-                fstp dword ptr [esi]
-                fld dword ptr [ebp + 64]
-                mov esi,dword ptr [ebp + 20]
-                fstp dword ptr [esi]
-                fld dword ptr along
-                fmul dword ptr [ecx + 0x30]
-                fadd dword ptr [ecx + 0x34]
-                fmul dword ptr along
-                fadd dword ptr [ecx + 0x38]
-                fmul dword ptr along
-                fadd dword ptr [ecx + 0x3c]
-                fmul dword ptr fraction
-                fld dword ptr along
-                fmul dword ptr [ecx + 0x18]
-                fadd dword ptr [ecx + 0x1c]
-                fmul dword ptr along
-                fadd dword ptr [ecx + 0x20]
-                fmul dword ptr along
-                fadd dword ptr [ecx + 0x24]
-                mov ecx,dword ptr [ebp + 24]
-                faddp st(1), st(0)
-                fld st(0)
-                fstp dword ptr [ecx]
-                fstp dword ptr [ebx]
-                mov height_output, ecx
-                mov surface_output, ebx
-            }
-            if (server_packet_field<std::uint32_t>(row, 0x1C) != 0) {
-                select_linked_track_surface_0051413a(
-                    &row, const_cast<std::uint32_t*>(&segment_index), const_cast<std::uint32_t*>(&along),
-                    const_cast<std::uint32_t*>(&fraction), const_cast<std::uint32_t*>(&inverse_width),
-                    const_cast<std::uint32_t*>(&lateral), const_cast<std::uint32_t*>(&direction_x),
-                    const_cast<std::uint32_t*>(&direction_y), &strip,
-                    const_cast<std::uint32_t*>(incoming + 16), &boundary,
-                    const_cast<std::uint32_t*>(&boundary_index), height_output, surface_output,
-                    raw_x, raw_y, incoming[15]);
-            }
-            __asm {
-                mov edx, row
-                mov eax, strip
-                fld dword ptr along
-                fmul dword ptr [eax + 0x30]
-                cmp dword ptr [edx],0x1
-                fadd dword ptr [eax + 0x34]
-                fmul dword ptr along
-                fadd dword ptr [eax + 0x38]
-                fmul dword ptr along
-                fadd dword ptr [eax + 0x3c]
-                fmul dword ptr inverse_width
-                fchs
-            }
-            if (server_packet_field<std::uint32_t>(row, 0) == 1) {
-                __asm {
-                    mov edx, row
-                    fld dword ptr [edx + 0xc]
-                }
-            } else {
-                __asm {
-                    mov edx, row
-                    fld dword ptr [edx + 0x44]
-                    fsub dword ptr lateral
-                    fmul dword ptr [edx + 0x50]
-                    fdivr dword ptr [track_one_006e97d8]
-                }
-            }
-            std::uint32_t seed_bits, final_strip;
-            __asm {
-                mov eax, strip
-                fld dword ptr along
-                fmul dword ptr [eax + 0x40]
-                mov esi,dword ptr [ebp + 32]
-                mov edi,dword ptr [ebp + 36]
-                fadd dword ptr [eax + 0x44]
-                fmul dword ptr along
-                fadd dword ptr [eax + 0x38]
-                fmul dword ptr fraction
-                fld dword ptr along
-                fmul dword ptr [eax + 0x28]
-                fadd dword ptr [eax + 0x2c]
-                fmul dword ptr along
-                fadd dword ptr [eax + 0x20]
-                faddp st(1), st(0)
-                fld dword ptr fraction
-                fmul dword ptr [eax + 0xc]
-                fadd dword ptr [eax + 0x4]
-                mov eax,0xbe7ffffd
-                fmul st(0), st(3)
-                faddp st(1), st(0)
-                fmul st(0), st(1)
-                fchs
-                fstp dword ptr temporary
-                fstp st(0)
-                fld dword ptr temporary
-                fmul dword ptr direction_x
-                fld st(1)
-                fmul dword ptr direction_y
-                fsubp st(1), st(0)
-                fstp dword ptr [esi]
-                fmul dword ptr direction_x
-                fld dword ptr temporary
-                fmul dword ptr direction_y
-                faddp st(1), st(0)
-                fld st(0)
-                fstp dword ptr [edi]
-                fld dword ptr [esi]
-                fld st(0)
-                fmul st(0), st(1)
-                fld st(2)
-                fmul st(0), st(3)
-                faddp st(1), st(0)
-                fadd dword ptr [track_one_006e97d8]
-                fstp dword ptr [ebp + 60]
-                mov ecx,dword ptr [ebp + 60]
-                mov seed_bits,ecx
-                fstp st(0)
-                fstp st(0)
-                fld dword ptr [ebp + 60]
-                fmul dword ptr [track_half_006ea44c]
-                sub eax,seed_bits
-                shr eax,0x1
-                mov dword ptr [ebp + 64],eax
-                fld dword ptr [ebp + 64]
-                fmul dword ptr [ebp + 64]
-                fmul st(0), st(1)
-                fsubr dword ptr [track_three_halves_006ea494]
-                fmul dword ptr [ebp + 64]
-                fld st(1)
-                fmul st(0), st(1)
-                fmul st(0), st(1)
-                fsubr dword ptr [track_three_halves_006ea494]
-                fmulp st(1), st(0)
-                fld st(1)
-                fmul st(0), st(1)
-                fmul st(0), st(1)
-                fsubr dword ptr [track_three_halves_006ea494]
-                fmulp st(1), st(0)
-                fxch
-                fmul st(0), st(1)
-                fmul st(0), st(1)
-                fsubr dword ptr [track_three_halves_006ea494]
-                fmul st(0), st(1)
-                mov ebx, surface_output
-                mov edx, row
-                mov eax,dword ptr along
-                lea ecx,temporary
-                push ecx
-                mov ecx,dword ptr lateral
-                fstp dword ptr [ebp + 64]
-                push ebx
-                push eax
-                fstp st(0)
-                fld dword ptr along
-                fmul dword ptr [edx + 0x8]
-                mov eax,dword ptr boundary
-                push ecx
-                fadd dword ptr [edx + 0x4]
-                mov ecx,dword ptr [eax]
-                fstp dword ptr [ebp + 60]
-                mov ebx,dword ptr [ebp + 60]
-                push ebx
-                push ecx
-                push edx
-                call adjust_track_surface_00513eaa
-                fld dword ptr [ebp + 64]
-                fmul dword ptr [esi]
-                mov edx,dword ptr [ebp + 40]
-                mov eax,dword ptr boundary
-                mov ecx,dword ptr [ebp + 52]
-                push ebx
-                fstp dword ptr [esi]
-                fld dword ptr [ebp + 64]
-                fmul dword ptr [edi]
-                fstp dword ptr [edi]
-                fld dword ptr [ebp + 64]
-                fstp dword ptr [edx]
-                fild dword ptr [eax]
-                mov edx,dword ptr [ebp + 56]
-                fstp dword ptr [ecx]
-                fild dword ptr [eax + 0x4]
-                mov eax,dword ptr [ebp + 44]
-                mov ecx,dword ptr [ebp + 48]
-                fstp dword ptr [edx]
-                fld dword ptr direction_x
-                fstp dword ptr [eax]
-                fld dword ptr direction_y
-                fstp dword ptr [ecx]
-                call track_position_wrap_0051700a
-                mov edx,dword ptr [ebp + 8]
-                mov eax,dword ptr [ebp + 12]
-                mov edi,dword ptr [ebp + 72]
-                mov final_strip, edi
-                add esp,0x20
-                fstp dword ptr [edx]
-                fld dword ptr lateral
-                mov edx,dword ptr segment_index
-                fstp dword ptr [eax]
-            }
-            return ((boundary_index << 8 | final_strip) << 16) | segment_index | 0x8000u;
-        }
-        incoming[14] = lateral;
-        incoming[13] = incoming[14] & 0x7FFFFFFFu;
-        __asm {
-            fld dword ptr [ebp + 60]
-            fstp dword ptr distance
-        }
-        search_direction = 1;
-    } else {
-        fallback_x = incoming[13];
-        fallback_y = incoming[14];
+
+    const auto boundary_limit = static_cast<std::int32_t>(word(row, 0x58));
+    if (static_cast<std::int32_t>(boundary_index) >= boundary_limit) boundary_index = boundary_limit;
+    auto* edge_record = row + 0x578 + boundary_index * 0x24;
+    while (!boundary(edge_record, 0, along, lateral, world_x, world_y)) {
+        ++boundary_index;
+        edge_record += 0x24;
     }
-    return search_track_position_005144fa(
-        reinterpret_cast<void*>(incoming[0]), reinterpret_cast<void*>(incoming[1]),
-        reinterpret_cast<void*>(incoming[2]), reinterpret_cast<void*>(incoming[3]),
-        reinterpret_cast<void*>(incoming[4]), reinterpret_cast<void*>(incoming[5]),
-        reinterpret_cast<void*>(incoming[6]), reinterpret_cast<void*>(incoming[7]),
-        reinterpret_cast<void*>(incoming[8]), reinterpret_cast<void*>(incoming[9]),
-        reinterpret_cast<void*>(incoming[10]), reinterpret_cast<void*>(incoming[11]),
-        reinterpret_cast<void*>(incoming[12]), fallback_x, fallback_y, incoming[15],
-        segment_index, search_direction, distance, segment_index, boundary_index, incoming[16]);
+    auto saved_x = world_x;
+    auto saved_y = world_y;
+    do {
+        --boundary_index;
+        edge_record -= 0x24;
+        if (!boundary(edge_record, 0, along, lateral, saved_x, saved_y)) break;
+        saved_x = world_x;
+        saved_y = world_y;
+    } while (true);
+    if (static_cast<std::int32_t>(boundary_index) <= 0 ||
+        static_cast<std::int32_t>(boundary_index) >= static_cast<std::int32_t>(word(row, 0x58))) {
+        world_y = lateral;
+        world_x = world_y & 0x7fffffffu;
+        return next(1, rounded(binding_load_float(real(world_x))), saved_x, saved_y);
+    }
+
+    const auto limit = word(row, 0x54);
+    if (static_cast<std::int32_t>(strip_index) >= static_cast<std::int32_t>(limit)) strip_index = limit;
+    auto* strip = row + 0x68 + strip_index * 0x48;
+    const auto edge = [&] {
+        return binding_load_float(real(along)) * field(strip, 4) + field(strip);
+    };
+    while ((compare(edge(), real(lateral)) & 0x500) == 0x100) {
+        strip += 0x48;
+        ++strip_index;
+    }
+    do {
+        strip -= 0x48;
+        --strip_index;
+    } while ((compare(edge(), real(lateral)) & 0x4100) == 0);
+
+    auto inverse_width = rounded(one / (binding_load_float(real(along)) * field(strip, 0xc) + field(strip, 8)));
+    auto fraction = rounded((real(lateral) - edge()) * real(inverse_width));
+    auto* const surface_out = static_cast<float*>(out(5));
+    binding_store_float(out(2), binding_load_float(real(world_x)));
+    binding_store_float(out(3), binding_load_float(real(world_y)));
+    const auto delta_height = polynomial(strip, 0x30, real(along)) * real(fraction);
+    const auto height = delta_height + polynomial(strip, 0x18, real(along));
+    auto* const height_out = out(4);
+    binding_store_float(height_out, height);
+    binding_store_float(surface_out, height);
+
+    if (word(row, 0x1c)) {
+        select_link(&row, &segment_index, &along, &fraction, &inverse_width, &lateral,
+            &direction_x, &direction_y, &strip, &hint, &edge_record, &boundary_index,
+            height_out, surface_out, saved_x, saved_y, homes[15]);
+    }
+
+    const auto transverse = -(polynomial(strip, 0x30, real(along)) * real(inverse_width));
+    const auto metric = word(row) == 1 ? binding_load_float(field(row, 0xc))
+        : one / ((binding_load_float(field(row, 0x44)) - real(lateral)) * field(row, 0x50));
+    const auto second = ((binding_load_float(real(along)) * field(strip, 0x40) + field(strip, 0x44))
+        * real(along) + field(strip, 0x38)) * real(fraction);
+    const auto first = (binding_load_float(real(along)) * field(strip, 0x28) + field(strip, 0x2c))
+        * real(along) + field(strip, 0x20);
+    const auto edge_gradient = binding_load_float(real(fraction)) * field(strip, 0xc) + field(strip, 4);
+    const auto tangent = rounded(-((first + second + edge_gradient * transverse) * metric));
+    auto* const nx = out(6);
+    auto* const ny = out(7);
+    binding_store_float(nx, binding_load_float(real(tangent)) * real(direction_x) - transverse * real(direction_y));
+    const auto normal_y = transverse * real(direction_x) + binding_load_float(real(tangent)) * real(direction_y);
+    binding_store_float(ny, normal_y);
+    const auto normal_x = binding_load_float(field(nx));
+    binding_store_float(&x_input, (normal_y * normal_y + normal_x * normal_x) + one);
+    const auto normal_squared = world_x;
+    binding_store_float(&y_input, inverse_radius<false>(normal_squared, binding_load_float(real(normal_squared))));
+    binding_store_float(&x_input, binding_load_float(real(along)) * field(row, 8) + field(row, 4));
+    const auto position = world_x;
+    float ignored;
+    adjust(row, word(edge_record), position, lateral, along, surface_out, &ignored);
+
+    binding_store_float(nx, binding_load_float(real(world_y)) * field(nx));
+    binding_store_float(ny, binding_load_float(real(world_y)) * field(ny));
+    binding_store_float(out(8), binding_load_float(real(world_y)));
+    binding_store_float(out(11), static_cast<std::int32_t>(word(edge_record)));
+    binding_store_float(out(12), static_cast<std::int32_t>(word(edge_record, 4)));
+    binding_store_float(out(9), binding_load_float(real(direction_x)));
+    binding_store_float(out(10), binding_load_float(real(direction_y)));
+    const auto wrapped = wrap_position(position);
+    const auto final_strip = strip_index;
+    binding_store_float(out(0), wrapped);
+    binding_store_float(out(1), binding_load_float(real(lateral)));
+    return (((boundary_index << 8) | final_strip) << 16) | segment_index | 0x8000u;
 }
 }

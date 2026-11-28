@@ -5,11 +5,6 @@
 
 namespace nr::physics {
 
-void* selected_model_00760b38{};
-std::uint32_t default_model_enabled_00b8e59a{};
-std::uint8_t default_model_ready_00b8f15c{};
-std::uint32_t default_model_word_00b70db0{};
-
 // NR2003.exe 0x00500800 through 0x0050081A.
 std::int32_t __cdecl default_model_ready_00500800() {
     return default_model_ready_00b8f15c != 0 && default_model_word_00b70db0 != 0 ? 1 : 0;

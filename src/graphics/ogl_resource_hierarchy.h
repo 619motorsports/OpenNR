@@ -4,7 +4,8 @@
 
 namespace nr::graphics {
 
-extern void* ogl_resource_hierarchy_table_100673b0[];
+extern void* ogl_scene_partition_table_100673a8[5];
+inline constexpr auto ogl_resource_hierarchy_table_100673b0 = ogl_scene_partition_table_100673a8 + 2;
 extern const std::uint8_t ogl_hierarchy_allocation_name_10072470[];
 extern const std::uint8_t ogl_hierarchy_source_path_10072494[];
 

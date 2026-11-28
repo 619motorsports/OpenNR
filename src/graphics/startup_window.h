@@ -9,7 +9,6 @@ namespace nr2003::graphics {
 
 extern void* startup_window_00986ce4;
 extern const void* const startup_dib_table_006f3810[1];
-extern const void* const startup_format_table_004e8d48[9];
 extern const char startup_copyright_00748414[14];
 
 StartupDib* __fastcall destroy_startup_dib_004e8e10(StartupDib*, void*, std::uint32_t);
@@ -18,7 +17,7 @@ std::uint8_t* __fastcall read_startup_argb4444_004e8d70(
 std::uint8_t* __fastcall construct_startup_color_00465b80(
     std::uint8_t*, void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
 
-// Original six-byte RTS import jumps, not additional recovered bodies.
+// RTS bindings used by the window and startup audio.
 void* __cdecl startup_handle_005cfe9a();
 const char* __cdecl startup_home_005cfd1a();
 success __cdecl startup_chdir_005cfd14(const char*);

@@ -66,7 +66,7 @@ void check_resource_tree() {
     assert(successor_100024c0(&nodes[6]) == &sentinel);
     std::size_t remaining = nodes.size();
     for (std::size_t i : {3u, 0u, 6u, 2u, 5u, 1u, 4u}) {
-        sentinel.remove_005cfe04(&nodes[i]);
+        sentinel.remove_10012af0(&nodes[i]);
         --remaining;
         std::size_t visited = 0;
         assert(sentinel.left == nullptr || sentinel.left->color == 0);
@@ -95,7 +95,7 @@ void check_resource_tree() {
         assert(visited == tree.count && tree.sentinel.left->color == 0);
     }
     for (std::size_t i : {1u, 5u, 3u, 0u, 6u, 2u, 4u}) {
-        tree.sentinel.remove_005cfe04(&nodes[i]);
+        tree.sentinel.remove_10012af0(&nodes[i]);
         --tree.count;
         std::size_t visited = 0;
         check_subtree(tree.sentinel.left, &tree.sentinel, nodes.data(), -1, 7, visited);

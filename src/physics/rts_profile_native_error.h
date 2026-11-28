@@ -43,6 +43,7 @@ char* __cdecl rts_strcpy(char*, const char*);
 char* __cdecl rts_strcat(char*, const char*);
 char* __cdecl rts_strncpy(char*, const char*, std::uint32_t);
 void __cdecl rts_NMSG_WRITE(std::int32_t);
+void rts_write_message(std::int32_t&);
 void __cdecl rts_FF_MSGBANNER();
 std::int32_t __cdecl rts_crtMessageBoxA(const char*, const char*, std::uint32_t);
 void __cdecl rts_exit(std::int32_t);

@@ -5,7 +5,6 @@
 namespace nr::physics {
 using nr2003::core::season_name_profile_table_006ec8a4;
 // Genuine address views only. No native storage extent is claimed.
-extern const std::uint8_t track_section_view_00412a84[];
 extern const std::uint8_t track_section_view_006f6d48[];
 extern const std::uint8_t track_section_view_006f6d5c[];
 extern const std::uint8_t track_section_view_006f6d64[];
@@ -122,9 +121,6 @@ extern std::uint8_t track_section_view_00d9567c[];
 extern std::uint8_t track_section_view_00d95680[];
 extern std::uint8_t track_section_view_00d95684[];
 extern std::uint8_t track_section_view_00d95688[];
-void __cdecl initialize_flagger_profile_objects_00412640();
-void __cdecl register_flagger_profile_destruction_00412670();
-void __cdecl destroy_flagger_profile_objects_00412680();
 void __cdecl clear_flagger_profile_buffer_004126a0();
 std::uint8_t __cdecl load_start_finish_flagger_profile_004126c0();
 std::uint8_t __cdecl load_stop_go_flagger_profile_00412930();

@@ -4,7 +4,7 @@
 #include "runtime/rts.h"
 
 namespace nr2003::network {
-using core::ftol_006c5018;
+using core::_ftol;
 
 bool __cdecl decode_context_packet_005ce720(std::uint8_t* context) {
     const bool alternative = alternative_context_005c2e00(context);
@@ -96,7 +96,7 @@ bool __cdecl decode_context_packet_005ce720(std::uint8_t* context) {
         __asm {
             fild rate
             fmul lower_scale
-            call ftol_006c5018
+            call _ftol
             mov limit_value, eax
         }
         if (delta >= limit_value) {
@@ -104,7 +104,7 @@ bool __cdecl decode_context_packet_005ce720(std::uint8_t* context) {
             __asm {
                 fild rate
                 fmul upper_scale
-                call ftol_006c5018
+                call _ftol
                 mov limit_value, eax
             }
             if (delta <= limit_value) {

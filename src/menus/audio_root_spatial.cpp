@@ -6,9 +6,17 @@
 
 #include <cstring>
 
+namespace nr2003::server {
+extern unsigned char server_zero_state_00760000[0x84f000];
+float __cdecl spatial_direction_gain_004f3185(const volatile float*, float);
+}
+
 namespace nr2003::menus {
 
-void __fastcall update_audio_root_spatial_voice_004f3530(AudioRoot* root, void*, void** input) {
+namespace {
+
+template<bool Server>
+void update_audio_root_spatial_voice(AudioRoot* root, void** input, const float* gains) {
     using nr::physics::track_one_006e97d8;
     using nr::physics::track_zero_006ea454;
     using nr2003::core::input_span_threshold_006e9824;
@@ -112,15 +120,21 @@ void __fastcall update_audio_root_spatial_voice_004f3530(AudioRoot* root, void*,
                 mov status, ax
             }
             if (!(status & 0x4100)) {
-                __asm {
-                    fld absolute
-                    mov eax, root
-                    fld dword ptr [eax + 10h]
-                    fmul dword ptr [audio_direction_power_006f1624]
-                    call crt_x87_pow_006c5c40
-                    fmul qword ptr [audio_direction_scale_006f3c60]
-                    fadd qword ptr [audio_direction_floor_006f3c58]
-                    fstp direction_gain
+                if constexpr (Server) {
+                    direction_gain = server::spatial_direction_gain_004f3185(
+                        reinterpret_cast<const volatile float*>(reinterpret_cast<const std::uint8_t*>(root) + 0x10),
+                        absolute);
+                } else {
+                    __asm {
+                        fld absolute
+                        mov eax, root
+                        fld dword ptr [eax + 10h]
+                        fmul dword ptr [audio_direction_power_006f1624]
+                        call crt_x87_pow_006c5c40
+                        fmul qword ptr [audio_direction_scale_006f3c60]
+                        fadd qword ptr [audio_direction_floor_006f3c58]
+                        fstp direction_gain
+                    }
                 }
             } else {
                 const std::uint32_t floor = 0x3ba3d70a;
@@ -170,7 +184,8 @@ void __fastcall update_audio_root_spatial_voice_004f3530(AudioRoot* root, void*,
         fstp dword ptr [ecx + 3ch]
         mov edx, [ecx + 24h]
         mov eax, base_volume
-        fld dword ptr [audio_channel_gain_00a57330 + edx * 4]
+        mov esi, gains
+        fld dword ptr [esi + edx * 4]
         fmul dword ptr [ecx + 3ch]
         fmul st(0), st(1)
         fmul dword ptr [eax]
@@ -231,5 +246,24 @@ void __fastcall update_audio_root_spatial_voice_004f3530(AudioRoot* root, void*,
         *reinterpret_cast<volatile std::uint32_t*>(voice + 0x44) = 0;
     }
 }
+}
+
+#if !defined(NR2003_SERVER_AUDIO)
+void __fastcall update_audio_root_spatial_voice_004f3530(AudioRoot* root, void*, void** input) {
+    update_audio_root_spatial_voice<false>(root, input, audio_channel_gain_00a57330);
+}
+#endif
 
 }
+
+#if defined(NR2003_SERVER_AUDIO)
+namespace nr2003::server {
+
+// Server 004F3040..004F32C1 uses private gains and the Server power routine.
+void __fastcall update_audio_root_spatial_voice_004f3040(menus::AudioRoot* root, void*, void** input) {
+    menus::update_audio_root_spatial_voice<true>(root, input,
+        reinterpret_cast<const float*>(server_zero_state_00760000 + (0x00a563a0 - 0x00760000)));
+}
+
+}
+#endif

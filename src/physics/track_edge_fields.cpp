@@ -1,558 +1,321 @@
 #include "track_edges.h"
+#include "core/x87_trig.h"
+
+#pragma STDC FENV_ACCESS ON
+static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+static_assert(sizeof(void*) == 4);
 
 namespace nr::physics {
 
-// NR2003.exe 0x0051193A, complete original field builder.
-__declspec(naked) void __cdecl build_track_field_0051193a(const void*, void*) {
-    __asm {
-        PUSH EBX
-        PUSH EDI
-        MOV EDI,dword ptr [ESP + 0xc]
-        XOR EBX,EBX
-        CMP byte ptr [EDI + 0x41],BL
-        JNZ L00511ac6
-        PUSH ESI
-        MOV ESI,dword ptr [ESP + 0x14]
-        MOV EDX,dword ptr [ESI + 0x5c]
-        LEA EAX,[ESI + 0x944]
-        INC EDX
-        LEA ECX,[ESI + 0x930]
-        MOV dword ptr [ESI + 0x5c],EDX
-        PUSH EAX
-        MOV dword ptr [ESI + 0x8d8],EBX
-        MOV dword ptr [ESI + 0x8dc],EBX
-        FLD dword ptr [ESI + 0x5a8]
-        FADD dword ptr [ESI + 0x5ac]
-        PUSH ECX
-        MOV ECX,dword ptr [ESI + 0x5a4]
-        CMP ECX,EBX
-        SETG DL
-        PUSH EDX
-        SUB ESP,0x10
-        FSTP qword ptr [ESP + 0x8]
-        FLD dword ptr [ESI + 0x5ac]
-        FMUL dword ptr [track_zero_006ea454]
-        FADD dword ptr [ESI + 0x5a8]
-        FSTP qword ptr [ESP]
-        PUSH EDI
-        CALL build_track_curve_005f65a0
-        MOV EDX,dword ptr [ESI + 0x5a4]
-        ADD ESP,0x20
-        FLD dword ptr [ESI + 0x5a8]
-        FADD dword ptr [ESI + 0x5ac]
-        LEA EAX,[ESI + 0x980]
-        CMP EDX,EBX
-        LEA ECX,[ESI + 0x96c]
-        PUSH EAX
-        FSUB dword ptr [track_edge_constant_006ecfc8]
-        SETG DL
-        PUSH ECX
-        PUSH EDX
-        SUB ESP,0x10
-        FSTP qword ptr [ESP + 0x8]
-        FLD dword ptr [ESI + 0x5ac]
-        FMUL dword ptr [track_zero_006ea454]
-        FADD dword ptr [ESI + 0x5a8]
-        FSUB dword ptr [track_edge_constant_006ecfc8]
-        FSTP qword ptr [ESP]
-        PUSH EDI
-        CALL build_track_curve_005f65a0
-        MOV dword ptr [ESI + 0x994],EBX
-        MOV dword ptr [ESI + 0x958],EBX
-        FLD dword ptr [ESI + 0x80]
-        ADD ESP,0x20
-        LEA EAX,[ESI + 0x9bc]
-        FST dword ptr [ESI + 0x998]
-        FSTP dword ptr [ESI + 0x95c]
-        FLD dword ptr [ESI + 0x84]
-        MOV ECX,0x5
-        FST dword ptr [ESI + 0x99c]
-        FSTP dword ptr [ESI + 0x960]
-        FLD dword ptr [ESI + 0x88]
-        FST dword ptr [ESI + 0x9a0]
-        FSTP dword ptr [ESI + 0x964]
-        FLD dword ptr [ESI + 0x8c]
-        FST dword ptr [ESI + 0x9a4]
-        FSTP dword ptr [ESI + 0x968]
-        FLD dword ptr [ESI + 0x5ac]
-        FMUL dword ptr [track_zero_006ea454]
-        FADD dword ptr [ESI + 0x5a8]
-        FSUB dword ptr [track_constant_006ea478]
-        FSTP dword ptr [ESI + 0x928]
-        FLD dword ptr [ESI + 0x5a8]
-        FADD dword ptr [ESI + 0x5ac]
-        MOV dword ptr [ESI + 0x9d0],0x41200000
-        MOV dword ptr [ESI + 0x9d4],EBX
-        MOV dword ptr [ESI + 0x9d8],0x49742400
-        MOV dword ptr [ESI + 0x9dc],EBX
-        FSUB dword ptr [track_constant_006ea478]
-        FSTP dword ptr [ESI + 0x92c]
-        POP ESI
-    L00511abb:
-        MOV dword ptr [EAX + -0x14],EBX
-        MOV dword ptr [EAX],EBX
-        ADD EAX,0x4
-        DEC ECX
-        JNZ L00511abb
-    L00511ac6:
-        POP EDI
-        POP EBX
-        RET
+namespace {
+using namespace nr2003::core;
+using Word = std::uint32_t;
+using Signed = std::int32_t;
+typedef Word PackedWord __attribute__((aligned(1), may_alias));
+struct [[gnu::packed, gnu::may_alias]] PackedSingle { float value; };
+
+template<class T>
+__forceinline auto at(T* base, Word offset) {
+    return reinterpret_cast<T*>(reinterpret_cast<std::uintptr_t>(base) + offset);
+}
+
+__forceinline Word bits(const void* base, Word offset) {
+    return *static_cast<const volatile PackedWord*>(at(base, offset));
+}
+
+__forceinline void write_bits(void* base, Word offset, Word value) {
+    *static_cast<volatile PackedWord*>(at(base, offset)) = value;
+}
+
+__forceinline Word byte(const void* base, Word offset) {
+    return *static_cast<const volatile std::uint8_t*>(at(base, offset));
+}
+
+__forceinline const void* pointer(const void* base, Word offset) {
+    return reinterpret_cast<const void*>(bits(base, offset));
+}
+
+__forceinline const volatile float& single(const void* base, Word offset = 0) {
+    return static_cast<const volatile PackedSingle*>(at(base, offset))->value;
+}
+
+__forceinline long double load(const void* base, Word offset) {
+    return binding_load_float(single(base, offset));
+}
+
+__forceinline void store(void* base, Word offset, long double value) {
+    binding_store_float(at(base, offset), value);
+}
+
+__forceinline double spill_double(long double value) {
+    double rounded;
+    binding_store_double(&rounded, value);
+    return rounded;
+}
+
+__forceinline long double subtract_double(long double left, const void* right) {
+    __asm__ volatile("fsubl %1" : "+t"(left) : "m"(*static_cast<const volatile X87DoubleBytes*>(right)));
+    return left;
+}
+
+__forceinline long double multiply_double(long double left, const void* right) {
+    __asm__ volatile("fmull %1" : "+t"(left) : "m"(*static_cast<const volatile X87DoubleBytes*>(right)));
+    return left;
+}
+
+__forceinline TrackCurveCoefficients* curve_at(void* base, Word offset) {
+    return static_cast<TrackCurveCoefficients*>(at(base, offset));
+}
+
+__forceinline long double span_at_zero(const void* base, Word start, Word span) {
+    const auto product = binding_multiply_float(load(base, span), track_zero_006ea454);
+    return binding_add_float(product, single(base, start));
+}
+
+__forceinline long double span_at_one(const void* base, Word start, Word span) {
+    return binding_add_float(load(base, start), single(base, span));
+}
+
+__forceinline Word direction_mode(Word direction) {
+    return static_cast<Signed>(direction) > 0;
+}
+
+__forceinline void duplicate_components(const void* input, Word source, void* output, Word first, Word second) {
+    for (Word i = 0; i != 0x10; i += 4) {
+        const auto value = load(input, source + i);
+        binding_copy_float(at(output, first + i), value);
+        store(output, second + i, value);
     }
 }
 
-// NR2003.exe 0x00511ACA, complete original field builder.
-__declspec(naked) void __cdecl build_track_field_00511aca(const void*, void*) {
-    __asm {
-        PUSH ECX
-        MOV EDX,dword ptr [ESP + 0x8]
-        PUSH EBX
-        XOR EBX,EBX
-        MOV AL,byte ptr [EDX + 0x40]
-        MOV dword ptr [ESP + 0x4],EBX
-        CMP AL,BL
-        JNZ L00511c65
-        MOV EAX,dword ptr [ESP + 0x10]
-        PUSH EBP
-        PUSH ESI
-        PUSH EDI
-        MOV ECX,dword ptr [EAX + 0x5c]
-        MOV EDI,dword ptr [EAX + 0x58]
-        MOV EBP,dword ptr [EAX + 0x54]
-        INC ECX
-        MOV ESI,ECX
-        LEA EDI,[EDI + EDI*0x8]
-        SHL ESI,0x5
-        ADD ESI,ECX
-        LEA EBP,[EBP + EBP*0x8]
-        CMP ECX,0x1
-        MOV dword ptr [EAX + 0x5c],ECX
-        LEA ESI,[EAX + ESI*0x8]
-        LEA EDI,[EAX + EDI*0x4 + 0x578]
-        LEA EBP,[EAX + EBP*0x8 + 0x68]
-        JLE L00511b20
-        LEA EAX,[ESI + 0x6c8]
-        MOV dword ptr [ESP + 0x10],EAX
-    L00511b20:
-        LEA ECX,[ESI + 0x83c]
-        MOV dword ptr [ESI + 0x7d0],EBX
-        MOV dword ptr [ESI + 0x7d4],EBX
-        PUSH ECX
-        MOV ECX,dword ptr [EDI + 0x8]
-        LEA EAX,[ESI + 0x828]
-        FLD dword ptr [EDI + 0xc]
-        FADD dword ptr [EDI + 0x10]
-        CMP ECX,EBX
-        PUSH EAX
-        SETG CL
-        FADD dword ptr [track_edge_constant_006ecfc8]
-        PUSH ECX
-        SUB ESP,0x10
-        FSTP qword ptr [ESP + 0x8]
-        FLD dword ptr [EDI + 0x10]
-        FMUL dword ptr [track_zero_006ea454]
-        FADD dword ptr [EDI + 0xc]
-        FADD dword ptr [track_edge_constant_006ecfc8]
-        FSTP qword ptr [ESP]
-        PUSH EDX
-        CALL build_track_curve_005f65a0
-        ADD ESP,0x20
-        LEA EDX,[ESI + 0x878]
-        FLD dword ptr [EDI + 0xc]
-        LEA EAX,[ESI + 0x864]
-        PUSH EDX
-        FADD dword ptr [EDI + 0x10]
-        PUSH EAX
-        MOV EAX,dword ptr [EDI + 0x8]
-        CMP EAX,EBX
-        MOV EDX,dword ptr [ESP + 0x20]
-        SETG CL
-        PUSH ECX
-        SUB ESP,0x10
-        FSTP qword ptr [ESP + 0x8]
-        FLD dword ptr [EDI + 0x10]
-        FMUL dword ptr [track_zero_006ea454]
-        FADD dword ptr [EDI + 0xc]
-        FSTP qword ptr [ESP]
-        PUSH EDX
-        CALL build_track_curve_005f65a0
-        MOV dword ptr [ESI + 0x88c],EBX
-        MOV dword ptr [ESI + 0x850],EBX
-        FLD dword ptr [EBP + 0x18]
-        ADD ESP,0x20
-        LEA EAX,[ESI + 0x8b4]
-        FST dword ptr [ESI + 0x890]
-        FSTP dword ptr [ESI + 0x854]
-        FLD dword ptr [EBP + 0x1c]
-        MOV ECX,0x5
-        FST dword ptr [ESI + 0x894]
-        FSTP dword ptr [ESI + 0x858]
-        FLD dword ptr [EBP + 0x20]
-        FST dword ptr [ESI + 0x898]
-        FSTP dword ptr [ESI + 0x85c]
-        FLD dword ptr [EBP + 0x24]
-        FST dword ptr [ESI + 0x89c]
-        FSTP dword ptr [ESI + 0x860]
-        FLD dword ptr [EDI + 0x10]
-        FMUL dword ptr [track_zero_006ea454]
-        FADD dword ptr [EDI + 0xc]
-        FADD dword ptr [track_constant_006ea478]
-        FSTP dword ptr [ESI + 0x820]
-        FLD dword ptr [EDI + 0xc]
-        FADD dword ptr [EDI + 0x10]
-        MOV dword ptr [ESI + 0x8c8],0x41200000
-        MOV dword ptr [ESI + 0x8cc],EBX
-        MOV dword ptr [ESI + 0x8d0],0x49742400
-        MOV dword ptr [ESI + 0x8d4],EBX
-        FADD dword ptr [track_constant_006ea478]
-        POP EDI
-        FSTP dword ptr [ESI + 0x824]
-        POP ESI
-        POP EBP
-    L00511c54:
-        MOV dword ptr [EAX + -0x14],EBX
-        MOV dword ptr [EAX],EBX
-        ADD EAX,0x4
-        DEC ECX
-        JNZ L00511c54
-        MOV EAX,dword ptr [ESP + 0x4]
-        JMP L00511c7e
-    L00511c65:
-        MOV ECX,dword ptr [ESP + 0x10]
-        MOV EAX,dword ptr [ECX + 0x5c]
-        CMP EAX,EBX
-        JLE L00511c92
-        MOV EDX,EAX
-        SHL EDX,0x5
-        ADD EDX,EAX
-        LEA EAX,[ECX + EDX*0x8 + 0x7d0]
-    L00511c7e:
-        CMP EAX,EBX
-        JZ L00511c92
-        MOV dword ptr [EAX + 0x100],0x49742400
-        MOV dword ptr [EAX + 0x104],EBX
-    L00511c92:
-        POP EBX
-        POP ECX
-        RET
+__forceinline void edge_defaults(void* row, Word offset) {
+    write_bits(row, offset, 0x41200000);
+    write_bits(row, offset + 4, 0);
+    write_bits(row, offset + 8, 0x49742400);
+    write_bits(row, offset + 0xc, 0);
+}
+
+__forceinline void clear_curves(void* row, Word first, Word second) {
+    for (Word i = 0; i != sizeof(TrackCurveCoefficients); i += 4) {
+        write_bits(row, first + i, 0);
+        write_bits(row, second + i, 0);
     }
 }
 
-// NR2003.exe 0x00511C9A, complete original field builder.
-__declspec(naked) void __cdecl build_track_field_00511c9a(const void*, void*, std::int32_t) {
-    __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        AND ESP,0xfffffff8
-        SUB ESP,0x8c
-        PUSH EBX
-        PUSH ESI
-        MOV ESI,dword ptr [EBP + 0xc]
-        PUSH EDI
-        MOV EAX,dword ptr [ESI + 0x60]
-        TEST EAX,EAX
-        JGE L00511cb9
-        MOV EAX,dword ptr [ESI + 0x5c]
-        MOV dword ptr [ESI + 0x60],EAX
-    L00511cb9:
-        MOV EAX,dword ptr [ESI + 0x5c]
-        MOV EBX,dword ptr [EBP + 0x8]
-        MOV EDX,dword ptr [EBP + 0x10]
-        MOV dword ptr [ESI + 0x64],EAX
-        INC EAX
-        MOV dword ptr [ESI + 0x5c],EAX
-        MOV ECX,dword ptr [EBX + 0x56]
-        MOV EDI,dword ptr [ECX + EDX*0x4]
-        MOV ECX,EAX
-        SHL ECX,0x5
-        MOV EDX,dword ptr [EDI + 0x51]
-        ADD ECX,EAX
-        PUSH EDX
-        LEA ESI,[ESI + ECX*0x8 + 0x7d0]
-        CALL map_track_material_00579d60
-        MOV dword ptr [ESI],EAX
-        MOV EAX,dword ptr [EDI + 0x55]
-        ADD ESP,0x4
-        LEA ECX,[ESI + 0x6c]
-        MOV dword ptr [ESI + 0x4],EAX
-        MOV AL,byte ptr [EDI + 0x14]
-        FLD dword ptr [EDI + 0x10]
-        FADD qword ptr [EDI + 0x3d]
-        LEA EDX,[ESI + 0x58]
-        PUSH ECX
-        PUSH EDX
-        PUSH EAX
-        SUB ESP,0x10
-        FSTP qword ptr [ESP + 0x8]
-        FLD dword ptr [EDI + 0xc]
-        FADD qword ptr [EDI + 0x35]
-        FSTP qword ptr [ESP]
-        PUSH EBX
-        CALL build_track_curve_005f65a0
-        MOV AL,byte ptr [EDI + 0x14]
-        ADD ESP,0x20
-        FLD dword ptr [EDI + 0x10]
-        FSUB qword ptr [EDI + 0x3d]
-        LEA ECX,[ESI + 0xa8]
-        LEA EDX,[ESI + 0x94]
-        PUSH ECX
-        PUSH EDX
-        PUSH EAX
-        SUB ESP,0x10
-        FSTP qword ptr [ESP + 0x8]
-        FLD dword ptr [EDI + 0xc]
-        FSUB qword ptr [EDI + 0x35]
-        FSTP qword ptr [ESP]
-        PUSH EBX
-        CALL build_track_curve_005f65a0
-        MOV ECX,dword ptr [EDI + 0xc]
-        ADD ESP,0x20
-        MOV dword ptr [ESI + 0x50],ECX
-        MOV EDX,dword ptr [EDI + 0x10]
-        MOV dword ptr [ESI + 0x54],EDX
-        FLD qword ptr [EDI + 0x35]
-        FSTP dword ptr [ESI + 0xf8]
-        FLD qword ptr [EDI + 0x3d]
-        FSUB qword ptr [EDI + 0x35]
-        FSTP dword ptr [ESI + 0xfc]
-        MOV ECX,dword ptr [EBX + 0x42]
-        SUB ECX,0x2
-        JS L00511d93
-        MOV EAX,dword ptr [EBX + 0x4e]
-        LEA EDX,[EAX + ECX*0x4]
-    L00511d7c:
-        MOV EAX,dword ptr [EDX]
-        FLD dword ptr [EDI + 0xc]
-        FCOMP dword ptr [EAX + 0xc]
-        FNSTSW AX
-        TEST AH,0x5
-        JP L00511d93
-        DEC ECX
-        SUB EDX,0x4
-        TEST ECX,ECX
-        JGE L00511d7c
-    L00511d93:
-        MOV EAX,dword ptr [EBX + 0x4e]
-        MOV EDX,dword ptr [EAX + ECX*0x4]
-        MOV EAX,dword ptr [EAX + ECX*0x4 + 0x4]
-        MOV dword ptr [ESP + 0x10],EAX
-        MOV EAX,dword ptr [EBP + 0xc]
-        FLD qword ptr [EDX + 0x15]
-        LEA ECX,[ECX + ECX*0x8]
-        LEA EAX,[EAX + ECX*0x8 + 0xb0]
-        MOV ECX,dword ptr [ESP + 0x10]
-        FSUB qword ptr [ECX + 0x15]
-        FLD dword ptr [ECX + 0xc]
-        FSUB dword ptr [EDX + 0xc]
-        FPATAN
-        FSTP qword ptr [ESP + 0x40]
-        FLD qword ptr [EDX + 0x25]
-        FSUB qword ptr [ECX + 0x25]
-        FLD dword ptr [ECX + 0x10]
-        FSUB dword ptr [EDX + 0x10]
-        MOV ECX,dword ptr [EBP + 0x10]
-        TEST ECX,ECX
-        FPATAN
-        FSTP qword ptr [ESP + 0x48]
-        JNZ L00511df3
-        MOV dword ptr [ESI + 0x100],0x49742400
-        MOV dword ptr [ESI + 0x104],0x0
-        JMP L00511e15
-    L00511df3:
-        FLD qword ptr [ESP + 0x40]
-        FCOS
-        FMUL qword ptr [EDI + 0x15]
-        FST dword ptr [ESI + 0x100]
-        FLD qword ptr [ESP + 0x48]
-        FCOS
-        FMUL qword ptr [EDI + 0x1d]
-        FSUB st(0),st(1)
-        FSTP dword ptr [ESI + 0x104]
-        FSTP st(0)
-    L00511e15:
-        FLD dword ptr [ESI + 0xfc]
-        FMUL dword ptr [track_zero_006ea454]
-        FADD dword ptr [ESI + 0xf8]
-        FLD dword ptr [EAX + 0x4]
-        FMUL dword ptr [track_zero_006ea454]
-        FADD dword ptr [EAX]
-        FLD dword ptr [EAX + 0xc]
-        FMUL dword ptr [track_zero_006ea454]
-        FADD dword ptr [EAX + 0x8]
-        FLD dword ptr [ESI + 0x50]
-        FSUB st(0),st(3)
-        FSUB st(0),st(2)
-        FDIV st(0),st(1)
-        FSTP dword ptr [ESP + 0x1c]
-        FXCH st(2)
-        FADD dword ptr [ESI + 0x50]
-        FSUB st(0),st(1)
-        FDIV st(0),st(2)
-        FSTP dword ptr [ESP + 0x18]
-        FSTP st(1)
-        FSTP st(0)
-        FLD dword ptr [ESI + 0xfc]
-        FADD dword ptr [ESI + 0xf8]
-        FLD dword ptr [EAX]
-        FADD dword ptr [EAX + 0x4]
-        FLD dword ptr [EAX + 0xc]
-        FADD dword ptr [EAX + 0x8]
-        FLD dword ptr [ESI + 0x54]
-        FSUB st(0),st(3)
-        FSUB st(0),st(2)
-        FDIV st(0),st(1)
-        FSTP dword ptr [ESP + 0x14]
-        FXCH st(2)
-        FADD dword ptr [ESI + 0x54]
-        FSUB st(0),st(1)
-        FDIV st(0),st(2)
-        FSTP dword ptr [ESP + 0x10]
-        FSTP st(1)
-        FSTP st(0)
-        FLD dword ptr [ESP + 0x1c]
-        FMUL dword ptr [EAX + 0x30]
-        FADD dword ptr [EAX + 0x18]
-        FLD dword ptr [ESP + 0x1c]
-        FMUL dword ptr [EAX + 0x34]
-        FADD dword ptr [EAX + 0x1c]
-        FSTP dword ptr [ESP + 0x54]
-        FLD dword ptr [ESP + 0x1c]
-        FMUL dword ptr [EAX + 0x38]
-        FADD dword ptr [EAX + 0x20]
-        FSTP dword ptr [ESP + 0x58]
-        FLD dword ptr [ESP + 0x1c]
-        FMUL dword ptr [EAX + 0x3c]
-        FADD dword ptr [EAX + 0x24]
-        FLD dword ptr [ESP + 0x18]
-        FMUL dword ptr [EAX + 0x30]
-        FADD dword ptr [EAX + 0x18]
-        FSTP dword ptr [ESP + 0x20]
-        FLD dword ptr [ESP + 0x18]
-        FMUL dword ptr [EAX + 0x34]
-        FADD dword ptr [EAX + 0x1c]
-        FSTP dword ptr [ESP + 0x24]
-        FLD dword ptr [ESP + 0x18]
-        FMUL dword ptr [EAX + 0x38]
-        FADD dword ptr [EAX + 0x20]
-        FSTP dword ptr [ESP + 0x28]
-        FLD dword ptr [ESP + 0x18]
-        FMUL dword ptr [EAX + 0x3c]
-        FADD dword ptr [EAX + 0x24]
-        FLD dword ptr [ESP + 0x14]
-        FMUL dword ptr [EAX + 0x30]
-        FADD dword ptr [EAX + 0x18]
-        FLD dword ptr [ESP + 0x14]
-        FMUL dword ptr [EAX + 0x34]
-        FADD dword ptr [EAX + 0x1c]
-        FLD dword ptr [ESP + 0x14]
-        FMUL dword ptr [EAX + 0x38]
-        FADD dword ptr [EAX + 0x20]
-        FSTP dword ptr [ESP + 0x68]
-        FLD dword ptr [ESP + 0x14]
-        FMUL dword ptr [EAX + 0x3c]
-        LEA ECX,[ESP + 0x84]
-        LEA EDX,[ESP + 0x70]
-        PUSH ECX
-        PUSH EDX
-        FADD dword ptr [EAX + 0x24]
-        PUSH 0x0
-        SUB ESP,0x10
-        FSTP dword ptr [ESP + 0x88]
-        FLD dword ptr [ESP + 0x2c]
-        FMUL dword ptr [EAX + 0x30]
-        FADD dword ptr [EAX + 0x18]
-        FSTP dword ptr [ESP + 0x4c]
-        FLD dword ptr [ESP + 0x2c]
-        FMUL dword ptr [EAX + 0x34]
-        FADD dword ptr [EAX + 0x1c]
-        FSTP dword ptr [ESP + 0x50]
-        FLD dword ptr [ESP + 0x2c]
-        FMUL dword ptr [EAX + 0x38]
-        FADD dword ptr [EAX + 0x20]
-        FSTP dword ptr [ESP + 0x54]
-        FLD dword ptr [ESP + 0x2c]
-        FMUL dword ptr [EAX + 0x3c]
-        FADD dword ptr [EAX + 0x24]
-        FSTP dword ptr [ESP + 0x58]
-        FXCH st(1)
-        FSUB st(0),st(4)
-        FSTP dword ptr [ESI + 0xbc]
-        FADD st(0),st(3)
-        FSUB dword ptr [ESP + 0x70]
-        FSTP dword ptr [ESI + 0xc0]
-        FLD dword ptr [ESP + 0x84]
-        FADD dword ptr [ESP + 0x70]
-        FSUB dword ptr [ESP + 0x74]
-        FSTP dword ptr [ESI + 0xc4]
-        FLD dword ptr [ESP + 0x88]
-        FADD dword ptr [ESP + 0x74]
-        FSUB st(0),st(2)
-        FSTP dword ptr [ESI + 0xc8]
-        FXCH st(1)
-        FSTP dword ptr [ESI + 0xcc]
-        FLD dword ptr [ESP + 0x4c]
-        FSUB dword ptr [ESP + 0x3c]
-        FSTP dword ptr [ESI + 0x80]
-        FLD dword ptr [ESP + 0x50]
-        FADD dword ptr [ESP + 0x3c]
-        FSUB dword ptr [ESP + 0x40]
-        FSTP dword ptr [ESI + 0x84]
-        FLD dword ptr [ESP + 0x54]
-        FADD dword ptr [ESP + 0x40]
-        FSUB dword ptr [ESP + 0x44]
-        FSTP dword ptr [ESI + 0x88]
-        FLD dword ptr [ESP + 0x58]
-        FADD dword ptr [ESP + 0x44]
-        FSUB st(0),st(1)
-        FSTP dword ptr [ESI + 0x8c]
-        FSTP dword ptr [ESI + 0x90]
-        FSTP st(0)
-        FLD dword ptr [EDI + 0x10]
-        FSTP qword ptr [ESP + 0x8]
-        FLD dword ptr [EDI + 0xc]
-        FSTP qword ptr [ESP]
-        PUSH EBX
-        CALL build_track_curve_005f65a0
-        FLD qword ptr [ESP + 0x68]
-        FSIN
-        ADD ESP,0x20
-        LEA EAX,[ESI + 0xe4]
-        ADD ESI,0xd0
-        MOV dword ptr [ESP + 0x10],EAX
-        PUSH EAX
-        PUSH ESI
-        PUSH 0x0
-        SUB ESP,0x10
-        FMUL qword ptr [EDI + 0x1d]
-        FADD dword ptr [EDI + 0x10]
-        FSTP qword ptr [ESP + 0x8]
-        FLD qword ptr [ESP + 0x5c]
-        FSIN
-        FMUL qword ptr [EDI + 0x15]
-        FADD dword ptr [EDI + 0xc]
-        FSTP qword ptr [ESP]
-        PUSH EBX
-        CALL build_track_curve_005f65a0
-        MOV EAX,dword ptr [ESP + 0x30]
-        ADD ESP,0x20
-        XOR ECX,ECX
-    L0051205d:
-        FLD dword ptr [EAX + -0x14]
-        FSUB dword ptr [ESP + ECX*0x1 + 0x70]
-        ADD ECX,0x4
-        ADD EAX,0x4
-        CMP ECX,0x14
-        FSTP dword ptr [EAX + -0x18]
-        FLD dword ptr [EAX + -0x4]
-        FSUB dword ptr [ESP + ECX*0x1 + 0x80]
-        FSTP dword ptr [EAX + -0x4]
-        JL L0051205d
-        POP EDI
-        POP ESI
-        POP EBX
-        MOV ESP,EBP
-        POP EBP
-        RET
+__forceinline long double project(const void* band, Word component, const float& fraction) {
+    const auto product = binding_multiply_float(binding_load_float(fraction), single(band, 0x30 + component));
+    return binding_add_float(product, single(band, 0x18 + component));
+}
+}
+
+// Main 0x0051193A / Server 0x0051144A.
+void __cdecl build_track_field_0051193a(const void* track, void* row) {
+    if (byte(track, 0x41) != 0) return;
+
+    write_bits(row, 0x5c, bits(row, 0x5c) + 1);
+    write_bits(row, 0x8d8, 0);
+    write_bits(row, 0x8dc, 0);
+
+    const auto nominal_end = span_at_one(row, 0x5a8, 0x5ac);
+    const auto mode = direction_mode(bits(row, 0x5a4));
+    const auto end = spill_double(nominal_end);
+    const auto start = spill_double(span_at_zero(row, 0x5a8, 0x5ac));
+    build_track_curve_005f65a0(track, start, end, mode, curve_at(row, 0x930), curve_at(row, 0x944));
+
+    const auto inset_mode = direction_mode(bits(row, 0x5a4));
+    const auto inset_end = spill_double(binding_subtract_float(span_at_one(row, 0x5a8, 0x5ac),
+                                                              single(track_edge_constant_006ecfc8)));
+    const auto inset_start = spill_double(binding_subtract_float(span_at_zero(row, 0x5a8, 0x5ac),
+                                                                single(track_edge_constant_006ecfc8)));
+    build_track_curve_005f65a0(track, inset_start, inset_end, inset_mode,
+                             curve_at(row, 0x96c), curve_at(row, 0x980));
+
+    write_bits(row, 0x994, 0);
+    write_bits(row, 0x958, 0);
+    duplicate_components(row, 0x80, row, 0x998, 0x95c);
+    store(row, 0x928, binding_subtract_float(span_at_zero(row, 0x5a8, 0x5ac), single(track_constant_006ea478)));
+    const auto boundary_end = span_at_one(row, 0x5a8, 0x5ac);
+    edge_defaults(row, 0x9d0);
+    store(row, 0x92c, binding_subtract_float(boundary_end, single(track_constant_006ea478)));
+    clear_curves(row, 0x9a8, 0x9bc);
+}
+
+// Main 0x00511ACA / Server 0x005115DA.
+void __cdecl build_track_field_00511aca(const void* track, void* row) {
+    if (byte(track, 0x40) != 0) {
+        const auto count = bits(row, 0x5c);
+        if (static_cast<Signed>(count) > 0) {
+            auto* last = at(row, count * 0x108 + 0x7d0);
+            if (last) {
+                write_bits(last, 0x100, 0x49742400);
+                write_bits(last, 0x104, 0);
+            }
+        }
+        return;
+    }
+
+    const auto count = bits(row, 0x5c) + 1;
+    const auto material_offset = bits(row, 0x58) * 0x24 + 0x578;
+    const auto band_offset = bits(row, 0x54) * 0x48 + 0x68;
+    write_bits(row, 0x5c, count);
+    auto* edge = at(row, count * 0x108);
+    auto* previous = static_cast<Signed>(count) > 1 ? at(edge, 0x6c8) : nullptr;
+    const auto* material = at(row, material_offset);
+    const auto* band = at(row, band_offset);
+
+    write_bits(edge, 0x7d0, 0);
+    write_bits(edge, 0x7d4, 0);
+    const auto outset_mode = direction_mode(bits(material, 8));
+    const auto outset_end = spill_double(binding_add_float(span_at_one(material, 0xc, 0x10),
+                                                           single(track_edge_constant_006ecfc8)));
+    const auto outset_start = spill_double(binding_add_float(span_at_zero(material, 0xc, 0x10),
+                                                             single(track_edge_constant_006ecfc8)));
+    build_track_curve_005f65a0(track, outset_start, outset_end, outset_mode,
+                             curve_at(edge, 0x828), curve_at(edge, 0x83c));
+
+    const auto nominal_end = span_at_one(material, 0xc, 0x10);
+    const auto mode = direction_mode(bits(material, 8));
+    const auto end = spill_double(nominal_end);
+    const auto start = spill_double(span_at_zero(material, 0xc, 0x10));
+    build_track_curve_005f65a0(track, start, end, mode, curve_at(edge, 0x864), curve_at(edge, 0x878));
+
+    write_bits(edge, 0x88c, 0);
+    write_bits(edge, 0x850, 0);
+    duplicate_components(band, 0x18, edge, 0x890, 0x854);
+    store(edge, 0x820, binding_add_float(span_at_zero(material, 0xc, 0x10), single(track_constant_006ea478)));
+    const auto boundary_end = span_at_one(material, 0xc, 0x10);
+    edge_defaults(edge, 0x8c8);
+    store(edge, 0x824, binding_add_float(boundary_end, single(track_constant_006ea478)));
+    clear_curves(edge, 0x8a0, 0x8b4);
+
+    if (previous) {
+        write_bits(previous, 0x100, 0x49742400);
+        write_bits(previous, 0x104, 0);
+    }
+}
+
+// Main 0x00511C9A / Server 0x005117AA.
+void __cdecl build_track_field_00511c9a(const void* track, void* row, Signed index) {
+    if (static_cast<Signed>(bits(row, 0x60)) < 0) write_bits(row, 0x60, bits(row, 0x5c));
+    const auto previous_count = bits(row, 0x5c);
+    write_bits(row, 0x64, previous_count);
+    const auto count = previous_count + 1;
+    write_bits(row, 0x5c, count);
+    const auto* edge = pointer(pointer(track, 0x56), static_cast<Word>(index) * 4);
+    auto* output = at(row, count * 0x108 + 0x7d0);
+
+    write_bits(output, 0, map_track_material_00579d60(static_cast<Signed>(bits(edge, 0x51))));
+    write_bits(output, 4, bits(edge, 0x55));
+    const auto outside_mode = byte(edge, 0x14);
+    const auto outside_end = spill_double(binding_add_double(load(edge, 0x10), at(edge, 0x3d)));
+    const auto outside_start = spill_double(binding_add_double(load(edge, 0xc), at(edge, 0x35)));
+    build_track_curve_005f65a0(track, outside_start, outside_end, outside_mode,
+                             curve_at(output, 0x58), curve_at(output, 0x6c));
+
+    const auto inside_mode = byte(edge, 0x14);
+    const auto inside_end = spill_double(subtract_double(load(edge, 0x10), at(edge, 0x3d)));
+    const auto inside_start = spill_double(subtract_double(load(edge, 0xc), at(edge, 0x35)));
+    build_track_curve_005f65a0(track, inside_start, inside_end, inside_mode,
+                             curve_at(output, 0x94), curve_at(output, 0xa8));
+
+    write_bits(output, 0x50, bits(edge, 0xc));
+    write_bits(output, 0x54, bits(edge, 0x10));
+    store(output, 0xf8, binding_load_double(at(edge, 0x35)));
+    store(output, 0xfc, subtract_double(binding_load_double(at(edge, 0x3d)), at(edge, 0x35)));
+
+    auto band_index = static_cast<Signed>(bits(track, 0x42) - 2);
+    if (band_index >= 0) {
+        const auto* bands = pointer(track, 0x4e);
+        do {
+            const auto* bound = pointer(bands, static_cast<Word>(band_index) * 4);
+            if (binding_compare_float(load(edge, 0xc), single(bound, 0xc)) != X87Order::less) break;
+        } while (--band_index >= 0);
+    }
+    const auto* bands = pointer(track, 0x4e);
+    const auto band_slot = static_cast<Word>(band_index) * 4;
+    const auto* left = pointer(bands, band_slot);
+    const auto* right = pointer(bands, band_slot + 4);
+    const auto* band = at(row, static_cast<Word>(band_index) * 0x48 + 0xb0);
+    const auto y0 = subtract_double(binding_load_double(at(left, 0x15)), at(right, 0x15));
+    const auto x0 = binding_subtract_float(load(right, 0xc), single(left, 0xc));
+    const auto angle0 = spill_double(binding_atan(y0, x0));
+    const auto y1 = subtract_double(binding_load_double(at(left, 0x25)), at(right, 0x25));
+    const auto x1 = binding_subtract_float(load(right, 0x10), single(left, 0x10));
+    const auto angle1 = spill_double(binding_atan(y1, x1));
+
+    if (index == 0) {
+        write_bits(output, 0x100, 0x49742400);
+        write_bits(output, 0x104, 0);
+    } else {
+        const auto first = multiply_double(binding_cos(binding_load_double(&angle0)), at(edge, 0x15));
+        binding_copy_float(at(output, 0x100), first);
+        const auto last = multiply_double(binding_cos(binding_load_double(&angle1)), at(edge, 0x1d));
+        store(output, 0x104, last - first);
+    }
+
+    float x_minus, x_plus, y_minus, y_plus;
+    const auto first_span = span_at_zero(output, 0xf8, 0xfc);
+    const auto first_base = span_at_zero(band, 0, 4);
+    const auto first_denominator = span_at_zero(band, 8, 0xc);
+    store(&x_minus, 0, ((load(output, 0x50) - first_span) - first_base) / first_denominator);
+    const auto first_sum = binding_add_float(first_span, single(output, 0x50));
+    store(&x_plus, 0, (first_sum - first_base) / first_denominator);
+
+    const auto last_span = binding_add_float(load(output, 0xfc), single(output, 0xf8));
+    const auto last_base = span_at_one(band, 0, 4);
+    const auto last_denominator = binding_add_float(load(band, 0xc), single(band, 8));
+    store(&y_minus, 0, ((load(output, 0x54) - last_span) - last_base) / last_denominator);
+    const auto last_sum = binding_add_float(last_span, single(output, 0x54));
+    store(&y_plus, 0, (last_sum - last_base) / last_denominator);
+
+    float xm1, xm2, xp0, xp1, xp2, ym2, ym3, yp0, yp1, yp2, yp3;
+    const auto xm0 = project(band, 0, x_minus);
+    store(&xm1, 0, project(band, 4, x_minus));
+    store(&xm2, 0, project(band, 8, x_minus));
+    const auto xm3 = project(band, 0xc, x_minus);
+    store(&xp0, 0, project(band, 0, x_plus));
+    store(&xp1, 0, project(band, 4, x_plus));
+    store(&xp2, 0, project(band, 8, x_plus));
+    const auto xp3 = project(band, 0xc, x_plus);
+    const auto ym0 = project(band, 0, y_minus);
+    const auto ym1 = project(band, 4, y_minus);
+    store(&ym2, 0, project(band, 8, y_minus));
+    store(&ym3, 0, project(band, 0xc, y_minus));
+    store(&yp0, 0, project(band, 0, y_plus));
+    store(&yp1, 0, project(band, 4, y_plus));
+    store(&yp2, 0, project(band, 8, y_plus));
+    store(&yp3, 0, project(band, 0xc, y_plus));
+
+    store(output, 0xbc, ym0 - xm0);
+    store(output, 0xc0, binding_subtract_float(ym1 + xm0, xm1));
+    store(output, 0xc4, binding_subtract_float(binding_add_float(binding_load_float(ym2), xm1), xm2));
+    store(output, 0xc8, binding_add_float(binding_load_float(ym3), xm2) - xm3);
+    store(output, 0xcc, xm3);
+    store(output, 0x80, binding_subtract_float(binding_load_float(yp0), xp0));
+    store(output, 0x84, binding_subtract_float(binding_add_float(binding_load_float(yp1), xp0), xp1));
+    store(output, 0x88, binding_subtract_float(binding_add_float(binding_load_float(yp2), xp1), xp2));
+    store(output, 0x8c, binding_add_float(binding_load_float(yp3), xp2) - xp3);
+    store(output, 0x90, xp3);
+
+    // The bank stores can alias the endpoints; prepare these arguments afterward.
+    TrackCurveCoefficients nominal_x, nominal_y;
+    const auto nominal_end = spill_double(load(edge, 0x10));
+    const auto nominal_start = spill_double(load(edge, 0xc));
+    build_track_curve_005f65a0(track, nominal_start, nominal_end, 0, &nominal_x, &nominal_y);
+
+    const auto sin_end = binding_sin(binding_load_double(&angle1));
+    const auto end_offset = multiply_double(sin_end, at(edge, 0x1d));
+    const auto final_end = spill_double(binding_add_float(end_offset, single(edge, 0x10)));
+    const auto sin_start = binding_sin(binding_load_double(&angle0));
+    const auto start_offset = multiply_double(sin_start, at(edge, 0x15));
+    const auto final_start = spill_double(binding_add_float(start_offset, single(edge, 0xc)));
+    build_track_curve_005f65a0(track, final_start, final_end, 0, curve_at(output, 0xd0), curve_at(output, 0xe4));
+
+    for (Word i = 0; i != 5; ++i) {
+        const Word x = 0xd0 + 4 * i;
+        const Word y = 0xe4 + 4 * i;
+        store(output, x, binding_subtract_float(load(output, x), nominal_x.values[i]));
+        store(output, y, binding_subtract_float(load(output, y), nominal_y.values[i]));
     }
 }
 

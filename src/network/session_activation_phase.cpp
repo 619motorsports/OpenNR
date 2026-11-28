@@ -9,10 +9,10 @@ __declspec(noinline) std::uint32_t __cdecl game_server_view_active_0061f420() {
         *static_cast<volatile std::uint32_t*>(&game_view_mode_00f9cd74) == 2);
 }
 
-// NR2003.exe 0055A5B0, 10 bytes. The native setter also returns its raw input in EAX.
-__declspec(naked) void __cdecl set_game_background_request_0055a5b0(std::int32_t) {
-        mov eax, dword ptr [esp + 4]
-        mov game_background_request_00c067d4, eax
+// 0055A5B0 returns the same word it writes.
+std::int32_t __cdecl set_game_background_request_0055a5b0(std::int32_t request) {
+    *static_cast<volatile std::int32_t*>(&game_background_request_00c067d4) = request;
+    return request;
 }
 
 // NR2003.exe 0055A5A0..0055A5A5.

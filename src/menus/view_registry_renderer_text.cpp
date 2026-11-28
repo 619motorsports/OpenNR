@@ -10,7 +10,7 @@ void __cdecl draw_registry_renderer_text_005d4340(std::int32_t x, std::int32_t y
     auto* table = *reinterpret_cast<const volatile std::uintptr_t* volatile*>(initial_receiver);
     struct ColorPacket { std::uint32_t color, last; };
     volatile ColorPacket packet{last_value, last_value};
-    copy_bitmap_color_00446e70(const_cast<std::uint32_t*>(&packet.color), nullptr, &color);
+    reinterpret_cast<BitmapColorView*>(const_cast<std::uint32_t*>(&packet.color))->copy_bitmap_color_00446e70(&color);
     auto* text_value = static_cast<const char* volatile&>(text);
     auto y_value = static_cast<volatile std::int32_t&>(y);
     auto x_value = static_cast<volatile std::int32_t&>(x);

@@ -1,13 +1,14 @@
 #include "game_server_model_prepare.h"
 
 namespace nr2003::core {
-// NR2003.exe 005A1730, 11 bytes. The reset caller retains incoming EAX.
-__declspec(naked) void __thiscall ModelPreparation::set_state_005a1730() {
-    __asm {
-        mov dword ptr [ecx + 05b6h], 0bh
-        ret
-    }
+// Main 005A1730..005A173A. Keep the native EAX-preserving store for the reset caller.
+#pragma runtime_checks("", off)
+#pragma optimize("gty", on)
+__declspec(noinline) void __thiscall ModelPreparation::set_state_005a1730() {
+    *reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(this) + 0x5b6u) = 11;
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 
 // NR2003.exe 00539880, 7 bytes.
 std::uint8_t* __thiscall ModelPrepareInterface::rows_00539880() {

@@ -5,7 +5,13 @@
 namespace nr::graphics {
 
 extern volatile std::uint32_t ogl_tls_index_10072e30;
-extern std::uint8_t ogl_thread_actions_100750b0[];
+struct OglExceptionAction {
+    std::uint32_t exception;
+    std::uint32_t signal;
+    std::uintptr_t handler;
+};
+static_assert(sizeof(OglExceptionAction) == 12);
+extern OglExceptionAction ogl_thread_actions_100750b0[10];
 extern const OglTextScope ogl_calloc_scopes_10067568[2];
 std::int32_t __cdecl initialize_ogl_thread_runtime_1005ecea();
 void __cdecl destroy_ogl_thread_runtime_1005ed3e();

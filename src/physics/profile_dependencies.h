@@ -29,3 +29,9 @@ void __cdecl destroy_pit_lane_profiles_004fff10();
 void check_profile_dependency_data();
 
 }
+
+namespace nr2003::server {
+extern const char* category_sections_0071d840[5];
+extern std::int32_t category_coefficient_indices_0074ac7c[2];
+extern nr::physics::CoefficientRecord pit_lane_parameters_00747de8[15];
+}

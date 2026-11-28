@@ -54,3 +54,17 @@ void check_renderer_texture_descriptor_name();
 
 }
 
+namespace nr2003::server {
+extern void* texture_descriptor_table_006f78c8[8];
+void* __fastcall initialize_texture_descriptor_005de5d0(void*);
+void __fastcall dispose_texture_descriptor_005de660(void*);
+void* __fastcall destroy_texture_descriptor_005e3e80(void*, void*, std::uint32_t);
+void* __cdecl create_texture_descriptor_005d8210();
+std::uint32_t __fastcall set_texture_filename_005de5f0(void*, void*, const char*);
+const char* __fastcall texture_descriptor_name_005e3e70(void*);
+std::uint32_t __fastcall archive_texture_descriptor_005e24f0(void*, void*, Archive*);
+void* __fastcall copy_texture_graph_005de7f0(void*, void*, void*);
+std::uint8_t __fastcall copy_texture_data_005de6b0(void*, void*, void*, void*);
+std::uint32_t __fastcall load_texture_descriptor_005e2640(void*, void*, std::uint32_t, std::uint32_t);
+}
+

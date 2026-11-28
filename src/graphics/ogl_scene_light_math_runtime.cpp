@@ -2,6 +2,8 @@
 #include <Windows.h>
 #include <GL/gl.h>
 namespace nr::graphics {
+const double ogl_scene_light_view_100674a0 = 1.0;
+
 // rend_ogl.dll 1005B4B8, 22 bytes; published vectors and native x87 state.
 __declspec(naked) void __cdecl classify_ogl_light_double_1005b4b8() {
     __asm {

@@ -1,52 +1,69 @@
 #include "crt_formatted_output.h"
+#include "crt_wide_locale.h"
+#include "network/crt_thread.h"
 
 namespace nr2003::core {
 
-__declspec(naked) std::int32_t __cdecl crt_wide_character_native_006d719d(char*, std::uint16_t) {
-    __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        MOV EAX,dword ptr [EBP + 0x8]
-        TEST EAX,EAX
-        JNZ output_006d71a9
-        POP EBP
-        RET
-    output_006d71a9:
-        CMP dword ptr [locale_identifier_00f9f3a8],0x0
-        JNZ output_006d71c4
-        MOV CX,word ptr [EBP + 0xc]
-        CMP CX,0xff
-        JA output_006d71f6
-        PUSH 0x1
-        MOV byte ptr [EAX],CL
-        POP EAX
-        POP EBP
-        RET
-    output_006d71c4:
-        LEA ECX,[EBP + 0x8]
-        AND dword ptr [EBP + 0x8],0x0
-        PUSH ECX
-        PUSH 0x0
-        PUSH dword ptr [multibyte_width_0075d45c]
-        PUSH EAX
-        LEA EAX,[EBP + 0xc]
-        PUSH 0x1
-        PUSH EAX
-        PUSH 0x220
-        PUSH dword ptr [locale_codepage_00f9f3b8]
-        CALL dword ptr [WideCharToMultiByte]
-        TEST EAX,EAX
-        JZ output_006d71f6
-        CMP dword ptr [EBP + 0x8],0x0
-        JZ output_006d7204
-    output_006d71f6:
-        CALL thread_errno_006d0586
-        MOV dword ptr [EAX],0x2a
-        OR EAX,0xffffffff
-    output_006d7204:
-        POP EBP
-        RET
+int locale_wide_map_api_00f9f54c;
+int locale_wide_type_api_00f9f554;
+
+// 006D5D98.
+std::int32_t __cdecl map_game_view_wide_locale_006d5d98(std::uint32_t locale, std::uint32_t flags,
+    const std::uint16_t* text, std::int32_t length, std::uint16_t* output,
+    std::int32_t capacity, std::uint32_t codepage) {
+    return legacy_crt::map_wide(locale_wide_map_api_00f9f54c, locale_codepage_00f9f3b8, locale, flags,
+        reinterpret_cast<const wchar_t*>(text), length, reinterpret_cast<wchar_t*>(output), capacity, codepage);
+}
+
+// 006D64B3. The ANSI API may report a different number of types than UTF-16 units.
+std::int32_t __cdecl classify_game_view_wide_span_006d64b3(std::uint32_t kind, const std::uint16_t* text,
+    std::int32_t count, std::uint16_t* output, std::uint32_t codepage, std::uint32_t locale) {
+    if (!locale_wide_type_api_00f9f554) {
+        WORD sample;
+        if (GetStringTypeW(CT_CTYPE1, L"", 1, &sample)) locale_wide_type_api_00f9f554 = 1;
+        else if (GetStringTypeA(0, CT_CTYPE1, "", 1, &sample)) locale_wide_type_api_00f9f554 = 2;
     }
+    const auto* words = reinterpret_cast<const wchar_t*>(text);
+    if (locale_wide_type_api_00f9f554 == 1) return GetStringTypeW(kind, words, count, output);
+    if (locale_wide_type_api_00f9f554 != 2) return 0;
+    if (!codepage) codepage = locale_codepage_00f9f3b8;
+    constexpr auto options = WC_COMPOSITECHECK | WC_SEPCHARS;
+    const int size = WideCharToMultiByte(codepage, options, words, count, nullptr, 0, nullptr, nullptr);
+    if (!size) return 0;
+    char* bytes;
+    __try {
+        bytes = static_cast<char*>(_alloca(size));
+        std::memset(bytes, 0, size);
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    if (!WideCharToMultiByte(codepage, options, words, count, bytes, size, nullptr, nullptr)) return 0;
+    WORD* types;
+    __try { types = static_cast<WORD*>(_alloca((size + 1u) * sizeof(WORD))); }
+    __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    if (!locale) locale = locale_identifier_00f9f3a8;
+    types[count - 1] = types[count] = 0xffff;
+    const auto mapped = GetStringTypeA(locale, kind, bytes, size, types);
+    if (types[count - 1] == 0xffff || types[count] != 0xffff) return 0;
+    std::memcpy(output, types, static_cast<std::uint32_t>(count) * sizeof(WORD));
+    return mapped;
+}
+
+// 006D719D.
+std::int32_t __cdecl crt_wide_character_native_006d719d(char* output, std::uint16_t unit) {
+    if (!output) return 0;
+    if (!locale_identifier_00f9f3a8) {
+        if (unit <= 0xff) {
+            *output = static_cast<char>(unit);
+            return 1;
+        }
+    } else {
+        const auto input = static_cast<wchar_t>(unit);
+        BOOL used_default = FALSE;
+        const auto written = WideCharToMultiByte(locale_codepage_00f9f3b8, WC_COMPOSITECHECK | WC_SEPCHARS,
+            &input, 1, output, multibyte_width_0075d45c, nullptr, &used_default);
+        if (written && !used_default) return written;
+    }
+    *thread_errno_006d0586() = 42;
+    return -1;
 }
 
 }

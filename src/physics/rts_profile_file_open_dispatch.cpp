@@ -1,114 +1,118 @@
 #include "rts_profile_file_open.h"
+#include "rts_directory_operation.h"
+
+#include <intrin.h>
+
+#if !defined(__clang__) || !defined(_M_IX86)
+#error The file open and callback entries require the Clang i686 directory frame profile.
+#endif
 
 namespace nr::physics {
 namespace {
 
-struct OpenArguments {
-    void* volatile first;
-    void* volatile second;
-    void* volatile third;
-    void* volatile fourth;
-    volatile std::uint32_t operation;
-};
-static_assert(sizeof(OpenArguments) == 20);
-static_assert(offsetof(OpenArguments, operation) == 16);
+using Word = std::uint32_t;
+static_assert(sizeof(void*) == sizeof(Word));
 
+__forceinline bool direct_file_operation() {
+    return static_cast<RtsMemoryPredicate volatile&>(rts_memory_direct_enabled_1002bb9c)() == 1;
 }
 
-// rts.dll 10008340/5 bytes and 10008720/5 bytes. Both native bridges retain the real backend.
-__declspec(naked) std::uint32_t __cdecl rts_profile_open_read_10008340(void**, const char*) { __asm jmp rts_profile_open_bridge_10008720 }
+__forceinline bool dispatch_file_operation_enabled() {
+    if (static_cast<RtsMemoryPredicate volatile&>(rts_memory_dispatch_enabled_1002bb98)() == 1)
+        return true;
+    static_cast<RtsMemoryPredicate volatile&>(rts_memory_unavailable_1002bb94)();
+    return false;
+}
 
-
-__declspec(naked) std::uint32_t __cdecl rts_profile_open_bridge_10008720(void**, const char*) { __asm jmp rts_profile_open_shared_10009430 }
-
-
-// rts.dll 100064C0, 105 bytes in two ranges. The frame points to the logical incoming slots.
-#pragma runtime_checks("", off)
-__declspec(naked) std::uint32_t __cdecl rts_file_open_raw_100064c0(void**, const char*) {
-    __asm {
-        call dword ptr [rts_memory_direct_enabled_1002bb9c]
-        cmp al, 1
-        jne dispatch_check
-        jmp rts_file_open_direct_10005a70
-    dispatch_check:
-        call dword ptr [rts_memory_dispatch_enabled_1002bb98]
-        cmp al, 1
-        jne unavailable
-        jmp dispatch
-    unavailable:
-        call dword ptr [rts_memory_unavailable_1002bb94]
-        xor eax, eax
-        ret
-    dispatch:
-        sub esp, 0x18
-        lea eax, [esp + 0x1c]
-        lea edx, [esp + 4]
-        mov [esp + 4], eax
-        xor eax, eax
-        mov [esp + 0xc], eax
-        mov [esp + 0x10], eax
-        lea eax, [esp]
-        push edx
-        lea ecx, [esp + 0x24]
-        push eax
-        push offset rts_directory_operation_10005290
-        mov dword ptr [esp + 0x20], 0x14
-        mov [esp + 0x14], ecx
-        call dword ptr [rts_memory_dispatch_1002bba0]
-        mov eax, [esp + 0xc]
-        add esp, 0x24
-        ret
+// The dispatcher owns the result word. The argument words point to the
+// incoming cdecl stack slots, not copies of their values.
+template<Word Command, bool TwoArguments = false>
+__forceinline Word dispatch_file_operation(const volatile Word* homes) {
+    volatile Word packet[6];
+    packet[1] = reinterpret_cast<Word>(homes);
+    if constexpr (TwoArguments) {
+        packet[3] = 0;
+        packet[4] = 0;
+        packet[5] = Command;
+        packet[2] = reinterpret_cast<Word>(homes + 1);
+    } else {
+        packet[5] = Command;
+        packet[2] = 0;
+        packet[3] = 0;
+        packet[4] = 0;
     }
-}
-#pragma runtime_checks("", restore)
-
-// rts.dll 10005A70, 5 bytes. The original direct provider is another native bridge.
-__declspec(naked) std::uint32_t __cdecl rts_file_open_direct_10005a70(void**, const char*) {
-    __asm jmp rts_file_open_native_100073e0
+    auto* result = const_cast<Word*>(packet);
+    static_cast<RtsMemoryDispatch volatile&>(rts_memory_dispatch_1002bba0)(
+        rts_directory_operation_10005290, reinterpret_cast<void**>(result), result + 1);
+    return packet[0];
 }
 
-// rts.dll 100063D0, 101 bytes in two ranges. The getter returns the complete callback result.
-#pragma runtime_checks("", off)
-__declspec(naked) std::uint32_t __cdecl rts_file_get_failed_callback_100063d0(RtsFailedLoadCallback*) {
-    __asm {
-        call dword ptr [rts_memory_direct_enabled_1002bb9c]
-        cmp al, 1
-        jne dispatch_check
-        jmp rts_file_get_failed_callback_direct_10006340
-    dispatch_check:
-        call dword ptr [rts_memory_dispatch_enabled_1002bb98]
-        cmp al, 1
-        jne unavailable
-        jmp dispatch
-    unavailable:
-        call dword ptr [rts_memory_unavailable_1002bb94]
-        xor eax, eax
-        ret
-    dispatch:
-        sub esp, 0x18
-        lea eax, [esp + 0x1c]
-        lea ecx, [esp + 4]
-        lea edx, [esp]
-        mov [esp + 4], eax
-        push ecx
-        xor eax, eax
-        push edx
-        push offset rts_directory_operation_10005290
-        mov dword ptr [esp + 0x20], 5
-        mov [esp + 0x14], eax
-        mov [esp + 0x18], eax
-        mov [esp + 0x1c], eax
-        call dword ptr [rts_memory_dispatch_1002bba0]
-        mov eax, [esp + 0xC]
-        add esp, 0x24
-        ret
+} // namespace
+
+// 10006360, fileSetFailedLoadCallback. The raw provider stores the pointer bits.
+Word __cdecl rts_file_set_failed_callback_10006360(Word) {
+    auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    if (direct_file_operation()) {
+        [[clang::musttail]] return rts_directory_raw_10006330(homes[0]);
     }
+    return dispatch_file_operation_enabled() ? dispatch_file_operation<4>(homes) : 0;
 }
-#pragma runtime_checks("", restore)
 
+// 100063D0, fileGetFailedLoadCallback.
+Word __cdecl rts_file_get_failed_callback_100063d0(RtsFailedLoadCallback*) {
+    auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    if (direct_file_operation()) {
+        [[clang::musttail]] return rts_file_get_failed_callback_direct_10006340(
+            reinterpret_cast<RtsFailedLoadCallback*>(homes[0]));
+    }
+    return dispatch_file_operation_enabled() ? dispatch_file_operation<5>(homes) : 0;
+}
+
+// 10006440, fileOpenModify. The native 10005A60 bridge selects mode 2.
+Word __cdecl rts_file_open_modify_10006440(Word, Word) {
+    auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    if (direct_file_operation()) {
+        const auto name = homes[1];
+        [[clang::musttail]] return rts_directory_raw_10005a60(homes[0], name);
+    }
+    return dispatch_file_operation_enabled() ? dispatch_file_operation<19, true>(homes) : 0;
+}
+
+// 100064C0, fileOpenRead.
+Word __cdecl rts_file_open_raw_100064c0(void**, const char*) {
+    auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    if (direct_file_operation()) {
+        const auto* name = reinterpret_cast<const char*>(homes[1]);
+        [[clang::musttail]] return rts_file_open_direct_10005a70(reinterpret_cast<void**>(homes[0]), name);
+    }
+    return dispatch_file_operation_enabled() ? dispatch_file_operation<20, true>(homes) : 0;
+}
+
+// 10006540, fileOpenAppend. The native 10005A80 bridge selects mode 8.
+Word __cdecl rts_file_open_append_10006540(Word, Word) {
+    auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    if (direct_file_operation()) {
+        const auto name = homes[1];
+        [[clang::musttail]] return rts_directory_raw_10005a80(homes[0], name);
+    }
+    return dispatch_file_operation_enabled() ? dispatch_file_operation<21, true>(homes) : 0;
+}
+
+// Each stock bridge is a five-byte jump to the next provider.
+Word __cdecl rts_profile_open_read_10008340(void** output, const char* name) {
+    [[clang::musttail]] return rts_profile_open_bridge_10008720(output, name);
+}
+
+__declspec(noinline) Word __cdecl rts_profile_open_bridge_10008720(void** output, const char* name) {
+    [[clang::musttail]] return rts_profile_open_shared_10009430(output, name);
+}
+
+__declspec(noinline) Word __cdecl rts_file_open_direct_10005a70(void** output, const char* name) {
+    [[clang::musttail]] return rts_file_open_native_100073e0(output, name);
+}
 
 // rts.dll 10006340, 18 bytes. Read the supplied slot before the shared callback value.
-std::uint32_t __cdecl rts_file_get_failed_callback_direct_10006340(RtsFailedLoadCallback* output) {
+__declspec(noinline) Word __cdecl rts_file_get_failed_callback_direct_10006340(RtsFailedLoadCallback* output) {
     auto* slot = *reinterpret_cast<RtsFailedLoadCallback* volatile*>(&output);
     const auto callback = *reinterpret_cast<RtsFailedLoadCallback volatile*>(rts_file_failed_load_callback_1003bdf0);
     *reinterpret_cast<RtsFailedLoadCallback volatile*>(slot) = callback;

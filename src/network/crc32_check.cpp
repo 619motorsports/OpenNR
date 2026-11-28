@@ -1,4 +1,5 @@
 #include "crc32.h"
+#include "runtime/rts_timestamp.h"
 
 #include <cassert>
 #include <initializer_list>
@@ -31,17 +32,17 @@ void check_crc32() {
     std::uint8_t buffer[15]{0xAA, '1', '2', '3', '4', '5', '6', '7', '8', '9',
                             0, 0, 0, 0, 0xBB};
     std::uint32_t length = 9;
-    const auto timing_start = rdtsc_10012f00();
+    const auto timing_start = rts_timestamp_10012f00();
     append_packet_crc_005c5890(buffer + 1, &length);
-    assert(packet_crc_stats_00f53fc0.writer_cycles <= rdtsc_10012f00() - timing_start);
+    assert(packet_crc_stats_00f53fc0.writer_cycles <= rts_timestamp_10012f00() - timing_start);
     assert(length == 13);
     assert(buffer[0] == 0xAA && buffer[14] == 0xBB);
     assert(buffer[10] == 0x26 && buffer[11] == 0x39 && buffer[12] == 0xF4 && buffer[13] == 0xCB);
     assert(packet_crc_stats_00f53fc0.writer_calls == 1);
     assert(packet_crc_stats_00f53fc0.writer_bytes == 9);
-    const auto reader_start = rdtsc_10012f00();
+    const auto reader_start = rts_timestamp_10012f00();
     assert((accept_packet_crc_005c5a00(buffer + 1, &length) & 0xFFu));
-    assert(packet_crc_stats_00f53fc0.reader_cycles <= rdtsc_10012f00() - reader_start);
+    assert(packet_crc_stats_00f53fc0.reader_cycles <= rts_timestamp_10012f00() - reader_start);
     assert(length == 9);
     assert(packet_crc_stats_00f53fc0.reader_calls == 1);
     assert(packet_crc_stats_00f53fc0.reader_bytes == 13);

@@ -43,7 +43,7 @@ extern char ogl_startup_profile_text_10071384[17];
 extern char ogl_startup_profile_text_10071398[24];
 extern char ogl_startup_profile_text_100713b0[17];
 extern char ogl_startup_profile_text_100713c4[24];
-extern char ogl_startup_profile_defaults_1007a520[];
+extern char ogl_startup_profile_defaults_1007a520[0x10];
 
 std::uint32_t __fastcall read_ogl_startup_profile_1001a700(void*);
 std::uint32_t __fastcall write_ogl_startup_profile_1001acc0(void*);

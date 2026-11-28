@@ -1,5 +1,6 @@
 #include "rts_profile_default_set.h"
 #include "rts_finder_lifecycle.h"
+#include "rts_profile.h"
 #include <intrin.h>
 
 #pragma intrinsic(_AddressOfReturnAddress)
@@ -7,6 +8,11 @@
 #pragma optimize("", off)
 
 namespace nr::physics {
+// RTS 10025424: the complete two-slot abstract interface.
+void* const rts_default_set_table_10025424[2] = {
+    reinterpret_cast<void*>(&rts_delete_default_set_10012850),
+    reinterpret_cast<void*>(&rts_profile_purecall_10016732)
+};
 // RTS 10012820, 29 bytes. Publish the initialized fields before registration.
 __declspec(noinline) RtsProfileDefaultSet* __fastcall rts_construct_default_set_10012820(RtsProfileDefaultSet* value, void*) {
     volatile RtsProfileDefaultSet* view=value;

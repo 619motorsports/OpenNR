@@ -11,7 +11,8 @@ void** __cdecl initialize_self_lighting_registration_005d8120() {
     persistent_detail::word(head) = persistent_detail::address(&self_lighting_registration_00f6e35c);
     return head;
 }
-__declspec(naked) void** __cdecl start_self_lighting_registration_005d8110() {
-    __asm { jmp initialize_self_lighting_registration_005d8120 }
+// Main 005D8110, 5 bytes. Return the real registration result.
+void** __cdecl start_self_lighting_registration_005d8110() {
+    return initialize_self_lighting_registration_005d8120();
 }
 }

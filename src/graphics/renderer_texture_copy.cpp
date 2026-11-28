@@ -1,14 +1,37 @@
-#include "renderer_texture_descriptor.h"
+#include "renderer_texture_image_lifetime.h"
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
 #error These recovered functions require MSVC x86 inline assembly.
 #endif
 
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+using menus::RendererTextureDescriptor;
+namespace {
+constexpr auto create_texture = create_texture_descriptor_005d8210;
+constexpr auto copy_texture_data = copy_texture_data_005de6b0;
+constexpr auto copy_base = copy_renderer_object_data_005d8800;
+constexpr auto load_image_data = load_texture_image_005e9ca0;
+constexpr auto image_table = texture_image_table_006f75d8;
+}
+#else
 namespace nr2003::menus {
+namespace {
+constexpr auto create_texture = create_texture_descriptor_005d8700;
+constexpr auto copy_texture_data = copy_texture_data_005deba0;
+constexpr auto copy_base = copy_renderer_object_data_005d8cf0;
+constexpr auto load_image_data = load_texture_image_005ea190;
+constexpr auto image_table = texture_image_table_006f85d8;
+}
+#endif
 
 #pragma optimize("", off)
-// NR2003.exe 005DECE0..005DED2F, 80 bytes. Retain both callback register packets.
+// Main 005DECE0 / Server 005DE7F0.
+#if defined(NR2003_SERVER_FOREGROUND)
+__declspec(noinline) void* __fastcall copy_texture_graph_005de7f0(
+#else
 __declspec(noinline) void* __fastcall copy_texture_graph_005dece0(
+#endif
     void* source, void* inherited_edx, void* volatile context_home) {
     auto* context = context_home;
     auto* table = *reinterpret_cast<void** volatile*>(context);
@@ -16,9 +39,9 @@ __declspec(noinline) void* __fastcall copy_texture_graph_005dece0(
     auto find = *reinterpret_cast<Find volatile*>(reinterpret_cast<std::uint8_t*>(table) + 0x0C);
     auto* cached = find(context, inherited_edx, source);
     if (cached) return cached;
-    auto* object = create_texture_descriptor_005d8700();
+    auto* object = create_texture();
     if (!object) return object;
-    if (copy_texture_data_005deba0(source, nullptr, object, context) == 0) {
+    if (copy_texture_data(source, nullptr, object, context) == 0) {
         PersistentObject::release(static_cast<PersistentObject*>(object));
         return nullptr;
     }
@@ -31,14 +54,18 @@ __declspec(noinline) void* __fastcall copy_texture_graph_005dece0(
 #pragma optimize("", on)
 
 #pragma optimize("", off)
-// NR2003.exe 005DEBA0..005DECD5, 310 bytes. Keep both public argument homes.
+// Main 005DEBA0 / Server 005DE6B0. Preserve both argument words.
+#if defined(NR2003_SERVER_FOREGROUND)
+__declspec(noinline) std::uint8_t __fastcall copy_texture_data_005de6b0(
+#else
 __declspec(noinline) std::uint8_t __fastcall copy_texture_data_005deba0(
+#endif
     void* source, void* inherited_edx, void* volatile destination_home, void* volatile context_home) {
     const auto context = context_home;
     auto* destination = static_cast<volatile RendererTextureDescriptor*>(destination_home);
     auto* input = static_cast<volatile RendererTextureDescriptor*>(source);
     auto* result_home = reinterpret_cast<volatile std::uint8_t*>(&context_home);
-    auto result = static_cast<std::uint8_t>(copy_renderer_object_data_005d8cf0(
+    auto result = static_cast<std::uint8_t>(copy_base(
         source, inherited_edx, const_cast<RendererTextureDescriptor*>(destination), context));
     *result_home = result;
     if (result == 0) return result;
@@ -85,7 +112,7 @@ __declspec(noinline) std::uint8_t __fastcall copy_texture_data_005deba0(
         *reinterpret_cast<volatile std::uint32_t*>(created + 0x35) = 0;
         *reinterpret_cast<volatile std::uint32_t*>(created + 0x3D) = 0;
         *reinterpret_cast<volatile std::uint8_t*>(created + 0x41) = 0;
-        *reinterpret_cast<void** volatile*>(created) = texture_image_table_006f85d8;
+        *reinterpret_cast<void** volatile*>(created) = image_table;
     }
     destination->image = created;
     if (!created) return 0;
@@ -95,7 +122,7 @@ __declspec(noinline) std::uint8_t __fastcall copy_texture_data_005deba0(
     const auto file = destination_home;
     const auto load_name = input->filename;
     const auto load_image = input->image;
-    result = load_texture_image_005ea190(load_image, const_cast<char*>(load_name), load_name,
+    result = load_image_data(load_image, const_cast<char*>(load_name), load_name,
         reinterpret_cast<PapyFile*>(file), 0, 0, 1) == 1 ? *result_home : std::uint8_t{0};
     const auto closing = destination_home;
     fileClose(reinterpret_cast<::PapyFile*>(closing));

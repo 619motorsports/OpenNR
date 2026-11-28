@@ -2,6 +2,9 @@
 #include "ogl_first_context.h"
 
 namespace nr::graphics {
+
+const float ogl_font_cell_10065718 = 0x1p-4f;
+
 namespace {
 using MatrixMode = void (__stdcall*)(GLenum);
 using MatrixStack = void (__stdcall*)();

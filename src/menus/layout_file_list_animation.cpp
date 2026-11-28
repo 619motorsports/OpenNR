@@ -150,7 +150,7 @@ __declspec(naked) std::uint32_t __fastcall advance_file_list_visibility_00606a30
         mov	dword ptr [esp + 014h], eax
         fimul	dword ptr [esp + 014h]
         fiadd	dword ptr [esp + 02ch]
-        call nr2003::core::ftol_006c5018
+        call nr2003::core::_ftol
         mov	ebp, eax
         mov	eax, dword ptr [edi + 0ch]
         cmp	ebp, eax

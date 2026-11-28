@@ -45,7 +45,7 @@ void __thiscall BackgroundStateUpdateView::clear_0059bae0() {
         menus::bff_successor_0045b280(node);
         const auto count=field(this,15);
         field(this,15)=count-1u;
-        reinterpret_cast<menus::ResourceNodeBase*>(reinterpret_cast<std::uintptr_t>(this)+19)->remove_005cfe04(node);
+        reinterpret_cast<menus::ResourceNodeBase*>(reinterpret_cast<std::uintptr_t>(this)+19)->remove_10012af0(node);
         field(node,8)=0;
         field(node,12)=0;
         field(node,4)=0;
@@ -61,7 +61,7 @@ void __thiscall BackgroundStateUpdateView::clear_0059bae0() {
         menus::bff_successor_0045b280(node);
         const auto count=field(this,35);
         field(this,35)=count-1u;
-        reinterpret_cast<menus::ResourceNodeBase*>(reinterpret_cast<std::uintptr_t>(this)+39)->remove_005cfe04(node);
+        reinterpret_cast<menus::ResourceNodeBase*>(reinterpret_cast<std::uintptr_t>(this)+39)->remove_10012af0(node);
         field(node,8)=0;
         field(node,12)=0;
         field(node,4)=0;

@@ -1,12 +1,26 @@
-#include "rts_native_float_startup.h"
+#include "physics/rts_native_float_startup.h"
+#include <intrin.h>
+#include <cstddef>
+
+#pragma intrinsic(_ReadWriteBarrier)
+#pragma STDC FENV_ACCESS ON
+
+// This private candidate requires the selected x86 FXSR profile and real x87 intermediates.
+static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384,
+              "The FDIV probe needs the x87 extended format, not double intermediates.");
+static_assert(sizeof(XSAVE_FORMAT) == 512 && alignof(XSAVE_FORMAT) == 16 &&
+              offsetof(XSAVE_FORMAT, StatusWord) == 2 && offsetof(XSAVE_FORMAT, MxCsr) == 24 &&
+              offsetof(XSAVE_FORMAT, FloatRegisters) == 32 && offsetof(XSAVE_FORMAT, XmmRegisters) == 160);
 
 namespace nr::physics {
 
-// rts.dll 0x1001f6d5, 9 bytes (__fptrap). The actual fatal provider retains the original error code.
-void __cdecl rts_fptrap() { rts_profile_crt_fatal_10017da5(2); }
+// RTS 1001F6D5, nine bytes. The real fatal provider receives error two.
+__declspec(noinline) void __cdecl rts_fptrap() {
+    rts_profile_crt_fatal_10017da5(2);
+}
 
-// rts.dll 0x10016c17, 56 bytes. The original stores the crop pointer before the first conversion pointer.
-void __cdecl rts_install_float_dispatch() {
+// RTS 10016C17, 56 bytes. The volatile dispatch fields keep native publication order.
+__declspec(noinline) void __cdecl rts_install_float_dispatch() {
     rts_float_dispatch.crop_zeros = rts_cropzeros_10019f73;
     rts_float_dispatch.convert = rts_cfltcvt_1001a2c9;
     rts_float_dispatch.assign = rts_fassign_10019fd9;
@@ -15,38 +29,20 @@ void __cdecl rts_install_float_dispatch() {
     rts_float_dispatch.convert_again = rts_cfltcvt_1001a2c9;
 }
 
-// rts.dll 0x10019eb2, 62 bytes. x87 intermediates and status-word flags are part of the original FDIV probe.
-std::int32_t __cdecl rts_probe_fdiv() {
-    double denominator;
-    double numerator;
-    double difference;
-    std::int32_t result;
-    __asm {
-        fld qword ptr rts_fdiv_denominator
-        fstp denominator
-        fld qword ptr rts_fdiv_numerator
-        fstp numerator
-        fld numerator
-        fdiv denominator
-        fmul denominator
-        fsubr numerator
-        fstp difference
-        fld difference
-        fcomp qword ptr rts_fdiv_threshold
-        fnstsw ax
-        sahf
-        jbe no_bug
-        mov result, 1
-        jmp probe_done
-    no_bug:
-        mov result, 0
-    probe_done:
-    }
-    return result;
+// RTS 10019EB2, 62 bytes. Round only the final remainder to the native double home.
+__declspec(noinline) std::int32_t __cdecl rts_probe_fdiv() {
+    volatile double denominator_home = rts_fdiv_denominator;
+    volatile double numerator_home = rts_fdiv_numerator;
+    const long double quotient = static_cast<long double>(numerator_home) /
+                                 static_cast<long double>(denominator_home);
+    const long double product = quotient * static_cast<long double>(denominator_home);
+    const long double remainder = static_cast<long double>(numerator_home) - product;
+    volatile double difference_home = static_cast<double>(remainder);
+    return difference_home > rts_fdiv_threshold ? 1 : 0;
 }
 
-// rts.dll 0x10019ef0, 41 bytes. Return the native BOOL value unchanged; the original API query uses feature zero.
-std::int32_t __cdecl rts_adjust_fdiv() {
+// RTS 10019EF0, 41 bytes. Feature zero and the original BOOL result stay unchanged.
+__declspec(noinline) std::int32_t __cdecl rts_adjust_fdiv() {
     const auto module = GetModuleHandleA(rts_processor_library);
     if (module != nullptr) {
         using ProcessorFeature = BOOL (WINAPI*)(DWORD);
@@ -56,15 +52,25 @@ std::int32_t __cdecl rts_adjust_fdiv() {
     return rts_probe_fdiv();
 }
 
-// rts.dll 0x10019ea0, 18 bytes. Change only the original precision-control mask.
-void __cdecl rts_set_default_precision() { rts_controlfp(0x10000, 0x30000); }
+// RTS 10019EA0, 18 bytes. Only the original precision-control mask changes.
+__declspec(noinline) void __cdecl rts_set_default_precision() {
+    rts_controlfp(0x10000, 0x30000);
+}
 
-// rts.dll 0x10016bff, 23 bytes. The non-waiting clear occurs after the original precision update.
-void __cdecl rts_initialize_floating_point_10016bff() {
+// The native clear must not acquire a compiler-inserted waiting exception check.
+#pragma STDC FENV_ACCESS OFF
+// RTS 10016BFF, 23 bytes. Architectural FXSR save/restore replaces the non-waiting clear.
+__declspec(noinline) void __cdecl rts_initialize_floating_point_10016bff() {
+#pragma clang fp exceptions(ignore)
     rts_install_float_dispatch();
-    rts_fdiv_bug = rts_adjust_fdiv();
+    static_cast<volatile std::int32_t&>(rts_fdiv_bug) = rts_adjust_fdiv();
     rts_set_default_precision();
-    __asm fnclex
+    XSAVE_FORMAT state;
+    _ReadWriteBarrier();
+    __builtin_ia32_fxsave(&state);
+    state.StatusWord &= 0x7f00;
+    __builtin_ia32_fxrstor(&state);
+    _ReadWriteBarrier();
 }
 
 }

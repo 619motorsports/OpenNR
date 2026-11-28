@@ -1,0 +1,27 @@
+LIBRARY vorbisfile.dll
+EXPORTS
+    ov_bitrate @1
+    ov_bitrate_instant @2
+    ov_clear @3
+    ov_comment @4
+    ov_info @5
+    ov_open @6
+    ov_open_callbacks @7
+    ov_pcm_seek @8
+    ov_pcm_seek_page @9
+    ov_pcm_tell @10
+    ov_pcm_total @11
+    ov_raw_seek @12
+    ov_raw_tell @13
+    ov_raw_total @14
+    ov_read @15
+    ov_seekable @16
+    ov_serialnumber @17
+    ov_streams @18
+    ov_test @19
+    ov_test_callbacks @20
+    ov_test_open @21
+    ov_time_seek @22
+    ov_time_seek_page @23
+    ov_time_tell @24
+    ov_time_total @25

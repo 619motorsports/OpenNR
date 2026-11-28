@@ -14,5 +14,4 @@ void* const lod_morph_table_006f87b0[9] = {
 };
 char lod_morph_registration_name_00754790[29] = "LodMorphVertexListDescriptor";
 char lod_morph_class_name_00755064[29] = "LodMorphVertexListDescriptor";
-ModelDescriptorRegistration lod_morph_registration_00f5e898{};
 }

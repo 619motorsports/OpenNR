@@ -1,10 +1,29 @@
 #include "session_model_lifetime.h"
+#include "game_server_session_step.h"
 #include "protected_integer_lifecycle_internal.h"
+#include "session_model_type_tree.h"
 
 namespace nr2003::core {
 using U=std::uint32_t;
 using integer_lifecycle_detail::word;
 using DeleteModel=void(__fastcall*)(void*,void*,U);
+
+// Main 004346F0. Clear each slot after the delete call.
+void __cdecl release_background_models_004346f0() {
+    for (U index = 0; index < 48; ++index) {
+        auto& slot = word<void*>(server_model_objects_00883500, index * 4);
+        if (auto* model = slot) {
+            auto& count = word<U>(model, 0x3c);
+            const auto remaining = count - 1u;
+            count = remaining;
+            if (static_cast<std::int32_t>(remaining) <= 0)
+                word<DeleteModel>(word<void*>(model))(model, nullptr, 1);
+            slot = nullptr;
+        }
+    }
+    release_selected_session_model_00432d30();
+    clear_server_model_types_00434730();
+}
 
 // Main 00432D30, 91 bytes. Only a deletion callback reloads the selected model.
 void __cdecl release_selected_session_model_00432d30() {

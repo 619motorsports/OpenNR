@@ -1,5 +1,6 @@
 #include "rts_custom_memory.h"
 #include "rts_memory_raw_transport.h"
+#include "rts_persistent_fields.h"
 
 namespace nr::physics {
 namespace {
@@ -452,3 +453,78 @@ void __cdecl rts_memory_free_from_home(State* state, volatile Word* home) {
     else if (tail == 2) small_body(state, packet);
 }
 }
+
+
+namespace nr::physics {
+
+// RTS 1000C110..1000C1CA, 187 bytes. Complete memory-operation dispatcher.
+void __cdecl rts_memory_operation_1000c110(std::int32_t* output, std::uint32_t* operation) {
+    using persistent_detail::word;
+    auto* const captured = reinterpret_cast<std::uint32_t*>(
+        static_cast<std::uintptr_t>(word(&operation)));
+    const auto command = word(captured);
+    std::uint32_t result = 0;
+    switch (command) {
+    case 0: {
+        const auto enabled = word(captured, 4) != 0;
+        // The native packet retains the operation pointer's upper three bytes.
+        const auto argument = (reinterpret_cast<std::uintptr_t>(captured) & 0xffffff00u) |
+            static_cast<std::uint32_t>(enabled);
+        rts_memory_set_mode_direct_1000c300(argument);
+        break;
+    }
+    case 1:
+        result = static_cast<std::uint32_t>(rts_memory_initialize_direct_1000bf10(0));
+        break;
+    case 2:
+        rts_memory_shutdown_direct_1000bf40();
+        break;
+    case 3:
+        result = static_cast<std::uint32_t>(rts_memory_trim_direct_1000bf70(15));
+        break;
+    case 4: {
+        const auto bytes = word(captured, 8);
+        auto** target = reinterpret_cast<void**>(static_cast<std::uintptr_t>(word(captured, 4)));
+        result = static_cast<std::uint32_t>(rts_memory_allocate_direct_1000c050(target, bytes));
+        break;
+    }
+    case 5: {
+        auto* memory = reinterpret_cast<void*>(static_cast<std::uintptr_t>(word(captured, 4)));
+        rts_memory_free_direct_1000c200(memory);
+        break;
+    }
+    case 6: {
+        const auto bytes = word(captured, 8);
+        auto** target = reinterpret_cast<void**>(static_cast<std::uintptr_t>(word(captured, 4)));
+        result = static_cast<std::uint32_t>(rts_memory_resize_direct_1000c290(target, bytes));
+        break;
+    }
+    case 7: {
+        auto* memory = reinterpret_cast<void*>(static_cast<std::uintptr_t>(word(captured, 4)));
+        rts_memory_query_direct_1000c270(memory);
+        break;
+    }
+    case 8: {
+        const auto fourth = word(captured, 16);
+        const auto third = word(captured, 12);
+        const auto bytes = word(captured, 8);
+        auto** target = reinterpret_cast<void**>(static_cast<std::uintptr_t>(word(captured, 4)));
+        result = static_cast<std::uint32_t>(
+            rts_memory_allocate_extended_direct_1000c310(target, bytes, third, fourth));
+        break;
+    }
+    case 9: {
+        auto* memory = reinterpret_cast<void*>(static_cast<std::uintptr_t>(word(captured, 4)));
+        rts_memory_release_direct_1000c2f0(memory);
+        break;
+    }
+    default:
+        break;
+    }
+    auto* target = reinterpret_cast<std::int32_t*>(static_cast<std::uintptr_t>(word(&output)));
+    if (target != nullptr) {
+        word(target) = result;
+    }
+}
+
+} // namespace nr::physics

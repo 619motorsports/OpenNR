@@ -7,3 +7,7 @@ struct BackgroundStateReleaseView { void __thiscall release_contents_0059b6d0();
 void __cdecl memory_free_005cfccc(void*);
 void __cdecl release_background_state_service_0059b7e0();
 }
+
+namespace nr2003::server {
+struct BackgroundStateReleaseView { void __thiscall release_contents_0059b1e0(); };
+}

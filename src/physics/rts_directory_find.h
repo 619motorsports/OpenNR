@@ -62,6 +62,7 @@ struct RtsFileFinder {
     bool __thiscall next_1000d270();
     std::uint32_t __thiscall attribute_1000d300();
     const char* __thiscall name_1000d310();
+    const char* __thiscall path_name_1000d320() const;
 };
 
 extern std::uint8_t rts_directory_finder_1003bd78[];

@@ -14,5 +14,4 @@ char state_switch_registry_name_007546ac[22] = "StateSwitchDescriptor";
 char state_switch_weather_00754e7c[8] = "weather";
 char state_switch_weekend_00754e84[8] = "weekend";
 char state_switch_day_night_00754e8c[10] = "day_night";
-ModelDescriptorRegistration state_switch_registration_00f6e338 = {};
 }

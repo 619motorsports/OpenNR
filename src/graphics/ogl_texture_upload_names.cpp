@@ -19,18 +19,18 @@ void __fastcall create_ogl_texture_name_10034d90(void* object, void*, std::uint8
     parameter_i(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, ogl_frame_field<std::uint16_t>(object, 0x6E) ? ogl_frame_field<GLint>(ogl_capabilities_10075d60, 0x15) : GL_REPEAT);
     GLint minimum;
     if (ogl_frame_field<std::int32_t>(object, 0x78) > 1) {
-        parameter_i(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, ogl_frame_field<GLint>(ogl_texture_filter_state_10079ee0, 0));
-        minimum = ogl_frame_field<GLint>(ogl_texture_filter_state_10079ee0, 4);
+        parameter_i(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, ogl_frame_field<GLint>(ogl_configuration_10079ed0, 0x10));
+        minimum = ogl_frame_field<GLint>(ogl_configuration_10079ed0, 0x14);
     } else {
         parameter_i(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         minimum = GL_LINEAR;
     }
     parameter_i(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, minimum);
     const auto parameter_f = &glTexParameterf;
-    if (anisotropic && ogl_frame_field<std::int32_t>(ogl_texture_filter_state_10079ee0, 0x1A) == 2) {
+    if (anisotropic && ogl_frame_field<std::int32_t>(ogl_configuration_10079ed0, 0x2A) == 2) {
         std::uint32_t status;
         __asm {
-            FLD DWORD PTR [ogl_texture_filter_state_10079ee0 + 8]
+            FLD DWORD PTR [ogl_configuration_10079ed0 + 018h]
             FCOMP DWORD PTR [ogl_upload_one_100653d0]
             FNSTSW AX
             AND EAX, 4100h
@@ -39,7 +39,7 @@ void __fastcall create_ogl_texture_name_10034d90(void* object, void*, std::uint8
         if (!status) {
             GLfloat value;
             __asm {
-                FLD DWORD PTR [ogl_texture_filter_state_10079ee0 + 8]
+                FLD DWORD PTR [ogl_configuration_10079ed0 + 018h]
                 FSTP DWORD PTR value
             }
             parameter_f(GL_TEXTURE_2D, 0x84FE, value);

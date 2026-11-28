@@ -1,290 +1,244 @@
 #include "track_initialization.h"
-#include "core/task_clock_math.h"
+#include "core/x87_integer.h"
+#include "core/x87_trig.h"
 
+#if defined(NR2003_SERVER_TRACK_INITIALIZE)
+#include "runtime/rts_startup.h"
+#endif
+
+#pragma STDC FENV_ACCESS ON
+static_assert(sizeof(void*) == 4);
+
+#if defined(NR2003_SERVER_TRACK_INITIALIZE)
+namespace nr2003::server {
+extern std::uint8_t server_zero_state_00760000[0x84f000];
+extern std::uint8_t* track_segments_00bce7a4;
+extern std::int32_t track_segment_count_00bac990;
+extern float track_length_00bac988;
+
+double __cdecl initialize_track_segment_00510a10(const void*, float, std::int32_t);
+void __cdecl build_track_links_00511b9a(std::int32_t);
+float __cdecl track_length_0051692a();
+
+// The float argument is pushed as a word; both providers leave the result in ST0.
+long double __cdecl initialize_segment_words(const void*, std::uint32_t, std::int32_t)
+    __asm__("?initialize_track_segment_00510a10@server@nr2003@@YANPBXMH@Z");
+long double __cdecl read_track_length_st0()
+    __asm__("?track_length_0051692a@server@nr2003@@YAMXZ");
+#else
 namespace nr::physics {
-using nr2003::menus::mem_allocate_005cfce4;
-using nr2003::core::ftol_006c5018;
+long double __cdecl initialize_segment_words(const void*, std::uint32_t, std::int32_t)
+    __asm__("?initialize_track_segment_00510f00@physics@nr@@YANPBXMH@Z");
+long double __cdecl read_track_length_st0()
+    __asm__("?track_length_00516e1a@physics@nr@@YAMXZ");
+#endif
 
-// NR2003.exe 0x00510B70, complete original body.
-__declspec(naked) std::uint32_t __cdecl initialize_track_segments_00510b70(const void*) {
-    __asm {
-        SUB ESP,0x98
-        PUSH EBP
-        MOV EBP,dword ptr [ESP + 0xa0]
-        MOV ECX,dword ptr [EBP + 0x10]
-        MOV EAX,ECX
-        SHL EAX,0x4
-        ADD EAX,ECX
-        LEA EAX,[EAX + EAX*0x4]
-        LEA ECX,[ECX + EAX*0x4]
-        SHL ECX,0x4
-        PUSH ECX
-        PUSH offset track_segments_00bcf734
-        CALL mem_allocate_005cfce4
-        ADD ESP,0x8
-        TEST EAX,EAX
-        JZ L00510ef2
-        PUSH EBX
-        PUSH ESI
-        PUSH EDI
-        PUSH 0x3
-        LEA EDX,[ESP + 0x40]
-        PUSH 0x1
-        PUSH EDX
-        CALL save_track_fpu_0056772e
-        XOR EBX,EBX
-        ADD ESP,0xc
-        MOV dword ptr [track_length_value_00bad918],EBX
-        MOV EAX,dword ptr [EBP + 0x10]
-        XOR EDI,EDI
-        CMP EAX,EBX
-        MOV dword ptr [ESP + 0x28],EBX
-        MOV dword ptr [ESP + 0x18],0x501502f9
-        MOV dword ptr [ESP + 0x1c],0xd01502f9
-        MOV dword ptr [ESP + 0x24],0x501502f9
-        MOV dword ptr [ESP + 0x20],0xd01502f9
-        MOV [track_segment_count_00bad920],EAX
-        JLE L00510e2d
-    L00510bf9:
-        MOV EAX,[track_segments_00bcf734]
-        MOV EDX,dword ptr [EBP + 0xc]
-        MOV ECX,dword ptr [track_length_value_00bad918]
-        PUSH EDI
-        LEA ESI,[EBX + EAX*0x1]
-        MOV EAX,dword ptr [EDX + EDI*0x4]
-        PUSH ECX
-        PUSH EAX
-        CALL initialize_track_segment_00510f00
-        MOV ECX,dword ptr [ESP + 0x34]
-        ADD ESP,0xc
-        FSTP dword ptr [track_length_value_00bad918]
-        MOV EAX,dword ptr [ESI]
-        INC ECX
-        MOV dword ptr [ESP + 0x28],ECX
-        MOV ECX,dword ptr [ESI + 0xb0]
-        CMP EAX,0x1
-        MOV dword ptr [ESP + 0x14],ECX
-        JNZ L00510c6a
-        FLD dword ptr [ESI + 0x8]
-        FMUL dword ptr [ESI + 0x44]
-        FMUL dword ptr [track_zero_006ea454]
-        FLD dword ptr [ESP + 0x14]
-        FMUL dword ptr [ESI + 0x40]
-        FADDP st(1), st(0)
-        FADD dword ptr [ESI + 0x30]
-        FLD dword ptr [ESI + 0x8]
-        FMUL dword ptr [ESI + 0x40]
-        FMUL dword ptr [track_zero_006ea454]
-        FSUBR dword ptr [ESI + 0x34]
-        FLD dword ptr [ESP + 0x14]
-        FMUL dword ptr [ESI + 0x44]
-        FADDP st(1), st(0)
-        JMP L00510ca9
-    L00510c6a:
-        FLD dword ptr [ESI + 0x50]
-        FMUL dword ptr [track_zero_006ea454]
-        FADD dword ptr [ESI + 0x4c]
-        FSTP dword ptr [ESP + 0x10]
-        FLD dword ptr [ESP + 0x10]
-        FSINCOS
-        FSTP dword ptr [ESP + 0x38]
-        FSTP dword ptr [ESP + 0x2c]
-        FLD dword ptr [ESI + 0x44]
-        FSUB dword ptr [ESP + 0x14]
-        FSTP dword ptr [ESP + 0x14]
-        FLD dword ptr [ESP + 0x2c]
-        FMUL dword ptr [ESP + 0x14]
-        FADD dword ptr [ESI + 0x30]
-        FLD dword ptr [ESP + 0x38]
-        FMUL dword ptr [ESP + 0x14]
-        FSUBR dword ptr [ESI + 0x34]
-    L00510ca9:
-        FSTP dword ptr [ESP + 0x10]
-        FCOM dword ptr [ESP + 0x1c]
-        FNSTSW AX
-        AND EAX,0x4100
-        JNZ L00510cbe
-        FST dword ptr [ESP + 0x1c]
-    L00510cbe:
-        FCOM dword ptr [ESP + 0x18]
-        FNSTSW AX
-        TEST AH,0x5
-        JP L00510ccf
-        FSTP dword ptr [ESP + 0x18]
-        JMP L00510cd1
-    L00510ccf:
-        FSTP st(0)
-    L00510cd1:
-        FLD dword ptr [ESP + 0x10]
-        FCOMP dword ptr [ESP + 0x20]
-        FNSTSW AX
-        AND EAX,0x4100
-        JNZ L00510cea
-        MOV EDX,dword ptr [ESP + 0x10]
-        MOV dword ptr [ESP + 0x20],EDX
-    L00510cea:
-        FLD dword ptr [ESP + 0x10]
-        FCOMP dword ptr [ESP + 0x24]
-        FNSTSW AX
-        TEST AH,0x5
-        JP L00510d01
-        MOV EAX,dword ptr [ESP + 0x10]
-        MOV dword ptr [ESP + 0x24],EAX
-    L00510d01:
-        MOV EAX,dword ptr [ESI + 0x54]
-        LEA ECX,[EAX + EAX*0x8]
-        MOV EAX,dword ptr [ESI]
-        CMP EAX,0x1
-        FLD dword ptr [ESI + ECX*0x8 + 0x68]
-        FSTP dword ptr [ESP + 0x14]
-        JNZ L00510d48
-        FLD dword ptr [ESI + 0x8]
-        FMUL dword ptr [ESI + 0x44]
-        FMUL dword ptr [track_zero_006ea454]
-        FLD dword ptr [ESP + 0x14]
-        FMUL dword ptr [ESI + 0x40]
-        FADDP st(1), st(0)
-        FADD dword ptr [ESI + 0x30]
-        FLD dword ptr [ESI + 0x8]
-        FMUL dword ptr [ESI + 0x40]
-        FMUL dword ptr [track_zero_006ea454]
-        FSUBR dword ptr [ESI + 0x34]
-        FLD dword ptr [ESP + 0x14]
-        FMUL dword ptr [ESI + 0x44]
-        FADDP st(1), st(0)
-        JMP L00510d87
-    L00510d48:
-        FLD dword ptr [ESI + 0x50]
-        FMUL dword ptr [track_zero_006ea454]
-        FADD dword ptr [ESI + 0x4c]
-        FSTP dword ptr [ESP + 0x10]
-        FLD dword ptr [ESP + 0x10]
-        FSINCOS
-        FSTP dword ptr [ESP + 0x34]
-        FSTP dword ptr [ESP + 0x30]
-        FLD dword ptr [ESI + 0x44]
-        FSUB dword ptr [ESP + 0x14]
-        FSTP dword ptr [ESP + 0x10]
-        FLD dword ptr [ESP + 0x30]
-        FMUL dword ptr [ESP + 0x10]
-        FADD dword ptr [ESI + 0x30]
-        FLD dword ptr [ESP + 0x34]
-        FMUL dword ptr [ESP + 0x10]
-        FSUBR dword ptr [ESI + 0x34]
-    L00510d87:
-        FSTP dword ptr [ESP + 0x10]
-        FCOM dword ptr [ESP + 0x1c]
-        FNSTSW AX
-        AND EAX,0x4100
-        JNZ L00510d9c
-        FST dword ptr [ESP + 0x1c]
-    L00510d9c:
-        FCOM dword ptr [ESP + 0x18]
-        FNSTSW AX
-        TEST AH,0x5
-        JP L00510dad
-        FSTP dword ptr [ESP + 0x18]
-        JMP L00510daf
-    L00510dad:
-        FSTP st(0)
-    L00510daf:
-        FLD dword ptr [ESP + 0x10]
-        FCOMP dword ptr [ESP + 0x20]
-        FNSTSW AX
-        AND EAX,0x4100
-        JNZ L00510dc8
-        MOV EDX,dword ptr [ESP + 0x10]
-        MOV dword ptr [ESP + 0x20],EDX
-    L00510dc8:
-        FLD dword ptr [ESP + 0x10]
-        FCOMP dword ptr [ESP + 0x24]
-        FNSTSW AX
-        TEST AH,0x5
-        JP L00510ddf
-        MOV EAX,dword ptr [ESP + 0x10]
-        MOV dword ptr [ESP + 0x24],EAX
-    L00510ddf:
-        MOV EAX,[track_segment_count_00bad920]
-        INC EDI
-        ADD EBX,0x1550
-        CMP EDI,EAX
-        JL L00510bf9
-        MOV EAX,dword ptr [ESP + 0x28]
-        TEST EAX,EAX
-        JLE L00510e2d
-        FLD dword ptr [ESP + 0x20]
-        FSUB dword ptr [ESP + 0x24]
-        FLD dword ptr [ESP + 0x1c]
-        FSUB dword ptr [ESP + 0x18]
-        FMULP st(1), st(0)
-        FMUL dword ptr [track_length_value_00bad918]
-        FSQRT
-        FMUL qword ptr [track_constant_006f4628]
-        FIDIV dword ptr [ESP + 0x28]
-        FADD dword ptr [track_constant_006ed00c]
-        FSTP dword ptr [track_float_00bcf6f8]
-        JMP L00510e37
-    L00510e2d:
-        MOV dword ptr [track_float_00bcf6f8],0x42c80000
-    L00510e37:
-        FLD dword ptr [track_length_value_00bad918]
-        FMUL dword ptr [track_half_006ea44c]
-        FST dword ptr [track_float_00bad934]
-        FCHS
-        FSTP dword ptr [track_float_00ba7218]
-        FLD dword ptr [track_length_value_00bad918]
-        FADD dword ptr [track_constant_006ea478]
-        FDIVR dword ptr [track_constant_006f4620]
-        FST dword ptr [track_float_00bad910]
-        FCOMP dword ptr [track_constant_006f461c]
-        FNSTSW AX
-        AND EAX,0x4100
-        JNZ L00510e82
-        MOV dword ptr [track_float_00bad910],0x44800000
-    L00510e82:
-        FLD dword ptr [track_one_006e97d8]
-        FDIV dword ptr [track_float_00bad910]
-        FSTP dword ptr [track_float_00bcf6f0]
-        CALL track_length_00516e1a
-        FMUL dword ptr [track_float_00bad910]
-        CALL ftol_006c5018
-        MOV [track_word_00b9cbb4],EAX
-        XOR ESI,ESI
-        SAR EAX,0x1
-        MOV [track_word_00b9cf58],EAX
-        NEG EAX
-        MOV [track_word_00bb3f54],EAX
-        MOV EAX,[track_segment_count_00bad920]
-        TEST EAX,EAX
-        JLE L00510ed5
-    L00510ec2:
-        PUSH ESI
-        CALL build_track_links_0051208a
-        MOV EAX,[track_segment_count_00bad920]
-        ADD ESP,0x4
-        INC ESI
-        CMP ESI,EAX
-        JL L00510ec2
-    L00510ed5:
-        LEA ECX,[ESP + 0x3c]
-        PUSH ECX
-        CALL restore_track_fpu_0056775d
-        ADD ESP,0x4
-        MOV EAX,0x1
-        POP EDI
-        POP ESI
-        POP EBX
-        POP EBP
-        ADD ESP,0x98
-        RET
-    L00510ef2:
-        XOR EAX,EAX
-        POP EBP
-        ADD ESP,0x98
-        RET
-    }
+namespace {
+using namespace nr::physics;
+using nr2003::core::X87Order;
+using nr2003::core::binding_add_float;
+using nr2003::core::binding_compare_float;
+using nr2003::core::binding_copy_float;
+using nr2003::core::binding_divide_float;
+using nr2003::core::binding_load_float;
+using nr2003::core::binding_multiply_float;
+using nr2003::core::binding_sincos;
+using nr2003::core::binding_store_float;
+using nr2003::core::binding_subtract_float;
+using nr2003::core::binding_subtract_from_float;
+using nr2003::core::binding_truncate_integer;
+
+using Word = std::uint32_t;
+constexpr Word segment_stride = 0x1550;
+constexpr Word band_stride = 0x48;
+constexpr float extrema_limit = __builtin_bit_cast(float, 0x501502f9u);
+
+#if defined(NR2003_SERVER_TRACK_INITIALIZE)
+template<class T, Word Address>
+__forceinline volatile T& server_state() {
+    static_assert(Address >= 0x00760000 &&
+                  Address + sizeof(T) <= 0x00760000 + sizeof(server_zero_state_00760000));
+    return *reinterpret_cast<volatile T*>(server_zero_state_00760000 + (Address - 0x00760000));
+}
+bool allocate(void** slot, Word bytes) { return ::_memAlloc(slot, bytes) != 0; }
+constexpr auto build_links = build_track_links_00511b9a;
+#else
+constexpr auto allocate = nr2003::menus::mem_allocate_005cfce4;
+constexpr auto build_links = build_track_links_0051208a;
+#endif
+
+template<class T>
+__forceinline const volatile T& packed_field(const void* base, Word offset) {
+    return *reinterpret_cast<const volatile T*>(reinterpret_cast<std::uintptr_t>(base) + offset);
 }
 
+__forceinline void store_float(volatile float& output, long double value) {
+    binding_store_float(const_cast<float*>(&output), value);
+}
+
+__forceinline void store_float_bits(volatile float& output, Word bits) {
+    reinterpret_cast<volatile Word&>(output) = bits;
+}
+
+__forceinline X87Order compare_without_pop(long double value, const volatile float& bound) {
+    unsigned short status;
+    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(bound));
+    return static_cast<X87Order>(status & 0x4500u);
+}
+
+__forceinline long double divide_from_float(long double denominator, const volatile float& numerator) {
+    __asm__ volatile("fdivrs %1" : "+t"(denominator) : "m"(numerator));
+    return denominator;
+}
+
+struct SegmentExtrema {
+    float min_x = extrema_limit;
+    float max_x = -extrema_limit;
+    float min_y = extrema_limit;
+    float max_y = -extrema_limit;
+
+    __forceinline void include(long double x, long double y) {
+        // Compare X in ST0 but spill Y to binary32 before either Y comparison.
+        float stored_y;
+        binding_store_float(&stored_y, y);
+        if (compare_without_pop(x, max_x) == X87Order::greater) binding_copy_float(&max_x, x);
+        if (compare_without_pop(x, min_x) == X87Order::less) binding_store_float(&min_x, x);
+        if (binding_compare_float(binding_load_float(stored_y), max_y) == X87Order::greater)
+            __builtin_memcpy(&max_y, &stored_y, sizeof(float));
+        if (binding_compare_float(binding_load_float(stored_y), min_y) == X87Order::less)
+            __builtin_memcpy(&min_y, &stored_y, sizeof(float));
+    }
+
+    __forceinline long double sample_spacing(const volatile float& length, std::int32_t samples) const {
+        const auto height = binding_subtract_float(binding_load_float(max_y), min_y);
+        const auto width = binding_subtract_float(binding_load_float(max_x), min_x);
+        auto spacing = binding_multiply_float(height * width, length);
+        __asm__ volatile("fsqrt; fmull %1; fidivl %2"
+            : "+t"(spacing) : "m"(track_constant_006f4628), "m"(samples));
+        return binding_add_float(spacing, packed_field<float>(track_constant_006ed00c, 0));
+    }
+};
+
+__forceinline void include_segment_edge(SegmentExtrema& bounds, const void* segment,
+                                       Word kind, const float& lateral) {
+    const auto& origin_x = packed_field<float>(segment, 0x30);
+    const auto& origin_y = packed_field<float>(segment, 0x34);
+    const auto& basis_y = packed_field<float>(segment, 0x40);
+    const auto& basis_x = packed_field<float>(segment, 0x44);
+    // Server 006E9454 and Main 006EA454 contain the same binary32 +0.
+    const auto& zero = static_cast<const volatile float&>(track_zero_006ea454);
+    if (kind == 1) {
+        const auto& segment_length = packed_field<float>(segment, 0x08);
+        auto along_x = binding_multiply_float(binding_load_float(segment_length), basis_x);
+        along_x = binding_multiply_float(along_x, zero);
+        const auto across_x = binding_multiply_float(binding_load_float(lateral), basis_y);
+        const auto x = binding_add_float(along_x + across_x, origin_x);
+        auto along_y = binding_multiply_float(binding_load_float(segment_length), basis_y);
+        along_y = binding_multiply_float(along_y, zero);
+        const auto base_y = binding_subtract_from_float(along_y, origin_y);
+        const auto across_y = binding_multiply_float(binding_load_float(lateral), basis_x);
+        bounds.include(x, base_y + across_y);
+    } else {
+        const auto turn = binding_multiply_float(binding_load_float(packed_field<float>(segment, 0x50)), zero);
+        float angle, cosine, sine, radius;
+        binding_store_float(&angle, binding_add_float(turn, packed_field<float>(segment, 0x4c)));
+        binding_sincos(angle, cosine, sine);
+        binding_store_float(&radius, binding_subtract_float(binding_load_float(basis_x), lateral));
+        const auto radial_x = binding_multiply_float(binding_load_float(sine), radius);
+        const auto x = binding_add_float(radial_x, origin_x);
+        const auto radial_y = binding_multiply_float(binding_load_float(cosine), radius);
+        bounds.include(x, binding_subtract_from_float(radial_y, origin_y));
+    }
+}
+}
+
+#if defined(NR2003_SERVER_TRACK_INITIALIZE)
+// Server 00510680..00510A0B.
+std::uint32_t __cdecl initialize_track_segments_00510680(const void* track) {
+    std::uint8_t* volatile& segments = track_segments_00bce7a4;
+    volatile std::int32_t& count = track_segment_count_00bac990;
+    volatile float& length = track_length_00bac988;
+    auto& spacing = server_state<float, 0x00bce768>();
+    auto& half_length = server_state<float, 0x00bac9a4>();
+    auto& negative_half_length = server_state<float, 0x00ba6288>();
+    auto& position_scale = server_state<float, 0x00bac980>();
+    auto& inverse_scale = server_state<float, 0x00bce760>();
+    auto& position_range = server_state<std::int32_t, 0x00b9bc24>();
+    auto& half_position_range = server_state<std::int32_t, 0x00b9bfc8>();
+    auto& negative_half_position_range = server_state<std::int32_t, 0x00bb2fc4>();
+#else
+// Main 00510B70..00510EFB.
+std::uint32_t __cdecl initialize_track_segments_00510b70(const void* track) {
+    std::uint8_t* volatile& segments = track_segments_00bcf734;
+    volatile std::int32_t& count = track_segment_count_00bad920;
+    volatile float& length = track_length_value_00bad918;
+    volatile float& spacing = track_float_00bcf6f8;
+    volatile float& half_length = track_float_00bad934;
+    volatile float& negative_half_length = track_float_00ba7218;
+    volatile float& position_scale = track_float_00bad910;
+    volatile float& inverse_scale = track_float_00bcf6f0;
+    volatile std::int32_t& position_range = track_word_00b9cbb4;
+    volatile std::int32_t& half_position_range = track_word_00b9cf58;
+    volatile std::int32_t& negative_half_position_range = track_word_00bb3f54;
+#endif
+    const Word bytes = packed_field<Word>(track, 0x10) * segment_stride;
+    if (static_cast<int>(allocate(reinterpret_cast<void**>(const_cast<std::uint8_t**>(&segments)), bytes)) == 0)
+        return 0;
+
+    TrackFpuState fpu;
+    save_track_fpu_0056772e(&fpu, 1, 3);
+    store_float_bits(length, 0);
+    const auto initial_count = packed_field<std::int32_t>(track, 0x10);
+    count = initial_count;
+
+    SegmentExtrema bounds;
+    std::int32_t processed = 0;
+    if (initial_count > 0) {
+        do {
+            const auto base = reinterpret_cast<std::uintptr_t>(segments);
+            const auto* definitions = packed_field<const void* const*>(track, 0x0c);
+            const auto length_word = reinterpret_cast<const volatile Word&>(length);
+            const auto* segment = reinterpret_cast<const void*>(base + static_cast<Word>(processed) * segment_stride);
+            const auto* definition = packed_field<const void*>(definitions, static_cast<Word>(processed) * 4u);
+            store_float(length, initialize_segment_words(definition, length_word, processed));
+            ++processed;
+
+            const Word first_kind = packed_field<Word>(segment, 0);
+            const Word first_lateral_word = packed_field<Word>(segment, 0xb0);
+            include_segment_edge(bounds, segment, first_kind, __builtin_bit_cast(float, first_lateral_word));
+
+            const Word band = packed_field<Word>(segment, 0x54);
+            const Word second_kind = packed_field<Word>(segment, 0);
+            float second_lateral;
+            binding_store_float(&second_lateral,
+                binding_load_float(packed_field<float>(segment, 0x68u + band * band_stride)));
+            include_segment_edge(bounds, segment, second_kind, second_lateral);
+        } while (processed < count);
+    }
+    if (processed > 0) store_float(spacing, bounds.sample_spacing(length, processed));
+    else store_float_bits(spacing, 0x42c80000u);
+
+    const auto half = binding_multiply_float(binding_load_float(length), track_half_006ea44c);
+    binding_copy_float(const_cast<float*>(&half_length), half);
+    store_float(negative_half_length, -half);
+
+    const auto denominator = binding_add_float(binding_load_float(length), packed_field<float>(track_constant_006ea478, 0));
+    const auto scale = divide_from_float(denominator, packed_field<float>(track_constant_006f4620, 0));
+    binding_copy_float(const_cast<float*>(&position_scale), scale);
+    if (binding_compare_float(scale, packed_field<float>(track_constant_006f461c, 0)) == X87Order::greater)
+        store_float_bits(position_scale, 0x44800000u);
+    store_float(inverse_scale, binding_divide_float(binding_load_float(track_one_006e97d8), position_scale));
+
+    const auto scaled_length = binding_multiply_float(read_track_length_st0(), position_scale);
+    const auto range = __builtin_bit_cast(std::int32_t, static_cast<Word>(binding_truncate_integer(scaled_length)));
+    position_range = range;
+    const auto range_half = range >> 1;
+    half_position_range = range_half;
+    negative_half_position_range = -range_half;
+
+    for (std::int32_t index = 0; index < count; ++index) build_links(index);
+    restore_track_fpu_0056775d(&fpu);
+    return 1;
 }
 
 #if !defined(NR2003_SERVER_TRACK_INITIALIZE)
@@ -293,6 +247,8 @@ __declspec(naked) std::uint32_t __cdecl initialize_track_segments_00510b70(const
 // ev_ace8cf8236884b502894be8c411ed53c62ffdd20a5fbca0e9a893e6a2d623b5.
 long double __cdecl track_sample_spacing_005170aa() {
     return track_float_00bcf6f8;
+}
 #endif
 
 }
+

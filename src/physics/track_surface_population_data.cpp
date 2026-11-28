@@ -2,10 +2,6 @@
 
 namespace nr::physics {
 
-float surface_amplitudes_00bad900[4]{};
-float surface_lengths_00ba71c4[4]{};
-float surface_next_sample_00ba72ec{};
-std::int32_t surface_sample_index_00bb3f5c{};
 const std::uint32_t surface_milli_006ea67c = 0x3A83126FU;
 const std::uint32_t surface_eighth_006f4614 = 0x3E000000U;
 const std::uint32_t surface_epsilon_006f4618 = 0x2EDBE6FFU;

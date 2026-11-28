@@ -1,12 +1,52 @@
 #include "ogl_depth_atlas.h"
 
 namespace nr::graphics {
-// rend_ogl.dll 1005DA26, 37 bytes. The native search uses 27 records of eight bytes.
-std::uint32_t __cdecl lookup_ogl_math_function_1005da26(std::uint32_t code) {
-    auto* table = reinterpret_cast<const volatile std::uint32_t*>(ogl_depth_atlas_view_10072bb8);
-    for (std::size_t index = 0; index != 27; ++index)
-        if (table[index * 2] == code) return table[index * 2 + 1];
-    return 0;
+namespace {
+struct MathFunction {
+    std::uint32_t code;
+    const char* name;
+};
+static_assert(sizeof(MathFunction) == 8);
+
+MathFunction ogl_depth_atlas_view_10072bb8[] = {
+    {20, "exp"},
+    {29, "pow"},
+    {26, "log"},
+    {27, "log10"},
+    {31, "sinh"},
+    {19, "cosh"},
+    {33, "tanh"},
+    {14, "asin"},
+    {13, "acos"},
+    {15, "atan"},
+    {16, "atan2"},
+    {5, "sqrt"},
+    {30, "sin"},
+    {18, "cos"},
+    {32, "tan"},
+    {12, "ceil"},
+    {11, "floor"},
+    {21, "fabs"},
+    {28, "modf"},
+    {25, "ldexp"},
+    {17, "_cabs"},
+    {24, "_hypot"},
+    {22, "fmod"},
+    {23, "frexp"},
+    {34, "_y0"},
+    {35, "_y1"},
+    {36, "_yn"},
+};
+static_assert(sizeof(ogl_depth_atlas_view_10072bb8) == 27 * 8);
+
+std::uint32_t ogl_depth_atlas_view_10072788 = 0x173f;
+} // namespace
+
+// rend_ogl.dll 1005DA26. Return the first matching name.
+const char* __cdecl lookup_ogl_math_function_1005da26(std::uint32_t code) {
+    for (const volatile MathFunction& function : ogl_depth_atlas_view_10072bb8)
+        if (function.code == code) return function.name;
+    return nullptr;
 }
 // rend_ogl.dll 1005DA4B, 45 bytes.
 std::uint32_t __cdecl map_ogl_math_error_1005da4b(std::uint32_t flags) {
@@ -158,7 +198,7 @@ __declspec(noinline) FloorWord floor_dispatch_special(const FloorWord* homes,Flo
 }
 
 __declspec(noinline) FloorWord __fastcall floor_worker(const FloorWord* homes) {
-    const auto requested=*reinterpret_cast<const volatile FloorWord*>(ogl_depth_atlas_view_10072788);
+    const auto requested = static_cast<const volatile FloorWord&>(ogl_depth_atlas_view_10072788);
     const auto saved=static_cast<FloorWord>(ogl_pow_control_1005dbeb(requested,0xFFFF));
     FloorWord prepared[2],rounded[2];
     const FloorWord masked=floor_prepare_input(homes,prepared);
@@ -282,9 +322,9 @@ __declspec(noinline) ErrorWord __fastcall error_dispatch_worker(volatile ErrorWo
 }
 
 __declspec(noinline) ErrorWord __fastcall error_build_worker(volatile ErrorWord* homes) {
-    const ErrorWord name=lookup_ogl_math_function_1005da26(homes[1]);
-    if(name) {
-        ErrorWord record[8];record[1]=name;
+    const char* name = lookup_ogl_math_function_1005da26(homes[1]);
+    if (name) {
+        ErrorWord record[8];record[1]=reinterpret_cast<ErrorWord>(name);
         record[2]=homes[2];record[3]=homes[3];record[4]=homes[4];
         const ErrorWord kind=homes[0];
         const ErrorWord second_high=homes[5];

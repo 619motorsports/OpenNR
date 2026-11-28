@@ -14,7 +14,7 @@ extern const std::uint32_t track_link_constant_006f4658[1];
 extern const std::uint32_t track_link_constant_006efad8[1];
 extern const std::uint32_t track_link_constant_006f8b88[1];
 
-// Original callers consume only AL. The bodies retain upper-register residue.
+// Native callers read only the low byte.
 std::uint8_t __cdecl track_bounds_overlap_0051236a(const void*, const void*);
 std::uint8_t __cdecl track_line_bounds_overlap_005123ca(float, float, float, float, const void*);
 std::uint8_t __cdecl track_segments_intersect_005124ea(float, float, float, float, float, float, float, float);

@@ -521,7 +521,7 @@ __declspec(noinline) void __cdecl refresh_background_driver_00574020(void*) {
     const Word initial_index = *reinterpret_cast<const volatile Word*>(record + 168u);
     home[0] = static_cast<Word>(game_background_phase_0055a5a0());
     const Word request = static_cast<Word>(game_background_request_0055a5c0());
-    const Word client = reinterpret_cast<Word>(nr2003::network::client_view_reset_00c72730) + initial_index * 206u;
+    const Word client = reinterpret_cast<Word>(nr2003::network::client_model_records_00c72730) + initial_index * 206u;
     bool matched = false;
     if (*reinterpret_cast<const volatile std::uint8_t*>(client) != 0) {
         const Word cached = *reinterpret_cast<const volatile Word*>(client + 171u);

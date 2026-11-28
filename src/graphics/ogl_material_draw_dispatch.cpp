@@ -79,7 +79,7 @@ __declspec(noinline) void __cdecl flush_ogl_material_queue_10046180(std::uint32_
             }
             if (!skip) {
                 const Word texture_index = ogl_frame_field<Word>(reinterpret_cast<void*>(node), 0x8c);
-                const Word texture = ogl_frame_field<Word>(ogl_material_draw_view_1016d9d0, texture_index * 4u);
+                const Word texture = ogl_texture_names_1016d9d0[texture_index];
                 glBindTexture(0x0de1, texture);
                 if (!effect || use_multitexture) {
                     const Word current_pass = *home;

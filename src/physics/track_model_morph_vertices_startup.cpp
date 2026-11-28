@@ -11,7 +11,8 @@ void** __cdecl initialize_morph_vertices_registration_005d8310() {
     persistent_detail::word(head) = persistent_detail::address(&morph_vertices_registration_00f5e8bc);
     return head;
 }
-__declspec(naked) void** __cdecl start_morph_vertices_registration_005d8300() {
-    __asm { jmp initialize_morph_vertices_registration_005d8310 }
+// Main 005D8300, 5 bytes. Return the real registration result.
+void** __cdecl start_morph_vertices_registration_005d8300() {
+    return initialize_morph_vertices_registration_005d8310();
 }
 }

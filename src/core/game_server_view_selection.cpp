@@ -1,7 +1,70 @@
 #include "game_server_view_selection.h"
+#include "game_server_view_queries.h"
+#include "game_server_view_transfer.h"
+#include "game_server_discovery_storage.h"
+#include "network/socket_startup.h"
+#include "network/session_activation.h"
+#include "network/protocol_stream.h"
+#include "menus/audio_backend_two.h"
+#include "menus/audio_object_allocate.h"
+#include "native_protocol_strings.h"
+#include "network/address_enumeration.h"
+#include "network/socket_service.h"
+#include "network/worker_backend_frames.h"
+#include "network/worker_reference_lifetime.h"
+#include "crt_c_initializers.h"
+#include "crt_formatted_output.h"
+#include "crt_memory.h"
+#include "crt_locks.h"
+#include "game_server_receive.h"
+#include "game_server_status_packets.h"
+#include "network/protocol_buffer_reader.h"
+#include "menus/race_result_submission.h"
+#include "runtime/rts.h"
+#include "crt_strings.h"
+#include "crt_locale.h"
+#include "game_startup_text.h"
+#include "game_main.h"
+#include "menus/lap_time_class_crt.h"
+#include <intrin.h>
+#include <windows.h>
+#undef InterlockedIncrement
+extern "C" __declspec(dllimport) LONG __stdcall InterlockedIncrement(volatile LONG*);
+#undef InterlockedDecrement
+extern "C" __declspec(dllimport) LONG __stdcall InterlockedDecrement(volatile LONG*);
+// Original wsock32.dll IAT cells:006E9438 ordinal10,006E9434 ordinal11,006E945C ordinal52.
+extern "C" unsigned long (WSAAPI* volatile game_view_inet_addr_import)(const char*);
+extern "C" char* (WSAAPI* volatile game_view_inet_ntoa_import)(in_addr);
+extern "C" hostent* (WSAAPI* volatile game_view_gethostbyname_import)(const char*);
+#pragma comment(linker, "/alternatename:_game_view_inet_addr_import=__imp__inet_addr@4")
+#pragma comment(linker, "/alternatename:_game_view_inet_ntoa_import=__imp__inet_ntoa@4")
+#pragma comment(linker, "/alternatename:_game_view_gethostbyname_import=__imp__gethostbyname@4")
+#pragma intrinsic(_AddressOfReturnAddress)
 
 namespace nr2003::core {
-// Main0056E170,17 bytes. Positive values return unchanged; negative values store zero.
+alignas(4) std::uint8_t server_selection_wait_0074ee8c[4]{10};
+alignas(2) std::uint8_t game_view_default_port_00756698[2]{0xff, 0xff};
+alignas(4) std::uint8_t game_view_countdown_007566ec[4]{0xff, 0xff, 0xff, 0xff};
+std::uint32_t game_view_interrupt_007566f4 = 0x7fffffff;
+
+std::uint16_t game_view_suffix_00756808[]{'/', 0};
+alignas(2) std::uint8_t game_view_discovery_suffix_007569bc[]{'/', 0, 0, 0};
+alignas(2) std::uint8_t game_view_discovery_prefix_007569c0[]{'p', 0, 'r', 0, 'o', 0, 'b', 0, 'e', 0, '_', 0, 0, 0};
+std::uint8_t game_view_discovery_format_007569d0[] = "%S";
+alignas(2) std::uint8_t game_view_initial_suffix_007569d4[]{'/', 0, 0, 0};
+std::uint8_t game_view_histories_obtained_00756c2c[] = "...Obtained all user histories.  Processing race results.";
+alignas(2) std::uint8_t game_view_refresh_suffix_00756de8[]{'/', 0, 0, 0};
+alignas(2) std::uint8_t game_view_pending_name_format_00756dec[]{
+    '%', 0, 's', 0, '%', 0, '0', 0, '8', 0, 'x', 0, '_', 0, '%', 0, 'S', 0, 0, 0
+};
+std::uint8_t game_view_address_format_007570a8[] = "%s:%d";
+
+namespace {
+std::uint16_t chat_prefix_007566cc[]{'N', '5', '_', 'R', 'A', 'C', 'E', '_', 'C', 'H', 'A', 'T', '_', 0};
+}
+const std::uint16_t* volatile game_view_chat_prefix_007566e8 = chat_prefix_007566cc;
+
+// Main 0056E170, 17 bytes. Only negative values reset.
 std::int32_t __cdecl server_selection_wait_0056e170() {
     auto& field = *reinterpret_cast<volatile std::int32_t*>(server_selection_wait_0074ee8c);
     const auto value = field;
@@ -9,4 +72,4097 @@ std::int32_t __cdecl server_selection_wait_0056e170() {
     field = 0;
     return 0;
 }
+
+#pragma runtime_checks("", off)
+namespace {
+using ViewWord = std::uint32_t;
+template<class T = ViewWord>
+volatile T& view_field(std::uintptr_t address, ViewWord offset = 0) {
+    return *reinterpret_cast<volatile T*>(address + offset);
+}
+
+void invoke_view_method(std::uintptr_t object, ViewWord offset) {
+    const auto table = view_field(object);
+    const auto method = view_field(table, offset);
+    reinterpret_cast<void(__thiscall*)(void*)>(method)(reinterpret_cast<void*>(object));
+}
+
+struct ViewLockScope {
+    volatile ViewWord section;
+    volatile ViewWord depth;
+    explicit ViewLockScope(std::uintptr_t address) : section(static_cast<ViewWord>(address)) {
+        EnterCriticalSection(reinterpret_cast<LPCRITICAL_SECTION>(address));
+        depth = 1;
+    }
+    ~ViewLockScope() noexcept(false) { release_game_view_lock_006357a0(this, nullptr); }
+    void release() { release_game_view_lock_006357a0(this, nullptr); }
+};
+
+void complete_view_timer(std::uintptr_t self, const volatile ViewWord* status_home) {
+    ViewLockScope lock(self + 8u);
+    if (view_field(self, 0x34) != 100000u) return;
+    const auto status = *status_home;
+    view_field(self, 0x34) = status;
+    view_field<std::uint8_t>(self, 0x38) = 1;
+    lock.release();
+    if (view_field(self, 0x30) == 1)
+        queue_game_view_timer_0064c400(reinterpret_cast<void*>(self), nullptr);
+}
+
+struct ViewRecordTextScope {
+    std::uintptr_t receiver;
+    bool armed = true;
+    ~ViewRecordTextScope() noexcept(false) {
+        if (armed) clear_game_view_record_text_0062b4c0(reinterpret_cast<void*>(receiver), nullptr);
+    }
+};
+
+struct ViewClientBaseScope {
+    void* receiver;
+    bool armed = true;
+    ~ViewClientBaseScope() noexcept(false) {
+        if (armed) destroy_game_view_client_base_0067c7f0(receiver, nullptr);
+    }
+};
+
+struct ViewClientSlotScope {
+    void* receiver;
+    bool armed = true;
+    ~ViewClientSlotScope() noexcept(false) {
+        if (armed) release_game_view_client_slot_006473d0(receiver, nullptr);
+    }
+};
+
+struct ViewArrayScope {
+    volatile ViewWord* homes;
+    bool completed = false;
+    ~ViewArrayScope() noexcept(false) {
+        if (!completed) {
+            const auto destructor = homes[4];
+            const auto count = homes[3];
+            const auto stride = homes[2];
+            const auto cursor = homes[1];
+            unwind_game_view_array_006c81a6(reinterpret_cast<void*>(cursor), stride, count,
+                reinterpret_cast<void*>(destructor));
+        }
+    }
+};
+
+struct ViewReferenceScope {
+    volatile ViewWord value;
+    bool armed = true;
+    ~ViewReferenceScope() noexcept(false) {
+        if (armed) {
+            release_game_view_reference_00637000(const_cast<ViewWord*>(&value), nullptr);
+        }
+    }
+    void release() {
+        const auto object = value;
+        armed = false;
+        if (object != 0) reinterpret_cast<GameViewChannel*>(object)->release_0062bf50();
+    }
+};
+
+struct ViewReferenceHomeScope {
+    volatile ViewWord* home;
+    bool armed = true;
+    ~ViewReferenceHomeScope() noexcept(false) {
+        if (armed) release_game_view_reference_0062bf00(const_cast<ViewWord*>(home), nullptr);
+    }
+};
+
+struct ViewTimerValueScope {
+    void* value;
+    bool armed = true;
+    ~ViewTimerValueScope() noexcept(false) {
+        if (armed) destroy_game_view_timer_value_0064c330(value, nullptr);
+    }
+};
+}
+
+// Main 00623660,14 bytes. The full DWORD is tested, not its low byte.
+std::uint8_t __cdecl game_view_discovery_blocked_00623660() {
+    return view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f99a74)) != 0;
+}
+
+// Main 00639790,32 bytes. Only the three words at offset 16h are compared.
+std::uint8_t __fastcall equal_game_view_address_00639790(void* receiver, void*, const void* key) {
+    const auto left = reinterpret_cast<std::uintptr_t>(receiver) + 0x16u;
+    const auto right = reinterpret_cast<std::uintptr_t>(key) + 0x16u;
+    for (ViewWord index = 0; index != 3; ++index) {
+        const auto other = view_field<std::uint16_t>(right, index * 2u);
+        if (view_field<std::uint16_t>(left, index * 2u) != other) return 0;
+    }
+    return 1;
+}
+
+// Main 00623670,68 bytes. Port and deadline reads follow the address query.
+std::uint8_t __cdecl game_view_discovery_ready_00623670() {
+    if (game_view_discovery_blocked_00623660() != 0) return 0;
+    if (equal_game_view_address_00639790(game_view_local_address_00f99a34, nullptr,
+            game_view_remote_address_00f78970) != 0) {
+        const auto port = view_field<std::uint16_t>(
+            reinterpret_cast<std::uintptr_t>(game_view_local_port_00f9cae4));
+        if (port == view_field<std::uint16_t>(
+                reinterpret_cast<std::uintptr_t>(game_view_remote_port_00f78a5d))) {
+            const auto tick = network::interrupt_count_005f7cd0();
+            const auto deadline = static_cast<std::int32_t>(view_field(
+                reinterpret_cast<std::uintptr_t>(game_view_discovery_deadline_00f99a70)));
+            if (tick < deadline) return 0;
+        }
+    }
+    return 1;
+}
+
+// Main 00623F40,27 bytes; Main00624580,6 bytes.
+std::uint8_t __cdecl game_view_initial_connection_00623f40() {
+    if (view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f9caf8)) != 0) return 0;
+    return *static_cast<volatile std::uint8_t*>(server_discovery_initial_00f9cd8d) != 0;
+}
+std::uint8_t __cdecl game_view_connection_pending_00624580() {
+    return *static_cast<volatile std::uint8_t*>(game_view_connection_pending_00f9cd8f);
+}
+
+// Main 00624280,40 bytes. The unaligned deadline is read after the clock call.
+std::uint8_t __cdecl game_view_reset_pending_00624280() {
+    if (*static_cast<volatile std::uint8_t*>(server_discovery_pending_00f9cd8e) == 0) return 0;
+    const auto tick = network::interrupt_count_005f7cd0();
+    const auto deadline = static_cast<std::int32_t>(view_field(
+        reinterpret_cast<std::uintptr_t>(game_view_reset_deadline_00f78a5f)));
+    if (deadline > tick) return 0;
+    return *static_cast<volatile std::uint8_t*>(server_discovery_mode_00f9cd8c) == 0;
+}
+
+// Main 00669DD0,11 bytes.
+void __thiscall GameViewWorker::reset_00669dd0() {
+    view_field(reinterpret_cast<std::uintptr_t>(this), 0x217c) = 0;
+}
+
+// Main 0062F230,81 bytes. Capture the real input home after the old slot read.
+__declspec(noinline) void* __thiscall GameViewClientSlot::replace_0062f230(void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(this);
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto previous = view_field(self);
+    const auto incoming = homes[1];
+    if (previous != incoming) {
+        if (previous != 0) reinterpret_cast<GameViewChannel*>(previous)->release_0062bf50();
+        if (incoming != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(incoming + 4u));
+        view_field(self) = incoming;
+    }
+    return reinterpret_cast<void*>(incoming);
+}
+
+// Main 0064DD90,75 bytes. Both differences use native DWORD wrap.
+std::uint32_t __thiscall GameViewTimer::remaining_0064dd90() {
+    const auto self = reinterpret_cast<std::uintptr_t>(this);
+    auto* const section = reinterpret_cast<LPCRITICAL_SECTION>(self + 0x1cu);
+    EnterCriticalSection(section);
+    const auto elapsed = view_field(self, 0x5c);
+    const auto active = view_field(self, 0x44);
+    ViewWord remaining = 9u - elapsed;
+    if (active != 0) {
+        const auto cursor = view_field(self, 0x38);
+        const auto item = view_field(cursor);
+        const auto limit = view_field(item, 0xcu);
+        remaining = limit > elapsed ? limit - elapsed : 0;
+    }
+    LeaveCriticalSection(section);
+    return remaining;
+}
+
+// Main 006357A0,34 bytes. The depth is reloaded after each real leave call.
+void __fastcall release_game_view_lock_006357a0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    auto remaining = view_field(self, 4);
+    while (remaining != 0) {
+        const auto section = view_field(self);
+        LeaveCriticalSection(reinterpret_cast<LPCRITICAL_SECTION>(section));
+        remaining = view_field(self, 4) - 1u;
+        view_field(self, 4) = remaining;
+    }
+}
+
+// Main 00635A10,12 bytes; Main006359E0,35 bytes.
+std::uint8_t __fastcall game_view_socket_open_00635a10(void* receiver, void*) {
+    return view_field(reinterpret_cast<std::uintptr_t>(receiver), 0x20) != 0xffffffffu;
+}
+std::int32_t __fastcall game_view_socket_error_006359e0(void* receiver, void*) {
+    const auto error = WSAGetLastError();
+    if (error == 0x2733 || error == 0x2734) return 100001;
+    view_field(reinterpret_cast<std::uintptr_t>(receiver), 0x54) = static_cast<ViewWord>(error);
+    return error;
+}
+
+// Main 00636C20,182 bytes. Socket and statistics fields retain their late reads.
+void __fastcall close_game_view_socket_00636c20(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    if (game_view_socket_open_00635a10(receiver, nullptr) != 0) {
+        shutdown(static_cast<SOCKET>(view_field(self, 0x20)), 1);
+        const auto closed = closesocket(static_cast<SOCKET>(view_field(self, 0x20)));
+        if (closed != 0 && game_view_socket_error_006359e0(receiver, nullptr) == 100001) {
+            const ViewWord linger = 1;
+            setsockopt(static_cast<SOCKET>(view_field(self, 0x20)), 0xffff, 0x80,
+                reinterpret_cast<const char*>(&linger), 4);
+            closesocket(static_cast<SOCKET>(view_field(self, 0x20)));
+        }
+        view_field(self, 0x20) = 0xffffffffu;
+        if (*static_cast<volatile std::uint8_t*>(game_view_socket_statistics_enabled_00f9ce2d) != 0) {
+            auto* const section = reinterpret_cast<LPCRITICAL_SECTION>(game_view_socket_statistics_lock_00f9cdf4);
+            EnterCriticalSection(section);
+            auto& live = view_field(reinterpret_cast<std::uintptr_t>(game_view_socket_live_count_00f9ce34));
+            live = live - 1u;
+            LeaveCriticalSection(section);
+        }
+    }
+    view_field<std::uint8_t>(self, 0x51) = 0;
+    view_field<std::uint8_t>(self, 0x52) = 0;
+}
+
+// Main 00636D60,124 bytes. The optional real callback has one cdecl stack word.
+void __thiscall GameViewModelService::stop_00636d60() {
+    const auto self = reinterpret_cast<std::uintptr_t>(this);
+    const auto callback = view_field(self, 0x6c);
+    if (callback != 0) reinterpret_cast<void(__cdecl*)(void*)>(callback)(this);
+    ViewLockScope lock(self + 8u);
+    invoke_view_method(self, 8);
+    invoke_view_method(self, 0xc);
+    close_game_view_socket_00636c20(this, nullptr);
+}
+
+// Main 006613E0,144 bytes. Reload the slot after its cancellation callback.
+void __fastcall clear_game_view_worker_006613e0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    ViewLockScope lock(self + 8u);
+    const auto pending = view_field(self, 0x38);
+    if (pending != 0) {
+        cancel_game_view_timer_0064c3e0(reinterpret_cast<void*>(pending), nullptr, 1);
+        const auto current = view_field(self, 0x38);
+        if (current != 0) {
+            reinterpret_cast<GameViewChannel*>(current)->release_0062bf50();
+            view_field(self, 0x38) = 0;
+        }
+    }
+}
+
+// Main 00661CD0,110 bytes. The nested reset takes the same recursive lock.
+void __thiscall GameViewWorkerManager::stop_00661cd0() {
+    const auto self = reinterpret_cast<std::uintptr_t>(this);
+    ViewLockScope lock(self + 8u);
+    const auto timer = view_field(self, 0x34);
+    if (timer != 0) cancel_game_view_timer_0064c3e0(reinterpret_cast<void*>(timer), nullptr, 1);
+    clear_game_view_worker_006613e0(this, nullptr);
+}
+
+// Main 0064C420,156 bytes. The status home is read only after the lock and gate.
+__declspec(noinline) void __fastcall complete_game_view_timer_0064c420(void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    complete_view_timer(reinterpret_cast<std::uintptr_t>(receiver), homes + 1);
+}
+
+// Main 0064C3E0,28 bytes. Its tail passes the overwritten original status home.
+__declspec(noinline) void __fastcall cancel_game_view_timer_0064c3e0(void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto enabled = *reinterpret_cast<volatile std::uint8_t*>(homes + 1);
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_field<std::uint8_t>(self, 0x39) = 1;
+    if (enabled != 0) {
+        homes[1] = 100002;
+        complete_view_timer(self, homes + 1);
+    }
+}
+
+// Main 0064C400,23 bytes. Owner dispatch is thiscall; the default is cdecl.
+void __fastcall queue_game_view_timer_0064c400(void* receiver, void*) {
+    const auto owner = view_field(reinterpret_cast<std::uintptr_t>(receiver), 0x24);
+    if (owner != 0) enqueue_game_view_timer_0064cb90(reinterpret_cast<void*>(owner), nullptr, receiver);
+    else enqueue_default_game_view_timer_0065ed00(receiver);
+}
+
+// Main 0064C690,55 bytes. The callback precedes both status and duration reads.
+void __fastcall signal_game_view_timer_0064c690(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    invoke_view_method(self, 4);
+    if (view_field(self, 0x34) == 100000u) {
+        const auto duration = view_field(self, 0x2c);
+        if (duration == 0) complete_game_view_timer_0064c420(receiver, nullptr, 100001);
+        else if (duration != 0xffffffffu) arm_default_game_view_timer_0065ed40(receiver, duration);
+    }
+}
+
+// Main 0064C6D0,257 bytes. Parameter homes are consumed after the tick store.
+__declspec(noinline) std::uint32_t __fastcall schedule_game_view_timer_0064c6d0(
+    void* receiver, void*, ViewWord, ViewWord) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    ViewLockScope lock(self + 8u);
+    if (view_field(self, 0x34) == 100000u) return 100000;
+    if (view_field<std::uint8_t>(self, 0x38) != 0) return 100005;
+    view_field(self, 0x34) = 100000;
+    view_field<std::uint8_t>(self, 0x39) = 0;
+    lock.release();
+    const auto tick = GetTickCount();
+    view_field(self, 0x28) = tick;
+    const auto duration = homes[2];
+    view_field(self, 0x2c) = duration;
+    const auto mode = homes[1];
+    view_field(self, 0x30) = mode;
+    if (mode == 1) {
+        if (view_field<std::uint8_t>(self, 0x3a) == 0) queue_game_view_timer_0064c400(receiver, nullptr);
+        else signal_game_view_timer_0064c690(receiver, nullptr);
+    } else {
+        invoke_view_method(self, 4);
+        update_game_view_timer_0064c570(receiver, nullptr);
+    }
+    return view_field(self, 0x34);
+}
+
+// Main 0064C8A0,15 bytes. This is a call, not a tail alias of the input home.
+void __thiscall GameViewClient::timeout_0064c8a0(std::uint32_t duration) {
+    schedule_game_view_timer_0064c6d0(this, nullptr, 1, duration);
+}
+
+// Main 0062B4C0,56 bytes. The char allocation header is one byte before data.
+void __fastcall clear_game_view_record_text_0062b4c0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto data = view_field(self, 8);
+    if (data != 0) {
+        const auto references = view_field<std::uint8_t>(data - 1u);
+        if (references == 0) menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(data - 1u));
+        else view_field<std::uint8_t>(data - 1u) = static_cast<std::uint8_t>(references - 1u);
+    }
+    view_field(self, 8) = 0;
+    view_field(self, 0xc) = 0;
+    view_field(self, 0x10) = 0;
+}
+
+// Main 0062D1F0,142 bytes. Its text remains armed through the normal release.
+void __fastcall destroy_game_view_record_0062d1f0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto service = view_field(self, 0xec);
+    ViewRecordTextScope text{self + 0xc4u};
+    if (service != 0) reinterpret_cast<GameViewChannel*>(service)->release_0062bf50();
+    clear_game_view_record_text_0062b4c0(reinterpret_cast<void*>(self + 0xc4u), nullptr);
+    text.armed = false;
+}
+
+// Main 006473D0,35 bytes. This cleanup does not clear its stored pointer.
+void __fastcall release_game_view_client_slot_006473d0(void* receiver, void*) {
+    const auto value = view_field(reinterpret_cast<std::uintptr_t>(receiver));
+    if (value != 0) reinterpret_cast<GameViewChannel*>(value)->release_0062bf50();
+}
+
+// Main 00647350,89 bytes. Member cleanup precedes the completed base cleanup.
+void* __thiscall GameViewClient::construct_00647350(void* context) {
+    const auto self = reinterpret_cast<std::uintptr_t>(this);
+    construct_game_view_client_base_0067c650(this, nullptr, context);
+    ViewClientBaseScope base{this};
+    view_field(self, 0x104) = 0;
+    ViewClientSlotScope member{reinterpret_cast<void*>(self + 0x104u)};
+    view_field(self) = reinterpret_cast<ViewWord>(game_view_client_table_006fca08);
+    initialize_game_view_client_00647220(this, nullptr);
+    member.armed = false;
+    base.armed = false;
+    return this;
+}
+
+// Main 006C8126,104 bytes. Cursor and count updates use the real caller homes.
+__declspec(noinline) void __stdcall destroy_game_view_array_006c8126(
+    void*, std::uint32_t, std::uint32_t, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto stride = homes[2];
+    const auto count = homes[3];
+    const auto begin = homes[1];
+    homes[1] = begin + stride * count;
+    ViewArrayScope cleanup{homes};
+    for (;;) {
+        const auto remaining = homes[3] - 1u;
+        homes[3] = remaining;
+        if (static_cast<std::int32_t>(remaining) < 0) break;
+        homes[1] = homes[1] - stride;
+        const auto object = homes[1];
+        const auto destructor = homes[4];
+        reinterpret_cast<void(__thiscall*)(void*)>(destructor)(reinterpret_cast<void*>(object));
+    }
+    cleanup.completed = true;
+}
+
+// Main 006C81A6..006C8203,94 bytes, including the retained epilogue.
+__declspec(noinline) void __stdcall unwind_game_view_array_006c81a6(
+    void*, std::uint32_t, std::uint32_t, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    try {
+        for (;;) {
+            const auto remaining = homes[3] - 1u;
+            homes[3] = remaining;
+            if (static_cast<std::int32_t>(remaining) < 0) break;
+            const auto cursor = homes[1];
+            const auto stride = homes[2];
+            const auto object = cursor - stride;
+            homes[1] = object;
+            const auto destructor = homes[4];
+            reinterpret_cast<void(__thiscall*)(void*)>(destructor)(reinterpret_cast<void*>(object));
+        }
+    } catch (...) {
+        // The real adjacent filter006C8204 terminates only C++ exceptions.
+        crt_cpp_unhandled_006d38bc();
+    }
+}
+
+// Main 00640850,3 bytes. The return value is the receiver's first word.
+std::uint32_t __fastcall game_view_reference_00640850(const void* receiver, void*) {
+    return view_field(reinterpret_cast<std::uintptr_t>(receiver));
+}
+
+// Main 0064C570,273 bytes. The callback receives an owned self reference.
+void __fastcall update_game_view_timer_0064c570(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    ViewLockScope lock(self + 8u);
+    if (view_field<std::uint8_t>(self, 0x38) == 0) return;
+    const auto registered = view_field(self, 0x3c);
+    view_field<std::uint8_t>(self, 0x38) = 0;
+    lock.release();
+    if (registered != 0) remove_default_game_view_timer_0065ed70(receiver);
+    invoke_view_method(self, 8);
+    const auto callback = view_field(self, 0x20);
+    using Increment = LONG(__stdcall*)(volatile LONG*);
+    Increment const volatile increment = &InterlockedIncrement;
+    if (callback != 0) increment(reinterpret_cast<volatile LONG*>(callback + 4u));
+    ViewReferenceScope held{callback};
+    if (callback != 0) {
+        increment(reinterpret_cast<volatile LONG*>(self + 4u));
+        ViewReferenceScope argument{static_cast<ViewWord>(self)};
+        const auto target = game_view_reference_00640850(const_cast<ViewWord*>(&held.value), nullptr);
+        argument.armed = false;
+        const auto table = view_field(target);
+        const auto method = view_field(table, 4);
+        reinterpret_cast<void(__thiscall*)(void*, ViewWord)>(method)(
+            reinterpret_cast<void*>(target), static_cast<ViewWord>(self));
+    }
+    held.release();
+}
+
+// Main 0062DDE0,128 bytes. The raw handler owns the extra reference passed to it.
+__declspec(noinline) void __fastcall invoke_game_view_callback_0062dde0(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto argument = homes[1];
+    ViewReferenceHomeScope incoming{homes + 1};
+    if (argument != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(argument + 4u));
+    const auto handler = view_field(reinterpret_cast<std::uintptr_t>(receiver), 8);
+    reinterpret_cast<void(__cdecl*)(void*)>(handler)(reinterpret_cast<void*>(argument));
+    incoming.armed = false;
+    if (argument != 0) reinterpret_cast<GameViewChannel*>(argument)->release_0062bf50();
+}
+
+// Main 0062E030,7 bytes. Reuse the established shared-reference base table.
+void __fastcall reset_game_view_callback_0062e030(void* receiver, void*) {
+    view_field(reinterpret_cast<std::uintptr_t>(receiver)) =
+        reinterpret_cast<ViewWord>(network::protocol_stream_view_006fc674);
+}
+
+// Main 0062E010,30 bytes. The low flag byte is read after the base-table store.
+__declspec(noinline) void* __fastcall delete_game_view_callback_0062e010(void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    reset_game_view_callback_0062e030(receiver, nullptr);
+    if ((*reinterpret_cast<volatile std::uint8_t*>(homes + 1) & 1u) != 0)
+        menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+// Main 0062BF00 and 00637000,35 bytes each. These destruct a reference slot.
+void __fastcall release_game_view_reference_0062bf00(void* receiver, void*) {
+    const auto object = view_field(reinterpret_cast<std::uintptr_t>(receiver));
+    if (object != 0) reinterpret_cast<GameViewChannel*>(object)->release_0062bf50();
+}
+void __fastcall release_game_view_reference_00637000(void* receiver, void*) {
+    const auto object = view_field(reinterpret_cast<std::uintptr_t>(receiver));
+    if (object != 0) reinterpret_cast<GameViewChannel*>(object)->release_0062bf50();
+}
+
+// Main 0065EBA0,19 bytes. The native caller tests AL without normalizing it.
+std::uint8_t __cdecl default_game_view_scheduler_active_0065eba0() {
+    const auto scheduler = view_field(reinterpret_cast<std::uintptr_t>(game_view_default_scheduler_00f9cf4c));
+    return scheduler != 0 ? view_field<std::uint8_t>(scheduler, 0xa0) : 0;
+}
+
+// Main 0065ED00,56 bytes. The scheduler is loaded again after the predicate.
+__declspec(noinline) void __cdecl enqueue_default_game_view_timer_0065ed00(void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto active = default_game_view_scheduler_active_0065eba0();
+    const auto scheduler = view_field(reinterpret_cast<std::uintptr_t>(game_view_default_scheduler_00f9cf4c));
+    if (active != 0) {
+        const auto timer = homes[1];
+        enqueue_game_view_timer_0064cb90(reinterpret_cast<void*>(scheduler + 4u), nullptr,
+            reinterpret_cast<void*>(timer));
+    } else if (scheduler != 0) {
+        const auto timer = homes[1];
+        if (view_field(timer, 0x34) != 100000u)
+            enqueue_game_view_timer_0064cb90(reinterpret_cast<void*>(scheduler + 4u), nullptr,
+                reinterpret_cast<void*>(timer));
+    }
+}
+
+// Main 0065ED40,42 bytes.
+__declspec(noinline) void __cdecl arm_default_game_view_timer_0065ed40(void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto active = default_game_view_scheduler_active_0065eba0();
+    const auto timer = homes[1];
+    if (active != 0) {
+        const auto duration = homes[2];
+        const auto scheduler = view_field(reinterpret_cast<std::uintptr_t>(game_view_default_scheduler_00f9cf4c));
+        arm_game_view_timer_0064db20(reinterpret_cast<void*>(scheduler + 0x3cu), nullptr,
+            reinterpret_cast<void*>(timer), duration);
+    } else {
+        cancel_game_view_timer_0064c3e0(reinterpret_cast<void*>(timer), nullptr, 1);
+    }
+}
+
+// Main 0065ED70,29 bytes.
+__declspec(noinline) void __cdecl remove_default_game_view_timer_0065ed70(void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    if (default_game_view_scheduler_active_0065eba0() != 0) {
+        const auto timer = homes[1];
+        const auto scheduler = view_field(reinterpret_cast<std::uintptr_t>(game_view_default_scheduler_00f9cf4c));
+        remove_game_view_timer_0064dbb0(reinterpret_cast<void*>(scheduler + 0x3cu), nullptr,
+            reinterpret_cast<void*>(timer));
+    }
+}
+
+// Main 0065A290,42 bytes. ECX is not read; RET8 consumes the two link words.
+__declspec(noinline) void* __stdcall allocate_game_view_queue_node_0065a290(void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto node = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(12));
+    const auto next = homes[1];
+    view_field(node) = next != 0 ? next : node;
+    const auto previous = homes[2];
+    view_field(node, 4) = previous != 0 ? previous : node;
+    return reinterpret_cast<void*>(node);
+}
+
+// Main 0065DA20,42 bytes. A null output does not read the source argument.
+__declspec(noinline) void __cdecl copy_game_view_reference_0065da20(void*, const void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto output = homes[1];
+    if (output == 0) return;
+    const auto source = homes[2];
+    const auto object = view_field(source);
+    if (object != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(object + 4u));
+    view_field(output) = object;
+}
+
+// Main 0064CB90,280 bytes. The temporary reference occupies the actual input home.
+__declspec(noinline) void __fastcall enqueue_game_view_timer_0064cb90(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    ViewLockScope lock(self + 4u);
+    const auto current = view_field(self, 0x30);
+    const auto timer = homes[1];
+    if (timer == current && (view_field(timer, 0x34) != 100000u ||
+        view_field<std::uint8_t>(self, 0x34) != 0)) return;
+    if (timer != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(timer + 4u));
+    homes[1] = timer;
+    ViewReferenceHomeScope temporary{homes + 1};
+    const auto head = view_field(self, 0x28);
+    const auto previous = view_field(head, 4);
+    const auto node = reinterpret_cast<ViewWord>(allocate_game_view_queue_node_0065a290(
+        reinterpret_cast<void*>(head), reinterpret_cast<void*>(previous)));
+    view_field(head, 4) = node;
+    const auto before = view_field(node, 4);
+    view_field(before) = node;
+    copy_game_view_reference_0065da20(reinterpret_cast<void*>(node + 8u),
+        const_cast<ViewWord*>(homes + 1));
+    const auto count = view_field(self, 0x2c);
+    const auto object = homes[1];
+    view_field(self, 0x2c) = count + 1u;
+    temporary.armed = false;
+    if (object != 0) reinterpret_cast<GameViewChannel*>(object)->release_0062bf50();
+    if (view_field(self, 0x2c) == 1u)
+        SetEvent(reinterpret_cast<HANDLE>(view_field(self, 0x20)));
+}
+
+// Main 0064DB20,143 bytes. Overflow deadlines use the second bucket and add one.
+__declspec(noinline) void __fastcall arm_game_view_timer_0064db20(void* receiver, void*, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    ViewLockScope lock(self + 0x1cu);
+    const auto now = GetTickCount();
+    const auto duration = homes[2];
+    const auto before_wrap = ~now;
+    const auto bucket = duration > before_wrap ? self + 0x48u : self + 0x34u;
+    const auto deadline = duration > before_wrap ? duration - before_wrap : now + duration;
+    const auto timer = homes[1];
+    insert_game_view_timer_0064c260(reinterpret_cast<void*>(timer), nullptr,
+        reinterpret_cast<void*>(bucket), deadline);
+    invoke_view_method(self, 0x18);
+}
+
+// Main 0064DBB0,100 bytes.
+__declspec(noinline) void __fastcall remove_game_view_timer_0064dbb0(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    ViewLockScope lock(self + 0x1cu);
+    const auto timer = homes[1];
+    unlink_game_view_timer_0064c360(reinterpret_cast<void*>(timer), nullptr, 1);
+}
+
+// Main 0064C260,197 bytes. The first input home becomes an owned self reference.
+__declspec(noinline) void __fastcall insert_game_view_timer_0064c260(void* receiver, void*, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    unlink_game_view_timer_0064c360(receiver, nullptr, 1);
+    const auto bucket = homes[1];
+    using Increment = LONG(__stdcall*)(volatile LONG*);
+    Increment const volatile increment = &InterlockedIncrement;
+    view_field(self, 0x3c) = bucket;
+    increment(reinterpret_cast<volatile LONG*>(self + 4u));
+    homes[1] = static_cast<ViewWord>(self);
+    ViewReferenceHomeScope held{homes + 1};
+    struct {
+        volatile ViewWord deadline;
+        volatile ViewWord object;
+    } value;
+    value.deadline = homes[2];
+    increment(reinterpret_cast<volatile LONG*>(self + 4u));
+    value.object = static_cast<ViewWord>(self);
+    ViewTimerValueScope temporary{const_cast<ViewWord*>(&value.deadline)};
+    ViewWord result[2];
+    const auto inserted = reinterpret_cast<std::uintptr_t>(insert_game_view_timer_bucket_00659b60(
+        reinterpret_cast<void*>(bucket), nullptr, result, const_cast<ViewWord*>(&value.deadline)));
+    const auto node = view_field(inserted);
+    view_field(self, 0x40) = node;
+    const auto object = value.object;
+    temporary.armed = false;
+    if (object != 0) reinterpret_cast<GameViewChannel*>(object)->release_0062bf50();
+    held.armed = false;
+    reinterpret_cast<GameViewChannel*>(self)->release_0062bf50();
+}
+
+// Main 0064C360,43 bytes. Erasure writes the result into the original flag home.
+__declspec(noinline) void __fastcall unlink_game_view_timer_0064c360(void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto bucket = view_field(self, 0x3c);
+    if (bucket != 0) {
+        if (*reinterpret_cast<volatile std::uint8_t*>(homes + 1) != 0) {
+            const auto node = view_field(self, 0x40);
+            erase_game_view_timer_bucket_00659d70(reinterpret_cast<void*>(bucket), nullptr,
+                const_cast<ViewWord*>(homes + 1), node);
+        }
+        view_field(self, 0x3c) = 0;
+    }
+}
+
+// Main 0062EE60,42 bytes. The unused receiver does not form part of the input.
+__declspec(noinline) void* __stdcall allocate_game_view_record_node_0062ee60(void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto node = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(12));
+    const auto next = homes[1];
+    view_field(node) = next != 0 ? next : node;
+    const auto previous = homes[2];
+    view_field(node, 4) = previous != 0 ? previous : node;
+    return reinterpret_cast<void*>(node);
+}
+
+// Main 0062DA30/0062DA40,14 bytes each. EAX returns the actual output pointer.
+__declspec(noinline) void* __fastcall game_view_record_begin_0062da30(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto head = view_field(reinterpret_cast<std::uintptr_t>(receiver), 4);
+    const auto first = view_field(head);
+    const auto output = homes[1];
+    view_field(output) = first;
+    return reinterpret_cast<void*>(output);
+}
+__declspec(noinline) void* __fastcall game_view_record_begin_0062da40(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto head = view_field(reinterpret_cast<std::uintptr_t>(receiver), 4);
+    const auto first = view_field(head);
+    const auto output = homes[1];
+    view_field(output) = first;
+    return reinterpret_cast<void*>(output);
+}
+
+// Main 00634E90,42 bytes.
+__declspec(noinline) void __cdecl copy_game_view_record_reference_00634e90(void*, const void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto output = homes[1];
+    if (output == 0) return;
+    const auto source = homes[2];
+    const auto object = view_field(source);
+    if (object != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(object + 4u));
+    view_field(output) = object;
+}
+
+// Main 0062EDE0,115 bytes. The second input home is reused as the running count.
+__declspec(noinline) void __fastcall copy_game_view_record_range_0062ede0(
+    void* receiver, void*, ViewWord, ViewWord, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto end = homes[3];
+    auto source = homes[2];
+    if (source == end) return;
+    const auto count = view_field(self, 8);
+    const auto insertion = homes[1];
+    homes[2] = count;
+    do {
+        auto previous = view_field(insertion, 4);
+        const auto source_reference = source + 8u;
+        const auto node = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(12));
+        view_field(node) = insertion;
+        if (previous == 0) previous = node;
+        view_field(node, 4) = previous;
+        view_field(insertion, 4) = node;
+        view_field(previous) = node;
+        copy_game_view_record_reference_00634e90(reinterpret_cast<void*>(node + 8u),
+            reinterpret_cast<const void*>(source_reference));
+        const auto current_count = homes[2];
+        source = view_field(source);
+        const auto current_end = homes[3];
+        homes[2] = current_count + 1u;
+        if (source == current_end) break;
+    } while (true);
+    view_field(self, 8) = homes[2];
+}
+
+// Main 0062D9C0,97 bytes. The count is committed after the last node is removed.
+void __fastcall destroy_game_view_record_list_0062d9c0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto head = view_field(self, 4);
+    auto node = view_field(head);
+    if (node != head) {
+        auto count = view_field(self, 8);
+        do {
+            const auto old = node;
+            node = view_field(node);
+            const auto previous = view_field(old, 4);
+            const auto next = view_field(old);
+            view_field(previous) = next;
+            view_field(next, 4) = previous;
+            const auto object = view_field(old, 8);
+            if (object != 0) reinterpret_cast<GameViewChannel*>(object)->release_0062bf50();
+            menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(old));
+            count -= 1u;
+        } while (node != head);
+        view_field(self, 8) = count;
+    }
+    menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(head));
+    view_field(self, 4) = 0;
+    view_field(self, 8) = 0;
+}
+
+// Main 00635100,59 bytes. Neither branch clears the original reference word.
+__declspec(noinline) void* __fastcall delete_game_view_record_reference_00635100(
+    void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto object = view_field(reinterpret_cast<std::uintptr_t>(receiver));
+    if (object != 0) reinterpret_cast<GameViewChannel*>(object)->release_0062bf50();
+    if ((*reinterpret_cast<volatile std::uint8_t*>(homes + 1) & 1u) != 0)
+        menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+// Main 0062D470,56 bytes. Its pointer is at offset4, unlike 0062B4C0.
+void __fastcall clear_game_view_character_text_0062d470(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto data = view_field(self, 4);
+    if (data != 0) {
+        const auto references = view_field<std::uint8_t>(data - 1u);
+        if (references == 0) menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(data - 1u));
+        else view_field<std::uint8_t>(data - 1u) = static_cast<std::uint8_t>(references - 1u);
+    }
+    view_field(self, 4) = 0;
+    view_field(self, 8) = 0;
+    view_field(self, 12) = 0;
+}
+
+// Main 006351D0,80 bytes. Compare unsigned bytes, then unsigned lengths.
+std::int32_t __fastcall compare_game_view_character_text_006351d0(
+    const void* receiver, void*, const void* other) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto right = reinterpret_cast<std::uintptr_t>(other);
+    const auto right_length = view_field(right, 8);
+    auto right_data = view_field(right, 4);
+    if (right_data == 0) right_data = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+    const auto left_length = view_field(self, 8);
+    const auto count = left_length < right_length ? left_length : right_length;
+    const auto left_data = view_field(self, 4);
+    for (ViewWord index = 0; index < count; ++index) {
+        const auto left = view_field<std::uint8_t>(left_data + index);
+        const auto right_byte = view_field<std::uint8_t>(right_data + index);
+        if (left != right_byte) return left < right_byte ? -1 : 1;
+    }
+    return left_length < right_length ? -1 : static_cast<std::int32_t>(left_length != right_length);
+}
+
+// Main 00635220,102 bytes. A mismatching UTF16 pair is read a second time.
+std::int32_t __fastcall compare_game_view_wide_text_00635220(
+    const void* receiver, void*, const void* other) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto right = reinterpret_cast<std::uintptr_t>(other);
+    const auto right_length = view_field(right, 8);
+    auto right_data = view_field(right, 4);
+    if (right_data == 0) right_data = reinterpret_cast<ViewWord>(game_view_empty_wide_text_006fc614);
+    const auto left_length = view_field(self, 8);
+    const auto count = left_length < right_length ? left_length : right_length;
+    const auto left_data = view_field(self, 4);
+    for (ViewWord index = 0; index < count; ++index) {
+        const auto left = view_field<std::uint16_t>(left_data + index * 2u);
+        const auto right_word = view_field<std::uint16_t>(right_data + index * 2u);
+        if (left != right_word) {
+            const auto repeated_left = view_field<std::uint16_t>(left_data + index * 2u);
+            const auto repeated_right = view_field<std::uint16_t>(right_data + index * 2u);
+            return repeated_left < repeated_right ? -1 : 1;
+        }
+    }
+    return left_length < right_length ? -1 : static_cast<std::int32_t>(left_length != right_length);
+}
+
+// Main 00635290,109 bytes. The position is captured before the length exception.
+__declspec(noinline) std::int32_t __fastcall compare_game_view_character_span_00635290(
+    const void* receiver, void*, ViewWord, ViewWord, const void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto position = homes[1];
+    const auto length = view_field(self, 8);
+    if (length < position) throw_native_string_position_006d9f3c();
+    const auto requested = homes[2];
+    const auto available = length - position;
+    const auto span = available < requested ? available : requested;
+    const auto right_length = homes[4];
+    const auto count = span < right_length ? span : right_length;
+    const auto data = view_field(self, 4);
+    const auto left_data = data != 0 ? data + position : 0;
+    const auto right_data = homes[3];
+    for (ViewWord index = 0; index < count; ++index) {
+        const auto left = view_field<std::uint8_t>(left_data + index);
+        const auto right = view_field<std::uint8_t>(right_data + index);
+        if (left != right) return left < right ? -1 : 1;
+    }
+    return span < right_length ? -1 : static_cast<std::int32_t>(span != right_length);
+}
+
+// Main 00638770,46 bytes. The allocator byte comes from the saved ECX high byte.
+void __fastcall construct_game_view_address_00638770(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_field<std::uint8_t>(self, 4) = static_cast<std::uint8_t>(self >> 24u);
+    view_field(self, 8) = 0;
+    view_field(self, 12) = 0;
+    view_field(self, 16) = 0;
+    view_field(self, 20) = 0;
+    view_field(self, 24) = 0;
+    view_field(self, 28) = 0;
+    view_field(self, 32) = 0;
+    view_field<std::uint8_t>(self, 36) = 0;
+    view_field<std::uint8_t>(self) = 0;
+}
+
+// Main 00623600,88 bytes. The output slot is read before the object's offset.
+ViewWord __cdecl game_view_clock_adjustment_00623600() {
+    if (!game_server_view_active_0061f420()) return 0;
+    const auto manager = view_field(reinterpret_cast<std::uintptr_t>(network::worker_record_view_00f95228));
+    if (manager == 0) return 0;
+    volatile ViewWord slot;
+    const auto result = reinterpret_cast<std::uintptr_t>(
+        reinterpret_cast<network::WorkerChannelManagerView*>(manager)
+            ->acquire_worker_channel_00664af0(const_cast<ViewWord*>(&slot)));
+    const auto object = view_field(result);
+    const auto held = slot;
+    const auto offset = view_field(object, 0x1c0);
+    const auto adjustment = 0u - offset;
+    if (held != 0) reinterpret_cast<GameViewChannel*>(held)->release_0062bf50();
+    return adjustment;
+}
+
+namespace {
+struct ViewResultListScope {
+    void* value;
+    bool armed = false;
+    ~ViewResultListScope() noexcept(false) {
+        if (armed) destroy_game_view_record_list_0062d9c0(value, nullptr);
+    }
+};
+struct ViewCharacterTextScope {
+    void* value;
+    bool armed = true;
+    ~ViewCharacterTextScope() noexcept(false) {
+        if (armed) clear_game_view_character_text_0062d470(value, nullptr);
+    }
+};
+void copy_view_blocks(std::uintptr_t destination, std::uintptr_t source, ViewWord bytes) {
+    const auto words = bytes >> 2u;
+    for (ViewWord index = 0; index < words; ++index) {
+        const auto value = view_field(source);
+        view_field(destination) = value;
+        source += 4u;
+        destination += 4u;
+    }
+    for (ViewWord remaining = bytes & 3u; remaining != 0; --remaining) {
+        const auto value = view_field<std::uint8_t>(source++);
+        view_field<std::uint8_t>(destination++) = value;
+    }
+}
+void copy_view_text(std::uintptr_t destination, std::uintptr_t source) {
+    for (;;) {
+        const auto value = view_field<std::uint8_t>(source++);
+        view_field<std::uint8_t>(destination++) = value;
+        if (value == 0) break;
+    }
+}
+}
+
+// Main 0061D040,1282 bytes. The cdecl argument is owned, including unwind.
+__declspec(noinline) void __cdecl game_view_transition_complete_0061d040(void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    auto argument = homes[1];
+    auto gate = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f997c8));
+    const auto status = view_field(argument, 0x34);
+    ViewReferenceHomeScope incoming{homes + 1};
+    if (gate != 0) {
+        if (status == 0) {
+            const auto nested = view_field(gate, 0x104);
+            const auto source_list = nested + 0x30u;
+            alignas(4) std::uint8_t list[12];
+            const auto list_address = reinterpret_cast<std::uintptr_t>(list);
+            view_field<std::uint8_t>(list_address) = view_field<std::uint8_t>(source_list);
+            const auto allocated = reinterpret_cast<ViewWord>(allocate_game_view_record_node_0062ee60(nullptr, nullptr));
+            view_field(list_address, 4) = allocated;
+            view_field(list_address, 8) = 0;
+            const auto source_end = view_field(source_list, 4);
+            ViewWord source_begin, destination_begin;
+            const auto source_result = reinterpret_cast<std::uintptr_t>(game_view_record_begin_0062da40(
+                reinterpret_cast<void*>(source_list), nullptr, &source_begin));
+            const auto destination_result = reinterpret_cast<std::uintptr_t>(game_view_record_begin_0062da30(
+                list, nullptr, &destination_begin));
+            const auto first = view_field(source_result);
+            const auto insertion = view_field(destination_result);
+            copy_game_view_record_range_0062ede0(list, nullptr, insertion, first, source_end);
+            ViewResultListScope collection{list};
+            collection.armed = true;
+            view_field(reinterpret_cast<std::uintptr_t>(game_view_results_count_00f9cdbd)) = 0;
+            const auto head = view_field(list_address, 4);
+            for (auto node = view_field(head); node != head; node = view_field(node)) {
+                const auto record = view_field(node, 8);
+                const auto filter = view_field(reinterpret_cast<std::uintptr_t>(game_view_discovery_filter_00f9cd54));
+                if (compare_game_view_wide_text_00635220(reinterpret_cast<void*>(record + 0x1cu),
+                    nullptr, reinterpret_cast<void*>(filter)) != 0) continue;
+                const auto property_head = view_field(record, 0x68);
+                ViewWord name = 0, payload = 0, endpoint = 0;
+                for (auto property = view_field(property_head); property != property_head;
+                    property = view_field(property)) {
+                    const auto key = property + 8u;
+                    if (compare_game_view_character_text_006351d0(reinterpret_cast<void*>(key), nullptr,
+                        game_view_second_key_00f78158) == 0) {
+                        name = key;
+                    } else {
+                        auto text = view_field(reinterpret_cast<std::uintptr_t>(game_view_first_key_00f78534), 4);
+                        if (text == 0) text = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+                        const auto length = view_field(reinterpret_cast<std::uintptr_t>(game_view_first_key_00f78534), 8);
+                        const auto span = view_field(key, 8);
+                        if (compare_game_view_character_span_00635290(reinterpret_cast<void*>(key), nullptr,
+                            0, span, reinterpret_cast<void*>(text), length) == 0) {
+                            payload = key;
+                        } else {
+                            text = view_field(reinterpret_cast<std::uintptr_t>(game_view_third_key_00f99a5c), 4);
+                            if (text == 0) text = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+                            const auto endpoint_length = view_field(reinterpret_cast<std::uintptr_t>(game_view_third_key_00f99a5c), 8);
+                            const auto endpoint_span = view_field(key, 8);
+                            if (compare_game_view_character_span_00635290(reinterpret_cast<void*>(key), nullptr,
+                                0, endpoint_span, reinterpret_cast<void*>(text), endpoint_length) == 0)
+                                endpoint = key;
+                        }
+                    }
+                }
+                if (name == 0) continue;
+                const auto name_data = view_field(name, 0x10);
+                if (name_data != 0 && view_field(name_data, 12) > 0x44u) continue;
+                if (payload == 0) continue;
+                const auto payload_data = view_field(payload, 0x10);
+                if (payload_data != 0 && view_field(payload_data, 12) > 0x100u) continue;
+                auto count = view_field(reinterpret_cast<std::uintptr_t>(game_view_results_count_00f9cdbd));
+                const auto capacity = view_field(reinterpret_cast<std::uintptr_t>(game_view_results_capacity_00f9cdc8));
+                if (static_cast<std::int32_t>(count) >= static_cast<std::int32_t>(capacity)) {
+                    const auto requested = (capacity + 0x20u) * 0x17eu;
+                    const auto buffer = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(requested));
+                    if (buffer == 0) break;
+                    const auto old_capacity = view_field(reinterpret_cast<std::uintptr_t>(game_view_results_capacity_00f9cdc8));
+                    const auto old_buffer = view_field(reinterpret_cast<std::uintptr_t>(game_view_results_buffer_00f9cdc1));
+                    if (static_cast<std::int32_t>(old_capacity) > 0)
+                        copy_view_blocks(buffer, old_buffer, old_capacity * 0x17eu);
+                    menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(old_buffer));
+                    const auto new_capacity = view_field(reinterpret_cast<std::uintptr_t>(game_view_results_capacity_00f9cdc8)) + 0x20u;
+                    view_field(reinterpret_cast<std::uintptr_t>(game_view_results_buffer_00f9cdc1)) = buffer;
+                    view_field(reinterpret_cast<std::uintptr_t>(game_view_results_capacity_00f9cdc8)) = new_capacity;
+                    count = view_field(reinterpret_cast<std::uintptr_t>(game_view_results_count_00f9cdbd));
+                }
+                const auto buffer = view_field(reinterpret_cast<std::uintptr_t>(game_view_results_buffer_00f9cdc1));
+                const auto row = buffer + count * 0x17eu;
+                view_field(row) = 0;
+                for (ViewWord offset = 0; offset < 32u; offset += 4u) view_field(row + 0x158u, offset) = 0;
+                const auto endpoint_key = endpoint;
+                view_field<std::uint16_t>(row, 0x178) = 0xffff;
+                if (endpoint_key != 0) {
+                    const auto data = view_field(endpoint_key, 0x10);
+                    if (data != 0 && view_field(data, 12) == 8u) {
+                        alignas(4) std::uint8_t address[40], text[16];
+                        construct_game_view_address_00638770(address, nullptr);
+                        ViewRecordTextScope address_text{reinterpret_cast<std::uintptr_t>(address)};
+                        const auto port_data = view_field(data, 8);
+                        const auto port = view_field<std::uint16_t>(port_data);
+                        const auto address_data = view_field(data, 8);
+                        set_game_view_address_00638ea0(address, nullptr,
+                            reinterpret_cast<void*>(address_data + 2u));
+                        const auto formatted = reinterpret_cast<std::uintptr_t>(
+                            format_game_view_address_00639570(address, nullptr, text, 1));
+                        auto text_data = view_field(formatted, 4);
+                        if (text_data == 0) text_data = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+                        copy_view_text(row + 0x158u, text_data);
+                        reset_native_string_0062e250(text, nullptr, 1);
+                        view_field<std::uint16_t>(row, 0x178) = port;
+                        address_text.armed = false;
+                        reset_native_string_0062e250(address + 4, nullptr, 1);
+                    }
+                }
+                alignas(4) std::uint8_t peer[40], text[16];
+                const auto peer_record = view_field(node, 8);
+                const auto address = game_view_peer_address_00644430(
+                    reinterpret_cast<void*>(peer_record), nullptr, peer);
+                ViewRecordTextScope peer_text{reinterpret_cast<std::uintptr_t>(peer)};
+                const auto formatted = reinterpret_cast<std::uintptr_t>(
+                    format_game_view_address_00639570(address, nullptr, text, 1));
+                ViewCharacterTextScope formatted_text{text};
+                auto text_data = view_field(formatted, 4);
+                if (text_data == 0) text_data = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+                network::parse_ipv4_005c8050(reinterpret_cast<ViewWord*>(row + 4u),
+                    reinterpret_cast<const char*>(text_data), reinterpret_cast<std::uint16_t*>(row + 14u));
+                formatted_text.armed = false;
+                reset_native_string_0062e250(text, nullptr, 1);
+                peer_text.armed = false;
+                reset_native_string_0062e250(peer + 4, nullptr, 1);
+                const auto data = view_field(payload, 0x10);
+                const auto length = data != 0 ? view_field(data, 12) : 0;
+                view_field(row, 16) = length;
+                const auto bytes = data != 0 ? view_field(data, 12) : 0;
+                const auto bytes_data = data != 0 ? view_field(data, 8) : 0;
+                copy_view_blocks(row + 20u, bytes_data, bytes);
+                const auto selected_name = view_field(name, 0x10);
+                const auto name_bytes = selected_name != 0 ? view_field(selected_name, 8) : 0;
+                copy_view_text(row + 0x114u, name_bytes);
+                const auto now = network::worker_clock_006c5825(nullptr);
+                const auto current_record = view_field(node, 8);
+                const auto elapsed = now - view_field(current_record, 0x50);
+                const auto adjustment = game_view_clock_adjustment_00623600();
+                const auto age = elapsed - adjustment;
+                view_field(row, 0x17a) = age;
+                if (static_cast<std::int32_t>(age) < 0) view_field(row, 0x17a) = 0;
+                const auto current_count = view_field(reinterpret_cast<std::uintptr_t>(game_view_results_count_00f9cdbd));
+                view_field(reinterpret_cast<std::uintptr_t>(game_view_results_count_00f9cdbd)) = current_count + 1u;
+            }
+            const auto generation = view_field(reinterpret_cast<std::uintptr_t>(game_view_results_generation_00f9cdb8));
+            view_field(reinterpret_cast<std::uintptr_t>(game_view_results_generation_00f9cdb8)) = generation + 1u;
+            const auto short_rate = static_cast<ViewWord>(network::task_rate_005f7c50());
+            const auto short_tick = static_cast<ViewWord>(network::interrupt_count_005f7cd0());
+            view_field(reinterpret_cast<std::uintptr_t>(game_view_results_deadline_00f7852c)) = short_tick + short_rate * 20u;
+            const auto long_rate = static_cast<ViewWord>(network::task_rate_005f7c50());
+            const auto long_tick = static_cast<ViewWord>(network::interrupt_count_005f7cd0());
+            collection.armed = false;
+            *static_cast<volatile ViewWord*>(&game_view_deadline_00f99a7c) = long_tick + long_rate * 120u;
+            const auto cleanup_head = view_field(list_address, 4);
+            for (auto node = view_field(cleanup_head); node != cleanup_head;) {
+                const auto old = node;
+                node = view_field(node);
+                const auto previous = view_field(old, 4);
+                const auto next = view_field(old);
+                view_field(previous) = next;
+                view_field(next, 4) = previous;
+                delete_game_view_record_reference_00635100(reinterpret_cast<void*>(old + 8u), nullptr, 0);
+                menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(old));
+                const auto remaining = view_field(list_address, 8);
+                view_field(list_address, 8) = remaining - 1u;
+            }
+            menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(cleanup_head));
+            gate = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f997c8));
+            argument = homes[1];
+            view_field(list_address, 4) = 0;
+            view_field(list_address, 8) = 0;
+        }
+        if (gate != 0) {
+            reinterpret_cast<GameViewChannel*>(gate)->release_0062bf50();
+            view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f997c8)) = 0;
+        }
+    }
+    incoming.armed = false;
+    reinterpret_cast<GameViewChannel*>(argument)->release_0062bf50();
+}
+
+// Main 00638EA0,258 bytes. Clear the text only after the six address bytes land.
+__declspec(noinline) void __fastcall set_game_view_address_00638ea0(void* receiver, void*, const void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_field(self, 20) = 0;
+    view_field(self, 24) = 0;
+    view_field(self, 28) = 0;
+    view_field(self, 32) = 0;
+    const auto source = homes[1];
+    view_field<std::uint16_t>(self, 20) = 2;
+    const auto address = view_field(source);
+    view_field(self, 22) = address;
+    const auto port = view_field<std::uint16_t>(source, 4);
+    view_field<std::uint16_t>(self, 26) = port;
+    const auto initial_length = view_field(self, 12);
+    const auto removed = initial_length;
+    if (removed == 0) {
+        view_field<std::uint8_t>(self, 36) = 1;
+        return;
+    }
+    const auto initial_data = view_field(self, 8);
+    if (initial_data != 0 && view_field<std::uint8_t>(initial_data - 1u) != 0)
+        reserve_native_string_00630f30(reinterpret_cast<void*>(self + 4u), nullptr, initial_length, 0);
+    const auto writable_data = view_field(self, 8);
+    if (writable_data != 0) view_field<std::uint8_t>(writable_data - 1u) = 0;
+    const auto data = view_field(self, 8);
+    const auto length = view_field(self, 12);
+    crt_move_006c5390(reinterpret_cast<void*>(data), reinterpret_cast<void*>(data + removed), length - removed);
+    const auto current_length = view_field(self, 12);
+    const auto remaining = current_length - removed;
+    if (remaining > 0xfffffffdu) throw_native_string_length_006d9d10();
+    if (remaining < view_field(self, 12)) view_field(self, 12) = remaining;
+    const auto current_data = view_field(self, 8);
+    if (current_data != 0) {
+        const auto references = view_field<std::uint8_t>(current_data - 1u);
+        if (references != 0) {
+            if (remaining == 0) {
+                view_field<std::uint8_t>(current_data - 1u) = static_cast<std::uint8_t>(references - 1u);
+                view_field(self, 8) = 0;
+                view_field(self, 12) = 0;
+                view_field(self, 16) = 0;
+                view_field<std::uint8_t>(self, 36) = 1;
+                return;
+            }
+            grow_native_string_006335d0(reinterpret_cast<void*>(self + 4u), nullptr, remaining);
+        } else {
+            if (remaining == 0) {
+                terminate_native_string_00630f10(reinterpret_cast<void*>(self + 4u), nullptr, 0);
+                view_field<std::uint8_t>(self, 36) = 1;
+                return;
+            }
+            if (view_field(self, 16) < remaining)
+                grow_native_string_006335d0(reinterpret_cast<void*>(self + 4u), nullptr, remaining);
+        }
+    } else {
+        if (remaining == 0) {
+            view_field<std::uint8_t>(self, 36) = 1;
+            return;
+        }
+        if (view_field(self, 16) < remaining)
+            grow_native_string_006335d0(reinterpret_cast<void*>(self + 4u), nullptr, remaining);
+    }
+    const auto final_data = view_field(self, 8);
+    view_field(self, 12) = remaining;
+    view_field<std::uint8_t>(final_data + remaining) = 0;
+    view_field<std::uint8_t>(self, 36) = 1;
+}
+
+// Main 00644430,212 bytes. A failed final free re-enters the real local cleanup.
+__declspec(noinline) void* __fastcall game_view_peer_address_00644430(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    alignas(4) std::uint8_t local[40];
+    const auto local_address = reinterpret_cast<std::uintptr_t>(local);
+    construct_game_view_address_00638770(local, nullptr);
+    const auto data = view_field(self, 0x60);
+    ViewRecordTextScope cleanup{local_address};
+    if (data != 0 && view_field(data, 12) >= 6u) {
+        const auto bytes = view_field(data, 8);
+        set_game_view_address_00638ea0(local, nullptr, reinterpret_cast<void*>(bytes));
+    }
+    const auto output = homes[1];
+    const auto kind = view_field<std::uint8_t>(local_address);
+    const auto allocator = view_field<std::uint8_t>(local_address, 4);
+    view_field<std::uint8_t>(output) = kind;
+    view_field<std::uint8_t>(output, 4) = allocator;
+    view_field(output, 8) = 0;
+    view_field(output, 12) = 0;
+    view_field(output, 16) = 0;
+    assign_native_substring_0062e040(reinterpret_cast<void*>(output + 4u), nullptr, local + 4, 0, 0xffffffffu);
+    const auto first = view_field(local_address, 20);
+    const auto second = view_field(local_address, 24);
+    view_field(output, 20) = first;
+    const auto third = view_field(local_address, 28);
+    view_field(output, 24) = second;
+    const auto fourth = view_field(local_address, 32);
+    view_field(output, 28) = third;
+    view_field(output, 32) = fourth;
+    const auto text = view_field(local_address, 8);
+    const auto present = view_field<std::uint8_t>(local_address, 36);
+    view_field<std::uint8_t>(output, 36) = present;
+    if (text != 0) {
+        const auto references = view_field<std::uint8_t>(text - 1u);
+        if (references == 0) menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(text - 1u));
+        else view_field<std::uint8_t>(text - 1u) = static_cast<std::uint8_t>(references - 1u);
+    }
+    cleanup.armed = false;
+    return reinterpret_cast<void*>(output);
+}
+
+// Main 00639400,11 bytes; 006396A0,12 bytes. Winsock consumes the named widths.
+ViewWord __fastcall game_view_address_host_00639400(const void* receiver, void*) {
+    return ntohl(view_field(reinterpret_cast<std::uintptr_t>(receiver), 24));
+}
+std::uint16_t __fastcall game_view_address_port_006396a0(const void* receiver, void*) {
+    return ntohs(view_field<std::uint16_t>(reinterpret_cast<std::uintptr_t>(receiver), 22));
+}
+
+namespace {
+ViewWord game_view_text_length(std::uintptr_t text) {
+    ViewWord remaining = 0xffffffffu;
+    while (remaining != 0) {
+        --remaining;
+        if (view_field<std::uint8_t>(text++) == 0) break;
+    }
+    return ~remaining - 1u;
+}
+}
+
+// Main 00639410,352 bytes. The zero-extended reference-byte sharing test is dead.
+__declspec(noinline) void* __fastcall game_view_address_host_text_00639410(
+    void* receiver, void*, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto use_name = *reinterpret_cast<volatile std::uint8_t*>(homes + 2);
+    if (use_name != 0 && view_field(self, 12) != 0) {
+        const auto output = homes[1];
+        const auto allocator = view_field<std::uint8_t>(self, 4);
+        const auto source_string = self + 4u;
+        view_field<std::uint8_t>(output) = allocator;
+        view_field(output, 4) = 0;
+        view_field(output, 8) = 0;
+        view_field(output, 12) = 0;
+        const auto length = view_field(source_string, 8);
+        if (output == source_string) {
+            erase_native_character_span_00630e20(reinterpret_cast<void*>(output), nullptr, length, 0xffffffffu);
+            erase_native_character_span_00630e20(reinterpret_cast<void*>(output), nullptr, 0, 0);
+            return reinterpret_cast<void*>(output);
+        }
+        if (length != 0) {
+            auto source_data = view_field(source_string, 4);
+            if (source_data == 0) source_data = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+            (void)view_field<std::uint8_t>(source_data - 1u);
+        }
+        if ((reserve_native_string_00630f30(reinterpret_cast<void*>(output), nullptr, length, 1) & 0xffu) != 0) {
+            auto source_data = view_field(source_string, 4);
+            if (source_data == 0) source_data = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+            const auto destination = view_field(output, 4);
+            copy_view_blocks(destination, source_data, length);
+            terminate_native_string_00630f10(reinterpret_cast<void*>(output), nullptr, length);
+        }
+        return reinterpret_cast<void*>(output);
+    }
+    in_addr address;
+    address.S_un.S_addr = view_field(self, 24);
+    const auto dotted = reinterpret_cast<std::uintptr_t>(game_view_inet_ntoa_import(address));
+    const auto output = homes[1];
+    const auto allocator = *reinterpret_cast<volatile std::uint8_t*>(homes + 2);
+    view_field<std::uint8_t>(output) = allocator;
+    view_field(output, 4) = 0;
+    view_field(output, 8) = 0;
+    view_field(output, 12) = 0;
+    const auto length = game_view_text_length(dotted);
+    if ((reserve_native_string_00630f30(reinterpret_cast<void*>(output), nullptr, length, 1) & 0xffu) != 0) {
+        const auto destination = view_field(output, 4);
+        copy_view_blocks(destination, dotted, length);
+        const auto current_data = view_field(output, 4);
+        view_field(output, 8) = length;
+        view_field<std::uint8_t>(current_data + length) = 0;
+    }
+    return reinterpret_cast<void*>(output);
+}
+
+// Main 00639570,289 bytes. Both ntohl calls and the original mode-home write remain.
+__declspec(noinline) void* __fastcall format_game_view_address_00639570(
+    void* receiver, void*, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto host = game_view_address_host_00639400(receiver, nullptr);
+    ntohl(host);
+    alignas(4) std::uint8_t unused[16], temporary[16];
+    const auto unused_address = reinterpret_cast<std::uintptr_t>(unused);
+    const auto allocator = *reinterpret_cast<volatile std::uint8_t*>(homes + 2);
+    view_field(unused_address, 4) = 0;
+    view_field<std::uint8_t>(unused_address) = allocator;
+    view_field(unused_address, 8) = 0;
+    view_field(unused_address, 12) = 0;
+    const auto mode = homes[2];
+    ViewCharacterTextScope unused_cleanup{unused};
+    const auto result = reinterpret_cast<std::uintptr_t>(
+        game_view_address_host_text_00639410(receiver, nullptr, temporary, mode));
+    ViewCharacterTextScope temporary_cleanup{temporary};
+    auto text = view_field(result, 4);
+    if (text == 0) text = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+    const auto port = game_view_address_port_006396a0(receiver, nullptr);
+    char formatted[52];
+    format_006c4f81(formatted, reinterpret_cast<const char*>(game_view_address_format_007570a8),
+        reinterpret_cast<const char*>(text), static_cast<ViewWord>(port));
+    const auto temporary_data = view_field(reinterpret_cast<std::uintptr_t>(temporary), 4);
+    temporary_cleanup.armed = false;
+    if (temporary_data != 0) {
+        const auto references = view_field<std::uint8_t>(temporary_data - 1u);
+        if (references == 0) menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(temporary_data - 1u));
+        else view_field<std::uint8_t>(temporary_data - 1u) = static_cast<std::uint8_t>(references - 1u);
+    }
+    const auto output = homes[1];
+    const auto output_allocator = *reinterpret_cast<volatile std::uint8_t*>(homes + 2);
+    view_field<std::uint8_t>(output) = output_allocator;
+    const auto length = game_view_text_length(reinterpret_cast<std::uintptr_t>(formatted));
+    view_field(output, 4) = 0;
+    view_field(output, 8) = 0;
+    view_field(output, 12) = 0;
+    homes[2] = length;
+    if ((reserve_native_string_00630f30(reinterpret_cast<void*>(output), nullptr, length, 1) & 0xffu) != 0) {
+        const auto destination = view_field(output, 4);
+        copy_view_blocks(destination, reinterpret_cast<std::uintptr_t>(formatted), length);
+        const auto current_data = view_field(output, 4);
+        view_field(output, 8) = length;
+        view_field<std::uint8_t>(current_data + length) = 0;
+    }
+    unused_cleanup.armed = false;
+    return reinterpret_cast<void*>(output);
+}
+
+// Main 0064C330,36 bytes. The timed value keeps its reference after the key word.
+void __fastcall destroy_game_view_timer_value_0064c330(void* receiver, void*) {
+    const auto object = view_field(reinterpret_cast<std::uintptr_t>(receiver), 4);
+    if (object != 0) reinterpret_cast<GameViewChannel*>(object)->release_0062bf50();
+}
+
+// Main 00640EF0,81 bytes. Capture the new reference once, after the old word.
+__declspec(noinline) void* __fastcall replace_game_view_queue_reference_00640ef0(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto old = view_field(self);
+    const auto object = homes[1];
+    if (old != object) {
+        if (old != 0) reinterpret_cast<GameViewChannel*>(old)->release_0062bf50();
+        if (object != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(object + 4u));
+        view_field(self) = object;
+    }
+    return reinterpret_cast<void*>(object);
+}
+
+// Main 0065A250,62 bytes. Link words are reloaded after the first link store.
+__declspec(noinline) void* __fastcall erase_game_view_queue_node_0065a250(void* receiver, void*, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto node = homes[2];
+    const auto previous = view_field(node, 4);
+    const auto next = view_field(node);
+    const auto result = view_field(node);
+    view_field(previous) = next;
+    const auto current_next = view_field(node);
+    const auto current_previous = view_field(node, 4);
+    view_field(current_next, 4) = current_previous;
+    release_game_view_reference_0062bf00(reinterpret_cast<void*>(node + 8u), nullptr);
+    menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(node));
+    const auto count = view_field(self, 8);
+    view_field(self, 8) = count - 1u;
+    const auto output = homes[1];
+    view_field(output) = result;
+    return reinterpret_cast<void*>(output);
+}
+
+// Main 0065A200,70 bytes. This advances an iterator; it does not erase a node.
+void __fastcall advance_game_view_timer_iterator_0065a200(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto node = view_field(self);
+    auto right = view_field(node, 8);
+    if (view_field<std::uint8_t>(right, 0x15) == 0) {
+        auto left = view_field(right);
+        while (view_field<std::uint8_t>(left, 0x15) == 0) {
+            right = left;
+            left = view_field(right);
+        }
+        view_field(self) = right;
+        return;
+    }
+    auto parent = view_field(node, 4);
+    auto current = view_field(self);
+    while (current == view_field(parent, 8)) {
+        view_field(self) = parent;
+        parent = view_field(parent, 4);
+        current = view_field(self);
+    }
+    current = view_field(self);
+    if (view_field(current, 8) != parent) view_field(self) = parent;
+}
+
+// Main 0064CD10,425 bytes. Queue callbacks run outside the recursive lock.
+__declspec(noinline) void __thiscall GameViewQueue::process_0064cd10(ViewWord, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(this);
+    ViewLockScope lock(self + 4u);
+    const auto started = GetTickCount();
+    const auto requested_count = homes[2];
+    homes[2] = requested_count;
+    if (static_cast<std::int32_t>(requested_count) < 0) homes[2] = view_field(self, 0x2c);
+    auto pending = view_field(self, 0x2c);
+    if (pending == 0) {
+        const auto timeout = homes[1];
+        if (timeout != 0) {
+            // Native depth stays one while the alertable wait has released the CS.
+            LeaveCriticalSection(reinterpret_cast<LPCRITICAL_SECTION>(lock.section));
+            const auto current_timeout = homes[1];
+            const auto event = view_field(self, 0x20);
+            WaitForSingleObjectEx(reinterpret_cast<HANDLE>(event), current_timeout, TRUE);
+            EnterCriticalSection(reinterpret_cast<LPCRITICAL_SECTION>(lock.section));
+            lock.depth = 1;
+        }
+        pending = view_field(self, 0x2c);
+    }
+    if (pending != 0) {
+        for (;;) {
+            const auto head = view_field(self, 0x28);
+            const auto first = view_field(head);
+            const auto timer = view_field(first, 8);
+            replace_game_view_queue_reference_00640ef0(reinterpret_cast<void*>(self + 0x30u), nullptr,
+                reinterpret_cast<void*>(timer));
+            const auto current_head = view_field(self, 0x28);
+            ViewWord next;
+            const auto current_first = view_field(current_head);
+            erase_game_view_queue_node_0065a250(reinterpret_cast<void*>(self + 0x24u), nullptr,
+                &next, reinterpret_cast<void*>(current_first));
+            if (lock.depth != 0) {
+                LeaveCriticalSection(reinterpret_cast<LPCRITICAL_SECTION>(lock.section));
+                lock.depth = lock.depth - 1u;
+            }
+            auto current = view_field(self, 0x30);
+            if (view_field(current, 0x34) == 100000u)
+                signal_game_view_timer_0064c690(reinterpret_cast<void*>(current), nullptr);
+            current = view_field(self, 0x30);
+            if (view_field<std::uint8_t>(current, 0x38) != 0)
+                update_game_view_timer_0064c570(reinterpret_cast<void*>(current), nullptr);
+            current = view_field(self, 0x30);
+            if (current != 0) {
+                reinterpret_cast<GameViewChannel*>(current)->release_0062bf50();
+                view_field(self, 0x30) = 0;
+            }
+            EnterCriticalSection(reinterpret_cast<LPCRITICAL_SECTION>(lock.section));
+            const auto maximum = homes[2];
+            lock.depth = lock.depth + 1u;
+            if (static_cast<std::int32_t>(maximum) > 0) {
+                const auto remaining = maximum - 1u;
+                homes[2] = remaining;
+                if (remaining == 0) break;
+            }
+            const auto timeout = homes[1];
+            if (timeout != 0) {
+                const auto now = GetTickCount();
+                if (now - started >= timeout) break;
+            }
+            if (view_field(self, 0x2c) == 0) break;
+        }
+    }
+    const auto current = view_field(self, 0x30);
+    if (current != 0) {
+        reinterpret_cast<GameViewChannel*>(current)->release_0062bf50();
+        view_field(self, 0x30) = 0;
+    }
+    lock.release();
+}
+
+// Main 0064DC20,359 bytes. Rollover copies the second bucket, then clears it.
+void __thiscall GameViewTimer::advance_0064dc20() {
+    const auto self = reinterpret_cast<std::uintptr_t>(this);
+    ViewLockScope lock(self + 0x1cu);
+    const auto now = GetTickCount();
+    const auto previous = view_field(self, 0x5c);
+    volatile ViewWord iterator;
+    ViewWord output;
+    if (now < previous) {
+        const auto head = view_field(self, 0x38);
+        iterator = view_field(head);
+        while (iterator != view_field(self, 0x38)) {
+            const auto node = iterator;
+            const auto timer = view_field(node, 0x10);
+            unlink_game_view_timer_0064c360(reinterpret_cast<void*>(timer), nullptr, 0);
+            complete_game_view_timer_0064c420(reinterpret_cast<void*>(timer), nullptr, 100001);
+            advance_game_view_timer_iterator_0065a200(const_cast<ViewWord*>(&iterator), nullptr);
+        }
+        const auto second = self + 0x48u;
+        copy_game_view_timer_bucket_00659440(reinterpret_cast<void*>(self + 0x34u), nullptr,
+            reinterpret_cast<void*>(second));
+        const auto end = view_field(second, 4);
+        ViewWord begin;
+        const auto result = reinterpret_cast<std::uintptr_t>(game_view_timer_bucket_begin_00659b50(
+            reinterpret_cast<void*>(second), nullptr, &begin));
+        const auto first = view_field(result);
+        erase_game_view_timer_range_0065a150(reinterpret_cast<void*>(second), nullptr, &output, first, end);
+    }
+    auto head = view_field(self, 0x38);
+    view_field(self, 0x5c) = now;
+    iterator = view_field(head);
+    while (iterator != head) {
+        const auto node = iterator;
+        const auto deadline = view_field(node, 12);
+        const auto current_tick = view_field(self, 0x5c);
+        if (deadline > current_tick) break;
+        const auto timer = view_field(node, 0x10);
+        unlink_game_view_timer_0064c360(reinterpret_cast<void*>(timer), nullptr, 0);
+        complete_game_view_timer_0064c420(reinterpret_cast<void*>(timer), nullptr, 100001);
+        auto current = iterator;
+        const auto erased = current;
+        auto right = view_field(current, 8);
+        if (view_field<std::uint8_t>(right, 0x15) == 0) {
+            auto left = view_field(right);
+            while (view_field<std::uint8_t>(left, 0x15) == 0) {
+                right = left;
+                left = view_field(right);
+            }
+            iterator = right;
+        } else {
+            auto parent = view_field(current, 4);
+            while (current == view_field(parent, 8)) {
+                current = parent;
+                iterator = current;
+                parent = view_field(parent, 4);
+            }
+            if (view_field(current, 8) != parent) iterator = parent;
+        }
+        erase_game_view_timer_bucket_00659d70(reinterpret_cast<void*>(self + 0x34u), nullptr, &output, erased);
+        head = view_field(self, 0x38);
+    }
+    lock.release();
+}
+
+// Main 0066AA00,277 bytes. Both DWORD reads happen before magic validation.
+__declspec(noinline) ViewWord __thiscall GameViewWorker::send_0066aa00(const void*, ViewWord, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(this);
+    const auto output = homes[3];
+    const auto old = view_field(output);
+    if (old != 0) {
+        reinterpret_cast<GameViewChannel*>(old)->release_0062bf50();
+        view_field(output) = 0;
+    }
+    const auto length = homes[2];
+    const auto bytes = homes[1];
+    alignas(4) std::uint8_t reader[16];
+    network::construct_protocol_reader_006514b0(reader, nullptr, reinterpret_cast<void*>(bytes), length);
+    const auto magic = network::read_protocol_dword_00651650(reader, nullptr);
+    const auto command = network::read_protocol_dword_00651650(reader, nullptr);
+    if (magic != 0xcbu) return 100035;
+    if (command == 0x35u) return consume_game_view_worker_response_0066a360(this, nullptr, reader);
+    if (command == 0x33u) {
+        if (view_field(self, 0x217c) != 1u) return 100036;
+        return consume_game_view_worker_payload_00669de0(this, nullptr, reader, reinterpret_cast<void*>(output));
+    }
+    return 100037;
+}
+
+// Main 0061CE00,67 bytes. The detail word is captured before the error-code call.
+__declspec(noinline) void __cdecl report_game_view_status_0061ce00(std::int32_t, const char*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto detail = homes[2];
+    const auto status = homes[1];
+    char text[256];
+    const auto code = server_error_code_0061cdf0(static_cast<std::int32_t>(status));
+    network::format_network_message_00619640(text, 256, code, reinterpret_cast<const char*>(detail));
+    reinterpret_cast<messageQueue*>(menus::race_result_queue_00f78594)->write(1ul, text);
+}
+
+// Main 00625B00,354 bytes. Keep state changes after their real report callbacks.
+void __cdecl process_game_view_discovery_00625b00() {
+    const auto state_address = reinterpret_cast<std::uintptr_t>(server_messages_blocked_00f95238);
+    const auto packet = reinterpret_cast<std::uintptr_t>(menus::race_result_packet_00f95254);
+    const auto previous = view_field(state_address, 4);
+    const auto current = view_field(packet);
+    if (previous == current) return;
+    const auto state = view_field(state_address);
+    switch (state) {
+    case 1: {
+        const auto completed = view_field(reinterpret_cast<std::uintptr_t>(menus::race_result_result_00f95248));
+        const auto expected = view_field(packet, 16);
+        if (completed == expected) {
+            if (view_field<std::uint8_t>(reinterpret_cast<std::uintptr_t>(game_view_verbose_00f9cd50)) != 0)
+                menus::write_race_result_report_0061ce50(reinterpret_cast<const char*>(game_view_histories_obtained_00756c2c));
+            build_game_view_results_006249e0(game_view_history_results_00f955a8, menus::race_result_packet_00f95254);
+            view_field(state_address, 20) = 0;
+            view_field(state_address) = 4;
+            return;
+        }
+        if (view_field(reinterpret_cast<std::uintptr_t>(menus::race_result_progress_00f95240)) == 8u) {
+            report_game_view_status_0061ce00(0x20, nullptr);
+            const auto id = view_field(packet);
+            view_field(state_address, 4) = id;
+            view_field(state_address) = 0;
+            return;
+        }
+        request_game_view_histories_00624fa0();
+        return;
+    }
+    case 2: {
+        const auto tick = network::interrupt_count_005f7cd0();
+        const auto deadline = view_field(state_address, 12);
+        if (static_cast<std::int32_t>(deadline) < tick) view_field(state_address) = 1;
+        return;
+    }
+    case 4: {
+        const auto completed = view_field(state_address, 20);
+        const auto expected = view_field(packet, 16);
+        if (completed == expected) {
+            report_game_view_status_0061ce00(0x23, nullptr);
+            const auto id = view_field(packet);
+            const auto count = view_field(packet, 16);
+            view_field(state_address) = 0;
+            view_field(state_address, 4) = id;
+            view_field<std::uint8_t>(reinterpret_cast<std::uintptr_t>(server_messages_pending_00f96ea8)) = 1;
+            view_field(reinterpret_cast<std::uintptr_t>(server_phase_messages_00f96ea9)) = count;
+            return;
+        }
+        if (view_field(reinterpret_cast<std::uintptr_t>(menus::race_result_progress_00f95240)) == 8u) {
+            report_game_view_status_0061ce00(0x21, nullptr);
+            const auto id = view_field(packet);
+            view_field(state_address, 4) = id;
+            view_field(state_address) = 0;
+            return;
+        }
+        request_game_view_summaries_00625710();
+        return;
+    }
+    case 5: {
+        const auto tick = network::interrupt_count_005f7cd0();
+        const auto deadline = view_field(state_address, 12);
+        if (static_cast<std::int32_t>(deadline) < tick) view_field(state_address) = 4;
+        return;
+    }
+    case 7:
+        if (view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f997ad)) == 0)
+            view_field(state_address) = 0;
+        return;
+    default:
+        return;
+    }
+}
+
+namespace {
+struct ViewStreamResultScope {
+    volatile ViewWord* homes;
+    void* stream;
+    bool stream_owned = true;
+    bool result_owned = false;
+    ~ViewStreamResultScope() noexcept(false) {
+        if (stream_owned) {
+            stream_owned = false;
+            network::lower_protocol_00658c60(stream, nullptr);
+        }
+        if (result_owned) {
+            result_owned = false;
+            const auto output = homes[1];
+            release_game_view_reference_0062bf00(reinterpret_cast<void*>(output), nullptr);
+        }
+    }
+};
+}
+
+// Main 0066A860,408 bytes. Returns the captured output pointer, not a scratch EAX.
+__declspec(noinline) void* __thiscall GameViewWorker::receive_0066a860(
+    void*, void*, ViewWord, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto channel = homes[2];
+    const auto self = reinterpret_cast<std::uintptr_t>(this);
+    const auto old = view_field(self);
+    view_field(self, 0x217c) = 1;
+    if (old != channel) {
+        if (old != 0) reinterpret_cast<GameViewChannel*>(old)->release_0062bf50();
+        if (channel != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(channel + 4u));
+        view_field(self) = channel;
+    }
+    const auto mode = homes[3];
+    const auto option = homes[4];
+    const bool first_mode = mode == 1u;
+    view_field(self, 4) = mode;
+    view_field<std::uint8_t>(self, 0x2170) = static_cast<std::uint8_t>(option);
+    *reinterpret_cast<volatile std::uint8_t*>(homes + 2) = static_cast<std::uint8_t>(first_mode || mode == 2u);
+    alignas(4) std::uint8_t stream[28];
+    network::lower_protocol_00658c10(stream, nullptr, option, 1);
+    ViewStreamResultScope cleanup{homes, stream};
+    network::lower_protocol_00658e80(stream, nullptr, 0xcb);
+    network::lower_protocol_00658e80(stream, nullptr, 0x32);
+    network::write_protocol_stream_byte_00658e40(stream, nullptr, first_mode ? 2 : 1);
+    const auto channel_mode = *reinterpret_cast<volatile std::uint8_t*>(homes + 2);
+    network::write_protocol_stream_byte_00658e40(stream, nullptr, channel_mode != 0 ? 1 : 0);
+    ViewWord flags = first_mode ? 0 : 1;
+    if (view_field<std::uint8_t>(self, 0x2171) != 0) flags |= 0x8000u;
+    network::lower_protocol_00658e70(stream, nullptr, flags);
+    const auto current_channel = view_field(self);
+    auto source = view_field(current_channel, 12);
+    if (source == 0 || view_field<std::uint8_t>(self, 0x2173) == 0) {
+        view_field<std::uint8_t>(self, 0x2173) = 0;
+        source = view_field(current_channel, 8);
+    }
+    const auto reference = view_field(source, 8);
+    const auto length = reference != 0 ? view_field<std::uint16_t>(reference, 12) : 0;
+    network::lower_protocol_00658e70(stream, nullptr, length);
+    const auto current_reference = view_field(source, 8);
+    const auto data = current_reference != 0 ? view_field(current_reference, 8) : 0;
+    network::lower_protocol_00658db0(stream, nullptr, data, length);
+    const auto output = homes[1];
+    network::lower_protocol_00659070(stream, nullptr, output, 1);
+    cleanup.result_owned = true;
+    cleanup.stream_owned = false;
+    network::lower_protocol_00658c60(stream, nullptr);
+    cleanup.result_owned = false;
+    return reinterpret_cast<void*>(output);
+}
+
+// Main 006341B0,31 bytes. Both argument homes are read after allocation.
+__declspec(noinline) void* __stdcall allocate_game_view_lookup_node_006341b0(ViewWord, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto node = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(32));
+    const auto parent = homes[1];
+    const auto color = *reinterpret_cast<volatile std::uint8_t*>(homes + 2);
+    view_field(node, 4) = parent;
+    view_field<std::uint8_t>(node, 0x1c) = color;
+    view_field<std::uint8_t>(node, 0x1d) = 0;
+    return reinterpret_cast<void*>(node);
+}
+
+// Main 006340F0,85 bytes. Reload the moved child's link after the first store.
+__declspec(noinline) void __fastcall rotate_game_view_lookup_left_006340f0(void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto node = homes[1];
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto nil = view_field(self, 8);
+    const auto right = view_field(node, 8);
+    const auto left = view_field(right);
+    view_field(node, 8) = left;
+    const auto current_left = view_field(right);
+    if (current_left != nil) view_field(current_left, 4) = node;
+    const auto parent = view_field(node, 4);
+    const auto head = view_field(self, 4);
+    view_field(right, 4) = parent;
+    if (node == view_field(head, 4)) {
+        view_field(right) = node;
+        view_field(head, 4) = right;
+        view_field(node, 4) = right;
+        return;
+    }
+    const auto current_parent = view_field(node, 4);
+    if (node == view_field(current_parent)) view_field(current_parent) = right;
+    else view_field(current_parent, 8) = right;
+    view_field(right) = node;
+    view_field(node, 4) = right;
+}
+
+// Main 00634150,89 bytes.
+__declspec(noinline) void __fastcall rotate_game_view_lookup_right_00634150(void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto node = homes[1];
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto nil = view_field(self, 8);
+    const auto left = view_field(node);
+    const auto right = view_field(left, 8);
+    view_field(node) = right;
+    const auto current_right = view_field(left, 8);
+    if (current_right != nil) view_field(current_right, 4) = node;
+    const auto parent = view_field(node, 4);
+    const auto head = view_field(self, 4);
+    view_field(left, 4) = parent;
+    if (node == view_field(head, 4)) {
+        view_field(left, 8) = node;
+        view_field(head, 4) = left;
+        view_field(node, 4) = left;
+        return;
+    }
+    const auto current_parent = view_field(node, 4);
+    if (node == view_field(current_parent, 8)) view_field(current_parent, 8) = left;
+    else view_field(current_parent) = left;
+    view_field(left, 8) = node;
+    view_field(node, 4) = left;
+}
+
+// Main 006341D0,84 bytes. Keep the intermediate iterator store before ascent ends.
+void __fastcall previous_game_view_lookup_iterator_006341d0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto node = view_field(self);
+    if (view_field<std::uint8_t>(node, 0x1c) == 0) {
+        const auto parent = view_field(node, 4);
+        if (view_field(parent, 4) == node) {
+            view_field(self) = view_field(node, 8);
+            return;
+        }
+    }
+    auto left = view_field(node);
+    if (view_field<std::uint8_t>(left, 0x1d) == 0) {
+        auto right = view_field(left, 8);
+        while (view_field<std::uint8_t>(right, 0x1d) == 0) {
+            left = right;
+            right = view_field(left, 8);
+        }
+        view_field(self) = left;
+        return;
+    }
+    auto parent = view_field(node, 4);
+    auto current = view_field(self);
+    if (current == view_field(parent)) {
+        do {
+            current = parent;
+            parent = view_field(parent, 4);
+        } while (current == view_field(parent));
+        view_field(self) = current;
+    }
+    view_field(self) = parent;
+}
+
+// Main 006335A0,22 bytes. Read the flag after writing the node result.
+__declspec(noinline) void* __fastcall construct_game_view_lookup_result_006335a0(
+    void* receiver, void*, const void*, const void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto node_pointer = homes[1];
+    const auto node = view_field(node_pointer);
+    const auto flag_pointer = homes[2];
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_field(self) = node;
+    const auto flag = view_field<std::uint8_t>(flag_pointer);
+    view_field<std::uint8_t>(self, 4) = flag;
+    return receiver;
+}
+
+namespace {
+void rotate_lookup_inline_left(ViewWord head, ViewWord nil, ViewWord node, ViewWord root, bool cached_root) {
+    const auto right = view_field(node, 8);
+    const auto left = view_field(right);
+    view_field(node, 8) = left;
+    const auto current_left = view_field(right);
+    if (current_left != nil) view_field(current_left, 4) = node;
+    const auto parent = view_field(node, 4);
+    view_field(right, 4) = parent;
+    const auto current_root = cached_root ? root : view_field(head, 4);
+    if (node == current_root) view_field(head, 4) = right;
+    else {
+        const auto current_parent = view_field(node, 4);
+        if (node == view_field(current_parent)) view_field(current_parent) = right;
+        else view_field(current_parent, 8) = right;
+    }
+    view_field(right) = node;
+    view_field(node, 4) = right;
+}
+void rotate_lookup_inline_right(ViewWord head, ViewWord nil, ViewWord node, ViewWord root, bool cached_root) {
+    const auto left = view_field(node);
+    const auto right = view_field(left, 8);
+    view_field(node) = right;
+    const auto current_right = view_field(left, 8);
+    if (current_right != nil) view_field(current_right, 4) = node;
+    const auto parent = view_field(node, 4);
+    view_field(left, 4) = parent;
+    const auto current_root = cached_root ? root : view_field(head, 4);
+    if (node == current_root) view_field(head, 4) = left;
+    else {
+        const auto current_parent = view_field(node, 4);
+        if (node == view_field(current_parent, 8)) view_field(current_parent, 8) = left;
+        else view_field(current_parent) = left;
+    }
+    view_field(left, 8) = node;
+    view_field(node, 4) = left;
+}
+
+// 00631920 caches its nil/head and inlines rotations; 0062EB70 calls the providers.
+template<bool InlineRotations>
+void rebalance_lookup(std::uintptr_t self, ViewWord head, ViewWord nil, ViewWord node) {
+    auto current = node;
+    auto root = view_field(head, 4);
+    auto rotate_left = [&](ViewWord value, bool cached_root) {
+        if constexpr (InlineRotations) rotate_lookup_inline_left(head, nil, value, root, cached_root);
+        else rotate_game_view_lookup_left_006340f0(reinterpret_cast<void*>(self), nullptr, value);
+    };
+    auto rotate_right = [&](ViewWord value, bool cached_root) {
+        if constexpr (InlineRotations) rotate_lookup_inline_right(head, nil, value, root, cached_root);
+        else rotate_game_view_lookup_right_00634150(reinterpret_cast<void*>(self), nullptr, value);
+    };
+    while (current != root) {
+        const auto parent = view_field(current, 4);
+        if (view_field<std::uint8_t>(parent, 0x1c) != 0) break;
+        const auto grandparent = view_field(parent, 4);
+        if (parent == view_field(grandparent)) {
+            const auto uncle = view_field(grandparent, 8);
+            if (view_field<std::uint8_t>(uncle, 0x1c) == 0) {
+                view_field<std::uint8_t>(parent, 0x1c) = 1;
+                view_field<std::uint8_t>(uncle, 0x1c) = 1;
+                const auto current_parent = view_field(current, 4);
+                const auto current_grandparent = view_field(current_parent, 4);
+                view_field<std::uint8_t>(current_grandparent, 0x1c) = 0;
+                const auto next_parent = view_field(current, 4);
+                current = view_field(next_parent, 4);
+            } else {
+                if (current == view_field(parent, 8)) {
+                    current = parent;
+                    rotate_left(current, true);
+                }
+                const auto current_parent = view_field(current, 4);
+                view_field<std::uint8_t>(current_parent, 0x1c) = 1;
+                const auto next_parent = view_field(current, 4);
+                const auto current_grandparent = view_field(next_parent, 4);
+                view_field<std::uint8_t>(current_grandparent, 0x1c) = 0;
+                const auto final_parent = view_field(current, 4);
+                const auto final_grandparent = view_field(final_parent, 4);
+                rotate_right(final_grandparent, false);
+            }
+        } else {
+            const auto uncle = view_field(grandparent);
+            if (view_field<std::uint8_t>(uncle, 0x1c) == 0) {
+                view_field<std::uint8_t>(parent, 0x1c) = 1;
+                view_field<std::uint8_t>(uncle, 0x1c) = 1;
+                const auto current_parent = view_field(current, 4);
+                const auto current_grandparent = view_field(current_parent, 4);
+                view_field<std::uint8_t>(current_grandparent, 0x1c) = 0;
+                const auto next_parent = view_field(current, 4);
+                current = view_field(next_parent, 4);
+            } else {
+                if (current == view_field(parent)) {
+                    current = parent;
+                    rotate_right(current, true);
+                }
+                const auto current_parent = view_field(current, 4);
+                view_field<std::uint8_t>(current_parent, 0x1c) = 1;
+                const auto next_parent = view_field(current, 4);
+                const auto current_grandparent = view_field(next_parent, 4);
+                view_field<std::uint8_t>(current_grandparent, 0x1c) = 0;
+                const auto final_parent = view_field(current, 4);
+                const auto final_grandparent = view_field(final_parent, 4);
+                rotate_left(final_grandparent, false);
+            }
+        }
+        if constexpr (InlineRotations) root = view_field(head, 4);
+        else {
+            const auto current_head = view_field(self, 4);
+            root = view_field(current_head, 4);
+        }
+    }
+}
+}
+
+// Main 00631920,576 bytes. A failed key constructor does not delete the node.
+__declspec(noinline) void* __fastcall insert_game_view_lookup_node_00631920(
+    void* receiver, void*, void*, ViewWord, ViewWord, const void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto node = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(32));
+    const auto parent = homes[3];
+    const auto nil = view_field(self, 8);
+    const auto key = homes[4];
+    view_field(node, 4) = parent;
+    view_field<std::uint8_t>(node, 0x1c) = 0;
+    view_field<std::uint8_t>(node, 0x1d) = 0;
+    view_field(node) = nil;
+    view_field(node, 8) = nil;
+    construct_native_character_copy_00634d20(reinterpret_cast<void*>(node + 12u), reinterpret_cast<void*>(key));
+    const auto count = view_field(self, 16);
+    view_field(self, 16) = count + 1u;
+    const auto head = view_field(self, 4);
+    bool insert_right = false;
+    if (parent != head && homes[2] == nil)
+        insert_right = compare_game_view_character_text_006351d0(reinterpret_cast<void*>(key), nullptr,
+            reinterpret_cast<void*>(parent + 12u)) >= 0;
+    if (insert_right) {
+        const auto rightmost = view_field(head, 8);
+        view_field(parent, 8) = node;
+        if (parent == rightmost) view_field(head, 8) = node;
+    } else {
+        view_field(parent) = node;
+        if (parent == head) {
+            view_field(head, 4) = node;
+            view_field(head, 8) = node;
+        } else if (parent == view_field(head)) {
+            view_field(head) = node;
+        }
+    }
+    rebalance_lookup<true>(self, head, nil, node);
+    const auto root = view_field(head, 4);
+    view_field<std::uint8_t>(root, 0x1c) = 1;
+    const auto output = homes[1];
+    view_field(output) = node;
+    return reinterpret_cast<void*>(output);
+}
+
+// Main 0062EB70,622 bytes. The key home becomes a node result or a low-byte flag.
+__declspec(noinline) void* __thiscall GameViewLookup::find_0062eb70(void*, const void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(this);
+    const auto initial_head = view_field(self, 4);
+    auto nil = view_field(self, 8);
+    auto parent = initial_head;
+    auto child = view_field(initial_head, 4);
+    bool less = true;
+    while (child != nil) {
+        auto data = view_field(child, 16);
+        const auto right_length = view_field(child, 20);
+        parent = child;
+        if (data == 0) data = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+        const auto key = homes[2];
+        const auto length = view_field(key, 8);
+        less = compare_game_view_character_span_00635290(reinterpret_cast<void*>(key), nullptr,
+            0, length, reinterpret_cast<void*>(data), right_length) < 0;
+        child = less ? view_field(child) : view_field(child, 8);
+        nil = view_field(self, 8);
+    }
+    if (view_field<std::uint8_t>(self, 12) == 0) {
+        volatile ViewWord candidate = parent;
+        bool insert = false;
+        if (less) {
+            if (parent == view_field(initial_head)) insert = true;
+            else previous_game_view_lookup_iterator_006341d0(const_cast<ViewWord*>(&candidate), nullptr);
+        }
+        if (!insert) {
+            const auto current_candidate = candidate;
+            const auto key = homes[2];
+            insert = compare_game_view_character_text_006351d0(
+                reinterpret_cast<void*>(current_candidate + 12u), nullptr, reinterpret_cast<void*>(key)) < 0;
+        }
+        if (insert) {
+            const auto key = homes[2];
+            const auto result = reinterpret_cast<std::uintptr_t>(insert_game_view_lookup_node_00631920(
+                this, nullptr, const_cast<ViewWord*>(homes + 2), child, parent, reinterpret_cast<void*>(key)));
+            const auto node = view_field(result);
+            const auto output = homes[1];
+            view_field(output) = node;
+            view_field<std::uint8_t>(output, 4) = 1;
+            return reinterpret_cast<void*>(output);
+        }
+        const auto output = homes[1];
+        *reinterpret_cast<volatile std::uint8_t*>(homes + 2) = 0;
+        construct_game_view_lookup_result_006335a0(reinterpret_cast<void*>(output), nullptr,
+            const_cast<ViewWord*>(&candidate), const_cast<ViewWord*>(homes + 2));
+        return reinterpret_cast<void*>(output);
+    }
+    const auto node = reinterpret_cast<ViewWord>(allocate_game_view_lookup_node_006341b0(parent, 0));
+    const auto current_nil = view_field(self, 8);
+    view_field(node) = current_nil;
+    view_field(node, 8) = current_nil;
+    const auto key = homes[2];
+    construct_native_character_copy_00634d20(reinterpret_cast<void*>(node + 12u), reinterpret_cast<void*>(key));
+    const auto count = view_field(self, 16);
+    const auto head = view_field(self, 4);
+    view_field(self, 16) = count + 1u;
+    bool insert_right = false;
+    if (parent != head && child == view_field(self, 8)) {
+        const auto current_key = homes[2];
+        insert_right = compare_game_view_character_text_006351d0(reinterpret_cast<void*>(current_key), nullptr,
+            reinterpret_cast<void*>(parent + 12u)) >= 0;
+    }
+    if (insert_right) {
+        view_field(parent, 8) = node;
+        const auto rightmost = view_field(head, 8);
+        if (parent == rightmost) view_field(head, 8) = node;
+    } else {
+        view_field(parent) = node;
+        if (parent == head) {
+            view_field(head, 4) = node;
+            view_field(head, 8) = node;
+        } else if (parent == view_field(head)) {
+            view_field(head) = node;
+        }
+    }
+    rebalance_lookup<false>(self, head, 0, node);
+    const auto final_head = view_field(self, 4);
+    const auto root = view_field(final_head, 4);
+    const auto output = homes[1];
+    view_field<std::uint8_t>(root, 0x1c) = 1;
+    view_field(output) = node;
+    view_field<std::uint8_t>(output, 4) = 1;
+    return reinterpret_cast<void*>(output);
+}
+
+// Main 00624590,289 bytes. The parser never reads the private allocator byte.
+void __cdecl stop_game_view_pending_connection_00624590() {
+    const auto pending = view_field(reinterpret_cast<std::uintptr_t>(game_view_pending_model_00f78a59));
+    if (pending != 0) {
+        reinterpret_cast<GameViewModelService*>(pending)->stop_00636d60();
+        const auto current = view_field(reinterpret_cast<std::uintptr_t>(game_view_pending_model_00f78a59));
+        if (current != 0) {
+            reinterpret_cast<GameViewChannel*>(current)->release_0062bf50();
+            view_field(reinterpret_cast<std::uintptr_t>(game_view_pending_model_00f78a59)) = 0;
+        }
+        alignas(4) std::uint8_t text[16];
+        const auto self = reinterpret_cast<std::uintptr_t>(text);
+        const auto source = reinterpret_cast<std::uintptr_t>(game_view_pending_text_00f9cdcd);
+        const auto length = game_view_text_length(source);
+        view_field(self, 4) = 0;
+        view_field(self, 8) = 0;
+        view_field(self, 12) = 0;
+        if ((reserve_native_string_00630f30(text, nullptr, length, 1) & 0xffu) != 0) {
+            const auto output = view_field(self, 4);
+            copy_view_blocks(output, source, length);
+            const auto current_data = view_field(self, 4);
+            view_field(self, 8) = length;
+            view_field<std::uint8_t>(current_data + length) = 0;
+        }
+        ViewCharacterTextScope cleanup{text};
+        parse_game_view_endpoint_00638d80(game_view_remote_address_00f78970, nullptr, text);
+        const auto data = view_field(self, 4);
+        if (data != 0) {
+            const auto references = view_field<std::uint8_t>(data - 1u);
+            if (references == 0) menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(data - 1u));
+            else view_field<std::uint8_t>(data - 1u) = static_cast<std::uint8_t>(references - 1u);
+        }
+        cleanup.armed = false;
+        const auto port = view_field<std::uint16_t>(reinterpret_cast<std::uintptr_t>(game_view_default_port_00756698));
+        const auto scratch = reinterpret_cast<std::uintptr_t>(game_view_pending_scratch_00f78998);
+        for (ViewWord offset = 0; offset < 0xc0u; offset += 4u) view_field(scratch, offset) = 0;
+        view_field<std::uint8_t>(reinterpret_cast<std::uintptr_t>(game_view_pending_active_00f78a58)) = 0;
+        view_field<std::uint16_t>(reinterpret_cast<std::uintptr_t>(game_view_remote_port_00f78a5d)) = port;
+    }
+    view_field<std::uint8_t>(reinterpret_cast<std::uintptr_t>(game_view_connection_pending_00f9cd8f)) = 0;
+}
+
+// Main 0062EF00,81 bytes.
+__declspec(noinline) void* __fastcall replace_game_view_cache_reference_0062ef00(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto old = view_field(self);
+    const auto object = homes[1];
+    if (old != object) {
+        if (old != 0) reinterpret_cast<GameViewChannel*>(old)->release_0062bf50();
+        if (object != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(object + 4u));
+        view_field(self) = object;
+    }
+    return reinterpret_cast<void*>(object);
+}
+
+// Main 0062F530,0062FC30,00630800,00630410;14 bytes each.
+__declspec(noinline) void* __fastcall game_view_cache_begin_0062f530(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto head = view_field(reinterpret_cast<std::uintptr_t>(receiver), 4);
+    const auto first = view_field(head);
+    const auto output = homes[1];
+    view_field(output) = first;
+    return reinterpret_cast<void*>(output);
+}
+__declspec(noinline) void* __fastcall game_view_cache_begin_0062fc30(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto head = view_field(reinterpret_cast<std::uintptr_t>(receiver), 4);
+    const auto first = view_field(head);
+    const auto output = homes[1];
+    view_field(output) = first;
+    return reinterpret_cast<void*>(output);
+}
+__declspec(noinline) void* __fastcall game_view_cache_begin_00630800(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto head = view_field(reinterpret_cast<std::uintptr_t>(receiver), 4);
+    const auto first = view_field(head);
+    const auto output = homes[1];
+    view_field(output) = first;
+    return reinterpret_cast<void*>(output);
+}
+__declspec(noinline) void* __fastcall game_view_cache_begin_00630410(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto head = view_field(reinterpret_cast<std::uintptr_t>(receiver), 4);
+    const auto first = view_field(head);
+    const auto output = homes[1];
+    view_field(output) = first;
+    return reinterpret_cast<void*>(output);
+}
+
+// Main 00629B10,524 bytes. Reset the five real caches in their original order.
+void __cdecl reset_game_view_state_00629b10() {
+    alignas(4) std::uint8_t text[16];
+    reset_native_string_0062e250(text, nullptr, 0);
+    const auto source = reinterpret_cast<std::uintptr_t>(game_view_default_text_00f9cde4);
+    const auto length = game_view_text_length(source);
+    assign_native_text_00630d80(text, nullptr, reinterpret_cast<const char*>(source), length);
+    ViewCharacterTextScope cleanup{text};
+    parse_game_view_endpoint_00638d80(game_view_default_address_00f997d0, nullptr, text);
+    cleanup.armed = false;
+    reset_native_string_0062e250(text, nullptr, 1);
+    const auto port = view_field<std::uint16_t>(reinterpret_cast<std::uintptr_t>(game_view_default_port_00756698));
+    const auto first_text = reinterpret_cast<std::uintptr_t>(game_view_first_text_00f997f8);
+    const auto second_text = reinterpret_cast<std::uintptr_t>(game_view_second_text_00f998ba);
+    for (ViewWord offset = 0; offset < 0xc0u; offset += 4u) view_field(first_text, offset) = 0;
+    for (ViewWord offset = 0; offset < 0xc0u; offset += 4u) view_field(second_text, offset) = 0;
+    view_field<std::uint16_t>(reinterpret_cast<std::uintptr_t>(game_view_value_00f9997a)) = port;
+    replace_game_view_cache_reference_0062ef00(game_view_connection_00f999b3, nullptr, nullptr);
+    ViewWord begin, output;
+    const auto first_cache = reinterpret_cast<std::uintptr_t>(game_view_cache_first_00f999b7);
+    const auto first_end = view_field(first_cache, 4);
+    auto result = reinterpret_cast<std::uintptr_t>(game_view_cache_begin_0062f530(
+        game_view_cache_first_00f999b7, nullptr, &begin));
+    erase_game_view_cache_range_0062f940(game_view_cache_first_00f999b7, nullptr, &output, view_field(result), first_end);
+    const auto second_cache = reinterpret_cast<std::uintptr_t>(game_view_cache_second_00f999cb);
+    const auto second_end = view_field(second_cache, 4);
+    result = reinterpret_cast<std::uintptr_t>(game_view_cache_begin_0062fc30(
+        game_view_cache_second_00f999cb, nullptr, &begin));
+    erase_game_view_cache_range_00630270(game_view_cache_second_00f999cb, nullptr, &output, view_field(result), second_end);
+    const auto third_cache = reinterpret_cast<std::uintptr_t>(game_view_cache_third_00f999f3);
+    const auto third_end = view_field(third_cache, 4);
+    result = reinterpret_cast<std::uintptr_t>(game_view_cache_begin_00630800(
+        game_view_cache_third_00f999f3, nullptr, &begin));
+    erase_game_view_cache_range_00630a70(game_view_cache_third_00f999f3, nullptr, &output, view_field(result), third_end);
+    const auto fourth_cache = reinterpret_cast<std::uintptr_t>(game_view_cache_fourth_00f999df);
+    const auto fourth_end = view_field(fourth_cache, 4);
+    result = reinterpret_cast<std::uintptr_t>(game_view_cache_begin_00630410(
+        game_view_cache_fourth_00f999df, nullptr, &begin));
+    erase_game_view_cache_range_00630660(game_view_cache_fourth_00f999df, nullptr, &output, view_field(result), fourth_end);
+    const auto fifth_cache = reinterpret_cast<std::uintptr_t>(game_view_cache_fifth_00f99a07);
+    const auto fifth_end = view_field(fifth_cache, 4);
+    view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_index_00f99a1f)) = 0xffffffffu;
+    view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_cursor_00f99a1b)) = fifth_end;
+    const auto fifth_begin = view_field(fifth_end);
+    erase_game_view_cache_range_0062f940(game_view_cache_fifth_00f99a07, nullptr, &output, fifth_begin, fifth_end);
+    const auto epoch = view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_epoch_00f99a23));
+    view_field<std::uint8_t>(reinterpret_cast<std::uintptr_t>(game_view_ready_00f99a27)) = 0;
+    view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_epoch_00f99a23)) = epoch + 1u;
+    const auto timer_address = reinterpret_cast<std::uintptr_t>(game_view_cache_timer_00f99a29);
+    const auto timer = view_field(timer_address);
+    if (timer != 0) {
+        cancel_game_view_timer_0064c3e0(reinterpret_cast<void*>(timer), nullptr, 1);
+        const auto current = view_field(timer_address);
+        if (current != 0) {
+            reinterpret_cast<GameViewChannel*>(current)->release_0062bf50();
+            view_field(timer_address) = 0;
+        }
+    }
+    const auto transition_address = reinterpret_cast<std::uintptr_t>(game_view_transition_00f99a2d);
+    const auto transition = view_field(transition_address);
+    if (transition != 0) {
+        cancel_game_view_timer_0064c3e0(reinterpret_cast<void*>(transition), nullptr, 1);
+        const auto current = view_field(transition_address);
+        if (current != 0) {
+            reinterpret_cast<GameViewChannel*>(current)->release_0062bf50();
+            view_field(transition_address) = 0;
+        }
+    }
+    view_field<std::uint8_t>(reinterpret_cast<std::uintptr_t>(game_view_state_00f999b1)) = 0;
+}
+
+// Main 006C5E5D,139 bytes;006C5EE8,11 bytes. Preserve DWORD decimal wrap.
+std::int32_t __cdecl parse_game_view_decimal_006c5e5d(const char* text) {
+    auto cursor = reinterpret_cast<std::uintptr_t>(text);
+    const auto classify = [](ViewWord character, ViewWord mask) {
+        if (static_cast<volatile std::int32_t&>(multibyte_width_0075d45c) > 1)
+            return classify_character_006cbb7b(static_cast<std::int32_t>(character), mask);
+        auto* const table = static_cast<std::uint16_t* volatile&>(ctype_table_0075d250);
+        const auto address = reinterpret_cast<std::uintptr_t>(table) + character * 2u;
+        return static_cast<ViewWord>(view_field<std::uint8_t>(address)) & mask;
+    };
+    for (;;) {
+        ViewWord space;
+        if (static_cast<volatile std::int32_t&>(multibyte_width_0075d45c) > 1) {
+            const auto character = view_field<std::uint8_t>(cursor);
+            space = classify_character_006cbb7b(character, 8);
+        } else {
+            const auto character = view_field<std::uint8_t>(cursor);
+            auto* const table = static_cast<std::uint16_t* volatile&>(ctype_table_0075d250);
+            const auto address = reinterpret_cast<std::uintptr_t>(table) + static_cast<ViewWord>(character) * 2u;
+            space = view_field<std::uint8_t>(address) & 8u;
+        }
+        if (space == 0) break;
+        ++cursor;
+    }
+    const ViewWord first = view_field<std::uint8_t>(cursor++);
+    ViewWord character = first;
+    if (first == '-' || first == '+') character = view_field<std::uint8_t>(cursor++);
+    ViewWord value = 0;
+    while (classify(character, 4) != 0) {
+        value = value * 10u + character - 0x30u;
+        character = view_field<std::uint8_t>(cursor++);
+    }
+    return static_cast<std::int32_t>(first == '-' ? 0u - value : value);
+}
+std::int32_t __cdecl game_view_decimal_006c5ee8(const char* text) {
+    return parse_game_view_decimal_006c5e5d(text);
+}
+
+// Main 00640E40,163 bytes. Re-read search/count homes after each byte-finder call.
+__declspec(noinline) std::uint32_t __fastcall find_game_view_character_span_00640e40(
+    const void* receiver, void*, const char*, ViewWord, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto position = homes[2];
+    const auto count = homes[3];
+    if (count == 0 && position <= view_field(self, 8)) return position;
+    const auto length = view_field(self, 8);
+    if (position >= length || count > length - position) return 0xffffffffu;
+    auto buffer = view_field(self, 4) + position;
+    ViewWord maximum = length - position + 1u - count;
+    auto pattern = homes[1];
+    auto found = reinterpret_cast<std::uintptr_t>(find_byte_006c7500(reinterpret_cast<void*>(buffer),
+        view_field<std::int8_t>(pattern), maximum));
+    auto compare_count = count;
+    while (found != 0) {
+        pattern = homes[1];
+        bool equal = true;
+        for (ViewWord offset = 0; offset < compare_count; ++offset) {
+            const auto left = view_field<std::uint8_t>(found + offset);
+            const auto right = view_field<std::uint8_t>(pattern + offset);
+            if (left != right) { equal = false; break; }
+        }
+        if (equal) return static_cast<ViewWord>(found - view_field(self, 4));
+        maximum = static_cast<ViewWord>(buffer - found + maximum - 1u);
+        buffer = found + 1u;
+        pattern = homes[1];
+        found = reinterpret_cast<std::uintptr_t>(find_byte_006c7500(reinterpret_cast<void*>(buffer),
+            view_field<std::int8_t>(pattern), maximum));
+        compare_count = homes[3];
+    }
+    return 0xffffffffu;
+}
+
+// Main 00638B50,545 bytes. Native writes the resolved host into its first home.
+__declspec(noinline) std::uint8_t __fastcall resolve_game_view_endpoint_00638b50(
+    void* receiver, void*, const void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto source = homes[1];
+    for (ViewWord offset = 0x14; offset != 0x24; offset += 4u) view_field(self, offset) = 0;
+    view_field<std::uint8_t>(self, 0x24) = 0;
+    auto data = view_field(source, 4);
+    if (data == 0) data = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+    auto host = game_view_inet_addr_import(reinterpret_cast<const char*>(data));
+    homes[1] = host;
+    if (host == 0xffffffffu) {
+        data = view_field(source, 4);
+        if (data == 0) data = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+        auto* const entry = game_view_gethostbyname_import(reinterpret_cast<const char*>(data));
+        if (entry == nullptr) return 0;
+        const auto list = view_field(reinterpret_cast<std::uintptr_t>(entry), 12);
+        const auto address = view_field(list);
+        host = view_field(address);
+        homes[1] = host;
+    }
+    const auto target = self + 4u;
+    if (view_field<std::uint8_t>(self) != 0) {
+        const auto count = view_field(source, 8);
+        if (target == source) {
+            if (view_field(target, 8) < count) throw_native_string_position_006d9f3c();
+            const auto removed = view_field(target, 8) - count;
+            if (removed != 0) {
+                detach_native_string_006336c0(reinterpret_cast<void*>(target), nullptr);
+                const auto text = view_field(target, 4);
+                const auto length = view_field(target, 8);
+                crt_move_006c5390(reinterpret_cast<void*>(text + count),
+                    reinterpret_cast<void*>(text + count + removed), (length - removed) - count);
+                const auto remaining = view_field(target, 8) - removed;
+                if ((reserve_native_string_00630f30(reinterpret_cast<void*>(target), nullptr, remaining, 0) & 0xffu) != 0)
+                    terminate_native_string_00630f10(reinterpret_cast<void*>(target), nullptr, remaining);
+            }
+            erase_native_character_span_00630e20(reinterpret_cast<void*>(target), nullptr, 0, 0);
+        } else {
+            if (count != 0) {
+                auto text = view_field(source, 4);
+                if (text == 0) text = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+                (void)view_field<std::uint8_t>(text - 1u);
+            }
+            if ((reserve_native_string_00630f30(reinterpret_cast<void*>(target), nullptr, count, 1) & 0xffu) != 0) {
+                auto text = view_field(source, 4);
+                if (text == 0) text = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+                const auto output = view_field(target, 4);
+                copy_view_blocks(output, text, count);
+                terminate_native_string_00630f10(reinterpret_cast<void*>(target), nullptr, count);
+            }
+        }
+    } else {
+        const auto removed = view_field(self, 12);
+        if (removed != 0) {
+            const auto text = view_field(target, 4);
+            if (text != 0 && view_field<std::uint8_t>(text - 1u) != 0)
+                reserve_native_string_00630f30(reinterpret_cast<void*>(target), nullptr, removed, 0);
+            const auto writable = view_field(target, 4);
+            if (writable != 0) view_field<std::uint8_t>(writable - 1u) = 0;
+            const auto current = view_field(target, 4);
+            const auto length = view_field(target, 8);
+            crt_move_006c5390(reinterpret_cast<void*>(current), reinterpret_cast<void*>(current + removed), length - removed);
+            const auto remaining = view_field(target, 8) - removed;
+            if ((reserve_native_string_00630f30(reinterpret_cast<void*>(target), nullptr, remaining, 0) & 0xffu) != 0) {
+                const auto output = view_field(target, 4);
+                view_field(target, 8) = remaining;
+                view_field<std::uint8_t>(output + remaining) = 0;
+            }
+        }
+    }
+    const auto port = homes[2];
+    const auto resolved = homes[1];
+    view_field<std::uint16_t>(self, 20) = 2;
+    view_field(self, 24) = resolved;
+    const auto network_port = htons(static_cast<u_short>(port));
+    view_field<std::uint16_t>(self, 22) = network_port;
+    view_field<std::uint8_t>(self, 36) = 1;
+    return 1;
+}
+
+// Main 00638D80,269 bytes. State1 owns both temporaries through normal frees.
+__declspec(noinline) std::uint8_t __fastcall parse_game_view_endpoint_00638d80(void* receiver, void*, const void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto text = reinterpret_cast<const void*>(homes[1]);
+    const char separator = ':';
+    const auto position = find_game_view_character_span_00640e40(text, nullptr, &separator, 0, 1);
+    if (position == 0xffffffffu) {
+        view_field<std::uint8_t>(reinterpret_cast<std::uintptr_t>(receiver), 36) = 0;
+        return 0;
+    }
+    alignas(4) std::uint8_t port_text[16], host_text[16];
+    const auto port_string = reinterpret_cast<std::uintptr_t>(
+        construct_native_character_substring_00640680(text, nullptr, port_text, position + 1u, 0xffffffffu));
+    ViewCharacterTextScope port_cleanup{port_text};
+    auto port_data = view_field(port_string, 4);
+    if (port_data == 0) port_data = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+    const auto host_string = construct_native_character_substring_00640680(text, nullptr, host_text, 0, position);
+    ViewCharacterTextScope host_cleanup{host_text};
+    const auto port = game_view_decimal_006c5ee8(reinterpret_cast<const char*>(port_data));
+    const auto result = resolve_game_view_endpoint_00638b50(receiver, nullptr, host_string, static_cast<ViewWord>(port));
+    const auto host_address = reinterpret_cast<std::uintptr_t>(host_text);
+    const auto host_data = view_field(host_address, 4);
+    if (host_data != 0) {
+        const auto references = view_field<std::uint8_t>(host_data - 1u);
+        if (references == 0) menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(host_data - 1u));
+        else view_field<std::uint8_t>(host_data - 1u) = static_cast<std::uint8_t>(references - 1u);
+    }
+    const auto port_address = reinterpret_cast<std::uintptr_t>(port_text);
+    const auto current_port_data = view_field(port_address, 4);
+    view_field(host_address, 4) = 0;
+    view_field(host_address, 8) = 0;
+    view_field(host_address, 12) = 0;
+    if (current_port_data != 0) {
+        const auto references = view_field<std::uint8_t>(current_port_data - 1u);
+        if (references == 0) menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(current_port_data - 1u));
+        else view_field<std::uint8_t>(current_port_data - 1u) = static_cast<std::uint8_t>(references - 1u);
+    }
+    host_cleanup.armed = false;
+    port_cleanup.armed = false;
+    return result;
+}
+
+// Undefined original method-table, configuration, and literal views.
+extern std::uint8_t game_view_initial_base_table_006fcaa8[];
+extern std::uint8_t game_view_initial_table_006fc638[];
+extern std::uint8_t game_view_discovery_base_table_006fc958[];
+extern std::uint8_t game_view_discovery_table_006fc61c[];
+extern std::uint8_t game_view_discovery_full_00f9cd53[];
+extern std::uint8_t game_view_configuration_00f7856c[];
+
+void __fastcall reset_game_view_value_base_0062bf40(void*, void*);
+namespace {
+struct ViewPendingAllocation {
+    void* value;
+    bool armed = true;
+    ~ViewPendingAllocation() noexcept(false) {
+        if (armed) menus::delete_no_track_object_00401cf0(value);
+    }
+};
+struct ViewOwnedWideText {
+    alignas(4) std::uint8_t bytes[16];
+    bool armed = false;
+    ~ViewOwnedWideText() noexcept(false) {
+        if (armed) reinterpret_cast<GameViewWideString*>(bytes)->destroy_0062d780();
+    }
+    void release() {
+        armed = false;
+        network::lower_protocol_0062e820(bytes, nullptr, 1);
+    }
+};
+struct ViewValueBaseScope {
+    void* value;
+    bool armed = true;
+    ~ViewValueBaseScope() noexcept(false) {
+        if (armed) reset_game_view_value_base_0062bf40(value, nullptr);
+    }
+};
+void delete_view_reference(std::uintptr_t object) {
+    const auto count = InterlockedDecrement(reinterpret_cast<volatile LONG*>(object + 4u));
+    if (count <= 0) {
+        const auto table = view_field(object);
+        const auto destroy = view_field(table);
+        reinterpret_cast<void(__thiscall*)(void*, ViewWord)>(destroy)(reinterpret_cast<void*>(object), 1);
+    }
+}
+}
+
+// Main 0062BF40,7 bytes. This is the real binary-value constructor unwind action.
+void __fastcall reset_game_view_value_base_0062bf40(void* receiver, void*) {
+    view_field(reinterpret_cast<std::uintptr_t>(receiver)) =
+        reinterpret_cast<ViewWord>(network::protocol_stream_view_006fc674);
+}
+
+// Main 00649630,8 bytes;00638E90,4 bytes.
+void __fastcall reset_game_view_initial_client_00649630(void* receiver, void*) {
+    view_field<std::uint8_t>(reinterpret_cast<std::uintptr_t>(receiver), 0x94) = 4;
+}
+const void* __fastcall game_view_address_bytes_00638e90(const void* receiver, void*) {
+    return reinterpret_cast<const void*>(reinterpret_cast<std::uintptr_t>(receiver) + 0x16u);
+}
+
+// Main 00649640,106 bytes. The flag home is read again after the string stores.
+__declspec(noinline) void* __fastcall construct_game_view_initial_client_00649640(void* receiver, void*, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto context = homes[1];
+    construct_game_view_client_base_0067c650(receiver, nullptr, reinterpret_cast<void*>(context));
+    const auto first = static_cast<std::uint8_t>(homes[2]);
+    const auto second = static_cast<std::uint8_t>(homes[2]);
+    view_field<std::uint8_t>(self, 0x104) = first;
+    view_field(self, 0x108) = 0;
+    view_field(self, 0x10c) = 0;
+    view_field(self, 0x110) = 0;
+    view_field<std::uint8_t>(self, 0x114) = second;
+    view_field(self, 0x118) = 0;
+    view_field(self, 0x11c) = 0;
+    view_field(self, 0x120) = 0;
+    view_field(self, 0x124) = 0;
+    const auto third = static_cast<std::uint8_t>(homes[2]);
+    view_field(self) = reinterpret_cast<ViewWord>(game_view_initial_base_table_006fcaa8);
+    view_field<std::uint8_t>(self, 0x128) = third;
+    reset_game_view_initial_client_00649630(receiver, nullptr);
+    return receiver;
+}
+
+// Main 0062F410,81 bytes;0062D540,81 bytes.
+__declspec(noinline) void* __fastcall replace_game_view_initial_reference_0062f410(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto old = view_field(self);
+    const auto incoming = homes[1];
+    if (old != incoming) {
+        if (old != 0) delete_view_reference(old);
+        if (incoming != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(incoming + 4u));
+        view_field(self) = incoming;
+    }
+    return reinterpret_cast<void*>(incoming);
+}
+__declspec(noinline) void* __fastcall replace_game_view_value_reference_0062d540(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto old = view_field(self);
+    const auto incoming = homes[1];
+    if (old != incoming) {
+        if (old != 0) delete_view_reference(old);
+        if (incoming != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(incoming + 4u));
+        view_field(self) = incoming;
+    }
+    return reinterpret_cast<void*>(incoming);
+}
+
+// Main 0064DEF0,144 bytes. Capture the data home only after allocation.
+__declspec(noinline) void* __fastcall construct_game_view_binary_value_0064def0(
+    void* receiver, void*, const void*, ViewWord, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_field(self, 4) = 0;
+    const auto borrowed = static_cast<std::uint8_t>(homes[3]);
+    ViewValueBaseScope cleanup{receiver};
+    view_field(self) = reinterpret_cast<ViewWord>(network::protocol_stream_view_006fcb58);
+    if (borrowed != 0) {
+        const auto data = homes[1];
+        const auto length = homes[2];
+        view_field(self, 8) = data;
+        view_field(self, 12) = length;
+    } else {
+        const auto length = homes[2];
+        const auto data = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(length));
+        view_field(self, 8) = data;
+        view_field(self, 12) = length;
+        if (length != 0) {
+            const auto source = homes[1];
+            copy_view_blocks(data, source, length);
+        }
+    }
+    cleanup.armed = false;
+    return receiver;
+}
+
+// Main 006241D0..0062427D,174 bytes. The argument is an owned callback reference.
+__declspec(noinline) void __cdecl game_view_initial_complete_006241d0(void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto argument = homes[1];
+    ViewReferenceHomeScope cleanup{homes + 1};
+    const auto status = view_field(argument, 0x34);
+    if (status == 0xfffffb4fu) {
+        *static_cast<volatile std::uint8_t*>(server_discovery_initial_00f9cd8d) = 0;
+    } else if (status == 0) {
+        *static_cast<volatile std::uint8_t*>(server_discovery_initial_00f9cd8d) = 0;
+        const auto rate = static_cast<ViewWord>(network::task_rate_005f7c50());
+        const auto now = static_cast<ViewWord>(network::interrupt_count_005f7cd0());
+        *static_cast<volatile ViewWord*>(&game_view_deadline_00f99a7c) = now + rate * 2u;
+    }
+    const auto client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f9caf8));
+    if (client != 0) {
+        delete_view_reference(client);
+        view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f9caf8)) = 0;
+    }
+    cleanup.armed = false;
+    delete_view_reference(argument);
+}
+
+// Main 00623F60,618 bytes. No private allocator residue becomes a public input.
+void __cdecl start_game_view_initial_connection_00623f60() {
+    void* const allocated = menus::allocate_no_track_object_00401d10(0x12c);
+    ViewPendingAllocation allocation{allocated};
+    if (allocated != nullptr) {
+        const auto context = view_field(reinterpret_cast<std::uintptr_t>(game_view_context_00f9caf4));
+        construct_game_view_initial_client_00649640(allocated, nullptr, reinterpret_cast<void*>(context), 1);
+        view_field(reinterpret_cast<std::uintptr_t>(allocated)) = reinterpret_cast<ViewWord>(game_view_initial_table_006fc638);
+    }
+    allocation.armed = false;
+    replace_game_view_initial_reference_0062f410(game_view_gate_00f9caf8, nullptr, allocated);
+    if (allocated == nullptr) return;
+    {
+        ViewOwnedWideText name, suffix, joined;
+        network::lower_protocol_0062e820(name.bytes, nullptr, 0);
+        const auto name_length = menus::lap_crt_wide_length_006c5c1a(reinterpret_cast<ViewWord>(startup_log_wide_name_00f85188));
+        reinterpret_cast<GameViewWideString*>(name.bytes)->assign_00631250(startup_log_wide_name_00f85188, name_length);
+        name.armed = true;
+        network::lower_protocol_0062e820(suffix.bytes, nullptr, 0);
+        const auto suffix_length = menus::lap_crt_wide_length_006c5c1a(reinterpret_cast<ViewWord>(game_view_initial_suffix_007569d4));
+        reinterpret_cast<GameViewWideString*>(suffix.bytes)->assign_00631250(game_view_initial_suffix_007569d4, suffix_length);
+        suffix.armed = true;
+        const auto combined = concatenate_game_view_strings_00634a20(joined.bytes, suffix.bytes, name.bytes);
+        joined.armed = true;
+        const auto client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f9caf8));
+        reinterpret_cast<GameViewWideString*>(client + 0x104u)->substring_0062e600(combined, 0, 0xffffffffu);
+        joined.release();
+        suffix.release();
+        name.release();
+    }
+    const auto filter = view_field(reinterpret_cast<std::uintptr_t>(game_view_discovery_filter_00f9cd54));
+    const auto current_client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f9caf8));
+    reinterpret_cast<GameViewWideString*>(current_client + 0x114u)->substring_0062e600(
+        reinterpret_cast<void*>(filter), 0, 0xffffffffu);
+    const auto value_client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f9caf8));
+    void* const value = menus::allocate_no_track_object_00401d10(16);
+    ViewPendingAllocation value_allocation{value};
+    void* result = nullptr;
+    if (value != nullptr) {
+        const auto bytes = game_view_address_bytes_00638e90(game_view_configuration_00f7856c, nullptr);
+        result = construct_game_view_binary_value_0064def0(value, nullptr, bytes, 6, 0);
+    }
+    value_allocation.armed = false;
+    replace_game_view_value_reference_0062d540(reinterpret_cast<void*>(value_client + 0x124u), nullptr, result);
+    const auto client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f9caf8));
+    const auto manager = view_field(reinterpret_cast<std::uintptr_t>(network::worker_record_view_00f95228));
+    const auto manager_slot = client + 0x8cu;
+    view_field(client, 0x90) = 1;
+    const auto old_manager = view_field(manager_slot);
+    if (old_manager != manager) {
+        if (old_manager != 0) reinterpret_cast<GameViewChannel*>(old_manager)->release_0062bf50();
+        if (manager != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(manager + 4u));
+        view_field(manager_slot) = manager;
+    }
+    const auto callback = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(12));
+    if (callback != 0) {
+        view_field(callback, 4) = 0;
+        view_field(callback, 8) = reinterpret_cast<ViewWord>(&game_view_initial_complete_006241d0);
+        view_field(callback) = reinterpret_cast<ViewWord>(game_view_completion_table_006fc5fc);
+    }
+    const auto callback_client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f9caf8));
+    const auto callback_slot = callback_client + 0x20u;
+    const auto old_callback = view_field(callback_slot);
+    if (old_callback != callback) {
+        if (old_callback != 0) delete_view_reference(old_callback);
+        if (callback != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(callback + 4u));
+        view_field(callback_slot) = callback;
+    }
+    const auto timeout_client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f9caf8));
+    reinterpret_cast<GameViewClient*>(timeout_client)->timeout_0064c8a0(15000);
+}
+
+void* __fastcall construct_game_view_discovery_client_00643a00(void*, void*, void*, ViewWord);
+void* __fastcall replace_game_view_discovery_reference_0062f3b0(void*, void*, void*);
+void* __cdecl concatenate_game_view_prefix_00634b40(void*, const void*, const void*);
+void* __fastcall construct_game_view_text_value_0064de60(void*, void*, const char*);
+void* __fastcall construct_game_view_key_value_0062c8c0(void*, void*, const void*, void*);
+void __fastcall destroy_game_view_key_value_0062c9c0(void*, void*);
+void* __fastcall construct_game_view_key_0062d340(void*, void*, const void*);
+void* __fastcall construct_game_view_value_reference_0062d4e0(void*, void*, void*);
+void* __fastcall insert_game_view_key_value_0062e870(void*, void*, void*, ViewWord, const void*);
+void __fastcall append_game_view_key_value_0062d7c0(void*, void*, const void*);
+void __cdecl game_view_discovery_complete_00623ce0(void*);
+void __cdecl game_view_reset_complete_00628fa0(void*);
+void __cdecl start_game_view_refresh_00629d80();
+std::int32_t __cdecl compare_game_view_wide_case_006da212(const void*, const void*);
+std::int32_t __cdecl format_game_view_pending_name_0062a110(void*, const void*);
+
+namespace {
+struct ViewKeyValueScope {
+    void* value;
+    bool armed = true;
+    ~ViewKeyValueScope() noexcept(false) {
+        if (armed) destroy_game_view_key_value_0062c9c0(value, nullptr);
+    }
+    void release() {
+        armed = false;
+        destroy_game_view_key_value_0062c9c0(value, nullptr);
+    }
+};
+}
+
+// Main 006236C0,1564 bytes. The two input homes are read only on the full route.
+__declspec(noinline) std::uint8_t __cdecl submit_game_view_discovery_006236c0(void*, std::int32_t) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    if (!game_server_view_active_0061f420()) return 0;
+    void* const allocated = menus::allocate_no_track_object_00401d10(0x150);
+    ViewPendingAllocation allocation{allocated};
+    if (allocated != nullptr) {
+        const auto context = view_field(reinterpret_cast<std::uintptr_t>(game_view_context_00f9caf4));
+        construct_game_view_discovery_client_00643a00(allocated, nullptr, reinterpret_cast<void*>(context), 1);
+        view_field(reinterpret_cast<std::uintptr_t>(allocated)) = reinterpret_cast<ViewWord>(game_view_discovery_table_006fc61c);
+    }
+    allocation.armed = false;
+    replace_game_view_discovery_reference_0062f3b0(game_view_gate_00f99a74, nullptr, allocated);
+    if (allocated == nullptr) return 0;
+    {
+        ViewOwnedWideText name, suffix, joined;
+        network::lower_protocol_0062e820(name.bytes, nullptr, 0);
+        const auto name_length = menus::lap_crt_wide_length_006c5c1a(reinterpret_cast<ViewWord>(startup_log_wide_name_00f85188));
+        reinterpret_cast<GameViewWideString*>(name.bytes)->assign_00631250(startup_log_wide_name_00f85188, name_length);
+        name.armed = true;
+        network::lower_protocol_0062e820(suffix.bytes, nullptr, 0);
+        const auto suffix_length = menus::lap_crt_wide_length_006c5c1a(reinterpret_cast<ViewWord>(game_view_discovery_suffix_007569bc));
+        reinterpret_cast<GameViewWideString*>(suffix.bytes)->assign_00631250(game_view_discovery_suffix_007569bc, suffix_length);
+        suffix.armed = true;
+        const auto combined = concatenate_game_view_strings_00634a20(joined.bytes, suffix.bytes, name.bytes);
+        joined.armed = true;
+        const auto client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f99a74));
+        reinterpret_cast<GameViewWideString*>(client + 0x108u)->substring_0062e600(combined, 0, 0xffffffffu);
+        joined.release();
+        suffix.release();
+        name.release();
+    }
+    auto client = ViewWord{0};
+    const auto full = view_field<std::uint8_t>(reinterpret_cast<std::uintptr_t>(game_view_discovery_full_00f9cd53));
+    const auto filter = view_field(reinterpret_cast<std::uintptr_t>(game_view_discovery_filter_00f9cd54));
+    if (full == 0) {
+        ViewOwnedWideText prefixed;
+        const auto text = concatenate_game_view_prefix_00634b40(prefixed.bytes,
+            game_view_discovery_prefix_007569c0, reinterpret_cast<void*>(filter));
+        prefixed.armed = true;
+        const auto receiver = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f99a74));
+        reinterpret_cast<GameViewWideString*>(receiver + 0x118u)->substring_0062e600(text, 0, 0xffffffffu);
+        prefixed.release();
+        client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f99a74));
+        view_field(client, 0x104) = 0x18;
+        view_field(client, 0x13c) = 4;
+    } else {
+        const auto receiver = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f99a74));
+        reinterpret_cast<GameViewWideString*>(receiver + 0x118u)->substring_0062e600(
+            reinterpret_cast<void*>(filter), 0, 0xffffffffu);
+        const auto manager = view_field(reinterpret_cast<std::uintptr_t>(network::worker_record_view_00f95228));
+        auto name_data = view_field(manager, 0x64);
+        if (name_data == 0) name_data = reinterpret_cast<ViewWord>(game_view_empty_wide_text_006fc614);
+        {
+            ViewOwnedWideText name;
+            network::lower_protocol_0062e820(name.bytes, nullptr, 0);
+            const auto length = menus::lap_crt_wide_length_006c5c1a(name_data);
+            reinterpret_cast<GameViewWideString*>(name.bytes)->assign_00631250(reinterpret_cast<void*>(name_data), length);
+            name.armed = true;
+            const auto name_client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f99a74));
+            reinterpret_cast<GameViewWideString*>(name_client + 0x128u)->substring_0062e600(name.bytes, 0, 0xffffffffu);
+            name.release();
+        }
+        const auto value_client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f99a74));
+        void* const value = menus::allocate_no_track_object_00401d10(16);
+        ViewPendingAllocation value_allocation{value};
+        void* result = nullptr;
+        if (value != nullptr) {
+            const auto bytes = game_view_address_bytes_00638e90(game_view_configuration_00f7856c, nullptr);
+            result = construct_game_view_binary_value_0064def0(value, nullptr, bytes, 6, 0);
+        }
+        value_allocation.armed = false;
+        replace_game_view_value_reference_0062d540(reinterpret_cast<void*>(value_client + 0x138u), nullptr, result);
+        const auto mode_client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f99a74));
+        view_field(mode_client, 0x104) = 8;
+        view_field(mode_client, 0x13c) = 600;
+        void* const payload = menus::allocate_no_track_object_00401d10(16);
+        ViewPendingAllocation payload_allocation{payload};
+        void* payload_result = nullptr;
+        if (payload != nullptr) {
+            const auto length = homes[2];
+            const auto bytes = homes[1];
+            payload_result = construct_game_view_binary_value_0064def0(payload, nullptr,
+                reinterpret_cast<void*>(bytes), length, 0);
+        }
+        const auto payload_client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f99a74));
+        payload_allocation.armed = false;
+        alignas(4) std::uint8_t pair[20];
+        const auto pair_value = construct_game_view_key_value_0062c8c0(pair, nullptr,
+            game_view_first_key_00f78534, payload_result);
+        ViewKeyValueScope pair_cleanup{pair};
+        ViewWord iterator;
+        const auto position = view_field(payload_client, 0x144);
+        insert_game_view_key_value_0062e870(reinterpret_cast<void*>(payload_client + 0x140u),
+            nullptr, &iterator, position, pair_value);
+        pair_cleanup.release();
+        const auto text_manager = view_field(reinterpret_cast<std::uintptr_t>(network::worker_record_view_00f95228));
+        auto text_name = view_field(text_manager, 0x64);
+        if (text_name == 0) text_name = reinterpret_cast<ViewWord>(game_view_empty_wide_text_006fc614);
+        char formatted[128];
+        format_006c4f81(formatted, reinterpret_cast<const char*>(game_view_discovery_format_007569d0),
+            reinterpret_cast<void*>(text_name));
+        void* const text_value = menus::allocate_no_track_object_00401d10(16);
+        ViewPendingAllocation text_allocation{text_value};
+        void* text_result = nullptr;
+        if (text_value != nullptr) text_result = construct_game_view_text_value_0064de60(text_value, nullptr, formatted);
+        const auto text_client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f99a74));
+        text_allocation.armed = false;
+        alignas(4) std::uint8_t text_pair[20];
+        construct_game_view_key_0062d340(text_pair, nullptr, game_view_second_key_00f78158);
+        ViewCharacterTextScope text_key_cleanup{text_pair};
+        construct_game_view_value_reference_0062d4e0(text_pair + 16, nullptr, text_result);
+        text_key_cleanup.armed = false;
+        ViewKeyValueScope text_pair_cleanup{text_pair};
+        append_game_view_key_value_0062d7c0(reinterpret_cast<void*>(text_client + 0x140u), nullptr, text_pair);
+        text_pair_cleanup.release();
+        alignas(4) std::uint8_t endpoint[8];
+        const auto endpoint_address = reinterpret_cast<std::uintptr_t>(endpoint);
+        view_field<std::uint16_t>(endpoint_address) =
+            view_field<std::uint16_t>(reinterpret_cast<std::uintptr_t>(game_view_remote_port_00f78a5d));
+        const auto address_data = reinterpret_cast<std::uintptr_t>(
+            game_view_address_bytes_00638e90(game_view_remote_address_00f78970, nullptr));
+        view_field(endpoint_address, 2) = view_field(address_data);
+        view_field<std::uint16_t>(endpoint_address, 6) = view_field<std::uint16_t>(address_data, 4);
+        void* const endpoint_value = menus::allocate_no_track_object_00401d10(16);
+        ViewPendingAllocation endpoint_allocation{endpoint_value};
+        void* endpoint_result = nullptr;
+        if (endpoint_value != nullptr)
+            endpoint_result = construct_game_view_binary_value_0064def0(endpoint_value, nullptr, endpoint, 8, 0);
+        const auto endpoint_client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f99a74));
+        endpoint_allocation.armed = false;
+        alignas(4) std::uint8_t endpoint_pair[20];
+        construct_game_view_key_0062d340(endpoint_pair, nullptr, game_view_third_key_00f99a5c);
+        ViewCharacterTextScope endpoint_key_cleanup{endpoint_pair};
+        construct_game_view_value_reference_0062d4e0(endpoint_pair + 16, nullptr, endpoint_result);
+        endpoint_key_cleanup.armed = false;
+        ViewKeyValueScope endpoint_pair_cleanup{endpoint_pair};
+        append_game_view_key_value_0062d7c0(reinterpret_cast<void*>(endpoint_client + 0x140u), nullptr, endpoint_pair);
+        endpoint_pair_cleanup.release();
+        const auto source_address = reinterpret_cast<std::uintptr_t>(game_view_remote_address_00f78970);
+        const auto destination = reinterpret_cast<std::uintptr_t>(game_view_local_address_00f99a34);
+        view_field<std::uint8_t>(destination) = view_field<std::uint8_t>(source_address);
+        assign_native_substring_0062e040(reinterpret_cast<void*>(destination + 4u), nullptr,
+            reinterpret_cast<void*>(source_address + 4u), 0, 0xffffffffu);
+        const auto third_word = view_field(source_address, 28);
+        const auto first_word = view_field(source_address, 20);
+        const auto second_word = view_field(source_address, 24);
+        view_field(destination, 28) = third_word;
+        const auto port = view_field<std::uint16_t>(reinterpret_cast<std::uintptr_t>(game_view_remote_port_00f78a5d));
+        view_field(destination, 20) = first_word;
+        const auto fourth_word = view_field(source_address, 32);
+        view_field(destination, 24) = second_word;
+        const auto present = view_field<std::uint8_t>(source_address, 36);
+        view_field<std::uint16_t>(reinterpret_cast<std::uintptr_t>(game_view_local_port_00f9cae4)) = port;
+        client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f99a74));
+        view_field(destination, 32) = fourth_word;
+        view_field<std::uint8_t>(destination, 36) = present;
+    }
+    const auto manager = view_field(reinterpret_cast<std::uintptr_t>(network::worker_record_view_00f95228));
+    const auto manager_slot = client + 0x8cu;
+    view_field(client, 0x90) = 1;
+    const auto old_manager = view_field(manager_slot);
+    if (old_manager != manager) {
+        if (old_manager != 0) reinterpret_cast<GameViewChannel*>(old_manager)->release_0062bf50();
+        if (manager != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(manager + 4u));
+        view_field(manager_slot) = manager;
+    }
+    const auto callback = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(12));
+    if (callback != 0) {
+        view_field(callback, 4) = 0;
+        view_field(callback, 8) = reinterpret_cast<ViewWord>(&game_view_discovery_complete_00623ce0);
+        view_field(callback) = reinterpret_cast<ViewWord>(game_view_completion_table_006fc5fc);
+    }
+    const auto callback_client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f99a74));
+    const auto callback_slot = callback_client + 0x20u;
+    const auto old_callback = view_field(callback_slot);
+    if (old_callback != callback) {
+        if (old_callback != 0) delete_view_reference(old_callback);
+        if (callback != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(callback + 4u));
+        view_field(callback_slot) = callback;
+    }
+    const auto rate = static_cast<ViewWord>(network::task_rate_005f7c50());
+    const auto delay = static_cast<std::int32_t>(rate * 5400u) / 10;
+    const auto now = static_cast<ViewWord>(network::interrupt_count_005f7cd0());
+    const auto timeout_client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f99a74));
+    view_field(reinterpret_cast<std::uintptr_t>(game_view_discovery_deadline_00f99a70)) = now + static_cast<ViewWord>(delay);
+    reinterpret_cast<GameViewClient*>(timeout_client)->timeout_0064c8a0(15000);
+    return 1;
+}
+
+// Actual 40-byte outgoing value. Its receiving provider owns the copied string.
+// No implicit destructor adds cleanup to the caller's native ownership boundary.
+struct alignas(4) GameViewAddressValue40 {
+    std::uint8_t bytes[40];
+    __declspec(noinline) GameViewAddressValue40(const GameViewAddressValue40&);
+};
+static_assert(sizeof(GameViewAddressValue40) == 40);
+static_assert(alignof(GameViewAddressValue40) == 4);
+
+// Main 0062CCD0,337 bytes. The source home is reloaded for the final address copy.
+GameViewAddressValue40::GameViewAddressValue40(const GameViewAddressValue40&) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(this);
+    const auto source = homes[1];
+    const auto target = self + 4u;
+    const auto input = source + 4u;
+    view_field<std::uint8_t>(self) = view_field<std::uint8_t>(source);
+    view_field(target, 4) = 0;
+    const auto length = view_field(input, 8);
+    view_field<std::uint8_t>(target) = view_field<std::uint8_t>(input);
+    view_field(target, 8) = 0;
+    view_field(target, 12) = 0;
+    if (target == input) {
+        if (length != 0) throw_native_string_position_006d9f3c();
+        const auto removed = 0u - length;
+        if (removed != 0) {
+            detach_native_string_006336c0(reinterpret_cast<void*>(target), nullptr);
+            const auto current_length = view_field(target, 8);
+            const auto data = view_field(target, 4);
+            crt_move_006c5390(reinterpret_cast<void*>(data + length),
+                reinterpret_cast<void*>(data + length + removed), (current_length - removed) - length);
+            const auto remaining = current_length - removed;
+            if ((reserve_native_string_00630f30(reinterpret_cast<void*>(target), nullptr, remaining, 0) & 0xffu) != 0)
+                terminate_native_string_00630f10(reinterpret_cast<void*>(target), nullptr, remaining);
+        }
+    } else {
+        if (length != 0) {
+            auto data = view_field(input, 4);
+            if (data == 0) data = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+            (void)view_field<std::uint8_t>(data - 1u);
+        }
+        if ((reserve_native_string_00630f30(reinterpret_cast<void*>(target), nullptr, length, 1) & 0xffu) != 0) {
+            auto data = view_field(input, 4);
+            if (data == 0) data = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+            const auto output = view_field(target, 4);
+            copy_view_blocks(output, data, length);
+            view_field(target, 8) = length;
+            view_field<std::uint8_t>(output + length) = 0;
+        }
+    }
+    const auto current_source = homes[1];
+    const auto present = view_field<std::uint8_t>(current_source, 36);
+    const auto first = view_field(current_source, 20);
+    view_field<std::uint8_t>(self, 36) = present;
+    view_field(self, 20) = first;
+    view_field(self, 24) = view_field(current_source, 24);
+    view_field(self, 28) = view_field(current_source, 28);
+    view_field(self, 32) = view_field(current_source, 32);
+}
+
+std::uint8_t __cdecl acquire_game_view_pending_connection_00629870(void*, GameViewAddressValue40, void*);
+
+// Main 00629D20,15 bytes;00629D70,15 bytes. Test the complete state word.
+std::uint8_t __cdecl game_view_reset_ready_00629d20() {
+    return view_field(reinterpret_cast<std::uintptr_t>(game_view_model_capacity_00f9cda0)) == 3;
+}
+std::uint8_t __cdecl game_view_reset_active_00629d70() {
+    return view_field(reinterpret_cast<std::uintptr_t>(game_view_model_capacity_00f9cda0)) == 1;
+}
+
+// Main 006242B0,706 bytes. Preserve signed counts and the real by-value packet.
+void __cdecl start_game_view_reset_006242b0() {
+    if (view_field(reinterpret_cast<std::uintptr_t>(game_view_pending_model_00f78a59)) != 0) return;
+    if (game_view_reset_ready_00629d20() == 0) {
+        if (game_view_reset_active_00629d70() == 0) start_game_view_refresh_00629d80();
+        return;
+    }
+    alignas(4) std::uint8_t text[16];
+    const auto formatted = reinterpret_cast<std::uintptr_t>(
+        format_game_view_address_00639570(game_view_configuration_00f7856c, nullptr, text, 1));
+    ViewCharacterTextScope text_cleanup{text};
+    auto data = view_field(formatted, 4);
+    if (data == 0) data = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+    format_game_view_pending_name_0062a110(game_view_pending_scratch_00f78998, reinterpret_cast<void*>(data));
+    const auto owned_data = view_field(reinterpret_cast<std::uintptr_t>(text), 4);
+    text_cleanup.armed = false;
+    if (owned_data != 0) {
+        const auto references = view_field<std::uint8_t>(owned_data - 1u);
+        if (references == 0) menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(owned_data - 1u));
+        else view_field<std::uint8_t>(owned_data - 1u) = static_cast<std::uint8_t>(references - 1u);
+    }
+    ViewWord index = 0, row_offset = 0;
+    auto bank = ViewWord{0};
+    if (static_cast<std::int32_t>(view_field(reinterpret_cast<std::uintptr_t>(game_view_model_count_00f9cd98))) > 0) {
+        bank = view_field(reinterpret_cast<std::uintptr_t>(game_view_model_bank_00f9cd9c));
+        for (;;) {
+            ViewWord route = 0, route_offset = 0;
+            if (static_cast<std::int32_t>(view_field(bank + row_offset, 0xf0)) > 0) {
+                for (;;) {
+                    const auto routes = view_field(bank + row_offset, 0xf4);
+                    if (compare_game_view_wide_case_006da212(reinterpret_cast<void*>(routes + route_offset),
+                            game_view_pending_scratch_00f78998) == 0) {
+                        const auto current_bank = view_field(reinterpret_cast<std::uintptr_t>(game_view_model_bank_00f9cd9c));
+                        view_field<std::uint8_t>(reinterpret_cast<std::uintptr_t>(game_view_pending_active_00f78a58)) = 1;
+                        const auto source = current_bank + row_offset + 0xc4u;
+                        const auto destination = reinterpret_cast<std::uintptr_t>(game_view_remote_address_00f78970);
+                        view_field<std::uint8_t>(destination) = view_field<std::uint8_t>(source);
+                        assign_native_substring_0062e040(reinterpret_cast<void*>(destination + 4u), nullptr,
+                            reinterpret_cast<void*>(source + 4u), 0, 0xffffffffu);
+                        view_field(destination, 20) = view_field(source, 20);
+                        view_field(destination, 24) = view_field(source, 24);
+                        view_field(destination, 28) = view_field(source, 28);
+                        const auto fourth = view_field(source, 32);
+                        const auto present = view_field<std::uint8_t>(source, 36);
+                        view_field(destination, 32) = fourth;
+                        view_field<std::uint8_t>(destination, 36) = present;
+                        bank = view_field(reinterpret_cast<std::uintptr_t>(game_view_model_bank_00f9cd9c));
+                        const auto current_routes = view_field(bank + row_offset, 0xf4);
+                        const auto port = view_field<std::uint16_t>(current_routes + route * 0xc3u, 0xc0);
+                        view_field<std::uint16_t>(reinterpret_cast<std::uintptr_t>(game_view_remote_port_00f78a5d)) = port;
+                        break;
+                    }
+                    bank = view_field(reinterpret_cast<std::uintptr_t>(game_view_model_bank_00f9cd9c));
+                    ++route;
+                    route_offset += 0xc3u;
+                    if (static_cast<std::int32_t>(route) >= static_cast<std::int32_t>(view_field(bank + row_offset, 0xf0))) break;
+                }
+            }
+            if (route != view_field(bank + row_offset, 0xf0)) break;
+            ++index;
+            row_offset += 0xf8u;
+            if (static_cast<std::int32_t>(index) >= static_cast<std::int32_t>(
+                    view_field(reinterpret_cast<std::uintptr_t>(game_view_model_count_00f9cd98)))) break;
+        }
+    }
+    if (index == view_field(reinterpret_cast<std::uintptr_t>(game_view_model_count_00f9cd98))) {
+        const auto cycles = rdtsc_005cfcfc();
+        const auto count = static_cast<std::int32_t>(view_field(reinterpret_cast<std::uintptr_t>(game_view_model_count_00f9cd98)));
+        index = static_cast<ViewWord>(crt_unsigned_remainder64_006c82d0(cycles >> 4u,
+            static_cast<std::uint64_t>(static_cast<std::int64_t>(count))));
+        bank = view_field(reinterpret_cast<std::uintptr_t>(game_view_model_bank_00f9cd9c));
+        const auto source = bank + index * 0xf8u + 0xc4u;
+        const auto destination = reinterpret_cast<std::uintptr_t>(game_view_remote_address_00f78970);
+        view_field<std::uint8_t>(destination) = view_field<std::uint8_t>(source);
+        assign_native_substring_0062e040(reinterpret_cast<void*>(destination + 4u), nullptr,
+            reinterpret_cast<void*>(source + 4u), 0, 0xffffffffu);
+        view_field<std::uint8_t>(reinterpret_cast<std::uintptr_t>(game_view_pending_active_00f78a58)) = 0;
+        view_field<std::uint16_t>(reinterpret_cast<std::uintptr_t>(game_view_remote_port_00f78a5d)) = 0xffffu;
+        view_field(destination, 20) = view_field(source, 20);
+        view_field(destination, 24) = view_field(source, 24);
+        view_field(destination, 28) = view_field(source, 28);
+        const auto fourth = view_field(source, 32);
+        const auto present = view_field<std::uint8_t>(source, 36);
+        view_field(destination, 32) = fourth;
+        view_field<std::uint8_t>(destination, 36) = present;
+    }
+    const auto callback = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(12));
+    if (callback != 0) {
+        view_field(callback, 4) = 0;
+        view_field(callback, 8) = reinterpret_cast<ViewWord>(&game_view_reset_complete_00628fa0);
+        view_field(callback) = reinterpret_cast<ViewWord>(game_view_completion_table_006fc5fc);
+    }
+    const auto final_bank = view_field(reinterpret_cast<std::uintptr_t>(game_view_model_bank_00f9cd9c));
+    const auto& address = *reinterpret_cast<const GameViewAddressValue40*>(final_bank + index * 0xf8u + 0xc4u);
+    acquire_game_view_pending_connection_00629870(game_view_pending_model_00f78a59, address,
+        reinterpret_cast<void*>(callback));
+}
+
+void __fastcall release_game_view_value_slot_0062d510(void* receiver, void*) {
+    const auto value = view_field(reinterpret_cast<std::uintptr_t>(receiver));
+    if (value != 0) delete_view_reference(value);
+}
+namespace {
+struct ViewWideFieldScope {
+    void* value;
+    bool armed = true;
+    ~ViewWideFieldScope() noexcept(false) {
+        if (armed) reinterpret_cast<GameViewWideString*>(value)->destroy_0062d780();
+    }
+};
+struct ViewValueSlotScope {
+    void* value;
+    bool armed = true;
+    ~ViewValueSlotScope() noexcept(false) {
+        if (armed) release_game_view_value_slot_0062d510(value, nullptr);
+    }
+};
+}
+
+// Main 006439D0,35 bytes.
+void __fastcall reset_game_view_discovery_client_006439d0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_field<std::uint8_t>(self, 0x94) = 4;
+    view_field(self, 0x104) = 1;
+    view_field(self, 0x13c) = 0;
+    view_field<std::uint8_t>(self, 0x14c) = 1;
+}
+
+// Main 00643A00,222 bytes. The original allocation failure is not guarded away.
+__declspec(noinline) void* __fastcall construct_game_view_discovery_client_00643a00(
+    void* receiver, void*, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto context = homes[1];
+    construct_game_view_client_base_0067c650(receiver, nullptr, reinterpret_cast<void*>(context));
+    const auto first = static_cast<std::uint8_t>(homes[2]);
+    ViewClientBaseScope base{receiver};
+    view_field<std::uint8_t>(self, 0x108) = first;
+    view_field(self, 0x10c) = 0;
+    view_field(self, 0x110) = 0;
+    view_field(self, 0x114) = 0;
+    ViewWideFieldScope first_text{reinterpret_cast<void*>(self + 0x108u)};
+    const auto second = static_cast<std::uint8_t>(homes[2]);
+    view_field(self, 0x11c) = 0;
+    view_field<std::uint8_t>(self, 0x118) = second;
+    view_field(self, 0x120) = 0;
+    view_field(self, 0x124) = 0;
+    ViewWideFieldScope second_text{reinterpret_cast<void*>(self + 0x118u)};
+    const auto third = static_cast<std::uint8_t>(homes[2]);
+    view_field(self, 0x12c) = 0;
+    view_field<std::uint8_t>(self, 0x128) = third;
+    view_field(self, 0x130) = 0;
+    view_field(self, 0x134) = 0;
+    view_field(self, 0x138) = 0;
+    ViewWideFieldScope third_text{reinterpret_cast<void*>(self + 0x128u)};
+    const auto fourth = static_cast<std::uint8_t>(homes[2]);
+    ViewValueSlotScope value{reinterpret_cast<void*>(self + 0x138u)};
+    view_field<std::uint8_t>(self, 0x140) = fourth;
+    const auto head = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(28));
+    view_field(head) = head;
+    view_field(head, 4) = head;
+    view_field(self, 0x144) = head;
+    view_field(self, 0x148) = 0;
+    view_field(self) = reinterpret_cast<ViewWord>(game_view_discovery_base_table_006fc958);
+    reset_game_view_discovery_client_006439d0(receiver, nullptr);
+    const auto final = static_cast<std::uint8_t>(homes[2]);
+    view_field<std::uint8_t>(self, 0x14c) = final;
+    value.armed = third_text.armed = second_text.armed = first_text.armed = base.armed = false;
+    return receiver;
+}
+
+// Main 0062F3B0,81 bytes.
+__declspec(noinline) void* __fastcall replace_game_view_discovery_reference_0062f3b0(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto previous = view_field(self);
+    const auto incoming = homes[1];
+    if (previous != incoming) {
+        if (previous != 0) delete_view_reference(previous);
+        if (incoming != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(incoming + 4u));
+        view_field(self) = incoming;
+    }
+    return reinterpret_cast<void*>(incoming);
+}
+
+// Main 0064DE60,131 bytes. Stored size includes the byte terminator.
+__declspec(noinline) void* __fastcall construct_game_view_text_value_0064de60(void* receiver, void*, const char*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_field(self, 4) = 0;
+    const auto source = homes[1];
+    ViewValueBaseScope cleanup{receiver};
+    view_field(self) = reinterpret_cast<ViewWord>(network::protocol_stream_view_006fcb58);
+    if (source == 0) {
+        view_field(self, 8) = 0;
+        view_field(self, 12) = 0;
+    } else {
+        const auto size = game_view_text_length(source) + 1u;
+        view_field(self, 12) = size;
+        const auto output = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(size));
+        const auto current_size = view_field(self, 12);
+        view_field(self, 8) = output;
+        copy_view_blocks(output, source, current_size);
+    }
+    cleanup.armed = false;
+    return receiver;
+}
+
+// Main 0062C8C0,240 bytes. Capture the reference home after the text copy.
+__declspec(noinline) void* __fastcall construct_game_view_key_value_0062c8c0(void* receiver, void*, const void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto source = homes[1];
+    view_field<std::uint8_t>(self) = view_field<std::uint8_t>(source);
+    const auto length = view_field(source, 8);
+    view_field(self, 4) = 0;
+    view_field(self, 8) = 0;
+    view_field(self, 12) = 0;
+    if (self == source) {
+        erase_native_character_span_00630e20(receiver, nullptr, length, 0xffffffffu);
+        erase_native_character_span_00630e20(receiver, nullptr, 0, 0);
+    } else {
+        if (length != 0) {
+            auto data = view_field(source, 4);
+            if (data == 0) data = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+            (void)view_field<std::uint8_t>(data - 1u);
+        }
+        if ((reserve_native_string_00630f30(receiver, nullptr, length, 1) & 0xffu) != 0) {
+            auto data = view_field(source, 4);
+            if (data == 0) data = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+            const auto output = view_field(self, 4);
+            copy_view_blocks(output, data, length);
+            terminate_native_string_00630f10(receiver, nullptr, length);
+        }
+    }
+    const auto reference = homes[2];
+    if (reference != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(reference + 4u));
+    view_field(self, 16) = reference;
+    return receiver;
+}
+
+// Main 0062D340,293 bytes. Self-copy keeps the original position exception.
+__declspec(noinline) void* __fastcall construct_game_view_key_0062d340(void* receiver, void*, const void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto source = homes[1];
+    const auto length = view_field(source, 8);
+    view_field<std::uint8_t>(self) = view_field<std::uint8_t>(source);
+    view_field(self, 4) = 0;
+    view_field(self, 8) = 0;
+    view_field(self, 12) = 0;
+    if (self == source) {
+        if (length != 0) throw_native_string_position_006d9f3c();
+        const auto removed = 0u - length;
+        if (removed != 0) {
+            detach_native_string_006336c0(receiver, nullptr);
+            const auto current_length = view_field(self, 8);
+            const auto data = view_field(self, 4);
+            crt_move_006c5390(reinterpret_cast<void*>(data + length),
+                reinterpret_cast<void*>(data + length + removed), (current_length - removed) - length);
+            const auto remaining = current_length - removed;
+            if ((reserve_native_string_00630f30(receiver, nullptr, remaining, 0) & 0xffu) != 0)
+                terminate_native_string_00630f10(receiver, nullptr, remaining);
+        }
+    } else {
+        if (length != 0) {
+            auto data = view_field(source, 4);
+            if (data == 0) data = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+            (void)view_field<std::uint8_t>(data - 1u);
+        }
+        if ((reserve_native_string_00630f30(receiver, nullptr, length, 1) & 0xffu) != 0) {
+            auto data = view_field(source, 4);
+            if (data == 0) data = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+            const auto output = view_field(self, 4);
+            copy_view_blocks(output, data, length);
+            terminate_native_string_00630f10(receiver, nullptr, length);
+        }
+    }
+    return receiver;
+}
+
+// Main 0062D4E0,42 bytes.
+__declspec(noinline) void* __fastcall construct_game_view_value_reference_0062d4e0(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto reference = homes[1];
+    if (reference != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(reference + 4u));
+    view_field(reinterpret_cast<std::uintptr_t>(receiver)) = reference;
+    return receiver;
+}
+
+// Main 0062C9C0,127 bytes. Only the string remains owned after reference release.
+void __fastcall destroy_game_view_key_value_0062c9c0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto reference = view_field(self, 16);
+    ViewCharacterTextScope cleanup{receiver};
+    if (reference != 0) delete_view_reference(reference);
+    const auto data = view_field(self, 4);
+    if (data != 0) {
+        const auto references = view_field<std::uint8_t>(data - 1u);
+        if (references == 0) menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(data - 1u));
+        else view_field<std::uint8_t>(data - 1u) = static_cast<std::uint8_t>(references - 1u);
+    }
+    view_field(self, 4) = 0;
+    view_field(self, 8) = 0;
+    view_field(self, 12) = 0;
+    cleanup.armed = false;
+}
+
+// Main 00634C90,113 bytes. Its actual native unwind action reaches the RET at634D10.
+__declspec(noinline) void __cdecl copy_game_view_key_value_00634c90(void*, const void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto output = homes[1];
+    if (output == 0) return;
+    const auto source = homes[2];
+    view_field<std::uint8_t>(output) = view_field<std::uint8_t>(source);
+    view_field(output, 4) = 0;
+    view_field(output, 8) = 0;
+    view_field(output, 12) = 0;
+    assign_native_substring_0062e040(reinterpret_cast<void*>(output), nullptr,
+        reinterpret_cast<void*>(source), 0, 0xffffffffu);
+    const auto reference = view_field(source, 16);
+    if (reference != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(reference + 4u));
+    view_field(output, 16) = reference;
+}
+
+// Main 0062D7C0,69 bytes. Publish the links before copying the node value.
+__declspec(noinline) void __fastcall append_game_view_key_value_0062d7c0(void* receiver, void*, const void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto head = view_field(self, 4);
+    auto previous = view_field(head, 4);
+    const auto node = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(28));
+    view_field(node) = head;
+    if (previous == 0) previous = node;
+    view_field(node, 4) = previous;
+    view_field(head, 4) = node;
+    view_field(previous) = node;
+    const auto value = homes[1];
+    copy_game_view_key_value_00634c90(reinterpret_cast<void*>(node + 8u), reinterpret_cast<void*>(value));
+    view_field(self, 8) = view_field(self, 8) + 1u;
+}
+
+// Main 0062E870,80 bytes.
+__declspec(noinline) void* __fastcall insert_game_view_key_value_0062e870(void* receiver, void*, void*, ViewWord, const void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto position = homes[2];
+    auto previous = view_field(position, 4);
+    const auto node = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(28));
+    view_field(node) = position;
+    if (previous == 0) previous = node;
+    view_field(node, 4) = previous;
+    view_field(position, 4) = node;
+    view_field(previous) = node;
+    const auto value = homes[3];
+    copy_game_view_key_value_00634c90(reinterpret_cast<void*>(node + 8u), reinterpret_cast<void*>(value));
+    view_field(self, 8) = view_field(self, 8) + 1u;
+    const auto output = homes[1];
+    view_field(output) = node;
+    return reinterpret_cast<void*>(output);
+}
+
+// Main 00634B40,330 bytes. The local allocator byte is the third input's low byte.
+__declspec(noinline) void* __cdecl concatenate_game_view_prefix_00634b40(void*, const void*, const void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto allocator = static_cast<std::uint8_t>(homes[3]);
+    const auto prefix = homes[2];
+    ViewOwnedWideText text;
+    const auto self = reinterpret_cast<std::uintptr_t>(text.bytes);
+    view_field<std::uint8_t>(self) = allocator;
+    view_field(self, 4) = 0;
+    view_field(self, 8) = 0;
+    view_field(self, 12) = 0;
+    const auto length = menus::lap_crt_wide_length_006c5c1a(prefix);
+    if (reserve_native_wide_string_00631310(text.bytes, nullptr, length, 1) != 0) {
+        const auto data = view_field(self, 4);
+        copy_native_wide_words_0062c860(reinterpret_cast<void*>(data), reinterpret_cast<void*>(prefix), length);
+        terminate_native_wide_string_006312f0(text.bytes, nullptr, length);
+    }
+    const auto right = homes[3];
+    text.armed = true;
+    const auto count = view_field(right, 8);
+    const auto current_length = view_field(self, 8);
+    if (~current_length <= count) throw_native_string_length_006d9d10();
+    if (count != 0) {
+        const auto total = view_field(self, 8) + count;
+        if (reserve_native_wide_string_00631310(text.bytes, nullptr, total, 0) != 0) {
+            const auto current_right = homes[3];
+            auto source = view_field(current_right, 4);
+            if (source == 0) source = reinterpret_cast<ViewWord>(game_view_empty_wide_text_006fc614);
+            const auto offset = view_field(self, 8);
+            const auto data = view_field(self, 4);
+            copy_native_wide_words_0062c860(reinterpret_cast<void*>(data + offset * 2u), reinterpret_cast<void*>(source), count);
+            const auto current_data = view_field(self, 4);
+            view_field(self, 8) = total;
+            view_field<std::uint16_t>(current_data + total * 2u) = 0;
+        }
+    }
+    const auto output = homes[1];
+    view_field<std::uint8_t>(output) = view_field<std::uint8_t>(self);
+    view_field(output, 4) = 0;
+    view_field(output, 8) = 0;
+    view_field(output, 12) = 0;
+    reinterpret_cast<GameViewWideString*>(output)->substring_0062e600(text.bytes, 0, 0xffffffffu);
+    const auto data = view_field(self, 4);
+    if (data != 0) {
+        const auto references = view_field<std::uint8_t>(data - 1u);
+        if (references == 0) menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(data - 2u));
+        else view_field<std::uint8_t>(data - 1u) = static_cast<std::uint8_t>(references - 1u);
+    }
+    text.armed = false;
+    return reinterpret_cast<void*>(output);
+}
+
+extern std::uint8_t game_view_pending_callbacks_00756700[];
+void* __fastcall construct_game_view_pending_client_006a4f10(void*, void*);
+std::uint32_t __fastcall connect_game_view_pending_client_0067add0(void*, void*, const void*, ViewWord);
+
+// Main 0062A110,38 bytes. Keep all six real formatting words, including both cycle words.
+__declspec(noinline) std::int32_t __cdecl format_game_view_pending_name_0062a110(void*, const void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto text = homes[2];
+    const auto cycles = rdtsc_005cfcfc();
+    const auto* prefix = game_view_chat_prefix_007566e8;
+    const auto output = homes[1];
+    return format_wide_006c5990(reinterpret_cast<std::uint16_t*>(output),
+        reinterpret_cast<const std::uint16_t*>(game_view_pending_name_format_00756dec),
+        prefix, cycles, reinterpret_cast<void*>(text));
+}
+
+// Main 006CAF71,82 bytes. Only the returned classification's low word is consumed.
+__declspec(noinline) ViewWord __cdecl classify_game_view_wide_character_006caf71(ViewWord, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    if (static_cast<std::uint16_t>(homes[1]) == 0xffffu) return 0;
+    std::uint16_t classification;
+    const auto character = static_cast<std::uint16_t>(homes[1]);
+    if (character < 0x100u) {
+        classification = game_view_wide_types_0075d254[character];
+    } else if (classify_game_view_wide_span_006d64b3(1,
+            reinterpret_cast<const std::uint16_t*>(const_cast<ViewWord*>(homes + 1)), 1,
+            &classification, 0, 0) == 0) {
+        return 0;
+    }
+    const auto mask = static_cast<std::uint16_t>(homes[2]);
+    return static_cast<ViewWord>(classification) & mask;
+}
+
+// Main 006C98E7,117 bytes. The real callers consume a wide character, not EAX's upper residue.
+__declspec(noinline) std::uint16_t __cdecl lower_game_view_wide_character_006c98e7(ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto character = static_cast<std::uint16_t>(homes[1]);
+    if (character == 0xffffu) return character;
+    if (static_cast<volatile ViewWord&>(locale_identifier_00f9f3a8) == 0) {
+        if (character >= 0x41u && character <= 0x5au) return static_cast<std::uint16_t>(character + 0x20u);
+        return character;
+    }
+    if (character < 0x100u && classify_game_view_wide_character_006caf71(homes[1], 1) == 0)
+        return static_cast<std::uint16_t>(homes[1]);
+    std::uint16_t mapped;
+    const auto locale = static_cast<volatile ViewWord&>(locale_identifier_00f9f3a8);
+    const auto result = map_game_view_wide_locale_006d5d98(locale, 0x100,
+        reinterpret_cast<const std::uint16_t*>(const_cast<ViewWord*>(homes + 1)), 1, &mapped, 1, 0);
+    const auto current = static_cast<std::uint16_t>(homes[1]);
+    return result != 0 ? mapped : current;
+}
+
+// Main 006DA212,223 bytes. Preserve the reader-counter versus lock release route.
+__declspec(noinline) std::int32_t __cdecl compare_game_view_wide_case_006da212(const void*, const void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    auto left = static_cast<std::uintptr_t>(homes[1]);
+    auto right = static_cast<std::uintptr_t>(homes[2]);
+    std::uint16_t first, second;
+    if (static_cast<volatile ViewWord&>(locale_identifier_00f9f3a8) == 0) {
+        do {
+            first = view_field<std::uint16_t>(left);
+            if (first >= 0x41u && first <= 0x5au) first = static_cast<std::uint16_t>(first + 0x20u);
+            second = view_field<std::uint16_t>(right);
+            if (second >= 0x41u && second <= 0x5au) second = static_cast<std::uint16_t>(second + 0x20u);
+            left += 2u;
+            right += 2u;
+        } while (first != 0 && first == second);
+    } else {
+        InterlockedIncrement(&locale_readers_00faec90);
+        const auto unlocked = locale_writers_00faec8c == 0;
+        if (!unlocked) {
+            InterlockedDecrement(&locale_readers_00faec90);
+            crt_lock_006d0236(19);
+        }
+        do {
+            const auto left_character = view_field<std::uint16_t>(left);
+            left += 2u;
+            first = lower_game_view_wide_character_006c98e7(left_character);
+            const auto right_character = view_field<std::uint16_t>(right);
+            right += 2u;
+            second = lower_game_view_wide_character_006c98e7(right_character);
+        } while (first != 0 && first == second);
+        if (unlocked) InterlockedDecrement(&locale_readers_00faec90);
+        else crt_unlock_006d0297(19);
+    }
+    return static_cast<std::int32_t>(first) - static_cast<std::int32_t>(second);
+}
+
+// Main 0067A6D0,179 bytes. The mode home stays live across both reference callbacks.
+__declspec(noinline) void __fastcall set_game_view_pending_manager_0067a6d0(void* receiver, void*, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    ViewLockScope lock(self + 8u);
+    const auto previous = view_field(self, 0xa0);
+    const auto incoming = homes[1];
+    if (previous != incoming) {
+        if (previous != 0) delete_view_reference(previous);
+        if (incoming != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(incoming + 4u));
+        view_field(self, 0xa0) = incoming;
+    }
+    view_field(self, 0xa4) = homes[2];
+}
+
+// Main 0067B0B0,169 bytes;0063A2B0,169 bytes.
+__declspec(noinline) void __fastcall set_game_view_pending_completion_0067b0b0(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    ViewLockScope lock(self + 8u);
+    const auto previous = view_field(self, 0xac);
+    const auto incoming = homes[1];
+    if (previous != incoming) {
+        if (previous != 0) delete_view_reference(previous);
+        if (incoming != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(incoming + 4u));
+        view_field(self, 0xac) = incoming;
+    }
+}
+__declspec(noinline) void __fastcall set_game_view_pending_stream_callback_0063a2b0(void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    ViewLockScope lock(self + 8u);
+    const auto previous = view_field(self, 0x80);
+    const auto incoming = homes[1];
+    if (previous != incoming) {
+        if (previous != 0) delete_view_reference(previous);
+        if (incoming != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(incoming + 4u));
+        view_field(self, 0x80) = incoming;
+    }
+}
+
+// Main 006291F0,33 bytes;00629220..00629276,87 bytes.
+void __cdecl discard_game_view_pending_event_006291f0(void* receiver) {
+    const auto object = reinterpret_cast<std::uintptr_t>(receiver);
+    if (object != 0) delete_view_reference(object);
+}
+__declspec(noinline) void __cdecl close_game_view_pending_event_00629220(void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto argument = homes[1];
+    ViewReferenceHomeScope cleanup{homes + 1};
+    invoke_view_method(argument, 0x14);
+    cleanup.armed = false;
+    delete_view_reference(argument);
+}
+
+// Main 00629870,519 bytes. The copied address is owned here, not in the caller.
+__declspec(noinline) std::uint8_t __cdecl acquire_game_view_pending_connection_00629870(
+    void*, GameViewAddressValue40 address, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto address_value = reinterpret_cast<std::uintptr_t>(&address);
+    ViewRecordTextScope argument{address_value};
+    void* const allocated = menus::allocate_no_track_object_00401d10(0x1c0);
+    ViewPendingAllocation allocation{allocated};
+    void* result = nullptr;
+    if (allocated != nullptr) result = construct_game_view_pending_client_006a4f10(allocated, nullptr);
+    const auto output = homes[1];
+    allocation.armed = false;
+    replace_game_view_cache_reference_0062ef00(reinterpret_cast<void*>(output), nullptr, result);
+    if (result != nullptr) {
+        const auto manager = view_field(reinterpret_cast<std::uintptr_t>(network::worker_record_view_00f95228));
+        const auto client = view_field(output);
+        set_game_view_pending_manager_0067a6d0(reinterpret_cast<void*>(client), nullptr, reinterpret_cast<void*>(manager), 2);
+        const auto completion = homes[12];
+        set_game_view_pending_completion_0067b0b0(reinterpret_cast<void*>(client), nullptr, reinterpret_cast<void*>(completion));
+        const auto callback = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(12));
+        if (callback != 0) {
+            view_field(callback, 4) = 0;
+            view_field(callback, 8) = reinterpret_cast<ViewWord>(&discard_game_view_pending_event_006291f0);
+            view_field(callback) = reinterpret_cast<ViewWord>(game_view_completion_table_006fc5fc);
+        }
+        set_game_view_pending_stream_callback_0063a2b0(reinterpret_cast<void*>(client), nullptr, reinterpret_cast<void*>(callback));
+        const auto table = reinterpret_cast<std::uintptr_t>(game_view_pending_callbacks_00756700);
+        for (ViewWord offset = 0; offset < 0x58u; offset += 8u) {
+            const auto item = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(12));
+            if (item != 0) {
+                const auto target = view_field(table + offset, 4);
+                view_field(item, 4) = 0;
+                view_field(item, 8) = target;
+                view_field(item) = reinterpret_cast<ViewWord>(game_view_completion_table_006fc5fc);
+            }
+            const auto index = view_field(table + offset);
+            const auto slot = client + 0xc8u + index * 4u;
+            const auto previous = view_field(slot);
+            if (previous != item) {
+                if (previous != 0) reinterpret_cast<GameViewChannel*>(previous)->release_0062bf50();
+                if (item != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(item + 4u));
+                view_field(slot) = item;
+            }
+        }
+        const auto final_callback = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(12));
+        if (final_callback != 0) {
+            view_field(final_callback, 4) = 0;
+            view_field(final_callback, 8) = reinterpret_cast<ViewWord>(&close_game_view_pending_event_00629220);
+            view_field(final_callback) = reinterpret_cast<ViewWord>(game_view_completion_table_006fc5fc);
+        }
+        const auto previous = view_field(client, 0x1bc);
+        if (previous != final_callback) {
+            if (previous != 0) reinterpret_cast<GameViewChannel*>(previous)->release_0062bf50();
+            if (final_callback != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(final_callback + 4u));
+            view_field(client, 0x1bc) = final_callback;
+        }
+        connect_game_view_pending_client_0067add0(reinterpret_cast<void*>(client), nullptr, &address, 0xffffffffu);
+    }
+    const auto data = view_field(address_value, 8);
+    if (data != 0) {
+        const auto references = view_field<std::uint8_t>(data - 1u);
+        if (references == 0) menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(data - 1u));
+        else view_field<std::uint8_t>(data - 1u) = static_cast<std::uint8_t>(references - 1u);
+    }
+    argument.armed = false;
+    return result != nullptr;
+}
+
+void __cdecl game_view_refresh_complete_00629280(void*);
+
+// Main 00629D80,505 bytes. Re-read the state after the real reset callback.
+void __cdecl start_game_view_refresh_00629d80() {
+    const auto state_address = reinterpret_cast<std::uintptr_t>(game_view_model_capacity_00f9cda0);
+    if (view_field(state_address) == 3) reset_game_server_view_00629f90();
+    if (view_field(state_address) != 0) return;
+    void* const allocated = menus::allocate_no_track_object_00401d10(0x108);
+    ViewPendingAllocation allocation{allocated};
+    void* result = nullptr;
+    if (allocated != nullptr) {
+        const auto context = view_field(reinterpret_cast<std::uintptr_t>(game_view_context_00f9caf4));
+        result = reinterpret_cast<GameViewClient*>(allocated)->construct_00647350(reinterpret_cast<void*>(context));
+    }
+    allocation.armed = false;
+    reinterpret_cast<GameViewClientSlot*>(game_view_gate_00f997b4)->replace_0062f230(result);
+    if (result == nullptr) return;
+    {
+        ViewOwnedWideText name, suffix, joined;
+        network::lower_protocol_0062e820(name.bytes, nullptr, 0);
+        const auto name_length = menus::lap_crt_wide_length_006c5c1a(reinterpret_cast<ViewWord>(startup_log_wide_name_00f85188));
+        reinterpret_cast<GameViewWideString*>(name.bytes)->assign_00631250(startup_log_wide_name_00f85188, name_length);
+        name.armed = true;
+        network::lower_protocol_0062e820(suffix.bytes, nullptr, 0);
+        const auto suffix_length = menus::lap_crt_wide_length_006c5c1a(reinterpret_cast<ViewWord>(game_view_refresh_suffix_00756de8));
+        reinterpret_cast<GameViewWideString*>(suffix.bytes)->assign_00631250(game_view_refresh_suffix_00756de8, suffix_length);
+        suffix.armed = true;
+        const auto combined = concatenate_game_view_strings_00634a20(joined.bytes, suffix.bytes, name.bytes);
+        const auto client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f997b4));
+        joined.armed = true;
+        const auto nested = view_field(client, 0x104);
+        reinterpret_cast<GameViewWideString*>(nested + 12u)->substring_0062e600(combined, 0, 0xffffffffu);
+        joined.release();
+        suffix.release();
+        name.release();
+    }
+    const auto client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f997b4));
+    const auto nested = view_field(client, 0x104);
+    view_field(nested, 8) = 0x06000022u;
+    const auto callback = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(12));
+    if (callback != 0) {
+        view_field(callback, 4) = 0;
+        view_field(callback, 8) = reinterpret_cast<ViewWord>(&game_view_refresh_complete_00629280);
+        view_field(callback) = reinterpret_cast<ViewWord>(game_view_completion_table_006fc5fc);
+    }
+    const auto callback_client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f997b4));
+    const auto callback_slot = callback_client + 0x20u;
+    const auto previous = view_field(callback_slot);
+    if (previous != callback) {
+        if (previous != 0) delete_view_reference(previous);
+        if (callback != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(callback + 4u));
+        view_field(callback_slot) = callback;
+    }
+    const auto timeout_client = view_field(reinterpret_cast<std::uintptr_t>(game_view_gate_00f997b4));
+    reinterpret_cast<GameViewClient*>(timeout_client)->timeout_0064c8a0(30000);
+    view_field(state_address) = 1;
+}
+
+// Main 006A55C0,35 bytes. Capture the slot before the atomic release and callback.
+void __fastcall release_game_view_routing_reference_006a55c0(void* receiver, void*) {
+    const auto object = view_field(reinterpret_cast<std::uintptr_t>(receiver));
+    if (object != 0) delete_view_reference(object);
+}
+
+// Main 006B8390,88 bytes. The allocator byte at offset zero is not accessed here.
+std::uint32_t __fastcall destroy_game_view_routing_list_006b8390(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto head = view_field(self, 4);
+    auto cursor = view_field(head);
+    while (cursor != head) {
+        const auto node = cursor;
+        cursor = view_field(cursor);
+        const auto previous = view_field(node, 4);
+        const auto next = view_field(node);
+        view_field(previous) = next;
+        const auto current_next = view_field(node);
+        const auto current_previous = view_field(node, 4);
+        view_field(current_next, 4) = current_previous;
+        release_game_view_routing_reference_006a55c0(reinterpret_cast<void*>(node + 8u), nullptr);
+        menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(node));
+        const auto count = view_field(self, 8);
+        view_field(self, 8) = count - 1u;
+    }
+    menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(view_field(self, 4)));
+    view_field(self, 4) = 0;
+    view_field(self, 8) = 0;
+    return 0;
+}
+
+// Main 0063A890,129 bytes. Normal releases use captures; unwinding reads argument homes.
+__declspec(noinline) void __cdecl game_view_socket_operation_complete_0063a890(void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto operation = homes[1];
+    const auto connection = homes[2];
+    ViewReferenceHomeScope connection_cleanup{&homes[2]};
+    ViewReferenceHomeScope operation_cleanup{&homes[1]};
+    process_game_view_queue_completion_0063a920(reinterpret_cast<void*>(connection), nullptr,
+        reinterpret_cast<void*>(operation));
+    operation_cleanup.armed = false;
+    if (operation != 0) delete_view_reference(operation);
+    connection_cleanup.armed = false;
+    if (connection != 0) delete_view_reference(connection);
+}
+
+// Main 00635BC0,4 bytes. Socket kind is a full DWORD.
+std::uint32_t __fastcall game_view_socket_kind_00635bc0(const void* receiver, void*) {
+    return view_field(reinterpret_cast<std::uintptr_t>(receiver), 0x24);
+}
+
+// Main 0062E2A0,81 bytes. Keep the incoming reference across the old destructor.
+__declspec(noinline) void* __fastcall replace_game_view_completion_reference_0062e2a0(
+    void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto old = view_field(self);
+    const auto incoming = homes[1];
+    if (old != incoming) {
+        if (old != 0) delete_view_reference(old);
+        if (incoming != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(incoming + 4u));
+        view_field(self) = incoming;
+    }
+    return reinterpret_cast<void*>(incoming);
+}
+
+// Main 00640FE0,81 bytes. This has the same native bytes as 0062E2A0.
+__declspec(noinline) void* __fastcall replace_game_view_socket_operation_reference_00640fe0(
+    void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto old = view_field(self);
+    const auto incoming = homes[1];
+    if (old != incoming) {
+        if (old != 0) delete_view_reference(old);
+        if (incoming != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(incoming + 4u));
+        view_field(self) = incoming;
+    }
+    return reinterpret_cast<void*>(incoming);
+}
+
+namespace {
+struct ViewAllocationHomeScope {
+    volatile ViewWord* home;
+    bool armed = true;
+    ~ViewAllocationHomeScope() noexcept(false) {
+        if (armed) menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(*home));
+    }
+};
+}
+
+// Main 0063A920,744 bytes. The borrowed argument home later holds the close flag and allocation.
+__declspec(noinline) void __fastcall process_game_view_queue_completion_0063a920(
+    void* receiver, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    auto& failed = *reinterpret_cast<volatile std::uint8_t*>(homes + 1);
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    ViewLockScope lock(self + 8u);
+    const auto operation = homes[1];
+    if (view_field(operation, 0x34) == 0 || game_view_socket_kind_00635bc0(receiver, nullptr) == 1) {
+        const auto open = game_view_socket_open_00635a10(receiver, nullptr);
+        failed = 0;
+        if (open == 0) failed = 1;
+    } else {
+        failed = 1;
+    }
+    ViewReferenceScope completion{0};
+    if (operation == view_field(self, 0x88)) {
+        const auto selected = view_field(self, 0x78);
+        replace_game_view_completion_reference_0062e2a0(
+            const_cast<ViewWord*>(&completion.value), nullptr, reinterpret_cast<void*>(selected));
+        replace_game_view_completion_reference_0062e2a0(
+            reinterpret_cast<void*>(self + 0x78u), nullptr, nullptr);
+        replace_game_view_socket_operation_reference_00640fe0(
+            reinterpret_cast<void*>(self + 0x88u), nullptr, nullptr);
+        if (failed == 0) {
+            if (view_field<std::uint8_t>(self, 0x9c) != 0 && view_field(self, 0x98) == 0) {
+                failed = 1;
+            } else {
+                start_game_view_socket_queue_0063b2b0(receiver, nullptr);
+            }
+        }
+    } else if (operation == view_field(self, 0x84)) {
+        const auto selected = view_field(self, 0x7c);
+        replace_game_view_completion_reference_0062e2a0(
+            const_cast<ViewWord*>(&completion.value), nullptr, reinterpret_cast<void*>(selected));
+        const auto killed = view_field<std::uint8_t>(operation, 0x39);
+        if (killed != 0) failed = 1;
+        if (killed == 0 && failed == 0) {
+            const auto receiving = view_field(self, 0x84);
+            const auto table = view_field(receiving);
+            const auto method = view_field(table, 0x14);
+            const auto next = reinterpret_cast<void*(__thiscall*)(void*)>(method)(
+                reinterpret_cast<void*>(receiving));
+            replace_game_view_socket_operation_reference_00640fe0(
+                reinterpret_cast<void*>(self + 0x84u), nullptr, next);
+            start_game_view_socket_receive_0063acc0(receiver, nullptr);
+        } else {
+            if (view_field<std::uint8_t>(self, 0x9c) != 0 && killed != 0) {
+                failed = 0;
+                replace_game_view_completion_reference_0062e2a0(
+                    const_cast<ViewWord*>(&completion.value), nullptr, nullptr);
+            }
+            replace_game_view_socket_operation_reference_00640fe0(
+                reinterpret_cast<void*>(self + 0x84u), nullptr, nullptr);
+        }
+    } else {
+        const auto registered = view_field(operation, 0x20);
+        const auto fast = reinterpret_cast<std::uintptr_t>(game_view_dynamic_cast_006c86ec(
+            reinterpret_cast<void*>(registered), 0, game_view_completion_base_type_007570d0,
+            game_view_queue_fast_completion_type_007571b0, 0));
+        if (fast != 0) {
+            const auto selected = view_field(fast, 0x10);
+            replace_game_view_completion_reference_0062e2a0(
+                const_cast<ViewWord*>(&completion.value), nullptr, reinterpret_cast<void*>(selected));
+        }
+    }
+    ViewReferenceScope close_completion{0};
+    if (failed != 0) {
+        const auto selected = view_field(self, 0x80);
+        replace_game_view_completion_reference_0062e2a0(
+            const_cast<ViewWord*>(&close_completion.value), nullptr, reinterpret_cast<void*>(selected));
+    }
+    lock.release();
+    if (completion.value != 0) {
+        InterlockedIncrement(reinterpret_cast<volatile LONG*>(operation + 4u));
+        ViewReferenceScope argument{operation};
+        const auto target = game_view_reference_00640850(
+            const_cast<ViewWord*>(&completion.value), nullptr);
+        const auto table = view_field(target);
+        argument.armed = false;
+        const auto method = view_field(table, 4);
+        reinterpret_cast<void(__thiscall*)(void*, ViewWord)>(method)(
+            reinterpret_cast<void*>(target), operation);
+    }
+    if (failed != 0) {
+        close_game_view_connection_00636ce0(receiver, nullptr);
+        if (close_completion.value != 0) {
+            const auto allocated = reinterpret_cast<ViewWord>(
+                menus::allocate_no_track_object_00401d10(0x5c));
+            homes[1] = allocated;
+            ViewAllocationHomeScope allocation{homes + 1};
+            auto close_operation = allocated;
+            if (allocated != 0) {
+                construct_game_view_socket_operation_00637150(
+                    reinterpret_cast<void*>(allocated), nullptr, receiver);
+                view_field(allocated) = reinterpret_cast<ViewWord>(game_view_close_operation_table_006fc7a4);
+                InterlockedIncrement(reinterpret_cast<volatile LONG*>(allocated + 4u));
+            } else {
+                close_operation = 0;
+            }
+            homes[1] = close_operation;
+            allocation.armed = false;
+            ViewReferenceHomeScope close_argument{homes + 1};
+            const auto selected = close_completion.value;
+            const auto old = view_field(close_operation, 0x20);
+            if (old != selected) {
+                if (old != 0) delete_view_reference(old);
+                if (selected != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(selected + 4u));
+                view_field(close_operation, 0x20) = selected;
+            }
+            const auto status = view_field(operation, 0x34);
+            finish_game_view_socket_operation_0064c4c0(
+                reinterpret_cast<void*>(close_operation), nullptr, status);
+            close_argument.armed = false;
+            if (close_operation != 0) delete_view_reference(close_operation);
+        }
+    }
+    close_completion.release();
+    completion.release();
+}
+
+// Main006C821A,41 bytes. The cached name is read only after lock27 returns.
+void __fastcall destroy_game_view_type_info_006c821a(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_field(self) = reinterpret_cast<ViewWord>(game_view_type_info_table_006ffaf0);
+    crt_lock_006d0236(27);
+    const auto cached = view_field(self, 4);
+    if (cached != 0) crt_free_006c6751(reinterpret_cast<void*>(cached));
+    crt_unlock_006d0297(27);
+}
+
+// Main006C8243,28 bytes. Read the current low flag byte after destruction.
+__declspec(noinline) void* __fastcall delete_game_view_type_info_006c8243(
+    void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    destroy_game_view_type_info_006c821a(receiver, nullptr);
+    const auto flags = *reinterpret_cast<volatile std::uint8_t*>(homes + 1);
+    if ((flags & 1u) != 0) menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(self));
+    return reinterpret_cast<void*>(self);
+}
+
+namespace {
+struct ViewDeleteSectionScope {
+    std::uintptr_t section;
+    bool armed = true;
+    ~ViewDeleteSectionScope() noexcept(false) {
+        if (armed) DeleteCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(section));
+    }
+};
+struct ViewAsyncOperationBaseScope {
+    void* receiver;
+    bool armed = true;
+    ~ViewAsyncOperationBaseScope() noexcept(false) {
+        if (armed) destroy_game_view_async_operation_0064c1f0(receiver, nullptr);
+    }
+};
+}
+
+// Main0064C1F0,110 bytes. The critical section precedes the final base-table reset.
+void __fastcall destroy_game_view_async_operation_0064c1f0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_field(self) = reinterpret_cast<ViewWord>(game_view_async_operation_table_006fcb0c);
+    const auto completion = view_field(self, 0x20);
+    ViewValueBaseScope base{receiver};
+    ViewDeleteSectionScope section{self + 8u};
+    if (completion != 0) delete_view_reference(completion);
+    DeleteCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(self + 8u));
+    section.armed = false;
+    base.armed = false;
+    reset_game_view_value_base_0062bf40(receiver, nullptr);
+}
+
+// Main0064C1D0,30 bytes. Flags are read from their current low-byte home.
+__declspec(noinline) void* __fastcall delete_game_view_async_operation_0064c1d0(
+    void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    destroy_game_view_async_operation_0064c1f0(receiver, nullptr);
+    const auto flags = *reinterpret_cast<volatile std::uint8_t*>(homes + 1);
+    if ((flags & 1u) != 0) menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(self));
+    return reinterpret_cast<void*>(self);
+}
+
+// Main0063A7F0,103 bytes. Base destruction also runs if the socket release throws.
+void __fastcall destroy_game_view_close_operation_0063a7f0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto connection = view_field(self, 0x54);
+    ViewAsyncOperationBaseScope base{receiver};
+    if (connection != 0) delete_view_reference(connection);
+    base.armed = false;
+    destroy_game_view_async_operation_0064c1f0(receiver, nullptr);
+}
+
+// Main0063A7D0,30 bytes. Return the captured receiver after optional deletion.
+__declspec(noinline) void* __fastcall delete_game_view_close_operation_0063a7d0(
+    void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    destroy_game_view_close_operation_0063a7f0(receiver, nullptr);
+    const auto flags = *reinterpret_cast<volatile std::uint8_t*>(homes + 1);
+    if ((flags & 1u) != 0) menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(self));
+    return reinterpret_cast<void*>(self);
+}
+
+// Main0065EDC0,31 bytes. The borrowed operation home is read after manager lookup.
+__declspec(noinline) void __cdecl remove_default_game_view_socket_operation_0065edc0(void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    if (default_game_view_scheduler_active_0065eba0() == 0) return;
+    const auto scheduler = view_field(reinterpret_cast<std::uintptr_t>(game_view_default_scheduler_00f9cf4c));
+    const auto manager = view_field(scheduler, 0x9c);
+    const auto operation = homes[1];
+    const auto table = view_field(manager);
+    const auto method = view_field(table, 0x20);
+    reinterpret_cast<void(__thiscall*)(void*, void*)>(method)(
+        reinterpret_cast<void*>(manager), reinterpret_cast<void*>(operation));
+}
+
+// Main0063D230,15 bytes. Cleanup delegates only while the registration byte is set.
+void __fastcall cleanup_game_view_socket_operation_0063d230(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    if (view_field<std::uint8_t>(self, 0x44) != 0)
+        remove_default_game_view_socket_operation_0065edc0(receiver);
+}
+
+// Main0065ED90,43 decoded bytes. The inactive path cancels the actual operation.
+__declspec(noinline) void __cdecl enqueue_default_game_view_socket_operation_0065ed90(void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    if (default_game_view_scheduler_active_0065eba0() != 0) {
+        const auto scheduler = view_field(reinterpret_cast<std::uintptr_t>(game_view_default_scheduler_00f9cf4c));
+        const auto manager = view_field(scheduler, 0x9c);
+        const auto operation = homes[1];
+        const auto table = view_field(manager);
+        const auto method = view_field(table, 0x1c);
+        reinterpret_cast<void(__thiscall*)(void*, void*)>(method)(
+            reinterpret_cast<void*>(manager), reinterpret_cast<void*>(operation));
+    } else {
+        const auto operation = homes[1];
+        cancel_game_view_timer_0064c3e0(reinterpret_cast<void*>(operation), nullptr, 1);
+    }
+}
+
+// Main0063D1E0,68 bytes. A missing socket does not skip the following virtual step.
+void __fastcall run_game_view_socket_operation_0063d1e0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    if (view_field(self, 0x54) == 0)
+        complete_game_view_timer_0064c420(receiver, nullptr, 100023);
+    const auto table = view_field(self);
+    const auto start = view_field(table, 0x0c);
+    auto status = reinterpret_cast<ViewWord(__thiscall*)(void*)>(start)(receiver);
+    if (status == 100001u) {
+        if (view_field(self, 0x30) == 1) {
+            enqueue_default_game_view_socket_operation_0065ed90(receiver);
+            return;
+        }
+        const auto current_table = view_field(self);
+        const auto step = view_field(current_table, 0x10);
+        status = reinterpret_cast<ViewWord(__thiscall*)(void*)>(step)(receiver);
+    }
+    complete_game_view_timer_0064c420(receiver, nullptr, status);
+}
+
+// Main006B83F0,14 bytes. The caller consumes the returned iterator-home address.
+void* __fastcall begin_game_view_routing_list_006b83f0(void* receiver, void*, void* iterator_home) {
+    const auto head = view_field(reinterpret_cast<std::uintptr_t>(receiver), 4);
+    const auto first = view_field(head);
+    const auto destination = reinterpret_cast<std::uintptr_t>(iterator_home);
+    view_field(destination) = first;
+    return reinterpret_cast<void*>(destination);
+}
+
+// Main006BD850,42 bytes. Both real callers discard EAX before its next use.
+void __cdecl construct_game_view_routing_reference_006bd850(void* receiver, const void* source) {
+    const auto destination = reinterpret_cast<std::uintptr_t>(receiver);
+    if (destination == 0) return;
+    const auto object = view_field(reinterpret_cast<std::uintptr_t>(source));
+    if (object != 0)
+        InterlockedIncrement(reinterpret_cast<volatile LONG*>(object + 4u));
+    view_field(destination) = object;
+}
+
+// Main006B8440,35 bytes. Capture the referenced object before its count changes.
+void __fastcall release_game_view_routing_slot_006b8440(void* receiver, void*) {
+    const auto object = view_field(reinterpret_cast<std::uintptr_t>(receiver));
+    if (object != 0) delete_view_reference(object);
+}
+
+// Main006BDBB0,30 bytes. Reference cleanup precedes the real public byte flag read.
+__declspec(noinline) void* __fastcall delete_game_view_routing_slot_006bdbb0(
+    void* receiver, void*, std::uint32_t) {
+    auto* const flags = reinterpret_cast<volatile std::uint8_t*>(_AddressOfReturnAddress()) + 4;
+    auto* const captured = receiver;
+    release_game_view_routing_reference_006a55c0(captured, nullptr);
+    if ((*flags & 1u) != 0) menus::delete_no_track_object_00401cf0(captured);
+    return captured;
+}
+
+// Main006B8400,62 bytes. Reload links after unlinking, then read the current output home.
+__declspec(noinline) void* __fastcall erase_game_view_routing_node_006b8400(
+    void* receiver, void*, void*, void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto node = homes[2];
+    const auto previous = view_field(node, 4);
+    const auto next = view_field(node);
+    const auto result = view_field(node);
+    view_field(previous) = next;
+    const auto current_next = view_field(node);
+    const auto current_previous = view_field(node, 4);
+    view_field(current_next, 4) = current_previous;
+    release_game_view_routing_reference_006a55c0(reinterpret_cast<void*>(node + 8u), nullptr);
+    menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(node));
+    const auto count = view_field(self, 8);
+    view_field(self, 8) = count - 1u;
+    const auto output = homes[1];
+    view_field(output) = result;
+    return reinterpret_cast<void*>(output);
+}
+
+// Main006B94E0,81 bytes. Capture the source home before linking the allocated node.
+__declspec(noinline) void* __fastcall insert_game_view_routing_node_006b94e0(
+    void* receiver, void*, void*, void*, const void*) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto position = homes[2];
+    auto previous = view_field(position, 4);
+    const auto node = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(12));
+    view_field(node) = position;
+    if (previous == 0) previous = node;
+    const auto source = homes[3];
+    view_field(node, 4) = previous;
+    view_field(position, 4) = node;
+    const auto current_previous = view_field(node, 4);
+    view_field(current_previous) = node;
+    construct_game_view_routing_reference_006bd850(
+        reinterpret_cast<void*>(node + 8u), reinterpret_cast<const void*>(source));
+    const auto count = view_field(self, 8);
+    view_field(self, 8) = count + 1u;
+    const auto output = homes[1];
+    view_field(output) = node;
+    return reinterpret_cast<void*>(output);
+}
+
+#pragma runtime_checks("", restore)
 }

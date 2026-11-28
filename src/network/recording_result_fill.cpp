@@ -47,7 +47,7 @@ std::int32_t uniform_weight(bool positive) {
         call core::random_uniform_005f56b0
         fmul qword ptr scale
         add esp,4
-        call core::ftol_006c5018
+        call core::_ftol
         mov result,eax}
     return result;
 }
@@ -97,7 +97,7 @@ std::int32_t sampled_weight(core::ModelPreparationWeights* model) {
         faddp st(1),st(0)
         fadd dword ptr a
         fmul dword ptr scale
-        call core::ftol_006c5018
+        call core::_ftol
         mov result,eax}
     auto bonus=50u-static_cast<std::uint32_t>(result);
     if(static_cast<std::int32_t>(bonus)<0)bonus=0;

@@ -19,3 +19,7 @@ std::int32_t __cdecl skip_main_surface_data_005ebce0(void*, unsigned long, unsig
 std::int32_t __cdecl main_surface_reject_005ebbb0(void*, unsigned long, unsigned long, long, ::PapyFile*);
 
 }
+
+namespace nr2003::server {
+std::int32_t __cdecl skip_startup_surface_005eb4d0(PapyFile*);
+}

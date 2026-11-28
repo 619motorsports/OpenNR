@@ -2,6 +2,10 @@
 #include <Windows.h>
 #include <GL/gl.h>
 namespace nr::graphics {
+// 10051C3B..10051CA3: twelve words shared with the instance light passes.
+alignas(4) std::uint8_t ogl_scene_light_state_1017a8c8[48];
+alignas(4) const std::uint8_t ogl_scene_light_view_10067144[4]{0xe1, 0x2e, 0x65, 0x42};
+
 // rend_ogl.dll 10051A70, 640 bytes; published vectors and native x87 state.
 __declspec(naked) void __fastcall update_ogl_directional_light_10051a70(void*, void*, void*, void*, void*) {
     __asm {
@@ -474,7 +478,7 @@ __declspec(naked) void __fastcall update_ogl_attached_lights_10054d50(void*, voi
     loc_10054e14:
         fstp dword ptr [ebx + 050h]
     loc_10054e17:
-        call normalize_ogl_light_direction_10057e50
+        call normalize_ogl_vector_10057e50
     loc_10054e1c:
         add esp, 024h
     loc_10054e1f:
@@ -494,151 +498,6 @@ __declspec(naked) void __fastcall update_ogl_attached_lights_10054d50(void*, voi
     loc_10054e2e:
         add esp, 04ch
     loc_10054e31:
-        _emit 0c3h
-    }
-}
-// rend_ogl.dll 10054F40, 207 bytes; published vectors and native x87 state.
-__declspec(naked) void __fastcall update_ogl_wind_lights_10054f40(void*, void*) {
-    __asm {
-    loc_10054f40:
-        mov al, byte ptr [ecx + 02c07ah]
-    loc_10054f46:
-        sub esp, 08h
-    loc_10054f49:
-        test al, al
-    loc_10054f4b:
-        push esi
-    loc_10054f4c:
-        je loc_1005500a
-    loc_10054f52:
-        fld dword ptr [ecx + 02c06eh]
-    loc_10054f58:
-        fcomp dword ptr [ogl_image_zero_10065820]
-    loc_10054f5e:
-        mov byte ptr [ecx + 02c07ah], 00h
-    loc_10054f65:
-        mov dword ptr [esp + 04h], 00h
-    loc_10054f6d:
-        fnstsw ax
-    loc_10054f6f:
-        test ah, 044h
-    loc_10054f72:
-        jp loc_10054f87
-    loc_10054f74:
-        fld dword ptr [ecx + 02c072h]
-    loc_10054f7a:
-        fcomp dword ptr [ogl_image_zero_10065820]
-    loc_10054f80:
-        fnstsw ax
-    loc_10054f82:
-        test ah, 044h
-    loc_10054f85:
-        jnp loc_10054f99
-    loc_10054f87:
-        fld dword ptr [ecx + 02c072h]
-    loc_10054f8d:
-        fld dword ptr [ecx + 02c06eh]
-    loc_10054f93:
-        fpatan
-    loc_10054f95:
-        fstp dword ptr [esp + 04h]
-    loc_10054f99:
-        fld dword ptr [ecx + 02c076h]
-    loc_10054f9f:
-        fld dword ptr [ecx + 02c072h]
-    loc_10054fa5:
-        fld dword ptr [ecx + 02c06eh]
-    loc_10054fab:
-        fld st(0)
-    loc_10054fad:
-        fmul st(0), st(1)
-    loc_10054faf:
-        fld st(2)
-    loc_10054fb1:
-        fmul st(0), st(3)
-    loc_10054fb3:
-        mov esi, dword ptr [ecx + 02c06ah]
-    loc_10054fb9:
-        test esi, esi
-    loc_10054fbb:
-        faddp st(1), st(0)
-    loc_10054fbd:
-        fld st(3)
-    loc_10054fbf:
-        fmul st(0), st(4)
-    loc_10054fc1:
-        faddp st(1), st(0)
-    loc_10054fc3:
-        fsqrt
-    loc_10054fc5:
-        fstp dword ptr [esp + 08h]
-    loc_10054fc9:
-        fstp st(0)
-    loc_10054fcb:
-        fstp st(0)
-    loc_10054fcd:
-        fstp st(0)
-    loc_10054fcf:
-        je loc_1005500a
-    loc_10054fd1:
-        push ebx
-    loc_10054fd2:
-        mov ebx, dword ptr [esp + 0ch]
-    loc_10054fd6:
-        push edi
-    loc_10054fd7:
-        mov edi, dword ptr [esp + 0ch]
-    loc_10054fdb:
-        mov eax, dword ptr [esi]
-    loc_10054fdd:
-        test eax, eax
-    loc_10054fdf:
-        je loc_10055001
-    loc_10054fe1:
-        mov eax, dword ptr [eax + 030h]
-    loc_10054fe4:
-        test eax, eax
-    loc_10054fe6:
-        je loc_10054ff5
-    loc_10054fe8:
-        lea ecx, [eax + 02ch]
-    loc_10054feb:
-        push 00h
-    loc_10054fed:
-        push 00h
-    loc_10054fef:
-        push edi
-    loc_10054ff0:
-        mov eax, dword ptr [ecx]
-    loc_10054ff2:
-        call dword ptr [eax + 08h]
-    loc_10054ff5:
-        mov ecx, dword ptr [esi + 04h]
-    loc_10054ff8:
-        test ecx, ecx
-    loc_10054ffa:
-        je loc_10055001
-    loc_10054ffc:
-        mov edx, dword ptr [ecx]
-    loc_10054ffe:
-        push ebx
-    loc_10054fff:
-        call dword ptr [edx]
-    loc_10055001:
-        mov esi, dword ptr [esi + 08h]
-    loc_10055004:
-        test esi, esi
-    loc_10055006:
-        jne loc_10054fdb
-    loc_10055008:
-        pop edi
-    loc_10055009:
-        pop ebx
-    loc_1005500a:
-        pop esi
-    loc_1005500b:
-        add esp, 08h
-    loc_1005500e:
         _emit 0c3h
     }
 }

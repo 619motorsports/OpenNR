@@ -1,216 +1,193 @@
 #include "track_path_geometry_dependencies.h"
 
-#pragma runtime_checks("", off)
+#pragma STDC FENV_ACCESS ON
+static_assert(__LDBL_MANT_DIG__ == 64);
+
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+extern std::uint8_t server_zero_state_00760000[0x84f000];
+extern std::uint32_t car_configuration_map_00724ab8[];
+extern std::uint8_t car_template_head_00726280[];
+std::uint32_t __cdecl car_context_004233a0();
+std::int32_t __cdecl first_nonzero_class_004233c0();
+std::uint8_t* __cdecl race_configuration_00544700();
+long double __cdecl crt_power_006c5750(long double, long double);
+void* __cdecl selected_track_path_model_00432d10(std::int32_t);
+
+float track_model_coefficients_007484d0[] = {
+    __builtin_bit_cast(float, 0x3fab851fu), 1.0f,
+    __builtin_bit_cast(float, 0xbe570a3du), __builtin_bit_cast(float, 0xbe570a3du),
+    __builtin_bit_cast(float, 0xb90f493du), __builtin_bit_cast(float, 0xb94899bbu),
+    0.5f, __builtin_bit_cast(float, 0x3e27904au), 1.0f,
+};
+#else
 namespace nr::physics {
-using nr2003::network::discovery_minimum_interval_006e9804;
-using nr2003::core::track_pair_small_006e9814;
-using nr2003::core::model_prepare_numerator_006e9818;
-using nr2003::core::track_pair_three_006ea448;
-using nr2003::core::damage_selection_threshold_006ea470;
-using nr2003::menus::audio_percent_scale_006ea4a4;
-using nr2003::menus::audio_fade_step_006ea4cc;
-using nr2003::core::controller_step_constant_006ea504;
-using nr2003::core::controller_step_constant_006ecfe8;
-using nr2003::core::controller_step_constant_006ed000;
-using nr2003::core::track_finish_floor_006ed020;
-using nr2003::core::track_child_update_speed_bias_006efe48;
-using nr2003::core::track_child_forward_scale_006f410c;
-using nr2003::network::particle_merge_minimum_006f412c;
-using nr2003::core::track_pair_grip_006f4164;
-using nr2003::core::car_configuration_map_00725ab8;
-using nr2003::core::car_template_head_00727280;
-using nr2003::core::track_initial_banks_00734368;
-using nr2003::core::model_prepare_scalar_00b8f258;
-using nr2003::core::track_frame_row_00b8faa0;
-using nr2003::core::model_weight_selection_00bdbd00;
+#endif
+namespace {
+using Word = std::uint32_t;
 
-// Main 0050CD80, 708 bytes. Preserve native x87 rounding and published words.
-__declspec(naked) void __cdecl configure_track_path_model_0050cd80() {
-    __asm {
-        sub	esp, 08h
-        push	ebp
-        push	esi
-        push	edi
-        call nr2003::core::first_nonzero_class_004233c0
-        push	eax
-        call selected_track_path_model_00432d10
-        add	esp, 04h
-        mov	esi, eax
-        mov	ecx, esi
-        push	00h
-        call nr2003::core::TrackInitialGeometry::bank_0056ed60
-        mov	ecx, dword ptr [track_initial_banks_00734368]
-        push	01h
-        mov	ebp, dword ptr [ecx + 4*eax]
-        mov	ecx, esi
-        call nr2003::core::TrackInitialGeometry::bank_0056ed60
-        fld	dword ptr [esi + 024h]
-        fadd	dword ptr [esi + 08h]
-        mov	edx, dword ptr [track_initial_banks_00734368]
-        fadd	dword ptr [track_path_constant_006f4094]
-        mov	edi, dword ptr [edx + 4*eax]
-        fstp	dword ptr [esp + 010h]
-        fld	dword ptr [ebp + 03ch]
-        fmul	dword ptr [surface_quarter_006ea50c]
-        fld	dword ptr [ebp + 040h]
-        fmul	dword ptr [track_pair_grip_006f4164]
-        fdivp	st(1), st(0)
-        fld	dword ptr [edi + 03ch]
-        fmul	dword ptr [surface_three_quarters_006ed6c8]
-        fld	dword ptr [edi + 040h]
-        fmul	dword ptr [track_pair_grip_006f4164]
-        fdivp	st(1), st(0)
-        faddp	st(1), st(0)
-        fstp	dword ptr [track_path_field_0074946c]
-        fld	dword ptr [ebp + 040h]
-        fmul	dword ptr [track_path_constant_006f4160]
-        fld	dword ptr [edi + 040h]
-        fmul	dword ptr [track_path_constant_006f415c]
-        faddp	st(1), st(0)
-        fstp	dword ptr [track_path_field_00749468]
-        call race_configuration_00544bf0
-        test	byte ptr [eax + 050h], 04h
-        je branch_0050ce38
-        call race_configuration_00544bf0
-        mov	al, byte ptr [eax + 064h]
-        shr	al, 1
-        and	eax, 0ffh
-        mov	dword ptr [esp + 0ch], eax
-        fild	dword ptr [esp + 0ch]
-        jmp branch_0050ce4a
-    branch_0050ce38:
-        call race_configuration_00544bf0
-        xor	ecx, ecx
-        mov	cl, byte ptr [eax + 05fh]
-        mov	dword ptr [esp + 0ch], ecx
-        fild	dword ptr [esp + 0ch]
-    branch_0050ce4a:
-        fcom	dword ptr [controller_step_constant_006ed000]
-        fnstsw	ax
-        test	ah, 05h
-        jp branch_0050ce5f
-        fstp	st(0)
-        fld	dword ptr [track_constant_006ed00c]
-    branch_0050ce5f:
-        fmul	dword ptr [audio_percent_scale_006ea4a4]
-        cmp	dword ptr [model_weight_selection_00bdbd00], 04h
-        fsub	dword ptr [track_one_006e97d8]
-        jne branch_0050ce7c
-        fmul	dword ptr [surface_quarter_006ea50c]
-        jmp branch_0050ce82
-    branch_0050ce7c:
-        fmul	dword ptr [coefficient_records_0074aa70+08c8h]
-    branch_0050ce82:
-        fadd	dword ptr [track_one_006e97d8]
-        fmul	dword ptr [track_path_field_00749468]
-        fld	dword ptr [coefficient_records_0074aa70+06a0h]
-        fmul	st(0), st(1)
-        fstp	dword ptr [track_path_field_00749468]
-        fstp	st(0)
-        fld	dword ptr [edi + 054h]
-        fst	dword ptr [track_path_field_00749474]
-        fstp	dword ptr [track_path_field_00b8f368]
-        fld	qword ptr [controller_step_constant_006ecfe8]
-        fld	dword ptr [track_path_field_00749474]
-        fsub	qword ptr [track_constant_006e9808]
-        call nr2003::core::crt_x87_pow_006c5c40
-        fmul	dword ptr [track_path_field_00749474]
-        fstp	dword ptr [track_path_field_00b8fa8c]
-        fld	qword ptr [controller_step_constant_006ecfe8]
-        fld	dword ptr [track_path_field_00749474]
-        call nr2003::core::crt_x87_pow_006c5c40
-        fld	dword ptr [track_path_field_00b8fa8c]
-        fmul	qword ptr [controller_step_constant_006ecfe8]
-        fsubp	st(1), st(0)
-        fstp	dword ptr [track_path_field_00b8f204]
-        fld	dword ptr [ebp + 054h]
-        fst	dword ptr [track_path_field_00749470]
-        fstp	dword ptr [track_path_field_00b8f254]
-        fld	qword ptr [controller_step_constant_006ecfe8]
-        fld	dword ptr [track_path_field_00749470]
-        fsub	qword ptr [track_constant_006e9808]
-        call nr2003::core::crt_x87_pow_006c5c40
-        fmul	dword ptr [track_path_field_00749470]
-        fstp	dword ptr [track_path_field_00b8f920]
-        fld	qword ptr [controller_step_constant_006ecfe8]
-        fld	dword ptr [track_path_field_00749470]
-        call nr2003::core::crt_x87_pow_006c5c40
-        fld	dword ptr [track_path_field_00b8f920]
-        fmul	qword ptr [controller_step_constant_006ecfe8]
-        fsubp	st(1), st(0)
-        fstp	dword ptr [track_path_field_00b8fa58]
-        fld	dword ptr [track_one_006e97d8]
-        fdiv	dword ptr [esp + 010h]
-        mov	edx, dword ptr [esi + 0e8h]
-        push	edx
-        push	esi
-        fstp	dword ptr [esp + 014h]
-        call interpolate_track_path_rear_00410ae0
-        fld	dword ptr [esi + 0c8h]
-        fmul	dword ptr [track_path_constant_006ee5b0]
-        faddp	st(1), st(0)
-        fld	dword ptr [esi + 0bch]
-        fmul	dword ptr [damage_selection_threshold_006ea470]
-        faddp	st(1), st(0)
-        fadd	dword ptr [esi + 0ach]
-        fmul	dword ptr [esi + 0a0h]
-        fmul	dword ptr [esp + 014h]
-        fmul	dword ptr [controller_step_constant_006ea504]
-        fstp	dword ptr [track_path_field_00749478]
-        mov	eax, dword ptr [esi + 0e4h]
-        push	eax
-        push	esi
-        call interpolate_track_path_front_00410a90
-        fld	dword ptr [esi + 0c4h]
-        fmul	dword ptr [track_path_constant_006ee5b0]
-        fld	dword ptr [esi + 0b8h]
-        fmul	dword ptr [damage_selection_threshold_006ea470]
-        add	esp, 010h
-        faddp	st(1), st(0)
-        fsub	dword ptr [esi + 0a8h]
-        faddp	st(1), st(0)
-        fmul	dword ptr [esi + 0a0h]
-        fmul	dword ptr [esp + 0ch]
-        fmul	dword ptr [controller_step_constant_006ea504]
-        fstp	dword ptr [track_path_field_0074947c]
-        mov	dword ptr [track_path_field_00749480], 03f000000h
-        mov	edx, dword ptr [car_template_head_00727280]
-        fld	dword ptr [esi + 05ch]
-        fdiv	dword ptr [esi + 038h]
-        fstp	dword ptr [track_path_field_00749484]
-        mov	ecx, dword ptr [esi]
-        mov	eax, dword ptr [edx + 4*ecx]
-        fld	dword ptr [eax + 030h]
-        fmul	dword ptr [track_path_constant_006f4158]
-        fld	dword ptr [track_path_divisor_006f40b0]
-        fmul	dword ptr [esp + 010h]
-        fchs
-        fdivp	st(1), st(0)
-        fstp	dword ptr [track_path_field_00b8f808]
-        fld	dword ptr [edi + 02ch]
-        fdiv	dword ptr [edi + 028h]
-        pop	edi
-        pop	esi
-        pop	ebp
-        fmul	dword ptr [track_finish_floor_006ed020]
-        fadd	dword ptr [audio_fade_step_006ea4cc]
-        fstp	dword ptr [track_path_field_00749488]
-        add	esp, 08h
-        ret
-    }
+template<class T>
+const volatile T& read(const void* owner, unsigned offset = 0) {
+    return *reinterpret_cast<const volatile T*>(reinterpret_cast<std::uintptr_t>(owner) + offset);
 }
 
-// Main 00432D10, 23 bytes. Preserve native x87 rounding and published words.
-__declspec(naked) void* __cdecl selected_track_path_model_00432d10(std::int32_t) {
-    __asm {
-        call nr2003::core::car_context_004233a0
-        mov	ecx, dword ptr [esp + 04h]
-        lea	ecx, [ecx + 2*ecx]
-        lea	edx, [eax + 2*ecx]
-        mov	eax, dword ptr [4*edx + car_configuration_map_00725ab8]
-        ret
-    }
+long double scalar(const void* owner, unsigned offset = 0) {
+    return read<float>(owner, offset);
 }
 
+void store(void* output, long double number) {
+    *static_cast<volatile float*>(output) = static_cast<float>(number);
 }
-#pragma runtime_checks("", restore)
+
+struct PathResponse {
+    void* radius;
+    void* mirror;
+    void* slope;
+    void* intercept;
+};
+
+struct PathModelOutput {
+    void* mix;
+    void* grip;
+    PathResponse front;
+    PathResponse rear;
+    void* rear_bias;
+    void* front_bias;
+    void* blend;
+    void* ratio;
+    void* power;
+    void* response;
+};
+
+#if defined(NR2003_SERVER_FOREGROUND)
+template<unsigned Address>
+constexpr auto bss = server_zero_state_00760000 + (Address - 0x00760000);
+
+constexpr auto& banks = track_initial_banks_00733368;
+constexpr auto& model_map = car_configuration_map_00724ab8;
+constexpr auto& model_templates = car_template_head_00726280;
+constexpr auto& coefficients = coefficient_records_00749ad8;
+constexpr auto* weight_selection = bss<0x00bdad70>;
+constexpr auto read_race_configuration = race_configuration_00544700;
+constexpr auto path_power = crt_power_006c5750;
+
+constexpr auto* fields = track_model_coefficients_007484d0;
+constexpr PathModelOutput output{
+    fields, fields + 1,
+    {fields + 2, bss<0x00b8e2c4>, bss<0x00b8e990>, bss<0x00b8eac8>},
+    {fields + 3, bss<0x00b8e3d8>, bss<0x00b8eafc>, bss<0x00b8e274>},
+    fields + 4, fields + 5, fields + 6, fields + 7, bss<0x00b8e878>, fields + 8,
+};
+
+Word wheel_bank(const void* model, Word wheel) {
+    const auto direction = read<std::int32_t>(bss<0x00bdce50>);
+    if (direction < 0) wheel ^= 1;
+    else if (direction == 0 && wheel == 0) wheel = 1;
+    return read<Word>(model, 0x4c + 4u * wheel);
+}
+#else
+using namespace nr2003::core;
+constexpr auto& banks = track_initial_banks_00734368;
+constexpr auto& model_map = car_configuration_map_00725ab8;
+constexpr auto& model_templates = car_template_head_00727280;
+constexpr auto& coefficients = coefficient_records_0074aa70;
+constexpr auto* weight_selection = model_weight_selection_00bdbd00;
+constexpr auto read_race_configuration = race_configuration_00544bf0;
+
+constexpr PathModelOutput output{
+    track_path_field_00749468, track_path_field_0074946c,
+    {track_path_field_00749470, track_path_field_00b8f254, track_path_field_00b8f920, track_path_field_00b8fa58},
+    {track_path_field_00749474, track_path_field_00b8f368, track_path_field_00b8fa8c, track_path_field_00b8f204},
+    track_path_field_00749478, track_path_field_0074947c, track_path_field_00749480, track_path_field_00749484,
+    track_path_field_00b8f808, track_path_field_00749488,
+};
+
+Word wheel_bank(void* model, Word wheel) {
+    return static_cast<TrackInitialGeometry*>(model)->bank_0056ed60(wheel);
+}
+
+constexpr auto path_power = evaluate_track_path_power;
+#endif
+
+void write_response(const void* bank, const PathResponse& response) {
+    const auto value = scalar(bank, 0x54);
+    store(response.radius, value);
+    store(response.mirror, value);
+    const auto slope = path_power(0.75L, scalar(response.radius) - 1.0L);
+    store(response.slope, slope * scalar(response.radius));
+    const auto curve = path_power(0.75L, scalar(response.radius));
+    store(response.intercept, curve - scalar(response.slope) * 0.75L);
+}
+}
+
+// Main 0050CD80 / Server 0050C890.
+#if defined(NR2003_SERVER_FOREGROUND)
+void __cdecl configure_track_path_model_0050c890() {
+#else
+void __cdecl configure_track_path_model_0050cd80() {
+#endif
+    auto* model = selected_track_path_model_00432d10(first_nonzero_class_004233c0());
+    const auto front_index = wheel_bank(model, 0);
+    const auto* front = banks.records[front_index];
+    const auto rear_index = wheel_bank(model, 1);
+    const auto* rear = banks.records[rear_index];
+    volatile float denominator = static_cast<float>((scalar(model, 0x24) + scalar(model, 8)) + 90.0L);
+
+    const auto grip = [](const void* bank, long double share) {
+        const auto numerator = scalar(bank, 0x3c) * share;
+        const auto divisor = scalar(bank, 0x40) * 0x1.19999ap+0f;
+        return numerator / divisor;
+    };
+    const auto front_grip = grip(front, 0.25L);
+    const auto rear_grip = grip(rear, 0.75L);
+    store(output.grip, front_grip + rear_grip);
+    const auto front_mix = scalar(front, 0x40) * 0x1.19999ap-2f;
+    const auto rear_mix = scalar(rear, 0x40) * 0x1.a66668p-1f;
+    store(output.mix, front_mix + rear_mix);
+
+    const auto flags = read<std::uint8_t>(read_race_configuration(), 0x50);
+    const auto* config = read_race_configuration();
+    const auto setting = flags & 4 ? read<std::uint8_t>(config, 0x64) >> 1
+                                  : read<std::uint8_t>(config, 0x5f);
+    const long double level = setting < 50 ? 100 : setting;
+    const auto weight = (level * 0x1.47ae14p-7f) - 1.0L;
+    const auto scale = read<Word>(weight_selection) == 4
+        ? 0.25L : static_cast<long double>(static_cast<volatile nr::physics::CoefficientRecord&>(coefficients[93]).value);
+    const auto factor = (weight * scale + 1.0L) * scalar(output.mix);
+    const auto coefficient = static_cast<volatile nr::physics::CoefficientRecord&>(coefficients[70]).value;
+    store(output.mix, static_cast<long double>(coefficient) * factor);
+
+    write_response(rear, output.rear);
+    write_response(front, output.front);
+
+    volatile float reciprocal = static_cast<float>(1.0L / denominator);
+    const auto rear_travel = interpolate_track_path_rear_00410ae0(model, read<float>(model, 0xe8));
+    const auto rear_angle = rear_travel + scalar(model, 0xc8) * 25.0L;
+    const auto rear_bias = (rear_angle + scalar(model, 0xbc) * 0x1.99999ap-2f) + scalar(model, 0xac);
+    store(output.rear_bias, ((rear_bias * scalar(model, 0xa0)) * reciprocal) * 0x1.333334p-1f);
+
+    const auto front_travel = interpolate_track_path_front_00410a90(model, read<float>(model, 0xe4));
+    const auto front_tilt = scalar(model, 0xc4) * 25.0L + scalar(model, 0xb8) * 0x1.99999ap-2f;
+    const auto front_bias = (front_tilt - scalar(model, 0xa8)) + front_travel;
+    store(output.front_bias, ((front_bias * scalar(model, 0xa0)) * reciprocal) * 0x1.333334p-1f);
+
+    store(output.blend, 0.5L);
+    const auto* templates = read<const void* const*>(model_templates);
+    store(output.ratio, scalar(model, 0x5c) / scalar(model, 0x38));
+    const auto* selected = templates[read<Word>(model)];
+    const auto power = scalar(selected, 0x30) * 746.0L;
+    const auto load = -(-0x1.39999ap+3f * static_cast<long double>(denominator));
+    store(output.power, power / load);
+    const auto response = (scalar(rear, 0x2c) / scalar(rear, 0x28)) * 0x1.ccccccp-1f;
+    store(output.response, response + 0x1.99999ap-4f);
+}
+
+// Main and Server 00432D10. Six model pointers per class.
+void* __cdecl selected_track_path_model_00432d10(std::int32_t model_class) {
+#if !defined(NR2003_SERVER_FOREGROUND)
+    using nr2003::core::car_context_004233a0;
+#endif
+    const auto index = car_context_004233a0() + 6u * static_cast<Word>(model_class);
+    return reinterpret_cast<void*>(read<Word>(model_map, 4u * index));
+}
+}

@@ -4,7 +4,6 @@
 
 namespace nr::graphics {
 
-extern std::uint8_t ogl_named_resource_wrap_10075d75[];
 extern char ogl_named_resource_texture_path_10072020[];
 
 std::uint32_t __cdecl initialize_ogl_named_resource_cache_1002e8e0();

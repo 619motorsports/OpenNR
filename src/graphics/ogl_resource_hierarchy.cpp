@@ -1,6 +1,10 @@
 #include "ogl_resource_hierarchy.h"
 
 namespace nr::graphics {
+
+const std::uint8_t ogl_hierarchy_allocation_name_10072470[] = "BBoxTree";
+const std::uint8_t ogl_hierarchy_source_path_10072494[] = R"(./h\world.h)";
+
 namespace {
 struct HierarchyScratch {
     std::uint32_t payload;

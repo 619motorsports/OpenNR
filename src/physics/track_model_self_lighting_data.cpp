@@ -20,5 +20,4 @@ char self_lighting_specular_format_00754a50[48] = "%sspecular light set, r, g, b
 char self_lighting_ambient_true_00754a80[5] = "true";
 char self_lighting_ambient_false_00754a88[6] = "false";
 char self_lighting_ambient_format_00754a90[47] = "%sambient light set, r, g, b = %s, %f, %f, %f\n";
-ModelDescriptorRegistration self_lighting_registration_00f6e35c = {};
 }

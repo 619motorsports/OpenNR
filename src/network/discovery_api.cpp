@@ -1,30 +1,30 @@
 #include "discovery_api.h"
 #include "discovery_ticks.h"
 #include "rts_ring.h"
+#include <intrin.h>
 
 namespace nr2003::network {
 
 // NR2003.exe 005CD240..005CD281, 66 bytes. Normal cdecl entry has DF clear.
-__declspec(noinline) std::uint32_t __cdecl set_discovery_payload_005cd240(
-    const void* input_buffer, std::uint32_t bytes) {
-    if (bytes >= 0xFF)
-        return 0;
+__declspec(noinline) std::uint32_t __cdecl set_discovery_payload_005cd240(const void*, std::uint32_t) {
+    const auto* home = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    const auto bytes = home[1];
+    if (bytes >= 0xFF) return 0;
     if (bytes != 0) {
-        auto* destination = discovery_payload_00f5a408 + 1;
-        __asm {
-            mov esi, input_buffer
-            mov edi, destination
-            mov ecx, bytes
-            mov edx, ecx
-            shr ecx, 2
-            rep movsd
-            mov ecx, edx
-            and ecx, 3
-            rep movsb
+        const auto source = home[0];
+        const auto destination = reinterpret_cast<std::uintptr_t>(discovery_payload_00f5a408) + 1u;
+        std::uint32_t offset = 0;
+        for (; offset != (bytes & ~3u); offset += 4u) {
+            *reinterpret_cast<volatile std::uint32_t*>(destination + offset) =
+                *reinterpret_cast<const volatile std::uint32_t*>(source + offset);
+        }
+        for (; offset != bytes; ++offset) {
+            *reinterpret_cast<volatile std::uint8_t*>(destination + offset) =
+                *reinterpret_cast<const volatile std::uint8_t*>(source + offset);
         }
     }
-    *reinterpret_cast<volatile std::uint8_t*>(discovery_payload_00f5a408) = 0x73;
-    discovery_payload_size_00f5a380 = static_cast<std::int32_t>(bytes + 1);
+    *static_cast<volatile std::uint8_t*>(discovery_payload_00f5a408) = 0x73;
+    discovery_payload_size_00f5a380 = static_cast<std::int32_t>(bytes + 1u);
     return 1;
 }
 

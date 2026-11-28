@@ -1,272 +1,122 @@
 #include "sound_bank_pcm.h"
-#include "../physics/track_coordinates.h"
+#include <cstring>
 
-namespace nr2003::menus {
+static_assert(__LDBL_MANT_DIG__ == 64);
 
-using nr::physics::track_zero_006ea454;
-using nr::physics::track_one_006e97d8;
+namespace nr2003 {
+namespace core { extern unsigned char main_zero_state_00761000[0x84f000]; }
+namespace server { extern unsigned char server_zero_state_00760000[0x84f000]; }
 
-// Retain native x87/MMX state and callback capture boundaries.
-__declspec(naked) std::uint32_t __fastcall mix_sound_bank_zero_phase_004ec8d0(
-    SoundBankResource*, void*, void*, std::uint32_t, std::uint32_t) {
-    __asm {
-        PUSH ECX
-        MOV EDX,dword ptr [ESP + 010h]
-        PUSH EBX
-        PUSH EBP
-        MOV EBP,dword ptr [ESP + 014h]
-        PUSH ESI
-        MOV ESI,ECX
-        LEA ECX,[ESP + 0ch]
-        PUSH EDI
-        MOV EAX,dword ptr [ESI]
-        PUSH ECX
-        MOV ECX,dword ptr [ESP + 01ch]
-        PUSH 00h
-        PUSH 03f800000h
-        PUSH EDX
-        PUSH EBP
-        PUSH ECX
-        MOV ECX,ESI
-        MOV dword ptr [ESP + 028h],00h
-        CALL dword ptr [EAX + 038h]
-        MOV EBX,dword ptr [ESI + 014h]
-        MOV EDI,EAX
-        TEST EBX,EBX
-        JZ pcm_004ec95c
-        MOV AL,byte ptr [ESI + 07c0h]
-        TEST AL,AL
-        JZ pcm_004ec95c
-        FLD dword ptr [ESP + 010h]
-        FCOMP dword ptr [sound_bank_crossfade_start_006ea504]
-        CMP EDI,EBP
-        FNSTSW AX
-        JC pcm_004ec932
-        AND EAX,04100h
-        JNZ pcm_004ec95c
-        MOV EAX,01h
-        JMP pcm_004ec942
-    pcm_004ec932:
-        AND EAX,04100h
-        JNZ pcm_004ec940
-        MOV EAX,01h
-        JMP pcm_004ec942
-    pcm_004ec940:
-        XOR EAX,EAX
-    pcm_004ec942:
-        MOV byte ptr [ESI + 07c3h],AL
-        call sound_bank_time_004eebf0
-        SUB ESP,08h
-        MOV ECX,EBX
-        FSTP qword ptr [ESP]
-        PUSH 02h
-        call transition_sound_bank_parent_004f02d0
-    pcm_004ec95c:
-        MOV EAX,EDI
-        POP EDI
-        POP ESI
-        POP EBP
-        POP EBX
-        POP ECX
-        RET 0ch
+namespace {
+using menus::SoundBankResource;
+using menus::SoundSample;
+using menus::WaveVoice;
+
+using Render = std::uint32_t (__thiscall*)(SoundBankResource*, void*, std::uint32_t,
+    std::uint32_t, float, std::uint32_t, float*);
+using Format = std::uint8_t (__thiscall*)(WaveVoice*);
+using Read = std::uint32_t (__thiscall*)(WaveVoice*, void*, std::uint32_t, std::uint32_t);
+using Seek = std::uint32_t (__thiscall*)(WaveVoice*, std::uint32_t);
+
+template<auto Clock, auto Transition>
+std::uint32_t mix_zero_phase(
+    SoundBankResource* resource, void* output, std::uint32_t requested, std::uint32_t options) {
+    float metric = 0.0f;
+    auto render = reinterpret_cast<Render>(resource->table[14]);
+    const auto frames = render(resource, output, requested, options, 1.0f, 0, &metric);
+    auto* parent = resource->parent;
+    if (parent && resource->owns_parent) {
+        const bool pastThreshold = metric > 0.6f;
+        if (frames < requested || pastThreshold) {
+            resource->flag = pastThreshold;
+            Transition(parent, nullptr, 2, Clock());
+        }
     }
+    return frames;
 }
 
-// Retain native x87/MMX state and callback capture boundaries.
-__declspec(naked) std::uint32_t __fastcall mix_sound_bank_one_phase_004ec970(
-    SoundBankResource*, void*, void*, std::uint32_t, std::uint32_t) {
-    __asm {
-        PUSH ECX
-        PUSH EBX
-        MOV EBX,ECX
-        PUSH EBP
-        PUSH ESI
-        MOV EAX,dword ptr [EBX + 07b4h]
-        PUSH EDI
-        TEST EAX,EAX
-        JZ pcm_004ecb5f
-        MOV EAX,dword ptr [EBX + 07b0h]
-        MOV EAX,dword ptr [EAX]
-        MOV dword ptr [ESP + 010h],EAX
-        MOV ECX,dword ptr [EAX + 0b9h]
-        MOV EDX,dword ptr [EBX + ECX*04h + 0610h]
-        TEST EDX,EDX
-        JZ pcm_004ecb5f
-        MOV EDI,dword ptr [EBX + 07bch]
-        MOV EBP,dword ptr [ESP + 01ch]
-        TEST EDI,EDI
-        JLE pcm_004ec9d9
-        MOV ESI,dword ptr [EBX + 07b8h]
-    pcm_004ec9ba:
-        MOV EDX,dword ptr [ESI]
-        PUSH EBP
-        MOV EAX,dword ptr [EDX + 0b9h]
-        MOV ECX,dword ptr [EBX + EAX*04h + 0610h]
-        MOV EDX,dword ptr [ECX]
-        CALL dword ptr [EDX + 010h]
-        ADD ESI,04h
-        DEC EDI
-        JNZ pcm_004ec9ba
-        MOV EAX,dword ptr [ESP + 010h]
-    pcm_004ec9d9:
-        MOV CL,byte ptr [EAX + 0b8h]
-        TEST CL,CL
-        JZ pcm_004ecb31
-        MOV EAX,dword ptr [EAX + 0b9h]
-        MOV ESI,dword ptr [EBX + EAX*04h + 0610h]
-        MOV ECX,ESI
-        MOV EDI,dword ptr [ESI]
-        CALL dword ptr [EDI + 024h]
-        MOV EDX,dword ptr [ESP + 01ch]
-        TEST AL,AL
-        SETZ CL
-        PUSH ECX
-        PUSH EDX
-        push offset sound_bank_secondary_scratch_009a3790
-        MOV ECX,ESI
-        CALL dword ptr [EDI + 0ch]
-        MOV EBP,EAX
-        MOV EAX,dword ptr [ESI]
-        MOV ECX,ESI
-        CALL dword ptr [EAX + 024h]
-        NEG AL
-        FLD dword ptr [track_zero_006ea454]
-        SBB EAX,EAX
-        NEG EAX
-        FST dword ptr [ESP + 010h]
-        INC EAX
-        MOV EDI,EAX
-        MOV EAX,dword ptr [EBX + 0794h]
-        TEST EAX,EAX
-        JLE pcm_004eca61
-        LEA ECX,[EBX + 0694h]
-    pcm_004eca3c:
-        FADD dword ptr [ECX]
-        ADD ECX,08h
-        DEC EAX
-        JNZ pcm_004eca3c
-        FST dword ptr [ESP + 010h]
-        FCOMP dword ptr [track_one_006e97d8]
-        FNSTSW AX
-        AND EAX,04100h
-        JNZ pcm_004eca63
-        MOV dword ptr [ESP + 010h],03f800000h
-        JMP pcm_004eca63
-    pcm_004eca61:
-        FSTP st(0)
-    pcm_004eca63:
-        MOV EDX,dword ptr [ESI]
-        MOV ECX,ESI
-        CALL dword ptr [EDX + 024h]
-        MOV CL,byte ptr [ESP + 020h]
-        CMP AL,CL
-        JZ pcm_004ecac6
-        FLD dword ptr [ESP + 010h]
-        FCOMP qword ptr [sound_bank_copy_threshold_006f39a8]
-        FNSTSW AX
-        AND EAX,04100h
-        JNZ pcm_004ecaa5
-        MOV ECX,EDI
-        MOV EDI,dword ptr [ESP + 018h]
-        IMUL ECX,EBP
-        ADD ECX,ECX
-        mov esi, offset sound_bank_secondary_scratch_009a3790
-        MOV EAX,ECX
-        SHR ECX,02h
-        rep movsd
-        MOV ECX,EAX
-        AND ECX,03h
-        rep movsb
-        JMP pcm_004ecafc
-    pcm_004ecaa5:
-        NEG CL
-        SBB ECX,ECX
-        MOV EDX,dword ptr [ESP + 010h]
-        ADD ECX,02h
-        MOV EAX,dword ptr [ESP + 018h]
-        IMUL ECX,EBP
-        PUSH EDX
-        PUSH ECX
-        push offset sound_bank_secondary_scratch_009a3790
-        PUSH EAX
-        call copy_sound_pcm_004eb960
-        JMP pcm_004ecaf9
-    pcm_004ecac6:
-        IMUL EDI,EBP
-        TEST CL,CL
-        JZ pcm_004ecae4
-        MOV ECX,dword ptr [ESP + 010h]
-        MOV EDX,dword ptr [ESP + 018h]
-        PUSH ECX
-        PUSH EDI
-        push offset sound_bank_secondary_scratch_009a3790
-        PUSH EDX
-        call copy_sound_pcm_stereo_mono_004eba10
-        JMP pcm_004ecaf9
-    pcm_004ecae4:
-        MOV EAX,dword ptr [ESP + 010h]
-        MOV ECX,dword ptr [ESP + 018h]
-        PUSH EAX
-        PUSH EDI
-        push offset sound_bank_secondary_scratch_009a3790
-        PUSH ECX
-        call copy_sound_pcm_mono_stereo_004ebae0
-    pcm_004ecaf9:
-        ADD ESP,010h
-    pcm_004ecafc:
-        CMP EBP,dword ptr [ESP + 01ch]
-        JNC pcm_004ecb27
-        MOV ESI,dword ptr [EBX + 014h]
-        TEST ESI,ESI
-        JZ pcm_004ecb27
-        MOV AL,byte ptr [EBX + 07c0h]
-        TEST AL,AL
-        JZ pcm_004ecb27
-        call sound_bank_time_004eebf0
-        SUB ESP,08h
-        MOV ECX,ESI
-        FSTP qword ptr [ESP]
-        PUSH 03h
-        call transition_sound_bank_parent_004f02d0
-    pcm_004ecb27:
-        POP EDI
-        MOV EAX,EBP
-        POP ESI
-        POP EBP
-        POP EBX
-        POP ECX
-        RET 0ch
-    pcm_004ecb31:
-        MOV CL,byte ptr [ESP + 020h]
-        MOV EDI,dword ptr [ESP + 018h]
-        NEG CL
-        SBB ECX,ECX
-        XOR EAX,EAX
-        ADD ECX,02h
-        IMUL ECX,EBP
-        ADD ECX,ECX
-        MOV EDX,ECX
-        SHR ECX,02h
-        rep stosd
-        MOV ECX,EDX
-        AND ECX,03h
-        rep stosb
-        POP EDI
-        MOV EAX,EBP
-        POP ESI
-        POP EBP
-        POP EBX
-        POP ECX
-        RET 0ch
-    pcm_004ecb5f:
-        POP EDI
-        POP ESI
-        POP EBP
-        XOR EAX,EAX
-        POP EBX
-        POP ECX
-        RET 0ch
+template<auto Clock, auto Transition, auto Copy, auto Downmix, auto Upmix>
+std::uint32_t mix_one_phase(SoundBankResource* resource, unsigned char* scratch, void* output,
+    std::uint32_t requested, std::uint8_t monoOutput) {
+    if (!resource->values_7a0[5]) return 0;
+    const auto* first = *reinterpret_cast<SoundSample* const*>(resource->values_7a0[4]);
+    if (!resource->voices[first->index]) return 0;
+
+    auto count = static_cast<std::int32_t>(resource->values_7a0[7]);
+    if (count > 0) {
+        auto* samples = reinterpret_cast<SoundSample* const*>(resource->values_7a0[6]);
+        do {
+            auto* voice = resource->voices[(*samples++)->index];
+            reinterpret_cast<Seek>(voice->table[4])(voice, requested);
+        } while (--count);
     }
+
+    const auto outputChannels = monoOutput ? 1u : 2u;
+    if (!first->flag_b8) {
+        std::memset(output, 0, 2u * requested * outputChannels);
+        return requested;
+    }
+
+    auto* voice = resource->voices[first->index];
+    void* const volatile* methods = voice->table;
+    const auto monoSource = reinterpret_cast<Format>(methods[9])(voice) == 0;
+    const auto frames = reinterpret_cast<Read>(methods[3])(voice, scratch, requested, monoSource);
+    const auto sourceChannels = reinterpret_cast<Format>(voice->table[9])(voice) ? 2u : 1u;
+
+    const auto length = static_cast<std::int32_t>(resource->values_790[1]);
+    long double total = 0.0L;
+    for (std::int32_t i = 0; i < length; ++i)
+        total += __builtin_bit_cast(float, reinterpret_cast<std::uintptr_t>(resource->pending[i].state));
+    float level = static_cast<float>(total);
+    if (total > 1.0L) level = 1.0f;
+
+    if (reinterpret_cast<Format>(voice->table[9])(voice) == monoOutput) {
+        // Unlike the zero phase, channel conversions use the source sample count.
+        if (monoOutput) Downmix(output, scratch, frames * sourceChannels, level);
+        else Upmix(output, scratch, frames * sourceChannels, level);
+    } else if (static_cast<double>(level) > 0.9999) {
+        std::memcpy(output, scratch, 2u * frames * sourceChannels);
+    } else {
+        Copy(output, scratch, frames * outputChannels, level);
+    }
+
+    if (frames < requested) {
+        auto* parent = resource->parent;
+        if (parent && resource->owns_parent) Transition(parent, nullptr, 3, Clock());
+    }
+    return frames;
+}
 }
 
+namespace menus {
+std::uint32_t __fastcall mix_sound_bank_zero_phase_004ec8d0(
+    SoundBankResource* resource, void*, void* output, std::uint32_t frames, std::uint32_t options) {
+    return mix_zero_phase<sound_bank_time_004eebf0, transition_sound_bank_parent_004f02d0>(
+        resource, output, frames, options);
+}
+
+std::uint32_t __fastcall mix_sound_bank_one_phase_004ec970(
+    SoundBankResource* resource, void*, void* output, std::uint32_t frames, std::uint32_t options) {
+    auto* scratch = core::main_zero_state_00761000 + (0x009a3790 - 0x00761000);
+    return mix_one_phase<sound_bank_time_004eebf0, transition_sound_bank_parent_004f02d0,
+        copy_sound_pcm_004eb960, copy_sound_pcm_stereo_mono_004eba10, copy_sound_pcm_mono_stereo_004ebae0>(
+            resource, scratch, output, frames, static_cast<std::uint8_t>(options));
+}
+}
+
+namespace server {
+std::uint32_t __fastcall mix_sound_bank_zero_phase_004ec3e0(
+    menus::SoundBankResource* resource, void*, void* output, std::uint32_t frames, std::uint32_t options) {
+    return mix_zero_phase<sound_bank_time_004ee700, transition_sound_bank_parent_004efde0>(
+        resource, output, frames, options);
+}
+
+std::uint32_t __fastcall mix_sound_bank_one_phase_004ec480(
+    menus::SoundBankResource* resource, void*, void* output, std::uint32_t frames, std::uint32_t options) {
+    auto* scratch = server_zero_state_00760000 + (0x009a2800 - 0x00760000);
+    return mix_one_phase<sound_bank_time_004ee700, transition_sound_bank_parent_004efde0,
+        copy_sound_pcm_004eb470, copy_sound_pcm_stereo_mono_004eb520, copy_sound_pcm_mono_stereo_004eb5f0>(
+            resource, scratch, output, frames, static_cast<std::uint8_t>(options));
+}
+}
 }

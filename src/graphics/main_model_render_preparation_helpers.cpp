@@ -3,30 +3,6 @@
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
 namespace nr2003::network {
-// NR2003.exe 00563460..00563497. Earlier output stores can replace the actual model word.
-__declspec(noinline) void __cdecl model_render_wheel_point_00563460(void*, void*, std::uint32_t) {
-    volatile std::uint32_t* incoming;
-    __asm {lea eax, [ebp + 8]
-        mov incoming, eax}
-    const auto index = incoming[2];
-    auto* output = reinterpret_cast<volatile std::uint32_t*>(incoming[1]);
-    auto* point = reinterpret_cast<volatile std::uint32_t*>(
-        reinterpret_cast<std::uintptr_t>(model_render_points_00c533c8) + index * 12u);
-    output[0] = point[0];
-    output[1] = point[1];
-    __asm {
-        mov eax, point
-        mov ecx, output
-        mov edx, index
-        fld dword ptr [eax + 8]
-        mov eax, incoming
-        mov eax, [eax]
-        fst dword ptr [ecx + 8]
-        fadd dword ptr [eax + edx * 4 + 1558h]
-        fstp dword ptr [ecx + 8]
-    }
-}
-
 // NR2003.exe 00583A20..00583A3E. The third public word is unused.
 std::uint32_t __cdecl emit_model_render_sparks_00583a20(
     void* position, void* velocity, std::uint32_t, std::uint32_t strength) {

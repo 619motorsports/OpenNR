@@ -2,6 +2,8 @@
 
 namespace nr::graphics {
 
+alignas(4) std::uint8_t ogl_named_resource_cache_1016d990[0x14]{};
+
 // rend_ogl.dll 1002E8E0, 33 bytes. Initialize only the actual five native cache words.
 std::uint32_t __cdecl initialize_ogl_named_resource_cache_1002e8e0() {
     ogl_frame_field<void*>(ogl_named_resource_cache_1016d990, 8) = ogl_named_resource_cache_1016d990 + 4;
@@ -10,14 +12,6 @@ std::uint32_t __cdecl initialize_ogl_named_resource_cache_1002e8e0() {
     ogl_frame_field<std::uint32_t>(ogl_named_resource_cache_1016d990, 12) = 0;
     ogl_frame_field<std::uint32_t>(ogl_named_resource_cache_1016d990, 16) = 0;
     return 0;
-}
-
-// rend_ogl.dll 10005F30, 4 bytes. Retain the native single unprefixed memory increment.
-void __fastcall retain_ogl_named_reference_10005f30(void* object) {
-    __asm {
-        mov ecx, object
-        inc dword ptr [ecx + 4]
-    }
 }
 
 // rend_ogl.dll 10005F40, 26 bytes. Only AL changes after the actual delete callback.

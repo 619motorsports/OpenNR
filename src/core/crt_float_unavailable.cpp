@@ -3,13 +3,9 @@
 
 namespace nr2003::core {
 
-__declspec(naked) void __cdecl crt_float_unavailable_006d7112() {
-    __asm {
-        PUSH 0x2
-        CALL crt_message_exit_006c6708
-        POP ECX
-        RET
-    }
+// 006D7112. The initial float callbacks report an unavailable floating runtime.
+void __cdecl crt_float_unavailable_006d7112() {
+    crt_message_exit_006c6708(2);
 }
 
 }

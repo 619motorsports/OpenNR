@@ -124,12 +124,12 @@ std::uint32_t __fastcall populate_ogl_split_resource_10030760(void* object, void
             if (static_cast<std::int32_t>(next) >= limit) break;
         }
     }
-    struct Worklist { void* table; std::uint32_t rectangles[256]; volatile std::uint32_t pending; } work;
+    struct Worklist { const void* volatile table; std::uint32_t rectangles[256]; volatile std::uint32_t pending; } work;
     static_assert(sizeof(Worklist) == 1032);
     static_assert(offsetof(Worklist, rectangles) == 4 && offsetof(Worklist, pending) == 1028);
     auto* rectangles = work.rectangles;
     ogl_frame_field<std::uint32_t>(rectangles, 0) = 0;
-    *reinterpret_cast<void* volatile*>(&work.table) = ogl_named_resource_table_10066e50;
+    work.table = ogl_named_resource_table_10066e50;
     const auto width = ogl_frame_field<std::uint32_t>(surface, 4);
     const auto height = ogl_frame_field<std::uint32_t>(surface, 8);
     ogl_frame_field<std::uint32_t>(rectangles, 4) = 0;

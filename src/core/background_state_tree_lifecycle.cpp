@@ -1,6 +1,7 @@
 #include "background_state_tree_lifecycle.h"
 #include "crt_startup.h"
-#include <cstddef>
+#include "series_selection.h"
+#include "../menus/startup_audio.h"
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
@@ -132,74 +133,59 @@ void __thiscall BackgroundStateReleaseView::release_contents_0059b6d0() {
 }
 
 namespace {
-struct SceneEffectNode {
-    std::uint32_t color;
-    SceneEffectNode* volatile parent;
-    SceneEffectNode* volatile left;
-    SceneEffectNode* volatile right;
-    void* volatile effect;
-};
-struct SceneEffectTree {
-    volatile std::uint32_t count;
-    SceneEffectNode head;
-};
-static_assert(sizeof(SceneEffectTree) == 0x18 && offsetof(SceneEffectNode, effect) == 0x10);
+using namespace background_detail;
+
+SceneEffectTree& scene_effect_tree() {
+    return *reinterpret_cast<SceneEffectTree*>(main_zero_state_00761000 + (0xe7b670 - 0x761000));
+}
+
+TrackSceneSound* __fastcall delete_track_scene_sound_005ae7c0(TrackSceneSound*, void*, std::uint32_t);
+const TrackSceneSoundMethods track_scene_sound_methods_006f71b4{delete_track_scene_sound_005ae7c0};
+
+TrackSceneSound* __fastcall delete_track_scene_sound_005ae7c0(
+    TrackSceneSound* sound, void*, std::uint32_t flags) {
+    return destroy_track_scene_sound<memory_free_005cfccc>(sound, track_scene_sound_methods_006f71b4, flags);
+}
 
 // 005AEB20 is the stock one-byte return registered by 005AEAF0.
 __declspec(noinline) void __cdecl finish_scene_effect_allocator_005aeb20() {}
-
-SceneEffectNode* first_effect_node(SceneEffectNode* node) {
-    while (auto* const child = node->left) node = child;
-    return node;
-}
-
-SceneEffectNode* next_effect_node(SceneEffectNode* node) {
-    if (auto* const right = node->right) return first_effect_node(right);
-    auto* parent = node->parent;
-    while (node == parent->right) {
-        node = parent;
-        parent = parent->parent;
-    }
-    return parent;
-}
-
-// 005AEA60 visits left, then right, then frees the node.
-void free_effect_nodes(SceneEffectTree& tree, SceneEffectNode* node) {
-    if (auto* const left = node->left) free_effect_nodes(tree, left);
-    auto* const right = node->right;
-    node->left = nullptr;
-    if (right) free_effect_nodes(tree, right);
-    node->right = nullptr;
-
-    volatile auto& guard = main_zero_state_00761000[0xfa8d75 - 0x761000];
-    for (unsigned check = 0; check != 2; ++check) {
-        const auto flags = guard;
-        if (flags & 1u) break;
-        guard = flags | 1u;
-        register_exit_006c4f40(finish_scene_effect_allocator_005aeb20);
-    }
-    memory_free_005cfccc(node);
-    --tree.count;
-}
 }
 
 // 005AE210 releases effects in key order before freeing the current tree.
 void __cdecl release_scene_effect_tree_005ae210() {
-    auto& tree = *reinterpret_cast<SceneEffectTree*>(main_zero_state_00761000 + (0xe7b670 - 0x761000));
-    auto* root = tree.head.left;
-    if (root) {
-        auto* const head = &tree.head;
-        for (auto* node = first_effect_node(root); node != head; node = next_effect_node(node)) {
-            if (auto* const effect = node->effect) {
-                using Delete = void (__thiscall*)(void*, std::uint32_t);
-                reinterpret_cast<Delete>((*static_cast<void***>(effect))[0])(effect, 1);
-                root = tree.head.left;
-            }
-        }
-        if (root) free_effect_nodes(tree, root);
-    }
-    tree.head.left = nullptr;
+    auto& tree = scene_effect_tree();
+    auto& guard = static_cast<volatile std::uint8_t&>(main_zero_state_00761000[0xfa8d75 - 0x761000]);
+    release_scene_effect_tree(tree, [&](menus::ResourceNodeBase* node) {
+        guard_scene_effect_exit(guard, register_exit_006c4f40, finish_scene_effect_allocator_005aeb20);
+        memory_free_005cfccc(node);
+    });
 }
+}
+
+namespace nr2003::core::background_detail {
+menus::ResourceNodeBase** __thiscall SceneEffectTree::insert_track_scene_sound_005ae800(
+    menus::ResourceNodeBase** volatile output, TrackSceneSound* const* volatile record) {
+    auto& guard = static_cast<volatile std::uint8_t&>(main_zero_state_00761000[0xfa8d75 - 0x761000]);
+    return insert_scene_effect<compare_strings_006c6530, register_exit_006c4f40>(
+        *this, output, record, guard, finish_scene_effect_allocator_005aeb20);
+}
+}
+
+namespace nr::physics {
+
+// 005AE0F0 receives a filename from the renderer's scene slot +0xC8.
+void __cdecl register_track_scene_sound_005ae0f0(void*, void*, const char* filename) {
+    namespace core = nr2003::core;
+    using namespace core::background_detail;
+    register_track_scene_sound<core::compare_strings_006c6530, &SceneEffectTree::insert_track_scene_sound_005ae800,
+                               nr2003::menus::create_sound_sample_resource_004ed320>(
+        core::scene_effect_tree(), core::track_scene_sound_methods_006f71b4, filename);
+}
+
+void __cdecl register_track_scene_sounds_005ae0a0(void* scene) {
+    nr2003::core::background_detail::enumerate_track_scene_sounds(scene, register_track_scene_sound_005ae0f0);
+}
+
 }
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)

@@ -61,7 +61,7 @@ static void __cdecl advance_engine_packet(void* object,volatile U* incoming,vola
         mov [ebx],eax
         fild dword ptr [ebx]
         fadd dword ptr [ebx + 4]
-        call ftol_006c5018
+        call _ftol
         push eax
         call seed_random_005f5650
     }

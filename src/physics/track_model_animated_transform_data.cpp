@@ -12,5 +12,4 @@ void* const animated_transform_table_006f86a0[7] = {
 };
 char animated_transform_class_00754f40[28] = "AnimatedTransformDescriptor";
 char animated_transform_registration_name_007546c4[28] = "AnimatedTransformDescriptor";
-ModelDescriptorRegistration animated_transform_registration_00f5e88c = {};
 }

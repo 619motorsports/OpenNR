@@ -1,9 +1,127 @@
 #include "recording_playback_reset.h"
+#include "recording_metadata.h"
 #include "core/background_configuration_file.h"
 #include "menus/audio_root_registry.h"
 #include "menus/audio_tick.h"
+#include "core/session_model_lifecycle.h"
 
 namespace nr2003::network {
+// Genuine original-byte view; storage is the authenticated Main loader-zero owner, not a new array.
+extern std::uint8_t recording_rows_00d95540[];
+
+// NR2003.exe 005AA6A0..005AA6A5: return the genuine tick word, not a replacement clock.
+std::uint32_t __cdecl recorded_tick_005aa6a0() {
+    return recording_word(recording_reset_words_00e56d08 + 0x18u);
+}
+
+// NR2003.exe 005AA6F0..005AA71C: invalidate and reset before publishing the captured selection.
+void __cdecl set_recorded_selection_005aa6f0(std::uint32_t value) {
+    if (recording_word(recording_reset_words_00e56d08 + 8u) != value) {
+        recording_word(recording_reset_words_00e56d08 + 0x1cu) = 0xffffffffu;
+        reset_recorded_results_00593fc0(recording_results_00e6f86c);
+        recording_word(recording_reset_words_00e56d08 + 8u) = value;
+    }
+}
+
+// NR2003.exe 005AA720..005AA74C: the second selector has its own comparison and publication.
+void __cdecl set_recorded_row_005aa720(std::uint32_t value) {
+    if (recording_word(recording_reset_words_00e56d08 + 12u) != value) {
+        recording_word(recording_reset_words_00e56d08 + 0x1cu) = 0xffffffffu;
+        reset_recorded_results_00593fc0(recording_results_00e6f86c);
+        recording_word(recording_reset_words_00e56d08 + 12u) = value;
+    }
+}
+
+// NR2003.exe 005AA750..005AA763: capture both raw argument words before either public store.
+void __cdecl set_recorded_time_005aa750(double value) {
+    const auto low = recording_word(&value);
+    const auto high = recording_word(reinterpret_cast<std::uint8_t*>(&value) + 4u);
+    recording_word(recording_reset_words_00e56d08) = low;
+    recording_word(recording_reset_words_00e56d08 + 4u) = high;
+}
+
+// NR2003.exe 005AA770..005AA779: no scalar-result contract is inferred from the EAX temporary.
+void __cdecl set_recorded_session_005aa770(std::uint32_t value) {
+    recording_word(recording_reset_words_00e56d08 + 16u) = value;
+}
+
+// NR2003.exe 005AA780..005AA789: a separate raw metadata word.
+void __cdecl set_recorded_class_005aa780(std::uint32_t value) {
+    recording_word(recording_reset_words_00e56d08 + 20u) = value;
+}
+
+// NR2003.exe 00599210..0059924A: partial clears precede the alias-visible source loads.
+void __cdecl write_recorded_row_00599210(const void* source, std::uint32_t index) {
+    const auto row = reinterpret_cast<std::uintptr_t>(recording_rows_00d95540) + index * 10u;
+    recording_half(row + 4u) = 0;
+    recording_word(reinterpret_cast<void*>(row + 6u)) = 0;
+    recording_byte(row) = 0;
+    if (source != nullptr) {
+        const auto input = reinterpret_cast<std::uintptr_t>(source);
+        recording_word(reinterpret_cast<void*>(row)) = recording_word(source);
+        recording_word(reinterpret_cast<void*>(row + 4u)) = recording_word(reinterpret_cast<void*>(input + 4u));
+        recording_half(row + 8u) = recording_half(input + 8u);
+    }
+}
+
+// NR2003.exe 005991E0..0059920A: stop at the first zero row, never clear past a gap.
+void __cdecl recording_callback_005991e0(std::uint32_t, std::uint32_t) {
+    auto row = reinterpret_cast<std::uintptr_t>(recording_rows_00d95540) + 10u;
+    for (std::uint32_t index = 1; index != 26; ++index, row += 10u) {
+        if (recording_byte(row) == 0) break;
+        write_recorded_row_00599210(nullptr, index);
+    }
+}
+
+// NR2003.exe 00599250..00599261: the first payload BYTE is a signed index.
+void __cdecl recording_callback_00599250(std::uint32_t, std::uint32_t, void* payload, std::uint32_t) {
+    const auto index = static_cast<std::int32_t>(*static_cast<const volatile std::int8_t*>(payload));
+    write_recorded_row_00599210(payload, static_cast<std::uint32_t>(index));
+}
+
+// NR2003.exe 005866D0..00586705: marks are cleared before their individual BYTE tests.
+void __cdecl recording_callback_005866d0(std::uint32_t, std::uint32_t) {
+    auto* marks = reinterpret_cast<volatile std::uint8_t*>(core::session_model_primary_marks_00d775a8);
+    for (std::uint32_t index = 0; index != 8; ++index)
+        core::session_model_primary_marks_00d775a8[index] = 0;
+    for (std::int32_t index = 0; index != 32; ++index) {
+        if (marks[index] == 0) {
+            core::session_model_primary_used_00d77588[index] = 0;
+            if (core::session_model_primary_free_00d775c8 > index)
+                core::session_model_primary_free_00d775c8 = index;
+        }
+    }
+}
+
+// NR2003.exe 00586710..00586786: state writes can change the later payload index.
+void __cdecl recording_callback_00586710(std::uint32_t, std::uint32_t, void* payload, std::uint32_t) {
+    auto* data = static_cast<std::uint8_t*>(payload);
+    auto* marks = reinterpret_cast<volatile std::uint8_t*>(core::session_model_primary_marks_00d775a8);
+    const auto first_index = recording_word(data) & 31u;
+    core::session_model_primary_used_00d77588[first_index] = 1;
+    marks[first_index] = 1;
+    auto cursor = static_cast<std::uint32_t>(core::session_model_primary_free_00d775c8);
+    if (static_cast<std::int32_t>(cursor) >= static_cast<std::int32_t>(first_index)) {
+        do {
+            ++cursor;
+            core::session_model_primary_free_00d775c8 = static_cast<std::int32_t>(cursor);
+        } while (static_cast<std::int32_t>(cursor) < 32
+                 && core::session_model_primary_used_00d77588[cursor] != 0);
+    }
+    const auto index = recording_word(data) & 31u;
+    std::uintptr_t destination = 0;
+    if (core::session_model_primary_used_00d77588[index] != 0) {
+        marks[index] = 1;
+        // Existing descriptor view +20 aliases native row base 00D77388; no new array extent.
+        destination = reinterpret_cast<std::uintptr_t>(core::session_model_primary_descriptor_00d77368)
+                    + 0x20u + index * 16u;
+    }
+    recording_word(reinterpret_cast<void*>(destination)) = recording_word(data);
+    recording_word(reinterpret_cast<void*>(destination + 4u)) = recording_word(data + 4u);
+    recording_word(reinterpret_cast<void*>(destination + 8u)) = recording_word(data + 8u);
+    recording_word(reinterpret_cast<void*>(destination + 12u)) = recording_word(data + 12u);
+}
+
 bool __cdecl next_recorded_model_005aa620(void** output) {
     const auto old = recording_word(output);
     if (old == 0) {

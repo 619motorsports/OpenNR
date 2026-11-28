@@ -1,116 +1,47 @@
 #include "sound_bank_playback_control.h"
-#include "../physics/track_initialization.h"
-#include "../physics/track_edges.h"
 
-namespace nr2003::menus {
+static_assert(__LDBL_MANT_DIG__ == 64);
 
-using nr::physics::track_constant_006ea4b0;
-using nr::physics::track_edge_constant_006ea668;
+namespace nr2003 {
+namespace {
+using menus::SoundBankParent;
 
-// Explicit case branches replace only the private four-entry jump table.
-__declspec(naked) void __fastcall transition_sound_bank_parent_004f02d0(
-    void*, void*, std::uint32_t, double) {
-    __asm {
-        PUSH EBX
-        PUSH EBP
-        PUSH ESI
-        MOV ESI,ECX
-        MOV ECX,dword ptr [ESP + 010h]
-        PUSH EDI
-        MOV EAX,dword ptr [ESI + 01ch]
-        CMP ECX,03h
-        MOV EBP,EAX
-        JA bank_parent_004f03b8
-        XOR EBX,EBX
-        test ecx, ecx
-        jz bank_parent_004f02f1
-        cmp ecx, 1
-        jz bank_parent_004f032c
-        cmp ecx, 2
-        jz bank_parent_004f0368
-        jmp bank_parent_004f0371
-    bank_parent_004f02f1:
-        CMP EAX,EBX
-        JZ bank_parent_004f03b8
-        FLD qword ptr [ESP + 018h]
-        FCOM qword ptr [track_constant_006ea4b0]
-        FNSTSW AX
-        TEST AH,05h
-        JNP bank_parent_004f0324
-        FLD qword ptr [ESI + 028h]
-        FADD qword ptr [track_edge_constant_006ea668]
-        FLD st(1)
-        FCOMPP
-        FNSTSW AX
-        AND EAX,04100h
-        JNZ bank_parent_004f03b6
-    bank_parent_004f0324:
-        FSTP qword ptr [ESI + 028h]
-        MOV dword ptr [ESI + 01ch],EBX
-        JMP bank_parent_004f0382
-    bank_parent_004f032c:
-        CMP EAX,01h
-        JZ bank_parent_004f03b8
-        FLD qword ptr [ESP + 018h]
-        FCOM qword ptr [track_constant_006ea4b0]
-        FNSTSW AX
-        TEST AH,05h
-        JNP bank_parent_004f035c
-        FLD qword ptr [ESI + 028h]
-        FADD qword ptr [track_edge_constant_006ea668]
-        FLD st(1)
-        FCOMPP
-        FNSTSW AX
-        AND EAX,04100h
-        JNZ bank_parent_004f03b6
-    bank_parent_004f035c:
-        FSTP qword ptr [ESI + 028h]
-        MOV dword ptr [ESI + 01ch],01h
-        JMP bank_parent_004f0382
-    bank_parent_004f0368:
-        MOV dword ptr [ESI + 01ch],02h
-        JMP bank_parent_004f0378
-    bank_parent_004f0371:
-        MOV dword ptr [ESI + 01ch],03h
-    bank_parent_004f0378:
-        MOV dword ptr [ESI + 028h],EBX
-        MOV dword ptr [ESI + 02ch],0c08f4000h
-    bank_parent_004f0382:
-        MOV ECX,dword ptr [ESI + 04h]
-        CMP ECX,EBX
-        JZ bank_parent_004f0393
-        MOV EAX,dword ptr [ESI + 01ch]
-        PUSH EAX
-        PUSH EBP
-        call transition_sound_bank_children_004eaea0
-    bank_parent_004f0393:
-        MOV EDI,dword ptr [ESI + 018h]
-        CMP EDI,EBX
-        JLE bank_parent_004f03b8
-        MOV EBX,dword ptr [ESI + 01ch]
-        ADD ESI,08h
-    bank_parent_004f03a0:
-        MOV ECX,dword ptr [ESI]
-        PUSH EBX
-        PUSH EBP
-        call transition_sound_bank_children_004eaea0
-        ADD ESI,04h
-        DEC EDI
-        JNZ bank_parent_004f03a0
-        POP EDI
-        POP ESI
-        POP EBP
-        POP EBX
-        RET 0ch
-    bank_parent_004f03b6:
-        FSTP st(0)
-    bank_parent_004f03b8:
-        POP EDI
-        POP ESI
-        POP EBP
-        POP EBX
-        RET 0ch
+template<auto Transition>
+void change_sound_bank_parent(SoundBankParent& parent, std::uint32_t requested, double now) {
+    const auto previous = parent.mode;
+    if (requested > 3) return;
+    if (requested < 2) {
+        if (requested == previous) return;
+        if (!(now < 0.0) &&
+            !(now > static_cast<long double>(parent.lastTransition) + 0.5L)) return;
+        parent.lastTransition = now;
+        parent.mode = requested;
+    } else {
+        parent.mode = requested;
+        parent.lastTransition = -1000.0;
+    }
+
+    if (auto* owner = parent.owner) Transition(owner, nullptr, previous, parent.mode);
+    const auto count = parent.childCount;
+    if (count > 0) {
+        const auto mode = parent.mode;
+        for (std::int32_t index = 0; index < count; ++index)
+            Transition(parent.children[index], nullptr, previous, mode);
     }
 }
+}
 
+namespace menus {
+void __fastcall transition_sound_bank_parent_004f02d0(void* parent, void*, std::uint32_t mode, double now) {
+    change_sound_bank_parent<transition_sound_bank_children_004eaea0>(
+        *static_cast<SoundBankParent*>(parent), mode, now);
+}
+}
+
+namespace server {
+void __fastcall transition_sound_bank_parent_004efde0(void* parent, void*, std::uint32_t mode, double now) {
+    change_sound_bank_parent<transition_sound_bank_children_004ea9b0>(
+        *static_cast<SoundBankParent*>(parent), mode, now);
+}
+}
 }

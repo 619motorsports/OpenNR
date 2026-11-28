@@ -110,7 +110,7 @@ __declspec(naked) void __fastcall draw_tiled_sprite_0060ab30(void*, void*, std::
         lea	eax, [esi + 05bh]
         mov	ecx, esp
         push	eax
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov	ecx, esi
         call layout_draw_origin_005fdb50
         mov	ecx, dword ptr [esi + 057h]
@@ -157,11 +157,11 @@ __declspec(naked) void __cdecl draw_scaled_tiled_bitmap_0061a920(std::uint32_t, 
         mov	edi, dword ptr [esi]
         mov	dword ptr [esp + 08h], ecx
         fmul	dword ptr [esp + 08h]
-        call nr2003::core::ftol_006c5018
+        call nr2003::core::_ftol
         fild	dword ptr [esp + 02ch]
         push	eax
         fmul	dword ptr [esp + 010h]
-        call nr2003::core::ftol_006c5018
+        call nr2003::core::_ftol
         mov	edx, dword ptr [esp + 02ch]
         mov	ecx, dword ptr [esp + 0ch]
         push	eax

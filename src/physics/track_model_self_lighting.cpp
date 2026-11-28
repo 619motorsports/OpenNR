@@ -75,91 +75,41 @@ void __fastcall describe_model_self_lighting_005d9e90(void* object, void*, void*
     auto* context = visitor;
     std::uint32_t scope;
     nr2003::menus::begin_renderer_description_005d8b90(&scope, nullptr, context, original);
-    // Each native variadic packet is released before the next fresh flag read.
-    __asm {
-        mov esi, original
-        mov ebx, context
-        mov al, [esi+3ch]
-        test al, al
-        mov eax, offset self_lighting_diffuse_true_00754a00
-        jnz diffuse_ready
-        mov eax, offset self_lighting_diffuse_false_00754a08
-    diffuse_ready:
-        mov ecx, [esi+53h]
-        mov edx, [esi+4fh]
-        push ecx
-        mov ecx, [esi+4bh]
-        push edx
-        mov edx, [esi+47h]
-        push ecx
-        mov ecx, [esi+43h]
-        push edx
-        mov edx, [esi+3fh]
-        push ecx
-        push edx
-        push eax
-        lea edi, [ebx+4]
-        push edi
-        push offset self_lighting_diffuse_format_00754a10
-        call nr2003::menus::renderer_diagnostic_006c75a5
-        add esp, 24h
-    }
-    __asm {
-        mov esi, original
-        mov ebx, context
-        mov al, [esi+3dh]
-        test al, al
-        mov eax, offset self_lighting_specular_true_00754a40
-        jnz specular_ready
-        mov eax, offset self_lighting_specular_false_00754a48
-    specular_ready:
-        mov ecx, [esi+6bh]
-        mov edx, [esi+67h]
-        push ecx
-        mov ecx, [esi+63h]
-        push edx
-        mov edx, [esi+5fh]
-        push ecx
-        mov ecx, [esi+5bh]
-        push edx
-        mov edx, [esi+57h]
-        push ecx
-        push edx
-        push eax
-        lea edi, [ebx+4]
-        push edi
-        push offset self_lighting_specular_format_00754a50
-        call nr2003::menus::renderer_diagnostic_006c75a5
-        add esp, 24h
-    }
-    __asm {
-        mov esi, original
-        mov ebx, context
-        mov al, [esi+3eh]
-        test al, al
-        mov eax, offset self_lighting_ambient_true_00754a80
-        jnz ambient_ready
-        mov eax, offset self_lighting_ambient_false_00754a88
-    ambient_ready:
-        mov ecx, [esi+83h]
-        mov edx, [esi+7fh]
-        push ecx
-        mov ecx, [esi+7bh]
-        push edx
-        mov edx, [esi+77h]
-        push ecx
-        mov ecx, [esi+73h]
-        push edx
-        mov edx, [esi+6fh]
-        push ecx
-        push edx
-        push eax
-        lea edi, [ebx+4]
-        push edi
-        push offset self_lighting_ambient_format_00754a90
-        call nr2003::menus::renderer_diagnostic_006c75a5
-        add esp, 24h
-    }
+    // Main 005D9EAA..005D9F54. Pass double payloads as raw x86 argument words.
+    const auto* diffuse = *static_cast<const volatile std::uint8_t*>(add(original, 0x3c))
+        ? self_lighting_diffuse_true_00754a00 : self_lighting_diffuse_false_00754a08;
+    const auto diffuse_b_high = word(original, 0x53);
+    const auto diffuse_b_low = word(original, 0x4f);
+    const auto diffuse_g_high = word(original, 0x4b);
+    const auto diffuse_g_low = word(original, 0x47);
+    const auto diffuse_r_high = word(original, 0x43);
+    const auto diffuse_r_low = word(original, 0x3f);
+    auto* indent = add(context, 4);
+    nr2003::menus::renderer_diagnostic_006c75a5(
+        self_lighting_diffuse_format_00754a10, indent, diffuse,
+        diffuse_r_low, diffuse_r_high, diffuse_g_low, diffuse_g_high, diffuse_b_low, diffuse_b_high);
+    const auto* specular = *static_cast<const volatile std::uint8_t*>(add(original, 0x3d))
+        ? self_lighting_specular_true_00754a40 : self_lighting_specular_false_00754a48;
+    const auto specular_b_high = word(original, 0x6b);
+    const auto specular_b_low = word(original, 0x67);
+    const auto specular_g_high = word(original, 0x63);
+    const auto specular_g_low = word(original, 0x5f);
+    const auto specular_r_high = word(original, 0x5b);
+    const auto specular_r_low = word(original, 0x57);
+    nr2003::menus::renderer_diagnostic_006c75a5(
+        self_lighting_specular_format_00754a50, indent, specular,
+        specular_r_low, specular_r_high, specular_g_low, specular_g_high, specular_b_low, specular_b_high);
+    const auto* ambient = *static_cast<const volatile std::uint8_t*>(add(original, 0x3e))
+        ? self_lighting_ambient_true_00754a80 : self_lighting_ambient_false_00754a88;
+    const auto ambient_b_high = word(original, 0x83);
+    const auto ambient_b_low = word(original, 0x7f);
+    const auto ambient_g_high = word(original, 0x7b);
+    const auto ambient_g_low = word(original, 0x77);
+    const auto ambient_r_high = word(original, 0x73);
+    const auto ambient_r_low = word(original, 0x6f);
+    nr2003::menus::renderer_diagnostic_006c75a5(
+        self_lighting_ambient_format_00754a90, indent, ambient,
+        ambient_r_low, ambient_r_high, ambient_g_low, ambient_g_high, ambient_b_low, ambient_b_high);
     auto* child = pointer(word(original, 0x87));
     if (child) {
         using Describe = void(__thiscall*)(void*, void*);

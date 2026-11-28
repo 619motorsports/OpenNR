@@ -1,18 +1,16 @@
 #include "crt_environment.h"
 
+#pragma runtime_checks("", off)
 namespace nr2003::core {
 
-__declspec(naked) void __cdecl crt_initialize_multibyte_006d63b9() {
-    __asm {
-            CMP dword ptr [crt_multibyte_initialized_00fafca8],0x0
-            JNZ loc_006d63d4
-            PUSH -0x3
-            CALL crt_set_multibyte_codepage_006d5fd1
-            POP ECX
-            MOV dword ptr [crt_multibyte_initialized_00fafca8],0x1
-        loc_006d63d4:
-            RET
+// Main 006D63B9..006D63D4. Publish readiness even when codepage setup fails.
+__declspec(noinline) void __cdecl crt_initialize_multibyte_006d63b9() {
+    auto* const ready = static_cast<volatile std::int32_t*>(&crt_multibyte_initialized_00fafca8);
+    if (*ready == 0) {
+        crt_set_multibyte_codepage_006d5fd1(-3);
+        *ready = 1;
     }
 }
 
 }
+#pragma runtime_checks("", restore)

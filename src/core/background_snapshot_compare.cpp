@@ -1,4 +1,5 @@
 #include "background_snapshot_compare.h"
+#include <intrin.h>
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
@@ -106,20 +107,10 @@ U __cdecl matches(void* left, const void* right, volatile U* frame) {
 }
 }
 
-// Two REP copies retain the native access widths, overlap order, and raw EAX.
-__declspec(naked) void __cdecl copy_weekend_configuration_0056e6b0(void*, const void*) {
-    __asm {
-        push esi
-        mov esi, [esp+0ch]
-        push edi
-        mov edi, [esp+0ch]
-        mov ecx, 2bh
-        rep movsd
-        movsb
-        pop edi
-        pop esi
-        ret
-    }
+// 0056E6B0. Copy forward in native dwords, then one byte.
+void __cdecl copy_weekend_configuration_0056e6b0(void* destination, const void* source) {
+    __movsd(static_cast<unsigned long*>(destination), static_cast<const unsigned long*>(source), 43);
+    static_cast<volatile std::uint8_t*>(destination)[172] = static_cast<const volatile std::uint8_t*>(source)[172];
 }
 
 U __fastcall compare_weekend_options_0056e8e0(void* left, void*, const void* right) {

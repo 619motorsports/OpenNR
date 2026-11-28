@@ -25,7 +25,6 @@ std::int32_t __cdecl crt_descriptor_is_tty_006d711b(std::int32_t);
 void __cdecl crt_allocate_stream_buffer_006d646f(CrtStream*);
 std::int32_t __cdecl crt_seek_descriptor_006d46fa(std::int32_t, LONG, DWORD);
 extern const std::uint8_t crt_format_lookup_006ffe10[89];
-extern const std::uintptr_t crt_format_states_006ccce5[8];
 extern const char crt_null_text_006ffe7c[7];
 extern const wchar_t crt_null_wide_text_006ffe6c[7];
 extern const char* crt_null_string_0075d480;

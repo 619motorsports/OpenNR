@@ -25,7 +25,6 @@ namespace nr2003::core { extern const std::uint8_t model_prepare_numerator_006e9
 namespace nr2003::core { extern std::uint8_t model_weight_selection_00bdbd00[]; }
 namespace nr2003::core { extern const std::uint8_t track_child_forward_scale_006f410c[]; }
 namespace nr2003::core { extern const std::uint8_t track_finish_floor_006ed020[]; }
-namespace nr2003::core { extern std::uint8_t track_initial_banks_00734368[]; }
 namespace nr2003::core { extern const std::uint8_t track_pair_grip_006f4164[]; }
 namespace nr2003::core { extern const std::uint8_t track_pair_small_006e9814[]; }
 namespace nr2003::core { extern const std::uint8_t track_pair_three_006ea448[]; }

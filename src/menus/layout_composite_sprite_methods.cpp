@@ -14,143 +14,134 @@ void __fastcall dispose_bitmap_text_sprite_0060a7e0(void* sprite, void*) {
     dispose_view_resource_base_00615080(original, nullptr);
 }
 
-// Main 0060A810, 47 bytes. Keep the native tail, captures, and pending words.
-__declspec(naked) std::uint32_t __fastcall draw_bitmap_text_sprite_0060a810(void*, void*, std::uint32_t, std::uint32_t) {
-    __asm {
-        push ebx
-        mov ebx, dword ptr [esp + 0x8]
-        push esi
-        mov esi, ecx
-        push edi
-        mov edi, dword ptr [esp + 0x14]
-        mov eax, dword ptr [esi + 0x47]
-        lea ecx, [esi + 0x47]
-        push edi
-        push ebx
-        call dword ptr [eax + 0x54]
-        mov edx, dword ptr [esi + 0x137]
-        lea ecx, [esi + 0x137]
-        push edi
-        push ebx
-        call dword ptr [edx + 0x54]
-        pop edi
-        pop esi
-        pop ebx
-        ret 0x8
-    }
+// Main 0060A810..0060A83E keeps both coordinates captured across the bitmap draw.
+#pragma optimize("gty", on)
+__declspec(noinline) std::uint32_t __fastcall draw_bitmap_text_sprite_0060a810(
+    void* sprite, void*, std::uint32_t, std::uint32_t) {
+    using Word = std::uint32_t;
+    using Bitmap = void (__thiscall*)(void*, Word, Word);
+    using Text = Word (__fastcall*)(void*, void*, Word, Word);
+    const auto* const homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word first = homes[0];
+    const Word second = homes[1];
+    const Word address = reinterpret_cast<Word>(sprite);
+    const Word bitmap_table = *reinterpret_cast<const volatile Word*>(address + 0x47u);
+    const Word bitmap = *reinterpret_cast<const volatile Word*>(bitmap_table + 0x54u);
+    reinterpret_cast<Bitmap>(bitmap)(reinterpret_cast<void*>(address + 0x47u), first, second);
+    const Word text_table = *reinterpret_cast<const volatile Word*>(address + 0x137u);
+    const Word text = *reinterpret_cast<const volatile Word*>(text_table + 0x54u);
+    return reinterpret_cast<Text>(text)(reinterpret_cast<void*>(address + 0x137u), reinterpret_cast<void*>(text_table),
+        first, second);
+}
+#pragma optimize("", off)
+
+// Main 0060CF80..0060CFA0 reloads the text table after bitmap invalidation.
+#pragma optimize("gty", on)
+__declspec(noinline) std::uint32_t __fastcall invalidate_bitmap_text_sprite_0060cf80(void* sprite, void*) {
+    using Word = std::uint32_t;
+    using Bitmap = void (__thiscall*)(void*);
+    using Text = Word (__fastcall*)(void*, void*);
+    const Word address = reinterpret_cast<Word>(sprite);
+    invalidate_view_resource_006150b0(sprite, nullptr);
+    const Word bitmap_table = *reinterpret_cast<const volatile Word*>(address + 0x47u);
+    const Word bitmap = *reinterpret_cast<const volatile Word*>(bitmap_table + 8u);
+    reinterpret_cast<Bitmap>(bitmap)(reinterpret_cast<void*>(address + 0x47u));
+    const Word text_table = *reinterpret_cast<const volatile Word*>(address + 0x137u);
+    const Word text = *reinterpret_cast<const volatile Word*>(text_table + 8u);
+    return reinterpret_cast<Text>(text)(reinterpret_cast<void*>(address + 0x137u), reinterpret_cast<void*>(text_table));
+}
+#pragma optimize("", off)
+
+// Main 0060CFB0..0060CFDC captures the original order before the parent provider.
+#pragma optimize("gty", on)
+__declspec(noinline) std::uint32_t __fastcall set_bitmap_text_sprite_order_0060cfb0(
+    void* sprite, void*, std::uint32_t) {
+    using Word = std::uint32_t;
+    using Bitmap = void (__thiscall*)(void*, Word);
+    using Text = Word (__fastcall*)(void*, void*, Word);
+    const auto* const home = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word order = home[0];
+    const Word address = reinterpret_cast<Word>(sprite);
+    set_view_resource_order_006151b0(sprite, nullptr, static_cast<std::int32_t>(order));
+    const Word bitmap_table = *reinterpret_cast<const volatile Word*>(address + 0x47u);
+    const Word bitmap = *reinterpret_cast<const volatile Word*>(bitmap_table + 0xcu);
+    reinterpret_cast<Bitmap>(bitmap)(reinterpret_cast<void*>(address + 0x47u), order);
+    const Word text_table = *reinterpret_cast<const volatile Word*>(address + 0x137u);
+    const Word text = *reinterpret_cast<const volatile Word*>(text_table + 0xcu);
+    return reinterpret_cast<Text>(text)(reinterpret_cast<void*>(address + 0x137u), reinterpret_cast<void*>(text_table), order);
+}
+#pragma optimize("", off)
+
+// Main 0060CFE0..0060CFE8 forwards the incoming EDX word to the bitmap query.
+#pragma optimize("gty", on)
+__declspec(noinline) std::uint32_t __fastcall bitmap_text_sprite_order_0060cfe0(void* sprite, void* incoming) {
+    using Word = std::uint32_t;
+    using Query = Word (__fastcall*)(void*, void*);
+    const Word address = reinterpret_cast<Word>(sprite);
+    const Word table = *reinterpret_cast<const volatile Word*>(address + 0x47u);
+    const Word query = *reinterpret_cast<const volatile Word*>(table + 0x10u);
+    return reinterpret_cast<Query>(query)(reinterpret_cast<void*>(address + 0x47u), incoming);
+}
+#pragma optimize("", off)
+
+#pragma optimize("gty", on)
+// Main 0060CFF0..0060D010 reloads the text table after the bitmap callback.
+__declspec(noinline) std::uint32_t __fastcall hide_bitmap_text_sprite_0060cff0(void* sprite, void*) {
+    using Word = std::uint32_t;
+    using Bitmap = void (__thiscall*)(void*);
+    using Text = Word (__fastcall*)(void*, void*);
+    const Word address = reinterpret_cast<Word>(sprite);
+    hide_view_resource_006151e0(sprite, nullptr);
+    const Word bitmap_table = *reinterpret_cast<const volatile Word*>(address + 0x47u);
+    const Word bitmap = *reinterpret_cast<const volatile Word*>(bitmap_table + 0x14u);
+    reinterpret_cast<Bitmap>(bitmap)(reinterpret_cast<void*>(address + 0x47u));
+    const Word text_table = *reinterpret_cast<const volatile Word*>(address + 0x137u);
+    const Word text = *reinterpret_cast<const volatile Word*>(text_table + 0x14u);
+    return reinterpret_cast<Text>(text)(reinterpret_cast<void*>(address + 0x137u), reinterpret_cast<void*>(text_table));
 }
 
-// Main 0060CF80, 33 bytes. Keep the native tail, captures, and pending words.
-__declspec(naked) std::uint32_t __fastcall invalidate_bitmap_text_sprite_0060cf80(void*, void*) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call invalidate_view_resource_006150b0
-        mov eax, dword ptr [esi + 0x47]
-        lea ecx, [esi + 0x47]
-        call dword ptr [eax + 0x8]
-        mov edx, dword ptr [esi + 0x137]
-        lea ecx, [esi + 0x137]
-        pop esi
-        jmp dword ptr [edx + 0x8]
-    }
+#pragma optimize("gty", on)
+
+// Main 0060D020..0060D040 reloads the text table after the bitmap callback.
+__declspec(noinline) std::uint32_t __fastcall show_bitmap_text_sprite_0060d020(void* sprite, void*) {
+    using Word = std::uint32_t;
+    using Bitmap = void (__thiscall*)(void*);
+    using Text = Word (__fastcall*)(void*, void*);
+    const Word address = reinterpret_cast<Word>(sprite);
+    show_view_resource_00615200(sprite, nullptr);
+    const Word bitmap_table = *reinterpret_cast<const volatile Word*>(address + 0x47u);
+    const Word bitmap = *reinterpret_cast<const volatile Word*>(bitmap_table + 0x18u);
+    reinterpret_cast<Bitmap>(bitmap)(reinterpret_cast<void*>(address + 0x47u));
+    const Word text_table = *reinterpret_cast<const volatile Word*>(address + 0x137u);
+    const Word text = *reinterpret_cast<const volatile Word*>(text_table + 0x18u);
+    return reinterpret_cast<Text>(text)(reinterpret_cast<void*>(address + 0x137u), reinterpret_cast<void*>(text_table));
 }
 
-// Main 0060CFB0, 45 bytes. Keep the native tail, captures, and pending words.
-__declspec(naked) std::uint32_t __fastcall set_bitmap_text_sprite_order_0060cfb0(void*, void*, std::uint32_t) {
-    __asm {
-        push esi
-        push edi
-        mov edi, dword ptr [esp + 0xc]
-        mov esi, ecx
-        push edi
-        call set_view_resource_order_006151b0
-        mov eax, dword ptr [esi + 0x47]
-        lea ecx, [esi + 0x47]
-        push edi
-        call dword ptr [eax + 0xc]
-        mov edx, dword ptr [esi + 0x137]
-        lea ecx, [esi + 0x137]
-        push edi
-        call dword ptr [edx + 0xc]
-        pop edi
-        pop esi
-        ret 0x4
-    }
-}
+#pragma optimize("", off)
 
-// Main 0060CFE0, 9 bytes. Keep the native tail, captures, and pending words.
-__declspec(naked) std::uint32_t __fastcall bitmap_text_sprite_order_0060cfe0(void*, void*) {
-    __asm {
-        mov eax, dword ptr [ecx + 0x47]
-        add ecx, 0x47
-        jmp dword ptr [eax + 0x10]
-    }
+// Main 0060D050..0060D095 captures both coordinates before either child callback.
+#pragma optimize("gty", on)
+__declspec(noinline) std::uint32_t __fastcall move_bitmap_text_sprite_0060d050(
+    void* sprite, void*, std::uint32_t, std::uint32_t) {
+    using Word = std::uint32_t;
+    using Bitmap = void (__thiscall*)(void*, Word, Word);
+    using Text = void (__fastcall*)(void*, void*, Word, Word);
+    const auto* const homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word first = homes[0];
+    const Word second = homes[1];
+    const Word address = reinterpret_cast<Word>(sprite);
+    const Word bitmap_table = *reinterpret_cast<const volatile Word*>(address + 0x47u);
+    const Word bitmap = *reinterpret_cast<const volatile Word*>(bitmap_table + 0x20u);
+    reinterpret_cast<Bitmap>(bitmap)(reinterpret_cast<void*>(address + 0x47u), first, second);
+    const Word y = *reinterpret_cast<const volatile Word*>(address + 0x1beu);
+    const Word text_table = *reinterpret_cast<const volatile Word*>(address + 0x137u);
+    const Word x = *reinterpret_cast<const volatile Word*>(address + 0x1bau);
+    const Word text = *reinterpret_cast<const volatile Word*>(text_table + 0x20u);
+    reinterpret_cast<Text>(text)(reinterpret_cast<void*>(address + 0x137u), reinterpret_cast<void*>(text_table),
+        x + first, y + second);
+    return merge_composite_bounds_0060a920(sprite, nullptr);
 }
-
-// Main 0060CFF0, 33 bytes. Keep the native tail, captures, and pending words.
-__declspec(naked) std::uint32_t __fastcall hide_bitmap_text_sprite_0060cff0(void*, void*) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call hide_view_resource_006151e0
-        mov eax, dword ptr [esi + 0x47]
-        lea ecx, [esi + 0x47]
-        call dword ptr [eax + 0x14]
-        mov edx, dword ptr [esi + 0x137]
-        lea ecx, [esi + 0x137]
-        pop esi
-        jmp dword ptr [edx + 0x14]
-    }
-}
-
-// Main 0060D020, 33 bytes. Keep the native tail, captures, and pending words.
-__declspec(naked) std::uint32_t __fastcall show_bitmap_text_sprite_0060d020(void*, void*) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call show_view_resource_00615200
-        mov eax, dword ptr [esi + 0x47]
-        lea ecx, [esi + 0x47]
-        call dword ptr [eax + 0x18]
-        mov edx, dword ptr [esi + 0x137]
-        lea ecx, [esi + 0x137]
-        pop esi
-        jmp dword ptr [edx + 0x18]
-    }
-}
-
-// Main 0060D050, 70 bytes. Keep the native tail, captures, and pending words.
-__declspec(naked) std::uint32_t __fastcall move_bitmap_text_sprite_0060d050(void*, void*, std::uint32_t, std::uint32_t) {
-    __asm {
-        push ebx
-        mov ebx, dword ptr [esp + 0x8]
-        push esi
-        mov esi, ecx
-        push edi
-        mov edi, dword ptr [esp + 0x14]
-        mov eax, dword ptr [esi + 0x47]
-        lea ecx, [esi + 0x47]
-        push edi
-        push ebx
-        call dword ptr [eax + 0x20]
-        mov eax, dword ptr [esi + 0x1be]
-        mov edx, dword ptr [esi + 0x137]
-        add eax, edi
-        lea ecx, [esi + 0x137]
-        push eax
-        mov eax, dword ptr [esi + 0x1ba]
-        add eax, ebx
-        push eax
-        call dword ptr [edx + 0x20]
-        mov ecx, esi
-        call merge_composite_bounds_0060a920
-        pop edi
-        pop esi
-        pop ebx
-        ret 0x8
-    }
-}
+#pragma optimize("", off)
 
 namespace {
 std::uint32_t ready(void* sprite, std::uint32_t slot) {

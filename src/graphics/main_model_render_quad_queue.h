@@ -20,3 +20,15 @@ extern const std::uint8_t quad_position_scale_006f7424[];
 extern const std::uint8_t quad_position_inverse_006f7428[];
 extern const std::uint8_t quad_height_bias_006f687c[];
 }
+
+namespace nr2003::server {
+struct ModelRenderQuadQueue {
+    void __thiscall append_005b4da0(void*);
+};
+struct ModelRenderQuadStage {
+    void* __thiscall append_005b48f0(void*);
+};
+std::uint32_t __cdecl encode_model_render_quad_005b4970(void*, void*);
+void __cdecl start_model_render_quad_stage_005b48c0();
+void __cdecl start_model_render_quad_queue_005b4d40();
+}

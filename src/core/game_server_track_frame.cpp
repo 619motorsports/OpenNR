@@ -1,4 +1,5 @@
 #include "game_server_track_frame.h"
+#include "physics/coefficient_table.h"
 
 namespace nr2003::core {
 using nr::physics::track_one_006e97d8;
@@ -11,6 +12,34 @@ using nr::physics::snapshot_model_damage_00567630;
 using nr::physics::get_model_damage_00567610;
 using network::unlock_protected_005f58a0;
 using menus::audio_fade_step_006ea4cc;
+using nr::physics::coefficient_records_0074aa70;
+
+namespace {
+
+constexpr unsigned profile_value(unsigned record) {
+    return record - 0x0074aa70 + offsetof(nr::physics::CoefficientRecord, value);
+}
+
+enum : unsigned {
+    ai_fuel_use = profile_value(0x0074b0b8),
+    ai_wall_offset = profile_value(0x0074b130),
+    asc_update_interval = profile_value(0x0074b640),
+    asc_max_str_delta_neg = profile_value(0x0074b658),
+    asc_max_str_delta_pos = profile_value(0x0074b670),
+    asc_kdt1 = profile_value(0x0074b688),
+    asc_kdt3_ahead = profile_value(0x0074b6a0),
+    asc_kdt3_behind = profile_value(0x0074b6b8),
+    asc_kddt1 = profile_value(0x0074b6d0),
+    asc_kddt3_fast = profile_value(0x0074b6e8),
+    asc_kddt3_slow = profile_value(0x0074b700),
+    asc_str_min = profile_value(0x0074b718),
+    asc_str_max = profile_value(0x0074b730),
+    asc_gain_rate = profile_value(0x0074b748),
+    asc_base_bias_low = profile_value(0x0074b760),
+    asc_base_bias_high = profile_value(0x0074b778),
+};
+
+} // namespace
 
 // NR2003.exe 0052C640, 2538 bytes. Callback outputs share the native 56-byte scratch region.
 __declspec(noinline) void __cdecl update_track_models_0052c640() {
@@ -37,11 +66,11 @@ __declspec(noinline) void __cdecl update_track_models_0052c640() {
         const auto selected = server_packet_field<std::int32_t>(static_cast<std::uint8_t*>(server_session_interface_00538ac0()), 0x30);
         if (selected >= 0) {
             auto counter = server_packet_field<std::uint32_t>(track_target_field_00bdaa2c, 0);
-            __asm fld dword ptr [track_frame_rate_0074b650]
+            __asm fld dword ptr [coefficient_records_0074aa70 + asc_update_interval]
             ++counter;
             server_packet_field<std::uint32_t>(track_target_field_00bdaa2c, 0) = counter;
             __asm {
-                call ftol_006c5018
+                call _ftol
                 mov argument, eax
             }
             if (static_cast<std::int32_t>(counter) >= static_cast<std::int32_t>(argument)) {
@@ -147,15 +176,15 @@ __declspec(noinline) void __cdecl update_track_models_0052c640() {
                     fld dword ptr [track_target_first_00748520]
                     fld st(1)
                     fsub dword ptr [track_target_field_00bdaa2c + 4]
-                    fdiv dword ptr [track_frame_rate_0074b650]
+                    fdiv dword ptr [coefficient_records_0074aa70 + asc_update_interval]
                     fld st(2)
                     fcomp dword ptr [track_zero_006ea454]
                     fnstsw status
                 }
                 if ((status & 0x4100u) == 0) {
-                    __asm fld dword ptr [track_frame_gain_0074b6c8]
+                    __asm fld dword ptr [coefficient_records_0074aa70 + asc_kdt3_behind]
                 } else {
-                    __asm fld dword ptr [track_frame_gain_0074b6b0]
+                    __asm fld dword ptr [coefficient_records_0074aa70 + asc_kdt3_ahead]
                 }
                 __asm {
                     fld st(1)
@@ -163,9 +192,9 @@ __declspec(noinline) void __cdecl update_track_models_0052c640() {
                     fnstsw status
                 }
                 if ((status & 0x4100u) == 0) {
-                    __asm fld dword ptr [track_frame_gain_0074b710]
+                    __asm fld dword ptr [coefficient_records_0074aa70 + asc_kddt3_slow]
                 } else {
-                    __asm fld dword ptr [track_frame_gain_0074b6f8]
+                    __asm fld dword ptr [coefficient_records_0074aa70 + asc_kddt3_fast]
                 }
                 __asm {
                     fmul st(0), st(2)
@@ -176,10 +205,10 @@ __declspec(noinline) void __cdecl update_track_models_0052c640() {
                     fmul st(0), st(4)
                     fmul st(0), st(4)
                     faddp st(1), st(0)
-                    fld dword ptr [track_frame_gain_0074b6e0]
+                    fld dword ptr [coefficient_records_0074aa70 + asc_kddt1]
                     fmul st(0), st(2)
                     faddp st(1), st(0)
-                    fld dword ptr [track_frame_gain_0074b698]
+                    fld dword ptr [coefficient_records_0074aa70 + asc_kdt1]
                     fmul st(0), st(4)
                     faddp st(1), st(0)
                     fld1
@@ -190,58 +219,58 @@ __declspec(noinline) void __cdecl update_track_models_0052c640() {
                     fnstsw status
                 }
                 if (((status ^ (status >> 2)) & 0x100u) != 0) {
-                    __asm fmul dword ptr [track_frame_gain_0074b668]
+                    __asm fmul dword ptr [coefficient_records_0074aa70 + asc_max_str_delta_neg]
                 } else {
-                    __asm fmul dword ptr [track_frame_gain_0074b680]
+                    __asm fmul dword ptr [coefficient_records_0074aa70 + asc_max_str_delta_pos]
                 }
                 __asm {
                     fld dword ptr [track_target_field_00bdaa2c + 8]
-                    fmul dword ptr [track_frame_rate_0074b650]
+                    fmul dword ptr [coefficient_records_0074aa70 + asc_update_interval]
                     fmul st(0), st(1)
                     fmul dword ptr [track_child_update_speed_bias_006efe48]
                     faddp st(2), st(0)
                     fstp st(0)
                     fld dword ptr [track_target_second_0074851c]
                     fsubr st(0), st(1)
-                    fmul dword ptr [track_frame_rate_0074b650]
+                    fmul dword ptr [coefficient_records_0074aa70 + asc_update_interval]
                     fmul dword ptr [track_child_update_speed_bias_006efe48]
                     fcom dword ptr [track_zero_006ea454]
                     fnstsw status
                 }
                 if ((status & 0x4100u) == 0) {
-                    __asm fld dword ptr [track_frame_gain_0074b788]
+                    __asm fld dword ptr [coefficient_records_0074aa70 + asc_base_bias_high]
                 } else {
-                    __asm fld dword ptr [track_frame_gain_0074b770]
+                    __asm fld dword ptr [coefficient_records_0074aa70 + asc_base_bias_low]
                 }
                 __asm {
                     fmul st(0), st(1)
                     fsubp st(2), st(0)
                     fstp st(0)
-                    fcom dword ptr [track_frame_gain_0074b728]
+                    fcom dword ptr [coefficient_records_0074aa70 + asc_str_min]
                     fnstsw status
                 }
                 if (((status ^ (status >> 2)) & 0x100u) != 0) {
                     __asm {
                         fstp st(0)
-                        fld dword ptr [track_frame_gain_0074b728]
+                        fld dword ptr [coefficient_records_0074aa70 + asc_str_min]
                     }
                 }
                 __asm {
-                    fcom dword ptr [track_frame_gain_0074b740]
+                    fcom dword ptr [coefficient_records_0074aa70 + asc_str_max]
                     fnstsw status
                 }
                 if ((status & 0x4100u) == 0) {
                     __asm {
                         fstp st(0)
-                        fld dword ptr [track_frame_gain_0074b740]
+                        fld dword ptr [coefficient_records_0074aa70 + asc_str_max]
                     }
                 }
                 __asm {
                     fstp dword ptr [track_target_first_00748520]
                     fld dword ptr [track_target_field_00bdaa2c + 8]
                     fcomp dword ptr [track_one_006e97d8]
-                    fld dword ptr [track_frame_gain_0074b758]
-                    fmul dword ptr [track_frame_rate_0074b650]
+                    fld dword ptr [coefficient_records_0074aa70 + asc_gain_rate]
+                    fmul dword ptr [coefficient_records_0074aa70 + asc_update_interval]
                     fnstsw status
                     fmul dword ptr [track_child_update_speed_bias_006efe48]
                 }
@@ -363,7 +392,7 @@ __declspec(noinline) void __cdecl update_track_models_0052c640() {
                 const auto middle = server_packet_field<std::uint32_t>(model, 0x18FE);
                 reinterpret_cast<TrackFrameController*>(model + 12)->query_0051a870(const_cast<std::uint32_t*>(&scratch.query), middle, last);
                 __asm {
-                    fld dword ptr [track_frame_radius_0074b0c8]
+                    fld dword ptr [coefficient_records_0074aa70 + ai_fuel_use]
                     fmul dword ptr [surface_quarter_006ea50c]
                     mov edx, scratch.model
                     push ecx
@@ -489,7 +518,7 @@ __declspec(noinline) void __cdecl update_track_models_0052c640() {
             std::uint32_t row;
             __asm {
                 mov eax, scratch.model
-                fld dword ptr [track_frame_margin_0074b140]
+                fld dword ptr [coefficient_records_0074aa70 + ai_wall_offset]
                 fadd dword ptr [eax + 018f2h]
                 mov ecx, dword ptr [eax + 013b3h]
                 mov esi, dword ptr [eax + 0186eh]

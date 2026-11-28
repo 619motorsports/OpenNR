@@ -137,7 +137,7 @@ void __fastcall draw_ogl_benchmark_progress_1001c850(void* object, void*, const 
     draw_line(&scratch, scratch.pink, 0x5E);
     const auto index = ogl_benchmark_spinner_index_1007a51c;
     const auto status = status_home;
-    const auto spinner = ogl_frame_field<std::int8_t>(ogl_benchmark_spinner_10066150, index);
+    const auto spinner = static_cast<signed char>(ogl_benchmark_spinner_10066150[index]);
     format_ogl_effect_name_10059e2e(scratch.text, ogl_benchmark_progress_text_100716a0, static_cast<int>(spinner), status);
     draw_line(&scratch, scratch.pink, 0x82);
     auto memory = ogl_frame_field<std::uint32_t>(owner, 0x44) >> 10;

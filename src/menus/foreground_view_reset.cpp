@@ -9,6 +9,7 @@ namespace nr2003::menus {
 // Main 007564D0..007564D1: two separate byte states.
 std::uint8_t registry_overlay_ready_007564d0[1] = {1};
 std::uint8_t registry_overlay_guard_007564d1[1] = {1};
+std::int32_t pending_view_overlay_007564d4[1] = {-1};
 
 // Main 006104D0..00610509 returns the final registry pointer in EAX.
 __declspec(noinline) std::uint32_t __cdecl restore_view_overlay_006104d0() {

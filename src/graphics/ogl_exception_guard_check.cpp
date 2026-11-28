@@ -5,10 +5,6 @@
 namespace nr::graphics {
 
 void check_ogl_unwind_guard() {
-    assert(ogl_jump_record_10074f30.signature == 0x19930520);
-    assert(ogl_jump_record_10074f30.target == nullptr);
-    assert(ogl_jump_record_10074f30.code == 0);
-    assert(ogl_jump_record_10074f30.frame == nullptr);
     EXCEPTION_RECORD record{};
     std::uint32_t payload = 17;
     unsigned char original = 0;

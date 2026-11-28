@@ -1,21 +1,18 @@
 #include "main_image.h"
 #include "pixels.h"
+#include "startup_image_decode.h"
 #include "menus/bff_input.h"
 #include "core/series_profiles.h"
 #include "runtime/rts.h"
 
 #include <cstring>
 
-__declspec(dllimport) success __cdecl _fileReadInt32(::PapyFile*, long*);
 extern "C" __declspec(dllimport) unsigned long long __cdecl rdtsc();
 
 namespace nr2003::menus {
 
 std::int32_t __cdecl read_bitmap_surface_005d58e0(PapyFile*, void**);
 std::int32_t __cdecl read_main_surface_005eb930(void**, PapyFile*);
-
-std::uint32_t main_surface_bytes_00f6e884 = 0;
-std::uint32_t image_id_counter_00f5e878 = 0;
 
 // NR2003.exe 0x006f380c contains one deleting destructor entry.
 void* image_table_006f380c[] = {reinterpret_cast<void*>(destroy_image_004e8de0)};
@@ -49,115 +46,13 @@ MainImage* __fastcall destroy_image_004e8de0(MainImage* image, void*, std::uint3
     return image;
 }
 
-// NR2003.exe 0x005d7a40. See docs/graphics.md.
-static char* __cdecl image_path_005d7a40(const char* path) {
-    char directory[1028];
-    const char* prefix = "\\";
-    if (static_cast<int>(::fileGetDir(directory)) != 0) {
-        auto index = static_cast<std::int32_t>(std::strlen(directory)) - 1;
-        std::int32_t separators = 0;
-        if (index > 0) {
-            while (directory[index] != ':') {
-                if (directory[index] == '\\') ++separators;
-                if (separators > 1) break;
-                --index;
-                if (index < 1) break;
-            }
-            prefix = directory + index;
-        }
-    }
-    void* allocation = nullptr;
-    const auto prefix_length = static_cast<std::uint32_t>(std::strlen(prefix));
-    const auto path_length = static_cast<std::uint32_t>(std::strlen(path));
-    const auto length = prefix_length + path_length + 2;
-    if (static_cast<int>(::_memAlloc(&allocation, length)) == 0) return nullptr;
-    auto output = static_cast<char*>(allocation);
-    if (output != nullptr) {
-        std::memcpy(output, prefix, prefix_length + 1);
-        output[prefix_length] = '\\';
-        output[prefix_length + 1] = '\0';
-        std::memcpy(output + prefix_length + 1, path, path_length + 1);
-    }
-    return output;
+static std::int32_t read_stp_surface(void** surface, ::PapyFile* file) {
+    return read_main_surface_005eb930(surface, reinterpret_cast<PapyFile*>(file));
 }
 
-#pragma pack(push, 1)
-struct StpContext {
-    std::int32_t count;
-    std::uint8_t header_read;
-    std::uint8_t data_read;
-    MainImage* image;
-};
-#pragma pack(pop)
-static_assert(sizeof(StpContext) == 10);
-static_assert(offsetof(StpContext, image) == 6);
-
-// NR2003.exe 0x005d7c30. See docs/graphics.md.
-static std::int32_t __cdecl stp_header_005d7c30(void* value, unsigned long identifier,
-    unsigned long version, long size, ::PapyFile* file) {
-    unsigned long actual_identifier;
-    unsigned long actual_version;
-    long actual_size;
-    if (static_cast<int>(::piffReadChunkHeader(&actual_identifier, &actual_version, &actual_size, file)) == 0
-        || actual_identifier != identifier || actual_version != version || actual_size != size) return 0;
-    auto context = static_cast<StpContext*>(value);
-    if (static_cast<int>(::_fileReadInt32(file, reinterpret_cast<long*>(&context->count))) == 0) return 0;
-    void* frames = nullptr;
-    const auto allocated = ::_memAlloc(&frames, static_cast<std::uint32_t>(context->count) * 12);
-    context->image->frames = static_cast<int>(allocated) != 0 ? frames : nullptr;
-    if (context->image->frames == nullptr) return 0;
-    context->image->frame_count = context->count;
-    context->header_read = 1;
-    return 1;
-}
-
-// NR2003.exe 0x005d7ce0. See docs/graphics.md.
-static std::int32_t __cdecl stp_data_005d7ce0(void* value, unsigned long identifier,
-    unsigned long version, long size, ::PapyFile* file) {
-    unsigned long actual_identifier;
-    unsigned long actual_version;
-    long actual_size;
-    if (static_cast<int>(::piffReadChunkHeader(&actual_identifier, &actual_version, &actual_size, file)) == 0
-        || actual_identifier != identifier || actual_version != version || actual_size != size) return 0;
-    auto context = static_cast<StpContext*>(value);
-    if (context->header_read == 0) return 0;
-    if (static_cast<int>(::_fileReadExact(file, context->image->frames,
-        static_cast<std::uint32_t>(context->count) * 12)) == 0) return 0;
-    context->data_read = 1;
-    return 1;
-}
-
-// NR2003.exe 0x005d7d70. See docs/graphics.md.
-static std::int32_t __cdecl stp_surface_005d7d70(void* value, unsigned long, unsigned long, long, ::PapyFile* file) {
-    auto context = static_cast<StpContext*>(value);
-    if (context->header_read != 0 && context->image->surface == nullptr) {
-        return read_main_surface_005eb930(&context->image->surface, reinterpret_cast<PapyFile*>(file)) == 1 ? 1 : 0;
-    }
-    return 0;
-}
-
-struct StpParseEntry {
-    unsigned long identifier;
-    std::int32_t (__cdecl* callback)(void*, unsigned long, unsigned long, long, ::PapyFile*);
-};
-static_assert(sizeof(StpParseEntry) == 8);
-// NR2003.exe 0x00754664.
-static StpParseEntry stp_table_00754664[] = {
-    {0x53544844, stp_header_005d7c30}, {0x44415441, stp_data_005d7ce0}, {0x424d4150, stp_surface_005d7d70}
-};
-
-// NR2003.exe 0x005d7b40. See docs/graphics.md.
+// Main 005D7B40.
 std::int32_t MainImage::decode_stp_005d7b40(const char* path, PapyFile* file) {
-    name = image_path_005d7a40(path);
-    if (name == nullptr) return 0;
-    unsigned long identifier;
-    unsigned long version;
-    long size;
-    auto native_file = reinterpret_cast<::PapyFile*>(file);
-    if (static_cast<int>(::piffPeekChunkHeader(&identifier, &version, &size, native_file)) == 0 || identifier != 0x53544d50) return 0;
-    StpContext context{0, 0, 0, this};
-    return static_cast<int>(::piffParseContainer(&context, reinterpret_cast<::piffParseList*>(stp_table_00754664),
-        3, native_file)) != 0 && context.header_read != 0 && context.data_read != 0 ? 1 : 0;
+    return graphics::detail::decode_stp<MainImage, read_stp_surface>(this, path, reinterpret_cast<::PapyFile*>(file));
 }
 
 // NR2003.exe 0x005d7da0. See docs/graphics.md.

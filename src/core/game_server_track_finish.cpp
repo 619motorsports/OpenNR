@@ -1,4 +1,5 @@
 #include "game_server_track_updates.h"
+#include "game_server_track_step.h"
 #include "../menus/audio_buffer_layout.h"
 
 namespace nr2003::core {
@@ -8,7 +9,6 @@ using menus::audio_fade_step_006ea4cc;
 // Native views do not establish complete constant or child-object extents.
 extern const std::uint8_t track_finish_span_006f51cc[];
 extern const std::uint8_t track_finish_scale_006f51c8[];
-extern const std::uint8_t track_finish_bias_006efb28[];
 extern const std::uint8_t track_finish_floor_006ed020[];
 extern const std::uint8_t track_finish_limit_006ef678[];
 
@@ -288,7 +288,7 @@ finish_distribution:
         __asm {
             mov esi, model
             fmul dword ptr [track_finish_scale_006f51c8]
-            fadd dword ptr [track_finish_bias_006efb28]
+            fadd dword ptr [controller_step_constant_006efb28]
             fstp dword ptr [esi + 01ba9h]
         }
     } else {

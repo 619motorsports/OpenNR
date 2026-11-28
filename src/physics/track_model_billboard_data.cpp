@@ -13,5 +13,4 @@ char billboard_descriptor_class_00754f5c[20] = "BillboardDescriptor";
 char billboard_registration_name_007546f4[20] = "BillboardDescriptor";
 char billboard_translation_format_007549bc[34] = "%stranslate x, y, z = %f, %f, %f\n";
 char billboard_axis_format_007549e0[29] = "%saxis x, y, z = %f, %f, %f\n";
-ModelDescriptorRegistration billboard_registration_00f5e880 = {};
 }

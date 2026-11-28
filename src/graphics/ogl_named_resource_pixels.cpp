@@ -2,6 +2,9 @@
 
 namespace nr::graphics {
 
+char ogl_named_resource_upload_path_10072068[] = R"(C:\Views\prgbuild2_nr2003_beta\psys\render\OpenGL\src\stamps.cpp)";
+
+
 // rend_ogl.dll 1002F1D0, 418 bytes. The allocation output reuses the incoming width word.
 std::uint32_t __fastcall upload_ogl_named_pixels_1002f1d0(void*, void*, void* description,
     std::int32_t x, std::int32_t y, std::int32_t width, std::int32_t height,

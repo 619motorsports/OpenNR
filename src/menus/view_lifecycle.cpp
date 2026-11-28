@@ -3,7 +3,6 @@
 
 namespace nr2003::menus {
 
-ViewManager* view_manager_00f728a0 = nullptr;
 std::int32_t view_selector_007564d8 = -1;
 
 ViewManager* __cdecl get_view_manager_0060ebc0() {

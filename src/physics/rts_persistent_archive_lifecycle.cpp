@@ -56,6 +56,30 @@ void free_identified_records(void* archive, std::uint32_t* first_output, bool op
 }
 }
 
+// RTS 10001910. A hash entry holds the object, identifier, and next entry.
+void* __fastcall rts_archive_hash_entry_construct_10001910(
+    void* entry, void*, void* object, std::int32_t identifier, void* next) {
+    word(entry) = address(object);
+    word(entry, 4) = static_cast<std::uint32_t>(identifier);
+    word(entry, 8) = address(next);
+    return entry;
+}
+
+// RTS 10001A90, 10001AA0, and 10001AB0.
+std::uint32_t __fastcall rts_archive_is_reading_10001a90(void* archive, void*) {
+    return word(archive, 5) == 0;
+}
+
+std::uint8_t __fastcall rts_archive_must_load_mips_10001aa0(void* archive, void*) {
+    return byte(archive, 10);
+}
+
+std::uint8_t __fastcall rts_archive_set_must_load_mips_10001ab0(
+    void* archive, void*, std::uint8_t value) {
+    byte(archive, 10) = value;
+    return value;
+}
+
 void* __thiscall RtsArchiveLifecycle::construct_10001930() {
     byte(this, 10) = 1;
     word(this, 11) = 1;

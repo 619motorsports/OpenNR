@@ -185,7 +185,7 @@ __declspec(noinline) void* __cdecl create_ogl_point_light_descriptor_1000fde0(vo
    }
   }
   auto* old=ogl_frame_field<void*>(array,12);
-  ogl_empty_two_words_10005c80(array,nullptr,reinterpret_cast<std::uint32_t>(old),copied_count);
+  ogl_empty_two_words_10005c80(reinterpret_cast<std::uint32_t>(old),copied_count);
   old=ogl_frame_field<void*>(array,12);
   if(old)ogl_mem_free_10057d08(old);
   ogl_frame_field<void*>(array,12)=scratch.allocation;

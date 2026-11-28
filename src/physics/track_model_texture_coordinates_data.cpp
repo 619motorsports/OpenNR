@@ -14,5 +14,4 @@ void* const texture_coordinate_channels_table_006f8758[1] = {
 };
 char texture_coordinates_class_00754fbc[24] = "TextureCoordsDescriptor";
 char texture_coordinates_registration_name_00754720[24] = "TextureCoordsDescriptor";
-ModelDescriptorRegistration texture_coordinates_registration_00f6e374{};
 }

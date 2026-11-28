@@ -2,8 +2,8 @@
 #include "ogl_renderer_module.h"
 
 namespace nr::graphics {
-// The native capability object has a proved base, but no proved complete storage extent.
-extern std::uint8_t ogl_capabilities_10075d60[];
+extern std::uint8_t ogl_capabilities_10075d60[0x84];
+inline constexpr std::size_t ogl_capability_bgra = 0x67; // 10075DC7
 extern char ogl_context_failure_path_1006a440[66];
 extern char ogl_context_success_path_1006a488[66];
 extern char ogl_texture_reset_path_10070d70[66];

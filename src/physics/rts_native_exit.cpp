@@ -1,123 +1,80 @@
 #include "rts_profile_native_error.h"
 
+#pragma runtime_checks("", off)
+#pragma optimize("gty", on)
+
 namespace nr::physics {
 
-// RTS 10018D75: 9 bytes. Preserve original public homes and pending call words.
-__declspec(naked) void __cdecl rts_lockexit() {
-    __asm {
-        push 0dh
-        call rts_profile_lock_1001a7ec
-        pop ecx
-        ret
-    }
+// RTS 10018D75/10018D7E, nine bytes each.
+__declspec(noinline) void __cdecl rts_lockexit() {
+    rts_profile_lock_1001a7ec(13);
 }
-// RTS 10018D7E: 9 bytes. Preserve original public homes and pending call words.
-__declspec(naked) void __cdecl rts_unlockexit() {
-    __asm {
-        push 0dh
-        call rts_profile_unlock_1001a84d
-        pop ecx
-        ret
+
+__declspec(noinline) void __cdecl rts_unlockexit() {
+    rts_profile_unlock_1001a84d(13);
+}
+
+// RTS 10018D87, 26 bytes. The end home stays live across each callback.
+__declspec(noinline) void __cdecl rts_initterm(RtsTermFunction* begin, RtsTermFunction* volatile end) {
+    auto cursor = reinterpret_cast<std::uintptr_t>(begin);
+    while (cursor < reinterpret_cast<std::uintptr_t>(end)) {
+        const auto callback = *reinterpret_cast<RtsTermFunction volatile*>(cursor);
+        if (callback != nullptr) callback();
+        cursor += sizeof(RtsTermFunction);
     }
 }
 
-// RTS 10018D87: 26 bytes. Preserve original public homes and pending call words.
-__declspec(naked) void __cdecl rts_initterm(RtsTermFunction*, RtsTermFunction*) {
-    __asm {
-        push esi
-        mov esi, dword ptr [esp + 8h]
-    branch_8d8c:
-        cmp esi, dword ptr [esp + 0ch]
-        jae branch_8d9f
-        mov eax, dword ptr [esi]
-        test eax, eax
-        je branch_8d9a
-        call eax
-    branch_8d9a:
-        add esi, 4h
-        jmp branch_8d8c
-    branch_8d9f:
-        pop esi
-        ret
+// RTS 10018CD0, 165 bytes. Only the callable-exit byte is published.
+__declspec(noinline) void __cdecl rts_doexit(volatile std::int32_t code,
+                                           volatile std::int32_t quick,
+                                           volatile std::int32_t callable) {
+    auto& process_exit = static_cast<volatile std::int32_t&>(rts_process_exit_10058b9c);
+    auto& exit_in_progress = static_cast<volatile std::int32_t&>(rts_exit_in_progress_10058b98);
+    auto& callable_exit = static_cast<volatile std::uint8_t&>(rts_callable_exit_10058b94);
+    auto* volatile& begin = rts_onexit_begin_1005a390;
+    auto* volatile& end = rts_onexit_end_1005a38c;
+
+    rts_lockexit();
+    if (process_exit == 1) {
+        const auto status = static_cast<UINT>(code);
+        TerminateProcess(GetCurrentProcess(), status);
     }
+    const bool quick_exit = quick != 0;
+    const auto callable_exit_value = callable;
+    exit_in_progress = 1;
+    callable_exit = static_cast<std::uint8_t>(callable_exit_value);
+    if (!quick_exit) {
+        const auto first = reinterpret_cast<std::uintptr_t>(begin);
+        if (first != 0) {
+            auto cursor = reinterpret_cast<std::uintptr_t>(end) - sizeof(RtsTermFunction);
+            if (cursor >= first) {
+                do {
+                    const auto callback = *reinterpret_cast<RtsTermFunction volatile*>(cursor);
+                    if (callback != nullptr) callback();
+                    cursor -= sizeof(RtsTermFunction);
+                } while (cursor >= reinterpret_cast<std::uintptr_t>(begin));
+            }
+        }
+        rts_initterm(rts_preterm_1002b0f4, rts_preterm_1002b0f4 + 2);
+    }
+    rts_initterm(rts_term_1002b100, rts_term_1002b100 + 1);
+    if (callable_exit_value != 0) {
+        rts_unlockexit();
+        return;
+    }
+    const auto status = static_cast<UINT>(code);
+    process_exit = 1;
+    // A real API call view keeps the native continuation if an interceptor returns.
+    void (WINAPI* volatile exit_process)(UINT) = ExitProcess;
+    exit_process(status);
 }
 
-// RTS 10018CD0: 165 bytes. Retain exit arguments and callback frames.
-__declspec(naked) void __cdecl rts_doexit(std::int32_t, std::int32_t, std::int32_t) {
-    __asm {
-        push edi
-        call rts_lockexit
-        push 1h
-        pop edi
-        cmp dword ptr [rts_process_exit_10058b9c], edi
-        jne branch_8cf2
-        push dword ptr [esp + 8h]
-        call dword ptr [GetCurrentProcess]
-        push eax
-        call dword ptr [TerminateProcess]
-    branch_8cf2:
-        cmp dword ptr [esp + 0ch], 0h
-        push ebx
-        mov ebx, dword ptr [esp + 14h]
-        mov dword ptr [rts_exit_in_progress_10058b98], edi
-        mov byte ptr [rts_callable_exit_10058b94], bl
-        jne branch_8d46
-        mov eax, dword ptr [rts_onexit_begin_1005a390]
-        test eax, eax
-        je branch_8d35
-        mov ecx, dword ptr [rts_onexit_end_1005a38c]
-        push esi
-        lea esi, [ecx - 4h]
-        cmp esi, eax
-        jb branch_8d34
-    branch_8d21:
-        mov eax, dword ptr [esi]
-        test eax, eax
-        je branch_8d29
-        call eax
-    branch_8d29:
-        sub esi, 4h
-        cmp esi, dword ptr [rts_onexit_begin_1005a390]
-        jae branch_8d21
-    branch_8d34:
-        pop esi
-    branch_8d35:
-        push offset rts_preterm_1002b0f4 + 8h
-        push offset rts_preterm_1002b0f4
-        call rts_initterm
-        pop ecx
-        pop ecx
-    branch_8d46:
-        push offset rts_term_1002b100 + 4h
-        push offset rts_term_1002b100
-        call rts_initterm
-        pop ecx
-        pop ecx
-        test ebx, ebx
-        pop ebx
-        je branch_8d63
-        call rts_unlockexit
-        pop edi
-        ret
-    branch_8d63:
-        push dword ptr [esp + 8h]
-        mov dword ptr [rts_process_exit_10058b9c], edi
-        call dword ptr [ExitProcess]
-        pop edi
-        ret
-    }
-}
-
-// RTS 10018CA1: 17 bytes. Preserve original public homes and pending call words.
-__declspec(naked) void __cdecl rts_exit(std::int32_t) {
-    __asm {
-        push 0h
-        push 1h
-        push dword ptr [esp + 0ch]
-        call rts_doexit
-        add esp, 0ch
-        ret
-    }
+// RTS 10018CA1, 17 bytes. Quick, non-callable termination.
+__declspec(noinline) void __cdecl rts_exit(std::int32_t code) {
+    rts_doexit(code, 1, 0);
 }
 
 }
+
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)

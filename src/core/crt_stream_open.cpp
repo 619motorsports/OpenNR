@@ -68,31 +68,21 @@ __declspec(noinline) CrtStream* __cdecl crt_open_stream_locked_006d3b74(const ch
     return file;
 }
 
-// Main 006C8B1C..006C8B4C, 49 bytes. Unlock retains the native pending open arguments.
-__declspec(naked) CrtStream* __cdecl crt_open_shared_stream_006c8b1c(const char*, const char*, std::uint32_t) {
-    __asm {
-        push esi
-        call crt_find_free_stream_006d3ce4
-        mov esi,eax
-        test esi,esi
-        jnz have_stream
-        pop esi
-        ret
-    have_stream:
-        push edi
-        push esi
-        push dword ptr [esp+18h]
-        push dword ptr [esp+18h]
-        push dword ptr [esp+18h]
-        call crt_open_stream_locked_006d3b74
-        push esi
-        mov edi,eax
-        call crt_unlock_stream_006c7cde
-        add esp,14h
-        mov eax,edi
-        pop edi
-        pop esi
-        ret
-    }
+#pragma runtime_checks("", off)
+// Keep the locked-open argument packet live until unlock in both configurations.
+#pragma optimize("gt", on)
+// Main 006C8B1C..006C8B4C. Capture the sharing, mode and path homes in native order.
+__declspec(noinline) CrtStream* __cdecl crt_open_shared_stream_006c8b1c(const char*, const char*, std::uint32_t) {
+    auto* const arguments = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    auto* const stream = crt_find_free_stream_006d3ce4();
+    if (stream == nullptr) return nullptr;
+    const auto sharing = arguments[2];
+    const auto* mode = reinterpret_cast<const char*>(arguments[1]);
+    const auto* path = reinterpret_cast<const char*>(arguments[0]);
+    auto* const result = crt_open_stream_locked_006d3b74(path, mode, sharing, stream);
+    crt_unlock_stream_006c7cde(stream);
+    return result;
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 }

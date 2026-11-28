@@ -3,7 +3,6 @@
 namespace nr2003 {
 namespace core {
 
-SeriesState series_state{};
 
 static std::int32_t car_classes[5] = {0, 1, 2, 3, 4};
 

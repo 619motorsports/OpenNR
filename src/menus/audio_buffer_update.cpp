@@ -3,7 +3,10 @@
 
 namespace nr2003::menus {
 
-void __fastcall update_audio_buffer_voice_006c46d0(void* storage) {
+namespace detail {
+
+void update_audio_buffer_voice(void* storage, const volatile float* channel_gain,
+    const volatile std::uint8_t& spatial_fade) {
     using nr::physics::track_one_006e97d8;
     using nr::physics::track_zero_006ea454;
     using SetScalar = std::uint8_t (__fastcall*)(void*, void*, float);
@@ -21,7 +24,8 @@ void __fastcall update_audio_buffer_voice_006c46d0(void* storage) {
             mov eax, [ecx + 24h]
             mov edx, [ecx + 28h]
             fld dword ptr [ecx + 3ch]
-            fmul dword ptr [audio_channel_gain_00a57330 + eax * 4]
+            mov esi, channel_gain
+            fmul dword ptr [esi + eax * 4]
             mov eax, buffer
             mov eax, [eax + 23h]
             mov dword ptr [rate], edx
@@ -47,7 +51,7 @@ void __fastcall update_audio_buffer_voice_006c46d0(void* storage) {
             fst volume
         base_volume_done:
         }
-        if (*static_cast<volatile std::uint8_t*>(&audio_spatial_fade_00748428) && mode == 2) {
+        if (spatial_fade && mode == 2) {
             if (buffer->flag_1c) buffer->blend = 0;
             __asm {
                 mov eax, buffer
@@ -201,6 +205,12 @@ void __fastcall update_audio_buffer_voice_006c46d0(void* storage) {
             if (reinterpret_cast<SetScalar>(table[8])(storage, nullptr, 0)) buffer->volume = 0;
         }
     }
+}
+
+} // namespace detail
+
+void __fastcall update_audio_buffer_voice_006c46d0(void* storage) {
+    detail::update_audio_buffer_voice(storage, audio_channel_gain_00a57330, audio_spatial_fade_00748428);
 }
 
 }

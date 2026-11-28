@@ -99,7 +99,7 @@ bool __fastcall read_bff_005f9fa0(BffResource* object, void*, PapyFile* file) {
         if (tree.count == 0) break;
         bff_successor_0045b280(node);
         --tree.count;
-        tree.sentinel.remove_005cfe04(node);
+        tree.sentinel.remove_10012af0(node);
         node->left = nullptr;
         node->right = nullptr;
         node->parent = nullptr;

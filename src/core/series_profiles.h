@@ -3,11 +3,11 @@
 #include <cstdint>
 #include <cstddef>
 
-// Original Main profile import thunks select the canonical RTS bodies without forwarding code.
-#pragma comment(linker, "/alternatename:?construct_profile_005cfd02@core@nr2003@@YIPAUSeriesProfileValue@12@PAU312@PAXHPBD22HH@Z=?rts_ProfileValue_construct@physics@nr@@YIPAUSeriesProfileValue@core@nr2003@@PAU345@PAXHPBD22HH@Z")
-#pragma comment(linker, "/alternatename:?initialize_005cfcc6@SeriesProfileValue@core@nr2003@@QAEXHPBD00HH@Z=?initialize_rts_100127b0@SeriesProfileValue@core@nr2003@@QAEXHPBD00HH@Z")
-#pragma comment(linker, "/alternatename:?uninitialize_005cfcc0@SeriesProfileValue@core@nr2003@@QAEXXZ=?uninitialize_rts_10012800@SeriesProfileValue@core@nr2003@@QAEXXZ")
-#pragma comment(linker, "/alternatename:?destroy_005cfcd2@SeriesProfileValue@core@nr2003@@QAEXXZ=?destroy_rts_10012810@SeriesProfileValue@core@nr2003@@QAEXXZ")
+// Main imports these methods from the RTS instance that loads the profiles.
+#pragma comment(linker, "/alternatename:?construct_profile_005cfd02@core@nr2003@@YIPAUSeriesProfileValue@12@PAU312@PAXHPBD22HH@Z=??0ProfileValue@@QAE@HQBD00W4SaveOption@0@1@Z")
+#pragma comment(linker, "/alternatename:?initialize_005cfcc6@SeriesProfileValue@core@nr2003@@QAEXHPBD00HH@Z=?Initialize@ProfileValue@@UAEXHQBD00W4SaveOption@1@1@Z")
+#pragma comment(linker, "/alternatename:?uninitialize_005cfcc0@SeriesProfileValue@core@nr2003@@QAEXXZ=?Uninitialize@ProfileValue@@UAEXXZ")
+#pragma comment(linker, "/alternatename:?destroy_005cfcd2@SeriesProfileValue@core@nr2003@@QAEXXZ=??1ProfileValue@@UAE@XZ")
 
 namespace nr2003 {
 namespace core {
@@ -29,6 +29,16 @@ struct SeriesProfileValue {
     SeriesProfileValue* __thiscall delete_rts_10002f50(std::uint8_t);
     void __thiscall set_found_in_file_rts_10002ea0(bool);
     void __thiscall set_found_on_command_line_rts_10002eb0(bool);
+    std::int32_t __thiscall file_id_rts_10002ec0() const;
+    const char* __thiscall section_name_rts_10002ed0() const;
+    const char* __thiscall key_name_rts_10002ee0() const;
+    const char* __thiscall comment_rts_10002ef0() const;
+    std::int32_t __thiscall value_option_rts_10002f00() const;
+    std::int32_t __thiscall default_option_rts_10002f10() const;
+    // Original bool exports return raw AL, without normalization or changing upper EAX.
+    std::uint8_t __thiscall found_in_file_rts_10002f20() const;
+    std::uint8_t __thiscall found_on_command_line_rts_10002f30() const;
+    SeriesProfileValue* __thiscall next_value_rts_10002f40() const;
     void __thiscall set_found_in_file_00401170(bool found);
     void __thiscall set_found_on_command_line_00401180(bool found);
 };

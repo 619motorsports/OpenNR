@@ -2,6 +2,12 @@
 
 namespace nr::physics {
 
+// RTS 10025390, 10025394, 10025398, and 100253AC.
+const std::uint32_t rts_find_hidden_10025390[] = {FILE_ATTRIBUTE_HIDDEN};
+const std::uint32_t rts_find_system_10025394[] = {FILE_ATTRIBUTE_SYSTEM};
+const std::uint32_t rts_find_directory_10025398[] = {FILE_ATTRIBUTE_DIRECTORY};
+const std::uint32_t rts_find_offline_100253ac[] = {FILE_ATTRIBUTE_OFFLINE};
+
 // rts.dll 10005E30, 20 bytes. Reset the search mode before closing the actual finder.
 void __cdecl rts_directory_find_done_10005e30() {
     rts_directory_find_mode_1003bde8 = 0;

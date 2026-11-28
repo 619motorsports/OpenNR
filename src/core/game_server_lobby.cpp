@@ -3,6 +3,7 @@
 #include "../physics/model_damage_totals.h"
 #include "../physics/model_wear.h"
 #include "../physics/pit_lane_query.h"
+#include <intrin.h>
 
 namespace nr2003::core {
 namespace {
@@ -23,43 +24,6 @@ void reset_model_bits(void* row,std::uint32_t identity) {
     field(row,16)&=0xfffeffffu;
     const auto pending=field(row,20+offset);
     if (!(pending&bit)) field(row,20+offset)=pending|bit;
-}
-void __cdecl release_models_body(volatile std::uint32_t* cursor) {
-    *cursor=0;
-    while (nr::physics::next_enabled_model_004f5f70(reinterpret_cast<void**>(const_cast<std::uint32_t*>(cursor)))) {
-        auto* model=pointer(*cursor);
-        if (field<std::uint8_t>(model,0x59b)) {
-            release_server_model_004f8c80(reinterpret_cast<std::uintptr_t>(model),0);
-            field(pointer(*cursor),0x21e8)=0;
-        }
-    }
-}
-void __cdecl mark_body(volatile std::uint32_t* cursor,volatile std::uint32_t* homes,std::uint32_t identity) {
-    do {
-        if (homes[0]!=*cursor && network::context_state_005c2d40(context(*cursor))==2) {
-            const auto index=network::context_index_005c2e10(context(*cursor));
-            reset_model_bits(record(index),identity);
-            using network::context_index_005c2e10;
-            // Keep both index arguments pending across the first timestamp store and second query.
-            __asm {
-                mov edx,cursor
-                push dword ptr [edx]
-                call context_index_005c2e10
-                mov edx,cursor
-                push dword ptr [edx]
-                imul ecx,eax,3ech
-                mov edx,identity
-                lea ecx,[ecx+edx*4]
-                mov dword ptr [game_server_records_00be11a7+ecx-186h],-1
-                call context_index_005c2e10
-                add esp,8
-                imul ecx,eax,3ech
-                mov edx,identity
-                lea ecx,[ecx+edx*4]
-                mov dword ptr [game_server_records_00be11a7+ecx-0c6h],-1
-            }
-        }
-    } while (network::next_state_context_005c2db0(iterator(cursor)));
 }
 std::uint32_t __cdecl close_body(volatile std::uint32_t* cursor) {
     if (game_server_phase_00544e60()!=2 || game_server_phase_count_00544e90()>=1) {
@@ -146,48 +110,57 @@ void __cdecl release_server_interfaces_00538c70() {
     release_interface(nr::physics::model_interface_00538ab0());
 }
 
-// Main 004F9930..004F9983, 84 bytes. The iterator word sits immediately below the real return address.
-__declspec(naked) void __cdecl release_active_server_models_004f9930() {
-    __asm {push ecx
-        mov eax,esp
-        push eax
-        call release_models_body
-        add esp,4
-        pop ecx
-        ret}
-}
-
-// Main 004F7FE0..004F80E9, 266 bytes. Capture the identity after the first iterator callback.
-__declspec(naked) void __cdecl mark_server_model_removed_004f7fe0(std::uint8_t*,std::uint32_t) {
-    using network::next_state_context_005c2db0;
-    __asm {
-        push ecx
-        lea eax,[esp]
-        mov dword ptr [eax],0
-        push eax
-        call next_state_context_005c2db0
-        add esp,4
-        test al,al
-        jz done
-        push ebp
-        push esi
-        push edi
-        mov edi,[esp+18h]
-        lea edx,[esp+14h]
-        lea eax,[esp+0ch]
-        push edi
-        push edx
-        push eax
-        call mark_body
-        add esp,0ch
-        pop edi
-        pop esi
-        pop ebp
-    done:
-        pop ecx
-        ret
+// Main 004F9930..004F9983, 84 bytes. Reload the published iterator after model release.
+#pragma runtime_checks("", off)
+__declspec(noinline) void __cdecl release_active_server_models_004f9930() {
+    using Word = std::uint32_t;
+    volatile Word cursor = 0;
+    auto** published = reinterpret_cast<void**>(const_cast<Word*>(&cursor));
+    while (nr::physics::next_enabled_model_004f5f70(published)) {
+        const Word model = cursor;
+        if (*reinterpret_cast<const volatile std::uint8_t*>(model + 0x59bu) != 0) {
+            release_server_model_004f8c80(model, 0);
+            const Word released = cursor;
+            *reinterpret_cast<volatile Word*>(released + 0x21e8u) = 0;
+        }
     }
 }
+
+// Main 004F7FE0..004F80E9, 266 bytes. Capture identity only after the first iterator callback.
+__declspec(noinline) void __cdecl mark_server_model_removed_004f7fe0(std::uint8_t*, std::uint32_t) {
+    using Word = std::uint32_t;
+    auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    volatile Word cursor = 0;
+    auto** published = reinterpret_cast<std::uint8_t**>(const_cast<Word*>(&cursor));
+    if (!network::next_state_context_005c2db0(published)) return;
+    const Word identity = homes[1];
+    do {
+        const Word current = cursor;
+        const Word sender = homes[0];
+        if (sender != current && network::context_state_005c2d40(reinterpret_cast<std::uint8_t*>(current)) == 2) {
+            const Word index = static_cast<Word>(network::context_index_005c2e10(reinterpret_cast<std::uint8_t*>(cursor)));
+            const Word row = reinterpret_cast<Word>(game_server_records_00be11a7) + index * 1004u;
+            const Word bit = 1u << (identity & 31u);
+            const Word offset = (identity >> 5) * 4u;
+            auto* known = reinterpret_cast<volatile Word*>(row + 12u + offset);
+            *known = *known & ~bit;
+            auto* flags = reinterpret_cast<volatile Word*>(row + 16u);
+            *flags = *flags & 0xfffeffffu;
+            auto* pending = reinterpret_cast<volatile Word*>(row + 20u + offset);
+            const Word previous = *pending;
+            if ((previous & bit) == 0) *pending = previous | bit;
+
+            const Word first_index = static_cast<Word>(network::context_index_005c2e10(reinterpret_cast<std::uint8_t*>(cursor)));
+            const Word second_context = cursor;
+            const Word first_time = reinterpret_cast<Word>(game_server_records_00be11a7) + first_index * 1004u + identity * 4u - 0x186u;
+            *reinterpret_cast<volatile Word*>(first_time) = 0xffffffffu;
+            const Word second_index = static_cast<Word>(network::context_index_005c2e10(reinterpret_cast<std::uint8_t*>(second_context)));
+            const Word second_time = reinterpret_cast<Word>(game_server_records_00be11a7) + second_index * 1004u + identity * 4u - 0xc6u;
+            *reinterpret_cast<volatile Word*>(second_time) = 0xffffffffu;
+        }
+    } while (network::next_state_context_005c2db0(published));
+}
+#pragma runtime_checks("", restore)
 
 // Main 004F9CD0..004F9E6D, 414 bytes. Refresh limits through the native final tail boundary.
 __declspec(naked) void __cdecl close_game_server_models_004f9cd0() {

@@ -4,10 +4,6 @@
 
 namespace nr2003::network {
 
-// rts.dll 1002BC28/1002BC50/1002BC4E, complete writable terminated literals.
-char rts_product_name_query_1002bc28[37] = "\\StringFileInfo\\040904B0\\ProductName";
-char rts_product_version_query_1002bc50[40] = "\\StringFileInfo\\040904B0\\ProductVersion";
-char rts_product_version_separator_1002bc4e[2] = ".";
 
 // rts.dll 100146D0, 400 bytes. Only the final path byte has an explicit initial value.
 void* __fastcall initialize_product_version_100146d0(void* receiver) {

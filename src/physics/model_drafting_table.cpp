@@ -39,8 +39,6 @@ const std::uint32_t drafting_table_006f7228[67] = {
 };
 // NR2003.exe 006F7334..006F733B: the two lateral band origins.
 const std::uint32_t drafting_bands_006f7334[2] = {0,0x40600000u};
-// NR2003.exe 00E7D274..00E7D27F: two computed values and the live zero endpoint.
-alignas(4) std::uint8_t drafting_samples_00e7d274[12]{};
 static_assert(sizeof(drafting_table_006f7228)==268);
 static_assert(sizeof(drafting_bands_006f7334)==8);
 }

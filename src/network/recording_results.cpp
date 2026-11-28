@@ -2,176 +2,150 @@
 #include "recording_grid_internal.h"
 #include "physics/model_wear.h"
 
-#pragma runtime_checks("", off)
-#pragma optimize("", off)
+#if !defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__)
+#error Recorded result ranking requires the Clang i386 x87 compiler rule.
+#endif
+#pragma STDC FENV_ACCESS ON
+static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+
 namespace nr2003::network {
-namespace result_detail {
-struct Pair { std::uint32_t low, high; };
-static_assert(sizeof(Pair) == 8);
-std::uint16_t compare(const void* left, const void* right) {
-    std::uint16_t status;
-    __asm {
-        mov eax, left
-        mov ecx, right
-        fld qword ptr [eax]
-        fcomp qword ptr [ecx]
-        fnstsw ax
-        mov status, ax
-    }
-    return status;
+namespace {
+struct TimeWords { std::uint32_t low, high; };
+static_assert(sizeof(TimeWords) == 8);
+constexpr TimeWords maximum{grid_detail::maximum_low, grid_detail::maximum_high};
+constexpr TimeWords missing{0, 0xbff00000u}; // -1.0 in binary64
+constexpr int row_count = 48;
+constexpr int record_size = 10;
+
+template <class T>
+struct [[gnu::packed, gnu::may_alias]] Field { T value; };
+
+template <class T>
+volatile Field<T>* field(std::uintptr_t base, std::uint32_t offset = 0) {
+    return reinterpret_cast<volatile Field<T>*>(base + offset);
 }
-bool less(std::uint16_t status) { return (status & 0x0500u) == 0x0100u; }
-bool equal(std::uint16_t status) { return (status & 0x4400u) == 0x4000u; }
+
+bool earlier(const TimeWords& left, const TimeWords& right) {
+    return (grid_abi::compare_time(left, right) & 0x0500u) == 0x0100u;
 }
+template<class T>
+T live(const T& slot) { return static_cast<const volatile T&>(slot); }
+}
+
 // NR2003.exe 00594060, 97 bytes. Read later fields after the native public-word alias stores.
-void __cdecl write_recorded_result_00594060(void*, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
-    using namespace grid_detail;
-    volatile std::uint32_t* incoming;
-    __asm { lea eax, [ebp + 8]
-        mov incoming, eax }
-    auto* output = pointer(incoming[0]);
-    const auto identity = static_cast<std::uint8_t>(incoming[1]);
-    const auto state = static_cast<std::uint8_t>(incoming[2]);
-    const auto first = incoming[5];
-    recording_byte(address(output) + 9u) = identity;
-    const auto packed = word(output, 4);
-    recording_byte(address(output) + 8u) = state;
-    const auto changed_first = ((packed ^ first) & 0x3ffu) ^ packed;
-    const auto third = incoming[7] & 0x3fu;
-    const auto second = incoming[6] << 10u;
-    const auto changed_second = ((second ^ changed_first) & 0xffc00u) ^ changed_first;
-    std::uint32_t fourth;
-    __asm {
-        mov eax, incoming
-        mov edx, output
-        fld qword ptr [eax + 0ch]
-        mov ecx, [eax + 020h]
-        mov fourth, ecx
-        fstp dword ptr [edx]
-    }
-    word(output, 4) = (changed_second & 0xfffffu) ^ (third << 20u) ^ ((fourth << 26u) & 0xfc000000u);
+__declspec(noinline) void __cdecl write_recorded_result_00594060(void* output_arg, std::uint32_t identity_arg,
+    std::uint32_t state_arg, std::uint32_t time_low, std::uint32_t time_high, std::uint32_t first_arg,
+    std::uint32_t second_arg, std::uint32_t third_arg, std::uint32_t fourth_arg) {
+    const auto output = reinterpret_cast<std::uintptr_t>(live(output_arg));
+    const auto identity = static_cast<std::uint8_t>(live(identity_arg));
+    const auto state = static_cast<std::uint8_t>(live(state_arg));
+    const auto first = live(first_arg);
+    field<std::uint8_t>(output, 9)->value = identity;
+    // The native load precedes the state store even though all its bits are replaced.
+    [[maybe_unused]] const auto packed = field<std::uint32_t>(output, 4)->value;
+    field<std::uint8_t>(output, 8)->value = state;
+    const auto third = live(third_arg);
+    const auto second = live(second_arg);
+    const TimeWords raw_time{live(time_low), live(time_high)};
+    const long double time = field<double>(reinterpret_cast<std::uintptr_t>(&raw_time))->value;
+    const auto fourth = live(fourth_arg);
+    field<float>(output)->value = static_cast<float>(time);
+    field<std::uint32_t>(output, 4)->value =
+        (first & 0x3ffu) | ((second & 0x3ffu) << 10u) | ((third & 0x3fu) << 20u) | (fourth << 26u);
 }
 // NR2003.exe 00594100, 76 bytes.
-void __cdecl mirror_recorded_result_00594100(void* results) {
-    using namespace grid_detail;
-    auto* original = results;
-    const auto packed = word(original, 4);
-    const auto fourth = packed >> 26u;
-    const auto third = (packed >> 20u) & 0x3fu;
-    const auto second = (packed >> 10u) & 0x3ffu;
-    const auto first = packed & 0x3ffu;
-    result_detail::Pair time;
-    std::uint32_t state, identity;
-    __asm {
-        mov ecx, original
-        lea edx, time
-        fld dword ptr [ecx]
-        movzx eax, byte ptr [ecx + 8]
-        mov state, eax
-        fstp qword ptr [edx]
-        movzx eax, byte ptr [ecx + 9]
-        mov identity, eax
-    }
-    write_recorded_result_00594060(add(original, 0x1e0), identity, state,
-        time.low, time.high, first, second, third, fourth);
+__declspec(noinline) void __cdecl mirror_recorded_result_00594100(void* results) {
+    const auto original = reinterpret_cast<std::uintptr_t>(results);
+    const auto packed = field<std::uint32_t>(original, 4)->value;
+    const long double sample = field<float>(original)->value;
+    const auto state = field<std::uint8_t>(original, 8)->value;
+    TimeWords time;
+    field<double>(reinterpret_cast<std::uintptr_t>(&time))->value = static_cast<double>(sample);
+    const auto identity = field<std::uint8_t>(original, 9)->value;
+    write_recorded_result_00594060(reinterpret_cast<void*>(original + row_count * record_size),
+        identity, state, time.low, time.high, packed & 0x3ffu, (packed >> 10u) & 0x3ffu,
+        (packed >> 20u) & 0x3fu, packed >> 26u);
 }
 // NR2003.exe 00594150, 487 bytes. Modes outside zero and one retain unspecified native private-array contents.
-void __cdecl rank_recorded_best_00594150(void* volatile results, RecordedGridView*,
-    std::uint32_t, std::uint32_t, std::uint32_t, std::int32_t) {
-    using namespace grid_detail;
-    using namespace result_detail;
-    auto* incoming = reinterpret_cast<volatile std::uint32_t*>(&results);
-    const Pair maximum{maximum_low, maximum_high};
-    const auto cached = equal(result_detail::compare(const_cast<const std::uint32_t*>(incoming + 2), &maximum));
-    reset_recorded_results_00593fc0(pointer(incoming[0]));
-    auto* grid = reinterpret_cast<RecordedGridView*>(incoming[1]);
-    alignas(8) Pair times[48];
-    std::int32_t columns[48];
-    for (std::uint32_t row = 0; row < 48; ++row) {
-        auto* output = &times[row];
-        auto* column = &columns[row];
-        const auto mode = incoming[4];
+__declspec(noinline) void __cdecl rank_recorded_best_00594150(void* results_arg, RecordedGridView* grid_arg,
+    std::uint32_t low_arg, std::uint32_t high_arg, std::uint32_t mode_arg, std::int32_t minimum_arg) {
+    const TimeWords cutoff{live(low_arg), live(high_arg)};
+    const bool cached = grid_abi::equal_time(cutoff, maximum);
+    reset_recorded_results_00593fc0(live(results_arg));
+    auto* const grid = live(grid_arg);
+    struct alignas(8) {
+        TimeWords times[row_count];
+        std::int32_t columns[row_count];
+    } samples;
+    static_assert(sizeof(samples) == 0x240);
+    // Invalid modes leave these stack slots untouched, not initialized to the sentinel.
+    // Tell the compiler the slots can hold bytes without making any machine stores.
+    __asm__ volatile("" : "=m"(samples));
+    auto& times = samples.times;
+    auto& columns = samples.columns;
+    for (std::int32_t row = 0; row < row_count; ++row) {
+        const auto mode = live(mode_arg);
         if (mode == 1) {
-            *column = 0;
-            const auto last = cached ? reinterpret_cast<nr::physics::ModelLapRecords*>(grid)->lap_count_005443c0(row)
-                : grid_detail::last_column(grid, incoming[2], incoming[3], row);
-            const auto minimum = incoming[5];
-            if (last < static_cast<std::int32_t>(minimum)) *output = maximum;
-            else {
-                Pair final_time;
-                __asm {
-                    push minimum
-                    push row
-                    mov ecx, grid
-                    call RecordedGridView::cell_time_00543880
-                    fstp qword ptr final_time
-                    push 0
-                    push row
-                    mov ecx, grid
-                    call RecordedGridView::cell_time_00543880
-                    fsubr qword ptr final_time
-                    mov eax, incoming
-                    fidiv dword ptr [eax + 014h]
-                    mov eax, output
-                    fstp qword ptr [eax]
-                }
+            *static_cast<volatile std::int32_t*>(&columns[row]) = 0;
+            std::int32_t last;
+            if (cached) {
+                last = reinterpret_cast<nr::physics::ModelLapRecords*>(grid)->lap_count_005443c0(row);
+            } else {
+                const auto high = live(high_arg);
+                const auto low = live(low_arg);
+                last = grid_abi::last_column_words_00543f10(grid, low, high, row);
+            }
+            const auto minimum = live(minimum_arg);
+            if (last < minimum) {
+                times[row] = maximum;
+            } else {
+                // Only the first cell return is rounded before the subtraction.
+                const volatile double final_time = static_cast<double>(
+                    grid_abi::cell_time_00543880(grid, row, static_cast<std::uint32_t>(minimum)));
+                const auto initial_time = grid_abi::cell_time_00543880(grid, row, 0);
+                const long double elapsed = final_time - initial_time;
+                const auto rate = live(minimum_arg);
+                field<double>(reinterpret_cast<std::uintptr_t>(&times[row]))->value =
+                    static_cast<double>(elapsed / rate);
             }
         } else if (mode == 0) {
+            long double interval;
             if (cached) {
-                __asm {
-                    push column
-                    push row
-                    mov ecx, grid
-                    call RecordedGridView::cached_best_interval_005443f0
-                    mov eax, output
-                    fstp qword ptr [eax]
-                }
+                interval = grid_abi::cached_best_interval_005443f0(grid, row, &columns[row]);
             } else {
-                __asm {
-                    mov eax, incoming
-                    push 1
-                    push column
-                    push row
-                    push dword ptr [eax + 0ch]
-                    push dword ptr [eax + 8]
-                    mov ecx, grid
-                    call RecordedGridView::best_interval_before_00544030
-                    mov eax, output
-                    fstp qword ptr [eax]
-                }
+                const auto high = live(high_arg);
+                const auto low = live(low_arg);
+                interval = grid_abi::best_interval_words_00544030(grid, low, high, row, &columns[row], 1);
             }
-            if (output->low == 0 && output->high == 0xbff00000u) *output = maximum;
+            field<double>(reinterpret_cast<std::uintptr_t>(&times[row]))->value = static_cast<double>(interval);
+            if (times[row].low == missing.low && times[row].high == missing.high) times[row] = maximum;
         }
     }
     std::int32_t last_row = -1;
     std::int32_t valid = 0;
-    for (std::int32_t row = 0; row < 48; ++row) {
-        if (less(result_detail::compare(&times[row], &maximum))) {
+    for (std::int32_t row = 0; row < row_count; ++row) {
+        if (earlier(times[row], maximum)) {
             last_row = row;
             ++valid;
         }
     }
     if (valid < 1) return;
-    auto output_address = incoming[0];
-    for (std::int32_t rank = 0; rank < valid && rank < 48; ++rank) {
+    auto output_address = reinterpret_cast<std::uintptr_t>(live(results_arg));
+    for (std::int32_t rank = 0; rank < valid && rank < row_count; ++rank) {
         std::int32_t selected = -1;
-        Pair best = maximum;
+        TimeWords best = maximum;
         for (std::int32_t row = 0; row <= last_row; ++row) {
-            if (less(result_detail::compare(&times[row], &best))) {
-                best.low = times[row].low;
-                best.high = times[row].high;
+            if (earlier(times[row], best)) {
+                best = times[row];
                 selected = row;
             }
         }
         const auto column = columns[selected];
-        write_recorded_result_00594060(pointer(output_address), selected, 0,
+        write_recorded_result_00594060(reinterpret_cast<void*>(output_address), selected, 0,
             best.low, best.high, column, 0, 0, 0);
-        output_address += 10u;
+        output_address += record_size;
         times[selected] = maximum;
     }
-    mirror_recorded_result_00594100(pointer(incoming[0]));
+    mirror_recorded_result_00594100(live(results_arg));
 }
 }
-#pragma optimize("", on)
-#pragma runtime_checks("", restore)

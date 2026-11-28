@@ -2,9 +2,7 @@
 #include <cstdint>
 
 namespace nr::graphics {
-// Genuine native views; no enclosing storage extent is inferred.
-extern std::uint8_t ogl_configuration_masks_1016d960[];
-extern std::uint8_t ogl_configuration_masks_1016d964[];
+extern std::uint8_t ogl_configuration_masks_1016d960[12];
 std::uint32_t __fastcall apply_ogl_draw_settings_1001a380(void*, void*, const void*);
 const std::uint32_t* __fastcall get_ogl_draw_settings_1001a410(void*);
 std::uint32_t __fastcall read_ogl_capability_word_1001a520(void*);

@@ -34,6 +34,8 @@ struct ProfileCar {
 
     void __thiscall clear_004fe420(std::uint8_t mask);
     void __thiscall reset_metadata_004fef00();
+    void __thiscall clear_004fdf30(std::uint8_t mask);
+    void __thiscall reset_metadata_004fea10();
     std::int32_t __thiscall load_004fe280(const char* filename, std::uint32_t mask,
                                        std::int32_t argument_3, std::int32_t argument_4);
     std::int32_t __thiscall parse_004fe330(PapyFile* file, std::uint32_t mask,

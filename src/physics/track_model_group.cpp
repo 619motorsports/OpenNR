@@ -2,6 +2,7 @@
 #include "track_model_grouping_node.h"
 #include "rts_persistent_fields.h"
 #include "graphics/renderer_clone_methods.h"
+#include <intrin.h>
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
@@ -83,25 +84,29 @@ void __fastcall dispose_model_group_005d8ea0(void* object) {
     word(original, 0x3c) = 0;
     dispose_grouping_node_005d8dc0(original);
 }
-void __fastcall describe_model_group_005d8f00(void* object, void*, void*) {
-    auto* original = object;
-    volatile std::uint32_t* incoming;
-    __asm { lea eax, [ebp + 8]
-        mov incoming, eax }
-    auto* context = pointer(incoming[0]);
-    nr2003::menus::begin_renderer_description_005d8b90(const_cast<std::uint32_t*>(incoming), nullptr, context, original);
-    auto count = word(original, 0x3c);
-    std::uint32_t index = 0;
+// Main 005D8F00..005D8F3F, 64 bytes. Keep the original scope home and reload the signed child count.
+__declspec(noinline) void __fastcall describe_model_group_005d8f00(void* object, void*, void*) {
+    using U = std::uint32_t;
+    const U self = reinterpret_cast<U>(object);
+    auto* home = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
+    const U context = home[0];
+    nr2003::menus::begin_renderer_description_005d8b90(
+        const_cast<U*>(home), nullptr, reinterpret_cast<void*>(context), object);
+    U count = *reinterpret_cast<const volatile U*>(self + 0x3Cu);
+    U index = 0;
     if (static_cast<std::int32_t>(count) > 0) {
         do {
-            auto* child = pointer(word(pointer(word(original, 0x40)), index * 4u));
+            const U children = *reinterpret_cast<const volatile U*>(self + 0x40u);
+            const U child = *reinterpret_cast<const volatile U*>(children + index * 4u);
+            const U table = *reinterpret_cast<const volatile U*>(child);
+            const U describe = *reinterpret_cast<const volatile U*>(table + 0x0Cu);
             using Describe = void (__thiscall*)(void*, void*);
-            method<Describe>(child, 0x0c)(child, context);
-            count = word(original, 0x3c);
+            reinterpret_cast<Describe>(describe)(reinterpret_cast<void*>(child), reinterpret_cast<void*>(context));
+            count = *reinterpret_cast<const volatile U*>(self + 0x3Cu);
             ++index;
         } while (static_cast<std::int32_t>(index) < static_cast<std::int32_t>(count));
     }
-    nr2003::menus::end_renderer_description_005d8be0(const_cast<std::uint32_t*>(incoming));
+    nr2003::menus::end_renderer_description_005d8be0(const_cast<U*>(home));
 }
 std::uint32_t __fastcall query_model_group_005d8f40(void* object, void*, void* visitor) {
     auto* original = object;

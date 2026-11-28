@@ -240,133 +240,63 @@ __declspec(naked) void __fastcall describe_appearance_005df260(void*, void*, voi
     }
 }
 
-// NR2003.exe 0x005df4a0. See docs/graphics.md.
-__declspec(naked) std::uint32_t __fastcall query_appearance_005df4a0(void*, void*, void*) {
-    __asm {
-        PUSH ESI
-        MOV ESI,dword ptr [ESP + 08h]
-        PUSH EDI
-        MOV EDI,ECX
-        MOV EAX,dword ptr [ESI]
-        PUSH EDI
-        MOV ECX,ESI
-        CALL dword ptr [EAX + 08h]
-        TEST EAX,EAX
-        JNZ loc_005df527
-        MOV ECX,dword ptr [EDI + 0ch]
-        TEST ECX,ECX
-        JZ loc_005df4c5
-        MOV EDX,dword ptr [ECX]
-        PUSH ESI
-        CALL dword ptr [EDX + 010h]
-        TEST EAX,EAX
-        JNZ loc_005df527
-    loc_005df4c5:
-        MOV ECX,dword ptr [EDI + 010h]
-        TEST ECX,ECX
-        JZ loc_005df4d6
-        MOV EAX,dword ptr [ECX]
-        PUSH ESI
-        CALL dword ptr [EAX + 010h]
-        TEST EAX,EAX
-        JNZ loc_005df527
-    loc_005df4d6:
-        MOV ECX,dword ptr [EDI + 014h]
-        TEST ECX,ECX
-        JZ loc_005df4e7
-        MOV EDX,dword ptr [ECX]
-        PUSH ESI
-        CALL dword ptr [EDX + 010h]
-        TEST EAX,EAX
-        JNZ loc_005df527
-    loc_005df4e7:
-        MOV ECX,dword ptr [EDI + 018h]
-        TEST ECX,ECX
-        JZ loc_005df4f8
-        MOV EAX,dword ptr [ECX]
-        PUSH ESI
-        CALL dword ptr [EAX + 010h]
-        TEST EAX,EAX
-        JNZ loc_005df527
-    loc_005df4f8:
-        MOV ECX,dword ptr [EDI + 01ch]
-        TEST ECX,ECX
-        JZ loc_005df509
-        MOV EDX,dword ptr [ECX]
-        PUSH ESI
-        CALL dword ptr [EDX + 010h]
-        TEST EAX,EAX
-        JNZ loc_005df527
-    loc_005df509:
-        MOV ECX,dword ptr [EDI + 020h]
-        TEST ECX,ECX
-        JZ loc_005df51a
-        MOV EAX,dword ptr [ECX]
-        PUSH ESI
-        CALL dword ptr [EAX + 010h]
-        TEST EAX,EAX
-        JNZ loc_005df527
-    loc_005df51a:
-        MOV ECX,dword ptr [EDI + 024h]
-        TEST ECX,ECX
-        JZ loc_005df527
-        MOV EDX,dword ptr [ECX]
-        PUSH ESI
-        CALL dword ptr [EDX + 010h]
-    loc_005df527:
-        POP EDI
-        POP ESI
-        RET 04h
+// Main 005DF4A0..005DF52B, 140 bytes. Keep both callback result words and the outgoing EDX chain.
+#pragma optimize("", off)
+__declspec(noinline) std::uint32_t __fastcall query_appearance_005df4a0(
+    void* object, void* inherited_edx, void* context) {
+    using Query = std::uint64_t (__fastcall*)(void*, void*, void*);
+    union QueryPacket {
+        std::uint64_t registers;
+        struct { std::uint32_t eax, edx; } words;
+    };
+    auto* const graph = context;
+    auto* const input = static_cast<volatile std::uint32_t*>(object);
+    const auto graph_table = *static_cast<volatile std::uint32_t*>(graph);
+    const auto query_graph = reinterpret_cast<Query>(reinterpret_cast<volatile std::uint32_t*>(graph_table)[2]);
+    QueryPacket packet;
+    packet.registers = query_graph(graph, inherited_edx, object);
+    auto result = packet.words.eax;
+    auto live_edx = packet.words.edx;
+    for (std::uint32_t index = 0; result == 0 && index != 7; ++index) {
+        const auto child = input[0x0c / 4 + index];
+        if (child != 0) {
+            const auto table = *reinterpret_cast<volatile std::uint32_t*>(child);
+            const auto query = reinterpret_cast<Query>(reinterpret_cast<volatile std::uint32_t*>(table)[4]);
+            const auto argument_edx = (index & 1) == 0 ? table : live_edx;
+            packet.registers = query(reinterpret_cast<void*>(child), reinterpret_cast<void*>(argument_edx), graph);
+            result = packet.words.eax;
+            live_edx = packet.words.edx;
+        }
     }
+    // shortcut: EDX depends on this compiler tail.
+    // Recheck the maps after compiler or flag changes.
+    packet.words.eax = result;
+    packet.words.edx = live_edx;
+    return static_cast<std::uint32_t>(*static_cast<volatile std::uint64_t*>(&packet.registers));
 }
+#pragma optimize("", on)
 
-// NR2003.exe 0x005df530. See docs/graphics.md.
-__declspec(naked) void* __fastcall copy_appearance_graph_005df530(void*, void*, void*) {
-    __asm {
-        PUSH EBX
-        PUSH ESI
-        MOV ESI,dword ptr [ESP + 0ch]
-        MOV EBX,ECX
-        PUSH EBX
-        MOV ECX,ESI
-        MOV EAX,dword ptr [ESI]
-        CALL dword ptr [EAX + 0ch]
-        TEST EAX,EAX
-        JNZ loc_005df57b
-        PUSH EDI
-        CALL create_appearance_005d8770
-        MOV EDI,EAX
-        TEST EDI,EDI
-        JZ loc_005df578
-        PUSH ESI
-        PUSH EDI
-        MOV ECX,EBX
-        CALL copy_appearance_data_005df0b0
-        TEST AL,AL
-        PUSH EDI
-        JNZ loc_005df570
-        CALL PersistentObject::release
-        ADD ESP,04h
-        XOR EDI,EDI
-        MOV EAX,EDI
-        POP EDI
-        POP ESI
-        POP EBX
-        RET 04h
-    loc_005df570:
-        MOV EDX,dword ptr [ESI]
-        PUSH EBX
-        MOV ECX,ESI
-        CALL dword ptr [EDX + 08h]
-    loc_005df578:
-        MOV EAX,EDI
-        POP EDI
-    loc_005df57b:
-        POP ESI
-        POP EBX
-        RET 04h
+// Main 005DF530..005DF57F, 80 bytes. Reuse a graph entry or register a successful appearance copy.
+#pragma optimize("", off)
+__declspec(noinline) void* __fastcall copy_appearance_graph_005df530(void* object, void* inherited_edx, void* context) {
+    using Lookup = void* (__fastcall*)(void*, void*, void*);
+    using Insert = void (__fastcall*)(void*, void*, void*, void*);
+    auto* const graph = context;
+    const auto lookup_table = *static_cast<volatile std::uint32_t*>(graph);
+    const auto lookup = reinterpret_cast<Lookup>(reinterpret_cast<volatile std::uint32_t*>(lookup_table)[3]);
+    if (auto* const existing = lookup(graph, inherited_edx, object)) return existing;
+    auto* const copy = create_appearance_005d8770();
+    if (copy == nullptr) return nullptr;
+    if (!copy_appearance_data_005df0b0(object, nullptr, copy, graph)) {
+        PersistentObject::release(static_cast<PersistentObject*>(copy));
+        return nullptr;
     }
+    const auto insert_table = *static_cast<volatile std::uint32_t*>(graph);
+    const auto insert = reinterpret_cast<Insert>(reinterpret_cast<volatile std::uint32_t*>(insert_table)[2]);
+    insert(graph, reinterpret_cast<void*>(insert_table), object, copy);
+    return copy;
 }
+#pragma optimize("", on)
 
 // NR2003.exe 0x005df0b0. See docs/graphics.md.
 __declspec(naked) bool __fastcall copy_appearance_data_005df0b0(void*, void*, void*, void*) {

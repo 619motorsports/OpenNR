@@ -3,105 +3,63 @@
 
 namespace nr::physics {
 
-// NR2003.exe 0x0050F840, complete original body.
-__declspec(naked) void __cdecl destroy_track_wear_profile_0050f840() {
-    __asm {
-        MOV ECX,offset track_wear_profile_00ba72b8
-        JMP nr2003::core::SeriesProfileValue::destroy_005cfcd2
+// Main 0050F840..0050F849, 10 bytes. Use the genuine Main profile destruction thunk.
+__declspec(noinline) void __cdecl destroy_track_wear_profile_0050f840() {
+    reinterpret_cast<nr2003::core::SeriesProfileValue*>(track_wear_profile_00ba72b8)->destroy_005cfcd2();
+}
+
+// Main 0050F8A0..0050F8A9, 10 bytes. Use the genuine Main profile destruction thunk.
+__declspec(noinline) void __cdecl destroy_track_loss_profile_0050f8a0() {
+    reinterpret_cast<nr2003::core::SeriesProfileValue*>(track_loss_profile_00bcf6fc)->destroy_005cfcd2();
+}
+
+// Main 0050F900..0050F909, 10 bytes. Use the genuine Main profile destruction thunk.
+__declspec(noinline) void __cdecl destroy_track_exponent_profile_0050f900() {
+    reinterpret_cast<nr2003::core::SeriesProfileValue*>(track_exponent_profile_00bc0bc8)->destroy_005cfcd2();
+}
+
+// Main 0050F960..0050F969, 10 bytes. Use the genuine Main profile destruction thunk.
+__declspec(noinline) void __cdecl destroy_track_heat_profile_0050f960() {
+    reinterpret_cast<nr2003::core::SeriesProfileValue*>(track_heat_profile_00ba7288)->destroy_005cfcd2();
+}
+
+// Main 0050F9C0..0050F9DB, 28 bytes. Destroy the original twenty strided profiles in reverse order.
+__declspec(noinline) void __cdecl destroy_track_materials_profile_0050f9c0() {
+    using Word = std::uint32_t;
+    Word cursor = reinterpret_cast<Word>(track_material_profiles_00b9cbc0) + 0x398u;
+    for (Word remaining = 20; remaining != 0; --remaining) {
+        cursor -= 0x2Eu;
+        reinterpret_cast<nr2003::core::SeriesProfileValue*>(cursor)->destroy_005cfcd2();
     }
 }
 
-// NR2003.exe 0x0050F8A0, complete original body.
-__declspec(naked) void __cdecl destroy_track_loss_profile_0050f8a0() {
-    __asm {
-        MOV ECX,offset track_loss_profile_00bcf6fc
-        JMP nr2003::core::SeriesProfileValue::destroy_005cfcd2
-    }
+// Main 0050FA30..0050FA39, 10 bytes. Use the genuine Main profile destruction thunk.
+__declspec(noinline) void __cdecl destroy_track_wear_override_profile_0050fa30() {
+    reinterpret_cast<nr2003::core::SeriesProfileValue*>(track_wear_override_profile_00bb3f60)->destroy_005cfcd2();
 }
 
-// NR2003.exe 0x0050F900, complete original body.
-__declspec(naked) void __cdecl destroy_track_exponent_profile_0050f900() {
-    __asm {
-        MOV ECX,offset track_exponent_profile_00bc0bc8
-        JMP nr2003::core::SeriesProfileValue::destroy_005cfcd2
-    }
+// Main 0050FA90..0050FA99, 10 bytes. Use the genuine Main profile destruction thunk.
+__declspec(noinline) void __cdecl destroy_track_loss_override_profile_0050fa90() {
+    reinterpret_cast<nr2003::core::SeriesProfileValue*>(track_loss_override_profile_00ba7250)->destroy_005cfcd2();
 }
 
-// NR2003.exe 0x0050F960, complete original body.
-__declspec(naked) void __cdecl destroy_track_heat_profile_0050f960() {
-    __asm {
-        MOV ECX,offset track_heat_profile_00ba7288
-        JMP nr2003::core::SeriesProfileValue::destroy_005cfcd2
-    }
+// Main 0050FAF0..0050FAF9, 10 bytes. Use the genuine Main profile destruction thunk.
+__declspec(noinline) void __cdecl destroy_track_exponent_override_profile_0050faf0() {
+    reinterpret_cast<nr2003::core::SeriesProfileValue*>(track_exponent_override_profile_00bcf6c0)->destroy_005cfcd2();
 }
 
-// NR2003.exe 0x0050F9C0, complete original body.
-__declspec(naked) void __cdecl destroy_track_materials_profile_0050f9c0() {
-    __asm {
-        PUSH ESI
-        PUSH EDI
-        MOV ESI,offset track_material_profiles_00b9cbc0 + 0x398
-        MOV EDI,0x14
-    L0050f9cc:
-        SUB ESI,0x2e
-        MOV ECX,ESI
-        CALL nr2003::core::SeriesProfileValue::destroy_005cfcd2
-        DEC EDI
-        JNZ L0050f9cc
-        POP EDI
-        POP ESI
-        RET
-    }
+// Main 0050FB50..0050FB59, 10 bytes. Use the genuine Main profile destruction thunk.
+__declspec(noinline) void __cdecl destroy_track_heat_override_profile_0050fb50() {
+    reinterpret_cast<nr2003::core::SeriesProfileValue*>(track_heat_override_profile_00ba721c)->destroy_005cfcd2();
 }
 
-// NR2003.exe 0x0050FA30, complete original body.
-__declspec(naked) void __cdecl destroy_track_wear_override_profile_0050fa30() {
-    __asm {
-        MOV ECX,offset track_wear_override_profile_00bb3f60
-        JMP nr2003::core::SeriesProfileValue::destroy_005cfcd2
-    }
-}
-
-// NR2003.exe 0x0050FA90, complete original body.
-__declspec(naked) void __cdecl destroy_track_loss_override_profile_0050fa90() {
-    __asm {
-        MOV ECX,offset track_loss_override_profile_00ba7250
-        JMP nr2003::core::SeriesProfileValue::destroy_005cfcd2
-    }
-}
-
-// NR2003.exe 0x0050FAF0, complete original body.
-__declspec(naked) void __cdecl destroy_track_exponent_override_profile_0050faf0() {
-    __asm {
-        MOV ECX,offset track_exponent_override_profile_00bcf6c0
-        JMP nr2003::core::SeriesProfileValue::destroy_005cfcd2
-    }
-}
-
-// NR2003.exe 0x0050FB50, complete original body.
-__declspec(naked) void __cdecl destroy_track_heat_override_profile_0050fb50() {
-    __asm {
-        MOV ECX,offset track_heat_override_profile_00ba721c
-        JMP nr2003::core::SeriesProfileValue::destroy_005cfcd2
-    }
-}
-
-// NR2003.exe 0x0050FBB0, complete original body.
-__declspec(naked) void __cdecl destroy_track_material_overrides_profile_0050fbb0() {
-    __asm {
-        PUSH ESI
-        PUSH EDI
-        MOV ESI,offset track_material_override_profiles_00bc0bf8 + 0x398
-        MOV EDI,0x14
-    L0050fbbc:
-        SUB ESI,0x2e
-        MOV ECX,ESI
-        CALL nr2003::core::SeriesProfileValue::destroy_005cfcd2
-        DEC EDI
-        JNZ L0050fbbc
-        POP EDI
-        POP ESI
-        RET
+// Main 0050FBB0..0050FBCB, 28 bytes. Destroy the original twenty strided profiles in reverse order.
+__declspec(noinline) void __cdecl destroy_track_material_overrides_profile_0050fbb0() {
+    using Word = std::uint32_t;
+    Word cursor = reinterpret_cast<Word>(track_material_override_profiles_00bc0bf8) + 0x398u;
+    for (Word remaining = 20; remaining != 0; --remaining) {
+        cursor -= 0x2Eu;
+        reinterpret_cast<nr2003::core::SeriesProfileValue*>(cursor)->destroy_005cfcd2();
     }
 }
 

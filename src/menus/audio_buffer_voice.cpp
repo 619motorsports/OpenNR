@@ -48,3 +48,16 @@ void __fastcall detach_audio_buffer_voice_006c46a0(void* storage) {
 }
 
 }
+
+namespace nr2003::server {
+
+// 006C4160 and 006C41B0 are byte-identical to the Main leaves.
+std::uint8_t __fastcall attach_audio_buffer_voice_006c4160(menus::AudioBuffer* buffer, void*, void** voice) {
+    return menus::attach_audio_buffer_voice_006c4650(buffer, nullptr, voice);
+}
+
+void __fastcall detach_audio_buffer_voice_006c41b0(menus::AudioBuffer* buffer) {
+    menus::detach_audio_buffer_voice_006c46a0(buffer);
+}
+
+}

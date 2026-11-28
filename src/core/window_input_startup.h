@@ -21,7 +21,7 @@ using menus::profile_input_ring_00f5d194;
 using menus::clear_profile_input_state_005cfff0;
 using network::ring_init_005cff00;
 
-extern std::uint8_t input_outer_callback_0060fe10[];
+LRESULT CALLBACK input_outer_callback_0060fe10(HWND, UINT, WPARAM, LPARAM);
 LRESULT CALLBACK input_keyboard_callback_005d1320(HWND, UINT, WPARAM, LPARAM);
 extern std::uint8_t input_outer_previous_00f72818[];
 extern std::uint8_t input_start_flag_00f72870[];

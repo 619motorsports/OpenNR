@@ -12,13 +12,6 @@ void* pointer(std::uint32_t value) {return reinterpret_cast<void*>(value);}
 std::uint32_t address(void* value) {return reinterpret_cast<std::uint32_t>(value);}
 void* at(void* base,std::uint32_t offset) {return pointer(address(base)+offset);}
 volatile std::uint8_t& pool_guard() {return *reinterpret_cast<volatile std::uint8_t*>(&server_command_pool_guard_00fa8d78);}
-std::uint32_t length(char* text) {
-    std::uint32_t remaining=UINT32_MAX;
-    while (remaining) {--remaining;if (!field<std::uint8_t>(text)) break;text=static_cast<char*>(at(text,1));}
-    return ~remaining-1u;
-}
-struct RebuildScratch {void* output;std::uint32_t key[3];};
-static_assert(sizeof(RebuildScratch)==16 && offsetof(RebuildScratch,key)==4);
 void* rotate(void* node,std::uint32_t side) {
     const auto other=20-side;
     auto* child=pointer(field(node,side));
@@ -76,53 +69,57 @@ void __cdecl clear_server_commands_005a6200() {
     field(registry,12)=0;field(registry)=0;
 }
 
-// Main 005A63E0..005A6482, 163 bytes. The descriptor scratch retains its native key order.
-static void __cdecl rebuild_body(ServerCommandRegistry* registry,RebuildScratch* scratch) {
-    auto* node=pointer(field(registry,12));
-    if (node) {
-        auto* left=pointer(field(node,8));
-        if (left) release_server_command_tree_005a6a10(registry,nullptr,left);
-        auto* right=pointer(field(node,12));
-        field(node,8)=0;
-        if (right) release_server_command_tree_005a6a10(registry,nullptr,right);
-        field(node,12)=0;
-        server_command_pool_005a6b40();
-        auto* pool=server_command_pool_005a6b40();
-        field(node)=field(pool,0xe00);
-        field(pool,0xe00)=address(node);
-        field(registry)=field(registry)-1u;
+// Main 005A63E0..005A6482. Keep the native provider calls and descriptor writes in order.
+#pragma runtime_checks("", off)
+__declspec(noinline) void __fastcall rebuild_server_commands_005a63e0(ServerCommandRegistry* registry) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(registry);
+    // Keep these genuine native calls separate under Release optimization.
+    decltype(&release_server_command_tree_005a6a10) const volatile release = release_server_command_tree_005a6a10;
+    decltype(&server_command_pool_005a6b40) const volatile get_pool = server_command_pool_005a6b40;
+    decltype(&server_command_registry_005a61a0) const volatile get_registry = server_command_registry_005a61a0;
+    decltype(&insert_server_command_005a67a0) const volatile insert = insert_server_command_005a67a0;
+    const Word node = *reinterpret_cast<const volatile Word*>(self + 12u);
+    if (node != 0) {
+        const Word left = *reinterpret_cast<const volatile Word*>(node + 8u);
+        if (left != 0) release(registry, nullptr, reinterpret_cast<void*>(left));
+        const Word right = *reinterpret_cast<const volatile Word*>(node + 12u);
+        *reinterpret_cast<volatile Word*>(node + 8u) = 0;
+        if (right != 0) release(registry, nullptr, reinterpret_cast<void*>(right));
+        *reinterpret_cast<volatile Word*>(node + 12u) = 0;
+        get_pool();
+        const Word pool = reinterpret_cast<Word>(get_pool());
+        const Word head = *reinterpret_cast<const volatile Word*>(pool + 0xe00u);
+        *reinterpret_cast<volatile Word*>(node) = head;
+        *reinterpret_cast<volatile Word*>(pool + 0xe00u) = node;
+        const Word count = *reinterpret_cast<const volatile Word*>(self);
+        *reinterpret_cast<volatile Word*>(self) = count - 1u;
     }
-    field(registry,12)=0;
-    auto* command=pointer(field(server_command_registry_005a61a0(),21));
-    while (command) {
-        scratch->key[0]=field(command,8);
-        scratch->key[1]=address(command);
-        scratch->key[2]=0;
-        scratch->key[2]=length(static_cast<char*>(pointer(scratch->key[0])));
-        insert_server_command_005a67a0(registry,nullptr,&scratch->output,scratch->key);
-        command=pointer(field(command,4));
+    *reinterpret_cast<volatile Word*>(self + 12u) = 0;
+    const Word current_registry = reinterpret_cast<Word>(get_registry());
+    Word command = *reinterpret_cast<const volatile Word*>(current_registry + 21u);
+    volatile Word scratch[4];
+    auto* const packet = const_cast<Word*>(scratch);
+    while (command != 0) {
+        const Word text = *reinterpret_cast<const volatile Word*>(command + 8u);
+        scratch[1] = text;
+        scratch[2] = command;
+        scratch[3] = 0;
+        Word cursor = text;
+        Word remaining = 0xffffffffu;
+        while (remaining != 0) {
+            const auto byte = *reinterpret_cast<const volatile std::uint8_t*>(cursor);
+            cursor += 1u;
+            --remaining;
+            if (byte == 0) break;
+        }
+        scratch[3] = ~remaining - 1u;
+        insert(registry, nullptr, reinterpret_cast<void**>(packet), packet + 1);
+        command = *reinterpret_cast<const volatile Word*>(command + 4u);
     }
-    field<std::uint8_t>(registry,20)=0;
+    *reinterpret_cast<volatile std::uint8_t*>(self + 20u) = 0;
 }
-
-__declspec(naked) void __fastcall rebuild_server_commands_005a63e0(ServerCommandRegistry*) {
-    __asm {
-        sub esp,10h
-        push ebx
-        push ebp
-        push esi
-        lea eax,[esp+0ch]
-        push eax
-        push ecx
-        call rebuild_body
-        add esp,8
-        pop esi
-        pop ebp
-        pop ebx
-        add esp,10h
-        ret
-    }
-}
+#pragma runtime_checks("", restore)
 
 // Main 005A65E0..005A6600, 33 bytes. Each getter remains a separate native call.
 void __fastcall attach_server_command_005a65e0(void* command) {

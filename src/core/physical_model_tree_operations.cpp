@@ -228,7 +228,7 @@ void* __fastcall erase_physical_tree_node_00519b10(void* object,void*,void**,voi
     }
     const U count=word(tree);
     word(tree)=count-1;
-    reinterpret_cast<menus::ResourceNodeBase*>(tree+4)->remove_005cfe04(
+    reinterpret_cast<menus::ResourceNodeBase*>(tree+4)->remove_10012af0(
         reinterpret_cast<menus::ResourceNodeBase*>(node));
     word(node,8)=0;
     word(node,12)=0;

@@ -1,6 +1,10 @@
 #include "ogl_resource_partition_rebuild.h"
 
 namespace nr::graphics {
+
+const std::uint8_t ogl_partition_bounds_name_1007247c[] = "tmpBBOX";
+const std::uint8_t ogl_partition_payload_name_10072484[] = "tmpBboxLeafs";
+
 namespace {
 using namespace hierarchy_detail;
 

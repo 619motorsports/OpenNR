@@ -15,3 +15,7 @@ void __cdecl crt_binary_pentium_remainder_006ce62c();
 void __cdecl crt_binary_pentium_kernel_006ce426();
 }
 }
+
+namespace nr2003::server {
+long double __cdecl crt_remainder_006c4d3a(long double value, long double divisor);
+}

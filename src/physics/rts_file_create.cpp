@@ -2,8 +2,6 @@
 #include "../network/rts_runtime_file_lifecycle.h"
 
 namespace nr::physics {
-char rts_file_close_log_1002b2cc[6] = "close";
-char rts_file_create_log_1002b2d4[7] = "create";
 
 namespace {
 template<class T> T volatile& field(void* object, std::uint32_t offset) {

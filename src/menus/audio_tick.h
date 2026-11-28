@@ -8,15 +8,14 @@
 
 namespace nr2003::menus {
 
-// Unsized native views. Their complete storage owners remain unresolved.
+// Views into the Main image's zero-filled state.
 extern std::uint8_t audio_tick_step_ready_00a6c1fc[];
 extern std::uint8_t audio_tick_step_00a6c230[];
 extern std::uint8_t audio_poll_buffers_00a6c234[];
 extern std::uint8_t audio_current_group_00a6c248[];
-extern std::uint8_t audio_spatial_selection_00748429[];
-extern const std::uint8_t audio_poll_limit_006ecfd0[];
 
 // Owned native scalar bytes.
+extern std::uint8_t audio_spatial_selection_00748429[1];
 extern const std::uint8_t audio_voice_duration_sentinel_006f3a2c[4];
 
 void __cdecl update_audio_tick_004ef3f0();
@@ -52,4 +51,8 @@ void __fastcall update_audio_voice_position_004f0980(void*, void*, const float*)
 std::uint32_t __fastcall audio_voice_special_004f0a80(void*);
 std::uint32_t __cdecl transform_audio_voice_vector_005f6d20(float*, const float*, const float*);
 
+}
+
+namespace nr2003::server {
+void __cdecl update_audio_tick_004eef00();
 }

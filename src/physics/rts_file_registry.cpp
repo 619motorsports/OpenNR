@@ -3,8 +3,6 @@
 #include "../network/rts_message_format.h"
 
 namespace nr::physics {
-char rts_file_pool_unknown_error_1002b338[70] = "FileRegistry::AddFileEntry(): Unable to add unknown file to registry.";
-char rts_file_pool_named_error_1002b380[65] = "FileRegistry::AddFileEntry(): Unable to add file %s to registry.";
 }
 
 namespace nr2003::network {

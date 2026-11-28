@@ -6,7 +6,7 @@
 
 namespace nr2003::menus {
 using pump_detail::field;
-using core::ftol_006c5018;
+using core::_ftol;
 
 // NR2003.exe 005FD470..005FD5FA.
 __declspec(noinline) void __fastcall draw_multiline_text_005fd470(void* sprite, void*, std::uint32_t, std::uint32_t) {
@@ -36,7 +36,7 @@ __declspec(noinline) void __fastcall draw_multiline_text_005fd470(void* sprite, 
                 fild dword ptr scratch.converted
                 mov eax, saved.sprite
                 fmul dword ptr [eax + 32h]
-                call ftol_006c5018
+                call _ftol
                 mov value, eax
             }
             scratch.color[channel] = static_cast<std::uint8_t>(value);
@@ -72,7 +72,7 @@ __declspec(noinline) void __fastcall draw_multiline_text_005fd470(void* sprite, 
             lea edx, scratch.color
             mov ecx, esp
             push edx
-            call copy_bitmap_color_00446e70
+            call BitmapColorView::copy_bitmap_color_00446e70
             mov ecx, saved.sprite
             call layout_draw_origin_005fdb50
             mov eax, [eax + 4]

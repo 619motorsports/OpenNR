@@ -7,7 +7,6 @@
 
 namespace nr2003::core {
 
-ApplicationState application_state_00f6e8c8{};
 std::int32_t show_mode_00755504 = 1;
 
 HWND __cdecl main_window_005f50b0() { return application_state_00f6e8c8.window; }

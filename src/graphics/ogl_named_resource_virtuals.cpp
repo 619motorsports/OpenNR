@@ -102,14 +102,12 @@ void add_coordinate(void* destination, void* first, void* second) {
 }
 }
 
-// rend_ogl.dll 100317B0 and 10057D00, eight bytes each. Preserve the real secondary-object tail ABI.
-__declspec(naked) void __fastcall retain_ogl_named_secondary_100317b0(void*) {
-    __asm { sub ecx, 4 }
-    __asm { jmp retain_ogl_named_resource_10055410 }
+// 100317B0 and 10057D00 reach the same reference after both adjustments.
+void __fastcall retain_ogl_named_secondary_100317b0(void* reference) {
+    retain_ogl_named_reference_10005f30(reference);
 }
-__declspec(naked) std::uint32_t __fastcall release_ogl_named_secondary_10057d00(void*) {
-    __asm { sub ecx, 4 }
-    __asm { jmp release_ogl_named_resource_10055420 }
+std::uint32_t __fastcall release_ogl_named_secondary_10057d00(void* reference) {
+    return release_ogl_named_reference_10005f40(reference);
 }
 
 // rend_ogl.dll 10006110, 34 bytes. The flag read follows the actual base destructor callback.
@@ -165,7 +163,7 @@ std::uint32_t __fastcall update_ogl_compact_pixels_1002ff80(void* object, void*,
         lea eax, dword ptr [ebp + 8]
         mov words, eax
     }
-    const auto bgra = ogl_frame_field<std::uint8_t>(ogl_named_resource_bgra_10075dc7, 0);
+    const auto bgra = ogl_frame_field<std::uint8_t>(ogl_capabilities_10075d60, ogl_capability_bgra);
     const auto height = ogl_frame_field<std::int32_t>(words, 12);
     const auto stride = ogl_frame_field<std::int32_t>(words, 16) >> 2;
     ogl_frame_field<std::uint8_t>(words, 16) = bgra != 0 ? 0 : 1;

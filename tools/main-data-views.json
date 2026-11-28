@@ -1,0 +1,3561 @@
+{
+  "original_sha256": "abe08ca80b2eb94e571a2e5228a5f16cf226c140a5fbca0e9a893e6a2d43a6f2",
+  "owner_source_sha256": "be028ad001ae3ac4a57efea65c4ab47e81f91b1947cf66cc370cc619cf2c6f75",
+  "zero_start": 7737344,
+  "zero_bytes": 8712192,
+  "views": [
+    {"name": "?vehicle_state_00760d2c@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736620},
+    {"name": "?vehicle_state_00760d38@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736632},
+    {"name": "?vehicle_state_00760d48@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736648},
+    {"name": "?vehicle_state_00760d6c@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736684},
+    {"name": "?vehicle_state_00760d78@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736696},
+    {"name": "?vehicle_state_00760d84@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736708},
+    {"name": "?vehicle_state_00760d94@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736724},
+    {"name": "?vehicle_state_00760da0@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736736},
+    {"name": "?vehicle_state_00760dcc@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736780},
+    {"name": "?vehicle_state_00760dd8@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736792},
+    {"name": "?vehicle_state_00760de4@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736804},
+    {"name": "?vehicle_state_00760df0@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736816},
+    {"name": "?vehicle_state_00760dfc@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736828},
+    {"name": "?vehicle_state_00760e08@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736840},
+    {"name": "?vehicle_state_00760e18@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736856},
+    {"name": "?vehicle_state_00760e24@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736868},
+    {"name": "?vehicle_state_00760e30@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736880},
+    {"name": "?vehicle_state_00760e3c@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736892},
+    {"name": "?vehicle_state_00760e50@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736912},
+    {"name": "?vehicle_state_00760e5c@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736924},
+    {"name": "?vehicle_state_00760e70@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736944},
+    {"name": "?vehicle_state_00760e7c@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736956},
+    {"name": "?vehicle_state_00760e88@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736968},
+    {"name": "?vehicle_state_00760e94@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736980},
+    {"name": "?vehicle_state_00760ea0@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736992},
+    {"name": "?vehicle_state_00760eb0@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7737008},
+    {"name": "?vehicle_state_00760ebc@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7737020},
+    {"name": "?vehicle_state_00760ecc@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7737036},
+    {"name": "?vehicle_state_00760ed8@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7737048},
+    {"name": "?vehicle_state_00760ee4@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7737060},
+    {"name": "?vehicle_state_00760efc@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7737084},
+    {"name": "?vehicle_state_00760f08@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7737096},
+    {"name": "?vehicle_state_00760f14@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7737108},
+    {"name": "?vehicle_state_00760f3c@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7737148},
+    {"name": "?vehicle_state_00760f48@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7737160},
+    {"name": "?vehicle_state_00760f54@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7737172},
+    {"name": "?vehicle_state_00760f60@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7737184},
+    {"name": "?vehicle_state_00760f6c@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7737196},
+    {"name": "?vehicle_state_00760f78@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7737208},
+    {"name": "?vehicle_state_00760f84@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7737220},
+    {"name": "?vehicle_state_00760f90@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7737232},
+    {"name": "?vehicle_state_00760f9c@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7737244},
+    {"name": "?track_path_density_00b8f814@physics@nr@@3PAEA", "native_address": 12122132},
+    {"name": "?collision_query_pool_00ba71c0@physics@nr2003@@3PAEA", "native_address": 12218816},
+    {"name": "?collision_query_pool_00bad930@physics@nr2003@@3PAEA", "native_address": 12245296},
+    {"name": "?collision_query_pool_00bb3f50@physics@nr2003@@3PAEA", "native_address": 12271440},
+    {"name": "?collision_query_pool_00bb3f58@physics@nr2003@@3PAEA", "native_address": 12271448},
+    {"name": "?collision_query_pool_00bba5ac@physics@nr2003@@3PAEA", "native_address": 12297644},
+    {"name": "?collision_query_pool_00bc4ba4@physics@nr2003@@3PAEA", "native_address": 12340132},
+    {"name": "?collision_query_pool_00bc4ba8@physics@nr2003@@3PAEA", "native_address": 12340136},
+    {"name": "?collision_query_pool_00bcf6f4@physics@nr2003@@3PAEA", "native_address": 12383988},
+    {"name": "?track_path_field_00bd7914@physics@nr@@3PAEA", "native_address": 12417300},
+    {"name": "?vehicle_garage_jitter_00bd79c4@core@nr2003@@3PAIA", "native_address": 12417476},
+    {"name": "?track_cache_wrap_00bd79d0@core@nr2003@@3PAEA", "native_address": 12417488},
+    {"name": "?track_response_row_scale_00bdaf68@core@nr2003@@3PAEA", "native_address": 12431208},
+    {"name": "?server_damage_free_00bf09c0@core@nr2003@@3PAEA", "native_address": 12519872},
+    {"name": "?preparation_state_00c014e0@network@nr2003@@3PAEA", "native_address": 12588256},
+    {"name": "?auxiliary_parameter_entries_00c05150@core@nr2003@@3PAEA", "native_address": 12603728},
+    {"name": "?protected_double_configuration_00c055c0@network@nr2003@@3PAEA", "native_address": 12604864},
+    {"name": "?model_render_scale_00c11fec@network@nr2003@@3PAEA", "native_address": 12656620},
+    {"name": "?contact_distance_limit_00c74e18@core@nr2003@@3PAEA", "native_address": 13061656},
+    {"name": "?collision_link_pool_00d27b10@physics@nr2003@@3PAEA", "native_address": 13794064},
+    {"name": "?session_input_strings_end_00e7d240@core@nr2003@@3PADA", "native_address": 15192640},
+    {"name": "?startup_ratio_00760b30@core@nr2003@@3MA", "native_address": 7736112},
+    {"name": "?startup_ratio_00760b34@core@nr2003@@3MA", "native_address": 7736116},
+    {"name": "?selected_model_00760b38@physics@nr@@3PAXA", "native_address": 7736120},
+    {"name": "?startup_ratio_00760b3c@core@nr2003@@3MA", "native_address": 7736124},
+    {"name": "?startup_ratio_00760b40@core@nr2003@@3MA", "native_address": 7736128},
+    {"name": "?startup_ratio_00760b44@core@nr2003@@3MA", "native_address": 7736132},
+    {"name": "?startup_ratio_00760b48@core@nr2003@@3MA", "native_address": 7736136},
+    {"name": "?startup_ratio_00760b4c@core@nr2003@@3MA", "native_address": 7736140},
+    {"name": "?startup_ratio_00760cfc@core@nr2003@@3MA", "native_address": 7736572},
+    {"name": "?startup_ratio_00760d00@core@nr2003@@3MA", "native_address": 7736576},
+    {"name": "?startup_ratio_00760d04@core@nr2003@@3MA", "native_address": 7736580},
+    {"name": "?startup_ratio_00760d08@core@nr2003@@3MA", "native_address": 7736584},
+    {"name": "?startup_ratio_00760d0c@core@nr2003@@3MA", "native_address": 7736588},
+    {"name": "?startup_ratio_00760d14@core@nr2003@@3MA", "native_address": 7736596},
+    {"name": "?startup_ratio_00760d18@core@nr2003@@3MA", "native_address": 7736600},
+    {"name": "?startup_ratio_00760d1c@core@nr2003@@3MA", "native_address": 7736604},
+    {"name": "?startup_ratio_00760d20@core@nr2003@@3MA", "native_address": 7736608},
+    {"name": "?startup_ratio_00760d24@core@nr2003@@3MA", "native_address": 7736612},
+    {"name": "?startup_ratio_00760d28@core@nr2003@@3MA", "native_address": 7736616},
+    {"name": "?startup_ratio_00760d90@core@nr2003@@3MA", "native_address": 7736720},
+    {"name": "?startup_ratio_00760dc8@core@nr2003@@3MA", "native_address": 7736776},
+    {"name": "?startup_ratio_00760e14@core@nr2003@@3MA", "native_address": 7736852},
+    {"name": "?startup_ratio_00760e48@core@nr2003@@3MA", "native_address": 7736904},
+    {"name": "?startup_ratio_00760e4c@core@nr2003@@3MA", "native_address": 7736908},
+    {"name": "?startup_ratio_00760e68@core@nr2003@@3MA", "native_address": 7736936},
+    {"name": "?startup_ratio_00760e6c@core@nr2003@@3MA", "native_address": 7736940},
+    {"name": "?startup_ratio_00760eac@core@nr2003@@3MA", "native_address": 7737004},
+    {"name": "?startup_ratio_00760ec8@core@nr2003@@3MA", "native_address": 7737032},
+    {"name": "?startup_ratio_00760ef0@core@nr2003@@3MA", "native_address": 7737072},
+    {"name": "?startup_ratio_00760ef4@core@nr2003@@3MA", "native_address": 7737076},
+    {"name": "?startup_ratio_00760ef8@core@nr2003@@3MA", "native_address": 7737080},
+    {"name": "?startup_ratio_00760f38@core@nr2003@@3MA", "native_address": 7737144},
+    {"name": "?startup_ratio_00760fa8@core@nr2003@@3MA", "native_address": 7737256},
+    {
+      "name": "?track_model_groups_00761080@physics@nr@@3PAEA",
+      "native_address": 7737472
+    },
+    {
+      "name": "?startup_model_0076f620@core@nr2003@@3PAEA",
+      "native_address": 7796256
+    },
+    {
+      "name": "?startup_named_source_00798a78@core@nr2003@@3PAEA",
+      "native_address": 7965304
+    },
+    {
+      "name": "?game_main_state_00894ce4@core@nr2003@@3UGameMainState@12@A",
+      "native_address": 8998116
+    },
+    {
+      "name": "?renderer_profile_00894ef0@graphics@nr2003@@3USeasonNameProfile@core@2@A",
+      "native_address": 8998640
+    },
+    {
+      "name": "?sequences_profile_00895a60@graphics@nr2003@@3UProfileSingleValueBool@12@A",
+      "native_address": 9001568
+    },
+    {
+      "name": "?server_model_objects_00883500@core@nr2003@@3PAEA",
+      "native_address": 8926464
+    },
+    {
+      "name": "?server_model_types_00890490@core@nr2003@@3PAEA",
+      "native_address": 8979600
+    },
+    {
+      "name": "?selected_collision_parts_0089477c@core@nr2003@@3PAEA",
+      "native_address": 8996732
+    },
+    {
+      "name": "?selected_collision_model_00894790@core@nr2003@@3PAEA",
+      "native_address": 8996752
+    },
+    {
+      "name": "?menu_animations_profile_00895b90@graphics@nr2003@@3UProfileSingleValueBool@12@A",
+      "native_address": 9001872
+    },
+    {
+      "name": "?profile_series_directory_00897230@core@nr2003@@3PADA",
+      "native_address": 9007664
+    },
+    {
+      "name": "?session_topic_mask_00898914@core@nr2003@@3IC",
+      "native_address": 9013524
+    },
+    {
+      "name": "?audio_flag_0089e458@menus@nr2003@@3EA",
+      "native_address": 9036888
+    },
+    {
+      "name": "?audio_flag_008a1a44@menus@nr2003@@3EA",
+      "native_address": 9050692
+    },
+    {
+      "name": "?session_profile_keys_008a39f8@core@nr2003@@3PADA",
+      "native_address": 9058808
+    },
+    {
+      "name": "?session_profile_strings_008a41f8@core@nr2003@@3PADA",
+      "native_address": 9060856
+    },
+    {
+      "name": "?session_string_profiles_008a81f8@core@nr2003@@3PAEA",
+      "native_address": 9077240
+    },
+    {
+      "name": "?filters_008b82ac@core@nr2003@@3PAPAXA",
+      "native_address": 9142956
+    },
+    {
+      "name": "?exclusion_filters_008b82e0@core@nr2003@@3PAPAXA",
+      "native_address": 9143008
+    },
+    {
+      "name": "?startup_video_x_00986cdc@graphics@nr2003@@3HA",
+      "native_address": 9989340
+    },
+    {
+      "name": "?startup_video_y_00986ce0@graphics@nr2003@@3HA",
+      "native_address": 9989344
+    },
+    {
+      "name": "?startup_window_00986ce4@graphics@nr2003@@3PAXA",
+      "native_address": 9989348
+    },
+    {
+      "name": "?startup_video_movie_00986ce8@graphics@nr2003@@3PAUStartupBinkMovie@@A",
+      "native_address": 9989352
+    },
+    {
+      "name": "?startup_video_buffer_00986cec@graphics@nr2003@@3PAUStartupBinkBuffer@@A",
+      "native_address": 9989356
+    },
+    {
+      "name": "?startup_video_previous_proc_00986cf0@graphics@nr2003@@3P6GJPAUHWND__@@IIJ@ZA",
+      "native_address": 9989360
+    },
+    {
+      "name": "?startup_video_stop_00986cf4@graphics@nr2003@@3HA",
+      "native_address": 9989364
+    },
+    {
+      "name": "?startup_video_pending_00986cf8@graphics@nr2003@@3HA",
+      "native_address": 9989368
+    },
+    {
+      "name": "?startup_video_compensation_00986cfc@graphics@nr2003@@3HA",
+      "native_address": 9989372
+    },
+    {
+      "name": "?startup_video_frequency_ready_00986d00@graphics@nr2003@@3HA",
+      "native_address": 9989376
+    },
+    {
+      "name": "?sound_bank_pool_storage_009af310@menus@nr2003@@3USoundBankPool@12@A",
+      "native_address": 10154768
+    },
+    {
+      "name": "?sound_bank_entries_009af324@menus@nr2003@@3PAUSoundBankEntry@12@A",
+      "native_address": 10154788
+    },
+    {
+      "name": "?sound_bank_pool_00a4b7ac@menus@nr2003@@3RAUSoundBankPool@12@A",
+      "native_address": 10794924
+    },
+    {
+      "name": "?audio_channel_gain_00a57330@menus@nr2003@@3PAMA",
+      "native_address": 10842928
+    },
+    {
+      "name": "?wave_voice_pool_00a57430@menus@nr2003@@3PAUWaveVoicePool@12@A",
+      "native_address": 10843184
+    },
+    {
+      "name": "?wave_voice_storage_00a57438@menus@nr2003@@3UWaveVoicePoolStorage@12@A",
+      "native_address": 10843192
+    },
+    {
+      "name": "?audio_channels_00a68880@menus@nr2003@@3PAUAudioChannelRecord@12@A",
+      "native_address": 10913920
+    },
+    {
+      "name": "?audio_completed_ring_00a6bd80@menus@nr2003@@3PAUAudioReferenceRingNode@12@A",
+      "native_address": 10927488
+    },
+    {
+      "name": "?audio_completed_head_00a6bf80@menus@nr2003@@3PAUAudioReferenceRingNode@12@A",
+      "native_address": 10928000
+    },
+    {
+      "name": "?audio_completed_tail_00a6bf84@menus@nr2003@@3PAUAudioReferenceRingNode@12@A",
+      "native_address": 10928004
+    },
+    {
+      "name": "?audio_root_lists_00a6bf88@menus@nr2003@@3PAUAudioRootList@12@A",
+      "native_address": 10928008
+    },
+    {
+      "name": "?audio_registration_lists_00a6bfb8@menus@nr2003@@3PAUAudioChannelList@12@A",
+      "native_address": 10928056
+    },
+    {
+      "name": "?audio_root_current_00a6bfe8@menus@nr2003@@3PAUAudioRoot@12@A",
+      "native_address": 10928104
+    },
+    {
+      "name": "?audio_registration_ring_00a6bff0@menus@nr2003@@3PAUAudioReferenceRingNode@12@A",
+      "native_address": 10928112
+    },
+    {
+      "name": "?audio_registration_head_00a6c1f0@menus@nr2003@@3PAUAudioReferenceRingNode@12@A",
+      "native_address": 10928624
+    },
+    {
+      "name": "?audio_registration_tail_00a6c1f4@menus@nr2003@@3PAUAudioReferenceRingNode@12@A",
+      "native_address": 10928628
+    },
+    {
+      "name": "?audio_channel_count_00a6c1f8@menus@nr2003@@3HA",
+      "native_address": 10928632
+    },
+    {
+      "name": "?audio_tick_step_ready_00a6c1fc@menus@nr2003@@3PAEA",
+      "native_address": 10928636
+    },
+    {
+      "name": "?audio_tick_step_00a6c230@menus@nr2003@@3PAEA",
+      "native_address": 10928688
+    },
+    {
+      "name": "?audio_poll_buffers_00a6c234@menus@nr2003@@3PAEA",
+      "native_address": 10928692
+    },
+    {
+      "name": "?sound_bank_clock_00a6c238@menus@nr2003@@3PAEA",
+      "native_address": 10928696
+    },
+    {
+      "name": "?audio_started_00a6c240@menus@nr2003@@3EA",
+      "native_address": 10928704
+    },
+    {
+      "name": "?audio_backend_00a6c244@menus@nr2003@@3PAUAudioBackend@12@A",
+      "native_address": 10928708
+    },
+    {
+      "name": "?audio_current_group_00a6c248@menus@nr2003@@3PAEA",
+      "native_address": 10928712
+    },
+    {
+      "name": "?audio_mode_00a6c24c@menus@nr2003@@3HA",
+      "native_address": 10928716
+    },
+    {
+      "name": "?audio_requested_mode_00a6c250@menus@nr2003@@3HA",
+      "native_address": 10928720
+    },
+    {
+      "name": "?audio_voice_capacity_00a6c254@menus@nr2003@@3HA",
+      "native_address": 10928724
+    },
+    {
+      "name": "?audio_buffer_override_00a6c258@menus@nr2003@@3HA",
+      "native_address": 10928728
+    },
+    {
+      "name": "?parent_record_pool_slot_00a6c260@core@nr2003@@3PAEA",
+      "native_address": 10928736
+    },
+    {
+      "name": "?parent_record_pool_header_00a6c268@core@nr2003@@3PAEA",
+      "native_address": 10928744
+    },
+    {
+      "name": "?session_reference_pool_header_00a6fee0@network@nr2003@@3PAEA",
+      "native_address": 10944224
+    },
+    {
+      "name": "?session_reference_pool_slot_00ac6af4@network@nr2003@@3PAEA",
+      "native_address": 11299572
+    },
+    {
+      "name": "?compressed_wave_storage_00ac6af8@menus@nr2003@@3UCompressedWavePoolStorage@12@A",
+      "native_address": 11299576
+    },
+    {
+      "name": "?compressed_wave_pool_00acc8ac@menus@nr2003@@3PAUCompressedWavePool@12@A",
+      "native_address": 11323564
+    },
+    {
+      "name": "?audio_root_pool_00acc8b0@menus@nr2003@@3PAUAudioRootPool@12@A",
+      "native_address": 11323568
+    },
+    {
+      "name": "?audio_root_storage_00acc8b8@menus@nr2003@@3UAudioRootPoolStorage@12@A",
+      "native_address": 11323576
+    },
+    {
+      "name": "?backend_two_storage_00acc98c@menus@nr2003@@3UBackendTwoPoolStorage@12@A",
+      "native_address": 11323788
+    },
+    {
+      "name": "?backend_two_sound_00acc9a8@menus@nr2003@@3PAUIDirectSound@@A",
+      "native_address": 11323816
+    },
+    {
+      "name": "?backend_two_primary_00acc9ac@menus@nr2003@@3PAUIDirectSoundBuffer@@A",
+      "native_address": 11323820
+    },
+    {
+      "name": "?backend_two_listener_00acc9b0@menus@nr2003@@3PAUIDirectSound3DListener@@A",
+      "native_address": 11323824
+    },
+    {
+      "name": "?backend_two_current_00acc9b4@menus@nr2003@@3PAUAudioBackend@12@A",
+      "native_address": 11323828
+    },
+    {
+      "name": "?backend_two_references_00acc9b8@menus@nr2003@@3IA",
+      "native_address": 11323832
+    },
+    {
+      "name": "?backend_three_storage_00acc9bc@menus@nr2003@@3UBackendTwoPoolStorage@12@A",
+      "native_address": 11323836
+    },
+    {
+      "name": "?backend_three_sound_00acc9d8@menus@nr2003@@3PAUIDirectSound@@A",
+      "native_address": 11323864
+    },
+    {
+      "name": "?backend_three_primary_00acc9dc@menus@nr2003@@3PAUIDirectSoundBuffer@@A",
+      "native_address": 11323868
+    },
+    {
+      "name": "?backend_three_listener_00acc9e0@menus@nr2003@@3PAUIDirectSound3DListener@@A",
+      "native_address": 11323872
+    },
+    {
+      "name": "?backend_three_current_00acc9e4@menus@nr2003@@3PAUAudioBackend@12@A",
+      "native_address": 11323876
+    },
+    {
+      "name": "?backend_three_references_00acc9e8@menus@nr2003@@3IA",
+      "native_address": 11323880
+    },
+    {
+      "name": "?backend_one_storage_00acc9ec@menus@nr2003@@3UBackendTwoPoolStorage@12@A",
+      "native_address": 11323884
+    },
+    {
+      "name": "?backend_one_sound_00acca08@menus@nr2003@@3PAUIDirectSound@@A",
+      "native_address": 11323912
+    },
+    {
+      "name": "?backend_one_primary_00acca0c@menus@nr2003@@3PAUIDirectSoundBuffer@@A",
+      "native_address": 11323916
+    },
+    {
+      "name": "?backend_one_listener_00acca10@menus@nr2003@@3PAUIDirectSound3DListener@@A",
+      "native_address": 11323920
+    },
+    {
+      "name": "?backend_one_current_00acca14@menus@nr2003@@3PAUAudioBackend@12@A",
+      "native_address": 11323924
+    },
+    {
+      "name": "?backend_one_references_00acca18@menus@nr2003@@3IA",
+      "native_address": 11323928
+    },
+    {
+      "name": "?model_records_00acca30@physics@nr@@3PAY0CCBE@EA",
+      "native_address": 11323952
+    },
+    {
+      "name": "?model_task_step_00b32e18@physics@nr@@3MA",
+      "native_address": 11742744
+    },
+    {
+      "name": "?model_task_rate_00b32e1c@physics@nr@@3MA",
+      "native_address": 11742748
+    },
+    {
+      "name": "?model_aux_records_00b32e20@physics@nr@@3PAY0DCM@EA",
+      "native_address": 11742752
+    },
+    {
+      "name": "?metadata_value_00b6e9c8@core@nr2003@@3IA",
+      "native_address": 11987400
+    },
+    {
+      "name": "?metadata_text_00b6e9fc@core@nr2003@@3PADA",
+      "native_address": 11987452
+    },
+    {
+      "name": "?metadata_class_00b6f450@core@nr2003@@3IA",
+      "native_address": 11990096
+    },
+    {
+      "name": "?pit_lane_construction_00b6f468@physics@nr@@3EA",
+      "native_address": 11990120
+    },
+    {
+      "name": "?pit_lane_records_00b6f480@physics@nr@@3PAUPitLaneRecord@12@A",
+      "native_address": 11990144
+    },
+    {
+      "name": "?pit_lane_sections_00b6f508@physics@nr@@3PAY0CA@DA",
+      "native_address": 11990280
+    },
+    {
+      "name": "?pit_lane_profile_storage_00b6f560@physics@nr@@3PAEA",
+      "native_address": 11990368
+    },
+    {
+      "name": "?pit_lane_initialized_00b6fac8@physics@nr@@3EA",
+      "native_address": 11991752
+    },
+    {
+      "name": "?recording_allocation_00b70da8@network@nr2003@@3PAEA",
+      "native_address": 11996584
+    },
+    {
+      "name": "?recording_allocated_size_00b70dac@network@nr2003@@3PAEA",
+      "native_address": 11996588
+    },
+    {
+      "name": "?default_model_word_00b70db0@physics@nr@@3IA",
+      "native_address": 11996592
+    },
+    {
+      "name": "?recording_end_address_00b70db8@network@nr2003@@3IA",
+      "native_address": 11996600
+    },
+    {
+      "name": "?recording_resource_head_00b725f2@network@nr2003@@3PAEA",
+      "native_address": 12002802
+    },
+    {
+      "name": "?recording_effects_00b85102@network@nr2003@@3PAEA",
+      "native_address": 12079362
+    },
+    {
+      "name": "?default_model_enabled_00b8e59a@physics@nr@@3IA",
+      "native_address": 12117402
+    },
+    {
+      "name": "?default_model_ready_00b8f15c@physics@nr@@3EA",
+      "native_address": 12120412
+    },
+    {
+      "name": "?track_reference_00b8fa5c@core@nr2003@@3PAEA",
+      "native_address": 12122716
+    },
+    {
+      "name": "?track_enabled_00b8fb20@physics@nr@@3PAEA",
+      "native_address": 12122912
+    },
+    {
+      "name": "?track_profiles_00b8fbf8@physics@nr@@3PAUPhysicsFloatProfile@12@A",
+      "native_address": 12123128
+    },
+    {
+      "name": "?track_section_00b915d8@physics@nr@@3PADA",
+      "native_address": 12129752
+    },
+    {
+      "name": "?general_profiles_00b91618@physics@nr@@3PAUPhysicsFloatProfile@12@A",
+      "native_address": 12129816
+    },
+    {
+      "name": "?track_overrides_00b93050@physics@nr@@3PAMA",
+      "native_address": 12136528
+    },
+    {
+      "name": "?track_word_00b9cbb4@physics@nr@@3HA",
+      "native_address": 12176308
+    },
+    {
+      "name": "?track_material_profiles_00b9cbc0@physics@nr@@3PAEA",
+      "native_address": 12176320
+    },
+    {
+      "name": "?track_word_00b9cf58@physics@nr@@3HA",
+      "native_address": 12177240
+    },
+    {
+      "name": "?track_material_overrides_00ba7170@physics@nr@@3PAIA",
+      "native_address": 12218736
+    },
+    {
+      "name": "?surface_lengths_00ba71c4@physics@nr@@3PAMA",
+      "native_address": 12218820
+    },
+    {
+      "name": "?track_material_section_00ba71d8@physics@nr@@3PADA",
+      "native_address": 12218840
+    },
+    {
+      "name": "?track_float_00ba7218@physics@nr@@3MA",
+      "native_address": 12218904
+    },
+    {
+      "name": "?track_heat_override_profile_00ba721c@physics@nr@@3PAEA",
+      "native_address": 12218908
+    },
+    {
+      "name": "?track_word_00ba724c@physics@nr@@3HA",
+      "native_address": 12218956
+    },
+    {
+      "name": "?track_loss_override_profile_00ba7250@physics@nr@@3PAEA",
+      "native_address": 12218960
+    },
+    {
+      "name": "?track_heat_profile_00ba7288@physics@nr@@3PAEA",
+      "native_address": 12219016
+    },
+    {
+      "name": "?track_wear_profile_00ba72b8@physics@nr@@3PAEA",
+      "native_address": 12219064
+    },
+    {
+      "name": "?track_loss_override_00ba72e8@physics@nr@@3MA",
+      "native_address": 12219112
+    },
+    {
+      "name": "?surface_next_sample_00ba72ec@physics@nr@@3MA",
+      "native_address": 12219116
+    },
+    {
+      "name": "?surface_amplitudes_00bad900@physics@nr@@3PAMA",
+      "native_address": 12245248
+    },
+    {
+      "name": "?track_float_00bad910@physics@nr@@3MA",
+      "native_address": 12245264
+    },
+    {
+      "name": "?track_wear_override_00bad914@physics@nr@@3MA",
+      "native_address": 12245268
+    },
+    {
+      "name": "?track_length_value_00bad918@physics@nr@@3MA",
+      "native_address": 12245272
+    },
+    {
+      "name": "?track_exponent_override_00bad91c@physics@nr@@3MA",
+      "native_address": 12245276
+    },
+    {
+      "name": "?track_segment_count_00bad920@physics@nr@@3HA",
+      "native_address": 12245280
+    },
+    {
+      "name": "?track_heat_override_00bad924@physics@nr@@3MA",
+      "native_address": 12245284
+    },
+    {
+      "name": "?track_float_00bad934@physics@nr@@3MA",
+      "native_address": 12245300
+    },
+    {
+      "name": "?track_word_00bb3f54@physics@nr@@3HA",
+      "native_address": 12271444
+    },
+    {
+      "name": "?surface_sample_index_00bb3f5c@physics@nr@@3HA",
+      "native_address": 12271452
+    },
+    {
+      "name": "?track_wear_override_profile_00bb3f60@physics@nr@@3PAEA",
+      "native_address": 12271456
+    },
+    {
+      "name": "?track_surface_resolution_00bba5a0@physics@nr@@3MA",
+      "native_address": 12297632
+    },
+    {
+      "name": "?track_exponent_profile_00bc0bc8@physics@nr@@3PAEA",
+      "native_address": 12323784
+    },
+    {
+      "name": "?track_material_override_profiles_00bc0bf8@physics@nr@@3PAEA",
+      "native_address": 12323832
+    },
+    {
+      "name": "?track_exponent_override_profile_00bcf6c0@physics@nr@@3PAEA",
+      "native_address": 12383936
+    },
+    {
+      "name": "?track_float_00bcf6f0@physics@nr@@3MA",
+      "native_address": 12383984
+    },
+    {
+      "name": "?track_float_00bcf6f8@physics@nr@@3MA",
+      "native_address": 12383992
+    },
+    {
+      "name": "?track_loss_profile_00bcf6fc@physics@nr@@3PAEA",
+      "native_address": 12383996
+    },
+    {
+      "name": "?track_refresh_flag_00bcf730@physics@nr@@3EA",
+      "native_address": 12384048
+    },
+    {
+      "name": "?track_segments_00bcf734@physics@nr@@3PAEA",
+      "native_address": 12384052
+    },
+    {
+      "name": "?track_model_action_keys_00bd1cf8@physics@nr@@3PADA",
+      "native_address": 12393720
+    },
+    {
+      "name": "?track_model_profiles_00bd2388@physics@nr@@3PAEA",
+      "native_address": 12395400
+    },
+    {
+      "name": "?track_model_profile_text_00bd5828@physics@nr@@3PAEA",
+      "native_address": 12408872
+    },
+    {
+      "name": "?track_model_shared_00bd786c@physics@nr@@3RAXA",
+      "native_address": 12417132
+    },
+    {
+      "name": "?category_coefficients_00bd79e0@physics@nr@@3PAY01MA",
+      "native_address": 12417504
+    },
+    {
+      "name": "?model_weight_selection_00bdbd00@core@nr2003@@3PAEA",
+      "native_address": 12434688
+    },
+    {
+      "name": "?pit_lane_map_00bdbd98@physics@nr@@3UPitLaneMap@12@A",
+      "native_address": 12434840
+    },
+    {
+      "name": "?model_interface_00be0e28@physics@nr@@3PAXA",
+      "native_address": 12455464
+    },
+    {
+      "name": "?race_interface_00be0e34@physics@nr@@3PAXA",
+      "native_address": 12455476
+    },
+    {
+      "name": "?game_server_record_storage_00be1018@core@nr2003@@3PAEA",
+      "native_address": 12455960
+    },
+    {
+      "name": "?game_server_record_state_00be11a3@core@nr2003@@3PAEA",
+      "native_address": 12456355
+    },
+    {
+      "name": "?game_server_records_00be11a7@core@nr2003@@3PAEA",
+      "native_address": 12456359
+    },
+    {
+      "name": "?race_result_limits_00bebdf9@core@nr2003@@3PAEA",
+      "native_address": 12500473
+    },
+    {
+      "name": "?damage_scale_00bef700@physics@nr@@3MA",
+      "native_address": 12515072
+    },
+    {
+      "name": "?session_model_type_pool_storage_00bef728@core@nr2003@@3PAEA",
+      "native_address": 12515112
+    },
+    {
+      "name": "?session_model_type_pool_00bf39d4@core@nr2003@@3PAEA",
+      "native_address": 12532180
+    },
+    {
+      "name": "?engine_sound_bank_00bf7268@menus@nr2003@@3PAEA",
+      "native_address": 12546664
+    },
+    {
+      "name": "?sound_banks_00bf9810@menus@nr2003@@3PAY0BIIA@EA",
+      "native_address": 12556304
+    },
+    {
+      "name": "?sound_flags_00c01290@menus@nr2003@@3PAHA",
+      "native_address": 12587664
+    },
+    {
+      "name": "?audio_channel_handle_00c01504@menus@nr2003@@3HA",
+      "native_address": 12588292
+    },
+    {
+      "name": "?audio_channel_handle_00c01508@menus@nr2003@@3HA",
+      "native_address": 12588296
+    },
+    {
+      "name": "?sound_bank_resources_00c0150c@menus@nr2003@@3PAPAXA",
+      "native_address": 12588300
+    },
+    {
+      "name": "?protected_double_selector_00c067d8@network@nr2003@@3IA",
+      "native_address": 12609496
+    },
+    {
+      "name": "?game_foreground_ring_storage_00c06ef8@core@nr2003@@3PAEA",
+      "native_address": 12611320
+    },
+    {
+      "name": "?game_foreground_ring_00c0751c@core@nr2003@@3PAEA",
+      "native_address": 12612892
+    },
+    {
+      "name": "?game_background_context_00c08194@core@nr2003@@3RAEA",
+      "native_address": 12616084
+    },
+    {
+      "name": "?track_session_active_00bd1194@core@nr2003@@3EA",
+      "native_address": 12390804
+    },
+    {
+      "name": "?record_controller_stage_00c067e0@network@nr2003@@3HA",
+      "native_address": 12609504
+    },
+    {
+      "name": "?client_message_queue_00c067ec@network@nr2003@@3PAEA",
+      "native_address": 12609516
+    },
+    {
+      "name": "?formatted_message_queue_00c06808@network@nr2003@@3PAEA",
+      "native_address": 12609544
+    },
+    {
+      "name": "?message_queue_00c06824@network@nr2003@@3PAEA",
+      "native_address": 12609572
+    },
+    {
+      "name": "?default_session_transition_00c069d7@network@nr2003@@3PAEA",
+      "native_address": 12610007
+    },
+    {
+      "name": "?server_model_bank_00c74e20@core@nr2003@@3PAEA",
+      "native_address": 13061664
+    },
+    {
+      "name": "?track_scene_slots_00c71010@core@nr2003@@3PAEA",
+      "native_address": 13045776
+    },
+    {
+      "name": "?session_object_count_00c7212c@core@nr2003@@3IA",
+      "native_address": 13050156
+    },
+    {
+      "name": "?session_object_capacity_00c72130@core@nr2003@@3IA",
+      "native_address": 13050160
+    },
+    {
+      "name": "?session_object_table_00c72138@core@nr2003@@3PAEA",
+      "native_address": 13050168
+    },
+    {
+      "name": "?primary_session_mode_00c08198@core@nr2003@@3EA",
+      "native_address": 12616088
+    },
+    {
+      "name": "?primary_session_pending_00c08199@core@nr2003@@3EA",
+      "native_address": 12616089
+    },
+    {
+      "name": "?secondary_session_mode_00c0819a@core@nr2003@@3EA",
+      "native_address": 12616090
+    },
+    {
+      "name": "?secondary_session_pending_00c0819b@core@nr2003@@3EA",
+      "native_address": 12616091
+    },
+    {
+      "name": "?active_background_session_00c081a2@core@nr2003@@3EA",
+      "native_address": 12616098
+    },
+    {
+      "name": "?modem_disabled_00c081a8@core@nr2003@@3EA",
+      "native_address": 12616104
+    },
+    {
+      "name": "?record_telemetry_00c081ab@core@nr2003@@3EA",
+      "native_address": 12616107
+    },
+    {
+      "name": "?car_packet_flag_00c0819c@core@nr2003@@3PAEA",
+      "native_address": 12616092
+    },
+    {
+      "name": "?client_task_step_00c087a0@network@nr2003@@3MA",
+      "native_address": 12617632
+    },
+    {
+      "name": "?client_task_rate_00c087a4@network@nr2003@@3MA",
+      "native_address": 12617636
+    },
+    {
+      "name": "?client_auxiliary_view_00c087a8@network@nr2003@@3PAEA",
+      "native_address": 12617640
+    },
+    {
+      "name": "?client_model_view_00c125ca@network@nr2003@@3PAEA",
+      "native_address": 12658122
+    },
+    {
+      "name": "?session_input_mode_00d3b024@core@nr2003@@3EA",
+      "native_address": 13873188
+    },
+    {
+      "name": "?primary_voice_state_00e7d280@core@nr2003@@3PAEA",
+      "native_address": 15192704
+    },
+    {
+      "name": "?primary_voice_view_00e7d769@core@nr2003@@3PAEA",
+      "native_address": 15193961
+    },
+    {
+      "name": "?secondary_voice_state_00eab240@core@nr2003@@3PAEA",
+      "native_address": 15381056
+    },
+    {
+      "name": "?secondary_voice_view_00eacf63@core@nr2003@@3PAEA",
+      "native_address": 15388515
+    },
+    {
+      "name": "?model_damage_snapshots_00c53500@physics@nr@@3PAY0GI@EA",
+      "native_address": 12924160
+    },
+    {
+      "name": "?model_render_points_00c533c8@network@nr2003@@3PAEA",
+      "native_address": 12923848
+    },
+    {
+      "name": "?sound_wind_enabled_00c53458@network@nr2003@@3PAEA",
+      "native_address": 12923992
+    },
+    {
+      "name": "?reset_race_recording_00c534d0@core@nr2003@@3EA",
+      "native_address": 12924112
+    },
+    {
+      "name": "?session_transition_destroyed_00c5c279@network@nr2003@@3EA",
+      "native_address": 12960377
+    },
+    {
+      "name": "?foreground_session_selection_00c5c280@core@nr2003@@3IA",
+      "native_address": 12960384
+    },
+    {
+      "name": "?foreground_session_first_00c72158@core@nr2003@@3PAXA",
+      "native_address": 13050200
+    },
+    {
+      "name": "?foreground_session_second_00c7215c@core@nr2003@@3PAXA",
+      "native_address": 13050204
+    },
+    {
+      "name": "?recording_session_00c72160@network@nr2003@@3PAEA",
+      "native_address": 13050208
+    },
+    {
+      "name": "?foreground_session_attachment_00c72164@core@nr2003@@3PAXA",
+      "native_address": 13050212
+    },
+    {
+      "name": "?client_model_records_00c72730@network@nr2003@@3PAEA",
+      "native_address": 13051696
+    },
+    {
+      "name": "?client_view_first_flag_00c74dd0@network@nr2003@@3PAEA",
+      "native_address": 13061584
+    },
+    {
+      "name": "?client_view_second_flag_00c74e00@network@nr2003@@3PAEA",
+      "native_address": 13061632
+    },
+    {
+      "name": "?current_view_locked_00da3840@core@nr2003@@3EA",
+      "native_address": 14301248
+    },
+    {
+      "name": "?model_bank_default_descriptor_00763780@graphics@nr2003@@3PAEA",
+      "native_address": 7747456
+    },
+    {
+      "name": "?model_bank_loading_enabled_007668d8@graphics@nr2003@@3PAEA",
+      "native_address": 7760088
+    },
+    {
+      "name": "?category_profile_00c5c2ac@core@nr2003@@3USeriesIntegerProfile@12@A",
+      "native_address": 12960428
+    },
+    {
+      "name": "?series_state@core@nr2003@@3USeriesState@12@A",
+      "native_address": 12960480
+    },
+    {
+      "name": "?server_mode_second_00c5d37e@core@nr2003@@3PAEA",
+      "native_address": 12964734
+    },
+    {
+      "name": "?server_mode_blocked_00c5f419@core@nr2003@@3PAEA",
+      "native_address": 12973081
+    },
+    {
+      "name": "?server_mode_first_00c5f425@core@nr2003@@3PAEA",
+      "native_address": 12973093
+    },
+    {
+      "name": "?track_shadow_profile_00c71f58@core@nr2003@@3PAEA",
+      "native_address": 13049688
+    },
+    {
+      "name": "?track_light_profile_00c71f98@core@nr2003@@3PAEA",
+      "native_address": 13049752
+    },
+    {
+      "name": "?track_load_name_00c721d4@physics@nr@@3PBDB",
+      "native_address": 13050324
+    },
+    {
+      "name": "?model_frame_channels_00d35928@core@nr2003@@3PAEA",
+      "native_address": 13850920
+    },
+    {
+      "name": "?model_frame_channels_00d35a18@core@nr2003@@3PAEA",
+      "native_address": 13851160
+    },
+    {
+      "name": "?game_foreground_active_00d47db0@core@nr2003@@3EC",
+      "native_address": 13925808
+    },
+    {
+      "name": "?game_foreground_request_00d47db4@core@nr2003@@3UTaskStateRequest@12@A",
+      "native_address": 13925812
+    },
+    {
+      "name": "?season_hour_labels_00d47dc8@core@nr2003@@3PAY0BA@DA",
+      "native_address": 13925832
+    },
+    {
+      "name": "?season_days_00d47e50@core@nr2003@@3PAIA",
+      "native_address": 13925968
+    },
+    {
+      "name": "?season_grids_00d47f50@core@nr2003@@3PAIA",
+      "native_address": 13926224
+    },
+    {
+      "name": "?season_short_names_00d48050@core@nr2003@@3PAY0DA@DA",
+      "native_address": 13926480
+    },
+    {
+      "name": "?season_short_name_profiles_00d48c50@core@nr2003@@3PAUSeasonEventNameProfile@12@A",
+      "native_address": 13929552
+    },
+    {
+      "name": "?season_year_profile_00d4add0@core@nr2003@@3USeriesIntegerProfile@12@A",
+      "native_address": 13938128
+    },
+    {
+      "name": "?season_name_profile_00d4ae00@core@nr2003@@3USeasonNameProfile@12@A",
+      "native_address": 13938176
+    },
+    {
+      "name": "?season_session_day_profiles_00d4b028@core@nr2003@@3PAY07USeriesIntegerProfile@12@A",
+      "native_address": 13938728
+    },
+    {
+      "name": "?season_artwork_names_00d50c28@core@nr2003@@3PAY0CA@DA",
+      "native_address": 13962280
+    },
+    {
+      "name": "?season_session_counts_00d51428@core@nr2003@@3PAIA",
+      "native_address": 13964328
+    },
+    {
+      "name": "?season_lap_profiles_00d51528@core@nr2003@@3PAUSeriesIntegerProfile@12@A",
+      "native_address": 13964584
+    },
+    {
+      "name": "?season_artwork_profiles_00d520a8@core@nr2003@@3PAUSeriesNameProfile@12@A",
+      "native_address": 13967528
+    },
+    {
+      "name": "?season_session_hours_00d53a28@core@nr2003@@3PAY07IA",
+      "native_address": 13974056
+    },
+    {
+      "name": "?season_track_names_00d54228@core@nr2003@@3PAY0CA@DA",
+      "native_address": 13976104
+    },
+    {
+      "name": "?season_laps_00d54a28@core@nr2003@@3PAIA",
+      "native_address": 13978152
+    },
+    {
+      "name": "?season_session_minutes_00d54b28@core@nr2003@@3PAY07IA",
+      "native_address": 13978408
+    },
+    {
+      "name": "?season_session_days_00d55328@core@nr2003@@3PAY07IA",
+      "native_address": 13980456
+    },
+    {
+      "name": "?season_reset_values_00d55b28@core@nr2003@@3PAIA",
+      "native_address": 13982504
+    },
+    {
+      "name": "?season_session_count_profiles_00d55b48@core@nr2003@@3PAUSeriesIntegerProfile@12@A",
+      "native_address": 13982536
+    },
+    {
+      "name": "?season_session_hour_profiles_00d566c8@core@nr2003@@3PAY07USeriesIntegerProfile@12@A",
+      "native_address": 13985480
+    },
+    {
+      "name": "?season_track_profiles_00d5c2c8@core@nr2003@@3PAUSeriesNameProfile@12@A",
+      "native_address": 14009032
+    },
+    {
+      "name": "?season_event_names_00d5dc48@core@nr2003@@3PAY0DA@DA",
+      "native_address": 14015560
+    },
+    {
+      "name": "?season_grid_profiles_00d5e848@core@nr2003@@3PAUSeriesIntegerProfile@12@A",
+      "native_address": 14018632
+    },
+    {
+      "name": "?season_session_minute_profiles_00d5f3c8@core@nr2003@@3PAY07USeriesIntegerProfile@12@A",
+      "native_address": 14021576
+    },
+    {
+      "name": "?season_month_profiles_00d64fc8@core@nr2003@@3PAUSeriesIntegerProfile@12@A",
+      "native_address": 14045128
+    },
+    {
+      "name": "?season_months_00d65b48@core@nr2003@@3PAIA",
+      "native_address": 14048072
+    },
+    {
+      "name": "?season_event_count_profile_00d65c48@core@nr2003@@3USeriesIntegerProfile@12@A",
+      "native_address": 14048328
+    },
+    {
+      "name": "?season_day_profiles_00d65c78@core@nr2003@@3PAUSeriesIntegerProfile@12@A",
+      "native_address": 14048376
+    },
+    {
+      "name": "?season_event_name_profiles_00d667f8@core@nr2003@@3PAUSeasonEventNameProfile@12@A",
+      "native_address": 14051320
+    },
+    {
+      "name": "?season_day_labels_00d68990@core@nr2003@@3PAY0BA@DA",
+      "native_address": 14059920
+    },
+    {
+      "name": "?season_minute_labels_00d68a28@core@nr2003@@3PAY0BA@DA",
+      "native_address": 14060072
+    },
+    {
+      "name": "?season_event_labels_00d68ab0@core@nr2003@@3PAY0BA@DA",
+      "native_address": 14060208
+    },
+    {
+      "name": "?season_name_00d68eb8@core@nr2003@@3PADA",
+      "native_address": 14061240
+    },
+    {
+      "name": "?season_year_00d68fb8@core@nr2003@@3IA",
+      "native_address": 14061496
+    },
+    {
+      "name": "?season_event_count_00d68fbc@core@nr2003@@3IA",
+      "native_address": 14061500
+    },
+    {
+      "name": "?sound_variant_profile_00d8c328@menus@nr2003@@3USeriesIntegerProfile@core@2@A",
+      "native_address": 14205736
+    },
+    {
+      "name": "?sound_resources_00d8c358@menus@nr2003@@3PAPAXA",
+      "native_address": 14205784
+    },
+    {
+      "name": "?sound_resource_variant_00d8c3fc@menus@nr2003@@3HA",
+      "native_address": 14205948
+    },
+    {
+      "name": "?recording_rows_00d95540@network@nr2003@@3PAEA",
+      "native_address": 14243136
+    },
+    {
+      "name": "?category_state_00d9568c@core@nr2003@@3UCategoryState@12@A",
+      "native_address": 14243468
+    },
+    {
+      "name": "?local_background_header_00da3850@core@nr2003@@3PAIA",
+      "native_address": 14301264
+    },
+    {
+      "name": "?track_reset_descriptor_00e0b640@core@nr2003@@3PAEA",
+      "native_address": 14726720
+    },
+    {
+      "name": "?track_reset_descriptor_00e0b65c@core@nr2003@@3PAEA",
+      "native_address": 14726748
+    },
+    {
+      "name": "?track_reset_descriptor_00e0b68c@core@nr2003@@3PAEA",
+      "native_address": 14726796
+    },
+    {
+      "name": "?track_reset_descriptor_00e0b6a4@core@nr2003@@3PAEA",
+      "native_address": 14726820
+    },
+    {
+      "name": "?track_reset_scale_00e0b6bc@core@nr2003@@3PAEA",
+      "native_address": 14726844
+    },
+    {
+      "name": "?track_reset_descriptor_00e0b6c0@core@nr2003@@3PAEA",
+      "native_address": 14726848
+    },
+    {
+      "name": "?track_reset_descriptor_00e0b6dc@core@nr2003@@3PAEA",
+      "native_address": 14726876
+    },
+    {
+      "name": "?track_reset_scale_00e0b6f4@core@nr2003@@3PAEA",
+      "native_address": 14726900
+    },
+    {
+      "name": "?track_reset_descriptor_00e0b704@core@nr2003@@3PAEA",
+      "native_address": 14726916
+    },
+    {
+      "name": "?server_command_state_00e0bd38@core@nr2003@@3PAEA",
+      "native_address": 14728504
+    },
+    {
+      "name": "?list_command_descriptor_00e0bd70@core@nr2003@@3PAEA",
+      "native_address": 14728560
+    },
+    {
+      "name": "?server_command_guard_00e0bd84@core@nr2003@@3EA",
+      "native_address": 14728580
+    },
+    {
+      "name": "?recording_models_00e0c238@network@nr2003@@3PAEA",
+      "native_address": 14729784
+    },
+    {
+      "name": "?client_remote_model_view_00e0c7d2@network@nr2003@@3PAEA",
+      "native_address": 14731218
+    },
+    {
+      "name": "?recording_model_head_00e4d4b8@network@nr2003@@3PAEA",
+      "native_address": 14996664
+    },
+    {
+      "name": "?recording_model_count_00e4d4bc@network@nr2003@@3PAEA",
+      "native_address": 14996668
+    },
+    {
+      "name": "?recording_step_00e4d4c0@network@nr2003@@3PAEA",
+      "native_address": 14996672
+    },
+    {
+      "name": "?recording_rate_00e4d4c4@network@nr2003@@3PAEA",
+      "native_address": 14996676
+    },
+    {
+      "name": "?recording_auxiliary_00e4d4c8@network@nr2003@@3PAEA",
+      "native_address": 14996680
+    },
+    {
+      "name": "?recording_reset_words_00e56d08@network@nr2003@@3PAEA",
+      "native_address": 15035656
+    },
+    {
+      "name": "?recording_tick_00e56d20@network@nr2003@@3PAEA",
+      "native_address": 15035680
+    },
+    {
+      "name": "?recording_handler_table_00e6fab8@network@nr2003@@3PAEA",
+      "native_address": 15137464
+    },
+    {
+      "name": "?recording_handlers_00e6fac0@network@nr2003@@3PAEA",
+      "native_address": 15137472
+    },
+    {
+      "name": "?scene_effect_queue_00e7b4e8@network@nr2003@@3PAEA",
+      "native_address": 15185128
+    },
+    {
+      "name": "?scene_free_head_00e7b688@network@nr2003@@3PAEA",
+      "native_address": 15185544
+    },
+    {
+      "name": "?scene_free_cell_00e7d0b0@network@nr2003@@3PAEA",
+      "native_address": 15192240
+    },
+    {
+      "name": "?scene_effect_active_00e7d0bc@network@nr2003@@3PAEA",
+      "native_address": 15192252
+    },
+    {
+      "name": "?scene_effect_write_00e7d0c0@network@nr2003@@3PAEA",
+      "native_address": 15192256
+    },
+    {
+      "name": "?scene_effect_read_00e7d0c4@network@nr2003@@3PAEA",
+      "native_address": 15192260
+    },
+    {
+      "name": "?drafting_samples_00e7d274@physics@nr@@3PAEA",
+      "native_address": 15192692
+    },
+    {
+      "name": "?model_render_quad_stage_00e84ca0@network@nr2003@@3PAEA",
+      "native_address": 15223968
+    },
+    {
+      "name": "?preparation_state_00e85580@network@nr2003@@3PAEA",
+      "native_address": 15226240
+    },
+    {
+      "name": "?game_foreground_poll_count_00ee1020@core@nr2003@@3IA",
+      "native_address": 15601696
+    },
+    {
+      "name": "?session_loading_info_00ee1044@core@nr2003@@3PAIA",
+      "native_address": 15601732
+    },
+    {
+      "name": "?weekend_loading_info_00ee1070@core@nr2003@@3PAIA",
+      "native_address": 15601776
+    },
+    {
+      "name": "?context_receive_storage_00ee10b8@network@nr2003@@3PAY0MBA@EA",
+      "native_address": 15601848
+    },
+    {
+      "name": "?context_send_storage_00f023c8@network@nr2003@@3PAY0EBA@EA",
+      "native_address": 15737800
+    },
+    {
+      "name": "?primary_socket_context_00f0d698@network@nr2003@@3PAEA",
+      "native_address": 15783576
+    },
+    {
+      "name": "?socket_context_storage_00f0d698@network@nr2003@@3PAY0BCIN@EA",
+      "native_address": 15783576
+    },
+    {
+      "name": "?socket_contexts_00f0e925@network@nr2003@@3PAY0BCIN@EA",
+      "native_address": 15788325
+    },
+    {
+      "name": "?context_message_storage_00f406d8@network@nr2003@@3PAY0CAA@EA",
+      "native_address": 15992536
+    },
+    {
+      "name": "?contexts_initialized_00f45ed8@network@nr2003@@3EA",
+      "native_address": 16015064
+    },
+    {
+      "name": "?connection_log_flag_00f45ed9@network@nr2003@@3EA",
+      "native_address": 16015065
+    },
+    {
+      "name": "?network_log_flag_00f45eda@network@nr2003@@3EA",
+      "native_address": 16015066
+    },
+    {
+      "name": "?context_transfer_storage_00f45ef0@network@nr2003@@3PAY0NI@EA",
+      "native_address": 16015088
+    },
+    {
+      "name": "?pending_socket_addresses_00f48418@network@nr2003@@3PAUPendingSocketAddress@12@A",
+      "native_address": 16024600
+    },
+    {
+      "name": "?ipv4_records_00f48490@network@nr2003@@3PAUNetworkIpv4Record@12@A",
+      "native_address": 16024720
+    },
+    {
+      "name": "?socket_count_00f48b58@network@nr2003@@3HA",
+      "native_address": 16026456
+    },
+    {
+      "name": "?last_network_interrupt_00f48b5c@network@nr2003@@3HA",
+      "native_address": 16026460
+    },
+    {
+      "name": "?sockets_00f48b60@network@nr2003@@3PAIA",
+      "native_address": 16026464
+    },
+    {
+      "name": "?socket_received_address_00f48b80@network@nr2003@@3Usockaddr@@A",
+      "native_address": 16026496
+    },
+    {
+      "name": "?socket_received_address_size_00f48b90@network@nr2003@@3HA",
+      "native_address": 16026512
+    },
+    {
+      "name": "?current_socket_index_00f48b94@network@nr2003@@3HA",
+      "native_address": 16026516
+    },
+    {
+      "name": "?ipx_records_00f48b98@network@nr2003@@3PAUNetworkIpxRecord@12@A",
+      "native_address": 16026520
+    },
+    {
+      "name": "?network_counter_00f48e98@network@nr2003@@3HA",
+      "native_address": 16027288
+    },
+    {
+      "name": "?host_addresses_00f48e9c@network@nr2003@@3UHostAddressResult@12@A",
+      "native_address": 16027292
+    },
+    {
+      "name": "?socket_data_storage_00f48eb8@network@nr2003@@3PAUSocketData@12@A",
+      "native_address": 16027320
+    },
+    {
+      "name": "?packet_crc_stats_00f53fc0@network@nr2003@@3UPacketCrcStats@12@A",
+      "native_address": 16072640
+    },
+    {
+      "name": "?hostname_discovery_00f53ffc@network@nr2003@@3EA",
+      "native_address": 16072700
+    },
+    {
+      "name": "?hostname_00f54030@network@nr2003@@3PADA",
+      "native_address": 16072752
+    },
+    {
+      "name": "?socket_object_storage_00f540c8@network@nr2003@@3PAUSocketObject@12@A",
+      "native_address": 16072904
+    },
+    {
+      "name": "?ras_module_00f542c0@network@nr2003@@3PAUHINSTANCE__@@A",
+      "native_address": 16073408
+    },
+    {
+      "name": "?ras_enum_connections_00f542c4@network@nr2003@@3P6GHXZA",
+      "native_address": 16073412
+    },
+    {
+      "name": "?ras_projection_info_00f542c8@network@nr2003@@3P6GHXZA",
+      "native_address": 16073416
+    },
+    {
+      "name": "?network_started_00f542cc@network@nr2003@@3EA",
+      "native_address": 16073420
+    },
+    {
+      "name": "?ipv4_ready_00f542cd@network@nr2003@@3EA",
+      "native_address": 16073421
+    },
+    {
+      "name": "?ipv4_count_00f542d0@network@nr2003@@3HA",
+      "native_address": 16073424
+    },
+    {
+      "name": "?ipx_ready_00f542d4@network@nr2003@@3EA",
+      "native_address": 16073428
+    },
+    {
+      "name": "?ipx_count_00f542d8@network@nr2003@@3HA",
+      "native_address": 16073432
+    },
+    {
+      "name": "?port_ready_00f542dc@network@nr2003@@3EA",
+      "native_address": 16073436
+    },
+    {
+      "name": "?port_value_00f542de@network@nr2003@@3GA",
+      "native_address": 16073438
+    },
+    {
+      "name": "?winsock2_00f542e0@network@nr2003@@3EA",
+      "native_address": 16073440
+    },
+    {
+      "name": "?ras_disabled_00f542e1@network@nr2003@@3EA",
+      "native_address": 16073441
+    },
+    {
+      "name": "?port_disabled_00f542e2@network@nr2003@@3EA",
+      "native_address": 16073442
+    },
+    {
+      "name": "?ipv4_disabled_00f542e3@network@nr2003@@3EA",
+      "native_address": 16073443
+    },
+    {
+      "name": "?ipx_disabled_00f542e4@network@nr2003@@3EA",
+      "native_address": 16073444
+    },
+    {
+      "name": "?port_override_00f542e8@network@nr2003@@3IA",
+      "native_address": 16073448
+    },
+    {
+      "name": "?tapi_phase_inverse_00f542f8@network@nr2003@@3MA",
+      "native_address": 16073464
+    },
+    {
+      "name": "?tapi_frame_inverse_00f54900@network@nr2003@@3MA",
+      "native_address": 16075008
+    },
+    {
+      "name": "?tapi_record_storage_00f54908@network@nr2003@@3PAY0LAC@EA",
+      "native_address": 16075016
+    },
+    {
+      "name": "?tapi_frame_scale_00f57510@network@nr2003@@3MA",
+      "native_address": 16086288
+    },
+    {
+      "name": "?tapi_phase_scale_00f57514@network@nr2003@@3MA",
+      "native_address": 16086292
+    },
+    {
+      "name": "?tapi_rate_profile_00f57538@network@nr2003@@3USeriesIntegerProfile@core@2@A",
+      "native_address": 16086328
+    },
+    {
+      "name": "?tapi_object_storage_00f57568@network@nr2003@@3PAUSocketObject@12@A",
+      "native_address": 16086376
+    },
+    {
+      "name": "?tapi_devices_ready_00f57598@network@nr2003@@3EA",
+      "native_address": 16086424
+    },
+    {
+      "name": "?tapi_initialized_00f57599@network@nr2003@@3EA",
+      "native_address": 16086425
+    },
+    {
+      "name": "?tapi_application_00f5759c@network@nr2003@@3IA",
+      "native_address": 16086428
+    },
+    {
+      "name": "?tapi_device_count_00f575a0@network@nr2003@@3IA",
+      "native_address": 16086432
+    },
+    {
+      "name": "?tapi_accepted_devices_00f575a4@network@nr2003@@3IA",
+      "native_address": 16086436
+    },
+    {
+      "name": "?assumed_modem_rate_00f575a8@network@nr2003@@3IA",
+      "native_address": 16086440
+    },
+    {
+      "name": "?tapi_disabled_00f575ac@network@nr2003@@3EA",
+      "native_address": 16086444
+    },
+    {
+      "name": "?serial_objects_00f575b4@network@nr2003@@3PAUSocketObject@12@A",
+      "native_address": 16086452
+    },
+    {
+      "name": "?serial_storage_00f575e8@network@nr2003@@3PAEA",
+      "native_address": 16086504
+    },
+    {
+      "name": "?serial_devices_00f5a120@network@nr2003@@3PAY0DB@EA",
+      "native_address": 16097568
+    },
+    {
+      "name": "?serial_started_00f5a20c@network@nr2003@@3EC",
+      "native_address": 16097804
+    },
+    {
+      "name": "?comm_encoded_size_00f5a210@network@nr2003@@3IA",
+      "native_address": 16097808
+    },
+    {
+      "name": "?serial_disabled_00f5a214@network@nr2003@@3IC",
+      "native_address": 16097812
+    },
+    {
+      "name": "?serial_device_count_00f5a218@network@nr2003@@3IC",
+      "native_address": 16097816
+    },
+    {
+      "name": "?comm_payload_word_00f5a224@network@nr2003@@3IA",
+      "native_address": 16097828
+    },
+    {
+      "name": "?discovery_send_profile_storage_00f5a22c@network@nr2003@@3PAEA",
+      "native_address": 16097836
+    },
+    {
+      "name": "?discovery_countdown_00f5a25c@network@nr2003@@3HC",
+      "native_address": 16097884
+    },
+    {
+      "name": "?discovery_replies_00f5a260@network@nr2003@@3PAY0BL@EA",
+      "native_address": 16097888
+    },
+    {
+      "name": "?discovery_ipx_broadcast_00f5a360@network@nr2003@@3Usockaddr@@A",
+      "native_address": 16098144
+    },
+    {
+      "name": "?discovery_target_address_00f5a370@network@nr2003@@3Usockaddr@@A",
+      "native_address": 16098160
+    },
+    {
+      "name": "?discovery_payload_size_00f5a380@network@nr2003@@3HC",
+      "native_address": 16098176
+    },
+    {
+      "name": "?discovery_port_profile_00f5a384@network@nr2003@@3USeriesIntegerProfile@core@2@A",
+      "native_address": 16098180
+    },
+    {
+      "name": "?discovery_request_profile_storage_00f5a3b4@network@nr2003@@3PAEA",
+      "native_address": 16098228
+    },
+    {
+      "name": "?discovery_ipv4_broadcast_00f5a3e4@network@nr2003@@3Usockaddr@@A",
+      "native_address": 16098276
+    },
+    {
+      "name": "?discovery_request_queue_00f5a3f4@network@nr2003@@3PAEA",
+      "native_address": 16098292
+    },
+    {
+      "name": "?discovery_payload_00f5a408@network@nr2003@@3PAEA",
+      "native_address": 16098312
+    },
+    {
+      "name": "?discovery_server_queue_00f5a508@network@nr2003@@3PAEA",
+      "native_address": 16098568
+    },
+    {
+      "name": "?discovery_sockets_00f5a548@network@nr2003@@3PAUDiscoverySocket@12@A",
+      "native_address": 16098632
+    },
+    {
+      "name": "?discovery_target_profile_00f5a5e8@network@nr2003@@3UDiscoveryTargetProfile@12@A",
+      "native_address": 16098792
+    },
+    {
+      "name": "?discovery_broadcast_ipx_00f5a714@network@nr2003@@3PAEA",
+      "native_address": 16099092
+    },
+    {
+      "name": "?discovery_ping_storage_00f5a720@network@nr2003@@3PAEA",
+      "native_address": 16099104
+    },
+    {
+      "name": "?discovery_ping_queue_00f5a9e4@network@nr2003@@3PAEA",
+      "native_address": 16099812
+    },
+    {
+      "name": "?discovery_reply_count_00f5a9f8@network@nr2003@@3HC",
+      "native_address": 16099832
+    },
+    {
+      "name": "?discovery_server_storage_00f5aa00@network@nr2003@@3PAEA",
+      "native_address": 16099840
+    },
+    {
+      "name": "?discovery_request_storage_00f5b600@network@nr2003@@3PAEA",
+      "native_address": 16102912
+    },
+    {
+      "name": "?discovery_received_00f5ba40@network@nr2003@@3PAEA",
+      "native_address": 16104000
+    },
+    {
+      "name": "?discovery_config_ready_00f5bb40@network@nr2003@@3EC",
+      "native_address": 16104256
+    },
+    {
+      "name": "?discovery_enabled_00f5bb41@network@nr2003@@3EC",
+      "native_address": 16104257
+    },
+    {
+      "name": "?discovery_broadcast_ipv4_00f5bb44@network@nr2003@@3IC",
+      "native_address": 16104260
+    },
+    {
+      "name": "?discovery_socket_count_00f5bb48@network@nr2003@@3HC",
+      "native_address": 16104264
+    },
+    {
+      "name": "?discovery_no_server_00f5bb4c@network@nr2003@@3EC",
+      "native_address": 16104268
+    },
+    {
+      "name": "?discovery_no_broadcast_00f5bb4d@network@nr2003@@3EC",
+      "native_address": 16104269
+    },
+    {
+      "name": "?discovery_no_ping_00f5bb4e@network@nr2003@@3EC",
+      "native_address": 16104270
+    },
+    {
+      "name": "?discovery_request_frequency_00f5bb50@network@nr2003@@3MA",
+      "native_address": 16104272
+    },
+    {
+      "name": "?discovery_target_text_00f5bb58@network@nr2003@@3PADA",
+      "native_address": 16104280
+    },
+    {
+      "name": "?discovery_port_override_00f5bbd8@network@nr2003@@3IA",
+      "native_address": 16104408
+    },
+    {
+      "name": "?discovery_target_00f5bbdc@network@nr2003@@3IC",
+      "native_address": 16104412
+    },
+    {
+      "name": "?discovery_target_port_00f5bbe0@network@nr2003@@3GA",
+      "native_address": 16104416
+    },
+    {
+      "name": "?loopback_client_data_00f5bc00@network@nr2003@@3PAEA",
+      "native_address": 16104448
+    },
+    {
+      "name": "?loopback_server_00f5c234@network@nr2003@@3USocketObject@12@A",
+      "native_address": 16106036
+    },
+    {
+      "name": "?loopback_client_00f5c240@network@nr2003@@3USocketObject@12@A",
+      "native_address": 16106048
+    },
+    {
+      "name": "?loopback_server_data_00f5c288@network@nr2003@@3PAEA",
+      "native_address": 16106120
+    },
+    {
+      "name": "?loopback_started_00f5c94a@network@nr2003@@3EC",
+      "native_address": 16107850
+    },
+    {
+      "name": "?icmp_text_buffers_00f5c94c@network@nr2003@@3UIcmpTextBuffers@12@A",
+      "native_address": 16107852
+    },
+    {
+      "name": "?input_previous_event_00f5c988@core@nr2003@@3PAEA",
+      "native_address": 16107912
+    },
+    {
+      "name": "?profile_input_keys_00f5cd90@menus@nr2003@@3PAIA",
+      "native_address": 16108944
+    },
+    {
+      "name": "?input_key_event_00f5d190@core@nr2003@@3IC",
+      "native_address": 16109968
+    },
+    {
+      "name": "?profile_input_ring_00f5d194@menus@nr2003@@3PAEA",
+      "native_address": 16109972
+    },
+    {
+      "name": "?profile_input_flag_00f5d1a8@menus@nr2003@@3PAEA",
+      "native_address": 16109992
+    },
+    {
+      "name": "?profile_input_buttons_00f5d1ac@menus@nr2003@@3PAIA",
+      "native_address": 16109996
+    },
+    {
+      "name": "?input_signal_00f5d1b0@core@nr2003@@3PAEA",
+      "native_address": 16110000
+    },
+    {
+      "name": "?input_ring_storage_00f5d1b8@core@nr2003@@3PAEA",
+      "native_address": 16110008
+    },
+    {
+      "name": "?input_active_00f5d1f8@core@nr2003@@3PAEA",
+      "native_address": 16110072
+    },
+    {
+      "name": "?input_count_00f5d208@core@nr2003@@3IC",
+      "native_address": 16110088
+    },
+    {
+      "name": "?input_mask_00f5d20c@core@nr2003@@3IC",
+      "native_address": 16110092
+    },
+    {
+      "name": "?input_minimum_00f5d210@core@nr2003@@3RCIC",
+      "native_address": 16110096
+    },
+    {
+      "name": "?input_low_limit_00f5d250@core@nr2003@@3RCIC",
+      "native_address": 16110160
+    },
+    {
+      "name": "?input_center_00f5d290@core@nr2003@@3RCIC",
+      "native_address": 16110224
+    },
+    {
+      "name": "?input_maximum_00f5d2d0@core@nr2003@@3RCIC",
+      "native_address": 16110288
+    },
+    {
+      "name": "?input_high_limit_00f5d310@core@nr2003@@3RCIC",
+      "native_address": 16110352
+    },
+    {
+      "name": "?input_curve_mask_00f5d350@core@nr2003@@3IC",
+      "native_address": 16110416
+    },
+    {
+      "name": "?input_quadratic_00f5d354@core@nr2003@@3RCIC",
+      "native_address": 16110420
+    },
+    {
+      "name": "?input_linear_00f5d394@core@nr2003@@3RCIC",
+      "native_address": 16110484
+    },
+    {
+      "name": "?input_constant_00f5d3d4@core@nr2003@@3RCIC",
+      "native_address": 16110548
+    },
+    {
+      "name": "?input_samples_00f5d418@core@nr2003@@3RCIC",
+      "native_address": 16110616
+    },
+    {
+      "name": "?input_sample_tick_00f5d458@core@nr2003@@3IC",
+      "native_address": 16110680
+    },
+    {
+      "name": "?input_raw_centers_00f5d460@core@nr2003@@3RCIC",
+      "native_address": 16110688
+    },
+    {
+      "name": "?input_previous_buttons_00f5d4a0@core@nr2003@@3IC",
+      "native_address": 16110752
+    },
+    {
+      "name": "?input_start_tick_00f5d4a4@core@nr2003@@3IC",
+      "native_address": 16110756
+    },
+    {
+      "name": "?input_axis_indices_00f5d4a8@core@nr2003@@3RCIC",
+      "native_address": 16110760
+    },
+    {
+      "name": "?input_buttons_00f5d4e8@core@nr2003@@3IC",
+      "native_address": 16110824
+    },
+    {
+      "name": "?input_button_changes_00f5d4ec@core@nr2003@@3IC",
+      "native_address": 16110828
+    },
+    {
+      "name": "?platform_active_00f5d4f0@core@nr2003@@3EA",
+      "native_address": 16110832
+    },
+    {
+      "name": "?input_keyboard_previous_00f5d4f4@core@nr2003@@3PAEA",
+      "native_address": 16110836
+    },
+    {
+      "name": "?input_last_key_00f5d4f8@core@nr2003@@3IC",
+      "native_address": 16110840
+    },
+    {
+      "name": "?input_last_message_00f5d4fc@core@nr2003@@3IC",
+      "native_address": 16110844
+    },
+    {
+      "name": "?input_device_00f5d500@core@nr2003@@3UTaskClockDevice@12@A",
+      "native_address": 16110848
+    },
+    {
+      "name": "?input_context_00f5d508@core@nr2003@@3UPlatformInputContext@12@A",
+      "native_address": 16110856
+    },
+    {
+      "name": "?input_direct_mode_00f5e844@core@nr2003@@3EC",
+      "native_address": 16115780
+    },
+    {
+      "name": "?input_initialized_00f5e845@core@nr2003@@3EC",
+      "native_address": 16115781
+    },
+    {
+      "name": "?input_nt_driver_00f5e846@core@nr2003@@3EC",
+      "native_address": 16115782
+    },
+    {
+      "name": "?input_direct_interface_00f5e848@core@nr2003@@3RAXA",
+      "native_address": 16115784
+    },
+    {
+      "name": "?renderer_module_00f5e84c@menus@nr2003@@3PAXA",
+      "native_address": 16115788
+    },
+    {
+      "name": "?renderer_window_00f5e850@menus@nr2003@@3PAXA",
+      "native_address": 16115792
+    },
+    {
+      "name": "?renderer_context_00f5e854@menus@nr2003@@3PAXA",
+      "native_address": 16115796
+    },
+    {
+      "name": "?renderer_auxiliary_00f5e858@menus@nr2003@@3PAXA",
+      "native_address": 16115800
+    },
+    {
+      "name": "?renderer_surface_00f5e85c@menus@nr2003@@3PAXA",
+      "native_address": 16115804
+    },
+    {
+      "name": "?renderer_00f5e874@menus@nr2003@@3PAXA",
+      "native_address": 16115828
+    },
+    {
+      "name": "?image_id_counter_00f5e878@menus@nr2003@@3IA",
+      "native_address": 16115832
+    },
+    {
+      "name": "?billboard_registration_00f5e880@physics@nr@@3UModelDescriptorRegistration@12@A",
+      "native_address": 16115840
+    },
+    {
+      "name": "?animated_transform_registration_00f5e88c@physics@nr@@3UModelDescriptorRegistration@12@A",
+      "native_address": 16115852
+    },
+    {
+      "name": "?lod_morph_registration_00f5e898@physics@nr@@3UModelDescriptorRegistration@12@A",
+      "native_address": 16115864
+    },
+    {
+      "name": "?morph_vertices_registration_00f5e8bc@physics@nr@@3UModelDescriptorRegistration@12@A",
+      "native_address": 16115900
+    },
+    {
+      "name": "?lod_registration_00f5e8d4@physics@nr@@3UModelDescriptorRegistration@12@A",
+      "native_address": 16115924
+    },
+    {
+      "name": "?spanning_registration_00f5e8f8@physics@nr@@3UModelDescriptorRegistration@12@A",
+      "native_address": 16115960
+    },
+    {
+      "name": "?renderer_clone_scratch_00f5e908@menus@nr2003@@3IA",
+      "native_address": 16115976
+    },
+    {
+      "name": "?group_registration_00f6e320@physics@nr@@3UModelDescriptorRegistration@12@A",
+      "native_address": 16180000
+    },
+    {
+      "name": "?state_switch_registration_00f6e338@physics@nr@@3UModelDescriptorRegistration@12@A",
+      "native_address": 16180024
+    },
+    {
+      "name": "?region_morph_registration_00f6e344@physics@nr@@3UModelDescriptorRegistration@12@A",
+      "native_address": 16180036
+    },
+    {
+      "name": "?self_lighting_registration_00f6e35c@physics@nr@@3UModelDescriptorRegistration@12@A",
+      "native_address": 16180060
+    },
+    {
+      "name": "?texture_coordinates_registration_00f6e374@physics@nr@@3UModelDescriptorRegistration@12@A",
+      "native_address": 16180084
+    },
+    {
+      "name": "?state_morph_registration_00f6e398@physics@nr@@3UModelDescriptorRegistration@12@A",
+      "native_address": 16180120
+    },
+    {
+      "name": "?transform_registration_00f6e3c8@physics@nr@@3UModelDescriptorRegistration@12@A",
+      "native_address": 16180168
+    },
+    {
+      "name": "?appearance_archive_callback_00f6e3e0@menus@nr2003@@3PAXA",
+      "native_address": 16180192
+    },
+    {
+      "name": "?renderer_clone_reverse_00f6e3e4@menus@nr2003@@3EA",
+      "native_address": 16180196
+    },
+    {
+      "name": "?renderer_clone_count_00f6e3e8@menus@nr2003@@3IA",
+      "native_address": 16180200
+    },
+    {
+      "name": "?texture_cache_state_00f6e468@menus@nr2003@@3UResourceTree@12@A",
+      "native_address": 16180328
+    },
+    {
+      "name": "?texture_cache_dispose_guard_00f6e47c@menus@nr2003@@3EA",
+      "native_address": 16180348
+    },
+    {
+      "name": "?main_surface_bytes_00f6e884@menus@nr2003@@3IA",
+      "native_address": 16181380
+    },
+    {
+      "name": "?application_state_00f6e8c8@core@nr2003@@3UApplicationState@12@A",
+      "native_address": 16181448
+    },
+    {
+      "name": "?random_seeds_00f6eae4@core@nr2003@@3PAIA",
+      "native_address": 16181988
+    },
+    {
+      "name": "?integer_pool_00f6eaf0@core@nr2003@@3UProtectedPool@network@2@A",
+      "native_address": 16182000
+    },
+    {
+      "name": "?protected_pool_00f6eafc@network@nr2003@@3UProtectedPool@12@A",
+      "native_address": 16182012
+    },
+    {
+      "name": "?integer_pool_storage_00f6eb08@core@nr2003@@3PAEA",
+      "native_address": 16182024
+    },
+    {
+      "name": "?protected_double_pool_00f6f108@network@nr2003@@3UProtectedPool@12@A",
+      "native_address": 16183560
+    },
+    {
+      "name": "?protected_double_storage_00f6f118@network@nr2003@@3PAEA",
+      "native_address": 16183576
+    },
+    {
+      "name": "?protected_pool_storage_00f70918@network@nr2003@@3PAEA",
+      "native_address": 16189720
+    },
+    {
+      "name": "?protected_mask_00f72118@network@nr2003@@3IA",
+      "native_address": 16195864
+    },
+    {
+      "name": "?integer_mask_00f7211c@core@nr2003@@3IA",
+      "native_address": 16195868
+    },
+    {
+      "name": "?protected_double_mask_00f72120@network@nr2003@@3PAIA",
+      "native_address": 16195872
+    },
+    {
+      "name": "?integer_pool_ready_00f72129@core@nr2003@@3EA",
+      "native_address": 16195881
+    },
+    {
+      "name": "?protected_pool_ready_00f7212a@network@nr2003@@3EA",
+      "native_address": 16195882
+    },
+    {
+      "name": "?protected_double_ready_00f7212b@network@nr2003@@3EA",
+      "native_address": 16195883
+    },
+    {
+      "name": "?protected_fault_00f7212c@network@nr2003@@3IA",
+      "native_address": 16195884
+    },
+    {
+      "name": "?feedback_count_00f7213c@core@nr2003@@3MA",
+      "native_address": 16195900
+    },
+    {
+      "name": "?feedback_rate_00f72140@core@nr2003@@3MA",
+      "native_address": 16195904
+    },
+    {
+      "name": "?feedback_previous_00f72150@core@nr2003@@3MA",
+      "native_address": 16195920
+    },
+    {
+      "name": "?task_scheduler_00f72154@core@nr2003@@3UTaskScheduler@12@A",
+      "native_address": 16195924
+    },
+    {
+      "name": "?task_state_registrations_00f72358@core@nr2003@@3RCUTaskStateRegistration@12@C",
+      "native_address": 16196440
+    },
+    {
+      "name": "?task_state_previous_cycles_00f72698@core@nr2003@@3UTaskStateCycles@12@A",
+      "native_address": 16197272
+    },
+    {
+      "name": "?task_state_cycles_00f726a0@core@nr2003@@3UTaskStateCycles@12@A",
+      "native_address": 16197280
+    },
+    {
+      "name": "?task_state_wait_count_00f726a8@core@nr2003@@3HC",
+      "native_address": 16197288
+    },
+    {
+      "name": "?task_update_storage_00f726b0@core@nr2003@@3PAIA",
+      "native_address": 16197296
+    },
+    {
+      "name": "?task_update_queue_00f72734@core@nr2003@@3URtsRingDescriptor@network@2@A",
+      "native_address": 16197428
+    },
+    {
+      "name": "?task_update_callback_00f72748@core@nr2003@@3R6AXII@ZA",
+      "native_address": 16197448
+    },
+    {
+      "name": "?cpu_calibrated_00f72750@core@nr2003@@3EA",
+      "native_address": 16197456
+    },
+    {
+      "name": "?cpu_rate_00f72758@core@nr2003@@3_KA",
+      "native_address": 16197464
+    },
+    {
+      "name": "?cpu_driver_00f72760@core@nr2003@@3EA",
+      "native_address": 16197472
+    },
+    {
+      "name": "?timer_period_00f72764@core@nr2003@@3IA",
+      "native_address": 16197476
+    },
+    {
+      "name": "?timer_period_initialized_00f72768@core@nr2003@@3EA",
+      "native_address": 16197480
+    },
+    {
+      "name": "?layout_missing_text_enabled_00f72795@menus@nr2003@@3PAEA",
+      "native_address": 16197525
+    },
+    {
+      "name": "?active_window_dialog_00f727c0@menus@nr2003@@3RCRAXC",
+      "native_address": 16197568
+    },
+    {
+      "name": "?file_window_dialog_00f727c4@menus@nr2003@@3RCRAXC",
+      "native_address": 16197572
+    },
+    {
+      "name": "?error_window_dialog_00f727cc@menus@nr2003@@3RCRAXC",
+      "native_address": 16197580
+    },
+    {
+      "name": "?ok_cancel_window_dialog_00f727d0@menus@nr2003@@3RCRAXC",
+      "native_address": 16197584
+    },
+    {
+      "name": "?yes_no_cancel_window_dialog_00f727d4@menus@nr2003@@3RCRAXC",
+      "native_address": 16197588
+    },
+    {
+      "name": "?yes_no_delete_window_dialog_00f727d8@menus@nr2003@@3RCRAXC",
+      "native_address": 16197592
+    },
+    {
+      "name": "?cancel_window_dialog_00f727dc@menus@nr2003@@3RCRAXC",
+      "native_address": 16197596
+    },
+    {
+      "name": "?layout_bounds_initialized_00f727e8@menus@nr2003@@3EA",
+      "native_address": 16197608
+    },
+    {
+      "name": "?layout_bounds_scratch_00f727ec@menus@nr2003@@3PAIA",
+      "native_address": 16197612
+    },
+    {
+      "name": "?layout_group_bounds_00f727fc@menus@nr2003@@3PAIA",
+      "native_address": 16197628
+    },
+    {
+      "name": "?layout_group_bounds_initialized_00f7280c@menus@nr2003@@3EA",
+      "native_address": 16197644
+    },
+    {
+      "name": "?input_outer_previous_00f72818@core@nr2003@@3PAEA",
+      "native_address": 16197656
+    },
+    {
+      "name": "?view_draw_enabled_00f72869@menus@nr2003@@3PAEA",
+      "native_address": 16197737
+    },
+    {
+      "name": "?view_draw_active_00f7286a@menus@nr2003@@3PAEA",
+      "native_address": 16197738
+    },
+    {
+      "name": "?view_draw_countdown_00f7286c@menus@nr2003@@3PAHA",
+      "native_address": 16197740
+    },
+    {
+      "name": "?input_start_flag_00f72870@core@nr2003@@3PAEA",
+      "native_address": 16197744
+    },
+    {
+      "name": "?registry_overlay_width_00f72874@menus@nr2003@@3PAHA",
+      "native_address": 16197748
+    },
+    {
+      "name": "?registry_overlay_height_00f72878@menus@nr2003@@3PAHA",
+      "native_address": 16197752
+    },
+    {
+      "name": "?view_flag_00f72884@menus@nr2003@@3EA",
+      "native_address": 16197764
+    },
+    {
+      "name": "?view_overlay_message_00f72888@menus@nr2003@@3PAIA",
+      "native_address": 16197768
+    },
+    {
+      "name": "?view_overlay_active_message_00f7288c@menus@nr2003@@3PAIA",
+      "native_address": 16197772
+    },
+    {
+      "name": "?input_previous_class_cursor_00f72890@core@nr2003@@3PAEA",
+      "native_address": 16197776
+    },
+    {
+      "name": "?input_previous_class_icon_00f72894@core@nr2003@@3PAEA",
+      "native_address": 16197780
+    },
+    {
+      "name": "?input_icon_00f72898@core@nr2003@@3PAEA",
+      "native_address": 16197784
+    },
+    {
+      "name": "?input_wheel_remainder_00f7289c@core@nr2003@@3HC",
+      "native_address": 16197788
+    },
+    {
+      "name": "?view_manager_00f728a0@menus@nr2003@@3PAUViewManager@12@A",
+      "native_address": 16197792
+    },
+    {
+      "name": "?view_registry_00f728a4@menus@nr2003@@3PAUViewRegistry@12@A",
+      "native_address": 16197796
+    },
+    {
+      "name": "?view_registry_array_00f728d0@menus@nr2003@@3PAUViewRegistryArray@12@A",
+      "native_address": 16197840
+    },
+    {
+      "name": "?task_flag_00f728fc@core@nr2003@@3EA",
+      "native_address": 16197884
+    },
+    {
+      "name": "?resource_manager_state_00f72930@menus@nr2003@@3PAUResourceManager@12@A",
+      "native_address": 16197936
+    },
+    {
+      "name": "?foreground_input_ring_00f75154@menus@nr2003@@3PAEA",
+      "native_address": 16208212
+    },
+    {
+      "name": "?game_foreground_view_00f75168@core@nr2003@@3PAEA",
+      "native_address": 16208232
+    },
+    {
+      "name": "?view_input_ring_00f77c20@menus@nr2003@@3PAEA",
+      "native_address": 16219168
+    },
+    {
+      "name": "?server_discovery_payload_00f786d8@core@nr2003@@3PAEA",
+      "native_address": 16221912
+    },
+    {
+      "name": "?server_discovery_snapshot_00f78858@core@nr2003@@3PAEA",
+      "native_address": 16222296
+    },
+    {
+      "name": "?server_messages_enabled_00f9cd85@core@nr2003@@3PAEA",
+      "native_address": 16371077
+    },
+    {
+      "name": "?server_discovery_snapshot_pending_00f9cd86@core@nr2003@@3PAEA",
+      "native_address": 16371078
+    },
+    {
+      "name": "?server_discovery_payload_size_00f9cd88@core@nr2003@@3PAEA",
+      "native_address": 16371080
+    },
+    {
+      "name": "?server_discovery_mode_00f9cd8c@core@nr2003@@3PAEA",
+      "native_address": 16371084
+    },
+    {
+      "name": "?server_discovery_initial_00f9cd8d@core@nr2003@@3PAEA",
+      "native_address": 16371085
+    },
+    {
+      "name": "?server_discovery_pending_00f9cd8e@core@nr2003@@3PAEA",
+      "native_address": 16371086
+    },
+    {
+      "name": "?tapi_module_00f9da04@network@nr2003@@3PAUHINSTANCE__@@A",
+      "native_address": 16374276
+    },
+    {
+      "name": "?tapi_answer_api_00f9da24@network@nr2003@@3IA",
+      "native_address": 16374308
+    },
+    {
+      "name": "?tapi_close_line_api_00f9da34@network@nr2003@@3IA",
+      "native_address": 16374324
+    },
+    {
+      "name": "?tapi_deallocate_call_api_00f9da5c@network@nr2003@@3IA",
+      "native_address": 16374364
+    },
+    {
+      "name": "?tapi_drop_api_00f9da74@network@nr2003@@3IA",
+      "native_address": 16374388
+    },
+    {
+      "name": "?tapi_address_status_api_00f9dab8@network@nr2003@@3IA",
+      "native_address": 16374456
+    },
+    {
+      "name": "?tapi_call_info_api_00f9daf8@network@nr2003@@3IA",
+      "native_address": 16374520
+    },
+    {
+      "name": "?tapi_call_status_api_00f9db04@network@nr2003@@3IA",
+      "native_address": 16374532
+    },
+    {
+      "name": "?tapi_device_caps_api_00f9db18@network@nr2003@@3IA",
+      "native_address": 16374552
+    },
+    {
+      "name": "?tapi_device_id_api_00f9db44@network@nr2003@@3IA",
+      "native_address": 16374596
+    },
+    {
+      "name": "?tapi_initialize_api_00f9db9c@network@nr2003@@3IA",
+      "native_address": 16374684
+    },
+    {
+      "name": "?tapi_make_call_api_00f9dba8@network@nr2003@@3IA",
+      "native_address": 16374696
+    },
+    {
+      "name": "?tapi_negotiate_api_00f9dbc0@network@nr2003@@3IA",
+      "native_address": 16374720
+    },
+    {
+      "name": "?tapi_open_line_api_00f9dbc8@network@nr2003@@3IA",
+      "native_address": 16374728
+    },
+    {
+      "name": "?tapi_call_parameters_api_00f9dc48@network@nr2003@@3IA",
+      "native_address": 16374856
+    },
+    {
+      "name": "?tapi_status_messages_api_00f9dc78@network@nr2003@@3IA",
+      "native_address": 16374904
+    },
+    {
+      "name": "?tapi_shutdown_api_00f9dca4@network@nr2003@@3IA",
+      "native_address": 16374948
+    },
+    {
+      "name": "?listener_snapshot_00f9ddbc@menus@nr2003@@3UListenerSnapshot@12@A",
+      "native_address": 16375228
+    },
+    {
+      "name": "?audio_buffer_pool_00f9ddf0@menus@nr2003@@3PAUAudioBufferPool@12@A",
+      "native_address": 16375280
+    },
+    {
+      "name": "?audio_buffer_storage_00f9ddf8@menus@nr2003@@3UAudioBufferPool@12@A",
+      "native_address": 16375288
+    },
+    {
+      "name": "?crt_x87_fast_mode_00f9f1cc@core@nr2003@@3HA",
+      "native_address": 16380364
+    },
+    {
+      "name": "?crt_fdiv_flag_00f9f1d0@core@nr2003@@3IA",
+      "native_address": 16380368
+    },
+    {
+      "name": "?crt_environment_block_00f9f1f0@core@nr2003@@3PADA",
+      "native_address": 16380400
+    },
+    {
+      "name": "?crt_error_mode_00f9f1f8@core@nr2003@@3HA",
+      "native_address": 16380408
+    },
+    {
+      "name": "?crt_file_creation_mask_00f9f1fc@core@nr2003@@3IC",
+      "native_address": 16380412
+    },
+    {
+      "name": "?crt_os_build_00f9f200@core@nr2003@@3IA",
+      "native_address": 16380416
+    },
+    {
+      "name": "?crt_os_version_00f9f204@core@nr2003@@3IA",
+      "native_address": 16380420
+    },
+    {
+      "name": "?crt_os_major_00f9f208@core@nr2003@@3IA",
+      "native_address": 16380424
+    },
+    {
+      "name": "?crt_os_minor_00f9f20c@core@nr2003@@3IA",
+      "native_address": 16380428
+    },
+    {
+      "name": "?crt_argument_count_00f9f210@core@nr2003@@3HA",
+      "native_address": 16380432
+    },
+    {
+      "name": "?crt_argument_vector_00f9f214@core@nr2003@@3PAPADA",
+      "native_address": 16380436
+    },
+    {
+      "name": "?crt_environment_vector_00f9f21c@core@nr2003@@3PAPADA",
+      "native_address": 16380444
+    },
+    {
+      "name": "?crt_program_name_00f9f22c@core@nr2003@@3PADA",
+      "native_address": 16380460
+    },
+    {
+      "name": "?crt_exit_returns_00f9f234@core@nr2003@@3EA",
+      "native_address": 16380468
+    },
+    {
+      "name": "?crt_exit_started_00f9f238@core@nr2003@@3HA",
+      "native_address": 16380472
+    },
+    {
+      "name": "?crt_exit_finished_00f9f23c@core@nr2003@@3HA",
+      "native_address": 16380476
+    },
+    {
+      "name": "?crt_stream_buffer_requests_00f9f240@core@nr2003@@3IA",
+      "native_address": 16380480
+    },
+    {
+      "name": "?crt_start_time_00f9f278@core@nr2003@@3PAIA",
+      "native_address": 16380536
+    },
+    {
+      "name": "?crt_static_locks_00f9f340@core@nr2003@@3PAU_RTL_CRITICAL_SECTION@@A",
+      "native_address": 16380736
+    },
+    {
+      "name": "?locale_identifier_00f9f3a8@core@nr2003@@3IA",
+      "native_address": 16380840
+    },
+    {
+      "name": "?locale_codepage_00f9f3b8@core@nr2003@@3IA",
+      "native_address": 16380856
+    },
+    {
+      "name": "?locale_map_api_00f9f3c0@core@nr2003@@3HA",
+      "native_address": 16380864
+    },
+    {
+      "name": "?crt_program_buffer_00f9f3c4@core@nr2003@@3PADA",
+      "native_address": 16380868
+    },
+    {
+      "name": "?crt_environment_api_00f9f4c8@core@nr2003@@3HA",
+      "native_address": 16381128
+    },
+    {
+      "name": "?crt_banner_callback_00f9f4cc@core@nr2003@@3P6AXXZA",
+      "native_address": 16381132
+    },
+    {
+      "name": "?crt_old_small_empty_pages_00f9f4d0@core@nr2003@@3IA",
+      "native_address": 16381136
+    },
+    {
+      "name": "?crt_new_handler_mode_00f9f4d4@core@nr2003@@3HC",
+      "native_address": 16381140
+    },
+    {
+      "name": "?crt_new_handler_00f9f4d8@core@nr2003@@3R6AHI@ZA",
+      "native_address": 16381144
+    },
+    {
+      "name": "?crt_standard_buffer_cache_00f9f4dc@core@nr2003@@3RCRAEC",
+      "native_address": 16381148
+    },
+    {
+      "name": "?crt_previous_exception_filter_00f9f4e4@core@nr2003@@3P6GJPAU_EXCEPTION_POINTERS@@@ZA",
+      "native_address": 16381156
+    },
+    {
+      "name": "?crt_multibyte_default_00f9f550@core@nr2003@@3IA",
+      "native_address": 16381264
+    },
+    {
+      "name": "?locale_type_api_00f9f558@core@nr2003@@3HA",
+      "native_address": 16381272
+    },
+    {
+      "name": "?crt_message_box_api_00f9f55c@core@nr2003@@3P6GHXZA",
+      "native_address": 16381276
+    },
+    {
+      "name": "?crt_active_window_api_00f9f560@core@nr2003@@3P6GHXZA",
+      "native_address": 16381280
+    },
+    {
+      "name": "?crt_last_popup_api_00f9f564@core@nr2003@@3P6GHXZA",
+      "native_address": 16381284
+    },
+    {
+      "name": "?crt_default_stream_flags_00f9f568@core@nr2003@@3IC",
+      "native_address": 16381288
+    },
+    {
+      "name": "?crt_default_file_mode_00f9f58c@core@nr2003@@3IC",
+      "native_address": 16381324
+    },
+    {
+      "name": "?persistent_tree_guard_00fa2955@physics@nr@@3EC",
+      "native_address": 16394581
+    },
+    {
+      "name": "?persistent_tree_guard_00fa2956@physics@nr@@3EC",
+      "native_address": 16394582
+    },
+    {
+      "name": "?audio_channel_nodes_once_00fa2959@menus@nr2003@@3EA",
+      "native_address": 16394585
+    },
+    {
+      "name": "?audio_channel_node_pool_00fa2960@menus@nr2003@@3UAudioChannelNodePool@12@A",
+      "native_address": 16394592
+    },
+    {
+      "name": "?audio_channel_queue_once_00fa2c70@menus@nr2003@@3EA",
+      "native_address": 16395376
+    },
+    {
+      "name": "?audio_channel_queue_pool_00fa2c80@menus@nr2003@@3UAudioChannelQueuePool@12@A",
+      "native_address": 16395392
+    },
+    {
+      "name": "?audio_root_nodes_once_00fa5cac@menus@nr2003@@3EA",
+      "native_address": 16407724
+    },
+    {
+      "name": "?audio_root_node_pool_00fa5cc0@menus@nr2003@@3UAudioRootNodePool@12@A",
+      "native_address": 16407744
+    },
+    {
+      "name": "?audio_registration_nodes_once_00fa5d30@menus@nr2003@@3EA",
+      "native_address": 16407856
+    },
+    {
+      "name": "?audio_registration_node_pool_00fa5d40@menus@nr2003@@3UAudioRegistrationNodePool@12@A",
+      "native_address": 16407872
+    },
+    {
+      "name": "?server_command_pool_guard_00fa8d78@core@nr2003@@3EA",
+      "native_address": 16420216
+    },
+    {
+      "name": "?server_command_pool_00fa8d80@core@nr2003@@3PAEA",
+      "native_address": 16420224
+    },
+    {
+      "name": "?background_tree_pool_00fa9ba0@core@nr2003@@3PAEA",
+      "native_address": 16423840
+    },
+    {
+      "name": "?background_tree_pool_00fa9bc0@core@nr2003@@3PAEA",
+      "native_address": 16423872
+    },
+    {
+      "name": "?background_tree_guard_00fa9bd5@core@nr2003@@3EC",
+      "native_address": 16423893
+    },
+    {
+      "name": "?background_tree_guard_00fa9bd6@core@nr2003@@3EC",
+      "native_address": 16423894
+    },
+    {
+      "name": "?physical_model_tree_guard_00fa9d1a@core@nr2003@@3EC",
+      "native_address": 16424218
+    },
+    {
+      "name": "?physical_model_tree_cells_00fa9d60@core@nr2003@@3PAEA",
+      "native_address": 16424288
+    },
+    {
+      "name": "?physical_model_tree_pool_00fae560@core@nr2003@@3UPhysicalModelTreePool@12@A",
+      "native_address": 16442720
+    },
+    {
+      "name": "?icmp_numeric_codes_00fae580@network@nr2003@@3PAY07DA",
+      "native_address": 16442752
+    },
+    {
+      "name": "?texture_image_cache_guard_00fae600@menus@nr2003@@3EA",
+      "native_address": 16442880
+    },
+    {
+      "name": "?name_node_allocator_guard_00fae739@menus@nr2003@@3EA",
+      "native_address": 16443193
+    },
+    {
+      "name": "?name_node_allocator_state_00fae740@menus@nr2003@@3UResourceNodeAllocatorStorage@12@A",
+      "native_address": 16443200
+    },
+    {
+      "name": "?pointer_node_allocator_state_00fae760@menus@nr2003@@3UResourceNodeAllocatorStorage@12@A",
+      "native_address": 16443232
+    },
+    {
+      "name": "?pointer_node_allocator_guard_00fae779@menus@nr2003@@3EA",
+      "native_address": 16443257
+    },
+    {
+      "name": "?bff_allocator_state_00fae8e0@menus@nr2003@@3PAEA",
+      "native_address": 16443616
+    },
+    {
+      "name": "?crt_multibyte_codepage_00fae910@core@nr2003@@3IA",
+      "native_address": 16443664
+    },
+    {
+      "name": "?crt_multibyte_fullwidth_00fae920@core@nr2003@@3PAIA",
+      "native_address": 16443680
+    },
+    {
+      "name": "?crt_multibyte_active_00fae92c@core@nr2003@@3IA",
+      "native_address": 16443692
+    },
+    {
+      "name": "?crt_multibyte_case_00fae940@core@nr2003@@3PAEA",
+      "native_address": 16443712
+    },
+    {
+      "name": "?crt_multibyte_type_00faea40@core@nr2003@@3PAEA",
+      "native_address": 16443968
+    },
+    {
+      "name": "?crt_multibyte_lcid_00faeb44@core@nr2003@@3IA",
+      "native_address": 16444228
+    },
+    {
+      "name": "?crt_small_capacity_00faeb48@core@nr2003@@3IA",
+      "native_address": 16444232
+    },
+    {
+      "name": "?crt_small_deferred_group_00faeb4c@core@nr2003@@3IA",
+      "native_address": 16444236
+    },
+    {
+      "name": "?crt_small_cursor_00faeb50@core@nr2003@@3PAUCrtSmallHeader@12@A",
+      "native_address": 16444240
+    },
+    {
+      "name": "?crt_small_deferred_00faeb58@core@nr2003@@3PAUCrtSmallHeader@12@A",
+      "native_address": 16444248
+    },
+    {
+      "name": "?crt_small_count_00faeb5c@core@nr2003@@3IA",
+      "native_address": 16444252
+    },
+    {
+      "name": "?crt_small_headers_00faeb60@core@nr2003@@3PAUCrtSmallHeader@12@A",
+      "native_address": 16444256
+    },
+    {
+      "name": "?crt_small_heap_threshold_00faeb64@core@nr2003@@3IC",
+      "native_address": 16444260
+    },
+    {
+      "name": "?crt_heap_handle_00faeb68@core@nr2003@@3PAXA",
+      "native_address": 16444264
+    },
+    {
+      "name": "?crt_heap_mode_00faeb6c@core@nr2003@@3HC",
+      "native_address": 16444268
+    },
+    {
+      "name": "?crt_descriptor_blocks_00faeb80@core@nr2003@@3PAPAUCrtDescriptor@12@A",
+      "native_address": 16444288
+    },
+    {
+      "name": "?crt_descriptor_count_00faec80@core@nr2003@@3IA",
+      "native_address": 16444544
+    },
+    {
+      "name": "?locale_writers_00faec8c@core@nr2003@@3JC",
+      "native_address": 16444556
+    },
+    {
+      "name": "?locale_readers_00faec90@core@nr2003@@3JC",
+      "native_address": 16444560
+    },
+    {
+      "name": "?crt_stream_table_00faec94@core@nr2003@@3RAPAUCrtStream@12@A",
+      "native_address": 16444564
+    },
+    {
+      "name": "?crt_stdin_buffer_00faeca0@core@nr2003@@3PAEA",
+      "native_address": 16444576
+    },
+    {
+      "name": "?crt_stream_count_00fafca0@core@nr2003@@3HC",
+      "native_address": 16448672
+    },
+    {
+      "name": "?crt_environment_ready_00fafca4@core@nr2003@@3HA",
+      "native_address": 16448676
+    },
+    {
+      "name": "?crt_multibyte_initialized_00fafca8@core@nr2003@@3HA",
+      "native_address": 16448680
+    },
+    {
+      "name": "?exit_next_00fafcac@core@nr2003@@3PAP6AXXZA",
+      "native_address": 16448684
+    },
+    {
+      "name": "?exit_functions_00fafcb0@core@nr2003@@3PAP6AXXZA",
+      "native_address": 16448688
+    },
+    {
+      "name": "?crt_command_line_00fafcb4@core@nr2003@@3PADA",
+      "native_address": 16448692
+    },
+    {
+      "name": "?recording_copy_destination_00d68fd8@network@nr2003@@3PAEA",
+      "native_address": 14061528
+    },
+    {
+      "name": "?track_object_free_00d6a5d8@core@nr2003@@3PAEA",
+      "native_address": 14067160
+    },
+    {
+      "name": "?track_object_count_00d6a5dc@core@nr2003@@3PAEA",
+      "native_address": 14067164
+    },
+    {
+      "name": "?track_object_head_00d6a5e0@core@nr2003@@3PAEA",
+      "native_address": 14067168
+    },
+    {
+      "name": "?track_object_tail_00d6a5e4@core@nr2003@@3PAEA",
+      "native_address": 14067172
+    },
+    {
+      "name": "?recording_copy_length_00d7735c@network@nr2003@@3PAEA",
+      "native_address": 14119772
+    },
+    {
+      "name": "?recording_pending_00b8e5b3@network@nr2003@@3PAEA",
+      "native_address": 12117427
+    },
+    {
+      "name": "?recording_playback_cursor_00b8e59e@network@nr2003@@3PAEA",
+      "native_address": 12117406
+    },
+    {
+      "name": "?recording_descriptor_00e7325c@network@nr2003@@3PAEA",
+      "native_address": 15151708
+    },
+    {
+      "name": "?recording_descriptor_00e733cc@network@nr2003@@3PAEA",
+      "native_address": 15152076
+    },
+    {
+      "name": "?recording_descriptor_00e73240@network@nr2003@@3PAEA",
+      "native_address": 15151680
+    },
+    {
+      "name": "?recording_descriptor_00e7336c@network@nr2003@@3PAEA",
+      "native_address": 15151980
+    },
+    {
+      "name": "?recording_descriptor_00e733e8@network@nr2003@@3PAEA",
+      "native_address": 15152104
+    },
+    {
+      "name": "?recording_descriptor_00e73404@network@nr2003@@3PAEA",
+      "native_address": 15152132
+    },
+    {
+      "name": "?recording_descriptor_00e73430@network@nr2003@@3PAEA",
+      "native_address": 15152176
+    },
+    {
+      "name": "?recording_descriptor_00e733b4@network@nr2003@@3PAEA",
+      "native_address": 15152052
+    },
+    {
+      "name": "?recording_configuration_00b8e921@network@nr2003@@3PAEA",
+      "native_address": 12118305
+    },
+    {
+      "name": "?recording_reset_pending_00b71de6@network@nr2003@@3PAEA",
+      "native_address": 12000742
+    },
+    {
+      "name": "?recording_transition_00b8e5bd@network@nr2003@@3PAEA",
+      "native_address": 12117437
+    },
+    {
+      "name": "?recording_history_bank_00e8d190@network@nr2003@@3PAEA",
+      "native_address": 15258000
+    },
+    {
+      "name": "?recording_history_trim_tick_00eab1c8@network@nr2003@@3PAEA",
+      "native_address": 15380936
+    },
+    {
+      "name": "?recording_sound_pool_00bf8d68@network@nr2003@@3PAEA",
+      "native_address": 12553576
+    },
+    {
+      "name": "?recording_frame_rows_00bcf868@network@nr2003@@3PAEA",
+      "native_address": 12384360
+    },
+    {
+      "name": "?recording_previous_phase_00e73348@network@nr2003@@3PAIA",
+      "native_address": 15151944
+    },
+    {
+      "name": "?recording_previous_direction_00e73454@network@nr2003@@3PAIA",
+      "native_address": 15152212
+    },
+    {
+      "name": "?recording_previous_wrap_00e73278@network@nr2003@@3PAIA",
+      "native_address": 15151736
+    },
+    {
+      "name": "?model_render_configuration_bank_008726f8@network@nr2003@@3PAEA",
+      "native_address": 8857336
+    },
+    {
+      "name": "?task_state_request_one_00c6b46c@core@nr2003@@3PAEA",
+      "native_address": 13022316
+    },
+    {
+      "name": "?task_state_request_other_00c69194@core@nr2003@@3PAEA",
+      "native_address": 13013396
+    },
+    {
+      "name": "?configuration_track_rows_00d8c450@core@nr2003@@3PAEA",
+      "native_address": 14206032
+    },
+    {
+      "name": "?configuration_track_count_00d95460@core@nr2003@@3PAEA",
+      "native_address": 14242912
+    },
+    {
+      "name": "?configuration_track_ready_00d95464@core@nr2003@@3PAEA",
+      "native_address": 14242916
+    },
+    {
+      "name": "?configuration_track_fallback_00d95465@core@nr2003@@3PAEA",
+      "native_address": 14242917
+    },
+    {
+      "name": "?track_profile_scan_data_00bdba58@core@nr2003@@3PAEA",
+      "native_address": 12434008
+    },
+    {
+      "name": "?background_track_configuration_00c0692a@core@nr2003@@3PAEA",
+      "native_address": 12609834
+    },
+    {
+      "name": "?foreground_weekend_00daf110@core@nr2003@@3PAEA",
+      "native_address": 14348560
+    },
+    {
+      "name": "?foreground_saved_game_00daf3cc@core@nr2003@@3IA",
+      "native_address": 14349260
+    },
+    {
+      "name": "?foreground_newspaper_00daf3f0@core@nr2003@@3PAEA",
+      "native_address": 14349296
+    },
+    {
+      "name": "?foreground_player_00dd4fe0@core@nr2003@@3PAEA",
+      "native_address": 14503904
+    },
+    {
+      "name": "?foreground_results_00daf1c0@core@nr2003@@3PAEA",
+      "native_address": 14348736
+    },
+    {
+      "name": "?foreground_replay_results_00db1da0@core@nr2003@@3PAEA",
+      "native_address": 14359968
+    },
+    {
+      "name": "?foreground_starting_grid_00dd6270@core@nr2003@@3PAEA",
+      "native_address": 14508656
+    },
+    {
+      "name": "?foreground_replay_laps_00dd6480@core@nr2003@@3PAEA",
+      "native_address": 14509184
+    },
+    {
+      "name": "?foreground_replay_lap_keys_00deefc8@core@nr2003@@3PAHA",
+      "native_address": 14610376
+    },
+    {
+      "name": "?foreground_current_laps_00deeff0@core@nr2003@@3PAEA",
+      "native_address": 14610416
+    },
+    {
+      "name": "?foreground_current_lap_keys_00e07b34@core@nr2003@@3PAHA",
+      "native_address": 14711604
+    },
+    {
+      "name": "?foreground_player_laps_00e09c60@core@nr2003@@3PAEA",
+      "native_address": 14720096
+    },
+    {
+      "name": "?game_background_phase_value_00c067d0@core@nr2003@@3HA",
+      "native_address": 12609488
+    },
+    {
+      "name": "?game_background_request_00c067d4@core@nr2003@@3HA",
+      "native_address": 12609492
+    },
+    {
+      "name": "?background_session_row_value_00c067dc@core@nr2003@@3HC",
+      "native_address": 12609500
+    },
+    {
+      "name": "?session_completion_packet_00bdb270@network@nr2003@@3PAEA",
+      "native_address": 12431984
+    },
+    {
+      "name": "?recording_grid_00e56d28@network@nr2003@@3PAEA",
+      "native_address": 15035688
+    },
+    {
+      "name": "?recording_results_00e6f86c@network@nr2003@@3PAEA",
+      "native_address": 15136876
+    },
+    {
+      "name": "?server_selected_model_00c06926@core@nr2003@@3PAEA",
+      "native_address": 12609830
+    },
+    {
+      "name": "?startup_interface_slot_00be0e38@core@nr2003@@3PAEA",
+      "native_address": 12455480
+    },
+    {
+      "name": "?protected_double_modes_00c06995@network@nr2003@@3PAEA",
+      "native_address": 12609941
+    },
+    {
+      "name": "?startup_interface_slot_00be0e3c@core@nr2003@@3PAEA",
+      "native_address": 12455484
+    },
+    {
+      "name": "?startup_session_007a7ef0@core@nr2003@@3PAEA",
+      "native_address": 8027888
+    },
+    {
+      "name": "?startup_simulation_007a6e28@core@nr2003@@3PAEA",
+      "native_address": 8023592
+    },
+    {
+      "name": "?startup_records_007bf3f0@core@nr2003@@3PAEA",
+      "native_address": 8123376
+    },
+    {
+      "name": "?startup_interface_0076b140@core@nr2003@@3PAEA",
+      "native_address": 7778624
+    },
+    {
+      "name": "?startup_background_0079c5b8@core@nr2003@@3PAEA",
+      "native_address": 7980472
+    },
+    {
+      "name": "?startup_interface_0086be30@core@nr2003@@3PAEA",
+      "native_address": 8830512
+    },
+    {
+      "name": "?startup_interface_007a6998@core@nr2003@@3PAEA",
+      "native_address": 8022424
+    },
+    {
+      "name": "?startup_interface_0086be08@core@nr2003@@3PAEA",
+      "native_address": 8830472
+    },
+    {
+      "name": "?startup_pairs_0086be00@core@nr2003@@3PAEA",
+      "native_address": 8830464
+    },
+    {
+      "name": "?startup_pairs_0079c5b0@core@nr2003@@3PAEA",
+      "native_address": 7980464
+    },
+    {
+      "name": "?startup_named_0086bd98@core@nr2003@@3PAEA",
+      "native_address": 8830360
+    },
+    {
+      "name": "?startup_named_007a6db0@core@nr2003@@3PAEA",
+      "native_address": 8023472
+    },
+    {
+      "name": "?startup_interface_007a68f8@core@nr2003@@3PAEA",
+      "native_address": 8022264
+    },
+    {
+      "name": "?startup_pair_source_007a67c0@core@nr2003@@3PAEA",
+      "native_address": 8021952
+    },
+    {
+      "name": "?startup_pair_source_007a6c60@core@nr2003@@3PAEA",
+      "native_address": 8023136
+    },
+    {
+      "name": "?startup_named_source_007be430@core@nr2003@@3PAEA",
+      "native_address": 8119344
+    },
+    {
+      "name": "?startup_interface_slot_00be0e48@core@nr2003@@3PAEA",
+      "native_address": 12455496
+    },
+    {
+      "name": "?startup_interface_slot_00be0e50@core@nr2003@@3PAEA",
+      "native_address": 12455504
+    },
+    {
+      "name": "?startup_interface_slot_00be0e54@core@nr2003@@3PAEA",
+      "native_address": 12455508
+    },
+    {
+      "name": "?startup_interface_slot_00be0e5c@core@nr2003@@3PAEA",
+      "native_address": 12455516
+    },
+    {
+      "name": "?startup_interface_slot_00be0e60@core@nr2003@@3PAEA",
+      "native_address": 12455520
+    },
+    {
+      "name": "?server_session_interface_00be0e2c@core@nr2003@@3PAEA",
+      "native_address": 12455468
+    },
+    {
+      "name": "?server_named_interfaces_00be0e58@core@nr2003@@3PAEA",
+      "native_address": 12455512
+    },
+    {
+      "name": "?server_simulation_interface_00be0e30@core@nr2003@@3PAEA",
+      "native_address": 12455472
+    },
+    {
+      "name": "?server_background_interface_00be0e40@core@nr2003@@3PAEA",
+      "native_address": 12455488
+    },
+    {
+      "name": "?track_session_rules_0076b230@core@nr2003@@3PAEA",
+      "native_address": 7778864
+    },
+    {
+      "name": "?startup_interface_slot_00be0e44@core@nr2003@@3PAEA",
+      "native_address": 12455492
+    },
+    {
+      "name": "?startup_interface_slot_00be0e4c@core@nr2003@@3PAEA",
+      "native_address": 12455500
+    },
+    {"name": "?server_selection_cooldown_00b6e950@core@nr2003@@3PAEA", "native_address": 11987280},
+    {"name": "?server_mode_local_00c5f418@core@nr2003@@3PAEA", "native_address": 12973080},
+    {"name": "?server_limits_enabled_00c5f41a@core@nr2003@@3PAEA", "native_address": 12973082},
+    {"name": "?server_selection_value_00c5f41c@core@nr2003@@3PAEA", "native_address": 12973084},
+    {"name": "?server_selection_lower_00c5f420@core@nr2003@@3PAEA", "native_address": 12973088},
+    {"name": "?game_view_second_key_00f78158@core@nr2003@@3PAEA", "native_address": 16220504},
+    {"name": "?game_view_worker_00f78168@core@nr2003@@3PAEA", "native_address": 16220520},
+    {"name": "?game_view_pending_sequence_00f7816c@core@nr2003@@3PAEA", "native_address": 16220524},
+    {"name": "?game_view_send_size_00f78174@core@nr2003@@3PAEA", "native_address": 16220532},
+    {"name": "?game_view_send_buffer_00f78178@core@nr2003@@3PAEA", "native_address": 16220536},
+    {"name": "?game_view_response_state_00f78278@core@nr2003@@3PAEA", "native_address": 16220792},
+    {"name": "?game_view_response_size_00f7827c@core@nr2003@@3PAEA", "native_address": 16220796},
+    {"name": "?game_view_response_buffer_00f78280@core@nr2003@@3PAEA", "native_address": 16220800},
+    {"name": "?game_view_gate_00f78514@core@nr2003@@3PAEA", "native_address": 16221460},
+    {"name": "?game_view_results_deadline_00f7852c@core@nr2003@@3PAEA", "native_address": 16221484},
+    {"name": "?game_view_first_key_00f78534@core@nr2003@@3PAEA", "native_address": 16221492},
+    {"name": "?game_view_configuration_00f7856c@core@nr2003@@3PAEA", "native_address": 16221548},
+    {"name": "?game_view_remote_address_00f78970@core@nr2003@@3PAEA", "native_address": 16222576},
+    {"name": "?game_view_pending_scratch_00f78998@core@nr2003@@3PAEA", "native_address": 16222616},
+    {"name": "?game_view_pending_active_00f78a58@core@nr2003@@3PAEA", "native_address": 16222808},
+    {"name": "?game_view_pending_model_00f78a59@core@nr2003@@3PAEA", "native_address": 16222809},
+    {"name": "?game_view_remote_port_00f78a5d@core@nr2003@@3PAEA", "native_address": 16222813},
+    {"name": "?game_view_reset_deadline_00f78a5f@core@nr2003@@3PAEA", "native_address": 16222815},
+    {"name": "?game_view_gate_00f78a64@core@nr2003@@3PAEA", "native_address": 16222820},
+    {"name": "?game_view_primary_service_00f95218@core@nr2003@@3PAEA", "native_address": 16339480},
+    {"name": "_worker_record_view_00f95228", "native_address": 16339496},
+    {"name": "?game_view_secondary_service_00f95230@core@nr2003@@3PAEA", "native_address": 16339504},
+    {"name": "?game_view_history_results_00f955a8@core@nr2003@@3PAEA", "native_address": 16340392},
+    {"name": "?game_view_gate_00f997ad@core@nr2003@@3PAEA", "native_address": 16357293},
+    {"name": "?game_view_gate_00f997b4@core@nr2003@@3PAEA", "native_address": 16357300},
+    {"name": "?game_view_gate_00f997c8@core@nr2003@@3PAEA", "native_address": 16357320},
+    {"name": "?game_view_default_address_00f997d0@core@nr2003@@3PAEA", "native_address": 16357328},
+    {"name": "?game_view_first_text_00f997f8@core@nr2003@@3PAEA", "native_address": 16357368},
+    {"name": "?game_view_second_text_00f998ba@core@nr2003@@3PAEA", "native_address": 16357562},
+    {"name": "?game_view_value_00f9997a@core@nr2003@@3PAEA", "native_address": 16357754},
+    {"name": "?game_view_text_00f9997c@core@nr2003@@3PAEA", "native_address": 16357756},
+    {"name": "?game_view_state_00f999b1@core@nr2003@@3PAEA", "native_address": 16357809},
+    {"name": "?game_view_option_00f999b2@core@nr2003@@3PAEA", "native_address": 16357810},
+    {"name": "?game_view_connection_00f999b3@core@nr2003@@3PAEA", "native_address": 16357811},
+    {"name": "?game_view_cache_first_00f999b7@core@nr2003@@3PAEA", "native_address": 16357815},
+    {"name": "?game_view_cache_second_00f999cb@core@nr2003@@3PAEA", "native_address": 16357835},
+    {"name": "?game_view_cache_fourth_00f999df@core@nr2003@@3PAEA", "native_address": 16357855},
+    {"name": "?game_view_cache_third_00f999f3@core@nr2003@@3PAEA", "native_address": 16357875},
+    {"name": "?game_view_cache_fifth_00f99a07@core@nr2003@@3PAEA", "native_address": 16357895},
+    {"name": "?game_view_cache_cursor_00f99a1b@core@nr2003@@3PAEA", "native_address": 16357915},
+    {"name": "?game_view_cache_index_00f99a1f@core@nr2003@@3PAEA", "native_address": 16357919},
+    {"name": "?game_view_cache_epoch_00f99a23@core@nr2003@@3PAEA", "native_address": 16357923},
+    {"name": "?game_view_ready_00f99a27@core@nr2003@@3PAEA", "native_address": 16357927},
+    {"name": "?game_view_ready_00f99a28@core@nr2003@@3PAEA", "native_address": 16357928},
+    {"name": "?game_view_cache_timer_00f99a29@core@nr2003@@3PAEA", "native_address": 16357929},
+    {"name": "?game_view_transition_00f99a2d@core@nr2003@@3PAEA", "native_address": 16357933},
+    {"name": "?game_view_local_address_00f99a34@core@nr2003@@3PAEA", "native_address": 16357940},
+    {"name": "?game_view_third_key_00f99a5c@core@nr2003@@3PAEA", "native_address": 16357980},
+    {"name": "?game_view_discovery_deadline_00f99a70@core@nr2003@@3PAEA", "native_address": 16358000},
+    {"name": "?game_view_gate_00f99a74@core@nr2003@@3PAEA", "native_address": 16358004},
+    {"name": "?game_view_deadline_00f99a7c@core@nr2003@@3IA", "native_address": 16358012},
+    {"name": "?game_view_local_port_00f9cae4@core@nr2003@@3PAEA", "native_address": 16370404},
+    {"name": "?game_view_context_00f9caf4@core@nr2003@@3PAEA", "native_address": 16370420},
+    {"name": "?game_view_gate_00f9caf8@core@nr2003@@3PAEA", "native_address": 16370424},
+    {"name": "?game_view_verbose_00f9cd50@core@nr2003@@3PAEA", "native_address": 16371024},
+    {"name": "?game_view_discovery_full_00f9cd53@core@nr2003@@3PAEA", "native_address": 16371027},
+    {"name": "?game_view_discovery_filter_00f9cd54@core@nr2003@@3PAEA", "native_address": 16371028},
+    {"name": "?game_view_receiver_00f9cd58@core@nr2003@@3PAEA", "native_address": 16371032},
+    {"name": "?game_view_mode_00f9cd74@core@nr2003@@3IA", "native_address": 16371060},
+    {"name": "?game_view_pending_00f9cd7d@core@nr2003@@3EA", "native_address": 16371069},
+    {"name": "?game_view_connection_pending_00f9cd8f@core@nr2003@@3PAEA", "native_address": 16371087},
+    {"name": "?game_view_model_revision_00f9cd90@core@nr2003@@3PAEA", "native_address": 16371088},
+    {"name": "?game_view_model_count_00f9cd98@core@nr2003@@3PAEA", "native_address": 16371096},
+    {"name": "?game_view_model_bank_00f9cd9c@core@nr2003@@3PAEA", "native_address": 16371100},
+    {"name": "?game_view_model_capacity_00f9cda0@core@nr2003@@3PAEA", "native_address": 16371104},
+    {"name": "?game_view_cleanup_00f9cdb4@core@nr2003@@3PAEA", "native_address": 16371124},
+    {"name": "?game_view_results_generation_00f9cdb8@core@nr2003@@3PAEA", "native_address": 16371128},
+    {"name": "?game_view_results_count_00f9cdbd@core@nr2003@@3PAEA", "native_address": 16371133},
+    {"name": "?game_view_results_buffer_00f9cdc1@core@nr2003@@3PAEA", "native_address": 16371137},
+    {"name": "?game_view_results_capacity_00f9cdc8@core@nr2003@@3PAEA", "native_address": 16371144},
+    {"name": "?game_view_pending_text_00f9cdcd@core@nr2003@@3PAEA", "native_address": 16371149},
+    {"name": "?game_view_default_text_00f9cde4@core@nr2003@@3PAEA", "native_address": 16371172},
+    {"name": "?game_view_socket_statistics_lock_00f9cdf4@core@nr2003@@3PAEA", "native_address": 16371188},
+    {"name": "?game_view_socket_statistics_enabled_00f9ce2d@core@nr2003@@3PAEA", "native_address": 16371245},
+    {"name": "?game_view_socket_live_count_00f9ce34@core@nr2003@@3PAEA", "native_address": 16371252},
+    {"name": "?game_view_default_scheduler_00f9cf4c@core@nr2003@@3PAEA", "native_address": 16371532},
+    {"name": "?car_context_word_00871ad4@core@nr2003@@3PAEA", "native_address": 8854228},
+    {"name": "?track_path_field_00b8f204@physics@nr@@3PAEA", "native_address": 12120580},
+    {"name": "?track_path_field_00b8f254@physics@nr@@3PAEA", "native_address": 12120660},
+    {"name": "?model_prepare_scalar_00b8f258@core@nr2003@@3PAEA", "native_address": 12120664},
+    {"name": "?track_path_field_00b8f368@physics@nr@@3PAEA", "native_address": 12120936},
+    {"name": "?track_path_field_00b8f808@physics@nr@@3PAEA", "native_address": 12122120},
+    {"name": "?track_path_field_00b8f920@physics@nr@@3PAEA", "native_address": 12122400},
+    {"name": "?track_path_field_00b8fa58@physics@nr@@3PAEA", "native_address": 12122712},
+    {"name": "?track_path_field_00b8fa8c@physics@nr@@3PAEA", "native_address": 12122764},
+    {"name": "?track_frame_count_00bdaa24@core@nr2003@@3PAEA", "native_address": 12429860},
+    {"name": "?model_prepare_direction_00bddde0@core@nr2003@@3PAEA", "native_address": 12443104},
+    {"name": "?game_server_session_00bebd38@core@nr2003@@3PAEA", "native_address": 12500280},
+    {"name": "?track_race_controller_00761010@core@nr2003@@3PAEA", "native_address": 7737360},
+    {"name": "?model_frame_view_007636e4@network@nr2003@@3PAEA", "native_address": 7747300},
+    {"name": "?track_section_view_007668e8@physics@nr@@3PAEA", "native_address": 7760104},
+    {"name": "?track_section_view_00766b70@physics@nr@@3PAEA", "native_address": 7760752},
+    {"name": "?track_section_view_00766b7c@physics@nr@@3PAEA", "native_address": 7760764},
+    {"name": "?track_section_view_00766b96@physics@nr@@3PAEA", "native_address": 7760790},
+    {"name": "?track_section_view_00766fbc@physics@nr@@3PAEA", "native_address": 7761852},
+    {"name": "?track_section_view_00766fe2@physics@nr@@3PAEA", "native_address": 7761890},
+    {"name": "?track_section_view_00769668@physics@nr@@3PAEA", "native_address": 7771752},
+    {"name": "?track_section_view_0076966c@physics@nr@@3PAEA", "native_address": 7771756},
+    {"name": "?track_section_view_00769670@physics@nr@@3PAEA", "native_address": 7771760},
+    {"name": "?track_section_view_00769674@physics@nr@@3PAEA", "native_address": 7771764},
+    {"name": "?track_section_view_00769678@physics@nr@@3PAEA", "native_address": 7771768},
+    {"name": "?track_section_view_0076967c@physics@nr@@3PAEA", "native_address": 7771772},
+    {"name": "?track_section_view_0076968e@physics@nr@@3PAEA", "native_address": 7771790},
+    {"name": "?track_section_view_00769690@physics@nr@@3PAEA", "native_address": 7771792},
+    {"name": "?track_section_view_007697a0@physics@nr@@3PAEA", "native_address": 7772064},
+    {"name": "?track_section_view_007697a4@physics@nr@@3PAEA", "native_address": 7772068},
+    {"name": "?track_section_view_007697a8@physics@nr@@3PAEA", "native_address": 7772072},
+    {"name": "?track_section_view_007697ac@physics@nr@@3PAEA", "native_address": 7772076},
+    {"name": "?track_section_view_007697b0@physics@nr@@3PAEA", "native_address": 7772080},
+    {"name": "?track_section_view_007697b4@physics@nr@@3PAEA", "native_address": 7772084},
+    {"name": "?track_section_view_007697b8@physics@nr@@3PAEA", "native_address": 7772088},
+    {"name": "?track_section_view_007697bc@physics@nr@@3PAEA", "native_address": 7772092},
+    {"name": "?track_section_view_007697c0@physics@nr@@3PAEA", "native_address": 7772096},
+    {"name": "?track_section_view_007697c4@physics@nr@@3PAEA", "native_address": 7772100},
+    {"name": "?track_section_view_007697c8@physics@nr@@3PAEA", "native_address": 7772104},
+    {"name": "?track_section_view_007697cc@physics@nr@@3PAEA", "native_address": 7772108},
+    {"name": "?track_section_view_007697d0@physics@nr@@3PAEA", "native_address": 7772112},
+    {"name": "?track_section_view_007697d4@physics@nr@@3PAEA", "native_address": 7772116},
+    {"name": "?track_section_view_007697d8@physics@nr@@3PAEA", "native_address": 7772120},
+    {"name": "?track_section_view_007698d8@physics@nr@@3PAEA", "native_address": 7772376},
+    {"name": "?track_section_view_007699d8@physics@nr@@3PAEA", "native_address": 7772632},
+    {"name": "?track_model_rules_0076acf8@core@nr2003@@3PAEA", "native_address": 7777528},
+    {"name": "?startup_flag_object_00871358@core@nr2003@@3PAEA", "native_address": 8852312},
+    {"name": "?session_model_plane_holders_00876d28@core@nr2003@@3PAEA", "native_address": 8875304},
+    {"name": "?session_model_normals_008770e8@core@nr2003@@3PAEA", "native_address": 8876264},
+    {"name": "?session_selected_variants_008833e8@core@nr2003@@3PAEA", "native_address": 8926184},
+    {"name": "?session_model_inner_bounds_008835c8@core@nr2003@@3PAEA", "native_address": 8926664},
+    {"name": "?session_selected_normals_008842a0@core@nr2003@@3PAEA", "native_address": 8929952},
+    {"name": "?session_model_plane_last_word_00884aac@core@nr2003@@3PAEA", "native_address": 8932012},
+    {"name": "?server_model_states_008903c8@core@nr2003@@3PAEA", "native_address": 8979400},
+    {"name": "?session_model_variants_008904a8@core@nr2003@@3PAEA", "native_address": 8979624},
+    {"name": "?session_selected_inner_bounds_00893868@core@nr2003@@3PAEA", "native_address": 8992872},
+    {"name": "?session_model_outer_bounds_008938b0@core@nr2003@@3PAEA", "native_address": 8992944},
+    {"name": "?session_selected_outer_bounds_00894570@core@nr2003@@3PAEA", "native_address": 8996208},
+    {"name": "?player_first_name_00897f3c@core@nr2003@@3PADA", "native_address": 9011004},
+    {"name": "?player_last_name_00897f4c@core@nr2003@@3PADA", "native_address": 9011020},
+    {"name": "?player_directory_seed_00898783@core@nr2003@@3DA", "native_address": 9013123},
+    {"name": "?player_first_seed_0089878a@core@nr2003@@3DA", "native_address": 9013130},
+    {"name": "?player_last_seed_0089878b@core@nr2003@@3DA", "native_address": 9013131},
+    {"name": "?session_topic_description_0089e3fa@core@nr2003@@3PADA", "native_address": 9036794},
+    {"name": "?session_voice_callback_0089e460@core@nr2003@@3IC", "native_address": 9036896},
+    {"name": "?session_voice_active_0089e46c@core@nr2003@@3EC", "native_address": 9036908},
+    {"name": "?session_voice_storage_0089e474@core@nr2003@@3PAEA", "native_address": 9036916},
+    {"name": "?session_voice_text_ready_008a19bd@core@nr2003@@3EC", "native_address": 9050557},
+    {"name": "?session_voice_text_008a1a48@core@nr2003@@3PA_WA", "native_address": 9050696},
+    {"name": "?session_voice_secondary_008a1e58@core@nr2003@@3PAUSessionVoiceRecord@12@A", "native_address": 9051736},
+    {"name": "?sound_dispatch_state_008a2f60@menus@nr2003@@3PAEA", "native_address": 9056096},
+    {"name": "?sound_dispatch_profile_008a3940@menus@nr2003@@3PAEA", "native_address": 9058624},
+    {"name": "?sound_dispatch_voice_008a396c@menus@nr2003@@3PAEA", "native_address": 9058668},
+    {"name": "?sound_dispatch_running_008a39f4@menus@nr2003@@3PAEA", "native_address": 9058804},
+    {"name": "?track_target_bank_008b1c00@core@nr2003@@3PAEA", "native_address": 9116672},
+    {"name": "?track_target_map_008b1e58@core@nr2003@@3PAEA", "native_address": 9117272},
+    {"name": "?session_profile_resource_008b5908@core@nr2003@@3RAXA", "native_address": 9132296},
+    {"name": "?session_profile_file_008b5a10@core@nr2003@@3RAUPapyFile@12@A", "native_address": 9132560},
+    {"name": "?layout_default_selection_008ce020@menus@nr2003@@3PAEA", "native_address": 9232416},
+    {"name": "?session_shared_resource_008d1220@core@nr2003@@3RAXA", "native_address": 9245216},
+    {"name": "?server_active_model_head_00acca24@core@nr2003@@3PAEA", "native_address": 11323940},
+    {"name": "?server_active_model_count_00acca28@core@nr2003@@3PAEA", "native_address": 11323944},
+    {"name": "?background_persistent_flags_00accfcb@core@nr2003@@3PAEA", "native_address": 11325387},
+    {"name": "?model_prepare_keys_00acdc5a@core@nr2003@@3PAEA", "native_address": 11328602},
+    {"name": "?server_model_serial_00b3c674@core@nr2003@@3PAEA", "native_address": 11781748},
+    {"name": "?server_session_switch_count_00b63928@core@nr2003@@3PAEA", "native_address": 11942184},
+    {"name": "?server_model_prepare_cursor_00b6e948@core@nr2003@@3PAEA", "native_address": 11987272},
+    {"name": "?server_model_prepare_delay_00b6e94c@core@nr2003@@3PAEA", "native_address": 11987276},
+    {"name": "?server_chat_first_initial_00b6e954@core@nr2003@@3PAEA", "native_address": 11987284},
+    {"name": "?server_chat_last_initial_00b6e955@core@nr2003@@3PAEA", "native_address": 11987285},
+    {"name": "?recording_capacity_00b70db4@network@nr2003@@3PAEA", "native_address": 11996596},
+    {"name": "?recording_oldest_00b70dbc@network@nr2003@@3PAEA", "native_address": 11996604},
+    {"name": "?recording_first_length_00b70dc0@network@nr2003@@3PAEA", "native_address": 11996608},
+    {"name": "?recording_initial_step_00b715c0@network@nr2003@@3PAEA", "native_address": 11998656},
+    {"name": "?recording_playback_mode_00b715c4@network@nr2003@@3PAEA", "native_address": 11998660},
+    {"name": "?recording_saved_header_00b715c8@network@nr2003@@3PAEA", "native_address": 11998664},
+    {"name": "?recording_saved_cursor_00b715cc@network@nr2003@@3PAEA", "native_address": 11998668},
+    {"name": "?recording_scratch_00b715d0@network@nr2003@@3PAEA", "native_address": 11998672},
+    {"name": "?recording_worker_state_00b71dd0@network@nr2003@@3PAEA", "native_address": 12000720},
+    {"name": "?recording_worker_ready_00b71de7@network@nr2003@@3PAEA", "native_address": 12000743},
+    {"name": "?recording_worker_enabled_00b71de8@network@nr2003@@3PAEA", "native_address": 12000744},
+    {"name": "?recording_worker_busy_00b71de9@network@nr2003@@3PAEA", "native_address": 12000745},
+    {"name": "?recording_lesson_directory_00b71dea@network@nr2003@@3PADA", "native_address": 12000746},
+    {"name": "?recording_exchange_directory_00b721ee@network@nr2003@@3PADA", "native_address": 12001774},
+    {"name": "?recording_record_count_00b8e586@network@nr2003@@3PAEA", "native_address": 12117382},
+    {"name": "?recording_stage_00b8e58a@network@nr2003@@3PAEA", "native_address": 12117386},
+    {"name": "?recording_header_00b8e58e@network@nr2003@@3PAEA", "native_address": 12117390},
+    {"name": "?recording_event_header_00b8e592@network@nr2003@@3PAEA", "native_address": 12117394},
+    {"name": "?recording_cursor_00b8e596@network@nr2003@@3PAEA", "native_address": 12117398},
+    {"name": "?recording_playback_remaining_00b8e5a2@network@nr2003@@3PAEA", "native_address": 12117410},
+    {"name": "?recording_countdown_00b8e5a6@network@nr2003@@3PAEA", "native_address": 12117414},
+    {"name": "?recording_speed_00b8e5aa@network@nr2003@@3PAEA", "native_address": 12117418},
+    {"name": "?recording_reciprocal_00b8e5ae@network@nr2003@@3PAEA", "native_address": 12117422},
+    {"name": "?recording_marker_skipped_00b8e5b4@network@nr2003@@3PAEA", "native_address": 12117428},
+    {"name": "?recording_marker_cursor_00b8e5b5@network@nr2003@@3PAEA", "native_address": 12117429},
+    {"name": "?recording_wrapped_00b8e5b9@network@nr2003@@3PAEA", "native_address": 12117433},
+    {"name": "?recording_model_pending_00b8e915@network@nr2003@@3PAEA", "native_address": 12118293},
+    {"name": "?recording_selected_model_00b8e919@network@nr2003@@3PAEA", "native_address": 12118297},
+    {"name": "?recording_observer_00b8e91d@network@nr2003@@3PAEA", "native_address": 12118301},
+    {"name": "?game_main_value_00b8f160@core@nr2003@@3PAHA", "native_address": 12120416},
+    {"name": "?game_main_value_00b8f164@core@nr2003@@3PAHA", "native_address": 12120420},
+    {"name": "?track_default_controller_00b8f1a4@core@nr2003@@3PAEA", "native_address": 12120484},
+    {"name": "?server_phase_pending_00b8f1f0@core@nr2003@@3PAEA", "native_address": 12120560},
+    {"name": "?track_pending_slots_00b8f20c@core@nr2003@@3PAEA", "native_address": 12120588},
+    {"name": "?track_path_status_00b8f268@physics@nr@@3PAEA", "native_address": 12120680},
+    {"name": "?track_path_track_name_00b8f370@physics@nr@@3PAEA", "native_address": 12120944},
+    {"name": "?track_pending_short_rows_00b8f3f0@core@nr2003@@3PAEA", "native_address": 12121072},
+    {"name": "?track_path_status_rows_00b8f830@physics@nr@@3PAEA", "native_address": 12122160},
+    {"name": "?track_path_selected_status_00b8f8d0@physics@nr@@3PAEA", "native_address": 12122320},
+    {"name": "?track_pending_long_rows_00b8f930@core@nr2003@@3PAEA", "native_address": 12122416},
+    {"name": "?track_path_loaded_00b8fa7c@physics@nr@@3PAEA", "native_address": 12122748},
+    {"name": "?track_path_field_00b8fa94@physics@nr@@3PAEA", "native_address": 12122772},
+    {"name": "?track_path_field_00b8fa98@physics@nr@@3PAEA", "native_address": 12122776},
+    {"name": "?track_path_field_00b8fa9c@physics@nr@@3PAEA", "native_address": 12122780},
+    {"name": "?track_frame_row_00b8faa0@core@nr2003@@3PAEA", "native_address": 12122784},
+    {"name": "?track_path_field_00b8faa4@physics@nr@@3PAEA", "native_address": 12122788},
+    {"name": "?track_path_field_00b8faa8@physics@nr@@3PAEA", "native_address": 12122792},
+    {"name": "?track_path_field_00b8faac@physics@nr@@3PAEA", "native_address": 12122796},
+    {"name": "?track_path_field_00b8fab0@physics@nr@@3PAEA", "native_address": 12122800},
+    {"name": "?track_path_field_00b8fab4@physics@nr@@3PAEA", "native_address": 12122804},
+    {"name": "?track_path_field_00b8fab8@physics@nr@@3PAEA", "native_address": 12122808},
+    {"name": "?track_path_field_00b8fabc@physics@nr@@3PAEA", "native_address": 12122812},
+    {"name": "?track_path_field_00b8fac0@physics@nr@@3PAEA", "native_address": 12122816},
+    {"name": "?track_path_field_00b8fac4@physics@nr@@3PAEA", "native_address": 12122820},
+    {"name": "?server_step_selected_00b8fac5@core@nr2003@@3PAEA", "native_address": 12122821},
+    {"name": "?track_path_field_00b8fac8@physics@nr@@3PAEA", "native_address": 12122824},
+    {"name": "?track_path_field_00b8fad0@physics@nr@@3PAEA", "native_address": 12122832},
+    {"name": "?track_path_field_00b8fad1@physics@nr@@3PAEA", "native_address": 12122833},
+    {"name": "?track_path_field_00b8fad2@physics@nr@@3PAEA", "native_address": 12122834},
+    {"name": "?track_path_field_00b8fad4@physics@nr@@3PAEA", "native_address": 12122836},
+    {"name": "?track_path_field_00b8fad8@physics@nr@@3PAEA", "native_address": 12122840},
+    {"name": "?track_path_field_00b8fadc@physics@nr@@3PAEA", "native_address": 12122844},
+    {"name": "?track_path_field_00b8fae0@physics@nr@@3PAEA", "native_address": 12122848},
+    {"name": "?track_path_field_00b8fae4@physics@nr@@3PAEA", "native_address": 12122852},
+    {"name": "?track_path_field_00b8fae8@physics@nr@@3PAEA", "native_address": 12122856},
+    {"name": "?track_path_field_00b8faec@physics@nr@@3PAEA", "native_address": 12122860},
+    {"name": "?track_path_field_00b8faf0@physics@nr@@3PAEA", "native_address": 12122864},
+    {"name": "?track_pending_first_00b8faf4@core@nr2003@@3PAEA", "native_address": 12122868},
+    {"name": "?track_pending_second_00b8faf8@core@nr2003@@3PAEA", "native_address": 12122872},
+    {"name": "?track_pending_third_00b8fafc@core@nr2003@@3PAEA", "native_address": 12122876},
+    {"name": "?track_secondary_timer_00b8fbe0@core@nr2003@@3PAEA", "native_address": 12123104},
+    {"name": "?track_timer_root_00b9300c@core@nr2003@@3PAEA", "native_address": 12136460},
+    {"name": "?track_initial_timer_00b93038@core@nr2003@@3PAEA", "native_address": 12136504},
+    {"name": "?track_timer_tick_00b93298@core@nr2003@@3PAEA", "native_address": 12137112},
+    {"name": "?track_timer_initialized_00b9329c@core@nr2003@@3PAEA", "native_address": 12137116},
+    {"name": "?model_draw_state_00bcf760@graphics@nr2003@@3PAEA", "native_address": 12384096},
+    {"name": "?auxiliary_shared_groups_00bd0ef0@core@nr2003@@3PAEA", "native_address": 12390128},
+    {"name": "?auxiliary_shared_snapshot_00bd2318@core@nr2003@@3PAEA", "native_address": 12395288},
+    {"name": "?auxiliary_model_groups_00bd44a8@core@nr2003@@3PAEA", "native_address": 12403880},
+    {"name": "?auxiliary_model_snapshots_00bd64e8@core@nr2003@@3PAEA", "native_address": 12412136},
+    {"name": "?track_path_field_00bd7878@physics@nr@@3PAEA", "native_address": 12417144},
+    {"name": "?track_path_field_00bd78a0@physics@nr@@3PAEA", "native_address": 12417184},
+    {"name": "?track_path_field_00bd78bc@physics@nr@@3PAEA", "native_address": 12417212},
+    {"name": "?vehicle_control_stop_00bd78f8@core@nr2003@@3PAEA", "native_address": 12417272},
+    {"name": "?track_pair_default_00bd7954@core@nr2003@@3PAEA", "native_address": 12417364},
+    {"name": "?track_path_field_00bd7988@physics@nr@@3PAEA", "native_address": 12417416},
+    {"name": "?track_target_pending_00bd79b8@core@nr2003@@3PAEA", "native_address": 12417464},
+    {"name": "?track_values_00bd7a20@core@nr2003@@3PAEA", "native_address": 12417568},
+    {"name": "?track_target_mode_00bdaa28@core@nr2003@@3PAEA", "native_address": 12429864},
+    {"name": "?track_target_field_00bdaa2c@core@nr2003@@3PAEA", "native_address": 12429868},
+    {"name": "?track_target_count_00bdaa38@core@nr2003@@3PAEA", "native_address": 12429880},
+    {"name": "?track_response_second_00bdaa40@core@nr2003@@3PAEA", "native_address": 12429888},
+    {"name": "?track_response_first_00bdaa4c@core@nr2003@@3PAEA", "native_address": 12429900},
+    {"name": "?track_response_value_00bdaf58@core@nr2003@@3PAEA", "native_address": 12431192},
+    {"name": "?track_response_limit_00bdaf5c@core@nr2003@@3PAEA", "native_address": 12431196},
+    {"name": "?track_response_lower_00bdaf64@core@nr2003@@3PAEA", "native_address": 12431204},
+    {"name": "?track_response_selected_00bdaf6c@core@nr2003@@3PAEA", "native_address": 12431212},
+    {"name": "?track_response_positive_00bdb208@core@nr2003@@3PAEA", "native_address": 12431880},
+    {"name": "?track_response_negative_00bdb20c@core@nr2003@@3PAEA", "native_address": 12431884},
+    {"name": "?track_response_upper_00bdb214@core@nr2003@@3PAEA", "native_address": 12431892},
+    {"name": "?track_response_speed_limit_00bdb224@core@nr2003@@3PAEA", "native_address": 12431908},
+    {"name": "?model_reset_interface_00bdb9d8@core@nr2003@@3PAEA", "native_address": 12433880},
+    {"name": "?session_engine_track_value_00bdbcf8@core@nr2003@@3PAEA", "native_address": 12434680},
+    {"name": "?track_path_field_00bdbdd3@physics@nr@@3PAEA", "native_address": 12434899},
+    {"name": "?track_path_field_00bdbdd8@physics@nr@@3PAEA", "native_address": 12434904},
+    {"name": "?track_path_field_00bdbddc@physics@nr@@3PAEA", "native_address": 12434908},
+    {"name": "?track_path_field_00bdbde0@physics@nr@@3PAEA", "native_address": 12434912},
+    {"name": "?track_path_field_00bdbde4@physics@nr@@3PAEA", "native_address": 12434916},
+    {"name": "?server_session_track_00be0d90@core@nr2003@@3PAEA", "native_address": 12455312},
+    {"name": "?server_interface_mode_00be0e64@core@nr2003@@3PAEA", "native_address": 12455524},
+    {"name": "?game_server_packet_value_00be1010@core@nr2003@@3PAEA", "native_address": 12455952},
+    {"name": "?game_server_packet_count_00bebca8@core@nr2003@@3PAEA", "native_address": 12500136},
+    {"name": "?server_model_options_00bebcc8@core@nr2003@@3PAEA", "native_address": 12500168},
+    {"name": "?game_server_phase_00bebd30@core@nr2003@@3PAEA", "native_address": 12500272},
+    {"name": "?game_server_phase_count_00bebd34@core@nr2003@@3PAEA", "native_address": 12500276},
+    {"name": "?server_model_link_mode_00bebd9e@core@nr2003@@3PAEA", "native_address": 12500382},
+    {"name": "?game_server_session_count_00bebd9f@core@nr2003@@3PAEA", "native_address": 12500383},
+    {"name": "?game_server_session_index_00bebde9@core@nr2003@@3PAEA", "native_address": 12500457},
+    {"name": "?game_server_reset_00bebe46@core@nr2003@@3PAEA", "native_address": 12500550},
+    {"name": "?server_local_model_configuration_00bef23b@core@nr2003@@3PAEA", "native_address": 12513851},
+    {"name": "?game_server_statistics_00bef2ea@core@nr2003@@3PAEA", "native_address": 12514026},
+    {"name": "?game_server_end_00bef364@core@nr2003@@3PAEA", "native_address": 12514148},
+    {"name": "?game_server_context_00bef36c@core@nr2003@@3RAEA", "native_address": 12514156},
+    {"name": "?game_server_counter_00bef370@core@nr2003@@3PAEA", "native_address": 12514160},
+    {"name": "?controller_damage_models_00bef710@core@nr2003@@3PAEA", "native_address": 12515088},
+    {"name": "?server_damage_event_slots_00bf0940@core@nr2003@@3PAEA", "native_address": 12519744},
+    {"name": "?server_damage_event_count_00bf39e8@core@nr2003@@3PAEA", "native_address": 12532200},
+    {"name": "?server_damage_event_cursor_00bf39ec@core@nr2003@@3PAEA", "native_address": 12532204},
+    {"name": "?server_damage_events_00bf39f0@core@nr2003@@3PAEA", "native_address": 12532208},
+    {"name": "?model_frame_view_00bf3a00@network@nr2003@@3PAEA", "native_address": 12532224},
+    {"name": "?recorded_banks_00bf3a20@core@nr2003@@3PAEA", "native_address": 12532256},
+    {"name": "?model_frame_view_00bf3d00@network@nr2003@@3PAEA", "native_address": 12532992},
+    {"name": "?car_query_float_00bf6360@core@nr2003@@3PAEA", "native_address": 12542816},
+    {"name": "?model_frame_view_00bf6384@network@nr2003@@3PAEA", "native_address": 12542852},
+    {"name": "?model_frame_view_00bf6398@network@nr2003@@3PAEA", "native_address": 12542872},
+    {"name": "?model_frame_view_00bf6d74@network@nr2003@@3PAEA", "native_address": 12545396},
+    {"name": "?model_frame_view_00bf6d7c@network@nr2003@@3PAEA", "native_address": 12545404},
+    {"name": "?model_frame_view_00bf6d84@network@nr2003@@3PAEA", "native_address": 12545412},
+    {"name": "?car_query_motion_x_00bf6d88@core@nr2003@@3PAEA", "native_address": 12545416},
+    {"name": "?model_frame_view_00bf6d8c@network@nr2003@@3PAEA", "native_address": 12545420},
+    {"name": "?model_frame_view_00bf6d94@network@nr2003@@3PAEA", "native_address": 12545428},
+    {"name": "?model_frame_view_00bf6d9c@network@nr2003@@3PAEA", "native_address": 12545436},
+    {"name": "?car_query_motion_y_00bf6da0@core@nr2003@@3PAEA", "native_address": 12545440},
+    {"name": "?model_frame_view_00bf6da4@network@nr2003@@3PAEA", "native_address": 12545444},
+    {"name": "?model_frame_view_00bf6dac@network@nr2003@@3PAEA", "native_address": 12545452},
+    {"name": "?model_frame_view_00bf6db4@network@nr2003@@3PAEA", "native_address": 12545460},
+    {"name": "?car_query_motion_z_00bf6db8@core@nr2003@@3PAEA", "native_address": 12545464},
+    {"name": "?model_frame_view_00bf6dbc@network@nr2003@@3PAEA", "native_address": 12545468},
+    {"name": "?car_query_motion_other_00bf6dc0@core@nr2003@@3PAEA", "native_address": 12545472},
+    {"name": "?car_query_motion_rate_00bf6dc8@core@nr2003@@3PAEA", "native_address": 12545480},
+    {"name": "?model_frame_view_00bf6ddc@network@nr2003@@3PAEA", "native_address": 12545500},
+    {"name": "?model_frame_view_00bf6de4@network@nr2003@@3PAEA", "native_address": 12545508},
+    {"name": "?model_frame_view_00bf6dec@network@nr2003@@3PAEA", "native_address": 12545516},
+    {"name": "?model_frame_view_00bf6df4@network@nr2003@@3PAEA", "native_address": 12545524},
+    {"name": "?server_background_pending_00bf6e04@core@nr2003@@3PAEA", "native_address": 12545540},
+    {"name": "?model_frame_view_00bf6e0c@network@nr2003@@3PAEA", "native_address": 12545548},
+    {"name": "?model_frame_view_00bf6e10@network@nr2003@@3PAEA", "native_address": 12545552},
+    {"name": "?model_frame_view_00bf6e60@network@nr2003@@3PAEA", "native_address": 12545632},
+    {"name": "?model_frame_view_00bf6e64@network@nr2003@@3PAEA", "native_address": 12545636},
+    {"name": "?model_frame_view_00bf6e98@network@nr2003@@3PAEA", "native_address": 12545688},
+    {"name": "?session_contact_iteration_limit_00bf6e9c@core@nr2003@@3PAEA", "native_address": 12545692},
+    {"name": "?car_query_flag_mode_00bf6ea0@core@nr2003@@3PAEA", "native_address": 12545696},
+    {"name": "?model_frame_view_00bf6ea8@network@nr2003@@3PAEA", "native_address": 12545704},
+    {"name": "?preparation_state_00c014f0@network@nr2003@@3PAEA", "native_address": 12588272},
+    {"name": "?client_config_00c06840@network@nr2003@@3PAEA", "native_address": 12609600},
+    {"name": "?game_background_wake_00c06d32@core@nr2003@@3PAEA", "native_address": 12610866},
+    {"name": "?client_transition_view_00c06d3e@network@nr2003@@3PAEA", "native_address": 12610878},
+    {"name": "?preparation_state_00c074c4@network@nr2003@@3PAEA", "native_address": 12612804},
+    {"name": "?auxiliary_position_second_00c081e8@core@nr2003@@3PAEA", "native_address": 12616168},
+    {"name": "?model_frame_view_00c08254@network@nr2003@@3PAEA", "native_address": 12616276},
+    {"name": "?model_frame_view_00c08310@network@nr2003@@3PAEA", "native_address": 12616464},
+    {"name": "?model_frame_view_00c0839c@network@nr2003@@3PAEA", "native_address": 12616604},
+    {"name": "?model_frame_view_00c084b4@network@nr2003@@3PAEA", "native_address": 12616884},
+    {"name": "?model_frame_view_00c084b8@network@nr2003@@3PAEA", "native_address": 12616888},
+    {"name": "?model_frame_view_00c084c0@network@nr2003@@3PAEA", "native_address": 12616896},
+    {"name": "?auxiliary_position_first_00c085a0@core@nr2003@@3PAEA", "native_address": 12617120},
+    {"name": "?model_frame_view_00c0869c@network@nr2003@@3PAEA", "native_address": 12617372},
+    {"name": "?model_row_view_00c086ac@core@nr2003@@3PAEA", "native_address": 12617388},
+    {"name": "?preparation_state_00c08728@network@nr2003@@3PAEA", "native_address": 12617512},
+    {"name": "?model_render_guard_00c08764@network@nr2003@@3PAEA", "native_address": 12617572},
+    {"name": "?background_configuration_view_00c08768@core@nr2003@@3PAEA", "native_address": 12617576},
+    {"name": "?background_configuration_view_00c0876c@core@nr2003@@3PAEA", "native_address": 12617580},
+    {"name": "?server_selected_auxiliary_00c087a8@core@nr2003@@3PAEA", "native_address": 12617640},
+    {"name": "?background_configuration_view_00c08874@core@nr2003@@3PAEA", "native_address": 12617844},
+    {"name": "?preparation_state_00c08a20@network@nr2003@@3PAEA", "native_address": 12618272},
+    {"name": "?model_render_minimum_00c533a8@network@nr2003@@3PAEA", "native_address": 12923816},
+    {"name": "?model_render_maximum_00c533b8@network@nr2003@@3PAEA", "native_address": 12923832},
+    {"name": "?preparation_state_00c533f8@network@nr2003@@3PAEA", "native_address": 12923896},
+    {"name": "?preparation_state_00c53418@network@nr2003@@3PAEA", "native_address": 12923928},
+    {"name": "?preparation_state_00c53438@network@nr2003@@3PAEA", "native_address": 12923960},
+    {"name": "?preparation_state_00c53440@network@nr2003@@3PAEA", "native_address": 12923968},
+    {"name": "?model_render_direction_00c5345c@network@nr2003@@3PAEA", "native_address": 12923996},
+    {"name": "?track_light_distance_00c71f88@core@nr2003@@3IA", "native_address": 13049736},
+    {"name": "?track_shadow_distance_00c71fd8@core@nr2003@@3IA", "native_address": 13049816},
+    {"name": "?track_shadow_description_00c721d8@core@nr2003@@3DA", "native_address": 13050328},
+    {"name": "?track_light_description_00c721d9@core@nr2003@@3DA", "native_address": 13050329},
+    {"name": "?model_render_packet_00c7e75c@network@nr2003@@3PAEA", "native_address": 13100892},
+    {"name": "?server_bank_flag_00cb72f8@core@nr2003@@3PAEA", "native_address": 13333240},
+    {"name": "?server_bank_counter_00d358f4@core@nr2003@@3PAEA", "native_address": 13850868},
+    {"name": "?session_input_values_00d35b18@core@nr2003@@3PAEA", "native_address": 13851416},
+    {"name": "?session_renderer_resources_00d6a1c8@core@nr2003@@3RCRAXC", "native_address": 14066120},
+    {"name": "?session_model_primary_descriptor_00d77368@core@nr2003@@3PAEA", "native_address": 14119784},
+    {"name": "?session_model_primary_used_00d77588@core@nr2003@@3RCEC", "native_address": 14120328},
+    {"name": "?session_model_primary_marks_00d775a8@core@nr2003@@3RCIC", "native_address": 14120360},
+    {"name": "?session_model_primary_free_00d775c8@core@nr2003@@3HC", "native_address": 14120392},
+    {"name": "?session_model_secondary_descriptor_00d775e8@core@nr2003@@3PAEA", "native_address": 14120424},
+    {"name": "?session_model_records_00d77610@core@nr2003@@3PAEA", "native_address": 14120464},
+    {"name": "?session_model_record_used_00d7b750@core@nr2003@@3RCEC", "native_address": 14137168},
+    {"name": "?session_model_record_marks_00d7b770@core@nr2003@@3RCIC", "native_address": 14137200},
+    {"name": "?session_model_record_free_00d7b790@core@nr2003@@3HC", "native_address": 14137232},
+    {"name": "?session_model_secondary_used_00d7cae0@core@nr2003@@3RCEC", "native_address": 14142176},
+    {"name": "?session_model_secondary_marks_00d7cb00@core@nr2003@@3RCIC", "native_address": 14142208},
+    {"name": "?session_model_secondary_free_00d7cb20@core@nr2003@@3HC", "native_address": 14142240},
+    {"name": "?session_model_count_00d7cb2c@core@nr2003@@3IC", "native_address": 14142252},
+    {"name": "?session_race_secondary_00d7cb34@core@nr2003@@3USessionRaceTree@12@A", "native_address": 14142260},
+    {"name": "?session_race_primary_00d7cb48@core@nr2003@@3USessionRaceTree@12@A", "native_address": 14142280},
+    {"name": "?session_race_active_00d7cb5c@core@nr2003@@3EC", "native_address": 14142300},
+    {"name": "?ambient_voice_slots_00d8ac78@network@nr2003@@3PAEA", "native_address": 14199928},
+    {"name": "?ambient_voice_state_00d8c308@network@nr2003@@3PAEA", "native_address": 14205704},
+    {"name": "?sound_resource_empty_00d8c400@menus@nr2003@@3PADA", "native_address": 14205952},
+    {"name": "?sound_variant_description_00d8c401@menus@nr2003@@3PADA", "native_address": 14205953},
+    {"name": "?track_section_view_00d954a4@physics@nr@@3PAEA", "native_address": 14242980},
+    {"name": "?track_section_view_00d954b0@physics@nr@@3PAEA", "native_address": 14242992},
+    {"name": "?track_section_view_00d954b8@physics@nr@@3PAEA", "native_address": 14243000},
+    {"name": "?track_section_view_00d954c8@physics@nr@@3PAEA", "native_address": 14243016},
+    {"name": "?track_section_view_00d954d0@physics@nr@@3PAEA", "native_address": 14243024},
+    {"name": "?track_section_view_00d954d8@physics@nr@@3PAEA", "native_address": 14243032},
+    {"name": "?track_section_view_00d954e0@physics@nr@@3PAEA", "native_address": 14243040},
+    {"name": "?track_section_view_00d954e8@physics@nr@@3PAEA", "native_address": 14243048},
+    {"name": "?track_section_view_00d954fc@physics@nr@@3PAEA", "native_address": 14243068},
+    {"name": "?track_section_view_00d95504@physics@nr@@3PAEA", "native_address": 14243076},
+    {"name": "?track_section_view_00d9550c@physics@nr@@3PAEA", "native_address": 14243084},
+    {"name": "?track_section_view_00d95514@physics@nr@@3PAEA", "native_address": 14243092},
+    {"name": "?track_section_view_00d95528@physics@nr@@3PAEA", "native_address": 14243112},
+    {"name": "?track_section_view_00d95530@physics@nr@@3PAEA", "native_address": 14243120},
+    {"name": "?track_section_view_00d95648@physics@nr@@3PAEA", "native_address": 14243400},
+    {"name": "?track_section_view_00d9564c@physics@nr@@3PAEA", "native_address": 14243404},
+    {"name": "?track_section_view_00d95650@physics@nr@@3PAEA", "native_address": 14243408},
+    {"name": "?track_section_view_00d95654@physics@nr@@3PAEA", "native_address": 14243412},
+    {"name": "?track_section_view_00d95658@physics@nr@@3PAEA", "native_address": 14243416},
+    {"name": "?track_section_view_00d9565c@physics@nr@@3PAEA", "native_address": 14243420},
+    {"name": "?track_section_view_00d95660@physics@nr@@3PAEA", "native_address": 14243424},
+    {"name": "?track_section_view_00d95664@physics@nr@@3PAEA", "native_address": 14243428},
+    {"name": "?track_section_view_00d95668@physics@nr@@3PAEA", "native_address": 14243432},
+    {"name": "?track_section_view_00d9566c@physics@nr@@3PAEA", "native_address": 14243436},
+    {"name": "?track_section_view_00d95670@physics@nr@@3PAEA", "native_address": 14243440},
+    {"name": "?track_section_view_00d95674@physics@nr@@3PAEA", "native_address": 14243444},
+    {"name": "?track_section_view_00d95678@physics@nr@@3PAEA", "native_address": 14243448},
+    {"name": "?track_section_view_00d9567c@physics@nr@@3PAEA", "native_address": 14243452},
+    {"name": "?track_section_view_00d95680@physics@nr@@3PAEA", "native_address": 14243456},
+    {"name": "?track_section_view_00d95684@physics@nr@@3PAEA", "native_address": 14243460},
+    {"name": "?track_section_view_00d95688@physics@nr@@3PAEA", "native_address": 14243464},
+    {"name": "?background_configuration_view_00da9ad8@core@nr2003@@3PAEA", "native_address": 14326488},
+    {"name": "?background_configuration_view_00da9adc@core@nr2003@@3PAEA", "native_address": 14326492},
+    {"name": "?background_configuration_view_00da9ae0@core@nr2003@@3PAEA", "native_address": 14326496},
+    {"name": "?background_configuration_view_00da9ae4@core@nr2003@@3PAEA", "native_address": 14326500},
+    {"name": "?background_configuration_view_00da9ae8@core@nr2003@@3PAEA", "native_address": 14326504},
+    {"name": "?background_configuration_view_00da9b95@core@nr2003@@3PAEA", "native_address": 14326677},
+    {"name": "?background_state_service_00daceb0@core@nr2003@@3PAPAUBackgroundStateServicePrefix@12@A", "native_address": 14339760},
+    {"name": "?alternate_session_engine_00e0b728@core@nr2003@@3PAEA", "native_address": 14726952},
+    {"name": "?model_row_view_00e0b830@core@nr2003@@3PAEA", "native_address": 14727216},
+    {"name": "?track_frame_origin_00e0b840@core@nr2003@@3PAEA", "native_address": 14727232},
+    {"name": "?server_session_engine_00e0ba38@core@nr2003@@3PAEA", "native_address": 14727736},
+    {"name": "?track_frame_environment_00e0bb40@core@nr2003@@3PAEA", "native_address": 14728000},
+    {"name": "?track_frame_environment_00e0bb5c@core@nr2003@@3PAEA", "native_address": 14728028},
+    {"name": "?server_last_command_00e0bd98@core@nr2003@@3PAEA", "native_address": 14728600},
+    {"name": "?server_chat_context_00e0bed4@core@nr2003@@3PAEA", "native_address": 14728916},
+    {"name": "?server_phase_service_00e0bef0@core@nr2003@@3PAEA", "native_address": 14728944},
+    {"name": "?recorded_grid_rows_00e56d6c@core@nr2003@@3PAEA", "native_address": 15035756},
+    {"name": "?recorded_grid_columns_00e6ed6c@core@nr2003@@3PAEA", "native_address": 15134060},
+    {"name": "?recorded_grid_times_00e6f06c@core@nr2003@@3PAEA", "native_address": 15134828},
+    {"name": "?recording_deadline_00e6fa74@network@nr2003@@3PAEA", "native_address": 15137396},
+    {"name": "?session_input_string_count_00e7d0d0@core@nr2003@@3PAEA", "native_address": 15192272},
+    {"name": "?session_input_floats_00e7d0dc@core@nr2003@@3PAEA", "native_address": 15192284},
+    {"name": "?session_input_text_00e7d100@core@nr2003@@3PADA", "native_address": 15192320},
+    {"name": "?session_input_float_count_00e7d198@core@nr2003@@3PAEA", "native_address": 15192472},
+    {"name": "?session_input_strings_00e7d1a0@core@nr2003@@3PADA", "native_address": 15192480},
+    {"name": "?session_contact_phase_00e843fc@core@nr2003@@3PAEA", "native_address": 15221756},
+    {"name": "?session_contact_iteration_00e8441c@core@nr2003@@3PAEA", "native_address": 15221788},
+    {"name": "?model_render_quad_tick_00eab1cc@network@nr2003@@3PAEA", "native_address": 15380940},
+    {"name": "?bgcar_loading_info_00ee1058@core@nr2003@@3PAEA", "native_address": 15601752},
+    {"name": "?tapi_device_storage_00f54300@network@nr2003@@3PAEA", "native_address": 16073472},
+    {"name": "?serial_name_buffer_00f5a1ec@network@nr2003@@3PADA", "native_address": 16097772},
+    {"name": "?registry_renderer_bounds_enabled_00f5e860@menus@nr2003@@3PAIA", "native_address": 16115808},
+    {"name": "?registry_renderer_extent_00f5e864@menus@nr2003@@3PAIA", "native_address": 16115812},
+    {"name": "?registry_renderer_width_00f5e868@menus@nr2003@@3PAIA", "native_address": 16115816},
+    {"name": "?registry_renderer_stride_00f5e86c@menus@nr2003@@3PAIA", "native_address": 16115820},
+    {"name": "?registry_renderer_right_00f5e870@menus@nr2003@@3PAHA", "native_address": 16115824},
+    {"name": "?layout_text_catalog_00f72794@menus@nr2003@@3PAEA", "native_address": 16197524},
+    {"name": "?active_view_profile_00f7279c@menus@nr2003@@3RCRAXC", "native_address": 16197532},
+    {"name": "?acquired_view_profile_00f727a0@menus@nr2003@@3RCRAXC", "native_address": 16197536},
+    {"name": "?application_view_00f727b0@menus@nr2003@@3RCRAXC", "native_address": 16197552},
+    {"name": "?application_view_mode_00f727b4@menus@nr2003@@3PAIA", "native_address": 16197556},
+    {"name": "?registry_overlay_resources_00f72810@menus@nr2003@@3PAPAXA", "native_address": 16197648},
+    {"name": "?registry_timing_state_00f72820@menus@nr2003@@3PAEA", "native_address": 16197664},
+    {"name": "?application_fullscreen_00f72871@menus@nr2003@@3PAEA", "native_address": 16197745},
+    {"name": "?registry_overlay_index_00f7287c@menus@nr2003@@3PAIA", "native_address": 16197756},
+    {"name": "?registry_load_overlay_00f72880@menus@nr2003@@3PAPAXA", "native_address": 16197760},
+    {"name": "?registry_sort_sequence_00f72904@menus@nr2003@@3PAIA", "native_address": 16197892},
+    {"name": "?replace_missing_bitmaps_00f72934@menus@nr2003@@3EA", "native_address": 16197940},
+    {"name": "?bitmap_name_initial_00f72935@menus@nr2003@@3PAEA", "native_address": 16197941},
+    {"name": "?network_message_null_detail_00f7293c@network@nr2003@@3PADA", "native_address": 16197948},
+    {"name": "?network_message_empty_separator_00f7293d@network@nr2003@@3PADA", "native_address": 16197949},
+    {"name": "?foreground_input_storage_00f72940@menus@nr2003@@3PAEA", "native_address": 16197952},
+    {"name": "?view_input_storage_00f751a0@menus@nr2003@@3PAEA", "native_address": 16208288},
+    {"name": "?view_tick_ring_00f77c34@menus@nr2003@@3PAEA", "native_address": 16219188},
+    {"name": "?view_tick_storage_00f77c48@menus@nr2003@@3PAEA", "native_address": 16219208},
+    {"name": "?view_tick_sequence_00f78148@menus@nr2003@@3PAIA", "native_address": 16220488},
+    {"name": "?client_pending_revision_00f78170@network@nr2003@@3IA", "native_address": 16220528},
+    {"name": "?race_result_queue_00f78594@menus@nr2003@@3PAEA", "native_address": 16221588},
+    {"name": "?startup_log_name_00f78698@core@nr2003@@3PADA", "native_address": 16221848},
+    {"name": "?startup_log_directory_00f78868@core@nr2003@@3PADA", "native_address": 16222312},
+    {"name": "?game_server_view_records_00f78b84@core@nr2003@@3PAEA", "native_address": 16223108},
+    {"name": "?startup_log_wide_name_00f85188@core@nr2003@@3PAGA", "native_address": 16273800},
+    {"name": "?server_messages_blocked_00f95238@core@nr2003@@3PAEA", "native_address": 16339512},
+    {"name": "?race_result_progress_00f95240@menus@nr2003@@3PAEA", "native_address": 16339520},
+    {"name": "?race_result_result_00f95248@menus@nr2003@@3PAEA", "native_address": 16339528},
+    {"name": "?race_result_packet_00f95254@menus@nr2003@@3PAEA", "native_address": 16339540},
+    {"name": "?server_messages_pending_00f96ea8@core@nr2003@@3PAEA", "native_address": 16346792},
+    {"name": "?server_phase_messages_00f96ea9@core@nr2003@@3PAEA", "native_address": 16346793},
+    {"name": "?game_server_view_sequence_00f99a6c@core@nr2003@@3PAEA", "native_address": 16357996},
+    {"name": "?game_server_view_guard_00f9cd51@core@nr2003@@3EA", "native_address": 16371025},
+    {"name": "?game_server_view_ready_00f9cd52@core@nr2003@@3EA", "native_address": 16371026},
+    {"name": "?background_archive_second_guard_00fa28cb@core@nr2003@@3EC", "native_address": 16394443},
+    {"name": "?background_archive_first_guard_00fa28cc@core@nr2003@@3EC", "native_address": 16394444},
+    {"name": "?session_race_allocator_00fa9d00@core@nr2003@@3PAEA", "native_address": 16424192},
+    {"name": "?session_race_allocator_guard_00fa9d15@core@nr2003@@3EC", "native_address": 16424213},
+    {"name": "?tree_pool_allocation_guard_00fa9d51@core@nr2003@@3EC", "native_address": 16424273},
+    {"name": "?texture_node_allocator_guard_00fae605@menus@nr2003@@3EA", "native_address": 16442885},
+    {"name": "?texture_node_allocator_anchor_00fae620@menus@nr2003@@3EA", "native_address": 16442912},
+    {"name": "?registry_sort_allocator_00fae780@menus@nr2003@@3PAEA", "native_address": 16443264},
+    {"name": "?registry_sort_allocator_guard_00fae79d@menus@nr2003@@3PAEA", "native_address": 16443293},
+    {"name": "?active_car_configuration_008945b8@core@nr2003@@3PAEA", "native_address": 8996280}
+  ],
+  "scope": "Exact zero-storage consumer points in the existing Main loader-zero owner. No inferred class, array, initializer or final image placement."
+}

@@ -14,5 +14,4 @@ char transform_descriptor_class_00754f2c[20] = "TransformDescriptor";
 char transform_registration_name_007546e0[20] = "TransformDescriptor";
 char transform_position_format_00754980[24] = "%sx, y, z = %f, %f, %f\n";
 char transform_angles_format_00754998[33] = "%spitch, yaw, roll = %f, %f, %f\n";
-ModelDescriptorRegistration transform_registration_00f6e3c8 = {};
 }

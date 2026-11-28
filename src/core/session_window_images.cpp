@@ -5,6 +5,9 @@
 #include "menus/view_manager_pump.h"
 
 namespace nr2003::core {
+
+const char session_layout_directory_007564dc[] = "layout";
+
 namespace {
 void* volatile& image_slot(void** address) {
     return *reinterpret_cast<void* volatile*>(address);

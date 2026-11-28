@@ -1,5 +1,7 @@
 #include "wave_compressed_playback.h"
-#include "../physics/track_coordinates.h"
+
+#pragma STDC FENV_ACCESS ON
+static_assert(__LDBL_MANT_DIG__ == 64);
 
 namespace nr2003::menus {
 
@@ -9,44 +11,17 @@ std::int32_t __fastcall compressed_voice_length_004f10c0(WaveVoice* voice) {
     return state ? static_cast<std::int32_t>(state->pcm_total_low) : 0;
 }
 
-// The original returns its unrounded x87 quotient in ST0.
-__declspec(naked) float __fastcall compressed_voice_position_004f11e0(WaveVoice*) {
-    using nr::physics::track_zero_006ea454;
-    __asm {
-        mov eax, [ecx + 20h]
-        xor ecx, ecx
-        sub esp, 8
-        cmp eax, ecx
-        jz position_zero
-        mov edx, [eax + 2e8h]
-        mov eax, [eax + 2dch]
-        // Preserve the original explicit zero stack displacements.
-        _emit 089h
-        _emit 054h
-        _emit 024h
-        _emit 000h
-        mov [esp + 4], ecx
-        _emit 0dfh
-        _emit 06ch
-        _emit 024h
-        _emit 000h
-        lea edx, [eax + eax - 2]
-        mov [esp + 4], ecx
-        _emit 089h
-        _emit 054h
-        _emit 024h
-        _emit 000h
-        _emit 0dah
-        _emit 074h
-        _emit 024h
-        _emit 000h
-        add esp, 8
-        ret
-    position_zero:
-        fld dword ptr [track_zero_006ea454]
-        add esp, 8
-        ret
-    }
+// 004F11E0 returns the extended quotient in ST0 under the native float symbol.
+long double __fastcall compressed_voice_position_x87(WaveVoice*)
+    __asm__("?compressed_voice_position_004f11e0@menus@nr2003@@YIMPAUWaveVoice@12@@Z");
+
+long double __fastcall compressed_voice_position_x87(WaveVoice* voice) {
+    const auto* const state = reinterpret_cast<const volatile CompressedWaveState*>(voice->unknown_20);
+    if (!state) return 0.0L;
+    auto bytes = static_cast<long double>(state->output_bytes);
+    const auto denominator = static_cast<std::int32_t>(state->pcm_total_low * 2u - 2u);
+    __asm__ volatile("fidivl %1" : "+t"(bytes) : "m"(denominator));
+    return bytes;
 }
 
 }

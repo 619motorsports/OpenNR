@@ -1,10 +1,11 @@
 #include "background_double_initialize.h"
 #include "background_double_pool_return.h"
 #include "background_state_acquire.h"
+#include "game_main.h"
+#include "protected_integer_lifecycle_internal.h"
+#include "short_model_reset.h"
 #include "menus/resource_balance.h"
 #include "network/context_protected.h"
-#include "physics/rts_archive_transfer_data.h"
-#include "physics/rts_loading_head.h"
 #include "runtime/rts.h"
 
 #include <cstddef>
@@ -19,6 +20,9 @@ extern const void* const persistent_object_table_006e87e4[3];
 extern std::uint8_t rule_model_records_00acbaa0[];
 extern std::uint8_t track_range_directory_00bdae08[];
 extern void* selected_model_0075fba8;
+extern std::uint32_t car_configuration_map_00724ab8[];
+extern std::uint8_t car_template_head_00726280[];
+const std::uint8_t* __cdecl background_configuration_0055a190();
 
 struct StartupTrackRules;
 StartupTrackRules* __cdecl race_interface_005385f0();
@@ -28,9 +32,18 @@ std::int32_t __cdecl register_exit_006c4a50(void (__cdecl*)());
 bool __cdecl is_socket_context_005c2800(const void*);
 std::int32_t __cdecl context_index_005c2920(const std::uint8_t*);
 
-// These slots still need dedicated providers. The Main methods use different data.
-void __fastcall prepare_embedded_car_004f5ca0(void* car);
+std::uint32_t __fastcall prepare_embedded_car_004f5ca0(void* car);
 void __fastcall update_embedded_car_004f5d10(void* car);
+std::uint32_t __cdecl selected_model_index_0055a610();
+std::uint32_t __cdecl build_embedded_car_packet_005a1b50(void*);
+void __fastcall reset_embedded_car_0052d420(void*, void*, std::uint32_t);
+void __fastcall receive_embedded_car_packet_005a1250(void*, void*, std::uint8_t*);
+
+// Server 00F6DB6C is shared by the session and car float records.
+network::ProtectedPool* float_pool() {
+    return reinterpret_cast<network::ProtectedPool*>(server_zero_state_00760000 + 0x80db6c);
+}
+void initialize_inline_protected_pool(network::ProtectedPool*, std::uint8_t*, std::int32_t);
 
 namespace {
 using Word = std::uint32_t;
@@ -50,16 +63,15 @@ std::uint8_t* server_cell(Word address) {
     return server_zero_state_00760000 + (address - 0x00760000u);
 }
 
-ProtectedPool* float_pool() { return reinterpret_cast<ProtectedPool*>(server_cell(0x00f6db6c)); }
 ProtectedPool* double_pool() { return reinterpret_cast<ProtectedPool*>(server_cell(0x00f6e178)); }
 
 // Server 004F62E0. Only the first call creates the pool and sets its mask.
 void initialize_float_pool_004f62e0() {
     auto& ready = field<std::uint8_t>(server_cell(0x00f7119a));
     if (ready) return;
-    network::initialize_protected_pool_004f6a80(float_pool(), nullptr, server_cell(0x00f6f988), 0x1800, 5);
+    initialize_inline_protected_pool(float_pool(), server_cell(0x00f6f988), 0x17c4);
     ready = 1;
-    field(server_cell(0x00f71188)) = static_cast<Word>(__rdtsc());
+    field(server_cell(0x00f71188)) = static_cast<Word>(rdtsc_005cf80c());
 }
 
 void allocate_record_cells(void* record, ProtectedPool* pool) {
@@ -78,15 +90,66 @@ void destroy_record_lock(std::uint8_t* record) {
     DeleteCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(record + 0xc));
 }
 
-// Server 004F5E30. The second float record uses a direct timestamp for its key.
+} // namespace
+
+// Server 004F5E30 uses inline allocation and direct calls to 005CF80C.
 void construct_float_record_004f5e30(std::uint8_t* record) {
-    initialize_float_pool_004f62e0();
-    allocate_record_cells(record, float_pool());
-    field(field<Word*>(record, 8)) = static_cast<Word>(__rdtsc());
-    field(field<Word*>(record, 0)) = field(field<Word*>(record, 8));
-    field(field<Word*>(record, 4)) = field(field<Word*>(record, 0)) ^ field(server_cell(0x00f71188));
+    auto* const pool = float_pool();
+    auto& ready = field<std::uint8_t>(server_cell(0x00f7119a));
+    auto* const mask_address = server_cell(0x00f71188);
+    if (!ready) {
+        network::initialize_protected_pool_004f6a80(pool, nullptr, server_cell(0x00f6f988), 0x1800, 5);
+        ready = 1;
+        field(mask_address) = static_cast<Word>(rdtsc_005cf80c());
+    }
+    using core::integer_lifecycle_detail::allocate_cell;
+    field<Word*>(record, 8) = allocate_cell(pool, field<std::int32_t>(pool, 4));
+    field<Word*>(record, 0) = allocate_cell(pool, field<std::int32_t>(pool, 4));
+    auto* check = allocate_cell(pool, field<std::int32_t>(pool, 4));
+    auto* const key = field<Word*>(record, 8);
+    field<Word*>(record, 4) = check;
+    field(key) = static_cast<Word>(rdtsc_005cf80c());
+    auto* const seeded_key = field<Word*>(record, 8);
+    auto* encoded = field<Word*>(record, 0);
+    field(encoded) = field(seeded_key);
+    encoded = field<Word*>(record, 0);
+    const Word mask = field(mask_address);
+    check = field<Word*>(record, 4);
+    field(check) = field(encoded) ^ mask;
     initialize_record_lock(record);
 }
+
+// Server 005A3472 / 005BEB0E use 004F62E0 and the key refill leaf.
+void construct_float_record_with_refill(std::uint8_t* record) {
+    initialize_float_pool_004f62e0();
+    allocate_record_cells(record, float_pool());
+    refill_key_004f63d0(record, nullptr, field<Word*>(record, 8), 4);
+    auto* const key = field<Word*>(record, 8);
+    auto* encoded = field<Word*>(record, 0);
+    field(encoded) = field(key);
+    encoded = field<Word*>(record, 0);
+    auto* const check = field<Word*>(record, 4);
+    const Word mask = field(server_cell(0x00f71188)); // 00425E80, one DWORD.
+    field(check) = mask ^ field(encoded);
+    initialize_record_lock(record);
+}
+
+// Server 0054F390 inlines all three pool returns with a 0x600 scan limit.
+void destroy_float_record_0054f390(std::uint8_t* record) {
+    auto* const pool = float_pool();
+    using core::integer_lifecycle_detail::free_cell;
+    auto count = field<std::int32_t>(pool, 4);
+    auto* cell = field<Word*>(record, 8);
+    free_cell(pool, cell, 0x600, count);
+    for (unsigned offset : {0u, 4u}) {
+        cell = field<Word*>(record, offset);
+        count = field<std::int32_t>(pool, 4);
+        free_cell(pool, cell, 0x600, count);
+    }
+    destroy_record_lock(record);
+}
+
+namespace {
 
 // Server 004F6070. The double record has its own pool, guard and two-word mask.
 void construct_double_record_004f6070(std::uint8_t* record) {
@@ -112,12 +175,6 @@ void construct_double_record_004f6070(std::uint8_t* record) {
     initialize_record_lock(record);
 }
 
-void destroy_float_record_0054f390(std::uint8_t* record) {
-    for (unsigned offset : {8u, 0u, 4u})
-        network::free_protected_cell_004f69a0(float_pool(), nullptr, field<Word*>(record, offset));
-    destroy_record_lock(record);
-}
-
 // These two copies advance one word at a time, even if the ranges overlap.
 void copy_words(void* destination, void* source, std::size_t size) {
     for (std::size_t offset = 0; offset != size; offset += sizeof(Word))
@@ -133,18 +190,19 @@ std::uint8_t* model_damage(Word index) {
 void* __fastcall embedded_car_damage_004f5dc0(void* car) {
     return model_damage(field(car, 0x5b2));
 }
+}
 
-// Server 004F5DD0 / 00567140. EAX carries the address of the copy.
-void* __fastcall snapshot_embedded_car_damage_004f5dd0(void* car) {
-    const Word index = field(car, 0x5b2);
+// Server 00567140 returns the copied row, not the live damage.
+std::uint8_t* __cdecl snapshot_model_damage_00567140(std::int32_t slot) {
+    const auto index = static_cast<Word>(slot);
     auto* const copy = server_cell(0x00c52570) + index * 0x68u;
     copy_words(copy, model_damage(index), 0x68);
     return copy;
 }
 
-// Server 004F5DE0 / 00567170.
-Word __fastcall restore_embedded_car_damage_004f5de0(void* car) {
-    const Word index = field(car, 0x5b2);
+// Server 00567170 commits the copy before sending the socket mark.
+Word __cdecl restore_model_damage_00567170(std::int32_t slot) {
+    const auto index = static_cast<Word>(slot);
     auto* const damage = model_damage(index);
     auto* const model = damage - 0x1327;
     copy_words(damage, server_cell(0x00c52570) + index * 0x68u, 0x68);
@@ -159,6 +217,17 @@ Word __fastcall restore_embedded_car_damage_004f5de0(void* car) {
         return bit;
     }
     return 0;
+}
+
+namespace {
+
+// Server 004F5DD0 and 004F5DE0 read the slot from the embedded car.
+void* __fastcall snapshot_embedded_car_damage_004f5dd0(void* car) {
+    return snapshot_model_damage_00567140(static_cast<std::int32_t>(field(car, 0x5b2)));
+}
+
+Word __fastcall restore_embedded_car_damage_004f5de0(void* car) {
+    return restore_model_damage_00567170(static_cast<std::int32_t>(field(car, 0x5b2)));
 }
 bool __fastcall embedded_car_false_004f5da0(void*) { return false; }
 float __fastcall embedded_car_zero_004f5db0(void*) { return 0.0f; } // 006E9454
@@ -217,6 +286,15 @@ void __fastcall notify_embedded_car_lane_0059f590(void*, void*, std::int32_t lan
     field<Notify>(table, 0x28)(race, lane);
 }
 
+using AuxiliaryLane = decltype(&embedded_car_ignore_lane_0059f580);
+
+// Server 0059F570 and 005665E0 are return-only client methods.
+void __fastcall ignore_client_lane_0059f570(void*, void*, std::int32_t) {}
+void __fastcall ignore_client_reset_005665e0(void*, void*, std::int32_t) {}
+
+const AuxiliaryLane auxiliary_server_table_006f2dec[]{embedded_car_ignore_lane_0059f580, notify_embedded_car_lane_0059f590};
+const AuxiliaryLane auxiliary_client_table_006f4e18[]{ignore_client_lane_0059f570, ignore_client_reset_005665e0};
+
 struct EmbeddedCarTable {
     decltype(&prepare_embedded_car_004f5ca0) prepare;
     decltype(&embedded_car_damage_004f5dc0) damage;
@@ -232,6 +310,69 @@ struct EmbeddedCarTable {
     decltype(&notify_embedded_car_lane_0059f590) notify_lane;
 };
 static_assert(sizeof(EmbeddedCarTable) == 0x30);
+}
+
+// Server 004F5450 / 00562960.
+void __cdecl auxiliary_server_startup_004f5450() {
+    core::publish_auxiliary_rows(server_cell(0x00b31e90), auxiliary_server_table_006f2dec);
+}
+
+void __cdecl auxiliary_client_startup_00562960() {
+    core::publish_auxiliary_rows(server_cell(0x00c07818), auxiliary_client_table_006f4e18);
+}
+
+// Server 004F5CA0 / 0051A240. Keep the live table reads in native order.
+std::uint32_t __fastcall prepare_embedded_car_004f5ca0(void* car) {
+    auto* const bytes = static_cast<std::uint8_t*>(car);
+    const auto flags = reinterpret_cast<const volatile PackedField<Word>*>(
+        background_configuration_0055a190() + 0x4c)->value;
+    const auto context = field(server_cell(0x00870b44));
+    const auto kind = field(car, 0x121a);
+    field(car, 0x58e) = flags & 0x02000000u ? 0 : context;
+    field(car, 0x592) = field(car, 0x1216);
+    field(car, 0x596) = kind;
+    const auto map_index = field(car, 0x58e) + field(car, 0x596) * 6u;
+    auto* const config = reinterpret_cast<void*>(field(car_configuration_map_00724ab8, map_index * 4u));
+    field<void*>(car, 0x58a) = config;
+    field(car, 0x582) = field(config, 0x1bc);
+    field(car, 0x586) = field(config, 0x1c0);
+
+    auto* const live_config = field<void*>(car, 0x58a);
+    const auto setup = field(live_config, 0x98);
+    const auto id = field(live_config);
+    auto* const model = bytes + 0xc;
+    field<void*>(model, 0x56e) = car;
+    field(model, 0x566) = id;
+    const auto& templates = *reinterpret_cast<const std::uint8_t* const* volatile*>(car_template_head_00726280);
+    field<const std::uint8_t*>(model, 0x56a) = templates[id];
+    std::memcpy(model + 0x444, templates[id] + 0x44, 0x28);
+    auto* const parameters = server_cell(0x00c023c0);
+    for (unsigned i = 0; static_cast<std::int32_t>(i) < static_cast<std::int32_t>(field(model, 0x444) + 2u); ++i)
+        field(model, 0x448 + i * 4u) = field(parameters, (0x66 + i) * 4u);
+    const auto final = field(parameters, 0x6e * 4u);
+    field(model, 0x468) = final;
+    field(model, 0x46c) = setup;
+    return final;
+}
+
+// Server 004F5D10. The sample copy at 005F5B30 is forward.
+void __fastcall update_embedded_car_004f5d10(void* car) {
+    if (field<std::uint8_t>(car, 0x59b)) {
+        auto* const samples = server_cell(0x00b31f5c) + field(car, 0x5b2) * 0x32cu;
+        if (field(field<void*>(car, 0x13a7), 8) == 1 && field(samples, 0x19c) == 0) {
+            copy_words(samples, samples + 0x98, 0x98);
+            copy_words(samples + 0x130, samples + 0x13c, 12);
+            copy_words(samples + 0x148, samples + 0x154, 12);
+        }
+        reset_embedded_car_0052d420(car, nullptr, 0);
+        return;
+    }
+    const auto index = field(car, 0x5b2);
+    if (index == selected_model_index_0055a610() && field(car, 4)) {
+        std::uint8_t packet[0x40];
+        build_embedded_car_packet_005a1b50(packet);
+        receive_embedded_car_packet_005a1250(car, nullptr, packet);
+    }
 }
 
 extern const EmbeddedCarTable svcar_embedded_table_006f2dc4{
@@ -303,14 +444,14 @@ bool publish_svcar_descriptor_0059b880(core::BackgroundStateServicePrefix* servi
 }
 
 // Server 005BEDA0. Refresh the prior cache before the archive sees either range.
-std::uint32_t __fastcall archive_svcar_descriptor_005beda0(void* object, void*, void* archive) {
+std::uint32_t __fastcall archive_svcar_descriptor_005beda0(void* object, void*, Archive* archive) {
     auto* const bytes = static_cast<std::uint8_t*>(object);
     auto* const cache = bytes + 0x19e6;
     if (auto* const prior = field<void*>(object, 0x1a7e)) copy_words(cache, prior, 0x98);
     field(object, 0x0c) = 0;
     field(object, 0x10) = 0;
-    if (!nr::physics::rts_archive_transfer_bytes_10001e20(archive, nullptr, bytes + 8, 0x2214)) return 0;
-    if (!nr::physics::rts_archive_transfer_bytes_10001e20(archive, nullptr, bytes + 0x221c, 1)) return 0;
+    if (archive->transferBytes(bytes + 8, 0x2214) == 0 ||
+        archive->transferBytes(bytes + 0x221c, 1) == 0) return 0;
     field<void*>(object, 0x1a7e) = cache;
     return publish_svcar_descriptor_0059b880(acquire_background_state_service_0059b2b0(), object);
 }
@@ -347,15 +488,7 @@ void* __fastcall construct_svcar_descriptor_005beaf0(void* object) {
     field(object, 0x10) = 0;
     field(object, 0x0c) = 0;
 
-    auto* const record = bytes + 0x4b8;
-    initialize_float_pool_004f62e0();
-    allocate_record_cells(record, float_pool());
-    refill_key_004f63d0(record, nullptr, field<Word*>(record, 8), 4);
-    field(field<Word*>(record, 0)) = field(field<Word*>(record, 8));
-    auto* const plain = field<Word*>(record, 0);
-    auto* const encoded = field<Word*>(record, 4);
-    field(encoded) = field(plain) ^ field(server_cell(0x00f71188));
-    initialize_record_lock(record);
+    construct_float_record_with_refill(bytes + 0x4b8);
     construct_float_record_004f5e30(bytes + 0x4e8);
     construct_double_record_004f6070(bytes + 0x520);
 
@@ -384,8 +517,8 @@ void __cdecl cpp_initializer_005beab0() {
     auto* const entry = server_cell(0x00ee0100);
     field<const char*>(entry, 4) = registration_name_00751f9c;
     field<decltype(&create_background_car_005bea70)>(entry, 8) = create_background_car_005bea70;
-    auto* const head = nr::physics::rts_loading_info_head_10001ac0();
-    field<void*>(entry) = field<void*>(head);
-    field<void*>(head) = entry;
+    auto* const head = core::LoadingHeadAccess::getHead();
+    field<PersistentLoadingInfo*>(entry) = *head;
+    *head = reinterpret_cast<PersistentLoadingInfo*>(entry);
 }
 }

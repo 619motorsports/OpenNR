@@ -49,22 +49,4 @@ __declspec(allocate(".rdata")) void* season_event_profile_table_006f6804[13] = {
 };
 
 #pragma const_seg()
-ExitFunction season_startup_entries_0071dbbc[15] = {
-    season_startup_00580ac0,
-    season_startup_00580b20,
-    season_startup_00580b80,
-    season_startup_00580be0,
-    season_startup_00580c50,
-    season_startup_00580cc0,
-    season_startup_00580d30,
-    season_startup_00580da0,
-    season_startup_00580e10,
-    season_startup_00580e80,
-    season_startup_00580ef0,
-    season_startup_00580f60,
-    season_startup_00580fd0,
-    season_startup_00581040,
-    season_startup_005810b0
-};
-
 }

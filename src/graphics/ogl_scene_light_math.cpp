@@ -2,6 +2,11 @@
 #include <Windows.h>
 #include <GL/gl.h>
 namespace nr::graphics {
+const float ogl_scene_light_view_100673bc = 0x1.79ca1p-67f;
+const float ogl_scene_light_view_100673c0 = 0x1.921fb6p+1f;
+const double ogl_scene_light_view_100673c8 = 0x1.47ae147ae147bp-7;
+char ogl_scene_light_view_100724d0[5] = "acos";
+
 // rend_ogl.dll 10058430, 252 bytes; published vectors and native x87 state.
 __declspec(naked) void __cdecl multiply_ogl_light_quaternions_10058430(void*, void*, void*) {
     __asm {
@@ -183,127 +188,6 @@ __declspec(naked) void __cdecl multiply_ogl_light_quaternions_10058430(void*, vo
         _emit 0c3h
     }
 }
-// rend_ogl.dll 100585E0, 223 bytes; published vectors and native x87 state.
-__declspec(naked) void __cdecl make_ogl_light_quaternion_100585e0(void*, void*, void*, void*) {
-    __asm {
-    loc_100585e0:
-        sub esp, 028h
-    loc_100585e3:
-        fld dword ptr [esp + 030h]
-    loc_100585e7:
-        fmul dword ptr [ogl_region_offset_scale_10065558]
-    loc_100585ed:
-        push esi
-    loc_100585ee:
-        fstp dword ptr [esp + 034h]
-    loc_100585f2:
-        fld dword ptr [esp + 034h]
-    loc_100585f6:
-        fsincos
-    loc_100585f8:
-        fstp dword ptr [esp + 08h]
-    loc_100585fc:
-        fstp dword ptr [esp + 04h]
-    loc_10058600:
-        fld dword ptr [esp + 04h]
-    loc_10058604:
-        mov esi, dword ptr [esp + 030h]
-    loc_10058608:
-        mov eax, dword ptr [esp + 08h]
-    loc_1005860c:
-        fstp dword ptr [esi + 08h]
-    loc_1005860f:
-        fld dword ptr [esp + 038h]
-    loc_10058613:
-        fmul dword ptr [ogl_region_offset_scale_10065558]
-    loc_10058619:
-        mov dword ptr [esi + 0ch], eax
-    loc_1005861c:
-        fstp dword ptr [esp + 034h]
-    loc_10058620:
-        fld dword ptr [esp + 034h]
-    loc_10058624:
-        fsincos
-    loc_10058626:
-        fstp dword ptr [esp + 038h]
-    loc_1005862a:
-        fstp dword ptr [esp + 030h]
-    loc_1005862e:
-        fld dword ptr [esp + 03ch]
-    loc_10058632:
-        fmul dword ptr [ogl_region_offset_scale_10065558]
-    loc_10058638:
-        mov ecx, dword ptr [esp + 030h]
-    loc_1005863c:
-        mov edx, dword ptr [esp + 038h]
-    loc_10058640:
-        mov dword ptr [esp + 010h], ecx
-    loc_10058644:
-        mov dword ptr [esp + 018h], edx
-    loc_10058648:
-        fstp dword ptr [esp + 034h]
-    loc_1005864c:
-        fld dword ptr [esp + 034h]
-    loc_10058650:
-        fsincos
-    loc_10058652:
-        fstp dword ptr [esp + 038h]
-    loc_10058656:
-        fstp dword ptr [esp + 030h]
-    loc_1005865a:
-        mov eax, dword ptr [esp + 030h]
-    loc_1005865e:
-        mov ecx, dword ptr [esp + 038h]
-    loc_10058662:
-        mov dword ptr [esp + 01ch], eax
-    loc_10058666:
-        lea edx, [esp + 01ch]
-    loc_1005866a:
-        mov dword ptr [esp + 028h], ecx
-    loc_1005866e:
-        lea eax, [esp + 0ch]
-    loc_10058672:
-        push edx
-    loc_10058673:
-        lea ecx, [esp + 010h]
-    loc_10058677:
-        push eax
-    loc_10058678:
-        push ecx
-    loc_10058679:
-        mov dword ptr [esp + 02ch], 00h
-    loc_10058681:
-        mov dword ptr [esp + 030h], 00h
-    loc_10058689:
-        mov dword ptr [esp + 018h], 00h
-    loc_10058691:
-        mov dword ptr [esp + 020h], 00h
-    loc_10058699:
-        mov dword ptr [esi], 00h
-    loc_1005869f:
-        mov dword ptr [esi + 04h], 00h
-    loc_100586a6:
-        call multiply_ogl_light_quaternions_10058430
-    loc_100586ab:
-        lea edx, [esp + 018h]
-    loc_100586af:
-        push edx
-    loc_100586b0:
-        push esi
-    loc_100586b1:
-        push esi
-    loc_100586b2:
-        call multiply_ogl_light_quaternions_10058430
-    loc_100586b7:
-        add esp, 018h
-    loc_100586ba:
-        pop esi
-    loc_100586bb:
-        add esp, 028h
-    loc_100586be:
-        _emit 0c3h
-    }
-}
 // rend_ogl.dll 100588A0, 171 bytes; published vectors and native x87 state.
 __declspec(naked) void __cdecl extract_ogl_light_angles_100588a0(void*, void*, void*, void*) {
     __asm {
@@ -438,89 +322,6 @@ __declspec(naked) void __cdecl extract_ogl_light_angles_100588a0(void*, void*, v
     loc_10058948:
         fstp dword ptr [ecx]
     loc_1005894a:
-        _emit 0c3h
-    }
-}
-// rend_ogl.dll 10057E50, 101 bytes; published vectors and native x87 state.
-__declspec(naked) void __cdecl normalize_ogl_light_direction_10057e50(void*) {
-    __asm {
-    loc_10057e50:
-        mov ecx, dword ptr [esp + 04h]
-    loc_10057e54:
-        fld dword ptr [ecx + 08h]
-    loc_10057e57:
-        fld dword ptr [ecx + 04h]
-    loc_10057e5a:
-        fld dword ptr [ecx]
-    loc_10057e5c:
-        fld st(0)
-    loc_10057e5e:
-        fmul st(0), st(1)
-    loc_10057e60:
-        fld st(2)
-    loc_10057e62:
-        fmul st(0), st(3)
-    loc_10057e64:
-        faddp st(1), st(0)
-    loc_10057e66:
-        fld st(3)
-    loc_10057e68:
-        fmul st(0), st(4)
-    loc_10057e6a:
-        faddp st(1), st(0)
-    loc_10057e6c:
-        fsqrt
-    loc_10057e6e:
-        fstp st(3)
-    loc_10057e70:
-        fstp st(0)
-    loc_10057e72:
-        fstp st(0)
-    loc_10057e74:
-        fld st(0)
-    loc_10057e76:
-        fabs
-    loc_10057e78:
-        fld dword ptr [ogl_scene_light_view_100673bc]
-    loc_10057e7e:
-        fcompp
-    loc_10057e80:
-        fnstsw ax
-    loc_10057e82:
-        and eax, 04100h
-    loc_10057e87:
-        jne loc_10057e9a
-    loc_10057e89:
-        xor eax, eax
-    loc_10057e8b:
-        mov dword ptr [ecx], 03f800000h
-    loc_10057e91:
-        fstp st(0)
-    loc_10057e93:
-        mov dword ptr [ecx + 04h], eax
-    loc_10057e96:
-        mov dword ptr [ecx + 08h], eax
-    loc_10057e99:
-        _emit 0c3h
-    loc_10057e9a:
-        fdivr dword ptr [ogl_upload_one_100653d0]
-    loc_10057ea0:
-        fld st(0)
-    loc_10057ea2:
-        fmul dword ptr [ecx]
-    loc_10057ea4:
-        fstp dword ptr [ecx]
-    loc_10057ea6:
-        fld st(0)
-    loc_10057ea8:
-        fmul dword ptr [ecx + 04h]
-    loc_10057eab:
-        fstp dword ptr [ecx + 04h]
-    loc_10057eae:
-        fmul dword ptr [ecx + 08h]
-    loc_10057eb1:
-        fstp dword ptr [ecx + 08h]
-    loc_10057eb4:
         _emit 0c3h
     }
 }

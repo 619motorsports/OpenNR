@@ -6,7 +6,6 @@
 namespace nr::graphics {
 // Genuine module state view; no enclosing storage extent is inferred.
 extern std::uint8_t ogl_pow_fast_mode_1017a978[];
-// Genuine unresolved renderer CRT error dispatcher; no Main or host substitution.
 void __cdecl ogl_pow_error_dispatch_10061b80(std::uint32_t, void*, std::uint16_t*);
 extern char ogl_pow_name_100724c8[4];
 extern std::uint8_t ogl_pow_pole_10072810[10];

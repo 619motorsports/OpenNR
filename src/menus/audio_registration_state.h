@@ -20,6 +20,84 @@ struct AudioReferenceRingNode { void* payload; AudioReferenceRingNode* next; };
 static_assert(offsetof(AudioReferenceRingNode, next) == 4);
 static_assert(sizeof(AudioReferenceRingNode) == 8);
 
+inline void initialize_audio_reference_ring(AudioReferenceRingNode (&ring)[64],
+    AudioReferenceRingNode* volatile& head, AudioReferenceRingNode* volatile& tail) {
+    auto* cells = static_cast<volatile AudioReferenceRingNode*>(ring);
+    for (unsigned i = 0; i < 64; ++i) {
+        cells[i].payload = nullptr;
+        cells[i].next = nullptr;
+    }
+    for (unsigned i = 0; i < 63; ++i) cells[i].next = ring + i + 1;
+    cells[63].next = ring;
+    tail = ring;
+    head = ring;
+}
+
+inline void dispose_audio_reference_ring(AudioReferenceRingNode (&ring)[64]) {
+    auto* cells = static_cast<volatile AudioReferenceRingNode*>(ring);
+    for (unsigned i = 64; i != 0; --i) {
+        auto* value = cells[i - 1].payload;
+        if (value && --reinterpret_cast<volatile std::uint32_t*>(value)[1] == 0) {
+            using Destroy = void* (__fastcall*)(void*, void*, std::uint8_t);
+            reinterpret_cast<Destroy>((*reinterpret_cast<void***>(value))[0])(value, nullptr, 1);
+        }
+    }
+}
+
+// Main 004EEC20 and Server 004EE730 use separate images of these queues.
+template<class TimeActive, class Release>
+void prune_audio_registration_lists(AudioChannelList (&lists)[3],
+    AudioReferenceRingNode* volatile& ring_head, AudioReferenceRingNode* volatile& ring_tail,
+    TimeActive time_active, Release release) {
+    for (unsigned group = 0; group != 3; ++group) {
+        auto& list = static_cast<volatile AudioChannelList&>(lists[group]);
+        auto* const sentinel = reinterpret_cast<AudioChannelNode*>(&lists[group]);
+        auto* node = static_cast<AudioChannelNode*>(list.previous);
+        while (node != sentinel) {
+            auto& fields = *static_cast<volatile AudioChannelNode*>(node);
+            auto* const voice = static_cast<std::uint8_t*>(fields.payload);
+            const bool remove = voice && (group == 0
+                ? ((*reinterpret_cast<volatile std::int32_t*>(voice + 0x4c) == 3 &&
+                      static_cast<volatile std::uint8_t*>(voice)[0x154]) ||
+                      !static_cast<std::uint8_t>(time_active(voice)))
+                : (*reinterpret_cast<volatile std::int32_t*>(voice + 4) <= 1 &&
+                      !static_cast<std::uint8_t>(time_active(voice))));
+            if (remove) {
+                if (group == 0) {
+                    auto* const head = static_cast<volatile AudioReferenceRingNode*>(ring_head);
+                    auto* const tail = ring_tail;
+                    if (head->next != tail) {
+                        auto* const old = head->payload;
+                        if (old != fields.payload) {
+                            if (old) release(old);
+                            auto* const current = fields.payload;
+                            head->payload = current;
+                            if (current) ++reinterpret_cast<volatile std::uint32_t*>(current)[1];
+                        }
+                        ring_head = static_cast<volatile AudioReferenceRingNode*>(ring_head)->next;
+                    }
+                }
+                auto* previous = node;
+                if (list.count) {
+                    previous = fields.previous;
+                    static_cast<volatile AudioChannelNode*>(fields.next)->previous = previous;
+                    auto* const preceding = static_cast<volatile AudioChannelNode*>(fields.previous);
+                    preceding->next = fields.next;
+                    fields.previous = nullptr;
+                    fields.next = nullptr;
+                    if (auto* const payload = fields.payload) release(payload);
+                    auto& pool = *static_cast<volatile AudioRegistrationNodePool*>(list.pool);
+                    fields.next = pool.head;
+                    pool.head = node;
+                    --list.count;
+                }
+                node = static_cast<volatile AudioChannelNode*>(previous)->next;
+            }
+            node = static_cast<volatile AudioChannelNode*>(node)->previous;
+        }
+    }
+}
+
 extern AudioChannelList audio_registration_lists_00a6bfb8[3];
 extern AudioRegistrationNodePool audio_registration_node_pool_00fa5d40;
 extern std::uint8_t audio_registration_nodes_once_00fa5d30;

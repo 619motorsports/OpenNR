@@ -1,56 +1,28 @@
 #include "crt_descriptor_state.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
+#pragma runtime_checks("", off)
+// Prevent tail-call setup from overwriting the original stream argument.
+#pragma optimize("", off)
 namespace nr2003::core {
 
-__declspec(naked) void __cdecl crt_lock_stream_006c7c8c(CrtStream*) {
-    __asm {
-        mov eax, dword ptr [esp + 0x4]
-        mov ecx, offset crt_static_streams_0075cc90
-        cmp eax, ecx
-        jb crtio_6c7cb0
-        cmp eax, offset crt_static_streams_0075cc90 + 0x260
-        ja crtio_6c7cb0
-        sub eax, ecx
-        sar eax, 0x5
-        add eax, 0x1c
-        push eax
-        call crt_lock_006d0236
-        pop ecx
-        ret
-    crtio_6c7cb0:
-        add eax, 0x20
-        push eax
-        call dword ptr [EnterCriticalSection]
-        ret
-    }
+// Main 006C7C8C..006C7CBA. The upper static-stream address is inclusive.
+__declspec(noinline) void __cdecl crt_lock_stream_006c7c8c(CrtStream* stream) {
+    const auto address = reinterpret_cast<std::uint32_t>(stream);
+    const auto base = reinterpret_cast<std::uint32_t>(crt_static_streams_0075cc90);
+    if (address >= base && address <= base + 0x260u)
+        crt_lock_006d0236(static_cast<std::int32_t>(((address - base) >> 5) + 28u));
+    else EnterCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(address + 32u));
 }
 
-__declspec(naked) void __cdecl crt_unlock_stream_006c7cde(CrtStream*) {
-    __asm {
-        mov eax, dword ptr [esp + 0x4]
-        mov ecx, offset crt_static_streams_0075cc90
-        cmp eax, ecx
-        jb crtio_6c7d02
-        cmp eax, offset crt_static_streams_0075cc90 + 0x260
-        ja crtio_6c7d02
-        sub eax, ecx
-        sar eax, 0x5
-        add eax, 0x1c
-        push eax
-        call crt_unlock_006d0297
-        pop ecx
-        ret
-    crtio_6c7d02:
-        add eax, 0x20
-        push eax
-        call dword ptr [LeaveCriticalSection]
-        ret
-    }
+// Main 006C7CDE..006C7D0C. Retain the same unaligned-address selection as entry.
+__declspec(noinline) void __cdecl crt_unlock_stream_006c7cde(CrtStream* stream) {
+    const auto address = reinterpret_cast<std::uint32_t>(stream);
+    const auto base = reinterpret_cast<std::uint32_t>(crt_static_streams_0075cc90);
+    if (address >= base && address <= base + 0x260u)
+        crt_unlock_006d0297(static_cast<std::int32_t>(((address - base) >> 5) + 28u));
+    else LeaveCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(address + 32u));
 }
 
 }
-
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)

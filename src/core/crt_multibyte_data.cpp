@@ -2,14 +2,6 @@
 
 namespace nr2003::core {
 
-std::int32_t crt_multibyte_initialized_00fafca8{};
-std::uint32_t crt_multibyte_default_00f9f550{};
-std::uint32_t crt_multibyte_codepage_00fae910{};
-std::uint32_t crt_multibyte_fullwidth_00fae920[3]{};
-std::uint32_t crt_multibyte_active_00fae92c{};
-std::uint32_t crt_multibyte_lcid_00faeb44{};
-std::uint8_t crt_multibyte_type_00faea40[257]{};
-std::uint8_t crt_multibyte_case_00fae940[256]{};
 const std::uint8_t crt_multibyte_flags_007602e0[4] = {
     0x01, 0x02, 0x04, 0x08,
 };

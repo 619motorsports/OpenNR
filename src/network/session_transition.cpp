@@ -9,7 +9,7 @@
 
 namespace nr2003::network {
 using nr::physics::track_one_006e97d8;
-using nr2003::core::ftol_006c5018;
+using nr2003::core::_ftol;
 
 // NR2003.exe 0055A610..0055A615. The address view has no known storage extent.
 SessionTransition* __cdecl default_session_transition_0055a610() {
@@ -183,7 +183,7 @@ __declspec(noinline) std::uint32_t __thiscall SessionTransition::set_00568e20(
             mov dword ptr [ebp + 0Ch], eax
             fild dword ptr [ebp + 0Ch]
             fmul dword ptr [ebp + 10h]
-            call ftol_006c5018
+            call _ftol
             mov saved.raw, eax
         }
         client_field<std::uint32_t>(saved.receiver, 0x340) = saved.raw;

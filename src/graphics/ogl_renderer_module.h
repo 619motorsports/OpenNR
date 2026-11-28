@@ -19,6 +19,30 @@ static_assert(sizeof(OglPoolInitialState) == 25);
 static_assert(sizeof(CRITICAL_SECTION) == 24);
 static_assert(sizeof(HWND) == 4);
 
+struct OglSceneMatrixBank;
+using OglSceneMatrixDelete = OglSceneMatrixBank* (__fastcall*)(OglSceneMatrixBank*, void*, std::uint32_t);
+struct OglSceneMatrixBank {
+    OglSceneMatrixDelete const* table;
+    std::uint32_t matrixIndex;
+    std::uint32_t matrices[32][16];
+    std::uint32_t state1007ae90;
+    std::uint32_t state1007ae94;
+    std::uint8_t reserved[8];
+    std::uint16_t state1007aea0;
+    std::uint16_t state1007aea2;
+    std::uint32_t state1007aea4;
+
+    void clearState() {
+        state1007ae94 = 0;
+        state1007ae90 = 0;
+        state1007aea2 = 0;
+        state1007aea4 = 0;
+    }
+};
+static_assert(offsetof(OglSceneMatrixBank, matrices) == 8);
+static_assert(offsetof(OglSceneMatrixBank, state1007aea2) == 0x81a);
+static_assert(sizeof(OglSceneMatrixBank) == 0x820);
+
 // Only individual field accesses and the actual allocations prove these records.
 template<class T> T ogl_module_field(const void* object, std::size_t offset) {
     T value;
@@ -33,11 +57,15 @@ extern OglPoolStorage* ogl_pool_1007a664;
 extern OglPoolStorage* ogl_pool_1007a668;
 extern OglPoolStorage* ogl_pool_1007a66c;
 extern CRITICAL_SECTION ogl_renderer_lock_10079e70;
-extern std::uint32_t ogl_renderer_state_1007ae90;
-extern std::uint32_t ogl_renderer_state_1007ae94;
-extern std::uint16_t ogl_renderer_state_1007aea2;
-extern std::uint32_t ogl_renderer_state_1007aea4;
+extern OglSceneMatrixBank ogl_scene_matrix_bank_1007a688;
+extern std::uint32_t ogl_scene_matrix_markers_1007aea8[0x200];
+extern std::uint8_t ogl_scene_matrix_flag_100dc2e0;
+extern std::uint8_t ogl_scene_matrix_flag_100dc2e1;
+extern OglSceneMatrixDelete const ogl_scene_matrix_table_1006661c[1];
+void __cdecl initialize_ogl_static_10023640();
 extern std::uint32_t ogl_random_seeds_1017a970[2];
+extern volatile std::uint32_t ogl_texture_names_1016d9d0[0x800];
+extern std::uint8_t ogl_configuration_10079ed0[0x6c];
 extern const float ogl_pool_scale_100665ac;
 extern const float ogl_pool_scale_100665b0;
 extern char ogl_glu_module_10070d50[10];
@@ -46,9 +74,9 @@ extern char ogl_source_path_10070f00[66];
 extern char ogl_allocation_name_10070f44[16];
 extern HWND volatile ogl_configuration_window_10079e8c;
 
-// Actual native tables and code labels remain unresolved, without guessed extents or prototypes.
-extern void* ogl_renderer_table_10065c18[];
-extern void* ogl_renderer_table_100659f8[];
+extern void* const ogl_renderer_table_10065c18[132];
+struct OglRendererTable;
+extern const OglRendererTable ogl_renderer_table_100659f8;
 extern void* ogl_pool_table_100658bc[];
 extern void* ogl_pool_table_1006597c[];
 extern void* ogl_pool_table_10065ef4[];

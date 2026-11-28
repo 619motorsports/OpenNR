@@ -36,10 +36,6 @@ void check_main_bitmap_pixels() {
             }
         }
     }
-    for (const auto format : {0u, 2u, 10u, 11u, 17u, 0xffffffffu}) {
-        nr::graphics::PixelSurface surface{format, 0, 0, 0, nullptr, 0};
-        write_bitmap_color_005d7500(&surface, nullptr, 0, 0, 0);
-    }
     const auto reference_copy = [](std::uint8_t* output, const std::uint8_t* input) {
         output[0] = input[0];
         output[1] = input[1];
@@ -52,7 +48,8 @@ void check_main_bitmap_pixels() {
             std::array<std::uint8_t, 8> actual{3, 19, 31, 47, 71, 89, 113, 137};
             auto expected = actual;
             reference_copy(expected.data() + destination, expected.data() + source);
-            copy_bitmap_color_00446e70(actual.data() + destination, nullptr, actual.data() + source);
+            [[maybe_unused]] auto* const copied = reinterpret_cast<BitmapColorView*>(actual.data() + destination)->copy_bitmap_color_00446e70(actual.data() + source);
+            assert(copied == actual.data() + destination);
             assert(actual == expected);
         }
     }

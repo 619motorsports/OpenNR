@@ -27,48 +27,31 @@ extern "C" const RtsBooleanProfileTable rts_boolean_profile_table_10025354{
 };
 
 // RTS 1000B0F0: 10 bytes.
-__declspec(naked) void __cdecl rts_initializer_1000b0f0() {
-    __asm {
-        call rts_construct_statistics_profile_1000b100
-        jmp rts_register_statistics_exit_1000b150
-    }
+void __cdecl rts_initializer_1000b0f0() {
+    rts_construct_statistics_profile_1000b100();
+    rts_register_statistics_exit_1000b150();
 }
 
 // RTS 1000B100: 67 bytes.
-__declspec(naked) void __cdecl rts_construct_statistics_profile_1000b100() {
-    __asm {
-        push 02h
-        push 02h
-        push offset rts_statistics_description_1002b54c
-        push offset rts_statistics_key_1002b56c
-        push offset rts_statistics_section_1002b57c
-        push 00h
-        mov ecx, offset rts_statistics_profile_1003df30
-        call rts_ProfileValue_construct
-        mov al, byte ptr [rts_memory_report_peak_10045120]
-        mov dword ptr [rts_statistics_profile_1003df30 + 22h], offset rts_memory_report_peak_10045120
-        mov byte ptr [rts_statistics_profile_1003df30 + 26h], al
-        mov byte ptr [rts_statistics_profile_1003df30 + 27h], al
-        mov dword ptr [rts_statistics_profile_1003df30], offset rts_boolean_profile_table_10025354
-        ret
-    }
+void __cdecl rts_construct_statistics_profile_1000b100() {
+    rts_ProfileValue_construct(&rts_statistics_profile_1003df30.value, nullptr, 0,
+        rts_statistics_section_1002b57c, rts_statistics_key_1002b56c,
+        rts_statistics_description_1002b54c, 2, 2);
+    const auto value = *static_cast<const volatile std::uint8_t*>(rts_memory_report_peak_10045120);
+    auto* profile = static_cast<volatile RtsBooleanProfile*>(&rts_statistics_profile_1003df30);
+    profile->destination = rts_memory_report_peak_10045120;
+    profile->default_value = value;
+    profile->current_value = value;
+    profile->value.table = rts_profile_table_address(rts_boolean_profile_table_10025354);
 }
 
 // RTS 1000B150: 12 bytes.
-__declspec(naked) void __cdecl rts_register_statistics_exit_1000b150() {
-    __asm {
-        push offset rts_statistics_exit_1000b160
-        call rts_register_exit_100167b9
-        pop ecx
-        ret
-    }
+void __cdecl rts_register_statistics_exit_1000b150() {
+    rts_register_exit_100167b9(rts_statistics_exit_1000b160);
 }
 
 // RTS 1000B160: 10 bytes.
-__declspec(naked) void __cdecl rts_statistics_exit_1000b160() {
-    __asm {
-        mov ecx, offset rts_statistics_profile_1003df30
-        jmp SeriesProfileValue::destroy_rts_10012810
-    }
+void __cdecl rts_statistics_exit_1000b160() {
+    rts_statistics_profile_1003df30.value.destroy_rts_10012810();
 }
 }

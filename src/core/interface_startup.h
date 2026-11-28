@@ -36,10 +36,10 @@ extern std::uint8_t startup_interface_slot_00be0e50[];
 extern std::uint8_t startup_interface_slot_00be0e54[];
 extern std::uint8_t startup_interface_slot_00be0e5c[];
 extern std::uint8_t startup_interface_slot_00be0e60[];
-extern std::uint8_t startup_scalar_0074c6ec[];
-extern std::uint8_t startup_scalar_0074c6f0[];
+extern float startup_scalar_0074c6ec;
+extern float startup_scalar_0074c6f0;
+extern std::uint32_t published_interface_session_0074c6f8;
 extern std::uint8_t startup_flag_object_00871358[];
-extern std::uint8_t startup_flag_table_00721b40[];
 
 struct StartupModelFields {
     __declspec(noinline) std::uint32_t __thiscall initialize_0053a460();
@@ -48,11 +48,14 @@ struct StartupFlagFields {
     __declspec(noinline) std::uint32_t __thiscall bind_00534950(std::uint32_t);
     __declspec(noinline) std::uint32_t __thiscall clear_005349c0();
 };
-__declspec(noinline) std::uint32_t __cdecl publish_interfaces_005389d0(
+__declspec(noinline) void __cdecl publish_interfaces_005389d0(
     std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
     std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
     std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
 void __cdecl end_00538aa0();
+void __cdecl reset_background_interfaces_005390e0();
+void __cdecl begin_background_interfaces_00539180();
+void __cdecl finalize_background_interfaces_00539230();
 
 inline volatile std::uint32_t& startup_word(void* address) {
     return *reinterpret_cast<volatile std::uint32_t*>(address);

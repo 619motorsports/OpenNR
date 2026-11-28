@@ -11,7 +11,8 @@ void** __cdecl initialize_spanning_registration_005d8490() {
     persistent_detail::word(head) = persistent_detail::address(&spanning_registration_00f5e8f8);
     return head;
 }
-__declspec(naked) void** __cdecl start_spanning_registration_005d8480() {
-    __asm { jmp initialize_spanning_registration_005d8490 }
+// Main 005D8480, 5 bytes. Return the real registration result.
+void** __cdecl start_spanning_registration_005d8480() {
+    return initialize_spanning_registration_005d8490();
 }
 }

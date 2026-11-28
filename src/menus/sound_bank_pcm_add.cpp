@@ -1,297 +1,199 @@
 #include "sound_bank_pcm.h"
-#include "../core/task_clock_math.h"
+
+#pragma runtime_checks("", off)
+#include "sound_bank_pcm_detail.h"
+
+namespace nr2003::menus::pcm {
+namespace {
+
+template<MmxProbe Probe>
+void add_same(void* output, const void* input, std::uint32_t samples, const float& gain) {
+    const auto fixed = fixed_gain(&gain);
+    const auto scalar_gain = static_cast<std::uint32_t>(fixed);
+    auto destination = static_cast<Destination>(output);
+    auto source = static_cast<Source>(input);
+
+    if ((Probe() & 1u) && samples >= 16) {
+        const auto lanes = packed_gain(fixed);
+        __asm movq mm5, qword ptr [lanes]
+        do {
+            __asm {
+                mov eax, source
+                mov edx, destination
+                movq mm0, qword ptr [eax]
+                movq mm1, qword ptr [eax + 8]
+                movq mm2, qword ptr [eax + 16]
+                movq mm3, qword ptr [eax + 24]
+                pmulhw mm0, mm5
+                pmulhw mm1, mm5
+                pmulhw mm2, mm5
+                pmulhw mm3, mm5
+                psllw mm0, 1
+                psllw mm1, 1
+                psllw mm2, 1
+                psllw mm3, 1
+                paddw mm0, qword ptr [edx]
+                paddw mm1, qword ptr [edx + 8]
+                paddw mm2, qword ptr [edx + 16]
+                paddw mm3, qword ptr [edx + 24]
+                movq qword ptr [edx], mm0
+                movq qword ptr [edx + 8], mm1
+                movq qword ptr [edx + 16], mm2
+                movq qword ptr [edx + 24], mm3
+            }
+            source += 16;
+            destination += 16;
+            samples -= 16;
+        } while (samples >= 16);
+    }
+
+    // The stock tail reads live MM5 even when the 16-sample loop did not run.
+    for (; samples >= 4; samples -= 4, source += 4, destination += 4) {
+        __asm {
+            mov eax, source
+            mov edx, destination
+            movq mm0, qword ptr [eax]
+            pmulhw mm0, mm5
+            psllw mm0, 1
+            paddw mm0, qword ptr [edx]
+            movq qword ptr [edx], mm0
+        }
+    }
+
+    for (; samples; --samples, ++destination) {
+        const auto sample = scale_sample<15>((source++)->bits, scalar_gain);
+        destination->bits = static_cast<std::uint16_t>(destination->bits + sample);
+    }
+    __asm emms
+}
+
+template<MmxProbe Probe>
+void add_downmix(void* output, const void* input, std::uint32_t frames, const float& gain) {
+    const auto fixed = fixed_gain(&gain);
+    const auto scalar_gain = static_cast<std::uint32_t>(fixed);
+    auto destination = static_cast<Destination>(output);
+    auto source = static_cast<Source>(input);
+
+    if ((Probe() & 1u) && frames >= 16) {
+        const auto lanes = packed_gain(fixed);
+        __asm movq mm7, qword ptr [lanes]
+        do {
+            __asm {
+                mov eax, source
+                mov edx, destination
+                movq mm0, qword ptr [eax]
+                movq mm1, qword ptr [eax + 8]
+                pmaddwd mm0, mm7
+                movq mm2, qword ptr [eax + 16]
+                pmaddwd mm1, mm7
+                psrad mm0, 16
+                movq mm3, qword ptr [eax + 24]
+                pmaddwd mm2, mm7
+                psrad mm1, 16
+                movq mm4, qword ptr [eax + 32]
+                pmaddwd mm3, mm7
+                psrad mm2, 16
+                movq mm5, qword ptr [eax + 40]
+                pmaddwd mm4, mm7
+                psrad mm3, 16
+                packssdw mm0, mm1
+                movq mm6, qword ptr [eax + 48]
+                pmaddwd mm5, mm7
+                psrad mm4, 16
+                movq mm1, qword ptr [eax + 56]
+                psrad mm5, 16
+                pmaddwd mm6, mm7
+                pmaddwd mm1, mm7
+                packssdw mm2, mm3
+                psrad mm6, 16
+                psrad mm1, 16
+                paddw mm0, qword ptr [edx]
+                packssdw mm4, mm5
+                paddw mm2, qword ptr [edx + 8]
+                packssdw mm6, mm1
+                paddw mm4, qword ptr [edx + 16]
+                paddw mm6, qword ptr [edx + 24]
+                movq qword ptr [edx], mm0
+                movq qword ptr [edx + 8], mm2
+                movq qword ptr [edx + 16], mm4
+                movq qword ptr [edx + 24], mm6
+            }
+            source += 32;
+            destination += 16;
+            frames -= 16;
+        } while (frames >= 16);
+    }
+
+    // The tail uses MM2, not MM7. A full block leaves its mixed frames 4-7 in MM2.
+    for (; frames >= 4; frames -= 4, source += 8, destination += 4) {
+        __asm {
+            mov eax, source
+            mov edx, destination
+            movq mm0, qword ptr [eax]
+            pmaddwd mm0, mm2
+            psrad mm0, 16
+            movq mm1, qword ptr [eax + 8]
+            pmaddwd mm1, mm2
+            psrad mm1, 16
+            packssdw mm0, mm1
+            paddw mm0, qword ptr [edx]
+            movq qword ptr [edx], mm0
+        }
+    }
+
+    for (; frames; --frames, source += 2, ++destination) {
+        const auto sample = downmix_sample(source, scalar_gain);
+        destination->bits = static_cast<std::uint16_t>(destination->bits + sample);
+    }
+    __asm emms
+}
+
+void add_upmix(void* output, const void* input, std::uint32_t frames, const float& gain) {
+    const auto scalar_gain = static_cast<std::uint32_t>(fixed_gain(&gain));
+    auto destination = static_cast<Destination>(output);
+    auto source = static_cast<Source>(input);
+    for (; frames; --frames, destination += 2) {
+        const auto sample = scale_sample<15>((source++)->bits, scalar_gain);
+        destination[0].bits = static_cast<std::uint16_t>(destination[0].bits + sample);
+        destination[1].bits = static_cast<std::uint16_t>(destination[1].bits + sample);
+    }
+}
+
+} // namespace
+} // namespace nr2003::menus::pcm
 
 namespace nr2003::menus {
 
-using nr2003::core::ftol_006c5018;
-
-// Retain native x87/MMX state and callback capture boundaries.
-__declspec(naked) void __cdecl add_sound_pcm_004ebb30(
-    void*, const void*, std::uint32_t, float) {
-    __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        SUB ESP,010h
-        FLD dword ptr [EBP + 014h]
-        FMUL dword ptr [sound_bank_pcm_scale_006f3968]
-        PUSH EBX
-        PUSH ESI
-        PUSH EDI
-        call ftol_006c5018
-        MOV ECX,EAX
-        MOV ESI,EDX
-        SHLD ESI,ECX,010h
-        SHL ECX,010h
-        OR ECX,EAX
-        OR ESI,EDX
-        SHLD ESI,ECX,010h
-        SHL ECX,010h
-        OR ECX,EAX
-        OR ESI,EDX
-        SHLD ESI,ECX,010h
-        SHL ECX,010h
-        OR ECX,EAX
-        OR ESI,EDX
-        MOV dword ptr [EBP + -010h],EAX
-        MOV dword ptr [EBP + -0ch],EDX
-        MOV dword ptr [EBP + -08h],ECX
-        MOV dword ptr [EBP + -04h],ESI
-        call sound_mmx_available_005cfea6
-        MOV byte ptr [EBP + 017h],AL
-        PUSH EDI
-        PUSH ESI
-        MOV ECX,dword ptr [EBP + 010h]
-        MOV EDI,dword ptr [EBP + 08h]
-        MOV ESI,dword ptr [EBP + 0ch]
-        MOV EBX,dword ptr [EBP + -010h]
-        SUB ECX,010h
-        JC pcm_004ebbf2
-        MOV AL,byte ptr [EBP + 017h]
-        TEST AL,01h
-        JZ pcm_004ebbf2
-        MOVQ MM5,qword ptr [EBP + -08h]
-    pcm_004ebb9e:
-        MOVQ MM0,qword ptr [ESI]
-        MOVQ MM1,qword ptr [ESI + 08h]
-        MOVQ MM2,qword ptr [ESI + 010h]
-        MOVQ MM3,qword ptr [ESI + 018h]
-        PMULHW MM0,MM5
-        PMULHW MM1,MM5
-        PMULHW MM2,MM5
-        PMULHW MM3,MM5
-        PSLLW MM0,01h
-        PSLLW MM1,01h
-        PSLLW MM2,01h
-        PSLLW MM3,01h
-        PADDW MM0,qword ptr [EDI]
-        PADDW MM1,qword ptr [EDI + 08h]
-        PADDW MM2,qword ptr [EDI + 010h]
-        PADDW MM3,qword ptr [EDI + 018h]
-        MOVQ qword ptr [EDI],MM0
-        MOVQ qword ptr [EDI + 08h],MM1
-        MOVQ qword ptr [EDI + 010h],MM2
-        MOVQ qword ptr [EDI + 018h],MM3
-        ADD ESI,020h
-        ADD EDI,020h
-        SUB ECX,010h
-        JNC pcm_004ebb9e
-    pcm_004ebbf2:
-        ADD ECX,010h
-        JZ pcm_004ebc32
-        SUB ECX,04h
-        JC pcm_004ebc17
-    pcm_004ebbfc:
-        MOVQ MM0,qword ptr [ESI]
-        PMULHW MM0,MM5
-        PSLLW MM0,01h
-        PADDW MM0,qword ptr [EDI]
-        MOVQ qword ptr [EDI],MM0
-        ADD ESI,08h
-        ADD EDI,08h
-        SUB ECX,04h
-        JNC pcm_004ebbfc
-    pcm_004ebc17:
-        ADD ECX,04h
-        JZ pcm_004ebc32
-    pcm_004ebc1c:
-        MOVSX EAX,word ptr [ESI]
-        ADD ESI,02h
-        IMUL EBX
-        SAR EAX,0fh
-        ADD word ptr [EDI],AX
-        ADD EDI,02h
-        SUB ECX,01h
-        JNZ pcm_004ebc1c
-    pcm_004ebc32:
-        POP ESI
-        POP EDI
-        EMMS
-        POP EDI
-        POP ESI
-        POP EBX
-        MOV ESP,EBP
-        POP EBP
-        RET
-    }
+// Main 004EBB30-004EBC3D, 004EBC40-004EBDB2, 004EBDC0-004EBE0A.
+void __cdecl add_sound_pcm_004ebb30(void* output, const void* input, std::uint32_t samples, float gain) {
+    pcm::add_same<sound_mmx_available_005cfea6>(output, input, samples, gain);
 }
 
-// Retain native x87/MMX state and callback capture boundaries.
-__declspec(naked) void __cdecl add_sound_pcm_stereo_mono_004ebc40(
-    void*, const void*, std::uint32_t, float) {
-    __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        SUB ESP,010h
-        FLD dword ptr [EBP + 014h]
-        FMUL dword ptr [sound_bank_pcm_scale_006f3968]
-        PUSH EBX
-        PUSH ESI
-        PUSH EDI
-        call ftol_006c5018
-        MOV ECX,EAX
-        MOV ESI,EDX
-        SHLD ESI,ECX,010h
-        SHL ECX,010h
-        OR ECX,EAX
-        OR ESI,EDX
-        SHLD ESI,ECX,010h
-        SHL ECX,010h
-        OR ECX,EAX
-        OR ESI,EDX
-        SHLD ESI,ECX,010h
-        SHL ECX,010h
-        OR ECX,EAX
-        OR ESI,EDX
-        MOV dword ptr [EBP + -010h],EAX
-        MOV dword ptr [EBP + -0ch],EDX
-        MOV dword ptr [EBP + -08h],ECX
-        MOV dword ptr [EBP + -04h],ESI
-        call sound_mmx_available_005cfea6
-        MOV byte ptr [EBP + 017h],AL
-        PUSH EDI
-        PUSH ESI
-        MOV ECX,dword ptr [EBP + 010h]
-        MOV EDI,dword ptr [EBP + 08h]
-        MOV ESI,dword ptr [EBP + 0ch]
-        MOV EBX,dword ptr [EBP + -010h]
-        SUB ECX,010h
-        JC pcm_004ebd46
-        MOV AL,byte ptr [EBP + 017h]
-        TEST AL,01h
-        JZ pcm_004ebd46
-        MOVQ MM7,qword ptr [EBP + -08h]
-    pcm_004ebcb6:
-        MOVQ MM0,qword ptr [ESI]
-        MOVQ MM1,qword ptr [ESI + 08h]
-        PMADDWD MM0,MM7
-        MOVQ MM2,qword ptr [ESI + 010h]
-        PMADDWD MM1,MM7
-        PSRAD MM0,010h
-        MOVQ MM3,qword ptr [ESI + 018h]
-        PMADDWD MM2,MM7
-        PSRAD MM1,010h
-        MOVQ MM4,qword ptr [ESI + 020h]
-        PMADDWD MM3,MM7
-        PSRAD MM2,010h
-        MOVQ MM5,qword ptr [ESI + 028h]
-        PMADDWD MM4,MM7
-        PSRAD MM3,010h
-        PACKSSDW MM0,MM1
-        MOVQ MM6,qword ptr [ESI + 030h]
-        PMADDWD MM5,MM7
-        PSRAD MM4,010h
-        MOVQ MM1,qword ptr [ESI + 038h]
-        PSRAD MM5,010h
-        PMADDWD MM6,MM7
-        PMADDWD MM1,MM7
-        PACKSSDW MM2,MM3
-        PSRAD MM6,010h
-        PSRAD MM1,010h
-        PADDW MM0,qword ptr [EDI]
-        PACKSSDW MM4,MM5
-        PADDW MM2,qword ptr [EDI + 08h]
-        PACKSSDW MM6,MM1
-        PADDW MM4,qword ptr [EDI + 010h]
-        PADDW MM6,qword ptr [EDI + 018h]
-        MOVQ qword ptr [EDI],MM0
-        MOVQ qword ptr [EDI + 08h],MM2
-        MOVQ qword ptr [EDI + 010h],MM4
-        ADD ESI,040h
-        MOVQ qword ptr [EDI + 018h],MM6
-        ADD EDI,020h
-        SUB ECX,010h
-        JNC pcm_004ebcb6
-    pcm_004ebd46:
-        ADD ECX,010h
-        JZ pcm_004ebda7
-        SUB ECX,04h
-        JC pcm_004ebd7b
-    pcm_004ebd50:
-        MOVQ MM0,qword ptr [ESI]
-        ADD ESI,08h
-        PMADDWD MM0,MM2
-        PSRAD MM0,010h
-        MOVQ MM1,qword ptr [ESI]
-        ADD ESI,08h
-        PMADDWD MM1,MM2
-        PSRAD MM1,010h
-        PACKSSDW MM0,MM1
-        PADDW MM0,qword ptr [EDI]
-        MOVQ qword ptr [EDI],MM0
-        ADD EDI,08h
-        SUB ECX,04h
-        JNC pcm_004ebd50
-    pcm_004ebd7b:
-        ADD ECX,04h
-        JZ pcm_004ebda7
-    pcm_004ebd80:
-        MOVSX EAX,word ptr [ESI]
-        ADD ESI,02h
-        IMUL dword ptr [EBP + -010h]
-        SAR EAX,010h
-        MOV EBX,EAX
-        MOVSX EAX,word ptr [ESI]
-        ADD ESI,02h
-        IMUL dword ptr [EBP + -010h]
-        SAR EAX,010h
-        ADD EAX,EBX
-        ADD word ptr [EDI],AX
-        ADD EDI,02h
-        SUB ECX,01h
-        JNZ pcm_004ebd80
-    pcm_004ebda7:
-        POP ESI
-        POP EDI
-        EMMS
-        POP EDI
-        POP ESI
-        POP EBX
-        MOV ESP,EBP
-        POP EBP
-        RET
-    }
+void __cdecl add_sound_pcm_stereo_mono_004ebc40(void* output, const void* input, std::uint32_t frames, float gain) {
+    pcm::add_downmix<sound_mmx_available_005cfea6>(output, input, frames, gain);
 }
 
-// Retain native x87/MMX state and callback capture boundaries.
-__declspec(naked) void __cdecl add_sound_pcm_mono_stereo_004ebdc0(
-    void*, const void*, std::uint32_t, float) {
-    __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        FLD dword ptr [EBP + 014h]
-        FMUL dword ptr [sound_bank_pcm_scale_006f3968]
-        PUSH EBX
-        PUSH ESI
-        PUSH EDI
-        call ftol_006c5018
-        MOV dword ptr [EBP + 014h],EAX
-        PUSH EDI
-        PUSH ESI
-        XOR ECX,ECX
-        MOV EDI,dword ptr [EBP + 08h]
-        MOV ESI,dword ptr [EBP + 0ch]
-        ADD ECX,dword ptr [EBP + 010h]
-        JZ pcm_004ebe03
-        MOV EBX,dword ptr [EBP + 014h]
-    pcm_004ebde9:
-        MOVSX EAX,word ptr [ESI]
-        ADD ESI,02h
-        IMUL EBX
-        SAR EAX,0fh
-        ADD word ptr [EDI],AX
-        ADD word ptr [EDI + 02h],AX
-        ADD EDI,04h
-        SUB ECX,01h
-        JNZ pcm_004ebde9
-    pcm_004ebe03:
-        POP ESI
-        POP EDI
-        POP EDI
-        POP ESI
-        POP EBX
-        POP EBP
-        RET
-    }
+void __cdecl add_sound_pcm_mono_stereo_004ebdc0(void* output, const void* input, std::uint32_t frames, float gain) {
+    pcm::add_upmix(output, input, frames, gain);
 }
 
+} // namespace nr2003::menus
+
+namespace nr2003::server {
+
+// Server 004EB640-004EB74D, 004EB750-004EB8C2, 004EB8D0-004EB91A.
+void __cdecl add_sound_pcm_004eb640(void* output, const void* input, std::uint32_t samples, float gain) {
+    menus::pcm::add_same<sound_mmx_available_005cf9b6>(output, input, samples, gain);
 }
+
+void __cdecl add_sound_pcm_stereo_mono_004eb750(void* output, const void* input, std::uint32_t frames, float gain) {
+    menus::pcm::add_downmix<sound_mmx_available_005cf9b6>(output, input, frames, gain);
+}
+
+void __cdecl add_sound_pcm_mono_stereo_004eb8d0(void* output, const void* input, std::uint32_t frames, float gain) {
+    menus::pcm::add_upmix(output, input, frames, gain);
+}
+
+} // namespace nr2003::server
+
+#pragma runtime_checks("", restore)

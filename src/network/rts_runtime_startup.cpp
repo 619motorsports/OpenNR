@@ -1,7 +1,8 @@
 #include "rts_runtime_startup.h"
-#include "../runtime/rts.h"
 #include "../physics/rts_profile_construction.h"
 #include <windows.h>
+
+enum success : int;
 
 using namespace nr2003::network;
 

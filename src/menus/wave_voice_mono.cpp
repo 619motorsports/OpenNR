@@ -1,4 +1,5 @@
 #include "wave_voice_methods.h"
+#include <intrin.h>
 #include "core/task_clock_math.h"
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
@@ -7,7 +8,7 @@
 
 namespace nr2003::menus {
 
-using nr2003::core::ftol_006c5018;
+using nr2003::core::_ftol;
 
 // Main 004F21D0..004F21EC doubles the byte count with DWORD wrap.
 __declspec(noinline) std::int32_t __fastcall mono_voice_length_004f21d0(WaveVoice* voice) {
@@ -17,236 +18,113 @@ __declspec(noinline) std::int32_t __fastcall mono_voice_length_004f21d0(WaveVoic
     return block ? static_cast<std::int32_t>(static_cast<std::uint32_t>(block->size) * 2u) : 0;
 }
 
-__declspec(naked) std::uint32_t __fastcall read_mono_voice_004f21f0(WaveVoice*, void*, std::uint16_t*, std::uint32_t, std::uint32_t) {
-    __asm {
-        sub esp, 0ch
-        push ebx
-        push ebp
-        mov ebp, ecx
-        push esi
-        push edi
-        mov eax, dword ptr [ebp + 010h]
-        test eax, eax
-        je mono_4f2205
-        mov eax, dword ptr [eax + 04h]
-        jmp mono_4f2207
-    mono_4f2205:
-        xor eax, eax
-    mono_4f2207:
-        mov edx, dword ptr [ebp + 014h]
-        lea ecx, [eax + eax]
-        mov eax, dword ptr [ebp + 010h]
-        mov dword ptr [esp + 018h], ecx
-        mov esi, eax
-        lea ebx, [eax + 08h]
-        test esi, esi
-        mov dword ptr [esp + 014h], ebx
-        je mono_4f2226
-        mov esi, dword ptr [esi + 04h]
-        jmp mono_4f2228
-    mono_4f2226:
-        xor esi, esi
-    mono_4f2228:
-        mov edi, dword ptr [esp + 024h]
-        lea eax, [eax + esi + 08h]
-        test edi, edi
-        mov dword ptr [esp + 010h], eax
-        je mono_4f2316
-        mov esi, dword ptr [esp + 020h]
-        jmp mono_4f2246
-    mono_4f2242:
-        mov ebx, dword ptr [esp + 014h]
-    mono_4f2246:
-        cmp edx, dword ptr [esp + 010h]
-        je mono_4f2283
-        mov al, byte ptr [edx]
-        xor ebx, ebx
-        xor al, -080h
-        add esi, 02h
-        mov bh, al
-        mov word ptr [esi - 02h], bx
-        mov bl, byte ptr [ebp + 028h]
-        mov eax, ebx
-        xor bl, 01h
-        and eax, 0ffh
-        mov byte ptr [ebp + 028h], bl
-        add edx, eax
-        dec edi
-        jne mono_4f2242
-        mov eax, dword ptr [esp + 024h]
-        mov dword ptr [ebp + 014h], edx
-        sub eax, edi
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp, 0ch
-        ret 0ch
-    mono_4f2283:
-        test edi, edi
-        je mono_4f2316
-        mov al, byte ptr [ebp + 02dh]
-        test al, al
-        je mono_4f2316
-        test ecx, ecx
-        je mono_4f2316
-        cmp edi, ecx
-        mov edx, ebx
-        jb mono_4f22e0
-    mono_4f22a0:
-        cmp ebx, dword ptr [esp + 010h]
-        je mono_4f22d8
-        mov al, byte ptr [ebp + 028h]
-    mono_4f22a9:
-        mov cl, byte ptr [edx]
-        xor ebx, ebx
-        xor cl, -080h
-        add esi, 02h
-        mov bh, cl
-        mov ecx, eax
-        and ecx, 0ffh
-        mov word ptr [esi - 02h], bx
-        add edx, ecx
-        mov ecx, dword ptr [esp + 010h]
-        xor al, 01h
-        cmp edx, ecx
-        jne mono_4f22a9
-        mov ecx, dword ptr [esp + 018h]
-        mov ebx, dword ptr [esp + 014h]
-        mov byte ptr [ebp + 028h], al
-    mono_4f22d8:
-        sub edi, ecx
-        mov edx, ebx
-        cmp edi, ecx
-        jae mono_4f22a0
-    mono_4f22e0:
-        test edi, edi
-        je mono_4f2316
-        mov al, byte ptr [ebp + 028h]
-        mov dword ptr [esp + 020h], edi
-    mono_4f22eb:
-        mov cl, byte ptr [edx]
-        xor ebx, ebx
-        xor cl, -080h
-        add esi, 02h
-        mov bh, cl
-        mov ecx, eax
-        and ecx, 0ffh
-        mov word ptr [esi - 02h], bx
-        add edx, ecx
-        mov ecx, dword ptr [esp + 020h]
-        xor al, 01h
-        dec edi
-        dec ecx
-        mov dword ptr [esp + 020h], ecx
-        jne mono_4f22eb
-        mov byte ptr [ebp + 028h], al
-    mono_4f2316:
-        mov eax, dword ptr [esp + 024h]
-        mov dword ptr [ebp + 014h], edx
-        sub eax, edi
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp, 0ch
-        ret 0ch
+#pragma runtime_checks("", off)
+// Main 004F21F0..004F2328 retains per-sample phase stores and the public tail counter.
+__declspec(noinline) std::uint32_t __fastcall read_mono_voice_004f21f0(WaveVoice* voice, void*, std::uint16_t*, std::uint32_t, std::uint32_t) {
+    using Word = std::uint32_t;
+    volatile auto* object = voice;
+    const Word first = reinterpret_cast<Word>(object->input.block);
+    const Word first_bytes = first != 0 ? *reinterpret_cast<const volatile Word*>(first + 4u) : 0;
+    Word cursor = reinterpret_cast<Word>(object->data);
+    const Word loop_samples = first_bytes + first_bytes;
+    const Word second = reinterpret_cast<Word>(object->input.block);
+    const Word begin = second + 8u;
+    const Word second_bytes = second != 0 ? *reinterpret_cast<const volatile Word*>(second + 4u) : 0;
+    auto* homes = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    Word remaining = homes[1];
+    const volatile Word end = second + second_bytes + 8u;
+    if (remaining != 0) {
+        Word output = homes[0];
+        while (remaining != 0 && cursor != end) {
+            const Word sample = *reinterpret_cast<const volatile std::uint8_t*>(cursor);
+            *reinterpret_cast<volatile std::uint16_t*>(output) = static_cast<std::uint16_t>((sample ^ 0x80u) << 8);
+            output += 2u;
+            const auto phase = object->unknown_28;
+            object->unknown_28 = static_cast<std::uint8_t>(phase ^ 1u);
+            cursor += phase;
+            --remaining;
+        }
+        if (remaining != 0 && object->argument_2d != 0 && loop_samples != 0) {
+            cursor = begin;
+            while (remaining >= loop_samples) {
+                if (begin != end) {
+                    auto phase = object->unknown_28;
+                    do {
+                        const Word sample = *reinterpret_cast<const volatile std::uint8_t*>(cursor);
+                        *reinterpret_cast<volatile std::uint16_t*>(output) = static_cast<std::uint16_t>((sample ^ 0x80u) << 8);
+                        output += 2u;
+                        cursor += phase;
+                        phase = static_cast<std::uint8_t>(phase ^ 1u);
+                    } while (cursor != end);
+                    object->unknown_28 = phase;
+                }
+                remaining -= loop_samples;
+                cursor = begin;
+            }
+            if (remaining != 0) {
+                auto phase = object->unknown_28;
+                homes[0] = remaining;
+                Word tail;
+                do {
+                    const Word sample = *reinterpret_cast<const volatile std::uint8_t*>(cursor);
+                    *reinterpret_cast<volatile std::uint16_t*>(output) = static_cast<std::uint16_t>((sample ^ 0x80u) << 8);
+                    output += 2u;
+                    cursor += phase;
+                    tail = homes[0] - 1u;
+                    phase = static_cast<std::uint8_t>(phase ^ 1u);
+                    --remaining;
+                    homes[0] = tail;
+                } while (tail != 0);
+                object->unknown_28 = phase;
+            }
+        }
     }
+    const Word result = homes[1] - remaining;
+    object->data = reinterpret_cast<std::uint8_t*>(cursor);
+    return result;
 }
+#pragma runtime_checks("", restore)
 
-__declspec(naked) std::uint32_t __fastcall skip_mono_voice_004f2330(WaveVoice*, void*, std::uint32_t) {
-    __asm {
-        push ecx
-        mov eax, dword ptr [ecx + 010h]
-        test eax, eax
-        je mono_4f233d
-        mov eax, dword ptr [eax + 04h]
-        jmp mono_4f233f
-    mono_4f233d:
-        xor eax, eax
-    mono_4f233f:
-        push ebx
-        lea ebx, [eax + eax]
-        mov eax, dword ptr [ecx + 010h]
-        push ebp
-        push esi
-        push edi
-        mov edi, dword ptr [ecx + 014h]
-        lea edx, [eax + 08h]
-        mov dword ptr [esp + 010h], edx
-        mov edx, eax
-        test edx, edx
-        je mono_4f235e
-        mov edx, dword ptr [edx + 04h]
-        jmp mono_4f2360
-    mono_4f235e:
-        xor edx, edx
-    mono_4f2360:
-        mov esi, dword ptr [esp + 018h]
-        lea eax, [eax + edx + 08h]
-        test esi, esi
-        je mono_4f23d0
-    mono_4f236c:
-        cmp edi, eax
-        je mono_4f2397
-        mov dl, byte ptr [ecx + 028h]
-        mov ebp, edx
-        xor dl, 01h
-        and ebp, 0ffh
-        mov byte ptr [ecx + 028h], dl
-        add edi, ebp
-        dec esi
-        jne mono_4f236c
-        mov eax, dword ptr [esp + 018h]
-        mov dword ptr [ecx + 014h], edi
-        sub eax, esi
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        pop ecx
-        ret 04h
-    mono_4f2397:
-        test esi, esi
-        je mono_4f23d0
-        mov al, byte ptr [ecx + 02dh]
-        test al, al
-        je mono_4f23d0
-        test ebx, ebx
-        je mono_4f23d0
-        mov edi, dword ptr [esp + 010h]
-        cmp esi, ebx
-        jb mono_4f23b4
-    mono_4f23ae:
-        sub esi, ebx
-        cmp esi, ebx
-        jae mono_4f23ae
-    mono_4f23b4:
-        test esi, esi
-        je mono_4f23d0
-        mov dl, byte ptr [ecx + 028h]
-        mov ebx, esi
-    mono_4f23bd:
-        mov eax, edx
-        xor dl, 01h
-        and eax, 0ffh
-        add edi, eax
-        dec esi
-        dec ebx
-        jne mono_4f23bd
-        mov byte ptr [ecx + 028h], dl
-    mono_4f23d0:
-        mov eax, dword ptr [esp + 018h]
-        mov dword ptr [ecx + 014h], edi
-        sub eax, esi
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        pop ecx
-        ret 04h
+#pragma runtime_checks("", off)
+// Main 004F2330..004F23E0 publishes each initial phase, then batches the wrapped tail phase.
+__declspec(noinline) std::uint32_t __fastcall skip_mono_voice_004f2330(WaveVoice* voice, void*, std::uint32_t) {
+    using Word = std::uint32_t;
+    volatile auto* object = voice;
+    const Word first = reinterpret_cast<Word>(object->input.block);
+    const Word first_bytes = first != 0 ? *reinterpret_cast<const volatile Word*>(first + 4u) : 0;
+    const Word loop_samples = first_bytes + first_bytes;
+    const Word second = reinterpret_cast<Word>(object->input.block);
+    Word cursor = reinterpret_cast<Word>(object->data);
+    const Word begin = second + 8u;
+    const Word second_bytes = second != 0 ? *reinterpret_cast<const volatile Word*>(second + 4u) : 0;
+    const auto* request = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    Word remaining = *request;
+    const Word end = second + second_bytes + 8u;
+    while (remaining != 0 && cursor != end) {
+        const auto phase = object->unknown_28;
+        object->unknown_28 = static_cast<std::uint8_t>(phase ^ 1u);
+        cursor += phase;
+        --remaining;
     }
+    if (remaining != 0 && object->argument_2d != 0 && loop_samples != 0) {
+        cursor = begin;
+        while (remaining >= loop_samples) remaining -= loop_samples;
+        if (remaining != 0) {
+            auto phase = object->unknown_28;
+            Word tail = remaining;
+            do {
+                cursor += phase;
+                phase = static_cast<std::uint8_t>(phase ^ 1u);
+                --remaining;
+            } while (--tail != 0);
+            object->unknown_28 = phase;
+        }
+    }
+    const Word original = *request;
+    object->data = reinterpret_cast<std::uint8_t*>(cursor);
+    return original - remaining;
 }
+#pragma runtime_checks("", restore)
 
 __declspec(naked) void __fastcall seek_mono_voice_004f23f0(WaveVoice*, void*, float) {
     __asm {
@@ -265,7 +143,7 @@ __declspec(naked) void __fastcall seek_mono_voice_004f23f0(WaveVoice*, void*, fl
         mov dword ptr [esp + 08h], 00h
         fild qword ptr [esp + 04h]
         fmul dword ptr [esp + 010h]
-        call ftol_006c5018
+        call _ftol
         mov ecx, dword ptr [esi + 010h]
         lea edx, [eax + ecx + 07h]
         mov dword ptr [esi + 014h], edx

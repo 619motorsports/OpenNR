@@ -2,8 +2,6 @@
 
 namespace nr2003::network {
 
-alignas(4) std::uint8_t discovery_send_profile_storage_00f5a22c[46]{};
-alignas(4) std::uint8_t discovery_request_profile_storage_00f5a3b4[46]{};
 const char discovery_send_description_00753c64[30] = "Broadcast frequency (seconds)";
 const char discovery_send_key_00753c84[16] = "bcast_send_freq";
 const char discovery_send_section_00753c94[15] = "Communications";

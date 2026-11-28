@@ -6,11 +6,22 @@
 #error This recovered function requires MSVC x86.
 #endif
 
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+extern void* renderer_00f5d8e4;
+#else
 namespace nr2003::menus {
+#endif
 
 #pragma runtime_checks("", off)
-// NR2003.exe 005D39D0..005D3A30, 97 bytes. Keep current output homes and both callback packets.
+// Main 005D39D0 / Server 005D34E0 bind one view, then release the source image.
+#if defined(NR2003_SERVER_FOREGROUND)
+__declspec(noinline) std::uint32_t __cdecl bind_texture_image_005d34e0(void*, void**, std::uint32_t) {
+    auto& renderer_slot = static_cast<void* volatile&>(renderer_00f5d8e4);
+#else
 __declspec(noinline) std::uint32_t __cdecl bind_texture_image_005d39d0(void*, void**, std::uint32_t) {
+    auto& renderer_slot = static_cast<void* volatile&>(renderer_00f5e874);
+#endif
     using Word = std::uint32_t;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     auto* image = reinterpret_cast<std::uint8_t*>(homes[0]);
@@ -24,7 +35,7 @@ __declspec(noinline) std::uint32_t __cdecl bind_texture_image_005d39d0(void*, vo
         const auto retain = *reinterpret_cast<Retain volatile*>(table);
         retain(view, table);
     } else {
-        auto* renderer = *static_cast<void* volatile*>(&renderer_00f5e874);
+        auto* renderer = renderer_slot;
         if (renderer) {
             const Word flags = homes[2];
             auto* table = *reinterpret_cast<void** volatile*>(renderer);

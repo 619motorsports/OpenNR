@@ -8,8 +8,6 @@ namespace network {
 
 static_assert(sizeof(IcmpTextBuffers) == 0x38, "ICMP text buffers size");
 static_assert(offsetof(IcmpTextBuffers, code) == 0x30, "ICMP code buffer offset");
-IcmpTextBuffers icmp_text_buffers_00f5c94c{};
-char icmp_numeric_codes_00fae580[11][8]{};
 
 const char* __cdecl unreachable_text_005cfa90(std::uint8_t code) {
     static const char* const labels[] = {

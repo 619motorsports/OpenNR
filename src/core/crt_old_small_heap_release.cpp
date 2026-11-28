@@ -1,40 +1,31 @@
 #include "crt_old_small_heap.h"
 
+#pragma runtime_checks("", off)
 namespace nr2003::core {
 
-__declspec(naked) void __cdecl release_old_small_region_006d2366(CrtOldSmallHeader*) {
-    __asm {
-        push esi
-        mov esi, dword ptr [esp + 0x8]
-        push 0x8000
-        push 0x0
-        push dword ptr [esi + 0x10]
-        call dword ptr [VirtualFree]
-        cmp dword ptr [crt_old_small_cursor_0075fb38], esi
-        jne short loc_6d238b
-        mov eax, dword ptr [esi + 0x4]
-        mov dword ptr [crt_old_small_cursor_0075fb38], eax
-    loc_6d238b:
-        cmp esi, offset crt_old_small_header_0075db18
-        je short loc_6d23b3
-        mov eax, dword ptr [esi + 0x4]
-        mov ecx, dword ptr [esi]
-        push esi
-        push 0x0
-        mov dword ptr [eax], ecx
-        mov eax, dword ptr [esi]
-        mov ecx, dword ptr [esi + 0x4]
-        mov dword ptr [eax + 0x4], ecx
-        push dword ptr [crt_heap_handle_00faeb68]
-        call dword ptr [HeapFree]
-        pop esi
-        ret
-    loc_6d23b3:
-        or dword ptr [crt_old_small_header_0075db18 + 0x10], -0x1
-        pop esi
-        ret
+// Main 006D2366..006D23BB. Reload links after writes can alias either neighbor.
+__declspec(noinline) void __cdecl release_old_small_region_006d2366(CrtOldSmallHeader* input) {
+    auto* const storage = input;
+    auto* const header = static_cast<volatile CrtOldSmallHeader*>(storage);
+    const auto reservation = header->reservation;
+    VirtualFree(reservation, 0, 0x8000);
+    auto* const cursor = static_cast<CrtOldSmallHeader* volatile*>(&crt_old_small_cursor_0075fb38);
+    if (*cursor == storage) *cursor = header->previous;
+    if (storage == &crt_old_small_header_0075db18) {
+        const auto previous = header->reservation;
+        (void)previous;
+        header->reservation = reinterpret_cast<std::uint8_t*>(0xffffffffu);
+        return;
     }
+    auto* previous = header->previous;
+    auto* next = header->next;
+    static_cast<volatile CrtOldSmallHeader*>(previous)->next = next;
+    next = header->next;
+    previous = header->previous;
+    static_cast<volatile CrtOldSmallHeader*>(next)->previous = previous;
+    const auto handle = *static_cast<HANDLE const volatile*>(&crt_heap_handle_00faeb68);
+    HeapFree(handle, 0, storage);
 }
 
 }
-
+#pragma runtime_checks("", restore)

@@ -1,6 +1,9 @@
 #include "track_model_state_morph.h"
 #include "rts_persistent_fields.h"
 #include "rts_memory_allocate_internal.h"
+#include "core/background_state_release.h"
+#include "network/session_result_archive.h"
+#include <intrin.h>
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
@@ -96,145 +99,72 @@ void* __fastcall construct_state_morph_005dd570(void* object) {
     return original;
 }
 
-// Free and base disposal keep their original incoming homes.
-__declspec(naked) void __fastcall dispose_state_morph_005dd590(void*) {
-    __asm {
-        push esi
-        mov esi, ecx
-        mov eax, [esi+90h]
-        mov dword ptr [esi], offset state_morph_table_006f87d4
-        test eax, eax
-        jz clear
-        push eax
-        call _memFree
-        add esp, 4
-    clear:
-        mov dword ptr [esi+90h], 0
-        mov ecx, esi
-        pop esi
-        jmp dispose_model_morph_vertices_005db1b0
-    }
+// Main 005DD590..005DD5BD, 46 bytes. Capture the allocation before publishing the descriptor table.
+__declspec(noinline) void __fastcall dispose_state_morph_005dd590(void* object) {
+    const U self = reinterpret_cast<U>(object);
+    const U allocation = *reinterpret_cast<const volatile U*>(self + 0x90u);
+    *reinterpret_cast<volatile U*>(self) = reinterpret_cast<U>(state_morph_table_006f87d4);
+    if (allocation != 0)
+        nr2003::core::memory_free_005cfccc(reinterpret_cast<void*>(allocation));
+    *reinterpret_cast<volatile U*>(self + 0x90u) = 0;
+    dispose_model_morph_vertices_005db1b0(object);
 }
 
 const char* __fastcall state_morph_class_005e4150(void*) {
     return state_morph_class_name_00755084;
 }
 
-__declspec(naked) void* __fastcall delete_state_morph_005e4160(void*, void*, U) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call dispose_state_morph_005dd590
-        test byte ptr [esp+8], 1
-        jz finished
-        test esi, esi
-        jz finished
-        push esi
-        call _memFree
-        add esp, 4
-    finished:
-        mov eax, esi
-        pop esi
-        ret 4
-    }
+// Main 005E4160..005E4181, 34 bytes. Read the original flag byte after disposal.
+__declspec(noinline) void* __fastcall delete_state_morph_005e4160(void* object, void*, U) {
+    auto* original = object;
+    auto* home = static_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
+    dispose_state_morph_005dd590(original);
+    const auto flags = *reinterpret_cast<const volatile std::uint8_t*>(home);
+    if ((flags & 1u) != 0 && original)
+        nr2003::core::memory_free_005cfccc(original);
+    return original;
 }
 
-// Context callbacks and copy retain the native packets and their lifetimes.
-__declspec(naked) void* __fastcall clone_state_morph_005dd640(void*, void*, void*) {
-    __asm {
-        push ebx
-        push esi
-        mov esi, [esp+0ch]
-        mov ebx, ecx
-        push ebx
-        mov ecx, esi
-        mov eax, [esi]
-        call dword ptr [eax+0ch]
-        test eax, eax
-        jnz found
-        push edi
-        call create_state_morph_005d83c0
-        mov edi, eax
-        test edi, edi
-        jz complete
-        push esi
-        push edi
-        mov ecx, ebx
-        call copy_state_morph_005dd5c0
-        test al, al
-        push edi
-        jnz publish
-        call PersistentObject::release
-        add esp, 4
-        xor edi, edi
-        jmp complete
-    publish:
-        mov edx, [esi]
-        push ebx
-        mov ecx, esi
-        call dword ptr [edx+8]
-    complete:
-        mov eax, edi
-        pop edi
-    found:
-        pop esi
-        pop ebx
-        ret 4
+// Main 005DD640..005DD68F, 80 bytes. Reload the publication table after factory and copy callbacks.
+__declspec(noinline) void* __fastcall clone_state_morph_005dd640(void* object, void*, void*) {
+    auto* home = static_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
+    const U context = home[0];
+    const U lookup_table = *reinterpret_cast<const volatile U*>(context);
+    const U lookup = *reinterpret_cast<const volatile U*>(lookup_table + 0x0Cu);
+    using Lookup = void* (__thiscall*)(void*, void*);
+    if (auto* existing = reinterpret_cast<Lookup>(lookup)(reinterpret_cast<void*>(context), object))
+        return existing;
+    auto* clone = create_state_morph_005d83c0();
+    if (!clone) return nullptr;
+    const U copied = copy_state_morph_005dd5c0(object, nullptr, clone, reinterpret_cast<void*>(context));
+    if (static_cast<std::uint8_t>(copied) == 0) {
+        nr2003::network::snapshot_release_jump_005cff12(static_cast<PersistentObject*>(clone));
+        return nullptr;
     }
+    const U publish_table = *reinterpret_cast<const volatile U*>(context);
+    const U publish = *reinterpret_cast<const volatile U*>(publish_table + 8u);
+    using Publish = void (__thiscall*)(void*, void*, void*);
+    reinterpret_cast<Publish>(publish)(reinterpret_cast<void*>(context), object, clone);
+    return clone;
 }
 
-// Archive calls publish the original argument word and nested provider homes.
-__declspec(naked) U __fastcall archive_state_morph_005e21e0(void*, void*, Archive*) {
-    __asm {
-        push esi
-        push edi
-        mov edi, [esp+0ch]
-        mov esi, ecx
-        push edi
-        call archive_model_morph_vertices_005e1730
-        cmp eax, 1
-        je version
-        pop edi
-        xor eax, eax
-        pop esi
-        ret 4
-    version:
-        lea eax, [esp+0ch]
-        push 4
-        push eax
-        mov ecx, edi
-        mov dword ptr [esp+14h], 1
-        call Archive::transferBytes
-        test eax, eax
-        jnz check_version
-        pop edi
-        pop esi
-        ret 4
-    check_version:
-        mov eax, [edi+5]
-        test eax, eax
-        jnz transfer
-        cmp dword ptr [esp+0ch], 1
-        je transfer
-        pop edi
-        xor eax, eax
-        pop esi
-        ret 4
-    transfer:
-        mov ecx, [esi+10h]
-        add esi, 90h
-        shl ecx, 3
-        push ecx
-        push esi
-        mov ecx, edi
-        call Archive::transferPointer
-        neg eax
-        sbb eax, eax
-        pop edi
-        neg eax
-        pop esi
-        ret 4
-    }
+// Main 005E21E0..005E224D, 110 bytes. The original archive home becomes the transferred version word.
+__declspec(noinline) U __fastcall archive_state_morph_005e21e0(void* object, void*, Archive*) {
+    auto* home = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
+    const U archive = home[0];
+    const U self = reinterpret_cast<U>(object);
+    if (archive_model_morph_vertices_005e1730(object, nullptr, reinterpret_cast<Archive*>(archive)) != 1)
+        return 0;
+    home[0] = 1;
+    const U transferred = reinterpret_cast<nr2003::network::SnapshotArchiveView*>(archive)->transfer_bytes_005cff5a(
+        const_cast<U*>(home), 4);
+    if (transferred == 0) return 0;
+    const U mode = *reinterpret_cast<const volatile U*>(archive + 5u);
+    if (mode == 0 && home[0] != 1) return 0;
+    const U count = *reinterpret_cast<const volatile U*>(self + 0x10u);
+    const U result = static_cast<U>(reinterpret_cast<Archive*>(archive)->transferPointer(
+        reinterpret_cast<void**>(self + 0x90u), count << 3u));
+    return result != 0 ? 1u : 0u;
 }
 }
 #pragma optimize("", on)

@@ -57,13 +57,20 @@ __declspec(noinline) void __cdecl release_view_profile_005fb650() {
     *acquired_view_profile_00f727a0 = nullptr;
 }
 
-// NR2003.exe 005FB680..005FB69F. Gameplay remains a genuine external dependency.
+#pragma runtime_checks("", off)
+#pragma optimize("gty", on)
+// NR2003.exe 005FB680..005FB69F. Reload the active profile after its first callback.
 __declspec(noinline) void __cdecl advance_active_view_005fb680() {
+    using Update = void(__thiscall*)(void*);
     auto* profile = *active_view_profile_00f7279c;
     if (!profile) return;
-    pump_detail::invoke(profile, 0x34);
+    auto* table = *static_cast<const volatile std::uintptr_t* volatile*>(profile);
+    reinterpret_cast<Update>(table[0x34 / 4])(profile);
     profile = *active_view_profile_00f7279c;
-    pump_detail::invoke(profile, 0x38);
+    table = *static_cast<const volatile std::uintptr_t* volatile*>(profile);
+    reinterpret_cast<Update>(table[0x38 / 4])(profile);
     core::advance_game_server_view_0061d820();
 }
-}
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
+} // namespace nr2003::menus

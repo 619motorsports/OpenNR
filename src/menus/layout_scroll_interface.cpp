@@ -3,46 +3,40 @@
 #include "layout_selection_group.h"
 #include "layout_file_list_selection.h"
 #include "layout_scroll_notifications.h"
+#include <intrin.h>
 namespace nr2003::menus {
 // Public packets, partial EAX results, and native tail receivers remain observable.
-__declspec(naked) void* __fastcall destroy_scroll_group_00607360(void*, void*, std::uint32_t) {
-    __asm {
-        push	esi
-        mov	esi, ecx
-        call dispose_layout_group_0060a0b0
-        test	byte ptr [esp + 08h], 01h
-        je loc_0060737c
-        test	esi, esi
-        je loc_0060737c
-        push	esi
-        call mem_free_005cfccc
-        add	esp, 04h
-    loc_0060737c:
-        mov	eax, esi
-        pop	esi
-        ret	04h
-    }
+// Main 00607360..00607381 reads the original delete flag only after disposal.
+#pragma runtime_checks("", off)
+#pragma optimize("gty", on)
+__declspec(noinline) void* __fastcall destroy_scroll_group_00607360(void* group, void*, std::uint32_t) {
+    const auto address = reinterpret_cast<std::uint32_t>(group);
+    const auto* const flag = static_cast<const volatile std::uint8_t*>(_AddressOfReturnAddress()) + 4;
+    dispose_layout_group_0060a0b0(group, nullptr);
+    if ((*flag & 1u) != 0 && address != 0) mem_free_005cfccc(reinterpret_cast<void*>(address));
+    return reinterpret_cast<void*>(address);
 }
-__declspec(naked) std::uint32_t __fastcall configure_scroll_group_child_006072a0(void*, void*) {
-    __asm {
-        xor	edx, edx
-        push	esi
-        mov	esi, dword ptr [ecx]
-        xor	eax, eax
-        push	edx
-        push	eax
-        mov	eax, dword ptr [ecx + 01adh]
-        push	eax
-        call	dword ptr [esi + 090h]
-        pop	esi
-        _emit 0xC3
-    }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
+// Main 006072A0..006072B7. Read the table before the child, then pass the native packet.
+#pragma runtime_checks("", off)
+#pragma optimize("gty", on)
+__declspec(noinline) std::uint32_t __fastcall configure_scroll_group_child_006072a0(void* group, void*) {
+    using Word = std::uint32_t;
+    using Configure = Word (__fastcall*)(void*, void*, Word, Word, Word);
+    const Word self = reinterpret_cast<Word>(group);
+    const Word table = *reinterpret_cast<const volatile Word*>(self);
+    const Word child = *reinterpret_cast<const volatile Word*>(self + 0x1adu);
+    const Word method = *reinterpret_cast<const volatile Word*>(table + 0x90u);
+    return reinterpret_cast<Configure>(method)(group, nullptr, child, 0, 0);
 }
-__declspec(naked) std::uint32_t __fastcall forward_scroll_group_selection_00607350(void*, void*, std::uint32_t) {
-    __asm {
-        jmp set_scroll_list_selection_006070b0
-    }
+
+// Main 00607350..00607354. Both compiler configurations retain the original tail transfer.
+__declspec(noinline) std::uint32_t __fastcall forward_scroll_group_selection_00607350(void* group, void* inherited_edx, std::uint32_t selection) {
+    return set_scroll_list_selection_006070b0(group, inherited_edx, selection);
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 std::int32_t __fastcall read_scroll_group_selection_00607160(void* group, void*, std::int32_t* output) {
     const auto value = file_list_selection_006070a0(group, nullptr);
     *static_cast<volatile std::int32_t*>(output) = value;
@@ -68,93 +62,79 @@ __declspec(naked) std::uint32_t __fastcall enable_scroll_group_if_enabled_006072
         _emit 0xC3
     }
 }
-__declspec(naked) std::uint32_t __fastcall forward_scroll_group_event_00607120(void*, void*, std::uint32_t, void*, std::uint32_t, std::uint32_t) {
-    __asm {
-        mov	eax, ecx
-        mov	ecx, dword ptr [esp + 08h]
-        push	esi
-        cmp	ecx, dword ptr [eax + 09c9h]
-        jne loc_00607153
-        mov	edx, dword ptr [esp + 014h]
-        mov	ecx, dword ptr [eax + 0ah]
-        test	edx, edx
-        mov	esi, dword ptr [ecx]
-        push	edx
-        jge loc_0060714a
-        push	0aaa4001h
-        push	eax
-        call	dword ptr [esi + 040h]
-        pop	esi
-        ret	010h
-    loc_0060714a:
-        push	0aaa4000h
-        push	eax
-        call	dword ptr [esi + 040h]
-    loc_00607153:
-        pop	esi
-        ret	010h
-    }
+// Main 00607120..00607156 forwards only the configured sender's event.
+#pragma runtime_checks("", off)
+#pragma optimize("gty", on)
+__declspec(noinline) std::uint32_t __fastcall forward_scroll_group_event_00607120(
+    void* group, void*, std::uint32_t, void*, std::uint32_t, std::uint32_t) {
+    using Word = std::uint32_t;
+    using Notify = Word (__fastcall*)(void*, Word, Word, Word, Word);
+    const Word self = reinterpret_cast<Word>(group);
+    const auto* const homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word sender = homes[1];
+    const Word configured = *reinterpret_cast<const volatile Word*>(self + 0x9c9u);
+    if (sender != configured) return self;
+    const Word payload = homes[3];
+    const Word parent = *reinterpret_cast<const volatile Word*>(self + 0xau);
+    const Word table = *reinterpret_cast<const volatile Word*>(parent);
+    const Word method = *reinterpret_cast<const volatile Word*>(table + 0x40u);
+    const Word event = static_cast<std::int32_t>(payload) < 0 ? 0xaaa4001u : 0xaaa4000u;
+    return reinterpret_cast<Notify>(method)(reinterpret_cast<void*>(parent), payload, self, event, payload);
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 __declspec(naked) std::uint32_t __fastcall ignore_scroll_group_word_00607340(void*, void*, std::uint32_t) {
     __asm {
         ret	04h
     }
 }
-__declspec(naked) std::uint32_t __fastcall propagate_scroll_group_range_00607170(void*, void*, void*, std::uint32_t, std::uint32_t) {
-    __asm {
-        mov	eax, dword ptr [esp + 04h]
-        push	ebx
-        mov	ebx, dword ptr [esp + 0ch]
-        push	esi
-        mov	esi, dword ptr [esp + 014h]
-        push	edi
-        push	esi
-        push	ebx
-        push	eax
-        mov	edi, ecx
-        call propagate_multiline_range_005fdf00
-        sub	esi, ebx
-        jne loc_006071bb
-        mov	eax, dword ptr [edi + 05adh]
-        cmp	eax, 01h
-        jle loc_006071ae
-        lea	esi, [edi + 01b1h]
-        lea	ebx, [eax - 01h]
-    loc_006071a1:
-        mov	ecx, dword ptr [esi]
-        mov	edx, dword ptr [ecx]
-        call	dword ptr [edx + 04ch]
-        add	esi, 04h
-        dec	ebx
-        jne loc_006071a1
-    loc_006071ae:
-        mov	byte ptr [edi + 09ceh], 01h
-        pop	edi
-        pop	esi
-        pop	ebx
-        ret	0ch
-    loc_006071bb:
-        mov	al, byte ptr [edi + 09cdh]
-        test	al, al
-        je loc_006071e6
-        mov	eax, dword ptr [edi + 05adh]
-        cmp	eax, 01h
-        jle loc_006071e6
-        lea	esi, [edi + 01b1h]
-        lea	ebx, [eax - 01h]
-    loc_006071d9:
-        mov	ecx, dword ptr [esi]
-        mov	eax, dword ptr [ecx]
-        call	dword ptr [eax + 050h]
-        add	esi, 04h
-        dec	ebx
-        jne loc_006071d9
-    loc_006071e6:
-        mov	byte ptr [edi + 09ceh], 00h
-        pop	edi
-        pop	esi
-        pop	ebx
-        ret	0ch
+// Main 00607170..006071F2. Keep early range words and late child state in their native order.
+#pragma runtime_checks("", off)
+#pragma optimize("gty", on)
+__declspec(noinline) std::uint32_t __fastcall propagate_scroll_group_range_00607170(void* group, void* inherited_edx, void*, std::uint32_t, std::uint32_t) {
+    using Word = std::uint32_t;
+    using Propagate = std::uint64_t (__fastcall*)(void*, void*, void*, Word, Word);
+    using Notify = std::uint64_t (__fastcall*)(void*, void*);
+    union Registers {
+        std::uint64_t value;
+        struct { Word eax, edx; } words;
+    } output;
+    const Word self = reinterpret_cast<Word>(group);
+    const auto* const homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word context = homes[0];
+    const Word first = homes[1];
+    const Word last = homes[2];
+    // shortcut: This checked MSVC x86 carrier captures EDX; recheck compiler or flag changes.
+    output.value = reinterpret_cast<Propagate>(&propagate_multiline_range_005fdf00)(group, inherited_edx, reinterpret_cast<void*>(context), first, last);
+    Word result = output.words.eax;
+    Word live_edx = output.words.edx;
+    const bool equal = first == last;
+    bool visit = equal;
+    if (!equal) {
+        const Word flag = *reinterpret_cast<const volatile std::uint8_t*>(self + 0x9cdu);
+        result = (result & 0xffffff00u) | flag;
+        visit = flag != 0;
     }
+    if (visit) {
+        const Word count = *reinterpret_cast<const volatile Word*>(self + 0x5adu);
+        result = count;
+        if (static_cast<std::int32_t>(count) > 1) {
+            Word child_slot = self + 0x1b1u;
+            Word remaining = count - 1u;
+            do {
+                const Word child = *reinterpret_cast<const volatile Word*>(child_slot);
+                const Word table = *reinterpret_cast<const volatile Word*>(child);
+                const Word method = *reinterpret_cast<const volatile Word*>(table + (equal ? 0x4cu : 0x50u));
+                output.value = reinterpret_cast<Notify>(method)(reinterpret_cast<void*>(child), reinterpret_cast<void*>(equal ? table : live_edx));
+                result = output.words.eax;
+                live_edx = output.words.edx;
+                child_slot += 4u;
+            } while (--remaining != 0);
+        }
+    }
+    *reinterpret_cast<volatile std::uint8_t*>(self + 0x9ceu) = equal;
+    return result;
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 }

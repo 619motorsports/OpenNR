@@ -39,8 +39,28 @@ std::uint32_t __stdcall win_main_005f5180(HINSTANCE instance, HINSTANCE previous
 
 std::int32_t __cdecl rts_begin_006c3938(char* command, HWND* window, bool argument_3);
 void __cdecl rts_end_006c3932();
-#pragma comment(linker, "/alternatename:?rts_begin_006c3938@core@nr2003@@YAHPADPAPAUHWND__@@_N@Z=?rtsBegin@@YA?AW4success@@PBDPAX_N@Z")
-#pragma comment(linker, "/alternatename:?rts_end_006c3932@core@nr2003@@YAXXZ=?rtsEnd@@YAXXZ")
 std::uint32_t __cdecl game_main_0043e5a0(std::int32_t count, char** arguments);
+
+}
+
+namespace nr2003::server {
+
+struct ApplicationState {
+    HWND window;
+    HINSTANCE instance;
+    char launch_path[0x105];
+    std::uint8_t launch_path_padding[3];
+    char launch_arguments[0x105];
+    std::uint8_t screensaver_was_active;
+    std::int32_t shell_launch;
+};
+static_assert(offsetof(ApplicationState, launch_path) == 8);
+static_assert(offsetof(ApplicationState, launch_arguments) == 0x110);
+static_assert(offsetof(ApplicationState, screensaver_was_active) == 0x215);
+static_assert(offsetof(ApplicationState, shell_launch) == 0x218);
+static_assert(sizeof(ApplicationState) == 0x21c);
+
+extern ApplicationState application_state_00f6d938;
+extern std::int32_t show_mode_0075456c;
 
 }

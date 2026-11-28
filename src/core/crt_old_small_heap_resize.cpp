@@ -1,90 +1,57 @@
 #include "crt_heap_resize.h"
 #include "crt_memory.h"
 
+#pragma runtime_checks("", off)
 namespace nr2003::core {
 
-__declspec(naked) std::int32_t __cdecl resize_old_small_block_006d2846(CrtOldSmallHeader*, void*, void*, std::uint32_t) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        push ecx
-        mov edx, dword ptr [ebp + 0x10]
-        push ebx
-        mov ebx, dword ptr [ebp + 0xc]
-        push esi
-        movzx ecx, byte ptr [edx]
-        push edi
-        mov edi, dword ptr [ebp + 0x8]
-        and dword ptr [ebp - 0x4], 0x0
-        mov eax, ebx
-        sub eax, dword ptr [edi + 0x10]
-        sar eax, 0xc
-        cmp ecx, dword ptr [ebp + 0x14]
-        lea edi, [edi + 8*eax + 0x18]
-        jbe short loc_6d2880
-        mov eax, dword ptr [ebp + 0x14]
-        sub ecx, eax
-        mov byte ptr [edx], al
-        add dword ptr [edi], ecx
-        mov dword ptr [edi + 0x4], 0xf1
-        jmp short loc_6d28e0
-    loc_6d2880:
-        jae short loc_6d28e7
-        mov eax, dword ptr [ebp + 0x14]
-        lea esi, [edx + eax]
-        lea eax, [ebx + 0xf8]
-        cmp eax, esi
-        jb short loc_6d28e7
-        lea eax, [ecx + edx]
-    loc_6d2895:
-        cmp eax, esi
-        jae short loc_6d28a3
-        cmp byte ptr [eax], 0x0
-        jne short loc_6d28a1
-        inc eax
-        jmp short loc_6d2895
-    loc_6d28a1:
-        cmp eax, esi
-    loc_6d28a3:
-        jne short loc_6d28e7
-        mov al, byte ptr [ebp + 0x14]
-        mov byte ptr [edx], al
-        mov eax, dword ptr [ebx]
-        cmp edx, eax
-        ja short loc_6d28db
-        cmp esi, eax
-        jbe short loc_6d28db
-        lea eax, [ebx + 0xf8]
-        cmp esi, eax
-        jae short loc_6d28d2
-        xor eax, eax
-        mov dword ptr [ebx], esi
-        cmp byte ptr [esi], al
-        jne short loc_6d28cd
-    loc_6d28c6:
-        inc eax
-        cmp byte ptr [esi + eax], 0x0
-        je short loc_6d28c6
-    loc_6d28cd:
-        mov dword ptr [ebx + 0x4], eax
-        jmp short loc_6d28db
-    loc_6d28d2:
-        and dword ptr [ebx + 0x4], 0x0
-        lea eax, [ebx + 0x8]
-        mov dword ptr [ebx], eax
-    loc_6d28db:
-        sub ecx, dword ptr [ebp + 0x14]
-        add dword ptr [edi], ecx
-    loc_6d28e0:
-        mov dword ptr [ebp - 0x4], 0x1
-    loc_6d28e7:
-        mov eax, dword ptr [ebp - 0x4]
-        pop edi
-        pop esi
-        pop ebx
-        leave
-        ret
+// Main 006D2846..006D28EE. Read the requested size again after writes that can alias its home.
+__declspec(noinline) std::int32_t __cdecl resize_old_small_block_006d2846(
+    CrtOldSmallHeader* volatile input, void* volatile page_input,
+    void* volatile cell_input, std::uint32_t volatile requested) {
+    using Word = std::uint32_t;
+    const Word cell = reinterpret_cast<Word>(cell_input);
+    const Word page = reinterpret_cast<Word>(page_input);
+    const Word old_units = *reinterpret_cast<volatile std::uint8_t*>(cell);
+    const Word header = reinterpret_cast<Word>(input);
+    const Word reservation = reinterpret_cast<Word>(
+        reinterpret_cast<const volatile CrtOldSmallHeader*>(header)->reservation);
+    const auto index = static_cast<std::int32_t>(page - reservation) >> 12;
+    const Word compared = requested;
+    auto* const free_units = reinterpret_cast<volatile Word*>(header + static_cast<Word>(index) * 8u + 0x18u);
+    if (old_units > compared) {
+        const Word size = requested;
+        *reinterpret_cast<volatile std::uint8_t*>(cell) = static_cast<std::uint8_t>(size);
+        *free_units = *free_units + (old_units - size);
+        *(free_units + 1) = 241;
+        return 1;
     }
+    if (old_units == compared) return 0;
+    const Word end = cell + requested;
+    if (page + 0xf8u < end) return 0;
+    Word scan = cell + old_units;
+    while (scan < end && *reinterpret_cast<const volatile std::uint8_t*>(scan) == 0) ++scan;
+    if (scan != end) return 0;
+    *reinterpret_cast<volatile std::uint8_t*>(cell) = *reinterpret_cast<const volatile std::uint8_t*>(&requested);
+    auto* const current = reinterpret_cast<volatile Word*>(page);
+    const Word cursor = *current;
+    if (cell <= cursor && end > cursor) {
+        if (end < page + 0xf8u) {
+            *current = end;
+            Word run = 0;
+            while (*reinterpret_cast<const volatile std::uint8_t*>(end + run) == 0) ++run;
+            *reinterpret_cast<volatile Word*>(page + 4u) = run;
+        } else {
+            auto* const run = reinterpret_cast<volatile Word*>(page + 4u);
+            const Word previous = *run;
+            (void)previous;
+            *run = 0;
+            *current = page + 8u;
+        }
+    }
+    const Word size = requested;
+    *free_units = *free_units + (old_units - size);
+    return 1;
 }
 
 }
+#pragma runtime_checks("", restore)

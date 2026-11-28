@@ -9,6 +9,11 @@
 #include "window_dialog_commands.h"
 
 namespace nr2003::menus {
+
+// This is the observer's own writable-image literal, not the profile cache path.
+#pragma section(".data$bitmap_observer_path", read, write)
+__declspec(allocate(".data$bitmap_observer_path")) alignas(4) const char bitmap_observer_directory_0075667c[] = "LAYOUT";
+
 void* const layout_bitmap_observer_sprite_table_006fa910[26] = {
     reinterpret_cast<void*>(view_resource_ready_005fc800),
     reinterpret_cast<void*>(destroy_bitmap_observer_sprite_0061b210),

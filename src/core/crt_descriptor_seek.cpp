@@ -1,62 +1,33 @@
 #include "crt_descriptor_state.h"
+#include <intrin.h>
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
+#pragma runtime_checks("", off)
 namespace nr2003::core {
 
-__declspec(naked) DWORD __cdecl crt_seek_descriptor_locked_006d475f(std::int32_t, LONG, DWORD) {
-    __asm {
-        push esi
-        mov esi, dword ptr [esp + 0x8]
-        push edi
-        push esi
-        call crt_descriptor_handle_006d7c3f
-        cmp eax, -0x1
-        pop ecx
-        jne crtio_6d477e
-        call thread_errno_006d0586
-        mov dword ptr [eax], 0x9
-        jmp crtio_6d47ab
-    crtio_6d477e:
-        push dword ptr [esp + 0x14]
-        push 0x0
-        push dword ptr [esp + 0x18]
-        push eax
-        call dword ptr [SetFilePointer]
-        mov edi, eax
-        cmp edi, -0x1
-        jne crtio_6d479e
-        call dword ptr [GetLastError]
-        jmp crtio_6d47a0
-    crtio_6d479e:
-        xor eax, eax
-    crtio_6d47a0:
-        test eax, eax
-        je crtio_6d47b0
-        push eax
-        call map_thread_error_006d0513
-        pop ecx
-    crtio_6d47ab:
-        or eax, -0x1
-        jmp crtio_6d47cf
-    crtio_6d47b0:
-        mov ecx, esi
-        and esi, 0x1f
-        sar ecx, 0x5
-        mov eax, esi
-        mov ecx, dword ptr [4*ecx + crt_descriptor_blocks_00faeb80]
-        lea eax, [eax + 8*eax]
-        and byte ptr [ecx + 4*eax + 0x4], -0x3
-        lea eax, [ecx + 4*eax + 0x4]
-        mov eax, edi
-    crtio_6d47cf:
-        pop edi
-        pop esi
-        ret
+// Main 006D475F, 115 bytes. Read origin before distance, only after the handle query succeeds.
+__declspec(noinline) DWORD __cdecl crt_seek_descriptor_locked_006d475f(std::int32_t, LONG, DWORD) {
+    using Word = std::uint32_t;
+    const auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const auto value = homes[0];
+    const auto handle = crt_descriptor_handle_006d7c3f(static_cast<std::int32_t>(value));
+    if (handle == INVALID_HANDLE_VALUE) {
+        *static_cast<volatile std::int32_t*>(thread_errno_006d0586()) = 9;
+        return 0xffffffffu;
     }
+    const auto origin = homes[2];
+    const auto distance = homes[1];
+    const DWORD position = SetFilePointer(handle, static_cast<LONG>(distance), nullptr, origin);
+    const DWORD error = position == 0xffffffffu ? GetLastError() : 0u;
+    if (error != 0) {
+        map_thread_error_006d0513(error);
+        return 0xffffffffu;
+    }
+    const auto block = (value >> 5) | ((value & 0x80000000u) ? 0xf8000000u : 0u);
+    const auto slot = reinterpret_cast<Word>(crt_descriptor_blocks_00faeb80) + block * 4u;
+    const auto current = *reinterpret_cast<const volatile Word*>(slot);
+    *reinterpret_cast<volatile std::uint8_t*>(current + (value & 31u) * 36u + 4u) &= 0xfdu;
+    return position;
 }
 
 }
-
+#pragma runtime_checks("", restore)

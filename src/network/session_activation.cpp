@@ -1,5 +1,9 @@
 #include "session_activation.h"
 #include "session_queues.h"
+#include "recording_lifecycle.h"
+#include "core/game_server_session_transition.h"
+#include "graphics/main_model_render_selection.h"
+#include "physics/pit_lane_query.h"
 
 namespace nr2003::network {
 
@@ -50,6 +54,17 @@ __declspec(noinline) void __cdecl activate_client_session_005badb0(void*) {
         return;
     }
     core::set_game_background_request_0055a5b0(2);
+}
+
+// Keep this caller outside the compiled file that reads its physical argument homes.
+// NR2003.exe 005BB2F0..005BB339, 74 original bytes.
+__declspec(noinline) void __cdecl deactivate_recording_session_005bb2f0() {
+    core::set_game_background_request_0055a5b0(0);
+    core::stop_recording_session_models_00550a10();
+    if (model_frame_enabled_00551880() != 0) core::initialize_session_packets_00551800();
+    if (static_cast<std::uint8_t>(nr::physics::default_model_ready_00500800()) == 0) return;
+    default_session_transition_0055a610()->set_linked_00568d10(0, 0, 0.0f);
+    change_recording_playback_005024a0(20.0f, 0, 1);
 }
 
 }

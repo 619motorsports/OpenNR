@@ -4,9 +4,9 @@
 #include "ogl_frame_timing.h"
 #include "ogl_texture_upload.h"
 namespace nr::graphics {
-extern const std::uint8_t ogl_perspective_table_10065510[];
-extern const std::uint8_t ogl_perspective_table_10065468[];
-extern const std::uint8_t ogl_perspective_table_10065400[];
+extern const void* const ogl_perspective_table_10065510[16];
+extern const void* const ogl_perspective_table_10065468[16];
+extern const void* const ogl_perspective_table_10065400[25];
 extern const float ogl_perspective_angle_scale_100653f4;
 std::uint32_t __fastcall create_ogl_perspective_view_10004200(void*, void*, void**);
 void __fastcall set_ogl_perspective_frustum_100043c0(void*, void*, float, float, float, float, float, float);

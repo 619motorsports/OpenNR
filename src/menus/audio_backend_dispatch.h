@@ -24,6 +24,10 @@ HRESULT __stdcall direct_sound_fallback_0061b830(const GUID*, IDirectSound**, IU
 std::int32_t __cdecl current_listener_mode_004efd80();
 std::int32_t __cdecl convert_audio_volume_006c3b70(float);
 std::uint32_t __cdecl transform_listener_vector_005f6dc0(float*, const float*, const float*);
+void update_backend_listener(void* handle, IDirectSound3DListener* volatile& listener_source,
+    IDirectSoundBuffer* volatile& primary_source, const volatile std::int32_t& mode,
+    volatile ListenerSnapshot& snapshot, const volatile float& volume, volatile float& applied);
+std::int32_t convert_audio_volume_bits(std::uint32_t volume_bits);
 namespace audio_transform_detail {
 void __cdecl dot(float*,const volatile float*,const volatile float*,const volatile float*,
     const volatile float*,const volatile float*,const volatile float*);

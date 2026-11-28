@@ -2,41 +2,6 @@
 
 namespace nr2003::core {
 
-char season_event_labels_00d68ab0[64][16]{};
-char season_day_labels_00d68990[8][16]{};
-char season_hour_labels_00d47dc8[8][16]{};
-char season_minute_labels_00d68a28[8][16]{};
-char season_name_00d68eb8[256]{};
-SeasonNameProfile season_name_profile_00d4ae00{};
-std::uint32_t season_year_00d68fb8{};
-SeriesIntegerProfile season_year_profile_00d4add0{};
-std::uint32_t season_event_count_00d68fbc{};
-SeriesIntegerProfile season_event_count_profile_00d65c48{};
-char season_track_names_00d54228[64][32]{};
-SeriesNameProfile season_track_profiles_00d5c2c8[64]{};
-char season_event_names_00d5dc48[64][48]{};
-SeasonEventNameProfile season_event_name_profiles_00d667f8[64]{};
-char season_short_names_00d48050[64][48]{};
-SeasonEventNameProfile season_short_name_profiles_00d48c50[64]{};
-char season_artwork_names_00d50c28[64][32]{};
-SeriesNameProfile season_artwork_profiles_00d520a8[64]{};
-std::uint32_t season_months_00d65b48[64]{};
-SeriesIntegerProfile season_month_profiles_00d64fc8[64]{};
-std::uint32_t season_days_00d47e50[64]{};
-SeriesIntegerProfile season_day_profiles_00d65c78[64]{};
-std::uint32_t season_laps_00d54a28[64]{};
-SeriesIntegerProfile season_lap_profiles_00d51528[64]{};
-std::uint32_t season_grids_00d47f50[64]{};
-SeriesIntegerProfile season_grid_profiles_00d5e848[64]{};
-std::uint32_t season_session_counts_00d51428[64]{};
-SeriesIntegerProfile season_session_count_profiles_00d55b48[64]{};
-std::uint32_t season_session_days_00d55328[64][8]{};
-SeriesIntegerProfile season_session_day_profiles_00d4b028[64][8]{};
-std::uint32_t season_session_hours_00d53a28[64][8]{};
-SeriesIntegerProfile season_session_hour_profiles_00d566c8[64][8]{};
-std::uint32_t season_session_minutes_00d54b28[64][8]{};
-SeriesIntegerProfile season_session_minute_profiles_00d5f3c8[64][8]{};
-std::uint32_t season_reset_values_00d55b28[8]{};
 char season_text_0074fe80[8] = {69, 118, 101, 110, 116, 37, 100, 0};
 char season_text_0074fe88[13] = {115, 101, 115, 115, 105, 111, 110, 37, 100, 68, 97, 121, 0};
 char season_text_0074fe98[14] = {115, 101, 115, 115, 105, 111, 110, 37, 100, 72, 111, 117, 114, 0};

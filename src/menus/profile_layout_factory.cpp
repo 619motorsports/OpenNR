@@ -126,7 +126,7 @@ __declspec(noinline) std::uint8_t __cdecl create_layout_resource_0060d680(Layout
             push eax
             push ecx
             lea ecx, rectangle
-            call initialize_layout_rectangle_00486b00
+            call LayoutRectangleView::initialize_layout_rectangle_00486b00
             mov ecx, dword ptr [edi+439h]
             mov edx, dword ptr [edi+431h]
             mov esi, eax

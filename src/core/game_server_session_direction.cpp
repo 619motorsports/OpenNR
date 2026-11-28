@@ -161,7 +161,7 @@ static void __cdecl update_direction_packet(void* object,volatile U* incoming,vo
         fld dword ptr [eax + 4]
         fmul dword ptr [input_span_threshold_006e9824]
         fld st(0)
-        call ftol_006c5018
+        call _ftol
         mov edi,eax
         mov first_phase,eax
         mov eax,incoming
@@ -172,7 +172,7 @@ static void __cdecl update_direction_packet(void* object,volatile U* incoming,vo
         mov ebx,packet
         fld st(0)
         mov [ebx + 10h],edx
-        call ftol_006c5018
+        call _ftol
         mov ebx,incoming
         fild dword ptr [ebx]
         mov second_phase,eax

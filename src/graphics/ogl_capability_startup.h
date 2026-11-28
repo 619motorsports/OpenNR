@@ -4,7 +4,8 @@
 #include "ogl_texture_interface.h"
 
 namespace nr::graphics {
-extern const std::uint8_t ogl_capability_table_100657d8[];
+using OglCapabilityDelete = void* (__fastcall*)(void*, void*, std::uint8_t);
+extern OglCapabilityDelete const ogl_capability_table_100657d8[1];
 
 std::int32_t __cdecl initialize_ogl_capabilities_1000a920();
 std::uint32_t __cdecl reset_ogl_capabilities_1000a930();

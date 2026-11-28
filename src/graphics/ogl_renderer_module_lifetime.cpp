@@ -4,7 +4,7 @@ namespace nr::graphics {
 
 // rend_ogl.dll 100128D0..10012940.
 void __fastcall destroy_ogl_renderer_100128d0(OglRendererStorage* renderer) {
-    ogl_module_store(renderer, 0, ogl_renderer_table_100659f8);
+    ogl_module_store(renderer, 0, &ogl_renderer_table_100659f8);
     release_ogl_renderer_child_10014cab(renderer);
     DeleteCriticalSection(&ogl_renderer_lock_10079e70);
     auto module = ogl_module_field<HMODULE>(renderer, 0x53);

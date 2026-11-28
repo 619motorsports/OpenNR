@@ -2,10 +2,28 @@
 
 namespace nr::graphics {
 
-// rend_ogl.dll 10010410, 12 bytes. The original signed BYTE lookup has no range check.
+char ogl_named_resource_probe_path_10071f90[] = R"(C:\Views\prgbuild2_nr2003_beta\psys\render\OpenGL\src\stamps.cpp)";
+char ogl_named_resource_probe_path_10071fd8[] = R"(C:\Views\prgbuild2_nr2003_beta\psys\render\OpenGL\src\stamps.cpp)";
+
+namespace {
+constexpr auto texture_exponents_1006ed18 = [] {
+    struct Table { std::int8_t values[4097]; } table{};
+    unsigned limit = 1;
+    std::int8_t exponent = 0;
+    for (unsigned dimension = 2; dimension <= 4096; ++dimension) {
+        if (dimension > limit) {
+            limit *= 2;
+            ++exponent;
+        }
+        table.values[dimension] = exponent;
+    }
+    return table;
+}();
+}
+
+// rend_ogl.dll 10010410 indexes the ceil-log2 table.
 std::int32_t __cdecl lookup_ogl_named_resource_exponent_10010410(std::int32_t dimension) {
-    const auto index = *reinterpret_cast<volatile std::int32_t*>(&dimension);
-    return *reinterpret_cast<volatile std::int8_t*>(reinterpret_cast<std::uintptr_t>(ogl_named_resource_exponents_1006ed18) + static_cast<std::uint32_t>(index));
+    return texture_exponents_1006ed18.values[dimension];
 }
 
 // rend_ogl.dll 1002EFE0, 91 bytes. Output aliases retain the native store and flag-load order.
@@ -58,15 +76,15 @@ std::uint32_t __cdecl probe_ogl_named_resource_shape_1002ef00(std::int32_t width
 // rend_ogl.dll 10031290, 84 bytes. Capture the name first, then reload the flag after copy.
 void* __fastcall construct_ogl_named_resource_10031290(void* object, void*, std::uint8_t alpha, const char* text) {
     const auto* name = *reinterpret_cast<const char* volatile*>(&text);
-    ogl_frame_field<void*>(object, 0) = ogl_named_resource_table_10066db0;
+    ogl_frame_field<const void*>(object, 0) = ogl_named_resource_table_10066db0;
     ogl_frame_field<std::uint32_t>(object, 8) = 1;
     ogl_frame_field<void*>(object, 4) = ogl_named_resource_table_100656d8;
     ogl_strncpy_10059c00(reinterpret_cast<char*>(object) + 12, name, 256);
     const auto flag = *reinterpret_cast<volatile std::uint8_t*>(&alpha);
     ogl_frame_field<std::uint32_t>(object, 0x10c) = 0;
     ogl_frame_field<std::uint8_t>(object, 0x110) = flag;
-    ogl_frame_field<void*>(object, 0) = ogl_named_resource_table_10066e30;
-    ogl_frame_field<void*>(object, 4) = ogl_named_resource_table_10066e24;
+    ogl_frame_field<const void*>(object, 0) = ogl_named_resource_table_10066e30;
+    ogl_frame_field<const void*>(object, 4) = ogl_named_resource_table_10066e24;
     return object;
 }
 

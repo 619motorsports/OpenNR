@@ -10,18 +10,18 @@ void* __cdecl rts_notrack_allocate_10001850(std::uint32_t bytes) {
     return reinterpret_cast<void*>((0u - static_cast<std::uint32_t>(result != 0)) & memory);
 }
 
-// rts.dll 10001830, 18 bytes. Keep the native argument-word store and direct release tail.
-__declspec(naked) void __cdecl rts_notrack_delete_10001830(void*) {
-    __asm {
-        mov eax, dword ptr [esp + 4]
-        test eax, eax
-        jz finished
-        mov dword ptr [esp + 4], eax
-        jmp rts_memory_free_1000c5b0
-    finished:
-        ret
+// rts.dll 10001830, 18 bytes. COFF proof must retain the incoming home and direct tail.
+#pragma runtime_checks("", off)
+#pragma optimize("gty", on)
+__declspec(noinline) void __cdecl rts_notrack_delete_10001830(void* memory) {
+    auto* const home = reinterpret_cast<void* volatile*>(&memory);
+    const auto value = *home;
+    if (value != nullptr) {
+        rts_memory_free_1000c5b0(value);
     }
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 
 // rts.dll 10014D30, 23 bytes. Ordinary handles leave the original invalid-sentinel word unchanged.
 RtsFindHandle* RtsFindHandle::construct_access_10014d30(void* invalid) {
@@ -67,20 +67,14 @@ void RtsFileFinder::destroy_1000d0a0() {
     }
 }
 
-// rts.dll 10005210, 10 bytes. Retain the real global receiver and constructor tail.
-__declspec(naked) RtsFileFinder* __cdecl rts_construct_directory_finder_10005210() {
-    __asm {
-        mov ecx, offset rts_directory_finder_1003bd78
-        jmp RtsFileFinder::construct_1000d060
-    }
+// rts.dll 10005210, 10 bytes. Construct the real shared finder and return its result.
+RtsFileFinder* __cdecl rts_construct_directory_finder_10005210() {
+    return reinterpret_cast<RtsFileFinder*>(rts_directory_finder_1003bd78)->construct_1000d060();
 }
 
 // rts.dll 10005230, 10 bytes. No host destructor replaces the native finalizer.
-__declspec(naked) void __cdecl rts_destroy_directory_finder_10005230() {
-    __asm {
-        mov ecx, offset rts_directory_finder_1003bd78
-        jmp RtsFileFinder::destroy_1000d0a0
-    }
+void __cdecl rts_destroy_directory_finder_10005230() {
+    reinterpret_cast<RtsFileFinder*>(rts_directory_finder_1003bd78)->destroy_1000d0a0();
 }
 
 // rts.dll 10005220, 12 bytes. Preserve the actual CRT callback registration and full return.
@@ -89,11 +83,9 @@ std::int32_t __cdecl rts_register_directory_finder_10005220() {
 }
 
 // rts.dll 10005200, 10 bytes. Initialize the actual finder before registering its finalizer.
-__declspec(naked) void __cdecl rts_initializer_10005200() {
-    __asm {
-        call rts_construct_directory_finder_10005210
-        jmp rts_register_directory_finder_10005220
-    }
+void __cdecl rts_initializer_10005200() {
+    rts_construct_directory_finder_10005210();
+    rts_register_directory_finder_10005220();
 }
 
 }

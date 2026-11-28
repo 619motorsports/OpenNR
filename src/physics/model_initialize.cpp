@@ -5,9 +5,6 @@ namespace nr::physics {
 
 using nr2003::network::task_rate_005f7c50;
 
-alignas(4) unsigned char model_aux_records_00b32e20[48][0x32C] = {};
-float model_task_step_00b32e18 = 0.0f;
-float model_task_rate_00b32e1c = 0.0f;
 namespace {
 
 #pragma pack(push, 1)

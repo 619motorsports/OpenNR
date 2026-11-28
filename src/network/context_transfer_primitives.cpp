@@ -3,9 +3,14 @@
 
 namespace nr2003::network {
 
-void __cdecl rewind_transfer_005c3ff0(std::uint8_t*, std::uint8_t* transfer) {
-    context_store(transfer, 4, context_load<std::uint32_t>(transfer, 0xC));
-    context_add(transfer, 0x10, 1);
+// Main 005C3FF0..005C4001. Copy the acknowledged position before rereading retries.
+__declspec(noinline) void __cdecl rewind_transfer_005c3ff0(std::uint8_t*, std::uint8_t* transfer) {
+    using Word = std::uint32_t;
+    const Word object = reinterpret_cast<Word>(transfer);
+    const Word acknowledged = *reinterpret_cast<const volatile Word*>(object + 0x0Cu);
+    *reinterpret_cast<volatile Word*>(object + 4u) = acknowledged;
+    auto* const retries = reinterpret_cast<volatile Word*>(object + 0x10u);
+    *retries += 1u;
 }
 
 void __cdecl acknowledge_transfer_position_005c4010(std::uint8_t*, std::uint8_t* transfer, std::uint32_t position) {

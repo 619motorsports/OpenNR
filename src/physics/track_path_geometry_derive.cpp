@@ -1,851 +1,381 @@
 #include "track_path_geometry_dependencies.h"
 
-#pragma runtime_checks("", off)
+#include "core/x87_integer.h"
+#include "core/x87_trig.h"
+#include "track_frame.h"
+
+#pragma STDC FENV_ACCESS ON
+static_assert(__LDBL_MANT_DIG__ == 64);
+
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+extern std::uint8_t server_zero_state_00760000[0x84f000];
+extern float track_model_coefficients_007484d0[9];
+struct TrackRangeFrame;
+void __cdecl calculate_track_range_frame_005f5470(
+    TrackRangeFrame*, std::uint32_t, std::uint32_t, std::uint32_t);
+void* __cdecl build_track_reset_axes_005f57f0(void*, void*, const void*);
+long double __cdecl track_position_wrap_00516b1a(std::uint32_t);
+// Native thiscall 00509D40: ECX is the receiver, EDX is unused, RET 4 pops mode.
+void __fastcall derive_track_path_controls_00509d40(void*, void*, std::uint32_t);
+}
+#else
+namespace nr2003::core {
+long double __cdecl derive_wrap_0051700a(std::uint32_t)
+    __asm__("?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
+}
+#endif
+
+namespace {
+using Word = std::uint32_t;
+using Index = std::int32_t;
+using namespace nr2003::core;
+
+// Native receiver addresses are row * 0x1c + member offset. The two seam
+// rows live in the same allocation, not in separate scratch storage.
+struct PathRow {
+    Word prefix[2];
+    float input_speed, speed_change, curvature, lateral, speed;
+};
+
+struct Vector { float x, y, z; };
+struct Frame {
+    Vector position;
+    Word fields_0c[6];
+    Vector normal;
+    Word field_30;
+    float axis_x, axis_y;
+    Word fields_3c[4];
+    Word surface, kind, token;
+};
+static_assert(sizeof(PathRow) == 0x1c && offsetof(PathRow, input_speed) == 8 &&
+              offsetof(PathRow, lateral) == 0x14 && offsetof(PathRow, speed) == 0x18);
+static_assert(sizeof(Frame) == 0x58 && offsetof(Frame, normal) == 0x24 &&
+              offsetof(Frame, axis_x) == 0x34 && offsetof(Frame, surface) == 0x4c &&
+              offsetof(Frame, token) == 0x54);
+
+template<class T>
+const T& constant(const void* storage) {
+    using Alias [[gnu::may_alias]] = T;
+    return *static_cast<const Alias*>(storage);
+}
+
+template<class T>
+const volatile T& cell(const void* storage) {
+    using Alias [[gnu::may_alias]] = T;
+    return *static_cast<const volatile Alias*>(storage);
+}
+
+#if defined(NR2003_SERVER_FOREGROUND)
+using namespace nr2003::server;
+template<unsigned Address>
+constexpr auto state = server_zero_state_00760000 + (Address - 0x00760000);
+constexpr auto* count_home = state<0x00b8eb10>;
+constexpr auto* density_home = state<0x00b8e884>;
+constexpr auto* curvature_home = state<0x00b8eb18>;
+constexpr auto* acceleration_home = state<0x00b8eb1c>;
+constexpr auto* load_home = state<0x00b8eb2c>;
+constexpr auto* lift_home = track_model_coefficients_007484d0 + 4;
+constexpr auto* drag_home = track_model_coefficients_007484d0 + 5;
+constexpr auto* resistance_home = track_model_coefficients_007484d0 + 8;
+constexpr auto build_controls = derive_track_path_controls_00509d40;
+constexpr auto export_offsets = derive_track_path_offsets_0050b940;
+constexpr auto build_axes = build_track_reset_axes_005f57f0;
+constexpr auto read_scale = model_frame_scale_00579a00;
+constexpr auto read_offset = model_frame_offset_005799f0;
+constexpr auto wrap_distance = track_position_wrap_00516b1a;
+
+void sample_frame(Frame& frame, float distance, float lateral) {
+    calculate_track_range_frame_005f5470(reinterpret_cast<TrackRangeFrame*>(&frame),
+        __builtin_bit_cast(Word, distance), __builtin_bit_cast(Word, lateral), 0);
+}
+
+constexpr float spacing = 3.0f, half = 0.5f, five = 5.0f, zero = 0.0f;
+constexpr float speed_scale = 36.0f;
+constexpr float gravity = __builtin_bit_cast(float, 0xc11ccccdu);
+constexpr float grade_gain = __builtin_bit_cast(float, 0xbbf7caa7u);
+constexpr float load_gain = __builtin_bit_cast(float, 0x3a4a4588u);
+constexpr float acceleration_bias = __builtin_bit_cast(float, 0x398ac368u);
+constexpr float curvature_floor = __builtin_bit_cast(float, 0x3089705fu);
+constexpr float negative_floor = __builtin_bit_cast(float, 0xb089705fu);
+constexpr float candidate_limit = __builtin_bit_cast(float, 0x3a463bb9u);
+constexpr float initial_best = __builtin_bit_cast(float, 0x3f419652u);
+constexpr double jump_limit = __builtin_bit_cast(double, 0x3f6ef954e0000000ull);
+constexpr double acceleration_jump = __builtin_bit_cast(double, 0x3f5ef954e0000000ull);
+constexpr double second_sample_trigger = __builtin_bit_cast(double, 0x3f38c7771999999aull);
+#else
+using namespace nr::physics;
+constexpr auto* count_home = track_frame_row_00b8faa0;
+constexpr auto* density_home = track_path_density_00b8f814;
+constexpr auto* curvature_home = track_path_field_00b8faa8;
+constexpr auto* acceleration_home = track_path_field_00b8faac;
+constexpr auto* load_home = track_path_field_00b8fabc;
+constexpr auto* lift_home = track_path_field_00749478;
+constexpr auto* drag_home = track_path_field_0074947c;
+constexpr auto* resistance_home = track_path_field_00749488;
+constexpr auto build_controls = derive_track_path_controls_0050a230;
+constexpr auto export_offsets = derive_track_path_offsets_0050be30;
+constexpr auto build_axes = build_track_reset_axes_005f5ce0;
+constexpr auto read_scale = model_frame_scale_00579ef0;
+constexpr auto read_offset = model_frame_offset_00579ee0;
+constexpr auto wrap_distance = derive_wrap_0051700a;
+void sample_frame(Frame& frame, float distance, float lateral) {
+    calculate_track_frame_005f5960(&frame, distance, lateral, 0.0f);
+}
+constexpr auto& half = track_half_006ea44c;
+constexpr auto& five = track_five_006ea514;
+constexpr auto& zero = track_zero_006ea454;
+const auto& spacing = constant<float>(track_path_constant_006f4098);
+const auto& speed_scale = constant<float>(track_child_forward_scale_006f410c);
+const auto& gravity = constant<float>(track_path_divisor_006f40b0);
+const auto& grade_gain = constant<float>(track_pair_small_006e9814);
+const auto& load_gain = constant<float>(track_path_constant_006f4108);
+const auto& acceleration_bias = constant<float>(track_path_constant_006f4148);
+const auto& curvature_floor = constant<float>(nr2003::network::particle_merge_minimum_006f412c);
+const auto& negative_floor = constant<float>(track_path_constant_006f4128);
+const auto& candidate_limit = constant<float>(track_path_constant_006f4130);
+const auto& initial_best = constant<float>(track_path_constant_006f4134);
+const auto& jump_limit = constant<double>(track_path_constant_006f4150);
+const auto& acceleration_jump = constant<double>(track_path_constant_006f4138);
+const auto& second_sample_trigger = constant<double>(track_path_constant_006f4140);
+#endif
+
+Index row_count() { return cell<Index>(count_home); }
+volatile float* profile(const void* home) { return cell<volatile float*>(home); }
+
+__forceinline void store(volatile float& home, long double value) {
+    binding_store_float(const_cast<float*>(&home), value);
+}
+
+__forceinline float round_float(long double value) {
+    float result;
+    store(result, value);
+    return result;
+}
+
+__forceinline Index rounded_index(long double value) {
+    const auto row = round_float(value);
+    Word index;
+    binding_store_rounded_integer(index, binding_load_float(row));
+    return static_cast<Index>(index);
+}
+
+__forceinline long double multiply(long double value, const volatile float& factor) {
+    __asm__ volatile("fmuls %1" : "+t"(value) : "m"(factor));
+    return value;
+}
+
+__forceinline Index frame_index(const float& distance) {
+    return rounded_index(multiply(binding_load_float(cell<float>(density_home)), distance));
+}
+
+__forceinline long double divide(long double value, const volatile float& divisor) {
+    __asm__ volatile("fdivs %1" : "+t"(value) : "m"(divisor));
+    return value;
+}
+
+__forceinline bool greater(long double left, const double& right) {
+    unsigned short status;
+    __asm__ volatile("fcompl %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
+    return (status & 0x4100u) == 0;
+}
+
+__forceinline bool compare_pair(long double left, long double right, X87Order order) {
+    unsigned short status;
+    __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(status) : "t"(left), "u"(right) : "st", "st(1)");
+    return (status & 0x4500u) == static_cast<unsigned short>(order);
+}
+
+void smooth_curvature(volatile PathRow* rows, Index& count, bool race_line) {
+    Index previous = count - 1;
+    for (Index i = 0; i < count; previous = i++) {
+        const auto prior = binding_load_float(rows[previous].curvature);
+        auto& current = rows[i].curvature;
+        if (greater(__builtin_fabsl(binding_subtract_float(prior, current)), jump_limit)) {
+            const auto next = binding_load_float(rows[(i + 1) % count].curvature);
+            store(current, multiply(next + prior, half));
+            count = row_count();
+        }
+        if (race_line) {
+            // The side home is a word copy of the smoothed, not normalized, curvature.
+            using WordBits = Word __attribute__((may_alias));
+            auto* const target = reinterpret_cast<volatile WordBits*>(profile(curvature_home));
+            target[i] = reinterpret_cast<const volatile WordBits&>(current);
+            count = row_count();
+        }
+    }
+}
+
+void derive_acceleration(volatile PathRow* rows, Index& count) {
+    Frame current, next;
+    // The native caller does not seed either frame's initial token. The second
+    // frame keeps its own subsequent tokens; each whole frame becomes current.
+    __asm__ volatile("" : "=m"(current), "=m"(next));
+    const auto first = frame_index(zero);
+    sample_frame(current, 0.0f, round_float(binding_load_float(rows[first].lateral)));
+    count = row_count();
+
+    for (Index i = 0; i < count; ++i, count = row_count()) {
+        auto following = (i + 1) % count;
+        if (following == 0) following = 1;
+        const auto distance = round_float(multiply(static_cast<long double>(following), spacing));
+        const auto sampled = frame_index(distance);
+        sample_frame(next, distance, round_float(binding_load_float(rows[sampled].lateral)));
+        Vector axis{current.axis_x, current.axis_y, 0.0f}, across;
+        build_axes(&axis, &across, &current.normal);
+
+        const auto delta = [](const float& to, const float& from) {
+            return round_float(binding_subtract_float(binding_load_float(to), from));
+        };
+        const auto dx = delta(next.position.x, current.position.x);
+        const auto dy = delta(next.position.y, current.position.y);
+        const auto dz = delta(next.position.z, current.position.z);
+        const auto speed = rows[i].speed;
+        const auto next_speed = round_float(binding_load_float(rows[following].speed));
+        const auto scaled_speed = round_float(multiply(binding_load_float(speed), speed_scale));
+        const auto at_speed = [](long double value, const float& v) {
+            return multiply(multiply(value, v), v);
+        };
+        const auto load = at_speed(binding_load_float(profile(load_home)[i]), scaled_speed);
+        const auto bank = multiply(binding_load_float(current.normal.z), gravity);
+        const auto lift_at_speed = multiply(multiply(binding_load_float(scaled_speed), scaled_speed),
+                                            cell<float>(lift_home));
+        const auto supported = round_float(multiply((load - bank) - lift_at_speed, load_gain));
+        const auto scaled_resistance = round_float(at_speed(read_scale(current.surface), scaled_speed));
+        const auto resistance = divide(binding_add_float(read_offset(current.surface), scaled_resistance),
+                                       cell<float>(resistance_home));
+        auto* const output = profile(acceleration_home);
+        const auto correction = multiply(resistance, supported);
+
+        const auto square = [](const float& value) { return multiply(binding_load_float(value), value); };
+        auto chord = (square(dz) + square(dy)) + square(dx);
+        float chord_home;
+        __asm__ volatile("fsqrt; fsts %1" : "+t"(chord), "=m"(chord_home));
+        const auto speed_delta = binding_subtract_float(binding_load_float(next_speed), speed);
+        const auto acceleration = (binding_load_float(speed) / chord) * speed_delta;
+        const auto drag = at_speed(binding_load_float(cell<float>(drag_home)), speed);
+        const auto grade = multiply(binding_load_float(axis.z), grade_gain);
+        store(output[i], correction + binding_subtract_float((acceleration - drag) - grade, acceleration_bias));
+        current = next;
+    }
+}
+
+void smooth_acceleration(Index& count) {
+    if (count <= 0) return;
+    auto* values = profile(acceleration_home);
+    const auto difference = [&values](Index from, Index to) {
+        return binding_subtract_float(binding_load_float(values[to]), values[from]);
+    };
+
+    for (Index i = 0; i < count; ++i) {
+        auto jump = __builtin_fabsl(difference(i, (i + 1) % count));
+        const auto second = round_float(difference(i, (i + 2) % count));
+        if (greater(jump, second_sample_trigger)) {
+            const auto magnitude = __builtin_fabsl(binding_load_float(second));
+            if (compare_pair(magnitude, jump, X87Order::greater)) jump = magnitude;
+        }
+        if (!greater(jump, acceleration_jump)) continue;
+
+        auto best = binding_load_float(initial_best);
+        Index span = 0, end = -1;
+        for (Index offset = 2; offset < 8; ++offset) {
+            const auto candidate = (i + offset) % count;
+            const auto delta = __builtin_fabsl(difference(i, candidate));
+            const auto rounded = round_float(delta);
+            if (binding_compare_float(delta, candidate_limit) != X87Order::less) continue;
+            if (!compare_pair(binding_load_float(rounded), best, X87Order::less)) break;
+            best = binding_load_float(rounded);
+            span = offset;
+            end = candidate;
+        }
+        if (end < 0) continue;
+
+        const auto step = round_float(difference(i, end) / static_cast<long double>(span));
+        auto running = binding_load_float(values[i]);
+        for (Index offset = 1; offset < span; ++offset) {
+            running = binding_add_float(running, step);
+            store(values[(i + offset) % count], running);
+            count = row_count();
+            values = profile(acceleration_home);
+        }
+    }
+}
+
+Index normalize_rows(volatile PathRow* rows, Index count) {
+    for (Index i = 0; i < count; ++i, count = row_count()) {
+        auto& row = rows[i];
+        store(row.speed_change, divide(binding_load_float(row.speed_change), row.input_speed));
+        const auto input = binding_load_float(row.input_speed);
+        store(row.curvature, binding_load_float(row.curvature) / (input * input));
+
+        const auto lookback = multiply(binding_load_float(row.speed), five);
+        const auto distance = multiply(static_cast<long double>(i), spacing) - lookback;
+        const auto wrapped = wrap_distance(__builtin_bit_cast(Word, round_float(distance)));
+        const auto neighbor = rounded_index(multiply(wrapped, cell<float>(density_home)));
+        const auto past = binding_load_float(rows[neighbor].speed);
+        const auto current = binding_load_float(row.speed);
+        store(row.curvature, ((current * current) / (past * past)) * binding_load_float(row.curvature));
+
+        if (binding_compare_float(binding_load_float(row.curvature), zero) == X87Order::greater) {
+            if (binding_compare_float(binding_load_float(row.curvature), curvature_floor) == X87Order::less)
+                row.curvature = curvature_floor;
+        } else if (binding_compare_float(binding_load_float(row.curvature), negative_floor) == X87Order::greater) {
+            row.curvature = negative_floor;
+        }
+    }
+    return count;
+}
+
+void derive(void* receiver, Index mode) {
+    auto* const rows = static_cast<volatile PathRow*>(receiver);
+    const auto copy = [rows](Index to, Index from, float PathRow::*field) {
+        store(rows[to].*field, binding_load_float(rows[from].*field));
+    };
+    for (Index i = 0; i < 2; ++i) {
+        copy(row_count() + i, i, &PathRow::input_speed);
+        copy(row_count() + i, i, &PathRow::speed_change);
+        copy(row_count() + i, i, &PathRow::lateral);
+    }
+    build_controls(receiver, nullptr, static_cast<Word>(mode));
+    export_offsets(receiver, nullptr, static_cast<Word>(mode));
+
+    auto count = row_count();
+    const bool race_line = mode == 11;
+    smooth_curvature(rows, count, race_line);
+    if (race_line) {
+        derive_acceleration(rows, count);
+        smooth_acceleration(count);
+    }
+
+    // Install both seam rows before lookback, then refresh only the two
+    // normalized fields afterwards. Lateral was seeded before the builders.
+    copy(count, 0, &PathRow::input_speed);
+    copy(row_count(), 0, &PathRow::speed_change);
+    copy(row_count(), 0, &PathRow::curvature);
+    copy(row_count(), 0, &PathRow::speed);
+    copy(row_count() + 1, 1, &PathRow::input_speed);
+    copy(row_count() + 1, 1, &PathRow::speed_change);
+    copy(row_count() + 1, 1, &PathRow::curvature);
+    copy(row_count() + 1, 1, &PathRow::speed);
+    count = normalize_rows(rows, row_count());
+    copy(count, 0, &PathRow::speed_change);
+    copy(row_count(), 0, &PathRow::curvature);
+    copy(row_count() + 1, 1, &PathRow::speed_change);
+    copy(row_count() + 1, 1, &PathRow::curvature);
+}
+}
+
+// Main 0050BFE0 and Server 0050BAF0 share the mode and seam-row logic.
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+void __thiscall TrackPathGeometry::derive_0050baf0(std::int32_t mode) {
+    derive(this, mode);
+}
+}
+#else
 namespace nr::physics {
-using nr2003::network::discovery_minimum_interval_006e9804;
-using nr2003::core::track_pair_small_006e9814;
-using nr2003::core::model_prepare_numerator_006e9818;
-using nr2003::core::track_pair_three_006ea448;
-using nr2003::core::damage_selection_threshold_006ea470;
-using nr2003::menus::audio_percent_scale_006ea4a4;
-using nr2003::menus::audio_fade_step_006ea4cc;
-using nr2003::core::controller_step_constant_006ea504;
-using nr2003::core::controller_step_constant_006ecfe8;
-using nr2003::core::controller_step_constant_006ed000;
-using nr2003::core::track_finish_floor_006ed020;
-using nr2003::core::track_child_update_speed_bias_006efe48;
-using nr2003::core::track_child_forward_scale_006f410c;
-using nr2003::network::particle_merge_minimum_006f412c;
-using nr2003::core::track_pair_grip_006f4164;
-using nr2003::core::car_configuration_map_00725ab8;
-using nr2003::core::car_template_head_00727280;
-using nr2003::core::track_initial_banks_00734368;
-using nr2003::core::model_prepare_scalar_00b8f258;
-using nr2003::core::track_frame_row_00b8faa0;
-using nr2003::core::model_weight_selection_00bdbd00;
-
-// Main 0050BFE0, 1611 bytes. Preserve native x87 rounding and published words.
-__declspec(naked) void __thiscall TrackPathGeometry::derive_0050bfe0(std::int32_t) {
-    __asm {
-        sub	esp, 0f4h
-        xor	eax, eax
-        push	ebx
-        mov	ebx, ecx
-        push	ebp
-        push	esi
-        push	edi
-        lea	ecx, [ebx + 0ch]
-    branch_0050bff1:
-        mov	edx, dword ptr [track_frame_row_00b8faa0]
-        fld	dword ptr [ecx - 04h]
-        add	edx, eax
-        add	ecx, 01ch
-        lea	esi, [8*edx]
-        sub	esi, edx
-        fstp	dword ptr [ebx + 4*esi + 08h]
-        mov	edx, dword ptr [track_frame_row_00b8faa0]
-        fld	dword ptr [ecx - 01ch]
-        add	edx, eax
-        lea	esi, [8*edx]
-        sub	esi, edx
-        fstp	dword ptr [ebx + 4*esi + 0ch]
-        mov	edx, dword ptr [track_frame_row_00b8faa0]
-        fld	dword ptr [ecx - 014h]
-        add	edx, eax
-        lea	esi, [8*edx]
-        sub	esi, edx
-        inc	eax
-        cmp	eax, 02h
-        fstp	dword ptr [ebx + 4*esi + 014h]
-        jl branch_0050bff1
-        mov	esi, dword ptr [esp + 0108h]
-        mov	ecx, ebx
-        push	esi
-        call derive_track_path_controls_0050a230
-        push	esi
-        mov	ecx, ebx
-        call derive_track_path_offsets_0050be30
-        mov	ecx, dword ptr [track_frame_row_00b8faa0]
-        xor	edi, edi
-        test	ecx, ecx
-        lea	edx, [ecx - 01h]
-        jle branch_0050c0ed
-        lea	eax, [8*edx]
-        mov	ebp, 0fffffff0h
-        sub	eax, edx
-        lea	esi, [ebx + 010h]
-        shl	eax, 02h
-        sub	ebp, ebx
-    branch_0050c082:
-        fld	dword ptr [eax + ebx + 010h]
-        fld	st(0)
-        fsub	dword ptr [esi]
-        fabs
-        fcomp	qword ptr [track_path_constant_006f4150]
-        fnstsw	ax
-        and	eax, 04100h
-        jne branch_0050c0be
-        lea	eax, [edi + 01h]
-        cdq
-        idiv	ecx
-        lea	eax, [8*edx]
-        sub	eax, edx
-        fld	dword ptr [ebx + 4*eax + 010h]
-        fadd	st(0), st(1)
-        fmul	dword ptr [track_half_006ea44c]
-        fstp	dword ptr [esi]
-        mov	ecx, dword ptr [track_frame_row_00b8faa0]
-    branch_0050c0be:
-        cmp	dword ptr [esp + 0108h], 0bh
-        fstp	st(0)
-        jne branch_0050c0db
-        mov	edx, dword ptr [track_path_field_00b8faa8]
-        mov	ecx, dword ptr [esi]
-        mov	dword ptr [edx + 4*edi], ecx
-        mov	ecx, dword ptr [track_frame_row_00b8faa0]
-    branch_0050c0db:
-        lea	eax, [esi + ebp]
-        inc	edi
-        add	esi, 01ch
-        cmp	edi, ecx
-        jl branch_0050c082
-        mov	esi, dword ptr [esp + 0108h]
-    branch_0050c0ed:
-        cmp	esi, 0bh
-        jne branch_0050c453
-        fld	dword ptr [track_path_density_00b8f814]
-        fmul	dword ptr [track_zero_006ea454]
-        fstp	dword ptr [esp + 014h]
-        fld	dword ptr [esp + 014h]
-        fistp	dword ptr [esp + 018h]
-        mov	eax, dword ptr [esp + 018h]
-        push	00h
-        lea	edx, [esp + 058h]
-        lea	ecx, [8*eax]
-        sub	ecx, eax
-        push	ecx
-        fld	dword ptr [ebx + 4*ecx + 014h]
-        fstp	dword ptr [esp]
-        push	00h
-        push	edx
-        call calculate_track_frame_005f5960
-        mov	ecx, dword ptr [track_frame_row_00b8faa0]
-        add	esp, 010h
-        xor	esi, esi
-        test	ecx, ecx
-        jle branch_0050c339
-        lea	eax, [ebx + 018h]
-        mov	dword ptr [esp + 014h], eax
-    branch_0050c14b:
-        lea	ebp, [esi + 01h]
-        mov	eax, ebp
-        cdq
-        idiv	ecx
-        mov	edi, edx
-        test	edi, edi
-        mov	dword ptr [esp + 010h], edi
-        jne branch_0050c166
-        mov	edi, 01h
-        mov	dword ptr [esp + 010h], edi
-    branch_0050c166:
-        fild	dword ptr [esp + 010h]
-        fmul	dword ptr [track_path_constant_006f4098]
-        fstp	dword ptr [esp + 010h]
-        fld	dword ptr [track_path_density_00b8f814]
-        fmul	dword ptr [esp + 010h]
-        fstp	dword ptr [esp + 028h]
-        fld	dword ptr [esp + 028h]
-        fistp	dword ptr [esp + 038h]
-        mov	eax, dword ptr [esp + 038h]
-        mov	edx, dword ptr [esp + 010h]
-        push	00h
-        lea	ecx, [8*eax]
-        sub	ecx, eax
-        lea	eax, [esp + 0b0h]
-        push	ecx
-        fld	dword ptr [ebx + 4*ecx + 014h]
-        fstp	dword ptr [esp]
-        push	edx
-        push	eax
-        call calculate_track_frame_005f5960
-        mov	ecx, dword ptr [esp + 098h]
-        mov	edx, dword ptr [esp + 09ch]
-        mov	dword ptr [esp + 04ch], ecx
-        lea	eax, [esp + 088h]
-        mov	dword ptr [esp + 050h], edx
-        lea	ecx, [esp + 058h]
-        push	eax
-        lea	edx, [esp + 050h]
-        push	ecx
-        push	edx
-        call nr2003::core::build_track_reset_axes_005f5ce0
-        fld	dword ptr [esp + 0c8h]
-        fsub	dword ptr [esp + 070h]
-        mov	eax, dword ptr [esp + 060h]
-        mov	ecx, dword ptr [esp + 030h]
-        mov	dword ptr [esp + 038h], eax
-        lea	eax, [8*edi]
-        mov	edx, dword ptr [ecx]
-        sub	eax, edi
-        fstp	dword ptr [esp + 048h]
-        fld	dword ptr [esp + 0cch]
-        fsub	dword ptr [esp + 074h]
-        mov	ecx, dword ptr [track_path_field_00b8fabc]
-        mov	dword ptr [esp + 034h], edx
-        mov	edx, dword ptr [esp + 0bch]
-        push	edx
-        fstp	dword ptr [esp + 050h]
-        fld	dword ptr [esp + 0d4h]
-        fsub	dword ptr [esp + 07ch]
-        fstp	dword ptr [esp + 054h]
-        fld	dword ptr [ebx + 4*eax + 018h]
-        fstp	dword ptr [esp + 040h]
-        fld	dword ptr [esp + 038h]
-        fmul	dword ptr [track_child_forward_scale_006f410c]
-        fstp	dword ptr [esp + 030h]
-        fld	dword ptr [ecx + 4*esi]
-        fmul	dword ptr [esp + 030h]
-        fmul	dword ptr [esp + 030h]
-        fld	dword ptr [esp + 0a0h]
-        fmul	dword ptr [track_path_divisor_006f40b0]
-        fsubp	st(1), st(0)
-        fld	dword ptr [esp + 030h]
-        fmul	dword ptr [esp + 030h]
-        fmul	dword ptr [track_path_field_00749478]
-        fsubp	st(1), st(0)
-        fmul	dword ptr [track_path_constant_006f4108]
-        fstp	dword ptr [esp + 044h]
-        call nr2003::core::model_frame_scale_00579ef0
-        fmul	dword ptr [esp + 030h]
-        mov	eax, dword ptr [esp + 0c0h]
-        push	eax
-        fmul	dword ptr [esp + 034h]
-        fstp	dword ptr [esp + 04ch]
-        call nr2003::core::model_frame_offset_00579ee0
-        fadd	dword ptr [esp + 04ch]
-        add	esp, 024h
-        fdiv	dword ptr [track_path_field_00749488]
-        mov	ecx, dword ptr [track_path_field_00b8faac]
-        lea	edi, [esp + 054h]
-        fmul	dword ptr [esp + 024h]
-        fld	dword ptr [esp + 034h]
-        fmul	dword ptr [esp + 034h]
-        fld	dword ptr [esp + 030h]
-        fmul	dword ptr [esp + 030h]
-        faddp	st(1), st(0)
-        fld	dword ptr [esp + 02ch]
-        fmul	dword ptr [esp + 02ch]
-        faddp	st(1), st(0)
-        fsqrt
-        fst	dword ptr [esp + 024h]
-        fdivr	dword ptr [esp + 018h]
-        fld	dword ptr [esp + 020h]
-        fsub	dword ptr [esp + 018h]
-        fmulp	st(1), st(0)
-        fld	dword ptr [track_path_field_0074947c]
-        fmul	dword ptr [esp + 018h]
-        fmul	dword ptr [esp + 018h]
-        fsubp	st(1), st(0)
-        fld	dword ptr [esp + 01ch]
-        fmul	dword ptr [track_pair_small_006e9814]
-        fsubp	st(1), st(0)
-        fsub	dword ptr [track_path_constant_006f4148]
-        faddp	st(1), st(0)
-        fstp	dword ptr [ecx + 4*esi]
-        mov	ecx, 016h
-        lea	esi, [esp + 0ach]
-        rep movsd
-        mov	ecx, dword ptr [esp + 014h]
-        mov	esi, ebp
-        add	ecx, 01ch
-        mov	dword ptr [esp + 014h], ecx
-        mov	ecx, dword ptr [track_frame_row_00b8faa0]
-        cmp	esi, ecx
-        jl branch_0050c14b
-    branch_0050c339:
-        xor	edi, edi
-        test	ecx, ecx
-        jle branch_0050c453
-        mov	esi, dword ptr [track_path_field_00b8faac]
-    branch_0050c349:
-        lea	ebp, [edi + 02h]
-        lea	eax, [ebp - 01h]
-        cdq
-        idiv	ecx
-        mov	eax, ebp
-        fld	dword ptr [esi + 4*edx]
-        cdq
-        fsub	dword ptr [esi + 4*edi]
-        idiv	ecx
-        fld	dword ptr [esi + 4*edx]
-        fsub	dword ptr [esi + 4*edi]
-        fstp	dword ptr [esp + 014h]
-        fld	st(0)
-        fabs
-        fcom	qword ptr [track_path_constant_006f4140]
-        fnstsw	ax
-        and	eax, 04100h
-        jne branch_0050c393
-        fld	dword ptr [esp + 014h]
-        fabs
-        fcompp
-        fnstsw	ax
-        and	eax, 04100h
-        jne branch_0050c395
-        fstp	st(0)
-        fld	dword ptr [esp + 014h]
-        jmp branch_0050c395
-    branch_0050c393:
-        fstp	st(0)
-    branch_0050c395:
-        fabs
-        fcomp	qword ptr [track_path_constant_006f4138]
-        fnstsw	ax
-        and	eax, 04100h
-        jne branch_0050c44a
-        fld	dword ptr [track_path_constant_006f4134]
-        or	eax, -01h
-        mov	ebp, 02h
-        mov	dword ptr [esp + 018h], eax
-        mov	dword ptr [esp + 010h], eax
-    branch_0050c3c0:
-        lea	eax, [edi + ebp]
-        cdq
-        idiv	ecx
-        fld	dword ptr [esi + 4*edx]
-        fsub	dword ptr [esi + 4*edi]
-        fabs
-        fst	dword ptr [esp + 014h]
-        fcomp	dword ptr [track_path_constant_006f4130]
-        fnstsw	ax
-        test	ah, 05h
-        jp branch_0050c3f8
-        fld	dword ptr [esp + 014h]
-        fcompp
-        fnstsw	ax
-        test	ah, 05h
-        jp branch_0050c400
-        fld	dword ptr [esp + 014h]
-        mov	dword ptr [esp + 018h], ebp
-        mov	dword ptr [esp + 010h], edx
-    branch_0050c3f8:
-        inc	ebp
-        cmp	ebp, 08h
-        jl branch_0050c3c0
-        fstp	st(0)
-    branch_0050c400:
-        mov	eax, dword ptr [esp + 010h]
-        test	eax, eax
-        jl branch_0050c44a
-        fld	dword ptr [esi + 4*eax]
-        fsub	dword ptr [esi + 4*edi]
-        fidiv	dword ptr [esp + 018h]
-        mov	eax, dword ptr [esp + 018h]
-        mov	ebp, 01h
-        cmp	eax, ebp
-        fstp	dword ptr [esp + 01ch]
-        fld	dword ptr [esi + 4*edi]
-        jle branch_0050c448
-    branch_0050c426:
-        lea	eax, [edi + ebp]
-        cdq
-        fadd	dword ptr [esp + 01ch]
-        idiv	ecx
-        mov	eax, dword ptr [esp + 018h]
-        inc	ebp
-        cmp	ebp, eax
-        fst	dword ptr [esi + 4*edx]
-        mov	ecx, dword ptr [track_frame_row_00b8faa0]
-        mov	esi, dword ptr [track_path_field_00b8faac]
-        jl branch_0050c426
-    branch_0050c448:
-        fstp	st(0)
-    branch_0050c44a:
-        inc	edi
-        cmp	edi, ecx
-        jl branch_0050c349
-    branch_0050c453:
-        fld	dword ptr [ebx + 08h]
-        lea	edx, [8*ecx]
-        lea	edi, [ebx + 010h]
-        sub	edx, ecx
-        xor	ebp, ebp
-        fstp	dword ptr [ebx + 4*edx + 08h]
-        mov	eax, dword ptr [track_frame_row_00b8faa0]
-        mov	dword ptr [esp + 014h], ebp
-        fld	dword ptr [ebx + 0ch]
-        lea	ecx, [8*eax]
-        sub	ecx, eax
-        fstp	dword ptr [ebx + 4*ecx + 0ch]
-        mov	eax, dword ptr [track_frame_row_00b8faa0]
-        fld	dword ptr [edi]
-        lea	edx, [8*eax]
-        sub	edx, eax
-        fstp	dword ptr [ebx + 4*edx + 010h]
-        mov	eax, dword ptr [track_frame_row_00b8faa0]
-        fld	dword ptr [ebx + 018h]
-        lea	ecx, [8*eax]
-        sub	ecx, eax
-        fstp	dword ptr [ebx + 4*ecx + 018h]
-        mov	eax, dword ptr [track_frame_row_00b8faa0]
-        fld	dword ptr [ebx + 024h]
-        lea	edx, [8*eax]
-        sub	edx, eax
-        fstp	dword ptr [ebx + 4*edx + 024h]
-        mov	eax, dword ptr [track_frame_row_00b8faa0]
-        fld	dword ptr [ebx + 028h]
-        lea	ecx, [8*eax]
-        sub	ecx, eax
-        fstp	dword ptr [ebx + 4*ecx + 028h]
-        mov	eax, dword ptr [track_frame_row_00b8faa0]
-        fld	dword ptr [ebx + 02ch]
-        lea	edx, [8*eax]
-        sub	edx, eax
-        fstp	dword ptr [ebx + 4*edx + 02ch]
-        mov	eax, dword ptr [track_frame_row_00b8faa0]
-        fld	dword ptr [ebx + 034h]
-        lea	ecx, [8*eax]
-        sub	ecx, eax
-        fstp	dword ptr [ebx + 4*ecx + 034h]
-        mov	eax, dword ptr [track_frame_row_00b8faa0]
-        test	eax, eax
-        jle branch_0050c5d0
-        mov	esi, edi
-    branch_0050c50d:
-        fld	dword ptr [esi - 04h]
-        fdiv	dword ptr [esi - 08h]
-        push	ecx
-        fstp	dword ptr [esi - 04h]
-        fld	dword ptr [esi - 08h]
-        fld	st(0)
-        fmul	st(0), st(1)
-        fdivr	dword ptr [esi]
-        fstp	dword ptr [esi]
-        fstp	st(0)
-        fld	dword ptr [esi + 08h]
-        fmul	dword ptr [track_five_006ea514]
-        fild	dword ptr [esp + 018h]
-        fmul	dword ptr [track_path_constant_006f4098]
-        fsub	st(0), st(1)
-        fstp	dword ptr [esp]
-        fstp	st(0)
-        call nr2003::core::track_position_wrap_0051700a
-        fmul	dword ptr [track_path_density_00b8f814]
-        add	esp, 04h
-        fstp	dword ptr [esp + 01ch]
-        fld	dword ptr [esp + 01ch]
-        fistp	dword ptr [esp + 020h]
-        mov	eax, dword ptr [esp + 020h]
-        lea	edx, [8*eax]
-        sub	edx, eax
-        fld	dword ptr [ebx + 4*edx + 018h]
-        fld	dword ptr [esi + 08h]
-        fld	st(0)
-        fmul	st(0), st(1)
-        fld	st(2)
-        fmul	st(0), st(3)
-        fdivp	st(1), st(0)
-        fmul	dword ptr [esi]
-        fstp	dword ptr [esi]
-        fstp	st(0)
-        fstp	st(0)
-        fld	dword ptr [esi]
-        fcomp	dword ptr [track_zero_006ea454]
-        fld	dword ptr [esi]
-        fnstsw	ax
-        and	eax, 04100h
-        jne branch_0050c5a6
-        fcomp	dword ptr [particle_merge_minimum_006f412c]
-        fnstsw	ax
-        test	ah, 05h
-        jp branch_0050c5bb
-        mov	dword ptr [esi], 03089705fh
-        jmp branch_0050c5bb
-    branch_0050c5a6:
-        fcomp	dword ptr [track_path_constant_006f4128]
-        fnstsw	ax
-        and	eax, 04100h
-        jne branch_0050c5bb
-        mov	dword ptr [esi], 0b089705fh
-    branch_0050c5bb:
-        mov	eax, dword ptr [track_frame_row_00b8faa0]
-        inc	ebp
-        add	esi, 01ch
-        cmp	ebp, eax
-        mov	dword ptr [esp + 014h], ebp
-        jl branch_0050c50d
-    branch_0050c5d0:
-        fld	dword ptr [ebx + 0ch]
-        lea	ecx, [8*eax]
-        sub	ecx, eax
-        fstp	dword ptr [ebx + 4*ecx + 0ch]
-        mov	eax, dword ptr [track_frame_row_00b8faa0]
-        fld	dword ptr [edi]
-        lea	edx, [8*eax]
-        pop	edi
-        sub	edx, eax
-        pop	esi
-        fstp	dword ptr [ebx + 4*edx + 010h]
-        mov	eax, dword ptr [track_frame_row_00b8faa0]
-        pop	ebp
-        fld	dword ptr [ebx + 028h]
-        lea	ecx, [8*eax]
-        sub	ecx, eax
-        fstp	dword ptr [ebx + 4*ecx + 028h]
-        mov	eax, dword ptr [track_frame_row_00b8faa0]
-        fld	dword ptr [ebx + 02ch]
-        lea	edx, [8*eax]
-        sub	edx, eax
-        fstp	dword ptr [ebx + 4*edx + 02ch]
-        pop	ebx
-        add	esp, 0f4h
-        ret	04h
-    }
+void __thiscall TrackPathGeometry::derive_0050bfe0(std::int32_t mode) {
+    derive(this, mode);
 }
-
-// Main 0050B8E0, 524 bytes. Preserve native x87 rounding and published words.
-__declspec(naked) void __fastcall derive_track_path_distance_0050b8e0(void*,void*,std::uint32_t) {
-    __asm {
-        sub	esp, 011ch
-        push	ebx
-        push	esi
-        mov	ebx, ecx
-        xor	eax, eax
-        push	edi
-        push	eax
-        fld	dword ptr [ebx + 014h]
-        push	ecx
-        mov	dword ptr [ebx + 01ch], eax
-        fstp	dword ptr [esp]
-        mov	dword ptr [ebx + 020h], eax
-        push	eax
-        lea	eax, [esp + 02ch]
-        mov	dword ptr [esp + 018h], 00h
-        push	eax
-        mov	dword ptr [esp + 020h], 00h
-        call calculate_track_frame_005f5960
-        mov	ecx, 016h
-        lea	esi, [esp + 030h]
-        lea	edi, [esp + 0e0h]
-        mov	eax, 01h
-        rep movsd
-        mov	ecx, dword ptr [track_frame_row_00b8faa0]
-        add	esp, 010h
-        cmp	ecx, eax
-        mov	dword ptr [esp + 014h], eax
-        jle branch_0050ba35
-        mov	esi, dword ptr [esp + 012ch]
-        push	ebp
-        sub	esi, ebx
-        lea	ebp, [ebx + 034h]
-        mov	dword ptr [esp + 01ch], esi
-        jmp branch_0050b959
-    branch_0050b955:
-        mov	esi, dword ptr [esp + 01ch]
-    branch_0050b959:
-        fild	dword ptr [esp + 018h]
-        push	ecx
-        fmul	dword ptr [track_path_constant_006f4098]
-        fstp	dword ptr [esp]
-        call nr2003::core::track_position_wrap_0051700a
-        fstp	dword ptr [esp + 024h]
-        fld	dword ptr [ebp - 04h]
-        add	esp, 04h
-        lea	edx, [esp + 07ch]
-        push	00h
-        push	ecx
-        mov	ecx, dword ptr [esp + 028h]
-        fstp	dword ptr [esp]
-        push	ecx
-        push	edx
-        call calculate_track_frame_005f5960
-        fld	dword ptr [esp + 08ch]
-        fsub	dword ptr [esp + 034h]
-        fld	dword ptr [esp + 090h]
-        fsub	dword ptr [esp + 038h]
-        fld	dword ptr [esp + 094h]
-        fsub	dword ptr [esp + 03ch]
-        mov	eax, dword ptr [esp + 0140h]
-        add	esp, 010h
-        test	eax, eax
-        fld	st(0)
-        fmul	st(0), st(1)
-        fld	st(2)
-        fmul	st(0), st(3)
-        faddp	st(1), st(0)
-        fld	st(3)
-        fmul	st(0), st(4)
-        faddp	st(1), st(0)
-        fsqrt
-        fstp	st(3)
-        fstp	st(0)
-        fstp	st(0)
-        je branch_0050b9e6
-        fld	dword ptr [ebp - 010h]
-        fcomp	dword ptr [esi + ebp]
-        fnstsw	ax
-        and	eax, 04100h
-        jne branch_0050b9e6
-        fld	dword ptr [esi + ebp]
-        jmp branch_0050b9e9
-    branch_0050b9e6:
-        fld	dword ptr [ebp]
-    branch_0050b9e9:
-        fld	st(1)
-        fdiv	st(0), st(1)
-        lea	esi, [esp + 07ch]
-        lea	edi, [esp + 024h]
-        add	ebp, 01ch
-        fadd	dword ptr [esp + 010h]
-        fstp	dword ptr [esp + 010h]
-        mov	eax, dword ptr [esp + 010h]
-        fstp	st(0)
-        fadd	dword ptr [esp + 014h]
-        mov	dword ptr [ebp - 018h], eax
-        mov	eax, dword ptr [esp + 018h]
-        inc	eax
-        mov	dword ptr [esp + 018h], eax
-        fstp	dword ptr [esp + 014h]
-        mov	ecx, dword ptr [esp + 014h]
-        mov	dword ptr [ebp - 014h], ecx
-        mov	ecx, 016h
-        rep movsd
-        cmp	eax, dword ptr [track_frame_row_00b8faa0]
-        jl branch_0050b955
-        pop	ebp
-    branch_0050ba35:
-        fld	dword ptr [esp + 0d0h]
-        fsub	dword ptr [esp + 020h]
-        fld	dword ptr [esp + 0d4h]
-        fsub	dword ptr [esp + 024h]
-        fld	dword ptr [esp + 0d8h]
-        fsub	dword ptr [esp + 028h]
-        pop	edi
-        pop	esi
-        fld	st(0)
-        fmul	st(0), st(1)
-        fld	st(2)
-        fmul	st(0), st(3)
-        faddp	st(1), st(0)
-        fld	st(3)
-        fmul	st(0), st(4)
-        faddp	st(1), st(0)
-        fsqrt
-        fstp	st(3)
-        fstp	st(0)
-        fstp	st(0)
-        fld	dword ptr [esp + 08h]
-        fadd	st(0), st(1)
-        fstp	dword ptr [ebx + 04h]
-        mov	edx, dword ptr [track_frame_row_00b8faa0]
-        fld	dword ptr [ebx + 01ch]
-        lea	eax, [edx + 01h]
-        lea	ecx, [8*eax]
-        sub	ecx, eax
-        fstp	dword ptr [ebx + 4*ecx]
-        fld	dword ptr [ebx + 03ch]
-        mov	eax, dword ptr [track_frame_row_00b8faa0]
-        fsub	st(0), st(1)
-        lea	edx, [8*eax]
-        sub	edx, eax
-        fadd	dword ptr [ebx + 04h]
-        fstp	dword ptr [ebx + 4*edx + 020h]
-        mov	eax, dword ptr [track_frame_row_00b8faa0]
-        fld	dword ptr [ebx + 038h]
-        add	eax, 02h
-        lea	ecx, [8*eax]
-        sub	ecx, eax
-        fstp	dword ptr [ebx + 4*ecx]
-        fld	dword ptr [ebx + 058h]
-        mov	eax, dword ptr [track_frame_row_00b8faa0]
-        fsub	st(0), st(1)
-        lea	edx, [8*eax]
-        sub	edx, eax
-        fadd	dword ptr [ebx + 04h]
-        fstp	dword ptr [ebx + 4*edx + 03ch]
-        pop	ebx
-        fstp	st(0)
-        // fld	dword ptr [esp]
-        _emit 0d9h
-        _emit 044h
-        _emit 024h
-        _emit 000h
-        add	esp, 011ch
-        ret	04h
-    }
 }
-
-// Main 0050BE30, 424 bytes. Preserve native x87 rounding and published words.
-__declspec(naked) void __fastcall derive_track_path_offsets_0050be30(void*,void*,std::uint32_t) {
-    __asm {
-        push	ecx
-        push	ebx
-        push	ebp
-        mov	ebp, dword ptr [esp + 010h]
-        push	esi
-        mov	esi, ecx
-        mov	edx, dword ptr [track_frame_row_00b8faa0]
-        cmp	ebp, 0bh
-        push	edi
-        mov	eax, dword ptr [esi + 08h]
-        lea	ebx, [esi + 08h]
-        mov	dword ptr [esp + 010h], eax
-        je branch_0050bf88
-        xor	edi, edi
-        test	edx, edx
-        jle branch_0050bea4
-    branch_0050be5a:
-        fld	dword ptr [esp + 010h]
-        fcomp	dword ptr [ebx]
-        fnstsw	ax
-        and	eax, 04100h
-        jne branch_0050be6f
-        mov	ecx, dword ptr [ebx]
-        mov	dword ptr [esp + 010h], ecx
-    branch_0050be6f:
-        fld	dword ptr [esp + 010h]
-        fmul	dword ptr [track_child_forward_scale_006f410c]
-        push	ecx
-        fstp	dword ptr [esp]
-        push	edi
-        push	esi
-        call evaluate_track_path_response_0050baf0
-        mov	edx, dword ptr [esp + 01ch]
-        add	esp, 0ch
-        fadd	dword ptr [esp + 010h]
-        mov	dword ptr [ebx + 010h], edx
-        mov	edx, dword ptr [track_frame_row_00b8faa0]
-        inc	edi
-        add	ebx, 01ch
-        cmp	edi, edx
-        fstp	dword ptr [esp + 010h]
-        jl branch_0050be5a
-    branch_0050bea4:
-        xor	edi, edi
-        test	edx, edx
-        jle branch_0050beee
-        lea	ebx, [esi + 018h]
-    branch_0050bead:
-        fld	dword ptr [esp + 010h]
-        fcomp	dword ptr [ebx]
-        fnstsw	ax
-        test	ah, 05h
-        jp branch_0050beee
-        fld	dword ptr [esp + 010h]
-        fmul	dword ptr [track_child_forward_scale_006f410c]
-        push	ecx
-        fstp	dword ptr [esp]
-        push	edi
-        push	esi
-        call evaluate_track_path_response_0050baf0
-        mov	eax, dword ptr [esp + 01ch]
-        add	esp, 0ch
-        fadd	dword ptr [esp + 010h]
-        mov	dword ptr [ebx], eax
-        mov	edx, dword ptr [track_frame_row_00b8faa0]
-        inc	edi
-        add	ebx, 01ch
-        cmp	edi, edx
-        fstp	dword ptr [esp + 010h]
-        jl branch_0050bead
-    branch_0050beee:
-        fld	qword ptr [track_constant_006ea4b0]
-        lea	edi, [esi + 018h]
-        mov	ebx, 06h
-        mov	eax, edi
-        mov	ecx, ebx
-    branch_0050bf00:
-        fadd	dword ptr [eax]
-        add	eax, 01ch
-        dec	ebx
-        jne branch_0050bf00
-        cmp	edx, 06h
-        jle branch_0050bf2f
-        lea	eax, [esi + 06ch]
-    branch_0050bf10:
-        fadd	dword ptr [eax + 054h]
-        fld	qword ptr [track_path_constant_006f4120]
-        fmul	st(0), st(1)
-        inc	ecx
-        add	eax, 01ch
-        fstp	dword ptr [eax - 01ch]
-        mov	edx, dword ptr [track_frame_row_00b8faa0]
-        fsub	dword ptr [eax - 070h]
-        cmp	ecx, edx
-        jl branch_0050bf10
-    branch_0050bf2f:
-        mov	eax, 0fffffffah
-    branch_0050bf34:
-        lea	ecx, [eax + 03h]
-        test	ecx, ecx
-        jge branch_0050bf3d
-        add	ecx, edx
-    branch_0050bf3d:
-        fadd	dword ptr [edi]
-        fld	qword ptr [track_path_constant_006f4120]
-        fmul	st(0), st(1)
-        lea	edx, [8*ecx]
-        sub	edx, ecx
-        mov	ecx, eax
-        test	eax, eax
-        fstp	dword ptr [esi + 4*edx + 018h]
-        mov	edx, dword ptr [track_frame_row_00b8faa0]
-        jge branch_0050bf63
-        lea	ecx, [eax + edx]
-    branch_0050bf63:
-        lea	ebx, [8*ecx]
-        add	edi, 01ch
-        sub	ebx, ecx
-        inc	eax
-        fsub	dword ptr [esi + 4*ebx + 018h]
-        lea	ecx, [eax + 06h]
-        cmp	ecx, 06h
-        jl branch_0050bf34
-        cmp	ebp, 01h
-        fstp	st(0)
-        je branch_0050bf88
-        cmp	ebp, 02h
-        jne branch_0050bfd0
-    branch_0050bf88:
-        cmp	ebp, 0bh
-        mov	edi, ebp
-        jne branch_0050bfad
-        xor	edi, edi
-        xor	ecx, ecx
-        test	edx, edx
-        jle branch_0050bfad
-        lea	eax, [esi + 018h]
-    branch_0050bf9a:
-        mov	edx, dword ptr [eax - 010h]
-        inc	ecx
-        mov	dword ptr [eax], edx
-        mov	edx, dword ptr [track_frame_row_00b8faa0]
-        add	eax, 01ch
-        cmp	ecx, edx
-        jl branch_0050bf9a
-    branch_0050bfad:
-        xor	eax, eax
-        test	edx, edx
-        jle branch_0050bfd0
-        lea	ecx, [esi + 018h]
-    branch_0050bfb6:
-        mov	edx, dword ptr [4*edi + track_path_field_00b8fab0]
-        mov	esi, dword ptr [ecx]
-        add	ecx, 01ch
-        mov	dword ptr [edx + 4*eax], esi
-        mov	edx, dword ptr [track_frame_row_00b8faa0]
-        inc	eax
-        cmp	eax, edx
-        jl branch_0050bfb6
-    branch_0050bfd0:
-        pop	edi
-        pop	esi
-        pop	ebp
-        pop	ebx
-        pop	ecx
-        ret	04h
-    }
-}
-
-}
-#pragma runtime_checks("", restore)
+#endif

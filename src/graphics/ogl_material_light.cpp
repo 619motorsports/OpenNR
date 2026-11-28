@@ -2,6 +2,37 @@
 #include <Windows.h>
 #include <GL/gl.h>
 namespace nr::graphics {
+
+alignas(4) std::uint8_t ogl_stored_diffuse_1017a804[16];
+alignas(4) std::uint8_t ogl_stored_ambient_1017a82c[16];
+alignas(4) std::uint8_t ogl_saved_light_vector_1017a8b4[16];
+alignas(4) std::uint8_t ogl_saved_light_vector_1017a8f8[16];
+alignas(4) std::uint8_t ogl_saved_light_vector_1017a8a0[16];
+alignas(4) std::uint8_t ogl_saved_light_vector_1017a88c[16];
+
+namespace {
+void initialize_light(std::uint8_t* channels) {
+    for (unsigned offset = 0; offset < 12; offset += 4) ogl_module_store(channels, offset, 0.0f);
+    ogl_module_store(channels, 12, 1.0f);
+}
+}
+
+// rend_ogl.dll 1004C450 -> 1004C460.
+void __cdecl initialize_ogl_static_1004c450() {
+    initialize_light(ogl_stored_ambient_1017a82c);
+}
+
+// rend_ogl.dll 1004C490 -> 1004C4A0.
+void __cdecl initialize_ogl_static_1004c490() {
+    initialize_light(ogl_stored_diffuse_1017a804);
+}
+
+// rend_ogl.dll 1004C4D0, 1004C510, 1004C550, 1004C590.
+void __cdecl initialize_ogl_static_1004c4d0() { initialize_light(ogl_saved_light_vector_1017a8b4); }
+void __cdecl initialize_ogl_static_1004c510() { initialize_light(ogl_saved_light_vector_1017a8f8); }
+void __cdecl initialize_ogl_static_1004c550() { initialize_light(ogl_saved_light_vector_1017a8a0); }
+void __cdecl initialize_ogl_static_1004c590() { initialize_light(ogl_saved_light_vector_1017a88c); }
+
 // rend_ogl.dll 1002A8E0..1002A9BD. Preserve sampled APIs and native public packets.
 __declspec(naked) std::uint32_t __fastcall apply_ogl_material_lighting_1002a8e0(void*, void*, std::uint32_t) {
     __asm {

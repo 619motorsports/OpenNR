@@ -1,8 +1,11 @@
 #include "sound_bank_resource.h"
+#include "runtime/rts_startup.h"
 
-namespace nr2003::menus {
+namespace nr2003 {
+namespace {
+using menus::SoundBankResource;
 
-void __fastcall unlink_sound_bank_resource_004f0270(void* receiver, void*, SoundBankResource* resource) {
+__forceinline void unlink_sound_bank_resource(void* receiver, SoundBankResource* resource) {
     const auto base = reinterpret_cast<std::uintptr_t>(receiver);
     auto* count = reinterpret_cast<volatile std::uint32_t*>(base + 0x18);
     const auto length = static_cast<std::int32_t>(*count);
@@ -25,9 +28,10 @@ void __fastcall unlink_sound_bank_resource_004f0270(void* receiver, void*, Sound
     *count = *count - 1u;
 }
 
-void __fastcall destroy_sound_bank_resource_004ea920(SoundBankResource* resource, void*) {
+template<auto Unlink>
+void destroy_sound_bank_resource(SoundBankResource* resource, void** base, void** voiceBase) {
     auto* parent = resource->parent;
-    resource->table = sound_bank_base_table_006f38fc;
+    resource->table = base;
     if (parent) {
         if (resource->owns_parent) {
             using Delete = void (__thiscall*)(void*, std::uint32_t);
@@ -35,7 +39,7 @@ void __fastcall destroy_sound_bank_resource_004ea920(SoundBankResource* resource
             reinterpret_cast<Delete>(table[0])(parent, 1);
             resource->parent = nullptr;
         } else {
-            unlink_sound_bank_resource_004f0270(parent, nullptr, resource);
+            Unlink(parent, nullptr, resource);
         }
     }
     for (std::uint32_t index = 0; index != 32; ++index) {
@@ -47,7 +51,20 @@ void __fastcall destroy_sound_bank_resource_004ea920(SoundBankResource* resource
             resource->voices[index] = nullptr;
         }
     }
-    resource->table = wave_voice_table_006f3938;
+    resource->table = voiceBase;
+}
+
+}
+
+namespace menus {
+
+void __fastcall unlink_sound_bank_resource_004f0270(void* receiver, void*, SoundBankResource* resource) {
+    unlink_sound_bank_resource(receiver, resource);
+}
+
+void __fastcall destroy_sound_bank_resource_004ea920(SoundBankResource* resource, void*) {
+    destroy_sound_bank_resource<unlink_sound_bank_resource_004f0270>(
+        resource, sound_bank_base_table_006f38fc, wave_voice_table_006f3938);
 }
 
 SoundBankResource* __fastcall delete_sound_bank_base_004eceb0(
@@ -69,6 +86,45 @@ SoundBankResource* __fastcall delete_sound_bank_one_004ecf60(
     destroy_sound_bank_resource_004ea920(resource, nullptr);
     if (flags & 1) free_sound_bank_one_004ece60(reinterpret_cast<SoundBankEntry*>(resource), 0x7C4);
     return resource;
+}
+
+}
+
+namespace server {
+
+extern void* const wave_voice_table_006f2938[11];
+void __cdecl free_sound_bank_zero_004ec6f0(menus::SoundBankEntry*, std::uint32_t);
+void __cdecl free_sound_bank_one_004ec970(menus::SoundBankEntry*, std::uint32_t);
+
+void __fastcall unlink_sound_bank_resource_004efd80(void* receiver, void*, SoundBankResource* resource) {
+    unlink_sound_bank_resource(receiver, resource);
+}
+
+void __fastcall destroy_sound_bank_resource_004ea430(SoundBankResource* resource, void*) {
+    destroy_sound_bank_resource<unlink_sound_bank_resource_004efd80>(
+        resource, sound_bank_base_table_006f28fc, const_cast<void**>(wave_voice_table_006f2938));
+}
+
+SoundBankResource* __fastcall delete_sound_bank_base_004ec9c0(
+    SoundBankResource* resource, void*, std::uint8_t flags) {
+    destroy_sound_bank_resource_004ea430(resource, nullptr);
+    if ((flags & 1) && resource) ::_memFree(resource);
+    return resource;
+}
+
+SoundBankResource* __fastcall delete_sound_bank_zero_004eca40(
+    SoundBankResource* resource, void*, std::uint8_t flags) {
+    destroy_sound_bank_resource_004ea430(resource, nullptr);
+    if (flags & 1) free_sound_bank_zero_004ec6f0(reinterpret_cast<menus::SoundBankEntry*>(resource), 0x7C4);
+    return resource;
+}
+
+SoundBankResource* __fastcall delete_sound_bank_one_004eca70(
+    SoundBankResource* resource, void*, std::uint8_t flags) {
+    destroy_sound_bank_resource_004ea430(resource, nullptr);
+    if (flags & 1) free_sound_bank_one_004ec970(reinterpret_cast<menus::SoundBankEntry*>(resource), 0x7C4);
+    return resource;
+}
 }
 
 }

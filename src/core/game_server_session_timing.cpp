@@ -32,7 +32,7 @@ void __cdecl update_server_phase_two_005462b0() {
         fdivr rounded_cycles
         mov ecx, factor
         fmul qword ptr [ecx]
-        call ftol_006c5018
+        call _ftol
         mov dword ptr budget, eax
         mov dword ptr budget[4], edx
     }

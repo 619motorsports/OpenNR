@@ -34,7 +34,7 @@ extern std::uint8_t session_selected_outer_bounds_00894570[];
 namespace {
 void* bank(void* geometry,U index) {
     const U selected=reinterpret_cast<TrackInitialGeometry*>(geometry)->bank_0056ed60(index);
-    return word<void*>(word<void*>(track_initial_banks_00734368),selected*4u);
+    return track_initial_banks_00734368.records[selected];
 }
 U height(void* geometry,U index) {
     void* record=bank(geometry,index);U result;

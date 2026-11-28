@@ -16,8 +16,4 @@ char menu_animations_key_0072d768[25] = "menuBackgroundAnimations";
 char menu_animations_section_0072d784[17] = "Gameplay Options";
 char bool_format_0071e860[3] = "%d";
 
-core::SeasonNameProfile renderer_profile_00894ef0{};
-ProfileSingleValueBool sequences_profile_00895a60{};
-ProfileSingleValueBool menu_animations_profile_00895b90{};
-
 }

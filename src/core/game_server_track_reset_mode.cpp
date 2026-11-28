@@ -1,85 +1,81 @@
 #include "game_server_track_reset_providers.h"
 
-namespace nr2003::core {
-// NR2003.exe 005A1F80, 73 bytes.
-__declspec(noinline) std::uint32_t __cdecl track_reset_mode_005a1f80(void* model) {
+#include "x87_trig.h"
+
+#pragma STDC FENV_ACCESS ON
+
+#if defined(NR2003_SERVER_TRACK_RESET)
+namespace nr2003::server {
+struct StartupModel;
+StartupModel* __cdecl model_interface_005385c0();
+}
+#endif
+
+namespace {
+using namespace nr2003::core;
+
+// Main and Server have the same five binary32 thresholds.
+constexpr float minimum_speed = 0x1.47ae14p-7f;
+constexpr float ratio_floor = 0x1.b33334p-1f;
+constexpr float ratio_ceiling = 0x1.2b851ep+0f;
+constexpr float height_limit = 0x1.2462c2p-1f;
+constexpr float alignment_limit = 0x1.ff3b64p-1f;
+
+long double load(const void* object, unsigned offset) {
+    return binding_load_float(track_reset_field<float>(object, offset));
+}
+
+bool reset_ratio_valid(void* model) {
+    if (track_reset_field<std::int32_t>(model, 0x18F6) < 2) return false;
+    if (binding_compare_float(load(model, 0x1906), minimum_speed) != X87Order::greater) return false;
+    const auto speed = load(model, 0x1902);
+    const auto ratio = binding_divide_float(speed, track_reset_field<float>(model, 0x1906));
+    return binding_compare_float(ratio, ratio_floor) == X87Order::greater &&
+           binding_compare_float(ratio, ratio_ceiling) == X87Order::less;
+}
+
+bool reset_frame_aligned(void* frame) {
+    const auto vertical = binding_multiply_float(load(frame, 0x78), track_reset_field<float>(frame, 0x2C));
+    const auto lateral = binding_multiply_float(load(frame, 0x6C), track_reset_field<float>(frame, 0x28));
+    const auto sum = vertical + lateral;
+    const auto along = binding_multiply_float(load(frame, 0x60), track_reset_field<float>(frame, 0x24));
+    return binding_compare_float(sum + along, alignment_limit) == X87Order::greater;
+}
+
+std::uint32_t reset_frame_mode(void* frame) {
+    if (!reset_frame_aligned(frame)) return 2;
+    const auto height = binding_subtract_float(load(frame, 8), track_reset_field<float>(frame, 0x20));
+    const auto projected = binding_multiply_float(height, track_reset_field<float>(frame, 0x2C));
+    return binding_compare_float(projected, height_limit) == X87Order::less ? 1u : 2u;
+}
+
+template<auto GetInterface>
+std::uint32_t reset_mode(void* model) {
     auto* frame = track_reset_field<void*>(model, 0x5AE);
-    auto* model_interface = nr::physics::model_interface_00538ab0();
-    if (!track_reset_field<std::uint8_t>(model_interface, 0x10327)
-        || !track_reset_supported_005a1fd0(model)
-        || !track_reset_ratio_valid_005a1fe0(model))
+    if (!track_reset_field<std::uint8_t>(GetInterface(), 0x10327) || !reset_ratio_valid(model))
         return 2;
-    return track_reset_frame_mode_005a1f00(frame);
+    return reset_frame_mode(frame);
+}
 }
 
-// NR2003.exe 005A1FD0, three bytes. The original provider always sets AL to one.
-__declspec(noinline) std::uint8_t __cdecl track_reset_supported_005a1fd0(void*) { return 1; }
-
-// NR2003.exe 005A1FE0, 82 bytes. Each status branch retains the original pending ST0.
-__declspec(noinline) std::uint8_t __cdecl track_reset_ratio_valid_005a1fe0(void* model) {
-    if (track_reset_field<std::int32_t>(model, 0x18F6) < 2) return 0;
-    std::uint16_t status;
-    __asm {
-        mov ecx, model
-        fld dword ptr [ecx + 01906h]
-        fcomp dword ptr [nr2003::menus::audio_percent_scale_006ea4a4]
-        fnstsw ax
-        mov status, ax
-    }
-    if (status & 0x4100u) return 0;
-    __asm {
-        mov ecx, model
-        fld dword ptr [ecx + 01902h]
-        fdiv dword ptr [ecx + 01906h]
-        fcom dword ptr [track_reset_literal_006f49dc]
-        fnstsw ax
-        mov status, ax
-    }
-    if (status & 0x4100u) {
-        __asm fstp st(0)
-        return 0;
-    }
-    __asm {
-        fcomp dword ptr [track_reset_literal_006f6f0c]
-        fnstsw ax
-        mov status, ax
-    }
-    return (status & 0x500u) == 0x100u || (status & 0x500u) == 0x400u;
+#if defined(NR2003_SERVER_TRACK_RESET)
+namespace nr2003::server {
+// Server 005A1A90, 005A1AF0, 005A1A10, 005A1A50.
+std::uint32_t __cdecl track_reset_mode_005a1a90(void* model) {
+    return reset_mode<model_interface_005385c0>(model);
+}
+}
+#else
+namespace nr2003::core {
+// Main 005A1F80.
+std::uint32_t __cdecl track_reset_mode_005a1f80(void* model) {
+    return reset_mode<nr::physics::model_interface_00538ab0>(model);
 }
 
-// NR2003.exe 005A1F00, 52 bytes.
-__declspec(noinline) std::uint32_t __cdecl track_reset_frame_mode_005a1f00(void* frame) {
-    if (!track_reset_frame_aligned_005a1f40(frame)) return 2;
-    std::uint16_t status;
-    __asm {
-        mov esi, frame
-        fld dword ptr [esi + 8]
-        fsub dword ptr [esi + 020h]
-        fmul dword ptr [esi + 02ch]
-        fcomp dword ptr [track_reset_literal_006f6f14]
-        fnstsw ax
-        mov status, ax
-    }
-    return ((status & 0x500u) == 0x100u || (status & 0x500u) == 0x400u) ? 1u : 2u;
-}
-
-// NR2003.exe 005A1F40, 50 bytes.
-__declspec(noinline) std::uint32_t __cdecl track_reset_frame_aligned_005a1f40(void* frame) {
-    std::uint16_t status;
-    __asm {
-        mov eax, frame
-        fld dword ptr [eax + 078h]
-        fmul dword ptr [eax + 02ch]
-        fld dword ptr [eax + 06ch]
-        fmul dword ptr [eax + 028h]
-        faddp st(1), st(0)
-        fld dword ptr [eax + 060h]
-        fmul dword ptr [eax + 024h]
-        faddp st(1), st(0)
-        fcomp dword ptr [track_reset_literal_006f6f18]
-        fnstsw ax
-        mov status, ax
-    }
-    return (status & 0x4100u) == 0;
-}
-}
+// Main 005A1FD0 always sets AL to one.
+std::uint8_t __cdecl track_reset_supported_005a1fd0(void*) { return 1; }
+std::uint8_t __cdecl track_reset_ratio_valid_005a1fe0(void* model) { return reset_ratio_valid(model); }
+std::uint32_t __cdecl track_reset_frame_mode_005a1f00(void* frame) { return reset_frame_mode(frame); }
+std::uint32_t __cdecl track_reset_frame_aligned_005a1f40(void* frame) { return reset_frame_aligned(frame); }
+} // namespace nr2003::core
+#endif

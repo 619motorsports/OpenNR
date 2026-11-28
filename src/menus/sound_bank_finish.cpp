@@ -1,8 +1,13 @@
 #include "sound_bank_playback_control.h"
 
-namespace nr2003::menus {
+namespace nr2003 {
+namespace {
+using menus::SoundBankResource;
+using menus::SoundSample;
+using menus::WaveVoice;
 
-std::uint32_t __fastcall finish_sound_bank_voice_004ebe10(SoundBankResource* resource, void*, std::uint32_t value) {
+template<auto Clock, auto Transition>
+std::uint32_t finish_sound_bank_voice(SoundBankResource* resource, std::uint32_t value) {
     auto* parent = resource->parent;
     if (!parent) return 0;
     const auto mode = *reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(parent) + 0x1C);
@@ -64,9 +69,21 @@ std::uint32_t __fastcall finish_sound_bank_voice_004ebe10(SoundBankResource* res
     }
     if (matched || !resource->owns_parent) return value;
     if (mode == 0) resource->flag = 0;
-    const auto now = sound_bank_time_004eebf0();
-    transition_sound_bank_parent_004f02d0(parent, nullptr, mode == 0 ? 2u : 3u, now);
+    Transition(parent, nullptr, mode == 0 ? 2u : 3u, Clock());
     return value;
 }
 
+}
+
+namespace menus {
+std::uint32_t __fastcall finish_sound_bank_voice_004ebe10(SoundBankResource* resource, void*, std::uint32_t value) {
+    return finish_sound_bank_voice<sound_bank_time_004eebf0, transition_sound_bank_parent_004f02d0>(resource, value);
+}
+}
+
+namespace server {
+std::uint32_t __fastcall finish_sound_bank_voice_004eb920(SoundBankResource* resource, void*, std::uint32_t value) {
+    return finish_sound_bank_voice<sound_bank_time_004ee700, transition_sound_bank_parent_004efde0>(resource, value);
+}
+}
 }

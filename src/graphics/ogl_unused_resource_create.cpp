@@ -1,6 +1,9 @@
 #include "ogl_unused_resource_create.h"
 
 namespace nr::graphics {
+
+char ogl_unused_resource_name_10071f80[] = "**unused**";
+
 namespace {
 
 struct Scratch {
@@ -64,7 +67,7 @@ __declspec(noinline) std::uint32_t __cdecl create_ogl_unused_resource_1002ea00(s
     auto* object = ogl_frame_field<void*>(&scratch.allocation, 0);
     if (object == nullptr) return 0;
     ogl_frame_field<void*>(object, 0) = ogl_named_resource_table_10065550;
-    ogl_frame_field<void*>(object, 0) = ogl_named_resource_table_10066db0;
+    ogl_frame_field<const void*>(object, 0) = ogl_named_resource_table_10066db0;
     ogl_frame_field<std::uint32_t>(object, 8) = 1;
     ogl_frame_field<void*>(object, 4) = ogl_named_resource_table_100656d8;
     ogl_strncpy_10059c00(reinterpret_cast<char*>(object) + 12, scratch.name, 256);
@@ -78,8 +81,8 @@ __declspec(noinline) std::uint32_t __cdecl create_ogl_unused_resource_1002ea00(s
     ogl_frame_field<std::uint32_t>(object, 0x115) = 0;
     ogl_frame_field<std::uint8_t>(object, 0x119) = 0;
     ogl_frame_field<std::uint32_t>(object, 0x11a) = 0;
-    ogl_frame_field<void*>(object, 0) = ogl_named_resource_table_10066d90;
-    ogl_frame_field<void*>(object, 4) = ogl_named_resource_table_10066d84;
+    ogl_frame_field<const void*>(object, 0) = ogl_named_resource_table_10066d90;
+    ogl_frame_field<const void*>(object, 4) = ogl_named_resource_table_10066d84;
     if (create_ogl_empty_resource_1002fe80(object, nullptr, width, height) == 1) {
         __asm {
             mov eax, dword ptr [ebp + 0x10]

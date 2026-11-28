@@ -28,7 +28,7 @@ std::uint32_t __cdecl ogl_refill_character_100623af(OglCrtStream* stream) {
     if (!(flags & 0x82u)) {
         const auto file = static_cast<std::uint32_t>(stream->descriptor);
         const auto* const entry = file == 0xffffffffu
-            ? reinterpret_cast<const OglDescriptorEntry*>(ogl_bad_descriptor_10072968)
+            ? &ogl_bad_descriptor_10072968
             : ogl_descriptor_entry(file);
         if ((entry->flags & 0x82u) == 0x82u) stream->flags = flags | 0x2000u;
     }

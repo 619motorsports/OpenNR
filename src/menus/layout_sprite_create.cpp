@@ -3,6 +3,11 @@
 namespace nr2003::menus {
 using pump_detail::field;
 
+const char layout_text_sprite_name_0075660c[] = "TextSprite";
+const char layout_rectangle_sprite_name_00756620[] = "RectSprite";
+const char layout_bitmap_sprite_name_0075662c[] = "BitmapSprite";
+const char layout_scaled_bitmap_sprite_name_0075663c[] = "BitmapSprite";
+
 // NR2003.exe 00613980..006139BB.
 __declspec(noinline) void* __fastcall initialize_layout_empty_sprite_00613980(void* sprite, void*, std::uint32_t x, std::uint32_t y, std::uint32_t width, std::uint32_t height) {
     struct Capture { void* sprite; }; volatile Capture saved;

@@ -16,7 +16,7 @@ void __cdecl track_response_value_00534650();
 void __cdecl track_response_pair_00534660(void*, void*);
 extern const std::uint8_t track_neighbor_distance_006f514c[];
 extern const std::uint8_t track_neighbor_speed_scale_006f5150[];
-extern const std::uint8_t track_neighbor_minimum_006ed000[];
+extern const std::uint8_t controller_step_constant_006ed000[];
 extern const std::uint8_t track_neighbor_lateral_006f5184[];
 extern std::uint8_t track_response_limit_00bdaf5c[];
 extern std::uint8_t track_response_value_00bdaf58[];

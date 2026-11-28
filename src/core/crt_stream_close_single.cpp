@@ -1,74 +1,43 @@
 #include "crt_descriptor_state.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
+#pragma runtime_checks("", off)
 namespace nr2003::core {
 
-__declspec(naked) std::int32_t __cdecl crt_close_stream_006c8c99(CrtStream*) {
-    __asm {
-        push esi
-        mov esi, dword ptr [esp + 0x8]
-        push edi
-        or edi, -0x1
-        test byte ptr [esi + 0xc], 0x40
-        je crtio_6c8cae
-        and dword ptr [esi + 0xc], 0x0
-        jmp crtio_6c8cc5
-    crtio_6c8cae:
-        push esi
-        call crt_lock_stream_006c7c8c
-        push esi
-        call crt_close_stream_locked_006c8cca
-        push esi
-        mov edi, eax
-        call crt_unlock_stream_006c7cde
-        add esp, 0xc
-    crtio_6c8cc5:
-        mov eax, edi
-        pop edi
-        pop esi
-        ret
+// Main 006C8C99..006C8CC9. Retain the original byte test and full-word clear.
+__declspec(noinline) std::int32_t __cdecl crt_close_stream_006c8c99(CrtStream* stream) {
+    const auto address = reinterpret_cast<std::uint32_t>(stream);
+    if ((*reinterpret_cast<const volatile std::uint8_t*>(address + 12u) & 0x40u) != 0) {
+        *reinterpret_cast<volatile std::uint32_t*>(address + 12u) &= 0u;
+        return -1;
     }
+    auto* const captured = reinterpret_cast<CrtStream*>(address);
+    crt_lock_stream_006c7c8c(captured);
+    const auto result = crt_close_stream_locked_006c8cca(captured);
+    crt_unlock_stream_006c7cde(captured);
+    return result;
 }
 
-__declspec(naked) std::int32_t __cdecl crt_close_stream_locked_006c8cca(CrtStream*) {
-    __asm {
-        push esi
-        mov esi, dword ptr [esp + 0x8]
-        push edi
-        or edi, -0x1
-        test byte ptr [esi + 0xc], -0x7d
-        je crtio_6c8d0d
-        push esi
-        call crt_flush_buffer_006d2f4a
-        push esi
-        mov edi, eax
-        call crt_free_stream_buffer_006d43b5
-        push dword ptr [esi + 0x10]
-        call crt_close_descriptor_006d42d5
-        add esp, 0xc
-        test eax, eax
-        jge crtio_6c8cfb
-        or edi, -0x1
-        jmp crtio_6c8d0d
-    crtio_6c8cfb:
-        mov eax, dword ptr [esi + 0x1c]
-        test eax, eax
-        je crtio_6c8d0d
-        push eax
-        call crt_free_006c6751
-        and dword ptr [esi + 0x1c], 0x0
-        pop ecx
-    crtio_6c8d0d:
-        and dword ptr [esi + 0xc], 0x0
-        mov eax, edi
-        pop edi
-        pop esi
-        ret
+// Main 006C8CCA..006C8D15. Descriptor failure retains the auxiliary allocation.
+__declspec(noinline) std::int32_t __cdecl crt_close_stream_locked_006c8cca(CrtStream* stream) {
+    const auto address = reinterpret_cast<std::uint32_t>(stream);
+    std::int32_t result = -1;
+    if ((*reinterpret_cast<const volatile std::uint8_t*>(address + 12u) & 0x83u) != 0) {
+        auto* const captured = reinterpret_cast<CrtStream*>(address);
+        result = crt_flush_buffer_006d2f4a(captured);
+        crt_free_stream_buffer_006d43b5(captured);
+        const auto descriptor = *reinterpret_cast<const volatile std::int32_t*>(address + 16u);
+        if (crt_close_descriptor_006d42d5(descriptor) < 0) result = -1;
+        else {
+            const auto allocation = *reinterpret_cast<const volatile std::uint32_t*>(address + 28u);
+            if (allocation != 0) {
+                crt_free_006c6751(reinterpret_cast<void*>(allocation));
+                *reinterpret_cast<volatile std::uint32_t*>(address + 28u) &= 0u;
+            }
+        }
     }
+    *reinterpret_cast<volatile std::uint32_t*>(address + 12u) &= 0u;
+    return result;
 }
 
 }
-
+#pragma runtime_checks("", restore)

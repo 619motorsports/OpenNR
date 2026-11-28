@@ -1,4 +1,5 @@
 #include "loopback_fields.h"
+#include "server_context_protocol.h"
 
 namespace nr2003::server {
 
@@ -8,6 +9,17 @@ void* __cdecl primary_context_005c2860();
 bool __cdecl next_state_context_005c28c0(std::uint8_t**);
 std::int32_t __cdecl background_count_005f77c0();
 std::int32_t __cdecl server_count_005f77d0();
+
+// Server 005C3180 only touches the first byte when count is zero.
+void __cdecl set_packet_count_005c3180(std::uint8_t* packet, std::uint32_t count) {
+    if (count == 0) {
+        auto& first = network::loopback_field<std::uint8_t>(packet, 0);
+        first = static_cast<std::uint8_t>(first & 0xfeu);
+        return;
+    }
+    auto& word = network::loopback_field<std::uint16_t>(packet, 0);
+    word = static_cast<std::uint16_t>(((word | 1u) & ~0x3eu) | ((count * 2u - 1u) & 0x3eu));
+}
 
 namespace {
 using network::LoopbackDispatch;
@@ -35,17 +47,6 @@ SocketObject* endpoint(std::uint32_t address) {
 
 std::uint8_t* payload(SocketObject* object) {
     return loopback_field<std::uint8_t*>(object, 8);
-}
-
-// Server 005C3180. The zero-count path only touches the first byte.
-void __cdecl set_packet_count_005c3180(std::uint8_t* packet, std::uint32_t count) {
-    if (count == 0) {
-        auto& first = loopback_field<std::uint8_t>(packet, 0);
-        first = static_cast<std::uint8_t>(first & 0xfeu);
-        return;
-    }
-    auto& word = loopback_field<std::uint16_t>(packet, 0);
-    word = static_cast<std::uint16_t>(((word | 1u) & ~0x3eu) | ((count * 2u - 1u) & 0x3eu));
 }
 
 // 005CEDF0, 005CEE00, 005CEE10 and 005CEE30.

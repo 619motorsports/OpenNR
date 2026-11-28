@@ -59,8 +59,13 @@ void __cdecl initialize_track_material_override_profiles_0050fb70();
 
 std::uint32_t __cdecl load_track_material_profile_0050fbd0(const char*);
 void __cdecl write_track_material_record_00510040(const void*);
-// Original extended results occupy ST0. There is no C++ return adapter.
+// Main 005100C0 keeps the legacy symbol for raw callers.
+#if defined(NR2003_EXTENDED_X87)
+extern "C" long double __cdecl track_material_grip_005100c0(std::uint32_t)
+    __asm__("?track_material_grip_005100c0@physics@nr@@YAXI@Z");
+#else
 void __cdecl track_material_grip_005100c0(std::uint32_t);
+#endif
 void __cdecl track_material_auxiliary_005100e0(std::uint32_t);
 void check_track_material_profile();
 

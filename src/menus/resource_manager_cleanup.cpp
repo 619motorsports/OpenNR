@@ -38,7 +38,7 @@ void __thiscall ResourceManager::dispose_00611e50() {
         if (count != 0) {
             bff_successor_0045b280(node);
             field<std::uint32_t>(this, 0) = field<std::uint32_t>(this, 0) - 1u;
-            by_pointer.sentinel.remove_005cfe04(node);
+            by_pointer.sentinel.remove_10012af0(node);
             auto guard = static_cast<volatile std::uint8_t&>(pointer_node_allocator_guard_00fae779);
             field<ResourceNodeBase*>(node, 8) = nullptr;
             field<ResourceNodeBase*>(node, 0x0C) = nullptr;

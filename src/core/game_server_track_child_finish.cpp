@@ -10,7 +10,7 @@ using nr::physics::track_zero_006ea454;
 using nr::physics::track_half_006ea44c;
 using nr::physics::track_field_three_006ea62c;
 using nr::physics::track_constant_006ea478;
-using menus::sound_bank_crossfade_start_006ea504;
+extern const std::uint8_t controller_step_constant_006ea504[];
 using network::discovery_minimum_interval_006e9804;
 using menus::audio_direction_power_006f1624;
 extern std::uint8_t track_child_step_0074b2d8[];
@@ -20,7 +20,7 @@ extern const std::uint8_t track_child_wrap_scale_006f5270[];
 extern const std::uint8_t track_child_forward_scale_006f410c[];
 extern const std::uint8_t track_child_backward_scale_006f4168[];
 extern const std::uint8_t track_child_speed_bias_006ea628[];
-extern const std::uint8_t track_child_power_base_006e9830[];
+extern const std::uint8_t controller_step_constant_006e9830[];
 extern const std::uint8_t track_child_power_scale_006f5268[];
 extern const std::uint8_t track_child_blend_limit_006ea488[];
 extern const std::uint8_t track_child_blend_bias_006f5264[];
@@ -223,13 +223,13 @@ void __thiscall SessionTrackFinishChild::finish_00530110(void* input_model) {
                 }
             } else {
                 __asm {
-                    fcom dword ptr [sound_bank_crossfade_start_006ea504]
+                    fcom dword ptr [controller_step_constant_006ea504]
                     fnstsw status
                 }
                 if (((status ^ (status >> 2)) & 0x100u) != 0) {
                     __asm {
                         fstp st(0)
-                        fld dword ptr [sound_bank_crossfade_start_006ea504]
+                        fld dword ptr [controller_step_constant_006ea504]
                     }
                 }
             }
@@ -333,7 +333,7 @@ void __thiscall SessionTrackFinishChild::finish_00530110(void* input_model) {
                 push edx
                 push esi
                 call dword ptr [eax + 048h]
-                fld qword ptr [track_child_power_base_006e9830]
+                fld qword ptr [controller_step_constant_006e9830]
             }
             if (captured.forward) {
                 __asm {

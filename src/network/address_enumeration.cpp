@@ -5,9 +5,6 @@
 
 namespace nr2003::network {
 
-std::uint8_t ipv4_disabled_00f542e3{};
-std::uint8_t ipx_disabled_00f542e4{};
-
 namespace {
 
 #pragma pack(push, 4)

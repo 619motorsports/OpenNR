@@ -11,8 +11,6 @@ namespace nr2003::menus {
 static void* renderer_clone_visitor_table_006f89b0[1] = {
     reinterpret_cast<void*>(collect_renderer_clone_coordinates_005e38c0)
 };
-std::uint8_t renderer_clone_reverse_00f6e3e4 = 0;
-std::uint32_t renderer_clone_count_00f6e3e8 = 0;
 
 // NR2003.exe 0x005e38c0. See docs/graphics.md.
 __declspec(naked) void __fastcall collect_renderer_clone_coordinates_005e38c0(void*, void*, const void*) {

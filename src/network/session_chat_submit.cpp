@@ -6,6 +6,7 @@
 #include "core/crt_formatted_output.h"
 #include "runtime/rts.h"
 #include <cstddef>
+#include <intrin.h>
 
 namespace nr2003::network {
 // NR2003.exe 005BB380..005BB398.
@@ -57,11 +58,8 @@ __declspec(noinline) std::uint32_t __cdecl submit_client_timed_text_005bb420(con
         scratch.timestamp = 0xFFFFFFFFu;
         scratch.prefix = 0;
     }
-    const std::uint8_t* packet;
-    __asm {
-        mov eax, [ebp + 8]
-        mov packet, eax
-    }
+    const auto* const home = reinterpret_cast<const std::uint8_t* const volatile*>(_AddressOfReturnAddress()) + 1;
+    const auto* packet = *home;
     const auto text = reinterpret_cast<const char*>(packet + 4);
     const auto type = *reinterpret_cast<const volatile std::uint32_t*>(packet);
     const auto formatted = format_client_text_005b5fc0(scratch.output, 256,

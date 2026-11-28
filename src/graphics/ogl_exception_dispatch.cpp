@@ -1,4 +1,5 @@
 #include "ogl_exception_runtime.h"
+#include "core/crt_seh.h"
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
 #error These recovered functions require MSVC x86 inline assembly.
@@ -46,7 +47,7 @@ __declspec(naked) int __cdecl ogl_exception_handler_10061aa8(EXCEPTION_RECORD*, 
         JS loc_10061b3a
         MOV EDI,dword ptr [EBX + 08h]
         PUSH EBX
-        CALL global_ogl_unwind_100619b0
+        CALL nr2003::core::_global_unwind2
         ADD ESP,04h
         LEA EBP,[EBX + 010h]
         PUSH ESI

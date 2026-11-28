@@ -1,33 +1,21 @@
 #include "tapi_lifecycle.h"
 #include "core/application.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
+#include <intrin.h>
 
 namespace nr2003::core {
 
 using namespace nr2003::network;
 
-__declspec(naked) void __cdecl begin_005c8730(const char*) {
-    __asm {
-        mov al, byte ptr tapi_disabled_00f575ac
-        test al, al
-        jne tapi_5c8763
-        mov eax, dword ptr [esp + 0x4]
-        push offset tapi_device_count_00f575a0
-        push eax
-        push offset tapi_callback_005c95e0
-        call application_instance_005f50c0
-        push eax
-        push offset tapi_application_00f5759c
-        call tapi_initialize_006c0fd2
-        test eax, eax
-        sete cl
-        mov byte ptr tapi_initialized_00f57599, cl
-    tapi_5c8763:
-        ret
-    }
+// Main 005C8730..005C8763. Capture the name before querying the instance.
+__declspec(noinline) void __cdecl begin_005c8730(const char*) {
+    if (*static_cast<const volatile std::uint8_t*>(&tapi_disabled_00f575ac) != 0) return;
+    const auto* home = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    const auto* name = reinterpret_cast<const char*>(home[0]);
+    const auto instance = application_instance_005f50c0();
+    const auto status = tapi_initialize_006c0fd2(&tapi_application_00f5759c, instance,
+        &tapi_callback_005c95e0, name, &tapi_device_count_00f575a0);
+    *static_cast<volatile std::uint8_t*>(&tapi_initialized_00f57599) = status == 0;
 }
 
 }

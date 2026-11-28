@@ -5,8 +5,8 @@ namespace nr::graphics {
 // rend_ogl.dll 100302F0, 86 bytes. The texture test precedes the table stores.
 void __fastcall destroy_ogl_compact_reference_100302f0(void* reference) {
     const auto texture = ogl_frame_field<std::uint32_t>(reference, 0x111);
-    ogl_frame_field<void*>(reference, static_cast<std::size_t>(-4)) = ogl_named_resource_table_10066d90;
-    ogl_frame_field<void*>(reference, 0) = ogl_named_resource_table_10066d84;
+    ogl_frame_field<const void*>(reference, static_cast<std::size_t>(-4)) = ogl_named_resource_table_10066d90;
+    ogl_frame_field<const void*>(reference, 0) = ogl_named_resource_table_10066d84;
     if (texture != 0) glDeleteTextures(1, reinterpret_cast<const GLuint*>(reinterpret_cast<std::uintptr_t>(reference) + 0x111u));
     auto* memory = ogl_frame_field<void*>(reference, 0x10d);
     ogl_frame_field<std::uint32_t>(reference, 0x111) = 0;
@@ -18,8 +18,8 @@ void __fastcall destroy_ogl_compact_reference_100302f0(void* reference) {
 // rend_ogl.dll 100306C0, 146 bytes. The loop retains one captured OpenGL import pointer.
 void __fastcall destroy_ogl_tiled_reference_100306c0(void* reference) {
     auto* textures = ogl_frame_field<void*>(reference, 0x111);
-    ogl_frame_field<void*>(reference, static_cast<std::size_t>(-4)) = ogl_named_resource_table_10066e04;
-    ogl_frame_field<void*>(reference, 0) = ogl_named_resource_table_10066df8;
+    ogl_frame_field<const void*>(reference, static_cast<std::size_t>(-4)) = ogl_named_resource_table_10066e04;
+    ogl_frame_field<const void*>(reference, 0) = ogl_named_resource_table_10066df8;
     if (textures != nullptr) {
         const auto count = ogl_frame_field<std::int32_t>(reference, 0x108);
         if (count > 0) {
@@ -46,8 +46,8 @@ void __fastcall destroy_ogl_tiled_reference_100306c0(void* reference) {
 // rend_ogl.dll 10031140, 216 bytes. The region array destroys its entries in reverse order.
 void __fastcall destroy_ogl_split_reference_10031140(void* reference) {
     const auto count = ogl_frame_field<std::int32_t>(reference, 0x111);
-    ogl_frame_field<void*>(reference, static_cast<std::size_t>(-4)) = ogl_named_resource_table_10066dd8;
-    ogl_frame_field<void*>(reference, 0) = ogl_named_resource_table_10066dcc;
+    ogl_frame_field<const void*>(reference, static_cast<std::size_t>(-4)) = ogl_named_resource_table_10066dd8;
+    ogl_frame_field<const void*>(reference, 0) = ogl_named_resource_table_10066dcc;
     if (count > 0) {
         const auto remove = &glDeleteTextures;
         std::uint32_t index = 0;

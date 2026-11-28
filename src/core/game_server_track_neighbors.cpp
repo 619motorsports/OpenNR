@@ -30,7 +30,7 @@ std::uint32_t __cdecl track_pair_speed_far_0052a3a0(void* first, void* second) {
         mov ecx, captured.second
         fld dword ptr [ecx + 01862h]
         fmul dword ptr [track_neighbor_speed_scale_006f5150]
-        fld dword ptr [track_neighbor_minimum_006ed000]
+        fld dword ptr [controller_step_constant_006ed000]
         fcomp
         fnstsw status
     }

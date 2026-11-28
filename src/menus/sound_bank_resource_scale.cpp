@@ -3,12 +3,16 @@
 
 namespace nr2003::menus {
 
-__declspec(naked) float __fastcall sound_bank_unit_scale_004ecea0(SoundBankResource*, void*) {
-    using nr::physics::track_one_006e97d8;
-    __asm {
-        fld dword ptr [track_one_006e97d8]
-        ret
-    }
+float __fastcall sound_bank_unit_scale_004ecea0(SoundBankResource*, void*) {
+    return static_cast<const volatile float&>(nr::physics::track_one_006e97d8);
+}
+
+}
+
+namespace nr2003::server {
+
+float __fastcall sound_bank_unit_scale_004ec9b0(menus::SoundBankResource*, void*) {
+    return 1.0f;
 }
 
 }

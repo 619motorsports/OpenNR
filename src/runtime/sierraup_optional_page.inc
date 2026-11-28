@@ -27,10 +27,7 @@ void __fastcall optional_patch_page_event_00462610(Ref page, void*, ComponentEve
         if (event->source == children.help && handle_page_help_press_00459b20(page, nullptr, reinterpret_cast<Ref>(event)))
             return;
         const auto control = field<Ref, 8>(page);
-        if (event->source == children.back) { // 00461860 -> 00443140, page 5 goes back to page 3.
-            if (control) select_update_control_page_00442f80(control, 3);
-            return;
-        }
+        if (event->source == children.back && back_on_press_00461860(page, *event)) return;
         if (event->source == children.next) { // 00461880
             if (control) advance_update_control_00443050(control);
             return;
@@ -43,23 +40,13 @@ void __fastcall optional_patch_page_event_00462610(Ref page, void*, ComponentEve
     component_event_00405ea0(page, nullptr, event);
 }
 
-void __fastcall activate_optional_patch_back_0045fbc0(Ref page, void*) {
-    const auto button = field<OptionalPatchPage, 0>(page).back;
-    method<Method, 0x90>(button)(button);
-}
-
-void __fastcall activate_optional_patch_next_004619c0(Ref page, void*) {
-    const auto button = field<OptionalPatchPage, 0>(page).next;
-    method<Method, 0x90>(button)(button);
-}
-
 NativeMethod const optional_patch_page_vtable_004a9a50[46]{
     SIERRAUP_SCROLL_SLOTS(delete_optional_patch_page_004619d0, container_resize_004067e0,
         container_paint_004068e0, container_button_down_00406c80, container_drag_00406c10,
         container_forward_wheel_00406bb0, container_set_cursor_00407690, optional_patch_page_event_00462610,
         container_child_visibility_004077f0, container_invalidate_behind_00406cc0),
-    reinterpret_cast<NativeMethod>(activate_optional_patch_back_0045fbc0),
-    reinterpret_cast<NativeMethod>(activate_optional_patch_next_004619c0),
+    reinterpret_cast<NativeMethod>(activate_page_button_a0_0045fbc0),
+    reinterpret_cast<NativeMethod>(activate_page_button_a4_004619c0),
 };
 
 void build_optional_patch_page_00461b00(Ref page) {

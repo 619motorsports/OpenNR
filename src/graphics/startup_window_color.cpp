@@ -2,69 +2,27 @@
 
 namespace nr2003::graphics {
 
-// NR2003.exe 00465B80..00465B9F; the original four-byte color stores B,G,R,A.
-__declspec(naked) std::uint8_t* __fastcall construct_startup_color_00465b80(
-    std::uint8_t*, void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm {
-        mov dl, [esp+8]
-        mov eax, ecx
-        mov cl, [esp+0ch]
-        mov [eax], cl
-        mov cl, [esp+4]
-        mov [eax+1], dl
-        mov dl, [esp+10h]
-        mov [eax+2], cl
-        mov [eax+3], dl
-        ret 10h
-    }
+// Main 00465B80: store the low bytes in B, G, R, A order.
+std::uint8_t* __fastcall construct_startup_color_00465b80(
+    std::uint8_t* output, void*, std::uint32_t red, std::uint32_t green, std::uint32_t blue, std::uint32_t alpha) {
+    output[0] = static_cast<std::uint8_t>(blue);
+    output[1] = static_cast<std::uint8_t>(green);
+    output[2] = static_cast<std::uint8_t>(red);
+    output[3] = static_cast<std::uint8_t>(alpha);
+    return output;
 }
 
-// NR2003.exe 004E8D70..004E8DD8; stack argument bytes remain original scratch storage.
-__declspec(naked) std::uint8_t* __fastcall read_startup_argb4444_004e8d70(
-    const nr::graphics::PixelSurface*, void*, std::uint8_t*, std::int32_t, std::int32_t) {
-    __asm {
-        mov eax, [ecx+0ch]
-        mov edx, [esp+8]
-        imul eax, [esp+0ch]
-        mov ecx, [ecx+10h]
-        push ebx
-        lea eax, [eax+edx*2]
-        push esi
-        mov esi, [esp+0ch]
-        mov dx, [eax+ecx]
-        mov bl, dl
-        mov ecx, edx
-        shl bl, 4
-        mov al, dl
-        mov dl, bl
-        shr dl, 4
-        and al, 0f0h
-        or dl, bl
-        mov [esp+14h], al
-        mov [esi], dl
-        mov dl, [esp+14h]
-        xor eax, eax
-        mov bl, dl
-        mov al, dh
-        shr ecx, 4
-        shr bl, 4
-        and cl, 0f0h
-        or bl, dl
-        mov dl, cl
-        and al, 0f0h
-        shr dl, 4
-        or dl, cl
-        mov cl, al
-        shr cl, 4
-        or cl, al
-        mov [esi+1], bl
-        mov [esi+2], dl
-        mov [esi+3], cl
-        mov eax, esi
-        pop esi
-        pop ebx
-        ret 0ch
-    }
+// Main 004E8D70: duplicate each packed nibble.
+std::uint8_t* __fastcall read_startup_argb4444_004e8d70(
+    const nr::graphics::PixelSurface* surface, void*, std::uint8_t* output, std::int32_t x, std::int32_t y) {
+    const auto offset = surface->stride * static_cast<std::uint32_t>(y) + static_cast<std::uint32_t>(x) * 2;
+    const auto* pixel = surface->pixels + static_cast<std::int32_t>(offset);
+    const auto packed = static_cast<unsigned>(pixel[0]) | (static_cast<unsigned>(pixel[1]) << 8);
+    output[0] = static_cast<std::uint8_t>((packed & 15) * 17);
+    output[1] = static_cast<std::uint8_t>(((packed >> 4) & 15) * 17);
+    output[2] = static_cast<std::uint8_t>(((packed >> 8) & 15) * 17);
+    output[3] = static_cast<std::uint8_t>((packed >> 12) * 17);
+    return output;
 }
 
 }

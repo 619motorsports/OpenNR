@@ -10,7 +10,6 @@ namespace nr2003::network {
 // Main 005C2060..005C2199, 314 bytes. Keep the inline allocator's own bucket epochs.
 std::uint32_t __cdecl initialize_protected_contexts_005c2060() {
     using U = std::uint32_t;
-    using InitializeLock = void (__cdecl*)(void*, U);
     auto* pool = static_cast<volatile ProtectedPool*>(&protected_pool_00f6eafc);
     auto& ready = *static_cast<volatile std::uint8_t*>(&protected_pool_ready_00f7212a);
     U address = reinterpret_cast<U>(socket_context_storage_00f0d698) + 0x5Au;
@@ -62,8 +61,7 @@ std::uint32_t __cdecl initialize_protected_contexts_005c2060() {
         auto* encoded = client_field<U*>(record, 4);
         xor_bytes_00425e80(record, nullptr, encoded, plain, &protected_mask_00f72118, 4);
         // Keep the observed second cdecl word at the lock entry.
-        reinterpret_cast<InitializeLock>(reinterpret_cast<std::uintptr_t>(
-            &initialize_protected_lock_005f5870))(reinterpret_cast<void*>(address + 12u), 0x20u);
+        initialize_protected_lock_005f5870(reinterpret_cast<void*>(address + 12u), 0x20u);
         client_field<U>(record, 0x2C) = 0;
         client_field<U>(record, 0x30) = 0;
     }

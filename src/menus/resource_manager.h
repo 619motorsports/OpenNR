@@ -31,7 +31,7 @@ struct ResourceNodeBase {
     ResourceNodeBase* left;
     ResourceNodeBase* right;
 
-    void __thiscall remove_005cfe04(ResourceNodeBase* node);
+    void __thiscall remove_10012af0(ResourceNodeBase* node);
     void __thiscall delete_fixup_10012870(ResourceNodeBase* node);
 };
 

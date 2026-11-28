@@ -1,6 +1,16 @@
 #include "game_server_lobby.h"
+#include "game_server_configuration.h"
+#include "game_server_session_control.h"
 
 namespace nr2003::core {
+
+alignas(4) std::uint8_t server_session_switch_limit_0074ee88[4]{4};
+alignas(4) std::uint8_t server_duration_limit_0074ee90[4]{40};
+alignas(4) std::uint8_t server_slot_limit_0074ee94[4]{50};
+alignas(4) std::uint8_t server_selection_upper_0074ee98[4]{10};
+alignas(4) std::uint8_t server_selection_threshold_0074ee9c[4]{1};
+std::uint8_t server_ready_blocked_0074eea0[1]{1};
+
 // NR2003.exe 0056E1D0..0056E1F6. Evidence ev_9af01997c0805f6fb7b7fcdd5abf00d08d08295b84c88b72d940d38cdee92eea.
 // Negative values clamp to zero. NaNs pass through.
 float __cdecl server_selection_value_0056e1d0() {

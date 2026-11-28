@@ -1,0 +1,31 @@
+LIBRARY vorbis.dll
+EXPORTS
+    _floor_P @1 DATA
+    _mapping_P @2 DATA
+    _residue_P @3 DATA
+    _time_P @4 DATA
+    _vi_psy_copy @5
+    vorbis_analysis @6
+    vorbis_analysis_blockout @7
+    vorbis_analysis_buffer @8
+    vorbis_analysis_headerout @9
+    vorbis_analysis_init @10
+    vorbis_analysis_wrote @11
+    vorbis_block_clear @12
+    vorbis_block_init @13
+    vorbis_comment_add @14
+    vorbis_comment_add_tag @15
+    vorbis_comment_clear @16
+    vorbis_comment_init @17
+    vorbis_comment_query @18
+    vorbis_comment_query_count @19
+    vorbis_dsp_clear @20
+    vorbis_info_clear @21
+    vorbis_info_init @22
+    vorbis_packet_blocksize @23
+    vorbis_synthesis @24
+    vorbis_synthesis_blockin @25
+    vorbis_synthesis_headerin @26
+    vorbis_synthesis_init @27
+    vorbis_synthesis_pcmout @28
+    vorbis_synthesis_read @29

@@ -1,44 +1,25 @@
 #include "crt_formatted_output.h"
+#include <cstdarg>
 
 namespace nr2003::core {
 
-__declspec(naked) std::int32_t __cdecl format_006c4f81(char*, const char*, ...) {
-    __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        SUB ESP,0x20
-        MOV EAX,dword ptr [EBP + 0x8]
-        PUSH ESI
-        MOV dword ptr [EBP + -0x18],EAX
-        MOV dword ptr [EBP + -0x20],EAX
-        LEA EAX,[EBP + 0x10]
-        MOV dword ptr [EBP + -0x14],0x42
-        PUSH EAX
-        LEA EAX,[EBP + -0x20]
-        PUSH dword ptr [EBP + 0xc]
-        MOV dword ptr [EBP + -0x1c],0x7fffffff
-        PUSH EAX
-        CALL crt_format_stream_006cc5c4
-        ADD ESP,0xc
-        DEC dword ptr [EBP + -0x1c]
-        MOV ESI,EAX
-        JS output_006c4fc1
-        MOV EAX,dword ptr [EBP + -0x20]
-        AND byte ptr [EAX],0x0
-        JMP output_006c4fce
-    output_006c4fc1:
-        LEA EAX,[EBP + -0x20]
-        PUSH EAX
-        PUSH 0x0
-        CALL crt_flush_character_006cc4ac
-        POP ECX
-        POP ECX
-    output_006c4fce:
-        MOV EAX,ESI
-        POP ESI
-        LEAVE
-        RET
-    }
+// Main 006C4F81. The string stream uses the same writer as file streams.
+std::int32_t __cdecl format_006c4f81(char* output, const char* format, ...) {
+    CrtStream stream;
+    auto& fields = static_cast<volatile CrtStream&>(stream);
+    fields.buffer = reinterpret_cast<std::uint8_t*>(output);
+    fields.current = reinterpret_cast<std::uint8_t*>(output);
+    fields.flags = 0x42;
+    va_list arguments;
+    va_start(arguments, format);
+    fields.remaining = INT32_MAX;
+    const auto written = crt_format_stream_006cc5c4(&stream, format, arguments);
+    va_end(arguments);
+    const auto remaining = static_cast<std::int32_t>(std::uint32_t(fields.remaining) - 1u);
+    fields.remaining = remaining;
+    if (remaining < 0) crt_flush_character_006cc4ac(0, &stream);
+    else *reinterpret_cast<volatile std::uint8_t*>(fields.current) = 0;
+    return written;
 }
 
 }

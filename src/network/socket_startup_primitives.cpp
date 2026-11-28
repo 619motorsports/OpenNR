@@ -7,10 +7,6 @@ namespace nr2003::network {
 NetworkPacketConfig packet_config_0075316c[4] = {{2, 0x304}, {2, 0x104}, {3, 0x74}, {3, 0x74}};
 std::uint8_t disable_winsock2_00753196 = 1;
 std::int32_t channel_limit_00753038 = 4;
-std::uint8_t contexts_initialized_00f45ed8{};
-std::uint8_t ipv4_ready_00f542cd{};
-std::uint8_t ipx_ready_00f542d4{};
-std::uint32_t port_override_00f542e8{};
 
 void __cdecl normalize_network_config_005c4b40() {
     for (auto& config : packet_config_0075316c) {

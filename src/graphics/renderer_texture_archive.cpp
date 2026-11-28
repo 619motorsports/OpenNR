@@ -1,152 +1,64 @@
 #include "renderer_texture_descriptor.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#include <intrin.h>
+
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+using menus::RendererTextureDescriptor;
+namespace { constexpr auto archive_base = archive_renderer_object_005dfe10; }
+#else
+namespace nr2003::menus {
+namespace { constexpr auto archive_base = archive_renderer_object_005e0300; }
 #endif
 
-namespace nr2003::menus {
+// Main 005E29E0 / Server 005E24F0.
+#if defined(NR2003_SERVER_FOREGROUND)
+std::uint32_t __fastcall archive_texture_descriptor_005e24f0(void* object, void* edx, Archive* archive) {
+#else
+std::uint32_t __fastcall archive_texture_descriptor_005e29e0(void* object, void* edx, Archive* archive) {
+#endif
+    using Word = std::uint32_t;
+    if (archive_base(object, edx, archive) != 1) return 0;
 
-// NR2003.exe 0x005e29e0. See docs/graphics.md.
-__declspec(naked) std::uint32_t __fastcall archive_texture_descriptor_005e29e0(void*, void*, Archive*) {
-    __asm {
-        SUB ESP,08h
-        PUSH EBX
-        PUSH ESI
-        PUSH EDI
-        MOV EDI,dword ptr [ESP + 018h]
-        PUSH EDI
-        MOV ESI,ECX
-        CALL archive_renderer_object_005e0300
-        CMP EAX,01h
-        JZ loc_005e2a02
-        POP EDI
-        POP ESI
-        XOR EAX,EAX
-        POP EBX
-        ADD ESP,08h
-        RET 04h
-    loc_005e2a02:
-        LEA EAX,[ESP + 0ch]
-        PUSH 04h
-        PUSH EAX
-        MOV ECX,EDI
-        MOV dword ptr [ESP + 014h],02h
-        CALL Archive::transferBytes
-        TEST EAX,EAX
-        JNZ loc_005e2a25
-        POP EDI
-        POP ESI
-        POP EBX
-        ADD ESP,08h
-        RET 04h
-    loc_005e2a25:
-        LEA ECX,[ESI + 010h]
-        PUSH ECX
-        MOV ECX,EDI
-        CALL Archive::transferString
-        TEST EAX,EAX
-        JNZ loc_005e2a3d
-        POP EDI
-        POP ESI
-        POP EBX
-        ADD ESP,08h
-        RET 04h
-    loc_005e2a3d:
-        MOV EAX,dword ptr [EDI + 05h]
-        TEST EAX,EAX
-        JNZ loc_005e2acb
-        CMP dword ptr [ESP + 0ch],02h
-        JGE loc_005e2acb
-        LEA EBX,[ESI + 014h]
-        MOV byte ptr [EBX],00h
-    loc_005e2a55:
-        MOV EAX,dword ptr [EDI + 05h]
-        TEST EAX,EAX
-        JNZ loc_005e2afd
-        LEA EDX,[ESP + 018h]
-        MOV dword ptr [ESP + 018h],00h
-        PUSH EDX
-        CALL fileGetFailedLoadCallback
-        MOV AL,byte ptr [EBX]
-        ADD ESP,04h
-        TEST AL,AL
-        JZ loc_005e2b0b
-        MOV EAX,dword ptr [ESP + 018h]
-        TEST EAX,EAX
-        JZ loc_005e2b0b
-        CALL filePushDir
-    loc_005e2a90:
-        PUSH 00h
-        CALL dword ptr [ESP + 01ch]
-        ADD ESP,04h
-        CMP EAX,02h
-        JNZ loc_005e2ae9
-        MOV AL,byte ptr [EDI + 0ah]
-        MOV EDX,dword ptr [ESI]
-        MOV byte ptr [ESP + 010h],AL
-        MOV ECX,ESI
-        MOV EAX,dword ptr [ESP + 010h]
-        PUSH EAX
-        PUSH 00h
-        CALL dword ptr [EDX + 018h]
-        CMP EAX,01h
-        JNZ loc_005e2a90
-        CALL filePopDir
-        POP EDI
-        POP ESI
-        MOV EAX,01h
-        POP EBX
-        ADD ESP,08h
-        RET 04h
-    loc_005e2acb:
-        LEA EBX,[ESI + 014h]
-        PUSH 01h
-        PUSH EBX
-        MOV ECX,EDI
-        CALL Archive::transferBytes
-        TEST EAX,EAX
-        JNZ loc_005e2a55
-        POP EDI
-        POP ESI
-        POP EBX
-        ADD ESP,08h
-        RET 04h
-    loc_005e2ae9:
-        TEST EAX,EAX
-        JNZ loc_005e2a90
-        CALL filePopDir
-        POP EDI
-        POP ESI
-        XOR EAX,EAX
-        POP EBX
-        ADD ESP,08h
-        RET 04h
-    loc_005e2afd:
-        POP EDI
-        POP ESI
-        MOV EAX,01h
-        POP EBX
-        ADD ESP,08h
-        RET 04h
-    loc_005e2b0b:
-        MOV CL,byte ptr [EDI + 0ah]
-        MOV EDX,dword ptr [ESI]
-        MOV byte ptr [ESP + 010h],CL
-        MOV ECX,ESI
-        MOV EAX,dword ptr [ESP + 010h]
-        PUSH EAX
-        PUSH 00h
-        CALL dword ptr [EDX + 018h]
-        CMP EAX,01h
-        JZ loc_005e2afd
-        POP EDI
-        POP ESI
-        XOR EAX,EAX
-        POP EBX
-        ADD ESP,08h
-        RET 04h
+    auto* descriptor = static_cast<RendererTextureDescriptor*>(object);
+    auto* bytes = reinterpret_cast<volatile std::uint8_t*>(archive);
+    const auto mode = [&] { return *reinterpret_cast<const volatile Word*>(bytes + 5); };
+    std::int32_t version = 2;
+    if (!archive->transferBytes(&version, 4) || !archive->transferString(&descriptor->filename))
+        return 0;
+    if (mode() == 0 && version < 2) descriptor->flag_14 = 0;
+    else if (!archive->transferBytes(&descriptor->flag_14, 1)) return 0;
+    if (mode() != 0) return 1;
+
+    using Callback = eFailedLoadReturnFlags (__cdecl*)(int);
+    auto* const callback = static_cast<Callback*>(_AddressOfReturnAddress()) + 1;
+    *static_cast<volatile Callback*>(callback) = nullptr;
+    fileGetFailedLoadCallback(callback);
+
+    Word flags;
+    // Stock writes only the low byte of this stack word.
+    __asm__ volatile("" : "=m"(flags));
+    const auto load = [&] {
+        reinterpret_cast<volatile std::uint8_t&>(flags) = bytes[0x0a];
+        auto* table = *static_cast<void** volatile*>(object);
+        using Load = Word (__fastcall*)(void*, void*, Word, Word);
+        return reinterpret_cast<Load>(table[6])(object, table, 0, flags) == 1;
+    };
+
+    if (!static_cast<volatile RendererTextureDescriptor*>(descriptor)->flag_14 ||
+        !*static_cast<volatile Callback*>(callback))
+        return load();
+
+    filePushDir();
+    bool loaded = false;
+    while (const int action = static_cast<int>((*static_cast<volatile Callback*>(callback))(0))) {
+        if (action == 2 && load()) {
+            loaded = true;
+            break;
+        }
     }
+    filePopDir();
+    return loaded;
 }
-
 }
 

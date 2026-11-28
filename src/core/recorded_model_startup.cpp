@@ -12,10 +12,6 @@ namespace nr2003::core {
 using integer_lifecycle_detail::word;
 using U=std::uint32_t;
 
-// Preserve the native unused second public word in each lock call.
-extern "C" void __cdecl recorded_lock_packet_005f5870(void*,U);
-#pragma comment(linker, "/alternatename:_recorded_lock_packet_005f5870=?initialize_protected_lock_005f5870@network@nr2003@@YAXPAX@Z")
-
 // Main 005AAAE0, 239 bytes. Keep fresh pool reads around each linked-cell update.
 void __cdecl initialize_recorded_double_pool_005aaae0() {
     if (network::protected_double_ready_00f7212b!=0) return;
@@ -80,7 +76,7 @@ void* __fastcall initialize_recorded_model_base_005aa920(void* object) {
     const U mask=*static_cast<volatile U*>(&network::protected_mask_00f72118);
     const U value=word<U>(encoded);
     word(checked)=value^mask;
-    recorded_lock_packet_005f5870(reinterpret_cast<void*>(reinterpret_cast<U>(record)+12),0x20);
+    network::initialize_protected_lock_005f5870(reinterpret_cast<void*>(reinterpret_cast<U>(record)+12),0x20);
 
     record=reinterpret_cast<void*>(reinterpret_cast<U>(object)+0x4e0);
     if (network::protected_pool_ready_00f7212a==0) {
@@ -99,7 +95,7 @@ void* __fastcall initialize_recorded_model_base_005aa920(void* object) {
     encoded=word<U*>(record);
     checked=word<U*>(record,4);
     network::xor_bytes_00425e80(record,nullptr,checked,encoded,&network::protected_mask_00f72118,4);
-    recorded_lock_packet_005f5870(reinterpret_cast<void*>(reinterpret_cast<U>(record)+12),0x20);
+    network::initialize_protected_lock_005f5870(reinterpret_cast<void*>(reinterpret_cast<U>(record)+12),0x20);
 
     record=reinterpret_cast<void*>(reinterpret_cast<U>(object)+0x518);
     initialize_recorded_double_pool_005aaae0();
@@ -115,7 +111,7 @@ void* __fastcall initialize_recorded_model_base_005aa920(void* object) {
     encoded=word<U*>(record);
     checked=word<U*>(record,4);
     read_protected_words_0040e980(checked,encoded,network::protected_double_mask_00f72120,8);
-    recorded_lock_packet_005f5870(reinterpret_cast<void*>(reinterpret_cast<U>(record)+12),0x20);
+    network::initialize_protected_lock_005f5870(reinterpret_cast<void*>(reinterpret_cast<U>(record)+12),0x20);
     word(object)=reinterpret_cast<U>(recorded_base_table_006f5dec);
     return object;
 }

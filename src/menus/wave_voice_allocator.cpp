@@ -2,7 +2,6 @@
 
 namespace nr2003::menus {
 
-WaveVoicePool* wave_voice_pool_00a57430 = nullptr;
 
 // Main 004F2190..004F21A6 reserves the last link as the empty sentinel.
 __declspec(noinline) WaveVoice* __cdecl allocate_wave_voice_004f2190(std::uint32_t) {

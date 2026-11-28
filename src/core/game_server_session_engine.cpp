@@ -1,5 +1,6 @@
 #include "game_server_session_engine.h"
 #include "game_main.h"
+#include "game_server_track_step.h"
 #include "random.h"
 #include "network/context_protocol.h"
 #include "physics/track_fields.h"
@@ -197,7 +198,7 @@ void __fastcall begin_session_body(void* receiver,std::uint8_t* frame) {
         call random_uniform_005f56b0
         mov eax,track
         fld dword ptr [eax+0ch]
-        fmul dword ptr [session_engine_scale_006ef640]
+        fmul dword ptr [controller_step_constant_006ef640]
         add esp,4
         fadd dword ptr [track_field_three_006ea62c]
         mov eax,second

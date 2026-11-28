@@ -1,6 +1,5 @@
 #include "session_collision_helpers.h"
 #include "session_collision_primitive_delete.h"
-#include "track_coordinates.h"
 #include "core/game_server_session_transition.h"
 #include <intrin.h>
 
@@ -9,62 +8,10 @@
 
 namespace nr2003::physics {
 using U=CollisionWord;
-using nr::physics::track_one_006e97d8;
 namespace {
 template<class T=U> __forceinline volatile T& word(void* p,U offset=0) {
     return *reinterpret_cast<volatile T*>(reinterpret_cast<U>(p)+offset);
 }
-}
-
-// Main 00575780, 136 bytes. Keep unrounded x87 intermediates and late public reads.
-__declspec(noinline) void* __fastcall initialize_collision_normal_00575780(void* object,void*,U,U,U,U,U,U,U) {
-    auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
-    const U x=home[0],owner=home[5];
-    word(object,0x24)=x;
-    word(object,0x14)=x;
-    const U y=home[1];
-    word(object,4)=owner;
-    word(object,0x28)=y;
-    word(object,0x18)=y;
-    const U z=home[2];
-    word(object,8)=0;
-    word(object,12)=0;
-    word<std::uint8_t>(object,0x40)=0;
-    word(object)=reinterpret_cast<U>(collision_normal_table_006f609c);
-    word(object,0x2c)=z;
-    word(object,0x1c)=z;
-    __asm {
-        mov eax,object
-        mov esi,home
-        fld dword ptr [eax+1ch]
-        fld dword ptr [eax+18h]
-        fld dword ptr [eax+14h]
-        fld st(0)
-        fmul st,st(1)
-        fld st(2)
-        fmul st,st(3)
-        mov edx,[esi+0ch]
-        mov dword ptr [eax+3ch],0
-        mov [eax+30h],edx
-        mov edx,[esi+18h]
-        faddp st(1),st
-        fld st(3)
-        fmul st,st(4)
-        mov [eax+10h],edx
-        mov edx,[esi+10h]
-        mov [eax+38h],edx
-        faddp st(1),st
-        fsqrt
-        fstp st(3)
-        fstp st(0)
-        fstp st(0)
-        fdivr dword ptr [track_one_006e97d8]
-        fstp dword ptr [eax+20h]
-        fld dword ptr [esi+0ch]
-        fmul dword ptr [esi+0ch]
-        fstp dword ptr [eax+34h]
-    }
-    return object;
 }
 
 // Main 00577520, 91 bytes. Read each public word at its native store epoch.
@@ -248,37 +195,5 @@ void* __fastcall initialize_collision_record_00519690(void* object,void*,U) {
     return object;
 }
 
-// Main 005F5FA0, 119 bytes. Each reciprocal rereads its original public float word.
-__declspec(noinline) void* __cdecl initialize_model_reciprocals_005f5fa0(void*,U,U,U,U) {
-    auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
-    void* result;
-    __asm {
-        mov esi,home
-        fld dword ptr [track_one_006e97d8]
-        fdiv dword ptr [esi+4]
-        mov eax,[esi]
-        mov ecx,[esi+4]
-        mov edx,[esi+8]
-        mov [eax+178h],ecx
-        mov ecx,[esi+0ch]
-        mov [eax+17ch],edx
-        mov edx,[esi+10h]
-        mov dword ptr [eax+1a0h],1
-        mov [eax+180h],ecx
-        mov [eax+184h],edx
-        fstp dword ptr [eax+188h]
-        fld dword ptr [track_one_006e97d8]
-        fdiv dword ptr [esi+8]
-        fstp dword ptr [eax+18ch]
-        fld dword ptr [track_one_006e97d8]
-        fdiv dword ptr [esi+0ch]
-        fstp dword ptr [eax+190h]
-        fld dword ptr [track_one_006e97d8]
-        fdiv dword ptr [esi+10h]
-        fstp dword ptr [eax+194h]
-        mov result,eax
-    }
-    return result;
-}
 }
 #pragma optimize("", on)

@@ -1,6 +1,9 @@
 #include "ogl_named_resource_runtime.h"
 
 namespace nr::graphics {
+
+char ogl_named_resource_texture_path_10072020[] = R"(C:\Views\prgbuild2_nr2003_beta\psys\render\OpenGL\src\stamps.cpp)";
+
 namespace {
 
 std::int32_t reciprocal_scales(void* object, void* width, void* height) {
@@ -139,10 +142,12 @@ std::uint32_t __fastcall build_ogl_named_texture_1002f040(void* object, void*, v
     const auto generated = *reinterpret_cast<volatile GLuint*>(&texture);
     if (error || generated == 0) return generated;
     glBindTexture(GL_TEXTURE_2D, generated);
-    const auto wrap_s = static_cast<std::uint8_t>(border) != 0 ? 0x2901u : ogl_frame_field<std::uint32_t>(ogl_named_resource_wrap_10075d75, 0);
+    const auto wrap_s = static_cast<std::uint8_t>(border) != 0
+        ? 0x2901u : ogl_frame_field<std::uint32_t>(ogl_capabilities_10075d60, 0x15);
     const auto parameter = &glTexParameteri;
     parameter(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, static_cast<GLint>(wrap_s));
-    const auto wrap_t = static_cast<std::uint8_t>(border) != 0 ? 0x2901u : ogl_frame_field<std::uint32_t>(ogl_named_resource_wrap_10075d75, 0);
+    const auto wrap_t = static_cast<std::uint8_t>(border) != 0
+        ? 0x2901u : ogl_frame_field<std::uint32_t>(ogl_capabilities_10075d60, 0x15);
     parameter(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, static_cast<GLint>(wrap_t));
     parameter(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     parameter(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);

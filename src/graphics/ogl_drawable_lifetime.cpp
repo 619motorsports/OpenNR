@@ -2,12 +2,16 @@
 
 namespace nr::graphics {
 
+const void* const ogl_drawable_table_100656fc[1]{
+    reinterpret_cast<const void*>(rebind_ogl_drawable_10006860),
+};
+
 // rend_ogl.dll 10006690, 409 bytes. The factory allocates exactly 40 bytes.
 OglDrawableStorage* __fastcall construct_ogl_drawable_10006690(
     OglDrawableStorage* drawable, void*, HWND window, std::int32_t buffers,
     std::uint8_t depth, std::uint8_t stencil) {
     ogl_frame_field<std::int32_t>(drawable, 0x24) = -1;
-    ogl_frame_field<void**>(drawable, 0) = ogl_drawable_table_100656fc;
+    ogl_frame_field<const void*>(drawable, 0) = ogl_drawable_table_100656fc;
     DWORD flags = buffers > 1 ? 0x25u : 0x24u;
     if (!depth) flags |= 0x20000000u;
     PIXELFORMATDESCRIPTOR desired{};
@@ -34,14 +38,8 @@ OglDrawableStorage* __fastcall construct_ogl_drawable_10006690(
         return drawable;
     }
     if (DescribePixelFormat(described_dc, index, 40, &actual)) {
-        std::uint32_t color_word;
-        const auto color_address = reinterpret_cast<const std::uint8_t*>(&actual) + 9;
-        // MSVC narrows the masked volatile C++ load to one byte.
-        __asm {
-            MOV EAX, color_address
-            MOV EAX, DWORD PTR [EAX]
-            MOV color_word, EAX
-        }
+        const volatile auto color_word =
+            ogl_frame_field<std::uint32_t>(&actual, offsetof(PIXELFORMATDESCRIPTOR, cColorBits));
         ogl_frame_field<std::uint32_t>(drawable, 4) = color_word & 0xFFu;
         const auto actual_flags = ogl_frame_field<std::uint8_t>(&actual, 4);
         if (!(actual_flags & 0x80u)) {
@@ -78,7 +76,7 @@ OglDrawableStorage* __fastcall construct_ogl_drawable_10006690(
 // rend_ogl.dll 10006830, 42 bytes. The native destructor has no handle guards.
 void __fastcall destroy_ogl_drawable_10006830(OglDrawableStorage* drawable) {
     const auto context = ogl_frame_field<HGLRC>(drawable, 0x10);
-    ogl_frame_field<void**>(drawable, 0) = ogl_drawable_table_100656fc;
+    ogl_frame_field<const void*>(drawable, 0) = ogl_drawable_table_100656fc;
     wglDeleteContext(context);
     const auto dc = ogl_frame_field<HDC>(drawable, 0x0C);
     const auto window = ogl_frame_field<HWND>(drawable, 8);

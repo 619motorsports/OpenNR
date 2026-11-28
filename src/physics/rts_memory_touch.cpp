@@ -1,13 +1,8 @@
 #include "rts_custom_memory.h"
-#include "network/crc32.h"
+#include "runtime/rts_timestamp.h"
 
 namespace nr::physics {
 
-std::uint32_t rts_memory_touch_enabled_1003df58{};
-std::int32_t rts_memory_region_count_1003df5c{};
-RtsMemoryRegionRecord rts_memory_regions_1003df60[512]{};
-RtsMemoryTouchStats rts_memory_initial_touch_stats_1003ef64{};
-RtsMemoryTouchStats rts_memory_incremental_touch_stats_1003ef70{};
 
 // rts.dll 1000C8F0, 51 bytes.
 void __cdecl rts_memory_initialize_touch_1000c8f0() {
@@ -28,7 +23,7 @@ void __cdecl rts_memory_stop_touch_1000c930() {
 
 // rts.dll 1000C940, 444 bytes. Every discarded byte read is an actual page touch.
 void __cdecl rts_memory_touch_1000c940(bool initial) {
-    const auto start = nr2003::network::rdtsc_10012f00();
+    const auto start = rts_timestamp_10012f00();
     const auto first = *reinterpret_cast<volatile std::uint8_t*>(&initial);
     std::uint32_t begin = 0x400000;
     std::uint32_t limit = 0;
@@ -45,7 +40,7 @@ void __cdecl rts_memory_touch_1000c940(bool initial) {
     rts_memory_query_regions_1000c830(nullptr, rts_memory_regions_1003df60,
         &rts_memory_region_count_1003df5c, limit, 512,
         reinterpret_cast<void*>(begin), reinterpret_cast<void*>(0x80000000));
-    nr2003::network::rdtsc_10012f00();
+    rts_timestamp_10012f00();
     const auto count = *reinterpret_cast<volatile std::int32_t*>(&rts_memory_region_count_1003df5c);
     std::uint32_t pages = 0;
     if (count > 0) {
@@ -85,7 +80,7 @@ void __cdecl rts_memory_touch_1000c940(bool initial) {
             if (++leading >= 16) leading = 0;
         }
     }
-    const auto stop = nr2003::network::rdtsc_10012f00();
+    const auto stop = rts_timestamp_10012f00();
     const auto current = *reinterpret_cast<volatile std::uint8_t*>(&initial);
     auto* stats = &rts_memory_incremental_touch_stats_1003ef70;
     if (current != 0) {

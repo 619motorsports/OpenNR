@@ -1,82 +1,68 @@
 #include "layout_row_visibility.h"
 #include "view_tables.h"
 namespace nr2003::menus {
-// Callback stack packets and the final child tail retain their native coordinates.
-__declspec(naked) std::uint32_t __fastcall hide_row_list_00604fd0(void*, void*) {
-    __asm {
-        push	esi
-        push	edi
-        mov	edi, ecx
-        call hide_view_resource_006151e0
-        mov	esi, dword ptr [edi + 0bbh]
-        mov	eax, dword ptr [edi + 0afh]
-        mov	ecx, esi
-        lea	edi, [ecx + 4*eax]
-        cmp	esi, edi
-        je loc_00604ffc
-    loc_00604fee:
-        mov	ecx, dword ptr [esi]
-        mov	edx, dword ptr [ecx]
-        call	dword ptr [edx + 014h]
-        add	esi, 04h
-        cmp	esi, edi
-        jne loc_00604fee
-    loc_00604ffc:
-        pop	edi
-        pop	esi
-        _emit 0c3h
+// Main 00604FD0..00604FFE captures the child range after hiding the parent.
+#pragma runtime_checks("", off)
+#pragma optimize("gt", on)
+__declspec(noinline) std::uint32_t __fastcall hide_row_list_00604fd0(void* group, void*) {
+    using Word = std::uint32_t;
+    using Hide = Word (__fastcall*)(void*, void*);
+    hide_view_resource_006151e0(group, nullptr);
+    const Word address = reinterpret_cast<Word>(group);
+    Word cursor = *reinterpret_cast<const volatile Word*>(address + 0xbbu);
+    const Word count = *reinterpret_cast<const volatile Word*>(address + 0xafu);
+    const Word end = cursor + 4u * count;
+    Word result = count;
+    while (cursor != end) {
+        const Word child = *reinterpret_cast<const volatile Word*>(cursor);
+        const Word table = *reinterpret_cast<const volatile Word*>(child);
+        const Word target = *reinterpret_cast<const volatile Word*>(table + 0x14u);
+        result = reinterpret_cast<Hide>(target)(reinterpret_cast<void*>(child), reinterpret_cast<void*>(table));
+        cursor += 4u;
     }
+    return result;
 }
-__declspec(naked) std::uint32_t __fastcall show_row_list_00605000(void*, void*) {
-    __asm {
-        push	esi
-        push	edi
-        mov	esi, ecx
-        call show_view_resource_00615200
-        mov	eax, dword ptr [esi + 05bh]
-        test	eax, eax
-        jl loc_00605023
-        cmp	eax, dword ptr [esi + 0afh]
-        jge loc_00605023
-        mov	ecx, dword ptr [esi + 0bbh]
-        lea	edi, [ecx + 4*eax]
-        jmp loc_00605032
-    loc_00605023:
-        mov	edx, dword ptr [esi + 0afh]
-        mov	ecx, dword ptr [esi + 0bbh]
-        lea	edi, [ecx + 4*edx]
-    loc_00605032:
-        mov	edx, dword ptr [esi + 0afh]
-        mov	ecx, dword ptr [esi + 0bbh]
-        lea	edx, [ecx + 4*edx]
-        cmp	edi, edx
-        je loc_00605074
-        push	ebx
-        mov	ebx, dword ptr [esi + 05fh]
-        sub	eax, ebx
-        mov	ebx, dword ptr [esi + 0ch]
-        imul	eax, dword ptr [esi + 053h]
-        mov	ecx, dword ptr [edi]
-        add	eax, ebx
-        push	eax
-        mov	eax, dword ptr [esi + 010h]
-        mov	edx, dword ptr [ecx]
-        add	eax, 05h
-        push	eax
-        call	dword ptr [edx + 01ch]
-        mov	ecx, dword ptr [edi]
-        pop	ebx
-        mov	eax, dword ptr [ecx + 06fh]
-        test	eax, eax
-        jle loc_00605074
-        mov	edx, dword ptr [ecx]
-        pop	edi
-        pop	esi
-        jmp	dword ptr [edx + 018h]
-    loc_00605074:
-        pop	edi
-        pop	esi
-        _emit 0c3h
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
+// Main 00605000..00605076 reloads the selected child after positioning it.
+#pragma runtime_checks("", off)
+#pragma optimize("gty", on)
+__declspec(noinline) std::uint32_t __fastcall show_row_list_00605000(void* group, void*) {
+    using Word = std::uint32_t;
+    using Move = void (__fastcall*)(void*, void*, Word, Word);
+    using Show = Word (__fastcall*)(void*, void*);
+    show_view_resource_00615200(group, nullptr);
+    const Word address = reinterpret_cast<Word>(group);
+    const Word index = *reinterpret_cast<const volatile Word*>(address + 0x5bu);
+    Word entry;
+    if (static_cast<std::int32_t>(index) >= 0 &&
+        static_cast<std::int32_t>(index) < *reinterpret_cast<const volatile std::int32_t*>(address + 0xafu)) {
+        const Word array = *reinterpret_cast<const volatile Word*>(address + 0xbbu);
+        entry = array + 4u * index;
+    } else {
+        const Word count = *reinterpret_cast<const volatile Word*>(address + 0xafu);
+        const Word array = *reinterpret_cast<const volatile Word*>(address + 0xbbu);
+        entry = array + 4u * count;
     }
+    const Word count = *reinterpret_cast<const volatile Word*>(address + 0xafu);
+    const Word array = *reinterpret_cast<const volatile Word*>(address + 0xbbu);
+    if (entry == array + 4u * count) return index;
+    const Word first = *reinterpret_cast<const volatile Word*>(address + 0x5fu);
+    const Word origin = *reinterpret_cast<const volatile Word*>(address + 0xcu);
+    const Word stride = *reinterpret_cast<const volatile Word*>(address + 0x53u);
+    const Word child = *reinterpret_cast<const volatile Word*>(entry);
+    const Word offset = (index - first) * stride + origin;
+    const Word second = *reinterpret_cast<const volatile Word*>(address + 0x10u);
+    const Word table = *reinterpret_cast<const volatile Word*>(child);
+    const Word move = *reinterpret_cast<const volatile Word*>(table + 0x1cu);
+    reinterpret_cast<Move>(move)(reinterpret_cast<void*>(child), reinterpret_cast<void*>(table), second + 5u, offset);
+    const Word current = *reinterpret_cast<const volatile Word*>(entry);
+    const Word visible = *reinterpret_cast<const volatile Word*>(current + 0x6fu);
+    if (static_cast<std::int32_t>(visible) <= 0) return visible;
+    const Word current_table = *reinterpret_cast<const volatile Word*>(current);
+    const Word show = *reinterpret_cast<const volatile Word*>(current_table + 0x18u);
+    return reinterpret_cast<Show>(show)(reinterpret_cast<void*>(current), reinterpret_cast<void*>(current_table));
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 }

@@ -2,6 +2,47 @@
 
 namespace nr::graphics {
 namespace {
+
+constexpr std::uint8_t format_class(unsigned character) {
+    if (character >= '1' && character <= '9') return 5;
+    switch (character) {
+    case '%': return 1;
+    case '.': return 2;
+    case '*': return 3;
+    case '0': return 4;
+    case ' ': case '#': case '+': case '-': return 6;
+    case 'F': case 'I': case 'L': case 'N': case 'h': case 'l': case 'w': return 7;
+    }
+    for (char conversion : "BCEGSXZcdefginopsux")
+        if (character == static_cast<unsigned>(conversion)) return 8;
+    return 0;
+}
+
+// The native table packs the ASCII class below the state transition.
+constexpr auto format_states_100674f0 = [] {
+    constexpr std::uint8_t transitions[9][8]{
+        {},
+        {1, 0, 0, 0, 0, 0, 0, 1}, // percent
+        {0, 4, 4, 4, 0, 0, 0, 0}, // dot
+        {0, 3, 3, 0, 5, 0, 0, 0}, // star
+        {0, 2, 2, 3, 5, 5, 0, 0}, // zero
+        {0, 3, 3, 3, 5, 5, 0, 0}, // digit
+        {0, 2, 2, 0, 0, 0, 0, 0}, // flag
+        {0, 6, 6, 6, 6, 6, 6, 0}, // size
+        {0, 7, 7, 7, 7, 7, 7, 0}, // conversion
+    };
+    struct Table { std::uint8_t bytes[0x78 - 0x20 + 1]; } table{};
+    for (unsigned index = 0; index < sizeof(table.bytes); ++index) {
+        const auto state = index < sizeof(transitions) ? transitions[index / 8][index % 8] : 0;
+        table.bytes[index] = static_cast<std::uint8_t>((state << 4) | format_class(index + 0x20));
+    }
+    return table;
+}();
+
+constexpr char null_text_1006755c[] = "(null)";
+constexpr wchar_t null_wide_1006754c[] = L"(null)";
+static_assert(sizeof(wchar_t) == 2);
+
 struct FormatScratch {
     char buffer[512];
     volatile std::uint32_t float_low, float_high;
@@ -22,6 +63,9 @@ static_assert(offsetof(FormatScratch, prefix) == 0x230 && offsetof(FormatScratch
 static_assert(offsetof(FormatScratch, precision) == 0x238 && offsetof(FormatScratch, length) == 0x23c);
 static_assert(offsetof(FormatScratch, text) == 0x240 && offsetof(FormatScratch, flags) == 0x244);
 }
+
+const char* volatile ogl_null_text_pointer_10072960 = null_text_1006755c;
+const wchar_t* volatile ogl_null_wide_pointer_10072964 = null_wide_1006754c;
 
 // rend_ogl.dll 1005B913, 1825 bytes. The format and vararg words are actual incoming words.
 __declspec(noinline) std::int32_t __cdecl ogl_format_stream_1005b913(OglCrtStream*, const char*, const void*) {
@@ -53,8 +97,8 @@ __declspec(noinline) std::int32_t __cdecl ogl_format_stream_1005b913(OglCrtStrea
         if (static_cast<std::int32_t>(scratch.count) < 0) break;
         std::uint32_t kind = 0;
         if (character >= 0x20 && character <= 0x78)
-            kind = *reinterpret_cast<const volatile std::uint8_t*>(ogl_format_states_100674f0 + character - 0x20) & 15u;
-        const auto transition = *reinterpret_cast<const volatile std::int8_t*>(ogl_format_states_100674f0 + previous_state + kind * 8u);
+            kind = format_states_100674f0.bytes[character - 0x20] & 15u;
+        const auto transition = static_cast<std::int8_t>(format_states_100674f0.bytes[previous_state + kind * 8u]);
         const auto state = static_cast<std::int32_t>(transition) >> 4;
         scratch.state = static_cast<std::uint32_t>(state);
         bool literal = state == 0;
@@ -161,7 +205,9 @@ __declspec(noinline) std::int32_t __cdecl ogl_format_stream_1005b913(OglCrtStrea
                 const auto wide = (flags_word & 0x810u) != 0;
                 scratch.text = text;
                 if (!text) {
-                    text = *reinterpret_cast<const volatile std::uint32_t*>(wide ? ogl_null_wide_pointer_10072964 : ogl_null_text_pointer_10072960);
+                    const void* fallback = wide ? static_cast<const void*>(ogl_null_wide_pointer_10072964)
+                                                : static_cast<const void*>(ogl_null_text_pointer_10072960);
+                    text = reinterpret_cast<std::uintptr_t>(fallback);
                     scratch.text = text;
                 }
                 auto scan = text;
@@ -177,9 +223,9 @@ __declspec(noinline) std::int32_t __cdecl ogl_format_stream_1005b913(OglCrtStrea
                 auto record = ogl_format_argument_1005c0f2(packet + 2);
                 auto text = record ? *reinterpret_cast<const volatile std::uint32_t*>(record + 4u) : 0u;
                 if (!text) {
-                    const auto null_text = *reinterpret_cast<const volatile std::uint32_t*>(ogl_null_text_pointer_10072960);
-                    scratch.text = null_text;
-                    scratch.length = ogl_strlen_1005d2d0(reinterpret_cast<const char*>(null_text));
+                    const auto* null_text = ogl_null_text_pointer_10072960;
+                    scratch.text = reinterpret_cast<std::uintptr_t>(null_text);
+                    scratch.length = ogl_strlen_1005d2d0(null_text);
                 } else if (high_flags & 8u) {
                     const auto length = static_cast<std::uint32_t>(static_cast<std::int32_t>(*reinterpret_cast<const volatile std::int16_t*>(record))) >> 1;
                     scratch.text = text;

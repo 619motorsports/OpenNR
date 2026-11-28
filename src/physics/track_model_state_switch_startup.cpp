@@ -11,7 +11,8 @@ void** __cdecl initialize_state_switch_registration_005d7f50() {
     persistent_detail::word(head) = persistent_detail::address(&state_switch_registration_00f6e338);
     return head;
 }
-__declspec(naked) void** __cdecl start_state_switch_registration_005d7f40() {
-    __asm { jmp initialize_state_switch_registration_005d7f50 }
+// Main 005D7F40, 5 bytes. Return the real registration result.
+void** __cdecl start_state_switch_registration_005d7f40() {
+    return initialize_state_switch_registration_005d7f50();
 }
 }

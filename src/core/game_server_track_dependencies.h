@@ -15,5 +15,4 @@ void __cdecl queue_controller_damage_00549be0(std::uint32_t);
 // Native views. Complete allocation bounds remain unknown.
 extern std::uint8_t controller_damage_models_00bef710[];
 extern const std::uint8_t controller_damage_scale_006ee5c8[];
-extern const std::uint8_t controller_feedback_limit_006f59d4[];
 }

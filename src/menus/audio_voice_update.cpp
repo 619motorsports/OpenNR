@@ -5,6 +5,99 @@
 #include "../core/task_scheduler.h"
 #include "../core/game_main.h"
 
+namespace nr2003::server {
+void __fastcall dispatch_audio_root_voice_004f2f80(menus::AudioRoot*, void*, void**);
+}
+
+namespace nr2003 {
+namespace {
+
+template<class T>
+volatile T& voice_field(void* voice, unsigned offset) {
+    return *reinterpret_cast<volatile T*>(static_cast<std::uint8_t*>(voice) + offset);
+}
+
+template<auto Dispatch>
+void apply_audio_voice_root(void* voice, menus::AudioRoot* const* root_slot) {
+    auto* root = *static_cast<menus::AudioRoot* const volatile*>(root_slot);
+    if (!root) {
+        voice_field<std::uint32_t>(voice, 0x2c) = 0;
+        voice_field<std::uint32_t>(voice, 0x3c) = 0;
+        voice_field<std::uint32_t>(voice, 0x30) = 0x3f800000;
+        return;
+    }
+    void* retained = voice;
+    if (voice) ++voice_field<std::uint32_t>(voice, 4);
+    Dispatch(root, nullptr, &retained);
+    if (retained && --voice_field<std::uint32_t>(retained, 4) == 0) {
+        using Destroy = void* (__thiscall*)(void*, std::uint32_t);
+        reinterpret_cast<Destroy>((*static_cast<void***>(retained))[0])(retained, 1);
+    }
+    auto* source = voice_field<void*>(voice, 8);
+    if (!source) {
+        voice_field<std::uint32_t>(voice, 0x30) = 0;
+        return;
+    }
+    auto* method = (*static_cast<void***>(source))[8];
+    __asm {
+        mov ecx, source
+        call method
+        mov eax, voice
+        fstp dword ptr [eax + 30h]
+    }
+}
+
+void update_audio_voice_position(void* voice, const float* position) {
+    if (!voice_field<std::uint8_t>(voice, 0x50)) {
+        voice_field<const float*>(voice, 0x14e) = nullptr;
+        return;
+    }
+    auto* bytes = static_cast<std::uint8_t*>(voice);
+    auto* output = reinterpret_cast<float*>(bytes + 0xf6);
+    auto* pose = voice_field<std::uint8_t>(voice, 0x51)
+        ? reinterpret_cast<const float*>(bytes + 0x5e) : position;
+    for (unsigned i = 0; i != 22; ++i) {
+        voice_field<std::uint32_t>(output, 4 * i) =
+            *reinterpret_cast<const volatile std::uint32_t*>(reinterpret_cast<const std::uint8_t*>(pose) + 4 * i);
+    }
+    menus::transform_audio_voice_vector_005f6d20(output, pose + 22, reinterpret_cast<const float*>(bytes + 0x52));
+    __asm {
+        mov eax, output
+        mov ecx, pose
+        fld dword ptr [eax]
+        fadd dword ptr [ecx]
+        fld dword ptr [eax + 4]
+        fadd dword ptr [ecx + 4]
+        fld dword ptr [eax + 8]
+        fadd dword ptr [ecx + 8]
+        fxch st(2)
+        fstp dword ptr [eax]
+        fstp dword ptr [eax + 4]
+        fstp dword ptr [eax + 8]
+    }
+    voice_field<const float*>(voice, 0x14e) = output;
+}
+
+}
+
+#if defined(NR2003_SERVER_AUDIO)
+namespace server {
+
+// Server 004F03B0..004F0426.
+void __fastcall apply_audio_voice_root_004f03b0(void* voice, void*, menus::AudioRoot* const* root) {
+    apply_audio_voice_root<dispatch_audio_root_voice_004f2f80>(voice, root);
+}
+
+// Server 004F0490..004F058D matches Main 004F0980 and uses the same vector math.
+void __fastcall update_audio_voice_position_004f0490(void* voice, void*, const float* position) {
+    update_audio_voice_position(voice, position);
+}
+
+}
+#endif
+}
+
+#if !defined(NR2003_SERVER_AUDIO)
 namespace nr2003::menus {
 
 using nr::physics::track_zero_006ea454;
@@ -74,153 +167,14 @@ __declspec(naked) void __fastcall advance_audio_voice_time_004f0840(void*, void*
     }
 }
 
-// Preserve native x87 precision, register results, and callback reload boundaries.
-__declspec(naked) void __fastcall apply_audio_voice_root_004f08a0(void*, void*, AudioRoot* const*) {
-    __asm {
-        MOV EAX,dword ptr [ESP + 04h]
-        PUSH ESI
-        MOV ESI,ECX
-        MOV ECX,dword ptr [EAX]
-        TEST ECX,ECX
-        JZ L004f08fd
-        TEST ESI,ESI
-        MOV dword ptr [ESP + 08h],ESI
-        JZ L004f08b8
-        INC dword ptr [ESI + 04h]
-    L004f08b8:
-        LEA EDX,[ESP + 08h]
-        PUSH EDX
-        CALL dispatch_audio_root_voice_004f3470
-        MOV EAX,dword ptr [ESP + 08h]
-        TEST EAX,EAX
-        JZ L004f08df
-        MOV EDX,dword ptr [EAX + 04h]
-        MOV ECX,EAX
-        ADD EAX,04h
-        DEC EDX
-        TEST EDX,EDX
-        MOV dword ptr [EAX],EDX
-        JNZ L004f08df
-        MOV EAX,dword ptr [ECX]
-        PUSH 01h
-        CALL dword ptr [EAX]
-    L004f08df:
-        MOV ECX,dword ptr [ESI + 08h]
-        TEST ECX,ECX
-        JZ L004f08f2
-        MOV EDX,dword ptr [ECX]
-        CALL dword ptr [EDX + 020h]
-        FSTP dword ptr [ESI + 030h]
-        POP ESI
-        RET 04h
-    L004f08f2:
-        MOV dword ptr [ESI + 030h],00h
-        POP ESI
-        RET 04h
-    L004f08fd:
-        MOV dword ptr [ESI + 02ch],00h
-        MOV dword ptr [ESI + 03ch],00h
-        MOV dword ptr [ESI + 030h],03f800000h
-        POP ESI
-        RET 04h
-    }
+// Main 004F08A0..004F0916.
+void __fastcall apply_audio_voice_root_004f08a0(void* voice, void*, AudioRoot* const* root) {
+    apply_audio_voice_root<dispatch_audio_root_voice_004f3470>(voice, root);
 }
 
-// Preserve native x87 precision, register results, and callback reload boundaries.
-__declspec(naked) void __fastcall update_audio_voice_position_004f0980(void*, void*, const float*) {
-    __asm {
-        SUB ESP,08h
-        PUSH EBX
-        PUSH EBP
-        MOV EBP,ECX
-        PUSH ESI
-        PUSH EDI
-        MOV AL,byte ptr [EBP + 050h]
-        TEST AL,AL
-        JZ L004f0a69
-        MOV AL,byte ptr [EBP + 051h]
-        LEA EBX,[EBP + 0f6h]
-        TEST AL,AL
-        MOV ECX,016h
-        MOV EDI,EBX
-        JZ L004f0a0c
-        LEA ESI,[EBP + 05eh]
-        LEA EAX,[EBP + 052h]
-        REP MOVSD
-        LEA ECX,[EBP + 0b6h]
-        PUSH EAX
-        PUSH ECX
-        PUSH EBX
-        CALL transform_audio_voice_vector_005f6d20
-        LEA EAX,[EBP + 05eh]
-        ADD ESP,0ch
-        MOV dword ptr [ESP + 01ch],EAX
-        MOV dword ptr [ESP + 010h],EBX
-        MOV dword ptr [ESP + 014h],EBX
-        MOV EAX,dword ptr [ESP + 014h]
-        MOV EBX,dword ptr [ESP + 010h]
-        MOV ECX,dword ptr [ESP + 01ch]
-        FLD dword ptr [EBX]
-        FADD dword ptr [ECX]
-        FLD dword ptr [EBX + 04h]
-        FADD dword ptr [ECX + 04h]
-        FLD dword ptr [EBX + 08h]
-        FADD dword ptr [ECX + 08h]
-        FXCH st(2)
-        FSTP dword ptr [EAX]
-        FSTP dword ptr [EAX + 04h]
-        FSTP dword ptr [EAX + 08h]
-        LEA EAX,[EBP + 0f6h]
-        POP EDI
-        MOV dword ptr [EBP + 014eh],EAX
-        POP ESI
-        POP EBP
-        POP EBX
-        ADD ESP,08h
-        RET 04h
-    L004f0a0c:
-        MOV EAX,dword ptr [ESP + 01ch]
-        LEA EDX,[EBP + 052h]
-        MOV ESI,EAX
-        ADD EAX,058h
-        PUSH EDX
-        PUSH EAX
-        REP MOVSD
-        PUSH EBX
-        CALL transform_audio_voice_vector_005f6d20
-        ADD ESP,0ch
-        MOV dword ptr [ESP + 014h],EBX
-        MOV dword ptr [ESP + 010h],EBX
-        MOV EAX,dword ptr [ESP + 010h]
-        MOV EBX,dword ptr [ESP + 014h]
-        MOV ECX,dword ptr [ESP + 01ch]
-        FLD dword ptr [EBX]
-        FADD dword ptr [ECX]
-        FLD dword ptr [EBX + 04h]
-        FADD dword ptr [ECX + 04h]
-        FLD dword ptr [EBX + 08h]
-        FADD dword ptr [ECX + 08h]
-        FXCH st(2)
-        FSTP dword ptr [EAX]
-        FSTP dword ptr [EAX + 04h]
-        FSTP dword ptr [EAX + 08h]
-        LEA EAX,[EBP + 0f6h]
-        POP EDI
-        MOV dword ptr [EBP + 014eh],EAX
-        POP ESI
-        POP EBP
-        POP EBX
-        ADD ESP,08h
-        RET 04h
-    L004f0a69:
-        POP EDI
-        MOV dword ptr [EBP + 014eh],00h
-        POP ESI
-        POP EBP
-        POP EBX
-        ADD ESP,08h
-        RET 04h
-    }
+// Main 004F0980..004F0A7D.
+void __fastcall update_audio_voice_position_004f0980(void* voice, void*, const float* position) {
+    update_audio_voice_position(voice, position);
 }
 
 // Preserve native x87 precision, register results, and callback reload boundaries.
@@ -238,3 +192,4 @@ __declspec(naked) std::uint32_t __fastcall audio_voice_special_004f0a80(void*) {
 }
 
 }
+#endif

@@ -5,7 +5,7 @@
 namespace nr2003::menus {
 
 using nr2003::core::register_exit_006c4f40;
-std::uint8_t bff_allocator_state_00fae8e0[0x2E]{};
+extern std::uint8_t bff_allocator_state_00fae8e0[0x2E];
 
 // The original cleanup body contains only RET.
 void __cdecl cleanup_bff_allocator_005face0() {}

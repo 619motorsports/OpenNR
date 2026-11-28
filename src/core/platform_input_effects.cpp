@@ -10,9 +10,12 @@ namespace nr2003::server {
 struct PlatformInputContext;
 extern PlatformInputContext input_context_00f5c578;
 extern volatile std::uint8_t input_direct_mode_00f5d8b4;
+extern volatile std::uint8_t platform_active_00f5c560;
+extern std::uint8_t server_zero_state_00760000[0x84f000];
 #else
 #define EFFECT_SYMBOL(name, main, server) name##_##main
 namespace nr2003::core {
+extern std::uint8_t main_zero_state_00761000[0x84f000];
 #endif
 
 namespace {
@@ -126,25 +129,35 @@ void __thiscall PlatformInputDevice::stop_effects_005d2e10() {
     }
 }
 
-// NR2003.exe 005D2E70, 99 bytes. Native start uses one iteration and zero flags, without a substitute effect provider.
-void __thiscall PlatformInputDevice::play_effects_005d2e70() {
-    const auto base = reinterpret_cast<std::uintptr_t>(this);
+#endif
+
+namespace {
+// Main 005D2E70 / Server 005D2980.
+void play_device_effects(std::uintptr_t base) {
     const auto count = static_cast<std::int32_t>(word(base, 0xae));
-    if (count <= 0) return;
     const unsigned offsets[] = {0x162, 0x1a2, 0x1e2, 0x222};
     for (std::int32_t index = 0; index < count; ++index) {
         for (unsigned offset : offsets) {
-            auto* const effect = reinterpret_cast<void*>(word(base, offset + static_cast<unsigned>(index) * 4));
-            if (effect) {
-                auto* const table = *reinterpret_cast<void** volatile*>(effect);
-                using Start = HRESULT (__stdcall*)(void*, DWORD, DWORD);
-                reinterpret_cast<Start>(table[7])(effect, 1, 0);
-            }
+            if (auto* const effect = axis_effect(base, index, offset)) effect->Start(1, 0);
         }
     }
 }
 
-// NR2003.exe 005D23F0 and 005D2420, 48 bytes each. Native calls can change the unsigned context loop bound.
+// Main 005D2420 / Server 005D1F30. Reload the count after each device.
+void play_context_effects(std::uintptr_t base) {
+    auto device = base + 4;
+    for (std::uint32_t index = 0; index < word(base, 0x1314); ++index, device += 0x262)
+        play_device_effects(device);
+}
+} // namespace
+
+#if !defined(NR2003_SERVER_FOREGROUND)
+
+void __thiscall PlatformInputDevice::play_effects_005d2e70() {
+    play_device_effects(reinterpret_cast<std::uintptr_t>(this));
+}
+
+// Main 005D23F0.
 void __thiscall PlatformInputContext::stop_effects_005d23f0() {
     const auto base = reinterpret_cast<std::uintptr_t>(this);
     auto count = word(base, 0x1314);
@@ -158,22 +171,32 @@ void __thiscall PlatformInputContext::stop_effects_005d23f0() {
     }
 }
 void __thiscall PlatformInputContext::play_effects_005d2420() {
-    const auto base = reinterpret_cast<std::uintptr_t>(this);
-    auto count = word(base, 0x1314);
-    std::uint32_t index = 0;
-    auto device = base + 4;
-    while (index < count) {
-        reinterpret_cast<PlatformInputDevice*>(device)->play_effects_005d2e70();
-        count = word(base, 0x1314);
-        ++index;
-        device += 0x262;
-    }
+    play_context_effects(reinterpret_cast<std::uintptr_t>(this));
 }
 
 // NR2003.exe 005D22E0 and 005D2300, twenty bytes each.
 void __cdecl input_stop_effects_005d22e0() { if (input_direct_mode_00f5e844 != 0) input_context_00f5d508.stop_effects_005d23f0(); }
 void __cdecl input_play_effects_005d2300() { if (input_direct_mode_00f5e844 != 0) input_context_00f5d508.play_effects_005d2420(); }
+#else
+
+// Server 005D1E10.
+void __cdecl input_play_effects_005d1e10() {
+    if (input_direct_mode_00f5d8b4) play_context_effects(reinterpret_cast<std::uintptr_t>(&input_context_00f5c578));
+}
 #endif
+
+// Main 005D0930 / Server 005D0440.
+void __cdecl EFFECT_SYMBOL(play_focused_input_effects, 005d0930, 005d0440)() {
+#if defined(NR2003_SERVER_FOREGROUND)
+    if (platform_active_00f5c560 && static_cast<const volatile std::uint8_t&>(
+            server_zero_state_00760000[0x00f5c484 - 0x00760000]))
+        input_play_effects_005d1e10();
+#else
+    if (static_cast<const volatile std::uint8_t&>(platform_active_00f5d4f0) &&
+        static_cast<const volatile std::uint8_t&>(main_zero_state_00761000[0x00f5d414 - 0x00761000]))
+        input_play_effects_005d2300();
+#endif
+}
 
 }
 

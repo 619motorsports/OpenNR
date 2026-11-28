@@ -6,13 +6,6 @@
 
 namespace nr2003::menus {
 
-// These addresses lie in the original zero-filled data section.
-void* renderer_module_00f5e84c = nullptr;
-void* renderer_window_00f5e850 = nullptr;
-void* renderer_context_00f5e854 = nullptr;
-void* renderer_auxiliary_00f5e858 = nullptr;
-void* renderer_surface_00f5e85c = nullptr;
-
 // NR2003.exe 0x005d3180. See docs/graphics.md.
 std::int32_t __cdecl bind_renderer_005d3180(const char* path) {
     if (renderer_00f5e874 == nullptr) {
@@ -107,10 +100,11 @@ std::int32_t __cdecl configure_renderer_005d31f0(std::uint32_t attach, std::uint
         renderer_window_00f5e850 = ::GetActiveWindow();
         if (renderer_window_00f5e850 == nullptr) return 0;
     }
-    using Configure = void (__thiscall*)(void*, std::uint32_t, void*, std::uint32_t, std::uint32_t,
+    // Concrete OGL table 100659F8: cell 10065A30 -> 100147F4, eight DWORDs, RET 20h.
+    using Configure = std::uint32_t (__thiscall*)(void*, std::uint32_t, void*, std::uint32_t, std::uint32_t,
         std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
     const auto table = *static_cast<void***>(renderer_00f5e874);
-    reinterpret_cast<Configure>(table[0x38 / 4])(renderer_00f5e874, mode, renderer_window_00f5e850,
+    (void)reinterpret_cast<Configure>(table[0x38 / 4])(renderer_00f5e874, mode, renderer_window_00f5e850,
         third, fourth, fifth, sixth, seventh, 1);
     const auto result = static_cast<std::uint8_t>(attach) != 0
         ? attach_renderer_window_005d3280(renderer_window_00f5e850, mode) : 1;

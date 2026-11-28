@@ -40,10 +40,6 @@ const std::uintptr_t stream_source_table_10025498[23] = {
     reinterpret_cast<std::uintptr_t>(&stream_source_busy_10013c30),
     reinterpret_cast<std::uintptr_t>(&delete_stream_source_10014540)
 };
-// RTS 1004EA50..53 and 1004EA58..100587E7, initially zero.
-void** stream_source_pool_1004ea50{};
-alignas(8) std::uint8_t stream_source_pool_storage_1004ea58[0x9d90]{};
 static_assert(sizeof(void*) == 4 && sizeof(stream_source_table_10025498) == 92);
 static_assert(sizeof(stream_buffer_table_10025478) == 16 && sizeof(stream_buffer_base_table_10025488) == 16);
-static_assert(0x10 + 16 * 0x9d8 == sizeof(stream_source_pool_storage_1004ea58));
 }

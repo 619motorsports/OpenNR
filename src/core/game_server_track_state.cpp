@@ -23,7 +23,7 @@ void TrackControllerState::advance_flags_0051a9c0() {
                 call random_uniform_005f56b0
                 fmul qword ptr [controller_random_span_006ea4e8]
                 add esp, 4
-                call ftol_006c5018
+                call _ftol
                 mov converted, eax
             }
             server_packet_field<std::uint32_t>(object, 0x54c) = 90u - converted;

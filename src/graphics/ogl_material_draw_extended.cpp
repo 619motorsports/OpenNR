@@ -2,8 +2,6 @@
 #error This material helper requires the extended x87 compiler rule.
 #endif
 #include "ogl_material_draw.h"
-#include "main_model_render_selection.h"
-#include "physics/track_surface_population.h"
 static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384, "x87 extended format required");
 
 namespace nr::graphics {
@@ -84,78 +82,3 @@ __declspec(noinline) void __fastcall prepare_ogl_material_coefficients_10043200(
 
 }
 
-namespace nr2003::network::selection_extended_abi {
-// Keep the existing public symbol while returning the native extended ST0 value.
-long double __cdecl model_frame_lateral_00551920(std::uint32_t)
-    __asm__("?model_frame_lateral_00551920@network@nr2003@@YAXI@Z");
-
-// Main 00551920..0055194A, 43 bytes. Return the selected Float32 load in ST0.
-__declspec(noinline) long double __cdecl model_frame_lateral_00551920(std::uint32_t index) {
-    switch (index) {
-    case 0: return *reinterpret_cast<const volatile float*>(model_frame_view_00bf6d84);
-    case 1: return *reinterpret_cast<const volatile float*>(model_frame_view_00bf6d9c);
-    case 2: return *reinterpret_cast<const volatile float*>(model_frame_view_00bf6db4);
-    default: return *reinterpret_cast<const volatile float*>(model_frame_view_00bf6dbc);
-    }
-}
-
-}
-
-namespace nr2003::network {
-namespace model_state_extended_detail {
-// Keep the ordered compare and its late Float32 memory operand.
-__attribute__((always_inline)) inline std::uint16_t compare_ordered(long double value, const volatile float* limit) {
-    std::uint16_t status;
-    __asm__ volatile("fcomps %1; fnstsw %%ax" : "=a"(status) : "m"(*limit), "t"(value) : "st", "memory");
-    return status;
-}
-}
-
-// Main 00565770..005657D8. Compare the unrounded sum after the public float store.
-__declspec(noinline) void __cdecl update_model_render_blend_00565770(void* model) {
-    using Word = std::uint32_t;
-    using model_state_extended_detail::compare_ordered;
-    const Word self = reinterpret_cast<Word>(model);
-    const Word flags = *reinterpret_cast<const volatile Word*>(self + 0x14fcu);
-    volatile long double value = *reinterpret_cast<const volatile float*>(self + 0x1590u);
-    if ((flags & 0x18u) == 8u) {
-        value = value + *reinterpret_cast<const volatile float*>(&nr::physics::surface_eighth_006f4614);
-        *reinterpret_cast<volatile float*>(self + 0x1590u) = static_cast<float>(value);
-        const auto status = compare_ordered(value, &nr::physics::track_one_006e97d8);
-        if ((status & 0x4100u) == 0) *reinterpret_cast<volatile Word*>(self + 0x1590u) = 0x3f800000u;
-    } else {
-        value = value - *reinterpret_cast<const volatile float*>(model_render_constant_006ee398);
-        *reinterpret_cast<volatile float*>(self + 0x1590u) = static_cast<float>(value);
-        const auto status = compare_ordered(value, &nr::physics::track_zero_006ea454);
-        if ((status & 0x500u) == 0x100u) {
-            *reinterpret_cast<volatile Word*>(self + 0x1590u) = 0;
-            return;
-        }
-    }
-    // The mandatory tail packet publishes this value to the original argument home.
-    [[clang::musttail]] return update_model_render_offsets_00565c30(reinterpret_cast<void*>(self));
-}
-
-// Main 00565C30..00565CBB. Preserve the repeated negative-branch store.
-__declspec(noinline) void __cdecl update_model_render_offsets_00565c30(void* model) {
-    using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(model);
-    const Word configuration = reinterpret_cast<Word>(model_render_configuration_004284f0(
-        reinterpret_cast<void*>(self + 0x58eu)));
-    *reinterpret_cast<volatile Word*>(self + 0x1594u) = 0x3eeb851fu;
-    *reinterpret_cast<volatile Word*>(self + 0x159cu) = 0x3ee147aeu;
-    const long double value = *reinterpret_cast<const volatile float*>(configuration + 0x1b4u);
-    const auto status = model_state_extended_detail::compare_ordered(value, &nr::physics::track_zero_006ea454);
-    *reinterpret_cast<volatile Word*>(self + 0x15a8u) = 0;
-    if ((status & 0x500u) == 0x100u) {
-        *reinterpret_cast<volatile Word*>(self + 0x1598u) = 0xbe4ccccdu;
-        *reinterpret_cast<volatile Word*>(self + 0x15a4u) = 0xbfa66666u;
-        *reinterpret_cast<volatile Word*>(self + 0x15a0u) = 0x3dcccccdu;
-        *reinterpret_cast<volatile Word*>(self + 0x15a4u) = 0xbfa66666u;
-    } else {
-        *reinterpret_cast<volatile Word*>(self + 0x1598u) = 0x3e4ccccdu;
-        *reinterpret_cast<volatile Word*>(self + 0x15a0u) = 0xbdcccccdu;
-        *reinterpret_cast<volatile Word*>(self + 0x15a4u) = 0xbfa66666u;
-    }
-}
-}

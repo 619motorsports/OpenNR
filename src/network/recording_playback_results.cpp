@@ -3,6 +3,7 @@
 #include "session_protected_double.h"
 #include "core/game_background.h"
 #include "core/game_server_track_updates.h"
+#include <cstring>
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
@@ -11,12 +12,29 @@ namespace nr2003::network {
 std::uint32_t __cdecl selected_recorded_session_00567260() {
     return selected_session_mode_index_0055a6a0();
 }
+// Main 005672A0 tail-calls 0055A6E0, reading the packed configuration's count at 00C06991.
+std::int32_t __cdecl recorded_session_count_005672a0() {
+    return static_cast<std::int32_t>(recording_word(core::background_configuration_0055a680() + 0x67));
+}
 // NR2003.exe 005AA800/005AA840, six/seven bytes. Both views belong to the existing recorded-state aggregate.
 std::int32_t __cdecl recorded_session_index_005aa800() {
     return recording_word(recording_reset_words_00e56d08 + 8);
 }
+std::int32_t __cdecl recorded_session_row_005aa810() {
+    return recording_word(recording_reset_words_00e56d08 + 0x0c);
+}
+std::int32_t __cdecl recorded_lap_key_005aa860() {
+    return recording_word(recording_reset_words_00e56d08 + 0x14);
+}
 double __cdecl recorded_result_cutoff_005aa840() {
-    __asm { fld qword ptr recording_reset_words_00e56d08 }
+    return *reinterpret_cast<const volatile double*>(recording_reset_words_00e56d08);
+}
+// Main 005AA380, 005AA3B0. Return the shared recording records in place.
+RecordedGridView* __cdecl recorded_lap_table_005aa380() {
+    return reinterpret_cast<RecordedGridView*>(recording_grid_00e56d28);
+}
+const void* __cdecl recorded_result_packet_005aa3b0() {
+    return recording_results_00e6f86c;
 }
 // NR2003.exe 005AA390, 18 bytes. The destination is the original recording grid.
 void __cdecl copy_recorded_grid_005aa390(RecordedGridView* source) {
@@ -40,8 +58,8 @@ void __cdecl update_recorded_results_00503990() {
     if (source != nullptr) {
         copy_recorded_grid_005aa390(source);
         std::uint32_t cutoff[2];
-        __asm { call recorded_result_cutoff_005aa840
-            fstp qword ptr cutoff }
+        const double rounded = recorded_result_cutoff_005aa840();
+        std::memcpy(cutoff, &rounded, sizeof rounded);
         if (kind == 7) rank_recorded_race_00594340(recording_results_00e6f86c, source, cutoff[0], cutoff[1], 0);
         else rank_recorded_best_00594150(recording_results_00e6f86c, source, cutoff[0], cutoff[1], 0, 0);
     }

@@ -1,64 +1,43 @@
 #include "crt_error_text.h"
 
+#pragma runtime_checks("", off)
 namespace nr2003::core {
 
-__declspec(naked) std::int32_t __cdecl crt_message_box_006d75b8(const char*, const char*, std::uint32_t) {
-    __asm {
-        push ebx
-        xor ebx, ebx
-        cmp dword ptr [crt_message_box_api_00f9f55c], ebx
-        push esi
-        push edi
-        jne short loc_6d7607
-        push offset crt_error_text_00700a94
-        call dword ptr [LoadLibraryA]
-        mov edi, eax
-        cmp edi, ebx
-        je short loc_6d763d
-        mov esi, dword ptr [GetProcAddress]
-        push offset crt_error_text_00700a88
-        push edi
-        call esi
-        test eax, eax
-        mov dword ptr [crt_message_box_api_00f9f55c], eax
-        je short loc_6d763d
-        push offset crt_error_text_00700a78
-        push edi
-        call esi
-        push offset crt_error_text_00700a64
-        push edi
-        mov dword ptr [crt_active_window_api_00f9f560], eax
-        call esi
-        mov dword ptr [crt_last_popup_api_00f9f564], eax
-    loc_6d7607:
-        mov eax, dword ptr [crt_active_window_api_00f9f560]
-        test eax, eax
-        je short loc_6d7626
-        call eax
-        mov ebx, eax
-        test ebx, ebx
-        je short loc_6d7626
-        mov eax, dword ptr [crt_last_popup_api_00f9f564]
-        test eax, eax
-        je short loc_6d7626
-        push ebx
-        call eax
-        mov ebx, eax
-    loc_6d7626:
-        push dword ptr [esp + 0x18]
-        push dword ptr [esp + 0x18]
-        push dword ptr [esp + 0x18]
-        push ebx
-        call dword ptr [crt_message_box_api_00f9f55c]
-    loc_6d7639:
-        pop edi
-        pop esi
-        pop ebx
-        ret
-    loc_6d763d:
-        xor eax, eax
-        jmp short loc_6d7639
+// Main 006D75B8..006D7640. Cache lookup once; keep window targets and caller homes live.
+__declspec(noinline) std::int32_t __cdecl crt_message_box_006d75b8(
+    const char* volatile text, const char* volatile caption, std::uint32_t volatile style) {
+    using Word = std::uint32_t;
+    using Active = HWND (WINAPI*)();
+    using Popup = HWND (WINAPI*)(HWND);
+    using Message = std::int32_t (WINAPI*)(HWND, LPCSTR, LPCSTR, UINT);
+    auto* const message_cell = static_cast<FARPROC volatile*>(&crt_message_box_api_00f9f55c);
+    auto* const active_cell = static_cast<FARPROC volatile*>(&crt_active_window_api_00f9f560);
+    auto* const popup_cell = static_cast<FARPROC volatile*>(&crt_last_popup_api_00f9f564);
+    if (*message_cell == nullptr) {
+        const auto module = LoadLibraryA(crt_error_text_00700a94);
+        if (module == nullptr) return 0;
+        auto* const volatile lookup = &GetProcAddress;
+        const auto message = lookup(module, crt_error_text_00700a88);
+        *message_cell = message;
+        if (message == nullptr) return 0;
+        *active_cell = lookup(module, crt_error_text_00700a78);
+        *popup_cell = lookup(module, crt_error_text_00700a64);
     }
+    HWND parent = nullptr;
+    const auto active = reinterpret_cast<Active>(*active_cell);
+    if (active != nullptr) {
+        parent = active();
+        if (parent != nullptr) {
+            const auto popup = reinterpret_cast<Popup>(*popup_cell);
+            if (popup != nullptr) parent = popup(parent);
+        }
+    }
+    const Word current_style = style;
+    const auto* current_caption = caption;
+    const auto* current_text = text;
+    const auto message = reinterpret_cast<Message>(*message_cell);
+    return message(parent, current_text, current_caption, current_style);
 }
 
 }
+#pragma runtime_checks("", restore)

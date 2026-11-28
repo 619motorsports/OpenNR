@@ -1,20 +1,16 @@
 #include "track_material_profile.h"
-#include "core/series_flag.h"
+#include "core/x87_trig.h"
 
 namespace nr::physics {
 
-// NR2003.exe 0x005100C0, complete original body.
-__declspec(naked) void __cdecl track_material_grip_005100c0(std::uint32_t) {
-    __asm {
-        MOV EAX,dword ptr [ESP + 0x4]
-        CMP EAX,0x13
-        JA L005100d1
-        FLD dword ptr [EAX*0x4 + track_material_grips_0074fb30]
-        RET
-    L005100d1:
-        FLD dword ptr [track_one_006e97d8]
-        RET
-    }
+extern const float track_one_006e97d8;
+
+// Main 005100C0 returns its float word in ST0.
+long double __cdecl track_material_grip_005100c0(std::uint32_t surface) {
+    const volatile float* source = &track_one_006e97d8;
+    if (surface < 20)
+        source = reinterpret_cast<const volatile float*>(&track_material_grips_0074fb30[surface]);
+    return nr2003::core::binding_load_float(*source);
 }
 
 }

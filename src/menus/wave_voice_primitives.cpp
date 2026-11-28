@@ -1,57 +1,27 @@
 #include "wave_voice_methods.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
 namespace nr2003::menus {
 
-static const float wave_unit_006e97d8 = 1.0f;
+float __fastcall voice_unit_004ecee0(WaveVoice*) { return 1.0f; }
+bool __fastcall voice_false_004ecef0(WaveVoice*) { return false; }
+bool __fastcall voice_true_004ecf00(WaveVoice*) { return true; }
+std::int32_t __fastcall pcm_one_004ee140(WaveVoice*) { return 1; }
+std::int32_t __fastcall pcm_one_004ee150(WaveVoice*) { return 1; }
 
-__declspec(naked) float __fastcall voice_unit_004ecee0(WaveVoice*) {
-    __asm {
-        fld dword ptr wave_unit_006e97d8
-        ret
-    }
+// Main 004EDC60; a null input still produces cursor 8.
+void __fastcall reset_pcm_cursor_004edc60(WaveVoice* voice) {
+    auto& fields = *static_cast<volatile WaveVoice*>(voice);
+    const auto base = reinterpret_cast<std::uintptr_t>(fields.input.block);
+    fields.unknown_28 = 0;
+    auto* const data = reinterpret_cast<std::uint8_t*>(base + 8);
+    fields.data = data;
+    fields.cursor = data;
 }
 
-__declspec(naked) bool __fastcall voice_false_004ecef0(WaveVoice*) {
-    __asm {
-        xor al, al
-        ret
-    }
-}
-
-__declspec(naked) bool __fastcall voice_true_004ecf00(WaveVoice*) {
-    __asm {
-        mov al, 01h
-        ret
-    }
-}
-
-__declspec(naked) void __fastcall reset_pcm_cursor_004edc60(WaveVoice*) {
-    __asm {
-        mov eax, dword ptr [ecx + 010h]
-        mov byte ptr [ecx + 028h], 00h
-        add eax, 08h
-        mov dword ptr [ecx + 014h], eax
-        mov dword ptr [ecx + 018h], eax
-        ret
-    }
-}
-
-__declspec(naked) std::int32_t __fastcall pcm_one_004ee140(WaveVoice*) {
-    __asm {
-        mov eax, 01h
-        ret
-    }
-}
-
-__declspec(naked) std::int32_t __fastcall pcm_one_004ee150(WaveVoice*) {
-    __asm {
-        mov eax, 01h
-        ret
-    }
+// Main 004F1250.
+WaveBuffer* __fastcall initialize_empty_wave_buffer_004f1250(WaveBuffer* input) {
+    input->block = nullptr;
+    return input;
 }
 
 }

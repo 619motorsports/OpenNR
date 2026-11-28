@@ -1,9 +1,6 @@
 #include "background_state_acquire.h"
 #include "../menus/bff_tree.h"
 #include "../network/rts_ring.h"
-#include "../physics/rts_archive_hash_insert.h"
-#include "../physics/rts_persistent_archive_lifecycle.h"
-#include "../physics/rts_persistent_transfer.h"
 #include "../runtime/rts.h"
 
 #include <cstddef>
@@ -45,7 +42,7 @@ struct ArchiveTree {
     void* sentinel_extra;
 };
 struct PhaseArchive {
-    void* pending;
+    PersistentObject* pending;
     std::uint32_t stream;
     std::uint8_t direction;
     std::uint32_t state;
@@ -177,7 +174,7 @@ void clear_service_tree(core::BackgroundStateServicePrefix* service, std::size_t
     while (count > 0) {
         auto* root = read_field<menus::ResourceNodeBase*>(service, offset + 12);
         auto* node = root ? menus::bff_minimum_0045b2b0(root) : sentinel;
-        nr::physics::release_persistent_10001ad0(read_field<void*>(node, 0x10));
+        PersistentObject::release(read_field<PersistentObject*>(node, 0x10));
         if (count == 0) break;
         menus::bff_successor_0045b280(node);
         count = static_cast<std::uint32_t>(count) - 1u;
@@ -195,13 +192,14 @@ struct SnapshotWriter {
     void __thiscall write_background_snapshots_0059b760(void* archive);
 };
 
-void __thiscall SnapshotWriter::write_background_snapshots_0059b760(void* archive) {
+void __thiscall SnapshotWriter::write_background_snapshots_0059b760(void* archive_bytes) {
+    auto* const archive = static_cast<Archive*>(archive_bytes);
     // ECX carries the service; the archive is the single stack argument.
     auto write_snapshot = [this, archive](std::size_t offset, void* snapshot) {
         field<void*>(this, offset) = snapshot;
-        if (!snapshot || nr::physics::rts_archive_transfer_persistent_10002000(archive, nullptr, &snapshot) != 0)
-            return true;
-        nr::physics::release_persistent_10001ad0(read_field<void*>(this, offset));
+        auto* pending = static_cast<PersistentObject*>(snapshot);
+        if (!pending || archive->transferPersistentObject(&pending) != 0) return true;
+        PersistentObject::release(read_field<PersistentObject*>(this, offset));
         field<void*>(this, offset) = nullptr;
         return false;
     };
@@ -216,9 +214,9 @@ void __thiscall SnapshotWriter::write_background_snapshots_0059b760(void* archiv
         if (!snapshot) return;
         std::memcpy(snapshot + 8, record, 0x2214);
         field<std::uint8_t>(snapshot, 0x221C) = read_field<std::uint32_t>(record, 4) != 0;
-        void* pending = snapshot;
-        if (nr::physics::rts_archive_transfer_persistent_10002000(archive, nullptr, &pending) == 0) {
-            nr::physics::release_persistent_10001ad0(snapshot);
+        auto* pending = reinterpret_cast<PersistentObject*>(snapshot);
+        if (archive->transferPersistentObject(&pending) == 0) {
+            PersistentObject::release(reinterpret_cast<PersistentObject*>(snapshot));
             return;
         }
     }
@@ -229,7 +227,7 @@ void __fastcall clear_background_state_0059b5f0(core::BackgroundStateServicePref
     const unsigned offsets[] = {7, 11, 0x37, 0x3B};
     for (const auto offset : offsets) {
         if (auto* snapshot = read_field<void*>(service, offset)) {
-            nr::physics::release_persistent_10001ad0(snapshot);
+            PersistentObject::release(static_cast<PersistentObject*>(snapshot));
             field<void*>(service, offset) = nullptr;
         }
     }
@@ -262,18 +260,18 @@ void __fastcall update_background_state_phase_five_0059b340(core::BackgroundStat
     std::memset(packet.hash, 0, sizeof(packet.hash));
     initialize_tree(packet.first);
     initialize_tree(packet.second);
-    auto* archive = reinterpret_cast<nr::physics::RtsArchiveLifecycle*>(&packet.stream);
-    if (archive->open_name_10001b60(read_field<const char*>(service, 3), writing ? 1u : 0u) == 1) {
+    auto* archive = reinterpret_cast<Archive*>(&packet.stream);
+    if (archive->OpenArchive(read_field<const char*>(service, 3), writing ? Archive::write : Archive::read) == 1) {
         bool clear = true;
         if (writing) {
             reinterpret_cast<SnapshotWriter*>(service)->write_background_snapshots_0059b760(archive);
-            archive->close_10001cb0();
+            archive->CloseArchive();
         } else {
             do {
                 packet.pending = nullptr;
-            } while (nr::physics::rts_archive_transfer_persistent_10002000(archive, nullptr, &packet.pending) == 1);
+            } while (archive->transferPersistentObject(&packet.pending) == 1);
             field<std::uint8_t>(service, 2) = 1;
-            archive->close_10001cb0();
+            archive->CloseArchive();
             if (auto* track = read_field<const std::uint8_t*>(service, 7)) {
                 if (track_matches_0056e320(track + 8, background_configuration_0055a190()) &&
                     !has_background_request_005c3300(background_context(), 0xD3)) {
@@ -283,8 +281,8 @@ void __fastcall update_background_state_phase_five_0059b340(core::BackgroundStat
         }
         if (clear) clear_background_state_0059b5f0(service);
     }
-    if (read_field<std::uint8_t>(archive, 9) != 0) archive->close_10001cb0();
-    reinterpret_cast<nr::physics::RtsArchiveHashView*>(packet.hash)->free_table_100022f0();
+    if (read_field<std::uint8_t>(archive, 9) != 0) archive->CloseArchive();
+    reinterpret_cast<ArchiveHashTable*>(packet.hash)->freeTable();
     if (auto* root = packet.second.root) {
         destroy_archive_node(packet.second, root, 0x00fa19b5, 0x00fa192b, archive_second_exit_00402c50, false);
         packet.second.root = nullptr;

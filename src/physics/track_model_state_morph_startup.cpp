@@ -11,7 +11,8 @@ void** __cdecl initialize_state_morph_registration_005d8410() {
     persistent_detail::word(head) = persistent_detail::address(&state_morph_registration_00f6e398);
     return head;
 }
-__declspec(naked) void** __cdecl start_state_morph_registration_005d8400() {
-    __asm { jmp initialize_state_morph_registration_005d8410 }
+// Main 005D8400, 5 bytes. Return the real registration result.
+void** __cdecl start_state_morph_registration_005d8400() {
+    return initialize_state_morph_registration_005d8410();
 }
 }

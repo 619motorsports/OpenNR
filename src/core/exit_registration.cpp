@@ -2,8 +2,6 @@
 
 namespace nr2003::core {
 
-ExitFunction* exit_functions_00fafcb0{};
-ExitFunction* exit_next_00fafcac{};
 
 void __cdecl lock_exit_array_006c7ba4() { crt_lock_006d0236(13); }
 void __cdecl unlock_exit_array_006c7bad() { crt_unlock_006d0297(13); }

@@ -4,9 +4,23 @@
 #include "core/game_main.h"
 #include "core/profile_series.h"
 
-#if defined(NR2003_SERVER_FOREGROUND)
-#include "runtime/rts_startup.h"
+#include "core/game_background.h"
+#include "core/series_flag.h"
+#include "graphics/renderer_texture_callers.h"
 
+#include <cstring>
+
+#if defined(NR2003_SERVER_FOREGROUND)
+#include "graphics/server_startup_image.h"
+#include "runtime/rts_startup.h"
+#else
+#include "core/car_resources.h"
+#include "core/embedded_car_interface.h"
+#include "graphics/main_image.h"
+#include "menus/session_profile.h"
+#endif
+
+#if defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::server {
 extern std::uint8_t server_zero_state_00760000[0x84f000];
 extern const char* volatile track_model_group_names_0071e8d0[];
@@ -19,6 +33,14 @@ extern char track_model_paint_key_0074ab80[];
 std::uint32_t __cdecl mode_0056ddc0();
 void __cdecl release_track_models_00525380();
 std::uint32_t __cdecl initialize_track_model_group_005256e0(std::uint8_t*, const char*);
+std::uint32_t __cdecl car_context_004233a0();
+bool __cdecl allows_class_0056bc60(std::int32_t, std::int32_t);
+extern std::int32_t camera_class_slots_0072133c[5];
+}
+#else
+namespace nr2003::core {
+extern std::uint8_t main_zero_state_00761000[0x84f000];
+extern std::uint8_t foreground_class_slots_0072233c[];
 }
 #endif
 
@@ -147,6 +169,194 @@ void initialize_bank(std::uint8_t* group, unsigned root_offset, unsigned value_o
 
 #if defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::server {
+#else
+namespace nr2003::core {
+#endif
+
+namespace {
+using nr2003::core::background_detail::background_field;
+
+#if defined(NR2003_SERVER_FOREGROUND)
+constexpr auto* session_model_cell(std::uint32_t address) {
+    return server_zero_state_00760000 + (address - 0x00760000);
+}
+
+constexpr auto* class_views = session_model_cell(0x00871768);
+constexpr auto* paint_textures = session_model_cell(0x00871730);
+constexpr auto* crew_textures = session_model_cell(0x008716f8);
+constexpr auto* resource_slots = session_model_cell(0x00875d7c);
+constexpr auto* scene = session_model_cell(0x00c711d0);
+constexpr auto class_allowed = allows_class_0056bc60;
+auto total_physical() { return ::memTotalPhysical(); }
+auto open_series_file(::PapyFile** file, const char* name) { return ::libfileOpenRead(file, name); }
+auto close_series_file(::PapyFile* file) { return ::fileClose(file); }
+constexpr auto read_series_texture = load_texture_file_005d36c0;
+constexpr auto load_photo = load_startup_image_path_005d3590;
+using SeriesFile = ::PapyFile;
+using TextureFile = ::PapyFile;
+using ClassPhoto = StartupImage;
+
+std::int32_t class_slot_count_00427a30(std::int32_t car_class) {
+    return static_cast<const volatile std::int32_t*>(camera_class_slots_0072133c)[car_class];
+}
+
+const char* series_root() { return "series"; }
+
+const char* selected_series_directory() {
+    using core::SeriesRecord;
+    using core::SeriesState;
+    auto* const state = session_model_cell(0x00c5b350);
+    const auto selected = background_field<std::int32_t>(state, offsetof(SeriesState, selected));
+    if (selected >= background_field<std::int32_t>(state, offsetof(SeriesState, count)))
+        return reinterpret_cast<const char*>(state + offsetof(SeriesState, missing_directory));
+    const auto offset = offsetof(SeriesState, records) + offsetof(SeriesRecord, directory) +
+        static_cast<std::uint32_t>(selected) * sizeof(SeriesRecord);
+    return reinterpret_cast<const char*>(state + offset);
+}
+#else
+constexpr auto* session_model_cell(std::uint32_t address) {
+    return main_zero_state_00761000 + (address - 0x00761000);
+}
+
+constexpr auto* class_views = session_model_cell(0x008726f8);
+constexpr auto* paint_textures = session_model_cell(0x008726c0);
+constexpr auto* crew_textures = session_model_cell(0x00872688);
+constexpr auto* resource_slots = session_model_cell(0x00876d0c);
+constexpr auto* scene = session_model_cell(0x00c72160);
+constexpr auto class_allowed = allows_class_0056c150;
+constexpr auto total_physical = session_total_physical_005cfd6e;
+constexpr auto open_series_file = file_open_read_005cfd0e;
+constexpr auto close_series_file = file_close_005cfd08;
+constexpr auto read_series_texture = menus::load_texture_file_005d3bb0;
+constexpr auto load_photo = menus::load_named_stp_005d3a80;
+using SeriesFile = PapyFile;
+using TextureFile = menus::PapyFile;
+using ClassPhoto = void;
+
+std::int32_t class_slot_count_00427a30(std::int32_t car_class) {
+    return reinterpret_cast<const volatile std::int32_t*>(foreground_class_slots_0072233c)[car_class];
+}
+
+constexpr auto series_root = series_root_0056c020;
+const char* selected_series_directory() { return series_directory_0056c0c0(-1); }
+#endif
+
+std::uint8_t* class_view(std::int32_t car_class, std::int32_t slot_index) {
+    return class_views + (4 * car_class + slot_index) * 0x380;
+}
+
+std::uint32_t initialize_class_view_0042b030(std::int32_t car_class, std::int32_t slot_index) {
+    auto* const view = class_view(car_class, slot_index);
+    const auto context = car_context_004233a0();
+    std::memset(view, 0, 0x380);
+    ClassModelRequest request{context, slot_index, car_class};
+    background_field<std::int32_t>(view, 0) = car_class;
+    return car_class == 0 ? initialize_pace_car_model_00429370(view, &request)
+                          : initialize_race_car_model_00429a80(view, &request);
+}
+
+void release_class_view_0042b0c0(std::int32_t car_class, std::int32_t slot_index) {
+    nr2003::core::background_detail::release_class_view(class_view(car_class, slot_index), scene);
+}
+
+bool enter_selected_series_directory() {
+    return change_directory(home_directory()) != 0 && change_directory(series_root()) != 0 &&
+        change_directory(selected_series_directory()) != 0;
+}
+
+void* load_series_texture_00428590(const char* name) {
+    if (!enter_selected_series_directory()) return nullptr;
+    void* texture = nullptr;
+    auto* file = reinterpret_cast<SeriesFile*>(const_cast<char*>(name));
+    auto& current_file = static_cast<SeriesFile* volatile&>(file);
+    if (open_series_file(&file, name) != 1) return nullptr;
+    const auto loaded = read_series_texture(reinterpret_cast<TextureFile*>(current_file), &texture, 1, 0, 1);
+    close_series_file(current_file);
+    return loaded ? texture : nullptr;
+}
+
+// Main 00722C38 / Server 00721C38.
+const char* volatile paint_names[]{
+    "paintjob01.mip", "paintjob02.mip", "paintjob03.mip", "paintjob04.mip",
+    "paintjob05.mip", "paintjob06.mip", "paintjob07.mip", "paintjob08.mip",
+};
+// Main 00722CB8 / Server 00721CB8.
+const char* volatile crew_names[]{
+    "crew01.mip", "crew02.mip", "crew03.mip", "crew04.mip",
+    "crew05.mip", "crew06.mip", "crew07.mip", "crew08.mip",
+};
+constexpr struct {
+    unsigned offset;
+    const char* name;
+} damage_maps[]{
+    {4, "num_roof.stp"}, {12, "num_bumper.stp"},
+    {8, "num_doors.stp"}, {16, "num_bumper_rear.stp"},
+};
+}
+
+// 0042AE00. Photo load results do not change the texture result.
+__declspec(noinline) std::uint32_t __cdecl initialize_class_resources_0042ae00() {
+    const std::int32_t total = static_cast<std::uint8_t>(mode()) != 0 ? 1
+        : (total_physical() > 0x06000000u ? 8 : 4);
+    auto& count = background_field<std::int32_t>(resource_slots, 0);
+    count = total;
+    const auto step = 8 / total;
+    bool loaded = true;
+    std::int32_t index = 0;
+    do {
+        const auto* const paint_name = paint_names[index];
+        auto* const paint = paint_name ? load_series_texture_00428590(paint_name) : nullptr;
+        background_field<void*>(paint_textures, index * 4u) = paint;
+        if (!paint) loaded = false;
+        const auto* const crew_name = crew_names[index];
+        auto* const crew = crew_name ? load_series_texture_00428590(crew_name) : nullptr;
+        background_field<void*>(crew_textures, index * 4u) = crew;
+        if (!crew) loaded = false;
+        index += step;
+    } while (index < count);
+
+    if (enter_selected_series_directory()) {
+        for (const auto& map : damage_maps) {
+            auto& slot = background_field<ClassPhoto*>(resource_slots, map.offset);
+            load_photo(map.name, const_cast<ClassPhoto**>(&slot));
+        }
+        if (loaded) return 1;
+    } else {
+        for (const auto& map : damage_maps)
+            background_field<ClassPhoto*>(resource_slots, map.offset) = nullptr;
+    }
+    nr2003::core::background_detail::release_class_resources(paint_textures, crew_textures, resource_slots);
+    count = 0;
+    return 0;
+}
+
+// 0042AD40. A failed class load takes the retry limit from the last prior allowed class.
+void __cdecl initialize_session_track_models_0042ad40(void* result, void*) {
+    auto& loaded = *static_cast<volatile std::uint32_t*>(result);
+    for (std::int32_t car_class = 0; car_class != 5; ++car_class) {
+        if (!class_allowed(car_class, -1)) continue;
+        (void)class_slot_count_00427a30(car_class); // Stock reads the count but starts with one slot.
+        std::int32_t limit = 1;
+        for (std::int32_t slot_index = 0; slot_index < limit; ++slot_index) {
+            if (initialize_class_view_0042b030(car_class, slot_index) != 0) continue;
+            for (auto prior_slot = slot_index; prior_slot > 0;)
+                release_class_view_0042b0c0(car_class, --prior_slot);
+            for (std::int32_t prior_class = 0; prior_class < car_class; ++prior_class) {
+                if (!class_allowed(prior_class, -1)) continue;
+                limit = class_slot_count_00427a30(prior_class);
+                for (std::int32_t prior_slot = 0; prior_slot < limit; ++prior_slot)
+                    release_class_view_0042b0c0(prior_class, prior_slot);
+            }
+            loaded = 0;
+        }
+    }
+    loaded = initialize_class_resources_0042ae00() != 0;
+}
+}
+
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+
 // server.exe 00525020..00525376.
 std::uint32_t __cdecl initialize_track_models_00525020() {
 #else

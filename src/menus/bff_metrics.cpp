@@ -1,4 +1,5 @@
 #include "bff_metrics.h"
+#include <intrin.h>
 #include "core/task_clock_math.h"
 
 #if !defined(_MSC_VER) || !defined(_M_IX86)
@@ -7,7 +8,7 @@
 
 namespace nr2003::menus {
 
-using nr2003::core::ftol_006c5018;
+using nr2003::core::_ftol;
 static const float four = 4.0f;
 
 __declspec(naked) std::int32_t __fastcall glyph_advance_005fa480(BffResource*, void*, std::uint32_t) {
@@ -21,7 +22,7 @@ __declspec(naked) std::int32_t __fastcall glyph_advance_005fa480(BffResource*, v
         fld dword ptr [esp + 6]
         fadd dword ptr [esp + 2]
         fmul four
-        call ftol_006c5018
+        call _ftol
         mov ecx, eax
         cdq
         and edx, 3
@@ -146,7 +147,7 @@ __declspec(naked) std::int32_t __fastcall text_width_005fa4d0(BffResource*, void
     width_finish:
         fld dword ptr [esp + 010h]
         fmul four
-        call ftol_006c5018
+        call _ftol
         mov ecx, eax
         pop edi
         cdq
@@ -297,27 +298,27 @@ __declspec(naked) std::int32_t __fastcall text_position_005fa620(BffResource*, v
     }
 }
 
-// Native cursors stay in registers because input can alias the public output word.
-__declspec(naked) void __cdecl widen_font_bytes_005faa60(std::uint16_t*, const std::uint8_t*) {
-    __asm {
-        mov edx, [esp + 8]
-        mov ecx, [esp + 4]
-        mov al, [edx]
-        test al, al
-        je widen_finish
-    widen_next:
-        movzx ax, al
-        mov [ecx], ax
-        mov al, [edx + 1]
-        add ecx, 2
-        inc edx
-        test al, al
-        jne widen_next
-    widen_finish:
-        mov word ptr [ecx], 0
-        _emit 0xC3
+// Main 005FAA60..005FAA85 captures both public homes before the first output store.
+#pragma runtime_checks("", off)
+#pragma optimize("gt", on)
+__declspec(noinline) void __cdecl widen_font_bytes_005faa60(std::uint16_t*, const std::uint8_t*) {
+    using Word = std::uint32_t;
+    const auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    Word input = homes[1];
+    Word output = homes[0];
+    auto value = *reinterpret_cast<const volatile std::uint8_t*>(input);
+    if (value != 0) {
+        do {
+            *reinterpret_cast<volatile std::uint16_t*>(output) = value;
+            value = *reinterpret_cast<const volatile std::uint8_t*>(input + 1u);
+            output += 2u;
+            ++input;
+        } while (value != 0);
     }
+    *reinterpret_cast<volatile std::uint16_t*>(output) = 0;
 }
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 
 std::int32_t __fastcall byte_text_position_005fa760(BffResource* object, void*, const char* text, std::int32_t position) {
     std::uint16_t wide[4096];

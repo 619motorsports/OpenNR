@@ -3,297 +3,165 @@
 
 namespace nr2003::core {
 
-__declspec(naked) void __cdecl crt_small_heap_free_006d132c(void*, void*) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        sub esp, 0x10
-        mov ecx, dword ptr [ebp + 0x8]
-        push ebx
-        push esi
-        mov esi, dword ptr [ebp + 0xc]
-        mov eax, dword ptr [ecx + 0x10]
-        push edi
-        mov edi, esi
-        add esi, -0x4
-        sub edi, dword ptr [ecx + 0xc]
-        shr edi, 0xf
-        mov ecx, edi
-        imul ecx, ecx, 0x204
-        lea ecx, [ecx + eax + 0x144]
-        mov dword ptr [ebp - 0x10], ecx
-        mov ecx, dword ptr [esi]
-        dec ecx
-        test cl, 0x1
-        mov dword ptr [ebp - 0x4], ecx
-        jne loc_6d1650
-        mov edx, dword ptr [ecx + esi]
-        lea ebx, [ecx + esi]
-        mov dword ptr [ebp - 0xc], edx
-        mov edx, dword ptr [esi - 0x4]
-        mov dword ptr [ebp - 0x8], edx
-        mov edx, dword ptr [ebp - 0xc]
-        test dl, 0x1
-        mov dword ptr [ebp + 0xc], ebx
-        jne short loc_6d1402
-        sar edx, 0x4
-        dec edx
-        cmp edx, 0x3f
-        jbe short loc_6d1390
-        push 0x3f
-        pop edx
-    loc_6d1390:
-        mov ecx, dword ptr [ebx + 0x4]
-        cmp ecx, dword ptr [ebx + 0x8]
-        jne short loc_6d13e4
-        cmp edx, 0x20
-        jae short loc_6d13bb
-        mov ebx, 0x80000000
-        mov ecx, edx
-        shr ebx, cl
-        lea ecx, [edx + eax + 0x4]
-        not ebx
-        and dword ptr [eax + 4*edi + 0x44], ebx
-        dec byte ptr [ecx]
-        jne short loc_6d13dc
-        mov ecx, dword ptr [ebp + 0x8]
-        and dword ptr [ecx], ebx
-        jmp short loc_6d13dc
-    loc_6d13bb:
-        lea ecx, [edx - 0x20]
-        mov ebx, 0x80000000
-        shr ebx, cl
-        lea ecx, [edx + eax + 0x4]
-        not ebx
-        and dword ptr [eax + 4*edi + 0xc4], ebx
-        dec byte ptr [ecx]
-        jne short loc_6d13dc
-        mov ecx, dword ptr [ebp + 0x8]
-        and dword ptr [ecx + 0x4], ebx
-    loc_6d13dc:
-        mov ecx, dword ptr [ebp - 0x4]
-        mov ebx, dword ptr [ebp + 0xc]
-        jmp short loc_6d13e7
-    loc_6d13e4:
-        mov ecx, dword ptr [ebp - 0x4]
-    loc_6d13e7:
-        mov edx, dword ptr [ebx + 0x8]
-        mov ebx, dword ptr [ebx + 0x4]
-        add ecx, dword ptr [ebp - 0xc]
-        mov dword ptr [edx + 0x4], ebx
-        mov edx, dword ptr [ebp + 0xc]
-        mov dword ptr [ebp - 0x4], ecx
-        mov ebx, dword ptr [edx + 0x4]
-        mov edx, dword ptr [edx + 0x8]
-        mov dword ptr [ebx + 0x8], edx
-    loc_6d1402:
-        mov edx, ecx
-        sar edx, 0x4
-        dec edx
-        cmp edx, 0x3f
-        jbe short loc_6d1410
-        push 0x3f
-        pop edx
-    loc_6d1410:
-        mov ebx, dword ptr [ebp - 0x8]
-        and ebx, 0x1
-        mov dword ptr [ebp - 0xc], ebx
-        jne loc_6d14b3
-        sub esi, dword ptr [ebp - 0x8]
-        mov ebx, dword ptr [ebp - 0x8]
-        sar ebx, 0x4
-        push 0x3f
-        mov dword ptr [ebp + 0xc], esi
-        dec ebx
-        pop esi
-        cmp ebx, esi
-        jbe short loc_6d1435
-        mov ebx, esi
-    loc_6d1435:
-        add ecx, dword ptr [ebp - 0x8]
-        mov edx, ecx
-        mov dword ptr [ebp - 0x4], ecx
-        sar edx, 0x4
-        dec edx
-        cmp edx, esi
-        jbe short loc_6d1447
-        mov edx, esi
-    loc_6d1447:
-        cmp ebx, edx
-        je short loc_6d14ae
-        mov ecx, dword ptr [ebp + 0xc]
-        mov esi, dword ptr [ecx + 0x4]
-        cmp esi, dword ptr [ecx + 0x8]
-        jne short loc_6d1496
-        cmp ebx, 0x20
-        jae short loc_6d1477
-        mov esi, 0x80000000
-        mov ecx, ebx
-        shr esi, cl
-        not esi
-        and dword ptr [eax + 4*edi + 0x44], esi
-        dec byte ptr [ebx + eax + 0x4]
-        jne short loc_6d1496
-        mov ecx, dword ptr [ebp + 0x8]
-        and dword ptr [ecx], esi
-        jmp short loc_6d1496
-    loc_6d1477:
-        lea ecx, [ebx - 0x20]
-        mov esi, 0x80000000
-        shr esi, cl
-        not esi
-        and dword ptr [eax + 4*edi + 0xc4], esi
-        dec byte ptr [ebx + eax + 0x4]
-        jne short loc_6d1496
-        mov ecx, dword ptr [ebp + 0x8]
-        and dword ptr [ecx + 0x4], esi
-    loc_6d1496:
-        mov ecx, dword ptr [ebp + 0xc]
-        mov esi, dword ptr [ecx + 0x8]
-        mov ecx, dword ptr [ecx + 0x4]
-        mov dword ptr [esi + 0x4], ecx
-        mov ecx, dword ptr [ebp + 0xc]
-        mov esi, dword ptr [ecx + 0x4]
-        mov ecx, dword ptr [ecx + 0x8]
-        mov dword ptr [esi + 0x8], ecx
-    loc_6d14ae:
-        mov esi, dword ptr [ebp + 0xc]
-        jmp short loc_6d14b6
-    loc_6d14b3:
-        mov ebx, dword ptr [ebp + 0x8]
-    loc_6d14b6:
-        cmp dword ptr [ebp - 0xc], 0x0
-        jne short loc_6d14c4
-        cmp ebx, edx
-        je loc_6d1545
-    loc_6d14c4:
-        mov ecx, dword ptr [ebp - 0x10]
-        mov ebx, dword ptr [ecx + 8*edx + 0x4]
-        lea ecx, [ecx + 8*edx]
-        mov dword ptr [esi + 0x4], ebx
-        mov dword ptr [esi + 0x8], ecx
-        mov dword ptr [ecx + 0x4], esi
-        mov ecx, dword ptr [esi + 0x4]
-        mov dword ptr [ecx + 0x8], esi
-        mov ecx, dword ptr [esi + 0x4]
-        cmp ecx, dword ptr [esi + 0x8]
-        jne short loc_6d1545
-        mov cl, byte ptr [edx + eax + 0x4]
-        cmp edx, 0x20
-        mov byte ptr [ebp + 0xf], cl
-        inc cl
-        mov byte ptr [edx + eax + 0x4], cl
-        jae short loc_6d151c
-        cmp byte ptr [ebp + 0xf], 0x0
-        jne short loc_6d150b
-        mov ebx, 0x80000000
-        mov ecx, edx
-        shr ebx, cl
-        mov ecx, dword ptr [ebp + 0x8]
-        or dword ptr [ecx], ebx
-    loc_6d150b:
-        mov ebx, 0x80000000
-        mov ecx, edx
-        shr ebx, cl
-        lea eax, [eax + 4*edi + 0x44]
-        or dword ptr [eax], ebx
-        jmp short loc_6d1545
-    loc_6d151c:
-        cmp byte ptr [ebp + 0xf], 0x0
-        jne short loc_6d1532
-        lea ecx, [edx - 0x20]
-        mov ebx, 0x80000000
-        shr ebx, cl
-        mov ecx, dword ptr [ebp + 0x8]
-        or dword ptr [ecx + 0x4], ebx
-    loc_6d1532:
-        lea ecx, [edx - 0x20]
-        mov edx, 0x80000000
-        shr edx, cl
-        lea eax, [eax + 4*edi + 0xc4]
-        or dword ptr [eax], edx
-    loc_6d1545:
-        mov eax, dword ptr [ebp - 0x4]
-        mov dword ptr [esi], eax
-        mov dword ptr [eax + esi - 0x4], eax
-        mov eax, dword ptr [ebp - 0x10]
-        dec dword ptr [eax]
-        jne loc_6d1650
-        mov eax, dword ptr [crt_small_deferred_00faeb58]
-        test eax, eax
-        je loc_6d1642
-        mov ecx, dword ptr [crt_small_deferred_group_00faeb4c]
-        mov esi, dword ptr [VirtualFree]
-        shl ecx, 0xf
-        add ecx, dword ptr [eax + 0xc]
-        mov ebx, 0x8000
-        push 0x4000
-        push ebx
-        push ecx
-        call esi
-        mov ecx, dword ptr [crt_small_deferred_group_00faeb4c]
-        mov eax, dword ptr [crt_small_deferred_00faeb58]
-        mov edx, 0x80000000
-        shr edx, cl
-        or dword ptr [eax + 0x8], edx
-        mov eax, dword ptr [crt_small_deferred_00faeb58]
-        mov ecx, dword ptr [crt_small_deferred_group_00faeb4c]
-        mov eax, dword ptr [eax + 0x10]
-        and dword ptr [eax + 4*ecx + 0xc4], 0x0
-        mov eax, dword ptr [crt_small_deferred_00faeb58]
-        mov eax, dword ptr [eax + 0x10]
-        dec byte ptr [eax + 0x43]
-        mov eax, dword ptr [crt_small_deferred_00faeb58]
-        mov ecx, dword ptr [eax + 0x10]
-        cmp byte ptr [ecx + 0x43], 0x0
-        jne short loc_6d15d3
-        and dword ptr [eax + 0x4], -0x2
-        mov eax, dword ptr [crt_small_deferred_00faeb58]
-    loc_6d15d3:
-        cmp dword ptr [eax + 0x8], -0x1
-        jne short loc_6d1642
-        push ebx
-        push 0x0
-        push dword ptr [eax + 0xc]
-        call esi
-        mov eax, dword ptr [crt_small_deferred_00faeb58]
-        push dword ptr [eax + 0x10]
-        push 0x0
-        push dword ptr [crt_heap_handle_00faeb68]
-        call dword ptr [HeapFree]
-        mov eax, dword ptr [crt_small_count_00faeb5c]
-        mov edx, dword ptr [crt_small_headers_00faeb60]
-        lea eax, [eax + 4*eax]
-        shl eax, 0x2
-        mov ecx, eax
-        mov eax, dword ptr [crt_small_deferred_00faeb58]
-        sub ecx, eax
-        lea ecx, [ecx + edx - 0x14]
-        push ecx
-        lea ecx, [eax + 0x14]
-        push ecx
-        push eax
-        call crt_move_006c5390
-        mov eax, dword ptr [ebp + 0x8]
-        add esp, 0xc
-        dec dword ptr [crt_small_count_00faeb5c]
-        cmp eax, dword ptr [crt_small_deferred_00faeb58]
-        jbe short loc_6d1638
-        sub dword ptr [ebp + 0x8], 0x14
-    loc_6d1638:
-        mov eax, dword ptr [crt_small_headers_00faeb60]
-        mov dword ptr [crt_small_cursor_00faeb50], eax
-    loc_6d1642:
-        mov eax, dword ptr [ebp + 0x8]
-        mov dword ptr [crt_small_deferred_group_00faeb4c], edi
-        mov dword ptr [crt_small_deferred_00faeb58], eax
-    loc_6d1650:
-        pop edi
-        pop esi
-        pop ebx
-        leave
-        ret
+namespace {
+
+constexpr std::uint32_t group_shift = 15;
+constexpr std::uint32_t group_size = 1U << group_shift;
+
+std::uintptr_t address(const void* pointer) {
+    return reinterpret_cast<std::uintptr_t>(pointer);
+}
+
+std::uint32_t volatile& boundary_tag(std::uintptr_t block) {
+    return *reinterpret_cast<std::uint32_t volatile*>(block);
+}
+
+void* volatile& next_link(void* node) {
+    return *reinterpret_cast<void* volatile*>(address(node) + 4U);
+}
+
+void* volatile& previous_link(void* node) {
+    return *reinterpret_cast<void* volatile*>(address(node) + 8U);
+}
+
+std::uint32_t bin_index(std::uint32_t size) {
+    const auto index = (size >> 4) - 1U;
+    return index < 63U ? index : 63U;
+}
+
+std::uint32_t index_bit(std::uint32_t index) {
+    return 0x80000000U >> (index & 31U);
+}
+
+std::uint32_t& group_bin_mask(CrtSmallRegion& region, std::uint32_t group, std::uint32_t bin) {
+    return bin < 32U ? region.first_masks[group] : region.second_masks[group];
+}
+
+std::uint32_t& region_bin_mask(CrtSmallHeader& header, std::uint32_t bin) {
+    return bin < 32U ? header.first_bins : header.second_bins;
+}
+
+void unlink_block(CrtSmallHeader& header, CrtSmallRegion& region, std::uint32_t group,
+    std::uint32_t bin, void* block) {
+    auto* const first = next_link(block);
+    if (first == previous_link(block)) {
+        const auto clear_bit = ~index_bit(bin);
+        group_bin_mask(region, group, bin) &= clear_bit;
+        if (--region.bin_group_counts[bin] == 0) {
+            region_bin_mask(header, bin) &= clear_bit;
+        }
     }
+
+    auto* const previous = previous_link(block);
+    auto* const next = next_link(block);
+    next_link(previous) = next;
+    // The first store can overlap the block's own link cells.
+    auto* const new_next = next_link(block);
+    auto* const new_previous = previous_link(block);
+    previous_link(new_next) = new_previous;
+}
+
+} // namespace
+
+// Stock Main 006D132C..006D1655 and Server 006D0E3C..006D1165.
+void free_small_block(const CrtSmallHeapState& state, CrtSmallHeader* header, void* pointer) {
+    auto& region = *header->region;
+    const auto group_index = (address(pointer) - address(header->reservation)) >> group_shift;
+    auto& group = region.groups[group_index];
+    auto block = address(pointer) - 4U;
+    auto size = boundary_tag(block) - 1U;
+    if ((size & 1U) != 0) return;
+
+    const auto next = block + size;
+    const auto next_tag = boundary_tag(next);
+    const auto previous_tag = boundary_tag(block - 4U);
+    if ((next_tag & 1U) == 0) {
+        unlink_block(*header, region, group_index, bin_index(next_tag), reinterpret_cast<void*>(next));
+        size += next_tag;
+    }
+
+    const bool merge_previous = (previous_tag & 1U) == 0;
+    if (merge_previous) {
+        block -= previous_tag;
+        size += previous_tag;
+    }
+
+    const auto bin = bin_index(size);
+    bool insert = true;
+    if (merge_previous) {
+        // A block in the same bin keeps its position in the list.
+        const auto previous_bin = bin_index(previous_tag);
+        insert = previous_bin != bin;
+        if (insert) {
+            unlink_block(*header, region, group_index, previous_bin, reinterpret_cast<void*>(block));
+        }
+    }
+
+    if (insert) {
+        auto* const node = reinterpret_cast<void*>(block);
+        // Sentinel addresses use the same offsets as free blocks, without a size tag.
+        auto* const anchor = reinterpret_cast<void*>(address(&group.bins[bin]) - 4U);
+        next_link(node) = next_link(anchor);
+        previous_link(node) = anchor;
+        next_link(anchor) = node;
+        previous_link(next_link(node)) = node;
+        auto* const first = next_link(node);
+        if (first == previous_link(node)) {
+            auto& count = region.bin_group_counts[bin];
+            const auto old_count = count;
+            count = static_cast<std::uint8_t>(old_count + 1U);
+            const auto bit = index_bit(bin);
+            if (old_count == 0) region_bin_mask(*header, bin) |= bit;
+            group_bin_mask(region, group_index, bin) |= bit;
+        }
+    }
+
+    boundary_tag(block) = size;
+    boundary_tag(block + size - 4U) = size;
+    if (--group.allocation_count != 0) return;
+
+    if (auto* deferred = state.deferred) {
+        const auto old_group = state.deferred_group;
+        auto* const base = reinterpret_cast<void*>(address(deferred->reservation) + old_group * group_size);
+        VirtualFree(base, group_size, MEM_DECOMMIT);
+
+        const auto bit = index_bit(state.deferred_group);
+        state.deferred->available_groups |= bit;
+        deferred = state.deferred;
+        const auto decommitted_group = state.deferred_group;
+        deferred->region->second_masks[decommitted_group] = 0;
+        --state.deferred->region->bin_group_counts[63];
+        deferred = state.deferred;
+        if (deferred->region->bin_group_counts[63] == 0) {
+            deferred->second_bins &= ~1U;
+            deferred = state.deferred;
+        }
+
+        if (deferred->available_groups == 0xFFFFFFFFU) {
+            VirtualFree(deferred->reservation, 0, MEM_RELEASE);
+            auto* const removed_region = state.deferred->region;
+            HeapFree(state.heap, 0, removed_region);
+
+            const auto count = state.count;
+            const auto headers = address(state.headers);
+            auto* const removed = state.deferred;
+            const auto removed_address = address(removed);
+            constexpr auto header_size = sizeof(CrtSmallHeader);
+            const auto bytes = headers + (count - 1U) * header_size - removed_address;
+            crt_move_006c5390(removed, reinterpret_cast<const void*>(removed_address + header_size), bytes);
+            --state.count;
+            if (address(header) > address(state.deferred)) {
+                header = reinterpret_cast<CrtSmallHeader*>(address(header) - header_size);
+            }
+            state.cursor = state.headers;
+        }
+    }
+    state.deferred_group = group_index;
+    state.deferred = header;
+}
+
+void __cdecl crt_small_heap_free_006d132c(void* header, void* pointer) {
+    free_small_block(main_small_heap, static_cast<CrtSmallHeader*>(header), pointer);
 }
 
 }

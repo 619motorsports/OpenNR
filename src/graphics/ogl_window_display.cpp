@@ -5,6 +5,9 @@
 
 #pragma optimize("", off)
 namespace nr::graphics {
+
+alignas(4) std::uint8_t ogl_window_display_state_10075c90[0xb8]{};
+
 // rend_ogl.dll 10009DB0..10009E8B. Keep ignored rectangle failure and both original mode samples.
 void __thiscall OglWindowResetView::reset_10009db0() {
     auto position = &SetWindowPos;

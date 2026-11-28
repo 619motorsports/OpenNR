@@ -32,18 +32,35 @@ std::uint32_t __cdecl set_track_velocity_005f5ac0(std::uint32_t, const void*, co
 void __cdecl configure_track_controller_00401b90(void*);
 void* __stdcall read_protected_words_0040e980(void*, const void*, const void*, std::uint32_t);
 
-extern std::uint8_t track_initial_first_0074b0e0[];
-extern std::uint8_t track_initial_second_0074b0f8[];
-extern std::uint8_t track_initial_mode_scale_0074b128[];
-extern std::uint8_t track_initial_flag_scale_0074b188[];
-extern std::uint8_t track_initial_flag_scale_0074b1a0[];
-extern std::uint8_t track_initial_flag_scale_0074b1b8[];
 extern std::uint8_t track_initial_first_0074bc0c[];
 extern std::uint8_t track_initial_second_0074bc10[];
 extern std::uint8_t track_initial_rows_0074bb5c[];
-extern std::uint8_t track_initial_banks_00734368[];
+struct TrackInitialBankDirectory {
+    std::uint8_t** volatile records;
+    std::uint32_t count;
+    std::uint32_t selection;
+};
+static_assert(sizeof(TrackInitialBankDirectory) == 12);
+extern TrackInitialBankDirectory track_initial_banks_00734368;
+
+namespace track_initial_detail {
+template<std::uint8_t* Image, unsigned Base, unsigned... Order>
+struct TrackBankPointers {
+    static constexpr auto count = sizeof...(Order);
+    static inline std::uint8_t* records[] = {(Image + Base + 0x90 * Order)...};
+};
+
+template<std::uint8_t* Image, unsigned Base>
+using TrackBankOrder = TrackBankPointers<Image, Base, 7, 8, 0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13,
+                                        14, 15, 24, 25, 16, 17, 18, 19, 20, 21, 22, 23>;
+}
+
 extern const std::uint8_t track_initial_power_006ef688[];
 extern const std::uint8_t track_initial_power_scale_006ea68c[];
 extern const std::uint8_t track_initial_bank_scale_006f51d0[];
 extern const std::uint8_t track_finish_floor_006ed020[];
+}
+
+namespace nr2003::server {
+extern core::TrackInitialBankDirectory track_initial_banks_00733368;
 }

@@ -8,7 +8,6 @@
 namespace nr2003 {
 namespace core {
 
-char profile_series_directory_00897230[0x20]{};
 
 const char* __cdecl profile_series_directory_00445140() {
     return profile_series_directory_00897230;

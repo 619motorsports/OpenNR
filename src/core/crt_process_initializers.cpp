@@ -9,9 +9,8 @@ __declspec(noinline) void __cdecl crt_run_initializers_006c7a92() {
     const auto optional = *static_cast<ExitFunction volatile*>(&crt_optional_initializer_0075cb98);
     if (optional) optional();
     crt_run_table_006c7bb6(crt_c_initializers_0071e7b4, crt_c_initializers_0071e7b4 + 6);
-    auto* const end = reinterpret_cast<ExitFunction*>(
-        reinterpret_cast<std::uintptr_t>(crt_cpp_initializers_0071b000) + 0x37b0u);
-    crt_run_table_006c7bb6(crt_cpp_initializers_0071b000, end);
+    auto* const begin = crt_cpp_initializers_0071b000;
+    crt_run_table_006c7bb6(begin, begin + 0x37b0u / sizeof(ExitFunction));
 }
 
 }

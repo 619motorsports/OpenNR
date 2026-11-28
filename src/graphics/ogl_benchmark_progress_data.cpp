@@ -9,5 +9,6 @@ char ogl_benchmark_progress_text_100716e4[48] = "Detected %dKB of fast texture m
 char ogl_benchmark_progress_text_10071714[11] = "Vendor: %s";
 char ogl_benchmark_progress_text_10071720[13] = "Renderer: %s";
 char ogl_benchmark_progress_text_10071730[19] = "Driver Version: %s";
+const char ogl_benchmark_spinner_10066150[4]{'|', '\\', '-', '/'};
 volatile std::uint32_t ogl_benchmark_spinner_index_1007a51c = 0;
 }

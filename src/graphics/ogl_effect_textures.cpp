@@ -1,6 +1,19 @@
 #include "ogl_effect_textures.h"
 
 namespace nr::graphics {
+
+// rend_ogl.dll 1006EC64..1006ECC7. The repeated names have separate addresses.
+alignas(4) char ogl_effect_directory_1006ec64[8] = "effects";
+alignas(4) char ogl_effect_dirt_1006ec6c[8] = "dirt";
+alignas(4) char ogl_effect_spark_1006ec74[8] = "spark";
+alignas(4) char ogl_effect_smoke_1006ec7c[8] = "smoke";
+alignas(4) char ogl_effect_glow_1006ec84[8] = "glow";
+alignas(4) char ogl_effect_directory_1006ec8c[8] = "effects";
+alignas(4) char ogl_effect_format_1006ec94[12] = "%02d.mip";
+alignas(4) char ogl_effect_directory_1006eca0[8] = "effects";
+alignas(4) char ogl_effect_skidmark_file_1006eca8[16] = "skidmark.mip";
+alignas(4) char ogl_effect_skidmark_name_1006ecb8[16] = "skidmark.mip";
+
 // rend_ogl.dll 1000C9A0, 167 bytes.
 std::uint32_t __fastcall load_ogl_effect_textures_1000c9a0(void* object) {
     const auto home = fileGetHomeDir();

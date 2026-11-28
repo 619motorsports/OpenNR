@@ -18,6 +18,17 @@ inline std::int32_t context_add(std::uint8_t* context, std::size_t offset, std::
     context_store(context, offset, value);
     return static_cast<std::int32_t>(value);
 }
+
+#pragma pack(push, 1)
+struct ContextFloat { float value; };
+#pragma pack(pop)
+
+inline long double context_decay(const std::uint8_t* context, std::size_t offset, std::int32_t divisor) {
+    const auto& average = reinterpret_cast<const volatile ContextFloat*>(context + offset)->value;
+    const auto drop = static_cast<long double>(average) / divisor;
+    return static_cast<long double>(average) - drop;
+}
+
 inline SocketObject* context_socket(const std::uint8_t* context) {
     return context_load<SocketObject*>(context, 9);
 }

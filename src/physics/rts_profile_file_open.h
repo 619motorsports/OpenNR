@@ -18,9 +18,12 @@ extern std::uint8_t rts_archive_alternate_separator_1002b430[];
 
 std::uint32_t __cdecl rts_profile_open_bridge_10008720(void**, const char*);
 std::uint32_t __cdecl rts_profile_open_shared_10009430(void**, const char*);
+std::uint32_t __cdecl rts_file_open_modify_10006440(std::uint32_t output_address, std::uint32_t name_address);
 std::uint32_t __cdecl rts_file_open_raw_100064c0(void**, const char*);
+std::uint32_t __cdecl rts_file_open_append_10006540(std::uint32_t output_address, std::uint32_t name_address);
 std::uint32_t __cdecl rts_file_open_direct_10005a70(void**, const char*);
 std::uint32_t __cdecl rts_file_open_native_100073e0(void**, const char*);
+std::uint32_t __cdecl rts_file_set_failed_callback_10006360(std::uint32_t callback_address);
 std::uint32_t __cdecl rts_file_get_failed_callback_100063d0(RtsFailedLoadCallback*);
 std::uint32_t __cdecl rts_file_get_failed_callback_direct_10006340(RtsFailedLoadCallback*);
 

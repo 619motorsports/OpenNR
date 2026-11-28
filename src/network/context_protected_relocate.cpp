@@ -2,17 +2,33 @@
 #include "internet_client_fields.h"
 #include <intrin.h>
 
+// Server 0051C0E0 and Main 0051C5D0 share the instruction layout.
+// The incoming cell's stack home is reused to hold atomic addresses.
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+using network::client_field;
+using network::ProtectedPoolBucket;
+__declspec(noinline) void* __fastcall relocate_protected_0051c0e0(void* receiver, void*, void*) {
+    volatile auto* pool = protected_values::pool();
+    auto* storage = protected_values::storage();
+    auto* ready_byte = protected_values::ready();
+    auto* mask_word = protected_values::mask();
+    constexpr auto refill_key = refill_key_004f63d0;
+#else
 namespace nr2003::network {
-
-// Main 0051C5D0..0051C849 reuses the actual incoming cell home for atomic addresses.
 __declspec(noinline) void* __fastcall relocate_protected_0051c5d0(void* receiver, void*, void*) {
+    volatile auto* pool = &protected_pool_00f6eafc;
+    auto* storage = protected_pool_storage_00f70918;
+    auto* ready_byte = &protected_pool_ready_00f7212a;
+    auto* mask_word = &protected_mask_00f72118;
+    constexpr auto refill_key = refill_key_004f68c0;
+#endif
     using U = std::uint32_t;
     auto* home = reinterpret_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
-    auto* pool = static_cast<volatile ProtectedPool*>(&protected_pool_00f6eafc);
-    auto& ready = *static_cast<volatile std::uint8_t*>(&protected_pool_ready_00f7212a);
+    volatile auto& ready = *ready_byte;
     if (ready == 0) {
         pool->cell_width = 4;
-        pool->buckets = reinterpret_cast<ProtectedPoolBucket*>(protected_pool_storage_00f70918);
+        pool->buckets = reinterpret_cast<ProtectedPoolBucket*>(storage);
         pool->bucket_count = 5;
         U index = 0, offset = 0;
         do {
@@ -29,7 +45,7 @@ __declspec(noinline) void* __fastcall relocate_protected_0051c5d0(void* receiver
         } while (true);
         const auto width = pool->cell_width;
         const U used = static_cast<U>(0x17C4 / width) * static_cast<U>(width);
-        U cursor = reinterpret_cast<U>(protected_pool_storage_00f70918) + 0x3Cu;
+        U cursor = reinterpret_cast<U>(storage) + 0x3Cu;
         const U end = cursor + used;
         index = 0;
         while (cursor < end) {
@@ -49,7 +65,7 @@ __declspec(noinline) void* __fastcall relocate_protected_0051c5d0(void* receiver
             if (index == limit) index = 0;
         }
         ready = 1;
-        refill_key_004f68c0(receiver, nullptr, &protected_mask_00f72118, 4);
+        refill_key(receiver, nullptr, mask_word, 4);
     }
     const U old = home[0];
     const U value = *reinterpret_cast<const volatile U*>(old);

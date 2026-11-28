@@ -12,12 +12,12 @@ std::int32_t __cdecl apply_audio_mode_00557270(std::int32_t value) {
 }
 
 std::int32_t __cdecl configure_audio_channels_005572c0(std::int32_t voices) {
-    using nr2003::core::ftol_006c5018;
+    using nr2003::core::_ftol;
     std::int32_t extra;
     __asm {
         fild voices
         fmul dword ptr [audio_extra_voice_scale_006f4a2c]
-        call ftol_006c5018
+        call _ftol
         mov extra, eax
     }
     reset_audio_channel_capacity_004efc60(static_cast<std::int32_t>(

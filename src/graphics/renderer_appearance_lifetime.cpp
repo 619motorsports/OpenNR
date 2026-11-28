@@ -6,93 +6,47 @@
 
 namespace nr2003::menus {
 
-// NR2003.exe 0x005ded30. See docs/graphics.md.
-__declspec(naked) void* __fastcall initialize_appearance_005ded30(void*) {
-    __asm {
-        PUSH ESI
-        MOV EDX,ECX
-        CALL initialize_renderer_object_005d8c00
-        MOV EAX,03f800000h
-        XOR ECX,ECX
-        MOV dword ptr [EDX + 090h],EAX
-        MOV dword ptr [EDX + 094h],EAX
-        MOV dword ptr [EDX + 098h],EAX
-        MOV dword ptr [EDX + 0ch],ECX
-        MOV dword ptr [EDX + 010h],ECX
-        MOV dword ptr [EDX + 014h],ECX
-        MOV dword ptr [EDX + 018h],ECX
-        MOV dword ptr [EDX + 01ch],ECX
-        MOV dword ptr [EDX + 020h],ECX
-        MOV dword ptr [EDX + 024h],ECX
-        MOV dword ptr [EDX + 070h],ECX
-        MOV dword ptr [EDX + 074h],ECX
-        MOV dword ptr [EDX + 078h],ECX
-        MOV dword ptr [EDX + 07ch],ECX
-        MOV dword ptr [EDX + 080h],ECX
-        MOV dword ptr [EDX + 084h],03ff00000h
-        MOV dword ptr [EDX + 088h],ECX
-        MOV dword ptr [EDX + 08ch],0ffffffffh
-        MOV byte ptr [EDX + 09ch],CL
-        MOV dword ptr [EDX],offset appearance_table_006f88e8
-        LEA EAX,[EDX + 040h]
-        MOV ESI,03h
-    loc_005deda6:
-        MOV dword ptr [EAX + -018h],ECX
-        MOV dword ptr [EAX + -014h],ECX
-        MOV dword ptr [EAX],ECX
-        MOV dword ptr [EAX + 04h],ECX
-        MOV dword ptr [EAX + 018h],ECX
-        MOV dword ptr [EAX + 01ch],ECX
-        ADD EAX,08h
-        DEC ESI
-        JNZ loc_005deda6
-        MOV EAX,EDX
-        POP ESI
-        RET
+// Main 005DED30..005DEDC0, 145 bytes. Keep integer bit stores and the interleaved clear order.
+void* __fastcall initialize_appearance_005ded30(void* object) {
+    initialize_renderer_object_005d8c00(object);
+    auto* const words = static_cast<volatile std::uint32_t*>(object);
+    for (std::uint32_t index = 0; index != 3; ++index)
+        words[0x90 / 4 + index] = 0x3f800000u;
+    for (std::uint32_t index = 0x0c / 4; index != 0x28 / 4; ++index)
+        words[index] = 0;
+    for (std::uint32_t index = 0x70 / 4; index != 0x84 / 4; ++index)
+        words[index] = 0;
+    words[0x84 / 4] = 0x3ff00000u;
+    words[0x88 / 4] = 0;
+    words[0x8c / 4] = 0xffffffffu;
+    static_cast<volatile std::uint8_t*>(object)[0x9c] = 0;
+    words[0] = reinterpret_cast<std::uint32_t>(appearance_table_006f88e8);
+    for (std::uint32_t index = 0x40 / 4; index != 0x58 / 4; index += 2) {
+        words[index - 6] = 0;
+        words[index - 5] = 0;
+        words[index] = 0;
+        words[index + 1] = 0;
+        words[index + 6] = 0;
+        words[index + 7] = 0;
     }
+    return object;
 }
 
-// NR2003.exe 0x005df040. See docs/graphics.md.
-__declspec(naked) void __fastcall dispose_appearance_005df040(void*) {
-    __asm {
-        PUSH ESI
-        MOV ESI,ECX
-        MOV EAX,dword ptr [ESI + 0ch]
-        MOV dword ptr [ESI],offset appearance_table_006f88e8
-        PUSH EAX
-        CALL PersistentObject::release
-        MOV ECX,dword ptr [ESI + 010h]
-        PUSH ECX
-        CALL PersistentObject::release
-        MOV EDX,dword ptr [ESI + 014h]
-        PUSH EDX
-        CALL PersistentObject::release
-        MOV EAX,dword ptr [ESI + 018h]
-        PUSH EAX
-        CALL PersistentObject::release
-        MOV ECX,dword ptr [ESI + 01ch]
-        PUSH ECX
-        CALL PersistentObject::release
-        MOV EDX,dword ptr [ESI + 020h]
-        PUSH EDX
-        CALL PersistentObject::release
-        MOV EAX,dword ptr [ESI + 024h]
-        PUSH EAX
-        CALL PersistentObject::release
-        ADD ESP,01ch
-        XOR EAX,EAX
-        MOV dword ptr [ESI + 0ch],EAX
-        MOV dword ptr [ESI + 010h],EAX
-        MOV dword ptr [ESI + 014h],EAX
-        MOV dword ptr [ESI + 018h],EAX
-        MOV dword ptr [ESI + 01ch],EAX
-        MOV dword ptr [ESI + 020h],EAX
-        MOV dword ptr [ESI + 024h],EAX
-        MOV ECX,ESI
-        POP ESI
-        JMP dispose_renderer_object_005d8c20
-    }
+// Main 005DF040..005DF0A9, 106 bytes. Capture the first reference before publishing the table.
+// Keep the release import live across callbacks.
+#pragma optimize("", off)
+void __fastcall dispose_appearance_005df040(void* object) {
+    auto* const words = static_cast<volatile std::uint32_t*>(object);
+    auto* const first = reinterpret_cast<PersistentObject*>(words[0x0c / 4]);
+    words[0] = reinterpret_cast<std::uint32_t>(appearance_table_006f88e8);
+    PersistentObject::release(first);
+    for (std::uint32_t index = 0x10 / 4; index != 0x28 / 4; ++index)
+        PersistentObject::release(reinterpret_cast<PersistentObject*>(words[index]));
+    for (std::uint32_t index = 0x0c / 4; index != 0x28 / 4; ++index)
+        words[index] = 0;
+    dispose_renderer_object_005d8c20(object);
 }
+#pragma optimize("", on)
 
 // NR2003.exe 0x005e43b0. See docs/graphics.md.
 __declspec(naked) void* __fastcall destroy_appearance_005e43b0(void*, void*, std::uint32_t) {

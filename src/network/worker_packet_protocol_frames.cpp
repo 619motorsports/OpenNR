@@ -6,6 +6,7 @@
 #include "protocol_stream.h"
 #include "worker_backend_frames.h"
 #include "menus/audio_backend_two.h"
+#include "core/game_server_view_selection.h"
 #include "core/native_protocol_strings.h"
 #include "core/native_protocol_key_string.h"
 #include "menus/audio_object_allocate.h"
@@ -562,6 +563,27 @@ __declspec(noinline) std::uint32_t __fastcall lower_protocol_0066f6a0(
     return construct_worker_tree(reinterpret_cast<std::uint32_t>(object), first, second, 0x18u);
 }
 
+// Main 0062E820..0062E864, 69 bytes. The native temporaries define no return lane.
+__declspec(noinline) void __fastcall lower_protocol_0062e820(void* object, void*, std::uint32_t) {
+    const auto* home = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    const auto release = *reinterpret_cast<const volatile std::uint8_t*>(home);
+    if (release != 0) {
+        const auto data = client_field<std::uint32_t>(object, 4);
+        if (data != 0) {
+            const auto references = client_field<std::uint8_t>(reinterpret_cast<void*>(data - 1u), 0);
+            if (references == 0) {
+                delete_no_track_object_00401cf0(reinterpret_cast<void*>(data - 2u));
+            } else {
+                client_field<std::uint8_t>(reinterpret_cast<void*>(data - 1u), 0) =
+                    static_cast<std::uint8_t>(references - 1u);
+            }
+        }
+    }
+    client_field<std::uint32_t>(object, 4) = 0;
+    client_field<std::uint32_t>(object, 8) = 0;
+    client_field<std::uint32_t>(object, 12) = 0;
+}
+
 // Genuine binary dependencies. Their implementations remain unrecovered.
 void __fastcall lower_protocol_0062d5b0(void*, void*);
 void __fastcall lower_protocol_0062e470(void*, void*, std::uint32_t);
@@ -795,8 +817,6 @@ __declspec(noinline) std::uint32_t __fastcall lower_protocol_00665cb0(
 }
 
 
-void __fastcall lower_protocol_0062d470(void*, void*);
-
 namespace {
 struct ReplyCleanup {
     const volatile std::uint32_t* homes;
@@ -828,7 +848,7 @@ struct ReplyCleanup {
         }
         if (current == 1) {
             stage = 0;
-            lower_protocol_0062d470(secondary, nullptr);
+            clear_game_view_character_text_0062d470(secondary, nullptr);
             current = 0;
         }
         if (current == 0) {

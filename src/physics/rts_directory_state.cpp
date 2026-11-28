@@ -3,7 +3,6 @@
 
 namespace nr::physics {
 
-volatile std::int32_t rts_directory_depth_1002b3c4 = -1;
 
 // rts.dll 10005880, 25 bytes.
 std::uint32_t __cdecl rts_file_get_directory_direct_10005880(char* output) {

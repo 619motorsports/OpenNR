@@ -6,6 +6,7 @@
 #include <intrin.h>
 
 namespace nr2003::core {
+extern unsigned char main_zero_state_00761000[0x84f000];
 namespace {
 template<class T> volatile T& field(void* base,std::uint32_t offset=0) {
     return *reinterpret_cast<volatile T*>(reinterpret_cast<std::uintptr_t>(base)+offset);
@@ -23,39 +24,7 @@ bool unsent(void* bits,void* model) {
     const auto index=field<std::uint32_t>(model,0x5b2);
     return (field<std::uint32_t>(bits,(index>>5)*4u)&(1u<<(index&31)))==0;
 }
-std::uint32_t __cdecl snapshot_body(std::uint8_t* packet,volatile std::uint32_t* arguments) {
-    auto* context=static_cast<std::uint8_t*>(pointer(arguments[0]));
-    if (static_cast<std::uint8_t>(network::matching_context_transfer_005c37f0(context,0x82,nullptr))) return 0;
-    auto* model=pointer(arguments[1]);
-    for (std::uint32_t i=0;i<43;++i) field<std::uint32_t>(packet,i*4)=field<std::uint32_t>(model,0x1186+i*4);
-    field<std::uint16_t>(packet,172)=field<std::uint16_t>(model,0x1186+172);
-    field<std::uint8_t>(packet,174)=field<std::uint8_t>(model,0x1186+174);
-    if (network::context_mode_005c2d20(context)!=1) {
-        auto* owner=static_cast<std::uint8_t*>(pointer(field<std::uint32_t>(model,0x138f)));
-        if (context!=owner && network::valid_context_005c2cf0(owner)) {
-            owner=static_cast<std::uint8_t*>(pointer(field<std::uint32_t>(model,0x138f)));
-            if (network::context_mode_005c2d20(owner)!=1) {
-                const auto first=model_packet_hide_first_00b6e940;
-                const auto second=model_packet_hide_second_00b6e941;
-                if (first || second) {
-                    field<std::uint8_t>(packet,174)&=0xfe;
-                    if (second) field<std::uint8_t>(packet,174)&=0xfd;
-                }
-            }
-        }
-    }
-    return network::submit_context_transfer_005c38b0(context,0x82,175,packet);
-}
-std::uint32_t __cdecl status_body(std::uint8_t* packet,volatile std::uint32_t* arguments) {
-    auto* context=static_cast<std::uint8_t*>(pointer(arguments[0]));
-    if (static_cast<std::uint8_t>(network::matching_context_transfer_005c37f0(context,0x43,nullptr))) return 0;
-    auto* model=pointer(arguments[1]);
-    const auto index=field<std::uint32_t>(model,0x5b2);
-    const auto status=field<std::uint32_t>(model,0x1393);
-    field<std::uint32_t>(packet)=index;
-    field<std::uint32_t>(packet,4)=status;
-    return network::submit_context_transfer_005c38b0(context,0x43,8,packet);
-}
+
 }
 
 // Main 004FA490..004FA625, 406 bytes. The public context word becomes the live model cursor.
@@ -93,53 +62,64 @@ __declspec(noinline) void __cdecl update_server_model_context_004fa490(std::uint
     }
 }
 
-// Main 004FA630..004FA70B, 220 bytes. Keep packet+180/+184 at the actual public argument homes.
-__declspec(naked) std::uint32_t __cdecl send_server_model_snapshot_004fa630(std::uint8_t*,void*) {
-    __asm {
-        sub esp,0b0h
-        push ebp
-        lea eax,[esp+4]
-        lea edx,[esp+0b8h]
-        push edx
-        push eax
-        call snapshot_body
-        add esp,8
-        pop ebp
-        add esp,0b0h
-        ret
+// Main 004FA630..004FA70B. Capture context before matching and the model home afterward.
+#pragma runtime_checks("", off)
+__declspec(noinline) std::uint32_t __cdecl send_server_model_snapshot_004fa630(std::uint8_t*, void*) {
+    using Word = std::uint32_t;
+    const auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    auto* const context = reinterpret_cast<std::uint8_t*>(homes[0]);
+    if (static_cast<std::uint8_t>(network::matching_context_transfer_005c37f0(context, 0x82, nullptr))) return 0;
+    const Word model = homes[1];
+    volatile Word local[44];
+    auto* const packet = const_cast<Word*>(local);
+    __movsd(reinterpret_cast<unsigned long*>(packet), reinterpret_cast<const unsigned long*>(model + 0x1186u), 43);
+    auto* const bytes = reinterpret_cast<volatile std::uint8_t*>(packet);
+    *reinterpret_cast<volatile std::uint16_t*>(reinterpret_cast<Word>(packet) + 172u) =
+        *reinterpret_cast<const volatile std::uint16_t*>(model + 0x1232u);
+    bytes[174] = *reinterpret_cast<const volatile std::uint8_t*>(model + 0x1234u);
+    if (network::context_mode_005c2d20(context) != 1) {
+        auto* owner = *reinterpret_cast<std::uint8_t* const volatile*>(model + 0x138fu);
+        if (owner != context && network::valid_context_005c2cf0(owner)) {
+            owner = *reinterpret_cast<std::uint8_t* const volatile*>(model + 0x138fu);
+            if (network::context_mode_005c2d20(owner) != 1) {
+                const auto* const hide = static_cast<const volatile std::uint8_t*>(
+                    main_zero_state_00761000 + (0x00b6e940 - 0x00761000));
+                const auto hideBosses = hide[0];
+                const auto hideAdmins = hide[1];
+                if (hideBosses || hideAdmins) {
+                    const auto flag = static_cast<std::uint8_t>(bytes[174] & 0xfeu);
+                    bytes[174] = flag;
+                    if (hideAdmins) bytes[174] = static_cast<std::uint8_t>(flag & 0xfdu);
+                }
+            }
+        }
     }
+    return network::submit_context_transfer_005c38b0(context, 0x82, 175, packet);
 }
 
-// Main 004FA710..004FA75E, 79 bytes. The two payload words precede the real return and arguments.
-__declspec(naked) std::uint32_t __cdecl send_server_model_status_004fa710(std::uint8_t*,void*) {
-    __asm {
-        sub esp,8
-        lea eax,[esp]
-        lea edx,[esp+0ch]
-        push edx
-        push eax
-        call status_body
-        add esp,8
-        add esp,8
-        ret
-    }
+// Main 004FA710..004FA75E. Read both model words before publishing the private packet.
+__declspec(noinline) std::uint32_t __cdecl send_server_model_status_004fa710(std::uint8_t*, void*) {
+    using Word = std::uint32_t;
+    const auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    auto* const context = reinterpret_cast<std::uint8_t*>(homes[0]);
+    if (static_cast<std::uint8_t>(network::matching_context_transfer_005c37f0(context, 0x43, nullptr))) return 0;
+    const Word model = homes[1];
+    const Word index = *reinterpret_cast<const volatile Word*>(model + 0x5b2u);
+    const Word status = *reinterpret_cast<const volatile Word*>(model + 0x1393u);
+    volatile Word packet[2];
+    packet[0] = index;
+    packet[1] = status;
+    return network::submit_context_transfer_005c38b0(context, 0x43, 8, const_cast<Word*>(packet));
 }
 
-// Main 004FDB70..004FDB8F, 32 bytes. Only AL replaces the shifted-index return value.
-__declspec(naked) std::uint32_t __fastcall query_model_context_bit_004fdb70(const void*,void*,std::uint32_t) {
-    __asm {
-        mov eax,[esp+4]
-        mov edx,ecx
-        mov ecx,eax
-        push esi
-        and ecx,1fh
-        mov esi,1
-        shl esi,cl
-        shr eax,5
-        test [edx+eax*4],esi
-        setne al
-        pop esi
-        ret 4
-    }
+// Main 004FDB70..004FDB8F. Replace only the low byte of the shifted-index result.
+__declspec(noinline) std::uint32_t __fastcall query_model_context_bit_004fdb70(const void* bits, void*, std::uint32_t) {
+    using Word = std::uint32_t;
+    const auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word index = homes[0];
+    const Word shifted = index >> 5u;
+    const Word value = *reinterpret_cast<const volatile Word*>(reinterpret_cast<Word>(bits) + shifted * 4u);
+    return (shifted & 0xffffff00u) | ((value & (1u << (index & 31u))) != 0);
 }
+#pragma runtime_checks("", restore)
 }

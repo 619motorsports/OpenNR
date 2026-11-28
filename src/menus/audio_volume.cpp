@@ -1,34 +1,47 @@
 #include "audio_backend_dispatch.h"
-#include "../core/task_clock_math.h"
+
+#include <cstring>
 
 namespace nr2003::menus {
 
-// Preserve the original x87 logarithm, status mask, and conversion.
-__declspec(naked) std::int32_t __cdecl convert_audio_volume_006c3b70(float) {
-    using nr2003::core::ftol_006c5018;
+// Main and Server use the same threshold, multiplier, and x87 truncation.
+std::int32_t convert_audio_volume_bits(std::uint32_t volume_bits) {
+    // The x87 status distinguishes ordered input above the threshold.
+    std::uint16_t status;
     __asm {
-        fld dword ptr [esp + 4]
+        fld dword ptr [volume_bits]
         fcomp qword ptr [audio_volume_threshold_006f3c68]
         fnstsw ax
-        and eax, 4100h
-        jnz volume_minimum
+        mov status, ax
+    }
+    constexpr std::int32_t minimum = -9586;
+    if (status & 0x4100) return minimum;
+
+    std::uint16_t saved_control;
+    std::int64_t integral_volume;
+    __asm {
         fldlg2
-        fld dword ptr [esp + 4]
+        fld dword ptr [volume_bits]
         fyl2x
         fmul qword ptr [audio_volume_scale_006ee688]
-        call ftol_006c5018
-        test eax, eax
-        jle volume_lower
-        xor eax, eax
-        ret
-    volume_lower:
-        cmp eax, 0ffffda8eh
-        jge volume_done
-    volume_minimum:
-        mov eax, 0ffffda8eh
-    volume_done:
-        ret
+        fstcw word ptr [saved_control]
+        fwait
     }
+    const auto truncate_control = static_cast<std::uint16_t>(saved_control | 0x0c00);
+    __asm {
+        fldcw word ptr [truncate_control]
+        fistp qword ptr [integral_volume]
+        fldcw word ptr [saved_control]
+    }
+    const auto converted = static_cast<std::int32_t>(integral_volume);
+    if (converted > 0) return 0;
+    return converted < minimum ? minimum : converted;
+}
+
+std::int32_t __cdecl convert_audio_volume_006c3b70(float volume) {
+    std::uint32_t volume_bits;
+    std::memcpy(&volume_bits, &volume, sizeof(volume_bits));
+    return convert_audio_volume_bits(volume_bits);
 }
 
 }

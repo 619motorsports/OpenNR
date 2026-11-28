@@ -1,20 +1,25 @@
 #include "profile_dependencies.h"
 
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+using nr::physics::CoefficientRecord;
+#define CATEGORY_SECTIONS category_sections_0071d840
+#define CATEGORY_INDICES category_coefficient_indices_0074ac7c
+#define PIT_LANE_PARAMETERS pit_lane_parameters_00747de8
+#else
 namespace nr::physics {
+#define CATEGORY_SECTIONS category_sections_0071e840
+#define CATEGORY_INDICES category_coefficient_indices_0074bc14
+#define PIT_LANE_PARAMETERS pit_lane_parameters_00748d80
+#endif
 
 static const char safety_0071e828[] = "SAFETY";
 static const char cup_0071e830[] = "CUP";
 static const char gns_0071e834[] = "GNS";
 static const char cts_0071e838[] = "CTS";
 static const char pta_0071e83c[] = "PTA";
-const char* category_sections_0071e840[5]{safety_0071e828, cup_0071e830, gns_0071e834, cts_0071e838, pta_0071e83c};
-std::int32_t category_coefficient_indices_0074bc14[2]{23, 24};
-float category_coefficients_00bd79e0[5][2]{};
-PitLaneRecord pit_lane_records_00b6f480[2]{};
-char pit_lane_sections_00b6f508[2][32]{};
-std::uint8_t pit_lane_construction_00b6f468{};
-std::uint8_t pit_lane_initialized_00b6fac8{};
-alignas(4) std::uint8_t pit_lane_profile_storage_00b6f560[30 * 0x2E]{};
+const char* CATEGORY_SECTIONS[5]{safety_0071e828, cup_0071e830, gns_0071e834, cts_0071e838, pta_0071e83c};
+std::int32_t CATEGORY_INDICES[2]{23, 24};
 
 static const char string_00748b24[] = "ai_track";
 static const char string_00748b30[] = "begin_stall_entry_offset";
@@ -47,7 +52,7 @@ static const char string_00748d38[] = "merge_to_pit_line_length";
 static const char string_00748d54[] = "ai_track";
 static const char string_00748d60[] = "slow_pit_line_dlat_offset";
 
-CoefficientRecord pit_lane_parameters_00748d80[15] = {
+CoefficientRecord PIT_LANE_PARAMETERS[15] = {
     {69, string_00748b24, string_00748b30, nullptr, 18.0f, 0}, // 0x748D80
     {69, string_00748b4c, string_00748b58, nullptr, 30.0f, 0}, // 0x748D98
     {69, string_00748b74, string_00748b80, nullptr, 18.0f, 0}, // 0x748DB0
@@ -64,6 +69,9 @@ CoefficientRecord pit_lane_parameters_00748d80[15] = {
     {69, string_00748d2c, string_00748d38, nullptr, 100.0f, 0}, // 0x748EB8
     {69, string_00748d54, string_00748d60, nullptr, 3.5f, 0}, // 0x748ED0
 };
+#undef PIT_LANE_PARAMETERS
+#undef CATEGORY_INDICES
+#undef CATEGORY_SECTIONS
 
 }
 

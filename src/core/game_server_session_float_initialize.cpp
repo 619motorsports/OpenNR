@@ -35,9 +35,7 @@ void* __fastcall initialize_session_float_record_004f6320(void* object) {
     auto* lock_address=reinterpret_cast<std::uint8_t*>(object)+0xc;
     const U secondary=value^mask;
     word(check)=secondary;
-    using InitializeLock=void (__cdecl*)(void*,U);
-    reinterpret_cast<InitializeLock>(reinterpret_cast<std::uintptr_t>(
-        &network::initialize_protected_lock_005f5870))(lock_address,0x20u);
+    network::initialize_protected_lock_005f5870(lock_address,0x20u);
     return object;
 }
 

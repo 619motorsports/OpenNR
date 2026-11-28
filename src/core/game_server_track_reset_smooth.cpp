@@ -1,71 +1,81 @@
 #include "game_server_track_reset.h"
-#include "../physics/track_surface_population.h"
+#include "x87_trig.h"
 
+#pragma STDC FENV_ACCESS ON
+
+namespace {
+using Byte = std::uint8_t;
+using Word = std::uint32_t;
+using namespace nr2003::core;
+
+Word read_channels(Byte* channels, volatile Word* homes) {
+    auto* first = reinterpret_cast<volatile Word*>(homes[0]);
+    *first = server_packet_field<Word>(channels, 0x494);
+    const auto second_value = server_packet_field<Word>(channels, 0x498);
+    auto* second = reinterpret_cast<volatile Word*>(homes[1]);
+    *second = second_value;
+    return second_value;
+}
+
+void blend_channel(Byte* model, unsigned output, unsigned gain, long double input) {
+    const auto& current = server_packet_field<float>(model, output);
+    input = binding_subtract_float(input, current);
+    input = binding_multiply_float(input, server_packet_field<float>(model, gain));
+    binding_store_float(model + output, binding_add_float(input, current));
+}
+
+template<class ReadChannels>
+void smooth_channels(Byte* model, ReadChannels read) {
+    blend_channel(model, 0x19b6, 0x19b2, binding_load_float(server_packet_field<float>(model, 0x18b2)));
+    blend_channel(model, 0x19ce, 0x19ca, binding_load_float(server_packet_field<float>(model, 0x1876)));
+    blend_channel(model, 0x19da, 0x19d6, binding_load_float(server_packet_field<float>(model, 0x188e)));
+
+    constexpr float minimum_speed = 0x1.0624dep-10f;
+    constexpr float half = 0.5f;
+    constexpr float channel_scale = 0x1.db1b64p-21f;
+    auto input = 0.0L;
+    if (binding_compare_float(binding_load_float(server_packet_field<float>(model, 0x560)),
+                              minimum_speed) == X87Order::greater) {
+        float channels[2];
+        read(model + 0xc, channels + 1, channels);
+        input = binding_multiply_float(binding_load_float(channels[0]), half);
+        input = binding_multiply_float(binding_add_float(input, channels[1]), channel_scale);
+    }
+    blend_channel(model, 0x19c2, 0x19be, input);
+}
+}
+
+#if defined(NR2003_SERVER_TRACK_RESET)
+namespace nr2003::server {
+// Server 0051B8F0 reloads the second output pointer after writing the first.
+__declspec(noinline) std::uint32_t __fastcall read_track_reset_channels_0051b8f0(
+    void* channel, void*, void* first, void* second) {
+    __asm__ volatile("" : : "m"(first), "m"(second));
+    auto* homes = static_cast<Byte*>(__builtin_frame_address(0)) + 8;
+    return read_channels(static_cast<Byte*>(channel), reinterpret_cast<volatile Word*>(homes));
+}
+
+// Server 0052D6C0.
+void __fastcall smooth_track_reset_0052d6c0(void* model) {
+    smooth_channels(static_cast<Byte*>(model), [](Byte* channel, void* spin, void* steer) {
+        read_track_reset_channels_0051b8f0(channel, nullptr, spin, steer);
+    });
+}
+}
+#else
 namespace nr2003::core {
-using nr::physics::track_zero_006ea454;
-using nr::physics::track_half_006ea44c;
-using nr::physics::surface_milli_006ea67c;
-
-// NR2003.exe 0051BDE0, 27 bytes. The second output pointer remains a late incoming-word read.
-__declspec(noinline) std::uint32_t __thiscall TrackResetChannels::read_0051bde0(void*, void*) {
-    struct Capture { std::uint8_t* channels; volatile std::uint32_t* words; std::uint32_t value; } volatile saved;
-    __asm {
-        mov saved.channels, ecx
-        lea eax, [ebp + 8]
-        mov saved.words, eax
-    }
-    auto* first = reinterpret_cast<volatile std::uint32_t*>(saved.words[0]);
-    *first = server_packet_field<std::uint32_t>(saved.channels, 0x494);
-    saved.value = server_packet_field<std::uint32_t>(saved.channels, 0x498);
-    auto* second = reinterpret_cast<volatile std::uint32_t*>(saved.words[1]);
-    *second = saved.value;
-    return saved.value;
+// Main 0051BDE0 uses the actual two caller argument words.
+__declspec(noinline) std::uint32_t __thiscall TrackResetChannels::read_0051bde0(void* first, void* second) {
+    __asm__ volatile("" : : "m"(first), "m"(second));
+    auto* homes = static_cast<Byte*>(__builtin_frame_address(0)) + 8;
+    return read_channels(reinterpret_cast<Byte*>(this), reinterpret_cast<volatile Word*>(homes));
 }
 
-// NR2003.exe 0052DBB0, 192 bytes. Keep the four native smoothing streams and the adjacent channel outputs.
-__declspec(noinline) void __thiscall TrackInitialModel::smooth_0052dbb0() {
-    struct Capture { std::uint8_t* model; std::uint16_t status; } volatile saved;
-    volatile std::uint32_t channels[2];
-    __asm {
-        mov saved.model, ecx
-        mov esi, ecx
-        fld dword ptr [esi + 018b2h]
-        fsub dword ptr [esi + 019b6h]
-        fmul dword ptr [esi + 019b2h]
-        fadd dword ptr [esi + 019b6h]
-        fstp dword ptr [esi + 019b6h]
-        fld dword ptr [esi + 01876h]
-        fsub dword ptr [esi + 019ceh]
-        fmul dword ptr [esi + 019cah]
-        fadd dword ptr [esi + 019ceh]
-        fstp dword ptr [esi + 019ceh]
-        fld dword ptr [esi + 0188eh]
-        fsub dword ptr [esi + 019dah]
-        fmul dword ptr [esi + 019d6h]
-        fadd dword ptr [esi + 019dah]
-        fstp dword ptr [esi + 019dah]
-        fld dword ptr [esi + 0560h]
-        fcomp dword ptr [surface_milli_006ea67c]
-        fnstsw saved.status
-    }
-    if (!(saved.status & 0x4100)) {
-        reinterpret_cast<TrackResetChannels*>(saved.model + 0xC)->read_0051bde0(
-            const_cast<std::uint32_t*>(channels + 1), const_cast<std::uint32_t*>(channels));
-        __asm {
-            fld dword ptr channels[0]
-            fmul dword ptr [track_half_006ea44c]
-            fadd dword ptr channels[4]
-            fmul dword ptr [track_reset_channel_scale_006f51f0]
-        }
-    } else {
-        __asm fld dword ptr [track_zero_006ea454]
-    }
-    __asm {
-        mov esi, saved.model
-        fsub dword ptr [esi + 019c2h]
-        fmul dword ptr [esi + 019beh]
-        fadd dword ptr [esi + 019c2h]
-        fstp dword ptr [esi + 019c2h]
-    }
+// Main 0052DBB0.
+void __thiscall TrackInitialModel::smooth_0052dbb0() {
+    smooth_channels(reinterpret_cast<Byte*>(this), [](Byte* channel, void* spin, void* steer) {
+        reinterpret_cast<TrackResetChannels*>(channel)->read_0051bde0(spin, steer);
+    });
 }
 }
+#endif

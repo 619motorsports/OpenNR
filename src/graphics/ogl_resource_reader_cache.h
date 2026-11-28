@@ -8,8 +8,8 @@ namespace nr::graphics {
 extern std::uint8_t ogl_resource_reader_cache_10075c44[];
 extern std::uint8_t ogl_resource_reader_cleanup_guard_10075c58[];
 extern std::uint8_t ogl_resource_reader_registry_10075c5c[];
-extern std::uint8_t ogl_resource_reader_allocator_10194120[];
-extern std::uint8_t ogl_resource_reader_allocator_guard_10194139[];
+extern std::uint8_t ogl_resource_reader_allocator_10194120[0x1a];
+inline constexpr unsigned ogl_resource_reader_allocator_guard_offset = 0x19;
 extern std::uint8_t ogl_resource_reader_startup_guard_10194110;
 
 __declspec(noinline) void* __cdecl acquire_ogl_resource_reader_10005f70(void*, std::uint32_t, std::uint32_t);

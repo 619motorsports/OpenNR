@@ -2,37 +2,13 @@
 
 namespace nr2003::core {
 
-__declspec(naked) void __cdecl crt_output_span_006ccd6b(const char*, std::int32_t, CrtStream*, std::int32_t*) {
-    __asm {
-        PUSH EBX
-        MOV EBX,dword ptr [ESP + 0xc]
-        MOV EAX,EBX
-        DEC EBX
-        PUSH ESI
-        PUSH EDI
-        TEST EAX,EAX
-        JLE output_006ccd9f
-        MOV EDI,dword ptr [ESP + 0x1c]
-        MOV ESI,dword ptr [ESP + 0x10]
-    output_006ccd81:
-        MOVSX EAX,byte ptr [ESI]
-        PUSH EDI
-        INC ESI
-        PUSH dword ptr [ESP + 0x1c]
-        PUSH EAX
-        CALL crt_output_character_006ccd05
-        ADD ESP,0xc
-        CMP dword ptr [EDI],-0x1
-        JZ output_006ccd9f
-        MOV EAX,EBX
-        DEC EBX
-        TEST EAX,EAX
-        JG output_006ccd81
-    output_006ccd9f:
-        POP EDI
-        POP ESI
-        POP EBX
-        RET
+// Main 006CCD6B. Pass each byte as a signed value to the stream writer.
+void __cdecl crt_output_span_006ccd6b(const char* text, std::int32_t length, CrtStream* stream, std::int32_t* count) {
+    const auto* next = reinterpret_cast<const volatile std::int8_t*>(text);
+    for (; length > 0; --length) {
+        const auto byte = *next++;
+        crt_output_character_006ccd05(byte, stream, count);
+        if (*static_cast<volatile std::int32_t*>(count) == -1) break;
     }
 }
 

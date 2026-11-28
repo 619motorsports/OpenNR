@@ -2,18 +2,6 @@
 
 #include <cstring>
 
-struct piffParseList {
-    unsigned long identifier;
-    std::int32_t (__cdecl* callback)(void*, unsigned long, unsigned long, long, PapyFile*);
-};
-
-__declspec(dllimport) success __cdecl piffReadChunkHeader(unsigned long*, unsigned long*, long*, PapyFile*);
-__declspec(dllimport) success __cdecl piffPeekChunkHeader(unsigned long*, unsigned long*, long*, PapyFile*);
-__declspec(dllimport) success __cdecl piffParseContainer(void*, piffParseList*, int, PapyFile*);
-__declspec(dllimport) success __cdecl _fileReadExact(PapyFile*, void*, unsigned long);
-__declspec(dllimport) success __cdecl fileReadCompressed(PapyFile*, char*, unsigned long, unsigned long);
-__declspec(dllimport) success __cdecl fileSeekFromCurrent(PapyFile*, long);
-
 static_assert(sizeof(piffParseList) == 8);
 static_assert(offsetof(piffParseList, callback) == 4);
 

@@ -11,7 +11,7 @@ std::int32_t __cdecl track_response_index_005337e0(std::uint32_t value) {
         fld dword ptr [track_response_index_scale_006f5258]
         fmul value
         fadd dword ptr [track_half_006ea44c]
-        call ftol_006c5018
+        call _ftol
         mov result, eax
     }
     const auto lower = *reinterpret_cast<volatile std::int32_t*>(track_response_lower_00bdaf64);

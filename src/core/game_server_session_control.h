@@ -14,6 +14,7 @@ void __cdecl restart_server_model_clock_00546590(std::uint8_t*);
 struct ServerSessionControlModel {
     void __thiscall shift_ticks_005a1920(std::uint32_t);
     std::uint32_t __fastcall active_005a1980();
+    std::uint32_t __fastcall tick_005a19a0();
 };
 // These complete native storage extents remain unresolved.
 extern std::uint8_t server_session_switch_count_00b63928[];

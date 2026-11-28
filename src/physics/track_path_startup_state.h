@@ -72,3 +72,12 @@ void __cdecl initialize_track_path_scratch_0050d200();
 void __cdecl release_track_path_scratch_0050d370();
 void __cdecl format_track_path_status_0050ddb0();
 }
+
+namespace nr2003::server {
+extern const std::uint8_t track_path_divisor_006f30b0[];
+extern const std::uint8_t track_child_update_speed_bias_006eee48[];
+extern std::uint8_t track_path_names_00748458[];
+extern std::uint8_t track_path_directory_007484f4[];
+extern std::uint8_t track_path_extension_007484fc[];
+void __cdecl initialize_track_path_scratch_0050cd10();
+}

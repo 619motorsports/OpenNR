@@ -4,8 +4,8 @@
 
 namespace nr::graphics {
 
-extern std::uint8_t ogl_bad_descriptor_10072968[];
-extern std::uint8_t ogl_buffer_requests_1017a9c4[];
+extern OglDescriptorEntry ogl_bad_descriptor_10072968;
+extern volatile std::uint32_t ogl_buffer_requests_1017a9c4;
 
 std::uint32_t __cdecl ogl_output_character_1005c054(std::uint32_t, OglCrtStream*, volatile std::int32_t*);
 std::uint32_t __cdecl ogl_repeat_character_1005c089(std::uint32_t, std::int32_t, OglCrtStream*, volatile std::int32_t*);

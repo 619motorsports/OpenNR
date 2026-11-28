@@ -4,6 +4,17 @@
 
 namespace nr2003::menus {
 
+struct ModelSoundSettings {
+    float focus_priority{2.0f}, backfire_min_power{0.3f}, backfire_preempt_ratio{1.01f};
+    std::uint8_t backfire_focus_only{1}, reserved_0d[3]{};
+    float backfire_min_volume{0.05f}, backfire_max_volume{0.08f};
+    std::uint8_t reverb_enabled{1}, reserved_19[3]{};
+};
+static_assert(sizeof(ModelSoundSettings) == 0x1c &&
+              offsetof(ModelSoundSettings, backfire_focus_only) == 0x0c &&
+              offsetof(ModelSoundSettings, reverb_enabled) == 0x18);
+extern ModelSoundSettings model_sound_settings_0074e90c;
+
 #pragma pack(push, 1)
 struct SoundResourceDescriptor { char* name; std::uint8_t option; std::uint32_t scale_bits; };
 #pragma pack(pop)

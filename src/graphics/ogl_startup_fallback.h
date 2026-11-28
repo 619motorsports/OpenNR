@@ -6,7 +6,6 @@
 
 namespace nr::graphics {
 
-extern std::uint8_t ogl_configuration_10079ed0[];
 extern const float ogl_configuration_limit_10066178;
 extern const float ogl_configuration_limit_1006617c;
 extern const float ogl_configuration_limit_10066184;

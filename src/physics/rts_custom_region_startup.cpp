@@ -4,55 +4,30 @@
 namespace nr::physics {
 
 // RTS 1000AF00: 10 bytes.
-__declspec(naked) void __cdecl rts_initializer_1000af00() {
-    __asm {
-        call rts_construct_custom_regions_1000af10
-        jmp rts_register_custom_regions_exit_1000af30
-    }
+void __cdecl rts_initializer_1000af00() {
+    rts_construct_custom_regions_1000af10();
+    rts_register_custom_regions_exit_1000af30();
 }
 
 // RTS 1000AF10: 28 bytes.
-__declspec(naked) void __cdecl rts_construct_custom_regions_1000af10() {
-    __asm {
-        push esi
-        push edi
-        mov esi, offset rts_custom_regions_1003f010
-        mov edi, 100h
-    next_region:
-        mov ecx, esi
-        call rts_custom_region_construct_1000b900
-        add esi, 61h
-        dec edi
-        jne next_region
-        pop edi
-        pop esi
-        _emit 0c3h
+void __cdecl rts_construct_custom_regions_1000af10() {
+    auto cursor = reinterpret_cast<std::uintptr_t>(rts_custom_regions_1003f010);
+    for (std::uint32_t remaining = 256; remaining != 0; --remaining) {
+        rts_custom_region_construct_1000b900(reinterpret_cast<RtsCustomRegion*>(cursor), nullptr);
+        cursor += sizeof(RtsCustomRegion);
     }
 }
 
 // RTS 1000AF30: 12 bytes.
-__declspec(naked) void __cdecl rts_register_custom_regions_exit_1000af30() {
-    __asm {
-        push offset rts_custom_regions_exit_1000af40
-        call rts_register_exit_100167b9
-        pop ecx
-        _emit 0c3h
-    }
+void __cdecl rts_register_custom_regions_exit_1000af30() {
+    rts_register_exit_100167b9(rts_custom_regions_exit_1000af40);
 }
 
 // RTS 1000AF40: 21 bytes.
-__declspec(naked) void __cdecl rts_custom_regions_exit_1000af40() {
-    __asm {
-        mov cl, byte ptr [rts_custom_region_exit_guard_1003f00e]
-        mov al, 1
-        _emit 084h
-        _emit 0c8h
-        jne done
-        or cl, al
-        mov byte ptr [rts_custom_region_exit_guard_1003f00e], cl
-    done:
-        _emit 0c3h
-    }
+void __cdecl rts_custom_regions_exit_1000af40() {
+    auto* guard = static_cast<volatile std::uint8_t*>(&rts_custom_region_exit_guard_1003f00e);
+    const auto flags = *guard;
+    if ((flags & 1u) == 0) *guard = static_cast<std::uint8_t>(flags | 1u);
 }
 
 // RTS 1000B900: 44 bytes; its sole caller discards volatile registers and flags.

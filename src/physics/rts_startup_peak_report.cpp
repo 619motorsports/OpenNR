@@ -4,9 +4,6 @@
 
 namespace nr::physics {
 
-char rts_peak_report_mode_1002b5de[2] = "w";
-char rts_peak_report_name_1002b5e0[13] = "memstats.txt";
-char rts_peak_report_format_1002b5f0[26] = "Max memory allocated: %d\n";
 
 // rts.dll 1000B8C0, 53 bytes. Read the peak only after the actual file-open result.
 void __cdecl rts_memory_write_peak_report_1000b8c0() {

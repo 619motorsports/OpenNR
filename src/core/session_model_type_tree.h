@@ -35,6 +35,7 @@ inline SessionModelTypeNode* initialize(std::uint8_t* storage) {
 
 } // namespace model_type_pool
 
+void __cdecl clear_server_model_types_00434730();
 void __cdecl release_session_model_type_nodes_00433970(SessionModelTypeNode**,std::int32_t);
 SessionModelTypeNode* __cdecl take_session_model_type_node_00547e60(std::uint32_t);
 void __cdecl return_session_model_type_node_00547e80(SessionModelTypeNode*,std::uint32_t);

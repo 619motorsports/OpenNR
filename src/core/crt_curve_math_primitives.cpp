@@ -44,7 +44,7 @@ std::int64_t __cdecl crt_ftol_double(double value) {
     std::int64_t result;
     __asm {
         fld value
-        call ftol_006c5018
+        call _ftol
         mov dword ptr result, eax
         mov dword ptr result[4], edx
     }

@@ -7,9 +7,8 @@
 namespace nr::graphics {
 extern const std::uint64_t ogl_material_scale_10066728[];
 extern const char ogl_material_create_path_10071c48[];
-extern std::uint8_t ogl_material_cache_100dc384[];
-extern std::uint8_t ogl_material_allocator_1018ef80[];
-extern std::uint8_t ogl_material_allocator_guard_1018ef99[];
+extern std::uint8_t ogl_material_cache_100dc384[0x14];
+extern std::uint8_t ogl_material_allocator_1018ef80[0x1a];
 extern std::uint8_t ogl_shader_registry_1007a660[];
 extern void* ogl_material_aux_table_10066730[];
 extern void* ogl_material_property_table_1006673c[];

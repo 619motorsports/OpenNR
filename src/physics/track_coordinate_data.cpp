@@ -2,9 +2,6 @@
 
 namespace nr::physics {
 
-std::int32_t track_segment_count_00bad920{};
-std::uint8_t* track_segments_00bcf734{};
-float track_surface_resolution_00bba5a0{};
 float track_surface_scale_0074c36c = 1.0F;
 const float track_one_006e97d8 = 1.0F;
 const float track_half_006ea44c = 0.5F;

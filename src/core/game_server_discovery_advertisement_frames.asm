@@ -29,7 +29,7 @@ EXTERN ?format_server_discovery_options_00546c20@core@nr2003@@YAXPADHPBX@Z:PROC
 EXTERN ?race_mode_005099b0@physics@nr@@YAHXZ:PROC
 EXTERN ?acquire_task_signal_005f8f3e@core@nr2003@@YAHPCJ@Z:PROC
 EXTERN ?release_task_signal_005f8f51@core@nr2003@@YAXPCJ@Z:PROC
-EXTERN _ftol_006c5018:PROC
+EXTERN __ftol:PROC
 EXTERN ?read_model_lap_value_005443e0@physics@nr@@YIIPAX00@Z:PROC
 EXTERN ?advertisement_format_0074c8a4@core@nr2003@@3PADA:BYTE
 EXTERN ?advertisement_format_0074c8a8@core@nr2003@@3PADA:BYTE
@@ -211,7 +211,7 @@ L00547431:
 L00547434:
  fmul dword ptr [?preparation_literal_006f0e78@network@nr2003@@3QBEB]
 L0054743a:
- call _ftol_006c5018
+ call __ftol
 L0054743f:
  mov dword ptr [esp + 038h], eax
 L00547443:
@@ -337,7 +337,7 @@ L0054751d:
 L00547522:
  fsubr qword ptr [esp + 024h]
 L00547526:
- call _ftol_006c5018
+ call __ftol
 L0054752b:
  mov esi, eax
 L0054752d:
@@ -429,7 +429,7 @@ L005475cc:
 L005475d2:
  fmul dword ptr [?track_pair_grip_006f4164@core@nr2003@@3QBEB]
 L005475d8:
- call _ftol_006c5018
+ call __ftol
 L005475dd:
  neg bl
 L005475df:
@@ -677,5 +677,4 @@ L0054773c:
 L00547742:
  DB 0C3h
 ?update_game_server_discovery_00547360@core@nr2003@@YAXXZ ENDP
- call _ftol_006c5018
 END

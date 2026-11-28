@@ -29,7 +29,7 @@ Word refresh_filters_in_frame(volatile Word* packet) {
         retain_anisotropy:
         }
     }
-    auto* root = field<void*>(&ogl_texture_cache_root_1016fa00);
+    auto* root = ogl_texture_cache_1016f9f4.end.left;
     void* node;
     if (root) {
         node = leftmost_ogl_node_10011cc0(root);
@@ -39,7 +39,7 @@ Word refresh_filters_in_frame(volatile Word* packet) {
             const_cast<Word*>(packet + 2));
         node = reinterpret_cast<void*>(packet[2]);
     }
-    auto* const sentinel = &ogl_texture_cache_sentinel_1016f9f8;
+    auto* const sentinel = &ogl_texture_cache_1016f9f4.end;
     if (node != sentinel) {
         // These stdcall packets carry raw float words, without a C++ conversion.
         using ParameterWord = void (APIENTRY*)(GLenum, GLenum, Word);
@@ -120,10 +120,10 @@ std::uint32_t __fastcall apply_ogl_draw_settings_1001a380(void* owner, void*, co
         field<Word>(ogl_configuration_masks_1016d960) = mask;
     }
     mask &= 0xfffffffb;
-    field<Word>(ogl_configuration_masks_1016d964) = mask;
+    field<Word>(ogl_configuration_masks_1016d960, 4) = mask;
     if (field<std::uint8_t>(ogl_configuration_10079ed0, 0x25) == 0) {
-        mask = field<Word>(ogl_configuration_masks_1016d964) | 4u;
-        field<Word>(ogl_configuration_masks_1016d964) = mask;
+        mask = field<Word>(ogl_configuration_masks_1016d960, 4) | 4u;
+        field<Word>(ogl_configuration_masks_1016d960, 4) = mask;
     }
     field<std::uint8_t>(owner, 0x6bf) = field<std::uint8_t>(ogl_configuration_10079ed0, 0x27);
     const Word current = field<Word>(ogl_configuration_10079ed0, 0x2a);

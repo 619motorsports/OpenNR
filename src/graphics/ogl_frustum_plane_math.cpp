@@ -46,7 +46,7 @@ __declspec(naked) std::uint32_t __fastcall create_ogl_frustum_plane_1004c090(voi
         fsubp st(1), st
         fstp dword ptr [esi + 04h]
         fstp st(0)
-        call nr::physics::normalize_track_vector_005f6a70
+        call normalize_ogl_vector_10057e50
         fld dword ptr [edi]
         fmul dword ptr [esi]
         fld dword ptr [edi + 04h]

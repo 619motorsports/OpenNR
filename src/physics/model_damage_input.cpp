@@ -8,7 +8,6 @@
 
 namespace nr::physics {
 
-alignas(4) unsigned char model_damage_snapshots_00c53500[48][0x68]{};
 
 bool __cdecl damage_prefix_equal_00547f20(const void* first, const void* second) {
     return std::memcmp(first, second, 0x10) == 0;

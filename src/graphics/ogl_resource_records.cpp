@@ -1,4 +1,5 @@
 #include "ogl_resource_constructor.h"
+#include "ogl_depth_atlas.h"
 
 namespace nr::graphics {
 // rend_ogl.dll 100059B0, 42 bytes. The signed gate follows the wrapped decrement.
@@ -102,3 +103,152 @@ void* __cdecl get_ogl_resource_shared_state_10057960() {
     return ogl_resource_shared_1017ad20;
 }
 }
+
+#if !defined(__clang__) || !defined(_M_IX86)
+#error The verified native thiscall module requires Clang i686 lowering.
+#endif
+
+namespace nr::graphics {
+
+// rend_ogl.dll 10020080, 103 bytes. Genuine ECX receiver and one stack pointer.
+// The rectangle formal is read only after the actual frustum/OpenGL calls.
+__declspec(noinline) void __attribute__((thiscall)) capture_ogl_compiled_instance_10020080(
+    void* object, void* volatile rectangle) {
+    auto* bytes = static_cast<std::uint8_t*>(object);
+    push_ogl_frustum_frame_1004c020(
+        ogl_frustum_plane_manager_1017a914, nullptr, bytes + 0x44, bytes + 0x60);
+    glPushMatrix();
+    const auto z = ogl_frame_field<float>(object, 0x4C);
+    const auto y = ogl_frame_field<float>(object, 0x48);
+    const auto x = ogl_frame_field<float>(object, 0x44);
+    glTranslatef(x, y, z);
+    const auto rz = ogl_frame_field<float>(object, 0x5C);
+    const auto ry = ogl_frame_field<float>(object, 0x58);
+    const auto rx = ogl_frame_field<float>(object, 0x54);
+    const auto angle = ogl_frame_field<float>(object, 0x50);
+    glRotatef(angle, rx, ry, rz);
+    auto* resource = ogl_frame_field<void*>(object, 0x40);
+    auto* input = rectangle;
+    using Capture = void (__thiscall*)(void*, void*);
+    const auto method = ogl_frame_field<Capture>(ogl_frame_field<void*>(resource, 0), 0x18);
+    method(resource, input);
+    glPopMatrix();
+    pop_ogl_frustum_frame_1004c070(ogl_frustum_plane_manager_1017a914);
+}
+
+// rend_ogl.dll 10020230, 23 bytes. The real null path consumes three words.
+__declspec(noinline) void __attribute__((thiscall)) set_ogl_compiled_child_vector_10020230(
+    void* object, std::uint32_t first, std::uint32_t second, std::uint32_t third) {
+    auto* child = ogl_frame_field<void*>(object, 0x40);
+    if (!child) return;
+    const auto captured_third = static_cast<volatile std::uint32_t&>(third);
+    auto* const primary = ogl_frame_field<void*>(child, 0);
+    static_cast<volatile std::uint32_t&>(third) = captured_third;
+    using Method = void (__thiscall*)(void*, std::uint32_t, std::uint32_t, std::uint32_t);
+    const auto method = ogl_frame_field<Method>(primary, 0x28);
+    [[clang::musttail]] return method(child, first, second, captured_third);
+}
+
+} // namespace nr::graphics
+
+// Forwarding methods use the observed x86 thiscall packet.
+// Physical x86 thiscall projection only; no original C++ declaration is inferred.
+// No extra EDX semantic parameter or incompatible canonical-target cast is introduced.
+#if !defined(__clang__)
+#error These complete native forwarding methods require verified Clang musttail lowering.
+#endif
+
+namespace nr::graphics {
+
+// rend_ogl.dll 10022B60, 8 bytes. Real graph consumers use void/zero stack words.
+void __attribute__((thiscall)) forward_ogl_transform_phase34_10022b60(void* object) {
+    auto* child = ogl_frame_field<void*>(object, 0x40);
+    using Method = void (__thiscall*)(void*);
+    const auto method = ogl_frame_field<Method>(ogl_frame_field<void*>(child, 0), 0x34);
+    [[clang::musttail]] return method(child);
+}
+
+// rend_ogl.dll 10022B70, 8 bytes. Real graph consumers use void/zero stack words.
+void __attribute__((thiscall)) forward_ogl_transform_phase38_10022b70(void* object) {
+    auto* child = ogl_frame_field<void*>(object, 0x40);
+    using Method = void (__thiscall*)(void*);
+    const auto method = ogl_frame_field<Method>(ogl_frame_field<void*>(child, 0), 0x38);
+    [[clang::musttail]] return method(child);
+}
+
+// rend_ogl.dll 10022C00, 8 bytes. Actual inner transform target10020080 consumes one pointer.
+void __attribute__((thiscall)) capture_ogl_tso_child_10022c00(void* object, void* rectangle) {
+    auto* child = ogl_frame_field<void*>(object, 0x30);
+    using Method = void (__thiscall*)(void*, void*);
+    const auto method = ogl_frame_field<Method>(ogl_frame_field<void*>(child, 0), 0x18);
+    [[clang::musttail]] return method(child, rectangle);
+}
+
+// rend_ogl.dll 10022C10, 16 bytes. Actual inner target10020230 consumes all three words.
+void __attribute__((thiscall)) set_ogl_tso_child_vector_10022c10(
+    void* object, std::uint32_t first, std::uint32_t second, std::uint32_t third) {
+    auto* child = ogl_frame_field<void*>(object, 0x30);
+    const auto captured_third = static_cast<volatile std::uint32_t&>(third);
+    static_cast<volatile std::uint32_t&>(third) = captured_third;
+    auto* const primary = ogl_frame_field<void*>(child, 0);
+    using Method = void (__thiscall*)(void*, std::uint32_t, std::uint32_t, std::uint32_t);
+    const auto method = ogl_frame_field<Method>(primary, 0x28);
+    [[clang::musttail]] return method(child, first, second, captured_third);
+}
+
+// rend_ogl.dll 10022C30, 8 bytes. Actual inner view forwards to10022B60.
+void __attribute__((thiscall)) forward_ogl_tso_phase34_10022c30(void* object) {
+    auto* child = ogl_frame_field<void*>(object, 0x30);
+    using Method = void (__thiscall*)(void*);
+    const auto method = ogl_frame_field<Method>(ogl_frame_field<void*>(child, 0), 0x34);
+    [[clang::musttail]] return method(child);
+}
+
+// rend_ogl.dll 10022C40, 8 bytes. Actual inner view forwards to10022B70.
+void __attribute__((thiscall)) forward_ogl_tso_phase38_10022c40(void* object) {
+    auto* child = ogl_frame_field<void*>(object, 0x30);
+    using Method = void (__thiscall*)(void*);
+    const auto method = ogl_frame_field<Method>(ogl_frame_field<void*>(child, 0), 0x38);
+    [[clang::musttail]] return method(child);
+}
+
+}
+
+
+namespace nr::graphics {
+// rend_ogl.dll 1001EAA0, 91 bytes. Two live child lists share captured first words.
+__declspec(noinline) void __attribute__((thiscall)) propagate_ogl_group_words_1001eaa0(
+    void* object, std::uint32_t first, std::uint32_t second, std::uint32_t third) {
+    const auto captured_second = static_cast<volatile std::uint32_t&>(second);
+    const auto captured_first = static_cast<volatile std::uint32_t&>(first);
+    using Method = void (__thiscall*)(void*, std::uint32_t, std::uint32_t, std::uint32_t);
+    std::int32_t index = 0;
+    auto count = ogl_frame_field<std::int32_t>(object, 0x2C);
+    if (count > 0) {
+        do {
+            auto* children = ogl_frame_field<void*>(object, 0x38);
+            auto* child = ogl_frame_field<void*>(children, static_cast<std::uint32_t>(index) * 4u);
+            const auto current_third = static_cast<volatile std::uint32_t&>(third);
+            auto* primary = ogl_frame_field<void*>(child, 0);
+            const auto method = ogl_frame_field<Method>(primary, 0x28);
+            method(child, captured_first, captured_second, current_third);
+            count = ogl_frame_field<std::int32_t>(object, 0x2C);
+            ++index;
+        } while (index < count);
+    }
+    index = 0;
+    count = ogl_frame_field<std::int32_t>(object, 0x30);
+    if (count > 0) {
+        do {
+            auto* children = ogl_frame_field<void*>(object, 0x3C);
+            const auto current_third = static_cast<volatile std::uint32_t&>(third);
+            auto* child = ogl_frame_field<void*>(children, static_cast<std::uint32_t>(index) * 4u);
+            auto* primary = ogl_frame_field<void*>(child, 0);
+            const auto method = ogl_frame_field<Method>(primary, 0x28);
+            method(child, captured_first, captured_second, current_third);
+            count = ogl_frame_field<std::int32_t>(object, 0x30);
+            ++index;
+        } while (index < count);
+    }
+}
+} // namespace nr::graphics

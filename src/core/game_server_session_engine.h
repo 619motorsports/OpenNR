@@ -9,7 +9,6 @@ struct SessionEngineInteger { std::uint32_t __thiscall store_005a5620(const std:
 extern std::uint8_t session_engine_track_value_00bdbcf8[];
 extern const std::uint8_t session_engine_scale_006ee728[];
 extern const std::uint8_t session_engine_scale_006ef808[];
-extern const std::uint8_t session_engine_scale_006ef640[];
 extern const std::uint8_t session_engine_probability_006f6f88[];
 extern const std::uint8_t session_engine_values_006f6f64[];
 }

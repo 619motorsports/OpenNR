@@ -10,82 +10,65 @@ namespace {
 template<class T=std::uint32_t> volatile T& field(void* base,std::uint32_t offset=0) {
     return *reinterpret_cast<volatile T*>(reinterpret_cast<std::uintptr_t>(base)+offset);
 }
-void* auxiliary(std::uint32_t identity) {
-    return reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(nr::physics::model_aux_records_00b32e20)+identity*0x32cu);
-}
 void activation_callback(void* object,std::uint32_t identity) {
     auto* table=field<std::uint8_t*>(object);
     using Callback=void (__fastcall*)(void*,void*,std::uint32_t);
     field<Callback>(table,0x14)(object,nullptr,identity);
 }
-void __cdecl activate_body(void* model,std::uint32_t mode,ServerSessionPacket* scratch) {
-    auto& serial=field(server_model_serial_00b3c674);
-    if (!(mode&0xffu)) {
-        const auto next=serial+1u;
-        serial=next;
-        field(model,0x122a)=next;
-    } else {
-        const auto saved=field(model,0x122a),current=serial;
-        if (static_cast<std::int32_t>(current)<static_cast<std::int32_t>(saved)) serial=saved;
-    }
-    const auto identity=field(model,0x5b2);
-    field(model,0x122e)=identity;
-    scratch->construct_0054b3c0(identity);
-    __movsd(reinterpret_cast<unsigned long*>(reinterpret_cast<std::uintptr_t>(model)+0x1327u),
-        reinterpret_cast<const unsigned long*>(scratch),26);
-    field(model,0x1323)=static_cast<std::uint32_t>(network::interrupt_count_005f7cd0());
-    field(model,0x131b)=0;
-    field(model,0x131f)=0;
-    field(model,0x131b)=UINT32_MAX;
-    field(model,0x131f)=UINT32_MAX;
-    const auto ready=field<std::uint8_t>(model,0x1232);
-    field<std::uint8_t>(model,0x59a)=1;
-    field<std::uint8_t>(model,0x59b)=ready;
-    field<std::uint8_t>(model,0x1182)=1;
-    field<std::uint8_t>(model,0x1183)=0;
-    field(model,0x138f)=0;
-    reinterpret_cast<ModelPreparation*>(model)->set_state_005a1730();
-    auto* table=field<std::uint8_t*>(model);
-    using Activate=void (__fastcall*)(void*);
-    field<Activate>(table)(model);
-    notify_model_activation_00538d70(field(model,0x5b2));
-    const auto index=field(model,0x5b2);
-    auto* record=auxiliary(index);
-    nr::physics::initialize_model_aux_0059fa90(record);
-    field(record,0x270)=index;
-    const auto current=field(model,0x5b2);
-    copy_session_model_00433cb0(current,reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(model)+0x58eu),
-        reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(auxiliary(current))+0xccu));
-    if ((game_server_phase_00544e60()==2 && game_server_phase_count_00544e90()>=1)
-        || game_server_phase_00544e60()>=3)
-        reinterpret_cast<SessionTrackModel*>(model)->prepare_00529c70(model);
-}
 }
 
-// Main 004F5AB0..004F5BF4, 325 bytes. The constructor fills the real 104-byte scratch below the return address.
-__declspec(naked) void __cdecl activate_server_model_004f5ab0(void*,std::uint32_t) {
-    __asm {
-        movzx eax,byte ptr [esp+8]
-        sub esp,68h
-        push ebx
-        push ebp
-        mov ebp,[esp+74h]
-        push esi
-        push edi
-        lea edx,[esp+10h]
-        push edx
-        push eax
-        push ebp
-        call activate_body
-        add esp,0ch
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp,68h
-        ret
+// Main 004F5AB0..004F5BF4. Capture mode before the model; retain each late identity read.
+#pragma runtime_checks("", off)
+__declspec(noinline) void __cdecl activate_server_model_004f5ab0(void*, std::uint32_t) {
+    using Word = std::uint32_t;
+    const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const auto mode = *reinterpret_cast<const volatile std::uint8_t*>(home + 1);
+    const Word model = home[0];
+    auto* const serial = reinterpret_cast<volatile Word*>(server_model_serial_00b3c674);
+    if (mode == 0) {
+        const Word next = *serial + 1u;
+        *serial = next;
+        *reinterpret_cast<volatile Word*>(model + 0x122au) = next;
+    } else {
+        const Word saved = *reinterpret_cast<const volatile Word*>(model + 0x122au);
+        const Word current = *serial;
+        if (static_cast<std::int32_t>(current) < static_cast<std::int32_t>(saved)) *serial = saved;
     }
+    const Word identity = *reinterpret_cast<const volatile Word*>(model + 0x5b2u);
+    *reinterpret_cast<volatile Word*>(model + 0x122eu) = identity;
+    unsigned long scratch[26];
+    reinterpret_cast<ServerSessionPacket*>(scratch)->construct_0054b3c0(identity);
+    __movsd(reinterpret_cast<unsigned long*>(model + 0x1327u), scratch, 26);
+    const Word ticks = static_cast<Word>(network::interrupt_count_005f7cd0());
+    *reinterpret_cast<volatile Word*>(model + 0x1323u) = ticks;
+    *reinterpret_cast<volatile Word*>(model + 0x131bu) = 0;
+    *reinterpret_cast<volatile Word*>(model + 0x131fu) = 0;
+    *reinterpret_cast<volatile Word*>(model + 0x131bu) = 0xffffffffu;
+    *reinterpret_cast<volatile Word*>(model + 0x131fu) = 0xffffffffu;
+    const auto ready = *reinterpret_cast<const volatile std::uint8_t*>(model + 0x1232u);
+    *reinterpret_cast<volatile std::uint8_t*>(model + 0x59au) = 1;
+    *reinterpret_cast<volatile std::uint8_t*>(model + 0x59bu) = ready;
+    *reinterpret_cast<volatile std::uint8_t*>(model + 0x1182u) = 1;
+    *reinterpret_cast<volatile std::uint8_t*>(model + 0x1183u) = 0;
+    *reinterpret_cast<volatile Word*>(model + 0x138fu) = 0;
+    reinterpret_cast<ModelPreparation*>(model)->set_state_005a1730();
+    const Word table = *reinterpret_cast<const volatile Word*>(model);
+    const Word target = *reinterpret_cast<const volatile Word*>(table);
+    using Activate = void (__fastcall*)(void*, void*);
+    reinterpret_cast<Activate>(target)(reinterpret_cast<void*>(model), reinterpret_cast<void*>(table));
+    const Word notification = *reinterpret_cast<const volatile Word*>(model + 0x5b2u);
+    notify_model_activation_00538d70(notification);
+    const Word index = *reinterpret_cast<const volatile Word*>(model + 0x5b2u);
+    const Word auxiliary = reinterpret_cast<Word>(nr::physics::model_aux_records_00b32e20) + index * 0x32cu;
+    nr::physics::initialize_model_aux_0059fa90(reinterpret_cast<void*>(auxiliary));
+    *reinterpret_cast<volatile Word*>(auxiliary + 0x270u) = index;
+    const Word current = *reinterpret_cast<const volatile Word*>(model + 0x5b2u);
+    const Word data = reinterpret_cast<Word>(nr::physics::model_aux_records_00b32e20) + current * 0x32cu + 0xccu;
+    copy_session_model_00433cb0(current, reinterpret_cast<void*>(model + 0x58eu), reinterpret_cast<void*>(data));
+    if ((game_server_phase_00544e60() == 2 && game_server_phase_count_00544e90() >= 1) || game_server_phase_00544e60() >= 3)
+        reinterpret_cast<SessionTrackModel*>(model)->prepare_00529c70(reinterpret_cast<void*>(model));
 }
+#pragma runtime_checks("", restore)
 
 // Main 00538D70..00538DD9, 106 bytes. Sample the public identity only after the first interface query.
 __declspec(noinline) void __cdecl notify_model_activation_00538d70(std::uint32_t) {

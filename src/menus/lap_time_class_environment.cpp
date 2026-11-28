@@ -1,4 +1,8 @@
 #include "lap_time_class_crt.h"
+
+#include "../core/locale_native.h"
+#include <malloc.h>
+
 namespace nr2003::menus {
 // Main 006D3990, 132 bytes. Keep native public words and cleanup.
 __declspec(naked) std::uint32_t __cdecl lap_crt_compare_environment_names_006d3990(std::uint32_t, std::uint32_t) {
@@ -159,304 +163,86 @@ __declspec(naked) std::uint32_t __cdecl lap_crt_compare_multibyte_prefix_006d8e8
         _emit 0xc3
     }
 }
-// Main 006D96A6, 637 bytes. Keep native public words and cleanup.
-__declspec(naked) std::uint32_t __cdecl lap_crt_compare_locale_strings_006d96a6(std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        push -01h
-        push offset lap_crt_data_00700ae0
-        push offset lap_crt_data_006ca5d0
-        mov eax, dword ptr fs:[00h]
-        push eax
-        mov dword ptr fs:[00h], esp
-        sub esp, 030h
-        push ebx
-        push esi
-        push edi
-        mov dword ptr [ebp - 018h], esp
-        xor ebx, ebx
-        cmp dword ptr [lap_crt_data_00f9f598], ebx
-        push 01h
-        pop edi
-        jne lap_crt_label_006d9719
-        push edi
-        mov eax, offset lap_crt_data_006fffd4
-        push eax
-        push edi
-        push eax
-        push ebx
-        push ebx
-        call dword ptr [lap_crt_data_006e9198]
-        test eax, eax
-        je lap_crt_label_006d96f6
-        mov dword ptr [lap_crt_data_00f9f598], edi
-        jmp lap_crt_label_006d9719
-    lap_crt_label_006d96f6:
-        push edi
-        mov eax, offset lap_crt_data_006fffd0
-        push eax
-        push edi
-        push eax
-        push ebx
-        push ebx
-        call dword ptr [lap_crt_data_006e9194]
-        test eax, eax
-        je lap_crt_label_006d990f
-        mov dword ptr [lap_crt_data_00f9f598], 02h
-    lap_crt_label_006d9719:
-        mov esi, dword ptr [ebp + 014h]
-        cmp esi, ebx
-        jle lap_crt_label_006d9730
-        push esi
-        push dword ptr [ebp + 010h]
-        call lap_crt_bounded_bytes_length_006d9923
-        pop ecx
-        pop ecx
-        mov esi, eax
-        mov dword ptr [ebp + 014h], esi
-    lap_crt_label_006d9730:
-        cmp dword ptr [ebp + 01ch], ebx
-        jle lap_crt_label_006d9745
-        push dword ptr [ebp + 01ch]
-        push dword ptr [ebp + 018h]
-        call lap_crt_bounded_bytes_length_006d9923
-        pop ecx
-        pop ecx
-        mov dword ptr [ebp + 01ch], eax
-    lap_crt_label_006d9745:
-        mov eax, dword ptr [lap_crt_data_00f9f598]
-        cmp eax, 02h
-        jne lap_crt_label_006d976a
-        push dword ptr [ebp + 01ch]
-        push dword ptr [ebp + 018h]
-        push esi
-        push dword ptr [ebp + 010h]
-        push dword ptr [ebp + 0ch]
-        push dword ptr [ebp + 08h]
-        call dword ptr [lap_crt_data_006e9194]
-        jmp lap_crt_label_006d9911
-    lap_crt_label_006d976a:
-        cmp eax, edi
-        jne lap_crt_label_006d990f
-        cmp dword ptr [ebp + 020h], ebx
-        jne lap_crt_label_006d977f
-        mov eax, dword ptr [lap_crt_data_00f9f3b8]
-        mov dword ptr [ebp + 020h], eax
-    lap_crt_label_006d977f:
-        cmp esi, ebx
-        je lap_crt_label_006d978c
-        cmp dword ptr [ebp + 01ch], ebx
-        jne lap_crt_label_006d9824
-    lap_crt_label_006d978c:
-        cmp esi, dword ptr [ebp + 01ch]
-        jne lap_crt_label_006d9799
-    lap_crt_label_006d9791:
-        push 02h
-    lap_crt_label_006d9793:
-        pop eax
-        jmp lap_crt_label_006d9911
-    lap_crt_label_006d9799:
-        cmp dword ptr [ebp + 01ch], edi
-        jle lap_crt_label_006d97a5
-    lap_crt_label_006d979e:
-        mov eax, edi
-        jmp lap_crt_label_006d9911
-    lap_crt_label_006d97a5:
-        cmp esi, edi
-        jg lap_crt_label_006d97ea
-        lea eax, [ebp - 03ch]
-        push eax
-        push dword ptr [ebp + 020h]
-        call dword ptr [lap_crt_data_006e9088]
-        test eax, eax
-        je lap_crt_label_006d990f
-        cmp esi, ebx
-        jle lap_crt_label_006d97ee
-        cmp dword ptr [ebp - 03ch], 02h
-        jb lap_crt_label_006d97ea
-        lea eax, [ebp - 036h]
-        cmp byte ptr [ebp - 036h], bl
-        je lap_crt_label_006d97ea
-    lap_crt_label_006d97d0:
-        mov dl, byte ptr [eax + 01h]
-        cmp dl, bl
-        je lap_crt_label_006d97ea
-        mov ecx, dword ptr [ebp + 010h]
-        mov cl, byte ptr [ecx]
-        cmp cl, byte ptr [eax]
-        jb lap_crt_label_006d97e4
-        cmp cl, dl
-        jbe lap_crt_label_006d9791
-    lap_crt_label_006d97e4:
-        inc eax
-        inc eax
-        cmp byte ptr [eax], bl
-        jne lap_crt_label_006d97d0
-    lap_crt_label_006d97ea:
-        push 03h
-        jmp lap_crt_label_006d9793
-    lap_crt_label_006d97ee:
-        cmp dword ptr [ebp + 01ch], ebx
-        jle lap_crt_label_006d9824
-        cmp dword ptr [ebp - 03ch], 02h
-        jb lap_crt_label_006d979e
-        lea eax, [ebp - 036h]
-        cmp byte ptr [ebp - 036h], bl
-        je lap_crt_label_006d979e
-    lap_crt_label_006d9801:
-        mov dl, byte ptr [eax + 01h]
-        cmp dl, bl
-        je lap_crt_label_006d979e
-        mov ecx, dword ptr [ebp + 018h]
-        mov cl, byte ptr [ecx]
-        cmp cl, byte ptr [eax]
-        jb lap_crt_label_006d9819
-        cmp cl, dl
-        jbe lap_crt_label_006d9791
-    lap_crt_label_006d9819:
-        inc eax
-        inc eax
-        cmp byte ptr [eax], bl
-        jne lap_crt_label_006d9801
-        jmp lap_crt_label_006d979e
-    lap_crt_label_006d9824:
-        push ebx
-        push ebx
-        push esi
-        push dword ptr [ebp + 010h]
-        push 09h
-        push dword ptr [ebp + 020h]
-        call dword ptr [lap_crt_data_006e9200]
-        mov dword ptr [ebp - 01ch], eax
-        cmp eax, ebx
-        je lap_crt_label_006d990f
-        mov dword ptr [ebp - 04h], ebx
-        add eax, eax
-        add eax, 03h
-        and al, -04h
-        call lap_crt_provider_006c5af0
-        mov dword ptr [ebp - 018h], esp
-        mov eax, esp
-        mov dword ptr [ebp - 024h], eax
-        or dword ptr [ebp - 04h], -01h
-        jmp lap_crt_label_006d9873
-    lap_crt_label_006d985d:
-        push 01h
-        pop eax
-        _emit 0xc3
-    lap_crt_label_006d9861:
-        mov esp, dword ptr [ebp - 018h]
-        xor ebx, ebx
-        mov dword ptr [ebp - 024h], ebx
-        or dword ptr [ebp - 04h], -01h
-        mov esi, dword ptr [ebp + 014h]
-        push 01h
-        pop edi
-    lap_crt_label_006d9873:
-        cmp dword ptr [ebp - 024h], ebx
-        je lap_crt_label_006d990f
-        push dword ptr [ebp - 01ch]
-        push dword ptr [ebp - 024h]
-        push esi
-        push dword ptr [ebp + 010h]
-        push edi
-        push dword ptr [ebp + 020h]
-        mov esi, dword ptr [lap_crt_data_006e9200]
-        call esi
-        test eax, eax
-        je lap_crt_label_006d990f
-        push ebx
-        push ebx
-        push dword ptr [ebp + 01ch]
-        push dword ptr [ebp + 018h]
-        push 09h
-        push dword ptr [ebp + 020h]
-        call esi
-        mov esi, eax
-        mov dword ptr [ebp - 020h], esi
-        cmp esi, ebx
-        je lap_crt_label_006d990f
-        mov dword ptr [ebp - 04h], edi
-        lea eax, [esi + esi]
-        add eax, 03h
-        and al, -04h
-        call lap_crt_provider_006c5af0
-        mov dword ptr [ebp - 018h], esp
-        mov edi, esp
-        mov dword ptr [ebp - 028h], edi
-        or dword ptr [ebp - 04h], -01h
-        jmp lap_crt_label_006d98de
-    lap_crt_label_006d98cc:
-        push 01h
-        pop eax
-        _emit 0xc3
-    lap_crt_label_006d98d0:
-        mov esp, dword ptr [ebp - 018h]
-        xor ebx, ebx
-        xor edi, edi
-        or dword ptr [ebp - 04h], -01h
-        mov esi, dword ptr [ebp - 020h]
-    lap_crt_label_006d98de:
-        cmp edi, ebx
-        je lap_crt_label_006d990f
-        push esi
-        push edi
-        push dword ptr [ebp + 01ch]
-        push dword ptr [ebp + 018h]
-        push 01h
-        push dword ptr [ebp + 020h]
-        call dword ptr [lap_crt_data_006e9200]
-        test eax, eax
-        je lap_crt_label_006d990f
-        push esi
-        push edi
-        push dword ptr [ebp - 01ch]
-        push dword ptr [ebp - 024h]
-        push dword ptr [ebp + 0ch]
-        push dword ptr [ebp + 08h]
-        call dword ptr [lap_crt_data_006e9198]
-        jmp lap_crt_label_006d9911
-    lap_crt_label_006d990f:
-        xor eax, eax
-    lap_crt_label_006d9911:
-        lea esp, [ebp - 04ch]
-        mov ecx, dword ptr [ebp - 010h]
-        mov dword ptr fs:[00h], ecx
-        pop edi
-        pop esi
-        pop ebx
-        leave
-        _emit 0xc3
+namespace {
+std::uint32_t compare_string_api_00f9f598;
+
+bool is_lead_byte(const CPINFO& info, unsigned char byte) {
+    if (info.MaxCharSize < 2) return false;
+    for (auto* pair = info.LeadByte; pair[0] && pair[1]; pair += 2) {
+        if (byte >= pair[0] && byte <= pair[1]) return true;
     }
+    return false;
 }
-// Main 006D9923, 43 bytes. Keep native public words and cleanup.
-__declspec(naked) std::uint32_t __cdecl lap_crt_bounded_bytes_length_006d9923(std::uint32_t, std::uint32_t) {
-    __asm {
-        mov edx, dword ptr [esp + 08h]
-        mov eax, dword ptr [esp + 04h]
-        test edx, edx
-        push esi
-        lea ecx, [edx - 01h]
-        je lap_crt_label_006d9940
-    lap_crt_label_006d9933:
-        cmp byte ptr [eax], 00h
-        je lap_crt_label_006d9940
-        inc eax
-        mov esi, ecx
-        dec ecx
-        test esi, esi
-        jne lap_crt_label_006d9933
-    lap_crt_label_006d9940:
-        cmp byte ptr [eax], 00h
-        pop esi
-        jne lap_crt_label_006d994b
-        sub eax, dword ptr [esp + 04h]
-        _emit 0xc3
-    lap_crt_label_006d994b:
-        mov eax, edx
-        _emit 0xc3
+}
+
+// Main 006D96A6. Only the two stack allocations have exception handlers.
+std::uint32_t __cdecl lap_crt_compare_locale_strings_006d96a6(
+    std::uint32_t locale, std::uint32_t flags, std::uint32_t left,
+    std::uint32_t left_length, std::uint32_t right, std::uint32_t right_length,
+    std::uint32_t codepage) {
+    using namespace core;
+    if (compare_string_api_00f9f598 == 0) {
+        if (CompareStringW(0, 0, locale_empty_wide_006fffd4, 1, locale_empty_wide_006fffd4, 1)) {
+            compare_string_api_00f9f598 = 1;
+        } else if (CompareStringA(0, 0, locale_empty_006fffd0, 1, locale_empty_006fffd0, 1)) {
+            compare_string_api_00f9f598 = 2;
+        } else {
+            return 0;
+        }
     }
+    auto left_count = static_cast<int>(left_length);
+    auto right_count = static_cast<int>(right_length);
+    if (left_count > 0) left_count = static_cast<int>(lap_crt_bounded_bytes_length_006d9923(left, left_length));
+    if (right_count > 0) right_count = static_cast<int>(lap_crt_bounded_bytes_length_006d9923(right, right_length));
+    const auto* left_bytes = reinterpret_cast<const char*>(left);
+    const auto* right_bytes = reinterpret_cast<const char*>(right);
+    if (compare_string_api_00f9f598 == 2) {
+        return CompareStringA(locale, flags, left_bytes, left_count, right_bytes, right_count);
+    }
+    if (compare_string_api_00f9f598 != 1) return 0;
+    if (codepage == 0) codepage = locale_codepage_00f9f3b8;
+    if (left_count == 0 || right_count == 0) {
+        if (left_count == right_count) return CSTR_EQUAL;
+        if (right_count > 1) return CSTR_LESS_THAN;
+        if (left_count > 1) return CSTR_GREATER_THAN;
+        CPINFO info;
+        if (!GetCPInfo(codepage, &info)) return 0;
+        if (left_count > 0) {
+            return is_lead_byte(info, static_cast<unsigned char>(*left_bytes)) ? CSTR_EQUAL : CSTR_GREATER_THAN;
+        }
+        if (right_count > 0) {
+            return is_lead_byte(info, static_cast<unsigned char>(*right_bytes)) ? CSTR_EQUAL : CSTR_LESS_THAN;
+        }
+    }
+
+    const int left_size = MultiByteToWideChar(codepage, 9, left_bytes, left_count, nullptr, 0);
+    if (left_size == 0) return 0;
+    wchar_t* left_wide;
+    __try {
+        left_wide = static_cast<wchar_t*>(_alloca((left_size * sizeof(wchar_t) + 3u) & ~3u));
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return 0;
+    }
+    if (!MultiByteToWideChar(codepage, 1, left_bytes, left_count, left_wide, left_size)) return 0;
+
+    const int right_size = MultiByteToWideChar(codepage, 9, right_bytes, right_count, nullptr, 0);
+    if (right_size == 0) return 0;
+    wchar_t* right_wide;
+    __try {
+        right_wide = static_cast<wchar_t*>(_alloca((right_size * sizeof(wchar_t) + 3u) & ~3u));
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return 0;
+    }
+    if (!MultiByteToWideChar(codepage, 1, right_bytes, right_count, right_wide, right_size)) return 0;
+    return CompareStringW(locale, flags, left_wide, left_size, right_wide, right_size);
+}
+
+// Main 006D9923. The final byte is read even when the count is zero.
+std::uint32_t __cdecl lap_crt_bounded_bytes_length_006d9923(std::uint32_t address, std::uint32_t count) {
+    const auto* const start = reinterpret_cast<const volatile char*>(address);
+    const auto* cursor = start;
+    for (auto remaining = count; remaining && *cursor; --remaining) ++cursor;
+    return *cursor ? count : static_cast<std::uint32_t>(cursor - start);
 }
 // Main 006D8EC6, 110 bytes. Keep native public words and cleanup.
 __declspec(naked) std::uint32_t __cdecl lap_crt_initialize_environment_006d8ec6() {

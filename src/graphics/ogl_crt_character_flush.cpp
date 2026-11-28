@@ -47,10 +47,10 @@ __declspec(noinline) std::uint32_t __cdecl ogl_flush_character_1005c6fc(std::uin
         if (static_cast<std::int32_t>(expected) > 0) {
             packet[1] = static_cast<std::uint32_t>(ogl_write_descriptor_10061f55(descriptor, base, expected));
         } else {
-            auto entry = descriptor == 0xffffffffu
-                ? reinterpret_cast<volatile std::uint8_t*>(ogl_bad_descriptor_10072968)
-                : reinterpret_cast<volatile std::uint8_t*>(ogl_descriptor_entry(descriptor));
-            if (entry[4] & 0x20u) ogl_seek_descriptor_10062145(descriptor, 0, 2);
+            const auto* entry = descriptor == 0xffffffffu
+                ? &ogl_bad_descriptor_10072968
+                : ogl_descriptor_entry(descriptor);
+            if (entry->flags & 0x20u) ogl_seek_descriptor_10062145(descriptor, 0, 2);
         }
         auto destination = stream->base;
         *reinterpret_cast<volatile std::uint8_t*>(destination) = *reinterpret_cast<volatile std::uint8_t*>(packet);

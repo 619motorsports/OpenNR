@@ -5,11 +5,6 @@
 
 namespace nr2003::network {
 
-HMODULE ras_module_00f542c0{};
-FARPROC ras_enum_connections_00f542c4{};
-FARPROC ras_projection_info_00f542c8{};
-std::uint8_t winsock2_00f542e0{};
-std::uint8_t ras_disabled_00f542e1{};
 
 int __cdecl load_ras_005c4c20() {
     ras_enum_connections_00f542c4 = nullptr;

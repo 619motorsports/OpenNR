@@ -1,6 +1,7 @@
 #include "rts_pdevice.h"
 #include "../physics/rts_directory_find.h"
 #include <Windows.h>
+#include <intrin.h>
 
 #pragma runtime_checks("", off)
 namespace nr2003::network {
@@ -12,58 +13,39 @@ RtsDeviceHandle* RtsDeviceHandle::construct_10014c00() {
     return this;
 }
 
-// rts.dll 10014C10, 67 bytes. CreateFile replaces the original flags argument before assignment.
-__declspec(naked) std::uint32_t RtsDeviceHandle::open_10014c10(const char*, std::uint32_t, void*, std::uint32_t) {
-    __asm {
-        mov eax, [esp+10h]
-        mov edx, [esp+8]
-        push esi
-        mov esi, ecx
-        mov ecx, [esp+10h]
-        push 0
-        push eax
-        mov eax, [esp+10h]
-        push 3
-        push ecx
-        push 0
-        push edx
-        push eax
-        call dword ptr [CreateFileA]
-        lea ecx, [esp+14h]
-        mov [esp+14h], eax
-        push ecx
-        mov ecx, esi
-        call RtsFindHandle::assign_10014d70
-        mov ecx, esi
-        call RtsFindHandle::valid_10014d90
-        and eax, 0ffh
-        pop esi
-        ret 10h
-    }
+// rts.dll 10014C10..10014C52. Publish the OS result in the original flags home.
+__declspec(noinline) std::uint32_t RtsDeviceHandle::open_10014c10(
+    const char*, std::uint32_t, void*, std::uint32_t) {
+    using Word = std::uint32_t;
+    auto* home = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word flags = home[3];
+    const Word access = home[1];
+    const Word security = home[2];
+    const Word filename = home[0];
+    const auto opened = ::CreateFileA(reinterpret_cast<const char*>(filename), access, 0,
+        reinterpret_cast<LPSECURITY_ATTRIBUTES>(security), 3, flags, nullptr);
+    home[3] = reinterpret_cast<Word>(opened);
+    auto* captured = reinterpret_cast<RtsFindHandle*>(this);
+    captured->assign_10014d70(reinterpret_cast<void* const*>(const_cast<Word*>(home + 3)));
+    return static_cast<Word>(captured->valid_10014d90());
 }
 
-// rts.dll 10014C60, 50 bytes. Read the handle after all seven pending argument stores.
-__declspec(naked) std::uint32_t RtsDeviceHandle::control_10014c60(std::uint32_t, void*, std::uint32_t, void*, std::uint32_t, std::uint32_t*, void*) {
-    __asm {
-        mov eax, [esp+1ch]
-        mov edx, [esp+18h]
-        push eax
-        mov eax, [esp+18h]
-        push edx
-        mov edx, [esp+18h]
-        push eax
-        mov eax, [esp+18h]
-        push edx
-        mov edx, [esp+18h]
-        push eax
-        mov eax, [esp+18h]
-        push edx
-        push eax
-        call RtsFindHandle::get_10014d80
-        push eax
-        call dword ptr [DeviceIoControl]
-        ret 1ch
-    }
+// rts.dll 10014C60..10014C91. Capture all seven words before the late handle query.
+__declspec(noinline) std::uint32_t RtsDeviceHandle::control_10014c60(
+    std::uint32_t, void*, std::uint32_t, void*, std::uint32_t, std::uint32_t*, void*) {
+    using Word = std::uint32_t;
+    auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word overlapped = home[6];
+    const Word returned = home[5];
+    const Word output_bytes = home[4];
+    const Word output = home[3];
+    const Word input_bytes = home[2];
+    const Word input = home[1];
+    const Word code = home[0];
+    const auto selected = reinterpret_cast<RtsFindHandle*>(this)->get_10014d80();
+    return static_cast<Word>(::DeviceIoControl(selected, code, reinterpret_cast<void*>(input), input_bytes,
+        reinterpret_cast<void*>(output), output_bytes, reinterpret_cast<LPDWORD>(returned),
+        reinterpret_cast<LPOVERLAPPED>(overlapped)));
 }
 
 // rts.dll 10014E00, 28 bytes. Invalidate after CloseHandle, including failure.

@@ -16,7 +16,7 @@ __declspec(noinline) std::uint32_t __fastcall append_multiline_text_005fd1f0(voi
         lea edx, [esi+73h]
         mov ecx, esp
         push edx
-        call copy_bitmap_color_00446e70
+        call BitmapColorView::copy_bitmap_color_00446e70
         mov eax, dword ptr [ebp+8]
         push eax
         mov ecx, saved.sprite
@@ -53,7 +53,7 @@ __declspec(noinline) std::uint32_t __fastcall insert_multiline_text_005fd220(voi
             lea edx, [esi+4]
             mov ecx, esp
             push edx
-            call copy_bitmap_color_00446e70
+            call BitmapColorView::copy_bitmap_color_00446e70
             lea eax, fallback
             push eax
             mov ecx, saved.sprite
@@ -115,7 +115,7 @@ __declspec(noinline) std::uint32_t __fastcall insert_multiline_text_005fd220(voi
             add edx, 4
             push edx
             lea ecx, saved.color
-            call copy_bitmap_color_00446e70
+            call BitmapColorView::copy_bitmap_color_00446e70
         }
         field<void*>(saved.node, 0) = saved.text_buffer;
         field<std::uint8_t>(saved.node, 4) = reinterpret_cast<const volatile std::uint8_t*>(&saved.color)[0];

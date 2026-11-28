@@ -2,7 +2,6 @@
 
 namespace nr2003::menus {
 
-std::int32_t sound_flags_00c01290[40]{};
 
 __declspec(naked) void __cdecl initialize_sound_flags_00557400() {
     __asm {

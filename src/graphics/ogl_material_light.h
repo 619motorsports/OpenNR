@@ -2,8 +2,8 @@
 #include "ogl_point_light.h"
 #include "ogl_framebuffer.h"
 namespace nr::graphics {
-extern std::uint8_t ogl_lighting_inputs_10072430[];
-extern std::uint32_t ogl_fog_color_1017a81c[];
+extern std::uint8_t ogl_lighting_inputs_10072430[0x40];
+extern std::uint32_t ogl_fog_color_1017a81c[4];
 extern std::uint8_t ogl_stored_diffuse_1017a804[];
 extern std::uint8_t ogl_stored_ambient_1017a82c[];
 std::uint32_t __fastcall apply_ogl_material_lighting_1002a8e0(void*, void*, std::uint32_t);

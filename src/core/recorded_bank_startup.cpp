@@ -12,9 +12,6 @@ namespace nr2003::core {
 using integer_lifecycle_detail::word;
 using U=std::uint32_t;
 
-extern "C" void __cdecl recorded_lock_packet_005f5870(void*,U);
-#pragma comment(linker, "/alternatename:_recorded_lock_packet_005f5870=?initialize_protected_lock_005f5870@network@nr2003@@YAXPAX@Z")
-
 // Main 0054BDE0, 511 bytes. The third field uses the actual guarded initializer.
 void __cdecl construct_recorded_banks_0054bde0() {
     for(U index=0;index<4;++index) {
@@ -37,7 +34,7 @@ void __cdecl construct_recorded_banks_0054bde0() {
             encoded=word<U*>(field);
             auto* checked=word<U*>(field,4);
             network::xor_bytes_00425e80(field,nullptr,checked,encoded,&network::protected_mask_00f72118,4);
-            recorded_lock_packet_005f5870(field+12,0x20);
+            network::initialize_protected_lock_005f5870(field+12,0x20);
         }
         initialize_session_float_record_004f6320(record+0x108);
         initialize_session_float_record_004f6320(record+0x134);

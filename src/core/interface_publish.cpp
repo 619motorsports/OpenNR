@@ -1,6 +1,10 @@
 #include "interface_startup.h"
+#include "background_configuration_file.h"
+#include "game_background.h"
+#include "network/recording_playback_results.h"
 #include "network/session_result_native_construction.h"
 #include "physics/model_wear.h"
+#include <intrin.h>
 
 namespace nr2003::network {
 // Main 0041B410 tail-jumps to this clock and ignores the row receiver.
@@ -9,6 +13,65 @@ static_assert(sizeof(value_table_006eccf0) == 4);
 }
 
 namespace nr2003::core {
+float startup_scalar_0074c6ec = 10.0f;
+float startup_scalar_0074c6f0 = 10.0f;
+std::uint32_t published_interface_session_0074c6f8 = UINT32_MAX;
+
+namespace {
+
+void* interface_pointer(const void* slot) {
+    return *reinterpret_cast<void* const volatile*>(slot);
+}
+
+template<unsigned Slot>
+void call_interface(void* object) {
+    auto* const table = *reinterpret_cast<void* const* volatile*>(object);
+    reinterpret_cast<void (__fastcall*)(void*, const void*)>(table[Slot])(object, table);
+}
+
+template<unsigned Slot>
+void visit_background_lists() {
+    for (std::uint32_t i = 0; i < 26; ++i) call_interface<Slot>(background_record_interface_00538b90(i));
+    for (std::uint32_t i = 0; i < 2; ++i) call_interface<Slot>(background_named_interface_00538b70(i));
+    if constexpr (Slot == 1) {
+        for (std::uint32_t i = 0; i < 2; ++i) call_interface<Slot>(background_player_interface_00538b80(i));
+    }
+    call_interface<Slot>(background_auxiliary_interface_00538b60());
+    call_interface<Slot>(interface_pointer(server_background_interface_00be0e40));
+    call_interface<Slot>(background_model_interface_00538b40());
+    call_interface<Slot>(interface_pointer(startup_interface_slot_00be0e4c));
+    call_interface<Slot>(interface_pointer(startup_interface_slot_00be0e44));
+    call_interface<Slot>(background_second_object_00538b10());
+    call_interface<Slot>(background_first_object_00538b00());
+}
+}
+
+// Main 005390E0. Read each receiver after the preceding callback returns.
+void __cdecl reset_background_interfaces_005390e0() {
+    visit_background_lists<1>();
+}
+
+// Main 00539180.
+void __cdecl begin_background_interfaces_00539180() {
+    call_interface<2>(background_first_object_00538b00());
+    call_interface<2>(background_second_object_00538b10());
+    call_interface<2>(interface_pointer(startup_interface_slot_00be0e44));
+    call_interface<2>(background_model_interface_00538b40());
+    call_interface<2>(interface_pointer(startup_interface_slot_00be0e4c));
+    call_interface<2>(interface_pointer(server_background_interface_00be0e40));
+    call_interface<2>(background_auxiliary_interface_00538b60());
+    for (std::uint32_t i = 0; i < 2; ++i) call_interface<2>(background_named_interface_00538b70(i));
+    for (std::uint32_t i = 0; i < 2; ++i) call_interface<2>(background_player_interface_00538b80(i));
+    for (std::uint32_t i = 0; i < 26; ++i) call_interface<2>(background_record_interface_00538b90(i));
+    static_cast<volatile std::uint32_t&>(published_interface_session_0074c6f8) =
+        network::selected_recorded_session_00567260();
+}
+
+// Main 00539230. The two player interfaces do not receive this slot.
+void __cdecl finalize_background_interfaces_00539230() {
+    visit_background_lists<3>();
+}
+
 void __cdecl begin_00415220() {
     for (std::uint32_t i = 0; i < 2; ++i)
         startup_word(startup_pairs_0086be00 + i * 4) = startup_address(startup_pair_source_007a67c0 + i * 0x9B);
@@ -28,15 +91,11 @@ void __cdecl begin_00415220() {
         startup_address(startup_interface_007a68f8));
 }
 
-__declspec(noinline) std::uint32_t __cdecl publish_interfaces_005389d0(
+__declspec(noinline) void __cdecl publish_interfaces_005389d0(
     std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
     std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
     std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
-    volatile std::uint32_t* incoming;
-    __asm {
-        lea eax, [ebp + 8]
-        mov incoming, eax
-    }
+    auto* incoming = reinterpret_cast<volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
     auto first = incoming[1];
     auto second = incoming[2];
     startup_word(server_session_interface_00be0e2c) = first;
@@ -67,26 +126,8 @@ __declspec(noinline) std::uint32_t __cdecl publish_interfaces_005389d0(
     startup_word(&nr::physics::model_interface_00be0e28) = model;
     startup_word(startup_interface_slot_00be0e5c) = first;
     startup_word(startup_interface_slot_00be0e60) = second;
-    const auto initialized = reinterpret_cast<StartupModelFields*>(model)->initialize_0053a460();
-    std::uint32_t result;
-    __asm {
-        mov eax, initialized
-        fld dword ptr [startup_scalar_0074c6ec]
-        fcomp dword ptr [nr::physics::track_half_006ea44c]
-        fnstsw ax
-        test ah, 5
-        jp first_ready
-        mov dword ptr [startup_scalar_0074c6ec], 03f000000h
-    first_ready:
-        fld dword ptr [startup_scalar_0074c6f0]
-        fcomp dword ptr [nr::physics::track_half_006ea44c]
-        fnstsw ax
-        test ah, 5
-        jp second_ready
-        mov dword ptr [startup_scalar_0074c6f0], 03f000000h
-    second_ready:
-        mov result, eax
-    }
-    return result;
+    reinterpret_cast<StartupModelFields*>(model)->initialize_0053a460();
+    if (startup_scalar_0074c6ec < 0.5f) startup_scalar_0074c6ec = 0.5f;
+    if (startup_scalar_0074c6f0 < 0.5f) startup_scalar_0074c6f0 = 0.5f;
 }
 }

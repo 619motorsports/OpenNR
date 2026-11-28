@@ -20,3 +20,8 @@ extern std::uint8_t server_damage_event_cursor_00bf39ec[];
 extern std::uint8_t server_damage_event_slots_00bf0940[];
 extern std::uint8_t server_damage_event_limit_006f5838[];
 }
+
+namespace nr2003::server {
+struct ServerBankModel { void __thiscall refresh_005777c0(); };
+void __cdecl write_session_model_packet_0054abe0(void*, void*, std::uint32_t);
+}

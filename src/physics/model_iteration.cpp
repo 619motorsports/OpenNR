@@ -21,27 +21,15 @@ __declspec(noinline) bool __cdecl next_model_record_004f5f40(void** cursor) {
     return false;
 }
 
-// NR2003.exe 0x004F5F70. EDX retains the cursor address after the dependency call.
-__declspec(naked) bool __cdecl next_enabled_model_004f5f70(void**) {
-    __asm {
-        mov edx, [esp + 4]
-    next:
-        push edx
-        call next_model_record_004f5f40
-        mov eax, [edx]
-        add esp, 4
-        test eax, eax
-        jz finished
-        mov cl, [eax + 059ah]
-        test cl, cl
-        jz next
-    finished:
-        mov ecx, [edx]
-        xor eax, eax
-        test ecx, ecx
-        setnz al
-        ret
+// Main 004F5F70 reads the cursor again after the scan.
+bool __cdecl next_enabled_model_004f5f70(void** cursor) {
+    auto* const slot = static_cast<void* volatile*>(cursor);
+    for (;;) {
+        next_model_record_004f5f40(cursor);
+        const auto* record = static_cast<const volatile std::uint8_t*>(*slot);
+        if (!record || record[0x59a]) break;
     }
+    return *slot != nullptr;
 }
 
 std::int32_t __thiscall ModelLapRecords::lap_count_005443c0(std::int32_t index) {

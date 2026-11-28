@@ -4,6 +4,9 @@
 
 namespace nr2003::core {
 
+// Main 0075CBB4. The floor control remains in the generated data views.
+std::uint32_t crt_ceil_control_0075cbb4[1] = {0x1B3F};
+
 std::uint32_t crt_modf_control_0075cc30 = 0x1F3F;
 double crt_modf_nan_0075d568 = -std::numeric_limits<double>::quiet_NaN();
 
@@ -36,35 +39,21 @@ const char crt_math_name_006ffe88[4] = "_y1";
 const char crt_math_name_006ffe84[4] = "_yn";
 
 CrtMathName crt_math_names_0075d488[27] = {
-    {20, crt_math_name_006fff34},
-    {29, crt_math_name_006fff30},
-    {26, crt_math_name_006fff2c},
-    {27, crt_math_name_006fff24},
-    {31, crt_math_name_006fff1c},
-    {19, crt_math_name_006fff14},
-    {33, crt_math_name_006fff0c},
-    {14, crt_math_name_006fff04},
-    {13, crt_math_name_006ffefc},
-    {15, crt_math_name_006ffef4},
-    {16, crt_math_name_006ffeec},
-    {5, crt_math_name_006ffee4},
-    {30, crt_math_name_006ffee0},
-    {18, crt_math_name_006ffedc},
-    {32, crt_math_name_006ffed8},
-    {12, crt_math_name_006ffed0},
-    {11, crt_math_name_006ffec8},
-    {21, crt_math_name_006ffec0},
-    {28, crt_math_name_006ffeb8},
-    {25, crt_math_name_006ffeb0},
-    {17, crt_math_name_006ffea8},
-    {24, crt_math_name_006ffea0},
-    {22, crt_math_name_006ffe98},
-    {23, crt_math_name_006ffe90},
-    {34, crt_math_name_006ffe8c},
-    {35, crt_math_name_006ffe88},
-    {36, crt_math_name_006ffe84}
-};
+    {20, crt_math_name_006fff34}, {29, crt_math_name_006fff30},
+    {26, crt_math_name_006fff2c}, {27, crt_math_name_006fff24},
+    {31, crt_math_name_006fff1c}, {19, crt_math_name_006fff14},
+    {33, crt_math_name_006fff0c}, {14, crt_math_name_006fff04},
+    {13, crt_math_name_006ffefc}, {15, crt_math_name_006ffef4},
+    {16, crt_math_name_006ffeec}, {5, crt_math_name_006ffee4},
+    {30, crt_math_name_006ffee0}, {18, crt_math_name_006ffedc},
+    {32, crt_math_name_006ffed8}, {12, crt_math_name_006ffed0},
+    {11, crt_math_name_006ffec8}, {21, crt_math_name_006ffec0},
+    {28, crt_math_name_006ffeb8}, {25, crt_math_name_006ffeb0},
+    {17, crt_math_name_006ffea8}, {24, crt_math_name_006ffea0},
+    {22, crt_math_name_006ffe98}, {23, crt_math_name_006ffe90},
+    {34, crt_math_name_006ffe8c}, {35, crt_math_name_006ffe88},
+    {36, crt_math_name_006ffe84}};
 
 static_assert(sizeof(CrtMathName) == 8);
 
-}
+} // namespace nr2003::core

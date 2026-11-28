@@ -89,7 +89,7 @@ __declspec(naked) void __cdecl submit_ogl_expanded_material_patch_10048400(void*
         mov eax, dword ptr [edx + 010h]
         mov edx, dword ptr [ecx + 4*eax]
         mov eax, dword ptr [edx + 08ch]
-        mov ecx, dword ptr [4*eax + ogl_material_draw_view_1016d9d0]
+        mov ecx, dword ptr [4*eax + ogl_texture_names_1016d9d0]
         push ecx
         push 0de1h
         call glBindTexture
@@ -241,9 +241,9 @@ __declspec(naked) void __cdecl submit_ogl_expanded_material_patch_10048400(void*
         lea edx, [eax + 2*eax]
         lea edx, [4*edx + ogl_material_draw_view_101759e0]
         mov dword ptr [edx], ebx
-        mov ebx, dword ptr [edi + ogl_material_draw_view_101791e8]
+        mov ebx, dword ptr [edi + ogl_material_draw_view_101791e4 + 4]
         mov dword ptr [edx + 04h], ebx
-        mov ebx, dword ptr [edi + ogl_material_draw_view_101791ec]
+        mov ebx, dword ptr [edi + ogl_material_draw_view_101791e4 + 8]
         mov dword ptr [edx + 08h], ebx
         mov edx, dword ptr [ogl_material_draw_view_10179df4]
         fld dword ptr [ogl_material_draw_view_10179e14]
@@ -255,7 +255,7 @@ __declspec(naked) void __cdecl submit_ogl_expanded_material_patch_10048400(void*
         fld dword ptr [ogl_material_draw_view_10179e1c]
         fmul dword ptr [edx + 4*esi]
         fadd dword ptr [ogl_material_draw_view_10179e18]
-        fstp dword ptr [8*eax + ogl_material_draw_view_101741e4]
+        fstp dword ptr [8*eax + ogl_material_draw_view_101741e0 + 4]
         mov eax, dword ptr [ogl_material_draw_view_10179de8]
         lea edx, [ebx + eax]
         mov eax, ecx
@@ -288,14 +288,14 @@ __declspec(naked) void __cdecl submit_ogl_expanded_material_patch_10048400(void*
         fld dword ptr [ogl_material_draw_view_10179e2c]
         fmul dword ptr [eax + 4*esi]
         fadd dword ptr [ogl_material_draw_view_10179e28]
-        fstp dword ptr [8*ecx + ogl_material_draw_view_101741e4]
+        fstp dword ptr [8*ecx + ogl_material_draw_view_101741e0 + 4]
         mov edx, dword ptr [ogl_material_draw_view_101785e0]
         mov ecx, dword ptr [ogl_material_draw_view_10179e00]
         mov dword ptr [4*edx + ogl_material_draw_view_10177de0], ecx
         mov eax, dword ptr [ogl_material_draw_view_10179e00]
         mov ecx, dword ptr [ogl_material_draw_view_101785e0]
         inc eax
-        mov dword ptr [4*ecx + ogl_material_draw_view_10177de4], eax
+        mov dword ptr [4*ecx + ogl_material_draw_view_10177de0 + 4], eax
         mov edx, dword ptr [ogl_material_draw_view_101785e0]
         mov ecx, dword ptr [ogl_material_draw_view_10179e00]
         mov eax, 02h
@@ -370,7 +370,7 @@ __declspec(naked) void __cdecl submit_ogl_expanded_material_patch_10048400(void*
         mov eax, dword ptr [ogl_material_draw_view_10179e00]
         test eax, eax
         jle loc_100489b9
-        mov eax, offset ogl_material_draw_view_101765e4
+        mov eax, offset ogl_material_draw_view_101765e0 + 4
     loc_1004899c:
         mov edx, dword ptr [esp + 024h]
         inc ecx
@@ -896,7 +896,7 @@ __declspec(naked) void __cdecl draw_ogl_material_strip_1004aca0(void*, std::uint
         mov eax, dword ptr [edx + 010h]
         mov edx, dword ptr [ecx + 4*eax]
         mov eax, dword ptr [edx + 08ch]
-        mov ecx, dword ptr [4*eax + ogl_material_draw_view_1016d9d0]
+        mov ecx, dword ptr [4*eax + ogl_texture_names_1016d9d0]
         push ecx
         push 0de1h
         call glBindTexture
@@ -906,8 +906,8 @@ __declspec(naked) void __cdecl draw_ogl_material_strip_1004aca0(void*, std::uint
         cmp ebp, eax
         je loc_1004ae23
         mov edx, dword ptr [ebp]
-        push offset ogl_material_draw_view_1017a4c8
-        push offset ogl_material_draw_view_1016fcc0
+        push offset ogl_material_draw_view_10179e48 + 680h
+        push offset ogl_material_draw_view_1016fac0 + 200h
         mov ecx, ebp
         mov dword ptr [ogl_material_draw_view_10072408], 020h
         call dword ptr [edx + 08h]
@@ -923,7 +923,7 @@ __declspec(naked) void __cdecl draw_ogl_material_strip_1004aca0(void*, std::uint
         lea edi, [ecx + 01h]
     loc_1004ae3e:
         mov ecx, dword ptr [esp + 014h]
-        lea eax, [4*edi + ogl_material_draw_view_1017a448]
+        lea eax, [4*edi + ogl_material_draw_view_10179e48 + 600h]
         push eax
         mov eax, edi
         mov edx, dword ptr [ecx]
@@ -956,29 +956,29 @@ __declspec(naked) void __cdecl draw_ogl_material_strip_1004aca0(void*, std::uint
         shl eax, 02h
         mov dword ptr [eax + ogl_material_draw_view_101738e0], edx
         mov edx, dword ptr [esi + 04h]
-        mov dword ptr [eax + ogl_material_draw_view_101738e4], edx
+        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 4], edx
         mov edx, dword ptr [esi + 08h]
-        mov dword ptr [eax + ogl_material_draw_view_101738e8], edx
+        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 8], edx
         mov edx, dword ptr [esi + 0ch]
-        mov dword ptr [eax + ogl_material_draw_view_101738f8], edx
+        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 18h], edx
         mov edx, dword ptr [esi + 010h]
-        mov dword ptr [eax + ogl_material_draw_view_101738fc], edx
+        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 1Ch], edx
         mov edx, dword ptr [esi + 014h]
-        mov dword ptr [eax + ogl_material_draw_view_10173900], edx
+        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 20h], edx
         mov edx, dword ptr [esi + 018h]
         lea eax, [edi + 2*edi]
         shl eax, 02h
         mov dword ptr [eax + ogl_material_draw_view_101738e0], edx
         mov edx, dword ptr [esi + 01ch]
-        mov dword ptr [eax + ogl_material_draw_view_101738e4], edx
+        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 4], edx
         mov edx, dword ptr [esi + 020h]
-        mov dword ptr [eax + ogl_material_draw_view_101738e8], edx
+        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 8], edx
         mov edx, dword ptr [esi + 024h]
-        mov dword ptr [eax + ogl_material_draw_view_101738f8], edx
+        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 18h], edx
         mov edx, dword ptr [esi + 028h]
-        mov dword ptr [eax + ogl_material_draw_view_101738fc], edx
+        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 1Ch], edx
         mov edx, dword ptr [esi + 02ch]
-        mov dword ptr [eax + ogl_material_draw_view_10173900], edx
+        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 20h], edx
         mov eax, dword ptr [esp + 01ch]
         mov edx, dword ptr [eax + 04h]
         test edx, edx
@@ -996,21 +996,21 @@ __declspec(naked) void __cdecl draw_ogl_material_strip_1004aca0(void*, std::uint
         fld dword ptr [eax + ebp + 0d0h]
         fstp dword ptr [esp + 034h]
         fld st(0)
-        fmul dword ptr [4*ecx + ogl_material_draw_view_1017a448]
+        fmul dword ptr [4*ecx + ogl_material_draw_view_10179e48 + 600h]
         fadd st(0), st(2)
         fstp dword ptr [8*ecx + ogl_material_draw_view_10179e48]
         fld dword ptr [esp + 034h]
-        fmul dword ptr [4*ecx + ogl_material_draw_view_1017a448]
+        fmul dword ptr [4*ecx + ogl_material_draw_view_10179e48 + 600h]
         fadd dword ptr [esp + 018h]
-        fstp dword ptr [8*ecx + ogl_material_draw_view_10179e4c]
-        fmul dword ptr [4*ecx + ogl_material_draw_view_1017a450]
+        fstp dword ptr [8*ecx + ogl_material_draw_view_10179e48 + 4h]
+        fmul dword ptr [4*ecx + ogl_material_draw_view_10179e48 + 608h]
         fadd st(0), st(1)
-        fstp dword ptr [8*ecx + ogl_material_draw_view_10179e58]
+        fstp dword ptr [8*ecx + ogl_material_draw_view_10179e48 + 10h]
         fstp st(0)
         fld dword ptr [esp + 034h]
-        fmul dword ptr [4*ecx + ogl_material_draw_view_1017a450]
+        fmul dword ptr [4*ecx + ogl_material_draw_view_10179e48 + 608h]
         fadd dword ptr [esp + 018h]
-        fstp dword ptr [8*ecx + ogl_material_draw_view_10179e5c]
+        fstp dword ptr [8*ecx + ogl_material_draw_view_10179e48 + 14h]
         fld dword ptr [eax + esi + 0d4h]
         fld dword ptr [eax + esi + 0d8h]
         fld dword ptr [eax + esi + 0dch]
@@ -1018,29 +1018,29 @@ __declspec(naked) void __cdecl draw_ogl_material_strip_1004aca0(void*, std::uint
         fld dword ptr [edx + esi]
         fstp dword ptr [esp + 034h]
         fld st(0)
-        fmul dword ptr [4*edi + ogl_material_draw_view_1017a448]
+        fmul dword ptr [4*edi + ogl_material_draw_view_10179e48 + 600h]
         fadd st(0), st(2)
         fstp dword ptr [8*edi + ogl_material_draw_view_10179e48]
         fld dword ptr [esp + 034h]
-        fmul dword ptr [4*edi + ogl_material_draw_view_1017a448]
+        fmul dword ptr [4*edi + ogl_material_draw_view_10179e48 + 600h]
         fadd dword ptr [esp + 018h]
-        fstp dword ptr [8*edi + ogl_material_draw_view_10179e4c]
-        fmul dword ptr [4*edi + ogl_material_draw_view_1017a450]
+        fstp dword ptr [8*edi + ogl_material_draw_view_10179e48 + 4h]
+        fmul dword ptr [4*edi + ogl_material_draw_view_10179e48 + 608h]
         fadd st(0), st(1)
-        fstp dword ptr [8*edi + ogl_material_draw_view_10179e58]
+        fstp dword ptr [8*edi + ogl_material_draw_view_10179e48 + 10h]
         fstp st(0)
         fld dword ptr [esp + 034h]
-        fmul dword ptr [4*edi + ogl_material_draw_view_1017a450]
+        fmul dword ptr [4*edi + ogl_material_draw_view_10179e48 + 608h]
         fadd dword ptr [esp + 018h]
-        fstp dword ptr [8*edi + ogl_material_draw_view_10179e5c]
+        fstp dword ptr [8*edi + ogl_material_draw_view_10179e48 + 14h]
         jmp loc_1004b242
     loc_1004b00e:
         cmp ebp, eax
         je loc_1004b039
         mov eax, dword ptr [esp + 030h]
         mov edx, dword ptr [ebp]
-        push offset ogl_material_draw_view_1017a4c8
-        push offset ogl_material_draw_view_1016fcc0
+        push offset ogl_material_draw_view_10179e48 + 680h
+        push offset ogl_material_draw_view_1016fac0 + 200h
         mov ecx, dword ptr [eax + 018h]
         mov eax, dword ptr [eax + 010h]
         push ecx
@@ -1110,8 +1110,8 @@ __declspec(naked) void __cdecl draw_ogl_material_strip_1004aca0(void*, std::uint
         mov dword ptr [esp + 034h], ebx
         lea esi, [esi + 4*edx + 08h]
         lea edx, [edi + 2*edi]
-        lea ecx, [4*ecx + ogl_material_draw_view_101738e8]
-        lea edx, [4*edx + ogl_material_draw_view_101738e8]
+        lea ecx, [4*ecx + ogl_material_draw_view_101738e0 + 8]
+        lea edx, [4*edx + ogl_material_draw_view_101738e0 + 8]
     loc_1004b0ec:
         mov ebx, dword ptr [eax - 08h]
         add eax, 0ch
@@ -1134,7 +1134,7 @@ __declspec(naked) void __cdecl draw_ogl_material_strip_1004aca0(void*, std::uint
         mov dword ptr [esp + 034h], ebx
         jne loc_1004b0ec
     loc_1004b124:
-        lea eax, [4*edi + ogl_material_draw_view_1017a448]
+        lea eax, [4*edi + ogl_material_draw_view_10179e48 + 600h]
         mov esi, dword ptr [esp + 014h]
         push eax
         mov eax, edi
@@ -1169,8 +1169,8 @@ __declspec(naked) void __cdecl draw_ogl_material_strip_1004aca0(void*, std::uint
         fld dword ptr [eax + ebp + 0d0h]
         fstp dword ptr [esp + 020h]
         jle loc_1004b1dc
-        lea ebp, [8*ecx + ogl_material_draw_view_10179e4c]
-        lea edx, [4*ecx + ogl_material_draw_view_1017a448]
+        lea ebp, [8*ecx + ogl_material_draw_view_10179e48 + 4h]
+        lea edx, [4*ecx + ogl_material_draw_view_10179e48 + 600h]
         mov esi, ebx
     loc_1004b1b0:
         fld dword ptr [esp + 034h]
@@ -1200,8 +1200,8 @@ __declspec(naked) void __cdecl draw_ogl_material_strip_1004aca0(void*, std::uint
         fld dword ptr [edx + esi]
         fstp dword ptr [esp + 020h]
         jle loc_1004b242
-        lea edx, [8*edi + ogl_material_draw_view_10179e4c]
-        lea eax, [4*edi + ogl_material_draw_view_1017a448]
+        lea edx, [8*edi + ogl_material_draw_view_10179e48 + 4h]
+        lea eax, [4*edi + ogl_material_draw_view_10179e48 + 600h]
         mov esi, ebx
     loc_1004b21e:
         fld dword ptr [esp + 034h]
@@ -1293,7 +1293,7 @@ __declspec(naked) void __cdecl draw_ogl_material_strip_1004aca0(void*, std::uint
         mov dword ptr [esp + 030h], eax
         jge loc_1004b351
         mov ecx, ebx
-        lea eax, [esi + ogl_material_draw_view_10172cd4]
+        lea eax, [esi + ogl_material_draw_view_10172cd0 + 4]
         sub ecx, ebp
     loc_1004b33c:
         mov edx, dword ptr [esp + 030h]

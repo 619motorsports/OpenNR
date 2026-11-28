@@ -9,6 +9,8 @@ std::int32_t __cdecl file_chdir_005cfd14(const char*);
 std::int32_t __cdecl file_open_read_005cfd0e(PapyFile**, const char*);
 std::int32_t __cdecl file_close_005cfd08(PapyFile*);
 
+const char layout_directory_007564c8[] = "LAYOUT";
+
 // NR2003.exe 0060DCF0..0060DE04.
 __declspec(noinline) std::uint8_t __cdecl instantiate_layout_0060dcf0(void*, void* records, void*) {
     struct Capture { void* view; std::uint32_t base, child, limit; std::uint8_t failed; }; volatile Capture saved;

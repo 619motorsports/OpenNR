@@ -1,6 +1,10 @@
 #include "ogl_white_resource.h"
 
 namespace nr::graphics {
+// The dummy EDX argument keeps the receiver in ECX and the node on the stack.
+extern "C" __declspec(dllimport) void __fastcall ogl_rts_remove_node(void*, void*, void*);
+#pragma comment(linker, "/alternatename:__imp_@ogl_rts_remove_node@12=__imp_?Remove@RBNodeBase@@QAEXPAV1@@Z")
+
 // rend_ogl.dll 100369F0, 16 bytes.
 std::uint32_t __fastcall key_ogl_white_100369f0(void* key, void*, const void* texture) {
     const auto name = ogl_frame_field<const char*>(const_cast<void*>(texture), 0x50);
@@ -17,10 +21,9 @@ void* __fastcall leftmost_ogl_node_10011cc0(void* node) {
     return node;
 }
 
-// rend_ogl.dll 10057DCE, 6 bytes. Reuse the actual RTS Remove provider.
+// Stock 10057DCE jumps through the RTS Remove IAT slot at 1006532C.
 void __fastcall remove_ogl_node_10057dce(void* sentinel, void*, void* node) {
-    static_cast<nr2003::menus::ResourceNodeBase*>(sentinel)->remove_005cfe04(
-        static_cast<nr2003::menus::ResourceNodeBase*>(node));
+    ogl_rts_remove_node(sentinel, nullptr, node);
 }
 
 // rend_ogl.dll 10037030, 201 bytes.
@@ -44,18 +47,19 @@ void* __fastcall erase_ogl_white_cache_10037030(void* cache, void*, void** resul
     }
     ogl_frame_field<std::uint32_t>(cache, 0) = count - 1u;
     remove_ogl_node_10057dce(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(cache) + 4u), nullptr, node);
-    const auto first_guard = ogl_frame_field<std::uint8_t>(&ogl_cache_allocator_guard_1018ee5d, 0);
+    auto& guard = ogl_cache_allocator_1018ee40.exit_registered;
+    const auto first_guard = guard;
     ogl_frame_field<void*>(node, 8) = nullptr;
     ogl_frame_field<void*>(node, 0x0C) = nullptr;
     ogl_frame_field<void*>(node, 4) = nullptr;
     if (!(first_guard & 1)) {
-        ogl_frame_field<std::uint8_t>(&ogl_cache_allocator_guard_1018ee5d, 0) = first_guard | 1u;
+        guard = static_cast<std::uint8_t>(first_guard | 1u);
         register_ogl_exit_callback_100595d3(&ogl_shared_exit_callback_10057a30);
     }
     dispose_ogl_texture_key_10036aa0(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(node) + 0x10u));
-    const auto second_guard = ogl_frame_field<std::uint8_t>(&ogl_cache_allocator_guard_1018ee5d, 0);
+    const auto second_guard = guard;
     if (!(second_guard & 1)) {
-        ogl_frame_field<std::uint8_t>(&ogl_cache_allocator_guard_1018ee5d, 0) = second_guard | 1u;
+        guard = static_cast<std::uint8_t>(second_guard | 1u);
         register_ogl_exit_callback_100595d3(&ogl_shared_exit_callback_10057a30);
     }
     ogl_mem_free_10057d08(node);

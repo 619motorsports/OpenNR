@@ -2,15 +2,21 @@
 #error This callback requires the extended x87 compiler rule.
 #endif
 #include "vehicle_state_startup.h"
+#include "x87_integer.h"
+#include "x87_trig.h"
 #include "../network/discovery_configuration.h"
 #include <winsock2.h>
 #include "game_server_track_initialize.h"
 #include "game_server_session_transition.h"
 #include "../physics/track_coordinates.h"
+#include "../physics/track_edges.h"
 #include "../physics/model_damage_input.h"
 #include "../physics/model_damage_totals.h"
 #include "../physics/damage_classification.h"
 #include "../network/session_protected_double.h"
+#include "../network/recording_session_results.h"
+#include "../network/context_transfers.h"
+#include "session_result_gate.h"
 #include "../physics/track_model_resources.h"
 #include "../physics/track_model_binding.h"
 #include "model_row_condition.h"
@@ -27,11 +33,22 @@
 #include "game_server_track_controller.h"
 #include "../network/socket_service.h"
 #include "../menus/sound_curves.h"
+#include "../menus/audio_tick.h"
+#include "../menus/audio_startup.h"
+#include "../physics/pit_lane_query.h"
+#include "../physics/session_collision_helpers.h"
 #include <cstring>
 static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384, "x87 extended format required");
 
 namespace nr2003::core {
+// Main 0074BA58, 006EE484 and 006F4A4C: the replay and vehicle paths share these values.
+std::uint32_t auxiliary_group_selectors_0074ba58[] = {10, 7};
+alignas(float) const std::uint8_t auxiliary_turn_006ee484[] = {0xdb, 0x0f, 0xc9, 0x40};
+alignas(float) const std::uint8_t track_frame_angle_006f4a4c[] = {0xdb, 0x0f, 0x49, 0x40};
+
 namespace vehicle_extended_abi {
+long double __cdecl context_latency_005c32d0(std::uint8_t*)
+    __asm__("?context_latency_005c32d0@network@nr2003@@YANPAE@Z");
 long double __cdecl random_uniform_005f56b0(unsigned)
     __asm__("?random_uniform_005f56b0@core@nr2003@@YAXI@Z");
 long double __cdecl model_time_00509a20()
@@ -49,6 +66,13 @@ __declspec(noinline) long double __cdecl model_time_00509a20() {
 
 long double __cdecl get_damage_scale_00547ec0()
     __asm__("?get_damage_scale_00547ec0@physics@nr@@YAMXZ");
+void __cdecl calculate_track_frame_words_005f5960(void*, std::uint32_t, std::uint32_t, std::uint32_t)
+    __asm__("?calculate_track_frame_005f5960@physics@nr@@YAXPAXMMM@Z");
+long double __thiscall pit_lane_distance_00536210(nr::physics::PitLaneMap*, std::int32_t)
+    __asm__("?distance_00536210@PitLaneMap@physics@nr@@QAEXH@Z");
+std::uint8_t __thiscall pit_lane_rectangle_words_005368c0(nr::physics::PitLaneMap*, void*, const void*,
+    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint8_t*)
+    __asm__("?rectangle_005368c0@PitLaneMap@physics@nr@@QAEEPAXPBXMMMMMPAE@Z");
 }
 
 // Main 00403720, 117 bytes. Keep the random sample extended until integer conversion.
@@ -446,144 +470,6 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_slot_005235b0(
     }
 }
 
-// Main 00523B00, 724 bytes. Preserve FLOAT stores and the unbounded angle loops.
-__declspec(noinline) void __thiscall VehicleAuxiliaryControl::write_group_00523b00(void*, std::uint32_t, std::uint8_t) {
-    using Word = std::uint32_t;
-    using Byte = std::uint8_t;
-    const Word self = reinterpret_cast<Word>(this);
-    const Word home = reinterpret_cast<Word>(__builtin_frame_address(0)) + 8u;
-    const Word output = *reinterpret_cast<const volatile Word*>(home);
-    if (!output) return;
-    const Word index = *reinterpret_cast<const volatile Word*>(home + 4u);
-    *reinterpret_cast<volatile Word*>(output) = 0;
-    const Word group = self + 0x282u + index * 0xcbu;
-    if (group_enabled_0040ee50(index) == 0) return;
-    Word model = *reinterpret_cast<const volatile Word*>(self + 0x89u);
-    const Word active = *reinterpret_cast<const volatile Word*>(model + 4u);
-    if (!(active && *reinterpret_cast<const volatile Byte*>(home + 8u) == 0)
-        && *reinterpret_cast<const volatile Byte*>(group + 0xcau) == 0) return;
-    if (*reinterpret_cast<const volatile Word*>(group + 0xc2u) == 0) return;
-    if (*reinterpret_cast<const volatile Byte*>(self + 0x64u) == 0) return;
-    if (*reinterpret_cast<const volatile Byte*>(group) == 0) return;
-    if (*reinterpret_cast<const volatile Byte*>(self + 0x88u) != 0) return;
-    if (auxiliary_all_flags_0040edc0() == 0
-        && *reinterpret_cast<const volatile std::int32_t*>(group + 0xc6u) <= 0) return;
-    if (*reinterpret_cast<const volatile Byte*>(group + 0xcau) == 0) {
-        model = *reinterpret_cast<const volatile Word*>(self + 0x89u);
-        if (track_model_alternate_00535410(reinterpret_cast<void*>(model)) == 0) {
-            model = *reinterpret_cast<const volatile Word*>(self + 0x89u);
-            if (auxiliary_model_kind_five_00535440(reinterpret_cast<void*>(model)) == 0) return;
-        }
-    }
-    Word flags = *reinterpret_cast<const volatile Word*>(output);
-    flags |= 1u;
-    *reinterpret_cast<volatile Word*>(output) = flags;
-    if (*reinterpret_cast<const volatile std::int32_t*>(group + 0xc6u) > 0)
-        *reinterpret_cast<volatile Word*>(output) = flags | 2u;
-
-    long double first = *reinterpret_cast<const volatile float*>(group + 1u);
-    first *= *reinterpret_cast<const volatile float*>(self + 0x58u);
-    first += *reinterpret_cast<const volatile float*>(self);
-    long double second = *reinterpret_cast<const volatile float*>(group + 5u);
-    second *= *reinterpret_cast<const volatile float*>(self + 0x5cu);
-    *reinterpret_cast<volatile float*>(output + 4u) = static_cast<float>(first - second);
-    first = *reinterpret_cast<const volatile float*>(group + 5u);
-    first *= *reinterpret_cast<const volatile float*>(self + 0x58u);
-    second = *reinterpret_cast<const volatile float*>(self + 0x5cu);
-    second *= *reinterpret_cast<const volatile float*>(group + 1u);
-    first += second;
-    first += *reinterpret_cast<const volatile float*>(self + 4u);
-    *reinterpret_cast<volatile float*>(output + 8u) = static_cast<float>(first);
-    first = *reinterpret_cast<const volatile float*>(self + 0x60u);
-    first += *reinterpret_cast<const volatile float*>(group + 9u);
-    *reinterpret_cast<volatile float*>(output + 0x10u) = static_cast<float>(first);
-
-    first = *reinterpret_cast<const volatile float*>(self + 0x82u);
-    model = *reinterpret_cast<const volatile Word*>(self + 0x89u);
-    first *= *reinterpret_cast<const volatile float*>(group + 0x11u);
-    const Word model_active = *reinterpret_cast<const volatile Word*>(model + 4u);
-    auto* factor = reinterpret_cast<volatile float*>(home + 8u);
-    *factor = static_cast<float>(first);
-    bool blend = false;
-    if (model_active && *reinterpret_cast<const volatile Byte*>(self + 0x81u)) {
-        const long double amount = *factor;
-        const long double zero = *static_cast<const volatile float*>(&nr::physics::track_zero_006ea454);
-        blend = amount > zero;
-    }
-    if (blend) {
-        long double inverse = *static_cast<const volatile float*>(&nr::physics::track_one_006e97d8);
-        const Word bits = *reinterpret_cast<const volatile Word*>(home + 8u);
-        inverse -= *factor;
-        *reinterpret_cast<volatile Word*>(output + 0x20u) = bits;
-        first = *reinterpret_cast<const volatile float*>(self + 0x71u);
-        first *= *reinterpret_cast<const volatile float*>(group + 1u);
-        first += *reinterpret_cast<const volatile float*>(self + 0x79u);
-        second = *reinterpret_cast<const volatile float*>(group + 5u);
-        second *= *reinterpret_cast<const volatile float*>(self + 0x75u);
-        first -= second;
-        first *= *factor;
-        second = inverse * *reinterpret_cast<const volatile float*>(output + 4u);
-        *reinterpret_cast<volatile float*>(output + 4u) = static_cast<float>(first + second);
-        first = *reinterpret_cast<const volatile float*>(self + 0x75u);
-        first *= *reinterpret_cast<const volatile float*>(group + 1u);
-        second = *reinterpret_cast<const volatile float*>(group + 5u);
-        second *= *reinterpret_cast<const volatile float*>(self + 0x71u);
-        first += second;
-        first += *reinterpret_cast<const volatile float*>(self + 0x7du);
-        first *= *factor;
-        second = inverse * *reinterpret_cast<const volatile float*>(output + 8u);
-        *reinterpret_cast<volatile float*>(output + 8u) = static_cast<float>(first + second);
-        long double angle = *reinterpret_cast<const volatile float*>(self + 0x6du);
-        angle += *reinterpret_cast<const volatile float*>(group + 9u);
-        first = *reinterpret_cast<const volatile float*>(output + 0x10u);
-        first -= *reinterpret_cast<const volatile float*>(track_frame_angle_006f4a4c);
-        auto* bound = reinterpret_cast<volatile float*>(home);
-        *bound = static_cast<float>(first);
-        while (angle < static_cast<long double>(*bound))
-            angle += *reinterpret_cast<const volatile float*>(auxiliary_turn_006ee484);
-        first = *reinterpret_cast<const volatile float*>(output + 0x10u);
-        first += *reinterpret_cast<const volatile float*>(track_frame_angle_006f4a4c);
-        *bound = static_cast<float>(first);
-        while (angle > static_cast<long double>(*bound))
-            angle -= *reinterpret_cast<const volatile float*>(auxiliary_turn_006ee484);
-        angle *= *factor;
-        second = inverse * *reinterpret_cast<const volatile float*>(output + 0x10u);
-        *reinterpret_cast<volatile float*>(output + 0x10u) = static_cast<float>(angle + second);
-    } else *reinterpret_cast<volatile Word*>(output + 0x20u) = 0;
-
-    long double angle = *reinterpret_cast<const volatile float*>(output + 0x10u);
-    if (angle < *static_cast<const volatile float*>(&nr::physics::track_zero_006ea454)) {
-        do { angle += *reinterpret_cast<const volatile float*>(auxiliary_turn_006ee484); }
-        while (angle < *static_cast<const volatile float*>(&nr::physics::track_zero_006ea454));
-        *reinterpret_cast<volatile float*>(output + 0x10u) = static_cast<float>(angle);
-    }
-    angle = *reinterpret_cast<const volatile float*>(output + 0x10u);
-    if (angle >= *reinterpret_cast<const volatile float*>(auxiliary_turn_006ee484)) {
-        do { angle -= *reinterpret_cast<const volatile float*>(auxiliary_turn_006ee484); }
-        while (angle >= *reinterpret_cast<const volatile float*>(auxiliary_turn_006ee484));
-        *reinterpret_cast<volatile float*>(output + 0x10u) = static_cast<float>(angle);
-    }
-    for (Word i = 0; i < 3; ++i) {
-        const Word value = *reinterpret_cast<const volatile Word*>(self + 0x24u + 4u * i);
-        *reinterpret_cast<volatile Word*>(output + 0x14u + 4u * i) = value;
-    }
-    const Word height = *reinterpret_cast<const volatile Word*>(self + 8u);
-    *reinterpret_cast<volatile Word*>(output + 0xcu) = height;
-    const Word first_value = *reinterpret_cast<const volatile Word*>(group + 0xdu);
-    *reinterpret_cast<volatile Word*>(output + 0x24u) = first_value;
-    const Word second_value = *reinterpret_cast<const volatile Word*>(group + 0x15u);
-    *reinterpret_cast<volatile Word*>(output + 0x28u) = second_value;
-    model = *reinterpret_cast<const volatile Word*>(self + 0x89u);
-    const Word current_index = *reinterpret_cast<const volatile Word*>(home + 4u);
-    const Word model_index = *reinterpret_cast<const volatile Word*>(model + 0x5b2u);
-    *reinterpret_cast<volatile Word*>(output + 0x30u) = current_index;
-    *reinterpret_cast<volatile Word*>(output + 0x2cu) = model_index;
-    if (*reinterpret_cast<const volatile Byte*>(self + 0xfeu)) {
-        flags = *reinterpret_cast<const volatile Word*>(output);
-        *reinterpret_cast<volatile Word*>(output) = flags | 4u;
-    }
-}
-
 // Main 00557E40, 151 bytes. Every return reloads the original FLOAT argument home.
 __declspec(noinline) float __thiscall VehicleAuxiliaryParameters::read_float_00557e40(std::uint32_t) {
     using Word = std::uint32_t;
@@ -615,9 +501,9 @@ __declspec(noinline) float __thiscall VehicleAuxiliaryParameters::read_float_005
             amount /= *reinterpret_cast<const volatile float*>(descriptor + 0xau);
             amount += *reinterpret_cast<const volatile float*>(&menus::audio_fade_step_006ea4cc);
             *floating_home = static_cast<float>(amount);
-            amount = *floating_home;
-            // Native FISTP uses the current x87 rounding mode, unlike a C++ cast.
-            __asm__ volatile("fistpl %0" : "=m"(rounded) : "t"(amount) : "st");
+            volatile Word integral;
+            binding_store_rounded_integer(integral, *floating_home);
+            rounded = static_cast<std::int32_t>(integral);
         }
         const auto output_kind = *reinterpret_cast<const volatile std::uint16_t*>(descriptor);
         *home = static_cast<Word>(rounded);
@@ -645,6 +531,42 @@ inline std::uint16_t compare_ordered(long double left, long double right) {
     __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(status) : "t"(left), "u"(right) : "st", "st(1)");
     return status;
 }
+}
+
+// Keep the legacy void symbol: its frame caller consumes the genuine extended ST0 result.
+long double __fastcall track_frame_damage_total_0054ba90(TrackFrameDamage*, void*)
+    __asm__("?total_0054ba90@TrackFrameDamage@core@nr2003@@QAEXXZ");
+
+// Main 0054BA90, 107 bytes. Retain the separate extended products and additions.
+__declspec(noinline) long double __fastcall track_frame_damage_total_0054ba90(TrackFrameDamage* damage, void*) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(damage);
+    volatile long double total = *static_cast<const volatile float*>(&nr::physics::track_zero_006ea454);
+    for (Word index = 0; index < 11u; ++index) {
+        const long double component = *reinterpret_cast<const volatile float*>(self + 16u + 4u * index);
+        const long double scale = *reinterpret_cast<const volatile float*>(track_frame_damage_scale_006f587c);
+        volatile long double product = component * scale;
+        total = total + product;
+    }
+    const long double component = *reinterpret_cast<const volatile float*>(self + 0x58u);
+    const auto flag = *reinterpret_cast<const volatile std::uint8_t*>(self + 15u);
+    const long double half = *static_cast<const volatile float*>(&nr::physics::track_half_006ea44c);
+    volatile long double product = component * half;
+    total = total + product;
+    const long double last = (flag & 1u) != 0
+        ? *reinterpret_cast<const volatile float*>(self + 0x54u)
+        : *static_cast<const volatile float*>(&nr::physics::track_zero_006ea454);
+    const long double last_half = *static_cast<const volatile float*>(&nr::physics::track_half_006ea44c);
+    volatile long double last_product = last * last_half;
+    const auto fields = *reinterpret_cast<const volatile std::uint16_t*>(self + 2u) & 0xfffu;
+    total = total + last_product;
+    for (Word index = 0; index < 4u; ++index) {
+        if (((fields >> (index * 2u)) & 3u) != 0) {
+            const long double quarter = *reinterpret_cast<const volatile float*>(&nr::physics::surface_quarter_006ea50c);
+            total = total + quarter;
+        }
+    }
+    return total;
 }
 
 // Main 0054B4F0, 89 bytes. Compare the extended sum after its FLOAT publication.
@@ -1281,6 +1203,52 @@ __declspec(noinline) std::uint32_t __thiscall VehicleAuxiliaryControl::write_con
     return 1;
 }
 
+// Main 005215C0, 300 bytes. Keep the copied pose and captured state across all four queries.
+__declspec(noinline) void __thiscall VehicleAuxiliaryControl::update_contact_flags_005215c0() {
+    using Word = std::uint32_t;
+    using Byte = std::uint8_t;
+    const Word self = reinterpret_cast<Word>(this);
+    const Word model = *reinterpret_cast<const volatile Word*>(self + 0x89u);
+    *reinterpret_cast<volatile Word*>(self + 0x104u) = 0;
+    *reinterpret_cast<volatile Byte*>(self + 0x108u) = 1;
+    const Word state = *reinterpret_cast<const volatile Word*>(model + 0x5aeu);
+    if (!state) return;
+    if (*reinterpret_cast<const volatile Byte*>(self + 0x8du) == 0) {
+        const auto index = *reinterpret_cast<const volatile std::int32_t*>(self + 0x65u);
+        if (nr::physics::pit_lane_map_00bdbd98.contains_00536660(reinterpret_cast<void*>(state), index, nullptr) != 0)
+            *reinterpret_cast<volatile Word*>(self + 0x104u) = 0x3f800000u;
+        else
+            *reinterpret_cast<volatile Byte*>(self + 0x108u) = 0;
+        return;
+    }
+    Word pose[22];
+    for (Word index = 0; index < 22u; ++index)
+        pose[index] = *reinterpret_cast<const volatile Word*>(state + 4u * index);
+    float point[3];
+    Byte longitudinal;
+    for (Word corner = 0; corner < 4u; ++corner) {
+        menus::transform_audio_voice_vector_005f6d20(point, reinterpret_cast<const float*>(state + 0x58u),
+                                                   auxiliary_contact_offsets_0074ba60 + 3u * corner);
+        const auto* local = static_cast<const volatile float*>(point);
+        const auto* origin = reinterpret_cast<const volatile float*>(state);
+        volatile long double x = static_cast<long double>(local[0]) + origin[0];
+        volatile long double y = static_cast<long double>(local[1]) + origin[1];
+        volatile long double z = static_cast<long double>(local[2]) + origin[2];
+        point[0] = static_cast<float>(x);
+        point[1] = static_cast<float>(y);
+        point[2] = static_cast<float>(z);
+        write_track_position_005f58d0(pose, point);
+        const auto index = *reinterpret_cast<const volatile std::int32_t*>(self + 0x65u);
+        if (nr::physics::pit_lane_map_00bdbd98.contains_00536660(pose, index, &longitudinal) != 0) {
+            const long double previous = *reinterpret_cast<const volatile float*>(self + 0x104u);
+            const long double step = *reinterpret_cast<const volatile float*>(&menus::audio_extra_voice_scale_006f4a2c);
+            volatile long double total = previous + step;
+            *reinterpret_cast<volatile float*>(self + 0x104u) = static_cast<float>(total);
+        }
+        if (longitudinal == 0) *reinterpret_cast<volatile Byte*>(self + 0x108u) = 0;
+    }
+}
+
 // Main 00523990, 301 bytes. The last native test also accepts unordered comparisons.
 __declspec(noinline) std::uint8_t __thiscall VehicleAuxiliaryControl::requires_attention_00523990() {
     using Word = std::uint32_t;
@@ -1324,44 +1292,6 @@ __declspec(noinline) std::uint8_t __thiscall VehicleAuxiliaryControl::requires_a
     if ((compare_ordered(current, one) & 0x100u) == 0) return 0;
     if ((*reinterpret_cast<const volatile Word*>(descriptor + 0xcu) & 0x3fu) == 0x3fu) return 1;
     return (*reinterpret_cast<const volatile Byte*>(descriptor + 0xeu) & 0x80u) != 0;
-}
-
-// Main 00520910, 347 bytes. The index stays live until after the descriptor callback.
-__declspec(noinline) float __thiscall VehicleAuxiliarySwitches::sample_00520910(std::uint32_t, const void*) {
-    using Word = std::uint32_t;
-    const float fallback = *static_cast<const volatile float*>(&nr::physics::track_zero_006ea454);
-    const Word owner = *reinterpret_cast<const volatile Word*>(this);
-    if (!owner) return fallback;
-    const auto* home = reinterpret_cast<const volatile Word*>(static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8u);
-    Word descriptor = home[1];
-    if (!descriptor) {
-        const Word table = *reinterpret_cast<const volatile Word*>(owner);
-        const Word entry = *reinterpret_cast<const volatile Word*>(table + 4u);
-        using Current = void* (__thiscall*)(void*);
-        descriptor = reinterpret_cast<Word>(reinterpret_cast<Current>(entry)(reinterpret_cast<void*>(owner)));
-        if (!descriptor) return fallback;
-    }
-    const Word index = home[0];
-    static constexpr Word offsets[] = {
-        0x18, 0x1c, 0x20, 0x24, 0x28, 0x14, 0x10, 0x34, 0x30,
-        0x2c, 0x38, 0x58, 0x60, 0x5c, 0x54, 0x4c, 0x50
-    };
-    if (index < 17u) return *reinterpret_cast<const volatile float*>(descriptor + offsets[index]);
-    if (index < 19u) {
-        const Word flags = *reinterpret_cast<const volatile Word*>(descriptor + 0xcu);
-        if ((flags >> (index + 12u)) & 1u) return *static_cast<const volatile float*>(&nr::physics::track_one_006e97d8);
-        return *static_cast<const volatile float*>(&nr::physics::track_zero_006ea454);
-    }
-    if (index < 23u) return *reinterpret_cast<const volatile float*>(descriptor + 4u * index - 0x10u);
-    if (index < 27u) {
-        const Word flags = *reinterpret_cast<const volatile std::uint16_t*>(descriptor);
-        const Word pair = (flags >> (6u + 2u * (index - 23u))) & 3u;
-        if (pair == 0) return *static_cast<const volatile float*>(&nr::physics::track_zero_006ea454);
-        if (pair == 1) return *reinterpret_cast<const volatile float*>(controller_smoothing_new_006ea674);
-        if (pair == 2) return *reinterpret_cast<const volatile float*>(controller_smoothing_old_006ea670);
-        return *static_cast<const volatile float*>(&nr::physics::track_one_006e97d8);
-    }
-    return fallback;
 }
 
 // Main 00520DF0, 82 bytes. Both tests run for index15, including when the first is true.
@@ -1418,12 +1348,14 @@ __declspec(noinline) std::uint8_t __thiscall VehicleAuxiliarySwitches::active_hi
     return active;
 }
 
+// Main 00521140, 10 bytes. Forward the extended result without a narrowing store.
+__declspec(noinline) long double __thiscall VehicleAuxiliarySwitches::current_total_00521140() {
+    return auxiliary_value_total_00521160(reinterpret_cast<const std::uint8_t*>(this) + 0xf);
+}
+
 // Main 00521150, 13 bytes. The backend takes a real stack pointer argument and returns extended ST0.
 __declspec(noinline) long double __thiscall VehicleAuxiliarySwitches::activity_total_00521150() {
-    // Keep the original stack argument when the backend is defined here.
-    using Total = long double (__stdcall*)(const void*);
-    Total volatile total = &auxiliary_value_total_00521160;
-    return total(reinterpret_cast<const void*>(reinterpret_cast<std::uint32_t>(this) + 0xe7u));
+    return auxiliary_value_total_00521160(reinterpret_cast<const std::uint8_t*>(this) + 0xe7);
 }
 
 // Main 00520F80, 48 bytes. The reference read follows the backend and division precedes the threshold read.
@@ -1438,118 +1370,352 @@ __declspec(noinline) std::uint8_t __thiscall VehicleAuxiliarySwitches::relative_
     return (compare_ordered(ratio, threshold) & 0x4100u) == 0;
 }
 
-// Original four-byte owners used by the total calculation and existing callers.
-alignas(4) std::uint8_t model_weight_selection_00bdbd00[4]{};
+// Four-byte constant views for the vehicle and track callbacks.
 alignas(4) extern const std::uint8_t damage_selection_threshold_006ea470[4] = {0xcd, 0xcc, 0xcc, 0x3e};
 alignas(4) extern const std::uint8_t controller_step_constant_006ef640[4] = {0x9a, 0x99, 0x99, 0x3e};
 alignas(4) extern const std::uint8_t controller_step_constant_006efb28[4] = {0xcd, 0xcc, 0x4c, 0x3f};
 alignas(4) extern const std::uint8_t controller_step_constant_006f47ac[4] = {0x8f, 0xc2, 0xf5, 0x3c};
-extern const float auxiliary_total_factor_006ea4e0 = 0.07f;
-extern const float auxiliary_total_limit_006f4a28 = 1.001f;
 
-// Main 00521160..00521529, 970 bytes. Keep the three chains and their original read order.
-__declspec(noinline) long double __stdcall auxiliary_value_total_00521160(const void*) {
+// Main 005218C0..0052193E, 127 bytes. The angle and segment output reuse original argument homes.
+__declspec(noinline) void __thiscall VehicleAuxiliaryControl::bind_position_005218c0(std::uint32_t, const void*) {
     using Word = std::uint32_t;
-    const Word mode = *reinterpret_cast<const volatile Word*>(model_weight_selection_00bdbd00);
-    volatile long double lower_weight = *static_cast<const volatile float*>(&nr::physics::track_half_006ea44c);
-    volatile long double upper_weight = *static_cast<const volatile float*>(&nr::physics::track_half_006ea44c);
-    float first_weight = 0.3f;
-    switch (mode) {
-    case 0:
-        lower_weight = *reinterpret_cast<const volatile float*>(nr::physics::track_link_constant_006f4658);
-        upper_weight = *static_cast<const volatile float*>(&nr::physics::track_half_006ea44c);
-        first_weight = 0.05f;
-        break;
-    case 1:
-        lower_weight = *reinterpret_cast<const volatile float*>(damage_selection_threshold_006ea470);
-        upper_weight = *reinterpret_cast<const volatile float*>(nr::physics::track_link_constant_006f4658);
-        first_weight = 0.15f;
-        break;
-    case 2:
-        lower_weight = *reinterpret_cast<const volatile float*>(nr::physics::track_link_constant_006f4658);
-        upper_weight = *reinterpret_cast<const volatile float*>(damage_selection_threshold_006ea470);
-        first_weight = 0.35f;
-        break;
-    case 3:
-        lower_weight = *reinterpret_cast<const volatile float*>(nr::physics::track_link_constant_006ec6d8);
-        upper_weight = *reinterpret_cast<const volatile float*>(damage_selection_threshold_006ea470);
-        first_weight = 0.45f;
-        break;
-    case 4:
-        lower_weight = *reinterpret_cast<const volatile float*>(&nr::physics::surface_three_quarters_006ed6c8);
-        upper_weight = *reinterpret_cast<const volatile float*>(damage_selection_threshold_006ea470);
-        first_weight = 0.65f;
-        break;
-    default:
-        break;
-    }
-    const Word fields = *reinterpret_cast<const volatile Word*>(
-        static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8u);
-    volatile long double baseline = upper_weight + lower_weight;
-    baseline = baseline + static_cast<long double>(first_weight);
-    auto clamp = [&](Word index) -> long double {
-        long double value = *reinterpret_cast<const volatile float*>(fields + 4u * index);
-        const long double limit = *static_cast<const volatile float*>(&nr::physics::track_one_006e97d8);
-        if ((compare_ordered(value, limit) & 0x4100u) == 0) {
-            value = *static_cast<const volatile float*>(&nr::physics::track_one_006e97d8);
-        }
-        return value;
-    };
-    auto divisor = [&](long double value, const volatile float* coefficient) -> long double {
-        volatile long double product = value * *coefficient;
-        return *static_cast<const volatile float*>(&nr::physics::track_one_006e97d8) - product;
-    };
-    const auto* low_step = reinterpret_cast<const volatile float*>(&menus::audio_fade_step_006ea4cc);
-    const auto* medium = static_cast<const volatile float*>(&auxiliary_total_factor_006ea4e0);
-    volatile long double first = static_cast<long double>(first_weight) / divisor(clamp(0), low_step);
-    for (Word index = 1; index < 4; ++index) {
-        first = first / divisor(clamp(index), index == 1 ? low_step : medium);
-    }
-    long double fourth = *reinterpret_cast<const volatile float*>(fields + 16u);
-    const long double fourth_limit = *static_cast<const volatile float*>(&auxiliary_total_limit_006f4a28);
-    if ((compare_ordered(fourth, fourth_limit) & 0x4100u) == 0) {
-        fourth = *static_cast<const volatile float*>(&nr::physics::track_one_006e97d8);
-    } else {
-        const long double half = *static_cast<const volatile float*>(&nr::physics::track_half_006ea44c);
-        if ((compare_ordered(fourth, half) & 0x100u) == 0) {
-            fourth = fourth * *static_cast<const volatile float*>(&network::discovery_minimum_interval_006e9804);
-            volatile long double adjustment = *low_step;
-            adjustment = adjustment * fourth;
-            adjustment = *static_cast<const volatile float*>(&nr::physics::track_one_006e97d8) - adjustment;
-            adjustment = *static_cast<const volatile float*>(&nr::physics::track_one_006e97d8) / adjustment;
-            lower_weight = lower_weight * adjustment;
-            upper_weight = upper_weight * adjustment;
-        }
-    }
-    first = first / divisor(fourth, low_step);
-    for (Word index = 5; index < 10; ++index) {
-        const auto* coefficient = index == 5 ? low_step : index == 6
-            ? reinterpret_cast<const volatile float*>(controller_step_constant_006f47ac) : medium;
-        first = first / divisor(clamp(index), coefficient);
-    }
-    const long double last_first = clamp(10);
-    volatile long double upper = upper_weight;
-    for (Word index = 17; index < 27; ++index) {
-        const long double value = *reinterpret_cast<const volatile float*>(fields + 4u * index);
-        const auto* coefficient = index < 23
-            ? reinterpret_cast<const volatile float*>(controller_step_constant_006ef640)
-            : static_cast<const volatile float*>(&nr::physics::track_half_006ea44c);
-        upper = upper / divisor(value, coefficient);
-    }
-    volatile long double lower = lower_weight;
-    for (Word index = 11; index < 17; ++index) {
-        const long double value = *reinterpret_cast<const volatile float*>(fields + 4u * index);
-        const auto* coefficient = index == 11
-            ? reinterpret_cast<const volatile float*>(&nr::physics::surface_three_quarters_006ed6c8)
-            : index < 14 ? reinterpret_cast<const volatile float*>(damage_selection_threshold_006ea470)
-            : reinterpret_cast<const volatile float*>(controller_step_constant_006efb28);
-        lower = lower / divisor(value, coefficient);
-    }
-    volatile long double combined = upper + lower;
-    volatile long double adjusted_first = first / divisor(last_first, medium);
-    combined = combined + adjusted_first;
-    combined = combined - baseline;
-    return combined * *reinterpret_cast<const volatile float*>(track_reference_00b8fa5c);
+    const Word self = reinterpret_cast<Word>(this);
+    auto* home = reinterpret_cast<volatile Word*>(static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8u);
+    const Word index = home[0];
+    *reinterpret_cast<volatile Word*>(self + 0x65u) = index;
+    const Word point = home[1];
+    const Word offset = *reinterpret_cast<const volatile Word*>(point + 4u);
+    const Word distance = *reinterpret_cast<const volatile Word*>(point);
+    vehicle_extended_abi::calculate_track_frame_words_005f5960(reinterpret_cast<void*>(self), distance, offset, 0);
+    const Word current_index = *reinterpret_cast<const volatile Word*>(self + 0x65u);
+    using EntryAngle = long double (__thiscall nr::physics::PitLaneMap::*)(std::int32_t);
+    static_assert(sizeof(EntryAngle) == 4);
+    EntryAngle volatile read_angle = &nr::physics::PitLaneMap::entry_angle_00536200;
+    volatile long double track_angle = (nr::physics::pit_lane_map_00bdbd98.*read_angle)(static_cast<std::int32_t>(current_index));
+    const long double y = *reinterpret_cast<const volatile float*>(self + 0x38u);
+    const long double x = *reinterpret_cast<const volatile float*>(self + 0x34u);
+    volatile long double direction = binding_atan(y, x);
+    const Word segment_index = *reinterpret_cast<const volatile Word*>(self + 0x65u);
+    auto* segment_output = reinterpret_cast<std::int32_t*>(const_cast<Word*>(home + 1));
+    *reinterpret_cast<volatile std::uint8_t*>(self + 0x64u) = 1;
+    *reinterpret_cast<volatile float*>(home) = static_cast<float>(direction);
+    volatile long double angle = track_angle + direction;
+    *reinterpret_cast<volatile float*>(self + 0x60u) = static_cast<float>(angle);
+    *reinterpret_cast<volatile float*>(self + 0x58u) = static_cast<float>(binding_cos(angle));
+    *reinterpret_cast<volatile float*>(self + 0x5Cu) = static_cast<float>(binding_sin(angle));
+    const auto segment = nr::physics::pit_lane_map_00bdbd98.select_00536180(static_cast<std::int32_t>(segment_index), segment_output);
+    const auto entry = reinterpret_cast<Word>(nr::physics::pit_lane_map_00bdbd98.segment_00536260(segment));
+    const auto selected = *reinterpret_cast<const volatile std::uint8_t*>(entry + 8u);
+    *reinterpret_cast<volatile std::uint8_t*>(self + 0xFEu) = selected == 0;
 }
 
 }
+
+namespace nr::physics {
+// Main 00536200..0053620F, 16 bytes. The actual entry call precedes the extended float load.
+__declspec(noinline) long double __thiscall PitLaneMap::entry_angle_00536200(std::int32_t) {
+    const auto index = *reinterpret_cast<const volatile std::int32_t*>(static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8u);
+    const auto entry = reinterpret_cast<std::uint32_t>(entry_00536280(index));
+    return *reinterpret_cast<const volatile float*>(entry + 8u);
+}
+
+// Main 005368C0..0053695C, 157 bytes. Both pointer argument homes become rounded coordinate deltas.
+__declspec(noinline) std::uint8_t __thiscall PitLaneMap::rectangle_005368c0(
+    void*, const void*, float, float, float, float, float, std::uint8_t*) {
+    using Word = std::uint32_t;
+    auto* home = reinterpret_cast<volatile Word*>(static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8u);
+    auto* values = reinterpret_cast<volatile float*>(home);
+    const Word state = home[0];
+    const Word origin = home[1];
+    const long double x = *reinterpret_cast<const volatile float*>(state);
+    const long double origin_x = *reinterpret_cast<const volatile float*>(origin);
+    volatile long double dx = x - origin_x;
+    values[1] = static_cast<float>(dx);
+    const long double y = *reinterpret_cast<const volatile float*>(state + 4u);
+    const long double origin_y = *reinterpret_cast<const volatile float*>(origin + 4u);
+    volatile long double dy = y - origin_y;
+    values[0] = static_cast<float>(dy);
+    const long double delta_x = values[1];
+    const long double cosine = values[2];
+    volatile long double first = delta_x * cosine;
+    const long double delta_y = values[0];
+    const long double sine = values[3];
+    volatile long double second = delta_y * sine;
+    volatile long double along = first + second;
+    const long double upper = values[4];
+    const auto upper_status = nr2003::core::compare_ordered(along, upper);
+    const auto upper_pair = (upper_status >> 8) & 5u;
+    bool longitudinal = upper_pair != 0 && upper_pair != 5;
+    if (longitudinal) {
+        const long double lower = values[5];
+        longitudinal = (nr2003::core::compare_ordered(along, lower) & 0x4100u) == 0;
+    }
+    const Word output = home[7];
+    if (output) *reinterpret_cast<volatile std::uint8_t*>(output) = longitudinal;
+    if (!longitudinal) return 0;
+    const long double lateral_y = values[0];
+    const long double lateral_cosine = values[2];
+    volatile long double left = lateral_y * lateral_cosine;
+    const long double lateral_x = values[1];
+    const long double lateral_sine = values[3];
+    volatile long double right = lateral_x * lateral_sine;
+    volatile long double across = left - right;
+    const long double width = values[6];
+    const auto width_status = nr2003::core::compare_ordered(across, width);
+    const auto width_pair = (width_status >> 8) & 5u;
+    if (width_pair == 0 || width_pair == 5) return 0;
+    const long double final_width = values[6];
+    volatile long double negative_width = -final_width;
+    return (nr2003::core::compare_ordered(across, negative_width) & 0x4100u) == 0;
+}
+
+
+namespace {
+const float pit_upper_006f5350 = 3.5f;
+const float pit_lower_006f534c = -3.5f;
+}
+
+// Main 00536760..005368B5, 342 bytes. Keep both trig orders and the original argument scratch stores.
+__declspec(noinline) std::uint8_t __thiscall PitLaneMap::contains_entry_00536760(
+    void*, const float*, std::int32_t, std::uint8_t*) {
+    using Word = std::uint32_t;
+    auto* home = reinterpret_cast<volatile Word*>(static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8u);
+    auto* values = reinterpret_cast<volatile float*>(home);
+    const Word state = home[0];
+    if (state == 0) return 0;
+    const auto initial_index = static_cast<std::int32_t>(home[2]);
+    if (initial_index >= 0 && *reinterpret_cast<const volatile Word*>(state + 0x50u) != 4u) return 0;
+    volatile Word frame[22];
+    for (Word i = 0; i < 22; ++i) frame[i] = *reinterpret_cast<const volatile Word*>(state + 4u * i);
+    const Word entry = home[1];
+    const Word offset = *reinterpret_cast<const volatile Word*>(entry + 4u);
+    const Word distance = *reinterpret_cast<const volatile Word*>(entry);
+    nr2003::core::vehicle_extended_abi::calculate_track_frame_words_005f5960(
+        const_cast<Word*>(frame), distance, offset, 0);
+    const long double y = *reinterpret_cast<const volatile float*>(frame + 14);
+    const long double x = *reinterpret_cast<const volatile float*>(frame + 13);
+    volatile long double direction = nr2003::core::binding_atan(y, x);
+    Word output;
+    std::int32_t current_index;
+    if (initial_index >= 0) current_index = static_cast<std::int32_t>(home[2]);
+    else output = home[3];
+    const long double entry_angle = *reinterpret_cast<const volatile float*>(entry + 8u);
+    volatile long double angle = direction + entry_angle;
+    Word cosine, sine, lower, width;
+    if (initial_index >= 0) {
+        values[0] = static_cast<float>(nr2003::core::binding_cos(angle));
+        values[1] = static_cast<float>(nr2003::core::binding_sin(angle));
+        volatile long double path_distance = nr2003::core::vehicle_extended_abi::pit_lane_distance_00536210(this, current_index);
+        const long double five = *static_cast<const volatile float*>(&track_five_006ea514);
+        volatile long double reduced = path_distance - five;
+        const long double upper = *static_cast<const volatile float*>(&pit_upper_006f5350);
+        volatile long double limit = upper - reduced;
+        values[2] = static_cast<float>(limit);
+        const long double floor = *static_cast<const volatile float*>(&pit_lower_006f534c);
+        if ((nr2003::core::compare_ordered(limit, floor) & 0x4100u) == 0) home[2] = 0xC0600000u;
+        output = home[3];
+        lower = home[2];
+        sine = home[1];
+        cosine = home[0];
+        width = 0x41A00000u;
+    } else {
+        volatile float sine_value = static_cast<float>(nr2003::core::binding_sin(angle));
+        volatile float cosine_value = static_cast<float>(nr2003::core::binding_cos(angle));
+        sine = *reinterpret_cast<const volatile Word*>(&sine_value);
+        cosine = *reinterpret_cast<const volatile Word*>(&cosine_value);
+        lower = 0xC0600000u;
+        width = 0x40400000u;
+    }
+    // The actual rectangle packet carries raw FLOAT words.
+    using Rectangle = std::uint8_t (__thiscall*)(PitLaneMap*, void*, const void*, Word, Word, Word, Word, Word, std::uint8_t*);
+    static_assert(sizeof(Rectangle) == 4);
+    Rectangle volatile query = &nr2003::core::vehicle_extended_abi::pit_lane_rectangle_words_005368c0;
+    return query(this, reinterpret_cast<void*>(state), const_cast<Word*>(frame),
+        cosine, sine, 0x40600000u, lower, width, reinterpret_cast<std::uint8_t*>(output));
+}
+
+
+// Main 00536960..005369AD, 78 bytes. The velocity gate precedes the index home read.
+__declspec(noinline) std::uint32_t __thiscall PitLaneMap::slow_entry_00536960(void*, std::int32_t) {
+    using Word = std::uint32_t;
+    auto* home = reinterpret_cast<const volatile Word*>(static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8u);
+    const Word state = home[0];
+    const long double z = *reinterpret_cast<const volatile float*>(state + 0x14u);
+    const long double y = *reinterpret_cast<const volatile float*>(state + 0x10u);
+    const long double x = *reinterpret_cast<const volatile float*>(state + 0x0Cu);
+    volatile long double xx = x * x;
+    volatile long double yy = y * y;
+    volatile long double xy = xx + yy;
+    volatile long double zz = z * z;
+    volatile long double squared_speed = xy + zz;
+    const long double limit = *reinterpret_cast<const volatile float*>(track_edge_constant_006f3e2c);
+    if ((nr2003::core::compare_ordered(squared_speed, limit) & 0x4500u) != 0x100u) return 0;
+    const auto index = static_cast<std::int32_t>(home[1]);
+    return contains_00536660(reinterpret_cast<void*>(state), index, nullptr) != 0;
+}
+
+}
+
+namespace nr2003::network {
+// Main 00539E30..00539E86. Keep the time sample extended through the double addition.
+__declspec(noinline) void __thiscall SessionResults::update_finalize_00539e30() {
+    using Word = std::uint32_t;
+    const Word object = reinterpret_cast<Word>(this);
+    const long double time = core::vehicle_extended_abi::model_time_00509a20();
+    const long double offset = *reinterpret_cast<const volatile double*>(object + 4u);
+    *reinterpret_cast<volatile double*>(object + 12u) = static_cast<double>(time + offset);
+    for (Word index = 0; index < 48u; ++index) {
+        auto* const state = reinterpret_cast<volatile std::uint8_t*>(object + index + 0x290C6u);
+        if (*state != 0) {
+            const auto ready = reinterpret_cast<core::SessionResultGate*>(object)->pit_ready_0053a660(static_cast<std::int32_t>(index));
+            if (static_cast<std::uint8_t>(ready) == 0) *state = static_cast<std::uint8_t>(ready);
+        }
+    }
+    const Word table = *reinterpret_cast<const volatile Word*>(object);
+    const Word query = *reinterpret_cast<const volatile Word*>(table + 0x40u);
+    const auto mode = reinterpret_cast<std::int32_t (__thiscall*)(SessionResults*)>(query)(this);
+    if (mode == 6 && *reinterpret_cast<const volatile std::uint8_t*>(object + 0x127Du) == 0)
+        finalize_00539ed0();
+}
+}
+
+namespace nr2003::core::vehicle_extended_abi {
+// Main 005C32D0..005C3317. Both rates are published into the original argument home.
+__declspec(noinline) long double __cdecl context_latency_005c32d0(std::uint8_t* input_context) {
+    using Word = std::uint32_t;
+    auto* home = reinterpret_cast<volatile Word*>(static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8u);
+    const Word context = reinterpret_cast<Word>(input_context);
+    if (network::context_state_005c2d40(reinterpret_cast<const std::uint8_t*>(context)) != 2)
+        return *static_cast<const volatile float*>(&nr::physics::track_zero_006ea454);
+    const Word scaled_rate = static_cast<Word>(network::task_rate_005f7c50()) * 3u;
+    home[0] = scaled_rate;
+    const long double first_rate = static_cast<std::int32_t>(home[0]);
+    const long double sample = *reinterpret_cast<const volatile float*>(context + 0x46u);
+    volatile float partial = static_cast<float>(sample / first_rate);
+    home[0] = static_cast<Word>(network::task_rate_005f7c50());
+    const long double second_rate = static_cast<std::int32_t>(home[0]);
+    return static_cast<long double>(partial) / second_rate;
+}
+}
+
+namespace nr2003::network {
+// Main 006F794C, four readonly bytes used by the native timeout calculation.
+extern const float timeout_factor_006f794c = -3.0f;
+
+// Main 005C3F60..005C3FE1. Capture context/socket before the late transfer-home read.
+__declspec(noinline) void __cdecl update_transfer_timeout_005c3f60(std::uint8_t*, std::uint8_t*) {
+    using Word = std::uint32_t;
+    auto* home = reinterpret_cast<volatile Word*>(static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8u);
+    const Word context = home[0];
+    const Word socket = *reinterpret_cast<const volatile Word*>(context + 9u);
+    volatile float latency = static_cast<float>(core::vehicle_extended_abi::context_latency_005c32d0(reinterpret_cast<std::uint8_t*>(context)));
+    home[0] = static_cast<Word>(task_rate_005f7c50());
+    const long double rate = static_cast<std::int32_t>(home[0]);
+    volatile long double product = rate * static_cast<long double>(latency);
+    const long double one = *static_cast<const volatile float*>(&nr::physics::track_one_006e97d8);
+    volatile long double shifted = product + one;
+    const long double factor = *static_cast<const volatile float*>(&timeout_factor_006f794c);
+    // Keep integer conversion before the virtual interval queries.
+    volatile Word correction = static_cast<Word>(static_cast<long long>(shifted * factor));
+    using Interval = Word (__cdecl*)(void*);
+    const Word first_table = *reinterpret_cast<const volatile Word*>(socket + 4u);
+    const Word send_query = *reinterpret_cast<const volatile Word*>(first_table + 0x18u);
+    const Word send = reinterpret_cast<Interval>(send_query)(reinterpret_cast<void*>(socket));
+    const Word second_table = *reinterpret_cast<const volatile Word*>(socket + 4u);
+    const Word receive_query = *reinterpret_cast<const volatile Word*>(second_table + 0x1Cu);
+    const Word receive = reinterpret_cast<Interval>(receive_query)(reinterpret_cast<void*>(socket));
+    const Word transfer = home[1];
+    const Word retries = *reinterpret_cast<const volatile Word*>(transfer + 0x10u);
+    const Word acknowledged = *reinterpret_cast<const volatile Word*>(transfer + 0x0Cu);
+    const Word sent = *reinterpret_cast<const volatile Word*>(transfer + 4u);
+    const Word threshold = (send - correction + receive) * (retries + 1u);
+    if (acknowledged != sent) {
+        const Word now = static_cast<Word>(interrupt_count_005f7cd0());
+        const Word stamp = *reinterpret_cast<const volatile Word*>(transfer + 0x1Cu);
+        if (static_cast<std::int32_t>(now - stamp) > static_cast<std::int32_t>(threshold))
+            rewind_transfer_005c3ff0(reinterpret_cast<std::uint8_t*>(context), reinterpret_cast<std::uint8_t*>(transfer));
+    }
+}
+}
+
+namespace nr2003::physics {
+namespace {
+template <class T> struct [[gnu::packed, gnu::may_alias]] CollisionCell { T value; };
+
+template <class T = CollisionWord>
+volatile CollisionCell<T>& collision_cell(void* storage, unsigned offset) {
+    return *reinterpret_cast<volatile CollisionCell<T>*>(static_cast<std::uint8_t*>(storage) + offset);
+}
+}
+
+// Main 00575780..00575808. Late reads use the caller's original words.
+void* __fastcall initialize_collision_normal_00575780(
+    void* object, void*, CollisionWord, CollisionWord, CollisionWord, CollisionWord,
+    CollisionWord, CollisionWord, CollisionWord) {
+#pragma STDC FENV_ACCESS ON
+    auto* const home = static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8;
+    const auto x = collision_cell(home, 0).value;
+    const auto owner = collision_cell(home, 0x14).value;
+    collision_cell(object, 0x24).value = x;
+    collision_cell(object, 0x14).value = x;
+    const auto y = collision_cell(home, 4).value;
+    collision_cell(object, 4).value = owner;
+    collision_cell(object, 0x28).value = y;
+    collision_cell(object, 0x18).value = y;
+    const auto z = collision_cell(home, 8).value;
+    collision_cell(object, 8).value = 0;
+    collision_cell(object, 0xc).value = 0;
+    collision_cell<std::uint8_t>(object, 0x40).value = 0;
+    collision_cell(object, 0).value = reinterpret_cast<CollisionWord>(collision_normal_table_006f609c);
+    collision_cell(object, 0x2c).value = z;
+    collision_cell(object, 0x1c).value = z;
+
+    const long double dz = collision_cell<float>(object, 0x1c).value;
+    const long double dy = collision_cell<float>(object, 0x18).value;
+    const long double dx = collision_cell<float>(object, 0x14).value;
+    const long double xx = dx * dx;
+    const long double yy = dy * dy;
+    const auto radius = collision_cell(home, 0xc).value;
+    collision_cell(object, 0x3c).value = 0;
+    collision_cell(object, 0x30).value = radius;
+    const auto type = collision_cell(home, 0x18).value;
+    const long double xy = xx + yy;
+    const long double zz = dz * dz;
+    collision_cell(object, 0x10).value = type;
+    collision_cell(object, 0x38).value = collision_cell(home, 0x10).value;
+    const long double length = __builtin_elementwise_sqrt(xy + zz);
+    const auto& one = static_cast<const volatile float&>(nr::physics::track_one_006e97d8);
+    collision_cell<float>(object, 0x20).value = static_cast<float>(static_cast<long double>(one) / length);
+    const long double first_radius = collision_cell<float>(home, 0xc).value;
+    collision_cell<float>(object, 0x34).value =
+        static_cast<float>(first_radius * collision_cell<float>(home, 0xc).value);
+    return object;
+}
+
+// Main 005F5FA0..005F6017. Start the first division before storing the input words.
+void* __cdecl initialize_model_reciprocals_005f5fa0(void*, CollisionWord, CollisionWord, CollisionWord, CollisionWord) {
+#pragma STDC FENV_ACCESS ON
+    auto* const home = static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8;
+    const auto& one = static_cast<const volatile float&>(nr::physics::track_one_006e97d8);
+    const long double unit = one;
+    const long double mass_inverse = unit / collision_cell<float>(home, 4).value;
+    auto* const object = collision_cell<void*>(home, 0).value;
+    const auto mass = collision_cell(home, 4).value;
+    const auto x = collision_cell(home, 8).value;
+    collision_cell(object, 0x178).value = mass;
+    const auto y = collision_cell(home, 0xc).value;
+    collision_cell(object, 0x17c).value = x;
+    const auto z = collision_cell(home, 0x10).value;
+    collision_cell(object, 0x1a0).value = 1;
+    collision_cell(object, 0x180).value = y;
+    collision_cell(object, 0x184).value = z;
+    collision_cell<float>(object, 0x188).value = static_cast<float>(mass_inverse);
+    collision_cell<float>(object, 0x18c).value =
+        static_cast<float>(static_cast<long double>(one) / collision_cell<float>(home, 8).value);
+    collision_cell<float>(object, 0x190).value =
+        static_cast<float>(static_cast<long double>(one) / collision_cell<float>(home, 0xc).value);
+    collision_cell<float>(object, 0x194).value =
+        static_cast<float>(static_cast<long double>(one) / collision_cell<float>(home, 0x10).value);
+    return object;
+}
+} // namespace nr2003::physics

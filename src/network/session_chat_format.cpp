@@ -1,42 +1,31 @@
 #include "session_chat.h"
+#include "session_activation.h"
 #include "session_transition.h"
 #include "core/crt_formatted_output.h"
 #include "core/crt_startup.h"
+#include <intrin.h>
 
 namespace nr2003::network {
+
+char client_text_format_007522fc[] = "%%02x(#%%s) %%.%ds";
+
 // NR2003.exe 005B5FC0..005B602C. Preserve late reads after the first formatter call.
 __declspec(noinline) std::uint32_t __cdecl format_client_text_005b5fc0(
     char*, std::int32_t, const char*, std::uint32_t, const char*) {
-    char format[32];
-    struct Capture { char* output; const char* prefix; const char* text; std::uint32_t type, size; } volatile saved;
-    __asm {
-        mov eax, [ebp + 0Ch]
-        mov saved.size, eax
-    }
-    if (static_cast<std::int32_t>(saved.size) <= 16) {
-        __asm {
-            mov eax, [ebp + 8]
-            mov saved.output, eax
-        }
-        *reinterpret_cast<volatile char*>(saved.output) = 0;
+    const auto* const homes = reinterpret_cast<const volatile std::uintptr_t*>(_AddressOfReturnAddress()) + 1;
+    const auto size = homes[1];
+    if (static_cast<std::int32_t>(size) <= 16) {
+        *reinterpret_cast<volatile char*>(homes[0]) = 0;
         return 0;
     }
-    core::format_006c4f81(format, client_text_format_007522fc, saved.size - 15u);
-    __asm {
-        mov eax, [ebp + 10h]
-        mov saved.prefix, eax
-    }
-    auto trimmed = saved.prefix;
-    while (*reinterpret_cast<const volatile char*>(trimmed) == ' ') ++trimmed;
-    __asm {
-        mov ecx, [ebp + 18h]
-        mov saved.text, ecx
-        mov edx, [ebp + 14h]
-        mov saved.type, edx
-        mov ecx, [ebp + 8]
-        mov saved.output, ecx
-    }
-    core::format_006c4f81(saved.output, format, saved.type & 0xFFu, trimmed, saved.text);
+    char format[32];
+    core::format_006c4f81(format, client_text_format_007522fc, size - 15u);
+    auto* prefix = reinterpret_cast<const char*>(homes[2]);
+    while (*static_cast<const volatile char*>(prefix) == ' ') ++prefix;
+    const auto* text = reinterpret_cast<const char*>(homes[4]);
+    const auto type = homes[3];
+    auto* output = reinterpret_cast<char*>(homes[0]);
+    core::format_006c4f81(output, format, type & 0xffu, prefix, text);
     return 1;
 }
 
@@ -47,6 +36,19 @@ std::uint8_t* __cdecl client_model_record_00574370(std::uint32_t index) {
     if (!*reinterpret_cast<volatile std::uint8_t*>(address) &&
         !*reinterpret_cast<volatile std::uint8_t*>(address + 1u)) return nullptr;
     return reinterpret_cast<std::uint8_t*>(address + 7u);
+}
+
+// Main 005743B0, 005743D0 and 005743E0 expose the first row flag and the directory's dirty byte.
+std::uint8_t __cdecl client_entry_local_005743b0(std::uint32_t index) {
+    return static_cast<volatile std::uint8_t*>(client_model_records_00c72730)[index * 0xceu];
+}
+
+std::uint8_t __cdecl client_entries_dirty_005743d0() {
+    return *static_cast<volatile std::uint8_t*>(client_view_first_flag_00c74dd0);
+}
+
+void __cdecl clear_client_entries_dirty_005743e0() {
+    *static_cast<volatile std::uint8_t*>(client_view_first_flag_00c74dd0) = 0;
 }
 
 // NR2003.exe 0055C800..0055C805.

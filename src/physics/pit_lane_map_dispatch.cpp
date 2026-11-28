@@ -34,22 +34,14 @@ float* __thiscall pit_lane_entry_00536280(void* receiver, std::int32_t index) {
     [[clang::musttail]] return method(lane, index);
 }
 
-// Main 005362D0.
-__declspec(naked) float* __thiscall PitLaneMap::special_entry_005362d0(std::int32_t) {
-    __asm {
-        mov	eax, dword ptr [esp + 04h]
-        test	eax, eax
-        jge branch_005362db
-        mov	eax, dword ptr [ecx + 08h]
-    branch_005362db:
-        lea	edx, [eax + 8*eax]
-        lea	edx, [eax + 2*edx]
-        lea	edx, [edx + 2*edx]
-        lea	eax, [eax + 4*edx]
-        lea	ecx, [ecx + 4*eax + 0ch]
-        call PitLaneSegment::special_entry_00536010
-        ret	04h
-    }
+// Main 005362D0..005362F2, 35 bytes. Keep the native wrapped segment address and actual backend call.
+__declspec(noinline) float* __thiscall PitLaneMap::special_entry_005362d0(std::int32_t index) {
+    const auto self = reinterpret_cast<std::uint32_t>(this);
+    const auto requested = *reinterpret_cast<const volatile std::int32_t*>(&index);
+    const auto segment = requested < 0 ? *reinterpret_cast<const volatile std::uint32_t*>(self + 8u)
+                                      : static_cast<std::uint32_t>(requested);
+    const auto receiver = self + segment * 0x394u + 0x0Cu;
+    return reinterpret_cast<PitLaneSegment*>(receiver)->special_entry_00536010();
 }
 
 }

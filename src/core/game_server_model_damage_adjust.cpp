@@ -112,7 +112,7 @@ void __cdecl adjust_model_damage_packet_00547fa0(void* input, std::uint32_t mode
                 call random_uniform_005f56b0
                 fimul count
                 add esp, 4
-                call ftol_006c5018
+                call _ftol
                 mov selected, eax
             }
             if (selected >= count) selected = count - 1;

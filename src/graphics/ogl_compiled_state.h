@@ -30,9 +30,11 @@ void* __fastcall delete_compiled_state_subobject_10023520(void*, void*, std::uin
 void* __fastcall delete_ogl_pool_base_10015900(void*, void*, std::uint8_t);
 bool __fastcall ogl_default_false_10005b00(void*);
 bool __fastcall ogl_default_true_10005a30(void*);
-void __fastcall ogl_empty_one_word_10005bf0(void*, void*, std::uint32_t);
-void __fastcall ogl_empty_three_words_10005bd0(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
-void __fastcall ogl_empty_two_words_10005c80(void*, void*, std::uint32_t, std::uint32_t);
+void __stdcall ogl_empty_one_word_10005bf0(std::uint32_t);
+#if defined(__clang__)
+void __attribute__((thiscall)) ogl_empty_three_words_10005bd0(void*, std::uint32_t, std::uint32_t, std::uint32_t);
+#endif
+void __stdcall ogl_empty_two_words_10005c80(std::uint32_t, std::uint32_t);
 void __cdecl ogl_purecall_1005954c();
 void __cdecl ogl_amsg_exit_1005a5ba(std::int32_t);
 void check_ogl_compiled_state();

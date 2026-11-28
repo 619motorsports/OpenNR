@@ -429,7 +429,7 @@ __declspec(naked) std::uint32_t __cdecl lap_crt_format_time_field_006c9e29(std::
         cmp dword ptr [ecx + 020h], eax
         push dword ptr [ebp + 010h]
         setne al
-        push dword ptr [4*eax + lap_crt_data_0075d238]
+        push dword ptr [4*eax + timezone_names_0075d238]
         jmp lap_crt_label_006ca20b
     lap_crt_label_006ca169:
         mov eax, dword ptr [lap_crt_data_00faec84]

@@ -8,6 +8,59 @@ namespace nr::graphics {
 
 static const char ogl_cup_texture_tag_100720fc[] = ".cup.car";
 
+namespace {
+template<class T>
+volatile T& textureField(void* object, std::uint32_t offset) {
+    return *reinterpret_cast<volatile T*>(static_cast<std::uint8_t*>(object) + offset);
+}
+
+void* textureFromLink(void* link) {
+    return reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(link) - 0x34u);
+}
+}
+
+// 10036C50 forwards to 10034540.
+void* __cdecl create_ogl_texture_descriptor_10036c50(void* descriptor, std::uint32_t flags, std::uint32_t) {
+    auto* renderer = ogl_renderer_interface_10079e64;
+    auto table = textureField<void**>(renderer, 0);
+    using WindowFlag = std::uint8_t (__thiscall*)(const void*);
+    if (!reinterpret_cast<WindowFlag>(table[0x104 / 4])(renderer)) {
+        flags = (flags & ~0xffu) | 1u;
+    }
+    auto* image = textureField<void*>(descriptor, 0xc);
+    auto* link = textureField<void*>(image, 0x18);
+    auto* texture = link ? textureFromLink(link) : nullptr;
+    if (!texture) {
+        renderer = ogl_renderer_interface_10079e64;
+        table = textureField<void**>(renderer, 0);
+        auto* result = reinterpret_cast<void*>(static_cast<std::uintptr_t>(flags));
+        using Bind = std::uint32_t (__thiscall*)(void*, void**, void*, std::uint32_t);
+        if (reinterpret_cast<Bind>(table[0xf4 / 4])(renderer, &result, image, flags) != 1) {
+            return nullptr;
+        }
+        return result ? textureFromLink(result) : nullptr;
+    }
+
+    auto* reference = static_cast<std::uint8_t*>(texture) + 8;
+    auto references = textureField<void**>(reference, 0);
+    using Retain = void (__thiscall*)(void*);
+    reinterpret_cast<Retain>(references[0])(reference);
+    if (static_cast<std::uint8_t>(flags) && !textureField<std::uint8_t>(texture, 0x87)) {
+        const auto variant = textureField<std::uint8_t>(descriptor, 0x15);
+        textureField<std::uint8_t>(texture, 0x87) = 1;
+        textureField<std::uint8_t>(texture, 0x88) = variant;
+        const auto count = textureField<std::int32_t>(texture, 0x78);
+        textureField<std::uint8_t>(texture, 0x86) = 1;
+        if (count <= 0 && update_ogl_texture_100347e0(texture, nullptr, image, 1) == 1) {
+            renderer = ogl_renderer_interface_10079e64;
+            if (!textureField<std::uint8_t>(renderer, 0x4f)) {
+                process_ogl_textures_10035f80();
+            }
+        }
+    }
+    return texture;
+}
+
 // rend_ogl.dll 100341E0..10034426, 583 bytes. Keep each public result home.
 __declspec(noinline) std::uint32_t __fastcall bind_ogl_texture_100341e0(
     void* renderer, void*, void** volatile output_home, void* volatile image_home,
@@ -22,9 +75,9 @@ __declspec(noinline) std::uint32_t __fastcall bind_ogl_texture_100341e0(
 
     OglTextureNode* volatile found;
     OglTextureRecord record;
-    if (*reinterpret_cast<volatile std::uint32_t*>(&ogl_texture_cache_1016f9f4) != 0) {
-        auto* root = *reinterpret_cast<void* volatile*>(&ogl_texture_cache_root_1016fa00);
-        auto* payload = static_cast<std::uint8_t*>(root) + 0x18;
+    if (ogl_texture_cache_1016f9f4.count != 0) {
+        auto* root = static_cast<volatile OglTextureNode*>(ogl_texture_cache_1016f9f4.end.left);
+        auto* payload = const_cast<void**>(&root->record.texture);
         auto* search_record = copy_ogl_texture_record_10037100(&record, nullptr, &key, payload);
         auto* cell = find_ogl_texture_cache_10036d90(&ogl_texture_cache_1016f9f4, nullptr,
             const_cast<void**>(&image_home), search_record);
@@ -74,7 +127,7 @@ __declspec(noinline) std::uint32_t __fastcall bind_ogl_texture_100341e0(
             const_cast<std::uint32_t*>(&flags_home), &record);
         auto* inserted = *static_cast<OglTextureNode* volatile*>(cell);
         dispose_ogl_texture_key_10036aa0(&record.key);
-        if (inserted == reinterpret_cast<OglTextureNode*>(&ogl_texture_cache_sentinel_1016f9f8)) {
+        if (static_cast<void*>(inserted) == &ogl_texture_cache_1016f9f4.end) {
             release_ogl_object_100060a0(texture);
             goto failure;
         }

@@ -1,64 +1,86 @@
 #include "renderer_texture_image_lifetime.h"
-#include "menus/bff_tree.h"
-#include "core/crt_startup.h"
 #include <intrin.h>
-
-using nr2003::core::register_exit_006c4f40;
-
+#if !defined(NR2003_SERVER_FOREGROUND)
+#include "core/crt_startup.h"
+#endif
 #if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#error These recovered functions require MSVC x86.
 #endif
 
+#pragma runtime_checks("", off)
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+
+extern std::uint8_t server_zero_state_00760000[0x84f000];
+std::int32_t __cdecl register_exit_006c4a50(void (__cdecl*)());
+std::uint8_t& texture_image_cache_guard_00fad660 = server_zero_state_00760000[0x00fad660 - 0x00760000];
+
+// server.exe 005E44D0 is a bare RET.
+__declspec(noinline) void __cdecl cleanup_texture_node_allocator_005e44d0() {}
+
+// server.exe 005EA3D0..005EA482.
+__declspec(noinline) void* __fastcall texture_image_cache_erase_005ea3d0(
+    void* tree, void*, void* output, menus::ResourceNodeBase* selected) {
+    using menus::ResourceTree;
+    auto& guard = static_cast<volatile std::uint8_t&>(texture_image_cache_guard_00fad660);
+    constexpr auto register_exit = register_exit_006c4a50;
+    constexpr auto cleanup = cleanup_texture_node_allocator_005e44d0;
+#else
 namespace nr2003::menus {
 
-#pragma runtime_checks("", off)
-// Main 005EA8C0..005EA972. Reload the original output home after freeing the node.
-__declspec(noinline) void* __fastcall texture_image_cache_erase_005ea8c0(void* tree, void*, void*, ResourceNodeBase*) {
-    using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(tree);
-    auto* homes = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
-    if (*reinterpret_cast<const volatile Word*>(self) == 0) {
-        const Word output = homes[0];
-        *reinterpret_cast<volatile Word*>(output) = self + 4u;
-        return reinterpret_cast<void*>(output);
+// NR2003.exe 005EA8C0..005EA972.
+__declspec(noinline) void* __fastcall texture_image_cache_erase_005ea8c0(
+    void* tree, void*, void* output, ResourceNodeBase* selected) {
+    auto& guard = static_cast<volatile std::uint8_t&>(texture_image_cache_guard_00fae600);
+    constexpr auto register_exit = core::register_exit_006c4f40;
+    constexpr auto cleanup = cleanup_texture_node_allocator_005e49c0;
+#endif
+    auto* cache = static_cast<ResourceTree*>(tree);
+    auto& count = static_cast<volatile ResourceTree*>(cache)->count;
+    if (count == 0) {
+        *static_cast<menus::ResourceNodeBase* volatile*>(output) = &cache->sentinel;
+        return output;
     }
-    const Word selected = homes[1];
-    const Word right = *reinterpret_cast<const volatile Word*>(selected + 0xCu);
-    Word successor;
-    if (right) {
-        successor = reinterpret_cast<Word>(bff_minimum_004712e0(reinterpret_cast<ResourceNodeBase*>(right)));
+
+    auto* successor = selected->right;
+    if (successor) {
+        // Server 004712B0 and Main 004712E0 follow the same left links.
+        while (auto* left = successor->left) successor = left;
     } else {
-        Word parent = *reinterpret_cast<const volatile Word*>(selected + 4u);
-        if (selected == *reinterpret_cast<const volatile Word*>(parent + 0xCu)) {
-            Word child;
-            do {
-                child = parent;
-                parent = *reinterpret_cast<const volatile Word*>(parent + 4u);
-            } while (child == *reinterpret_cast<const volatile Word*>(parent + 0xCu));
+        auto* child = selected;
+        auto* parent = child->parent;
+        while (child == parent->right) {
+            child = parent;
+            parent = parent->parent;
         }
         successor = parent;
     }
-    const Word count = *reinterpret_cast<const volatile Word*>(self);
-    *reinterpret_cast<volatile Word*>(self) = count - 1u;
-    reinterpret_cast<ResourceNodeBase*>(self + 4u)->remove_005cfe04(reinterpret_cast<ResourceNodeBase*>(selected));
-    *reinterpret_cast<volatile Word*>(selected + 8u) = 0;
-    *reinterpret_cast<volatile Word*>(selected + 0xCu) = 0;
-    *reinterpret_cast<volatile Word*>(selected + 4u) = 0;
-    auto* guard = static_cast<volatile std::uint8_t*>(&texture_image_cache_guard_00fae600);
-    const std::uint8_t first = *guard;
+
+    count = count - 1u;
+    // Both images' import thunks resolve to the recovered RTS Remove provider.
+    cache->sentinel.remove_10012af0(selected);
+    auto* detached = static_cast<volatile menus::ResourceNodeBase*>(selected);
+    detached->left = nullptr;
+    detached->right = nullptr;
+    detached->parent = nullptr;
+
+    const auto first = guard;
     if ((first & 1u) == 0) {
-        *guard = first | 1u;
-        register_exit_006c4f40(cleanup_texture_node_allocator_005e49c0);
-        const std::uint8_t second = *guard;
+        guard = first | 1u;
+        register_exit(cleanup);
+        const auto second = guard;
         if ((second & 1u) == 0) {
-            *guard = second | 1u;
-            register_exit_006c4f40(cleanup_texture_node_allocator_005e49c0);
+            guard = second | 1u;
+            register_exit(cleanup);
         }
     }
-    _memFree(reinterpret_cast<void*>(selected));
-    const Word output = homes[0];
-    *reinterpret_cast<volatile Word*>(output) = successor;
-    return reinterpret_cast<void*>(output);
+    _memFree(selected);
+
+    // _memFree can invoke hooks; native reloads the original stack argument afterward.
+    auto* output_home = reinterpret_cast<void* volatile*>(_AddressOfReturnAddress()) + 1;
+    auto* result = *output_home;
+    *static_cast<menus::ResourceNodeBase* volatile*>(result) = successor;
+    return result;
 }
 #pragma runtime_checks("", restore)
 

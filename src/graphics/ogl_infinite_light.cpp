@@ -1,7 +1,7 @@
 #include "ogl_infinite_light.h"
 #include "ogl_compiled_state.h"
 #include "ogl_named_resource.h"
-#include "physics/track_links.h"
+#include "ogl_frustum_planes.h"
 #include <intrin.h>
 
 #pragma optimize("",off)
@@ -44,8 +44,7 @@ __declspec(noinline) void __fastcall set_ogl_infinite_light_direction_10010180(v
     ogl_frame_field<std::uint32_t>(object,40)=b;
     const auto c=arguments[2];
     ogl_frame_field<std::uint32_t>(object,44)=c;
-    // OGL 10057E50 and Main 005F6A70 match across all 101 bytes after the two proved constant relocations.
-    nr::physics::normalize_track_vector_005f6a70(reinterpret_cast<float*>(direction));
+    normalize_ogl_vector_10057e50(reinterpret_cast<float*>(direction));
 }
 
 // rend_ogl.dll 100101B0..100101C9, 26 bytes. Forward DWORD copies preserve partial overlap.

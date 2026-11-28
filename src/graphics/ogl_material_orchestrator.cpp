@@ -6,18 +6,7 @@ namespace nr::graphics {
 #pragma runtime_checks("", off)
 // rend_ogl.dll 10029010..100290A7.
 std::uint32_t __fastcall build_ogl_material_passes_10029010(void* self, void* packet, std::uint32_t, std::uint32_t, std::uint32_t) {
-    auto* state = reinterpret_cast<volatile std::uint32_t*>(ogl_material_state_100dc330);
-    state[0] = 0xffffffff;
-    state[1] = 0xffffffff;
-    state[2] = 0xffffffff;
-    state[3] = 0xffffffff;
-    state[5] = 0xffffffff;
-    state[4] = 0xffffffff;
-    state[6] = 0xbf800000;
-    for (std::uint32_t index = 7; index < 11; ++index) {
-        state[index + 4] = 0xffffffff;
-        state[index] = 0xffffffff;
-    }
+    reset_ogl_material_state();
     if (build_ogl_opaque_material_10029c50(self, packet) != 1) return 0;
     const auto* homes = reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress());
     std::uint32_t result = 1;

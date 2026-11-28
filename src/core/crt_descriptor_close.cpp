@@ -1,111 +1,60 @@
 #include "crt_descriptor_state.h"
+#include <intrin.h>
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
+#pragma runtime_checks("", off)
 namespace nr2003::core {
 
-__declspec(naked) std::int32_t __cdecl crt_close_descriptor_006d42d5(std::int32_t) {
-    __asm {
-        push esi
-        mov esi, dword ptr [esp + 0x8]
-        cmp esi, dword ptr [crt_descriptor_count_00faec80]
-        jae crtio_6d431a
-        mov ecx, esi
-        mov eax, esi
-        sar ecx, 0x5
-        and eax, 0x1f
-        mov ecx, dword ptr [4*ecx + crt_descriptor_blocks_00faeb80]
-        lea eax, [eax + 8*eax]
-        test byte ptr [ecx + 4*eax + 0x4], 0x1
-        je crtio_6d431a
-        push edi
-        push esi
-        call crt_lock_descriptor_006d7d28
-        push esi
-        call crt_close_descriptor_locked_006d4332
-        push esi
-        mov edi, eax
-        call crt_unlock_descriptor_006d7d87
-        add esp, 0xc
-        mov eax, edi
-        pop edi
-        pop esi
-        ret
-    crtio_6d431a:
-        call thread_errno_006d0586
-        mov dword ptr [eax], 0x9
-        call thread_dos_errno_006d058f
-        and dword ptr [eax], 0x0
-        or eax, -0x1
-        pop esi
-        ret
+// Main 006D42D5, 93 bytes. The open test precedes locking and is not repeated here.
+__declspec(noinline) std::int32_t __cdecl crt_close_descriptor_006d42d5(std::int32_t) {
+    using Word = std::uint32_t;
+    const auto value = *(reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
+    if (value < static_cast<const volatile Word&>(crt_descriptor_count_00faec80)) {
+        const auto block = (value >> 5) | ((value & 0x80000000u) ? 0xf8000000u : 0u);
+        const auto slot = reinterpret_cast<Word>(crt_descriptor_blocks_00faeb80) + block * 4u;
+        const auto record = *reinterpret_cast<const volatile Word*>(slot) + (value & 31u) * 36u;
+        if ((*reinterpret_cast<const volatile std::uint8_t*>(record + 4u) & 1u) != 0) {
+            const auto descriptor = static_cast<std::int32_t>(value);
+            crt_lock_descriptor_006d7d28(descriptor);
+            // Keep the real argument packet when the locked body is visible here.
+            using Close = std::int32_t (__cdecl*)(std::int32_t);
+            Close volatile close = &crt_close_descriptor_locked_006d4332;
+            const auto result = close(descriptor);
+            crt_unlock_descriptor_006d7d87(descriptor);
+            return result;
+        }
     }
+    *static_cast<volatile std::int32_t*>(thread_errno_006d0586()) = 9;
+    *static_cast<volatile DWORD*>(thread_dos_errno_006d058f()) &= 0u;
+    return -1;
 }
 
-__declspec(naked) std::int32_t __cdecl crt_close_descriptor_locked_006d4332(std::int32_t) {
-    __asm {
-        push esi
-        mov esi, dword ptr [esp + 0x8]
-        push edi
-        push esi
-        call crt_descriptor_handle_006d7c3f
-        cmp eax, -0x1
-        pop ecx
-        je crtio_6d4380
-        cmp esi, 0x1
-        je crtio_6d434e
-        cmp esi, 0x2
-        jne crtio_6d4364
-    crtio_6d434e:
-        push 0x2
-        call crt_descriptor_handle_006d7c3f
-        push 0x1
-        mov edi, eax
-        call crt_descriptor_handle_006d7c3f
-        pop ecx
-        cmp eax, edi
-        pop ecx
-        je crtio_6d4380
-    crtio_6d4364:
-        push esi
-        call crt_descriptor_handle_006d7c3f
-        pop ecx
-        push eax
-        call dword ptr [CloseHandle]
-        test eax, eax
-        jne crtio_6d4380
-        call dword ptr [GetLastError]
-        mov edi, eax
-        jmp crtio_6d4382
-    crtio_6d4380:
-        xor edi, edi
-    crtio_6d4382:
-        push esi
-        call crt_clear_descriptor_handle_006d7bc0
-        mov eax, esi
-        and esi, 0x1f
-        sar eax, 0x5
-        pop ecx
-        mov eax, dword ptr [4*eax + crt_descriptor_blocks_00faeb80]
-        lea ecx, [esi + 8*esi]
-        and byte ptr [eax + 4*ecx + 0x4], 0x0
-        test edi, edi
-        je crtio_6d43b0
-        push edi
-        call map_thread_error_006d0513
-        pop ecx
-        or eax, -0x1
-        jmp crtio_6d43b2
-    crtio_6d43b0:
-        xor eax, eax
-    crtio_6d43b2:
-        pop edi
-        pop esi
-        ret
+// Main 006D4332, 131 bytes. Handle queries and the final block load remain live across callbacks.
+__declspec(noinline) std::int32_t __cdecl crt_close_descriptor_locked_006d4332(std::int32_t) {
+    using Word = std::uint32_t;
+    const auto value = *(reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
+    const auto descriptor = static_cast<std::int32_t>(value);
+    DWORD error = 0;
+    if (crt_descriptor_handle_006d7c3f(descriptor) != INVALID_HANDLE_VALUE) {
+        bool shared = false;
+        if (value == 1u || value == 2u) {
+            const auto second = crt_descriptor_handle_006d7c3f(2);
+            shared = crt_descriptor_handle_006d7c3f(1) == second;
+        }
+        if (!shared) {
+            const auto handle = crt_descriptor_handle_006d7c3f(descriptor);
+            if (CloseHandle(handle) == 0) error = GetLastError();
+        }
     }
+    crt_clear_descriptor_handle_006d7bc0(descriptor);
+    const auto block = (value >> 5) | ((value & 0x80000000u) ? 0xf8000000u : 0u);
+    const auto slot = reinterpret_cast<Word>(crt_descriptor_blocks_00faeb80) + block * 4u;
+    const auto record = *reinterpret_cast<const volatile Word*>(slot) + (value & 31u) * 36u;
+    *reinterpret_cast<volatile std::uint8_t*>(record + 4u) &= 0u;
+    if (error == 0) return 0;
+    map_thread_error_006d0513(error);
+    return -1;
 }
 
 }
 
+#pragma runtime_checks("", restore)

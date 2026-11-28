@@ -1,73 +1,7 @@
-#include "coefficient_table.h"
 #include "damage_classification.h"
-#include "mechanical_drag.h"
-#include "model_damage_totals.h"
 #include "../core/game_server_session_transition.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
-
 namespace nr::physics {
-
-static const double angle_scale = 1.2732395447359333;
-static const float one = 1.0f;
-static const float minimum_grip = 0.25f;
-
-// NR2003.exe 0x0051f8d0. See docs/physics.md.
-__declspec(naked) float __cdecl damage_slip_grip_0051f8d0(void* car) {
-    __asm {
-        mov eax,dword ptr [esp + 04h]
-        mov ecx,03f800000h
-        fld dword ptr [eax + 0197eh]
-        fmul double ptr angle_scale
-        mov edx,dword ptr [eax + 01d1ah]
-        mov dword ptr [eax + 01d56h],ecx
-        cmp edx,ecx
-        fstp dword ptr [esp + 04h]
-        fld dword ptr [eax + 01cfah]
-        fmul dword ptr [eax + 01a86h]
-        jz loc_0051f91b
-        fld dword ptr [coefficient_records_0074aa70 + 0298h]
-        fmul dword ptr [esp + 04h]
-        fadd dword ptr [eax + 01d1ah]
-        fstp dword ptr [eax + 01d56h]
-    loc_0051f91b:
-        cmp dword ptr [eax + 01d1eh],ecx
-        jz loc_0051f93f
-        fld dword ptr [coefficient_records_0074aa70 + 0298h]
-        fmul dword ptr [esp + 04h]
-        fsubr dword ptr [eax + 01d1eh]
-        fmul dword ptr [eax + 01d56h]
-        fstp dword ptr [eax + 01d56h]
-    loc_0051f93f:
-        cmp dword ptr [eax + 01cfeh],ecx
-        jz loc_0051f963
-        fld dword ptr [coefficient_records_0074aa70 + 02f8h]
-        fmul dword ptr [esp + 04h]
-        fadd dword ptr [eax + 01cfeh]
-        fmul dword ptr [eax + 01d56h]
-        fstp dword ptr [eax + 01d56h]
-    loc_0051f963:
-        cmp dword ptr [eax + 01d02h],ecx
-        jz loc_0051f987
-        fld dword ptr [coefficient_records_0074aa70 + 02f8h]
-        fmul dword ptr [esp + 04h]
-        fsubr dword ptr [eax + 01d02h]
-        fmul dword ptr [eax + 01d56h]
-        fstp dword ptr [eax + 01d56h]
-    loc_0051f987:
-        fmul dword ptr [eax + 01d56h]
-        fcom dword ptr minimum_grip
-        fnstsw ax
-        test ah,05h
-        jp loc_0051f9a2
-        fstp st(0)
-        fld dword ptr minimum_grip
-    loc_0051f9a2:
-        ret
-    }
-}
 
 // Main 00548420..0054842D, 14 bytes. Read the complete damage word once.
 __declspec(noinline) unsigned __cdecl damage_flag_00548420(const void* damage) {
@@ -125,6 +59,27 @@ std::uint32_t __cdecl read_damage_descriptor_vector_00548760(void* output, std::
     const auto last = *reinterpret_cast<const volatile std::uint32_t*>(source + 8u);
     words[2] = last;
     return last;
+}
+
+// Main 00548740..00548754, 21 bytes. Keep the native index residue above AL.
+std::uint32_t __cdecl damage_descriptor_special_00548740(std::uint32_t index) {
+    const auto slot = *reinterpret_cast<const volatile std::uint32_t*>(&index);
+    const auto descriptor = reinterpret_cast<std::uint32_t>(nr2003::core::session_packet_fields_006f56b8) + slot * 21u;
+    const auto special = *reinterpret_cast<const volatile std::uint8_t*>(descriptor + 8u);
+    return ((slot * 7u) & 0xFFFFFF00u) | special;
+}
+
+// Main 0054B940..0054B969, 42 bytes. The first store can change the later input byte.
+void* __fastcall set_damage_flag_byte_0054b940(void* damage, void*, std::uint32_t index, std::uint32_t enabled) {
+    const auto slot = *reinterpret_cast<const volatile std::uint32_t*>(&index);
+    auto* flags = static_cast<volatile std::uint8_t*>(damage) + 0x0E;
+    const auto previous = *flags;
+    const auto mask = static_cast<std::uint8_t>(1u << (slot & 31u));
+    const auto cleared = static_cast<std::uint8_t>(previous & ~mask);
+    *flags = cleared;
+    const auto value = *reinterpret_cast<const volatile std::uint8_t*>(&enabled);
+    if (value != 0) *flags = static_cast<std::uint8_t>(cleared | mask);
+    return damage;
 }
 
 }

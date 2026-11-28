@@ -1,3 +1,4 @@
+#if !defined(NR2003_SERVER_FOREGROUND)
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
 #include "game_server_session_configure.h"
@@ -7,6 +8,7 @@
 #include "random.h"
 #include "task_clock_math.h"
 #include "network/context_protected_values.h"
+#include "graphics/main_model_render_particles.h"
 
 namespace nr2003::core {
 namespace {
@@ -105,7 +107,7 @@ void __cdecl configure_packet(void* object,volatile U* incoming,volatile U* pack
         fild dword ptr [ebx]
         mov eax,lock_address
         push eax
-        fsub dword ptr [session_configuration_level_origin_006efe7c]
+        fsub dword ptr [network::particle_merge_offset_006efe7c]
         fmul dword ptr [session_configuration_level_scale_006f53b8]
         fstp dword ptr [esi+108h]
         call network::lock_protected_005f5890
@@ -179,15 +181,15 @@ void __cdecl configure_packet(void* object,volatile U* incoming,volatile U* pack
         fadd dword ptr [esi+10Ch]
         fadd dword ptr [esi+108h]
         fadd dword ptr [esi+114h]
-        call ftol_006c5018
+        call _ftol
         push eax
         call seed_random_005f5650
         mov esi,object
         push dword ptr [esi+2B8h]
         call random_uniform_005f56b0
-        fmul qword ptr [session_configuration_random_scale_006ed050]
+        fmul qword ptr [random_five_006ed050]
         add esp,0Ch
-        call ftol_006c5018
+        call _ftol
         mov ebx,incoming
         mov [ebx],eax
         push ebx
@@ -229,3 +231,400 @@ __declspec(naked) void ServerSessionConfiguration::apply_005a3c00(const void*) {
     }
 }
 }
+#else
+#include "game_server_session_configure.h"
+#include "game_main.h"
+#include "random.h"
+#include "network/context_protected_values.h"
+#include "protected_integer_lifecycle_internal.h"
+#include "x87_integer.h"
+#include "x87_trig.h"
+
+namespace nr2003::server {
+namespace {
+using Word = std::uint32_t;
+using Byte = std::uint8_t;
+using core::integer_lifecycle_detail::word;
+using core::binding_add_float;
+using core::binding_load_float;
+using core::binding_store_float;
+using core::binding_subtract_float;
+
+// Server .rdata: polynomial, mode table, then response and conversion scales.
+constexpr float engine_parameters_006f5f50[]{
+    611.0f, 0x1.b7a9fcp+4f, 0x1.8c32cap+1f, -0x1.a5119cp-6f, 0x1.d7dbf4p-11f,
+    0.0f, 0x1.99999ap-4f, 0.5f, 0x1.ccccccp-1f,
+    0x1.593e60p-10f, 0x1.c8a7a4p-9f, 0x1.a750f6p+11f, 0x1.921fap-1f, 28.0f,
+};
+constexpr auto& response_drag_006f5f74 = engine_parameters_006f5f50[9];
+constexpr auto& response_scale_006f5f78 = engine_parameters_006f5f50[10];
+constexpr auto& response_input_006f5f7c = engine_parameters_006f5f50[11];
+constexpr auto& heading_scale_006f5f80 = engine_parameters_006f5f50[12];
+constexpr auto& level_bias_006f5f84 = engine_parameters_006f5f50[13];
+constexpr float level_offset_006eee7c = 32.0f;
+constexpr float level_scale_006f43b8 = 0x1.1c71c8p-1f;
+constexpr float response_bias_006ed350 = 0x1.112666p+8f;
+constexpr double speed_scale_006ee7b0 = 0x1.c9ba5e353f7cfp-2;
+constexpr double random_five_006ec050 = 5.0;
+
+constexpr Byte* server_cell(Word address) {
+    return server_zero_state_00760000 + (address - 0x00760000u);
+}
+
+constexpr auto* integer_storage = server_cell(0x00f6db78);
+constexpr auto* integer_ready = server_cell(0x00f71199);
+constexpr auto* integer_mask = server_cell(0x00f7118c);
+constexpr auto* track_misc_info_1 = server_cell(0x00bdad68);
+} // namespace
+
+network::ProtectedPool* integer_pool() {
+    return reinterpret_cast<network::ProtectedPool*>(server_cell(0x00f6db60));
+}
+
+static Word timestamp_low() {
+    return static_cast<Word>(rdtsc_005cf80c());
+}
+
+static void report_integer_fault() {
+    Word fault;
+    do {
+        fault = timestamp_low();
+        *protected_values::fault() = fault;
+    } while (!fault);
+}
+
+// Server 005A5390, 005A5480 and 004F62E0 write width, backing, then count
+// on the inline cold path instead of clearing the descriptor first.
+void initialize_inline_protected_pool(network::ProtectedPool* descriptor, Byte* storage, std::int32_t payload_size) {
+    auto* pool = static_cast<volatile network::ProtectedPool*>(descriptor);
+    pool->cell_width = 4;
+    pool->buckets = reinterpret_cast<network::ProtectedPoolBucket*>(storage);
+    pool->bucket_count = 5;
+    Word index = 0;
+    do {
+        const Word offset = index * 12u;
+        word(pool->buckets, offset) = 0xffffffffu;
+        word(pool->buckets, offset + 8u) = 0;
+        word(pool->buckets, offset + 4u) = 0;
+        ++index;
+    } while (static_cast<std::int32_t>(index) < pool->bucket_count);
+    const auto width = pool->cell_width;
+    Word cursor = reinterpret_cast<Word>(storage) + 0x3cu;
+    const Word end = cursor + static_cast<Word>((payload_size / width) * width);
+    index = 0;
+    while (cursor < end) {
+        const Word offset = index * 12u;
+        const Word next = word(pool->buckets, offset + 8u);
+        word(reinterpret_cast<void*>(cursor)) = next;
+        word(pool->buckets, offset + 8u) = cursor;
+        const Word count = word(pool->buckets, offset + 4u);
+        word(pool->buckets, offset + 4u) = count + 1u;
+        const auto step = pool->cell_width;
+        const auto buckets = static_cast<Word>(pool->bucket_count);
+        cursor += static_cast<Word>(step);
+        if (++index == buckets) index = 0;
+    }
+}
+
+// Server 005A4C20: leaf pool initialization, inline allocation, direct timestamp.
+void initialize_integer_record_005a4c20(Byte* record) {
+    auto* const pool = integer_pool();
+    if (!word<Byte>(integer_ready)) {
+        core::initialize_integer_pool_005a5db0(pool, nullptr, integer_storage, 0x600, 5);
+        word<Byte>(integer_ready) = 1;
+        word(integer_mask) = timestamp_low();
+    }
+    using core::integer_lifecycle_detail::allocate_cell;
+    word<Word*>(record, 8) = allocate_cell(pool, word<std::int32_t>(pool, 4));
+    word<Word*>(record) = allocate_cell(pool, word<std::int32_t>(pool, 4));
+    auto* check = allocate_cell(pool, word<std::int32_t>(pool, 4));
+    auto* const key = word<Word*>(record, 8);
+    word<Word*>(record, 4) = check;
+    word(key) = timestamp_low();
+    auto* const seeded_key = word<Word*>(record, 8);
+    auto* encoded = word<Word*>(record);
+    word(encoded) = word(seeded_key);
+    encoded = word<Word*>(record);
+    const Word mask = word(integer_mask);
+    check = word<Word*>(record, 4);
+    word(check) = word(encoded) ^ mask;
+    InitializeCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(record + 0xc));
+}
+
+// Server 005A3400: +128 uses 005A5390 and the out-of-line allocation/refill leaves.
+void initialize_session_integer_record(Byte* record) {
+    auto* const pool = integer_pool();
+    if (!word<Byte>(integer_ready)) {
+        initialize_inline_protected_pool(pool, integer_storage, 0x5c4);
+        word<Byte>(integer_ready) = 1;
+        word(integer_mask) = timestamp_low();
+    }
+    word<Word*>(record, 8) = core::allocate_integer_cell_005a5c30(pool);
+    word<Word*>(record) = core::allocate_integer_cell_005a5c30(pool);
+    word<Word*>(record, 4) = core::allocate_integer_cell_005a5c30(pool);
+    refill_key_004f63d0(record, nullptr, word<Word*>(record, 8), 4); // Same body as 005A5700.
+    auto* const key = word<Word*>(record, 8);
+    auto* encoded = word<Word*>(record);
+    word(encoded) = word(key);
+    encoded = word<Word*>(record);
+    auto* const check = word<Word*>(record, 4);
+    const Word mask = word(integer_mask); // 005A5330, one DWORD.
+    word(check) = mask ^ word(encoded);
+    InitializeCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(record + 0xc));
+}
+
+namespace {
+
+__declspec(noinline) Word* __fastcall relocate_integer_cell_005a5480(void* receiver, void* edx, Word* cell) {
+    // Keep the stack operand in the ABI even though the body reads it by address.
+    __asm__ volatile("" : : "g"(edx), "g"(cell));
+    auto* home = reinterpret_cast<volatile Word*>(static_cast<Byte*>(__builtin_frame_address(0)) + 8);
+    auto* pool = integer_pool();
+    if (word<Byte>(integer_ready) == 0) {
+        initialize_inline_protected_pool(pool, integer_storage, 0x5c4);
+        word<Byte>(integer_ready) = 1;
+        refill_key_004f63d0(receiver, nullptr, integer_mask, 4);
+    }
+    auto* old = reinterpret_cast<Word*>(*home);
+    const Word saved = word(old);
+    auto* replacement = core::integer_lifecycle_detail::allocate_cell(pool, word<std::int32_t>(pool, 4), home);
+    core::integer_lifecycle_detail::free_cell(pool, old, 0x180, word<std::int32_t>(pool, 4), home);
+    word(replacement) = saved;
+    return replacement;
+}
+
+void relocate_stored_integer(void* record, Word offset) {
+    const auto ready = word<Byte>(integer_ready);
+    auto* old = word<Word*>(record, offset);
+    auto* pool = integer_pool();
+    if (!ready) {
+        core::initialize_integer_pool_005a5db0(pool, nullptr, integer_storage, 0x600, 5);
+        word<Byte>(integer_ready) = 1;
+        if (offset == 4) word(integer_mask) = timestamp_low();
+        else refill_key_004f63d0(record, nullptr, integer_mask, 4);
+    }
+    const Word saved = word(old);
+    auto* replacement = core::allocate_integer_cell_005a5c30(pool);
+    core::free_integer_cell_005a5cd0(pool, nullptr, old);
+    word(replacement) = saved;
+    word<Word*>(record, offset) = replacement;
+}
+} // namespace
+
+// 005A5130 reloads the public input pointer after unlocking.
+__declspec(noinline) Word __fastcall store_integer_005a5130(void* record, void* edx, const Word* source) {
+    __asm__ volatile("" : : "g"(edx), "g"(source));
+    auto* home = reinterpret_cast<volatile Word*>(static_cast<Byte*>(__builtin_frame_address(0)) + 8);
+    auto* lock = static_cast<Byte*>(record) + 12;
+    lock_protected_005f53a0(lock);
+    auto* check = word<Word*>(record, 4);
+    const Word mask = word(integer_mask);
+    auto* encoded = word<Word*>(record);
+    volatile Word decoded = word(check) ^ mask;
+    if (decoded != word(encoded)) report_integer_fault();
+    if ((timestamp_low() & 0x3fu) == 0) {
+        auto* key = word<Word*>(record, 8);
+        word(key) = timestamp_low();
+    }
+    auto* key = word<Word*>(record, 8);
+    encoded = word<Word*>(record);
+    const Word key_value = word(key);
+    const auto* input = reinterpret_cast<const volatile Word*>(*home);
+    word(encoded) = key_value ^ *input;
+    encoded = word<Word*>(record);
+    const Word current_mask = word(integer_mask);
+    check = word<Word*>(record, 4);
+    word(check) = word(encoded) ^ current_mask;
+    if ((timestamp_low() & 0x3ffu) == 0) relocate_stored_integer(record, 8);
+    if ((timestamp_low() & 0x1ffu) == 0) relocate_stored_integer(record, 0);
+    if ((timestamp_low() & 0x7ffu) == 0) relocate_stored_integer(record, 4);
+    unlock_protected_005f53b0(lock);
+    return *reinterpret_cast<const volatile Word*>(*home);
+}
+
+namespace {
+
+__declspec(noinline) Word __fastcall load_integer_005a5300(void* record) {
+    auto* lock = static_cast<Byte*>(record) + 12;
+    lock_protected_005f53a0(lock);
+    auto* key = word<Word*>(record, 8);
+    auto* encoded = word<Word*>(record);
+    const Word value = word(encoded);
+    const Word decoded = value ^ word(key);
+    unlock_protected_005f53b0(lock);
+    return decoded;
+}
+
+// 005A5330 is the byte-identical, state-free XOR primitive.
+void xor_word(void* record, void* output, const void* left, const void* right) {
+    core::session_xor_bytes_005a5820(record, nullptr, output, left, right, 4);
+}
+
+void write_inlined_integer(void* record, volatile Word& scratch, const volatile Word& input) {
+    auto* lock = static_cast<Byte*>(record) + 12;
+    lock_protected_005f53a0(lock);
+    auto* check = word<Word*>(record, 4);
+    xor_word(record, const_cast<Word*>(&scratch), check, integer_mask);
+    auto* encoded = word<Word*>(record);
+    const Word decoded = scratch;
+    if (decoded != word(encoded)) report_integer_fault();
+    if ((timestamp_low() & 0x3fu) == 0) {
+        refill_key_004f63d0(record, nullptr, word<Word*>(record, 8), 4);
+    }
+    auto* key = word<Word*>(record, 8);
+    encoded = word<Word*>(record);
+    xor_word(record, encoded, const_cast<const Word*>(&input), key);
+    encoded = word<Word*>(record);
+    check = word<Word*>(record, 4);
+    xor_word(record, check, integer_mask, encoded);
+    if ((timestamp_low() & 0x3ffu) == 0)
+        word<Word*>(record, 8) = relocate_integer_cell_005a5480(record, nullptr, word<Word*>(record, 8));
+    if ((timestamp_low() & 0x1ffu) == 0)
+        word<Word*>(record) = relocate_integer_cell_005a5480(record, nullptr, word<Word*>(record));
+    if ((timestamp_low() & 0x7ffu) == 0)
+        word<Word*>(record, 4) = relocate_integer_cell_005a5480(record, nullptr, word<Word*>(record, 4));
+    unlock_protected_005f53b0(lock);
+}
+
+void decode_integer_into(void* record, volatile Word& output) {
+    auto* lock = static_cast<Byte*>(record) + 12;
+    lock_protected_005f53a0(lock);
+    auto* key = word<Word*>(record, 8);
+    auto* encoded = word<Word*>(record);
+    xor_word(record, const_cast<Word*>(&output), encoded, key);
+    unlock_protected_005f53b0(lock);
+}
+
+#pragma pack(push, 1)
+struct ProfileWord { Word value; };
+#pragma pack(pop)
+
+Word profile_word(const volatile Byte* profile, Word offset) {
+    return reinterpret_cast<const volatile ProfileWord*>(profile + offset)->value;
+}
+
+struct IntegerPair { Word low, high; };
+struct ConfigurationScratch { Word first; IntegerPair second; };
+static_assert(sizeof(ConfigurationScratch) == 12);
+
+__attribute__((always_inline)) inline long double load_signed_word(const volatile Word& source) {
+    long double value;
+    __asm__ volatile("fildl %1" : "=t"(value) : "m"(source));
+    return value;
+}
+
+__attribute__((always_inline)) inline long double load_signed_pair(const volatile IntegerPair& source) {
+    long double value;
+    __asm__ volatile("fildll %1" : "=t"(value) : "m"(source));
+    return value;
+}
+
+__attribute__((always_inline)) inline long double multiply_float(long double value, const volatile float& factor) {
+    __asm__ volatile("fmuls %1" : "+t"(value) : "m"(factor));
+    return value;
+}
+
+__attribute__((always_inline)) inline long double multiply_double(long double value, const volatile double& factor) {
+    __asm__ volatile("fmull %1" : "+t"(value) : "m"(factor));
+    return value;
+}
+
+__declspec(noinline) long double __cdecl session_engine_polynomial_005a36f0(volatile float level) {
+    auto value = binding_load_float(engine_parameters_006f5f50[4]);
+    for (int i = 3; i >= 0; --i) {
+        value = multiply_float(value, level);
+        value = binding_add_float(value, engine_parameters_006f5f50[i]);
+    }
+    return value;
+}
+
+__declspec(noinline) long double __cdecl session_engine_response_005a36b0(
+    volatile float level, volatile float pressure, volatile float amplitude) {
+    binding_store_float(const_cast<float*>(&pressure),
+                        multiply_float(binding_load_float(pressure), response_scale_006f5f78));
+    auto value = multiply_float(session_engine_polynomial_005a36f0(level), amplitude);
+    value = multiply_float(value, response_drag_006f5f74);
+    __asm__ volatile("fsubrs %1" : "+t"(value) : "m"(pressure));
+    const auto divisor = binding_add_float(binding_load_float(level), response_bias_006ed350);
+    return value / divisor;
+}
+} // namespace
+
+// Server 005A3710, 1,275 bytes. The public pointer word becomes scratch.
+__declspec(noinline) void ServerSessionConfiguration::apply_005a3710(const void*) {
+    auto* const incoming = reinterpret_cast<volatile Word*>(static_cast<Byte*>(__builtin_frame_address(0)) + 8);
+    auto* const object = reinterpret_cast<Byte*>(this);
+    auto* profile = reinterpret_cast<const volatile Byte*>(*incoming);
+    volatile ConfigurationScratch scratch;
+
+    scratch.second.low = profile_word(profile, 0x54);
+    write_inlined_integer(object + 0x128, scratch.first, scratch.second.low);
+    scratch.first = (profile_word(profile, 0x48) >> 1) & 1u;
+    auto* const variant = object + 0x2bc;
+    write_inlined_integer(variant, scratch.second.low, scratch.first);
+    scratch.first = profile_word(profile, 0x58);
+    auto* const mode_record = object + 0xb0;
+    write_inlined_integer(mode_record, scratch.second.low, scratch.first);
+
+    decode_integer_into(mode_record, scratch.second.low);
+    const Word mode = scratch.second.low;
+    auto* const mode_float = object + 0xdc;
+    const Word table = reinterpret_cast<Word>(engine_parameters_006f5f50 + 5);
+    store_protected_float_0051bf00(mode_float, nullptr, reinterpret_cast<const float*>(table + 4u * mode));
+
+    profile = reinterpret_cast<const volatile Byte*>(*incoming);
+    *incoming = profile[0x5c];
+    auto level = binding_subtract_float(load_signed_word(*incoming), level_offset_006eee7c);
+    binding_store_float(object + 0x108, multiply_float(level, level_scale_006f43b8));
+    decode_integer_into(mode_record, *incoming);
+    const bool biased = static_cast<std::int32_t>(*incoming) < 2 && load_integer_005a5300(variant) == 0;
+    level = binding_load_float(word<float>(object, 0x108));
+    if (biased) level = binding_add_float(level, level_bias_006f5f84);
+    binding_store_float(object + 0x10c, level);
+
+    const Word heading_flags = profile_word(profile, 0x4c);
+    scratch.second.high = 0;
+    scratch.second.low = (heading_flags >> 26) & 7u;
+    auto* const heading_record = object + 0x260;
+    auto* const incoming_float = reinterpret_cast<float*>(const_cast<Word*>(incoming));
+    binding_store_float(incoming_float, multiply_float(load_signed_pair(scratch.second), heading_scale_006f5f80));
+    store_protected_float_0051bf00(heading_record, nullptr, incoming_float);
+
+    *incoming = profile[0x5d];
+    binding_store_float(object + 0x114, multiply_double(load_signed_word(*incoming), speed_scale_006ee7b0));
+    const long double heading = load_session_float_0054f660(heading_record);
+    binding_store_float(object + 0x110, heading);
+    const auto angle_cos = binding_load_float(word<float>(track_misc_info_1)) - heading;
+    const auto seed_stream = word(object, 0x2b8);
+    binding_store_float(object + 0x118, -multiply_float(core::binding_cos(angle_cos), word<float>(object, 0x114)));
+    const auto angle_sin = binding_load_float(word<float>(track_misc_info_1)) - heading;
+    binding_store_float(object + 0x11c, -multiply_float(core::binding_sin(angle_sin), word<float>(object, 0x114)));
+    word(object, 0x154) = profile_word(profile, 0x40);
+
+    const Word selected = load_integer_005a5300(mode_record);
+    const Word sequence = profile_word(profile, 0x40);
+    scratch.second.high = 0;
+    scratch.second.low = selected + sequence;
+    binding_store_float(incoming_float, load_signed_pair(scratch.second));
+    long double seed = load_session_float_0054f660(mode_float);
+    seed = binding_add_float(seed, *static_cast<volatile float*>(incoming_float));
+    seed = binding_add_float(seed, word<float>(object, 0x110));
+    seed = binding_add_float(seed, word<float>(object, 0x10c));
+    seed = binding_add_float(seed, word<float>(object, 0x108));
+    seed = binding_add_float(seed, word<float>(object, 0x114));
+    core::seed_server_random_005f5160(static_cast<std::int32_t>(core::binding_truncate_integer(seed)), seed_stream);
+    const auto sample = core::server_random_uniform_005f51c0(word(object, 0x2b8));
+    *incoming = static_cast<Word>(core::binding_truncate_integer(multiply_double(sample, random_five_006ec050)));
+    store_integer_005a5130(object + 0x84, nullptr, const_cast<const Word*>(incoming));
+
+    float response_amplitude;
+    binding_store_float(&response_amplitude, load_session_float_0054f660(object));
+    const long double response_input = load_session_float_0054f660(object + 0x2c);
+    float response_pressure;
+    binding_store_float(&response_pressure, multiply_float(response_input, response_input_006f5f7c));
+    const auto response_level = word<float>(object, 0x10c);
+    const auto response = session_engine_response_005a36b0(response_level, response_pressure, response_amplitude);
+    binding_store_float(object + 0x124, response);
+}
+} // namespace nr2003::server
+#endif

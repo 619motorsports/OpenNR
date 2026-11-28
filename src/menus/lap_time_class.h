@@ -92,21 +92,6 @@ extern "C" std::uint8_t lap_class_data_006ed098[];
 extern "C" std::uint8_t lap_class_data_00725df4[];
 extern "C" std::uint8_t lap_class_data_00725e08[];
 extern "C" std::uint8_t lap_class_data_00895c78[];
-extern "C" std::uint8_t lap_class_data_006e922c[];
-#pragma comment(linker, "/alternatename:_lap_class_data_006e922c=__imp__GetLocalTime@4")
-extern "C" std::uint8_t lap_class_data_006e9134[];
-#pragma comment(linker, "/alternatename:_lap_class_data_006e9134=__imp__GetSystemTime@4")
-extern "C" std::uint8_t lap_class_data_00f9f1ea[];
-extern "C" std::uint8_t lap_class_data_00f9f1e8[];
-extern "C" std::uint8_t lap_class_data_00f9f1e6[];
-extern "C" std::uint8_t lap_class_data_00f9f1e2[];
-extern "C" std::uint8_t lap_class_data_00f9f1e0[];
-extern "C" std::uint8_t lap_class_data_00f9f1d8[];
-extern "C" std::uint8_t lap_class_data_006e9138[];
-#pragma comment(linker, "/alternatename:_lap_class_data_006e9138=__imp__GetTimeZoneInformation@4")
-extern "C" std::uint8_t lap_class_data_0075d1ac[];
-extern "C" std::uint8_t lap_class_data_0075d1b0[];
-extern "C" std::uint8_t lap_class_data_0075d1b4[];
 extern "C" void lap_class_provider_00543470();
 #pragma comment(linker, "/alternatename:_lap_class_provider_00543470=?copy_rows_00543470@RecordedGridView@network@nr2003@@QAEXPAU123@I@Z")
 extern "C" void lap_class_provider_006c5af0();
@@ -202,6 +187,6 @@ std::uint32_t __fastcall lap_class_iterate_report_children_004e27e0(void* receiv
 double __fastcall lap_class_unsigned28_bit_timestamp_difference_and_extended_x87_in_00543a40(void* receiver, void*, std::uint32_t word0, std::uint32_t word1);
 std::uint32_t __cdecl lap_class_localized_report_date_formatter_00434ed0(std::uint32_t word0, std::uint32_t word1, std::uint32_t word2);
 std::uint32_t __cdecl lap_class_date_order_mode_getter_00443100();
-std::uint32_t __cdecl lap_class_crt_localtime_wrapper_006c56c5(std::uint32_t word0);
+CrtCalendar* __cdecl lap_class_crt_localtime_wrapper_006c56c5(const std::int32_t*);
 std::uint32_t __cdecl lap_class_crt_wide_time_formatter_wrapper_006c59ff(std::uint32_t word0, std::uint32_t word1, std::uint32_t word2, std::uint32_t word3);
 }

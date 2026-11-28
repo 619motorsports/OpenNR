@@ -1,69 +1,88 @@
 #include "track_material_profile.h"
 #include "core/series_flag.h"
+#include "core/x87_trig.h"
 
 #if defined(NR2003_SERVER_FOREGROUND)
 #include "core/server_material_state.h"
 #include "runtime/rts.h"
 
-using nr2003::core::SeriesProfileValue;
 extern "C" void __fastcall server_season_initialize_005cf7d6(
-    SeriesProfileValue*, void*, std::int32_t, const char*, const char*, const char*,
+    nr2003::core::SeriesProfileValue*, void*, std::int32_t, const char*, const char*, const char*,
     std::int32_t, std::int32_t);
-extern "C" void __fastcall server_season_uninitialize_005cf7d0(SeriesProfileValue*, void*);
+extern "C" void __fastcall server_season_uninitialize_005cf7d0(nr2003::core::SeriesProfileValue*, void*);
 
 namespace nr2003::server {
 extern std::uint8_t server_zero_state_00760000[0x84f000];
+#else
+namespace nr::physics {
+#endif
 
 namespace {
-
 using nr::physics::PhysicsFloatProfile;
+using nr2003::core::X87Order;
+using nr2003::core::binding_compare_float;
+using nr2003::core::binding_copy_float;
+using nr2003::core::binding_load_float;
+using nr2003::core::binding_multiply_float;
+using nr2003::core::binding_store_float;
 
-template<std::uint32_t Address, class T>
-constexpr std::uint8_t* material_bytes() {
-    static_assert(Address >= 0x760000 && Address - 0x760000 + sizeof(T) <= sizeof(server_zero_state_00760000));
-    return server_zero_state_00760000 + (Address - 0x760000);
-}
+constexpr unsigned material_count = 20;
+constexpr std::int32_t profile_file = 0x28;
+constexpr std::uint32_t missing_override = 0xcceb79a3u;
+constexpr auto missing_float = __builtin_bit_cast(float, missing_override);
+constexpr std::uint32_t unit_grip = 0x3f800000u;
 
-template<std::uint32_t Address, class T>
-T& material_cell() {
-    return *reinterpret_cast<T*>(material_bytes<Address, T>());
-}
+struct RawWord { std::uint32_t value; } __attribute__((packed, may_alias));
+
+auto& word(volatile void* value) { return *static_cast<volatile RawWord*>(value); }
+auto& profile(std::uint8_t* data) { return *reinterpret_cast<PhysicsFloatProfile*>(data); }
+auto& scalar(volatile void* data) { return *static_cast<volatile float*>(data); }
+void* output(volatile float& value) { return const_cast<float*>(&value); }
 
 struct ScalarBinding {
     std::uint8_t* base;
     std::uint8_t* category;
     volatile float* live;
-    std::uint8_t* override_storage;
-
-    PhysicsFloatProfile& base_profile() const { return *reinterpret_cast<PhysicsFloatProfile*>(base); }
-    PhysicsFloatProfile& category_profile() const { return *reinterpret_cast<PhysicsFloatProfile*>(category); }
-    volatile float& override_value() const { return *reinterpret_cast<volatile float*>(override_storage); }
+    volatile void* replacement;
+    const char* section;
 };
-
-constexpr ScalarBinding scalars[]{
-    {material_bytes<0xBA6328, PhysicsFloatProfile>(), material_bytes<0xBB2FD0, PhysicsFloatProfile>(),
-        &track_tire_wear_0074aa40, material_bytes<0xBAC984, float>()},
-    {material_bytes<0xBA62F8, PhysicsFloatProfile>(), material_bytes<0xBA628C, PhysicsFloatProfile>(),
-        &track_tire_heat_0074aa44, material_bytes<0xBAC994, float>()},
-    {material_bytes<0xBCE76C, PhysicsFloatProfile>(), material_bytes<0xBA62C0, PhysicsFloatProfile>(),
-        &track_tire_wear_loss_0074aa48, material_bytes<0xBA6358, float>()},
-    {material_bytes<0xBBFC38, PhysicsFloatProfile>(), material_bytes<0xBCE730, PhysicsFloatProfile>(),
-        &track_tire_wear_exponent_0074aa4c, material_bytes<0xBAC98C, float>()},
-};
-
 struct ProfileText {
     const char* key;
     const char* description;
 };
 
-// Server 0074A904..0074AA3C and the pointer tables at 0074E840/0074EB48.
-constexpr ProfileText scalar_text[]{
+#if defined(NR2003_SERVER_FOREGROUND)
+template<std::uint32_t Address>
+constexpr auto* cell() {
+    static_assert(Address >= 0x760000 && Address - 0x760000 < sizeof server_zero_state_00760000);
+    return server_zero_state_00760000 + (Address - 0x760000);
+}
+
+// Server 0074AA50..0074AA68 hold separate base section strings.
+constexpr char base_sections[][6]{"track", "track", "track", "track", "track"};
+constexpr char prefix[] = "track_";
+constexpr ScalarBinding scalars[]{
+    {cell<0xba6328>(), cell<0xbb2fd0>(), &track_tire_wear_0074aa40, cell<0xbac984>(), base_sections[0]},
+    {cell<0xba62f8>(), cell<0xba628c>(), &track_tire_heat_0074aa44, cell<0xbac994>(), base_sections[1]},
+    {cell<0xbce76c>(), cell<0xba62c0>(), &track_tire_wear_loss_0074aa48, cell<0xba6358>(), base_sections[2]},
+    {cell<0xbbfc38>(), cell<0xbce730>(), &track_tire_wear_exponent_0074aa4c, cell<0xbac98c>(), base_sections[3]},
+};
+constexpr auto* section_bytes = cell<0xba6248>();
+constexpr auto* replacement_bytes = cell<0xba61e0>();
+constexpr auto* base_profiles = cell<0xb9bc30>();
+constexpr auto* category_profiles = cell<0xbbfc68>();
+constexpr auto* base_grips = track_material_grips_0074eb98;
+constexpr auto* material_section = base_sections[4];
+constexpr auto category_name = series_category_name_0056bc00;
+
+// Server 0074E840, 0074EB48. The descriptions follow the stock table order.
+constexpr ProfileText scalar_texts[]{
     {"track_tire_wear", "relative tire wear (>1.0 -> more wear)"},
     {"track_tire_heat", "relative tire heating (>1.0 -> more heat)"},
     {"track_tire_wear_loss", "% grip lost for fully worn tire (0.2 -> 20% of grip lost)"},
     {"track_tire_wear_exp", "controls grip/wear curve (<1.0 -> more wear at beginning, >1.0 more at end)"},
 };
-constexpr ProfileText material_text[]{
+constexpr ProfileText material_texts[material_count]{
     {"track_undefined_grip", "relative grip for undefined material"},
     {"track_asphalt_grip", "relative grip for asphalt material"},
     {"track_concrete_grip", "relative grip for concrete material"},
@@ -85,458 +104,164 @@ constexpr ProfileText material_text[]{
     {"track_opp_wheel_grip", "relative grip for wheel material"},
     {"track_wheel_grip", nullptr},
 };
-constexpr std::size_t material_count = sizeof(material_text) / sizeof(material_text[0]);
-constexpr std::int32_t profile_file = 0x28;
-constexpr char base_section[] = "track";
-constexpr char override_prefix[] = "track_";
-constexpr std::uint32_t missing_override_006f3610 = 0xCCEB79A3u;
-constexpr std::uint32_t unit_grip = 0x3F800000u;
 constexpr std::uint32_t grip_scales_006f5570[material_count]{
-    0x3F4CCCCDu, 0x3F4CCCCDu, 0x3F449BA6u, 0x3F449BA6u, 0x3F3851EBu,
-    0x3EED9168u, 0x3F051EB8u, 0x3F23D70Bu, 0x3F23D70Bu, 0x3DA3D70Bu,
-    0x3F3851EBu, 0x3F4CCCCDu, 0x3EB851EBu, 0x3F0F5C29u, 0x3EA3D70Bu,
-    0x3EA3D70Bu, 0x3F23D70Bu, 0x3F3851EBu, 0x3F4CCCCDu, 0x3F4CCCCDu,
+    0x3f4ccccd, 0x3f4ccccd, 0x3f449ba6, 0x3f449ba6, 0x3f3851eb, 0x3eed9168, 0x3f051eb8,
+    0x3f23d70b, 0x3f23d70b, 0x3da3d70b, 0x3f3851eb, 0x3f4ccccd, 0x3eb851eb, 0x3f0f5c29,
+    0x3ea3d70b, 0x3ea3d70b, 0x3f23d70b, 0x3f3851eb, 0x3f4ccccd, 0x3f4ccccd,
 };
-static_assert(sizeof(track_material_grips_0074eb98) == sizeof(grip_scales_006f5570));
+constexpr auto* scales = grip_scales_006f5570;
+auto scalar_text(unsigned i) { return scalar_texts[i]; }
+auto material_text(unsigned i) { return material_texts[i]; }
 
-std::uint32_t read_float_bits(const volatile float* source) {
-    std::uint32_t bits;
-    __asm {
-        mov eax, source
-        mov ecx, dword ptr [eax]
-        mov bits, ecx
-    }
-    return bits;
+void register_profile(PhysicsFloatProfile& target, const char* section, ProfileText text) {
+    server_season_initialize_005cf7d6(&target.base, nullptr, profile_file, section, text.key, text.description, 2, 2);
+}
+void unregister_profile(PhysicsFloatProfile& target) { server_season_uninitialize_005cf7d0(&target.base, nullptr); }
+void reload_profile(const char* filename) { ::ProfileManager::Load(profile_file, filename); }
+#else
+constexpr ScalarBinding scalars[]{
+    {track_wear_profile_00ba72b8, track_wear_override_profile_00bb3f60, &track_tire_wear_0074b9d8,
+        &track_wear_override_00bad914, track_profile_text_0074b9e8},
+    {track_heat_profile_00ba7288, track_heat_override_profile_00ba721c, &track_tire_heat_0074b9dc,
+        &track_heat_override_00bad924, track_profile_text_0074b9f0},
+    {track_loss_profile_00bcf6fc, track_loss_override_profile_00ba7250, &track_tire_wear_loss,
+        &track_loss_override_00ba72e8, track_profile_text_0074b9f8},
+    {track_exponent_profile_00bc0bc8, track_exponent_override_profile_00bcf6c0, &track_tire_wear_exp,
+        &track_exponent_override_00bad91c, track_profile_text_0074ba00},
+};
+constexpr auto* section_bytes = track_material_section_00ba71d8;
+auto* const replacement_bytes = reinterpret_cast<std::uint8_t*>(track_material_overrides_00ba7170);
+constexpr auto* base_profiles = track_material_profiles_00b9cbc0;
+constexpr auto* category_profiles = track_material_override_profiles_00bc0bf8;
+auto* const base_grips = reinterpret_cast<volatile float*>(track_material_grips_0074fb30);
+constexpr auto* material_section = track_profile_text_0074ba10;
+constexpr auto* prefix = track_profile_text_0074ba08;
+constexpr auto* scales = track_material_scales_006f6570;
+constexpr auto category_name = nr2003::core::series_category_name_0056c0f0;
+
+ProfileText scalar_text(unsigned i) {
+    static constexpr const char* const volatile* keys[]{
+        &track_profile_pointer_0074b89c, &track_profile_pointer_0074b8b0,
+        &track_profile_pointer_0074b8cc, &track_profile_pointer_0074b8e4,
+    };
+    static constexpr const char* const volatile* descriptions[]{
+        &track_profile_pointer_0074b910, &track_profile_pointer_0074b940,
+        &track_profile_pointer_0074b980, &track_profile_pointer_0074b9d4,
+    };
+    return {*keys[i], *descriptions[i]};
 }
 
-void write_float_bits(volatile float* target, std::uint32_t bits) {
-    __asm {
-        mov eax, target
-        mov ecx, bits
-        mov dword ptr [eax], ecx
-    }
+ProfileText material_text(unsigned i) {
+    const auto* keys = static_cast<const char* const volatile*>(track_material_keys_0074f7d8);
+    const auto* descriptions = static_cast<const char* const volatile*>(track_material_descriptions_0074fae0);
+    return {keys[i], descriptions[i]};
 }
 
-void register_profile(PhysicsFloatProfile& profile, const char* section, const ProfileText& text) {
-    // CRT slots 2150..2159 already installed the Server float profile table.
-    server_season_initialize_005cf7d6(&profile.base, nullptr, profile_file, section,
-        text.key, text.description, 2, 2);
+void register_profile(PhysicsFloatProfile& target, const char* section, ProfileText text) {
+    target.base.initialize_005cfcc6(profile_file, section, text.key, text.description, 2, 2);
+}
+void unregister_profile(PhysicsFloatProfile& target) { target.base.uninitialize_005cfcc0(); }
+void reload_profile(const char* filename) { nr2003::core::load_profile_005cfd26(profile_file, filename); }
+#endif
+
+constexpr unsigned exponent = 3;
+constexpr unsigned profile_stride = sizeof(PhysicsFloatProfile);
+static_assert(profile_stride == 0x2e);
+
+void bind_scalar(PhysicsFloatProfile& target, volatile float& value) {
+    const auto bits = word(&value).value;
+    word(&target.default_value).value = bits;
+    target.destination = const_cast<float*>(&value);
+    word(&target.current_value).value = bits;
 }
 
-void bind_scalar(PhysicsFloatProfile& profile, volatile float& destination) {
-    const auto bits = read_float_bits(&destination);
-    write_float_bits(&profile.default_value, bits);
-    profile.destination = const_cast<float*>(&destination);
-    write_float_bits(&profile.current_value, bits);
-}
-
-void bind_grip(PhysicsFloatProfile& profile, volatile float& destination) {
-    auto* const source = &destination;
-    auto* const defaults = &profile.default_value;
-    auto* const current = &profile.current_value;
-    __asm {
-        mov eax, source
-        fld dword ptr [eax]
-        mov ecx, defaults
-        fst dword ptr [ecx]
-        mov ecx, current
-        fstp dword ptr [ecx]
-    }
-    profile.destination = const_cast<float*>(source);
-}
-
-void apply_scalar_override(volatile float* target, const volatile float* source) {
-    const auto* const sentinel = &missing_override_006f3610;
-    __asm {
-        mov ecx, source
-        mov edx, sentinel
-        fld dword ptr [ecx]
-        fcomp dword ptr [edx]
-        fnstsw ax
-        test ah, 44h
-        jnp skip_override
-        mov eax, dword ptr [ecx]
-        mov ecx, target
-        mov dword ptr [ecx], eax
-    skip_override:
-    }
-}
-
-void scale_grip(volatile float* grip, const std::uint32_t* scale) {
-    __asm {
-        mov edx, scale
-        mov ecx, grip
-        fld dword ptr [edx]
-        fmul dword ptr [ecx]
-        fstp dword ptr [ecx]
-    }
+void bind_grip(PhysicsFloatProfile& target, volatile float& value) {
+    const auto sample = binding_load_float(value);
+    binding_copy_float(&target.default_value, sample);
+    binding_store_float(&target.current_value, sample);
+    target.destination = const_cast<float*>(&value);
 }
 
 } // namespace
 
-// Server 0056BC00..0056BC29. The saved selection gets only the signed upper-bound test.
+#if defined(NR2003_SERVER_FOREGROUND)
+// Server 0056BC00 reads the live selection and checks only its upper bound.
 char* __cdecl series_category_name_0056bc00(std::int32_t index) {
-    if (index <= -1) index = material_cell<0xC5B350, const volatile std::int32_t>();
-    if (index >= material_cell<0xC5BA90, const volatile std::int32_t>())
-        return &material_cell<0xC5BB67, char>();
-    const auto first = reinterpret_cast<std::uintptr_t>(material_bytes<0xC5B414, char>());
+    if (index <= -1) index = *reinterpret_cast<const volatile std::int32_t*>(cell<0xc5b350>());
+    if (index >= *reinterpret_cast<const volatile std::int32_t*>(cell<0xc5ba90>()))
+        return reinterpret_cast<char*>(cell<0xc5bb67>());
+    const auto first = reinterpret_cast<std::uintptr_t>(cell<0xc5b414>());
     return reinterpret_cast<char*>(first + static_cast<std::uint32_t>(index) * sizeof(core::SeriesRecord));
 }
+#define LOAD_MATERIAL_PROFILE load_track_material_profile_0050f6e0
+#else
+#define LOAD_MATERIAL_PROFILE load_track_material_profile_0050fbd0
+#endif
 
-// Server 0050F6E0..0050FB42. The RTS load result does not affect the return value.
-std::uint32_t __cdecl load_track_material_profile_0050f6e0(const char* filename) {
-    constexpr std::size_t exponent = 3;
-    for (std::size_t i = 0; i <= exponent; ++i) {
-        auto& profile = scalars[i].base_profile();
-        register_profile(profile, base_section, scalar_text[i]);
-        bind_scalar(profile, *scalars[i].live);
+// Main 0050FBD0 and Server 0050F6E0 apply overrides even when the profile load fails.
+__declspec(noinline) std::uint32_t __cdecl LOAD_MATERIAL_PROFILE(const char*) {
+    for (unsigned i = 0; i <= exponent; ++i) {
+        const auto& row = scalars[i];
+        auto& base = profile(row.base);
+        register_profile(base, row.section, scalar_text(i));
+        bind_scalar(base, *row.live);
     }
 
-    auto& section = material_cell<0xBA6248, char[64]>();
-    for (std::size_t i = 0; i < sizeof(override_prefix); ++i) section[i] = override_prefix[i];
-    auto* category = series_category_name_0056bc00(-1);
-    char* section_end = section;
-    while (*section_end) ++section_end;
-    while ((*section_end++ = *category++) != '\0') {}
+    auto* const section = reinterpret_cast<char*>(section_bytes);
+    auto* end = section;
+    for (const char* text = prefix; (*end = *text++) != '\0'; ++end) {}
+    for (const char* text = category_name(-1); (*end++ = *text++) != '\0';) {}
 
-    for (const auto& scalar : scalars) write_float_bits(&scalar.override_value(), missing_override_006f3610);
-    for (std::size_t i = 0; i < exponent; ++i) {
-        auto& profile = scalars[i].category_profile();
-        register_profile(profile, section, scalar_text[i]);
-        bind_scalar(profile, scalars[i].override_value());
+    for (const auto& row : scalars) word(row.replacement).value = missing_override;
+    for (unsigned i = 0; i < exponent; ++i) {
+        const auto& row = scalars[i];
+        auto& category = profile(row.category);
+        register_profile(category, section, scalar_text(i));
+        bind_scalar(category, scalar(row.replacement));
     }
+
     const auto& last = scalars[exponent];
-    auto& last_profile = last.category_profile();
-    register_profile(last_profile, section, scalar_text[exponent]);
-    const auto exponent_bits = read_float_bits(&last.override_value());
-    write_float_bits(&last_profile.current_value, exponent_bits);
-    auto& overrides = material_cell<0xBA61E0, volatile float[material_count]>();
-    for (auto& value : overrides) write_float_bits(&value, missing_override_006f3610);
-    for (auto& grip : track_material_grips_0074eb98) write_float_bits(&grip, unit_grip);
-    write_float_bits(&last_profile.default_value, exponent_bits);
-    last_profile.destination = const_cast<float*>(&last.override_value());
+    auto& last_profile = profile(last.category);
+    register_profile(last_profile, section, scalar_text(exponent));
+    const auto default_exponent = word(last.replacement).value;
+    word(&last_profile.current_value).value = default_exponent;
+    for (unsigned i = 0; i != material_count; ++i) word(replacement_bytes + 4 * i).value = missing_override;
+    for (unsigned i = 0; i != material_count; ++i) word(base_grips + i).value = unit_grip;
+    word(&last_profile.default_value).value = default_exponent;
+    last_profile.destination = const_cast<float*>(&scalar(last.replacement));
 
-    auto& materials = material_cell<0xB9BC30, PhysicsFloatProfile[material_count]>();
-    auto& category_materials = material_cell<0xBBFC68, PhysicsFloatProfile[material_count]>();
-    for (std::size_t i = 0; i < material_count; ++i) {
-        register_profile(materials[i], base_section, material_text[i]);
-        bind_grip(materials[i], track_material_grips_0074eb98[i]);
-        register_profile(category_materials[i], section, material_text[i]);
-        bind_grip(category_materials[i], overrides[i]);
+    for (unsigned i = 0; i != material_count; ++i) {
+        auto& base = profile(base_profiles + profile_stride * i);
+        auto& category = profile(category_profiles + profile_stride * i);
+        register_profile(base, material_section, material_text(i));
+        bind_grip(base, base_grips[i]);
+        register_profile(category, section, material_text(i));
+        bind_grip(category, scalar(replacement_bytes + 4 * i));
     }
 
-    ::ProfileManager::Load(profile_file, filename);
-    for (const auto& scalar : scalars) server_season_uninitialize_005cf7d0(&scalar.base_profile().base, nullptr);
-    for (const auto& scalar : scalars) server_season_uninitialize_005cf7d0(&scalar.category_profile().base, nullptr);
-    for (std::size_t i = 0; i < material_count; ++i) {
-        server_season_uninitialize_005cf7d0(&materials[i].base, nullptr);
-        server_season_uninitialize_005cf7d0(&category_materials[i].base, nullptr);
+    const auto* const home = static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8;
+    reload_profile(*reinterpret_cast<const char* const volatile*>(home));
+    for (const auto& row : scalars) unregister_profile(profile(row.base));
+    for (const auto& row : scalars) unregister_profile(profile(row.category));
+    for (unsigned i = 0; i != material_count; ++i) {
+        unregister_profile(profile(base_profiles + profile_stride * i));
+        unregister_profile(profile(category_profiles + profile_stride * i));
     }
 
-    for (const auto& scalar : scalars) apply_scalar_override(scalar.live, &scalar.override_value());
-    for (std::size_t i = 0; i < material_count; ++i) {
-        const auto bits = read_float_bits(&overrides[i]);
-        if (bits != missing_override_006f3610) write_float_bits(&track_material_grips_0074eb98[i], bits);
+    for (const auto& row : scalars) {
+        if (binding_compare_float(binding_load_float(scalar(row.replacement)), missing_float) != X87Order::equal)
+            word(row.live).value = word(row.replacement).value;
     }
-    for (std::size_t i = 0; i < material_count; ++i)
-        scale_grip(&track_material_grips_0074eb98[i], &grip_scales_006f5570[i]);
+    for (unsigned i = 0; i != material_count; ++i) {
+        const auto bits = word(replacement_bytes + 4 * i).value;
+        if (bits != missing_override) word(base_grips + i).value = bits;
+    }
+    for (unsigned i = 0; i != material_count; ++i) {
+        const auto& scale = reinterpret_cast<const volatile float&>(scales[i]);
+        binding_store_float(output(base_grips[i]), binding_multiply_float(binding_load_float(scale), base_grips[i]));
+    }
     return 1;
 }
 
-} // namespace nr2003::server
-
-#else
-
-namespace nr::physics {
-
-// NR2003.exe 0x0050FBD0, complete original body.
-__declspec(naked) std::uint32_t __cdecl load_track_material_profile_0050fbd0(const char*) {
-    __asm {
-        MOV EAX,[track_profile_pointer_0074b910]
-        MOV ECX,dword ptr [track_profile_pointer_0074b89c]
-        PUSH 0x2
-        PUSH 0x2
-        PUSH EAX
-        PUSH ECX
-        PUSH offset track_profile_text_0074b9e8
-        PUSH 0x28
-        MOV ECX,offset track_wear_profile_00ba72b8
-        CALL nr2003::core::SeriesProfileValue::initialize_005cfcc6
-        MOV EDX,dword ptr [track_tire_wear_0074b9d8]
-        MOV ECX,dword ptr [track_profile_pointer_0074b940]
-        MOV dword ptr [track_wear_profile_00ba72b8 + 0x26],EDX
-        MOV EAX,EDX
-        MOV EDX,dword ptr [track_profile_pointer_0074b8b0]
-        PUSH 0x2
-        PUSH 0x2
-        PUSH ECX
-        PUSH EDX
-        PUSH offset track_profile_text_0074b9f0
-        PUSH 0x28
-        MOV ECX,offset track_heat_profile_00ba7288
-        MOV dword ptr [track_wear_profile_00ba72b8 + 0x22],offset track_tire_wear_0074b9d8
-        MOV dword ptr [track_wear_profile_00ba72b8 + 0x2a],EAX
-        CALL nr2003::core::SeriesProfileValue::initialize_005cfcc6
-        MOV EAX,[track_tire_heat_0074b9dc]
-        MOV EDX,dword ptr [track_profile_pointer_0074b980]
-        MOV dword ptr [track_heat_profile_00ba7288 + 0x26],EAX
-        MOV ECX,EAX
-        MOV EAX,[track_profile_pointer_0074b8cc]
-        PUSH 0x2
-        PUSH 0x2
-        PUSH EDX
-        PUSH EAX
-        MOV dword ptr [track_heat_profile_00ba7288 + 0x2a],ECX
-        PUSH offset track_profile_text_0074b9f8
-        PUSH 0x28
-        MOV ECX,offset track_loss_profile_00bcf6fc
-        MOV dword ptr [track_heat_profile_00ba7288 + 0x22],offset track_tire_heat_0074b9dc
-        CALL nr2003::core::SeriesProfileValue::initialize_005cfcc6
-        MOV ECX,dword ptr [track_tire_wear_loss]
-        MOV EAX,[track_profile_pointer_0074b9d4]
-        MOV dword ptr [track_loss_profile_00bcf6fc + 0x26],ECX
-        MOV EDX,ECX
-        MOV ECX,dword ptr [track_profile_pointer_0074b8e4]
-        PUSH 0x2
-        PUSH 0x2
-        PUSH EAX
-        PUSH ECX
-        PUSH offset track_profile_text_0074ba00
-        PUSH 0x28
-        MOV ECX,offset track_exponent_profile_00bc0bc8
-        MOV dword ptr [track_loss_profile_00bcf6fc + 0x22],offset track_tire_wear_loss
-        MOV dword ptr [track_loss_profile_00bcf6fc + 0x2a],EDX
-        CALL nr2003::core::SeriesProfileValue::initialize_005cfcc6
-        MOV EDX,dword ptr [track_tire_wear_exp]
-        MOV dword ptr [track_exponent_profile_00bc0bc8 + 0x22],offset track_tire_wear_exp
-        MOV EAX,EDX
-        MOV dword ptr [track_exponent_profile_00bc0bc8 + 0x26],EDX
-        MOV dword ptr [track_exponent_profile_00bc0bc8 + 0x2a],EAX
-        XOR EAX,EAX
-    L0050fccf:
-        MOV CL,byte ptr [EAX + track_profile_text_0074ba08]
-        MOV byte ptr [EAX + track_material_section_00ba71d8],CL
-        INC EAX
-        TEST CL,CL
-        JNZ L0050fccf
-        PUSH ESI
-        PUSH EDI
-        PUSH -0x1
-        CALL nr2003::core::series_category_name_0056c0f0
-        MOV EDI,EAX
-        OR ECX,0xffffffff
-        XOR EAX,EAX
-        ADD ESP,0x4
-        REPNE SCASB
-        NOT ECX
-        SUB EDI,ECX
-        PUSH 0x2
-        MOV ESI,EDI
-        MOV EDX,ECX
-        MOV EDI,offset track_material_section_00ba71d8
-        OR ECX,0xffffffff
-        REPNE SCASB
-        MOV ECX,EDX
-        DEC EDI
-        SHR ECX,0x2
-        REP MOVSD
-        MOV EAX,[track_profile_pointer_0074b910]
-        MOV ECX,EDX
-        AND ECX,0x3
-        PUSH 0x2
-        REP MOVSB
-        MOV ECX,dword ptr [track_profile_pointer_0074b89c]
-        PUSH EAX
-        PUSH ECX
-        PUSH offset track_material_section_00ba71d8
-        PUSH 0x28
-        MOV ECX,offset track_wear_override_profile_00bb3f60
-        MOV dword ptr [track_wear_override_00bad914],0xcceb79a3
-        MOV dword ptr [track_heat_override_00bad924],0xcceb79a3
-        MOV dword ptr [track_loss_override_00ba72e8],0xcceb79a3
-        MOV dword ptr [track_exponent_override_00bad91c],0xcceb79a3
-        CALL nr2003::core::SeriesProfileValue::initialize_005cfcc6
-        MOV EDX,dword ptr [track_wear_override_00bad914]
-        MOV ECX,dword ptr [track_profile_pointer_0074b940]
-        MOV dword ptr [track_wear_override_profile_00bb3f60 + 0x26],EDX
-        MOV EAX,EDX
-        MOV EDX,dword ptr [track_profile_pointer_0074b8b0]
-        PUSH 0x2
-        PUSH 0x2
-        PUSH ECX
-        PUSH EDX
-        PUSH offset track_material_section_00ba71d8
-        PUSH 0x28
-        MOV ECX,offset track_heat_override_profile_00ba721c
-        MOV dword ptr [track_wear_override_profile_00bb3f60 + 0x22],offset track_wear_override_00bad914
-        MOV dword ptr [track_wear_override_profile_00bb3f60 + 0x2a],EAX
-        CALL nr2003::core::SeriesProfileValue::initialize_005cfcc6
-        MOV EAX,[track_heat_override_00bad924]
-        MOV EDX,dword ptr [track_profile_pointer_0074b980]
-        MOV dword ptr [track_heat_override_profile_00ba721c + 0x26],EAX
-        MOV ECX,EAX
-        MOV EAX,[track_profile_pointer_0074b8cc]
-        PUSH 0x2
-        PUSH 0x2
-        PUSH EDX
-        PUSH EAX
-        MOV dword ptr [track_heat_override_profile_00ba721c + 0x2a],ECX
-        PUSH offset track_material_section_00ba71d8
-        PUSH 0x28
-        MOV ECX,offset track_loss_override_profile_00ba7250
-        MOV dword ptr [track_heat_override_profile_00ba721c + 0x22],offset track_heat_override_00bad924
-        CALL nr2003::core::SeriesProfileValue::initialize_005cfcc6
-        MOV ECX,dword ptr [track_loss_override_00ba72e8]
-        MOV EAX,[track_profile_pointer_0074b9d4]
-        MOV dword ptr [track_loss_override_profile_00ba7250 + 0x26],ECX
-        MOV EDX,ECX
-        MOV ECX,dword ptr [track_profile_pointer_0074b8e4]
-        PUSH 0x2
-        PUSH 0x2
-        PUSH EAX
-        PUSH ECX
-        PUSH offset track_material_section_00ba71d8
-        MOV dword ptr [track_loss_override_profile_00ba7250 + 0x22],offset track_loss_override_00ba72e8
-        MOV dword ptr [track_loss_override_profile_00ba7250 + 0x2a],EDX
-        PUSH 0x28
-        MOV ECX,offset track_exponent_override_profile_00bcf6c0
-        CALL nr2003::core::SeriesProfileValue::initialize_005cfcc6
-        MOV EDX,dword ptr [track_exponent_override_00bad91c]
-        MOV ECX,0x14
-        MOV EAX,EDX
-        MOV EDI,offset track_material_overrides_00ba7170
-        MOV dword ptr [track_exponent_override_profile_00bcf6c0 + 0x2a],EAX
-        MOV EAX,0xcceb79a3
-        REP STOSD
-        MOV ECX,0x14
-        MOV EAX,0x3f800000
-        MOV EDI,offset track_material_grips_0074fb30
-        XOR ESI,ESI
-        REP STOSD
-        MOV dword ptr [track_exponent_override_profile_00bcf6c0 + 0x26],EDX
-        MOV dword ptr [track_exponent_override_profile_00bcf6c0 + 0x22],offset track_exponent_override_00bad91c
-        XOR EDI,EDI
-    L0050fe61:
-        MOV ECX,dword ptr [EDI + track_material_descriptions_0074fae0]
-        MOV EDX,dword ptr [EDI + track_material_keys_0074f7d8]
-        PUSH 0x2
-        PUSH 0x2
-        PUSH ECX
-        PUSH EDX
-        PUSH offset track_profile_text_0074ba10
-        PUSH 0x28
-        LEA ECX,[ESI + track_material_profiles_00b9cbc0]
-        CALL nr2003::core::SeriesProfileValue::initialize_005cfcc6
-        FLD dword ptr [EDI + track_material_grips_0074fb30]
-        MOV ECX,dword ptr [EDI + track_material_keys_0074f7d8]
-        LEA EAX,[EDI + track_material_grips_0074fb30]
-        FST dword ptr [ESI + track_material_profiles_00b9cbc0 + 0x26]
-        FSTP dword ptr [ESI + track_material_profiles_00b9cbc0 + 0x2a]
-        MOV dword ptr [ESI + track_material_profiles_00b9cbc0 + 0x22],EAX
-        MOV EAX,dword ptr [EDI + track_material_descriptions_0074fae0]
-        PUSH 0x2
-        PUSH 0x2
-        PUSH EAX
-        PUSH ECX
-        PUSH offset track_material_section_00ba71d8
-        PUSH 0x28
-        LEA ECX,[ESI + track_material_override_profiles_00bc0bf8]
-        CALL nr2003::core::SeriesProfileValue::initialize_005cfcc6
-        FLD dword ptr [EDI + track_material_overrides_00ba7170]
-        LEA EAX,[EDI + track_material_overrides_00ba7170]
-        ADD EDI,0x4
-        FST dword ptr [ESI + track_material_override_profiles_00bc0bf8 + 0x26]
-        FSTP dword ptr [ESI + track_material_override_profiles_00bc0bf8 + 0x2a]
-        MOV dword ptr [ESI + track_material_override_profiles_00bc0bf8 + 0x22],EAX
-        ADD ESI,0x2e
-        CMP ESI,0x398
-        JL L0050fe61
-        MOV EDX,dword ptr [ESP + 0xc]
-        PUSH EDX
-        PUSH 0x28
-        CALL nr2003::core::load_profile_005cfd26
-        ADD ESP,0x8
-        MOV ECX,offset track_wear_profile_00ba72b8
-        CALL nr2003::core::SeriesProfileValue::uninitialize_005cfcc0
-        MOV ECX,offset track_heat_profile_00ba7288
-        CALL nr2003::core::SeriesProfileValue::uninitialize_005cfcc0
-        MOV ECX,offset track_loss_profile_00bcf6fc
-        CALL nr2003::core::SeriesProfileValue::uninitialize_005cfcc0
-        MOV ECX,offset track_exponent_profile_00bc0bc8
-        CALL nr2003::core::SeriesProfileValue::uninitialize_005cfcc0
-        MOV ECX,offset track_wear_override_profile_00bb3f60
-        CALL nr2003::core::SeriesProfileValue::uninitialize_005cfcc0
-        MOV ECX,offset track_heat_override_profile_00ba721c
-        CALL nr2003::core::SeriesProfileValue::uninitialize_005cfcc0
-        MOV ECX,offset track_loss_override_profile_00ba7250
-        CALL nr2003::core::SeriesProfileValue::uninitialize_005cfcc0
-        MOV ECX,offset track_exponent_override_profile_00bcf6c0
-        CALL nr2003::core::SeriesProfileValue::uninitialize_005cfcc0
-        XOR ESI,ESI
-    L0050ff58:
-        LEA ECX,[ESI + track_material_profiles_00b9cbc0]
-        CALL nr2003::core::SeriesProfileValue::uninitialize_005cfcc0
-        LEA ECX,[ESI + track_material_override_profiles_00bc0bf8]
-        CALL nr2003::core::SeriesProfileValue::uninitialize_005cfcc0
-        ADD ESI,0x2e
-        CMP ESI,0x398
-        JL L0050ff58
-        FLD dword ptr [track_wear_override_00bad914]
-        FCOMP dword ptr [track_profile_sentinel_006f4610]
-        POP EDI
-        POP ESI
-        FNSTSW AX
-        TEST AH,0x44
-        JNP L0050ff98
-        MOV EAX,[track_wear_override_00bad914]
-        MOV [track_tire_wear_0074b9d8],EAX
-    L0050ff98:
-        FLD dword ptr [track_heat_override_00bad924]
-        FCOMP dword ptr [track_profile_sentinel_006f4610]
-        FNSTSW AX
-        TEST AH,0x44
-        JNP L0050ffb7
-        MOV ECX,dword ptr [track_heat_override_00bad924]
-        MOV dword ptr [track_tire_heat_0074b9dc],ECX
-    L0050ffb7:
-        FLD dword ptr [track_loss_override_00ba72e8]
-        FCOMP dword ptr [track_profile_sentinel_006f4610]
-        FNSTSW AX
-        TEST AH,0x44
-        JNP L0050ffd6
-        MOV EDX,dword ptr [track_loss_override_00ba72e8]
-        MOV dword ptr [track_tire_wear_loss],EDX
-    L0050ffd6:
-        FLD dword ptr [track_exponent_override_00bad91c]
-        FCOMP dword ptr [track_profile_sentinel_006f4610]
-        FNSTSW AX
-        TEST AH,0x44
-        JNP L0050fff3
-        MOV EAX,[track_exponent_override_00bad91c]
-        MOV [track_tire_wear_exp],EAX
-    L0050fff3:
-        XOR EAX,EAX
-    L0050fff5:
-        MOV ECX,dword ptr [EAX + track_material_overrides_00ba7170]
-        CMP ECX,0xcceb79a3
-        JZ L00510009
-        MOV dword ptr [EAX + track_material_grips_0074fb30],ECX
-    L00510009:
-        ADD EAX,0x4
-        CMP EAX,0x50
-        JL L0050fff5
-        XOR EAX,EAX
-    L00510013:
-        FLD dword ptr [EAX + track_material_scales_006f6570]
-        FMUL dword ptr [EAX + track_material_grips_0074fb30]
-        ADD EAX,0x4
-        CMP EAX,0x50
-        FSTP dword ptr [EAX + track_material_grips_0074fb30 - 0x4]
-        JL L00510013
-        MOV EAX,0x1
-        RET
-    }
+#undef LOAD_MATERIAL_PROFILE
 }
-
-}
-#endif

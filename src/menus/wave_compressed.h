@@ -36,18 +36,13 @@ std::int32_t __cdecl tell_compressed_callback_004f0d50(CompressedWaveState*);
 void __fastcall dispose_wave_block_004f0f90(WaveBlock*);
 void check_wave_compressed_primitives();
 
-struct VorbisCallbacks {
-    decltype(&read_compressed_callback_004f0ba0) read;
-    decltype(&seek_compressed_callback_004f0c90) seek;
-    decltype(&close_compressed_callback_004f0d40) close;
-    decltype(&tell_compressed_callback_004f0d50) tell;
-};
-static_assert(sizeof(VorbisCallbacks) == 16);
+}
 
-std::int32_t __cdecl vorbis_open_callbacks_006befac(CompressedWaveState*, void*,
-    const char*, std::int32_t, VorbisCallbacks);
-VorbisInfo* __cdecl vorbis_info_006befa6(void*, std::int32_t);
-std::int64_t __cdecl vorbis_pcm_total_006befa0(void*, std::int32_t);
-std::int32_t __cdecl vorbis_clear_006befb8(void*);
-
+namespace nr2003::server {
+menus::CompressedWaveState* __cdecl allocate_compressed_state_004f0890(std::uint32_t);
+menus::CompressedWaveState* __fastcall initialize_compressed_state_004f0870(menus::CompressedWaveState*);
+void __cdecl free_compressed_state_004f08b0(menus::CompressedWaveState*, std::uint32_t);
+bool __fastcall decode_compressed_wave_004f08d0(menus::CompressedWaveState*, void*, menus::WaveBuffer,
+    std::uint16_t*, std::uint32_t*);
+void __fastcall close_compressed_wave_004f0a00(menus::CompressedWaveState*);
 }

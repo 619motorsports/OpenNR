@@ -6,20 +6,25 @@
 
 #pragma optimize("", off)
 namespace nr::graphics {
-// rend_ogl.dll 100147F4..10014859. Read the full mode word again after all byte stores and HWND publication.
-void __fastcall configure_ogl_window_100147f4(void* owner, void*,
+// rend_ogl.dll 100147F4..10014859, 102 bytes. Table 100659F8 + 38h, cell 10065A30.
+std::uint32_t __fastcall configure_ogl_window_100147f4(void* owner, void*,
     std::uint32_t volatile mode_home, HWND volatile window_home,
     std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
     std::uint32_t volatile window_message_home, std::uint32_t volatile option_home) {
     ogl_frame_field<std::uint8_t>(owner, 0x7C) = *reinterpret_cast<const volatile std::uint8_t*>(&mode_home);
     ogl_frame_field<std::uint8_t>(owner, 0x7B) = *reinterpret_cast<const volatile std::uint8_t*>(&option_home);
     ogl_frame_field<std::uint8_t>(owner, 0x7D) = *reinterpret_cast<const volatile std::uint8_t*>(&window_message_home);
-    ogl_configuration_window_10079e8c = window_home;
-    if ((mode_home & 0xFFu) != 0) {
-        if (ogl_frame_field<std::uint8_t>(owner, 0x7D) != 0)
-            SendMessageA(window_home, 0xD88, 0, reinterpret_cast<LPARAM>(ogl_configuration_callback_1001486f));
-        else ogl_configuration_callback_1001486f();
-    }
+    const auto published_window = window_home;
+    ogl_configuration_window_10079e8c = published_window;
+    // The late full-word read can observe the preceding aliased byte stores.
+    if ((mode_home & 0xFFu) == 0)
+        return reinterpret_cast<std::uint32_t>(published_window);
+    if (ogl_frame_field<std::uint8_t>(owner, 0x7D) != 0)
+        return static_cast<std::uint32_t>(SendMessageA(window_home, 0xD88, 0,
+            reinterpret_cast<LPARAM>(ogl_configuration_callback_1001486f)));
+    // The native XOR EAX,EAX precedes the actual empty callback, which leaves EAX intact.
+    ogl_configuration_callback_1001486f();
+    return 0;
 }
 
 // rend_ogl.dll 1001485A..1001486E. The renderer receiver is intentionally unused.
@@ -30,11 +35,11 @@ void __fastcall warm_ogl_renderer_textures_1001485a(void*) {
 // rend_ogl.dll 1001C380..1001C4BC. Capture each successor before invoking GL callbacks.
 void __fastcall warm_ogl_cached_textures_1001c380(void* owner) {
     setup_ogl_benchmark_state_1001cb40(owner);
-    auto* root = ogl_frame_field<void*>(&ogl_texture_cache_root_1016fa00, 0);
+    auto* root = ogl_texture_cache_1016f9f4.end.left;
     void* node;
     if (root) node = leftmost_ogl_node_10011cc0(root);
     else end_ogl_texture_cache_10006140(&ogl_texture_cache_1016f9f4, nullptr, &node);
-    if (node != &ogl_texture_cache_sentinel_1016f9f8) {
+    if (node != &ogl_texture_cache_1016f9f4.end) {
         auto vertex = &glVertex2i;
         auto coordinate = &glTexCoord2f;
         do {
@@ -80,7 +85,7 @@ void __fastcall warm_ogl_cached_textures_1001c380(void* owner) {
                     }
                 } while ((status & 0x4500) == 0x100);
             }
-        } while (node != &ogl_texture_cache_sentinel_1016f9f8);
+        } while (node != &ogl_texture_cache_1016f9f4.end);
     }
     restore_ogl_benchmark_matrices_1001cc80();
     initialize_ogl_draw_state_100133b0(static_cast<OglRendererStorage*>(

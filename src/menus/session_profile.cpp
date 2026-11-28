@@ -5,12 +5,43 @@
 #include "core/task_clock_math.h"
 #include "core/task_thread.h"
 #include "core/crt_curve_math.h"
+#include "core/game_server_track_step.h"
 #include "physics/track_coordinates.h"
 
+#include <cstring>
+
+namespace nr2003::menus {
+const float registry_timing_threshold_006ef604[]{0x1.0c6f7ap-20f};
+}
+
 namespace nr2003::core {
+extern unsigned char main_zero_state_00761000[0x84f000];
+
+const float session_cpu_thresholds_006efb3c[]{2600.f, 1900.f, 1300.f, 800.f};
+const float session_cpu_base_006efb38[]{450.f};
+const float session_cpu_scale_006efb34[]{0x1.57cbap-12f};
+const float session_gpu_base_006efb30[]{100000.f};
+const float session_gpu_scale_006efb2c[]{0x1.2a42fap-20f};
+const double session_cpu_exponent_006ef7a8[]{0x1.999999999999ap-1};
+const double session_gpu_exponent_006efb20[]{0x1.b333333333333p-1};
+const char session_speed_key_format_00734254[] = "speed_%d";
+const char session_speed_section_00734260[] = "speeds";
+const char session_speed_filename_00734268[] = "sysspecs.ini";
+const char session_speed_scan_format_00734278[] = "%d";
+const char session_system_key_format_0073427c[] = "system_%d";
+const char session_system_section_00734288[] = "systems";
+const char session_system_filename_00734290[] = "sysspecs.ini";
+const char session_system_scan_format_007342a0[] =
+    "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d "
+    "%d %d %d %d %d %d %d %d %d %d %d %d %d %d";
+
 namespace {
+std::uint8_t* profile_state() {
+    return main_zero_state_00761000 + (0x008b0b78u - 0x00761000u);
+}
+
 template<class T> volatile T& state(std::uint32_t offset) {
-    return *reinterpret_cast<volatile T*>(session_profile_state_008b0b78 + offset);
+    return *reinterpret_cast<volatile T*>(profile_state() + offset);
 }
 }
 
@@ -23,8 +54,10 @@ void __cdecl prepare_session_profile_00454db0() {
     const auto rate = task_cpu_rate_005f7fb0();
     const auto lower = rate & 0x7FFFFFFFFFFFFFFFull;
     const auto sign = rate & 0x8000000000000000ull;
+    auto* const profile = profile_state();
     float frequency;
     __asm {
+        mov edx, profile
         fild qword ptr lower
         fild qword ptr sign
         fchs
@@ -35,7 +68,7 @@ void __cdecl prepare_session_profile_00454db0() {
         fnstsw ax
         test ah, 5
         jp cpu_at_least_one
-        mov dword ptr [session_profile_state_008b0b78+10h], 0
+        mov dword ptr [edx+10h], 0
         jmp cpu_rank_done
     cpu_at_least_one:
         fld dword ptr frequency
@@ -43,7 +76,7 @@ void __cdecl prepare_session_profile_00454db0() {
         fnstsw ax
         test ah, 5
         jp cpu_at_least_two
-        mov dword ptr [session_profile_state_008b0b78+10h], 1
+        mov dword ptr [edx+10h], 1
         jmp cpu_rank_done
     cpu_at_least_two:
         fld dword ptr frequency
@@ -51,31 +84,32 @@ void __cdecl prepare_session_profile_00454db0() {
         fnstsw ax
         test ah, 5
         jp cpu_at_least_three
-        mov dword ptr [session_profile_state_008b0b78+10h], 2
+        mov dword ptr [edx+10h], 2
         jmp cpu_rank_done
     cpu_at_least_three:
         fld dword ptr frequency
         fcomp dword ptr [session_cpu_thresholds_006efb3c]
-        mov dword ptr [session_profile_state_008b0b78+10h], 3
+        mov dword ptr [edx+10h], 3
         fnstsw ax
         test ah, 5
         jnp cpu_rank_done
-        mov dword ptr [session_profile_state_008b0b78+10h], 4
+        mov dword ptr [edx+10h], 4
     cpu_rank_done:
         fld dword ptr frequency
         fsub dword ptr [session_cpu_base_006efb38]
         fmul dword ptr [session_cpu_scale_006efb34]
-        fst dword ptr [session_profile_state_008b0b78+14h]
+        fst dword ptr [edx+14h]
         fcomp dword ptr [track_zero_006ea454]
         fnstsw ax
         test ah, 5
         jp cpu_nonnegative
-        mov dword ptr [session_profile_state_008b0b78+14h], 0
+        mov dword ptr [edx+14h], 0
     cpu_nonnegative:
-        fld dword ptr [session_profile_state_008b0b78+14h]
+        fld dword ptr [edx+14h]
         fld qword ptr [session_cpu_exponent_006ef7a8]
         call crt_x87_pow_006c5c40
-        fstp dword ptr [session_profile_state_008b0b78+14h]
+        mov edx, profile
+        fstp dword ptr [edx+14h]
     }
     state<std::uint32_t>(0) = menus::query_renderer_c8_005d3510() >= 2;
     __asm {
@@ -83,45 +117,47 @@ void __cdecl prepare_session_profile_00454db0() {
         fmul dword ptr frequency
         fsub dword ptr [session_gpu_base_006efb30]
         fmul dword ptr [session_gpu_scale_006efb2c]
-        fstp dword ptr [session_profile_state_008b0b78+4]
+        mov edx, profile
+        fstp dword ptr [edx+4]
     }
     if (menus::query_renderer_c8_005d3510() < 2) {
         __asm {
-            fld dword ptr [session_profile_state_008b0b78+4]
-            fmul dword ptr [track_finish_bias_006efb28]
-            fstp dword ptr [session_profile_state_008b0b78+4]
+            mov edx, profile
+            fld dword ptr [edx+4]
+            fmul dword ptr [controller_step_constant_006efb28]
+            fstp dword ptr [edx+4]
         }
     }
     __asm {
-        fld dword ptr [session_profile_state_008b0b78+4]
+        mov edx, profile
+        fld dword ptr [edx+4]
         fcomp dword ptr [track_zero_006ea454]
         fnstsw ax
         test ah, 5
         jp gpu_nonnegative
-        mov dword ptr [session_profile_state_008b0b78+4], 0
+        mov dword ptr [edx+4], 0
     gpu_nonnegative:
-        fld dword ptr [session_profile_state_008b0b78+4]
+        fld dword ptr [edx+4]
         fld qword ptr [session_gpu_exponent_006efb20]
         call crt_x87_pow_006c5c40
-        fstp dword ptr [session_profile_state_008b0b78+4]
+        mov edx, profile
+        fstp dword ptr [edx+4]
     }
     const auto memory_mb = session_total_physical_005cfd6e() >> 20;
     state<std::uint32_t>(8) = memory_mb < 96 ? 0 : memory_mb < 128 ? 1 : 2;
     __asm {
-        fild dword ptr [session_profile_state_008b0b78+8]
+        mov edx, profile
+        fild dword ptr [edx+8]
         fmul dword ptr [track_half_006ea44c]
-        fst dword ptr [session_profile_state_008b0b78+0Ch]
+        fst dword ptr [edx+0Ch]
         fcomp dword ptr [track_zero_006ea454]
         fnstsw ax
         test ah, 5
         jp memory_nonnegative
-        mov dword ptr [session_profile_state_008b0b78+0Ch], 0
+        mov dword ptr [edx+0Ch], 0
     memory_nonnegative:
-        mov edi, offset session_profile_strings_008a41f8
-        mov ecx, 1000h
-        xor eax, eax
-        rep stosd
     }
+    std::memset(session_profile_strings_008a41f8, 0, 0x4000);
     for (std::uint32_t index = 0; index < 5; ++index) {
         auto* key = session_profile_keys_008a39f8 + index * 0x20;
         auto* text = session_profile_strings_008a41f8 + index * 0x100;
@@ -142,12 +178,7 @@ void __cdecl prepare_session_profile_00454db0() {
             scan_006c4ac9(session_profile_strings_008a41f8 + index * 0x100,
                 session_speed_scan_format_00734278, const_cast<std::int32_t*>(session_speed_thresholds_007336e8) + index);
         }
-        __asm {
-            mov edi, offset session_profile_strings_008a41f8
-            mov ecx, 1000h
-            xor eax, eax
-            rep stosd
-        }
+        std::memset(session_profile_strings_008a41f8, 0, 0x4000);
         for (std::uint32_t index = 0; index < 25; ++index) {
             auto* key = session_profile_keys_008a39f8 + index * 0x20;
             auto* text = session_profile_strings_008a41f8 + index * 0x100;
@@ -177,7 +208,7 @@ void __cdecl prepare_session_profile_00454db0() {
     std::uint32_t score;
     __asm {
         fld dword ptr frequency
-        call ftol_006c5018
+        call _ftol
         mov score, eax
     }
     state<std::uint32_t>(0x18) = score;

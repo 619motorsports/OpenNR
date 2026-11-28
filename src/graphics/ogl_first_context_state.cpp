@@ -1,6 +1,16 @@
 #include "ogl_first_context.h"
+#include <GL/glu.h>
+
+#pragma STDC FENV_ACCESS ON
+
+static_assert(__LDBL_MANT_DIG__ == 64);
 
 namespace nr::graphics {
+
+// rend_ogl.dll 100594F0, 6 bytes. Actual GLU import entry.
+void __stdcall ortho_ogl_100594f0(double left, double right, double bottom, double top) {
+    [[clang::musttail]] return gluOrtho2D(left, right, bottom, top);
+}
 // rend_ogl.dll 100133B0, 553 bytes.
 void __fastcall initialize_ogl_draw_state_100133b0(OglRendererStorage* renderer) {
     glMatrixMode(GL_PROJECTION);
@@ -26,15 +36,8 @@ void __fastcall initialize_ogl_draw_state_100133b0(OglRendererStorage* renderer)
     const auto top = ogl_frame_field<std::uint32_t>(drawable, 0x18);
     auto width = static_cast<std::int32_t>(right - left);
     const auto height = static_cast<std::int32_t>(bottom - top);
-    std::uint16_t status;
-    __asm {
-        FILD DWORD PTR width
-        FIDIV DWORD PTR height
-        FCOMP QWORD PTR [ogl_initial_math_10065e30]
-        FNSTSW AX
-        MOV status, AX
-    }
-    if (!(status & 0x100u)) {
+    const auto aspect = static_cast<long double>(width) / height;
+    if (aspect >= ogl_initial_math_10065e30) {
         const auto scaled = static_cast<std::int32_t>(static_cast<std::uint32_t>(height) * 4u);
         const auto third = scaled / 3;
         const auto difference = static_cast<std::int32_t>(static_cast<std::uint32_t>(width) - static_cast<std::uint32_t>(third));

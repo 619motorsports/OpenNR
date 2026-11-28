@@ -3,7 +3,6 @@
 #include "core/crt_startup.h"
 
 namespace nr::physics {
-alignas(4) std::uint8_t track_model_profiles_00bd2388[51 * 0xa6]{};
 
 #pragma pack(push, 1)
 struct TrackProfileInitializationWord {

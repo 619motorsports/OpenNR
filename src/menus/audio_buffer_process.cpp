@@ -2,10 +2,17 @@
 #include "../core/task_clock_math.h"
 #include "../network/socket_service.h"
 
+namespace nr2003::server {
+std::int32_t __cdecl task_get_rate_005f7760();
+}
+
 namespace nr2003::menus {
 
-std::uint32_t __fastcall process_native_audio_buffer_006c4270(void* storage) {
-    using nr2003::core::ftol_006c5018;
+namespace {
+
+template<auto TaskRate>
+std::uint32_t process_native_audio_buffer(AudioBuffer* storage) {
+    using nr2003::core::_ftol;
     auto* buffer = static_cast<volatile AudioBuffer*>(storage);
     if (buffer->flag_1c) {
         auto* voice = buffer->voice;
@@ -38,7 +45,7 @@ std::uint32_t __fastcall process_native_audio_buffer_006c4270(void* storage) {
             const auto current = buffer->cursor;
             const auto distance = current < play ? buffer->bytes - play + current : current - play;
             channels = buffer->channels;
-            const auto rate = static_cast<std::uint32_t>(nr2003::network::task_rate_005f7c50());
+            const auto rate = static_cast<std::uint32_t>(TaskRate());
             target = buffer->bytes - channels * 44100 / rate - distance;
         } else {
             channels = buffer->channels;
@@ -52,11 +59,11 @@ std::uint32_t __fastcall process_native_audio_buffer_006c4270(void* storage) {
                     fmul dword ptr [audio_buffer_byte_rate_006ffa1c]
                     fstp product
                 }
-                rate = nr2003::network::task_rate_005f7c50();
+                rate = TaskRate();
                 __asm {
                     fild rate
                     fdivr product
-                    call ftol_006c5018
+                    call _ftol
                     mov minimum, eax
                 }
             }
@@ -68,11 +75,11 @@ std::uint32_t __fastcall process_native_audio_buffer_006c4270(void* storage) {
                 fmul dword ptr [eax + 10h]
                 fstp product
             }
-            rate = nr2003::network::task_rate_005f7c50();
+            rate = TaskRate();
             __asm {
                 fild rate
                 fdivr product
-                call ftol_006c5018
+                call _ftol
                 mov target, eax
             }
             if (!marked && target < minimum) target = minimum;
@@ -127,12 +134,27 @@ std::uint32_t __fastcall process_native_audio_buffer_006c4270(void* storage) {
     return !voice || !*reinterpret_cast<void* const volatile*>(voice + 8);
 }
 
+} // namespace
+
+// 006C4270 and 006C3D80 use the same PCM logic and separate scheduler rates.
+std::uint32_t __fastcall process_native_audio_buffer_006c4270(void* storage) {
+    return process_native_audio_buffer<network::task_rate_005f7c50>(static_cast<AudioBuffer*>(storage));
+}
+
 std::uint8_t __fastcall audio_voice_ready_004f0a90(void* storage) {
     auto* source = *reinterpret_cast<void* const volatile*>(static_cast<std::uint8_t*>(storage) + 8);
     if (!source) return 1;
     auto** table = *reinterpret_cast<void** const volatile*>(source);
     using Ready = std::uint8_t (__fastcall*)(void*);
     return reinterpret_cast<Ready>(table[10])(source);
+}
+
+}
+
+namespace nr2003::server {
+
+std::uint32_t __fastcall process_native_audio_buffer_006c3d80(menus::AudioBuffer* storage) {
+    return menus::process_native_audio_buffer<task_get_rate_005f7760>(storage);
 }
 
 }

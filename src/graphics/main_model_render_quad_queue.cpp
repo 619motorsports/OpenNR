@@ -1,40 +1,119 @@
 #include "main_model_render_quad_queue.h"
 #include "network/record_controller_finish.h"
 
+#include <cstring>
+
+namespace nr2003::core {
+extern std::uint8_t main_zero_state_00761000[0x84f000];
+}
+
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+extern std::uint8_t server_zero_state_00760000[0x84f000];
+constexpr auto* quad_stage = server_zero_state_00760000 + (0x00e83d10 - 0x00760000);
+constexpr auto* quad_tick = server_zero_state_00760000 + (0x00eaa23c - 0x00760000);
+constexpr auto* quad_ring = server_zero_state_00760000 + (0x00e845f0 - 0x00760000);
+#define STAGE_INITIALIZE initialize_model_render_quad_stage_005b48d0
+#define STAGE_APPEND append_005b48f0
+#define RING_APPEND append_005b4da0
+#define ENCODE_QUAD encode_model_render_quad_005b4970
+#else
 namespace nr2003::network {
+constexpr auto* quad_stage = model_render_quad_stage_00e84ca0;
+constexpr auto* quad_tick = model_render_quad_tick_00eab1cc;
+#define STAGE_INITIALIZE initialize_model_render_quad_stage_005b4dc0
+#define STAGE_APPEND append_005b4de0
+#define RING_APPEND append_005b5290
+#define ENCODE_QUAD encode_model_render_quad_005b4e60
+#endif
 namespace quad_queue_detail {
 static std::uintptr_t address(const void* p) { return reinterpret_cast<std::uintptr_t>(p); }
 static volatile std::uint32_t& word(std::uintptr_t p) { return *reinterpret_cast<volatile std::uint32_t*>(p); }
 static volatile std::uint16_t& half(std::uintptr_t p) { return *reinterpret_cast<volatile std::uint16_t*>(p); }
 static volatile std::uint8_t& byte(std::uintptr_t p) { return *reinterpret_cast<volatile std::uint8_t*>(p); }
+
+static void reset_ring(std::uintptr_t ring) {
+    word(ring + 9) = 0;
+    word(ring + 1) = 0;
+    word(ring + 5) = 0;
+    byte(ring) = 1;
+}
+
+static void reset_history(std::uintptr_t history) {
+    word(history) = 0;
+    word(history + 4) = 0;
+    auto timestamp = history + 0x27;
+    for (unsigned i = 0; i != 0x400; ++i, timestamp += 0x23) word(timestamp) = 0x80000000u;
+}
+#pragma optimize("", on)
+// Main 005B58D0 / Server 005B53E0 rebuild the free list before resetting the queues.
+template <std::uint32_t state_origin>
+static void reset_track_rendering(std::uint8_t* state) {
+    auto at = [state](std::uint32_t address) { return state + (address - state_origin); };
+    auto* const rows = at(0x00e94e18);
+    auto* const active = at(0x00ea8e28);
+    std::memset(active, 0, 0x1400);
+    auto& free_head = word(address(at(0x00eaa22c)));
+    word(address(at(0x00eaa230))) = 0;
+    free_head = 0;
+    for (auto* row = rows; row != rows + 0x10000; row += 0x40) {
+        word(address(row) + 0x3c) = free_head;
+        free_head = address(row);
+    }
+    reset_ring(address(at(0x00e845f0)));
+
+    reset_history(address(at(0x00e8c200)));
+
+    auto* const scene = reinterpret_cast<void*>(word(address(at(0x00c711d0))));
+    if (scene) {
+        using Reset = void (__thiscall*)(void*);
+        auto* const vtable = *reinterpret_cast<Reset**>(scene);
+        vtable[0x70 / 4](scene);
+    }
+}
+#pragma optimize("", off)
 }
 using namespace quad_queue_detail;
 
-// NR2003.exe005B4DB0..005B4DB4, the real CRT entry for the staging initializer.
-void __cdecl start_model_render_quad_stage_005b4db0() { initialize_model_render_quad_stage_005b4dc0(); }
-
-// NR2003.exe005B4DC0..005B4DDF. Only timestamps and the count are initialized here.
-void __cdecl initialize_model_render_quad_stage_005b4dc0() {
-    auto cursor = address(model_render_quad_stage_00e84ca0) + 33u;
+// Main 005B4DC0 / Server 005B48D0 initialize only the timestamps and count.
+void __cdecl STAGE_INITIALIZE() {
+    auto cursor = address(quad_stage) + 33u;
     for (unsigned remaining = 64; remaining != 0; --remaining, cursor += 35u) word(cursor) = 0x80000000u;
-    half(address(model_render_quad_stage_00e84ca0)) = 0;
+    half(address(quad_stage)) = 0;
 }
 
-// NR2003.exe005B4DE0..005B4E55. The encoder may change the live staging count through its output.
-void* __thiscall ModelRenderQuadStage::append_005b4de0(void* input) {
+#if defined(NR2003_SERVER_FOREGROUND)
+// 005B48C0 and 005B4D40 are CRT initialization entries.
+void __cdecl start_model_render_quad_stage_005b48c0() { STAGE_INITIALIZE(); }
+void __cdecl start_model_render_quad_queue_005b4d40() {
+    reset_ring(address(quad_ring));
+}
+
+// Server 005B5410 resets the ring (005B4D70) and history (005B4BD0), not the scene.
+void __cdecl stage_provider_005b5410() {
+    reset_ring(address(quad_ring));
+    reset_history(address(server_zero_state_00760000 + (0x00e8c200 - 0x00760000)));
+}
+#else
+void __cdecl start_model_render_quad_stage_005b4db0() { initialize_model_render_quad_stage_005b4dc0(); }
+#endif
+
+// Main 005B4DE0 / Server 005B48F0 reload the count after encoding.
+void* __thiscall ModelRenderQuadStage::STAGE_APPEND(void* input) {
     const std::uintptr_t volatile self = address(this);
     const auto index = half(self);
     if (index >= 64) return nullptr;
-    const auto result = encode_model_render_quad_005b4e60(reinterpret_cast<void*>(self + 2u + index * 35u), input);
+    const auto result = ENCODE_QUAD(reinterpret_cast<void*>(self + 2u + index * 35u), input);
     if (static_cast<std::uint8_t>(result) == 0) return nullptr;
     const auto late_index = half(self);
-    word(self + 33u + late_index * 35u) = word(address(model_render_quad_tick_00eab1cc));
+    word(self + 33u + late_index * 35u) = word(address(quad_tick));
     half(self) = static_cast<std::uint16_t>(half(self) + 1u);
     return reinterpret_cast<void*>(self - 33u + half(self) * 35u);
 }
 
+#if !defined(NR2003_SERVER_FOREGROUND)
 // NR2003.exe005B5010..005B5067. Begin's word remains pending through reserve and the size capture.
 void __thiscall ModelRenderQuadStage::flush_005b5010() {
     const std::uintptr_t volatile self = address(this);
@@ -83,11 +162,7 @@ bool __thiscall ModelRenderQuadQueue::take_reset_005b5250() {
 
 // NR2003.exe005B5260..005B526E. Keep the native store order.
 void __thiscall ModelRenderQuadQueue::initialize_005b5260() {
-    const auto self = address(this);
-    word(self + 9u) = 0;
-    word(self + 1u) = 0;
-    word(self + 5u) = 0;
-    byte(self) = 1;
+    reset_ring(address(this));
 }
 
 // NR2003.exe005B5270..005B5289.
@@ -97,18 +172,19 @@ void __thiscall ModelRenderQuadQueue::clear_005b5270() {
     word(self + 1u) = word(self + 9u);
     word(self + 1u) = word(self + 1u) & 0x3FFu;
 }
+#endif
 
-// NR2003.exe005B5290..005B5306. Forward DWORD/WORD/BYTE copy preserves native overlap behavior.
-void __thiscall ModelRenderQuadQueue::append_005b5290(void* input) {
+// Main 005B5290 / Server 005B4DA0 copy words in order, including when buffers overlap.
+void __thiscall ModelRenderQuadQueue::RING_APPEND(void* input) {
     const std::uintptr_t volatile self = address(this);
-    auto source = address(reinterpret_cast<ModelRenderQuadStage*>(model_render_quad_stage_00e84ca0)->append_005b4de0(input));
+    auto source = address(reinterpret_cast<ModelRenderQuadStage*>(quad_stage)->STAGE_APPEND(input));
     if (source == 0) return;
     const auto destination = self + 13u + (word(self + 9u) & 0x3FFu) * 31u;
     auto output = destination;
     for (unsigned remaining = 7; remaining != 0; --remaining, source += 4u, output += 4u) word(output) = word(source);
     half(output) = half(source);
     byte(output + 2u) = byte(source + 2u);
-    word(destination + 27u) = word(address(model_render_quad_tick_00eab1cc));
+    word(destination + 27u) = word(address(quad_tick));
     word(self + 5u) = word(self + 5u) + 1u;
     word(self + 9u) = word(self + 9u) + 1u;
     if (static_cast<std::int32_t>(word(self + 5u)) > 1024) {
@@ -118,6 +194,7 @@ void __thiscall ModelRenderQuadQueue::append_005b5290(void* input) {
     }
 }
 
+#if !defined(NR2003_SERVER_FOREGROUND)
 // NR2003.exe005B5310..005B5342. The returned slot is captured before updating either counter.
 void* __thiscall ModelRenderQuadQueue::pop_005b5310() {
     const auto self = address(this);
@@ -164,6 +241,22 @@ void __cdecl flush_model_render_quad_stage_005b5920() {
     reinterpret_cast<ModelRenderQuadStage*>(model_render_quad_stage_00e84ca0)->flush_005b5010();
     word(address(model_render_quad_tick_00eab1cc)) = word(address(model_render_quad_tick_00eab1cc)) + 1u;
 }
+#endif
 }
+
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+void __cdecl finish_track_render_state_005b53e0() {
+    quad_queue_detail::reset_track_rendering<0x00760000>(server_zero_state_00760000);
+}
+}
+#else
+namespace nr2003::core {
+void __cdecl reset_track_scene_client_005b58d0() {
+    // The Main pool and scene share the Server layout at addresses +0xF90.
+    network::quad_queue_detail::reset_track_rendering<0x00761000 - 0xf90>(main_zero_state_00761000);
+}
+}
+#endif
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)

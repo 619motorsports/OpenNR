@@ -78,7 +78,7 @@ static void __cdecl update_level_packet(void* object,volatile U* incoming,volati
         fild dword ptr [ebx]
         fadd dword ptr [ebx + 4]
         fst dword ptr [ebx]
-        call ftol_006c5018
+        call _ftol
         mov esi,object
         mov edx,[esi + 2B8h]
         mov edi,eax

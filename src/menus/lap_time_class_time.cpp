@@ -1,245 +1,103 @@
 #include "lap_time_class.h"
-namespace nr2003::menus {
-}
+
+#include <windows.h>
+
 namespace nr2003::network {
-using namespace nr2003::menus;
-// Main 006C5825, 220 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __cdecl worker_clock_006c5825(std::int32_t*) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        sub esp, 0cch
-        lea eax, [ebp - 010h]
-        push eax
-        call dword ptr [lap_class_data_006e922c]
-        lea eax, [ebp - 020h]
-        push eax
-        call dword ptr [lap_class_data_006e9134]
-        mov ax, word ptr [ebp - 016h]
-        cmp ax, word ptr [lap_class_data_00f9f1ea]
-        jne lap_label_006c588a
-        mov ax, word ptr [ebp - 018h]
-        cmp ax, word ptr [lap_class_data_00f9f1e8]
-        jne lap_label_006c588a
-        mov ax, word ptr [ebp - 01ah]
-        cmp ax, word ptr [lap_class_data_00f9f1e6]
-        jne lap_label_006c588a
-        mov ax, word ptr [ebp - 01eh]
-        cmp ax, word ptr [lap_class_data_00f9f1e2]
-        jne lap_label_006c588a
-        mov ax, word ptr [ebp - 020h]
-        cmp ax, word ptr [lap_class_data_00f9f1e0]
-        jne lap_label_006c588a
-        mov eax, dword ptr [lap_class_data_00f9f1d8]
-        jmp lap_label_006c58cf
-    lap_label_006c588a:
-        lea eax, [ebp - 0cch]
-        push eax
-        call dword ptr [lap_class_data_006e9138]
-        cmp eax, -01h
-        je lap_label_006c58b7
-        cmp eax, 02h
-        jne lap_label_006c58b3
-        cmp word ptr [ebp - 032h], 00h
-        je lap_label_006c58b3
-        cmp dword ptr [ebp - 024h], 00h
-        je lap_label_006c58b3
-        push 01h
-        pop eax
-        jmp lap_label_006c58ba
-    lap_label_006c58b3:
-        xor eax, eax
-        jmp lap_label_006c58ba
-    lap_label_006c58b7:
-        or eax, -01h
-    lap_label_006c58ba:
-        push esi
-        push edi
-        lea esi, [ebp - 020h]
-        mov edi, offset lap_class_data_00f9f1e0
-        movsd
-        movsd
-        movsd
-        movsd
-        pop edi
-        mov dword ptr [lap_class_data_00f9f1d8], eax
-        pop esi
-    lap_label_006c58cf:
-        push eax
-        movzx eax, word ptr [ebp - 04h]
-        push eax
-        movzx eax, word ptr [ebp - 06h]
-        push eax
-        movzx eax, word ptr [ebp - 08h]
-        push eax
-        movzx eax, word ptr [ebp - 0ah]
-        push eax
-        movzx eax, word ptr [ebp - 0eh]
-        push eax
-        movzx eax, word ptr [ebp - 010h]
-        push eax
-        call lap_crt_calendar_to_epoch_006cef83
-        mov ecx, dword ptr [ebp + 08h]
-        add esp, 01ch
-        test ecx, ecx
-        je lap_label_006c58ff
-        mov dword ptr [ecx], eax
-    lap_label_006c58ff:
-        leave
-        _emit 0xc3
+namespace {
+std::uint32_t cached_daylight_00f9f1d8;
+SYSTEMTIME cached_system_time_00f9f1e0;
+}
+
+// Main 006C5825. The daylight result is cached by UTC minute.
+std::uint32_t __cdecl worker_clock_006c5825(std::int32_t* output) {
+    SYSTEMTIME local_time;
+    GetLocalTime(&local_time);
+    SYSTEMTIME utc;
+    GetSystemTime(&utc);
+    const auto& cached = cached_system_time_00f9f1e0;
+    auto daylight = cached_daylight_00f9f1d8;
+    if (utc.wMinute != cached.wMinute || utc.wHour != cached.wHour || utc.wDay != cached.wDay ||
+        utc.wMonth != cached.wMonth || utc.wYear != cached.wYear) {
+        TIME_ZONE_INFORMATION zone;
+        const auto state = GetTimeZoneInformation(&zone);
+        daylight = state == TIME_ZONE_ID_INVALID ? ~0u :
+            state == TIME_ZONE_ID_DAYLIGHT && zone.DaylightDate.wMonth != 0 && zone.DaylightBias != 0;
+        cached_system_time_00f9f1e0 = utc;
+        cached_daylight_00f9f1d8 = daylight;
     }
+
+    const auto seconds = menus::lap_crt_calendar_to_epoch_006cef83(local_time.wYear,
+        local_time.wMonth, local_time.wDay, local_time.wHour, local_time.wMinute,
+        local_time.wSecond, daylight);
+    if (output) {
+        *output = static_cast<std::int32_t>(seconds);
+    }
+    return seconds;
 }
 }
+
 namespace nr2003::menus {
-// Main 006C56C5, 352 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __cdecl lap_class_crt_localtime_wrapper_006c56c5(std::uint32_t ) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        push esi
-        mov esi, dword ptr [ebp + 08h]
-        cmp dword ptr [esi], 00h
-        jge lap_label_006c56d8
-        xor eax, eax
-        jmp lap_label_006c57ea
-    lap_label_006c56d8:
-        call lap_crt_initialize_timezone_006ce9ab
-        mov eax, dword ptr [esi]
-        cmp eax, 03f480h
-        jle lap_label_006c573e
-        cmp eax, 07ffc0b7fh
-        jge lap_label_006c573e
-        sub eax, dword ptr [lap_class_data_0075d1ac]
-        mov dword ptr [ebp + 08h], eax
-        lea eax, [ebp + 08h]
-        push eax
-        call lap_crt_utc_calendar_006cae46
-        cmp dword ptr [lap_class_data_0075d1b0], 00h
-        pop ecx
-        mov esi, eax
-        je lap_label_006c57e8
-        push esi
-        call lap_crt_is_daylight_time_locked_006cec76
-        test eax, eax
-        pop ecx
-        je lap_label_006c57e8
-        mov eax, dword ptr [lap_class_data_0075d1b4]
-        sub dword ptr [ebp + 08h], eax
-        lea eax, [ebp + 08h]
-        push eax
-        call lap_crt_utc_calendar_006cae46
-        mov esi, eax
-        pop ecx
-        mov dword ptr [esi + 020h], 01h
-        jmp lap_label_006c57e8
-    lap_label_006c573e:
-        push esi
-        call lap_crt_utc_calendar_006cae46
-        mov esi, eax
-        push esi
-        call lap_crt_is_daylight_time_locked_006cec76
-        pop ecx
-        test eax, eax
-        mov eax, dword ptr [esi]
-        pop ecx
-        je lap_label_006c575a
-        sub eax, dword ptr [lap_class_data_0075d1b4]
-    lap_label_006c575a:
-        sub eax, dword ptr [lap_class_data_0075d1ac]
-        push edi
-        push 03ch
-        mov dword ptr [ebp + 08h], eax
-        pop ecx
-        cdq
-        mov edi, ecx
-        idiv edi
-        test edx, edx
-        mov dword ptr [esi], edx
-        jge lap_label_006c5779
-        add edx, ecx
-        mov dword ptr [esi], edx
-        sub dword ptr [ebp + 08h], ecx
-    lap_label_006c5779:
-        mov eax, dword ptr [ebp + 08h]
-        mov edi, ecx
-        cdq
-        idiv edi
-        add eax, dword ptr [esi + 04h]
-        mov dword ptr [ebp + 08h], eax
-        cdq
-        idiv edi
-        pop edi
-        test edx, edx
-        mov dword ptr [esi + 04h], edx
-        jge lap_label_006c579b
-        add edx, 03ch
-        mov dword ptr [esi + 04h], edx
-        sub dword ptr [ebp + 08h], ecx
-    lap_label_006c579b:
-        mov eax, dword ptr [ebp + 08h]
-        push 018h
-        cdq
-        idiv ecx
-        pop ecx
-        add eax, dword ptr [esi + 08h]
-        mov dword ptr [ebp + 08h], eax
-        cdq
-        idiv ecx
-        test edx, edx
-        mov dword ptr [esi + 08h], edx
-        jge lap_label_006c57bc
-        add edx, ecx
-        mov dword ptr [esi + 08h], edx
-        sub dword ptr [ebp + 08h], ecx
-    lap_label_006c57bc:
-        mov eax, dword ptr [ebp + 08h]
-        push 018h
-        cdq
-        pop ecx
-        idiv ecx
-        mov ecx, eax
-        test ecx, ecx
-        mov dword ptr [ebp + 08h], ecx
-        jle lap_label_006c57ed
-        mov eax, dword ptr [esi + 018h]
-        push 07h
-        add eax, ecx
-        pop ecx
-        cdq
-        idiv ecx
-        mov dword ptr [esi + 018h], edx
-        mov eax, dword ptr [ebp + 08h]
-        add dword ptr [esi + 0ch], eax
-    lap_label_006c57e2:
-        mov eax, dword ptr [ebp + 08h]
-        add dword ptr [esi + 01ch], eax
-    lap_label_006c57e8:
-        mov eax, esi
-    lap_label_006c57ea:
-        pop esi
-        pop ebp
-        _emit 0xc3
-    lap_label_006c57ed:
-        jge lap_label_006c57e8
-        mov eax, dword ptr [esi + 018h]
-        push 07h
-        lea eax, [eax + ecx + 07h]
-        pop ecx
-        cdq
-        idiv ecx
-        mov dword ptr [esi + 018h], edx
-        mov eax, dword ptr [ebp + 08h]
-        add dword ptr [esi + 0ch], eax
-        mov eax, dword ptr [esi + 0ch]
-        test eax, eax
-        jg lap_label_006c57e2
-        add eax, 01fh
-        dec dword ptr [esi + 014h]
-        mov dword ptr [esi + 0ch], eax
-        mov dword ptr [esi + 01ch], 016ch
-        mov dword ptr [esi + 010h], 0bh
-        jmp lap_label_006c57e8
+namespace {
+using Signed = std::int32_t;
+using Word = std::uint32_t;
+
+Signed subtract_offset(Signed value, Signed offset) {
+    return static_cast<Signed>(static_cast<Word>(value) - static_cast<Word>(offset));
+}
+
+Signed carry_into_next_unit(Signed& value, Signed base) {
+    auto remainder = value % base;
+    if (remainder < 0) {
+        remainder += base;
+        value = subtract_offset(value, base);
     }
+    const auto carry = value / base;
+    value = remainder;
+    return carry;
+}
+}
+
+// Main 006C56C5.
+CrtCalendar* __cdecl lap_class_crt_localtime_wrapper_006c56c5(const Signed* seconds) {
+    if (*seconds < 0) {
+        return nullptr;
+    }
+    lap_crt_initialize_timezone_006ce9ab();
+    constexpr Signed three_days = 3 * 86400;
+    const auto time = *seconds;
+    if (time > three_days && time < 0x7fffffff - three_days) {
+        auto shifted = subtract_offset(time, timezone_bias_0075d1ac);
+        auto* result = lap_crt_utc_calendar_006cae46(&shifted);
+        if (daylight_enabled_0075d1b0 != 0 && lap_crt_is_daylight_time_locked_006cec76(result)) {
+            shifted = subtract_offset(shifted, daylight_bias_0075d1b4);
+            result = lap_crt_utc_calendar_006cae46(&shifted);
+            result->daylight = 1;
+        }
+        return result;
+    }
+
+    auto* result = lap_crt_utc_calendar_006cae46(seconds);
+    auto second = result->second;
+    if (lap_crt_is_daylight_time_locked_006cec76(result)) {
+        second = subtract_offset(second, daylight_bias_0075d1b4);
+    }
+    result->second = subtract_offset(second, timezone_bias_0075d1ac);
+    result->minute += carry_into_next_unit(result->second, 60);
+    result->hour += carry_into_next_unit(result->minute, 60);
+    const Signed days = carry_into_next_unit(result->hour, 24);
+    if (days != 0) {
+        result->weekday = (result->weekday + days + (days < 0 ? 7 : 0)) % 7;
+        result->day += days;
+        if (days < 0 && result->day <= 0) {
+            result->day += 31;
+            --result->year;
+            result->year_day = 364;
+            result->month = 11;
+        } else {
+            result->year_day += days;
+        }
+    }
+    return result;
 }
 // Main 006C59FF, 153 bytes. Keep native published words and raw results.
 __declspec(naked) std::uint32_t __cdecl lap_class_crt_wide_time_formatter_wrapper_006c59ff(std::uint32_t , std::uint32_t , std::uint32_t , std::uint32_t ) {

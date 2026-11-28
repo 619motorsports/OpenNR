@@ -3,6 +3,8 @@
 namespace nr::graphics {
 // rend_ogl.dll 100653D0, complete readonly float.
 const float ogl_upload_one_100653d0 = 1.0f;
+// 1016FA1C..1016FA27: texture bytes and the priority at offset eight.
+alignas(std::uint32_t) std::uint8_t ogl_texture_accounting_1016fa1c[12]{};
 // Native writable literals, each complete through its terminator.
 char ogl_upload_path_10072108[66] = "C:\\Views\\prgbuild2_nr2003_beta\\psys\\render\\OpenGL\\src\\texture.cpp";
 char ogl_upload_path_10072150[66] = "C:\\Views\\prgbuild2_nr2003_beta\\psys\\render\\OpenGL\\src\\texture.cpp";

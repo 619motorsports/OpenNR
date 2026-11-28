@@ -2,16 +2,9 @@
 
 namespace nr2003::core {
 
-__declspec(naked) std::uint32_t __cdecl crt_strtoul_006c7247(const char*, char**, std::int32_t) {
-    __asm {
-        push 0x1
-        push dword ptr [esp + 0x10]
-        push dword ptr [esp + 0x10]
-        push dword ptr [esp + 0x10]
-        call crt_parse_integer_006c7042
-        add esp, 0x10
-        ret
-    }
+// NR2003.exe 006C7247.
+std::uint32_t __cdecl crt_strtoul_006c7247(const char* input, char** end, std::int32_t base) {
+    return crt_parse_integer_006c7042(input, end, base, 1);
 }
 
 }

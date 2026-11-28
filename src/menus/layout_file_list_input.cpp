@@ -262,45 +262,41 @@ __declspec(noinline) void __fastcall select_file_list_popup_00605b80(void* list,
     reinterpret_cast<Invalidate>(method)(list, reinterpret_cast<void*>(table));
 }
 #pragma runtime_checks("", restore)
-__declspec(naked) std::uint32_t __fastcall notify_file_list_range_observers_00605f80(void*, void*) {
-    __asm {
-        push	esi
-        push	edi
-        mov	edi, ecx
-        call file_list_child_selection_00606840
-        mov	ecx, dword ptr [edi + 0ah]
-        test	ecx, ecx
-        je loc_00605f9c
-        mov	edx, dword ptr [ecx]
-        push	eax
-        push	0aaa4000h
-        push	edi
-        call	dword ptr [edx + 040h]
-    loc_00605f9c:
-        mov	esi, dword ptr [edi + 01e8h]
-        mov	eax, dword ptr [edi + 01dch]
-        mov	ecx, esi
-        lea	edi, [ecx + 4*eax]
-        cmp	esi, edi
-        je loc_00605fbf
-    loc_00605fb1:
-        mov	ecx, dword ptr [esi]
-        mov	edx, dword ptr [ecx]
-        call	dword ptr [edx + 04h]
-        add	esi, 04h
-        cmp	esi, edi
-        jne loc_00605fb1
-    loc_00605fbf:
-        pop	edi
-        pop	esi
-        _emit 0xc3
+#pragma runtime_checks("", off)
+#pragma optimize("gty", on)
+// Main 00605F80..00605FC1. Selection precedes the parent gate and observer-span capture.
+__declspec(noinline) std::uint32_t __fastcall notify_file_list_range_observers_00605f80(void* list, void* inherited_edx) {
+    using Word = std::uint32_t;
+    using Notify = Word (__fastcall*)(void*, void*, Word, Word, Word);
+    using Observe = Word (__fastcall*)(void*, void*);
+    const Word self = reinterpret_cast<Word>(list);
+    const Word selected = static_cast<Word>(file_list_child_selection_00606840(list, inherited_edx));
+    const Word parent = *reinterpret_cast<const volatile Word*>(self + 0xAu);
+    if (parent != 0) {
+        const Word table = *reinterpret_cast<const volatile Word*>(parent);
+        const Word method = *reinterpret_cast<const volatile Word*>(table + 0x40u);
+        reinterpret_cast<Notify>(method)(reinterpret_cast<void*>(parent), reinterpret_cast<void*>(table),
+            self, 0xAAA4000u, selected);
     }
-}
-__declspec(naked) std::uint32_t __fastcall offset_file_list_child_rows_00606940(void*, void*, std::uint32_t) {
-    __asm {
-        mov	ecx, dword ptr [ecx + 01b7h]
-        mov	ecx, dword ptr [ecx]
-        jmp offset_file_list_rows_00605080
+    Word cursor = *reinterpret_cast<const volatile Word*>(self + 0x1E8u);
+    Word result = *reinterpret_cast<const volatile Word*>(self + 0x1DCu);
+    const Word end = cursor + result * 4u;
+    while (cursor != end) {
+        const Word observer = *reinterpret_cast<const volatile Word*>(cursor);
+        const Word table = *reinterpret_cast<const volatile Word*>(observer);
+        const Word method = *reinterpret_cast<const volatile Word*>(table + 4u);
+        result = reinterpret_cast<Observe>(method)(reinterpret_cast<void*>(observer), reinterpret_cast<void*>(table));
+        cursor += 4u;
     }
+    return result;
 }
+// Main 00606940..0060694C. The child receives the original delta and inherited EDX.
+__declspec(noinline) std::uint32_t __fastcall offset_file_list_child_rows_00606940(void* control, void* inherited_edx, std::uint32_t delta) {
+    using Word = std::uint32_t;
+    const Word slot = *reinterpret_cast<const volatile Word*>(reinterpret_cast<Word>(control) + 0x1B7u);
+    const Word child = *reinterpret_cast<const volatile Word*>(slot);
+    return offset_file_list_rows_00605080(reinterpret_cast<void*>(child), inherited_edx, delta);
+}
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 }

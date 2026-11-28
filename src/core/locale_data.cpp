@@ -2,9 +2,6 @@
 
 namespace nr2003::core {
 
-std::uint32_t locale_identifier_00f9f3a8{};
-volatile LONG locale_writers_00faec8c{};
-volatile LONG locale_readers_00faec90{};
 
 // Exact 257-word default table, including the EOF entry.
 std::uint16_t default_ctype_0075d258[257] = {
@@ -27,6 +24,7 @@ std::uint16_t default_ctype_0075d258[257] = {
     0x0000,
 };
 std::uint16_t* ctype_table_0075d250 = default_ctype_0075d258 + 1;
+std::uint16_t* volatile game_view_wide_types_0075d254 = default_ctype_0075d258 + 1;
 std::int32_t multibyte_width_0075d45c = 1;
 
 }

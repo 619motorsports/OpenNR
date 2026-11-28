@@ -1,6 +1,8 @@
 #include "vehicle_state_startup.h"
 #include "background_configuration_file.h"
 #include "../physics/model_initialize.h"
+#include "../physics/model_damage_totals.h"
+#include "../physics/pit_lane_query.h"
 #include "../physics/track_model_resources.h"
 #include "../physics/model_wear.h"
 #include "../physics/damage_condition_input.h"
@@ -10,89 +12,47 @@
 #include <intrin.h>
 
 namespace nr2003::core {
-VehicleStateStartupWords vehicle_state_00760ea0{};
 char vehicle_state_name_0071e8c0[] = "InGarageSlow";
-VehicleStateStartupWords vehicle_state_00760e7c{};
 char vehicle_state_name_0071e8d0[] = "InGarageFast";
-VehicleStateStartupWords vehicle_state_00760f60{};
 char vehicle_state_name_0071e8e0[] = "InPitStallWaitingSlow";
-VehicleStateStartupWords vehicle_state_00760f08{};
 char vehicle_state_name_0071e8f8[] = "InPitStallWaitingFast";
-VehicleStateStartupWords vehicle_state_00760ed8{};
 char vehicle_state_name_0071e910[] = "InPitStallSlow";
-VehicleStateStartupWords vehicle_state_00760ebc{};
 char vehicle_state_name_0071e920[] = "InPitStallFast";
-VehicleStateStartupWords vehicle_state_00760efc{};
 char vehicle_state_name_0071e930[] = "LeavingPitsSlow";
-VehicleStateStartupWords vehicle_state_00760d84{};
 char vehicle_state_name_0071e940[] = "LeavingPitsCaution";
-VehicleStateStartupWords vehicle_state_00760f6c{};
 char vehicle_state_name_0071e954[] = "LeavingPitsFast";
-VehicleStateStartupWords vehicle_state_00760f84{};
 char vehicle_state_name_0071e964[] = "EnteringPitsSlow";
-VehicleStateStartupWords vehicle_state_00760f54{};
 char vehicle_state_name_0071e978[] = "EnteringPitsCaution";
-VehicleStateStartupWords vehicle_state_00760f90{};
 char vehicle_state_name_0071e98c[] = "EnteringPitsFast";
-VehicleStateStartupWords vehicle_state_00760f48{};
 char vehicle_state_name_0071e9a0[] = "PitInLapSlow";
-VehicleStateStartupWords vehicle_state_00760d94{};
 char vehicle_state_name_0071e9b0[] = "PitInLapCaution";
-VehicleStateStartupWords vehicle_state_00760f78{};
 char vehicle_state_name_0071e9c0[] = "PitInLapFast";
-VehicleStateStartupWords vehicle_state_00760dfc{};
 char vehicle_state_name_0071e9d0[] = "WarmingUp";
-VehicleStateStartupWords vehicle_state_00760d2c{};
 char vehicle_state_name_0071e9dc[] = "Practicing";
-VehicleStateStartupWords vehicle_state_00760e08{};
 char vehicle_state_name_0071e9e8[] = "Qualifying";
-VehicleStateStartupWords vehicle_state_00760df0{};
 char vehicle_state_name_0071e9f4[] = "BeingTowed";
-VehicleStateStartupWords vehicle_state_00760f3c{};
 char vehicle_state_name_0071ea00[] = "CallingTow";
-VehicleStateStartupWords vehicle_state_00760de4{};
 char vehicle_state_name_0071ea0c[] = "LimpingToPits";
-VehicleStateStartupWords vehicle_state_00760d78{};
 char vehicle_state_name_0071ea1c[] = "LimpingToPitsCaution";
-VehicleStateStartupWords vehicle_state_00760e94{};
 char vehicle_state_name_0071ea34[] = "RecoveringSlow";
-VehicleStateStartupWords vehicle_state_00760ecc{};
 char vehicle_state_name_0071ea44[] = "RecoveringFast";
-VehicleStateStartupWords vehicle_state_00760e30{};
 char vehicle_state_name_0071ea54[] = "PaceCarParked";
-VehicleStateStartupWords vehicle_state_00760da0{};
 char vehicle_state_name_0071ea64[] = "PaceCarWaitingForLeader";
-VehicleStateStartupWords vehicle_state_00760f14{};
 char vehicle_state_name_0071ea7c[] = "PaceCarLeavingPits";
-VehicleStateStartupWords vehicle_state_00760d48{};
 char vehicle_state_name_0071ea90[] = "PaceCarCaution";
-VehicleStateStartupWords vehicle_state_00760e5c{};
 char vehicle_state_name_0071eaa0[] = "PaceCarPitInLap";
-VehicleStateStartupWords vehicle_state_00760e3c{};
 char vehicle_state_name_0071eab0[] = "PaceCarEnteringPits";
-VehicleStateStartupWords vehicle_state_00760dcc{};
 char vehicle_state_name_0071eac4[] = "PaceCarOnGrid";
-VehicleStateStartupWords vehicle_state_00760dd8{};
 char vehicle_state_name_0071ead4[] = "PaceCarLeavingGrid";
-VehicleStateStartupWords vehicle_state_00760e24{};
 char vehicle_state_name_0071eae8[] = "OnGridEngOff";
-VehicleStateStartupWords vehicle_state_00760d6c{};
 char vehicle_state_name_0071eaf8[] = "OnGridEngOn";
-VehicleStateStartupWords vehicle_state_00760e88{};
 char vehicle_state_name_0071eb04[] = "LeavingGrid";
-VehicleStateStartupWords vehicle_state_00760e70{};
 char vehicle_state_name_0071eb10[] = "GatheringForStart";
-VehicleStateStartupWords vehicle_state_00760d38{};
 char vehicle_state_name_0071eb24[] = "BunchedForStart";
-VehicleStateStartupWords vehicle_state_00760e18{};
 char vehicle_state_name_0071eb34[] = "Starting";
-VehicleStateStartupWords vehicle_state_00760f9c{};
 char vehicle_state_name_0071eb40[] = "Caution";
-VehicleStateStartupWords vehicle_state_00760e50{};
 char vehicle_state_name_0071eb48[] = "Cruising";
-VehicleStateStartupWords vehicle_state_00760ee4{};
 char vehicle_state_name_0071eb54[] = "Defending";
-VehicleStateStartupWords vehicle_state_00760eb0{};
 char vehicle_state_name_0071eb60[] = "Attacking";
 
 #pragma runtime_checks("", off)
@@ -623,48 +583,6 @@ __declspec(noinline) std::int32_t __cdecl auxiliary_flag_count_0040ece0() {
 // Main 00540880, one byte. The genuine function is a single RET.
 __declspec(noinline) void __thiscall VehicleAuxiliaryBackground::noop_00540880() {}
 
-// Main 00521FE0, 327 bytes. Reload the model and selector for each output record.
-__declspec(noinline) void __thiscall VehicleAuxiliaryControl::reset_mode_00521fe0() {
-    using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
-    for (std::int32_t i = 0; i < nr::physics::track_model_group_count_0040ecf0(); ++i)
-        reinterpret_cast<VehicleAuxiliaryGroup*>(self + 0x282u + static_cast<Word>(i) * 0xcbu)->clear_00520010();
-    *reinterpret_cast<volatile Word*>(self + 0x8fu) = 0;
-    *reinterpret_cast<volatile Word*>(self + 0x93u) = 2;
-    *reinterpret_cast<volatile std::uint8_t*>(self + 0x86u) = 0;
-    *reinterpret_cast<volatile std::uint8_t*>(self + 0xfcu) = 1;
-    *reinterpret_cast<volatile std::uint8_t*>(self + 0xfdu) = 1;
-    *reinterpret_cast<volatile std::uint8_t*>(self + 0x10eu) = 0;
-    *reinterpret_cast<volatile Word*>(self + 0xb9u) = 0;
-    *reinterpret_cast<volatile std::uint8_t*>(self + 0x10fu) = 0;
-    *reinterpret_cast<volatile std::uint8_t*>(self + 0x110u) = 0;
-    *reinterpret_cast<volatile std::uint8_t*>(self + 0x112u) = 0;
-    *reinterpret_cast<volatile std::uint8_t*>(self + 0x113u) = 0;
-    for (std::int32_t i = 0; i < nr::physics::track_model_group_count_0040ecf0(); ++i) {
-        const Word cursor = self + 0x287u + static_cast<Word>(i) * 0xcbu;
-        *reinterpret_cast<volatile std::uint8_t*>(cursor - 5u) = 1;
-        for (Word j = 0; j < 5; ++j)
-            *reinterpret_cast<volatile Word*>(cursor - 4u + j * 4u) = 0;
-    }
-    if (*reinterpret_cast<const volatile std::uint8_t*>(self + 0x8du) != 0) {
-        snapshot_mode_00523ac0(auxiliary_shared_snapshot_00bd2318);
-        for (std::int32_t i = 0; i < nr::physics::track_model_group_count_0040ecf0(); ++i)
-            write_group_00523b00(reinterpret_cast<void*>(reinterpret_cast<Word>(auxiliary_shared_groups_00bd0ef0)
-                + static_cast<Word>(i) * 0x34u), static_cast<Word>(i), 0);
-    } else {
-        Word model = *reinterpret_cast<const volatile Word*>(self + 0x89u);
-        Word index = *reinterpret_cast<const volatile Word*>(model + 0x5b2u);
-        snapshot_mode_00523ac0(reinterpret_cast<void*>(reinterpret_cast<Word>(auxiliary_model_snapshots_00bd64e8) + index * 0x68u));
-        for (Word i = 0; i < 2; ++i) {
-            model = *reinterpret_cast<const volatile Word*>(self + 0x89u);
-            const Word selector = *static_cast<const volatile Word*>(&auxiliary_group_selectors_0074ba58[i]);
-            index = *reinterpret_cast<const volatile Word*>(model + 0x5b2u);
-            write_group_00523b00(reinterpret_cast<void*>(reinterpret_cast<Word>(auxiliary_model_groups_00bd44a8)
-                + (i + index * 2u) * 0x34u), selector, 1);
-        }
-    }
-}
-
 // Main 00441750, 23 bytes. Only the four indexed bytes belong to this view.
 __declspec(noinline) std::uint8_t __cdecl auxiliary_first_flag_00441750(std::int32_t index) {
     if (index < 0 || index >= 4) return 0;
@@ -775,26 +693,6 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_kind_00523590(
     }
 }
 
-// Main 00523AC0, 52 bytes. Preserve forward copying when the ranges overlap.
-__declspec(noinline) void __thiscall VehicleAuxiliaryControl::snapshot_mode_00523ac0(void*) {
-    using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
-    const Word output = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
-    if (!output) return;
-    for (Word i = 0; i < 22; ++i) {
-        const Word value = *reinterpret_cast<const volatile Word*>(self + i * 4u);
-        *reinterpret_cast<volatile Word*>(output + i * 4u) = value;
-    }
-    const Word first = *reinterpret_cast<const volatile Word*>(self + 0x60u);
-    *reinterpret_cast<volatile Word*>(output + 0x58u) = first;
-    const Word second = *reinterpret_cast<const volatile Word*>(self + 0x79u);
-    *reinterpret_cast<volatile Word*>(output + 0x5cu) = second;
-    const Word third = *reinterpret_cast<const volatile Word*>(self + 0x7du);
-    *reinterpret_cast<volatile Word*>(output + 0x60u) = third;
-    const Word fourth = *reinterpret_cast<const volatile Word*>(self + 0x6du);
-    *reinterpret_cast<volatile Word*>(output + 0x64u) = fourth;
-}
-
 // Main 00523660, 65 bytes. The integer clamp leaves the original argument unchanged.
 __declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_first_word_00523660(std::int32_t) {
     using Word = std::uint32_t;
@@ -821,60 +719,6 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_second_word_00
     const auto upper = parameters->maximum_word_00557de0(0x3b);
     if (value > upper) value = upper;
     *reinterpret_cast<volatile std::int32_t*>(self + 0xf2u) = value;
-}
-
-// Shared implementation for native 00520330 and its 005237B0 tail entry, not a recovered function.
-namespace {
-__declspec(noinline) void activate_auxiliary_switches(
-    VehicleAuxiliarySwitches* switches, const volatile std::uint8_t* original_home) {
-    using Word = std::uint32_t;
-    using Byte = std::uint8_t;
-    const Word self = reinterpret_cast<Word>(switches);
-    const Word model = *reinterpret_cast<const volatile Word*>(self + 5u);
-    if (*reinterpret_cast<const volatile Byte*>(model + 0x10du) == 0
-        || *reinterpret_cast<const volatile Byte*>(model + 0x111u) == 0) {
-        *reinterpret_cast<volatile Byte*>(self + 0xau) = 0;
-        return;
-    }
-    for (Word index = 0; index < 27; ++index) {
-        const float value = switches->sample_00520910(index, nullptr);
-        *reinterpret_cast<volatile float*>(self + 0xfu + index * 4u) = value;
-    }
-    if (switches->any_active_00520e50() != 0) {
-        *reinterpret_cast<volatile Byte*>(self + 0xau) = 1;
-        return;
-    }
-    const Byte enabled = *reinterpret_cast<const volatile Byte*>(self + 9u);
-    const Byte value = *original_home;
-    const Byte previous = *reinterpret_cast<const volatile Byte*>(self + 0xau);
-    *reinterpret_cast<volatile Byte*>(self + 0xau) = value;
-    if (enabled && previous == 0 && value != 0) {
-        const Word current_model = *reinterpret_cast<const volatile Word*>(self + 5u);
-        const Byte count = *reinterpret_cast<const volatile Byte*>(current_model + 0xb3fu);
-        *reinterpret_cast<volatile Byte*>(current_model + 0xb3fu) = static_cast<Byte>(count + 1);
-    } else if (enabled && previous != 0 && value == 0) {
-        const Word current_model = *reinterpret_cast<const volatile Word*>(self + 5u);
-        const Byte count = *reinterpret_cast<const volatile Byte*>(current_model + 0xb3fu);
-        *reinterpret_cast<volatile Byte*>(current_model + 0xb3fu) = static_cast<Byte>(count - 1);
-    }
-}
-
-}
-
-// Main 00520330, 158 bytes. The shared implementation reads this original home late.
-__declspec(noinline) void __thiscall VehicleAuxiliarySwitches::activate_00520330(std::uint8_t) {
-    const auto* home = static_cast<const volatile std::uint8_t*>(_AddressOfReturnAddress()) + 4u;
-    activate_auxiliary_switches(this, home);
-}
-
-// Main 005237B0, 19 bytes. The child keeps the same public argument home through callbacks.
-__declspec(noinline) void __thiscall VehicleAuxiliaryControl::activate_005237b0(std::uint8_t) {
-    using Word = std::uint32_t;
-    auto* home = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
-    const Word value = *home;
-    *home = value;
-    auto* switches = reinterpret_cast<VehicleAuxiliarySwitches*>(reinterpret_cast<Word>(this) + 0x114u);
-    activate_auxiliary_switches(switches, reinterpret_cast<const volatile std::uint8_t*>(home));
 }
 
 // Main 005237D0, 219 bytes. Packet fields stay live across the selected child calls.
@@ -1016,7 +860,6 @@ float auxiliary_activity_thresholds_0071f2b8[27] = {
     1.0f, 0.0f, 0.7f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
     1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f
 };
-alignas(4) std::uint8_t track_reference_00b8fa5c[4]{};
 
 // Main 005210F0, 80 bytes. Reload the owner after each external operation.
 __declspec(noinline) void __thiscall VehicleAuxiliarySwitches::publish_values_005210f0() {
@@ -1046,6 +889,57 @@ __declspec(noinline) void __thiscall VehicleAuxiliarySwitches::publish_values_00
     table = *reinterpret_cast<const volatile Word*>(owner);
     const Word finish = *reinterpret_cast<const volatile Word*>(table + 12u);
     reinterpret_cast<Finish>(finish)(reinterpret_cast<void*>(owner));
+}
+
+// Main 0051A7D0, 38 bytes. Read the flag word before the actual incoming mode byte.
+__declspec(noinline) void __thiscall VehicleAuxiliaryModelModes::first_0051a7d0(std::uint8_t) {
+    const auto self = reinterpret_cast<std::uint32_t>(this);
+    auto* flags = reinterpret_cast<volatile std::uint32_t*>(self + 0x548u);
+    const auto previous = *flags;
+    const auto* home = reinterpret_cast<const volatile std::uint8_t*>(_AddressOfReturnAddress()) + 4;
+    *flags = (previous & ~2u) | static_cast<std::uint32_t>(*home == 1) * 2u;
+}
+
+// Main 0051A800, 48 bytes. Publish the fixed quarter word after the mode flags.
+__declspec(noinline) void __thiscall VehicleAuxiliaryModelModes::second_0051a800(std::uint8_t) {
+    const auto self = reinterpret_cast<std::uint32_t>(this);
+    auto* flags = reinterpret_cast<volatile std::uint32_t*>(self + 0x548u);
+    const auto previous = *flags;
+    const auto* home = reinterpret_cast<const volatile std::uint8_t*>(_AddressOfReturnAddress()) + 4;
+    *flags = (previous & ~0x20u) | static_cast<std::uint32_t>(*home != 0) * 0x20u;
+    *reinterpret_cast<volatile std::uint32_t*>(self + 0x550u) = 0x3e800000u;
+}
+
+// Main 00520010, 24 bytes. Keep the descending clear stores before the final word copy.
+__declspec(noinline) void __thiscall VehicleAuxiliaryGroup::clear_00520010() {
+    const auto self = reinterpret_cast<std::uint32_t>(this);
+    *reinterpret_cast<volatile std::uint32_t*>(self + 0x6au) = 0;
+    *reinterpret_cast<volatile std::uint32_t*>(self + 0x66u) = 0;
+    *reinterpret_cast<volatile std::uint32_t*>(self + 0x62u) = 0;
+    *reinterpret_cast<volatile std::uint32_t*>(self + 0x2du) = 0;
+    *reinterpret_cast<volatile std::uint32_t*>(self + 0x21u) = 0;
+    const auto value = *reinterpret_cast<const volatile std::uint32_t*>(self + 0x19u);
+    *reinterpret_cast<volatile std::uint32_t*>(self + 0x15u) = value;
+}
+
+// Main 005503D0, 20 bytes. Capture both incoming FLOAT words before either publication.
+__declspec(noinline) void __cdecl set_auxiliary_positions_005503d0(float, float) {
+    const auto* homes = reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    const auto first = homes[0];
+    const auto second = homes[1];
+    *reinterpret_cast<volatile std::uint32_t*>(auxiliary_position_first_00c085a0) = first;
+    *reinterpret_cast<volatile std::uint32_t*>(auxiliary_position_second_00c081e8) = second;
+}
+
+// Main 00521950, 54 bytes. Keep the selected index across the pit-map query.
+__declspec(noinline) void __thiscall VehicleAuxiliaryControl::refresh_binding_00521950() {
+    const auto self = reinterpret_cast<std::uint32_t>(this);
+    const auto model = *reinterpret_cast<const volatile std::uint32_t*>(self + 0x89u);
+    const auto number = *reinterpret_cast<const volatile std::int32_t*>(model + 0x5b2u);
+    const auto record = reinterpret_cast<std::uint32_t>(nr::physics::get_model_record_004f5970(number));
+    const auto index = *reinterpret_cast<const volatile std::int32_t*>(record + 0x1397u);
+    const auto* position = nr::physics::pit_lane_map_00bdbd98.entry_00536280(index);
+    bind_position_005218c0(static_cast<std::uint32_t>(index), position);
 }
 
 }

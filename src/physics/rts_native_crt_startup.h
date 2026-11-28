@@ -25,6 +25,12 @@ extern char* rts_acmdln;
 extern RtsTermFunction rts_cpp_initializers[55];
 extern RtsTermFunction rts_crt_initializers[4];
 extern RtsTermFunction rts_fp_initialization;
+using RtsDllEntry = std::int32_t (__stdcall *)(HINSTANCE, std::uint32_t, void*);
+extern RtsDllEntry rts_raw_dll_main_1005a398;
+
+std::int32_t __stdcall rts_DllMain_1001c837(HINSTANCE, std::uint32_t, void*);
+std::int32_t __stdcall rts_DllMainCRTStartup_10017d08(HINSTANCE, std::uint32_t, void*);
+
 
 std::int32_t __stdcall rts_CRT_INIT(HINSTANCE, std::uint32_t, void*);
 char* __cdecl rts_crtGetEnvironmentStringsA();

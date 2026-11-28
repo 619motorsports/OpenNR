@@ -1,6 +1,8 @@
 #include "track_model_spanning.h"
 #include "rts_persistent_fields.h"
 #include "rts_memory_free_internal.h"
+#include "core/background_state_release.h"
+#include <intrin.h>
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
@@ -208,23 +210,15 @@ __declspec(naked) void __fastcall spanning_coordinates_005dda60(void*, void*, U,
     }
 }
 
-__declspec(naked) void* __fastcall delete_spanning_005e41a0(void*, void*, U) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call dispose_spanning_005dd6f0
-        test byte ptr [esp+8], 1
-        jz finished
-        test esi, esi
-        jz finished
-        push esi
-        call _memFree
-        add esp, 4
-    finished:
-        mov eax, esi
-        pop esi
-        ret 4
-    }
+// Main 005E41A0..005E41C1, 34 bytes. Read the original flag byte after disposal.
+__declspec(noinline) void* __fastcall delete_spanning_005e41a0(void* object, void*, U) {
+    auto* original = object;
+    auto* home = static_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
+    dispose_spanning_005dd6f0(original);
+    const auto flags = *reinterpret_cast<const volatile std::uint8_t*>(home);
+    if ((flags & 1u) != 0 && original)
+        nr2003::core::memory_free_005cfccc(original);
+    return original;
 }
 __declspec(naked) void* __fastcall delete_spanning_embedded_005e4a30(void*, void*, U) {
     __asm {

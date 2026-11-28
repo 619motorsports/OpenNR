@@ -14,6 +14,14 @@ const SessionResultSnapshotMethods snapshot_table_006f7690{
 };
 char snapshot_class_name_00752ff4[24] = "SVRaceControlDescriptor";
 
+bool __cdecl snapshot_release_jump_005cff12(PersistentObject* object) {
+    return PersistentObject::release(object);
+}
+
+std::uint32_t __thiscall SnapshotArchiveView::transfer_bytes_005cff5a(void* output, std::uint32_t bytes) {
+    return static_cast<std::uint32_t>(reinterpret_cast<Archive*>(this)->transferBytes(output, bytes));
+}
+
 // Main 005BFCA0..005BFD45, 166 bytes. Capture the archive before all transfer callbacks.
 #pragma optimize("", off)
 __declspec(noinline) std::uint32_t __thiscall SessionResultSnapshot::transfer_005bfca0(Archive* volatile archive_home) {

@@ -32,6 +32,21 @@ static_assert(sizeof(CrtSmallHeader) == 0x14);
 static_assert(offsetof(CrtSmallHeader, reservation) == 0xC);
 static_assert(offsetof(CrtSmallHeader, region) == 0x10);
 
+struct CrtSmallHeapState {
+    HANDLE& heap;
+    std::uint32_t& capacity;
+    std::uint32_t& deferred_group;
+    CrtSmallHeader*& cursor;
+    CrtSmallHeader*& deferred;
+    std::uint32_t& count;
+    CrtSmallHeader*& headers;
+};
+
+extern const CrtSmallHeapState main_small_heap;
+CrtSmallHeader* create_small_region(const CrtSmallHeapState&);
+void* allocate_small_block(const CrtSmallHeapState&, std::uint32_t);
+void free_small_block(const CrtSmallHeapState&, CrtSmallHeader*, void*);
+
 extern std::uint32_t crt_small_capacity_00faeb48;
 extern std::uint32_t crt_small_deferred_group_00faeb4c;
 extern CrtSmallHeader* crt_small_cursor_00faeb50;

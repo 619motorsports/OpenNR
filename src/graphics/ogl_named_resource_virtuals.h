@@ -5,7 +5,6 @@
 
 namespace nr::graphics {
 
-extern std::uint8_t ogl_named_resource_bgra_10075dc7[];
 void __fastcall draw_ogl_split_resource_10030fc0(void*, void*, std::uint32_t, float, float, std::uint32_t, float, float,
     std::uint32_t, std::uint32_t, std::uint32_t, std::int32_t, std::int32_t);
 std::uint32_t __fastcall update_ogl_compact_pixels_1002ff80(void*, void*, std::int32_t, std::int32_t, std::int32_t,

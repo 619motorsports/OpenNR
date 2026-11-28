@@ -26,7 +26,7 @@ __declspec(naked) void __cdecl input_calibrate_axis_005d0a40(std::int32_t) {
         FMUL qword ptr [input_calibration_margin_006f85a0]
         FIADD dword ptr [ESP + 0x8]
         FADD qword ptr [track_edge_constant_006ea668]
-        CALL ftol_006c5018
+        CALL _ftol
         MOV dword ptr [ESP + 0x10],EAX
         MOV dword ptr [ESI*0x4 + input_low_limit_00f5d250],EAX
         FILD dword ptr [ESP + 0x10]
@@ -41,7 +41,7 @@ __declspec(naked) void __cdecl input_calibrate_axis_005d0a40(std::int32_t) {
         FILD dword ptr [ESP + 0x10]
         FMUL qword ptr [input_calibration_margin_006f85a0]
         FSUBP st(1), st(0)
-        CALL ftol_006c5018
+        CALL _ftol
         MOV dword ptr [ESP + 0x10],EAX
         MOV dword ptr [ESI*0x4 + input_high_limit_00f5d310],EAX
         FILD dword ptr [ESP + 0x10]
@@ -157,7 +157,7 @@ __declspec(naked) void __cdecl input_calibrate_axis_005d0a40(std::int32_t) {
         FMUL qword ptr [input_calibration_margin_006f85a0]
         FIADD dword ptr [ESP + 0x4]
         FADD qword ptr [track_edge_constant_006ea668]
-        CALL ftol_006c5018
+        CALL _ftol
         MOV dword ptr [ESP + 0x8],EAX
         MOV dword ptr [ESI*0x4 + input_low_limit_00f5d250],EAX
         FILD dword ptr [ESP + 0x8]
@@ -170,7 +170,7 @@ __declspec(naked) void __cdecl input_calibrate_axis_005d0a40(std::int32_t) {
         FILD dword ptr [ESP + 0x10]
         FMUL qword ptr [input_calibration_margin_006f85a0]
         FSUBP st(1), st(0)
-        CALL ftol_006c5018
+        CALL _ftol
         MOV dword ptr [ESP + 0x10],EAX
         MOV dword ptr [ESI*0x4 + input_high_limit_00f5d310],EAX
         FILD dword ptr [ESP + 0x10]

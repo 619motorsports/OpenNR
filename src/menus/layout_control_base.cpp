@@ -6,6 +6,9 @@ namespace nr2003::menus {
 using pump_detail::field;
 using profile_detail::invoke;
 
+const char layout_sound_directory_00756498[] = "sound";
+const char layout_second_sound_directory_007564a0[] = "sound";
+
 // NR2003.exe 00609880..00609AE6.
 __declspec(noinline) void* __fastcall initialize_layout_base_00609880(void* control, void*, LayoutCursor* cursor) {
     struct Capture { void* control; void* record; void* resource; const char* sound; }; volatile Capture saved;

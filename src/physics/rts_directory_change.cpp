@@ -41,7 +41,6 @@ void append_directory_text(char* output, const char* input) {
 
 }
 
-char rts_directory_log_operation_1002b3cc[6] = "chdir";
 
 // rts.dll 10007BB0, 678 bytes. Retain the native alternate-drive paths and late state reads.
 std::int32_t __cdecl rts_change_directory_direct_10007bb0(const char* path) {

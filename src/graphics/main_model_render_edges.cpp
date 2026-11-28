@@ -1,139 +1,211 @@
-#include "main_model_render_preparation.h"
+#include "main_model_render_quad_queue.h"
+#include "core/x87_integer.h"
+
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+extern std::uint8_t server_zero_state_00760000[0x84f000];
+std::uint8_t model_render_quad_enabled_00751320 = 1;
+void __cdecl submit_model_render_quad_005b5310(void*, std::uint32_t, void*, std::uint32_t);
+#define BUILD_EDGE build_model_render_edge_0054cf40
+#define WRITE_EDGE write_model_render_edge_0054cf10
+#define UPDATE_EDGE update_model_render_edge_0054d090
+#define SUBMIT_QUAD submit_model_render_quad_005b5310
+#define QUAD_ENABLED model_render_quad_enabled_00751320
+#else
 #include "core/game_server_phase_service.h"
-#include "core/task_clock_math.h"
 #include "physics/track_coordinates.h"
-
-#pragma runtime_checks("", off)
-#pragma optimize("", off)
 namespace nr2003::network {
-using nr::physics::track_one_006e97d8;
-using nr::physics::track_half_006ea44c;
-using core::server_phase_margin_006f3fe8;
+std::uint8_t preparation_state_007522b8[1] = {1};
+#define BUILD_EDGE build_model_render_edge_0054d430
+#define WRITE_EDGE write_model_render_edge_0054d400
+#define UPDATE_EDGE update_model_render_edge_0054d580
+#define SUBMIT_QUAD submit_model_render_quad_005b5800
+#define QUAD_ENABLED preparation_state_007522b8
+#endif
 
-// Readable math behind the native16-byte packet and the preserved incoming EDX.
-static std::uint64_t __cdecl build_edge_packet(volatile std::uint32_t* incoming, volatile std::uint32_t* packet, std::uint32_t incoming_ebx) {
-    auto* direction = reinterpret_cast<void*>(incoming[4]);
+namespace {
+using Word = std::uint32_t;
+using Address = std::uintptr_t;
+typedef Word UnalignedWord __attribute__((aligned(1), may_alias));
+struct __attribute__((packed, may_alias)) PackedFloat { float value; };
+
+__attribute__((always_inline)) inline volatile UnalignedWord& word(Address address) {
+    return *reinterpret_cast<volatile UnalignedWord*>(address);
+}
+
+__attribute__((always_inline)) inline long double real(Address address) {
+    return reinterpret_cast<const volatile PackedFloat*>(address)->value;
+}
+
+// Keep signaling NaNs in the memory operand until the arithmetic instruction.
+__attribute__((always_inline)) inline long double multiply(long double left, Address right) {
+    __asm__ volatile("fmuls %1" : "+t"(left) : "m"(reinterpret_cast<const volatile PackedFloat*>(right)->value));
+    return left;
+}
+
+__attribute__((always_inline)) inline long double add(long double left, Address right) {
+    __asm__ volatile("fadds %1" : "+t"(left) : "m"(reinterpret_cast<const volatile PackedFloat*>(right)->value));
+    return left;
+}
+
+__attribute__((always_inline)) inline long double subtract(long double left, Address right) {
+    __asm__ volatile("fsubs %1" : "+t"(left) : "m"(reinterpret_cast<const volatile PackedFloat*>(right)->value));
+    return left;
+}
+
+__attribute__((always_inline)) inline long double difference_of_products(
+    Address first, Address first_scale, Address second, Address second_scale) {
+    const auto left = multiply(real(first), first_scale);
+    return left - multiply(real(second), second_scale);
+}
+
+// Narrow directly from ST0, with the caller's x87 control word.
+__attribute__((always_inline)) inline void store_real(Address address, long double value) {
+    __asm__ volatile("fstps (%0)" : : "r"(address), "t"(value) : "st", "memory");
+}
+
+#if defined(NR2003_SERVER_FOREGROUND)
+// Server .rdata 006F2FE8, 006E87D8, 006E944C and 006ED4D0.
+constexpr float margin = __builtin_bit_cast(float, Word{0x38d1b717});
+constexpr float one = 1.0f;
+constexpr float half = 0.5f;
+constexpr float color_scale = 255.0f;
+#else
+const auto& margin = core::server_phase_margin_006f3fe8;
+const auto& one = nr::physics::track_one_006e97d8;
+const auto& half = nr::physics::track_half_006ea44c;
+const auto& color_scale = preparation_literal_006ee4d0;
+#endif
+
+__attribute__((always_inline)) inline bool reject_length(long double length) {
     std::uint16_t status;
-    __asm {
-        mov ecx, direction
-        fld dword ptr [ecx + 8]
-        fld dword ptr [ecx + 4]
-        fld dword ptr [ecx]
-        fld st(0)
-        fmul st(0), st(1)
-        fld st(2)
-        fmul st(0), st(3)
-        faddp st(1), st(0)
-        fld st(3)
-        fmul st(0), st(4)
-        faddp st(1), st(0)
-        fsqrt
-        fstp st(3)
-        fstp st(0)
-        fstp st(0)
-        fcom dword ptr [server_phase_margin_006f3fe8]
-        fnstsw ax
-        mov status, ax
-    }
-    if ((status & 0x4100u) != 0) {
-        __asm fstp st(0)
-        return 0;
-    }
-    __asm {fld dword ptr [track_one_006e97d8]
-        fdiv st(0), st(1)}
-    auto* frame = reinterpret_cast<void*>(incoming[0]);
-    packet[-1] = incoming_ebx;
-    std::uint32_t saved_ebx;
-    __asm {
-        mov edx, incoming
-        mov edi, packet
-        mov ecx, direction
-        mov eax, frame
-        fstp dword ptr [edx + 10h]
-        fstp st(0)
-        fld dword ptr [eax + 24h]
-        fmul dword ptr [ecx + 4]
-        fld dword ptr [eax + 28h]
-        fmul dword ptr [ecx]
-        fsubp st(1), st(0)
-        fstp dword ptr [edi + 0Ch]
-        fld dword ptr [eax + 28h]
-        fmul dword ptr [ecx + 8]
-        fld dword ptr [eax + 2Ch]
-        fmul dword ptr [ecx + 4]
-        fsubp st(1), st(0)
-        fstp dword ptr [edi + 4]
-        fld dword ptr [eax + 2Ch]
-        fmul dword ptr [ecx]
-        fld dword ptr [eax + 24h]
-        fmul dword ptr [ecx + 8]
-        fsubp st(1), st(0)
-        fstp dword ptr [edi + 8]
-        fld dword ptr [eax + 58h]
-        fmul dword ptr [ecx]
-        fld dword ptr [eax + 70h]
-        fmul dword ptr [ecx + 8]
-        faddp st(1), st(0)
-        fld dword ptr [eax + 64h]
-        fmul dword ptr [ecx + 4]
-        faddp st(1), st(0)
-        fmul dword ptr [edx + 10h]
-        fstp dword ptr [edx]
-        mov eax, [edx]
-        and eax, 7FFFFFFFh
-        mov [edi], eax
-        fld dword ptr [edi]
-        fadd dword ptr [track_one_006e97d8]
-        lea eax, [edi + 4]
-        fmul dword ptr [edx + 4]
-        fmul dword ptr [edx + 10h]
-        mov [edx + 10h], eax
-        fmul dword ptr [track_half_006ea44c]
-        fld dword ptr [edi + 4]
-        fmul st(0), st(1)
-        fstp dword ptr [edi + 4]
-        fld dword ptr [edi + 8]
-        fmul st(0), st(1)
-        fstp dword ptr [edi + 8]
-        fld dword ptr [edi + 0Ch]
-        fmul st(0), st(1)
-        fstp dword ptr [edi + 0Ch]
-        fstp st(0)
-        mov eax, [edx + 8]
-        mov ebx, [edx + 0Ch]
-        mov ecx, [edx + 10h]
-        fld dword ptr [ebx]
-        fadd dword ptr [ecx]
-        fld dword ptr [ebx + 4]
-        fadd dword ptr [ecx + 4]
-        fld dword ptr [ebx + 8]
-        fadd dword ptr [ecx + 8]
-        fxch st(2)
-        fstp dword ptr [eax]
-        fstp dword ptr [eax + 4]
-        fstp dword ptr [eax + 8]
-        mov ecx, [edx + 0Ch]
-        mov eax, [edx + 8]
-        mov esi, [edi - 4]
-        mov saved_ebx, esi
-        fld dword ptr [ecx]
-        fsub dword ptr [edi + 4]
-        fstp dword ptr [eax + 0Ch]
-        fld dword ptr [ecx + 4]
-        fsub dword ptr [edi + 8]
-        fstp dword ptr [eax + 10h]
-        fld dword ptr [ecx + 8]
-        fsub dword ptr [edi + 0Ch]
-        fstp dword ptr [eax + 14h]
-    }
+    __asm__ volatile("fcoms %2; fnstsw %%ax"
+        : "=a"(status) : "t"(length), "m"(margin) : "cc");
+    return (status & 0x4100u) != 0;
+}
+
+__attribute__((always_inline)) inline long double square_root(long double value) {
+    __asm__ volatile("fsqrt" : "+t"(value));
+    return value;
+}
+
+__attribute__((always_inline)) inline long double constant(const void* p) {
+    return reinterpret_cast<const PackedFloat*>(p)->value;
+}
+
+// Main 0054D430..0054D570 / Server 0054CF40..0054D080.
+// The native argument homes become scratch after their last input use.
+__declspec(noinline) std::uint64_t __cdecl build_edge_packet(
+    Address incoming, Address packet, Word incoming_ebx) {
+    const auto direction = word(incoming + 0x10);
+    const auto dz = real(direction + 8);
+    const auto dy = real(direction + 4);
+    const auto dx = real(direction);
+    const auto length = square_root((dx * dx + dy * dy) + dz * dz);
+    if (reject_length(length)) return 0;
+
+    const auto inverse_length = constant(&one) / length;
+    const auto frame = word(incoming);
+    word(packet - 4) = incoming_ebx;
+    store_real(incoming + 0x10, inverse_length);
+
+    // Side vector = frame basis cross direction, rounded before scaling.
+    store_real(packet + 12, difference_of_products(frame + 0x24, direction + 4, frame + 0x28, direction));
+    store_real(packet + 4, difference_of_products(frame + 0x28, direction + 8, frame + 0x2c, direction + 4));
+    store_real(packet + 8, difference_of_products(frame + 0x2c, direction, frame + 0x24, direction + 8));
+    const auto forward = multiply(real(frame + 0x58), direction);
+    const auto forward_and_vertical = forward + multiply(real(frame + 0x70), direction + 8);
+    const auto projection = forward_and_vertical + multiply(real(frame + 0x64), direction + 4);
+    store_real(incoming, multiply(projection, incoming + 0x10));
+    word(packet) = word(incoming) & 0x7fffffffu;
+
+    const auto width = multiply(multiply(real(packet) + constant(&one), incoming + 4), incoming + 0x10);
+    word(incoming + 0x10) = packet + 4;
+    const auto scale = width * constant(&half);
+    store_real(packet + 4, real(packet + 4) * scale);
+    store_real(packet + 8, real(packet + 8) * scale);
+    store_real(packet + 12, real(packet + 12) * scale);
+
+    const auto output = word(incoming + 8);
+    const auto center = word(incoming + 0xc);
+    const auto side = word(incoming + 0x10);
+    const auto px = add(real(center), side);
+    const auto py = add(real(center + 4), side + 4);
+    const auto pz = add(real(center + 8), side + 8);
+    store_real(output, px);
+    store_real(output + 4, py);
+    store_real(output + 8, pz);
+
+    // Reload the pointer homes and saved EBX: the preceding writes can alias them.
+    const auto late_center = word(incoming + 0xc);
+    const auto late_output = word(incoming + 8);
+    const auto saved_ebx = word(packet - 4);
+    store_real(late_output + 12, subtract(real(late_center), packet + 4));
+    store_real(late_output + 16, subtract(real(late_center + 4), packet + 8));
+    store_real(late_output + 20, subtract(real(late_center + 8), packet + 12));
     return (std::uint64_t{1} << 32) | saved_ebx;
 }
 
-// NR2003.exe 0054D430..0054D570. EDX survives this native math entry in every path.
-__declspec(naked) void __cdecl build_model_render_edge_0054d430(void*, std::uint32_t, void*, void*, void*) {
+// These first two reads precede the first write; strength is re-read near the end.
+__declspec(noinline) void __cdecl finish_edge_update(
+    Address incoming, Address node, Address next, Address previous) {
+    const auto x = word(next);
+    const auto y = word(next + 4);
+    word(node) = x;
+    const auto z = word(next + 8);
+    word(node + 4) = y;
+    word(node + 8) = z;
+    word(node + 12) = word(next + 12);
+    const auto strength = word(incoming + 0x18);
+    word(node + 16) = word(next + 16);
+    word(node + 20) = word(next + 20);
+    word(previous) = strength;
+}
+
+__declspec(noinline) void __cdecl submit_quad_packet(Address incoming, std::uint8_t* storage) {
+    auto* packet = static_cast<volatile std::uint8_t*>(storage);
+    const auto values = word(incoming + 8);
+    const auto first = static_cast<std::uint8_t>(core::binding_truncate_integer(real(values) * constant(&color_scale)));
+    auto* homes = reinterpret_cast<volatile std::uint8_t*>(incoming);
+    homes[9] = static_cast<std::uint8_t>(core::binding_truncate_integer(real(values + 4) * constant(&color_scale)));
+    const auto node = word(incoming);
+    const auto packed = reinterpret_cast<Address>(storage);
+    packet[12] = first;
+    packet[25] = first;
+    word(packed) = word(node);
+    word(packed + 4) = word(node + 4);
+    word(packed + 8) = word(node + 8);
+    word(packed + 13) = word(node + 12);
+    word(packed + 17) = word(node + 16);
+    word(packed + 21) = word(node + 20);
+    word(packed + 26) = word(node + 36);
+    word(packed + 30) = word(node + 40);
+    const auto fourth_x = word(node + 24);
+    const auto third_z = word(node + 44);
+    word(packed + 39) = fourth_x;
+    word(packed + 34) = third_z;
+    word(packed + 43) = word(node + 28);
+    const auto fourth_z = word(node + 32);
+    const auto second = homes[9];
+    packet[38] = second;
+    packet[51] = second;
+    const auto flags = homes[12];
+    word(packed + 47) = fourth_z;
+    packet[52] = flags;
+#if defined(NR2003_SERVER_FOREGROUND)
+    // Server 005B4DA0 owns the stage/ring append; it is not Main's 005B5290.
+    reinterpret_cast<ModelRenderQuadQueue*>(server_zero_state_00760000 + 0x7245f0)->append_005b4da0(storage);
+#else
+    reinterpret_cast<ModelRenderQuadQueue*>(preparation_state_00e85580)->append_005b5290(storage);
+#endif
+}
+}
+
+// The 16-byte packet is at entry ESP-16; restore native EDX on both paths.
+// The math consumes all of its own x87 values and returns no ST0 result.
+__declspec(naked) void __cdecl BUILD_EDGE(void*, Word, void*, void*, void*) {
     __asm {
-        sub esp, 10h
-        sub esp, 10h
+        sub esp, 20h
         mov [esp], edx
         lea eax, [esp + 24h]
         lea ecx, [esp + 10h]
@@ -143,185 +215,112 @@ __declspec(naked) void __cdecl build_model_render_edge_0054d430(void*, std::uint
         call build_edge_packet
         add esp, 0Ch
         test edx, edx
-        jz edge_no_saved_ebx
+        jz no_saved_ebx
         mov ebx, eax
-    edge_no_saved_ebx:
+    no_saved_ebx:
         mov edx, [esp]
         add esp, 20h
         ret
     }
 }
 
-// NR2003.exe 0054D400..0054D42B. Five child words stay pending until both late reads.
-__declspec(noinline) void __cdecl write_model_render_edge_0054d400(
-    void*, std::uint32_t, void*, void*, void*, void*, std::uint32_t) {
-    volatile std::uint32_t* incoming;
-    __asm {lea eax, [ebp + 8]
-        mov incoming, eax}
+// Main 0054D400..0054D42B / Server 0054CF10..0054CF3B.
+// Keep the five child words pending through both late reads and the x87 copy.
+__declspec(naked) void __cdecl WRITE_EDGE(void*, Word, void*, void*, void*, void*, Word) {
     __asm {
-        mov ebx, incoming
-        mov eax, [ebx + 14h]
-        mov ecx, [ebx + 10h]
-        mov edx, [ebx + 8]
-        push eax
-        mov eax, [ebx + 4]
-        push ecx
-        mov ecx, [ebx]
+        lea ecx, [esp + 4]
+        push dword ptr [ecx + 14h]
+        push dword ptr [ecx + 10h]
+        mov edx, [ecx + 8]
         push edx
-        push eax
-        push ecx
-        call build_model_render_edge_0054d430
-        mov ebx, incoming
-        fld dword ptr [ebx + 18h]
-        mov edx, [ebx + 0Ch]
+        push dword ptr [ecx + 4]
+        push dword ptr [ecx]
+        call BUILD_EDGE
+        fld dword ptr [esp + 30h]
+        mov edx, [esp + 24h]
         add esp, 14h
         fstp dword ptr [edx]
+        ret
     }
 }
 
-// Readable continuation around the two native child packets. The eight-byte pair is supplied by the outer entry.
-static void __cdecl update_edge_packet(volatile std::uint32_t* incoming, volatile std::uint32_t* pair) {
-    const auto captured_velocity = incoming[5];
-    const auto captured_position = incoming[4];
-    const auto captured_width = incoming[1];
-    auto* node = reinterpret_cast<std::uint8_t*>(incoming[2]);
-    auto* next = node + 0x18;
-    __asm {
-        mov ebx, incoming
-        mov eax, captured_velocity
-        mov ecx, captured_position
-        mov edx, captured_width
-        push eax
-        push ecx
-        push next
-        push edx
-        mov edx, [ebx]
-        push edx
-        call build_model_render_edge_0054d430
-    }
-    void* previous;
-    __asm {
-        mov ebx, incoming
-        mov eax, [ebx + 0Ch]
-        mov previous, eax
-        mov ecx, [ebx + 18h]
-        mov edx, [edx + 3Ch]
-        mov edi, pair
-        mov [edi + 4], ecx
-        mov eax, [eax]
-        mov [edi], eax
-        mov eax, [ebx + 1Ch]
-        push eax
-        push edi
-        push edx
-        push node
-        call submit_model_render_quad_005b5800
-    }
-    const auto x = *reinterpret_cast<volatile std::uint32_t*>(next);
-    const auto y = *reinterpret_cast<volatile std::uint32_t*>(next + 4);
-    __asm add esp, 24h
-    *reinterpret_cast<volatile std::uint32_t*>(node) = x;
-    const auto z = *reinterpret_cast<volatile std::uint32_t*>(next + 8);
-    *reinterpret_cast<volatile std::uint32_t*>(node + 4) = y;
-    *reinterpret_cast<volatile std::uint32_t*>(node + 8) = z;
-    const auto second_x = *reinterpret_cast<volatile std::uint32_t*>(node + 0x24);
-    *reinterpret_cast<volatile std::uint32_t*>(node + 0xC) = second_x;
-    const auto strength = incoming[6];
-    *reinterpret_cast<volatile std::uint32_t*>(node + 0x10) = *reinterpret_cast<volatile std::uint32_t*>(node + 0x28);
-    *reinterpret_cast<volatile std::uint32_t*>(node + 0x14) = *reinterpret_cast<volatile std::uint32_t*>(node + 0x2C);
-    *reinterpret_cast<volatile std::uint32_t*>(previous) = strength;
-}
-
-// NR2003.exe 0054D580..0054D604. Keep its exposed two-word pair at entry ESP minus eight.
-__declspec(naked) void __cdecl update_model_render_edge_0054d580(
-    void*, std::uint32_t, void*, void*, void*, void*, std::uint32_t, std::uint32_t) {
+// Main 0054D580..0054D604 / Server 0054D090..0054D114.
+// Keep the pair at entry ESP-8 and pass the preserved child EDX's +3Ch word.
+__declspec(naked) void __cdecl UPDATE_EDGE(void*, Word, void*, void*, void*, void*, Word, Word) {
     __asm {
         sub esp, 8
-        lea eax, [esp + 0Ch]
-        lea edx, [esp]
-        push edx
+        mov eax, [esp + 20h]
+        mov ecx, [esp + 1Ch]
+        mov edx, [esp + 10h]
+        push ebx
+        push esi
+        mov esi, [esp + 1Ch]
+        push edi
+        lea edi, [esi + 18h]
         push eax
-        call update_edge_packet
-        add esp, 8
+        push ecx
+        push edi
+        push edx
+        mov edx, [esp + 28h]
+        push edx
+        call BUILD_EDGE
+        mov ebx, [esp + 38h]
+        mov ecx, [esp + 44h]
+        mov edx, [edx + 3Ch]
+        mov [esp + 24h], ecx
+        mov eax, [ebx]
+        lea ecx, [esp + 20h]
+        mov [ecx], eax
+        push dword ptr [esp + 48h]
+        push ecx
+        push edx
+        push esi
+        call SUBMIT_QUAD
+
+        // Call the copy helper below the retired submit frame, not over its bytes.
+        lea eax, [esp + 3Ch]
+        sub esp, 48h
+        push ebx
+        push edi
+        push esi
+        push eax
+        call finish_edge_update
+        add esp, 7Ch
+        pop edi
+        pop esi
+        pop ebx
         add esp, 8
         ret
     }
 }
 
-// Readable packed writer behind the original56-byte frame. Three tail bytes stay untouched.
-static void __cdecl submit_quad_packet(volatile std::uint32_t* incoming, volatile std::uint8_t* packet, std::uint32_t enabled) {
-    if ((enabled & 0xFFu) == 0) return;
-    auto* values = reinterpret_cast<void*>(incoming[2]);
+// Main 005B5800..005B58C6 / Server 005B5310..005B53D6.
+// Point the writer at the native 56-byte frame; its last three bytes are untouched.
+__declspec(naked) void __cdecl SUBMIT_QUAD(void*, Word, void*, Word) {
     __asm {
-        mov esi, values
-        fld dword ptr [esi]
-        fmul dword ptr [preparation_literal_006ee4d0]
-        call core::ftol_006c5018
-        mov bl, al
-        mov esi, values
-        fld dword ptr [esi + 4]
-        fmul dword ptr [preparation_literal_006ee4d0]
-        call core::ftol_006c5018
-        mov edi, incoming
-        mov [edi + 9], al
-        mov eax, [edi]
-        mov ecx, eax
-        mov edi, packet
-        mov [edi + 0Ch], bl
-        mov [edi + 19h], bl
-        mov edx, [ecx]
-        mov [edi], edx
-        mov edx, [ecx + 4]
-        mov [edi + 4], edx
-        lea edx, [eax + 0Ch]
-        mov ecx, [ecx + 8]
-        mov [edi + 8], ecx
-        mov ecx, [edx]
-        mov [edi + 0Dh], ecx
-        mov ecx, [edx + 4]
-        mov [edi + 11h], ecx
-        lea ecx, [eax + 24h]
-        mov edx, [edx + 8]
-        add eax, 18h
-        mov [edi + 15h], edx
-        mov edx, [ecx]
-        mov [edi + 1Ah], edx
-        mov edx, [ecx + 4]
-        mov [edi + 1Eh], edx
-        mov edx, [eax]
-        mov ecx, [ecx + 8]
-        mov [edi + 27h], edx
-        mov [edi + 22h], ecx
-        mov ecx, [eax + 4]
-        mov [edi + 2Bh], ecx
-        mov edx, [eax + 8]
-        mov esi, incoming
-        mov al, [esi + 9]
-        mov [edi + 26h], al
-        mov [edi + 33h], al
-        mov al, [esi + 0Ch]
-        mov [edi + 2Fh], edx
-        mov [edi + 34h], al
-    }
-    reinterpret_cast<ModelRenderQuadQueue*>(preparation_state_00e85580)->append_005b5290(const_cast<std::uint8_t*>(packet));
-}
-
-// NR2003.exe 005B5800..005B58C6. The original queue receives the exact entry-relative packed payload.
-__declspec(naked) void __cdecl submit_model_render_quad_005b5800(void*, std::uint32_t, void*, std::uint32_t) {
-    __asm {
-        mov al, byte ptr [preparation_state_007522b8]
+        mov al, byte ptr [QUAD_ENABLED]
         sub esp, 38h
-        movzx ecx, al
-        lea eax, [esp + 3Ch]
-        lea edx, [esp]
+        test al, al
+        jz submit_done
+        push ebx
+        push esi
+        lea eax, [esp + 44h]
+        lea ecx, [esp + 8]
         push ecx
-        push edx
         push eax
         call submit_quad_packet
-        add esp, 0Ch
+        add esp, 8
+        pop esi
+        pop ebx
+    submit_done:
         add esp, 38h
         ret
     }
 }
 }
-#pragma optimize("", on)
+
+#undef QUAD_ENABLED
+#undef SUBMIT_QUAD
+#undef UPDATE_EDGE
+#undef WRITE_EDGE
+#undef BUILD_EDGE

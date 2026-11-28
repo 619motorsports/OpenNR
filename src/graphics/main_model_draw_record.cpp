@@ -43,7 +43,7 @@ __declspec(noinline) void __cdecl RECORD_DRAW_SAMPLES(void*) {
                 mov eax, sample
                 fld dword ptr [eax]
                 fmul dword ptr [sample_scale]
-                call nr2003::core::ftol_006c5018
+                call nr2003::core::_ftol
                 mov converted, eax
             }
             output[i] = static_cast<std::uint8_t>(converted);

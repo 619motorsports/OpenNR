@@ -4,7 +4,7 @@
 
 namespace nr2003::core {
 // NR2003.exe 0054B3E0, 38 bytes. Retain the four forward loads and stores.
-void __thiscall ServerSessionPacket::copy_0054b3e0(const void* source) {
+__declspec(noinline) void __thiscall ServerSessionPacket::copy_0054b3e0(const void* source) {
     auto* output = reinterpret_cast<std::uint8_t*>(this);
     auto* input = static_cast<const std::uint8_t*>(source);
     for (std::uint32_t offset = 0; offset < 16; offset += 4)
@@ -14,69 +14,62 @@ void __thiscall ServerSessionPacket::copy_0054b3e0(const void* source) {
 }
 
 // NR2003.exe 0053B530, 15 bytes.
-void __thiscall ServerStepInterface::clear_model_flag_0053b530(std::uint32_t index) {
+__declspec(noinline) void __thiscall ServerStepInterface::clear_model_flag_0053b530(std::uint32_t index) {
     const auto address = reinterpret_cast<std::uintptr_t>(this) + index + 0x308u;
     *reinterpret_cast<volatile std::uint8_t*>(address) = 0;
 }
 
-// NR2003.exe 0053EED0, 328 bytes.
-void __thiscall ModelDamageReceiver::receive_0053eed0(const void* packet) {
-    std::uint32_t sequence;
-    const std::uint8_t* input;
-    // Read the incoming slot after the native provider, not a compiler parameter shadow.
-    __asm {
-        call game_server_sequence_00544be0
-        mov sequence, eax
-        mov eax, packet
-        mov input, eax
-    }
-    if (*reinterpret_cast<const volatile std::uint32_t*>(input) != sequence) return;
+// Main 0053EED0..0053F017. Read the packet after sequence lookup and stop at the first differing word.
+#pragma runtime_checks("", off)
+__declspec(noinline) void __thiscall ModelDamageReceiver::receive_0053eed0(const void*) {
+    using Word = std::uint32_t;
+    const Word self = reinterpret_cast<Word>(this);
+    const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+    const Word sequence = game_server_sequence_00544be0();
+    const Word input = home[0];
+    if (*reinterpret_cast<const volatile Word*>(input) != sequence) return;
     const auto session = game_server_session_index_00509990();
-    const auto packed_session = static_cast<std::int32_t>(
-        *reinterpret_cast<const volatile std::uint32_t*>(input + 4) << 4) >> 4;
-    if (packed_session != static_cast<std::int32_t>(session)) return;
+    const auto packed = static_cast<std::int32_t>(*reinterpret_cast<const volatile Word*>(input + 4u) << 4u) >> 4;
+    if (packed != static_cast<std::int32_t>(session)) return;
     const auto phase = game_server_session_mode_005099a0();
-    if ((*reinterpret_cast<const volatile std::uint32_t*>(input + 4) >> 28) != phase) return;
-    const auto index = *reinterpret_cast<const volatile std::uint32_t*>(input + 12) & 0x7Fu;
-    auto* model = reinterpret_cast<std::uint8_t*>(
-        reinterpret_cast<std::uintptr_t>(nr::physics::model_records_00acca30) + index * 0x2214u);
-    auto* payload = input + 8;
-    std::uint8_t equal;
-    __asm {
-        mov esi, model
-        add esi, 01327h
-        mov edi, payload
-        mov ecx, 4
-        repe cmpsd
-        sete equal
+    if ((*reinterpret_cast<const volatile Word*>(input + 4u) >> 28u) != phase) return;
+    const Word index = *reinterpret_cast<const volatile Word*>(input + 12u) & 127u;
+    const Word model = reinterpret_cast<Word>(nr::physics::model_records_00acca30) + index * 0x2214u;
+    const Word payload = input + 8u;
+    bool equal = true;
+    for (Word offset = 0; offset < 16u; offset += 4u) {
+        const Word stored = *reinterpret_cast<const volatile Word*>(model + 0x1327u + offset);
+        const Word received = *reinterpret_cast<const volatile Word*>(payload + offset);
+        if (stored != received) { equal = false; break; }
     }
     if (equal) return;
-    volatile std::uint32_t local[26];
-    auto* expanded = const_cast<std::uint32_t*>(local);
-    reinterpret_cast<ServerSessionPacket*>(expanded)->copy_0054b3e0(payload);
+    volatile Word local[26];
+    auto* const expanded = const_cast<Word*>(local);
+    reinterpret_cast<ServerSessionPacket*>(expanded)->copy_0054b3e0(reinterpret_cast<void*>(payload));
     nr::physics::receive_model_damage_005675c0(expanded);
-    __movsd(reinterpret_cast<unsigned long*>(model + 0x1327),
-        reinterpret_cast<const unsigned long*>(expanded), 26);
-    const auto timestamp = network::interrupt_count_005f7cd0();
-    server_packet_field<std::uint32_t>(model, 0x1323) = timestamp;
-    server_packet_field<std::uint32_t>(model, 0x131B) = 0;
-    server_packet_field<std::uint32_t>(model, 0x131F) = 0;
-    auto* context = server_packet_field<std::uint8_t*>(model, 0x138F);
+    __movsd(reinterpret_cast<unsigned long*>(model + 0x1327u), reinterpret_cast<const unsigned long*>(expanded), 26);
+    const Word ticks = static_cast<Word>(network::interrupt_count_005f7cd0());
+    *reinterpret_cast<volatile Word*>(model + 0x1323u) = ticks;
+    *reinterpret_cast<volatile Word*>(model + 0x131bu) = 0;
+    *reinterpret_cast<volatile Word*>(model + 0x131fu) = 0;
+    const auto* context = *reinterpret_cast<std::uint8_t* const volatile*>(model + 0x138fu);
     if (network::valid_context_005c2cf0(context)) {
-        context = server_packet_field<std::uint8_t*>(model, 0x138F);
-        const auto context_index = static_cast<std::uint32_t>(network::context_index_005c2e10(context));
-        auto& mask = server_packet_field<std::uint32_t>(model, 0x131Bu + (context_index >> 5) * 4u);
-        mask = mask | (1u << (context_index & 31u));
+        context = *reinterpret_cast<std::uint8_t* const volatile*>(model + 0x138fu);
+        const Word context_index = static_cast<Word>(network::context_index_005c2e10(context));
+        auto* const mask = reinterpret_cast<volatile Word*>(model + 0x131bu + (context_index >> 5u) * 4u);
+        *mask = *mask | (1u << (context_index & 31u));
     }
     if (nr::physics::race_mode_005099b0() != 7 && nr::physics::race_mode_005099b0() != 5) return;
-    auto* table = server_packet_field<std::uint8_t*>(model, 0);
-    using Damage = const void* (__thiscall*)(void*);
-    const auto current = server_packet_field<Damage>(table, 4)(model);
+    const Word table = *reinterpret_cast<const volatile Word*>(model);
+    using Damage = const void* (__fastcall*)(void*, void*);
+    const Word target = *reinterpret_cast<const volatile Word*>(table + 4u);
+    const auto* current = reinterpret_cast<Damage>(target)(reinterpret_cast<void*>(model), reinterpret_cast<void*>(table));
     if (damage_packet_state_00547f90(current) == 0) return;
-    const auto clear_index = local[1] & 0x7Fu;
-    *reinterpret_cast<volatile std::uint8_t*>(reinterpret_cast<std::uintptr_t>(this) + clear_index + 0x8B0u) = 0;
-    const auto notify_index = local[1] & 0x7Fu;
-    auto* receiver = static_cast<ServerStepInterface*>(server_session_interface_00538ac0());
+    const Word clear_index = local[1] & 127u;
+    *reinterpret_cast<volatile std::uint8_t*>(self + clear_index + 0x8b0u) = 0;
+    const Word notify_index = local[1] & 127u;
+    auto* const receiver = static_cast<ServerStepInterface*>(server_session_interface_00538ac0());
     receiver->clear_model_flag_0053b530(notify_index);
 }
+#pragma runtime_checks("", restore)
 }

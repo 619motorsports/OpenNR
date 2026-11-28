@@ -1,5 +1,25 @@
 #include "track_model_group_profile.h"
 
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+namespace {
+char names[][20] = {
+    "jack_guy", "fuel_guy", "catchcan_guy", "f_wheel_changer_guy", "f_wheel_carrier_guy",
+    "r_wheel_changer_guy", "r_wheel_carrier_guy", "helper1_guy", "helper2_guy", "official_guy", "war_wagon",
+};
+char actions[][13] = {"show_pole", "show_tire", "show_gas_can"};
+}
+const char* volatile track_model_group_names_0071e8d0[11] = {
+    names[0], names[1], names[2], names[3], names[4], names[5], names[6], names[7], names[8], names[9], names[10],
+};
+const char* volatile track_model_action_names_0074ab20[3] = {actions[0], actions[1], actions[2]};
+char track_model_directory_0074ab54[] = "objs";
+char track_model_time_key_0074ab5c[] = "timeValue";
+char track_model_paint_key_0074ab68[] = "paintjob";
+char track_model_time_key_0074ab74[] = "timeValue";
+char track_model_paint_key_0074ab80[] = "paintjob";
+}
+#else
 namespace nr::physics {
 char track_model_group_name_0071f824[] = "jack_guy";
 char track_model_group_name_0071f830[] = "fuel_guy";
@@ -46,3 +66,4 @@ volatile std::uint8_t track_model_right_suffix_0074bb48 = 0;
 char track_model_scale_format_0074bb4c[] = "%f";
 char track_model_pair_format_0074bb50[] = "%d %d";
 }
+#endif

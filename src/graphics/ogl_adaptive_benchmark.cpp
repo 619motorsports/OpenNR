@@ -8,6 +8,9 @@
 
 #pragma optimize("", off)
 namespace nr::graphics {
+
+volatile std::uint8_t ogl_adaptive_string_guard_1007a509[1]{};
+
 namespace {
 struct BenchmarkScratch {
     std::uint8_t private_prefix[0x10];

@@ -1,74 +1,42 @@
 #include "crt_small_heap.h"
 #include "crt_old_small_heap.h"
 
+#pragma runtime_checks("", off)
 namespace nr2003::core {
 
-__declspec(naked) std::int32_t __cdecl crt_set_small_heap_threshold_006d1206(std::uint32_t) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        mov eax, dword ptr [crt_heap_mode_00faeb6c]
-        push esi
-        cmp eax, 3
-        jne short loc_6d122c
-        mov eax, dword ptr [ebp + 8]
-        cmp eax, 0x3f8
-        ja loc_6d12b4
-        mov dword ptr [crt_small_heap_threshold_00faeb64], eax
-        jmp loc_6d12af
-    loc_6d122c:
-        cmp eax, 2
-        jne short loc_6d1247
-        mov eax, dword ptr [ebp + 8]
-        add eax, 0xf
-        and al, 0xf0
-        cmp eax, 0x780
-        ja short loc_6d12b4
-        mov dword ptr [crt_old_small_heap_threshold_0075fb3c], eax
-        jmp short loc_6d12af
-    loc_6d1247:
-        cmp eax, 1
-        jne short loc_6d12b4
-        mov esi, dword ptr [ebp + 8]
-        test esi, esi
-        jbe short loc_6d12b4
-        lea eax, [ebp + 8]
-        push eax
-        call crt_module_linker_version_006d0db0
-        cmp byte ptr [ebp + 8], 6
-        pop ecx
-        jb short loc_6d1288
-        cmp esi, 0x3f8
-        ja short loc_6d12b4
-        push esi
-        call initialize_small_heap_006d12b9
-        test eax, eax
-        pop ecx
-        je short loc_6d12b4
-        mov dword ptr [crt_small_heap_threshold_00faeb64], esi
-        mov dword ptr [crt_heap_mode_00faeb6c], 3
-        jmp short loc_6d12af
-    loc_6d1288:
-        add esi, 0xf
-        and esi, -0x10
-        cmp esi, 0x780
-        ja short loc_6d12b4
-        call create_old_small_region_006d2222
-        test eax, eax
-        je short loc_6d12b4
-        mov dword ptr [crt_old_small_heap_threshold_0075fb3c], esi
-        mov dword ptr [crt_heap_mode_00faeb6c], 2
-    loc_6d12af:
-        push 1
-        pop eax
-        jmp short loc_6d12b6
-    loc_6d12b4:
-        xor eax, eax
-    loc_6d12b6:
-        pop esi
-        pop ebp
-        ret
+// Main 006D1206..006D12B8. Version probing overwrites the actual incoming word.
+__declspec(noinline) std::int32_t __cdecl crt_set_small_heap_threshold_006d1206(volatile std::uint32_t request) {
+    using Word = std::uint32_t;
+    const auto mode = crt_heap_mode_00faeb6c;
+    if (mode == 3) {
+        const Word wanted = request;
+        if (wanted > 0x3f8u) return 0;
+        crt_small_heap_threshold_00faeb64 = wanted;
+        return 1;
     }
+    if (mode == 2) {
+        const Word rounded = (request + 15u) & 0xfffffff0u;
+        if (rounded > 0x780u) return 0;
+        *static_cast<volatile Word*>(&crt_old_small_heap_threshold_0075fb3c) = rounded;
+        return 1;
+    }
+    if (mode != 1) return 0;
+    Word wanted = request;
+    if (wanted == 0) return 0;
+    crt_module_linker_version_006d0db0(const_cast<Word*>(&request));
+    const auto major = *reinterpret_cast<const volatile std::uint8_t*>(&request);
+    if (major >= 6) {
+        if (wanted > 0x3f8u || initialize_small_heap_006d12b9(wanted) == 0) return 0;
+        crt_small_heap_threshold_00faeb64 = wanted;
+        crt_heap_mode_00faeb6c = 3;
+        return 1;
+    }
+    wanted = (wanted + 15u) & 0xfffffff0u;
+    if (wanted > 0x780u || create_old_small_region_006d2222() == nullptr) return 0;
+    *static_cast<volatile Word*>(&crt_old_small_heap_threshold_0075fb3c) = wanted;
+    crt_heap_mode_00faeb6c = 2;
+    return 1;
 }
 
 }
+#pragma runtime_checks("", restore)

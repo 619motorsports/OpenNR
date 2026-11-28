@@ -7,7 +7,7 @@ static_assert(sizeof(ProtocolNativePacket10b4) == 0x10b4);
 extern "C" std::uint32_t __cdecl worker_protocol_handler_006e1420(void*,void*,void*,void*);
 extern "C" std::uint32_t __cdecl worker_protocol_handler_006e13ac(void*,void*,void*,void*);
 std::uint32_t __fastcall lower_protocol_006652b0(void*, void*, std::uint32_t, std::uint32_t);
-std::uint32_t __fastcall lower_protocol_0062e820(void*, void*, std::uint32_t);
+void __fastcall lower_protocol_0062e820(void*, void*, std::uint32_t);
 std::uint32_t __fastcall lower_protocol_0066f490(void*, void*, std::uint32_t, std::uint32_t);
 std::uint32_t __fastcall lower_protocol_0066f500(void*, void*, std::uint32_t, std::uint32_t);
 std::uint32_t __fastcall lower_protocol_0066f630(void*, void*, std::uint32_t, std::uint32_t);

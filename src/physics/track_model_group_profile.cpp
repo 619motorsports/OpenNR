@@ -3,7 +3,7 @@
 #include "core/task_thread.h"
 
 #if defined(NR2003_SERVER_FOREGROUND)
-#include "core/crt_error_text.h"
+#include "core/server_season_startup.h"
 #include "runtime/rts.h"
 #include <intrin.h>
 
@@ -16,9 +16,6 @@ namespace nr2003::server {
 extern std::uint8_t server_zero_state_00760000[0x84f000];
 std::int32_t __cdecl format_006c4a91(char*, const char*, ...);
 int scan_track_profile_float(const char*, float&);
-int __cdecl crt_classify_006cb68b(int, int);
-extern const std::uint16_t* volatile crt_ctype_0075c2c0;
-extern volatile std::int32_t crt_character_width_0075c4cc;
 }
 #endif
 
@@ -56,40 +53,6 @@ volatile std::uint32_t right_suffix = 0x6f64332e; // 0074ABAC
 volatile std::uint8_t right_suffix_end = 0; // 0074ABB0
 constexpr auto format_action = format_006c4a91;
 
-int classify(int c, int mask) {
-    if (crt_character_width_0075c4cc > 1) return crt_classify_006cb68b(c, mask);
-    return static_cast<std::uint8_t>(crt_ctype_0075c2c0[c]) & mask;
-}
-
-// Server 006C45D9/006CAB5B for "%d %d" (0074ABB8): one lookahead and wrapping words.
-bool scan_pair(const char* text, std::int32_t& first, std::int32_t& second) {
-    auto remaining = nr2003::core::crt_strlen_006cbb00(text);
-    const auto read = [&]() -> int {
-        if (remaining == 0) return -1;
-        --remaining;
-        return static_cast<unsigned char>(*text++);
-    };
-    int c = read();
-    const auto skip_space = [&] {
-        while (classify(c, 8)) c = read();
-    };
-    const auto scan_word = [&](std::int32_t& out) {
-        skip_space();
-        const bool negative = c == '-';
-        if (negative || c == '+') c = read();
-        if (!classify(c, 4)) return false;
-        std::uint32_t value = 0;
-        do {
-            value = value * 10u + static_cast<std::uint32_t>(c - '0');
-            c = read();
-        } while (classify(c, 4));
-        out = static_cast<std::int32_t>(negative ? 0u - value : value);
-        return true;
-    };
-    if (!scan_word(first) || c == -1) return false;
-    skip_space(); // Format whitespace consumes zero or more bytes before the second %d.
-    return scan_word(second);
-}
 #else
 auto& action_keys = track_model_action_keys_00bd1cf8;
 auto& profiles = track_model_profiles_00bd2388;
@@ -238,7 +201,7 @@ std::uint32_t __cdecl initialize_track_model_group_00525bd0(std::uint8_t* group,
             std::int32_t first, second;
             const auto* pair = reinterpret_cast<const char*>(profile_text + 0xc0 + index * 0x40);
 #if defined(NR2003_SERVER_FOREGROUND)
-            if (!scan_pair(pair, first, second)) break;
+            if (!scan_track_profile_integer_pair(pair, first, second)) break;
 #else
             if (nr2003::core::scan_006c4ac9(pair, track_model_pair_format_0074bb50, &first, &second) != 2) break;
 #endif

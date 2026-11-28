@@ -1,7 +1,8 @@
 #pragma once
 #include "ogl_material_resource.h"
 namespace nr::graphics {
-extern std::uint8_t ogl_material_state_100dc330[];
+extern volatile std::uint32_t ogl_material_state_100dc330[15];
+void __cdecl reset_ogl_material_state();
 extern const std::uint32_t ogl_material_alpha_100667bc[];
 extern const std::uint32_t ogl_material_black_fog_10071a80[];
 extern const char ogl_material_finish_path_10071c88[];

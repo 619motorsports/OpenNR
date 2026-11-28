@@ -23,8 +23,8 @@ void* const layout_repeat_group_table_006f9330[37] = {
     reinterpret_cast<void*>(default_layout_selection_005fd9b0),
     reinterpret_cast<void*>(set_layout_selection_005fd9c0),
     reinterpret_cast<void*>(layout_selection_005fd9d0),
-    reinterpret_cast<void*>(enable_repeat_group_005ff7d0),
-    reinterpret_cast<void*>(disable_repeat_group_005ff7c0),
+    reinterpret_cast<void*>(enable_layout_group_0060a1a0), // 005FF7D0 jumps here.
+    reinterpret_cast<void*>(disable_layout_group_0060a1d0), // 005FF7C0 jumps here.
     reinterpret_cast<void*>(clear_layout_group_state_0060a140),
     reinterpret_cast<void*>(set_layout_group_state_0060a170),
     reinterpret_cast<void*>(multiline_state_005fda00),

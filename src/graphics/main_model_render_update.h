@@ -30,5 +30,14 @@ extern const std::uint8_t model_render_table_006f5d50[];
 extern const std::uint8_t model_render_table_006f5d70[];
 extern const std::uint8_t model_render_table_006f5d84[];
 extern std::uint8_t model_render_packet_00c7e75c[];
-extern std::uint8_t model_render_distance_enabled_00c53458[];
+extern std::uint8_t sound_wind_enabled_00c53458[];
+}
+
+namespace nr2003::server {
+void* __cdecl model_render_configuration_004284f0(void*);
+void __cdecl transform_model_render_frame_005646f0(void*, void*);
+void __cdecl update_model_render_blend_00565280(void*);
+void __cdecl copy_model_render_frame_005652f0(void*);
+std::uint32_t __cdecl model_render_style_00565340(std::uint32_t);
+void __cdecl model_render_style_pair_00565350(void*, void*, std::uint32_t, std::uint32_t);
 }

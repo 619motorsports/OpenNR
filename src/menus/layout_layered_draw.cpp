@@ -25,7 +25,7 @@ __declspec(noinline) void __fastcall draw_layered_text_00616d20(void* sprite, vo
                     push saved.text
                     mov ecx, esp
                     push saved.color
-                    call copy_bitmap_color_00446e70
+                    call BitmapColorView::copy_bitmap_color_00446e70
                     mov ecx, saved.font
                     call layout_font_top_006029c0
                     mov saved.top, eax

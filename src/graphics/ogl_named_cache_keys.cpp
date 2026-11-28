@@ -2,6 +2,8 @@
 
 namespace nr::graphics {
 
+alignas(4) std::uint8_t ogl_named_cache_allocator_1018ee60[0x116]{};
+
 // rend_ogl.dll 10031720, 42 bytes. Read the payload only after the actual bounded text copy.
 void* __fastcall copy_ogl_named_cache_key_10031720(void* target, void*, const void* source) {
     ogl_strncpy_10059c00(static_cast<char*>(target), static_cast<const char*>(source), 256);
@@ -18,11 +20,11 @@ std::uint32_t __fastcall less_ogl_named_cache_key_10031780(const void* first, vo
     return compared < 0 ? bits | 1u : bits;
 }
 
-// rend_ogl.dll 10031750, 41 bytes. The complete allocator and guard owners remain unproven.
+// rend_ogl.dll 10031750, 41 bytes. Set the guard before registering the callback.
 void* __cdecl get_ogl_named_cache_allocator_10031750() {
-    const auto guard = ogl_frame_field<std::uint8_t>(ogl_named_cache_guard_1018ef75, 0);
+    const auto guard = ogl_frame_field<std::uint8_t>(ogl_named_cache_allocator_1018ee60, ogl_named_cache_guard_offset);
     if ((guard & 1) == 0) {
-        ogl_frame_field<std::uint8_t>(ogl_named_cache_guard_1018ef75, 0) = guard | 1;
+        ogl_frame_field<std::uint8_t>(ogl_named_cache_allocator_1018ee60, ogl_named_cache_guard_offset) = guard | 1;
         register_ogl_exit_callback_100595d3(ogl_shared_exit_callback_10057a30);
     }
     return ogl_named_cache_allocator_1018ee60;

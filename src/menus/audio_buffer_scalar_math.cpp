@@ -1,96 +1,100 @@
 #include "audio_buffer_layout.h"
-#include "../core/task_clock_math.h"
 #include "../physics/track_initialization.h"
-#include "../physics/track_coordinates.h"
+
+#include <cfloat>
+#include <cstring>
 
 namespace nr2003::menus {
 
-using nr2003::core::ftol_006c5018;
-using nr::physics::track_constant_006e9808;
-using nr::physics::track_constant_006ea4b0;
-using nr::physics::track_one_006e97d8;
+namespace {
 
-__declspec(naked) std::uint32_t __cdecl convert_audio_rate_006c3b30(float) {
-    __asm {
-        fld dword ptr [esp + 4]
-        fcomp qword ptr [track_constant_006e9808]
-        xor ecx, ecx
-        fnstsw ax
-        test ah, 44h
-        jnp rate_clamp
-        fld dword ptr [esp + 4]
-        fmul dword ptr [audio_rate_scale_006ff9c8]
-        call ftol_006c5018
-        mov ecx, dword ptr [audio_min_rate_0075ca34]
-        cmp eax, ecx
-        jb rate_clamp
-        mov ecx, dword ptr [audio_max_rate_0075ca38]
-        cmp eax, ecx
-        jbe rate_done
-    rate_clamp:
-        mov eax, ecx
-    rate_done:
-        ret
-    }
+std::uint16_t compare_x87(std::uint32_t input, const std::uint32_t (&limit)[2]) {
+    std::uint16_t status;
+    __asm__ volatile("flds %1; fcompl %2; fnstsw %0"
+        : "=a"(status) : "m"(input), "m"(limit) : "st");
+    return status;
 }
 
-__declspec(naked) std::int32_t __cdecl convert_audio_pan_006c3bb0(float) {
-    __asm {
-        fld dword ptr [esp + 4]
-        fcomp qword ptr [track_constant_006ea4b0]
-        fnstsw ax
-        test ah, 5
-        jnp pan_convert
-        fld dword ptr [esp + 4]
-        fcomp qword ptr [track_constant_006ea4b0]
-        fnstsw ax
-        and eax, 4100h
-        je pan_convert
-        xor eax, eax
-        ret
-    pan_convert:
-        fld dword ptr [esp + 4]
-        fmul dword ptr [audio_pan_scale_006f5214]
-        call ftol_006c5018
-        cmp eax, 0ffffd8f0h
-        jge pan_upper
-        mov eax, 0ffffd8f0h
-        ret
-    pan_upper:
-        cmp eax, 2710h
-        jle pan_done
-        mov eax, 2710h
-    pan_done:
-        ret
-    }
+std::uint32_t scale_and_truncate(std::uint32_t input, const std::uint32_t& scale) {
+    std::uint16_t previous, towardZero;
+    std::uint64_t integer;
+    // Keep the x87 multiply and the private CRT's signed qword conversion.
+    __asm__ volatile(
+        "flds %[input]; fmuls %[scale]; fstcw %[previous]; fwait;"
+        "movw %[previous], %%ax; orw $0x0c00, %%ax; movw %%ax, %[chop];"
+        "fldcw %[chop]; fistpll %[integer]; fldcw %[previous]"
+        : [previous] "=m"(previous), [chop] "=m"(towardZero), [integer] "=m"(integer)
+        : [input] "m"(input), [scale] "m"(scale)
+        : "ax", "cc", "st");
+    return static_cast<std::uint32_t>(integer);
 }
 
-__declspec(naked) float __fastcall audio_buffer_relative_rate_004f4330(void*) {
-    __asm {
-        push ecx
-        mov eax, dword ptr [ecx + 0ch]
-        push eax
-        call convert_audio_rate_006c3b30
-        add esp, 4
-        // The original store retains its zero displacement byte.
-        _emit 089h
-        _emit 044h
-        _emit 024h
-        _emit 000h
-        test eax, eax
-        jne relative_convert
-        fld dword ptr [track_one_006e97d8]
-        pop ecx
-        ret
-    relative_convert:
-        _emit 0dbh
-        _emit 044h
-        _emit 024h
-        _emit 000h
-        fmul dword ptr [audio_relative_rate_scale_006f39f0]
-        pop ecx
-        ret
-    }
+std::uint32_t bits(float value) {
+    std::uint32_t raw;
+    std::memcpy(&raw, &value, sizeof raw);
+    return raw;
+}
+
+std::uint32_t buffer_rate_bits(const AudioBuffer* buffer) {
+    std::uint32_t raw;
+    std::memcpy(&raw, &buffer->rate, sizeof raw);
+    return raw;
+}
+
+bool odd_condition(std::uint16_t status, std::uint16_t first, std::uint16_t second) {
+    return ((status & first) != 0) != ((status & second) != 0);
+}
+
+} // namespace
+
+namespace detail {
+
+std::uint32_t convert_audio_rate(std::uint32_t input, const volatile std::uint32_t& minimum,
+    const volatile std::uint32_t& maximum) {
+    if (odd_condition(compare_x87(input, nr::physics::track_constant_006e9808), 0x0400, 0x4000))
+        return 0;
+    const auto rate = scale_and_truncate(input, audio_rate_scale_006ff9c8);
+    const auto lo = minimum;
+    if (rate < lo) return lo;
+    const auto hi = maximum;
+    return rate > hi ? hi : rate;
+}
+
+} // namespace detail
+
+// 006C3B30 and 006C3640 share the scale but read different rate limits.
+std::uint32_t __cdecl convert_audio_rate_006c3b30(float input) {
+    return detail::convert_audio_rate(bits(input), audio_min_rate_0075ca34, audio_max_rate_0075ca38);
+}
+
+std::int32_t __cdecl convert_audio_pan_006c3bb0(float input) {
+    const auto raw = bits(input);
+    const auto& zero = nr::physics::track_constant_006ea4b0;
+    if (!odd_condition(compare_x87(raw, zero), 0x0100, 0x0400) &&
+        (compare_x87(raw, zero) & 0x4100) != 0) return 0;
+    const auto pan = static_cast<std::int32_t>(scale_and_truncate(raw, audio_pan_scale_006f5214));
+    return pan < -10000 ? -10000 : pan > 10000 ? 10000 : pan;
+}
+
+// 004F4330 and 004F3E40 return the unrounded product in ST0.
+long double __fastcall audio_buffer_relative_rate_004f4330(void* storage) {
+    static_assert(LDBL_MANT_DIG == 64);
+    const auto rate = detail::convert_audio_rate(buffer_rate_bits(static_cast<const AudioBuffer*>(storage)),
+        audio_min_rate_0075ca34, audio_max_rate_0075ca38);
+    return rate ? static_cast<long double>(static_cast<std::int32_t>(rate)) * 0x1.7c6f8cp-15f : 1.0L;
+}
+
+}
+
+namespace nr2003::server {
+
+extern std::uint32_t audio_min_rate_0075ba9c;
+extern std::uint32_t audio_max_rate_0075baa0;
+
+long double __fastcall audio_buffer_relative_rate_004f3e40(menus::AudioBuffer* buffer) {
+    const auto rate = menus::detail::convert_audio_rate(menus::buffer_rate_bits(buffer),
+        audio_min_rate_0075ba9c, audio_max_rate_0075baa0);
+    return rate ? static_cast<long double>(static_cast<std::int32_t>(rate)) * 0x1.7c6f8cp-15f : 1.0L;
 }
 
 }

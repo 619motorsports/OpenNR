@@ -1,10 +1,6 @@
 #include "serial_transport.h"
 
 namespace nr2003::network {
-SocketObject serial_objects_00f575b4[4]{};
-std::uint8_t serial_devices_00f5a120[4][0x31]{};
-volatile std::uint8_t serial_started_00f5a20c{};
-volatile std::uint32_t serial_disabled_00f5a214{}, serial_device_count_00f5a218{};
 char serial_probe_com1_00753aa4[5] = "COM1", serial_name_com1_00753aac[5] = "COM1";
 char serial_probe_com2_00753ab4[5] = "COM2", serial_name_com2_00753abc[5] = "COM2";
 char serial_probe_com3_00753ac4[5] = "COM3", serial_name_com3_00753acc[5] = "COM3";

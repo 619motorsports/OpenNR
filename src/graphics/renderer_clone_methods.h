@@ -47,3 +47,15 @@ bool __fastcall copy_renderer_node_links_005de240(void*, void*, void*, void*);
 void* __cdecl allocate_renderer_coordinates_005de1e0(std::uint32_t);
 
 }
+
+namespace nr2003::server {
+
+extern const void* const renderer_object_table_006f75f4[6];
+void* __fastcall initialize_renderer_object_005d8710(void*);
+void __fastcall dispose_renderer_object_005d8730(void*);
+void __fastcall describe_renderer_object_005d87d0(void*, void*, void*);
+std::uint32_t __fastcall query_renderer_object_005d87f0(void*, void*, void*);
+std::uint32_t __fastcall archive_renderer_object_005dfe10(void*, void*, Archive*);
+bool __fastcall copy_renderer_object_data_005d8800(void*, void*, void*, void*);
+
+}

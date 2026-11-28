@@ -2,7 +2,6 @@
 
 namespace nr2003::menus {
 
-ListenerSnapshot listener_snapshot_00f9ddbc{};
 std::int32_t listener_mode_00748430 = 2;
 float audio_volume_00748504 = 1.0f;
 float audio_volume_applied_00748508 = 1.0f;

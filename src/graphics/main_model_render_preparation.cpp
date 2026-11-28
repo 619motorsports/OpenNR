@@ -1,6 +1,7 @@
 #include "main_model_render_preparation.h"
 #include "core/platform_input.h"
 #include "core/game_server_session_engine.h"
+#include "core/game_server_track_step.h"
 #include "network/discovery_configuration.h"
 #include "menus/audio_root.h"
 #include "menus/audio_tick.h"
@@ -11,14 +12,111 @@
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+extern std::uint8_t server_zero_state_00760000[0x84f000];
+void __cdecl update_model_render_surface_coefficients_00556940(
+    void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
+void __cdecl write_model_render_edge_0054cf10(
+    void*, std::uint32_t, void*, void*, void*, void*, std::uint32_t);
+void __cdecl update_model_render_edge_0054d090(
+    void*, std::uint32_t, void*, void*, void*, void*, std::uint32_t, std::uint32_t);
+std::uint32_t __cdecl emit_model_render_particles_005830c0(
+    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
+
+namespace {
+// Keep the Main operand names in the shared body. These are Server image words.
+const std::uint32_t track_one_006e97d8 = 0x3f800000;
+const std::uint32_t track_zero_006ea454 = 0;
+const std::uint32_t track_field_three_006ea62c = 0x40400000;
+const std::uint32_t surface_three_quarters_006ed6c8 = 0x3f400000;
+const std::uint32_t input_span_threshold_006e9824 = 0x3e4ccccd;
+const std::uint32_t controller_step_constant_006ef640 = 0x3e99999a;
+const std::uint32_t controller_step_constant_006f47a0 = 0x463b8000;
+const std::uint32_t audio_percent_scale_006ea4a4 = 0x3c23d70a;
+const std::uint32_t discovery_minimum_interval_006e9804 = 0x40800000;
+const std::uint32_t model_render_constant_006f5d00 = 0x3cd013a9;
+const std::uint32_t preparation_literal_006ea510 = 0x3c656042;
+const std::uint32_t preparation_literal_006ee584 = 0x41580000;
+const std::uint32_t preparation_literal_006efe80 = 0x3fe66666;
+const std::uint32_t preparation_literal_006f0e78 = 0x447a0000;
+const std::uint32_t preparation_literal_006f590c = 0x3f99999a;
+const std::uint32_t preparation_literal_006f5d1c = 0x42b40000;
+const std::uint32_t preparation_literal_006f5e40 = 0x46a41000;
+const std::uint32_t preparation_literal_006f5e44 = 0x37810e36;
+const std::uint32_t preparation_literal_006f5e48 = 0x37010e36;
+const std::uint32_t preparation_literal_006f5e4c = 0x464b2000;
+const std::uint32_t preparation_literal_006f5e50 = 0x3b49a634;
+const std::uint32_t preparation_literal_006f5e54 = 0x401ead7d;
+const std::uint32_t preparation_literal_006f5e58 = 0x40c90fdc;
+const std::uint32_t preparation_literal_006f5e5c = 0x3dd0fac6;
+const std::uint32_t preparation_literal_006f5e60 = 0x3f251eb8;
+const std::uint32_t preparation_literal_006f5e64 = 0x3a83126f;
+const std::uint32_t preparation_literal_006f6520[] = {
+    0, 1, 1, 4, 1, 2, 2, 2, 3, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0
+};
+const std::uint32_t material_auxiliary_006f55c0[] = {
+    0, 0x3f800000, 0x3f666666, 0x3f666666, 0x3f19999a, 0, 0, 0, 0, 0,
+    0x3f333333, 0, 0, 0x3dcccccd, 0, 0, 0, 0x3f000000, 0, 0
+};
+} // namespace
+
+// 0050FBF0 returns the Float32 load in ST0 without rounding it again.
+void __cdecl track_material_auxiliary_0050fbf0(std::uint32_t surface) {
+    const auto* const value = surface < 20 ? material_auxiliary_006f55c0 + surface : &track_zero_006ea454;
+    __asm {
+        mov eax, value
+        fld dword ptr [eax]
+    }
+}
+
+std::uint32_t __cdecl emit_model_render_sparks_00583530(
+    void* position, void* velocity, std::uint32_t, std::uint32_t strength) {
+    return emit_model_render_particles_005830c0(position, velocity, 0x3e4ccccd, strength, 2);
+}
+
+std::uint32_t __cdecl emit_model_render_dust_005830a0(
+    void* position, void* velocity, std::uint32_t, std::uint32_t strength) {
+    return emit_model_render_particles_005830c0(position, velocity, 0x3e4ccccd, strength, 1);
+}
+
+#define PREPARE_FRAME prepare_model_render_frame_00564900
+#define PREPARE_WHEEL_POINT model_render_wheel_point_00562f70
+#define PREPARE_MATERIAL_AUXILIARY track_material_auxiliary_0050fbf0
+#define PREPARE_SURFACE_COEFFICIENTS update_model_render_surface_coefficients_00556940
+#define PREPARE_WRITE_EDGE write_model_render_edge_0054cf10
+#define PREPARE_UPDATE_EDGE update_model_render_edge_0054d090
+#define PREPARE_SPARKS emit_model_render_sparks_00583530
+#define PREPARE_DUST emit_model_render_dust_005830a0
+
+// These paired operands use live Server cells, not the Main globals.
+#define preparation_state_00c074c4 server_zero_state_00760000 + 4a6534h
+#define preparation_state_00c08728 server_zero_state_00760000 + 4a7798h
+#define preparation_state_00c08a20 server_zero_state_00760000 + 4a7a90h
+#define preparation_state_00c533f8 server_zero_state_00760000 + 4f2468h
+#define preparation_state_00c53418 server_zero_state_00760000 + 4f2488h
+#define preparation_state_00c53438 server_zero_state_00760000 + 4f24a8h
+#define preparation_state_00c53440 server_zero_state_00760000 + 4f24b0h
+#define model_render_minimum_00c533a8 server_zero_state_00760000 + 4f2418h
+#else
 namespace nr2003::network {
 using nr::physics::track_one_006e97d8;
 using nr::physics::track_zero_006ea454;
 using nr::physics::track_field_three_006ea62c;
 using nr::physics::surface_three_quarters_006ed6c8;
 using core::input_span_threshold_006e9824;
-using core::session_engine_scale_006ef640;
+using core::controller_step_constant_006ef640;
+using core::controller_step_constant_006f47a0;
 using menus::audio_percent_scale_006ea4a4;
+#define PREPARE_FRAME prepare_model_render_frame_00564df0
+#define PREPARE_WHEEL_POINT model_render_wheel_point_00563460
+#define PREPARE_MATERIAL_AUXILIARY nr::physics::track_material_auxiliary_005100e0
+#define PREPARE_SURFACE_COEFFICIENTS update_model_render_surface_coefficients_00556e30
+#define PREPARE_WRITE_EDGE write_model_render_edge_0054d400
+#define PREPARE_UPDATE_EDGE update_model_render_edge_0054d580
+#define PREPARE_SPARKS emit_model_render_sparks_00583a20
+#define PREPARE_DUST emit_model_render_dust_00583590
+#endif
 namespace preparation_detail {
 struct Scratch { volatile std::uint32_t words[33]; };
 static_assert(sizeof(Scratch) == 0x84);
@@ -37,7 +135,7 @@ static void __cdecl wheel_world_packet(preparation_detail::Scratch* packet, void
         lea eax, [ebx + 40h]
         push eax
         push model
-        call model_render_wheel_point_00563460
+        call PREPARE_WHEEL_POINT
         mov edx, [ebx + 58h]
         lea ecx, [ebx + 40h]
         push ecx
@@ -68,7 +166,7 @@ static void __cdecl wheel_world_packet(preparation_detail::Scratch* packet, void
     }
 }
 
-// Readable implementation behind the native 132-byte outer frame. No extra recovery credit.
+// The outer entry gives the wheel loop its original stack scratch.
 static void __cdecl prepare_model_packet(volatile std::uint32_t* incoming, preparation_detail::Scratch* packet) {
     void* volatile model = reinterpret_cast<void*>(incoming[0]);
     auto* frame = field<std::uint8_t*>(model, 0x5AE);
@@ -241,7 +339,7 @@ static void __cdecl prepare_model_packet(volatile std::uint32_t* incoming, prepa
             fmul dword ptr [preparation_state_00c53418 + eax * 4]
             fmul dword ptr [preparation_state_00c53440]
             fmul dword ptr [preparation_literal_006f5e5c]
-            fadd dword ptr [session_engine_scale_006ef640]
+            fadd dword ptr [controller_step_constant_006ef640]
             fmul dword ptr [surface_three_quarters_006ed6c8]
             fcom dword ptr [track_zero_006ea454]
             fnstsw ax
@@ -255,7 +353,7 @@ static void __cdecl prepare_model_packet(volatile std::uint32_t* incoming, prepa
             mov esi, model
             mov ebx, packet
             fst dword ptr [esi + 1510h]
-            fld dword ptr [session_engine_scale_006ef640]
+            fld dword ptr [controller_step_constant_006ef640]
             fdiv dword ptr [preparation_state_00c08728]
             fmul dword ptr [ebx + 0Ch]
             faddp st(1), st(0)
@@ -424,7 +522,7 @@ static void __cdecl prepare_model_packet(volatile std::uint32_t* incoming, prepa
                 fmulp st(1), st(0)
                 fst dword ptr [ebx]
                 fstp dword ptr [ebx + 10h]
-                call nr::physics::track_material_auxiliary_005100e0
+                call PREPARE_MATERIAL_AUXILIARY
                 fmul dword ptr [ebx]
                 mov edx, incoming
                 mov al, [edx + 4]
@@ -464,7 +562,7 @@ static void __cdecl prepare_model_packet(volatile std::uint32_t* incoming, prepa
                 fstp dword ptr [ebx + 8]
             }
             const auto surface = field<std::uint32_t>(preparation_literal_006f6520, packet->words[0x60 / 4] * 4u);
-            update_model_render_surface_coefficients_00556e30(model, row, surface,
+            PREPARE_SURFACE_COEFFICIENTS(model, row, surface,
                 packet->words[0x08 / 4], packet->words[0x10 / 4], packet->words[0x04 / 4]);
             const auto special = reinterpret_cast<volatile std::uint8_t*>(packet)[0x17];
             effects_enabled = reinterpret_cast<volatile std::uint8_t*>(incoming)[4] == 0;
@@ -493,7 +591,7 @@ static void __cdecl prepare_model_packet(volatile std::uint32_t* incoming, prepa
                     const auto strength = packet->words[1];
                     const auto bank = field<std::uint32_t>(frame, 0x3C);
                     auto* velocity = reinterpret_cast<void*>(packet->words[0x3C / 4]);
-                    emit_model_render_sparks_00583a20(const_cast<std::uint32_t*>(&packet->words[0x24 / 4]), velocity, bank, strength);
+                    PREPARE_SPARKS(const_cast<std::uint32_t*>(&packet->words[0x24 / 4]), velocity, bank, strength);
                     row = packet->words[0x0C / 4];
                 } else {
                     __asm fstp st(0)
@@ -507,7 +605,7 @@ static void __cdecl prepare_model_packet(volatile std::uint32_t* incoming, prepa
             __asm {
                 mov ebx, packet
                 fld dword ptr [ebx]
-                fcomp dword ptr [preparation_literal_006f47a0]
+                fcomp dword ptr [controller_step_constant_006f47a0]
                 fnstsw ax
                 mov status, ax
             }
@@ -519,10 +617,21 @@ static void __cdecl prepare_model_packet(volatile std::uint32_t* incoming, prepa
                 if (((mask >> ((row * 2u) & 31u)) & 3u) == 3u) {
                     field<std::uint8_t>(model, 0x1483u + row) = 0;
                 } else {
+#if defined(NR2003_SERVER_FOREGROUND)
+                    // 0056E870 selects a geometry slot using the signed track direction.
+                    const auto* geometry = field<std::uint8_t*>(model, 0x58A);
+                    const auto direction = field<std::int32_t>(server_zero_state_00760000, 0x47ce50);
+                    auto slot = row;
+                    if (direction < 0 && slot <= 3u) slot ^= 1u;
+                    else if (direction == 0 && (slot == 0 || slot == 2)) ++slot;
+                    const auto bank_index = field<std::uint32_t>(geometry, 0x4Cu + slot * 4u);
+                    auto* banks = track_initial_banks_00733368.records;
+#else
                     auto* geometry = field<core::TrackInitialGeometry*>(model, 0x58A);
                     const auto bank_index = geometry->bank_0056ed60(row);
-                    auto* banks = field<std::uint8_t**>(core::track_initial_banks_00734368, 0);
-                    auto* bank = *reinterpret_cast<std::uint8_t* volatile*>(reinterpret_cast<std::uintptr_t>(banks) + bank_index * 4u);
+                    auto* banks = core::track_initial_banks_00734368.records;
+#endif
+                    auto* bank = field<std::uint8_t*>(banks, bank_index * 4u);
                     __asm {
                         mov eax, bank
                         mov ebx, packet
@@ -530,7 +639,7 @@ static void __cdecl prepare_model_packet(volatile std::uint32_t* incoming, prepa
                         fsub dword ptr [audio_percent_scale_006ea4a4]
                         fstp dword ptr [ebx + 8]
                         fld dword ptr [ebx]
-                        fsub dword ptr [preparation_literal_006f47a0]
+                        fsub dword ptr [controller_step_constant_006f47a0]
                         fmul dword ptr [preparation_literal_006f5e44]
                         fst dword ptr [ebx + 4]
                         fcomp dword ptr [track_one_006e97d8]
@@ -548,14 +657,14 @@ static void __cdecl prepare_model_packet(volatile std::uint32_t* incoming, prepa
                         auto* velocity = reinterpret_cast<void*>(packet->words[0x3C / 4]);
                         auto* edge = reinterpret_cast<void*>(packet->words[0x34 / 4]);
                         const auto width = packet->words[2];
-                        update_model_render_edge_0054d580(frame, width, edge, phase - 0xF5,
+                        PREPARE_UPDATE_EDGE(frame, width, edge, phase - 0xF5,
                             const_cast<std::uint32_t*>(&packet->words[0x24 / 4]), velocity, strength, tag);
                     } else {
                         auto* velocity = reinterpret_cast<void*>(packet->words[0x3C / 4]);
                         field<std::uint8_t>(model, 0x1483u + flag_row) = 1;
                         auto* edge = reinterpret_cast<void*>(packet->words[0x34 / 4]);
                         const auto width = packet->words[2];
-                        write_model_render_edge_0054d400(frame, width, edge, phase - 0xF5,
+                        PREPARE_WRITE_EDGE(frame, width, edge, phase - 0xF5,
                             const_cast<std::uint32_t*>(&packet->words[0x24 / 4]), velocity, 0);
                     }
                     __asm {
@@ -580,7 +689,7 @@ static void __cdecl prepare_model_packet(volatile std::uint32_t* incoming, prepa
                         const auto strength = packet->words[1];
                         const auto bank_word = field<std::uint32_t>(frame, 0x3C);
                         auto* velocity = reinterpret_cast<void*>(packet->words[0x3C / 4]);
-                        emit_model_render_dust_00583590(const_cast<std::uint32_t*>(&packet->words[0x24 / 4]), velocity, bank_word, strength);
+                        PREPARE_DUST(const_cast<std::uint32_t*>(&packet->words[0x24 / 4]), velocity, bank_word, strength);
                     }
                     row = packet->words[0x0C / 4];
                 }
@@ -602,7 +711,7 @@ static void __cdecl prepare_model_packet(volatile std::uint32_t* incoming, prepa
                 auto* edge = reinterpret_cast<void*>(packet->words[0x34 / 4]);
                 const auto width = packet->words[2];
                 auto* captured_frame = reinterpret_cast<void*>(packet->words[0x30 / 4]);
-                update_model_render_edge_0054d580(captured_frame, width, edge, phase - 0xF5,
+                PREPARE_UPDATE_EDGE(captured_frame, width, edge, phase - 0xF5,
                     const_cast<std::uint32_t*>(&packet->words[0x24 / 4]), velocity, 0, tag);
                 field<std::uint8_t>(model, 0x1483u + flag_row) = 0;
                 frame = reinterpret_cast<std::uint8_t*>(packet->words[0x30 / 4]);
@@ -618,8 +727,8 @@ static void __cdecl prepare_model_packet(volatile std::uint32_t* incoming, prepa
 
 }
 
-// NR2003.exe 00564DF0..0056576E. The exposed packet stays at original entry ESP minus 84h.
-__declspec(naked) void __cdecl prepare_model_render_frame_00564df0(void*, std::uint32_t) {
+// Main 00564DF0 / Server 00564900. Place the exposed packet at entry ESP minus 84h.
+__declspec(naked) void __cdecl PREPARE_FRAME(void*, std::uint32_t) {
     __asm {
         sub esp, 84h
         lea eax, [esp + 88h]

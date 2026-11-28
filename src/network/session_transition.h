@@ -4,6 +4,8 @@
 namespace nr2003::network {
 
 struct SessionTransition {
+    void __thiscall initialize_00568a20(void*, void*, std::uint32_t);
+    void __thiscall destroy_00568c30();
     std::uint32_t __thiscall set_00568e20(std::uint32_t, std::uint32_t, float, void*);
     std::uint32_t __thiscall set_linked_00568d10(std::uint32_t, std::uint32_t, float);
 };
@@ -20,5 +22,14 @@ float __cdecl session_square_complement_00569210(float);
 float __cdecl session_root_complement_00569230(float);
 float __cdecl session_square_00569250(float);
 float __cdecl session_root_00569260(float);
+
+}
+
+namespace nr2003::server {
+
+struct RecordingTransition {
+    void __thiscall initialize_00568530(std::uintptr_t, std::uintptr_t, std::uint32_t);
+    std::uint32_t __thiscall set_00568930(std::uint32_t, std::uint32_t, float, std::uint32_t);
+};
 
 }

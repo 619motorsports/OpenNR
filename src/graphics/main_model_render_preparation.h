@@ -2,6 +2,10 @@
 #include "main_model_render_particles.h"
 #include "core/game_server_track_initialize.h"
 
+namespace nr2003::server {
+void __cdecl model_render_wheel_point_00562f70(void*, void*, std::uint32_t);
+}
+
 namespace nr2003::network {
 void __cdecl update_model_render_surface_coefficients_00556e30(
     void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
@@ -28,7 +32,6 @@ extern const std::uint8_t preparation_literal_006ee4d0[];
 extern const std::uint8_t preparation_literal_006ee584[];
 extern const std::uint8_t preparation_literal_006efe80[];
 extern const std::uint8_t preparation_literal_006f0e78[];
-extern const std::uint8_t preparation_literal_006f47a0[];
 extern const std::uint8_t preparation_literal_006f590c[];
 extern const std::uint8_t preparation_literal_006f5d1c[];
 extern const std::uint8_t preparation_literal_006f5e40[];
@@ -42,7 +45,7 @@ extern const std::uint8_t preparation_literal_006f5e5c[];
 extern const std::uint8_t preparation_literal_006f5e60[];
 extern const std::uint8_t preparation_literal_006f5e64[];
 extern const std::uint8_t preparation_literal_006f6520[];
-extern std::uint8_t preparation_state_0074ca04[];
+extern volatile std::uint32_t preparation_state_0074ca04;
 extern std::uint8_t preparation_state_0074ca1c[];
 extern std::uint8_t preparation_state_0074ca2c[];
 extern std::uint8_t preparation_state_0074ca3c[];

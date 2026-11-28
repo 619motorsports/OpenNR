@@ -25,7 +25,7 @@ extern const std::uint8_t track_reset_literal_006f6f18[];
 extern const std::uint8_t track_reset_literal_006f6f0c[];
 extern const std::uint8_t track_reset_literal_006f49dc[];
 extern const std::uint8_t track_reset_literal_006f6f1c[];
-extern const std::uint8_t track_reset_literal_006ee598[];
+extern const std::uint8_t controller_step_constant_006ee598[];
 // Shared descriptor initialization and scale writers remain outside this batch.
 extern std::uint8_t track_reset_descriptor_00e0b640[];
 extern std::uint8_t track_reset_descriptor_00e0b65c[];

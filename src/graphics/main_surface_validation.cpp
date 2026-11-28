@@ -5,6 +5,22 @@
 #error These recovered functions require MSVC x86.
 #endif
 
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+std::int32_t __cdecl validate_startup_surface_header_005eb640(void*, unsigned long, unsigned long, long, PapyFile*);
+std::int32_t __cdecl skip_startup_surface_data_005eb7f0(void*, unsigned long, unsigned long, long, PapyFile*);
+
+// Server 005EB6C0 rejects palette chunks.
+std::int32_t __cdecl startup_surface_reject_005eb6c0(void*, unsigned long, unsigned long, long, PapyFile*) {
+    return 0;
+}
+
+static piffParseList surface_validation_00754464[3]{
+    {0x424d4844, validate_startup_surface_header_005eb640},
+    {0x434d4150, startup_surface_reject_005eb6c0},
+    {0x44415441, skip_startup_surface_data_005eb7f0},
+};
+#else
 namespace nr2003::menus {
 
 // NR2003.exe 007553FC, three eight-byte records. The parser receives count three.
@@ -13,10 +29,18 @@ MainSurfaceEntry main_surface_validation_table_007553fc[3] = {
     {0x434d4150, main_surface_reject_005ebbb0},
     {0x44415441, skip_main_surface_data_005ebce0},
 };
+#endif
 
 #pragma runtime_checks("", off)
+#if defined(NR2003_SERVER_FOREGROUND)
+// Server 005EB4D0..005EB541.
+__declspec(noinline) std::int32_t __cdecl skip_startup_surface_005eb4d0(PapyFile*) {
+    auto* entries = surface_validation_00754464;
+#else
 // NR2003.exe 005EB9C0..005EBA31, 114 bytes. Reuse the actual file home as identifier output.
 __declspec(noinline) std::int32_t __cdecl skip_main_surface_005eb9c0(PapyFile*) {
+    auto* entries = reinterpret_cast<::piffParseList*>(main_surface_validation_table_007553fc);
+#endif
     using U = std::uint32_t;
     auto* home = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
     auto* file = reinterpret_cast<::PapyFile*>(home[0]);
@@ -30,14 +54,18 @@ __declspec(noinline) std::int32_t __cdecl skip_main_surface_005eb9c0(PapyFile*) 
     bytes[14] = 0;
     bytes[15] = 1;
     *reinterpret_cast<volatile U*>(bytes + 16) = 0;
-    if (::piffParseContainer(context,
-        reinterpret_cast<::piffParseList*>(main_surface_validation_table_007553fc), 3, file) == 0) return 0;
+    if (::piffParseContainer(context, entries, 3, file) == 0) return 0;
     if (bytes[14] == 0) return 0;
     return 1;
 }
 
+#if defined(NR2003_SERVER_FOREGROUND)
+// Server 005EB640..005EB6B6.
+__declspec(noinline) std::int32_t __cdecl validate_startup_surface_header_005eb640(
+#else
 // NR2003.exe 005EBB30..005EBBA6, 119 bytes. Capture context only after the header gates.
 __declspec(noinline) std::int32_t __cdecl validate_main_surface_header_005ebb30(
+#endif
     void*, unsigned long, unsigned long, long, ::PapyFile*) {
     using U = std::uint32_t;
     auto* home = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
@@ -61,8 +89,13 @@ __declspec(noinline) std::int32_t __cdecl validate_main_surface_header_005ebb30(
     return 1;
 }
 
+#if defined(NR2003_SERVER_FOREGROUND)
+// Server 005EB7F0..005EB84D.
+__declspec(noinline) std::int32_t __cdecl skip_startup_surface_data_005eb7f0(
+#else
 // NR2003.exe 005EBCE0..005EBD3D, 94 bytes. Return the genuine seek result without normalization.
 __declspec(noinline) std::int32_t __cdecl skip_main_surface_data_005ebce0(
+#endif
     void*, unsigned long, unsigned long, long, ::PapyFile*) {
     using U = std::uint32_t;
     auto* home = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;

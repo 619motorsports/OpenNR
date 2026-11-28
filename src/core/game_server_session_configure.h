@@ -8,9 +8,15 @@ struct ServerSessionConfiguration {
 // The native floating result stays in ST0.
 double __fastcall load_session_float_0054fb50(void*);
 // These views have no proven complete storage owner.
-extern const std::uint8_t session_configuration_level_origin_006efe7c[];
 extern const std::uint8_t session_configuration_level_scale_006f53b8[];
 extern const std::uint8_t session_configuration_heading_scale_006f6f80[];
 extern const std::uint8_t session_configuration_speed_scale_006ef7b0[];
-extern const std::uint8_t session_configuration_random_scale_006ed050[];
+}
+
+namespace nr2003::server {
+struct ServerSessionConfiguration {
+    void __thiscall apply_005a3710(const void*);
+};
+
+double __fastcall load_session_float_0054f660(void*);
 }

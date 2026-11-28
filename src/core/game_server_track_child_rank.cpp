@@ -128,7 +128,7 @@ void __thiscall SessionTrackFinishChild::rank_00533560(void* input) {
                 __asm {
                     mov edi, index
                     fld scratch.lower[edi * 4]
-                    fcomp dword ptr [track_neighbor_minimum_006ed000]
+                    fcomp dword ptr [controller_step_constant_006ed000]
                     fnstsw status
                 }
                 if (((status ^ (status >> 2)) & 0x100u) == 0) goto next_candidate;

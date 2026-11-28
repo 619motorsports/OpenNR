@@ -4,7 +4,7 @@
 namespace nr::physics {
 using namespace persistent_detail;
 
-// Capture both arguments before a receiver store can overwrite their public homes.
+// RTS 100018C0..100018E1. Capture both arguments before receiver stores.
 #pragma optimize("", off)
 void* __thiscall RtsLoadingRegistryEntry::construct_100018c0(
     const char* name, RtsPersistentFactory factory) {
@@ -20,9 +20,12 @@ void* __thiscall RtsLoadingRegistryEntry::construct_100018c0(
 }
 #pragma optimize("", on)
 
+// RTS 100018F0..100018F3.
 const char* __thiscall RtsLoadingRegistryEntry::class_name_100018f0() {
     return reinterpret_cast<const char*>(word(this, 4));
 }
+
+// RTS 10001900..10001903.
 RtsPersistentFactory __thiscall RtsLoadingRegistryEntry::factory_10001900() {
     return reinterpret_cast<RtsPersistentFactory>(word(this, 8));
 }

@@ -1,14 +1,6 @@
 #include "window_dialog_data.h"
 
 namespace nr2003::menus {
-// Main zero-filled pointer words; 00F727C8 remains outside these owners.
-void* volatile active_window_dialog_00f727c0[1]{};
-void* volatile file_window_dialog_00f727c4[1]{};
-void* volatile error_window_dialog_00f727cc[1]{};
-void* volatile ok_cancel_window_dialog_00f727d0[1]{};
-void* volatile yes_no_cancel_window_dialog_00f727d4[1]{};
-void* volatile yes_no_delete_window_dialog_00f727d8[1]{};
-void* volatile cancel_window_dialog_00f727dc[1]{};
 
 // Main 00755F88..00755FA3, 00756060..0075607B, 00756140..0075615B.
 WindowDialogCache file_dialog_cache_00755f88[1] = {{file_dialog_window_name_00755f58, nullptr,

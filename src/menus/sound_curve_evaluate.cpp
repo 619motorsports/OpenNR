@@ -213,7 +213,7 @@ bool __fastcall evaluate_exponential_curve_004e9570(
     using nr::physics::track_half_006ea44c;
     using nr::physics::track_constant_006ea4b0;
     using nr2003::core::crt_modf_006c6a24;
-    using nr2003::core::ftol_006c5018;
+    using nr2003::core::_ftol;
     using nr2003::core::crt_x87_pow_006c5c40;
     float half_width, shifted;
     std::uint32_t below_plateau;
@@ -296,7 +296,7 @@ bool __fastcall evaluate_exponential_curve_004e9570(
             call crt_modf_006c6a24
             add esp, 0Ch
             fld integral
-            call ftol_006c5018
+            call _ftol
             mov index, eax
         }
         const int outside = index < 0 || index >= 128 ? 1 : 0;

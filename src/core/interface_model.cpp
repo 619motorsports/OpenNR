@@ -10,7 +10,6 @@ std::uint32_t __thiscall StartupModelFields::initialize_0053a460() {
     return 0x7F;
 }
 
-__declspec(naked) void __cdecl end_00538aa0() {
-    __asm _emit 0xC3
-}
+// 00538AA0 is a bare return.
+void __cdecl end_00538aa0() {}
 }

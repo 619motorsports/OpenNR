@@ -55,3 +55,13 @@ void __thiscall TrackPairDefault::scale_00527970(void* model) {
     }
 }
 }
+
+namespace nr2003::server {
+struct StartupTrackRules;
+extern StartupTrackRules startup_track_rules_0076a2a0;
+
+// server.exe 00415210, six bytes.
+StartupTrackRules* __cdecl track_session_rules_00415210() {
+    return &startup_track_rules_0076a2a0;
+}
+}

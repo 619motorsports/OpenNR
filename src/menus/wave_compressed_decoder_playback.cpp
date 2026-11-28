@@ -1,4 +1,5 @@
 #include "wave_compressed_playback.h"
+#include "runtime/vorbisfile_native.h"
 
 #include <cstring>
 
@@ -6,13 +7,13 @@ namespace nr2003::menus {
 
 void __fastcall reset_compressed_decoder_004f0ea0(CompressedWaveState* state) {
     if (state->valid) {
-        vorbis_pcm_seek_006befb2(state->decoder, 0);
+        ::ov_pcm_seek(reinterpret_cast<::VorbisFile*>(state->decoder), 0);
         state->output_bytes = 0;
     }
 }
 
 void __fastcall seek_compressed_decoder_004f0ed0(CompressedWaveState* state, void*, std::uint32_t position) {
-    if (state->valid) vorbis_pcm_seek_006befb2(state->decoder, static_cast<std::int64_t>(position));
+    if (state->valid) ::ov_pcm_seek(reinterpret_cast<::VorbisFile*>(state->decoder), position);
 }
 
 std::uint32_t __fastcall read_compressed_decoder_004f0f10(
@@ -23,8 +24,8 @@ std::uint32_t __fastcall read_compressed_decoder_004f0f10(
     auto remaining = channels * frames * 2U;
     std::uint32_t produced = 0;
     do {
-        const auto count = vorbis_read_006befbe(state->decoder,
-            reinterpret_cast<char*>(reinterpret_cast<std::uintptr_t>(output) + produced),
+        const auto count = ::ov_read(reinterpret_cast<::VorbisFile*>(state->decoder),
+            reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(output) + produced),
             static_cast<std::int32_t>(remaining), 0, 2, 1, &state->bitstream);
         if (count <= 0) break;
         remaining -= static_cast<std::uint32_t>(count);

@@ -2,13 +2,14 @@
 
 namespace nr2003::menus {
 
-void __cdecl trim_audio_channel_buffers_004efbb0(std::uint8_t include_special) {
-    auto count = *static_cast<volatile std::int32_t*>(&audio_channel_count_00a6c1f8);
+namespace {
+
+void trim_audio_channel_buffers(volatile AudioChannelRecord* record, const volatile std::int32_t& channelCount,
+    const volatile std::int32_t& special, std::uint8_t include_special) {
+    auto count = channelCount;
     if (count <= 0) return;
     std::int32_t index = 0;
-    auto* record = static_cast<volatile AudioChannelRecord*>(audio_channels_00a68880);
     do {
-        const auto special = *static_cast<volatile std::int32_t*>(&audio_special_channel_0074842c);
         if (index != special || include_special) {
             auto active = record->active.count;
             auto target = record->target_voices;
@@ -49,10 +50,26 @@ void __cdecl trim_audio_channel_buffers_004efbb0(std::uint8_t include_special) {
                 } while (static_cast<std::int32_t>(active) > target);
             }
         }
-        count = *static_cast<volatile std::int32_t*>(&audio_channel_count_00a6c1f8);
+        count = channelCount;
         index = static_cast<std::int32_t>(static_cast<std::uint32_t>(index) + 1);
         ++record;
     } while (index < count);
+}
+
+}
+
+void __cdecl trim_audio_channel_buffers_004efbb0(std::uint8_t include_special) {
+    trim_audio_channel_buffers(audio_channels_00a68880, audio_channel_count_00a6c1f8,
+        audio_special_channel_0074842c, include_special);
+}
+
+}
+
+namespace nr2003::server {
+
+void __cdecl trim_audio_channel_buffers_004ef6c0(std::uint8_t include_special) {
+    menus::trim_audio_channel_buffers(audio_channels_00a678f0, audio_channel_count_00a6b268,
+        audio_special_channel_00747494, include_special);
 }
 
 }

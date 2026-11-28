@@ -6,8 +6,9 @@
 
 namespace nr::graphics {
 extern void* const ogl_image_table_10065830[];
-extern std::uint8_t ogl_image_cache_10079e40[];
-extern std::uint8_t ogl_image_allocator_guard_1018f0f5[];
+extern std::uint8_t ogl_image_cache_10079e40[0x15];
+extern std::uint8_t ogl_image_allocator_1018efe0[0x116];
+inline constexpr unsigned ogl_image_allocator_guard_offset = 0x115;
 extern const float ogl_image_zero_10065820;
 extern char ogl_image_slash_10070d3c[2];
 extern char ogl_image_slash_10070d3e[2];
@@ -26,16 +27,10 @@ char* __cdecl find_ogl_image_last_10059e80(const char*, int);
 int __cdecl compare_ogl_image_bytes_10059db0(const char*, const char*, std::uint32_t);
 
 inline std::uint32_t scan_ogl_image_text(const char* text) {
-    std::uint32_t count;
-    __asm {
-        MOV EDI, text
-        OR ECX, -1
-        XOR EAX, EAX
-        REPNE SCASB
-        NOT ECX
-        MOV count, ECX
-    }
-    return count;
+    const volatile char* current = text;
+    std::uint32_t bytes = 1;
+    while (*current++ != '\0') ++bytes;
+    return bytes;
 }
 inline void copy_ogl_image_text(char* destination, const char* source) {
     std::uint8_t byte;

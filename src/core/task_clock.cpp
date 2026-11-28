@@ -6,10 +6,6 @@
 
 namespace nr2003::core {
 
-std::uint8_t cpu_calibrated_00f72750{};
-std::uint8_t cpu_driver_00f72760{};
-std::uint32_t timer_period_00f72764{};
-std::uint8_t timer_period_initialized_00f72768{};
 
 std::int32_t __cdecl register_exit_006c4f40(void (__cdecl* function)());
 

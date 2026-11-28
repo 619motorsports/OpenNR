@@ -70,7 +70,7 @@ void __fastcall draw_view_registry_006112a0(ViewRegistry* registry, void*) {
     auto remaining = fields->resource_count;
     auto cursor = reinterpret_cast<std::uintptr_t>(registry) + 0x11;
     using core::crt_ceil_006c510e;
-    using core::ftol_006c5018;
+    using core::_ftol;
     while (remaining > 0) {
         auto* resource = *reinterpret_cast<volatile std::uint8_t* volatile*>(cursor);
         if (resource[0x18]) {
@@ -95,7 +95,7 @@ void __fastcall draw_view_registry_006112a0(ViewRegistry* registry, void*) {
                 fstp qword ptr [esp]
                 call crt_ceil_006c510e
                 add esp, 8
-                call ftol_006c5018
+                call _ftol
                 mov viewport_height, eax
             }
             auto width = static_cast<std::uint32_t>(area.right) - area.left + 1;
@@ -108,7 +108,7 @@ void __fastcall draw_view_registry_006112a0(ViewRegistry* registry, void*) {
                 fstp qword ptr [esp]
                 call crt_ceil_006c510e
                 add esp, 8
-                call ftol_006c5018
+                call _ftol
                 mov viewport_width, eax
             }
             auto y = static_cast<std::uint32_t>(area.top) + saved.top;
@@ -117,7 +117,7 @@ void __fastcall draw_view_registry_006112a0(ViewRegistry* registry, void*) {
             __asm {
                 fild y
                 fmul scale_y
-                call ftol_006c5018
+                call _ftol
                 mov viewport_y, eax
             }
             auto x = static_cast<std::uint32_t>(area.left) + saved.left;
@@ -126,7 +126,7 @@ void __fastcall draw_view_registry_006112a0(ViewRegistry* registry, void*) {
             __asm {
                 fild x
                 fmul scale_x
-                call ftol_006c5018
+                call _ftol
                 mov viewport_x, eax
             }
             set_registry_renderer_viewport_005d4380(viewport_x, viewport_y, viewport_width, viewport_height);

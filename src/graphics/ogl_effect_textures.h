@@ -18,7 +18,6 @@ extern char ogl_effect_directory_1006eca0[];
 extern char ogl_effect_skidmark_file_1006eca8[];
 extern char ogl_effect_skidmark_name_1006ecb8[];
 
-// The actual renderer CRT provider remains unresolved.
 std::int32_t __cdecl format_ogl_effect_name_10059e2e(char*, const char*, ...);
 std::uint32_t __fastcall load_ogl_effect_textures_1000c9a0(void*);
 std::uint32_t __fastcall load_ogl_effect_sequence_1000ca50(void*, void*, const char*, void**, std::int32_t);
